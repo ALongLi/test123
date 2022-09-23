@@ -1,0 +1,501 @@
+import { message } from 'antd'
+import { getEnv } from './env'
+import moment from 'moment'
+import { cloneDeep } from 'lodash-es'
+
+// import { getConfigInfosec } from '@/config/serviceUrl'
+// export function isServer() {
+//   if (typeof window == 'object') {
+//     return false
+//   } else {
+//     return true
+//   }
+// }
+
+//获取fat环境 fat78,fat254等
+export function getFatEnv() {
+  let fatEnv = ''
+  const href = window.location.href
+  //const href='window'
+  const fat = href.match(/front\.risk\.(\w+)\.qa\.nt\.ctripcorp\.com/)
+  if (fat && fat.length > 1) {
+    fatEnv = fat[1]
+  }
+  return fatEnv
+}
+//删除url中参数
+export function delParam(paramKey) {
+  var url = window.location.href //页面url
+  var urlParam = window.location.search.substr(1) //页面参数
+  var beforeUrl = url.substr(0, url.indexOf('?')) //页面主地址（参数之前地址）
+  var nextUrl = ''
+
+  var arr = new Array([])
+  if (urlParam != '') {
+    var urlParamArr = urlParam.split('&') //将参数按照&符分成数组
+    for (var i = 0; i < urlParamArr.length; i++) {
+      var paramArr = urlParamArr[i].split('=') //将参数键，值拆开
+      //如果键雨要删除的不一致，则加入到参数中
+      if (paramArr[0] != paramKey) {
+        arr.push(urlParamArr[i])
+      }
+    }
+  }
+  if (arr.length > 0) {
+    nextUrl = '?' + arr.join('&')
+  }
+  url = beforeUrl + nextUrl
+  return url
+}
+
+//替换指定传入参数的值,paramName为参数,replaceWith为新值
+export function replaceParamVal(paramName, replaceWith) {
+  var oUrl = window.location.href.toString()
+  var re = eval('/(' + paramName + '=)([^&]*)/gi')
+  var nUrl = oUrl.replace(re, paramName + '=' + replaceWith)
+  return nUrl
+}
+
+//数组去重
+export function uniqueArr(arr) {
+  if (!Array.isArray(arr)) {
+    console.log('type error!')
+    return []
+  }
+  return Array.from(new Set(arr))
+}
+
+//数组转化成对象
+export function formatArrToObj(arr) {
+  let obj = {}
+  if (!Array.isArray(arr)) {
+    console.log('type error!')
+    return {}
+  }
+  for (let item of arr) {
+    obj[item] = item
+  }
+  return obj
+}
+
+//判断数组是否有重复元素
+export function existRepeatingElement(arr) {
+  let sortedArr = arr.sort()
+  for (let i = 0; i < sortedArr.length; i++) {
+    if (sortedArr[i] == sortedArr[i + 1]) {
+      return true
+    }
+  }
+  return false
+}
+
+/*
+   生成一个区间的随机数，调用示例 
+   randomNum(10) 取0-9的随机数
+   randomNum(1,10) 取1-9的随机数
+*/
+export function randomNum(minNum, maxNum) {
+  switch (arguments.length) {
+    case 1:
+      return parseInt(Math.random() * minNum)
+    case 2:
+      return parseInt(Math.random() * (maxNum - minNum + 1))
+    default:
+      return 0
+  }
+}
+
+export function getSSOKey(req = {}) {
+  const env = getEnv(req)
+  let ssoKey = 'rsk-sso-token'
+  if (env != 'pro') {
+    ssoKey = 'rsk-sso-token-test'
+  }
+  return ssoKey
+}
+export function getAuthDomainKey(req = {}) {
+  const env = getEnv(req)
+  let authDomainKey = 'auth-Domain-pro'
+  if (env !== 'pro') {
+    authDomainKey = 'auth-Domain-test'
+  }
+  return authDomainKey
+}
+export const riskPublishTypeKey = 'risk-publishType'
+
+export function getThousandNum(num) {
+  if (num === 0) {
+    return '0'
+  }
+  let str = ''
+  while (num > 0) {
+    let numStr = num.toString()
+    str = ',' + numStr.slice(numStr.length - 3) + str
+    num = Math.floor(num / 1000)
+  }
+  return str.slice(1)
+}
+
+export function isNum(str) {
+  if (!str) {
+    return false
+  }
+
+  let regPos = /^\d+(\.\d+)?$/ //非负浮点数
+  let regNeg = /^(-(([0-9]+\.[0-9]*[1-9][0-9]*)|([0-9]*[1-9][0-9]*\.[0-9]+)|([0-9]*[1-9][0-9]*)))$/ //负浮点数
+  return regPos.test(str) || regNeg.test(str)
+}
+
+// 校验括号是否匹配
+export function bracketsIsMatch(str) {
+  if (!str) {
+    return true
+  }
+  let n = 0
+
+  for (let i = 0, len = str.length; i < len; i++) {
+    let s = str.charAt(i)
+    if (s === ')') {
+      if (n === 0) {
+        return false
+      }
+      n--
+    } else if (s === '(') {
+      n++
+    }
+  }
+  return n === 0
+}
+/**
+ * 删除URL中指定search参数,会将参数值一起删除
+ * @param {string} url 地址字符串
+ * @param {array} aParam 要删除的参数key数组，如['name','age']
+ * @return {string} 返回新URL字符串
+ * //删除url中ticket参数
+ */
+export function ridUrlParam(url, aParam) {
+  aParam.forEach((item) => {
+    const fromindex = url.indexOf(`${item}=`) //必须加=号，避免参数值中包含item字符串
+    if (fromindex !== -1) {
+      // 通过url特殊符号，计算出=号后面的的字符数，用于生成replace正则
+      const startIndex = url.indexOf('=', fromindex)
+      const endIndex = url.indexOf('&', fromindex)
+      const hashIndex = url.indexOf('#', fromindex)
+
+      let reg
+      if (endIndex !== -1) {
+        // 后面还有search参数的情况
+        const num = endIndex - startIndex
+        reg = new RegExp(`${item}=.{${num}}`)
+        url = url.replace(reg, '')
+      } else if (hashIndex !== -1) {
+        // 有hash参数的情况
+        const num = hashIndex - startIndex - 1
+        reg = new RegExp(`&?${item}=.{${num}}`)
+        url = url.replace(reg, '')
+      } else {
+        // search参数在最后或只有一个参数的情况
+        reg = new RegExp(`&?${item}=.+`)
+        url = url.replace(reg, '')
+      }
+    }
+  })
+  const noSearchParam = url.indexOf('=')
+  if (noSearchParam === -1) {
+    url = url.replace(/\?/, '') // 如果已经没有参数，删除？号
+  }
+  return url
+}
+// 日期选择禁止今天以及未来
+export function disabledDate(current) {
+  const yesterday = moment().subtract(1, 'days')
+  return current > yesterday
+  // return current && current > moment().endOf('day')
+}
+/**
+ * enumMap 后端返回枚举值
+ */
+export const getEnumMap = (enumMap = [], text = 'value') => {
+  let newEnumMap = {}
+  enumMap.forEach((item) => {
+    if (item?.key) {
+      newEnumMap[item?.key] = {
+        text: item?.[text],
+      }
+    }
+  })
+  return newEnumMap
+}
+/**
+ * enumMap 后端返回枚举值
+ */
+export const getEnumList = (enumMap = []) => {
+  let newEnumList = []
+  enumMap.forEach((item) => {
+    newEnumList.push({
+      value: item.key,
+      label: item.value,
+    })
+  })
+  return newEnumList
+}
+
+export const containsValue = (obj = {}, value = '', keys) => {
+  if (!keys) {
+    keys = Object.values(obj)
+  }
+  for (let i = 0; i < keys.length; i++) {
+    let key = keys[i]
+    if (obj[key].toLowerCase().indexOf(value.toLowerCase()) > -1) {
+      return true
+    }
+  }
+}
+export function msgTip(status = 0, msg) {
+  if (status != 0) {
+    message.error(msg)
+  } else {
+    message.success(msg)
+  }
+}
+
+export function validatorFn(rule, val, callback) {
+  let reg = /^[a-z_]+$/
+  if (reg.test(val)) {
+    callback()
+  }
+  callback('只能输入小写字母和下划线')
+}
+
+export function object2Array(planeObject) {
+  let arrayList = []
+  for (const key in planeObject) {
+    if (Object.hasOwnProperty.call(planeObject, key)) {
+      const element = planeObject[key]
+      arrayList.push({
+        value: key,
+        label: key + '--' + element,
+      })
+    }
+  }
+
+  return arrayList
+}
+
+export function rewriteUrl(url, key) {
+  let urlObject = new URL(url)
+  let keys = []
+  if (typeof key == 'string') {
+    keys = [key]
+  } else {
+    keys = key
+  }
+  keys.forEach((item) => urlObject.searchParams.delete(item))
+  return urlObject.href
+}
+
+// 校验字符串是否由小写字母、数字、下划线组成
+export function isQualified(str) {
+  if (!str) {
+    return false
+  }
+  let regu = /^[a-z][a-z0-9_]{2,63}$/
+  return regu.test(str)
+}
+// 校验字符串是否由小写字母、数字、下划线组成(以字母开头,最少3位)
+export function isQualifiedCp(str) {
+  if (!str) {
+    return false
+  }
+  let regu = /^[a-z0-9_]*$/
+  return regu.test(str)
+}
+export const checkQualified = async (
+  _,
+  val,
+  callback,
+  msg = '请输入小写字母、数字、下划线(以字母开头,最少3位)'
+) => {
+  console.log(isQualified(val), val)
+  if (val && val.length > 64) {
+    return Promise.reject(new Error('长度不能超过64位'))
+  }
+  if (isQualified(val)) {
+    return Promise.resolve()
+  } else {
+    return Promise.reject(new Error(msg))
+  }
+}
+export const checkQualifiedCp = async (
+  _,
+  val,
+  callback,
+  msg = '请输入小写字母、数字、下划线(以字母开头,最少3位)'
+) => {
+  if (isQualifiedCp(val)) {
+    return Promise.resolve()
+  } else {
+    return Promise.reject(new Error(msg))
+  }
+}
+export const getTitle = (action) => {
+  let title = '新增'
+  if (action === 'view') {
+    title = '查看'
+  } else if (action === 'update') {
+    title = '修改'
+  }
+  return title
+}
+
+// export const getTargetUrl = () => {
+//   return getConfigInfosec(getEnv())
+// }
+
+export const platformEnum = {
+  CTRIP: { text: '携程' },
+  QUNAR: { text: '去哪儿' },
+}
+
+export const dataTypeEnum = {
+  STRING: { text: '字符串' },
+  DOUBLE: { text: '浮点数' },
+  LONG: { text: '整数' },
+  BOOLEAN: { text: '布尔' },
+  FIX: { text: '固定值' },
+}
+/**
+ * 字典值映射获取
+ * @param {array} list 源数据
+ * @param {any} val 值
+ * @param {code} key 值对应的对象键名 比如 'value'
+ * @param {code} newKey 转换对象键名 'title'
+ */
+export const codeToVal = (list = [], val, key, newKey) => {
+  let newVal = ''
+  const loopFun = (list, val, key, newKey) => {
+    for (let item of list) {
+      if (item[key] === val) {
+        newVal = item[newKey]
+        return []
+      }
+      if (item?.children?.length > 0) {
+        let value = loopFun(item?.children, val, key, newKey)
+        if (value) {
+          // return value.concat(item[newKey])
+          value?.unshift(item[newKey])
+          return value
+        }
+      }
+    }
+  }
+  let newValFather = loopFun(list, val, key, newKey)
+  return [newVal, newValFather]
+}
+
+export const ruleTypeEnum = {
+  attribute: { text: '属性', link: '/cp-manager/attribute' },
+  scene: { text: '场景', link: '/cp-manager/cp-info' },
+  feature: { text: '特征', link: '/feature-manage/feature' },
+  view: { text: '视图', link: '/feature-manage/data-view' },
+  function: { text: '函数', link: '/feature-manage/func' },
+  fastRule: { text: '快速规则', link: '/strategy-manage/rule-speed' },
+  deepRule: { text: '深度规则', link: '/strategy-manage/rule-depth' },
+  ruleSet: { text: '规则集', link: '/strategy-manage/rule-depths' },
+  decisionFlow: { text: '决策流', link: '/strategy-manage/decision-flow' },
+  expression: { text: '表达式', link: '' },
+  custom_decision: { text: '自定义决策结果', link: '/strategy-manage/custom-decision' },
+  template: { text: '模板', link: '' },
+  counter_flow_data: { text: 'counter流量配置', link: '/counter' },
+  masterDecisionFlow: { text: '决策主流', link: '/flow/deciFlow' },
+  flowSelector: { text: '决策流选择器', link: '/flow/selector' },
+  identificationTree: { text: '识别树', link: '/flow/recognition' },
+  decisionIndicator: { text: '决策指标', link: '/flow/indicator/detailsView' },
+  decisionTree: { text: '决策树', link: '/flow/deciTree' },
+  action: { text: '决策动作', link: '' },
+  decision_table: { text: '决策表', link: '/decision-table' },
+  counter: { text: 'counter流量统计', link: '/counter' },
+}
+
+export const getDetailLink = (ruleType, ruleNo = '') => {
+  let link = ruleTypeEnum[ruleType]?.link
+  let noDetailArr = ['attribute']
+  if (noDetailArr.includes(ruleType)) {
+    return link
+  }
+  if (ruleType === 'scene') {
+    return `${link}/details?sceneCode=${ruleNo}&type=view`
+  }
+  return `${link}/detailsView?ruleNo=${ruleNo}`
+}
+
+const filterBy = (item, roles = []) => {
+  if (!item.auth && !item?.children) {
+    return true
+  } else {
+    return [...roles].includes(item.auth)
+  }
+}
+export function filterRoutes(roles, data, predicate = filterBy) {
+  const nodes = cloneDeep(data)
+  // 如果已经没有节点了，结束递归
+  if (!(nodes && nodes.length)) {
+    return
+  }
+  const newChildren = []
+  for (const node of nodes) {
+    if (predicate(node, roles)) {
+      // 如果自己（节点）符合条件，直接加入到新的节点集
+      newChildren.push(node)
+      // 并接着处理其 children,（因为父节点符合，子节点一定要在，所以这一步就不递归了）
+      //   node.children = filterRoutes(node.children, predicate)
+    } else {
+      // 如果自己不符合条件，需要根据子集来判断它是否将其加入新节点集
+      // 根据递归调用 filterRoutes() 的返回值来判断
+      const subs = filterRoutes(roles, node.children, predicate)
+      // 以下两个条件任何一个成立，当前节点都应该加入到新子节点集中
+      // 1. 子孙节点中存在符合条件的，即 subs 数组中有值
+      // 2. 自己本身符合条件
+      if ((subs && subs.length) || predicate(node, roles)) {
+        node.children = subs
+        newChildren.push(node)
+      }
+    }
+  }
+  return newChildren
+}
+export function filterMenuRoutes(roles, data, predicate = filterBy) {
+  const nodes = cloneDeep(data)
+  // 如果已经没有节点了，结束递归
+  if (!(nodes && nodes.length)) {
+    return
+  }
+  const newChildren = []
+  for (const node of nodes) {
+    if (predicate(node, roles)) {
+      // 如果自己（节点）符合条件，直接加入到新的节点集
+      newChildren.push(node)
+      // 并接着处理其 children,（因为父节点符合，子节点一定要在，所以这一步就不递归了）
+      //   node.children = filterRoutes(node.children, predicate)
+    } else {
+      // 如果自己不符合条件，需要根据子集来判断它是否将其加入新节点集
+      // 根据递归调用 filterRoutes() 的返回值来判断
+      const subs = filterMenuRoutes(roles, node.children, predicate)
+      // 以下两个条件任何一个成立，当前节点都应该加入到新子节点集中
+      // 1. 子孙节点中存在符合条件的，即 subs 数组中有值
+      // 2. 自己本身符合条件
+      if ((subs && subs.length) || predicate(node, roles)) {
+        subs.forEach((item) => {
+          if (node.path && node.path[0] !== '/') {
+            item.path = '/' + node.path + '/' + item.path
+          } else {
+            item.path = node.path + '/' + item.path
+          }
+        })
+        node.children = subs
+        newChildren.push(node)
+      }
+    }
+  }
+  return newChildren
+}

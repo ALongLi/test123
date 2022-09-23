@@ -1,0 +1,89 @@
+import cModel from '@ctrip/nfes-offline-model/cModel/index'
+import { getCookie } from '@ctrip/nfes/util'
+import { getFetchUrl } from '@/config'
+import { getEnv, getSSOKey } from '@/util'
+import Loading from "@ctrip/nfes-ui/lib/components/Loading"
+
+const env = getEnv()
+const ssokey = getSSOKey()
+
+export const uploadFileWithUrl = async (url, file) => {
+  const serviceUrl = getFetchUrl(env, url)
+  if (!file || !url) {
+    return
+  }
+  Loading.show({ content: "正在上传", isShowCancel: false, needMask: true })
+  const cModelIns = new cModel()
+  const params = new FormData()
+  params.append('file', file)
+  let token = getCookie(ssokey)
+  let res
+  try {
+      res = await cModelIns.fetch(serviceUrl, {
+      body: params,
+      isForm: true,
+      method: 'POST',
+      headers: {
+        'rsk-sso-token': token,
+        'content-type': 'multipart/form-data',
+      },
+    })
+  } catch (e) {
+    return ''
+  } finally {
+    Loading.hide()
+  }
+  if (res?.returncode == -100) {
+    location.href = res.redirectUrl
+  }
+  if (res.code === '0') {
+    return res.body
+  }
+}
+
+export const downloadFileWithUrl = async (url, file) => {
+  if (!url) {
+    return
+  }
+  const serviceUrl = getFetchUrl(env, url)
+  var xhr = new XMLHttpRequest()
+  xhr.open('POST', serviceUrl, true)
+  xhr.responseType = 'blob'
+  xhr.withCredentials = true;
+  xhr.setRequestHeader('rsk-sso-token', getCookie(ssokey))
+  xhr.onload = function () {
+    if (this.status === 200) {
+      var blob = this.response
+      downloadFileWithBlob(blob, file.name)
+    }
+  }
+  xhr.send()
+}
+
+ export const downloadFileWithBlob = (blob, filename) => {
+  if (typeof window.navigator.msSaveBlob !== 'undefined') {
+    // hack old IE
+    window.navigator.msSaveBlob(blob, filename)
+  } else {
+    const blobUrL = window.URL.createObjectURL(blob)
+    downloadFileWithBlobUrl(blobUrL, filename)
+  }
+}
+
+export const downloadFileWithBlobUrl = async (blobUrl, filename = 'file') => {
+  if (!blobUrl) {
+    return
+  }
+  const eleLink = document.createElement('a')
+  eleLink.style.display = 'none'
+  eleLink.href = blobUrl
+  // eslint-disable-next-line no-irregular-whitespace
+  eleLink.setAttribute('download', filename) // hack HTML5 download attribute
+
+  if (typeof eleLink.download === 'undefined') {
+    eleLink.setAttribute('target', '_blank')
+  }
+  document.body.appendChild(eleLink)
+  eleLink.click()
+  document.body.removeChild(eleLink)
+}

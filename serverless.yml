@@ -1,0 +1,45 @@
+service:
+  appid: 100035322
+
+provider:
+  # 关闭默认自带的shark模块
+  shark: false
+  # 启用静态插件
+  assets:
+    # 设置静态资源根目录
+    root: dist
+    defer: true
+    # ARES 相关配置
+    ares:
+      # 开启ARES静态资源自动部署
+      autoDeploy: true
+      # 使用ARES内网域名，如站点不需要提供外网访问，建议开启，内网访问更快
+      intranet: false
+
+functions:
+  user:
+    path: 'user/:action'
+    handler: 'functions/user'
+  index:
+    path: '*'
+    handler: 'functions/index'
+
+# 打包配置
+package:
+  # 打包的根目录，默认为src
+  rootDir: .
+  # 在serverless构建脚本执行前执行的命令
+  # 此处可以添加打包静态文件的步骤，用于打包前的自定义操作
+  build: pnpm run build
+  # build: echo 'build'
+  # include用于指定需要包含的文件
+  # 由于默认忽略.gitignore中指定的文件，需要将build目录添加进来
+  include:
+    - dist
+  # excude用于排除最终产物中不需要的文件，如源码等
+  exclude:
+    - src
+    - public
+    - tars_config
+    - typings
+    - vite.config.ts

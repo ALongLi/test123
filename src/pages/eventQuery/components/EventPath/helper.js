@@ -1,0 +1,153 @@
+/**
+ * @description 查找包含自身节点的父代节点
+ * @param tree 需要查找的树数据
+ * @param curKey 当前节点key
+ * @param keyField 自定义 key 字段
+ * @param node 找到的node 可以不传
+ */
+export function findTreeNode(tree, curKey, keyField, node = null) {
+  tree.forEach((item) => {
+    if (item[keyField] === curKey) {
+      node = item
+    }
+    if (item.children && item.children.length) {
+      const findChildren = findTreeNode(item.children, curKey, keyField, node)
+      if (findChildren) {
+        node = findChildren
+      }
+    }
+  })
+  return node
+}
+let typeEnum = {
+  SELECT: '选择器',
+  DF: '决策流',
+  DT: '决策树',
+  RS: '识别树',
+  RL: '规则集',
+  DR: '深度规则',
+}
+
+/**
+ *
+ * @param { Array | Object } data 数据源
+ * @param { Array } result 输出结果
+ */
+
+export const generateTree = (data, result = [],routeList=[]) => {
+  if (Array.isArray(data)) {
+    data.forEach(({ name, riskResult, conditionResult }) => {
+      result.push({
+        title: `深度规则（${name}）`,
+        type: '深度规则',
+        key: name,
+        typeCode: 'DR',
+        hilightNodes: Object.keys(conditionResult.conditionResults),
+        riskResult,
+      })
+    })
+  } else {
+    for (const key in data) {
+      if (Object.hasOwnProperty.call(data, key)) {
+        const element = data[key]
+        if (
+          key.startsWith('RO_') ||
+          key.startsWith('START') ||
+          key.startsWith('AS_') ||
+          key.startsWith('DI_')
+        ) {
+          if (element.nodeResults ) {
+            generateTree(element.nodeResults,[],routeList)
+          }
+          if (element.flowResults) {
+            generateTree(element.flowResults[0].nodeResults,[],routeList)
+          }
+          if (element.ruleSetResults) {
+            generateTree(element.ruleSetResults[0].ruleResults, [],routeList)
+          }
+          if (key.startsWith('RO_')) {
+            routeList.push(element)
+          }
+        } else {
+          let hilightNodes, id
+          let typeCode = key.split('_')[0]
+
+          if (element.nodeResults) {
+            hilightNodes = Object.keys(element.nodeResults)
+            id = element.flowId
+            typeCode = 'SELECT'
+          }
+          if (element?.flowResults?.[0]?.nodeResults) {
+            hilightNodes = Object.keys(element?.flowResults?.[0]?.nodeResults)
+            id = element.flowResults?.[0]?.flowId
+          }
+          if (element.ruleSetResults) {
+            id = element.ruleSetResults?.[0]?.name
+          }
+
+          const newItem = {
+            title: `${typeEnum[typeCode]}（${id}）`,
+            key: `${id}`,
+            type: typeEnum[typeCode],
+            typeCode,
+            hilightNodes,
+            riskResult: element.riskResult,
+            children: [],
+          }
+          result.push(newItem)
+          if (element.nodeResults && typeCode != 'DT') {
+            generateTree(element.nodeResults, newItem.children,routeList)
+          }
+          if (element.flowResults && typeCode != 'DT') {
+            element.flowResults.forEach((flow) => {
+              generateTree(flow.nodeResults, newItem.children,routeList)
+            })
+          }
+          if (element.ruleSetResults && typeCode != 'DT') {
+            // console.log(element.ruleSetResults[0].ruleResults)
+            generateTree(element.ruleSetResults[0].ruleResults, newItem.children,routeList)
+          }
+          if(typeCode == 'DT'){
+            if (element.flowResults ) {
+              element.flowResults.forEach((flow) => {
+                // generateTree(flow.nodeResults, newItem.children,routeList)
+                generateTree(flow.nodeResults, [],routeList)
+              })
+            }
+           
+          }
+        }
+      }
+    }
+  }
+
+  return [result,routeList]
+}
+
+export function findHilightIds(graphData, busiNodes) {
+  const { nodes, edges } = graphData
+  const hilightNodesId = nodes
+    .map(({ id, data }) => {
+      if (data.nodeData.type == 'START') {
+        return id
+      } else {
+        if (busiNodes.includes(data.busiData.name)) {
+          return id
+        }
+      }
+    })
+    .filter(Boolean)
+  const hilightEdgesId = edges
+    .map(({ id, source, target }) => {
+      if (hilightNodesId.includes(source.cell) && hilightNodesId.includes(target.cell)) {
+        return id
+      }
+    })
+    .filter(Boolean)
+
+  return [...hilightNodesId, ...hilightEdgesId]
+}
+
+// selector/detail
+
+// masterDecisionFlow/detail?flowNo=demo_flow_hotel&ruleVersion=

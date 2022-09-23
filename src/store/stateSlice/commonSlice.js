@@ -1,0 +1,169 @@
+import { createSlice } from '@reduxjs/toolkit'
+export const exampleInitialState = {
+  // 用户信息
+  userInfo: {},
+  // 枚举值
+  enumList: {
+    attributeCategorySelect: [], // 属性分类
+    attributeDataTypeSelect: [], //属性类型
+    attributeTypeSelect: [], // 数据来源
+    riskDomainSelect: [], //风险类型（规则组）
+    attributeValueSourceSelect: [], //取值来源
+    eventPointSelect: [], //接入点列表
+    //ruleGroupSelect: [], //规则团队
+  },
+  // 特征
+  featureList: {
+    treeData: [], //特征分类树形数据
+    levelOneList: [], // 特征分类一级
+    levelTwoList: [], // 特征分类二级
+    levelTwoListNew: [], // 特征分类二级
+    featureEnum: [
+      {
+        value: 'STRING',
+        // label: '字符型',
+        label: 'STRING',
+      },
+      {
+        value: 'LONG',
+        // label: '整数型',
+        label: 'LONG',
+      },
+      {
+        value: 'DOUBLE',
+        // label: '浮点型',
+        label: 'DOUBLE',
+      },
+      {
+        value: 'BOOLEAN',
+        // label: '布尔型',
+        label: 'BOOLEAN',
+      },
+    ],
+  },
+  // 规则分类
+  ruleCategoryList: {
+    treeData: [], //规则分类树形数据
+    levelOneList: [], // 规则分类一级
+    levelTwoList: [], // 规则分类二级
+    levelTwoListNew: [], // 规则分类二级
+  },
+  // 决策码
+  decisionCodeList: {
+    treeData: [], //决策码树形数据
+    levelOneList: [], //决策码一级
+    levelTwoList: [], // 决策码二级
+    levelTwoListNew: [], // 决策码二级
+  },
+  // 接入点
+  eventPoint: {
+    map: {},
+    list: [],
+  },
+  // 通用的枚举类，如历史类型、规则类型、血缘节点类型等
+  commonEnum: {
+    nodeTypeSelect: [], // 血缘节点下拉框
+  },
+  //counter流量管理
+  counter: {
+    // counte统计精度
+    counterTimeEnum: [
+      {
+        value: 'SECOND',
+        label: '秒',
+      },
+      {
+        value: 'MINUTE',
+        label: '分钟',
+      },
+      {
+        value: 'HOUR',
+        label: '小时',
+      },
+      {
+        value: 'DAY',
+        label: '天',
+      },
+      {
+        value: 'MONTH',
+        label: '月',
+      },
+    ],
+    // counte统计窗口-时间单位
+    counterTimeEnum2: [
+      {
+        value: 'SECONDS',
+        label: '秒',
+      },
+      {
+        value: 'MINUTES',
+        label: '分钟',
+      },
+      {
+        value: 'HOURS',
+        label: '小时',
+      },
+      {
+        value: 'DAYS',
+        label: '天',
+      },
+      {
+        value: 'MONTH',
+        label: '月',
+      },
+    ],
+    // 统计方式
+    counterTypeEnum: [
+      {
+        value: 'MAX',
+        label: '最大值',
+      },
+      {
+        value: 'MIN',
+        label: '最小值',
+      },
+      {
+        value: 'CNT',
+        label: '次数',
+      },
+      {
+        value: 'DIST_CNT',
+        label: '去重次数',
+      },
+      {
+        value: 'LIST',
+        label: '清单',
+      },
+      {
+        value: 'SUM',
+        label: '求和',
+      },
+    ],
+  },
+}
+export const commonSlice = createSlice({
+  name: 'common',
+  initialState: {
+    ...exampleInitialState,
+  },
+  reducers: {
+    setInfo: (state, action) => {
+      state.userInfo = action.payload
+    },
+    setEnumList: (state, action) => {
+      state.enumList = action.payload
+    },
+    setEventPoint: (state, action) => {
+      state.eventPoint = action.payload
+    },
+    setEnumAndEP: (state, action) => {
+      state.eventPoint = action.payload.eventPoint
+      state.enumList = action.payload.enumList
+    },
+  },
+})
+
+// Action creators are generated for each case reducer function
+export const { setInfo, setEnumList, setEventPoint, setEnumAndEP } = commonSlice.actions
+
+export default commonSlice.reducer
