@@ -1,48 +1,30 @@
-import React, { useState, useEffect } from 'react'
-import {
-  Outlet,
-  Link,
-  useMatch,
-  useLocation,
-  useNavigate,
-  Navigate,
-  matchRoutes,
-} from 'react-router-dom'
+import { setEnumAndEP, setInfo } from '@/store/stateSlice/commonSlice'
+import { FileUnknownOutlined } from '@ant-design/icons'
+import React, { useEffect, useState } from 'react'
 import { useDispatch } from 'react-redux'
-import { setEnumAndEP, setEnumList, setInfo } from '@/store/stateSlice/commonSlice'
+import { matchRoutes, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom'
 
-import iconMap from './iconMap'
-
-import { Layout, Menu, Dropdown, Modal } from 'antd'
+import { CaretDownFilled, ExclamationCircleOutlined, RightCircleTwoTone } from '@ant-design/icons'
+import { Dropdown, Layout, Menu, Modal } from 'antd'
 
 const { SubMenu } = Menu
-import {
-  CaretDownFilled,
-  RightCircleTwoTone,
-  MacCommandOutlined,
-  ExclamationCircleOutlined,
-  QuestionCircleOutlined,
-} from '@ant-design/icons'
-
-import { useSelector } from 'react-redux'
 
 import ScrollBar from '@/components/ScrollBar'
-import { filterMenuRoutes,getEnv } from '@/utils'
-import { getDefaultImg, logOut } from '@/utils/member'
-import {setCookie } from '@ctrip/nfes-util'
 import { routeList } from '@/routers'
-import { getUserInfo } from '@/services/user'
 import { getEventPoint, getViConfigSelectList } from '@/services/common'
-import { mock_UserInfo } from '../../mock/userinfo'
-import './index.less'
+import { getUserInfo } from '@/services/user'
+import { filterMenuRoutes, getEnv } from '@/utils'
+import { getDefaultImg, logOut } from '@/utils/member'
+import { setCookie } from '@ctrip/nfes-util'
 import './index.ctc.css'
+import './index.less'
 const { Header, Sider, Content } = Layout
 
 // const getUserInfo = (time) => {
 //   return new Promise((resolve) => {
 //     setTimeout(() => {
 //       resolve(data.body)
-//     }, time)  
+//     }, time)
 //   })
 // }
 export default function Index() {
@@ -52,9 +34,9 @@ export default function Index() {
   let uselocation = useLocation()
   const navigate = useNavigate()
   const dispatch = useDispatch()
-  const env=getEnv()
+  const env = getEnv()
   // const token = localStorage.getItem('token')
-  // if (!token) {  
+  // if (!token) {
   //   navigate('/login')
   //   return <Navigate to="/login" replace />
   // }
@@ -151,7 +133,7 @@ export default function Index() {
       if (item?.title) {
         if (!item.children) {
           pre.push(
-            <Menu.Item key={item.path} icon={iconMap[item?.icon || 'user']}>
+            <Menu.Item key={item.path} icon={item?.icon || <FileUnknownOutlined />}>
               {/* <Link to={item.path}> */}
               <span>{item.title}</span>
               {/* </Link> */}
@@ -162,7 +144,7 @@ export default function Index() {
           pre.push(
             <SubMenu
               key={item.path}
-              icon={iconMap[item?.icon || 'user']}
+              icon={item?.icon || <FileUnknownOutlined />}
               title={<span>{item.title}</span>}>
               {getMenuNodes(item.children)}
             </SubMenu>
@@ -225,7 +207,7 @@ export default function Index() {
       },
     })
   }
-  const renderRiskDomain=()=>{
+  const renderRiskDomain = () => {
     let riskDomain = []
     userInfo?.authDomainTree?.forEach((item) => {
       //let children=[]
@@ -278,8 +260,6 @@ export default function Index() {
                   <CaretDownFilled className="fs11" />
                 </div>
               )}
-
-            
 
               <div className="fs14 cFFFFFF mr10">{userInfo.userName}</div>
               <img
