@@ -1,5 +1,7 @@
 import axios from 'axios'
 import { message } from 'antd'
+import {getFetchUrl,getNSEFetchUrl} from '@/config/serviceUrl'
+import { getEnv } from '@/utils'
 
 //创建一个axios示例
 // FormData 使用 ,json格式不用引入
@@ -8,13 +10,20 @@ import { message } from 'antd'
 const service = axios.create({
   timeout: 1000 * 60 * 60,
   withCredentials: true,
+  secure: false,
 })
 
 // 设置拦截器
-
 service.interceptors.request.use(
   (config) => {
-    config.headers.Authorization = 'Bearer ' + localStorage.getItem('token')
+    const env=getEnv()
+    if (/\/?configs\//.test(config.url)) {
+      //测试时configs接口暂时先调老的，京东云后面会合并在一起
+      config.url= `${getFetchUrl(env, config.url)}`
+    } else {
+      config.url= `${getNSEFetchUrl(env, config.url)}`
+    }
+    config.headers.Authorization = 'Bearer ' + localStorage.getItem('token')  
     return config
   },
   (err) => Promise.reject(err)

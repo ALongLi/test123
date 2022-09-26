@@ -16,8 +16,8 @@ import { viteMockServe } from 'vite-plugin-mock'
 const reactVendorPackages = ['react', 'react-dom', 'react-router-dom']
 const reduxVendorPackages = ['@reduxjs/toolkit', 'react-redux']
 
-// const target = 'http://nseconfig.backend.fat78.qa.nt.ctripcorp.com/'
-const target = 'http://nseconfig.backend.risk.ctripcorp.com/'
+ const target = 'http://nseconfig.backend.fat78.qa.nt.ctripcorp.com/'
+//const target = 'http://nseconfig.backend.risk.ctripcorp.com/'
 
 // 分包
 function renderChunks(deps: Record<string, string>) {
@@ -73,7 +73,31 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
 
     plugins: [
       // basicSsl(),
-      react(),
+      react({
+        babel: {
+          plugins: [
+            [
+              '@babel/plugin-proposal-decorators',
+              {
+                legacy: true,
+              },
+            ],
+            [
+              '@ctrip/babel-plugin-class-to-css',
+              {
+                rules: [
+                  // 文本
+                  { reg: '^toe($|_.*)', to: 'text-overflow:ellipsis' },
+                  { reg: /^blc([0-9a-fA-F]{3,8})($|_.*)/, to: 'border-left-color:#$1' },
+                ],
+                imgUrl: '//images3.c-ctrip.com/creditcard/xcode-shop/image',
+                units: { '/pages/two12/': 'rem' },
+              },
+            ],
+            ['@babel/plugin-proposal-optional-chaining'], //解析 可选链式语法
+          ],
+        }
+      }),
       // monacoEditorPlugin(),
       viteMockServe({
         // default
@@ -85,17 +109,6 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
         libList: [
           {
             libName: 'antd',
-            // style: (name) => {
-            //   if (/CompWithoutStyleFile/i.test(name)) {
-            //     // This will not import any style file
-            //     return false
-            //   }
-            //   if (name === 'col' || name === 'row') {
-            //     return 'antd/lib/style/index.css'
-            //   }
-            //   return `antd/es/${name}/style/index.css`
-            // },
-
             style: (name) => `antd/es/${name}/style/index`,
           },
         ],
@@ -144,29 +157,29 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
       port: 3005, // 你需要定义的端口号
       // "preinstall": "npx only-allow pnpm",
       // https: true,
-      proxy: {
-        '/user/': {
-          target,
-          changeOrigin: true,
-          secure: false,
-        },
-        '/configs/': {
-          // target: 'http://serverless-test.fat78.qa.nt.ctripcorp.com/',
-          target: `http://configs.background.fat1305.qa.nt.ctripcorp.com`,
-          changeOrigin: true,
-          secure: false,
-        },
-        '/common/': {
-          target,
-          changeOrigin: true,
-          secure: false,
-        },
-        '/eventquery/': {
-          target,
-          changeOrigin: true,
-          secure: false,
-        },
-      },
+      // proxy: {
+      //   '/user/': {
+      //     target,
+      //     changeOrigin: true,
+      //     secure: false,
+      //   },
+      //   '/configs/': {
+      //     // target: 'http://serverless-test.fat78.qa.nt.ctripcorp.com/',
+      //     target: `http://configs.background.fat1305.qa.nt.ctripcorp.com`,
+      //     changeOrigin: true,
+      //     secure: false,
+      //   },
+      //   '/common/': {
+      //     target,
+      //     changeOrigin: true,
+      //     secure: false,
+      //   },
+      //   '/eventquery/': {
+      //     target,
+      //     changeOrigin: true,
+      //     secure: false,
+      //   },
+      // },
     },
     optimizeDeps: {
       include: [

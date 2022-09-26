@@ -16,35 +16,45 @@ import iconMap from './iconMap'
 import { Layout, Menu, Dropdown, Modal } from 'antd'
 
 const { SubMenu } = Menu
-import { DownOutlined } from '@ant-design/icons'
+import {
+  CaretDownFilled,
+  RightCircleTwoTone,
+  MacCommandOutlined,
+  ExclamationCircleOutlined,
+  QuestionCircleOutlined,
+} from '@ant-design/icons'
 
 import { useSelector } from 'react-redux'
 
 import ScrollBar from '@/components/ScrollBar'
-import { filterMenuRoutes } from '@/utils'
-
+import { filterMenuRoutes,getEnv } from '@/utils'
+import { getDefaultImg, logOut } from '@/utils/member'
+import {setCookie } from '@ctrip/nfes-util'
 import { routeList } from '@/routers'
 import { getUserInfo } from '@/services/user'
 import { getEventPoint, getViConfigSelectList } from '@/services/common'
-import {mock_UserInfo} from '../../mock/userinfo'
+import { mock_UserInfo } from '../../mock/userinfo'
+import './index.less'
+import './index.ctc.css'
 const { Header, Sider, Content } = Layout
 
 // const getUserInfo = (time) => {
 //   return new Promise((resolve) => {
 //     setTimeout(() => {
 //       resolve(data.body)
-//     }, time)
+//     }, time)  
 //   })
 // }
 export default function Index() {
   const [collapsed, setCollapsed] = useState(false)
-
+  const [roles, setRoles] = useState([])
+  const [userInfo, setUserInfo] = useState({})
   let uselocation = useLocation()
   const navigate = useNavigate()
   const dispatch = useDispatch()
-
+  const env=getEnv()
   // const token = localStorage.getItem('token')
-  // if (!token) {
+  // if (!token) {  
   //   navigate('/login')
   //   return <Navigate to="/login" replace />
   // }
@@ -68,22 +78,20 @@ export default function Index() {
   // console.log(uselocation)
   console.log('match', match)
 
-  const [roles, setRoles] = useState([])
   const filetRouteList = filterMenuRoutes(roles, routeList)
 
   // 侧边栏菜单，约定只取数组第一项
   const sideMenuList = filetRouteList[0].children
-  // console.log('rolesfiletRouteList', filetRouteList)
-  // console.log('sideMenuList', sideMenuList)
-  // const toggle = () => {
-  //   setCollapsed(!collapsed)
-  // }
+  const toggle = () => {
+    setCollapsed(!collapsed)
+  }
   useEffect(() => {
     ;(async () => {
-      const { body: userInfo } = await getUserInfo()
+      const userData = await getUserInfo()
       //const userInfo=mock_UserInfo
-      setRoles(userInfo.roles)
-      dispatch(setInfo(userInfo))
+      setUserInfo(userData)
+      setRoles(userData.roles)
+      dispatch(setInfo(userData))
       const [{ body: valueEnumData }, cpNo] = await Promise.all([
         getViConfigSelectList(),
         getEventPoint(),
@@ -165,15 +173,6 @@ export default function Index() {
       return pre
     }, [])
   }
-
-  // const onOpenChange = keys => {
-  //   const latestOpenKey = keys.find(key => openKeys.indexOf(key) === -1);
-  //   if (rootSubmenuKeys.indexOf(latestOpenKey) === -1) {
-  //     setOpenKeys(keys);
-  //   } else {
-  //     setOpenKeys(latestOpenKey ? [latestOpenKey] : []);
-  //   }
-  // };
   const menu = (
     <Menu onClick={onClick}>
       {/* <Menu.Item key="0">
@@ -183,29 +182,132 @@ export default function Index() {
         <a href="https://www.aliyun.com">2nd menu item</a>
       </Menu.Item> */}
       <Menu.Divider />
-      <Menu.Item key="logout">退出登录</Menu.Item>
+      <Menu.Item key="logout">
+        <span className="nametest">退出登录</span>
+      </Menu.Item>
     </Menu>
   )
+  const authDomainsChange = async ({ key }) => {
+    const authDomainKey = getAuthDomainKey()
+    const authDomain = key.split('-')
+    const { dispatch, env } = this.props
+    const domainObj = { code: authDomain[0], title: authDomain[1] }
+    Modal.confirm({
+      title: '确认切换风险域吗？',
+      icon: <ExclamationCircleOutlined />,
+      content: '风险域切换后刷新当前页面',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async (close) => {
+        setCookie(
+          authDomainKey,
+          JSON.stringify(domainObj),
+          new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 7),
+          '/',
+          env == 'pro' ? '.ctripcorp.com' : '.qa.nt.ctripcorp.com'
+        )
+        // await dispatch(setAuthDomain(domainObj))
+        // await dispatch(getFeatureTreeData())
+        // await dispatch(getRuleCategory())
+        // await dispatch(getDecisionCode())
+        const matchArr = location.href.match(
+          /flow|feature-manage|detailsView|details|strategy-manage|type=add/g
+        )
+        if (matchArr && matchArr.length == 2) {
+          //  在查看或者编辑页面切换风险域 移除 url 种最后 detailsView 或 details
+          const hrefArr = location.href.split('/')
+          hrefArr.pop()
+          location.href = hrefArr.join('/')
+        } else {
+          location.reload()
+        }
+        close()
+      },
+    })
+  }
+  const renderRiskDomain=()=>{
+    let riskDomain = []
+    userInfo?.authDomainTree?.forEach((item) => {
+      //let children=[]
+      const children = item.children.map((childItem) => {
+        return (
+          <Menu.Item key={`${childItem?.code}-${childItem?.title}`}>
+            <div className="w60">{childItem.title}</div>
+          </Menu.Item>
+        )
+      })
+      riskDomain.push(
+        <Menu.ItemGroup key={item.code} title={item.title}>
+          {children}
+        </Menu.ItemGroup>
+      )
+    })
+    return <Menu onClick={authDomainsChange}>{riskDomain}</Menu>
+  }
   return (
     <>
       {/* <Layout className="h-screen layout"> */}
       <section className=" h-screen layout">
-        <Header className="header h-14">
-          <div className="logo">管理系统test</div>
+        <Header className="header h-14" style={{ height: '54px', background: '#0049B0' }}>
+          <div className="pl20 pr20 df h100b aic">
+            <div className="cFFFFFF mr10 fs20 fwb" style={{ fontStyle: 'italic' }}>
+              NSE
+            </div>
+            <div className="cFFFFFF mr10 fs14 mr20 pt3">新版决策引擎</div>
+            <img
+              className="w20 h14"
+              src="https://images3.c-ctrip.com/creditcard/risk/sidebar-toggle-light.png"
+              onClick={toggle}
+            />
+            <div className="df w48 h30 bgcf36a5a aic jcc cFFF ml20">{env.toUpperCase()}</div>
+            <div className="pa df r50 aic jcc">
+              {userInfo.currentDomain?.title ? (
+                <Dropdown overlay={renderRiskDomain()} placement="bottomRight">
+                  <div className="cFFFFFF mr20 fwb">
+                    <RightCircleTwoTone className="fs16" />
+                    <span className="ml5">切换当前风险域：</span>
+                    <span className="fwb">{`${userInfo.currentDomain?.title}(${userInfo.currentDomain?.code})`}</span>
+                    <CaretDownFilled className="fs11" />
+                  </div>
+                </Dropdown>
+              ) : (
+                <div className="cFFFFFF mr20 fwb">
+                  <RightCircleTwoTone className="fs16" />
+                  <span className="ml5">切换当前风险域：</span>
+                  <span className="fwb">没有风险域权限</span>
+                  <CaretDownFilled className="fs11" />
+                </div>
+              )}
+
+            
+
+              <div className="fs14 cFFFFFF mr10">{userInfo.userName}</div>
+              <img
+                className="w39 h39 br50b mr10"
+                src={userInfo.userImg}
+                onError={(event) => getDefaultImg(event)}
+              />
+              <div className="cFFFFFF df aic" onClick={() => logOut()}>
+                <a className="cFFFFFF a_right mr5">退出</a>
+                <CaretDownFilled className="fs11" />
+              </div>
+            </div>
+          </div>
+          {/* <div className="logo">管理系统test</div> */}
 
           {/* {React.createElement(collapsed ? MenuUnfoldOutlined : MenuFoldOutlined, {
             className: 'trigger',
             onClick: toggle,
           })} */}
-          <div className="center"></div>
+          {/* <div className="center"></div>
           <div className="right-menu float-right mr-6">
             <Dropdown overlay={menu} trigger={['hover']}>
               <a className="ant-dropdown-link" onClick={(e) => e.preventDefault()}>
                 {account}
-                <DownOutlined className="ml-1" />
+                <DownOutlined className="ml-1" />  
               </a>
             </Dropdown>
-          </div>
+          </div> */}
         </Header>
         <Layout className="site-layout-background">
           <Sider
