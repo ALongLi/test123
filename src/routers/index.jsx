@@ -27,6 +27,7 @@ import Loading from '@/components/Loading'
 
 import { filterRoutes } from '@/utils'
 import { memo } from 'react'
+const Index = lazy(() => import('@/pages/index'))
 const NoMatch = lazy(() => import('@/pages/noMatch'))
 const User = lazy(() => import('@/pages/user'))
 const Role = lazy(() => import('@/pages/role'))
@@ -44,7 +45,7 @@ const routeList = [
     children: [
       {
         path: '/',
-        element: <Navigate to="/user" />,
+        element:lazyLoad(<Index />),
       },
       {
         path: 'user',
