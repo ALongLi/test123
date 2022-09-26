@@ -248,7 +248,7 @@ export default function Index() {
     <>
       {/* <Layout className="h-screen layout"> */}
       <section className=" h-screen layout">
-        <Header className="header h-14" style={{ height: '54px', background: '#0049B0' }}>
+        <Header className="header h-14" style={{ height: '54px', background: '#0049B0',position:"fixed" }}>
           <div className="pl20 pr20 df h100b aic">
             <div className="cFFFFFF mr10 fs20 fwb" style={{ fontStyle: 'italic' }}>
               NSE
@@ -293,23 +293,8 @@ export default function Index() {
               </div>
             </div>
           </div>
-          {/* <div className="logo">管理系统test</div> */}
-
-          {/* {React.createElement(collapsed ? MenuUnfoldOutlined : MenuFoldOutlined, {
-            className: 'trigger',
-            onClick: toggle,
-          })} */}
-          {/* <div className="center"></div>
-          <div className="right-menu float-right mr-6">
-            <Dropdown overlay={menu} trigger={['hover']}>
-              <a className="ant-dropdown-link" onClick={(e) => e.preventDefault()}>
-                {account}
-                <DownOutlined className="ml-1" />  
-              </a>
-            </Dropdown>
-          </div> */}
         </Header>
-        <Layout className="site-layout-background">
+        <Layout className="site-layout-background content">
           <Sider
             // trigger={null}
             collapsible
