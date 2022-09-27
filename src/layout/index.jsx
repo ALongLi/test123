@@ -18,6 +18,7 @@ import { getDefaultImg, logOut } from '@/utils/member'
 import { setCookie } from '@ctrip/nfes-util'
 import './index.ctc.css'
 import './index.less'
+import { isCanOption } from '@/components/AuthWrapper'
 const { Header, Sider, Content } = Layout
 
 // const getUserInfo = (time) => {
@@ -42,8 +43,13 @@ export default function Index() {
   // }
   const match = useMatch(uselocation.pathname)
   const [defaultSelectedKeys, setDefaultSelectedKeys] = useState(uselocation.pathname)
-
   const routes = matchRoutes(routeList, uselocation.pathname) // 返回匹配到的路由数组对象，每一个对象都是一个路由对象
+  const lastRoute = routes[routes.length - 1]
+  if (lastRoute.route?.role && roles.length > 0) {
+    if (!isCanOption(roles, lastRoute.route?.role)) {
+      navigate('/403', { replace: true })
+    }
+  }
   // console.log('matchRoutes', routes)
   const pathArr = []
   if (routes !== null) {
@@ -56,7 +62,6 @@ export default function Index() {
   }
   const [defaultOpenKeys, setDefaultOpenKeys] = useState(pathArr)
 
-  const account = localStorage.getItem('account') || '未知用户'
   // console.log(uselocation)
   console.log('match', match)
 
