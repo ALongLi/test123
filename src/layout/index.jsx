@@ -233,7 +233,6 @@ export default function Index() {
   }
   return (
     <>
-      {/* <Layout className="h-screen layout"> */}
       <section className=" h-screen layout">
         <Header
           className="header h-14"
@@ -314,7 +313,6 @@ export default function Index() {
           </Content>
         </Layout>
       </section>
-      {/* </Layout> */}
     </>
   )
 }
