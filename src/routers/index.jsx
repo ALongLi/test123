@@ -19,6 +19,7 @@ import { filterRoutes } from '@/utils'
 import { memo } from 'react'
 const Index = lazy(() => import('@/pages/index'))
 const NoMatch = lazy(() => import('@/pages/noMatch'))
+const NoPerm = lazy(() => import('@/pages/noPerm'))
 const User = lazy(() => import('@/pages/user'))
 const Role = lazy(() => import('@/pages/role'))
 const EventQuery = lazy(() => import('@/pages/eventQuery'))
@@ -55,7 +56,7 @@ const routeList = [
       {
         path: 'role',
         title: '角色管理',
-        // auth: 'perms://role:query',
+        role: 'perms://role:query',
         icon: <UserOutlined />,
         element: lazyLoad(<Role />),
       },
@@ -342,7 +343,11 @@ const routeList = [
           },
         ],
       },
-
+      {
+        path: '403',
+        name: 'w无权限',
+        element: lazyLoad(<NoPerm />),
+      },
       {
         path: '*',
         name: 'No Match',
@@ -362,7 +367,7 @@ function isEqual(prevProps, nextProps) {
 export default memo((props) => {
   let { roles = [] } = props
   const memoRouteList = useMemo(() => filterRoutes(roles, routeList), [roles?.toString()])
-  return useRoutes(memoRouteList)
+  return useRoutes(routeList)
 }, isEqual)
 export { routeList }
 // export default RenderRouter
