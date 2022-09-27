@@ -13,7 +13,6 @@ import {
 } from '@ant-design/icons'
 import React, { lazy, Suspense, useMemo } from 'react'
 import { useRoutes } from 'react-router-dom'
-// import LayoutPage from '@/layout/proLayout'
 
 import { filterRoutes } from '@/utils'
 import { memo } from 'react'

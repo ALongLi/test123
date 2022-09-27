@@ -62,6 +62,7 @@ specifiers:
   react-redux: 8.0.2
   react-router-dom: ^6.3.0
   redux-persist: ^6.0.0
+  sass: ^1.55.0
   tailwindcss: 3.1.8
   tslib: ^2.4.0
   typescript: 4.8.2
@@ -137,10 +138,11 @@ devDependencies:
   postcss: 8.4.16
   postcss-import: 15.0.0_postcss@8.4.16
   postcss-nested: 5.0.6_postcss@8.4.16
+  sass: 1.55.0
   tailwindcss: 3.1.8
   tslib: 2.4.0
   typescript: 4.8.2
-  vite: 3.1.2_less@4.1.3
+  vite: 3.1.2_less@4.1.3+sass@1.55.0
   vite-plugin-imp: 2.3.0_vite@3.1.2
   vite-plugin-mock: 2.9.6_mockjs@1.1.0+vite@3.1.2
 
@@ -3402,7 +3404,7 @@ packages:
       '@babel/plugin-transform-react-jsx-source': 7.18.6_@babel+core@7.18.13
       magic-string: 0.26.3
       react-refresh: 0.14.0
-      vite: 3.1.2_less@4.1.3
+      vite: 3.1.2_less@4.1.3+sass@1.55.0
     transitivePeerDependencies:
       - supports-color
     dev: true
@@ -5314,6 +5316,10 @@ packages:
     resolution: {integrity: sha1-C5Fp5bHSITerp9Q/ioGkld0bYtw=, tarball: immer/download/immer-9.0.15.tgz}
     dev: false
 
+  /immutable/4.1.0:
+    resolution: {integrity: sha1-95V4fw23gBgzB7nrIJH8rB9vr+8=, tarball: immutable/download/immutable-4.1.0.tgz}
+    dev: true
+
   /import-fresh/3.3.0:
     resolution: {integrity: sha1-NxYsJfy566oublPVtNiM4X2eDCs=, tarball: import-fresh/download/import-fresh-3.3.0.tgz}
     engines: {node: '>=6'}
@@ -7158,6 +7164,16 @@ packages:
     dev: true
     optional: true
 
+  /sass/1.55.0:
+    resolution: {integrity: sha1-DE08KTz+j4oujTtmbhzxv/gGXRw=, tarball: sass/download/sass-1.55.0.tgz}
+    engines: {node: '>=12.0.0'}
+    hasBin: true
+    dependencies:
+      chokidar: 3.5.3
+      immutable: 4.1.0
+      source-map-js: 1.0.2
+    dev: true
+
   /sax/1.2.4:
     resolution: {integrity: sha1-KBYjTiN4vdxOU1T6tcqold9xANk=, tarball: sax/download/sax-1.2.4.tgz}
     dev: true
@@ -7612,7 +7628,7 @@ packages:
       chalk: 4.1.2
       param-case: 3.0.4
       pascal-case: 3.1.2
-      vite: 3.1.2_less@4.1.3
+      vite: 3.1.2_less@4.1.3+sass@1.55.0
     transitivePeerDependencies:
       - supports-color
     dev: true
@@ -7634,13 +7650,13 @@ packages:
       fast-glob: 3.2.11
       mockjs: 1.1.0
       path-to-regexp: 6.2.1
-      vite: 3.1.2_less@4.1.3
+      vite: 3.1.2_less@4.1.3+sass@1.55.0
     transitivePeerDependencies:
       - rollup
       - supports-color
     dev: true
 
-  /vite/3.1.2_less@4.1.3:
+  /vite/3.1.2_less@4.1.3+sass@1.55.0:
     resolution: {integrity: sha1-awgPkoSQsaRkZe08u0gV8x8aU3Y=, tarball: vite/download/vite-3.1.2.tgz}
     engines: {node: ^14.18.0 || >=16.0.0}
     hasBin: true
@@ -7664,6 +7680,7 @@ packages:
       postcss: 8.4.16
       resolve: 1.22.1
       rollup: 2.78.1
+      sass: 1.55.0
     optionalDependencies:
       fsevents: 2.3.2
     dev: true
