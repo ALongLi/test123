@@ -18,6 +18,7 @@ import { getDefaultImg, logOut } from '@/utils/member'
 import { setCookie } from '@ctrip/nfes-util'
 import './index.ctc.css'
 import './index.less'
+import { isCanOption } from '@/components/AuthWrapper'
 const { Header, Sider, Content } = Layout
 
 // const getUserInfo = (time) => {
@@ -45,7 +46,7 @@ export default function Index() {
   const routes = matchRoutes(routeList, uselocation.pathname) // 返回匹配到的路由数组对象，每一个对象都是一个路由对象
   const lastRoute = routes[routes.length - 1]
   if (lastRoute.route?.role && roles.length > 0) {
-    if (!roles.includes(lastRoute.route.role)) {
+    if (!isCanOption(roles, lastRoute.route?.role)) {
       navigate('/403', { replace: true })
     }
   }
