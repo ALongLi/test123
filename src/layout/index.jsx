@@ -246,7 +246,6 @@ export default function Index() {
   }
   return (
     <>
-      {/* <Layout className="h-screen layout"> */}
       <section className=" h-screen layout">
         <Header className="header h-14" style={{ height: '54px', background: '#0049B0',position:"fixed" }}>
           <div className="pl20 pr20 df h100b aic">
@@ -327,7 +326,6 @@ export default function Index() {
           </Content>
         </Layout>
       </section>
-      {/* </Layout> */}
     </>
   )
 }

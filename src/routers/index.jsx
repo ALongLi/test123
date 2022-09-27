@@ -13,8 +13,9 @@ const NoMatch = lazy(() => import('@/pages/noMatch'))
 const User = lazy(() => import('@/pages/user'))
 const Role = lazy(() => import('@/pages/role'))
 const EventQuery = lazy(() => import('@/pages/eventQuery'))
+const ToPublish=lazy(() => import('@/pages/publish/toPublish'))
 
-// 实现懒加载的用Suspense包裹 定义函数
+// 实现懒加载的用Suspense包裹 定义函数  
 const lazyLoad = (children) => {
   return <Suspense>{children}</Suspense>
 }
@@ -48,6 +49,13 @@ const routeList = [
         // auth: 'perms:role:query',
         icon: 'team',
         element: lazyLoad(<EventQuery />),
+      },
+      {
+        path: 'publish/toPublish',
+        title: '待发布清单',
+        // auth: 'perms:role:query',
+        icon: 'team',
+        element: lazyLoad(<ToPublish />),
       },
 
       // {
