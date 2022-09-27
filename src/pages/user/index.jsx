@@ -147,7 +147,7 @@ function TableList() {
             page_size: params.pageSize,
           }
           // const { data } = await getPageList(relParams)
-
+          console.log({ relParams })
           await waitTime(700)
           return {
             data: [{ mobile: 123 }, { mobile: 123 }],

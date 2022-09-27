@@ -61,7 +61,6 @@ export default function Index() {
   console.log('match', match)
 
   const filetRouteList = filterMenuRoutes(roles, routeList)
-
   // 侧边栏菜单，约定只取数组第一项
   const sideMenuList = filetRouteList[0].children
   const toggle = () => {
@@ -89,7 +88,7 @@ export default function Index() {
   useEffect(() => {
     console.log('uselocation.pathname', uselocation.pathname)
     const routes = matchRoutes(routeList, uselocation.pathname) // 返回匹配到的路由数组对象，每一个对象都是一个路由对象
-    // console.log('matchRoutes', routes)
+    console.log('matchRoutes', routes)
     const pathArr = []
     if (routes !== null) {
       routes.forEach((item) => {
@@ -133,18 +132,19 @@ export default function Index() {
       if (item?.title) {
         if (!item.children) {
           pre.push(
-            <Menu.Item key={item.path} icon={item?.icon || <FileUnknownOutlined />}>
+            <Menu.Item key={item.path || item.key} icon={item?.icon}>
               {/* <Link to={item.path}> */}
               <span>{item.title}</span>
               {/* </Link> */}
             </Menu.Item>
           )
         } else {
+          console.log('SubMenu', item)
           // 向pre添加<SubMenu>
           pre.push(
             <SubMenu
-              key={item.path}
-              icon={item?.icon || <FileUnknownOutlined />}
+              key={item.path || item.key}
+              icon={item?.icon}
               title={<span>{item.title}</span>}>
               {getMenuNodes(item.children)}
             </SubMenu>
@@ -230,7 +230,9 @@ export default function Index() {
     <>
       {/* <Layout className="h-screen layout"> */}
       <section className=" h-screen layout">
-        <Header className="header h-14" style={{ height: '54px', background: '#0049B0',position:"fixed" }}>
+        <Header
+          className="header h-14"
+          style={{ height: '54px', background: '#0049B0', position: 'fixed' }}>
           <div className="pl20 pr20 df h100b aic">
             <div className="cFFFFFF mr10 fs20 fwb" style={{ fontStyle: 'italic' }}>
               NSE
