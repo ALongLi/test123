@@ -22,7 +22,14 @@ const NoMatch = lazy(() => import('@/pages/noMatch'))
 const User = lazy(() => import('@/pages/user'))
 const Role = lazy(() => import('@/pages/role'))
 const EventQuery = lazy(() => import('@/pages/eventQuery'))
-const ToPublish=lazy(() => import('@/pages/publish/toPublish'))
+let ToPublish=null
+try
+{
+  ToPublish=lazy(() => import('@/pages/publish/toPublish'))
+} catch (e) {
+  console.log(e)
+}
+
 
 // 实现懒加载的用Suspense包裹 定义函数  
 const lazyLoad = (children) => {

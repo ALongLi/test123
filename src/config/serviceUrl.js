@@ -1,5 +1,5 @@
 //获取接口请求地址
-export const getFetchUrl = (env, url) => {
+const getOldPortUrl = (env, url) => {
   let fatEnv = ''
   try {
     const href = window.location.href
@@ -23,7 +23,7 @@ export const getFetchUrl = (env, url) => {
 }
 
 //获取新版决策引擎的接口地址
-export const getNSEFetchUrl = (env, url) => {
+const getNseUrl = (env, url) => {
   let fatEnv = 'fat78'
   const href = window.location.href
   //const href='window'
@@ -42,3 +42,32 @@ export const getNSEFetchUrl = (env, url) => {
   }
   return `${domain[env]}/${url}`
 }
+
+export const getConfigInfosec = (env) => {
+  let site = {
+    dev: `http://configs.infosec.fat254.qa.nt.ctripcorp.com`,
+    fat: `http://configs.infosec.fat254.qa.nt.ctripcorp.com`,
+    // fat: `http://configs.infosec.${fatEnv || 'fat254'}.qa.nt.ctripcorp.com`,
+    uat: `http://configs.infosec.fat1305.qa.nt.ctripcorp.com`,
+    pro: 'http://configs.infosec.ctripcorp.com',
+  }
+  return `${site[env]}`
+}
+
+
+export const getFetchUrl = (env, url)=>{
+  const oldUrlList = [/common\/getEventPoints/]
+  let isCheck=false
+  oldUrlList.forEach((item) => {
+    if (item.test(url)) {
+      isCheck=true
+    }
+  })
+  if (isCheck) {
+    return getOldPortUrl(env,url)
+  } else {
+    return  getNseUrl(env,url)
+  }
+
+}
+ 

@@ -1,8 +1,8 @@
 /*
  发布单相关的工具方法
 */
-import { getConfigInfosec } from '@/config'
-import { getEnv } from '@/util'
+import { getConfigInfosec } from '@/config/serviceUrl'
+import { getEnv } from '@/utils'
 //发布单状态变更时，需要传入事件ID，朝君说她用有
 export const getReleaseOrderEvent = (status) => {
   let publishEvent = ''
