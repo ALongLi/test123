@@ -89,7 +89,7 @@
   }
 
   .side {
-    height: calc(100vh - 48px);
+    height: calc(100vh - 55px);
     @apply bg-white;
     .ant-layout-sider-trigger {
       @apply bg-white border-gray-200	 border-t;
@@ -99,7 +99,7 @@
     }
   }
   .ant-layout-content {
-    height: calc(100vh - 48px);
+    height: calc(100vh - 55px);
     @apply overflow-auto;
   }
 }
