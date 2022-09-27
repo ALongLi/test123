@@ -1,6 +1,6 @@
 import axios from 'axios'
 import { message } from 'antd'
-import {getFetchUrl} from '@/config/serviceUrl'
+import { getFetchUrl } from '@/config/serviceUrl'
 import { getEnv } from '@/utils'
 
 //创建一个axios示例
@@ -16,9 +16,14 @@ const service = axios.create({
 // 设置拦截器
 service.interceptors.request.use(
   (config) => {
-    const env=getEnv()
-    config.url=`${getFetchUrl(env, config.url)}`
-    config.headers.Authorization = 'Bearer ' + localStorage.getItem('token')  
+    const { method } = config
+    if (method === 'POST') {
+      config.data = config.data || config.param
+    }
+    const env = getEnv()
+    debugger
+    config.url = `${getFetchUrl(env, config.url)}`
+    config.headers.Authorization = 'Bearer ' + localStorage.getItem('token')
     return config
   },
   (err) => Promise.reject(err)
@@ -71,6 +76,27 @@ export const get = (opts) => {
 }
 
 export const post = (opts) => {
+  const defaultOptions = {
+    method: 'POST',
+    url: '',
+    data: {},
+    params: {},
+  }
+  const options = Object.assign({}, defaultOptions, opts)
+  return service(options)
+}
+export const requestNSE = (opts) => {
+  const defaultOptions = {
+    method: 'POST',
+    url: '',
+    data: {},
+    params: {},
+  }
+  const options = Object.assign({}, defaultOptions, opts)
+  return service(options)
+}
+
+export const requestNSEBlob = (opts) => {
   const defaultOptions = {
     method: 'POST',
     url: '',

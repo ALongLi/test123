@@ -22,16 +22,15 @@ const NoPerm = lazy(() => import('@/pages/noPerm'))
 const User = lazy(() => import('@/pages/user'))
 const Role = lazy(() => import('@/pages/role'))
 const EventQuery = lazy(() => import('@/pages/eventQuery'))
-let ToPublish=null
-try
-{
-  ToPublish=lazy(() => import('@/pages/publish/toPublish'))
+const Func = lazy(() => import('@/pages/func'))
+let ToPublish = null
+try {
+  ToPublish = lazy(() => import('@/pages/publish/toPublish'))
 } catch (e) {
   console.log(e)
 }
 
-
-// 实现懒加载的用Suspense包裹 定义函数  
+// 实现懒加载的用Suspense包裹 定义函数
 const lazyLoad = (children) => {
   return <Suspense>{children}</Suspense>
 }
@@ -112,7 +111,7 @@ const routeList = [
           {
             path: 'func',
             title: '函数管理',
-            element: lazyLoad(<EventQuery />),
+            element: lazyLoad(<Func />),
             role: ['nse_feature_function:view'],
           },
           {

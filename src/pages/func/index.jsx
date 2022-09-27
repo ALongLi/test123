@@ -1,23 +1,24 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
-import { querystring } from '@ctrip/nfes/util'
 import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, message, Modal, Space } from 'antd'
+import useUrlState from '@/hooks/useUrlState'
 import { batchAddRelease } from '@/services/feature-manage'
 import { getFuncList, deleteFeatureFunction, enableFeatureFunction } from '@/services/func'
 import CommonStatus from '@/components/CommonStatus'
 import CommonShoping from '@/components/CommonShoping'
-// import Apply from '../FeatureManage/Feature/Modal/Apply'
-// import { isCanOption } from '@/utils/member'
+import Apply from '@/components/Apply'
 import LinkButton from '@/components/LinkButton'
-import useUrlState from '@/hooks/useUrlState'
 
-import { getCookie } from '@ctrip/nfes/util'
+import { getCookie } from '@ctrip/nfes-util'
 import { getAuthDomainKey } from '@/utils'
 import { runtimeStatus } from '@/utils/enum'
 import { isCanOption } from '@/components/AuthWrapper'
+import { useSelector } from 'react-redux'
 export default function Index(props) {
-  const { goto, roles } = props
+  const { goto } = props
+
+  const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
   const actionRef = useRef()
   const formRef = useRef()
   const [urlState, setUrlState] = useUrlState({})
@@ -248,7 +249,6 @@ export default function Index(props) {
     setBatchType('offline')
     setBatchVisible(true)
   }, [])
-
   return (
     <>
       <ProTable
@@ -365,12 +365,12 @@ export default function Index(props) {
           reload: false,
         }}></ProTable>
       {/* 批量申请上线/下线 */}
-      {/* <Apply
+      <Apply
         batchVisible={batchVisible}
         batchType={batchType}
         setBatchVisible={setBatchVisible}
         handleBatchONOFF={handleBatchONOFF}
-      /> */}
+      />
     </>
   )
 }
