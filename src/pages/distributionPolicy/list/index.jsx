@@ -5,19 +5,14 @@
  * @LastEditors:Zhenwang Yang
  * @Description: 数据分发策略
  */
-import React, { useState, useRef, useEffect } from 'react'
+import React, { useState, useRef } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Space, Table, Modal } from 'antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
-import { Select } from 'antd'
 import useUrlState from '@ahooksjs/use-url-state'
-import { deleteById } from '@/services'
-const { Option } = Select
+import { deleteById, query } from '@/services/distributionPolicy'
+import { useLocation, useNavigate } from 'react-router-dom'
 
-const children = []
-for (let i = 10; i < 36; i++) {
-  children.push(<Option key={i.toString(36) + i}>{i.toString(36) + i}</Option>)
-}
 const open_status = []
 const close_status = []
 const TableList = () => {
@@ -25,7 +20,8 @@ const TableList = () => {
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [state, setState] = useUrlState({})
-
+  const navigate = useNavigate()
+  let uselocation = useLocation()
   const initColumns = [
     {
       title: '接入点',
@@ -118,7 +114,7 @@ const TableList = () => {
    * 编辑
    */
   const onEdit = async (record) => {
-    console.log(record)
+    navigate(`distributionPolicy/details`)
   }
 
   return (
@@ -199,18 +195,10 @@ const TableList = () => {
           //   message.error(msg)
           // }
           // tempData = body?.dtoList
-          function randomString(e) {
-            e = e || 32
-            var t = 'ABCDEFGHJKMNPQRSTWXYZabcdefhijkmnprstwxyz2345678',
-              a = t.length,
-              n = ''
-            for (let i = 0; i < e; i++) n += t.charAt(Math.floor(Math.random() * a))
-            return n
-          }
           // alert(randomString(6));
           setState(params)
           return {
-            data: body?.dtoList || [{ remark: randomString(10086) }],
+            data: body?.dtoList || [],
             success: true,
             total: body?.total || 0,
           }
@@ -232,7 +220,7 @@ const TableList = () => {
             </Button>,
           ],
         }}
-        scroll={{ x: 1500 }}
+        // scroll={{ x: 1500 }}
         manualRequest={false}
         toolBarRender={false}
       />

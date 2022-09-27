@@ -3,7 +3,7 @@
  */
 import { get, post } from './request'
 //  获取表格列表
-export function getPageList(data) {
+export function query(data) {
   return post({
     url: 'eventquery/getList',
     data,
