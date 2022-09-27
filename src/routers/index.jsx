@@ -10,6 +10,7 @@ import {
   ToolOutlined,
   UserOutlined,
   WarningOutlined,
+  DotChartOutlined,
 } from '@ant-design/icons'
 import React, { lazy, Suspense, useMemo } from 'react'
 import { useRoutes } from 'react-router-dom'
@@ -22,10 +23,12 @@ const NoPerm = lazy(() => import('@/pages/noPerm'))
 const User = lazy(() => import('@/pages/user'))
 const Role = lazy(() => import('@/pages/role'))
 const EventQuery = lazy(() => import('@/pages/eventQuery'))
+const DistributionPolicyList = lazy(() => import('@/pages/distributionPolicy/list'))
+const DistributionPolicyDetails = lazy(() => import('@/pages/distributionPolicy/details'))
 const Func = lazy(() => import('@/pages/func'))
 let ToPublish = null
 try {
-  ToPublish = lazy(() => import('@/pages/publish/toPublish'))
+  // ToPublish = lazy(() => import('@/pages/publish/toPublish'))
 } catch (e) {
   console.log(e)
 }
@@ -291,7 +294,7 @@ const routeList = [
         icon: <WarningOutlined />,
         title: '监控中心',
         path: 'monitor-center',
-        role: [],
+        // role: '',
         children: [
           {
             path: 'scenes',
@@ -346,6 +349,26 @@ const routeList = [
             role: ['system_tools_d:view'],
             element: <>属性字典</>,
           },
+        ],
+      },
+      {
+        icon: <DotChartOutlined />,
+        title: '数据分发策略',
+        path: 'distributionPolicy',
+        // role: [],
+        children: [
+          {
+            path: 'list',
+            title: '数据分发策略',
+            // role: [],
+            element: lazyLoad(<DistributionPolicyList />),
+          },
+          // {
+          //   path: 'details',
+          //   title: '数据分发策略详情',
+          //   role: [],
+          //   element: lazyLoad(<DistributionPolicyDetails />),
+          // },
         ],
       },
       {
