@@ -115,6 +115,13 @@ const routeList = [
             role: ['nse_feature_function:view'],
           },
           {
+            path: 'func/detailsView',
+            title: '函数详情',
+            element: <>函数详情</>,
+            hidden: true,
+            role: ['nse_feature_function:view'],
+          },
+          {
             path: 'data-view',
             title: '数据视图',
             element: lazyLoad(<EventQuery />),

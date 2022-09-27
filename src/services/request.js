@@ -17,11 +17,13 @@ const service = axios.create({
 service.interceptors.request.use(
   (config) => {
     const { method } = config
-    if (method === 'POST') {
-      config.data = config.data || config.param
+    if (method === 'post') {
+      // 兼容老写法
+      config.data = Object.assign(config.data, config.param)
+    } else if (method === 'get') {
+      config.data = Object.assign(config.params, config.param)
     }
     const env = getEnv()
-    debugger
     config.url = `${getFetchUrl(env, config.url)}`
     config.headers.Authorization = 'Bearer ' + localStorage.getItem('token')
     return config

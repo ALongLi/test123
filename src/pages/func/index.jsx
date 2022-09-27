@@ -95,7 +95,7 @@ export default function Index(props) {
           arr.push(
             <LinkButton
               href={`/feature-manage/func/detailsView?ruleNo=${record.funcName}`}
-              goto={goto}>
+              goto={true}>
               查看
             </LinkButton>
           )
