@@ -1,10 +1,19 @@
 // routers/index.js
-import React, { lazy, Suspense, useMemo } from 'react'
-import { useRoutes, Navigate } from 'react-router-dom'
-
 import LayoutPage from '@/layout'
+import {
+  BranchesOutlined,
+  FunctionOutlined,
+  MacCommandOutlined,
+  MenuOutlined,
+  SendOutlined,
+  TabletOutlined,
+  ToolOutlined,
+  UserOutlined,
+  WarningOutlined,
+} from '@ant-design/icons'
+import React, { lazy, Suspense, useMemo } from 'react'
+import { useRoutes } from 'react-router-dom'
 // import LayoutPage from '@/layout/proLayout'
-import Loading from '@/components/Loading'
 
 import { filterRoutes } from '@/utils'
 import { memo } from 'react'
@@ -27,27 +36,28 @@ const routeList = [
     children: [
       {
         path: '/',
-        element:lazyLoad(<Index />),
+        element: lazyLoad(<Index />),
       },
       {
         path: 'user',
         title: '用户管理',
-        icon: 'user',
+        icon: <UserOutlined />,
         // auth: 'user:query',
         element: lazyLoad(<User />),
       },
       {
         path: 'role',
         title: '角色管理',
-        // auth: 'perms:role:query',
-        icon: 'team',
+        // auth: 'perms://role:query',
+        icon: <UserOutlined />,
         element: lazyLoad(<Role />),
       },
       {
         path: 'event-query',
         title: '事件查询',
-        // auth: 'perms:role:query',
-        icon: 'team',
+        // auth: 'perms://role:query',
+        role: 'risk_event:view',
+        icon: <MacCommandOutlined />,
         element: lazyLoad(<EventQuery />),
       },
       {
@@ -58,113 +68,274 @@ const routeList = [
         element: lazyLoad(<ToPublish />),
       },
 
-      // {
-      //   path: 'statistic',
-      //   title: '统计分析',
-      //   element: lazyLoad(<Statistic />),
-      // },
-      // {
-      //   path: 'components',
-      //   title: '组件',
-      //   children: [
-      //     {
-      //       path: 'table',
-      //       title: '表格',
-      //       element: lazyLoad(<TableList />),
-      //     },
-      //     {
-      //       path: 'table2',
-      //       title: '表格',
-      //       element: lazyLoad(<TableList />),
-      //     },
-      //     {
-      //       path: 'table3',
-      //       title: '表格',
-      //       element: lazyLoad(<TableList />),
-      //     },
-      //     {
-      //       path: 'table4',
-      //       title: '表格',
-      //       element: lazyLoad(<TableList />),
-      //     },
-      //     {
-      //       path: 'table5',
-      //       title: '表格',
-      //       element: lazyLoad(<TableList />),
-      //     },
-      //     {
-      //       path: 'table6',
-      //       title: '表格',
-      //       element: lazyLoad(<TableList />),
-      //     },
-      //     {
-      //       path: 'table7',
-      //       title: '表格',
-      //       element: lazyLoad(<TableList />),
-      //     },
-      //     {
-      //       path: 'table9',
-      //       title: '表格',
-      //       element: lazyLoad(<TableList />),
-      //     },
-      //     {
-      //       path: 'template',
-      //       title: 'template',
-      //       element: lazyLoad(<TemplateList />),
-      //     },
-      //   ],
-      // },
-      // {
-      //   path: 'components2',
-      //   title: '组件2',
-      //   children: [
-      //     {
-      //       path: 'table',
-      //       title: '表格',
-      //       element: lazyLoad(<TableList />),
-      //     },
-      //     {
-      //       path: 'table2',
-      //       title: '表格',
-      //       element: lazyLoad(<TableList />),
-      //     },
-      //     {
-      //       path: 'table3',
-      //       title: '表格',
-      //       element: lazyLoad(<TableList />),
-      //     },
-      //     {
-      //       path: 'table4',
-      //       title: '表格',
-      //       element: lazyLoad(<TableList />),
-      //     },
-      //     {
-      //       path: 'table5',
-      //       title: '表格',
-      //       element: lazyLoad(<TableList />),
-      //     },
-      //     {
-      //       path: 'table6',
-      //       title: '表格',
-      //       element: lazyLoad(<TableList />),
-      //     },
-      //     {
-      //       path: 'table7',
-      //       title: '表格',
-      //       element: lazyLoad(<TableList />),
-      //     },
-      //     {
-      //       path: 'table9',
-      //       title: '表格',
-      //       element: lazyLoad(<TableList />),
-      //     },
-      //     {
-      //       path: 'template',
-      //       title: 'template',
-      //       element: lazyLoad(<TemplateList />),
-      //     },
-      //   ],
-      // },
+      {
+        icon: <MenuOutlined />,
+        title: '场景契约管理',
+        path: 'cp-manager',
+        role: ['scene_contract:view', 'attribute_dict:view'],
+        children: [
+          {
+            key: 'cp-info',
+            path: 'cp-info',
+            title: '场景契约',
+            role: ['scene_contract:view'],
+            element: <>场景契约</>,
+          },
+          {
+            key: 'attribute',
+            path: 'attribute',
+            title: '属性字典',
+            role: ['attribute_dict:view'],
+            element: <>属性字典</>,
+          },
+        ],
+      },
+      {
+        icon: <FunctionOutlined />,
+        title: '特征平台',
+        path: 'feature-manage',
+        //role: ['nse_feature:view', 'nse_feature_function:view', 'nse_data_view:view'],
+        children: [
+          {
+            path: 'feature',
+            title: '特征管理',
+            element: lazyLoad(<EventQuery />),
+            role: ['nse_feature:view'],
+          },
+          {
+            path: 'func',
+            title: '函数管理',
+            element: lazyLoad(<EventQuery />),
+            role: ['nse_feature_function:view'],
+          },
+          {
+            path: 'data-view',
+            title: '数据视图',
+            element: lazyLoad(<EventQuery />),
+            role: ['nse_data_view:view'],
+          },
+          {
+            path: 'blood-line/list',
+            title: '血缘关系',
+            element: lazyLoad(<EventQuery />),
+            role: [],
+          },
+          {
+            path: 'feature-classify',
+            title: '特征分类管理',
+            element: lazyLoad(<EventQuery />),
+            role: ['nse_feature:view'],
+          },
+        ],
+      },
+
+      {
+        icon: <BranchesOutlined />,
+        path: 'strategy',
+        title: '策略平台',
+        role: [
+          'nse_fast_rule:view',
+          'nse_deep_rule:view',
+          'nse_deep_rule_set:view',
+          'custom_decision:view',
+          'decision_code:view',
+          'rule_category:view',
+          'nse_flow_selector:view',
+          'nse_master_flow:view',
+          'nse_decision_tree:view',
+          'nse_identification_tree:view',
+        ],
+        children: [
+          {
+            path: 'quick-identify',
+            title: '快速识别',
+            role: ['nse_fast_rule:view'],
+            children: [
+              {
+                path: 'quick-rule',
+                title: '快速规则',
+                role: ['nse_fast_rule:view'],
+                element: <>属性字典</>,
+              },
+            ],
+          },
+          {
+            path: 'deep-identify',
+            title: '深度识别',
+            role: [
+              'nse_deep_rule:view',
+              'nse_deep_rule_set:view',
+              'nse_flow_selector:view',
+              'nse_master_flow:view',
+              'nse_decision_tree:view',
+              'nse_identification_tree:view',
+            ],
+            children: [
+              {
+                key: 'flow/selector',
+                path: 'flow/selector',
+                title: '选择器',
+                role: ['nse_flow_selector:view'],
+                element: <>属性字典</>,
+              },
+              {
+                path: 'flow/deciFlow',
+                title: '主决策流',
+                role: ['nse_master_flow:view'],
+                element: <>属性字典</>,
+              },
+              {
+                path: 'flow/recognition',
+                title: '识别子流',
+                role: ['nse_identification_tree:view'],
+                element: <>属性字典</>,
+              },
+              {
+                path: 'strategy-manage/rule-depths',
+                title: '深度规则集',
+                role: ['nse_deep_rule_set:view'],
+                element: <>属性字典</>,
+              },
+              {
+                path: 'strategy-manage/rule-depth',
+                title: '深度规则',
+                role: ['nse_deep_rule:view'],
+                element: <>属性字典</>,
+              },
+              {
+                path: 'flow/deciTree',
+                title: '决策子流',
+                role: ['nse_decision_tree:view'],
+                element: <>属性字典</>,
+              },
+            ],
+          },
+          {
+            path: 'custom-decision',
+            title: '自定义决策',
+            role: ['custom_decision:view'],
+            children: [
+              {
+                path: 'result',
+                title: '自定义决策结果',
+                role: ['custom_decision:view'],
+                element: <>属性字典</>,
+              },
+            ],
+          },
+          {
+            path: 'config',
+            title: '公共配置',
+            role: ['decision_code:view', 'nse_feature:view', 'nse_rule_action:view'],
+            children: [
+              {
+                path: 'decision-code',
+                title: '决策码管理',
+                role: ['decision_code:view'],
+                element: <>属性字典</>,
+              },
+              {
+                path: 'rule-classify',
+                title: '规则分类管理',
+                role: ['rule_category:view'],
+                element: <>属性字典</>,
+              },
+              {
+                path: 'action',
+                title: 'Action管理',
+                role: ['nse_rule_action:view'],
+                element: <>属性字典</>,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        icon: <SendOutlined />,
+        title: '发布管理',
+        path: 'publish',
+        role: ['rule_basic:view', 'rule_biz:view'],
+        children: [
+          {
+            path: 'toPublish',
+            title: '待发布清单',
+          },
+          {
+            path: 'list',
+            title: '发布单',
+          },
+          {
+            path: 'approve',
+            title: '待审核',
+          },
+          {
+            path: 'history',
+            title: '发布历史',
+          },
+        ],
+      },
+      {
+        icon: <WarningOutlined />,
+        title: '监控中心',
+        path: 'monitor-center',
+        role: [],
+        children: [
+          {
+            path: 'scenes',
+            title: '场景监控',
+            role: [],
+            element: <>属性字典</>,
+          },
+        ],
+      },
+      {
+        icon: <TabletOutlined />,
+        title: '在线数据产品',
+        path: '',
+        role: ['counter_data_flow:view', 'nse_decision_table:view'],
+        children: [
+          {
+            path: 'counter',
+            title: 'counter流量统计',
+            role: ['counter_data_flow:view'],
+            element: <>属性字典</>,
+          },
+          {
+            path: 'decision-table',
+            title: '决策表管理',
+            role: ['nse_decision_table:view'],
+            element: <>属性字典</>,
+          },
+        ],
+      },
+
+      {
+        icon: <ToolOutlined />,
+        title: '通用工具',
+        path: 'utils',
+        role: ['system_tools_d:view'],
+        children: [
+          {
+            path: 'strategy-common',
+            title: '规则查询',
+            role: ['system_tools_d:view'],
+            element: <>属性字典</>,
+          },
+          {
+            path: 'scenes-switch',
+            title: '场景切流配置',
+            role: ['scenes_switch_config:view'],
+            element: <>属性字典</>,
+          },
+          {
+            path: 'feature-commontool',
+            title: '特征查询',
+            role: ['system_tools_d:view'],
+            element: <>属性字典</>,
+          },
+        ],
+      },
+
       {
         path: '*',
         name: 'No Match',

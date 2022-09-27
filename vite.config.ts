@@ -1,6 +1,7 @@
 import { ConfigEnv, UserConfigExport, splitVendorChunkPlugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import * as path from 'path'
+import fs from 'fs'
 // import styleImport, { AntdResolve } from 'vite-plugin-style-import'
 import zipPlugin from './plugin/zip'
 
@@ -12,12 +13,28 @@ import vitePluginImp from 'vite-plugin-imp'
 
 // import monacoEditorPlugin from 'vite-plugin-monaco-editor'
 import { viteMockServe } from 'vite-plugin-mock'
+import { dependencies } from './package.json'
 
 const reactVendorPackages = ['react', 'react-dom', 'react-router-dom']
 const reduxVendorPackages = ['@reduxjs/toolkit', 'react-redux']
 
- const target = 'http://nseconfig.backend.fat78.qa.nt.ctripcorp.com/'
+const target = 'http://nseconfig.backend.fat78.qa.nt.ctripcorp.com/'
 //const target = 'http://nseconfig.backend.risk.ctripcorp.com/'
+
+// antd es 所有组件依赖项，防止按需加载的时候要继续构建新加载的组件
+const antdDeps = ['antd/es']
+fs.readdirSync('node_modules/antd/es').forEach((dirname) => {
+  try {
+    fs.accessSync(`node_modules/antd/es/${dirname}/style/index.less`)
+    antdDeps.push(`antd/es/${dirname}/index`)
+    antdDeps.push(`antd/es/${dirname}/style/index`)
+    antdDeps.push(`antd/es/${dirname}/style/index.less`)
+    // console.log('File does exist')
+  } catch (err) {
+    antdDeps.push(`antd/es/${dirname}/style/index`)
+    // console.error('File does not exist')
+  }
+})
 
 // 分包
 function renderChunks(deps: Record<string, string>) {
@@ -33,9 +50,6 @@ function renderChunks(deps: Record<string, string>) {
 export default ({ command }: ConfigEnv): UserConfigExport => {
   return {
     resolve: {
-      // alias: {
-      //   '@': path.resolve(__dirname, './src'),
-      // },
       alias: [
         {
           find: '@',
@@ -56,18 +70,6 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
             'node_modules/core-js-pure/es/json/stringify'
           ),
         },
-        // {
-        //   find: /^@babel\/runtime-corejs3$/,
-        //   replacement: path.resolve(path.resolve(__dirname), 'node_modules/core-js-pure/es'),
-        // },
-        // {
-        //   find: /^@material-ui\/pickers$/,
-        //   replacement: resolve(__dirname, "./node_modules/@material-ui/pickers/esm"),
-        // }
-        // {
-        //   find: '@babel/runtime-corejs3/core-js-stable/json/stringify',
-        //   replacement: 'SOME_PACKAGE_NAME/dist/xxx.es.js',
-        // },
       ],
     },
 
@@ -96,7 +98,7 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
             ],
             ['@babel/plugin-proposal-optional-chaining'], //解析 可选链式语法
           ],
-        }
+        },
       }),
       // monacoEditorPlugin(),
       viteMockServe({
@@ -151,7 +153,7 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
           javascriptEnabled: true,
         },
       },
-      devSourcemap: true,
+      // devSourcemap: true,
     },
     server: {
       port: 3005, // 你需要定义的端口号
@@ -182,16 +184,8 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
       // },
     },
     optimizeDeps: {
-      include: [
-        'react-router-dom',
-        'axios',
-        'react-redux',
-        'react',
-        'react-dom',
-        'redux-persist',
-        'lodash-es',
-        'spark-md5',
-      ],
+      include: [...Object.keys(dependencies), ...antdDeps],
+      // exclude: [exclude],
     },
   }
 }
