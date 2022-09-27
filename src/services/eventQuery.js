@@ -13,7 +13,6 @@ export function getPageList(data) {
     data,
   })
 }
-post
 
 //  获取表格列表
 export function getCPQuery(epNo) {

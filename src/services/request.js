@@ -1,6 +1,6 @@
 import axios from 'axios'
 import { message } from 'antd'
-import {getFetchUrl,getNSEFetchUrl} from '@/config/serviceUrl'
+import { getFetchUrl, getNSEFetchUrl } from '@/config/serviceUrl'
 import { getEnv } from '@/utils'
 
 //创建一个axios示例
@@ -16,14 +16,14 @@ const service = axios.create({
 // 设置拦截器
 service.interceptors.request.use(
   (config) => {
-    const env=getEnv()
+    const env = getEnv()
     if (/\/?configs\//.test(config.url)) {
       //测试时configs接口暂时先调老的，京东云后面会合并在一起
-      config.url= `${getFetchUrl(env, config.url)}`
+      config.url = `${getFetchUrl(env, config.url)}`
     } else {
-      config.url= `${getNSEFetchUrl(env, config.url)}`
+      config.url = `${getNSEFetchUrl(env, config.url)}`
     }
-    config.headers.Authorization = 'Bearer ' + localStorage.getItem('token')  
+    config.headers.Authorization = 'Bearer ' + localStorage.getItem('token')
     return config
   },
   (err) => Promise.reject(err)
