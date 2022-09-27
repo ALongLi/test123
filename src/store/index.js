@@ -1,5 +1,6 @@
 import { configureStore, combineReducers, getDefaultMiddleware } from '@reduxjs/toolkit'
 import commonSlice from './stateSlice/commonSlice'
+import publishSlice from  './stateSlice/publish'
 import {
   persistStore,
   persistReducer,
@@ -20,6 +21,7 @@ const persistConfig = {
 }
 const rootReducer = combineReducers({
   common: commonSlice,
+  publish:publishSlice
 })
 const persistedReducer = persistReducer(persistConfig, rootReducer)
 export default configureStore({

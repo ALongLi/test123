@@ -14,7 +14,6 @@ import {
 } from '@ant-design/icons'
 import React, { lazy, Suspense, useMemo } from 'react'
 import { useRoutes } from 'react-router-dom'
-// import LayoutPage from '@/layout/proLayout'
 
 import { filterRoutes } from '@/utils'
 import { memo } from 'react'
@@ -26,6 +25,14 @@ const Role = lazy(() => import('@/pages/role'))
 const EventQuery = lazy(() => import('@/pages/eventQuery'))
 const DistributionPolicyList = lazy(() => import('@/pages/distributionPolicy/list'))
 const DistributionPolicyDetails = lazy(() => import('@/pages/distributionPolicy/details'))
+const Func = lazy(() => import('@/pages/func'))
+let ToPublish = null
+try {
+  ToPublish = lazy(() => import('@/pages/publish/toPublish'))
+} catch (e) {
+  console.log(e)
+}
+
 // 实现懒加载的用Suspense包裹 定义函数
 const lazyLoad = (children) => {
   return <Suspense>{children}</Suspense>
@@ -61,6 +68,13 @@ const routeList = [
         role: 'risk_event:view',
         icon: <MacCommandOutlined />,
         element: lazyLoad(<EventQuery />),
+      },
+      {
+        path: 'publish/toPublish',
+        title: '待发布清单',
+        // auth: 'perms:role:query',
+        icon: 'team',
+        element: lazyLoad(<ToPublish />),
       },
 
       {
@@ -100,7 +114,7 @@ const routeList = [
           {
             path: 'func',
             title: '函数管理',
-            element: lazyLoad(<EventQuery />),
+            element: lazyLoad(<Func />),
             role: ['nse_feature_function:view'],
           },
           {

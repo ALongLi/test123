@@ -85,5 +85,26 @@ export const post = (opts) => {
   const options = Object.assign({}, defaultOptions, opts)
   return service(options)
 }
+export const requestNSE = (opts) => {
+  const defaultOptions = {
+    method: 'POST',
+    url: '',
+    data: {},
+    params: {},
+  }
+  const options = Object.assign({}, defaultOptions, opts)
+  return service(options)
+}
+
+export const requestNSEBlob = (opts) => {
+  const defaultOptions = {
+    method: 'POST',
+    url: '',
+    data: {},
+    params: {},
+  }
+  const options = Object.assign({}, defaultOptions, opts)
+  return service(options)
+}
 
 export default service

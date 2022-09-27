@@ -1,8 +1,8 @@
 import cModel from '@ctrip/nfes-offline-model/cModel/index'
 import { getCookie } from '@ctrip/nfes/util'
 import { getFetchUrl } from '@/config'
-import { getEnv, getSSOKey } from '@/util'
-import Loading from "@ctrip/nfes-ui/lib/components/Loading"
+import { getEnv, getSSOKey } from '@/utils'
+import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 
 const env = getEnv()
 const ssokey = getSSOKey()
@@ -12,14 +12,14 @@ export const uploadFileWithUrl = async (url, file) => {
   if (!file || !url) {
     return
   }
-  Loading.show({ content: "正在上传", isShowCancel: false, needMask: true })
+  Loading.show({ content: '正在上传', isShowCancel: false, needMask: true })
   const cModelIns = new cModel()
   const params = new FormData()
   params.append('file', file)
   let token = getCookie(ssokey)
   let res
   try {
-      res = await cModelIns.fetch(serviceUrl, {
+    res = await cModelIns.fetch(serviceUrl, {
       body: params,
       isForm: true,
       method: 'POST',
@@ -49,7 +49,7 @@ export const downloadFileWithUrl = async (url, file) => {
   var xhr = new XMLHttpRequest()
   xhr.open('POST', serviceUrl, true)
   xhr.responseType = 'blob'
-  xhr.withCredentials = true;
+  xhr.withCredentials = true
   xhr.setRequestHeader('rsk-sso-token', getCookie(ssokey))
   xhr.onload = function () {
     if (this.status === 200) {
@@ -60,7 +60,7 @@ export const downloadFileWithUrl = async (url, file) => {
   xhr.send()
 }
 
- export const downloadFileWithBlob = (blob, filename) => {
+export const downloadFileWithBlob = (blob, filename) => {
   if (typeof window.navigator.msSaveBlob !== 'undefined') {
     // hack old IE
     window.navigator.msSaveBlob(blob, filename)
