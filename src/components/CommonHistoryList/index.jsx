@@ -12,8 +12,7 @@ const CommonHistoryList = (props) => {
   const actionRef = useRef()
   // const [pagePath, setPagePath] = useState('')
   const ruleVersion = querystring('ruleVersion', location.href)
-  const pagePath = location.pathname.match(/(\S*)\/(details|data-config)/)?.[1] || ''
-  debugger
+  // const pagePath = location.pathname.match(/(\S*)\/(details|data-config)/)?.[1] || ''
   // useEffect(() => {
   //   // 截取url的pathname 拼接新的操作URL
   //   setPagePath(() => {
@@ -67,30 +66,24 @@ const CommonHistoryList = (props) => {
       align: 'left',
       render: (_, record) => {
         let btns = [
-          <Link
-            to={`${pagePath}/detailsView?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}`}
-            key="view">
+          <Link to={`?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}`} key="view">
             查看
           </Link>,
         ]
-        // if (editAuth) {
-        //   btns.push(
-        //     <Link
-        //       href={`${pagePath}/details?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`}
-        //       key="edit">
-        //       编辑
-        //     </Link>
-        //   )
-        // }
-        // if (editAuth && historyType === 'DECISION_TABLE' && record.status !== 'RELEASE') {
-        //   btns.push(
-        //     <Link
-        //       href={`${pagePath}/data-config?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`}
-        //       key="edit">
-        //       编辑数据
-        //     </Link>
-        //   )
-        // }
+        if (editAuth) {
+          btns.push(
+            <Link to={`?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`} key="edit">
+              编辑
+            </Link>
+          )
+        }
+        if (editAuth && historyType === 'DECISION_TABLE' && record.status !== 'RELEASE') {
+          btns.push(
+            <Link to={`?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`} key="edit">
+              编辑数据
+            </Link>
+          )
+        }
         if (editAuth && record.canAddCart) {
           btns.push(
             <CommonShoping
