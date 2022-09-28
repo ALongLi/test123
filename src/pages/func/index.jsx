@@ -16,10 +16,10 @@ import { runtimeStatus } from '@/utils/enum'
 import { isCanOption } from '@/components/AuthWrapper'
 import { useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
+import { withNavigation } from '@/components/BasePage'
 
-export default function Index(props) {
+function Index(props) {
   const { goto } = props
-  const navigate = useNavigate()
   const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
   const actionRef = useRef()
   const formRef = useRef()
@@ -97,7 +97,7 @@ export default function Index(props) {
           arr.push(
             <LinkButton
               href={`/feature-manage/func/detailsView?ruleNo=${record.funcName}`}
-              goto={true}>
+              goto={goto}>
               查看
             </LinkButton>
           )
@@ -109,7 +109,7 @@ export default function Index(props) {
                 <LinkButton
                   key="copy"
                   href={`/feature-manage/func/details?type=copy&ruleNo=${record.funcName}`}
-                  goto={true}>
+                  goto={goto}>
                   复制
                 </LinkButton>,
                 <CommonShoping
@@ -144,7 +144,7 @@ export default function Index(props) {
    * @param {object} record
    */
   const onCopy = async (record) => {
-    navigate(`/feature-manage/func/details?type=copy&ruleNo=${record.funcName}`)
+    goto(`/feature-manage/func/details?type=copy&ruleNo=${record.funcName}`)
   }
 
   /**
@@ -152,7 +152,7 @@ export default function Index(props) {
    * @param {object} record
    */
   const onView = (record) => {
-    navigate(`/feature-manage/func/detailsView?ruleNo=${record.funcName}`)
+    goto(`/feature-manage/func/detailsView?ruleNo=${record.funcName}`)
   }
 
   /**
@@ -297,7 +297,7 @@ export default function Index(props) {
                       type="primary"
                       disabled={!isCanOption(roles, ['nse_feature_function:edit'])}
                       onClick={() => {
-                        navigate(`/feature-manage/func/details?type=add`)
+                        goto(`/feature-manage/func/details?type=add`)
                       }}>
                       新建
                     </Button>,
@@ -376,3 +376,5 @@ export default function Index(props) {
     </>
   )
 }
+
+export default withNavigation(Index)

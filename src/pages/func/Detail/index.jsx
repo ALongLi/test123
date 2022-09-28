@@ -19,6 +19,7 @@ import { useSelector } from 'react-redux'
 import { useAsyncEffect, useSetState } from 'ahooks'
 import { getDetail } from '@/services/feature-manage'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { withNavigation } from '@/components/BasePage'
 
 const FormItem = Form.Item
 const layout = {
@@ -54,11 +55,10 @@ let typeOpt = {
   LONG: '整数',
   BOOLEAN: '布尔',
 }
-export default function Detail(props) {
+function Detail(props) {
   const { goto } = props
   const [form] = Form.useForm()
 
-  const navigate = useNavigate()
   const formRef = useRef()
 
   const [searchParams] = useSearchParams()
@@ -105,7 +105,7 @@ export default function Detail(props) {
     }
     if (res.code === '0') {
       message.success('保存成功')
-      navigate('/feature-manage/func')
+      goto('/feature-manage/func')
     } else {
       notification['error']({
         message: '保存失败!!!',
@@ -304,7 +304,7 @@ export default function Detail(props) {
             </Button>
             <Button
               onClick={() => {
-                navigate('/feature-manage/func')
+                goto('/feature-manage/func')
               }}>
               返回列表页
             </Button>
@@ -342,3 +342,5 @@ export default function Detail(props) {
     </div>
   )
 }
+
+export default withNavigation(Detail)

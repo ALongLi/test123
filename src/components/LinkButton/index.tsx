@@ -8,7 +8,7 @@ type LinkButtonProps = {
   children?: React.ReactNode
   goto?: (href: string) => void
 }
-import { useNavigate } from 'react-router-dom'
+// import { useNavigate } from 'react-router-dom'
 
 const LinkButton: React.FC<LinkButtonProps> = ({
   href = '',
@@ -17,7 +17,7 @@ const LinkButton: React.FC<LinkButtonProps> = ({
   goto,
   children,
 }) => {
-  const navigate = useNavigate()
+  // const navigate = useNavigate()
   return (
     <>
       <a
@@ -32,7 +32,7 @@ const LinkButton: React.FC<LinkButtonProps> = ({
             return onClick()
           }
           if (goto) {
-            navigate(href)
+            goto(href)
           }
         }}>
         {children}

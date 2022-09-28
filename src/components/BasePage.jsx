@@ -3,6 +3,7 @@ import { connect } from 'react-redux'
 import Forbidden from '@/pages/forbidden'
 import qConfigData from '@/config/qconfig'
 import service from '@/services/request'
+import { useNavigate } from 'react-router-dom'
 class MyBasePage extends Component {
   async componentDidMount() {
     // 更新入口参数
@@ -12,7 +13,7 @@ class MyBasePage extends Component {
       const defaultOptions = {
         method: 'POST',
       }
-      const options = Object.assign({}, defaultOptions, params);
+      const options = Object.assign({}, defaultOptions, params)
       const response = await service(options)
       return response
     } catch (error) {
@@ -64,7 +65,7 @@ const MyHocPage = (WrappedComponent) => {
   @connect(mapStateToProps)
   class WrapComponent extends Component {
     componentDidMount() {
-      document.title=WrappedComponent.title || '风控决策引擎'
+      document.title = WrappedComponent.title || '风控决策引擎'
     }
     renderView = () => {
       const { userInfo } = this.props
@@ -77,10 +78,10 @@ const MyHocPage = (WrappedComponent) => {
         return menuRule.includes(item)
       })
       if (rulelist.length > 0) {
-        return <WrappedComponent {...this.props}/>
+        return <WrappedComponent {...this.props} />
       } else {
         //无权限
-        return <Forbidden {...this.props}/>
+        return <Forbidden {...this.props} />
       }
     }
     render() {
@@ -102,3 +103,7 @@ const MyHocPage = (WrappedComponent) => {
 }
 export { MyHocPage }
 export default MyBasePage
+
+export const withNavigation = (Component) => {
+  return (props) => <Component {...props} navigate={useNavigate()} goto={useNavigate()} />
+}
