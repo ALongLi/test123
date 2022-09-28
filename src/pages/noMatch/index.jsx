@@ -10,7 +10,6 @@ export default function NoMatch() {
 
   return (
     <div style={{ margin: 30, textAlign: 'center' }}>
-      testtest
       <Result
         status="404"
         title="404"

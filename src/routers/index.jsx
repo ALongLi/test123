@@ -360,12 +360,13 @@ const routeList = [
             // role: [],
             element: lazyLoad(<DistributionPolicyList />),
           },
-          // {
-          //   path: 'details',
-          //   title: '数据分发策略详情',
-          //   role: [],
-          //   element: lazyLoad(<DistributionPolicyDetails />),
-          // },
+          {
+            path: 'details',
+            title: '数据分发策略详情',
+            // role: [],
+            hidden: true,
+            element: lazyLoad(<DistributionPolicyDetails />),
+          },
         ],
       },
       {
