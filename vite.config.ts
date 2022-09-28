@@ -1,4 +1,4 @@
-import { ConfigEnv, UserConfigExport, splitVendorChunkPlugin } from 'vite'
+import { ConfigEnv, UserConfigExport, splitVendorChunkPlugin, TransformOptions } from 'vite'
 import react from '@vitejs/plugin-react'
 import * as path from 'path'
 import fs from 'fs'
@@ -122,6 +122,7 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
     ],
     esbuild: {
       pure: ['console.log', 'debugger'],
+      loader: 'tsx',
     },
     build: {
       // target: ['es2018'],
