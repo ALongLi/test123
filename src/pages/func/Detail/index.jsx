@@ -9,14 +9,16 @@ import { ModalTest } from '@/components/ScriptTest/index'
 
 import { querystring } from '@ctrip/nfes-util'
 // import SceneLog from '../../Components/SceneLog'
-import { create, edit } from '@/services/func'
+import { create, edit, view } from '@/services/func'
 import { compile } from '@/services/script'
 import styles from './index.module.scss'
 
 import { CodeEditor } from '@/components/CodeEditor'
 import { useSelector } from 'react-redux'
 // import { query } from '@/services/tagManager'
-import { useSetState } from 'ahooks'
+import { useAsyncEffect, useSetState } from 'ahooks'
+import { getDetail } from '@/services/feature-manage'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 
 const FormItem = Form.Item
 const layout = {
@@ -53,13 +55,16 @@ let typeOpt = {
   BOOLEAN: '布尔',
 }
 export default function Detail(props) {
-  const { details, goto, type } = props
+  const { goto } = props
   const [form] = Form.useForm()
 
+  const navigate = useNavigate
   const formRef = useRef()
 
+  const [searchParams] = useSearchParams()
+  const type = searchParams.get('type')
+  const [details, setDetails] = useState({})
   const dataTypeOpt = useSelector(({ common, user }) => {
-    debugger
     return common?.featureList?.featureEnum
   })
 
@@ -70,6 +75,17 @@ export default function Detail(props) {
     scriptType: 'JAVA',
   })
   const [inputParams, setInputParams] = useState([])
+
+  useAsyncEffect(async () => {
+    const ruleNo = searchParams.get('ruleNo')
+    if (ruleNo) {
+      const { body } = await view({
+        ruleNo,
+        ruleVersion: searchParams.get('ruleVersion'),
+      })
+      form.setFieldsValue(body)
+    }
+  }, [])
 
   /**
    * 保存
@@ -89,7 +105,7 @@ export default function Detail(props) {
     }
     if (res.code === '0') {
       message.success('保存成功')
-      goto('feature-manage/func')
+      navigate('/feature-manage/func')
     } else {
       notification['error']({
         message: '保存失败!!!',
@@ -288,7 +304,7 @@ export default function Detail(props) {
             </Button>
             <Button
               onClick={() => {
-                goto('feature-manage/func')
+                navigate('/feature-manage/func')
               }}>
               返回列表页
             </Button>
