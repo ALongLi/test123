@@ -1,1 +1,1 @@
-export { requestNSE, requestNSEBlob, get, post } from '@/services/request'
+export { requestNSE, requestNSEBlob, get, post, getRequest, postRequest } from '@/services/request'

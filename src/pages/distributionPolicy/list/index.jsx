@@ -9,24 +9,31 @@ import React, { useState, useRef } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Space, Table, Modal } from 'antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
-import useUrlState from '@ahooksjs/use-url-state'
+// import useUrlState from '@ahooksjs/use-url-state'
 import { deleteById, query } from '@/services/distributionPolicy'
 import { useLocation, useNavigate } from 'react-router-dom'
-
+import { useSelector } from 'react-redux'
+import { getEnumMap } from '@/utils/common'
 const open_status = []
 const close_status = []
 const TableList = () => {
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const [state, setState] = useUrlState({})
   const navigate = useNavigate()
   let uselocation = useLocation()
+  const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
+  const eventPointSelectEnum = getEnumMap(eventPointSelect)
   const initColumns = [
     {
       title: '接入点',
-      dataIndex: 'name',
       width: 200,
+      dataIndex: 'eventPoint',
+      fieldProps: {
+        showSearch: true,
+        allowClear: false,
+      },
+      valueEnum: eventPointSelectEnum,
     },
     {
       title: '存储的字段',
@@ -114,7 +121,7 @@ const TableList = () => {
    * 编辑
    */
   const onEdit = async (record) => {
-    navigate(`distributionPolicy/details`)
+    navigate(`/details`)
   }
 
   return (
@@ -194,9 +201,6 @@ const TableList = () => {
           // if (code != 0) {
           //   message.error(msg)
           // }
-          // tempData = body?.dtoList
-          // alert(randomString(6));
-          setState(params)
           return {
             data: body?.dtoList || [],
             success: true,
@@ -205,16 +209,14 @@ const TableList = () => {
         }}
         search={{
           defaultCollapsed: false,
-          labelWidth: 120,
+          labelWidth: 80,
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
             <Button
-              key="submit"
+              key="add"
               type="primary"
               onClick={() => {
-                onEdit({
-                  modalType: 'add',
-                })
+                navigate('../details')
               }}>
               新建分发策略
             </Button>,

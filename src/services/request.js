@@ -117,4 +117,22 @@ export const requestNSEBlob = (opts) => {
   return service(options)
 }
 
+export const getRequest = async (url) => {
+  let res = await service({ url, method: 'GET' })
+  if (res.code === '0') {
+    return res.body === undefined || res.body === '' ? true : res.body
+  } else if (res.message) {
+    message(res.message, res.code)
+  }
+}
+
+export const postRequest = async (url, param) => {
+  let res = await service({ url, param })
+  if (res.code === '0') {
+    return res.body === undefined || res.body === '' ? true : res.body
+  } else if (res.message) {
+    message(res.message, res.code)
+  }
+}
+
 export default service

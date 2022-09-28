@@ -63,7 +63,7 @@ export default function Index() {
   const [defaultOpenKeys, setDefaultOpenKeys] = useState(pathArr)
 
   // console.log(uselocation)
-  console.log('match', match)
+  // console.log('match', match)
 
   const filetRouteList = filterMenuRoutes(roles, routeList)
   // 侧边栏菜单，约定只取数组第一项
@@ -91,9 +91,9 @@ export default function Index() {
     })()
   }, [])
   useEffect(() => {
-    console.log('uselocation.pathname', uselocation.pathname)
+    // console.log('uselocation.pathname', uselocation.pathname)
     const routes = matchRoutes(routeList, uselocation.pathname) // 返回匹配到的路由数组对象，每一个对象都是一个路由对象
-    console.log('matchRoutes', routes)
+    // console.log('matchRoutes', routes)
     const pathArr = []
     if (routes !== null) {
       routes.forEach((item) => {
@@ -103,7 +103,7 @@ export default function Index() {
         }
       })
     }
-    console.log('pathArr', pathArr)
+    // console.log('pathArr', pathArr)
     setDefaultOpenKeys(pathArr)
     setDefaultSelectedKeys(uselocation.pathname)
   }, [location.href])
@@ -144,7 +144,7 @@ export default function Index() {
             </Menu.Item>
           )
         } else {
-          console.log('SubMenu', item)
+          // console.log('SubMenu', item)
           // 向pre添加<SubMenu>
           pre.push(
             <SubMenu

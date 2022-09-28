@@ -5,9 +5,9 @@ import { useSelector } from 'react-redux'
 
 const App = () => {
   const userInfo = useSelector(({ common }) => common?.userInfo)
-  useEffect(() => {
-    console.log('userInfo', userInfo)
-  }, [])
+  // useEffect(() => {
+  //   console.log('userInfo', userInfo)
+  // }, [])
   return (
     <BrowserRouter>
       <RenderRouter roles={userInfo?.roles} />

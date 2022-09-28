@@ -167,3 +167,15 @@
     bottom: 4px;
   }
 }
+
+.dynamic-operate-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-evenly;
+  vertical-align: middle;
+  color: #999;
+  font-size: 24px;
+  cursor: pointer;
+  transition: all 0.3s;
+  width: 70px;
+}
