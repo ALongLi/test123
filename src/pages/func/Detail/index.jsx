@@ -58,7 +58,7 @@ export default function Detail(props) {
 
   const formRef = useRef()
 
-  const dataTypeOpt = useSelector((state) => state?.featureList?.featureEnum)
+  // const dataTypeOpt = useSelector((state) => state?.featureList?.featureEnum)
 
   const [scriptInfo, setScriptInfo] = useSetState({
     sceneType: 'Function',
@@ -180,6 +180,7 @@ export default function Detail(props) {
 
   return (
     <div className={styles.fmDetails}>
+      函数新增
       <ProForm
         form={form}
         formRef={formRef}
@@ -215,8 +216,8 @@ export default function Detail(props) {
 
             <Col span={24}>
               <ProFormSelect
-                options={dataTypeOpt}
-                // valueEnum={typeOpt}
+                // options={dataTypeOpt}
+                options={[]}
                 name="returnType"
                 label="函数返回值类型"
                 placeholder="请选择函数返回值类型"
@@ -259,7 +260,6 @@ export default function Detail(props) {
                 wrapperCol={{
                   span: 22,
                 }}>
-                {/* <RiskEditor side={false} onCompile={onCompile} onTest={onTest}></RiskEditor> */}
                 <CodeEditor side={false} onTest={onTest} onCompile={onCompile}></CodeEditor>
               </FormItem>
             </Col>
@@ -292,7 +292,6 @@ export default function Detail(props) {
           </Space>
         </div>
       </ProForm>
-
       {/**
        *
        * 详细说明可以查看 http://nseconfig.backend.fat254.qa.nt.ctripcorp.com/swagger-ui/#/%E8%84%9A%E6%9C%AC%E7%9B%B8%E5%85%B3%E6%8E%A5%E5%8F%A3/parseUsingPOST
@@ -316,7 +315,6 @@ export default function Detail(props) {
        *  }
        *  ]
        */}
-
       <ModalTest
         visible={isModalVisible}
         setVisible={setIsModalVisible}
