@@ -10,10 +10,10 @@ import {
   ToolOutlined,
   UserOutlined,
   WarningOutlined,
+  DotChartOutlined,
 } from '@ant-design/icons'
 import React, { lazy, Suspense, useMemo } from 'react'
 import { useRoutes } from 'react-router-dom'
-// import LayoutPage from '@/layout/proLayout'
 
 import { filterRoutes } from '@/utils'
 import { memo } from 'react'
@@ -23,16 +23,13 @@ const NoPerm = lazy(() => import('@/pages/noPerm'))
 const User = lazy(() => import('@/pages/user'))
 const Role = lazy(() => import('@/pages/role'))
 const EventQuery = lazy(() => import('@/pages/eventQuery'))
-let ToPublish=null
-try
-{
-  ToPublish=lazy(() => import('@/pages/publish/toPublish'))
-} catch (e) {
-  console.log(e)
-}
+const DistributionPolicyList = lazy(() => import('@/pages/distributionPolicy/list'))
+const DistributionPolicyDetails = lazy(() => import('@/pages/distributionPolicy/details'))
+const Func = lazy(() => import('@/pages/func'))
+const ToPublish = lazy(() => import('@/pages/publish/toPublish'))
+const FuncDetails = lazy(() => import('@/pages/func/DetailsView'))
 
-
-// 实现懒加载的用Suspense包裹 定义函数  
+// 实现懒加载的用Suspense包裹 定义函数
 const lazyLoad = (children) => {
   return <Suspense>{children}</Suspense>
 }
@@ -113,7 +110,15 @@ const routeList = [
           {
             path: 'func',
             title: '函数管理',
-            element: lazyLoad(<EventQuery />),
+            element: lazyLoad(<Func />),
+            role: ['nse_feature_function:view'],
+          },
+          {
+            path: 'func/detailsView',
+            title: '函数详情',
+            // element: <>函数详情</>,
+            element: lazyLoad(<FuncDetails />),
+            hidden: true,
             role: ['nse_feature_function:view'],
           },
           {
@@ -286,7 +291,7 @@ const routeList = [
         icon: <WarningOutlined />,
         title: '监控中心',
         path: 'monitor-center',
-        role: [],
+        // role: '',
         children: [
           {
             path: 'scenes',
@@ -344,6 +349,26 @@ const routeList = [
         ],
       },
       {
+        icon: <DotChartOutlined />,
+        title: '数据分发策略',
+        path: 'distributionPolicy',
+        // role: [],
+        children: [
+          {
+            path: 'list',
+            title: '数据分发策略',
+            // role: [],
+            element: lazyLoad(<DistributionPolicyList />),
+          },
+          // {
+          //   path: 'details',
+          //   title: '数据分发策略详情',
+          //   role: [],
+          //   element: lazyLoad(<DistributionPolicyDetails />),
+          // },
+        ],
+      },
+      {
         path: '403',
         name: 'w无权限',
         element: lazyLoad(<NoPerm />),
@@ -365,8 +390,8 @@ function isEqual(prevProps, nextProps) {
   }
 }
 export default memo((props) => {
-  let { roles = [] } = props
-  const memoRouteList = useMemo(() => filterRoutes(roles, routeList), [roles?.toString()])
+  // let { roles = [] } = props
+  // const memoRouteList = useMemo(() => filterRoutes(roles, routeList), [roles?.toString()])
   return useRoutes(routeList)
 }, isEqual)
 export { routeList }

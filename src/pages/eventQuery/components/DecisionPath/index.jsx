@@ -1,9 +1,9 @@
 import React, { useEffect, useRef } from 'react'
-import { Col, Table, Row, Tree, Card, Modal,Tag,Radio } from 'antd'
+import { Col, Table, Row, Tree, Card, Modal, Tag, Radio } from 'antd'
 import { useSelector } from 'react-redux'
 
 import ProDescriptions from '@ant-design/pro-descriptions'
-import FlowChart from 'csr!@/components/FlowChart'
+import FlowChart from '@/components/FlowChart'
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import GraphView from '@/components/Graph2'
@@ -30,7 +30,7 @@ const SELECT = {
     return detail({
       selectorNo: id,
       ruleVersion: '',
-      skipDomain: true,  
+      skipDomain: true,
     })
   },
 }
@@ -48,7 +48,7 @@ const DF = {
     return masterFlowDetail({
       flowNo: id,
       ruleVersion: '',
-      skipDomain: true,  
+      skipDomain: true,
     })
   },
 }
@@ -60,7 +60,7 @@ const IS = {
     return identiDetail({
       treeNo: id,
       ruleVersion: '',
-      skipDomain: true,  
+      skipDomain: true,
     })
   },
 }
@@ -72,7 +72,7 @@ const DT = {
     return deciTreeDetail({
       treeNo: id,
       ruleVersion: '',
-      skipDomain: true,  
+      skipDomain: true,
     })
   },
 }
@@ -84,7 +84,7 @@ const RL = {
     return getDetail({
       ruleSetNo: id,
       ruleVersion: '',
-      skipDomain: true,  
+      skipDomain: true,
     })
   },
 }
@@ -96,7 +96,7 @@ const DR = {
     return getRuleDetail({
       ruleNo: id,
       ruleVersion: '',
-      skipDomain: true,  
+      skipDomain: true,
     })
   },
 }
@@ -109,17 +109,16 @@ const treeNodeType = {
   DR,
 }
 
-
-let propertiesMap,golobalNode
+let propertiesMap, golobalNode
 export default function Index(props) {
-  const { details,properties,decisionFlowIndicators } = props
-  propertiesMap=properties
+  const { details, properties, decisionFlowIndicators } = props
+  propertiesMap = properties
   const [descObj, setDescObj] = useState({})
   const userInfo = useSelector((state) => state?.userInfo)
 
-  const {authDomains,currentDomain} = userInfo
+  const { authDomains, currentDomain } = userInfo
 
-  const authDomainKeys = authDomains.map((item) => item.split('-')[0] )
+  const authDomainKeys = authDomains.map((item) => item.split('-')[0])
   // const authDomainKeys =test.filter((item)=>item!="dcard")
 
   const authDomainMap = authDomains.reduce((pre, next) => {
@@ -127,8 +126,8 @@ export default function Index(props) {
     pre[authItem[0]] = `${authItem[1]}(${authItem[0]})`
     return pre
   }, {})
-  const [domainVal, setDomainVal] = useState( '')
-  const [riskDomainList, setRiskDomainList] = useState( [])
+  const [domainVal, setDomainVal] = useState('')
+  const [riskDomainList, setRiskDomainList] = useState([])
 
   const myGraphRef = useRef()
   const [riskObj, setRiskObj] = useState({})
@@ -154,7 +153,6 @@ export default function Index(props) {
 
   const expandedKeys = [treeData?.[0]?.key, treeData?.[0]?.children?.[0]?.key]
 
-
   const columns = [
     {
       title: '深度规则名称',
@@ -168,26 +166,23 @@ export default function Index(props) {
       title: '风险分',
       dataIndex: 'riskLevel',
       width: '100px',
-      render: (_,record) => {
-       
-        const hitNode =  node.hilightNodes.filter(item=>item.name==record.ruleNo) || []
-        
-        if(hitNode.length>0){
-          return  _
-        }else{
-          return  0
+      render: (_, record) => {
+        const hitNode = node.hilightNodes.filter((item) => item.name == record.ruleNo) || []
+
+        if (hitNode.length > 0) {
+          return _
+        } else {
+          return 0
         }
-       
       },
-  
     },
     {
       title: '风险码',
       dataIndex: 'decisionCodePaths',
-      render: (_,record) => {
-        const hitNode =  node.hilightNodes.filter(item=>item.name==record.ruleNo) || []
-        
-        if(hitNode.length>0){
+      render: (_, record) => {
+        const hitNode = node.hilightNodes.filter((item) => item.name == record.ruleNo) || []
+
+        if (hitNode.length > 0) {
           return (
             <>
               {Array.isArray(_)
@@ -199,10 +194,9 @@ export default function Index(props) {
                 : _}
             </>
           )
-        }else{
-          return  ""
+        } else {
+          return ''
         }
-        
       },
     },
   ]
@@ -216,48 +210,55 @@ export default function Index(props) {
   const domainChange = (e) => {
     const val = e.target.value
     setDomainVal(val)
-    if(authDomainKeys.includes(val)){
+    if (authDomainKeys.includes(val)) {
       setNoDomainAuth(false)
-    }else{
+    } else {
       setNoDomainAuth(true)
     }
-    const checkedTreeData =   domainsTreeData.filter((item) => item.riskDomain == val);
+    const checkedTreeData = domainsTreeData.filter((item) => item.riskDomain == val)
     setTreeData(checkedTreeData)
-
-
   }
   useEffect(() => {
     ;(async () => {
       const curNode = node
-      golobalNode=node
+      golobalNode = node
       setGraphNodeObj({
         curNode,
       })
       setRiskObj(curNode?.riskResult)
       const treeNodeHelp = treeNodeType[curNode?.typeCode]
-      if(noDomainAuth){
+      if (noDomainAuth) {
         return false
       }
       const { body } = await treeNodeHelp.query(curNode.id)
       const flowGraphJson = (body.flowGraphJson && JSON.parse(body.flowGraphJson)) || {}
-      setDescObj({ type: curNode.type, name: curNode.id,executeType: body?.executeType, desc: body?.[treeNodeHelp.descKey] })
+      setDescObj({
+        type: curNode.type,
+        name: curNode.id,
+        executeType: body?.executeType,
+        desc: body?.[treeNodeHelp.descKey],
+      })
       if (curNode.typeCode == 'RL') {
         setDeepRules(body?.deepRules)
         setFlowObj(null)
       }
       if (curNode.typeCode == 'DR') {
         const conditionObj = JSON.parse(body?.conditionExpression)
-        conditionObj.conditions.forEach((item)=>{
-          item.conditions.forEach((item2)=>{
-            const {id,leftValue,leftType}=item2
-            if(curNode.hilightNodes.includes(id)){
+        conditionObj.conditions.forEach((item) => {
+          item.conditions.forEach((item2) => {
+            const { id, leftValue, leftType } = item2
+            if (curNode.hilightNodes.includes(id)) {
               // 高亮的id，运行了，找到运行时的值
-              if(leftType =='DECISION_INDICATOR'){
-                // 指标节点 
-               const flowObj =   decisionFlowIndicators.filter(item=>item.flowId== golobalNode.parent)?.[0] || {}
-               item2.runtimeValue= flowObj?.indicators?.filter((item)=>item.name==leftValue)?.[0]?.value
-              }else{
-                item2.runtimeValue =  propertiesMap?.[leftValue] 
+              if (leftType == 'DECISION_INDICATOR') {
+                // 指标节点
+                const flowObj =
+                  decisionFlowIndicators.filter((item) => item.flowId == golobalNode.parent)?.[0] ||
+                  {}
+                item2.runtimeValue = flowObj?.indicators?.filter(
+                  (item) => item.name == leftValue
+                )?.[0]?.value
+              } else {
+                item2.runtimeValue = propertiesMap?.[leftValue]
               }
             }
           })
@@ -277,7 +278,7 @@ export default function Index(props) {
           const flow = new FlowChart({
             containerId: 'flow-strategy',
             type: 'SELECTOR',
-            mode:"view",
+            mode: 'view',
             // eslint-disable-next-line @typescript-eslint/no-empty-function
             onNodeEdit: () => {},
             onNodeClick: (nodeId, data) => {
@@ -289,25 +290,29 @@ export default function Index(props) {
                 case NODE_TYPE.ROUTE:
                 case NODE_TYPE.ROUTE_DEFAULT:
                   if (data.busiData.expressionJson) {
-                    const  conditionObj = JSON.parse(data.busiData.expressionJson)
-                    conditionObj.conditions.forEach((item)=>{
-                      item.conditions.forEach((item2)=>{
-                        const {id,leftValue,leftType}=item2
-                        if(highlightID.includes(id)){
-                          console.log({curNode,golobalNode,decisionFlowIndicators})
+                    const conditionObj = JSON.parse(data.busiData.expressionJson)
+                    conditionObj.conditions.forEach((item) => {
+                      item.conditions.forEach((item2) => {
+                        const { id, leftValue, leftType } = item2
+                        if (highlightID.includes(id)) {
+                          console.log({ curNode, golobalNode, decisionFlowIndicators })
                           // 高亮的id，运行了，找到运行时的值
-                          if(leftType =='DECISION_INDICATOR'){
-                            // 指标节点 
-                           const flowObj =   decisionFlowIndicators.filter(item=>item.flowId== golobalNode.parent)?.[0] || {}
-                           item2.runtimeValue= flowObj?.indicators?.filter((item)=>item.name==leftValue)?.[0]?.value
-                          }else{
-                            item2.runtimeValue =  propertiesMap?.[leftValue] 
+                          if (leftType == 'DECISION_INDICATOR') {
+                            // 指标节点
+                            const flowObj =
+                              decisionFlowIndicators.filter(
+                                (item) => item.flowId == golobalNode.parent
+                              )?.[0] || {}
+                            item2.runtimeValue = flowObj?.indicators?.filter(
+                              (item) => item.name == leftValue
+                            )?.[0]?.value
+                          } else {
+                            item2.runtimeValue = propertiesMap?.[leftValue]
                           }
                         }
                       })
-                
                     })
-                
+
                     setGraphNodeObj({
                       visible: true,
                       conditionExpression: JSON.stringify(conditionObj),
@@ -317,9 +322,7 @@ export default function Index(props) {
                   }
                   break
                 case NODE_TYPE.DECISION_FLOW:
-                  window.open(
-                    `/flow/deciFlow/detailsView?ruleNo=${data?.busiData?.flowNo}`
-                  )
+                  window.open(`/flow/deciFlow/detailsView?ruleNo=${data?.busiData?.flowNo}`)
                   break
                 case NODE_TYPE.RECOGNITION_SET:
                   setGraphNodeObj({
@@ -331,9 +334,7 @@ export default function Index(props) {
                   // )
                   break
                 case NODE_TYPE.DECISION_TREE:
-                  window.open(
-                    `/flow/deciTree/detailsView?ruleNo=${data?.busiData?.treeNo}`
-                  )
+                  window.open(`/flow/deciTree/detailsView?ruleNo=${data?.busiData?.treeNo}`)
                   break
                 case NODE_TYPE.DECISION:
                   setGraphNodeObj({
@@ -362,7 +363,9 @@ export default function Index(props) {
                   return (
                     <div className="pt10 pb10 pl10 pr10">
                       <div className="mt10 mb10">{data.busiData.desc}</div>
-                      <div className="wsbs cB9B9B9" style={{wordBreak:"break-all"}}>{treeNoDescList.join('\n\r')}</div>
+                      <div className="wsbs cB9B9B9" style={{ wordBreak: 'break-all' }}>
+                        {treeNoDescList.join('\n\r')}
+                      </div>
                     </div>
                   )
                 }
@@ -406,26 +409,27 @@ export default function Index(props) {
     })
     setDomainsTreeData(domainsTreePath)
     // const domainList =  domainsTreePath.map((item) => item.riskDomain)
-    const domainList =  Array.from(new Set(domainsTreePath.map((item) => item.riskDomain)))
+    const domainList = Array.from(new Set(domainsTreePath.map((item) => item.riskDomain)))
 
-    const intersectionArr =  domainList.filter((v)=>authDomainKeys.includes(v)) 
+    const intersectionArr = domainList.filter((v) => authDomainKeys.includes(v))
 
-    const domainListObj = domainList.map((key) => ({
-      label: authDomainMap[key] ,
-      value: key,
-    })).filter((item) => item.label)
+    const domainListObj = domainList
+      .map((key) => ({
+        label: authDomainMap[key],
+        value: key,
+      }))
+      .filter((item) => item.label)
     let curTreeData
-    if(domainList.includes(currentDomain?.code)){
+    if (domainList.includes(currentDomain?.code)) {
       setDomainVal(currentDomain?.code)
-      curTreeData =   domainsTreePath.filter((item) => item.riskDomain === currentDomain?.code);
+      curTreeData = domainsTreePath.filter((item) => item.riskDomain === currentDomain?.code)
       setTreeData(curTreeData)
-
-    }else if(intersectionArr.length>0){
+    } else if (intersectionArr.length > 0) {
       // 有权限的域，单不在当前域，则默认选择第一个
       setDomainVal(intersectionArr[0])
-      curTreeData =   domainsTreePath.filter((item) => item.riskDomain === intersectionArr[0]);
+      curTreeData = domainsTreePath.filter((item) => item.riskDomain === intersectionArr[0])
       setTreeData(curTreeData)
-    }else{
+    } else {
       // 没有权限的风险域数据,直接选择第一个
       setTreeData([domainsTreePath[0]])
       curTreeData = [domainsTreePath[0]]
@@ -457,10 +461,13 @@ export default function Index(props) {
             options={riskDomainList}
             onChange={domainChange}></Radio.Group>
         </Col>
-        <Col style={{
+        <Col
+          style={{
             overflow: 'auto',
-            height:'920px',
-          }}  className="gutter-row" span={6}>
+            height: '920px',
+          }}
+          className="gutter-row"
+          span={6}>
           {treeData.length > 0 && (
             <Tree
               onSelect={onSelect}
@@ -475,38 +482,43 @@ export default function Index(props) {
             <Card title="基础信息" bordered={false}>
               <ProDescriptions
                 dataSource={descObj}
-                column={node?.typeCode == 'SELECT'?4:3}
-                columns={node?.typeCode == 'SELECT'? [
-                  {
-                    title: '类型',
-                    dataIndex: 'type',
-                  },
-                  {
-                    title: '执行方式',
-                    dataIndex: 'executeType',
-                    valueEnum: { SYNC: '正式', ASYNC: '观察' },
-
-                  },
-                  {
-                    title: '名称',
-                    dataIndex: 'name',
-                  },
-                  {
-                    title: '描述',
-                    dataIndex: 'desc',
-                  },
-                ]:[ {
-                  title: '类型',
-                  dataIndex: 'type',
-                },
-                {
-                  title: '名称',
-                  dataIndex: 'name',
-                },
-                {
-                  title: '描述',
-                  dataIndex: 'desc',
-                },]}
+                column={node?.typeCode == 'SELECT' ? 4 : 3}
+                columns={
+                  node?.typeCode == 'SELECT'
+                    ? [
+                        {
+                          title: '类型',
+                          dataIndex: 'type',
+                        },
+                        {
+                          title: '执行方式',
+                          dataIndex: 'executeType',
+                          valueEnum: { SYNC: '正式', ASYNC: '观察' },
+                        },
+                        {
+                          title: '名称',
+                          dataIndex: 'name',
+                        },
+                        {
+                          title: '描述',
+                          dataIndex: 'desc',
+                        },
+                      ]
+                    : [
+                        {
+                          title: '类型',
+                          dataIndex: 'type',
+                        },
+                        {
+                          title: '名称',
+                          dataIndex: 'name',
+                        },
+                        {
+                          title: '描述',
+                          dataIndex: 'desc',
+                        },
+                      ]
+                }
               />
             </Card>
           )}
@@ -526,7 +538,9 @@ export default function Index(props) {
                   <div id="flow-strategy" style={{ flex: 1 }}></div>
                 </div>
               )}
-              {node?.typeCode == 'RL' && <Table dataSource={deepRules} columns={columns} pagination={false}></Table>}
+              {node?.typeCode == 'RL' && (
+                <Table dataSource={deepRules} columns={columns} pagination={false}></Table>
+              )}
               {node?.typeCode == 'DR' && DRObj && (
                 <>
                   <GraphView
@@ -553,8 +567,9 @@ export default function Index(props) {
                   {
                     title: '决策结果',
                     dataIndex: 'riskResult',
-                    valueEnum: Object.fromEntries(resultCode.map((item) => [item.value, item.label])),
-
+                    valueEnum: Object.fromEntries(
+                      resultCode.map((item) => [item.value, item.label])
+                    ),
                   },
                   {
                     title: '决策分',
@@ -682,9 +697,7 @@ export default function Index(props) {
                         key="edit"
                         href={`/flow/recognition/detailsView?ruleNo=${record.treeNo}`}
                         onClick={() => {
-                          window.open(
-                            `/flow/recognition/detailsView?ruleNo=${record.treeNo}`
-                          )
+                          window.open(`/flow/recognition/detailsView?ruleNo=${record.treeNo}`)
                         }}>
                         查看
                       </LinkButton>

@@ -73,10 +73,9 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
       'MASTER_DECISION_FLOW',
       'IDENTIFICATION_TREE',
       'DECISION_TREE',
-      'DECISION_TABLE'
+      'DECISION_TABLE',
     ].includes(ruleCartType)
   ) {
-    
     linkUrl = `${urlConfig[ruleCartType]}?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
   } else if (ruleCartType === 'SCENE_CONTRACT') {
     linkUrl = `cp-manager/cp-info/details?sceneCode=${ruleNo}&sceneContractVersion=${ruleVersion}&type=view`

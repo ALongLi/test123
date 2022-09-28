@@ -10,7 +10,8 @@ import {
   ProTableView,
   ModalView,
   InfoView,
-  SelectView
+  SelectView,
+
 } from '@/components/antdView'
 import { SearchOutlined } from '@ant-design/icons'
 import {
@@ -103,8 +104,8 @@ class Index extends MyBasePage {
         this.props.userInfo.bizRoles.bizRuleR
       )
       isAnyRule = {
-        ruleEdit: isCanOption(this.props.userInfo.roles, JSON.parse(qconfigData.publish.anyRuleEdit)),
-        ruleDelete: isCanOption(this.props.userInfo.roles, JSON.parse(qconfigData.publish.anyRuleDelete)),
+        ruleEdit: isCanOption(this.props.userInfo.roles, qconfigData.publish.anyRuleEdit),
+        ruleDelete: isCanOption(this.props.userInfo.roles, qconfigData.publish.anyRuleDelete),
       }
 
       shoppingColumns = shoppingList({}, isAnyRule)
@@ -135,9 +136,9 @@ class Index extends MyBasePage {
     let shoppingCart = {}
       const cart = await this.fetchData({
         url: 'configs/rule/shopping-cart/query',
-        param: param,
+        param: { ...param, pageNo: 1, pageSize: 1000 },
       })
-      shoppingCart.body = cart.body
+      shoppingCart.body = cart.body.data
     
 
     if (shoppingCart.body) {
@@ -336,7 +337,6 @@ class Index extends MyBasePage {
       isAnyRule,
     } = this.state
     const { eventPoint, publish } = this.props
-    //this.cartQuery()
     return (
       <>
         <div className="p24 bgcfff search">
@@ -401,7 +401,7 @@ class Index extends MyBasePage {
           </div>
 
         
-          {shoppingColumns && (
+          {shoppingColumns?.shoppingCartColumns?.nse && (
             <ProTableView
               columns={shoppingColumns.shoppingCartColumns.nse}
               ref={this.ProTableRef}

@@ -1,0 +1,46 @@
+/**
+ * 脚本提取,测试
+ */
+import { post, requestNSE } from '@/config/request'
+
+//  脚本提取
+export function parse(param) {
+  // return post({
+  //   url: '/script/parse',
+  //   param,
+  // })
+  return requestNSE({
+    url: '/script/parse',
+    method: 'POST',
+    showMsg: false,
+    param,
+  })
+}
+
+// 测试
+export function test(param) {
+  return requestNSE({
+    url: 'script/test',
+    method: 'POST',
+    showMsg: false,
+    param,
+  })
+}
+// 测试
+export function testWithLog(param) {
+  return requestNSE({
+    url: 'script/testWithDebug',
+    method: 'POST',
+    showMsg: false,
+    param,
+  })
+}
+// 编译
+export function compile(param) {
+  return requestNSE({
+    url: '/script/compile',
+    method: 'POST',
+    showMsg: false,
+    param,
+  })
+}

@@ -18,9 +18,17 @@ const service = axios.create({
 // 设置拦截器
 service.interceptors.request.use(
   (config) => {
-    const env=getEnv()
+    const {method}=config
+    const env = getEnv()
+    if (method === 'post') {
+      // 兼容老写法
+      config.data = Object.assign(config.data || {}, config.param)
+    } else if (method === 'get') {
+      config.data = Object.assign(config.params || {}, config.param)
+    }
     config.url = `${getFetchUrl(env, config.url)}`
     if (!isOldEngine(config.url)) {
+      //新引擎接口，还要加上user-work-domain
       const authDomain = getCookie(authDomainKey)
       const workDomain = JSON.parse(decodeURIComponent(authDomain)).code
       config.headers['user-work-domain'] =workDomain
@@ -78,6 +86,27 @@ export const get = (opts) => {
 }
 
 export const post = (opts) => {
+  const defaultOptions = {
+    method: 'POST',
+    url: '',
+    data: {},
+    params: {},
+  }
+  const options = Object.assign({}, defaultOptions, opts)
+  return service(options)
+}
+export const requestNSE = (opts) => {
+  const defaultOptions = {
+    method: 'POST',
+    url: '',
+    data: {},
+    params: {},
+  }
+  const options = Object.assign({}, defaultOptions, opts)
+  return service(options)
+}
+
+export const requestNSEBlob = (opts) => {
   const defaultOptions = {
     method: 'POST',
     url: '',
