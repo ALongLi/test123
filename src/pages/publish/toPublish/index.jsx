@@ -10,6 +10,7 @@ import {
   ProTableView,
   ModalView,
   InfoView,
+  SelectView
 } from '@/components/antdView'
 import { SearchOutlined } from '@ant-design/icons'
 import {
@@ -88,25 +89,22 @@ class Index extends MyBasePage {
   componentDidMount = async () => {
     await this.getCommEnum()
     const qconfigData=this.initData()
-    console.log('qconfigData', qconfigData)
-    
-    const { dispatch} = this.props
+
     let {
       newRuleGroup,
       isAnyRule,
-      qconfigData: { publish },
     } = this.state
-    let cartQuery = await this.cartQuery()
+    let cartQuery = await this.cartQuery(qconfigData)
     let shoppingColumns = {}
     try {
       this.currentDomain = this.props.userInfo.currentDomain
       newRuleGroup = filterRuleGroup(
-        this.props.publishRedux.commEnum.ruleGroup,
+        this.props.publish.commEnum.ruleGroup,
         this.props.userInfo.bizRoles.bizRuleR
       )
       isAnyRule = {
-        ruleEdit: isCanOption(this.props.userInfo.roles, JSON.parse(publish.anyRuleEdit)),
-        ruleDelete: isCanOption(this.props.userInfo.roles, JSON.parse(publish.anyRuleDelete)),
+        ruleEdit: isCanOption(this.props.userInfo.roles, JSON.parse(qconfigData.publish.anyRuleEdit)),
+        ruleDelete: isCanOption(this.props.userInfo.roles, JSON.parse(qconfigData.publish.anyRuleDelete)),
       }
 
       shoppingColumns = shoppingList({}, isAnyRule)
@@ -121,16 +119,13 @@ class Index extends MyBasePage {
       currentDomain: this.props.userInfo.currentDomain,
     })
   }
-  cartQuery = async () => {
+  cartQuery = async (qconfigData) => {
+    const {ruleRootUrl,urlForLink}=qconfigData.common
     const {
       eventPoint,
-      publishRedux: { publishType, commEnum },
+      publish
+      //publishRedux: { publishType, commEnum },
     } = this.props
-    const {
-      qconfigData: { common },
-    } = this.state
-    const ruleRootUrl = JSON.parse(common.ruleRootUrl)
-    const urlForLink = JSON.parse(common.urlForLink)
     let param = {}
     for (let key in this.selectParam) {
       if (this.selectParam[key]) {
@@ -138,13 +133,12 @@ class Index extends MyBasePage {
       }
     }
     let shoppingCart = {}
-    if (publishType == '1') {
       const cart = await this.fetchData({
         url: 'configs/rule/shopping-cart/query',
         param: param,
       })
       shoppingCart.body = cart.body
-    }
+    
 
     if (shoppingCart.body) {
       shoppingCart.body.map((item, index) => {
@@ -156,12 +150,12 @@ class Index extends MyBasePage {
           epNosDesc.push(epnodesc)
         })
         item['epNosDesc'] = epNosDesc
-        item['ruleCartTypeDesc'] = `${commEnum.MapObj.cartTypeMap[ruleCartType]}`
+        item['ruleCartTypeDesc'] = `${publish.commEnum.MapObj.cartTypeMap[ruleCartType]}`
         item['importType'] = item.type
 
         const isLink = urlForLink.includes(ruleCartType)
         item['linkUrl'] = getPublishUrl(ruleRootUrl, item, isLink)
-        item['teamdesc'] = `${item.team ? commEnum.MapObj.ruleGroupMap[item.team] : ''}`
+        item['teamdesc'] = `${item.team ? publish.commEnum.MapObj.ruleGroupMap[item.team] : ''}`
       })
     }
     return shoppingCart
@@ -284,7 +278,7 @@ class Index extends MyBasePage {
       selectedBypDataSource: 'REALTIME_FLOW',
       reportFile: {}
     })
-    //this.ProTableRef.current.destroy()
+    this.ProTableRef.current.destroy()
   }
 
   onDel = async () => {
@@ -341,7 +335,7 @@ class Index extends MyBasePage {
       shoppingColumns,
       isAnyRule,
     } = this.state
-    const { eventPoint, publishRedux } = this.props
+    const { eventPoint, publish } = this.props
     //this.cartQuery()
     return (
       <>
@@ -350,29 +344,29 @@ class Index extends MyBasePage {
             <div className="df aic searchItem w30b">
               <label className="w20b tar">接入点</label>
               <div className="w80b pl10 pr10">
-                <Select
+                <SelectView
                   option={eventPoint.list}
                   onChange={(val) => this.onEnumChange(val, 'epNo')}
                 />
               </div>
             </div>
-            {/* <div className="df aic searchItem w30b">
+            <div className="df aic searchItem w30b">
               <label className="w20b tar">规则类型 </label>
               <div className="w80b pl10 pr10">
-                <Select
-                  option={publishRedux.commEnum.cartType || []}
+                <SelectView
+                  option={publish.common?.cartType || []}
                   onChange={(val) => this.onEnumChange(val, 'ruleCartType')}
                 />
               </div>
-            </div> */}
-            {/* <div className="df aic searchItem w30b">
+            </div>
+            <div className="df aic searchItem w30b">
               <label className="w20b tar">名称 </label>
               <div className="w80b pl10 pr10">
                 <Input onChange={(e) => this.onEnumChange(e.target.value, 'ruleNo')} />
               </div>
-            </div> */}
+            </div>
           </div>
-          {/* <div className="df mt30">
+          <div className="df mt30">
             <div className="df aic searchItem w30b">
               <label className="w20b tar">查看范围</label>
               <div className="w80b pl10 pr10">
@@ -384,7 +378,7 @@ class Index extends MyBasePage {
                 </Radio.Group>
               </div>
             </div>
-          </div> */}
+          </div>
           <div className="mt30 tac borderTSearch">
             <Button type="primary" icon={<SearchOutlined />} onClick={this.search}>
               搜索
@@ -393,7 +387,7 @@ class Index extends MyBasePage {
         </div>
 
         <div className="content bgcfff mt30">
-          {/* <div className="tar pr20 pt10">
+          <div className="tar pr20 pt10">
             {isAnyRule.ruleEdit && (
               <Button type="primary" className="mr10" onClick={() => this.onCreate()}>
                 创建发布单
@@ -404,10 +398,10 @@ class Index extends MyBasePage {
                 批量删除
               </Button>
             )}
-          </div> */}
+          </div>
 
-          {/* {cartQuery && cartQuery.body && <TableView columns={shoppingColumns.columns} onRowClick={this.onRowClick}  dataSource={cartQuery.body || []} selectedRowKeys={selectedRowKeys} onSelectChange={this.onSelectChange}  />}  */}
-          {/* {shoppingColumns && (
+        
+          {shoppingColumns && (
             <ProTableView
               columns={shoppingColumns.shoppingCartColumns.nse}
               ref={this.ProTableRef}
@@ -415,14 +409,14 @@ class Index extends MyBasePage {
               dataSource={cartQuery.body || []}
               rowSelection={true}
             />
-          )} */}
+          )}
         </div>
       </>
     )
   }
   render() {
     return (
-      <div className="mt100 df jcc">
+      <div>
         {this.renderNSEDom()}
       </div>
     )
@@ -430,7 +424,7 @@ class Index extends MyBasePage {
 }
 
 function mapStateToProps(state) {
-  const { publish} = state
+  const { publish={}} = state
   return { publish }
 }
 export default connect(mapStateToProps)(Index)

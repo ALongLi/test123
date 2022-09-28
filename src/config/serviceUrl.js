@@ -55,7 +55,7 @@ export const getConfigInfosec = (env) => {
 }
 
 
-export const getFetchUrl = (env, url)=>{
+export const isOldEngine = (url) => {
   const oldUrlList = [/common\/getEventPoints/]
   let isCheck=false
   oldUrlList.forEach((item) => {
@@ -63,7 +63,11 @@ export const getFetchUrl = (env, url)=>{
       isCheck=true
     }
   })
-  if (isCheck) {
+  return isCheck
+
+}
+export const getFetchUrl = (env, url)=>{
+  if (isOldEngine(url)) {
     return getOldPortUrl(env,url)
   } else {
     return  getNseUrl(env,url)

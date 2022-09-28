@@ -9,7 +9,11 @@ class MyBasePage extends Component {
   }
   async fetchData(params = {}) {
     try {
-      const response = await service(params)
+      const defaultOptions = {
+        method: 'POST',
+      }
+      const options = Object.assign({}, defaultOptions, params);
+      const response = await service(options)
       return response
     } catch (error) {
       if (error.response.status === 403) {

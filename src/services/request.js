@@ -1,7 +1,9 @@
 import axios from 'axios'
 import { message } from 'antd'
-import {getFetchUrl} from '@/config/serviceUrl'
-import { getEnv } from '@/utils'
+import {getFetchUrl,isOldEngine} from '@/config/serviceUrl'
+import { getEnv,getAuthDomainKey } from '@/utils'
+import { getCookie, setCookie } from '@ctrip/nfes-util'
+const authDomainKey = getAuthDomainKey() //取风险域的key名
 
 //创建一个axios示例
 // FormData 使用 ,json格式不用引入
@@ -17,8 +19,13 @@ const service = axios.create({
 service.interceptors.request.use(
   (config) => {
     const env=getEnv()
-    config.url=`${getFetchUrl(env, config.url)}`
-    config.headers.Authorization = 'Bearer ' + localStorage.getItem('token')  
+    config.url = `${getFetchUrl(env, config.url)}`
+    if (!isOldEngine(config.url)) {
+      const authDomain = getCookie(authDomainKey)
+      const workDomain = JSON.parse(decodeURIComponent(authDomain)).code
+      config.headers['user-work-domain'] =workDomain
+    }
+    
     return config
   },
   (err) => Promise.reject(err)
