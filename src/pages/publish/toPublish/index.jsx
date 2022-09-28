@@ -1,8 +1,8 @@
-import React, { Component } from 'react';
-import MyBasePage,{MyHocPage} from '@/components/BasePage'
+import React, { Component } from 'react'
+import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import { getEnv, uniqueArr } from '@/utils'
 
-import { Button, Input, Radio,Select} from 'antd'
+import { Button, Input, Radio, Select } from 'antd'
 const { TextArea } = Input
 import {
   ConfirmView,
@@ -11,26 +11,19 @@ import {
   ModalView,
   InfoView,
   SelectView,
-
 } from '@/components/antdView'
 import { SearchOutlined } from '@ant-design/icons'
-import {
-  byPassConfig,
-  byPassConfigMap,
-  dataSourceSelectArr,
-  publishTypeOpt,
-} from '@/config/bypass'
+import { byPassConfig, byPassConfigMap, dataSourceSelectArr, publishTypeOpt } from '@/config/bypass'
 import { getPublishUrl } from '@/utils/publish'
 import { filterRuleGroup } from '@/model/common'
 import { shoppingList } from '@/model/shoppingCart/table'
 import { isCanOption } from '@/utils/member'
 import { connect } from 'react-redux'
 import { getCommonData } from '@/model/common'
-import {setPublish} from '@/store/stateSlice/publish'
+import { setPublish } from '@/store/stateSlice/publish'
 // import { setPublishType } from '@/redux/actions'
 // import { requestNSE } from '@/config/request'
-// import { uploadFileWithUrl } from '@/util/file'
-
+// import { uploadFileWithUrl } from '@/utils/file'
 
 import './index.ctc.css'
 import './index.less'
@@ -38,7 +31,7 @@ import './index.less'
 @MyHocPage
 class Index extends MyBasePage {
   static title = '待发布清单|风控决策引擎'
- // static menuRule = ['rule_basic:view', 'rule_biz:view'] //菜单权限所用字段
+  // static menuRule = ['rule_basic:view', 'rule_biz:view'] //菜单权限所用字段
   pageName = 'toPublish'
   pageId = '1111'
   selectParam = {
@@ -73,28 +66,25 @@ class Index extends MyBasePage {
     super(props)
   }
   initData() {
-    let qconfigPublish = this.getQConfig('publish','topublish')
-    let qconfigCommon =  this.getQConfig('common')
-    return  {
-        publish: qconfigPublish,
-        common: qconfigCommon,
-      }
+    let qconfigPublish = this.getQConfig('publish', 'topublish')
+    let qconfigCommon = this.getQConfig('common')
+    return {
+      publish: qconfigPublish,
+      common: qconfigCommon,
+    }
   }
   async getCommEnum() {
     const { dispatch, publish } = this.props
-    if (!publish.common ||  Object.keys(publish.common).length === 0) {
-      const enumdata=await getCommonData()
+    if (!publish.common || Object.keys(publish.common).length === 0) {
+      const enumdata = await getCommonData()
       await dispatch(setPublish(enumdata))
     }
   }
   componentDidMount = async () => {
     await this.getCommEnum()
-    const qconfigData=this.initData()
+    const qconfigData = this.initData()
 
-    let {
-      newRuleGroup,
-      isAnyRule,
-    } = this.state
+    let { newRuleGroup, isAnyRule } = this.state
     let cartQuery = await this.cartQuery(qconfigData)
     let shoppingColumns = {}
     try {
@@ -121,10 +111,10 @@ class Index extends MyBasePage {
     })
   }
   cartQuery = async (qconfigData) => {
-    const {ruleRootUrl,urlForLink}=qconfigData.common
+    const { ruleRootUrl, urlForLink } = qconfigData.common
     const {
       eventPoint,
-      publish
+      publish,
       //publishRedux: { publishType, commEnum },
     } = this.props
     let param = {}
@@ -134,12 +124,11 @@ class Index extends MyBasePage {
       }
     }
     let shoppingCart = {}
-      const cart = await this.fetchData({
-        url: 'configs/rule/shopping-cart/query',
-        param: { ...param, pageNo: 1, pageSize: 1000 },
-      })
-      shoppingCart.body = cart.body.data
-    
+    const cart = await this.fetchData({
+      url: 'configs/rule/shopping-cart/query',
+      param: { ...param, pageNo: 1, pageSize: 1000 },
+    })
+    shoppingCart.body = cart.body.data
 
     if (shoppingCart.body) {
       shoppingCart.body.map((item, index) => {
@@ -169,7 +158,7 @@ class Index extends MyBasePage {
     })
   }
 
-  addFileId = async(reportFile, addModel) => {
+  addFileId = async (reportFile, addModel) => {
     // if (JSON.stringify(reportFile) === "{}") {
     //   return true
     // }
@@ -238,7 +227,7 @@ class Index extends MyBasePage {
     if (reportFile != {} && !!reportFile && time === 0) {
       let success = await this.addFileId(reportFile, addModel)
       if (!success) {
-        InfoView("文件上传失败，请重试", "error")
+        InfoView('文件上传失败，请重试', 'error')
         return
       }
     }
@@ -247,8 +236,8 @@ class Index extends MyBasePage {
     }
     this.isCanFetch = false
     let result = {}
-      result = await this.fetchData({ url: 'configs/rule/release-tar/create', param: addModel })
-    
+    result = await this.fetchData({ url: 'configs/rule/release-tar/create', param: addModel })
+
     this.isCanFetch = true
     WarningView({
       title: '创建发布单',
@@ -277,7 +266,7 @@ class Index extends MyBasePage {
       selectedBypPass: '3',
       cartQuery,
       selectedBypDataSource: 'REALTIME_FLOW',
-      reportFile: {}
+      reportFile: {},
     })
     this.ProTableRef.current.destroy()
   }
@@ -310,10 +299,9 @@ class Index extends MyBasePage {
   delShoppingCart = async (rowKeys) => {
     const { publishRedux } = this.props
     let result = await this.fetchData({
-        url: `configs/rule/shopping-cart/delete`,
-        param: { ids: rowKeys },
-      })
-    
+      url: `configs/rule/shopping-cart/delete`,
+      param: { ids: rowKeys },
+    })
 
     WarningView({
       title: '删除',
@@ -331,11 +319,7 @@ class Index extends MyBasePage {
     }
   }
   renderNSEDom = () => {
-    const {
-      cartQuery,
-      shoppingColumns,
-      isAnyRule,
-    } = this.state
+    const { cartQuery, shoppingColumns, isAnyRule } = this.state
     const { eventPoint, publish } = this.props
     return (
       <>
@@ -400,7 +384,6 @@ class Index extends MyBasePage {
             )}
           </div>
 
-        
           {shoppingColumns?.shoppingCartColumns?.nse && (
             <ProTableView
               columns={shoppingColumns.shoppingCartColumns.nse}
@@ -415,16 +398,12 @@ class Index extends MyBasePage {
     )
   }
   render() {
-    return (
-      <div>
-        {this.renderNSEDom()}
-      </div>
-    )
+    return <div>{this.renderNSEDom()}</div>
   }
 }
 
 function mapStateToProps(state) {
-  const { publish={}} = state
+  const { publish = {} } = state
   return { publish }
 }
 export default connect(mapStateToProps)(Index)

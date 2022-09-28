@@ -1,5 +1,5 @@
 import './table.ctc.css'
-// import { getEnv } from '@/util'
+// import { getEnv } from '@/utils'
 export const historyColumns = (req) => {
   // const env = getEnv(req)
   const list = [

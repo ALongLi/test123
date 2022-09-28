@@ -102,7 +102,7 @@ const MyHocPage = (WrappedComponent) => {
   return WrapComponent
 }
 export { MyHocPage }
-export default MyBasePage
+export default withNavigation(MyBasePage)
 
 export const withNavigation = (Component) => {
   return (props) => <Component {...props} navigate={useNavigate()} goto={useNavigate()} />

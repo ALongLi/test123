@@ -1,5 +1,5 @@
 import { Space, Button, Tag, Tooltip } from 'antd'
-import { getEnv } from '@/util'
+import { getEnv } from '@/utils'
 import { getConfigInfosec } from '@/config'
 import localeValues from 'antd/lib/locale/zh_CN'
 import './table.ctc.css'
