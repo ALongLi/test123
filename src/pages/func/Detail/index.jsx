@@ -58,7 +58,7 @@ export default function Detail(props) {
   const { goto } = props
   const [form] = Form.useForm()
 
-  const navigate = useNavigate
+  const navigate = useNavigate()
   const formRef = useRef()
 
   const [searchParams] = useSearchParams()
