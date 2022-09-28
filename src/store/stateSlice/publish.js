@@ -5,7 +5,7 @@ export const publishSlice = createSlice({
   initialState: {},
   reducers: {
     setPublish: (state, action) => {
-      state.common = action.payload
+      state.commEnum = action.payload
     },
   },
 })

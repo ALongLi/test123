@@ -1,7 +1,9 @@
 import axios from 'axios'
 import { message } from 'antd'
-import { getFetchUrl } from '@/config/serviceUrl'
-import { getEnv } from '@/utils'
+import {getFetchUrl,isOldEngine} from '@/config/serviceUrl'
+import { getEnv,getAuthDomainKey } from '@/utils'
+import { getCookie, setCookie } from '@ctrip/nfes-util'
+const authDomainKey = getAuthDomainKey() //取风险域的key名
 
 //创建一个axios示例
 // FormData 使用 ,json格式不用引入
@@ -16,16 +18,22 @@ const service = axios.create({
 // 设置拦截器
 service.interceptors.request.use(
   (config) => {
-    const { method } = config
+    const {method}=config
+    const env = getEnv()
     if (method === 'post') {
       // 兼容老写法
-      config.data = Object.assign(config.data, config.param)
+      config.data = Object.assign(config.data || {}, config.param)
     } else if (method === 'get') {
-      config.data = Object.assign(config.params, config.param)
+      config.data = Object.assign(config.params || {}, config.param)
     }
-    const env = getEnv()
     config.url = `${getFetchUrl(env, config.url)}`
-    config.headers.Authorization = 'Bearer ' + localStorage.getItem('token')
+    if (!isOldEngine(config.url)) {
+      //新引擎接口，还要加上user-work-domain
+      const authDomain = getCookie(authDomainKey)
+      const workDomain = JSON.parse(decodeURIComponent(authDomain)).code
+      config.headers['user-work-domain'] =workDomain
+    }
+    
     return config
   },
   (err) => Promise.reject(err)

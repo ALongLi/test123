@@ -280,7 +280,7 @@ export default function Index() {
             </div>
           </div>
         </Header>
-        <Layout className="site-layout-background content">
+        <Layout className="site-layout-background layoutContent">
           <Sider
             // trigger={null}
             collapsible

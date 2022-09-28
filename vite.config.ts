@@ -78,10 +78,16 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
       // basicSsl(),
       react({
         babel: {
-          parserOpts: {
-            plugins: ['decorators-legacy', 'classProperties'],
-          },
+          // parserOpts: {
+          //   plugins: ['decorators-legacy', 'classProperties'],
+          // },
           plugins: [
+            [
+              '@babel/plugin-proposal-decorators',
+              {
+                legacy: true,
+              },
+            ],
             [
               '@ctrip/babel-plugin-class-to-css',
               {

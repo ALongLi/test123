@@ -1,8 +1,8 @@
-import cModel from '@ctrip/nfes-offline-model/cModel/index'
 import { getCookie } from '@ctrip/nfes-util'
 import { getFetchUrl } from '@/config'
 import { getEnv, getSSOKey } from '@/utils'
-import Loading from '@ctrip/nfes-ui/lib/components/Loading'
+import service from '@/services/request'
+//import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 
 const env = getEnv()
 const ssokey = getSSOKey()
@@ -12,26 +12,32 @@ export const uploadFileWithUrl = async (url, file) => {
   if (!file || !url) {
     return
   }
-  Loading.show({ content: '正在上传', isShowCancel: false, needMask: true })
-  const cModelIns = new cModel()
+  //Loading.show({ content: '正在上传', isShowCancel: false, needMask: true })
   const params = new FormData()
   params.append('file', file)
-  let token = getCookie(ssokey)
   let res
   try {
-    res = await cModelIns.fetch(serviceUrl, {
-      body: params,
-      isForm: true,
+    // res = await cModelIns.fetch(serviceUrl, {
+    //   body: params,
+    //   isForm: true,
+    //   method: 'POST',
+    //   headers: {
+    //     'rsk-sso-token': token,
+    //     'content-type': 'multipart/form-data',
+    //   },
+    // })
+    const defaultOptions = {
       method: 'POST',
       headers: {
-        'rsk-sso-token': token,
         'content-type': 'multipart/form-data',
       },
-    })
+      data:params
+    }
+    res = await service(defaultOptions)
   } catch (e) {
     return ''
   } finally {
-    Loading.hide()
+    //Loading.hide()
   }
   if (res?.returncode == -100) {
     location.href = res.redirectUrl
