@@ -28,6 +28,7 @@ const DistributionPolicyDetails = lazy(() => import('@/pages/distributionPolicy/
 const Func = lazy(() => import('@/pages/func'))
 const ToPublish = lazy(() => import('@/pages/publish/toPublish'))
 const FuncDetails = lazy(() => import('@/pages/func/DetailsView'))
+const FuncAdd = lazy(() => import('@/pages/func/Detail'))
 
 // 实现懒加载的用Suspense包裹 定义函数
 const lazyLoad = (children) => {
@@ -111,6 +112,14 @@ const routeList = [
             path: 'func',
             title: '函数管理',
             element: lazyLoad(<Func />),
+            role: ['nse_feature_function:view'],
+          },
+          {
+            path: 'func/details',
+            title: '函数新增',
+            // element: <>函数详情</>,
+            element: lazyLoad(<FuncAdd />),
+            hidden: true,
             role: ['nse_feature_function:view'],
           },
           {
