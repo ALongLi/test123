@@ -2,6 +2,7 @@ import { ConfigEnv, UserConfigExport, splitVendorChunkPlugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import * as path from 'path'
 import fs from 'fs'
+import monacoEditorPlugin from 'vite-plugin-monaco-editor'
 // import styleImport, { AntdResolve } from 'vite-plugin-style-import'
 import zipPlugin from './plugin/zip'
 
@@ -77,13 +78,10 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
       // basicSsl(),
       react({
         babel: {
+          parserOpts: {
+            plugins: ['decorators-legacy', 'classProperties'],
+          },
           plugins: [
-            [
-              '@babel/plugin-proposal-decorators',
-              {
-                legacy: true,
-              },
-            ],
             [
               '@ctrip/babel-plugin-class-to-css',
               {
@@ -96,7 +94,6 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
                 units: { '/pages/two12/': 'rem' },
               },
             ],
-            ['@babel/plugin-proposal-optional-chaining'], //解析 可选链式语法
           ],
         },
       }),
@@ -114,6 +111,9 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
             style: (name) => `antd/es/${name}/style/index`,
           },
         ],
+      }),
+      monacoEditorPlugin({
+        languageWorkers: ['json'],
       }),
       // styleImport({
       //   resolves: [AntdResolve()],

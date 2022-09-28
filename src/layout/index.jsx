@@ -44,7 +44,6 @@ export default function Index() {
   const match = useMatch(uselocation.pathname)
   const [defaultSelectedKeys, setDefaultSelectedKeys] = useState(uselocation.pathname)
   const routes = matchRoutes(routeList, uselocation.pathname) // 返回匹配到的路由数组对象，每一个对象都是一个路由对象
-  debugger
   const lastRoute = routes[routes.length - 1]
   if (lastRoute.route?.role && roles.length > 0) {
     if (!isCanOption(roles, lastRoute.route?.role)) {

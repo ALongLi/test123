@@ -1,20 +1,26 @@
 import React, { useEffect, useRef, useState } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { Button, Space, Card, Table, Modal, message } from 'antd'
-import { connect } from 'react-redux'
 import { CodeEditor } from '@/components/CodeEditor'
 import styles from './index.module.scss'
 import CommonHistoryList from '@/components/CommonHistoryList'
 import { useSetState } from 'ahooks'
 import { ModalTest } from '@/components/ScriptTest/index'
 import { isCanOption } from '@/utils/member'
-import { getCookie } from '@ctrip/nfes/util'
+import { getCookie } from '@ctrip/nfes-util'
 import { getAuthDomainKey } from '@/utils'
 import { compile } from '@/services/script'
-const DetailsView = (props) => {
-  const { goto, details, roles } = props
+import { view } from '@/services/func'
+import { useSearchParams, useNavigate } from 'react-router-dom'
+import { useSelector } from 'react-redux'
+
+const DetailsView = () => {
+  const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
+  const navigate = useNavigate()
+
   const actionRef = useRef()
   const [isModalVisible, setIsModalVisible] = useState(false)
+  const [details, setDetails] = useState({})
   const authDomainKey = getAuthDomainKey() //取风险域的key名
   const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey))).code
   console.log(details)
@@ -25,12 +31,18 @@ const DetailsView = (props) => {
     scriptType: 'JAVA',
   })
   const [inputParams, setInputParams] = useState([])
+  let [searchParams] = useSearchParams()
 
   useEffect(() => {
-    if (details) {
-      setInputParams(details?.inputs)
-      setScriptInfo({ scriptBody: details?.scriptBody, valueType: details?.returnType })
-    }
+    ;(async () => {
+      let { body } = await view({
+        ruleNo: searchParams.get('ruleNo'),
+        ruleVersion: searchParams.get('ruleVersion'),
+      })
+      setDetails(body)
+      setInputParams(body?.inputs)
+      setScriptInfo({ scriptBody: body?.scriptBody, valueType: body?.returnType })
+    })()
   }, [])
   /**
    *
@@ -167,7 +179,7 @@ const DetailsView = (props) => {
       </Card>
       <CommonHistoryList
         historyType="FUNCTION"
-        ruleNo={details.funcName}
+        ruleNo={details?.funcName}
         editAuth={workDomain == 'common' && isCanOption(roles, ['nse_feature_function:edit'])}
       />
       <div className={styles.fmDetails_footer}>
@@ -176,7 +188,7 @@ const DetailsView = (props) => {
           <Button
             type="primary"
             onClick={() => {
-              goto('feature-manage/func')
+              navigate('/feature-manage/func')
             }}>
             返回列表页
           </Button>
@@ -191,10 +203,5 @@ const DetailsView = (props) => {
     </div>
   )
 }
-function mapStateToProps(state) {
-  const {
-    featureList: { treeData, featureEnum },
-  } = state
-  return { treeData, featureEnum }
-}
-export default connect(mapStateToProps)(DetailsView)
+
+export default DetailsView

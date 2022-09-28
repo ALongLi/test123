@@ -1,5 +1,5 @@
 import cModel from '@ctrip/nfes-offline-model/cModel/index'
-import { getCookie } from '@ctrip/nfes/util'
+import { getCookie } from '@ctrip/nfes-util'
 import { getFetchUrl } from '@/config'
 import { getEnv, getSSOKey } from '@/utils'
 import Loading from '@ctrip/nfes-ui/lib/components/Loading'

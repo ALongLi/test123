@@ -1,0 +1,134 @@
+import React, { useRef, useEffect, useState, useCallback } from 'react'
+import ProTable from '@ant-design/pro-table'
+import { querystring } from '@ctrip/nfes-util'
+import { Link } from 'react-router-dom'
+import { requestNSE as request } from '@/config/request'
+import CommonShoping from '@/components/CommonShoping'
+
+// const { confirm } = Modal
+
+const CommonHistoryList = (props) => {
+  const { ruleNo, historyType, editAuth = true, title = '版本信息' } = props
+  const actionRef = useRef()
+  const [pagePath, setPagePath] = useState('')
+  const ruleVersion = querystring('ruleVersion', location.href)
+  useEffect(() => {
+    // 截取url的pathname 拼接新的操作URL
+    setPagePath(() => {
+      // let path = location.pathname.match(/\/antifraud(.*)\//)[1]
+      let path = location.pathname.match(/(\S*)\/(details|data-config)/)?.[1] || ''
+      return path
+    })
+  }, [])
+
+  const reload = useCallback(() => {
+    actionRef.current.reload()
+  }, [])
+
+  const initColumns = [
+    {
+      title: '版本号',
+      dataIndex: 'ruleVersion',
+    },
+    {
+      title: '类别',
+      dataIndex: 'status',
+      valueEnum: {
+        DRAFT: { text: '草稿版本', status: 'Warning' },
+        FREEZING: { text: '冻结版本', status: 'Success' },
+        ONLINE: { text: '线上版本', status: 'Processing' },
+        RELEASE: { text: '历史版本', status: 'Default' },
+      },
+    },
+    {
+      title: '变更描述',
+      dataIndex: 'comment',
+      width: 120,
+      ellipsis: true,
+    },
+    {
+      title: '更新人',
+      dataIndex: 'updateUserName',
+    },
+    {
+      title: '更新时间',
+      dataIndex: 'updateAt',
+    },
+    {
+      title: '操作',
+      width: 200,
+      valueType: 'option',
+      fixed: 'right',
+      align: 'left',
+      render: (_, record) => {
+        let btns = [
+          <Link
+            href={`${pagePath}/detailsView?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}`}
+            key="view">
+            查看
+          </Link>,
+        ]
+        if (editAuth) {
+          btns.push(
+            <Link
+              href={`${pagePath}/details?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`}
+              key="edit">
+              编辑
+            </Link>
+          )
+        }
+        if (editAuth && historyType === 'DECISION_TABLE' && record.status !== 'RELEASE') {
+          btns.push(
+            <Link
+              href={`${pagePath}/data-config?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`}
+              key="edit">
+              编辑数据
+            </Link>
+          )
+        }
+        if (editAuth && record.canAddCart) {
+          btns.push(
+            <CommonShoping
+              record={record}
+              key="shopping"
+              ruleCartType={historyType}
+              reload={reload}
+              ruleNo={ruleNo}
+            />
+          )
+        }
+        return btns
+      },
+    },
+  ]
+
+  return !ruleVersion ? (
+    <ProTable
+      headerTitle={title}
+      rowKey="ruleVersion"
+      columns={initColumns}
+      actionRef={actionRef}
+      request={async (params, sorter, filter) => {
+        const data = await request({
+          url: `history/list/${historyType}/${ruleNo}`,
+          method: 'GET',
+          showMsg: true,
+        })
+        return {
+          data: data?.body || [],
+          success: true,
+          total: data?.body.length,
+        }
+      }}
+      pagination={{
+        pageSize: 10,
+      }}
+      search={false}
+      manualRequest={false}
+      size="large"
+      options={{ density: false }}
+    />
+  ) : null
+}
+
+export default CommonHistoryList

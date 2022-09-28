@@ -7,7 +7,7 @@ import ProForm, { ProFormText, ProFormSelect, ProFormTextArea } from '@ant-desig
 import Params from '@/components/ExServiceMeter/Params'
 import { ModalTest } from '@/components/ScriptTest/index'
 
-import { querystring } from '@ctrip/nfes/util'
+import { querystring } from '@ctrip/nfes-util'
 // import SceneLog from '../../Components/SceneLog'
 import { create, edit } from '@/services/func'
 import { compile } from '@/services/script'

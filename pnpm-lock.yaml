@@ -70,6 +70,7 @@ specifiers:
   vite: 3.1.2
   vite-plugin-imp: 2.3.0
   vite-plugin-mock: ^2.9.6
+  vite-plugin-monaco-editor: ^1.1.0
   xlsx: ^0.18.5
 
 dependencies:
@@ -145,6 +146,7 @@ devDependencies:
   vite: 3.1.2_less@4.1.3+sass@1.55.0
   vite-plugin-imp: 2.3.0_vite@3.1.2
   vite-plugin-mock: 2.9.6_mockjs@1.1.0+vite@3.1.2
+  vite-plugin-monaco-editor: 1.1.0_monaco-editor@0.34.0
 
 packages:
 
@@ -5810,7 +5812,6 @@ packages:
 
   /monaco-editor/0.34.0:
     resolution: {integrity: sha1-sXSYcKH3ldv8TcA9jptkbdy+76c=, tarball: monaco-editor/download/monaco-editor-0.34.0.tgz}
-    dev: false
 
   /mousetrap/1.6.5:
     resolution: {integrity: sha1-inZtjCcrCDk9X1YHTgtewYNIW/k=, tarball: mousetrap/download/mousetrap-1.6.5.tgz}
@@ -7654,6 +7655,14 @@ packages:
     transitivePeerDependencies:
       - rollup
       - supports-color
+    dev: true
+
+  /vite-plugin-monaco-editor/1.1.0_monaco-editor@0.34.0:
+    resolution: {integrity: sha1-piOMLhPV6Y3VShvFH28YkyUhneM=, tarball: vite-plugin-monaco-editor/download/vite-plugin-monaco-editor-1.1.0.tgz}
+    peerDependencies:
+      monaco-editor: '>=0.33.0'
+    dependencies:
+      monaco-editor: 0.34.0
     dev: true
 
   /vite/3.1.2_less@4.1.3+sass@1.55.0:

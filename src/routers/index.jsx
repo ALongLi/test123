@@ -23,12 +23,8 @@ const User = lazy(() => import('@/pages/user'))
 const Role = lazy(() => import('@/pages/role'))
 const EventQuery = lazy(() => import('@/pages/eventQuery'))
 const Func = lazy(() => import('@/pages/func'))
-let ToPublish = null
-try {
-  ToPublish = lazy(() => import('@/pages/publish/toPublish'))
-} catch (e) {
-  console.log(e)
-}
+const ToPublish = lazy(() => import('@/pages/publish/toPublish'))
+const FuncDetails = lazy(() => import('@/pages/func/DetailsView'))
 
 // 实现懒加载的用Suspense包裹 定义函数
 const lazyLoad = (children) => {
@@ -117,7 +113,8 @@ const routeList = [
           {
             path: 'func/detailsView',
             title: '函数详情',
-            element: <>函数详情</>,
+            // element: <>函数详情</>,
+            element: lazyLoad(<FuncDetails />),
             hidden: true,
             role: ['nse_feature_function:view'],
           },
@@ -370,8 +367,8 @@ function isEqual(prevProps, nextProps) {
   }
 }
 export default memo((props) => {
-  let { roles = [] } = props
-  const memoRouteList = useMemo(() => filterRoutes(roles, routeList), [roles?.toString()])
+  // let { roles = [] } = props
+  // const memoRouteList = useMemo(() => filterRoutes(roles, routeList), [roles?.toString()])
   return useRoutes(routeList)
 }, isEqual)
 export { routeList }
