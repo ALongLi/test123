@@ -58,7 +58,10 @@ export default function Detail(props) {
 
   const formRef = useRef()
 
-  // const dataTypeOpt = useSelector((state) => state?.featureList?.featureEnum)
+  const dataTypeOpt = useSelector(({ common, user }) => {
+    debugger
+    return common?.featureList?.featureEnum
+  })
 
   const [scriptInfo, setScriptInfo] = useSetState({
     sceneType: 'Function',
@@ -216,8 +219,8 @@ export default function Detail(props) {
 
             <Col span={24}>
               <ProFormSelect
-                // options={dataTypeOpt}
-                options={[]}
+                options={dataTypeOpt}
+                // options={[]}
                 name="returnType"
                 label="函数返回值类型"
                 placeholder="请选择函数返回值类型"
