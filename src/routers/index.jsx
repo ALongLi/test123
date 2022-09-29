@@ -20,6 +20,7 @@ import { useRoutes } from 'react-router-dom'
 import { memo } from 'react'
 const Index = lazy(() => import('@/pages/index'))
 const NoMatch = lazy(() => import('@/pages/noMatch'))
+const Forbidden = lazy(() => import('@/pages/forbidden'))
 // const NoPerm = lazy(() => import('@/pages/noPerm'))
 const User = lazy(() => import('@/pages/user'))
 const Role = lazy(() => import('@/pages/role'))
@@ -37,13 +38,12 @@ const DataViewDetail = lazy(() => import('@/pages/feature-manage/data-view/detai
 const DataViewEdit = lazy(() => import('@/pages/feature-manage/data-view/details'))
 // feature-classify
 const FeatureClassifyList = lazy(() => import('@/pages/feature-manage/feature-classify'))
-
 const Feature = lazy(() => import('@/pages/feature-manage/feature'))
 const FeatureEdit = lazy(() => import('@/pages/feature-manage/feature/details'))
 const FeatureDetail = lazy(() => import('@/pages/feature-manage/feature/detailsView'))
-
-const Forbidden = lazy(() => import('@/pages/forbidden'))
+// emp-基础配置
 const Eventpoint = lazy(() => import('@/pages/basicconfig/eventpoint/eventpoint'))
+const EventpointDetail = lazy(() => import('@/pages/basicconfig/eventpoint/detail'))
 const ActionLog = lazy(() => import('@/pages/basicconfig/actionlog/actionlog'))
 const Biz = lazy(() => import('@/pages/basicconfig/biz/biz'))
 
@@ -415,6 +415,12 @@ const routeList = [
             path: 'eventpoint',
             title: '接入点管理',
             element: lazyLoad(<Eventpoint />),
+          },
+          {
+            path: 'detail',
+            title: '接入点管理-详情',
+            element: lazyLoad(<EventpointDetail />),
+            hidden: true,
           },
           {
             path: 'actionlog',
