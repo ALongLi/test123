@@ -62,66 +62,16 @@ class MyBasePage extends Component {
     //待完善
   }
 }
-function mapStateToProps(state) {
-  const { userInfo, eventPoint } = state.common
-  return { userInfo, eventPoint }
-}
-const MyHocPage = (WrappedComponent) => {
-  @connect(mapStateToProps)
-  class WrapComponent extends Component {
-    componentDidMount() {
-      document.title = WrappedComponent.title || '风控决策引擎'
-    }
-    renderView = () => {
-      const { userInfo } = this.props
-      const menuRule = WrappedComponent.menuRule
-      if (!menuRule) {
-        //不需要权限
-        return <WrappedComponent {...this.props} />
-      }
-      const rulelist = userInfo.roles.filter((item, index) => {
-        return menuRule.includes(item)
-      })
-      if (rulelist.length > 0) {
-        return <WrappedComponent {...this.props} />
-      } else {
-        //无权限
-        return <Forbidden {...this.props} />
-      }
-    }
-    render() {
-      //   const { res, env } = this.state
-      //   const { title } = res.initialState
-      return (
-        <>
-          {/* {title ? (
-            <Head>
-              <title>{`${title}[${env}]`}</title>
-            </Head>
-          ) : null} */}
-          {this.renderView()}
-        </>
-      )
-    }
-  }
-  return WrapComponent
-}
-export { MyHocPage }
 
-export const withNavigation = (Component) => {
-  console.log('withNavigation', location)
-  // const { userInfo, eventPoint } = useSelector(({ common }) => common)
+export const MyHocPage = (Component) => {
   const urlSearchParams = new URLSearchParams(window.location.search.slice(1))
-  //split方法
   // 把键值对列表转换为一个对象
   const params = Object.fromEntries(urlSearchParams.entries())
 
   return (props) => (
     <Component
       {...props}
-      navigate={useNavigate()}
       goto={useNavigate()}
-      queryObj={params}
       query={params}
       userInfo={useSelector(({ common }) => common?.userInfo)}
       eventPoint={useSelector(({ common }) => common?.eventPoint)}
@@ -131,5 +81,5 @@ export const withNavigation = (Component) => {
     />
   )
 }
-
+export const withNavigation = MyHocPage
 export default MyBasePage

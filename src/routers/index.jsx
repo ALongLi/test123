@@ -32,6 +32,8 @@ const FuncAdd = lazy(() => import('@/pages/func/Detail'))
 const DataViewList = lazy(() => import('@/pages/feature-manage/data-view'))
 const DataViewDetail = lazy(() => import('@/pages/feature-manage/data-view/detailsView'))
 const DataViewAdd = lazy(() => import('@/pages/feature-manage/data-view/details'))
+// feature-classify
+const FeatureClassifyList = lazy(() => import('@/pages/feature-manage/feature-classify'))
 const Forbidden = lazy(() => import('@/pages/forbidden'))
 
 // Forbidden
@@ -168,7 +170,7 @@ const routeList = [
           {
             path: 'feature-classify',
             title: '特征分类管理',
-            element: lazyLoad(<EventQuery />),
+            element: lazyLoad(<FeatureClassifyList />),
             role: ['nse_feature:view'],
           },
         ],

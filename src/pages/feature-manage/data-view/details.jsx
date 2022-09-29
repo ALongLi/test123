@@ -18,7 +18,7 @@ class Index extends BasePage {
   }
 
   async componentDidMount() {
-    const { type = '', ruleNo = '', ruleVersion = '' } = this.props.queryObj || {}
+    const { type = '', ruleNo = '', ruleVersion = '' } = this.props.query || {}
     let details = { supportOutputMapping: true }
     if (ruleNo) {
       let res = await getDetail({
