@@ -130,11 +130,13 @@ const routeList = [
           {
             path: 'feature/details',
             title: '特征编辑',
+            hidden: true,
             element: lazyLoad(<FeatureEdit />),
             role: ['nse_feature:view'],
           },
           {
             path: 'feature/detailsView',
+            hidden: true,
             title: '特征详情',
             element: lazyLoad(<FeatureDetail />),
             role: ['nse_feature:view'],
