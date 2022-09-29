@@ -106,15 +106,15 @@ export const withNavigation = (Component) => {
   //split方法
   // 把键值对列表转换为一个对象
   const params = Object.fromEntries(urlSearchParams.entries())
-  const [searchParams] = useSearchParams()
   return (props) => (
     <Component
       {...props}
-      navigate={useNavigate()}
       goto={useNavigate()}
-      queryObj={params}
       query={params}
-      searchParams={searchParams}
+      userInfo={useSelector(({ common }) => common?.userInfo)}
+      eventPoint={useSelector(({ common }) => common?.eventPoint)}
+      roles={useSelector(({ common }) => common?.userInfo.roles)}
+      searchParams={useSearchParams()[0]}
       // userInfo={userInfo}
       // eventPoint={eventPoint}
     />
