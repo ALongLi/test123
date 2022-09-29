@@ -69,10 +69,7 @@ class Index extends MyBasePage {
     },
   }
   env = getEnv()
-  constructor(props) {
-    super(props)
-  }
-  initData() {
+    initData() {
     let qconfigPublish = this.getQConfig('publish','topublish')
     let qconfigCommon =  this.getQConfig('common')
     return  {

@@ -3,7 +3,7 @@ import { connect } from 'react-redux'
 import Forbidden from '@/pages/forbidden'
 import qConfigData from '@/config/qconfig'
 import service from '@/services/request'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation, useSearchParams } from 'react-router-dom'
 class MyBasePage extends Component {
   async componentDidMount() {
     // 更新入口参数
@@ -101,9 +101,19 @@ const MyHocPage = (WrappedComponent) => {
   }
   return WrapComponent
 }
-export { MyHocPage }
-export default MyBasePage
-
-export const withNavigation = (Component) => {
-  return (props) => <Component {...props} navigate={useNavigate()} goto={useNavigate()} />
+const withNavigation = (Component) => {
+  const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+  return (props) => (
+    <Component
+      {...props}
+      navigate={navigate}
+      goto={navigate}
+      searchParams={searchParams}
+      setSearchParams={setSearchParams}
+      // uselocation={uselocation}
+    />
+  )
 }
+export { MyHocPage, withNavigation }
+export default withNavigation(MyBasePage)

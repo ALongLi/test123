@@ -1,5 +1,5 @@
 import React,{Component} from 'react'
-// import Head from '@ctrip/nfes-next/head'
+// 
 // import MyBasePage, { MyHocPage } from '@/components/MyBasePage'
 // import { getEnv, uniqueArr } from '@/util'
 
@@ -66,10 +66,7 @@ class ToPublish extends Component {
       },
     },
   }
-  constructor(props) {
-    super(props)
-  }
-//   async getInitialState(ctx) {
+  //   async getInitialState(ctx) {
 //     let qconfigPublish = await this.getQConfig('topublish', ctx)
 //     let qconfigCommon = await this.getQConfig('common', ctx)
 //     const title = '待发布清单|风控决策引擎'
