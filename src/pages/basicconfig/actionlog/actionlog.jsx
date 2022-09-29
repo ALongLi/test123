@@ -7,9 +7,9 @@
  */
 import React from 'react'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
-import { Button, Input, DatePicker, Space, LocaleProvider } from 'antd'
-import zh_CN from 'antd/lib/locale-provider/zh_CN'
-import 'moment/locale/zh-cn'
+import { Button, Input, DatePicker, Space} from 'antd'
+// import zh_CN from 'antd/lib/locale-provider/zh_CN'
+// import 'moment/locale/zh-cn'
 import { SearchOutlined } from '@ant-design/icons'
 import { ProTableView } from '@/components/index'
 
@@ -89,7 +89,7 @@ export default class ActionLog extends MyBasePage {
     const { actionLogColumns, actionLogList } = this.state
     return (
       <div>
-        <span className="c697882 fs22 mb20">操作日志</span>
+        {/* <span className="c697882 fs22 mb20">操作日志</span> */}
         <div className="p24 bgcfff search">
           <div className="df jcsb title">
             <div className="fs16 fwb">查询条件</div>
@@ -98,11 +98,11 @@ export default class ActionLog extends MyBasePage {
             <div className="df aic searchItem w30b">
               <label className="w20b tar">操作时间 </label>
               <div className="w80b  pl10 pr10">
-                <LocaleProvider locale={zh_CN}>
+                {/* <LocaleProvider locale={zh_CN}> */}
                   <Space direction="vertical" size={12}>
                     <RangePicker onChange={this.onDateChange} allowClear />
                   </Space>
-                </LocaleProvider>
+                {/* </LocaleProvider> */}
               </div>
             </div>
             <div className="df aic searchItem w30b">

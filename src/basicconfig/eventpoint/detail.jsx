@@ -376,7 +376,7 @@ export default class CreateEventPoint extends MyBasePage {
                                 className="mt50"
                                 wrapperCol={{ offset: 10 }}
                             >
-                                <Button href="/basicconfig/eventpoint/eventpoint">
+                                <Button href="/basicconfig/eventpoint">
                                     返回列表页
                                 </Button>
                                 <Button type="primary" className="ml20" onClick={this.onAdd}>

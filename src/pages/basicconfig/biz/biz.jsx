@@ -41,12 +41,10 @@ export default class Biz extends MyBasePage {
 
   // init
   getInitialState = async () => {
-    let basicConfig = await this.getQConfig('basicConfig')
     const { bizColumns } = bizListColumns(false)
     const env = getEnv()
     this.setState({
       // title: '业务线',
-      basicConfig,
       bizColumns,
       env,
     })
@@ -54,7 +52,7 @@ export default class Biz extends MyBasePage {
 
   componentDidMount = async () => {
     await this.getInitialState()
-    const { basicConfig } = this.state
+    let { basicConfig } = await this.getQConfig('basicConfig')
     let bizList = await this.getBizList()
     let basicConfigEditRule = isCanOption(
       this.props.userInfo.roles,
@@ -70,6 +68,7 @@ export default class Biz extends MyBasePage {
       basicConfigEditRule,
       basicConfigDeleteRule,
       bizColumns,
+      basicConfig,
     })
   }
 
@@ -260,7 +259,7 @@ export default class Biz extends MyBasePage {
     const { bizColumns, bizList, basicConfigEditRule } = this.state
     return (
       <div>
-        <span className="c697882 fs22 mb20">业务线管理</span>
+        {/* <span className="c697882 fs22 mb20">业务线管理</span> */}
         <div className="p24 bgcfff search">
           <div className="df jcsb title">
             <div className="fs16 fwb">

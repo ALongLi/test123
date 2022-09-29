@@ -7,7 +7,7 @@ import { ConfirmView, WarningView, InfoView } from '@/components/Confirm'
 // import { Condition } from '@/components/Condition'
 // import { Expression } from '@/components/Expression'
 // import { StepsView } from '@/components/Steps'
-// import ModalView from '@/components/Modal'
+import ModalView from '@/components/Modal'
 // import { Values } from '@/components/Values'
 // import { SearchForm } from '@/components/Search'
 // import { DescriptionView } from '@/components/DescriptionView'
@@ -17,7 +17,7 @@ export {
   SelectView,
   SelectBox,
   //   TableView,
-  //   ModalView,
+  ModalView,
   ProTableView,
   //   CheckBoxView,
   //   StepsView,

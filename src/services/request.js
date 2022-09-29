@@ -2,7 +2,7 @@ import axios from 'axios'
 import { message } from 'antd'
 import { getFetchUrl, isOldEngine } from '@/config/serviceUrl'
 import { getEnv, getAuthDomainKey } from '@/utils'
-import { getCookie, setCookie } from '@ctrip/nfes-util'
+import { getCookie } from '@ctrip/nfes-util'
 const authDomainKey = getAuthDomainKey() //取风险域的key名
 
 //创建一个axios示例

@@ -256,7 +256,7 @@ export default class EventPoint extends MyBasePage {
                 <Button
                   type="primary"
                   className="mr10 bgcF1C40F bdcF1C40F"
-                  href="/basicconfig/actionlog/actionlog">
+                  href="/basicconfig/actionlog">
                   查询日志
                 </Button>
                 {basicConfigEditRule && (
