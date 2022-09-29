@@ -63,6 +63,7 @@ class MyBasePage extends Component {
   }
 }
 export const MyHocPage = (Component) => {
+  debugger
   return (props) => (
     <Component
       {...props}

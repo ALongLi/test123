@@ -391,7 +391,6 @@ function Index(props) {
         setBatchVisible={setBatchVisible}
         handleBatchONOFF={handleBatchONOFF}
       />
-      asdasdasdasdasd
     </>
   )
 }
