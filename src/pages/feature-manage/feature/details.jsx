@@ -17,30 +17,9 @@ class Index extends BasePage {
   static menuRule = ['nse_feature:edit'] //菜单权限所用字段
   constructor(props) {
     super(props)
-    debugger
   }
-  async getInitialState(ctx) {
-    const title = '特征编辑|风控决策引擎'
-    const { type = '', ruleNo = '', ruleVersion = '' } = ctx.query || {}
-    let details = {}
-    if (ruleNo) {
-      let res = await getDetail({
-        fName: ruleNo,
-        fVersion: ruleVersion,
-      })
-      if (res.code === '0') {
-        details = res.body
-      }
-    }
 
-    return {
-      title,
-      type,
-      details,
-    }
-  }
   async componentDidMount() {
-    debugger
     const { type = '', ruleNo = '', ruleVersion = '' } = this.props.query || {}
     let details
     if (ruleNo) {

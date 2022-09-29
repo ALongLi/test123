@@ -333,7 +333,7 @@ const Details = (props) => {
             </Button>
             <Button
               onClick={() => {
-                goto('feature-manage/feature')
+                goto('/feature-manage/feature')
               }}>
               返回列表页
             </Button>
