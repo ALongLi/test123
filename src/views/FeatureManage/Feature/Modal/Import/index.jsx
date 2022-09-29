@@ -62,6 +62,7 @@ function Import(props) {
                       <Button type="link">
                         <a
                           href="https://pages.c-ctrip.com/creditcard/risk/特征导入模板.xlsx"
+                          // eslint-disable-next-line react/no-unknown-property
                           download="文件上传模板">
                           下载
                         </a>
@@ -73,7 +74,12 @@ function Import(props) {
                       valuePropName="fileList"
                       getValueFromEvent={normFile}
                       extra="">
-                      <Uploader url="feature/batchImport" params={{}} reload={reload} setImportVisible={setImportVisible} />
+                      <Uploader
+                        url="feature/batchImport"
+                        params={{}}
+                        reload={reload}
+                        setImportVisible={setImportVisible}
+                      />
                     </Form.Item>
                   </>
                 )

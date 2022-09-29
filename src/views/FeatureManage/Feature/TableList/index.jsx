@@ -1,5 +1,4 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
-import { querystring } from '@ctrip/nfes-util'
 import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, message, Modal, TreeSelect } from 'antd'
@@ -10,7 +9,6 @@ import {
   batchAddRelease,
   applyEnable,
 } from '@/services/feature-manage'
-import { ridUrlParam } from '@/util'
 import { isCanOption } from '@/utils/member'
 import Import from '../Modal/Import'
 import BloodLine from '../Modal/BloodLine'
@@ -328,12 +326,6 @@ function TableList(props) {
   const reload = useCallback(() => {
     actionRef.current.reload()
   }, [])
-  useEffect(() => {
-    if (querystring('ticket', location.href)) {
-      const newurl = ridUrlParam(location.href, ['ticket'])
-      history.replaceState(null, '', newurl)
-    }
-  }, [])
 
   // useEffect(() => {
   //   actionRef.current.reload()
@@ -447,20 +439,20 @@ function TableList(props) {
       {/* 导入 */}
       <Import importVisible={importVisible} setImportVisible={setImportVisible} reload={reload} />
       {/* 批量申请上线/下线 */}
-      <Apply
+      {/* <Apply
         batchVisible={batchVisible}
         batchType={batchType}
         setBatchVisible={setBatchVisible}
         handleBatchONOFF={handleBatchONOFF}
-      />
-      <BloodLine fname={fname} bloodVisible={bloodVisible} setBloodVisible={setBloodVisible} />
+      /> */}
+      {/* <BloodLine fname={fname} bloodVisible={bloodVisible} setBloodVisible={setBloodVisible} /> */}
     </>
   )
 }
 function mapStateToProps(state) {
   const {
     featureList: { treeData },
-  } = state
+  } = state.common
   return { treeData }
 }
 export default connect(mapStateToProps)(TableList)

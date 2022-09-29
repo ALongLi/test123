@@ -25,15 +25,19 @@ const Role = lazy(() => import('@/pages/role'))
 const EventQuery = lazy(() => import('@/pages/eventQuery'))
 const DistributionPolicyList = lazy(() => import('@/pages/distributionPolicy/list'))
 const DistributionPolicyDetails = lazy(() => import('@/pages/distributionPolicy/details'))
-const Func = lazy(() => import('@/pages/func'))
 const ToPublish = lazy(() => import('@/pages/publish/toPublish'))
+// 函数
+const Func = lazy(() => import('@/pages/func'))
 const FuncDetails = lazy(() => import('@/pages/func/DetailsView'))
 const FuncAdd = lazy(() => import('@/pages/func/Detail'))
+// 数据视图
 const DataViewList = lazy(() => import('@/pages/feature-manage/data-view'))
 const DataViewDetail = lazy(() => import('@/pages/feature-manage/data-view/detailsView'))
 const DataViewAdd = lazy(() => import('@/pages/feature-manage/data-view/details'))
 // feature-classify
 const FeatureClassifyList = lazy(() => import('@/pages/feature-manage/feature-classify'))
+
+const Feature = lazy(() => import('@/pages/feature-manage/feature'))
 const Forbidden = lazy(() => import('@/pages/forbidden'))
 const Eventpoint = lazy(() => import('@/pages/basicconfig/eventpoint'))
 const ActionLog = lazy(() => import('@/pages/basicconfig/actionlog'))
@@ -116,7 +120,7 @@ const routeList = [
           {
             path: 'feature',
             title: '特征管理',
-            element: lazyLoad(<EventQuery />),
+            element: lazyLoad(<Feature />),
             role: ['nse_feature:view'],
           },
           {

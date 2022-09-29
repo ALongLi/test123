@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Modal, Form, Select, Button } from 'antd'
 import ProTable from '@ant-design/pro-table'
-import { Link } from '@ctrip/nfes'
+import { Link } from 'react-router-dom'
 import { ruleTypeEnum } from '@/utils/common'
 import { getDetailLink } from '@/utils/common'
 
