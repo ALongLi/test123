@@ -9,7 +9,7 @@ import React from 'react'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
 
 import { getEnv } from '@/utils'
-import { getFetchUrl } from '@/config'
+import { getFetchUrl } from '@/config/serviceUrl'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 
 import { Button, Input, message, Select, Typography, Form, Divider, Modal } from 'antd'
@@ -66,29 +66,21 @@ export default class CreateEventPoint extends MyBasePage {
     eventPointDeleteInfoTable: [],
     eventPointDeleteInfoList: [], // 接入点禁用失败提示信息列表
   }
-
-  // init
-  // getInitialState = async () => {
-
-  // }
-
   componentDidMount = async () => {
-    // await this.getInitialState()
     const { searchParams } = this.props
-    const { epColumns, functionDisableTable, eventPointDeleteInfoTable } = eventPointListColumns()
-    const env = getEnv()
-    const oldUrl = getFetchUrl(env, 'eventPoint')
-    // const { actionType, oldEventPoint } = this.state
     const actionType = searchParams.get('type')
-    const oldEpNo = searchParams.get('epNo')
-    let bizRoleGroupCheckBox = await this.getBizRoleGroupCheckBox(oldEventPoint)
-    const oldEventPoint = await this.getEventPoint(oldEpNo)
-    let bizSelect = await this.getBizSelect()
-    this.getCreateParamFromEventPoint(oldEventPoint, actionType)
     if (actionType === 'edit') {
       // 修改时，需要reset参数
       this.beforeEdit(oldEventPoint, functionDisableTable, bizRoleGroupCheckBox)
     }
+    const oldEpNo = searchParams.get('epNo')
+    const { epColumns, functionDisableTable, eventPointDeleteInfoTable } = eventPointListColumns()
+    const oldEventPoint = actionType === 'edit' ? await this.getEventPoint(oldEpNo) : {}
+    const env = getEnv()
+    const oldUrl = getFetchUrl(env, 'eventPoint')
+    let bizRoleGroupCheckBox = await this.getBizRoleGroupCheckBox(oldEventPoint)
+    let bizSelect = await this.getBizSelect()
+    this.getCreateParamFromEventPoint(oldEventPoint, actionType)
     this.setState({
       bizSelect,
       actionType,

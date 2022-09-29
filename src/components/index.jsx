@@ -3,7 +3,7 @@ import { SelectBox } from '@/components/SelectBox'
 // import { TableView } from '@/components/Table/index'
 import { ProTableView } from '@/components/ProTable/index'
 import { ConfirmView, WarningView, InfoView } from '@/components/Confirm'
-// import { CheckBoxView } from '@/components/CheckBox'
+import { CheckBoxView } from '@/components/CheckBox'
 // import { Condition } from '@/components/Condition'
 // import { Expression } from '@/components/Expression'
 // import { StepsView } from '@/components/Steps'
@@ -19,7 +19,7 @@ export {
   //   TableView,
   ModalView,
   ProTableView,
-  //   CheckBoxView,
+  CheckBoxView,
   //   StepsView,
   //   Condition,
   //   Expression,
