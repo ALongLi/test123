@@ -13,10 +13,8 @@ import {
   TreeSelect,
   Modal,
 } from 'antd'
-import { querystring } from '@ctrip/nfes-util'
 // import SceneLog from '../../Components/SceneLog'
 import { connect } from 'react-redux'
-import { ridUrlParam } from '@/util'
 import { saveFeature, updateFeature, getEditorData } from '@/services/feature-manage'
 import { checkQualified } from '@/utils/common'
 import { compile, parse } from '@/services/script'
@@ -76,12 +74,7 @@ const Details = (props) => {
   })
   const [inputParams, setInputParams] = useState([])
   // 脚本测试 --end
-  useEffect(() => {
-    if (querystring('ticket', location.href)) {
-      const newurl = ridUrlParam(location.href, ['ticket'])
-      history.replaceState(null, '', newurl)
-    }
-  }, [])
+
   useEffect(() => {
     ;(async () => {
       let res = await getEditorData({
@@ -358,7 +351,7 @@ const Details = (props) => {
 function mapStateToProps(state) {
   const {
     featureList: { treeData, featureEnum },
-  } = state
+  } = state.common
   return { treeData, featureEnum }
 }
 export default connect(mapStateToProps)(Details)

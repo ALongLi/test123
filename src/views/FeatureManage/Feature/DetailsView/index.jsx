@@ -173,7 +173,7 @@ const DetailsView = (props) => {
           <Button
             type="primary"
             onClick={() => {
-              goto('feature-manage/feature')
+              goto('/feature-manage/feature')
             }}>
             返回列表页
           </Button>
@@ -190,7 +190,7 @@ const DetailsView = (props) => {
 function mapStateToProps(state) {
   const {
     featureList: { treeData, featureEnum },
-  } = state
+  } = state.common
   return { treeData, featureEnum }
 }
 export default connect(mapStateToProps)(DetailsView)
