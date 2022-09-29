@@ -1,7 +1,7 @@
 /**
  * 特征平台相关接口
  */
-import { requestNSE as request, requestNSEBlob as requestBlob } from '../request'
+import { requestNSE as request, requestNSEBlob as requestBlob } from '@/config/request'
 // 特征-删除
 export async function deleteFeature(param) {
   return request({
@@ -81,7 +81,7 @@ export async function getEditorData(param) {
     url: 'feature/editorData',
     method: 'POST',
     showMsg: true,
-    param,
+    param
   })
 }
 // 特征-批量导入下载导入明细

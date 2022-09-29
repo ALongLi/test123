@@ -26,7 +26,7 @@ export function test(param) {
     param,
   })
 }
-// 测试
+  // 测试
 export function testWithLog(param) {
   return requestNSE({
     url: 'script/testWithDebug',

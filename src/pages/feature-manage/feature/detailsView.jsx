@@ -33,6 +33,7 @@ class Index extends BasePage {
     this.setState({ ...this.state, details })
   }
   async componentDidMount() {
+    debugger
     await this.getInitialState()
     const { dispatch, featureList } = this.props
     if (featureList?.treeData?.length === 0) {
@@ -46,7 +47,7 @@ class Index extends BasePage {
       <div className="main-con">
         {/* <h3 className="main-title">特征详情</h3> */}
 
-        {details && <DetailsView {...this.props} details={details}></DetailsView>}
+        {<DetailsView {...this.props} details={details}></DetailsView>}
       </div>
     )
   }

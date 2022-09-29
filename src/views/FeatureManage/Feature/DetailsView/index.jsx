@@ -163,7 +163,7 @@ const DetailsView = (props) => {
 
       <CommonHistoryList
         historyType="FEATURE"
-        ruleNo={details.fname}
+        ruleNo={details?.fname}
         editAuth={isCanOption(roles, ['nse_feature:edit'])}
       />
 
