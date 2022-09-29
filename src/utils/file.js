@@ -1,14 +1,11 @@
-import { getCookie } from '@ctrip/nfes-util'
-import { getFetchUrl } from '@/config'
-import { getEnv, getSSOKey } from '@/utils'
+import { getEnv } from '@/utils'
+import {getFetchUrl} from '@/config/serviceUrl'
 import service from '@/services/request'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 
 const env = getEnv()
-const ssokey = getSSOKey()
 
 export const uploadFileWithUrl = async (url, file) => {
-  const serviceUrl = getFetchUrl(env, url)
   if (!file || !url) {
     return
   }
@@ -56,7 +53,6 @@ export const downloadFileWithUrl = async (url, file) => {
   xhr.open('POST', serviceUrl, true)
   xhr.responseType = 'blob'
   xhr.withCredentials = true
-  xhr.setRequestHeader('rsk-sso-token', getCookie(ssokey))
   xhr.onload = function () {
     if (this.status === 200) {
       var blob = this.response

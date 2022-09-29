@@ -11,9 +11,10 @@ import {
   ModalView,
   InfoView,
   SelectView,
+  SelectBox,
 } from '@/components/antdView'
 import { SearchOutlined } from '@ant-design/icons'
-import { byPassConfig, byPassConfigMap, dataSourceSelectArr, publishTypeOpt } from '@/config/bypass'
+import { byPassConfig, byPassConfigMap, dataSourceSelectArr } from '@/config/bypass'
 import { getPublishUrl } from '@/utils/publish'
 import { filterRuleGroup } from '@/model/common'
 import { shoppingList } from '@/model/shoppingCart/table'
@@ -27,9 +28,9 @@ import { setPublish } from '@/store/stateSlice/publish'
 
 import './index.ctc.css'
 import './index.less'
-
+let qconfigData = {}
 @MyHocPage
-class Index extends MyBasePage {
+class Index extends BasePage {
   static title = '待发布清单|风控决策引擎'
   // static menuRule = ['rule_basic:view', 'rule_biz:view'] //菜单权限所用字段
   pageName = 'toPublish'
@@ -82,10 +83,10 @@ class Index extends MyBasePage {
   }
   componentDidMount = async () => {
     await this.getCommEnum()
-    const qconfigData = this.initData()
+    qconfigData = this.initData()
 
     let { newRuleGroup, isAnyRule } = this.state
-    let cartQuery = await this.cartQuery(qconfigData)
+    let cartQuery = await this.cartQuery()
     let shoppingColumns = {}
     try {
       this.currentDomain = this.props.userInfo.currentDomain
@@ -110,13 +111,9 @@ class Index extends MyBasePage {
       currentDomain: this.props.userInfo.currentDomain,
     })
   }
-  cartQuery = async (qconfigData) => {
+  cartQuery = async () => {
     const { ruleRootUrl, urlForLink } = qconfigData.common
-    const {
-      eventPoint,
-      publish,
-      //publishRedux: { publishType, commEnum },
-    } = this.props
+    const { eventPoint, publish } = this.props
     let param = {}
     for (let key in this.selectParam) {
       if (this.selectParam[key]) {
@@ -236,7 +233,7 @@ class Index extends MyBasePage {
     }
     this.isCanFetch = false
     let result = {}
-    result = await this.fetchData({ url: 'configs/rule/release-tar/create', param: addModel })
+    result = await this.fetchData({ url: 'configs/rule/release_order/create', param: addModel })
 
     this.isCanFetch = true
     WarningView({
@@ -318,6 +315,229 @@ class Index extends MyBasePage {
       })
     }
   }
+  onRowClick = (record, event) => {
+    if (event.target.className == 'delrow') {
+      this.onDel([record.id])
+    }
+  }
+  onEnumChange = (value, type) => {
+    this.selectParam[type] = value
+  }
+  onCreate = () => {
+    const { selectedRowKeys } = this.ProTableRef.current.state
+    const { cartQuery } = this.state
+    let isctrip = false,
+      isqunar = false,
+      teamList = []
+    if (selectedRowKeys.length < 1) {
+      WarningView({
+        title: '请先选择规则编号',
+        content: (
+          <div className="mt20">
+            <div>选择规则编号后才能创建发布单</div>
+          </div>
+        ),
+      })
+      return
+    }
+    let newCartList = []
+    for (let id of selectedRowKeys) {
+      cartQuery.body.forEach((item, index) => {
+        if (id == item.id) {
+          newCartList.push(item)
+          if (item.platform && item.platform.toUpperCase() == 'CTRIP') {
+            isctrip = true
+          }
+          if (item.platform && item.platform.toUpperCase() == 'QUNAR') {
+            isqunar = true
+          }
+          teamList.push(item.team || 'BASE')
+          return
+        }
+      })
+    }
+    if (!this.isSamePlatForm(newCartList)) {
+      WarningView({
+        title: '警告:验证提醒',
+        content: <div className="mt20">一个发布单只允许发布一个平台的策略，不允许跨平台</div>,
+      })
+      return
+    }
+    if (uniqueArr(teamList).length > 1) {
+      WarningView({
+        title: '警告:验证提醒',
+        content: <div className="mt20">一个发布单只允许发布同一团队的规则，不允许跨团队</div>,
+      })
+      return
+    }
+    this.setState({
+      shoppingCart: newCartList,
+    })
+    this.MyModalRef.current.show()
+  }
+  isSamePlatForm = (cartList) => {
+    if (!cartList || cartList.length == 0) {
+      return false
+    }
+    let platform
+    for (let i = 0; i < cartList.length; i++) {
+      if (cartList[i].platform && platform && cartList[i].platform != platform) {
+        return false
+      }
+      if (!platform && cartList[i].platform) {
+        platform = cartList[i].platform
+      }
+    }
+
+    return true
+  }
+  checkPlatform() {
+    const { selectedBypPass, shoppingCart } = this.state
+    let isctrip = false,
+      isqunar = false,
+      isSync = false
+    let title = []
+    let haveComputeRule = false
+
+    shoppingCart.forEach((item, index) => {
+      if (item.platform && item.platform.toUpperCase() == 'CTRIP') {
+        isctrip = true
+      }
+      if (item.platform && item.platform.toUpperCase() == 'QUNAR') {
+        isqunar = true
+      }
+      if (item.isSync == null || item.isSync == true) {
+        //只要有一条是同步规则(isSync=null || isSync=true), 标识设为true
+        isSync = true
+      }
+      if (item.ruleAction === 'COMPUTE') {
+        haveComputeRule = true
+      }
+    })
+
+    if (isctrip == false && isqunar && selectedBypPass != '5') {
+      title.push('只有Q端策略，请选择跳过旁路')
+    }
+    if (isctrip) {
+      if (isSync == false && selectedBypPass != '5' && !haveComputeRule) {
+        title.push('观察规则，请选择跳过旁路')
+      }
+      if (isSync == true && selectedBypPass == '5') {
+        title.push('正式规则，不可跳过旁路')
+      }
+      if (haveComputeRule && selectedBypPass == '5') {
+        title.push('计算规则，不可跳过旁路')
+      }
+    }
+
+    if (title.length > 0) {
+      WarningView({
+        title: '警告:验证提醒',
+        content: <div className="mt20 wsbs">{title.join('\n\r')}</div>,
+      })
+      return false
+    }
+    return true
+  }
+  onDescChange = (e, type) => {
+    this[type] = e.target.value
+  }
+  onBypassChange = (val) => {
+    this.setState({
+      selectedBypPass: val,
+    })
+  }
+  onUpload = (file, fileList) => {
+    this.setState({ reportFile: file })
+  }
+  onFileChange({ file, fileList }) {
+    if (fileList && fileList[0]) {
+      this.setState({ reportFile: file })
+    } else {
+      this.setState({ reportFile: {} })
+    }
+  }
+  setColumnsStateMap = (val) => {
+    this.setState({
+      columnsStateMap: val,
+    })
+  }
+  renderModalView = () => {
+    const {
+      shoppingColumns,
+      selectedBypPass,
+      shoppingCart = [],
+      selectedBypDataSource,
+    } = this.state
+    const { publishRedux } = this.props
+    return (
+      <ModalView
+        title={'创建发布单'}
+        width={'60%'}
+        ref={this.MyModalRef}
+        onOk={this.onOk}
+        onCancel={this.destroy}>
+        <div className="df mb10 aic w80b">
+          <div className="fwb w12b fs15">发布单编号：</div>
+          <Input className="w35b" defaultValue="系统自动生成" disabled={true} />
+          <div className="fwb w12b fs15" style={{ marginLeft: '6%' }}>
+            发布单名称：
+          </div>
+          <Input className="w35b" onChange={(e) => this.onDescChange(e, 'releaseTarName')} />
+        </div>
+        <div className="df mb10 aic w80b">
+          <div className="fwb w12b fs15">发布单描述：</div>
+          <Input className="w88b" onChange={(e) => this.onDescChange(e, 'releaseDesc')} />
+        </div>
+        {shoppingColumns && (
+          <ProTableView
+            columns={shoppingColumns.detail.nes}
+            toolBarRender={false}
+            dataSource={shoppingCart}
+            pagination={{ pageSize: 4 }}
+          />
+        )}
+
+        <div className="df mb10 aic mt20">
+          <div className="fwb w120 fs15">数据来源：</div>
+          <SelectBox
+            allowClear={false}
+            options={dataSourceSelectArr}
+            style={{ width: 200 }}
+            defaultValue={selectedBypDataSource}
+            onChange={(val) => this.onDataSourceChange(val)}
+          />
+        </div>
+        {selectedBypDataSource != 'AUTONOMOUS_PUSH' && (
+          <div className="df mb10 aic mt20">
+            <div className="fwb w120 fs15">旁路配置：</div>
+            <SelectView
+              option={byPassConfig}
+              style={{ width: 200 }}
+              defaultValue={selectedBypPass}
+              onChange={(val) => this.onBypassChange(val)}
+            />
+            <span className="ml10 cFF0000">设置时间后会接入生产流量</span>
+          </div>
+        )}
+        {selectedBypDataSource === 'AUTONOMOUS_PUSH' && (
+          <div className="df mb10 aic mt20">
+            <div className="fwb w120 fs15">旁路配置：</div>
+            <SelectView style={{ width: 200 }} defaultValue="120分钟" disabled={true} />
+          </div>
+        )}
+        {selectedBypPass == '5' && (
+          <div className="mt10 fwb df">
+            <div className="fwb w120 fs15">旁路验证小结：</div>
+            <TextArea
+              style={{ height: 50, width: '90%' }}
+              onChange={(e) => this.onDescChange(e, 'releaseVerifyRemark')}
+            />
+          </div>
+        )}
+      </ModalView>
+    )
+  }
   renderNSEDom = () => {
     const { cartQuery, shoppingColumns, isAnyRule } = this.state
     const { eventPoint, publish } = this.props
@@ -338,7 +558,7 @@ class Index extends MyBasePage {
               <label className="w20b tar">规则类型 </label>
               <div className="w80b pl10 pr10">
                 <SelectView
-                  option={publish.common?.cartType || []}
+                  option={publish.commEnum?.cartType || []}
                   onChange={(val) => this.onEnumChange(val, 'ruleCartType')}
                 />
               </div>
@@ -398,7 +618,12 @@ class Index extends MyBasePage {
     )
   }
   render() {
-    return <div>{this.renderNSEDom()}</div>
+    return (
+      <div>
+        {this.renderNSEDom()}
+        {this.renderModalView()}
+      </div>
+    )
   }
 }
 
