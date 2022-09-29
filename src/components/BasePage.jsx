@@ -1,12 +1,17 @@
 import React, { Component } from 'react'
-import { connect } from 'react-redux'
-import Forbidden from '@/pages/forbidden'
+import { useSelector } from 'react-redux'
+// import Forbidden from '@/pages/forbidden'
 import qConfigData from '@/config/qconfig'
 import service from '@/services/request'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 class MyBasePage extends Component {
+  constructor(props) {
+    super(props)
+    this.state = { date: new Date() }
+  }
   async componentDidMount() {
     // 更新入口参数
+    this.setState({ date: new Date(), name: 'lal' })
   }
   async fetchData(params = {}) {
     try {
@@ -57,53 +62,18 @@ class MyBasePage extends Component {
     //待完善
   }
 }
-function mapStateToProps(state) {
-  const { userInfo, eventPoint } = state.common
-  return { userInfo, eventPoint }
+export const MyHocPage = (Component) => {
+  return (props) => (
+    <Component
+      {...props}
+      goto={useNavigate()}
+      userInfo={useSelector(({ common }) => common?.userInfo)}
+      eventPoint={useSelector(({ common }) => common?.eventPoint)}
+      roles={useSelector(({ common }) => common?.userInfo.roles)}
+      searchParams={useSearchParams()[0]}
+      query={Object.fromEntries(useSearchParams()[0].entries())}
+    />
+  )
 }
-const MyHocPage = (WrappedComponent) => {
-  @connect(mapStateToProps)
-  class WrapComponent extends Component {
-    componentDidMount() {
-      document.title = WrappedComponent.title || '风控决策引擎'
-    }
-    renderView = () => {
-      const { userInfo } = this.props
-      const menuRule = WrappedComponent.menuRule
-      if (!menuRule) {
-        //不需要权限
-        return <WrappedComponent {...this.props} />
-      }
-      const rulelist = userInfo.roles.filter((item, index) => {
-        return menuRule.includes(item)
-      })
-      if (rulelist.length > 0) {
-        return <WrappedComponent {...this.props} />
-      } else {
-        //无权限
-        return <Forbidden {...this.props} />
-      }
-    }
-    render() {
-      //   const { res, env } = this.state
-      //   const { title } = res.initialState
-      return (
-        <>
-          {/* {title ? (
-            <Head>
-              <title>{`${title}[${env}]`}</title>
-            </Head>
-          ) : null} */}
-          {this.renderView()}
-        </>
-      )
-    }
-  }
-  return WrapComponent
-}
-export { MyHocPage }
+export const withNavigation = MyHocPage
 export default MyBasePage
-
-export const withNavigation = (Component) => {
-  return (props) => <Component {...props} navigate={useNavigate()} goto={useNavigate()} />
-}

@@ -1,4 +1,9 @@
-import { createSlice } from '@reduxjs/toolkit'
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
+
+import { getViConfigSelectList } from '@/services/cp-manager'
+import { getTreeData } from '@/services/feature-manage'
+import { getDecisionCodeTreeData, getRuleCategoryTreeData } from '@/services/strategy-manage'
+import { getNodeTypeSelectList } from '@/services/blood-line'
 export const exampleInitialState = {
   // 用户信息
   userInfo: {},
@@ -141,6 +146,52 @@ export const exampleInitialState = {
     ],
   },
 }
+
+export const getFeatureTreeData = createAsyncThunk('common/getFeatureTreeData', async () => {
+  let featureList = {}
+
+  const res = await getTreeData()
+  if (res.code === '0') {
+    let levelOneList = []
+    let levelTwoList = []
+    let levelTwoListNew = []
+    res.body?.treeData?.forEach((items) => {
+      levelOneList.push({
+        label: items.title,
+        value: items.value,
+      })
+      levelTwoList.push({
+        title: items.title,
+        value: items.value,
+        children: items.children.map((item) => {
+          return {
+            value: item.value,
+            title: item.title,
+          }
+        }),
+      })
+    })
+    res.body?.newData?.forEach((items) => {
+      levelTwoListNew.push({
+        title: items.title,
+        value: items.value,
+        children: items.children.map((item) => {
+          return {
+            value: item.value,
+            title: item.title,
+          }
+        }),
+      })
+    })
+    featureList = {
+      treeData: res.body?.treeData,
+      levelOneList: levelOneList,
+      levelTwoList: levelTwoList,
+      levelTwoListNew,
+    }
+  }
+  return featureList
+})
 export const commonSlice = createSlice({
   name: 'common',
   initialState: {
@@ -159,6 +210,11 @@ export const commonSlice = createSlice({
     setEnumAndEP: (state, action) => {
       state.eventPoint = action.payload.eventPoint
       state.enumList = action.payload.enumList
+    },
+  },
+  extraReducers: {
+    [getFeatureTreeData.fulfilled]: (state, action) => {
+      state.featureList = action.payload
     },
   },
 })

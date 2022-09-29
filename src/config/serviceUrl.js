@@ -13,9 +13,8 @@ const getOldPortUrl = (env, url) => {
   }
 
   let domain = {
-    dev: `http://configs.background.${fatEnv || 'fat1305'}.qa.nt.ctripcorp.com`,
-    // dev: `http://nseconfig.backend.fat78.qa.nt.ctripcorp.com/'`, //sso
-    fat: `http://configs.background.${fatEnv || 'fat1305'}.qa.nt.ctripcorp.com`,
+    dev: `http://configs.background.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com`,
+    fat: `http://configs.background.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com`,
     pro: 'http://configs.background.risk.ctripcorp.com',
   }
 
@@ -26,7 +25,6 @@ const getOldPortUrl = (env, url) => {
 const getNseUrl = (env, url) => {
   let fatEnv = 'fat78'
   const href = window.location.href
-  //const href='window'
   const fat = href.match(/front\.risk\.(\w+)\.qa\.nt\.ctripcorp\.com/)
   if (fat && fat.length > 1) {
     fatEnv = fat[1]
@@ -54,7 +52,6 @@ export const getConfigInfosec = (env) => {
   return `${site[env]}`
 }
 
-
 export const isOldEngine = (url) => {
   const oldUrlList = [/common\/getEventPoints/,/configs\/bypass/]
   let isCheck=false
@@ -66,12 +63,10 @@ export const isOldEngine = (url) => {
   return isCheck
 
 }
-export const getFetchUrl = (env, url)=>{
+export const getFetchUrl = (env, url) => {
   if (isOldEngine(url)) {
-    return getOldPortUrl(env,url)
+    return getOldPortUrl(env, url)
   } else {
-    return  getNseUrl(env,url)
+    return getNseUrl(env, url)
   }
-
 }
- 

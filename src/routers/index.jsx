@@ -11,30 +11,64 @@ import {
   UserOutlined,
   WarningOutlined,
   DotChartOutlined,
+  AimOutlined,
 } from '@ant-design/icons'
 import React, { lazy, Suspense, useMemo } from 'react'
 import { useRoutes } from 'react-router-dom'
 
-import { filterRoutes } from '@/utils'
+// import { filterRoutes } from '@/utils'
 import { memo } from 'react'
 const Index = lazy(() => import('@/pages/index'))
 const NoMatch = lazy(() => import('@/pages/noMatch'))
-const NoPerm = lazy(() => import('@/pages/noPerm'))
+const Forbidden = lazy(() => import('@/pages/forbidden'))
+// const NoPerm = lazy(() => import('@/pages/noPerm'))
 const User = lazy(() => import('@/pages/user'))
 const Role = lazy(() => import('@/pages/role'))
 const EventQuery = lazy(() => import('@/pages/eventQuery'))
 const DistributionPolicyList = lazy(() => import('@/pages/distributionPolicy/list'))
 const DistributionPolicyDetails = lazy(() => import('@/pages/distributionPolicy/details'))
-const Func = lazy(() => import('@/pages/func'))
 const ToPublish = lazy(() => import('@/pages/publish/toPublish'))
+// 函数
+const Func = lazy(() => import('@/pages/func'))
 const PublishList = lazy(() => import('@/pages/publish/list/list'))
 const Approve = lazy(() => import('@/pages/publish/approve'))
 const FuncDetails = lazy(() => import('@/pages/func/DetailsView'))
-const FuncAdd = lazy(() => import('@/pages/func/Detail'))
+const FuncEdit = lazy(() => import('@/pages/func/Detail'))
+// 数据视图
+const DataViewList = lazy(() => import('@/pages/feature-manage/data-view'))
+const DataViewDetail = lazy(() => import('@/pages/feature-manage/data-view/detailsView'))
+const DataViewEdit = lazy(() => import('@/pages/feature-manage/data-view/details'))
+// feature-classify
+const FeatureClassifyList = lazy(() => import('@/pages/feature-manage/feature-classify'))
+const Feature = lazy(() => import('@/pages/feature-manage/feature'))
+const FeatureEdit = lazy(() => import('@/pages/feature-manage/feature/details'))
+const FeatureDetail = lazy(() => import('@/pages/feature-manage/feature/detailsView'))
+// emp-基础配置
+const Eventpoint = lazy(() => import('@/pages/basicconfig/eventpoint/eventpoint'))
+const EventpointDetail = lazy(() => import('@/pages/basicconfig/eventpoint/detail'))
+const ActionLog = lazy(() => import('@/pages/basicconfig/actionlog/actionlog'))
+const Biz = lazy(() => import('@/pages/basicconfig/biz/biz'))
+
+import Loading from '@/components/Loading'
+import { Spin } from 'antd'
+
+// Forbidden
 
 // 实现懒加载的用Suspense包裹 定义函数
 const lazyLoad = (children) => {
-  return <Suspense>{children}</Suspense>
+  return (
+    <Suspense
+      fallback={
+        <>
+          <Loading />
+          <div className="inline-grid	 justify-items-center items-center	h-full w-full text-center">
+            <Spin size="large"></Spin>
+          </div>
+        </>
+      }>
+      {children}
+    </Suspense>
+  )
 }
 
 const routeList = [
@@ -107,7 +141,21 @@ const routeList = [
           {
             path: 'feature',
             title: '特征管理',
-            element: lazyLoad(<EventQuery />),
+            element: lazyLoad(<Feature />),
+            role: ['nse_feature:view'],
+          },
+          {
+            path: 'feature/details',
+            title: '特征编辑',
+            hidden: true,
+            element: lazyLoad(<FeatureEdit />),
+            role: ['nse_feature:view'],
+          },
+          {
+            path: 'feature/detailsView',
+            hidden: true,
+            title: '特征详情',
+            element: lazyLoad(<FeatureDetail />),
             role: ['nse_feature:view'],
           },
           {
@@ -118,9 +166,9 @@ const routeList = [
           },
           {
             path: 'func/details',
-            title: '函数新增',
+            title: '函数编辑',
             // element: <>函数详情</>,
-            element: lazyLoad(<FuncAdd />),
+            element: lazyLoad(<FuncEdit />),
             hidden: true,
             role: ['nse_feature_function:view'],
           },
@@ -135,9 +183,26 @@ const routeList = [
           {
             path: 'data-view',
             title: '数据视图',
-            element: lazyLoad(<EventQuery />),
+            element: lazyLoad(<DataViewList />),
             role: ['nse_data_view:view'],
           },
+          {
+            path: 'data-view/details',
+            title: '数据视图编辑',
+            hidden: true,
+
+            element: lazyLoad(<DataViewEdit />),
+            role: ['nse_data_view:view'],
+          },
+          {
+            path: 'data-view/detailsView',
+
+            hidden: true,
+            title: '数据视图详情',
+            element: lazyLoad(<DataViewDetail />),
+            role: ['nse_data_view:view'],
+          },
+
           {
             path: 'blood-line/list',
             title: '血缘关系',
@@ -147,7 +212,7 @@ const routeList = [
           {
             path: 'feature-classify',
             title: '特征分类管理',
-            element: lazyLoad(<EventQuery />),
+            element: lazyLoad(<FeatureClassifyList />),
             role: ['nse_feature:view'],
           },
         ],
@@ -363,6 +428,35 @@ const routeList = [
         ],
       },
       {
+        icon: <AimOutlined />,
+        title: '基础配置',
+        // role: ['base_configs:view'],
+        path: 'basicconfig',
+        children: [
+          {
+            path: 'eventpoint',
+            title: '接入点管理',
+            element: lazyLoad(<Eventpoint />),
+          },
+          {
+            path: 'detail',
+            title: '接入点管理-详情',
+            element: lazyLoad(<EventpointDetail />),
+            hidden: true,
+          },
+          {
+            path: 'actionlog',
+            title: '操作日志',
+            element: lazyLoad(<ActionLog />),
+          },
+          {
+            path: 'biz',
+            title: '业务线',
+            element: lazyLoad(<Biz />),
+          },
+        ],
+      },
+      {
         icon: <DotChartOutlined />,
         title: '数据分发策略',
         path: 'distributionPolicy',
@@ -385,8 +479,8 @@ const routeList = [
       },
       {
         path: '403',
-        name: 'w无权限',
-        element: lazyLoad(<NoPerm />),
+        name: '无权限',
+        element: lazyLoad(<Forbidden />),
       },
       {
         path: '*',

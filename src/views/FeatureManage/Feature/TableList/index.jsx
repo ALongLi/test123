@@ -1,0 +1,458 @@
+import React, { useState, useRef, useEffect, useCallback } from 'react'
+import ProTable from '@ant-design/pro-table'
+import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
+import { Button, message, Modal, TreeSelect } from 'antd'
+import {
+  getFeatureList,
+  deleteFeature,
+  share,
+  batchAddRelease,
+  applyEnable,
+} from '@/services/feature-manage'
+import { isCanOption } from '@/utils/member'
+import Import from '../Modal/Import'
+import BloodLine from '../Modal/BloodLine'
+import Apply from '../Modal/Apply'
+import { connect } from 'react-redux'
+import CommonStatus from '@/components/CommonStatus'
+import CommonShoping from '@/components/CommonShoping'
+import LinkButton from '@/components/LinkButton'
+import useUrlState from '@/hooks/useUrlState'
+
+import './index.scss'
+import { runtimeStatus } from '@/utils/enum'
+// const getEnumMap = (enumMap = []) => {
+//   let newEnumMap = {}
+//   enumMap.forEach((item) => {
+//     if (item?.value) {
+//       newEnumMap[item?.value] = {
+//         text: item?.title,
+//       }
+//     }
+//   })
+//   return newEnumMap
+// }
+function TableList(props) {
+  const { goto, roles, treeData } = props
+  const actionRef = useRef()
+  const formRef = useRef()
+  const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  const [importVisible, setImportVisible] = useState(false)
+  const [bloodVisible, setBloodVisible] = useState(false)
+  const [urlState, setUrlState] = useUrlState({})
+  const [fname, setFname] = useState()
+  // 批量上下线
+  const [batchVisible, setBatchVisible] = useState(false)
+  const [batchType, setBatchType] = useState('')
+  // 批量上下线 --end
+  // const treeDataEnumMap = getEnumMap(treeData)
+  const initColumns = [
+    {
+      title: '特征名称',
+      dataIndex: 'fname',
+      width: 200,
+      initialValue: urlState?.fname,
+    },
+    {
+      title: '特征描述',
+      dataIndex: 'desc',
+      width: 150,
+      initialValue: urlState?.desc,
+    },
+    {
+      title: '特征类型',
+      dataIndex: 'dataType',
+      hideInSearch: true,
+    },
+    {
+      title: '运行状态',
+      dataIndex: 'runtimeStatus',
+      hideInTable: true,
+      valueEnum: runtimeStatus,
+    },
+    {
+      title: '特征分类',
+      dataIndex: 'fcno',
+      hideInTable: true,
+      // valueType: 'treeSelect',
+      // fieldProps: () => {
+      //   return {
+      //     allowClear: true,
+      //     showSearch: true,
+      //     treeData,
+      //   }
+      // },
+      renderFormItem: (_, { defaultRender, type }) => {
+        if (type !== 'form') {
+          return (
+            <TreeSelect
+              showSearch
+              treeNodeFilterProp="title"
+              notFoundContent={null}
+              treeData={treeData}
+              allowClear></TreeSelect>
+          )
+        }
+        return defaultRender(_)
+      },
+      initialValue: urlState?.fcno,
+    },
+    {
+      title: '特征分类',
+      dataIndex: 'categoryPath',
+      hideInSearch: true,
+      width: 150,
+    },
+    {
+      title: '状态',
+      dataIndex: 'draftEnable',
+      hideInSearch: true,
+      render: (_, record) => {
+        return <CommonStatus record={record} />
+      },
+    },
+    {
+      title: '特征风险域',
+      dataIndex: 'riskDomain',
+      hideInSearch: true,
+      ellipsis: true,
+    },
+    {
+      title: '是否共享',
+      dataIndex: 'shared',
+      hideInSearch: true,
+      valueEnum: {
+        true: {
+          text: '是',
+        },
+        false: {
+          text: '否',
+        },
+      },
+    },
+    {
+      title: '脚本内容',
+      dataIndex: 'scriptBody',
+      hideInTable: true,
+      initialValue: urlState?.scriptBody,
+    },
+    {
+      title: '创建人',
+      dataIndex: 'createUserName',
+      hideInSearch: true,
+      // hideInTable: true,
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'createAt',
+      hideInSearch: true,
+      valueType: 'dateTime',
+      // hideInTable: true,
+    },
+    {
+      title: '更新时间',
+      dataIndex: 'updateAt',
+      hideInSearch: true,
+      valueType: 'dateTime',
+      sorter: (a, b) => a.updateAt - b.updateAt,
+    },
+    {
+      title: '更新人',
+      dataIndex: 'updateUserName',
+      // hideInSearch: true,
+    },
+
+    {
+      title: '操作',
+      key: 'option',
+      width: 150,
+      valueType: 'option',
+      fixed: 'right',
+      align: 'left',
+      render: (_, record) => {
+        let arr = []
+        if (isCanOption(roles, ['nse_feature:view'])) {
+          arr.push(
+            <LinkButton
+              key="view"
+              href={`/feature-manage/feature/detailsView?ruleNo=${record.fname}`}
+              goto={goto}>
+              查看
+            </LinkButton>
+          )
+        }
+        if (isCanOption(roles, ['nse_feature:edit'])) {
+          arr.push(
+            ...[
+              <LinkButton
+                key="copy"
+                goto={goto}
+                href={`/feature-manage/feature/details?type=copy&ruleNo=${record.fname}`}>
+                复制
+              </LinkButton>,
+              <CommonShoping
+                record={record}
+                key="shopping"
+                ruleCartType={'FEATURE'}
+                reload={reload}
+                ruleNo={record?.fname}
+              />,
+            ]
+          )
+        }
+        return arr
+      },
+    },
+  ]
+
+  /**
+   * 批量添加到待发布清单
+   */
+  const handleBatchAddRelease = async () => {
+    const param = selectedRowKeys.map((item) => {
+      return {
+        ruleCartType: 'FEATURE',
+        ruleNo: item,
+      }
+    })
+    Modal.confirm({
+      title: '确认批量添加到待发布清单吗？',
+      icon: <ExclamationCircleOutlined />,
+      content: '',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async (close) => {
+        let res = await batchAddRelease(param)
+        if (res.code === '0') {
+          message.success(res?.message || '操作成功')
+          reload()
+          setSelectedRowKeys([])
+        } else if (res.code == 1) {
+          message.warning(res?.message)
+          setSelectedRowKeys([])
+          reload()
+        } else {
+          close()
+        }
+      },
+      // centered: true,
+    })
+  }
+  /**
+   * 批量申请上线/下线
+   */
+  const handleBatchONOFF = async (val) => {
+    let res = await applyEnable({
+      ...val,
+      enable: batchType === 'online' ? true : false,
+      fnames: selectedRowKeys,
+    })
+    if (res.code === '0') {
+      message.success(res.message || '操作成功')
+      setSelectedRowKeys([])
+      reload()
+    } else if (res.code == 1) {
+      message.warning(res?.message)
+      setSelectedRowKeys([])
+      reload()
+    }
+    setBatchVisible(false)
+  }
+  /**
+   * 删除
+   */
+  const onDelete = () => {
+    Modal.confirm({
+      title: '确认删除吗？',
+      icon: <ExclamationCircleOutlined />,
+      content: '',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async (close) => {
+        let res = await deleteFeature({
+          fnames: selectedRowKeys,
+        })
+        if (res.code === '0') {
+          message.success(res?.message || '删除成功')
+          reload()
+        } else if (res.code == 1) {
+          message.warning(res?.message)
+          setSelectedRowKeys([])
+          reload()
+        } else {
+          close()
+        }
+      },
+      // centered: true,
+    })
+  }
+  /**
+   * 共享
+   */
+  const handleShare = useCallback(() => {
+    Modal.confirm({
+      title: '确认共享特征吗？',
+      icon: <ExclamationCircleOutlined />,
+      content: '',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async () => {
+        let res = await share({
+          fnames: selectedRowKeys,
+        })
+        if (res.code === '0') {
+          message.success(res?.message || '共享成功')
+          actionRef.current.reload()
+          setSelectedRowKeys([])
+        } else if (res.code == 1) {
+          message.warning(res?.message)
+          setSelectedRowKeys([])
+          reload()
+        }
+      },
+    })
+  }, [selectedRowKeys])
+  const handleOnline = useCallback(() => {
+    setBatchType('online')
+    setBatchVisible(true)
+  }, [])
+  const handleOffline = useCallback(() => {
+    setBatchType('offline')
+    setBatchVisible(true)
+  }, [])
+  const onSelectChange = (selectedRowKeys) => {
+    setSelectedRowKeys(selectedRowKeys)
+  }
+  const reload = useCallback(() => {
+    actionRef.current.reload()
+  }, [])
+
+  // useEffect(() => {
+  //   actionRef.current.reload()
+  // }, [currentDomain.code])
+
+  return (
+    <>
+      <ProTable
+        headerTitle=""
+        rowKey="fname"
+        tableClassName={'myProTable'}
+        actionRef={actionRef}
+        formRef={formRef}
+        request={(params, sorter) => {
+          const sorterKey = Object.keys(sorter)[0]
+          const sorterVal = Object.values(sorter)[0]
+          const relParams = {
+            ...params,
+            pageNo: params.current,
+            // orderByUpdateAt: sorter?.updateAt,
+            ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
+            descendBy: sorterVal === 'descend' ? sorterKey : undefined,
+          }
+          delete relParams.current
+          // setUrlState(params)
+          return getFeatureList(relParams)
+        }}
+        columns={initColumns}
+        search={{
+          defaultCollapsed: false,
+          labelWidth: '100',
+          optionRender: (searchConfig, formProps, dom) => [
+            ...dom.reverse(),
+            <Button
+              icon={<PlusOutlined />}
+              key="create"
+              type="primary"
+              disabled={!isCanOption(roles, ['nse_feature:edit'])}
+              onClick={() => {
+                goto(`/feature-manage/feature/details?type=add`)
+              }}>
+              新建
+            </Button>,
+          ],
+        }}
+        manualRequest={false}
+        scroll={{
+          x: 1500,
+        }}
+        rowSelection={{
+          selectedRowKeys,
+          onChange: onSelectChange,
+        }}
+        tableAlertRender={false}
+        toolBarRender={() => {
+          let arr = []
+          if (isCanOption(roles, ['nse_feature:edit'])) {
+            arr.push(
+              ...[
+                <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
+                  批量申请上线
+                </Button>,
+                <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
+                  批量申请下线
+                </Button>,
+                <Button
+                  key="add"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={handleBatchAddRelease}>
+                  批量添加到待发布清单
+                </Button>,
+
+                <Button
+                  type="primary"
+                  key="share"
+                  onClick={handleShare}
+                  disabled={selectedRowKeys.length === 0}>
+                  共享
+                </Button>,
+                <Button
+                  type="primary"
+                  key="import"
+                  onClick={() => {
+                    setImportVisible(true)
+                  }}>
+                  导入
+                </Button>,
+              ]
+            )
+          }
+          if (isCanOption(roles, ['nse_feature:delete'])) {
+            arr.push(
+              <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
+                批量删除
+              </Button>
+            )
+          }
+          return arr
+        }}
+        pagination={{
+          pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
+        }}
+        options={{
+          search: false,
+          show: false,
+          density: false,
+          fullScreen: true,
+          setting: true,
+          reload: false,
+        }}></ProTable>
+      {/* 导入 */}
+      <Import importVisible={importVisible} setImportVisible={setImportVisible} reload={reload} />
+      {/* 批量申请上线/下线 */}
+      {/* <Apply
+        batchVisible={batchVisible}
+        batchType={batchType}
+        setBatchVisible={setBatchVisible}
+        handleBatchONOFF={handleBatchONOFF}
+      /> */}
+      {/* <BloodLine fname={fname} bloodVisible={bloodVisible} setBloodVisible={setBloodVisible} /> */}
+    </>
+  )
+}
+function mapStateToProps(state) {
+  const {
+    featureList: { treeData },
+  } = state.common
+  return { treeData }
+}
+export default connect(mapStateToProps)(TableList)

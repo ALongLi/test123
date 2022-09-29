@@ -11,10 +11,7 @@ export class ProTableView extends Component {
     globalCartQuery: [],
     selectedRows: [],
   }
-  constructor(props) {
-    super(props)
-  }
-  componentDidMount() {}
+    componentDidMount() {}
   selectRow = (record) => {
     let selectedRowKeys = [...this.state.selectedRowKeys]
     let { selectedRows } = this.state

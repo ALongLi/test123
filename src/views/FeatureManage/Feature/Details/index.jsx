@@ -1,0 +1,357 @@
+import React, { useState, useCallback, useEffect } from 'react'
+import {
+  Form,
+  Card,
+  Row,
+  Col,
+  Select,
+  Input,
+  Space,
+  Button,
+  message,
+  notification,
+  TreeSelect,
+  Modal,
+} from 'antd'
+// import SceneLog from '../../Components/SceneLog'
+import { connect } from 'react-redux'
+import { saveFeature, updateFeature, getEditorData } from '@/services/feature-manage'
+import { checkQualified } from '@/utils/common'
+import { compile, parse } from '@/services/script'
+import { CodeEditor } from '@/components/CodeEditor'
+import { ModalTest } from '@/components/ScriptTest/index'
+import styles from './index.module.scss'
+import { useSetState } from 'ahooks'
+// import CommonHistoryList from '@/components/CommonHistoryList'
+// import SelectTable from '../../Components/SelectTable'
+const FormItem = Form.Item
+const layout = {
+  labelCol: {
+    xs: { span: 8 },
+    sm: { span: 2 },
+  },
+  wrapperCol: {
+    xs: { span: 16 },
+    sm: { span: 10 },
+  },
+}
+// const formItemLayout = {
+//   labelCol: {
+//     xs: { span: 2 },
+//     sm: { span: 4 },
+//   },
+//   wrapperCol: {
+//     xs: { span: 10 },
+//     sm: { span: 16 },
+//   },
+// }
+const formItemLayout2 = {
+  labelCol: {
+    xs: { span: 3 },
+    sm: { span: 1 },
+  },
+  wrapperCol: {
+    xs: { span: 21 },
+    sm: { span: 23 },
+  },
+}
+// const { Option } = Select
+const { TextArea } = Input
+
+const Details = (props) => {
+  const { details, goto, treeData, type = 'add', featureEnum } = props
+  // 辑器所有数据 - 特征、函数、数据视图,属性
+  const [dataSource, setDataSource] = useState([[], [], [], []])
+  const [form] = Form.useForm()
+  // 脚本测试
+  const [isModalVisible, setIsModalVisible] = useState(false)
+  const [scriptInfo, setScriptInfo] = useSetState({
+    sceneType: 'Feature',
+    scriptBody: '',
+    scriptNo: '',
+    scriptType: 'JAVA',
+    valueType: null,
+  })
+  const [inputParams, setInputParams] = useState([])
+  // 脚本测试 --end
+
+  useEffect(() => {
+    ;(async () => {
+      let res = await getEditorData({
+        dvScopeTypes: ['FEATURE', 'ATTRIBUTE_AND_FEATURE'],
+        fname: details?.fname,
+      })
+      if (res.code === '0') {
+        const { dataViews = [], features = [], functions = [], attributeDicts = [] } = res.body
+        setDataSource([dataViews, functions, features, attributeDicts])
+      }
+    })()
+  }, [])
+
+  /**
+   * 保存
+   * @param {Object} values
+   */
+  const submit = async (values) => {
+    let res
+    if (type === 'edit') {
+      res = await updateFeature({
+        ...values,
+      })
+    } else if (type === 'add' || type === 'copy') {
+      res = await saveFeature({
+        ...values,
+        fname: values?.fname?.toLowerCase(),
+      })
+    }
+    if (res.code === '0') {
+      message.success('保存成功')
+      goto('feature-manage/feature')
+    } else {
+      notification['error']({
+        message: '保存失败!!!',
+        description: res.message,
+        duration: 5,
+        key: 'error',
+      })
+    }
+  }
+  /**
+   * 编译
+   * @param {String} value  编辑器输入得内容
+   */
+  const onCompile = async (value) => {
+    const valueType = await form.getFieldValue('dataType')
+    setScriptInfo({
+      valueType: valueType || null,
+    })
+    let res = await parse({
+      ...scriptInfo,
+      scriptBody: value,
+      valueType: valueType || null,
+    })
+    if (res.code === '0') {
+      let res2 = await compile({
+        ...scriptInfo,
+        scriptBody: value,
+        paramDtoList: res.body.paramDtoList,
+        valueType: valueType || null,
+      })
+      if (res2.code === '0') {
+        message.success('编译成功!')
+      } else {
+        Modal.error({
+          width: '50%',
+          title: '编译失败',
+          content: <pre className="code">{res2.message}</pre>,
+        })
+      }
+    } else {
+      Modal.error({
+        width: '50%',
+        title: '编译失败',
+        content: <pre className="code">{res.message}</pre>,
+      })
+    }
+  }
+  /**
+   * 测试
+   *@param {String} value  编辑器输入得内容
+   */
+  const onTest = async (value) => {
+    const valueType = await form.getFieldValue('dataType')
+    setScriptInfo({
+      valueType: valueType || null,
+    })
+    let res = await parse({
+      ...scriptInfo,
+      scriptBody: value,
+      valueType: valueType || null,
+    })
+    if (res.code === '0') {
+      let res2 = await compile({
+        ...scriptInfo,
+        scriptBody: value,
+        paramDtoList: res.body.paramDtoList,
+        valueType: valueType || null,
+      })
+      if (res2.code === '0') {
+        // message.success('编译成功!')
+        setInputParams(res?.body?.paramDtoList)
+        setScriptInfo({
+          scriptBody: value,
+        })
+        setIsModalVisible(true)
+      } else {
+        Modal.error({
+          width: '50%',
+          title: '编译失败',
+          content: <pre className="code">{res2.message}</pre>,
+        })
+      }
+    } else {
+      Modal.error({
+        width: '50%',
+        title: '编译失败',
+        content: <pre className="code">{res.message}</pre>,
+      })
+    }
+  }
+
+  return (
+    <div className={styles.fmDetails}>
+      <Form
+        form={form}
+        {...layout}
+        onFinish={submit}
+        initialValues={{
+          ...details,
+          comment: '',
+          fname: type === 'copy' ? `${details.fname}_copy` : details?.fname,
+        }}>
+        <Card title="基础信息">
+          <Row gutter={16}>
+            <Col span={24}>
+              <FormItem
+                label="特征名称:"
+                name="fname"
+                rules={[
+                  { required: true, message: '请输入特征名称' },
+                  { validator: checkQualified },
+                ]}>
+                <Input placeholder="请输入特征英文名(小写),如:feature" disabled={type === 'edit'} />
+              </FormItem>
+            </Col>
+            <Col span={24}>
+              <FormItem
+                label="特征描述:"
+                name="desc"
+                rules={[{ required: true, message: '请输入特征描述' }]}>
+                <Input placeholder="请输入特征中文名,如:特征" />
+              </FormItem>
+            </Col>
+            <Col span={24}>
+              <FormItem
+                label="特征分类:"
+                name="fcno"
+                rules={[{ required: true, message: '请选择特征分类!' }]}>
+                <TreeSelect
+                  style={{ width: '100%' }}
+                  showSearch
+                  treeNodeFilterProp="title"
+                  allowClear
+                  dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
+                  treeData={treeData}
+                  placeholder="请选择特征分类"
+                  treeDefaultExpandAll
+                />
+              </FormItem>
+            </Col>
+            <Col span={24}>
+              <FormItem
+                label="特征数据类型:"
+                name="dataType"
+                rules={[{ required: true, message: '请选择特征类型' }]}>
+                <Select
+                  placeholder="请选择特征类型"
+                  options={featureEnum}
+                  disabled={type === 'edit'}
+                />
+              </FormItem>
+            </Col>
+            <Col span={24}>
+              <FormItem
+                shouldUpdate={(prevValues, currentValues) =>
+                  prevValues.dataType !== currentValues.dataType
+                }
+                noStyle>
+                {({ getFieldValue }) => {
+                  const dataTypeVal = getFieldValue('dataType')
+                  return (
+                    <FormItem
+                      label="默认值:"
+                      name="defaultValue"
+                      disabled={type === 'edit'}
+                      rules={[
+                        {
+                          required: dataTypeVal === 'STRING' ? false : true,
+                          message: '请输入默认值',
+                        },
+                      ]}>
+                      <Input placeholder="请输入默认值(若不填默认值为空)" />
+                    </FormItem>
+                  )
+                }}
+              </FormItem>
+            </Col>
+
+            {/* <Col span={24}>
+              <FormItem
+                label="特征风险域:"
+                name="riskDomain"
+                rules={[{ required: true, message: '请输入特征风险域' }]}>
+                <Input placeholder="请输入特征风险域" />
+              </FormItem>
+            </Col> */}
+            <Col span={24}>
+              <FormItem label="备注信息:" name="remark">
+                <TextArea placeholder="请输入备注" rows={4} maxLength={256} />
+              </FormItem>
+            </Col>
+          </Row>
+        </Card>
+        <Card title="脚本信息" name="scriptBody">
+          <FormItem
+            label=""
+            name="scriptBody"
+            {...formItemLayout2}
+            rules={[{ required: true, message: '请输入脚本信息' }]}>
+            <CodeEditor
+              side={{ dataSource: dataSource, width: 404 }}
+              onCompile={onCompile}
+              onTest={onTest}
+            />
+          </FormItem>
+        </Card>
+        {type === 'edit' && (
+          <Row gutter={16}>
+            <Col span={24}>
+              <FormItem
+                label="变更描述:"
+                name="comment"
+                rules={[{ required: true, message: '请输入变更描述' }]}>
+                <TextArea placeholder="请输入备注" rows={4} maxLength={256} />
+              </FormItem>
+            </Col>
+          </Row>
+        )}
+        <div className={styles.fmDetails_footer}>
+          <div className={styles.fmDetails_footer_left}></div>
+          <Space size={'large'}>
+            <Button type="primary" htmlType="submit">
+              保存
+            </Button>
+            <Button
+              onClick={() => {
+                goto('/feature-manage/feature')
+              }}>
+              返回列表页
+            </Button>
+          </Space>
+        </div>
+      </Form>
+      <ModalTest
+        visible={isModalVisible}
+        setVisible={setIsModalVisible}
+        scriptInfo={scriptInfo}
+        inputParams={inputParams}></ModalTest>
+    </div>
+  )
+}
+function mapStateToProps(state) {
+  const {
+    featureList: { treeData, featureEnum },
+  } = state.common
+  return { treeData, featureEnum }
+}
+export default connect(mapStateToProps)(Details)

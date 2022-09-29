@@ -22,7 +22,7 @@ import * as monaco from 'monaco-editor'
 
 import useUpdate from './hooks/useUpdate'
 import beautify from './utils'
-// import { debounce } from '@/util/common'
+// import { debounce } from '@/utils/common'
 
 // 编辑器的选项
 const defaultOption = {

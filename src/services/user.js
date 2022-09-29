@@ -83,6 +83,12 @@ export async function getUserInfo(data) {
   }
 }
 
+export function ssoUser(data) {
+  return get({
+    url: 'http://test.xy.qa.nt.ctripcorp.com:8080/userInfo',
+    data,
+  })
+}
 // 新增
 export function create(data) {
   return post({

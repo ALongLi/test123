@@ -3,7 +3,7 @@ import './table.ctc.css'
 import { getEnv } from '@/utils'
 //import { getConfigInfosec } from '@/config'
 
-export const reportColumns = (req,isNSETarNO) => {
+export const reportColumns = (req, isNSETarNO) => {
   const env = getEnv(req)
   const list = [
     {
@@ -70,30 +70,34 @@ export const reportColumns = (req,isNSETarNO) => {
     },
   ]
   if (isNSETarNO) {
-    //nse发布单再加三列 
-    list.push(...[{
-      title: '异常个数',
-      dataIndex: 'expCount',
-    },
-    {
-      title: '异常事件数',
-      dataIndex: 'expEventCount',
-    },
-    {
-      title: '异常事件抽样',
-      key: 'action',
-      render: (record) => (
-        <div className="w40">
-          <Space size="middle">
-            {record?.expEventCount > 0 && (
-              <Button type="primary" size="small">
-                <a className="errorEvent">查看</a>
-              </Button>
-            )}
-          </Space>
-        </div>
-      ),
-    }])
+    //nse发布单再加三列
+    list.push(
+      ...[
+        {
+          title: '异常个数',
+          dataIndex: 'expCount',
+        },
+        {
+          title: '异常事件数',
+          dataIndex: 'expEventCount',
+        },
+        {
+          title: '异常事件抽样',
+          key: 'action',
+          render: (record) => (
+            <div className="w40">
+              <Space size="middle">
+                {record?.expEventCount > 0 && (
+                  <Button type="primary" size="small">
+                    <a className="errorEvent">查看</a>
+                  </Button>
+                )}
+              </Space>
+            </div>
+          ),
+        },
+      ]
+    )
   }
   const detail = [
     {
@@ -103,7 +107,7 @@ export const reportColumns = (req,isNSETarNO) => {
     {
       title: '生产事件ID',
       dataIndex: 'orginEventId',
-      width:150,
+      width: 150,
       render: (text) => {
         // return (
         //   <a href={`${getConfigInfosec(env)}/event/${text}`} target="_blank" rel="noreferrer">
@@ -115,7 +119,7 @@ export const reportColumns = (req,isNSETarNO) => {
     {
       title: '旁路事件ID',
       dataIndex: 'bypassEventId',
-      width:150,
+      width: 150,
       render: (text) => {
         // return (
         //   <a href={`${getConfigInfosec(env)}/event/${text}`} target="_blank" rel="noreferrer">
@@ -247,6 +251,6 @@ export const reportColumns = (req,isNSETarNO) => {
     detail,
     detailForTarNo,
     ganntForDesc,
-    eventErrDetail
+    eventErrDetail,
   }
 }
