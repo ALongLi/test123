@@ -1,7 +1,7 @@
 import axios from 'axios'
 import { message } from 'antd'
-import {getFetchUrl,isOldEngine} from '@/config/serviceUrl'
-import { getEnv,getAuthDomainKey } from '@/utils'
+import { getFetchUrl, isOldEngine } from '@/config/serviceUrl'
+import { getEnv, getAuthDomainKey } from '@/utils'
 import { getCookie, setCookie } from '@ctrip/nfes-util'
 const authDomainKey = getAuthDomainKey() //取风险域的key名
 
@@ -18,22 +18,26 @@ const service = axios.create({
 // 设置拦截器
 service.interceptors.request.use(
   (config) => {
-    const {method}=config
+    const { method, url, data, param, params } = config
     const env = getEnv()
     if (method === 'post') {
       // 兼容老写法
-      config.data = Object.assign(config.data || {}, config.param)
+      config.data = Object.assign(data || {}, param)
     } else if (method === 'get') {
-      config.data = Object.assign(config.params || {}, config.param)
+      config.data = Object.assign(params || {}, param)
     }
-    config.url = `${getFetchUrl(env, config.url)}`
-    if (!isOldEngine(config.url)) {
+    // 先写全路径测试 sso
+    if (url.startsWith('http')) {
+      return config
+    }
+    if (!isOldEngine(url)) {
       //新引擎接口，还要加上user-work-domain
       const authDomain = getCookie(authDomainKey)
       const workDomain = JSON.parse(decodeURIComponent(authDomain)).code
-      config.headers['user-work-domain'] =workDomain
+      config.headers['user-work-domain'] = workDomain
     }
-    
+    config.url = `${getFetchUrl(env, url)}`
+
     return config
   },
   (err) => Promise.reject(err)

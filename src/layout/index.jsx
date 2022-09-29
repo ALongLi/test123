@@ -12,7 +12,7 @@ import { isCanOption } from '@/components/AuthWrapper'
 import ScrollBar from '@/components/ScrollBar'
 import { routeList } from '@/routers'
 import { getEventPoint, getViConfigSelectList } from '@/services/common'
-import { getUserInfo } from '@/services/user'
+import { getUserInfo, ssoUser } from '@/services/user'
 import { filterMenuRoutes, getEnv } from '@/utils'
 import { getDefaultImg, logOut } from '@/utils/member'
 import { setCookie } from '@ctrip/nfes-util'
@@ -75,6 +75,7 @@ export default function Index() {
   }
   useEffect(() => {
     ;(async () => {
+      const sso = await ssoUser()
       const userData = await getUserInfo()
       //const userInfo=mock_UserInfo
       setUserInfo(userData)
