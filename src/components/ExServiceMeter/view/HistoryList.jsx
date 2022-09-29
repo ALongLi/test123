@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react'
-import ProTable, { TableDropdown } from 'csr!@ant-design/pro-table'
+import ProTable, { TableDropdown } from '@ant-design/pro-table'
 import { ExclamationCircleOutlined, RollbackOutlined } from '@ant-design/icons'
 import { Modal, Button, Divider, Typography, Form, Input } from 'antd'
 import { InfoView } from '@/components/index'
@@ -82,18 +82,18 @@ const HistoryList = (props) => {
         let btns = [
           <Button key="check" type="primary" size="small" href={viewHref}>
             查看
-          </Button>
+          </Button>,
         ]
         if (editAuth) {
           btns.push(
             <Button
-            key="edit"
-            type="primary"
-            size="small"
-            style={{ backgroundColor: '#F1C40F', borderColor: '#F1C40F' }}
-            href={editHref}>
-            编辑
-          </Button>
+              key="edit"
+              type="primary"
+              size="small"
+              style={{ backgroundColor: '#F1C40F', borderColor: '#F1C40F' }}
+              href={editHref}>
+              编辑
+            </Button>
           )
         }
         if (editAuth && record.status === 'DRAFT' && actionRef.current.pageInfo.total > 1) {
@@ -191,14 +191,12 @@ const HistoryList = (props) => {
       {ruleInfo.status == 'ONLINE' && (
         <div className="info_container">
           <Form name="ex-service-meter-form" initialValues={ruleInfo}>
-            <Params title="输入参数" name="inputs" layout={paramsLayout}  />
-            <Form.Item name="queryBody" label="查询主体" labelCol={{span:1}}>
-              <Input readOnly style={{width: '30%'}} />
+            <Params title="输入参数" name="inputs" layout={paramsLayout} />
+            <Form.Item name="queryBody" label="查询主体" labelCol={{ span: 1 }}>
+              <Input readOnly style={{ width: '30%' }} />
             </Form.Item>
             <Params title="输出参数" name="outputs" layout={paramsLayout} />
-            <Title level={5}>
-              脚本信息
-            </Title>
+            <Title level={5}>脚本信息</Title>
             <Divider />
             <Form.Item name="scriptBody">
               <RiskEditor showFooterBtn={false}></RiskEditor>

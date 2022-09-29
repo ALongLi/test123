@@ -29,6 +29,12 @@ const Func = lazy(() => import('@/pages/func'))
 const ToPublish = lazy(() => import('@/pages/publish/toPublish'))
 const FuncDetails = lazy(() => import('@/pages/func/DetailsView'))
 const FuncAdd = lazy(() => import('@/pages/func/Detail'))
+const DataViewList = lazy(() => import('@/pages/feature-manage/data-view'))
+const DataViewDetail = lazy(() => import('@/pages/feature-manage/data-view/detailsView'))
+const DataViewAdd = lazy(() => import('@/pages/feature-manage/data-view/details'))
+const Forbidden = lazy(() => import('@/pages/forbidden'))
+
+// Forbidden
 
 // 实现懒加载的用Suspense包裹 定义函数
 const lazyLoad = (children) => {
@@ -133,9 +139,26 @@ const routeList = [
           {
             path: 'data-view',
             title: '数据视图',
-            element: lazyLoad(<EventQuery />),
+            element: lazyLoad(<DataViewList />),
             role: ['nse_data_view:view'],
           },
+          {
+            path: 'data-view/details',
+            title: '数据视图编辑',
+            hidden: true,
+
+            element: lazyLoad(<DataViewAdd />),
+            role: ['nse_data_view:view'],
+          },
+          {
+            path: 'data-view/detailsView',
+
+            hidden: true,
+            title: '数据视图详情',
+            element: lazyLoad(<DataViewDetail />),
+            role: ['nse_data_view:view'],
+          },
+
           {
             path: 'blood-line/list',
             title: '血缘关系',
@@ -380,8 +403,8 @@ const routeList = [
       },
       {
         path: '403',
-        name: 'w无权限',
-        element: lazyLoad(<NoPerm />),
+        name: '无权限',
+        element: lazyLoad(<Forbidden />),
       },
       {
         path: '*',

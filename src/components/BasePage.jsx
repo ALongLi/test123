@@ -1,12 +1,17 @@
 import React, { Component } from 'react'
-import { connect } from 'react-redux'
+import { connect, useSelector } from 'react-redux'
 import Forbidden from '@/pages/forbidden'
 import qConfigData from '@/config/qconfig'
 import service from '@/services/request'
-import { useNavigate, useLocation, useSearchParams } from 'react-router-dom'
+import { useNavigate,useSearchParams } from 'react-router-dom'
 class MyBasePage extends Component {
+  constructor(props) {
+    super(props)
+    this.state = { date: new Date() }
+  }
   async componentDidMount() {
     // 更新入口参数
+    this.setState({ date: new Date(), name: 'lal' })
   }
   async fetchData(params = {}) {
     try {
@@ -85,15 +90,8 @@ const MyHocPage = (WrappedComponent) => {
       }
     }
     render() {
-      //   const { res, env } = this.state
-      //   const { title } = res.initialState
       return (
         <>
-          {/* {title ? (
-            <Head>
-              <title>{`${title}[${env}]`}</title>
-            </Head>
-          ) : null} */}
           {this.renderView()}
         </>
       )
@@ -101,19 +99,26 @@ const MyHocPage = (WrappedComponent) => {
   }
   return WrapComponent
 }
-const withNavigation = (Component) => {
-  const navigate = useNavigate()
-  const [searchParams, setSearchParams] = useSearchParams()
+export const withNavigation = (Component) => {
+  console.log('withNavigation', location)
+  // const { userInfo, eventPoint } = useSelector(({ common }) => common)
+  const urlSearchParams = new URLSearchParams(window.location.search.slice(1))
+  //split方法
+  // 把键值对列表转换为一个对象
+  const params = Object.fromEntries(urlSearchParams.entries())
+  const [searchParams] = useSearchParams()
   return (props) => (
     <Component
       {...props}
-      navigate={navigate}
-      goto={navigate}
+      navigate={useNavigate()}
+      goto={useNavigate()}
+      queryObj={params}
+      query={params}
       searchParams={searchParams}
-      setSearchParams={setSearchParams}
-      // uselocation={uselocation}
+      // userInfo={userInfo}
+      // eventPoint={eventPoint}
     />
   )
 }
-export { MyHocPage, withNavigation }
+
 export default withNavigation(MyBasePage)

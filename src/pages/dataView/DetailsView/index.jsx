@@ -1,0 +1,239 @@
+import React, { useEffect, useRef, useState } from 'react'
+import ProDescriptions from '@ant-design/pro-descriptions'
+import ProTable from '@ant-design/pro-table'
+import { Button, Space, Card, Table, Modal, message } from 'antd'
+import CommonHistoryList from '@/components/CommonHistoryList'
+import { CodeEditor } from '@/components/CodeEditor'
+import styles from './index.module.scss'
+
+import { useSetState } from 'ahooks'
+import { ModalTest } from '@/components/ScriptTest/index'
+
+import { isCanOption } from '@/utils/member'
+import { getCookie } from '@ctrip/nfes-util'
+import { getAuthDomainKey } from '@/utils'
+import { compile } from '@/services/script'
+import { valueTypeEnum } from '../operate'
+const DetailsView = (props) => {
+  const { featureEnum, goto, details, roles } = props
+
+  const actionRef = useRef()
+  const [isModalVisible, setIsModalVisible] = useState(false)
+  const authDomainKey = getAuthDomainKey() //取风险域的key名
+  const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey))).code
+  console.log(details)
+  const [scriptInfo, setScriptInfo] = useSetState({
+    sceneType: 'View',
+    scriptBody: '',
+    scriptNo: '',
+    scriptType: 'JAVA',
+  })
+  const [inputParams, setInputParams] = useState([])
+
+  useEffect(() => {
+    if (details) {
+      setInputParams(details?.inputParameter)
+      setScriptInfo({ scriptBody: details?.script })
+    }
+  }, [])
+  /**
+   *
+   * @param {String} editorVal  编辑器输入得内容
+   */
+  const onTest = async () => {
+    let res = await compile({
+      ...scriptInfo,
+      scriptBody: details?.script,
+      paramDtoList: details?.inputParameter,
+      valueType: null,
+    })
+    if (res.code != '0') {
+      Modal.error({
+        width: '50%',
+        title: '编译失败',
+        content: <pre className="code">{res.message}</pre>,
+      })
+      return false
+    }
+    setIsModalVisible(true)
+  }
+  /**
+   *编译
+   * @param {String} editorVal  编辑器输入得内容
+   */
+  const onCompile = async (editorVal) => {
+    let res = await compile({
+      ...scriptInfo,
+      scriptBody: details?.script,
+      paramDtoList: details?.inputParameter,
+      valueType: null,
+    })
+    if (res.code === '0') {
+      message.success('编译成功')
+    } else {
+      Modal.error({
+        width: '50%',
+        title: '编译失败',
+        content: <pre className="code">{res.message}</pre>,
+      })
+      // notification['error']({
+      //   message: '编译!!!',
+      //   description: res.message,
+      //   duration: 6,
+      //   key: 'compileError',
+      // })
+    }
+  }
+  return (
+    <div className="con-bg">
+      <Card title="基本信息" bordered={false}>
+        <ProDescriptions
+          actionRef={actionRef}
+          dataSource={details}
+          // request={async () => {
+          //   return Promise.resolve({
+          //     success: true,
+          //     data: {
+          //     },
+          //   })
+          // }}
+          column={1}
+          columns={[
+            {
+              title: '视图名称',
+              dataIndex: 'dvName',
+              copyable: true,
+            },
+            {
+              title: '视图描述',
+              dataIndex: 'desc',
+            },
+            {
+              title: '返回类型',
+              dataIndex: 'returnType',
+            },
+            {
+              title: '适用范围',
+              dataIndex: 'dvScopeTypeDesc',
+            },
+            {
+              title: '视图类型',
+              dataIndex: 'dvTypeDesc',
+            },
+            {
+              title: '视图备注',
+              dataIndex: 'remark',
+            },
+          ]}>
+          {/* <ProDescriptions.Item dataIndex="scriptBody" label="脚本信息" valueType="code">
+         
+        </ProDescriptions.Item> */}
+        </ProDescriptions>
+      </Card>
+
+      <Card
+        title="入参信息"
+        bordered={false}
+        style={{
+          marginTop: '20px',
+        }}>
+        <ProTable
+          bordered
+          className="no_padding"
+          dataSource={details?.inputParameter}
+          columns={[
+            {
+              title: '显示名称',
+              dataIndex: 'paramName',
+              copyable: true,
+            },
+            {
+              title: '取值类型',
+              dataIndex: 'valueType',
+              valueEnum: valueTypeEnum,
+            },
+            {
+              title: '数据类型',
+              dataIndex: 'dataType',
+            },
+            {
+              title: '取值(属性/常量)',
+              dataIndex: 'paramValue',
+            },
+            {
+              title: '描述',
+              dataIndex: 'paramDesc',
+            },
+          ]}
+          search={false}
+          pagination={false}
+          // options={{
+          //   search: false,
+          //   show: false,
+          //   density: false,
+          //   fullScreen: true,
+          //   setting: true,
+          //   reload: false,
+          // }}
+          options={false}
+        />
+      </Card>
+      <Card
+        title="脚本信息"
+        bordered={false}
+        style={{
+          marginTop: '20px',
+        }}>
+        <CodeEditor side={false} value={details?.script} onTest={onTest} onCompile={onCompile} />
+      </Card>
+      <Card title="视图预览" bordered={false}>
+        <div>{details.dvPreview}</div>
+      </Card>
+      <Card
+        title="出参信息"
+        bordered={false}
+        style={{
+          marginTop: '20px',
+        }}>
+        <Table
+          style={{ border: '1px solid #E5E5E5' }}
+          dataSource={details?.outputMapping}
+          columns={[
+            {
+              title: '出参名',
+              dataIndex: 'alias',
+            },
+            {
+              title: '全路径',
+              dataIndex: 'path',
+            },
+          ]}
+        />
+      </Card>
+      <CommonHistoryList
+        historyType="DATA_VIEW"
+        ruleNo={details.dvName}
+        editAuth={workDomain == 'common' && isCanOption(roles, ['nse_data_view:edit'])}
+      />
+      <div className={styles.fmDetails_footer}>
+        <div className={styles.fmDetails_footer_left}></div>
+        <Space size={'large'}>
+          <Button
+            onClick={() => {
+              goto('feature-manage/data-view')
+            }}>
+            返回列表页
+          </Button>
+        </Space>
+      </div>
+
+      <ModalTest
+        visible={isModalVisible}
+        setVisible={setIsModalVisible}
+        scriptInfo={scriptInfo}
+        inputParams={inputParams}></ModalTest>
+    </div>
+  )
+}
+
+export default DetailsView

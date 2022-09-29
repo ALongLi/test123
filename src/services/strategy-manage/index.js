@@ -1,0 +1,142 @@
+/**
+ * 策略平台相关接口
+ */
+import { requestNSE as request } from '@/config/request'
+//  规则分类-列表
+export async function getRuleCategoryList(param) {
+  let res = await request({
+    url: 'ruleCategory/list',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+  if (res.code === '0') {
+    return {
+      data: res.body?.data || [],
+      success: true,
+      total: res.body?.totalCount || 0,
+    }
+  }
+  return {
+    data: [],
+    success: true,
+    total: 0,
+  }
+}
+// 规则分类-保存
+export async function ruleCategorySave(param) {
+  return request({
+    url: 'ruleCategory/save',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}
+// 规则分类-更新
+export async function ruleCategoryUpdate(param) {
+  return request({
+    url: 'ruleCategory/update',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}
+// 规则分类-删除
+export async function deleteRuleCategoryById(param) {
+  return request({
+    url: `ruleCategory/delete/${param.code}`,
+    method: 'GET',
+    param,
+    showMsg: true,
+  })
+}
+// 规则分类-树形下拉框
+export async function getRuleCategoryTreeData(param,ctx) {
+  return request(
+    {
+      url: `ruleCategory/treeData`,
+      method: 'GET',
+      showMsg: true,
+      param
+    },
+    ctx
+  )
+}
+//  决策码管理-列表
+export async function getDecisionCodeList(param) {
+  let res = await request({
+    url: 'decisionCode/list',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+  if (res.code === '0') {
+    return {
+      data: res.body?.data || [],
+      success: true,
+      total: res.body?.totalCount || 0,
+    }
+  }
+  return {
+    data: [],
+    success: true,
+    total: 0,
+  }
+}
+// 决策码管理-保存
+export async function decisionCodeSave(param) {
+  return request({
+    url: 'decisionCode/save',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}
+// 决策码管理-更新
+export async function decisionCodeUpdate(param) {
+  return request({
+    url: 'decisionCode/update',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}
+// 决策码管理-删除
+export async function deleteDecisionCodeById(param) {
+  return request({
+    url: `decisionCode/delete/${param.code}`,
+    method: 'GET',
+    param,
+    showMsg: true,
+  })
+}
+// 决策码管理-树形下拉框
+export async function getDecisionCodeTreeData(param,ctx) {
+  return request(
+    {
+      url: `decisionCode/treeData`,
+      method: 'GET',
+      showMsg: true,
+      param
+    },
+    ctx
+  )
+}
+//待发布清单
+export async function addRelease(param) {
+  return request({
+    url: 'configs/rule/shopping-cart/add',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}
+//待发布清单-批量添加到待发布清单
+export async function batchAddRelease(param) {
+  return request({
+    url: 'configs/rule/shopping-cart/batchAdd',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}

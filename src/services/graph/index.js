@@ -1,0 +1,77 @@
+/**
+ * 流程图工具相关接口
+ */
+import { get, post, requestNSE as request } from '@/config/request'
+
+//获取所有表达式
+export async function getOperators(param) {
+  let map = {},
+    list = []
+  const operator = await get({
+    url: 'expression/operators',
+    param,
+  })
+  if (operator.code == '0') {
+    operator.body.forEach((item) => {
+      item.key = item.code
+      item.desc = item.name
+      map[item.code] = item
+    })
+    list = operator.body
+  }
+  return {
+    map,
+    list,
+  }
+}
+
+//获取所有属性和特征
+export async function getAttrFeature(param) {
+  let map = {},
+    list = []
+  const attrFeature = await get({
+    url: 'common/getExpressionParameters',
+    param,
+  })
+  if (attrFeature.code == '0') {
+    list = attrFeature.body
+    attrFeature.body.forEach((item) => {
+      item.children.forEach((childrenItem) => {
+        if (childrenItem.type == 'node') {
+          map[childrenItem.code] = childrenItem
+        } else if (childrenItem.type == 'root') {
+          childrenItem.children.forEach((threeItem) => {
+            if (threeItem.type == 'root') {
+              threeItem.children.forEach((last) => {
+                map[last.code] = last
+              })
+            } else if (threeItem.type == 'node') {
+              map[threeItem.code] = threeItem
+            }
+          })
+        }
+      })
+    })
+  }
+  return {
+    map,
+    list,
+  }
+}
+
+//检查表达式
+export function expressionCheck(param) {
+  return request({
+    url: 'expression/simple/check',
+    param,
+    showMsg:false
+  })
+}
+//测试表达式
+export function expressionTest(param) {
+  return request({
+    url: 'expression/simple/test',
+    param,
+    showMsg:false
+  })
+}
