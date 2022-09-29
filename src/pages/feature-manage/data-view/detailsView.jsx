@@ -38,7 +38,7 @@ class Index extends BasePage {
     }
   }
   async componentDidMount() {
-    const { ruleNo = '', ruleVersion = '' } = this.props.queryObj || {}
+    const { ruleNo = '', ruleVersion = '' } = this.props.query || {}
     let details
     const scopetype = await viewDvScopeType()
     const dvtype = await viewDvType()

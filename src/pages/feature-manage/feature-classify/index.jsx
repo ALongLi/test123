@@ -6,11 +6,12 @@
  * @Description: 特征
  */
 import React from 'react'
-import BasePage, { MyHocPage } from '@/components/BasePage'
+import BasePage, { MyHocPage, withNavigation } from '@/components/BasePage'
 
 import { connect } from 'react-redux'
 import TableList from '@/views/FeatureManage/FeatureClassify/TableList'
-import { getFeatureTreeData } from '@/redux/actions'
+import { getFeatureTreeData } from '@/store/stateSlice/commonSlice'
+// import { getFeatureTreeData } from '@/redux/actions'
 @MyHocPage
 class Index extends BasePage {
   static menuRule = ['nse_feature:view'] //菜单权限所用字段
@@ -30,14 +31,15 @@ class Index extends BasePage {
       await dispatch(getFeatureTreeData())
     }
   }
-  componentDidUpdate = async () => {
-    const { userInfo, dispatch } = this.props
-    if (userInfo.currentDomain.code !== this.currentDomain.code) {
-      //切换了右上角的风险域，重新处理下自己业务
-      this.currentDomain = userInfo.currentDomain
-      await dispatch(getFeatureTreeData())
-    }
-  }
+  // componentDidUpdate = async () => {
+  //   const { userInfo, dispatch } = this.props
+  //   if (userInfo.currentDomain.code !== this.currentDomain.code) {
+  //     //切换了右上角的风险域，重新处理下自己业务
+
+  //     this.currentDomain = userInfo.currentDomain
+  //     // await dispatch(getFeatureTreeData())
+  //   }
+  // }
   render() {
     const {
       userInfo: { roles },
@@ -46,13 +48,14 @@ class Index extends BasePage {
       <div className="main-con">
         {/* <h3 className="main-title">特征分类</h3> */}
 
-        {<TableList goto={goto} roles={roles}></TableList>}
+        {<TableList {...this.props}></TableList>}
       </div>
     )
   }
 }
 function mapStateToProps(state) {
-  const { featureList } = state
+  const { featureList } = state.common
   return { featureList }
 }
-export default connect(mapStateToProps)(Index)
+// withNavigation(Index)
+export default connect(mapStateToProps)(withNavigation(Index))

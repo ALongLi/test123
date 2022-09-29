@@ -1,5 +1,4 @@
 import { setEnumAndEP, setInfo } from '@/store/stateSlice/commonSlice'
-import { FileUnknownOutlined } from '@ant-design/icons'
 import React, { useEffect, useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { matchRoutes, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom'
@@ -9,6 +8,7 @@ import { Dropdown, Layout, Menu, Modal } from 'antd'
 
 const { SubMenu } = Menu
 
+import { isCanOption } from '@/components/AuthWrapper'
 import ScrollBar from '@/components/ScrollBar'
 import { routeList } from '@/routers'
 import { getEventPoint, getViConfigSelectList } from '@/services/common'
@@ -18,7 +18,6 @@ import { getDefaultImg, logOut } from '@/utils/member'
 import { setCookie } from '@ctrip/nfes-util'
 import './index.ctc.css'
 import './index.less'
-import { isCanOption } from '@/components/AuthWrapper'
 const { Header, Sider, Content } = Layout
 
 // const getUserInfo = (time) => {

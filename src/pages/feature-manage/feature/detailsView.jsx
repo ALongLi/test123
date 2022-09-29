@@ -10,8 +10,8 @@ import BasePage, { MyHocPage } from '@/components/BasePage'
 
 import { connect } from 'react-redux'
 import DetailsView from '@/views/FeatureManage/Feature/DetailsView'
-import { getFeatureTreeData } from '@/redux/actions'
 import { getDetail } from '@/services/feature-manage'
+import { getFeatureTreeData } from '@/store/stateSlice/commonSlice'
 @MyHocPage
 class Index extends BasePage {
   static menuRule = ['nse_feature:view'] //菜单权限所用字段
@@ -37,27 +37,36 @@ class Index extends BasePage {
     }
   }
   async componentDidMount() {
+    const { ruleNo = '', ruleVersion = '' } = this.props.query || {}
+    let details
+    if (ruleNo) {
+      let res = await getDetail({
+        fName: ruleNo,
+        fVersion: ruleVersion,
+      })
+      if (res.code === '0') {
+        details = res.body
+      }
+    }
+    this.setState({ ...this.state, details })
     const { dispatch, featureList } = this.props
     if (featureList?.treeData?.length === 0) {
       await dispatch(getFeatureTreeData())
     }
   }
   render() {
-    const {
-      userInfo: { roles },
-    } = this.props
     const { details } = this.state
     return (
       <div className="main-con">
         {/* <h3 className="main-title">特征详情</h3> */}
 
-        {<DetailsView goto={goto} roles={roles} details={details}></DetailsView>}
+        {details && <DetailsView {...this.props} details={details}></DetailsView>}
       </div>
     )
   }
 }
 function mapStateToProps(state) {
-  const { featureList } = state
+  const { featureList } = state.common
   return { featureList }
 }
 export default connect(mapStateToProps)(Index)

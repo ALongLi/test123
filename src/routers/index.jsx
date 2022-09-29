@@ -26,13 +26,22 @@ const Role = lazy(() => import('@/pages/role'))
 const EventQuery = lazy(() => import('@/pages/eventQuery'))
 const DistributionPolicyList = lazy(() => import('@/pages/distributionPolicy/list'))
 const DistributionPolicyDetails = lazy(() => import('@/pages/distributionPolicy/details'))
-const Func = lazy(() => import('@/pages/func'))
 const ToPublish = lazy(() => import('@/pages/publish/toPublish'))
+// 函数
+const Func = lazy(() => import('@/pages/func'))
 const FuncDetails = lazy(() => import('@/pages/func/DetailsView'))
-const FuncAdd = lazy(() => import('@/pages/func/Detail'))
+const FuncEdit = lazy(() => import('@/pages/func/Detail'))
+// 数据视图
 const DataViewList = lazy(() => import('@/pages/feature-manage/data-view'))
 const DataViewDetail = lazy(() => import('@/pages/feature-manage/data-view/detailsView'))
-const DataViewAdd = lazy(() => import('@/pages/feature-manage/data-view/details'))
+const DataViewEdit = lazy(() => import('@/pages/feature-manage/data-view/details'))
+// feature-classify
+const FeatureClassifyList = lazy(() => import('@/pages/feature-manage/feature-classify'))
+
+const Feature = lazy(() => import('@/pages/feature-manage/feature'))
+const FeatureEdit = lazy(() => import('@/pages/feature-manage/feature/details'))
+const FeatureDetail = lazy(() => import('@/pages/feature-manage/feature/detailsView'))
+
 const Forbidden = lazy(() => import('@/pages/forbidden'))
 const Eventpoint = lazy(() => import('@/pages/basicconfig/eventpoint/eventpoint'))
 const ActionLog = lazy(() => import('@/pages/basicconfig/actionlog/actionlog'))
@@ -115,7 +124,19 @@ const routeList = [
           {
             path: 'feature',
             title: '特征管理',
-            element: lazyLoad(<EventQuery />),
+            element: lazyLoad(<Feature />),
+            role: ['nse_feature:view'],
+          },
+          {
+            path: 'feature/details',
+            title: '特征编辑',
+            element: lazyLoad(<FeatureEdit />),
+            role: ['nse_feature:view'],
+          },
+          {
+            path: 'feature/detailsView',
+            title: '特征详情',
+            element: lazyLoad(<FeatureDetail />),
             role: ['nse_feature:view'],
           },
           {
@@ -126,9 +147,9 @@ const routeList = [
           },
           {
             path: 'func/details',
-            title: '函数新增',
+            title: '函数编辑',
             // element: <>函数详情</>,
-            element: lazyLoad(<FuncAdd />),
+            element: lazyLoad(<FuncEdit />),
             hidden: true,
             role: ['nse_feature_function:view'],
           },
@@ -151,7 +172,7 @@ const routeList = [
             title: '数据视图编辑',
             hidden: true,
 
-            element: lazyLoad(<DataViewAdd />),
+            element: lazyLoad(<DataViewEdit />),
             role: ['nse_data_view:view'],
           },
           {
@@ -172,7 +193,7 @@ const routeList = [
           {
             path: 'feature-classify',
             title: '特征分类管理',
-            element: lazyLoad(<EventQuery />),
+            element: lazyLoad(<FeatureClassifyList />),
             role: ['nse_feature:view'],
           },
         ],

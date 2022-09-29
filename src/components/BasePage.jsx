@@ -65,7 +65,6 @@ class MyBasePage extends Component {
 export const MyHocPage = (Component) => {
   // const { userInfo, eventPoint } = useSelector(({ common }) => common)
   const urlSearchParams = new URLSearchParams(window.location.search.slice(1))
-  //split方法
   // 把键值对列表转换为一个对象
   const params = Object.fromEntries(urlSearchParams.entries())
   return (props) => (
@@ -80,5 +79,5 @@ export const MyHocPage = (Component) => {
     />
   )
 }
-
+export const withNavigation = MyHocPage
 export default MyBasePage
