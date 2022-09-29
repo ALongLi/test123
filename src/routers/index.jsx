@@ -47,11 +47,24 @@ const Eventpoint = lazy(() => import('@/pages/basicconfig/eventpoint/eventpoint'
 const ActionLog = lazy(() => import('@/pages/basicconfig/actionlog/actionlog'))
 const Biz = lazy(() => import('@/pages/basicconfig/biz/biz'))
 
+import Loading from '@/components/Loading'
+import { Spin } from 'antd'
+
 // Forbidden
 
 // 实现懒加载的用Suspense包裹 定义函数
 const lazyLoad = (children) => {
-  return <Suspense>{children}</Suspense>
+  return (
+    <Suspense
+      fallback={
+        <div className="inline-grid	 justify-items-center items-center	h-full w-full text-center">
+          <Loading />
+          <Spin size="large"></Spin>
+        </div>
+      }>
+      {children}
+    </Suspense>
+  )
 }
 
 const routeList = [
