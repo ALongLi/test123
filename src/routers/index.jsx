@@ -57,10 +57,12 @@ const lazyLoad = (children) => {
   return (
     <Suspense
       fallback={
-        <div className="inline-grid	 justify-items-center items-center	h-full w-full text-center">
+        <>
           <Loading />
-          <Spin size="large"></Spin>
-        </div>
+          <div className="inline-grid	 justify-items-center items-center	h-full w-full text-center">
+            <Spin size="large"></Spin>
+          </div>
+        </>
       }>
       {children}
     </Suspense>
