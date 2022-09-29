@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
-import { querystring } from '@ctrip/nfes/util'
-import ProTable from 'csr!@ant-design/pro-table'
+import { querystring } from '@ctrip/nfes-util'
+import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, message, Modal } from 'antd'
 import { batchAddRelease } from '@/services/feature-manage'
@@ -10,7 +10,7 @@ import CommonShoping from '@/components/CommonShoping'
 import { connect } from 'react-redux'
 import Apply from '../FeatureManage/Feature/Modal/Apply'
 import { isCanOption } from '@/utils/member'
-import { getCookie } from '@ctrip/nfes/util'
+import { getCookie } from '@ctrip/nfes-util'
 import { getAuthDomainKey } from '@/utils'
 import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
@@ -336,7 +336,7 @@ function Index(props) {
                       type="primary"
                       disabled={!isCanOption(roles, ['nse_data_view:edit'])}
                       onClick={() => {
-                        goto(`feature-manage/data-view/details?type=add`)
+                        goto(`/feature-manage/data-view/details?type=add`)
                       }}>
                       新建
                     </Button>,

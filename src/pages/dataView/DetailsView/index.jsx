@@ -10,7 +10,7 @@ import { useSetState } from 'ahooks'
 import { ModalTest } from '@/components/ScriptTest/index'
 
 import { isCanOption } from '@/utils/member'
-import { getCookie } from '@ctrip/nfes/util'
+import { getCookie } from '@ctrip/nfes-util'
 import { getAuthDomainKey } from '@/utils'
 import { compile } from '@/services/script'
 import { valueTypeEnum } from '../operate'

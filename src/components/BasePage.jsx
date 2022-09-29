@@ -1,12 +1,17 @@
 import React, { Component } from 'react'
-import { connect } from 'react-redux'
+import { connect, useSelector } from 'react-redux'
 import Forbidden from '@/pages/forbidden'
 import qConfigData from '@/config/qconfig'
 import service from '@/services/request'
 import { useNavigate } from 'react-router-dom'
 class MyBasePage extends Component {
+  constructor(props) {
+    super(props)
+    this.state = { date: new Date() }
+  }
   async componentDidMount() {
     // 更新入口参数
+    this.setState({ date: new Date(), name: 'lal' })
   }
   async fetchData(params = {}) {
     try {
@@ -102,8 +107,26 @@ const MyHocPage = (WrappedComponent) => {
   return WrapComponent
 }
 export { MyHocPage }
-export default withNavigation(MyBasePage)
 
 export const withNavigation = (Component) => {
-  return (props) => <Component {...props} navigate={useNavigate()} goto={useNavigate()} />
+  console.log('withNavigation', location)
+  // const { userInfo, eventPoint } = useSelector(({ common }) => common)
+  const urlSearchParams = new URLSearchParams(window.location.search.slice(1))
+  //split方法
+  // 把键值对列表转换为一个对象
+  const params = Object.fromEntries(urlSearchParams.entries())
+
+  return (props) => (
+    <Component
+      {...props}
+      navigate={useNavigate()}
+      goto={useNavigate()}
+      queryObj={params}
+      query={params}
+      // userInfo={userInfo}
+      // eventPoint={eventPoint}
+    />
+  )
 }
+
+export default MyBasePage

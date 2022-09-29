@@ -1,14 +1,9 @@
-
-
-import md5 from 'js-md5';
+import md5 from 'js-md5'
 
 export function logOut() {
   // const logoutUrl = getFetchUrl(getEnv(), 'logout') + `?service=${location.href}`
   // location.href = logoutUrl
 }
-
-
-
 
 export function getUserImg(accountId) {
   let val = md5('CTRIP888_' + accountId.toUpperCase())
@@ -24,8 +19,8 @@ export function getDefaultImg(event) {
 //判断是否有页面按钮操作权限
 export function isCanOption(userRoles, pageRole) {
   const pagerole = pageRole.length > 0 ? pageRole.join(',') : ''
-  const roles = userRoles.filter((item, index) => {
+  const roles = userRoles?.filter((item, index) => {
     return pagerole.indexOf(item) > -1
   })
-  return roles.length > 0
+  return roles?.length > 0
 }

@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import MyBasePage, { MyHocPage } from '@/components/BasePage'
+import BasePage, { MyHocPage } from '@/components/BasePage'
 import { getEnv, uniqueArr } from '@/utils'
 
 import { Button, Input, Radio, Select } from 'antd'
