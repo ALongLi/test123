@@ -246,7 +246,6 @@ class EventPoint extends MyBasePage {
                   onClick={() => {
                     this.props.goto('/basicconfig/actionlog')
                   }}
-                  // href="/basicconfig/actionlog"
                 >
                   查询日志
                 </Button>

@@ -2,9 +2,9 @@ import React from 'react'
 
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
 
-import { Button, Input, DatePicker, Space, LocaleProvider } from 'antd'
-import zh_CN from 'antd/lib/locale-provider/zh_CN'
-import 'moment/locale/zh-cn'
+import { Button, Input, DatePicker, Space } from 'antd'
+// import zh_CN from 'antd/lib/locale-provider/zh_CN'
+// import 'moment/locale/zh-cn'
 import { SearchOutlined } from '@ant-design/icons'
 import { ProTableView } from '@/components/index'
 
@@ -103,9 +103,9 @@ export default class ActionLog extends MyBasePage {
               <label className="w20b tar">操作时间 </label>
               <div className="w80b  pl10 pr10">
                 {/* <LocaleProvider locale={zh_CN}> */}
-                  <Space direction="vertical" size={12}>
-                    <RangePicker onChange={this.onDateChange} allowClear />
-                  </Space>
+                <Space direction="vertical" size={12}>
+                  <RangePicker onChange={this.onDateChange} allowClear />
+                </Space>
                 {/* </LocaleProvider> */}
               </div>
             </div>

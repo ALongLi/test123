@@ -204,7 +204,8 @@ export default class CreateEventPoint extends MyBasePage {
     // Loading.hide()
     if (result.code == '0') {
       message.success('保存成功！')
-      location.href = '/basicconfig/eventpoint/eventpoint'
+      // location.href = '/basicconfig/eventpoint/eventpoint'
+      this.props.goto('/basicconfig/eventpoint')
     } else {
       if (result.body) {
         let eventPointDeleteInfoList = result.body
@@ -432,7 +433,12 @@ export default class CreateEventPoint extends MyBasePage {
               </Form.Item>
 
               <Form.Item className="mt50" wrapperCol={{ offset: 10 }}>
-                <Button href="/basicconfig/eventpoint/eventpoint">返回列表页</Button>
+                <Button
+                  onClick={() => {
+                    this.props.goto('/basicconfig/eventpoint')
+                  }}>
+                  返回列表页
+                </Button>
                 <Button type="primary" className="ml20" onClick={this.onAdd}>
                   {actionType === 'add' ? '保存' : '更新'}接入点
                 </Button>

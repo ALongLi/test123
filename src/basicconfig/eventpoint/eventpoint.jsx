@@ -60,7 +60,6 @@ export default class EventPoint extends MyBasePage {
     isInfoModalVisible: false,
   }
 
-  
   // init
   async getInitialState(ctx) {
     let basicConfig = await this.getQConfig('basicConfig', ctx)
@@ -256,11 +255,17 @@ export default class EventPoint extends MyBasePage {
                 <Button
                   type="primary"
                   className="mr10 bgcF1C40F bdcF1C40F"
-                  href="/basicconfig/actionlog">
+                  onClick={() => {
+                    this.props.goto('/basicconfig/actionlog')
+                  }}>
                   查询日志
                 </Button>
                 {basicConfigEditRule && (
-                  <Button type="primary" href="/basicconfig/eventpoint/detail?type=add">
+                  <Button
+                    type="primary"
+                    onClick={() => {
+                      this.props.goto('/basicconfig/detail?type=add')
+                    }}>
                     新建接入点
                   </Button>
                 )}
@@ -326,7 +331,7 @@ export default class EventPoint extends MyBasePage {
 
         <div className="content bgcfff mt30">
           <ProTableView
-            scroll= {{x: 2500 }}
+            scroll={{ x: 2500 }}
             columns={epColumns}
             dataSource={eventPointList ? eventPointList : []}
             onRowClick={this.onRowClick}
