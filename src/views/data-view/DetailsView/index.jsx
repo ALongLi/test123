@@ -220,7 +220,7 @@ const DetailsView = (props) => {
         <Space size={'large'}>
           <Button
             onClick={() => {
-              goto('feature-manage/data-view')
+              goto('/feature-manage/data-view')
             }}>
             返回列表页
           </Button>

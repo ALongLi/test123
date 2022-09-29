@@ -361,7 +361,7 @@ function TableList(props) {
             ...dom.reverse(),
             <Button
               icon={<PlusOutlined />}
-              key="submit"
+              key="create"
               type="primary"
               disabled={!isCanOption(roles, ['nse_feature:edit'])}
               onClick={() => {
@@ -418,7 +418,7 @@ function TableList(props) {
           }
           if (isCanOption(roles, ['nse_feature:delete'])) {
             arr.push(
-              <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
+              <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除
               </Button>
             )

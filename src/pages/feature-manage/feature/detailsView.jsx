@@ -19,24 +19,6 @@ class Index extends BasePage {
     super(props)
   }
   async getInitialState(ctx) {
-    const title = '特征详情|风控决策引擎'
-    const { ruleNo = '', ruleVersion = '' } = ctx.query || {}
-    let details = {}
-    if (ruleNo) {
-      let res = await getDetail({
-        fName: ruleNo,
-        fVersion: ruleVersion,
-      })
-      if (res.code === '0') {
-        details = res.body
-      }
-    }
-    return {
-      title,
-      details,
-    }
-  }
-  async componentDidMount() {
     const { ruleNo = '', ruleVersion = '' } = this.props.query || {}
     let details
     if (ruleNo) {
@@ -49,11 +31,15 @@ class Index extends BasePage {
       }
     }
     this.setState({ ...this.state, details })
+  }
+  async componentDidMount() {
+    await this.getInitialState()
     const { dispatch, featureList } = this.props
     if (featureList?.treeData?.length === 0) {
       await dispatch(getFeatureTreeData())
     }
   }
+
   render() {
     const { details } = this.state
     return (

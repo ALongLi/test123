@@ -63,19 +63,15 @@ class MyBasePage extends Component {
   }
 }
 export const MyHocPage = (Component) => {
-  // const { userInfo, eventPoint } = useSelector(({ common }) => common)
-  const urlSearchParams = new URLSearchParams(window.location.search.slice(1))
-  // 把键值对列表转换为一个对象
-  const params = Object.fromEntries(urlSearchParams.entries())
   return (props) => (
     <Component
       {...props}
       goto={useNavigate()}
-      query={params}
       userInfo={useSelector(({ common }) => common?.userInfo)}
       eventPoint={useSelector(({ common }) => common?.eventPoint)}
       roles={useSelector(({ common }) => common?.userInfo.roles)}
       searchParams={useSearchParams()[0]}
+      query={Object.fromEntries(useSearchParams()[0].entries())}
     />
   )
 }
