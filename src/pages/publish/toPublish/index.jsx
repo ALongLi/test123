@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import React from 'react';
 import MyBasePage,{MyHocPage} from '@/components/BasePage'
 import { getEnv, uniqueArr } from '@/utils'
 
@@ -80,8 +80,8 @@ class Index extends MyBasePage {
       }
   }
   async getCommEnum() {
-    const { dispatch, publish } = this.props
-    if (!publish.common ||  Object.keys(publish.common).length === 0) {
+    const { dispatch, publishRedux } = this.props
+    if (!publishRedux.commonEnum ||  Object.keys(publishRedux.commonEnum).length === 0) {
       const enumdata=await getCommonData()
       await dispatch(setPublish(enumdata))
     }
@@ -99,7 +99,7 @@ class Index extends MyBasePage {
     try {
       this.currentDomain = this.props.userInfo.currentDomain
       newRuleGroup = filterRuleGroup(
-        this.props.publish.commEnum.ruleGroup,
+        this.props.publishRedux.commEnum.ruleGroup,
         this.props.userInfo.bizRoles.bizRuleR
       )
       isAnyRule = {
@@ -123,7 +123,7 @@ class Index extends MyBasePage {
     const {ruleRootUrl,urlForLink}=qconfigData.common
     const {
       eventPoint,
-      publish
+      publishRedux
     } = this.props
     let param = {}
     for (let key in this.selectParam) {
@@ -149,12 +149,12 @@ class Index extends MyBasePage {
           epNosDesc.push(epnodesc)
         })
         item['epNosDesc'] = epNosDesc
-        item['ruleCartTypeDesc'] = `${publish.commEnum.MapObj.cartTypeMap[ruleCartType]}`
+        item['ruleCartTypeDesc'] = `${publishRedux.commEnum.MapObj.cartTypeMap[ruleCartType]}`
         item['importType'] = item.type
 
         const isLink = urlForLink.includes(ruleCartType)
         item['linkUrl'] = getPublishUrl(ruleRootUrl, item, isLink)
-        item['teamdesc'] = `${item.team ? publish.commEnum.MapObj.ruleGroupMap[item.team] : ''}`
+        item['teamdesc'] = `${item.team ? publishRedux.commEnum.MapObj.ruleGroupMap[item.team] : ''}`
       })
     }
     return shoppingCart
@@ -557,7 +557,7 @@ class Index extends MyBasePage {
       shoppingColumns,
       isAnyRule,
     } = this.state
-    const { eventPoint, publish } = this.props
+    const { eventPoint, publishRedux } = this.props
     return (
       <>
         <div className="p24 bgcfff search">
@@ -575,7 +575,7 @@ class Index extends MyBasePage {
               <label className="w20b tar">规则类型 </label>
               <div className="w80b pl10 pr10">
                 <SelectView
-                  option={publish.commEnum?.cartType || []}
+                  option={publishRedux.commEnum?.cartType || []}
                   onChange={(val) => this.onEnumChange(val, 'ruleCartType')}
                 />
               </div>
@@ -646,7 +646,7 @@ class Index extends MyBasePage {
 }
 
 function mapStateToProps(state) {
-  const { publish={}} = state
-  return { publish }
+  const { publishRedux={}} = state
+  return { publishRedux }
 }
 export default connect(mapStateToProps)(Index)

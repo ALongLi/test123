@@ -56,7 +56,7 @@ export const getConfigInfosec = (env) => {
 
 
 export const isOldEngine = (url) => {
-  const oldUrlList = [/common\/getEventPoints/]
+  const oldUrlList = [/common\/getEventPoints/,/configs\/bypass/]
   let isCheck=false
   oldUrlList.forEach((item) => {
     if (item.test(url)) {

@@ -26,7 +26,7 @@ class ModalView extends Component {
       this.hide()
       return
     }
-    if (event.currentTarget.className == 'ant-btn' && this.props.onClose) {
+    if (event.currentTarget.className.indexOf('ant-btn')>-1 && this.props.onClose) {
       //点了取消按钮才执行回调，点了关闭或蒙板不走此处 
       this.props.onClose();
       return

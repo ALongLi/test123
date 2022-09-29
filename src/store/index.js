@@ -21,7 +21,7 @@ const persistConfig = {
 }
 const rootReducer = combineReducers({
   common: commonSlice,
-  publish:publishSlice
+  publishRedux:publishSlice
 })
 const persistedReducer = persistReducer(persistConfig, rootReducer)
 export default configureStore({

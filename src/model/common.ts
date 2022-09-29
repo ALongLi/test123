@@ -1,5 +1,6 @@
 
 import service from '@/services/request'
+import {setPublish} from '@/store/stateSlice/publish'
 interface EventPoint {
   key: string
   name: string
@@ -8,7 +9,7 @@ interface EventPoint {
 }
 
 
-export async function getCommonData(req={},publishType='') {
+export async function getCommonData() {
     let platForm =await service({url:'common/platForms', method: 'GET'})  
     platForm = formatBaseList(platForm).body
   

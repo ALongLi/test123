@@ -1,9 +1,8 @@
 import { Space, Button, Tag, Tooltip } from 'antd'
-import { getEnv } from '@/util'
-import { getConfigInfosec } from '@/config'
-import localeValues from 'antd/lib/locale/zh_CN'
+import { getEnv } from '@/utils'
+
 import './table.ctc.css'
-import './table.scss'
+import './table.less'
 export const publishColumns = (req, anyRule) => {
   const env = getEnv(req)
   const list = [
