@@ -3,7 +3,7 @@ import { connect, useSelector } from 'react-redux'
 import Forbidden from '@/pages/forbidden'
 import qConfigData from '@/config/qconfig'
 import service from '@/services/request'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 class MyBasePage extends Component {
   constructor(props) {
     super(props)
@@ -62,12 +62,11 @@ class MyBasePage extends Component {
     //待完善
   }
 }
-
 export const MyHocPage = (Component) => {
+  // const { userInfo, eventPoint } = useSelector(({ common }) => common)
   const urlSearchParams = new URLSearchParams(window.location.search.slice(1))
   // 把键值对列表转换为一个对象
   const params = Object.fromEntries(urlSearchParams.entries())
-
   return (props) => (
     <Component
       {...props}
@@ -76,8 +75,7 @@ export const MyHocPage = (Component) => {
       userInfo={useSelector(({ common }) => common?.userInfo)}
       eventPoint={useSelector(({ common }) => common?.eventPoint)}
       roles={useSelector(({ common }) => common?.userInfo.roles)}
-      // userInfo={userInfo}
-      // eventPoint={eventPoint}
+      searchParams={useSearchParams()[0]}
     />
   )
 }

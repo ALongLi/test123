@@ -1,0 +1,339 @@
+import React from 'react'
+
+import MyBasePage, { MyHocPage } from '@/components/BasePage'
+
+import { getEnv } from '@/utils'
+import { getFetchUrl, getConfigInfosec } from '@/config'
+import Loading from '@ctrip/nfes-ui/lib/components/Loading'
+
+import { Button, Input, message, Select, Typography, Checkbox, Table, Modal } from 'antd'
+import { SearchOutlined } from '@ant-design/icons'
+import {
+  SelectView,
+  SelectBox,
+  TableView,
+  ModalView,
+  ConfirmView,
+  WarningView,
+  ProTableView,
+  CheckBoxView,
+} from '@/components/index'
+
+import { eventPointListColumns } from '@/model/basicconfig/eventPointTable'
+import { isCanOption } from '@/utils/member'
+
+import './eventpoint.scss'
+import './eventpoint.ctc.css'
+
+const { Option } = Select
+const { TextArea } = Input
+const { Title } = Typography
+
+/**
+ * @description EventPoints Management of Home Page
+ * @author ziqian.wang
+ * @since 2021/5/28
+ */
+@MyHocPage
+export default class EventPoint extends MyBasePage {
+  static menuRule = ['base_configs:view']
+  pageName = 'event-point'
+
+  CreateEpModalRef = React.createRef()
+
+  // the params of sreach
+  searchParam = { bizNo: '', epNo: '', engineRoute: '', enabled: true }
+
+  state = {
+    epColumns: [],
+    eventPointList: [],
+    eventPointDeleteInfoTable: [],
+    eventPointDeleteInfoList: [], // 接入点禁用失败提示信息列表
+    bizList: [],
+    engineRoute: {},
+    bizSelect: [],
+    eventPointSelect: [],
+    engineRouteSelect: [],
+    oldUrl: '',
+    env: 'dev',
+    basicConfigEditRule: false,
+    isInfoModalVisible: false,
+  }
+
+  
+  // init
+  async getInitialState(ctx) {
+    let basicConfig = await this.getQConfig('basicConfig', ctx)
+    const env = getEnv(ctx.req)
+    const oldUrl = getConfigInfosec(env)
+    let ctxQueryEpNo = ctx.query.epNo
+    let initSearch = ctxQueryEpNo ? { epNo: ctxQueryEpNo } : { enabled: true }
+    let eventPointList = await this.getEventPointList(initSearch)
+    return {
+      title: '接入点',
+      basicConfig,
+      oldUrl,
+      env,
+      eventPointList,
+      ctxQueryEpNo: ctx.query.epNo,
+    }
+  }
+
+  componentDidMount = async () => {
+    const { basicConfig, env } = this.state
+    let bizSelect = await this.getBizSelect()
+    let engineRouteSelect = await this.getEngineRouteSelect()
+    let eventPointSelect = this.getEventPointSelect()
+    let basicConfigEditRule = isCanOption(
+      this.props.userInfo.roles,
+      JSON.parse(basicConfig.basicConfigEditRule)
+    )
+    const { epColumns, eventPointDeleteInfoTable } = eventPointListColumns(env, basicConfigEditRule)
+    this.setState({
+      bizSelect,
+      engineRouteSelect,
+      eventPointSelect,
+      basicConfigEditRule,
+      epColumns,
+      eventPointDeleteInfoTable,
+    })
+  }
+
+  getEventPointList = async (param = {}) => {
+    // 只展示规则依赖和日志记录为true的项
+
+    let eventPointRes = await this.fetchData({ url: 'ep/getEventPointList', param: param })
+    if (eventPointRes.code != '0') {
+      return []
+    }
+    eventPointRes.body.eventPointList.forEach((item) => {
+      item.key = item.epNo
+      if (!item.enabled) {
+        item.rowColor = true
+      }
+    })
+    return eventPointRes.body.eventPointList
+  }
+
+  getEventPointSelect = () => {
+    return this.props.eventPoint.list
+  }
+
+  getBizSelect = async () => {
+    let bizList = await this.fetchData({ url: 'ep/getBizList', method: 'GET' })
+    let bizSelect = []
+    bizList.body.forEach((item) => {
+      bizSelect.push({
+        key: `Biz_${item.bizNo}`,
+        value: item.bizNo,
+        desc: `${item.bizNo}-${item.bizName}`,
+      })
+    })
+
+    return bizSelect
+  }
+
+  getEngineRouteSelect = async () => {
+    let engineRouteList = await this.fetchData({ url: 'ep/getEngineRouteList', method: 'GET' })
+    let engineRouteSelect = []
+    engineRouteList.body.forEach((item) => {
+      engineRouteSelect.push({ key: item.uname, value: item.uname, desc: `${item.label}` })
+    })
+
+    return engineRouteSelect
+  }
+
+  onSearchParamChange = (value, type) => {
+    this.searchParam[type] = value
+  }
+
+  search = async () => {
+    let eventPointList = await this.getEventPointList(this.searchParam)
+    this.setState({
+      eventPointList,
+    })
+  }
+
+  onRowClick = async (record, event) => {
+    let target = event.target
+    if (target.className != 'lookrow') {
+      return
+    }
+
+    const { epNo } = record
+    if (target.name === 'delete') {
+      ConfirmView({
+        title: '禁用',
+        content: (
+          <>
+            <div>确认禁用当前记录?</div>
+          </>
+        ),
+        onOk: () => {
+          this.deleteByEpNo(epNo)
+        },
+      })
+    }
+  }
+
+  deleteByEpNo = async (epNo) => {
+    Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
+    let result = await this.fetchData({ url: `ep/deleteEventPoint/${epNo}`, method: 'GET' })
+    Loading.hide()
+    if (result.code === '0') {
+      message.success('接入点已禁用')
+      this.refreshEventPointTable()
+    } else if (result.body) {
+      let eventPointDeleteInfoList = result.body
+      this.updateDisableInfoModal(eventPointDeleteInfoList, true)
+    } else {
+      message.error(`接入点不可禁用!`)
+      this.refreshEventPointTable()
+    }
+  }
+
+  refreshEventPointTable = async () => {
+    let eventPointList = await this.getEventPointList(this.searchParam)
+    this.setState({
+      eventPointList,
+    })
+  }
+
+  updateDisableInfoModal = (eventPointDeleteInfoList, isInfoModalVisible) => {
+    this.setState({
+      eventPointDeleteInfoList,
+      isInfoModalVisible: true,
+    })
+  }
+
+  closeDisableInfoModal = () => {
+    this.setState({
+      isInfoModalVisible: false,
+    })
+  }
+
+  renderModalView = () => {
+    const { eventPointDeleteInfoTable, eventPointDeleteInfoList, isInfoModalVisible } = this.state
+    let childElem = (
+      <Modal
+        title="接入点下有启用的规则，不可禁用 ！"
+        cancelText="关闭"
+        okText="确定"
+        visible={isInfoModalVisible}
+        onOk={this.closeDisableInfoModal}
+        onCancel={this.closeDisableInfoModal}
+        width={1000}>
+        <ProTableView
+          columns={eventPointDeleteInfoTable}
+          dataSource={eventPointDeleteInfoList}
+          isShowHeaderTitle={false}
+          toolBarRender={false}
+        />
+      </Modal>
+    )
+    return childElem
+  }
+
+  render() {
+    const {
+      epColumns,
+      eventPointList,
+      bizSelect,
+      engineRouteSelect,
+      eventPointSelect,
+      oldUrl,
+      basicConfigEditRule,
+      ctxQueryEpNo,
+    } = this.state
+    return (
+      <div>
+        <span className="c697882 fs22 mb20">接入点管理</span>
+        <div className="p24 bgcfff search">
+          <div className="df jcsb title">
+            <div className="fs16 fwb">查询条件</div>
+            {
+              <div>
+                <Button
+                  type="primary"
+                  className="mr10 bgcF1C40F bdcF1C40F"
+                  href="/basicconfig/actionlog/actionlog">
+                  查询日志
+                </Button>
+                {basicConfigEditRule && (
+                  <Button type="primary" href="/basicconfig/eventpoint/detail?type=add">
+                    新建接入点
+                  </Button>
+                )}
+              </div>
+            }
+          </div>
+          <div className="df mt30">
+            <div className="df aic searchItem w30b">
+              <label className="w20b tar">业务线 </label>
+              <div className="w80b pl10 pr10">
+                {/* defaultValue={bizSelect[0] ?　bizSelect[0].name : ""} */}
+                <SelectView
+                  option={bizSelect || []}
+                  onChange={(val) => this.onSearchParamChange(val, 'bizNo')}
+                />
+              </div>
+            </div>
+            <div className="df aic searchItem w30b">
+              <label className="w20b tar">接入点编号 </label>
+              <SelectBox
+                defaultValue={ctxQueryEpNo}
+                options={eventPointSelect || []}
+                onChange={(val) => this.onSearchParamChange(val, 'epNo')}
+              />
+            </div>
+            <div className="df aic searchItem w30b">
+              <label className="w20b tar">状态 </label>
+              <div className="w80b pl10 pr10">
+                <Select
+                  style={{ width: '100%' }}
+                  defaultValue={ctxQueryEpNo ? '' : true}
+                  onChange={(value) => {
+                    this.onSearchParamChange(value, 'enabled')
+                  }}
+                  allowClear={true}>
+                  <Option value={true} key="valid_status">
+                    启用
+                  </Option>
+                  <Option value={false} key="invalid_status">
+                    禁用
+                  </Option>
+                </Select>
+              </div>
+            </div>
+          </div>
+          <div className="df mt20">
+            <div className="df aic searchItem w30b">
+              <label className="w20b tar">引擎分组 </label>
+              <div className="w80b pl10 pr10">
+                <SelectView
+                  option={engineRouteSelect || []}
+                  onChange={(val) => this.onSearchParamChange(val, 'engineRoute')}
+                />
+              </div>
+            </div>
+          </div>
+          <div className="mt30 tac borderTSearch">
+            <Button type="primary" icon={<SearchOutlined />} onClick={this.search.bind(this)}>
+              搜索
+            </Button>
+          </div>
+        </div>
+
+        <div className="content bgcfff mt30">
+          <ProTableView
+            scroll= {{x: 2500 }}
+            columns={epColumns}
+            dataSource={eventPointList ? eventPointList : []}
+            onRowClick={this.onRowClick}
+          />
+        </div>
+        {this.renderModalView()}
+      </div>
+    )
+  }
+}
