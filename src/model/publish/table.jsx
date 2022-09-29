@@ -3,7 +3,7 @@ import { getEnv } from '@/utils'
 import { getConfigInfosec } from '@/config/serviceUrl'
 import localeValues from 'antd/lib/locale/zh_CN'
 import './table.ctc.css'
-import './table.scss'
+import './table.less'
 export const publishColumns = (req, anyRule) => {
   const env = getEnv(req)
   const list = [

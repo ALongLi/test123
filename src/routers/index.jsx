@@ -30,6 +30,8 @@ const DistributionPolicyDetails = lazy(() => import('@/pages/distributionPolicy/
 const ToPublish = lazy(() => import('@/pages/publish/toPublish'))
 // 函数
 const Func = lazy(() => import('@/pages/func'))
+const PublishList = lazy(() => import('@/pages/publish/list/list'))
+const Approve = lazy(() => import('@/pages/publish/approve'))
 const FuncDetails = lazy(() => import('@/pages/func/DetailsView'))
 const FuncEdit = lazy(() => import('@/pages/func/Detail'))
 // 数据视图
@@ -101,13 +103,13 @@ const routeList = [
         icon: <MacCommandOutlined />,
         element: lazyLoad(<EventQuery />),
       },
-      {
-        path: 'publish/toPublish',
-        title: '待发布清单',
-        // auth: 'perms:role:query',
-        icon: 'team',
-        element: lazyLoad(<ToPublish />),
-      },
+      // {
+      //   path: 'publish/toPublish',
+      //   title: '待发布清单',
+      //   // auth: 'perms:role:query',
+      //   icon: 'team',
+      //   element: lazyLoad(<ToPublish />),
+      // },
 
       {
         icon: <MenuOutlined />,
@@ -345,14 +347,17 @@ const routeList = [
           {
             path: 'toPublish',
             title: '待发布清单',
+            element: lazyLoad(<ToPublish />),
           },
           {
             path: 'list',
             title: '发布单',
+            element: lazyLoad(<PublishList />),
           },
           {
             path: 'approve',
             title: '待审核',
+            element: lazyLoad(<Approve />),
           },
           {
             path: 'history',

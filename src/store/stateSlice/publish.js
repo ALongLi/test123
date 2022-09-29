@@ -5,6 +5,7 @@ export const publishSlice = createSlice({
   initialState: {},
   reducers: {
     setPublish: (state, action) => {
+      state.publishType="0"  //此处写死0 即发布类型为<<新决策引擎nse>>
       state.commEnum = action.payload
     },
   },

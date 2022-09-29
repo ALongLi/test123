@@ -246,12 +246,15 @@ class EventPoint extends MyBasePage {
                   onClick={() => {
                     this.props.goto('/basicconfig/actionlog')
                   }}
-                  // href="/basicconfig/actionlog"
                 >
                   查询日志
                 </Button>
                 {basicConfigEditRule && (
-                  <Button type="primary" href="/basicconfig/eventpoint/detail?type=add">
+                  <Button
+                    type="primary"
+                    onClick={() => {
+                      this.props.goto('/basicconfig/detail?type=add')
+                    }}>
                     新建接入点
                   </Button>
                 )}
