@@ -68,41 +68,37 @@ export default class CreateEventPoint extends MyBasePage {
   }
 
   // init
-  getInitialState = async () => {
+  // getInitialState = async () => {
+
+  // }
+
+  componentDidMount = async () => {
+    // await this.getInitialState()
     const { searchParams } = this.props
     const { epColumns, functionDisableTable, eventPointDeleteInfoTable } = eventPointListColumns()
     const env = getEnv()
     const oldUrl = getFetchUrl(env, 'eventPoint')
-    // const actionType = ctx.query.type
-    // const oldEpNo = ctx.query.epNo
+    // const { actionType, oldEventPoint } = this.state
     const actionType = searchParams.get('type')
     const oldEpNo = searchParams.get('epNo')
-    const oldEventPoint = await this.getEventPoint(oldEpNo)
     let bizRoleGroupCheckBox = await this.getBizRoleGroupCheckBox(oldEventPoint)
+    const oldEventPoint = await this.getEventPoint(oldEpNo)
+    let bizSelect = await this.getBizSelect()
+    this.getCreateParamFromEventPoint(oldEventPoint, actionType)
     if (actionType === 'edit') {
       // 修改时，需要reset参数
       this.beforeEdit(oldEventPoint, functionDisableTable, bizRoleGroupCheckBox)
     }
     this.setState({
-      // title: '编辑接入点',
-      epColumns,
-      oldUrl,
-      functionDisableCheckBox: functionDisableTable,
+      bizSelect,
       actionType,
       oldEpNo,
       oldEventPoint,
       bizRoleGroupCheckBox,
+      epColumns,
+      oldUrl,
+      functionDisableCheckBox: functionDisableTable,
       eventPointDeleteInfoTable,
-    })
-  }
-
-  componentDidMount = async () => {
-    await this.getInitialState()
-    const { actionType, oldEventPoint } = this.state
-    let bizSelect = await this.getBizSelect()
-    this.getCreateParamFromEventPoint(oldEventPoint, actionType)
-    this.setState({
-      bizSelect,
     })
   }
 
@@ -187,7 +183,7 @@ export default class CreateEventPoint extends MyBasePage {
 
   onEventPointParamChange = (val, type) => {
     this.eventPointParam[type] = val
-    if ((type = 'bizNo')) {
+    if (type == 'bizNo') {
       this.setState({})
     }
   }
@@ -274,7 +270,7 @@ export default class CreateEventPoint extends MyBasePage {
       this.state
     return (
       <div>
-        <span className="c697882 fs22">{actionType === 'add' ? '保存' : '更新'}接入点</span>
+        {/* <span className="c697882 fs22">{actionType === 'add' ? '保存' : '更新'}接入点</span> */}
         <div className="p24 bgcfff mt20">
           <Form labelCol={{ span: 2 }} wrapperCol={{ span: 22 }} name="basic">
             <Title level={5}>接入点管理</Title>

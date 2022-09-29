@@ -1,6 +1,6 @@
 import React, { Component } from 'react'
-import { connect, useSelector } from 'react-redux'
-import Forbidden from '@/pages/forbidden'
+import { useSelector } from 'react-redux'
+// import Forbidden from '@/pages/forbidden'
 import qConfigData from '@/config/qconfig'
 import service from '@/services/request'
 import { useNavigate, useSearchParams } from 'react-router-dom'

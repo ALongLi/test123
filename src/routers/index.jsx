@@ -11,6 +11,7 @@ import {
   UserOutlined,
   WarningOutlined,
   DotChartOutlined,
+  AimOutlined,
 } from '@ant-design/icons'
 import React, { lazy, Suspense, useMemo } from 'react'
 import { useRoutes } from 'react-router-dom'
@@ -19,7 +20,7 @@ import { useRoutes } from 'react-router-dom'
 import { memo } from 'react'
 const Index = lazy(() => import('@/pages/index'))
 const NoMatch = lazy(() => import('@/pages/noMatch'))
-const NoPerm = lazy(() => import('@/pages/noPerm'))
+// const NoPerm = lazy(() => import('@/pages/noPerm'))
 const User = lazy(() => import('@/pages/user'))
 const Role = lazy(() => import('@/pages/role'))
 const EventQuery = lazy(() => import('@/pages/eventQuery'))
@@ -33,9 +34,9 @@ const DataViewList = lazy(() => import('@/pages/feature-manage/data-view'))
 const DataViewDetail = lazy(() => import('@/pages/feature-manage/data-view/detailsView'))
 const DataViewAdd = lazy(() => import('@/pages/feature-manage/data-view/details'))
 const Forbidden = lazy(() => import('@/pages/forbidden'))
-const Eventpoint = lazy(() => import('@/pages/basicconfig/eventpoint'))
-const ActionLog = lazy(() => import('@/pages/basicconfig/actionlog'))
-const Biz = lazy(() => import('@/pages/basicconfig/biz'))
+const Eventpoint = lazy(() => import('@/pages/basicconfig/eventpoint/eventpoint'))
+const ActionLog = lazy(() => import('@/pages/basicconfig/actionlog/actionlog'))
+const Biz = lazy(() => import('@/pages/basicconfig/biz/biz'))
 
 // Forbidden
 
@@ -384,7 +385,7 @@ const routeList = [
         ],
       },
       {
-        icon: <ToolOutlined />,
+        icon: <AimOutlined />,
         title: '基础配置',
         // role: ['base_configs:view'],
         path: 'basicconfig',

@@ -51,17 +51,14 @@ class EventPoint extends MyBasePage {
   // init
   getInitialState = async () => {
     const { searchParams } = this.props
-    let basicConfig = await this.getQConfig('basicConfig')
-    const env = getEnv()
+
     const oldUrl = getConfigInfosec(env)
     // let ctxQueryEpNo = ctx?.query?.epNo
     let ctxQueryEpNo = searchParams.get('epNo')
     let initSearch = ctxQueryEpNo ? { epNo: ctxQueryEpNo } : { enabled: true }
     let eventPointList = await this.getEventPointList(initSearch)
     this.setState({
-      basicConfig,
       oldUrl,
-      env,
       eventPointList,
       ctxQueryEpNo,
     })
@@ -69,13 +66,14 @@ class EventPoint extends MyBasePage {
 
   componentDidMount = async () => {
     await this.getInitialState()
-    const { basicConfig, env } = this.state
+    const env = getEnv()
+    let { basicConfig } = await this.getQConfig('basicConfig')
     let bizSelect = await this.getBizSelect()
     let engineRouteSelect = await this.getEngineRouteSelect()
     let eventPointSelect = this.getEventPointSelect()
     let basicConfigEditRule = isCanOption(
       this.props.userInfo.roles,
-      JSON.parse(basicConfig.basicConfigEditRule)
+      basicConfig.basicConfigEditRule
     )
     const { epColumns, eventPointDeleteInfoTable } = eventPointListColumns(env, basicConfigEditRule)
     this.setState({
@@ -85,6 +83,8 @@ class EventPoint extends MyBasePage {
       basicConfigEditRule,
       epColumns,
       eventPointDeleteInfoTable,
+      basicConfig,
+      env,
     })
   }
 
@@ -236,7 +236,7 @@ class EventPoint extends MyBasePage {
     } = this.state
     return (
       <div>
-        <span className="c697882 fs22 mb20">接入点管理</span>
+        {/* <span className="c697882 fs22 mb20">接入点管理</span> */}
         <div className="p24 bgcfff search">
           <div className="df jcsb title">
             <div className="fs16 fwb">查询条件</div>
@@ -245,7 +245,11 @@ class EventPoint extends MyBasePage {
                 <Button
                   type="primary"
                   className="mr10 bgcF1C40F bdcF1C40F"
-                  href="/basicconfig/actionlog/actionlog">
+                  onClick={() => {
+                    this.props.goto('/basicconfig/actionlog')
+                  }}
+                  // href="/basicconfig/actionlog"
+                >
                   查询日志
                 </Button>
                 {basicConfigEditRule && (
