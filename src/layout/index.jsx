@@ -48,6 +48,7 @@ export default function Index() {
   debugger
   document.title = lastRoute?.route?.title || '风控决策引擎'
   if (lastRoute.route?.role && roles.length > 0) {
+    debugger
     if (!isCanOption(roles, lastRoute.route?.role)) {
       navigate('/403', { replace: true })
     }

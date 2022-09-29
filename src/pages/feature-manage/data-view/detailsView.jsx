@@ -6,11 +6,10 @@
  * @Description: 特征编辑
  */
 import React from 'react'
-import BasePage, { MyHocPage, withNavigation } from '@/components/BasePage'
+import BasePage, { withNavigation } from '@/components/BasePage'
 
 import DetailsView from '@/views/data-view/DetailsView'
 import { getDetail, viewDvScopeType, viewDvType } from '@/services/data-view'
-import { connect } from 'react-redux'
 // @MyHocPage
 class Index extends BasePage {
   static menuRule = ['nse_data_view:view'] //菜单权限所用字段
@@ -70,9 +69,5 @@ class Index extends BasePage {
     )
   }
 }
-function mapStateToProps(state) {
-  const { userInfo, eventPoint } = state.common
-  return { userInfo, eventPoint }
-}
 
-export default connect(mapStateToProps)(withNavigation(Index))
+export default withNavigation(Index)

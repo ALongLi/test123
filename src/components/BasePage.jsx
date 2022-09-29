@@ -123,6 +123,9 @@ export const withNavigation = (Component) => {
       goto={useNavigate()}
       queryObj={params}
       query={params}
+      userInfo={useSelector(({ common }) => common?.userInfo)}
+      eventPoint={useSelector(({ common }) => common?.eventPoint)}
+      roles={useSelector(({ common }) => common?.userInfo.roles)}
       // userInfo={userInfo}
       // eventPoint={eventPoint}
     />
