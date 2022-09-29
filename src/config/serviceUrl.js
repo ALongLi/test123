@@ -61,7 +61,7 @@ export const isOldEngine = (url) => {
   //   }
   // })
   // return isCheck
-  if (/^(ep|configs)/.test(url)){
+  if (/^(ep|configs|biz)/.test(url)){
    return true
   }
   return false

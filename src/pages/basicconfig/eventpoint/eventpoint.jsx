@@ -51,22 +51,19 @@ class EventPoint extends MyBasePage {
   // init
   getInitialState = async () => {
     const { searchParams } = this.props
-
-    const oldUrl = getConfigInfosec(env)
     // let ctxQueryEpNo = ctx?.query?.epNo
     let ctxQueryEpNo = searchParams.get('epNo')
     let initSearch = ctxQueryEpNo ? { epNo: ctxQueryEpNo } : { enabled: true }
     let eventPointList = await this.getEventPointList(initSearch)
     this.setState({
-      oldUrl,
       eventPointList,
       ctxQueryEpNo,
     })
   }
-
   componentDidMount = async () => {
     await this.getInitialState()
     const env = getEnv()
+    const oldUrl = getConfigInfosec(env)
     let { basicConfig } = await this.getQConfig('basicConfig')
     let bizSelect = await this.getBizSelect()
     let engineRouteSelect = await this.getEngineRouteSelect()
@@ -85,6 +82,7 @@ class EventPoint extends MyBasePage {
       eventPointDeleteInfoTable,
       basicConfig,
       env,
+      oldUrl,
     })
   }
 

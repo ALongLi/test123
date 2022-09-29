@@ -56,11 +56,11 @@ export default class Biz extends MyBasePage {
     let bizList = await this.getBizList()
     let basicConfigEditRule = isCanOption(
       this.props.userInfo.roles,
-      JSON.parse(basicConfig.basicConfigEditRule)
+      basicConfig.basicConfigEditRule
     )
     let basicConfigDeleteRule = isCanOption(
       this.props.userInfo.roles,
-      JSON.parse(basicConfig.basicConfigDeleteRule)
+      basicConfig.basicConfigDeleteRule
     )
     const { bizColumns } = bizListColumns(basicConfigEditRule, basicConfigDeleteRule)
     this.setState({
