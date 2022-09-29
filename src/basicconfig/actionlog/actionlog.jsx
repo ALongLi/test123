@@ -1,6 +1,6 @@
 import React from 'react'
 
-import MyBasePage, { MyHocPage } from '@/components/MyBasePage'
+import MyBasePage, { MyHocPage } from '@/components/BasePage'
 ;
 
 import { Button, Input, DatePicker, Space, LocaleProvider } from 'antd';

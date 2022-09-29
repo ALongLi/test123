@@ -1,6 +1,6 @@
 import React,{Component} from 'react'
 // 
-// import MyBasePage, { MyHocPage } from '@/components/MyBasePage'
+// import MyBasePage, { MyHocPage } from '@/components/BasePage'
 // import { getEnv, uniqueArr } from '@/utils'
 
 // import { Button, Input, Radio,Select,Confirm,Warning,ProTable,Modal,Info } from 'antd'

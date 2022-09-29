@@ -1,8 +1,8 @@
 import React from 'react'
 
-import MyBasePage, { MyHocPage } from '@/components/MyBasePage'
+import MyBasePage, { MyHocPage } from '@/components/BasePage'
 
-import { getEnv } from '@/util'
+import { getEnv } from '@/utils'
 import { getFetchUrl, getConfigInfosec } from '@/config'
 import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 
@@ -20,7 +20,7 @@ import {
 } from '@/components/index'
 
 import { eventPointListColumns } from '@/model/basicconfig/eventPointTable'
-import { isCanOption } from '@/util/member'
+import { isCanOption } from '@/utils/member'
 
 import './eventpoint.scss'
 import './eventpoint.ctc.css'

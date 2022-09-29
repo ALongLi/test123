@@ -1,7 +1,7 @@
-// import { SelectView } from '@/components/Select'
+import { SelectView } from '@/components/Select'
 import { SelectBox } from '@/components/SelectBox'
 // import { TableView } from '@/components/Table/index'
-// import { ProTableView } from '@/components/ProTable/index'
+import { ProTableView } from '@/components/ProTable/index'
 import { ConfirmView, WarningView, InfoView } from '@/components/Confirm'
 // import { CheckBoxView } from '@/components/CheckBox'
 // import { Condition } from '@/components/Condition'
@@ -14,12 +14,11 @@ import { ConfirmView, WarningView, InfoView } from '@/components/Confirm'
 // import { UploadFile } from '@/components/Upload'
 
 export {
-  //   SelectView,
+  SelectView,
   SelectBox,
   //   TableView,
   //   ModalView,
-
-  //   ProTableView,
+  ProTableView,
   //   CheckBoxView,
   //   StepsView,
   //   Condition,

@@ -6,7 +6,7 @@
  * @Description: 迁移到京东云部署
  */
 import React from 'react'
-import MyBasePage, { MyHocPage } from '@/components/MyBasePage'
+import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import { Button, Input, DatePicker, Space, LocaleProvider } from 'antd'
 import zh_CN from 'antd/lib/locale-provider/zh_CN'
 import 'moment/locale/zh-cn'
@@ -19,7 +19,7 @@ import './actionlog.scss'
 import './actionlog.ctc.css'
 
 const { RangePicker } = DatePicker
-// @MyHocPage
+@MyHocPage
 export default class ActionLog extends MyBasePage {
   static menuRule = ['base_configs:view']
   pageName = 'event-point-action-logs'

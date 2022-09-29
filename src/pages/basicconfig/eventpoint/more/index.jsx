@@ -6,16 +6,16 @@
  * @Description: 迁移到京东云部署
  */
 import React from 'react'
-import MyBasePage from '@/components/MyBasePage'
+import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import { Button, Form } from 'antd'
 import { Expression, SelectBox, Values } from '@/components/index'
-import { getEventPoints } from '@/util/expression'
+import { getEventPoints } from '@/utils/expression'
 import { getInitConditions, formItemLayout, onFinish } from './service'
 
 import './index.scss'
 import './index.ctc.css'
 
-// @MyHocPage
+@MyHocPage
 export default class More extends MyBasePage {
   static menuRule = ['base_configs:edit']
 

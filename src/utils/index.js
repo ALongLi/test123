@@ -17,27 +17,6 @@ import {
 } from './common'
 import { getEnv } from './env'
 import { getStroage, setStroage } from './localstroage'
-
-export {
-  getEnv,
-  getStroage,
-  setStroage,
-  delParam,
-  uniqueArr,
-  formatArrToObj,
-  randomNum,
-  replaceParamVal,
-  getSSOKey,
-  getAuthDomainKey,
-  riskPublishTypeKey,
-  getThousandNum,
-  ridUrlParam,
-  disabledDate,
-  getEnumMap,
-  getEnumList,
-  codeToVal,
-}
-
 import { cloneDeep } from 'lodash-es'
 const filterBy = (item, roles = []) => {
   if (!item.role && !item?.children) {
@@ -142,4 +121,23 @@ export function filterMenuRoutes(roles, data, predicate = filterBy) {
     }
   }
   return newChildren
+}
+export {
+  getEnv,
+  getStroage,
+  setStroage,
+  delParam,
+  uniqueArr,
+  formatArrToObj,
+  randomNum,
+  replaceParamVal,
+  getSSOKey,
+  getAuthDomainKey,
+  riskPublishTypeKey,
+  getThousandNum,
+  ridUrlParam,
+  disabledDate,
+  getEnumMap,
+  getEnumList,
+  codeToVal,
 }

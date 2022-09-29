@@ -10,8 +10,8 @@ class ModalView extends Component {
     let _isShow = props.isShow || false;
     this.state = { isShow: _isShow };
   }
-  componentDidMount() {
-  }
+  // componentDidMount() {
+  // }
   show = () => {
     this.setState({ isShow: true });
   }

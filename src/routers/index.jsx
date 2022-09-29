@@ -15,7 +15,7 @@ import {
 import React, { lazy, Suspense, useMemo } from 'react'
 import { useRoutes } from 'react-router-dom'
 
-import { filterRoutes } from '@/utils'
+// import { filterRoutes } from '@/utils'
 import { memo } from 'react'
 const Index = lazy(() => import('@/pages/index'))
 const NoMatch = lazy(() => import('@/pages/noMatch'))
@@ -33,6 +33,9 @@ const DataViewList = lazy(() => import('@/pages/feature-manage/data-view'))
 const DataViewDetail = lazy(() => import('@/pages/feature-manage/data-view/detailsView'))
 const DataViewAdd = lazy(() => import('@/pages/feature-manage/data-view/details'))
 const Forbidden = lazy(() => import('@/pages/forbidden'))
+const Eventpoint = lazy(() => import('@/pages/basicconfig/eventpoint'))
+const ActionLog = lazy(() => import('@/pages/basicconfig/actionlog'))
+const Biz = lazy(() => import('@/pages/basicconfig/biz'))
 
 // Forbidden
 
@@ -377,6 +380,29 @@ const routeList = [
             title: '特征查询',
             role: ['system_tools_d:view'],
             element: <>属性字典</>,
+          },
+        ],
+      },
+      {
+        icon: <ToolOutlined />,
+        title: '基础配置',
+        // role: ['base_configs:view'],
+        path: 'basicconfig',
+        children: [
+          {
+            path: 'eventpoint',
+            title: '接入点管理',
+            element: lazyLoad(<Eventpoint />),
+          },
+          {
+            path: 'actionlog',
+            title: '操作日志',
+            element: lazyLoad(<ActionLog />),
+          },
+          {
+            path: 'biz',
+            title: '业务线',
+            element: lazyLoad(<Biz />),
           },
         ],
       },

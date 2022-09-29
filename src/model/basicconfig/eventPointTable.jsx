@@ -7,8 +7,8 @@
  */
 import { Space, Button, Tag, Popover } from 'antd'
 import './eventPointTable.ctc.css'
-import { getConfigInfosec } from '@/config'
-import { getThousandNum } from '@/util'
+import { getConfigInfosec } from '@/config/serviceUrl'
+import { getThousandNum } from '@/utils'
 
 export const eventPointListColumns = (env, basicConfigEditRule) => {
   const url = getConfigInfosec(env) + '/eventPoint'

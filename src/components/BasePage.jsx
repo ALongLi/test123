@@ -3,7 +3,7 @@ import { connect, useSelector } from 'react-redux'
 import Forbidden from '@/pages/forbidden'
 import qConfigData from '@/config/qconfig'
 import service from '@/services/request'
-import { useNavigate,useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 class MyBasePage extends Component {
   constructor(props) {
     super(props)
@@ -62,45 +62,7 @@ class MyBasePage extends Component {
     //待完善
   }
 }
-function mapStateToProps(state) {
-  const { userInfo, eventPoint } = state.common
-  return { userInfo, eventPoint }
-}
-const MyHocPage = (WrappedComponent) => {
-  @connect(mapStateToProps)
-  class WrapComponent extends Component {
-    componentDidMount() {
-      document.title = WrappedComponent.title || '风控决策引擎'
-    }
-    renderView = () => {
-      const { userInfo } = this.props
-      const menuRule = WrappedComponent.menuRule
-      if (!menuRule) {
-        //不需要权限
-        return <WrappedComponent {...this.props} />
-      }
-      const rulelist = userInfo.roles.filter((item, index) => {
-        return menuRule.includes(item)
-      })
-      if (rulelist.length > 0) {
-        return <WrappedComponent {...this.props} />
-      } else {
-        //无权限
-        return <Forbidden {...this.props} />
-      }
-    }
-    render() {
-      return (
-        <>
-          {this.renderView()}
-        </>
-      )
-    }
-  }
-  return WrapComponent
-}
-export const withNavigation = (Component) => {
-  console.log('withNavigation', location)
+export const MyHocPage = (Component) => {
   // const { userInfo, eventPoint } = useSelector(({ common }) => common)
   const urlSearchParams = new URLSearchParams(window.location.search.slice(1))
   //split方法
@@ -115,10 +77,8 @@ export const withNavigation = (Component) => {
       eventPoint={useSelector(({ common }) => common?.eventPoint)}
       roles={useSelector(({ common }) => common?.userInfo.roles)}
       searchParams={useSearchParams()[0]}
-      // userInfo={userInfo}
-      // eventPoint={eventPoint}
     />
   )
 }
 
-export default withNavigation(MyBasePage)
+export default MyBasePage

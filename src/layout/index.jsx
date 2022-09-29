@@ -45,10 +45,10 @@ export default function Index() {
   const [defaultSelectedKeys, setDefaultSelectedKeys] = useState(uselocation.pathname)
   const routes = matchRoutes(routeList, uselocation.pathname) // 返回匹配到的路由数组对象，每一个对象都是一个路由对象
   const lastRoute = routes[routes.length - 1]
-  debugger
+  // debugger
   document.title = lastRoute?.route?.title || '风控决策引擎'
   if (lastRoute.route?.role && roles.length > 0) {
-    debugger
+    // debugger
     if (!isCanOption(roles, lastRoute.route?.role)) {
       navigate('/403', { replace: true })
     }
@@ -179,7 +179,7 @@ export default function Index() {
     </Menu>
   )
   const authDomainsChange = async ({ key }) => {
-    const authDomainKey = getAuthDomainKey()
+    // const authDomainKey = getAuthDomainKey()
     const authDomain = key.split('-')
     const { dispatch, env } = this.props
     const domainObj = { code: authDomain[0], title: authDomain[1] }
@@ -191,7 +191,7 @@ export default function Index() {
       cancelText: '取消',
       onOk: async (close) => {
         setCookie(
-          authDomainKey,
+          // authDomainKey,
           JSON.stringify(domainObj),
           new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 7),
           '/',

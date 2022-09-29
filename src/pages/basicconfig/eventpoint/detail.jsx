@@ -6,11 +6,11 @@
  * @Description: 迁移到京东云部署
  */
 import React from 'react'
-import MyBasePage from '@/components/MyBasePage'
+import MyBasePage, { MyHocPage } from '@/components/BasePage'
 
-import { getEnv } from '@/util'
+import { getEnv } from '@/utils'
 import { getFetchUrl } from '@/config'
-import Loading from '@ctrip/nfes-ui/lib/components/Loading'
+// import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 
 import { Button, Input, message, Select, Typography, Form, Divider, Modal } from 'antd'
 import {
@@ -30,7 +30,7 @@ const { Option } = Select
 const { TextArea } = Input
 const { Title } = Typography
 
-// @MyHocPage
+@MyHocPage
 export default class CreateEventPoint extends MyBasePage {
   static menuRule = ['base_configs:edit']
   pageName = 'event-point'
@@ -211,9 +211,9 @@ export default class CreateEventPoint extends MyBasePage {
   saveEp = async () => {
     const { actionType } = this.state
     const url = actionType === 'add' ? 'ep/saveEventPoint' : 'ep/updateEventPoint'
-    Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
+    // Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
     const result = await this.fetchData({ url: url, param: this.eventPointParam })
-    Loading.hide()
+    // Loading.hide()
     if (result.code == '0') {
       message.success('保存成功！')
       location.href = '/basicconfig/eventpoint/eventpoint'

@@ -1,8 +1,8 @@
 import React from 'react'
-import MyBasePage, { MyHocPage } from '@/components/MyBasePage'
+import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import { Button, Form, Divider } from 'antd'
 import { Expression, SelectBox, Values } from '@/components/index'
-import { getEventPoints } from '@/util/expression'
+import { getEventPoints } from '@/utils/expression'
 import { getInitConditions, formItemLayout, onFinish } from './service'
 
 import './index.scss'

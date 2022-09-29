@@ -1,8 +1,8 @@
 import React from 'react'
 
-import MyBasePage, { MyHocPage } from '@/components/MyBasePage'
+import MyBasePage, { MyHocPage } from '@/components/BasePage'
 
-import { getEnv } from '@/util'
+import { getEnv } from '@/utils'
 import { getFetchUrl } from '@/config'
 
 import { Button, Input, message, Select, Checkbox } from 'antd';
@@ -10,7 +10,7 @@ import { SettingOutlined, PlusOutlined } from '@ant-design/icons';
 import { SelectView, TableView, ModalView, ConfirmView, WarningView, ProTableView, CheckBoxView } from '@/components/index'
 
 import { bizListColumns } from '@/model/basicconfig/bizTable'
-import { isCanOption } from '@/util/member'
+import { isCanOption } from '@/utils/member'
 
 import './biz.scss'
 import './biz.ctc.css'

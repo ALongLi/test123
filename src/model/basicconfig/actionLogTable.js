@@ -7,7 +7,7 @@
  */
 // import { Space, Button, AutoComplete } from 'antd'
 import './actionLogTable.ctc.css'
-// import { getEnv } from '@/util'
+// import { getEnv } from '@/utils'
 // import { getFetchUrl } from '@/config'
 
 export const actionLogListColumns = () => {

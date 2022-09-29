@@ -6,26 +6,22 @@
  * @Description: 迁移到京东云部署
  */
 import React from 'react'
-
-import MyBasePage from '@/components/MyBasePage'
-
-import { getEnv } from '@/util'
-import { getConfigInfosec } from '@/config'
-import Loading from '@ctrip/nfes-ui/lib/components/Loading'
-
+import MyBasePage, { MyHocPage } from '@/components/BasePage'
+import { getEnv } from '@/utils'
+import { getConfigInfosec } from '@/config/serviceUrl'
+// import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { Button, message, Select, Modal } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'
 import { SelectView, SelectBox, ConfirmView, ProTableView } from '@/components/index'
 
 import { eventPointListColumns } from '@/model/basicconfig/eventPointTable'
-import { isCanOption } from '@/util/member'
+import { isCanOption } from '@/utils/member'
 
 import './eventpoint.scss'
 import './eventpoint.ctc.css'
 const { Option } = Select
-
-// @MyHocPage
-export default class EventPoint extends MyBasePage {
+@MyHocPage
+class EventPoint extends MyBasePage {
   static menuRule = ['base_configs:view']
   pageName = 'event-point'
 
@@ -48,9 +44,8 @@ export default class EventPoint extends MyBasePage {
     env: 'dev',
     basicConfigEditRule: false,
     isInfoModalVisible: false,
-    basicConfig:{},
-    ctxQueryEpNo:''
-
+    basicConfig: {},
+    ctxQueryEpNo: '',
   }
 
   // init
@@ -171,9 +166,9 @@ export default class EventPoint extends MyBasePage {
   }
 
   deleteByEpNo = async (epNo) => {
-    Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
+    // Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
     let result = await this.fetchData({ url: `ep/deleteEventPoint/${epNo}`, method: 'GET' })
-    Loading.hide()
+    // Loading.hide()
     if (result.code === '0') {
       message.success('接入点已禁用')
       this.refreshEventPointTable()
@@ -235,7 +230,7 @@ export default class EventPoint extends MyBasePage {
       bizSelect,
       engineRouteSelect,
       eventPointSelect,
-      oldUrl,
+      // oldUrl,
       basicConfigEditRule,
       ctxQueryEpNo,
     } = this.state
@@ -331,3 +326,4 @@ export default class EventPoint extends MyBasePage {
     )
   }
 }
+export default EventPoint

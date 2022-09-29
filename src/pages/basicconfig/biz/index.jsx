@@ -6,21 +6,21 @@
  * @Description: 迁移到京东云部署
  */
 import React from 'react'
-import MyBasePage from '@/components/MyBasePage'
-import { getEnv } from '@/util'
+import MyBasePage, { MyHocPage } from '@/components/BasePage'
+import { getEnv } from '@/utils'
 import { Button, Input, message } from 'antd'
 import { SettingOutlined, PlusOutlined } from '@ant-design/icons'
 import { ModalView, ConfirmView, WarningView, ProTableView } from '@/components/index'
 
 import { bizListColumns } from '@/model/basicconfig/bizTable'
-import { isCanOption } from '@/util/member'
+import { isCanOption } from '@/utils/member'
 
 import './biz.scss'
 import './biz.ctc.css'
 
 const { TextArea } = Input
 
-// @MyHocPage
+@MyHocPage
 export default class Biz extends MyBasePage {
   static menuRule = ['base_configs:view']
   pageName = 'biz'

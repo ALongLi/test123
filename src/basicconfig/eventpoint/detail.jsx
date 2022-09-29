@@ -1,7 +1,7 @@
 import React from 'react'
-import MyBasePage, { MyHocPage } from '@/components/MyBasePage'
+import MyBasePage, { MyHocPage } from '@/components/BasePage'
 ;
-import { getEnv } from '@/util'
+import { getEnv } from '@/utils'
 import { getFetchUrl } from '@/config'
 import Loading from "@ctrip/nfes-ui/lib/components/Loading"
 
