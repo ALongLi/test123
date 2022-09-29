@@ -1,7 +1,7 @@
 import { Space, Button } from 'antd'
 import './table.ctc.css'
 import { getEnv } from '@/utils'
-import { getConfigInfosec } from '@/config/serviceUrl'
+//import { getConfigInfosec } from '@/config'
 
 export const reportColumns = (req, isNSETarNO) => {
   const env = getEnv(req)
@@ -109,11 +109,11 @@ export const reportColumns = (req, isNSETarNO) => {
       dataIndex: 'orginEventId',
       width: 150,
       render: (text) => {
-        return (
-          <a href={`${getConfigInfosec(env)}/event/${text}`} target="_blank" rel="noreferrer">
-            {text}
-          </a>
-        )
+        // return (
+        //   <a href={`${getConfigInfosec(env)}/event/${text}`} target="_blank" rel="noreferrer">
+        //     {text}
+        //   </a>
+        // )
       },
     },
     {
@@ -121,11 +121,11 @@ export const reportColumns = (req, isNSETarNO) => {
       dataIndex: 'bypassEventId',
       width: 150,
       render: (text) => {
-        return (
-          <a href={`${getConfigInfosec(env)}/event/${text}`} target="_blank" rel="noreferrer">
-            {text}
-          </a>
-        )
+        // return (
+        //   <a href={`${getConfigInfosec(env)}/event/${text}`} target="_blank" rel="noreferrer">
+        //     {text}
+        //   </a>
+        // )
       },
     },
     {
