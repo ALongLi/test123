@@ -199,7 +199,6 @@ function Detail(props) {
 
   return (
     <div className={styles.fmDetails}>
-      函数新增
       <ProForm
         form={form}
         formRef={formRef}
