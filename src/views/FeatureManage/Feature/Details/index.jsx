@@ -207,7 +207,7 @@ const Details = (props) => {
         initialValues={{
           ...details,
           comment: '',
-          fname: type === 'copy' ? `${details.fname}_copy` : details?.fname,
+          fname: type === 'copy' ? `${details?.fname}_copy` : details?.fname,
         }}>
         <Card title="基础信息">
           <Row gutter={16}>

@@ -16,29 +16,18 @@ class Index extends BasePage {
   constructor(props) {
     super(props)
   }
-  async getInitialState(ctx) {
-    const title = '血缘关系|风控决策引擎'
-    const query = ctx.query || {}
+  async componentDidMount(ctx) {
     const nodeTypeData = await getNodeTypeSelectList(ctx)
     let nodeTypeSelect = nodeTypeData.code === '0' ? nodeTypeData.body : []
-    return {
-      title,
-      query,
-      nodeTypeSelect,
-    }
+    this.setState({ ...this.state, nodeTypeSelect })
   }
 
   render() {
-    const {
-      userInfo: { roles },
-    } = this.props
-    const { query, nodeTypeSelect = [] } = this.state
+    const { nodeTypeSelect = [] } = this.state
 
     return (
       <div className="main-con">
-        <h3 className="main-title">血缘关系</h3>
-
-        {<TableList goto={goto} query={query} nodeTypeSelect={nodeTypeSelect}></TableList>}
+        {<TableList {...this.props} nodeTypeSelect={nodeTypeSelect}></TableList>}
       </div>
     )
   }
