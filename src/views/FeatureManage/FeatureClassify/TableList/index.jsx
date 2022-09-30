@@ -1,15 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react'
-import { querystring } from '@ctrip/nfes-util'
 import ProTable from '@ant-design/pro-table'
-import { connect } from 'react-redux'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, message, Modal } from 'antd'
 import { getList, update, deleteById, save } from '@/services/feature-manage'
-// import { ridUrlParam } from '@/util'
 import { isCanOption } from '@/utils/member'
 import EditModal from '../Modal/EditModal'
 import { getFeatureTreeData } from '@/store/stateSlice/commonSlice'
-// import { getFeatureTreeData } from '@/redux/actions'
 
 export const getEnumMap = (enumMap = []) => {
   let newEnumMap = {}

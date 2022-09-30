@@ -1,3 +1,5 @@
+import { getEnv } from '@/utils'
+
 //获取接口请求地址
 const getOldPortUrl = (env, url) => {
   let fatEnv = ''
@@ -61,7 +63,12 @@ export const isOldEngine = (url) => {
   })
   return isCheck
 }
-export const getFetchUrl = (env, url) => {
+
+export const getFetchUrl = (env = getEnv(), url) => {
+  // 先写全路径测试 sso
+  if (url.startsWith('http')) {
+    return url
+  }
   if (isOldEngine(url)) {
     return getOldPortUrl(env, url)
   } else {

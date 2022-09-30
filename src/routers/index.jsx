@@ -49,7 +49,9 @@ const EventpointDetail = lazy(() => import('@/pages/basicconfig/eventpoint/detai
 const EventpointMore = lazy(() => import('@/pages/basicconfig/eventpoint/more'))
 const ActionLog = lazy(() => import('@/pages/basicconfig/actionlog/actionlog'))
 const Biz = lazy(() => import('@/pages/basicconfig/biz/biz'))
-const Blood = lazy(() => import('@/pages/feature-manage/blood-line/list'))
+// const Blood = lazy(() => import('@/pages/feature-manage/blood-line/list'))
+
+import Blood from '@/pages/feature-manage/blood-line/list'
 
 import Loading from '@/components/Loading'
 import { Spin } from 'antd'

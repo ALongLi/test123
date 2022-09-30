@@ -48,6 +48,7 @@ service.interceptors.response.use(
   (res) => {
     const { data } = res
     console.log(data)
+    debugger
     const { returncode, redirectUrl } = data
     if (returncode == '-100') {
       location.href = redirectUrl

@@ -3,7 +3,7 @@ import { getBloodLine } from '@/services/blood-line'
 import { getEnumMap } from '@/utils'
 import { getDetailLink } from '@/utils/common'
 import { Link } from 'react-router-dom'
-import { Button, Col, Form, Input, Row } from 'antd'
+import { Button, Col, Form, Input, Row, Select } from 'antd'
 import ProTable from '@ant-design/pro-table'
 import { useCallback, useEffect, useState } from 'react'
 import './index.scss'
@@ -22,7 +22,7 @@ export default function Index(props) {
     if (searchParams?.nodeType && searchParams?.ruleNo) {
       getBloodLine(searchParams).then((response) => {
         if (response?.code === '0') {
-          let { inVos: newInVos = [], outVos: newOutVos = [] } = response?.body
+          let { inVos: newInVos = [], outVos: newOutVos = [] } = response?.body || {}
           setInVos(newInVos)
           setOutVos(newOutVos)
           setCurrentInVos(newInVos)
@@ -93,7 +93,13 @@ export default function Index(props) {
                   message: '请选择类别！',
                 },
               ]}>
-              <SelectView option={nodeTypeSelect}></SelectView>
+              <Select
+                options={nodeTypeSelect}
+                fieldNames={{
+                  label: 'desc',
+                  value: 'value',
+                }}></Select>
+              {/* <SelectView option={nodeTypeSelect}></SelectView> */}
             </Form.Item>
           </Col>
           <Col span={8} key="ruleNoCol">

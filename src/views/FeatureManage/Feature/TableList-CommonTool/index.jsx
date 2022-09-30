@@ -10,7 +10,6 @@ import {
   batchAddRelease,
   applyEnable,
 } from '@/services/feature-manage'
-import { ridUrlParam } from '@/util'
 import { isCanOption } from '@/utils/member'
 import Import from '../Modal/Import'
 import BloodLine from '../Modal/BloodLine'

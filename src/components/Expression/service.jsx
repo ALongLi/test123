@@ -9,7 +9,7 @@ import React from 'react'
 import { Input } from 'antd'
 import ModalView from '@/components/Modal'
 import { InfoView } from '@/components/Confirm'
-import { convertExpressionToStr } from '@/util/expression'
+import { convertExpressionToStr } from '@/utils/expression'
 import { requestNSE as request } from '@/config/request'
 
 const { TextArea } = Input
