@@ -4,10 +4,10 @@ const { Option } = Select
 
 export const SelectBox = (props) => {
   let { value, onChange, defaultValue, onSelect, placeholder = '' } = props
-  let style = !!props.style ? props.style : { width: '100%' }
+  let style = !!props?.style ? props.style : { width: '100%' }
   let optionList = ''
 
-  if (!!props.options) {
+  if (!!props?.options) {
     optionList = props.options.map((item, index) => {
       return (
         <Option key={item.key} value={item.value}>

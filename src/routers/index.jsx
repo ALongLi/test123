@@ -15,7 +15,8 @@ import {
 } from '@ant-design/icons'
 import React, { lazy, Suspense, useMemo } from 'react'
 import { useRoutes } from 'react-router-dom'
-
+import Loading from '@/components/Loading'
+import { Spin } from 'antd'
 // import { filterRoutes } from '@/utils'
 import { memo } from 'react'
 const Index = lazy(() => import('@/pages/index'))
@@ -47,12 +48,12 @@ const FeatureDetail = lazy(() => import('@/pages/feature-manage/feature/detailsV
 const Eventpoint = lazy(() => import('@/pages/basicconfig/eventpoint/eventpoint'))
 const EventpointDetail = lazy(() => import('@/pages/basicconfig/eventpoint/detail'))
 const EventpointMore = lazy(() => import('@/pages/basicconfig/eventpoint/more'))
+const EditNormalizeRule = lazy(() => import('@/pages/basicconfig/eventpoint/editNormalizeRule'))
 const ActionLog = lazy(() => import('@/pages/basicconfig/actionlog/actionlog'))
 const Biz = lazy(() => import('@/pages/basicconfig/biz/biz'))
 const Blood = lazy(() => import('@/pages/feature-manage/blood-line/list'))
 
-import Loading from '@/components/Loading'
-import { Spin } from 'antd'
+
 
 // Forbidden
 
@@ -448,6 +449,12 @@ const routeList = [
             path: 'eventpoint/more',
             title: '接入点配置',
             element: lazyLoad(<EventpointMore />),
+            hidden: true,
+          },
+          {
+            path: 'editNormalizeRule',
+            title: '接入点数据标准化规则',
+            element: lazyLoad(<EditNormalizeRule />),
             hidden: true,
           },
           {

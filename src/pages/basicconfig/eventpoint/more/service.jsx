@@ -10,7 +10,7 @@ import { ConfirmView } from '@/components/index'
 import { requestNSE as request } from '@/config/request'
 import { CheckCircleTwoTone } from '@ant-design/icons'
 
-export let formItemLayout = {
+export const formItemLayout = {
   labelCol: {
     xs: { span: 3 },
     sm: { span: 1 },
