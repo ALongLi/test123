@@ -8,7 +8,19 @@
 
 import React, { useState, useRef } from 'react'
 import { MyHocPage } from '@/components/BasePage'
-import { Form, Card, Row, Col, Space, Button, message, notification, Modal, Select } from 'antd'
+import {
+  Form,
+  Card,
+  Row,
+  Col,
+  Space,
+  Button,
+  message,
+  notification,
+  Modal,
+  Select,
+  Switch,
+} from 'antd'
 import { CodeEditor } from '@/components/CodeEditor'
 import { compile } from '@/services/script'
 import { useSelector } from 'react-redux'
@@ -118,7 +130,9 @@ function Index(props) {
               <FormItem label="所属平台"></FormItem>
             </Col>
             <Col span={24}>
-              <FormItem label="是否启用"></FormItem>
+              <FormItem label="是否启用" name="enabled" valuePropName="checked">
+                <Switch checkedChildren="开启" unCheckedChildren="关闭" />
+              </FormItem>
             </Col>
             <Col span={24}>
               <FormItem
