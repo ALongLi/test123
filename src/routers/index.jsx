@@ -46,6 +46,7 @@ const FeatureDetail = lazy(() => import('@/pages/feature-manage/feature/detailsV
 // emp-基础配置
 const Eventpoint = lazy(() => import('@/pages/basicconfig/eventpoint/eventpoint'))
 const EventpointDetail = lazy(() => import('@/pages/basicconfig/eventpoint/detail'))
+const EventpointMore = lazy(() => import('@/pages/basicconfig/eventpoint/more'))
 const ActionLog = lazy(() => import('@/pages/basicconfig/actionlog/actionlog'))
 const Biz = lazy(() => import('@/pages/basicconfig/biz/biz'))
 
@@ -442,6 +443,12 @@ const routeList = [
             path: 'detail',
             title: '接入点管理-详情',
             element: lazyLoad(<EventpointDetail />),
+            hidden: true,
+          },
+          {
+            path: 'eventpoint/more',
+            title: '接入点配置',
+            element: lazyLoad(<EventpointMore />),
             hidden: true,
           },
           {

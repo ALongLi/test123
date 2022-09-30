@@ -53,15 +53,13 @@ export const getConfigInfosec = (env) => {
 }
 
 export const isOldEngine = (url) => {
-  const oldUrlList = [/common\/getEventPoints/,/configs\/bypass/]
-  let isCheck=false
-  oldUrlList.forEach((item) => {
-    if (item.test(url)) {
-      isCheck=true
-    }
+  // 判断是否是emp接口
+  const oldUrlList = [/common\/getEventPoints/, /configs\/bypass/, /^(ep|biz)/]
+  // let isCheck = false
+  let isCheck = oldUrlList.some((item) => {
+    return item.test(url)
   })
   return isCheck
-
 }
 export const getFetchUrl = (env, url) => {
   if (isOldEngine(url)) {

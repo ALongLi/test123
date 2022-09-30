@@ -9,7 +9,7 @@ import { Space, Button, Tag, Popover } from 'antd'
 import './eventPointTable.ctc.css'
 import { getConfigInfosec } from '@/config/serviceUrl'
 import { getThousandNum } from '@/utils'
-
+import { Link } from 'react-router-dom'
 export const eventPointListColumns = (env, basicConfigEditRule) => {
   const url = getConfigInfosec(env) + '/eventPoint'
 
@@ -266,25 +266,31 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
         <div className="w40">
           {basicConfigEditRule && (
             <Space>
-              <Button
-                type="primary"
-                className="bgcF1C40F bdcF1C40F mr0"
-                size="small"
-                href={`/basicconfig/eventpoint/detail?type=edit&epNo=${record.epNo}`}>
-                修改
-              </Button>
-              <Button
-                type="primary"
-                className="bgcF1C40F bdcF1C40F mr0"
-                size="small"
-                href={`/basicconfig/eventpoint/more?epNo=${record.epNo}`}>
-                更多
-              </Button>
-              <Button type="danger" size="small">
-                <a className="lookrow" name="delete">
-                  禁用
-                </a>
-              </Button>
+              <Link to={`/basicconfig/detail?type=edit&epNo=${record.epNo}`}>
+                <Button
+                  type="primary"
+                  className="bgcF1C40F bdcF1C40F mr0"
+                  size="small"
+                  // href={`/basicconfig/eventpoint/detail?type=edit&epNo=${record.epNo}`}
+                >
+                  修改
+                </Button>
+              </Link>
+              <Link to={`/basicconfig/eventpoint/more?epNo=${record.epNo}`}>
+                <Button
+                  type="primary"
+                  className="bgcF1C40F bdcF1C40F mr0"
+                  size="small"
+                  // href={`/basicconfig/eventpoint/more?epNo=${record.epNo}`}
+                >
+                  更多
+                </Button>
+                <Button type="danger" size="small">
+                  <a className="lookrow" name="delete">
+                    禁用
+                  </a>
+                </Button>
+              </Link>
             </Space>
           )}
         </div>

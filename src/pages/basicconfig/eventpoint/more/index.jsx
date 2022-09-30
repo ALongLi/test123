@@ -17,7 +17,7 @@ import './index.ctc.css'
 
 @MyHocPage
 export default class More extends MyBasePage {
-  static menuRule = ['base_configs:edit']
+  // static menuRule = ['base_configs:edit']
 
   pageName = 'event-point-more'
 
@@ -84,7 +84,12 @@ export default class More extends MyBasePage {
             <Values name="hashKeys" title="请求哈希的键(OR关系)" layout={formItemLayout} />
 
             <Form.Item wrapperCol={{ offset: 10 }}>
-              <Button className="mr20" href={`/basicconfig/eventpoint/eventpoint?epNo=${epNo}`}>
+              <Button
+                className="mr20"
+                // href={`/basicconfig/eventpoint/eventpoint?epNo=${epNo}`}
+                onClick={() => {
+                  this.props.goto(`/basicconfig/eventpoint?epNo=${epNo}`)
+                }}>
                 返回
               </Button>
               <Button type="primary" htmlType="submit">
