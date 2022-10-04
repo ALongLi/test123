@@ -9,7 +9,7 @@ import { Space, Button, Tag, Popover } from 'antd'
 import './eventPointTable.ctc.css'
 import { getConfigInfosec } from '@/config/serviceUrl'
 import { getThousandNum } from '@/utils'
-
+import { Link } from 'react-router-dom'
 export const eventPointListColumns = (env, basicConfigEditRule) => {
   const url = getConfigInfosec(env) + '/eventPoint'
 
@@ -77,24 +77,30 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
         let postConfig = record.postCRule && record.postCRule.ruleEnabled ? 'primary' : 'default'
         return (
           <>
-            <Button
-              type={normalizeConfig}
-              className="mb5"
-              size="small"
-              block
-              target="_blank"
-              href={`${url}/editNormalizeRule/${record.epNo}?target=CTRIP`}>
-              标准化
-            </Button>
+            <Link to={`/basicconfig/editNormalizeRule?epNo=${record.epNo}&target=CTRIP`}>
+              <Button
+                type={normalizeConfig}
+                className="mb5"
+                size="small"
+                block
+                // target="_blank"
+                // href={`${url}/editNormalizeRule/${record.epNo}?target=CTRIP`}
+              >
+                标准化
+              </Button>
+            </Link>
             <br />
-            <Button
-              type={postConfig}
-              size="small"
-              block
-              target="_blank"
-              href={`${url}/editNormalizeRule/${record.epNo}?target=CTRIP&type=POST`}>
-              后处理
-            </Button>
+            <Link to={`/basicconfig/editNormalizeRule?epNo=${record.epNo}&target=CTRIP&type=POST`}>
+              <Button
+                type={postConfig}
+                size="small"
+                block
+                // target="_blank"
+                // href={`${url}/editNormalizeRule/${record.epNo}?target=CTRIP&type=POST`}
+              >
+                后处理
+              </Button>
+            </Link>
           </>
         )
       },
@@ -108,24 +114,30 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
         let postConfig = record.postQRule && record.postQRule.ruleEnabled ? 'primary' : 'default'
         return (
           <>
-            <Button
-              type={normalizeConfig}
-              className="mb5"
-              size="small"
-              block
-              target="_blank"
-              href={`${url}/editNormalizeRule/${record.epNo}?target=QUNAR`}>
-              标准化
-            </Button>
+            <Link to={`/basicconfig/editNormalizeRule?epNo=${record.epNo}&target=QUNAR`}>
+              <Button
+                type={normalizeConfig}
+                className="mb5"
+                size="small"
+                block
+                // target="_blank"
+                // href={`/eventpoint/editNormalizeRule?epNo=${record.epNo}&target=QUNAR`}
+              >
+                标准化
+              </Button>
+            </Link>
             <br />
-            <Button
-              type={postConfig}
-              size="small"
-              block
-              target="_blank"
-              href={`${url}/editNormalizeRule/${record.epNo}?target=QUNAR&type=POST`}>
-              后处理
-            </Button>
+            <Link to={`/basicconfig/editNormalizeRule?epNo=${record.epNo}&target=QUNAR&type=POST`}>
+              <Button
+                type={postConfig}
+                size="small"
+                block
+                // target="_blank"
+                // href={`${url}/editNormalizeRule/${record.epNo}?target=QUNAR&type=POST`}
+              >
+                后处理
+              </Button>
+            </Link>
           </>
         )
       },
@@ -266,20 +278,26 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
         <div className="w40">
           {basicConfigEditRule && (
             <Space>
-              <Button
-                type="primary"
-                className="bgcF1C40F bdcF1C40F mr0"
-                size="small"
-                href={`/basicconfig/eventpoint/detail?type=edit&epNo=${record.epNo}`}>
-                修改
-              </Button>
-              <Button
-                type="primary"
-                className="bgcF1C40F bdcF1C40F mr0"
-                size="small"
-                href={`/basicconfig/eventpoint/more?epNo=${record.epNo}`}>
-                更多
-              </Button>
+              <Link to={`/basicconfig/detail?type=edit&epNo=${record.epNo}`}>
+                <Button
+                  type="primary"
+                  className="bgcF1C40F bdcF1C40F mr0"
+                  size="small"
+                  // href={`/basicconfig/eventpoint/detail?type=edit&epNo=${record.epNo}`}
+                >
+                  修改
+                </Button>
+              </Link>
+              <Link to={`/basicconfig/eventpoint/more?epNo=${record.epNo}`}>
+                <Button
+                  type="primary"
+                  className="bgcF1C40F bdcF1C40F mr0"
+                  size="small"
+                  // href={`/basicconfig/eventpoint/more?epNo=${record.epNo}`}
+                >
+                  更多
+                </Button>
+              </Link>
               <Button type="danger" size="small">
                 <a className="lookrow" name="delete">
                   禁用

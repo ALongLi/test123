@@ -1,8 +1,10 @@
+import { getFetchUrl } from '@/config/serviceUrl'
 import md5 from 'js-md5'
 
 export function logOut() {
-  // const logoutUrl = getFetchUrl(getEnv(), 'logout') + `?service=${location.href}`
-  // location.href = logoutUrl
+  const logoutUrl =
+    getFetchUrl('', 'http://test.xy.qa.nt.ctripcorp.com:8080/logout') + `?service=${location.href}`
+  location.href = logoutUrl
 }
 
 export function getUserImg(accountId) {

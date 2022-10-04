@@ -3,7 +3,7 @@ import { Result } from 'antd'
 import { SmileOutlined } from '@ant-design/icons'
 
 export default class Index extends Component {
-    componentDidMount() {}
+  // componentDidMount() {}
 
   render() {
     return (

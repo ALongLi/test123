@@ -106,7 +106,7 @@ const Details = (props) => {
     }
     if (res.code === '0') {
       message.success('保存成功')
-      goto('feature-manage/feature')
+      goto('/feature-manage/feature')
     } else {
       notification['error']({
         message: '保存失败!!!',
@@ -207,7 +207,7 @@ const Details = (props) => {
         initialValues={{
           ...details,
           comment: '',
-          fname: type === 'copy' ? `${details.fname}_copy` : details?.fname,
+          fname: type === 'copy' ? `${details?.fname}_copy` : details?.fname,
         }}>
         <Card title="基础信息">
           <Row gutter={16}>

@@ -245,9 +245,7 @@ class EventPoint extends MyBasePage {
                   className="mr10 bgcF1C40F bdcF1C40F"
                   onClick={() => {
                     this.props.goto('/basicconfig/actionlog')
-                  }}
-                  // href="/basicconfig/actionlog"
-                >
+                  }}>
                   查询日志
                 </Button>
                 {basicConfigEditRule && (

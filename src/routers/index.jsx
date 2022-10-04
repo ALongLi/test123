@@ -15,7 +15,8 @@ import {
 } from '@ant-design/icons'
 import React, { lazy, Suspense, useMemo } from 'react'
 import { useRoutes } from 'react-router-dom'
-
+import Loading from '@/components/Loading'
+import { Spin } from 'antd'
 // import { filterRoutes } from '@/utils'
 import { memo } from 'react'
 const Index = lazy(() => import('@/pages/index'))
@@ -49,11 +50,15 @@ const FeatureDetail = lazy(() => import('@/pages/feature-manage/feature/detailsV
 // emp-基础配置
 const Eventpoint = lazy(() => import('@/pages/basicconfig/eventpoint/eventpoint'))
 const EventpointDetail = lazy(() => import('@/pages/basicconfig/eventpoint/detail'))
+const EventpointMore = lazy(() => import('@/pages/basicconfig/eventpoint/more'))
+const EditNormalizeRule = lazy(() => import('@/pages/basicconfig/eventpoint/editNormalizeRule'))
 const ActionLog = lazy(() => import('@/pages/basicconfig/actionlog/actionlog'))
 const Biz = lazy(() => import('@/pages/basicconfig/biz/biz'))
+// const Blood = lazy(() => import('@/pages/feature-manage/blood-line/list'))
 
-import Loading from '@/components/Loading'
-import { Spin } from 'antd'
+import Blood from '@/pages/feature-manage/blood-line/list'
+
+
 
 // Forbidden
 
@@ -199,18 +204,16 @@ const routeList = [
           },
           {
             path: 'data-view/detailsView',
-
             hidden: true,
             title: '数据视图详情',
             element: lazyLoad(<DataViewDetail />),
             role: ['nse_data_view:view'],
           },
-
           {
             path: 'blood-line/list',
             title: '血缘关系',
-            element: lazyLoad(<EventQuery />),
-            role: [],
+            element: lazyLoad(<Blood />),
+            // role: [],
           },
           {
             path: 'feature-classify',
@@ -452,6 +455,18 @@ const routeList = [
             path: 'detail',
             title: '接入点管理-详情',
             element: lazyLoad(<EventpointDetail />),
+            hidden: true,
+          },
+          {
+            path: 'eventpoint/more',
+            title: '接入点配置',
+            element: lazyLoad(<EventpointMore />),
+            hidden: true,
+          },
+          {
+            path: 'editNormalizeRule',
+            title: '接入点数据标准化规则',
+            element: lazyLoad(<EditNormalizeRule />),
             hidden: true,
           },
           {

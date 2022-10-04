@@ -1,3 +1,5 @@
+import { getEnv } from '@/utils'
+
 //获取接口请求地址
 const getOldPortUrl = (env, url) => {
   let fatEnv = ''
@@ -53,17 +55,20 @@ export const getConfigInfosec = (env) => {
 }
 
 export const isOldEngine = (url) => {
-  const oldUrlList = [/common\/getEventPoints/,/configs\/bypass/]
-  let isCheck=false
-  oldUrlList.forEach((item) => {
-    if (item.test(url)) {
-      isCheck=true
-    }
+  // 判断是否是emp接口
+  const oldUrlList = [/common\/getEventPoints/, /configs\/bypass/, /^(ep|biz)/]
+  // let isCheck = false
+  let isCheck = oldUrlList.some((item) => {
+    return item.test(url)
   })
   return isCheck
-
 }
-export const getFetchUrl = (env, url) => {
+
+export const getFetchUrl = (env = getEnv(), url) => {
+  // 先写全路径测试 sso
+  if (url.startsWith('http')) {
+    return url
+  }
   if (isOldEngine(url)) {
     return getOldPortUrl(env, url)
   } else {

@@ -75,6 +75,7 @@ export default function Index() {
   }
   useEffect(() => {
     ;(async () => {
+      // debugger
       // const sso = await ssoUser()
       const userData = await getUserInfo()
       //const userInfo=mock_UserInfo

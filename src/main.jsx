@@ -6,6 +6,14 @@ import ReactDOM, { createRoot } from 'react-dom/client'
 // import 'antd/es/style/themes/index.less'
 import { persistStore } from 'redux-persist'
 import { PersistGate } from 'redux-persist/integration/react'
+// 汉化
+import moment from 'moment'
+// import zh_CN from 'antd/lib/locale-provider/zh_CN'
+import 'moment/locale/zh-cn'
+import { ConfigProvider } from 'antd'
+import zh_CN from 'antd/es/locale/zh_CN'
+import 'moment/dist/locale/zh-cn'
+moment.locale('zh')
 
 import './index.css'
 // import 'antd/dist/antd.css'
@@ -22,7 +30,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   <>
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
-        <App />
+        <ConfigProvider locale={zh_CN}>
+          <App />
+        </ConfigProvider>
       </PersistGate>
     </Provider>
   </>

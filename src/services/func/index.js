@@ -1,7 +1,7 @@
 /**
  * 函数相关接口
  */
-import { get, post } from '../request'
+import { get, post,requestNSE } from '@/config/request'
 
 //  获取表格列表
 export function getFuncList(param) {
@@ -12,8 +12,13 @@ export function getFuncList(param) {
 }
 // 新增
 export function create(param) {
-  return post({
+  // return post({
+  //   url: 'featureFunction/create',
+  //   param,
+  // })
+  return requestNSE({
     url: 'featureFunction/create',
+    method: 'POST',
     showMsg: false,
     param,
   })
@@ -21,8 +26,13 @@ export function create(param) {
 
 // 编辑
 export function edit(param) {
-  return post({
+  // return post({
+  //   url: 'featureFunction/edit',
+  //   param,
+  // })
+  return requestNSE({
     url: 'featureFunction/update',
+    method: 'POST',
     showMsg: false,
     param,
   })
