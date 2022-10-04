@@ -27,11 +27,14 @@ const Role = lazy(() => import('@/pages/role'))
 const EventQuery = lazy(() => import('@/pages/eventQuery'))
 const DistributionPolicyList = lazy(() => import('@/pages/distributionPolicy/list'))
 const DistributionPolicyDetails = lazy(() => import('@/pages/distributionPolicy/details'))
+//发布单
 const ToPublish = lazy(() => import('@/pages/publish/toPublish'))
-// 函数
-const Func = lazy(() => import('@/pages/func'))
 const PublishList = lazy(() => import('@/pages/publish/list/list'))
 const Approve = lazy(() => import('@/pages/publish/approve'))
+const History = lazy(() => import('@/pages/publish/history/history'))
+const Report = lazy(() => import('@/pages/publish/report'))
+// 函数
+const Func = lazy(() => import('@/pages/func'))
 const FuncDetails = lazy(() => import('@/pages/func/DetailsView'))
 const FuncEdit = lazy(() => import('@/pages/func/Detail'))
 // 数据视图
@@ -363,6 +366,13 @@ const routeList = [
           {
             path: 'history',
             title: '发布历史',
+            element: lazyLoad(<History />),
+          },
+          {
+            path: 'report',
+            title: '旁路报告',
+            element: lazyLoad(<Report />),
+            hidden: true,
           },
         ],
       },
