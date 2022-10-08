@@ -24,6 +24,7 @@ const NoMatch = lazy(() => import('@/pages/noMatch'))
 const Forbidden = lazy(() => import('@/pages/forbidden'))
 // const NoPerm = lazy(() => import('@/pages/noPerm'))
 const User = lazy(() => import('@/pages/user'))
+const UserEdit = lazy(() => import('@/pages/user/detail'))
 const Role = lazy(() => import('@/pages/role'))
 const EventQuery = lazy(() => import('@/pages/eventQuery'))
 const DistributionPolicyList = lazy(() => import('@/pages/distributionPolicy/list'))
@@ -37,7 +38,7 @@ const Report = lazy(() => import('@/pages/publish/report'))
 //场景契约管理
 const CPinfo = lazy(() => import('@/pages/cp-manager/cp-info'))
 const CPinfoDetail = lazy(() => import('@/pages/cp-manager/cp-info/details'))
-const Attribute=lazy(()=> import('@/pages/cp-manager/attribute'))
+const Attribute = lazy(() => import('@/pages/cp-manager/attribute'))
 // 函数
 const Func = lazy(() => import('@/pages/func'))
 const FuncDetails = lazy(() => import('@/pages/func/DetailsView'))
@@ -61,8 +62,6 @@ const Biz = lazy(() => import('@/pages/basicconfig/biz/biz'))
 // const Blood = lazy(() => import('@/pages/feature-manage/blood-line/list'))
 
 import Blood from '@/pages/feature-manage/blood-line/list'
-
-
 
 // Forbidden
 
@@ -99,6 +98,14 @@ const routeList = [
         // auth: 'user:query',
         element: lazyLoad(<User />),
       },
+      {
+        path: 'user/edit',
+        title: '用户编辑',
+        hidden: true,
+        // auth: 'user:query',
+        element: lazyLoad(<UserEdit />),
+      },
+      // UserEdit
       {
         path: 'role',
         title: '角色管理',
@@ -139,7 +146,7 @@ const routeList = [
             key: 'cp-info/details',
             path: 'cp-info/details',
             title: '场景契约详情',
-            role:  ['scene_contract:edit', 'scene_contract:view'],
+            role: ['scene_contract:edit', 'scene_contract:view'],
             element: lazyLoad(<CPinfoDetail />),
           },
           {
@@ -148,7 +155,6 @@ const routeList = [
             title: '属性字典',
             role: ['attribute_dict:view'],
             element: lazyLoad(<Attribute />),
-            
           },
         ],
       },
