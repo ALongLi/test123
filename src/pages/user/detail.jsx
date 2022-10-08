@@ -23,6 +23,7 @@ import { useAsyncEffect, useSetState } from 'ahooks'
 import { getDetail } from '@/services/feature-manage'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { withNavigation } from '@/components/BasePage'
+import { getCheckInfo } from '@/services/user'
 
 const FormItem = Form.Item
 const layout = {
@@ -52,8 +53,7 @@ const scriptLayout = {
   },
 }
 
-function Detail(props) {
-  const { goto } = props
+function Detail({ goto, query }) {
   const [form] = Form.useForm()
 
   const formRef = useRef()
@@ -61,26 +61,12 @@ function Detail(props) {
   const [searchParams] = useSearchParams()
   const type = searchParams.get('type')
   const [details, setDetails] = useState({})
-  const dataTypeOpt = useSelector(({ common, user }) => {
-    return common?.featureList?.featureEnum
-  })
-
-  const [scriptInfo, setScriptInfo] = useSetState({
-    sceneType: 'Function',
-    scriptBody: '',
-    scriptNo: '',
-    scriptType: 'JAVA',
-  })
-  const [inputParams, setInputParams] = useState([])
 
   useAsyncEffect(async () => {
-    const ruleNo = searchParams.get('ruleNo')
-    if (ruleNo) {
-      const { body } = await view({
-        ruleNo,
-        ruleVersion: searchParams.get('ruleVersion'),
-      })
-      form.setFieldsValue(body)
+    const { userId } = query
+    if (userId) {
+      const { body } = await getCheckInfo()
+      // form.setFieldsValue(body)
     }
   }, [])
 
@@ -112,87 +98,6 @@ function Detail(props) {
       })
     }
   }
-
-  /**
-   *
-   * @param {String} editorVal  编辑器输入得内容
-   */
-  const onTest = async (editorVal) => {
-    if (formRef.current) {
-      let validateParams = await formRef.current.validateFields([
-        'fname',
-        'funcDesc',
-        'funcName',
-        'scriptBody',
-        'inputs',
-        'returnType',
-      ])
-      console.log(validateParams)
-      setScriptInfo({ scriptBody: editorVal })
-      setScriptInfo({ valueType: validateParams.returnType })
-      setInputParams(validateParams.inputs)
-      let res = await compile({
-        ...scriptInfo,
-        scriptBody: editorVal,
-        paramDtoList: validateParams.inputs,
-        valueType: validateParams.returnType,
-      })
-      if (res.code != '0') {
-        Modal.error({
-          width: '50%',
-          title: '编译失败',
-          content: <pre className="code">{res.message}</pre>,
-        })
-        return false
-      }
-      setIsModalVisible(true)
-      console.log('test', inputParams)
-    }
-  }
-  /**
-   *编译
-   * @param {String} editorVal  编辑器输入得内容
-   */
-  const onCompile = async (editorVal) => {
-    if (formRef.current) {
-      let validateParams = await formRef.current.validateFields([
-        'fname',
-        'funcDesc',
-        'funcName',
-        'scriptBody',
-        'inputs',
-        'returnType',
-      ])
-
-      let res = await compile({
-        ...scriptInfo,
-        scriptBody: editorVal,
-        paramDtoList: validateParams.inputs,
-        valueType: validateParams.returnType,
-      })
-      if (res.code === '0') {
-        message.success('编译成功')
-
-        console.log('compile', validateParams.inputs)
-      } else {
-        Modal.error({
-          width: '50%',
-          title: '编译失败',
-          content: <pre className="code">{res.message}</pre>,
-        })
-        // notification['error']({
-        //   message: '编译!!!',
-        //   description: res.message,
-        //   duration: 6,
-        //   key: 'compileError',
-        // })
-      }
-    }
-  }
-
-  // done()
-
-  const [isModalVisible, setIsModalVisible] = useState(false)
 
   return (
     <div>

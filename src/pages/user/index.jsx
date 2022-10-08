@@ -89,9 +89,9 @@ function TableList({ goto }) {
         <AuthWrapper key="edit" auth="nse_feature_function:view">
           <a
             onClick={() => {
-              record.modalType = 'edit'
-              record.role_id = record.role_assign_list.map((item) => item.id)[0]
-
+              // record.modalType = 'edit'
+              // record.role_id = record.role_assign_list.map((item) => item.id)[0]
+              goto(`/user/edit?type=edit&ruleNo=${record.userId}`)
               // onEdit(record)
             }}>
             编辑

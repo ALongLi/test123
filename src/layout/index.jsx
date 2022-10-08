@@ -79,8 +79,10 @@ export default function Index() {
       // const sso = await ssoUser()
       const userData = await getUserInfo()
       //const userInfo=mock_UserInfo
+      const { administrator, roles } = userData
       setUserInfo(userData)
-      setRoles(userData.roles)
+      if (administrator) roles.push('administrator')
+      setRoles(roles)
       dispatch(setInfo(userData))
       const [{ body: valueEnumData }, cpNo] = await Promise.all([
         getViConfigSelectList(),

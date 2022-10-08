@@ -95,7 +95,7 @@ const routeList = [
         path: 'user',
         title: '用户管理',
         icon: <UserOutlined />,
-        // auth: 'user:query',
+        auth: 'administrator',
         element: lazyLoad(<User />),
       },
       {
@@ -103,13 +103,14 @@ const routeList = [
         title: '用户编辑',
         hidden: true,
         // auth: 'user:query',
+        auth: 'administrator',
         element: lazyLoad(<UserEdit />),
       },
       // UserEdit
       {
         path: 'role',
         title: '角色管理',
-        role: 'perms://role:query',
+        role: 'administrator',
         icon: <UserOutlined />,
         element: lazyLoad(<Role />),
       },

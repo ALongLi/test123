@@ -97,6 +97,13 @@ export function create(data) {
   })
 }
 
+export function getCheckInfo(userId) {
+  return get({
+    url: 'user/checkBox',
+    params: { userId },
+  })
+}
+
 // 编辑
 export function edit(data) {
   return post({
