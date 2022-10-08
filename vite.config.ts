@@ -75,7 +75,7 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
           find: '@antv/x6',
           replacement: '@antv/x6/lib',
         },
-       {
+        {
           find: '@antv/x6-vue-shape',
           replacement: '@antv/x6-vue-shape/lib',
         },
@@ -96,6 +96,7 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
                 legacy: true,
               },
             ],
+            ['@babel/plugin-proposal-class-properties', { loose: true }],
             [
               '@ctrip/babel-plugin-class-to-css',
               {
