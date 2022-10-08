@@ -1,0 +1,64 @@
+.edit_tree {
+  .ant-tree .ant-tree-node-content-wrapper {
+    line-height: 30px;
+  }
+}
+.disabledColor {
+  color: #e0e1e6;
+}
+
+.successColor {
+  color: #52c41a;
+  font-size: 22px;
+}
+
+.warningColor {
+  color: #faad14;
+  font-size: 22px;
+}
+
+.dangerColor {
+  color: #f5222d;
+  font-size: 22px;
+}
+
+.editable-tree-wrapper .editable-tree-edit-confirm {
+  text-align: center;
+  padding-left: 5px;
+  line-height: 30px;
+}
+
+.editable-tree-wrapper .editable-tree-edit-cancel {
+  padding-left: 5px;
+}
+
+.editable-tree-wrapper .editable-tree-edit-name {
+}
+
+.editable-tree-wrapper .ant-input.normal-text {
+  width: 150px;
+  height: 32px;
+}
+.editable-tree-wrapper .editable-tree-node-action {
+  padding-left: 4px;
+  display: inline-block;
+  text-align: left;
+  max-height: 30px;
+  min-width: 100px;
+  line-height: 30px;
+}
+.editable-tree-wrapper .editable-tree-node-action i {
+  margin: 0 4px;
+}
+
+.editable-tree-wrapper .editable-tree-label {
+  display: inline-block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  height: 20px;
+  min-width: 50px;
+  line-height: 20px;
+  vertical-align: middle;
+}

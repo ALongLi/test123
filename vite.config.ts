@@ -23,7 +23,7 @@ const target = 'http://nseconfig.backend.fat78.qa.nt.ctripcorp.com/'
 //const target = 'http://nseconfig.backend.risk.ctripcorp.com/'
 
 // antd es 所有组件依赖项，防止按需加载的时候要继续构建新加载的组件
-const antdDeps = ['antd/es']
+const antdDeps = ['antd/es', 'antd/es/locale/zh_CN']
 fs.readdirSync('node_modules/antd/es').forEach((dirname) => {
   try {
     fs.accessSync(`node_modules/antd/es/${dirname}/style/index.less`)
@@ -71,6 +71,14 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
             'node_modules/core-js-pure/es/json/stringify'
           ),
         },
+        {
+          find: '@antv/x6',
+          replacement: '@antv/x6/lib',
+        },
+       {
+          find: '@antv/x6-vue-shape',
+          replacement: '@antv/x6-vue-shape/lib',
+        },
       ],
     },
 
@@ -78,9 +86,9 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
       // basicSsl(),
       react({
         babel: {
-          // parserOpts: {
-          //   plugins: ['decorators-legacy', 'classProperties'],
-          // },
+          parserOpts: {
+            plugins: ['decorators-legacy', 'classProperties'],
+          },
           plugins: [
             [
               '@babel/plugin-proposal-decorators',
@@ -142,6 +150,9 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
           manualChunks(id) {
             if (id.includes('node_modules/antd') && id.includes('style')) {
               return 'antd'
+            }
+            if (id.includes('node_modules/lodash') && id.includes('style')) {
+              return 'lodash'
             }
           },
           // manualChunks: {

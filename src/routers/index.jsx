@@ -28,11 +28,18 @@ const Role = lazy(() => import('@/pages/role'))
 const EventQuery = lazy(() => import('@/pages/eventQuery'))
 const DistributionPolicyList = lazy(() => import('@/pages/distributionPolicy/list'))
 const DistributionPolicyDetails = lazy(() => import('@/pages/distributionPolicy/details'))
+//发布单
 const ToPublish = lazy(() => import('@/pages/publish/toPublish'))
-// 函数
-const Func = lazy(() => import('@/pages/func'))
 const PublishList = lazy(() => import('@/pages/publish/list/list'))
 const Approve = lazy(() => import('@/pages/publish/approve'))
+const History = lazy(() => import('@/pages/publish/history/history'))
+const Report = lazy(() => import('@/pages/publish/report'))
+//场景契约管理
+const CPinfo = lazy(() => import('@/pages/cp-manager/cp-info'))
+const CPinfoDetail = lazy(() => import('@/pages/cp-manager/cp-info/details'))
+const Attribute=lazy(()=> import('@/pages/cp-manager/attribute'))
+// 函数
+const Func = lazy(() => import('@/pages/func'))
 const FuncDetails = lazy(() => import('@/pages/func/DetailsView'))
 const FuncEdit = lazy(() => import('@/pages/func/Detail'))
 // 数据视图
@@ -51,7 +58,9 @@ const EventpointMore = lazy(() => import('@/pages/basicconfig/eventpoint/more'))
 const EditNormalizeRule = lazy(() => import('@/pages/basicconfig/eventpoint/editNormalizeRule'))
 const ActionLog = lazy(() => import('@/pages/basicconfig/actionlog/actionlog'))
 const Biz = lazy(() => import('@/pages/basicconfig/biz/biz'))
-const Blood = lazy(() => import('@/pages/feature-manage/blood-line/list'))
+// const Blood = lazy(() => import('@/pages/feature-manage/blood-line/list'))
+
+import Blood from '@/pages/feature-manage/blood-line/list'
 
 
 
@@ -124,14 +133,22 @@ const routeList = [
             path: 'cp-info',
             title: '场景契约',
             role: ['scene_contract:view'],
-            element: <>场景契约</>,
+            element: lazyLoad(<CPinfo />),
+          },
+          {
+            key: 'cp-info/details',
+            path: 'cp-info/details',
+            title: '场景契约详情',
+            role:  ['scene_contract:edit', 'scene_contract:view'],
+            element: lazyLoad(<CPinfoDetail />),
           },
           {
             key: 'attribute',
             path: 'attribute',
             title: '属性字典',
             role: ['attribute_dict:view'],
-            element: <>属性字典</>,
+            element: lazyLoad(<Attribute />),
+            
           },
         ],
       },
@@ -364,6 +381,13 @@ const routeList = [
           {
             path: 'history',
             title: '发布历史',
+            element: lazyLoad(<History />),
+          },
+          {
+            path: 'report',
+            title: '旁路报告',
+            element: lazyLoad(<Report />),
+            hidden: true,
           },
         ],
       },

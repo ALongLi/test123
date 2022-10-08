@@ -63,6 +63,7 @@ class Index extends MyBasePage {
         show: false,
       },
     },
+    loading:false
   }
   constructor(props) {
     super(props)
@@ -177,7 +178,9 @@ class Index extends MyBasePage {
     })
   }
   onAudit = async (status, type) => {
-    //Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
+    this.setState({
+      loading: true,
+    })
     const {
       selectedRowKeys,
       currentTar: { releaseTarNo, releaseVerifyRemark },
@@ -211,7 +214,9 @@ class Index extends MyBasePage {
     }
 
     let title = ''
-   // Loading.hide()
+    this.setState({
+      loading: false,
+    })
     if (status == 'PASSED') {
       title = '审核通过，进入发布流程'
     } else if (status == 'REJECTED') {
@@ -306,7 +311,9 @@ class Index extends MyBasePage {
       ruleVersion,
       type: ruleCartType,
     }
-    //Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
+    this.setState({
+      loading: true,
+    })
     let result = {}
     if (publishRedux.publishType == '0') {
       result = await this.fetchData({ url: `configs/diff/ruleVersionCompare`, param })
@@ -314,7 +321,9 @@ class Index extends MyBasePage {
       result = await this.fetchData({ url: `configs/diff/ruleVersionCompare`, param })
     }
 
-   // Loading.hide()
+    this.setState({
+      loading: false,
+    })
     if (result.code == '0') {
       let { rightValue, leftValue } = result.body
       leftValue = leftValue || {}
@@ -700,21 +709,16 @@ class Index extends MyBasePage {
 
   render() {
     const {
-      selectedRowKeys,
-      qconfigData,
-      title,
-      columns,
-      releaseTar,
-      globalSearchRelease,
-      searchType,
-      newRuleGroup,
+      loading
     } = this.state
     const { eventPoint, publishRedux } = this.props
+    
     return (
       <div>
-        {/* <span className="c697882 fs22 mb20">发布单审核</span> */}
+         <Spin spinning={loading}>
         {Object.keys(publishRedux).length == 0 ? <></> : this.renderDOM()}
-        {this.renderModalView()}
+          {this.renderModalView()}
+        </Spin>
       </div>
     )
   }

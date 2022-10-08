@@ -1,16 +1,7 @@
 import { message } from 'antd'
 import { getEnv } from './env'
 import moment from 'moment'
-import { cloneDeep } from 'lodash-es'
-
-// import { getConfigInfosec } from '@/config/serviceUrl'
-// export function isServer() {
-//   if (typeof window == 'object') {
-//     return false
-//   } else {
-//     return true
-//   }
-// }
+import cloneDeep from 'lodash/cloneDeep'
 
 //获取fat环境 fat78,fat254等
 export function getFatEnv() {
@@ -166,46 +157,7 @@ export function bracketsIsMatch(str) {
   }
   return n === 0
 }
-/**
- * 删除URL中指定search参数,会将参数值一起删除
- * @param {string} url 地址字符串
- * @param {array} aParam 要删除的参数key数组，如['name','age']
- * @return {string} 返回新URL字符串
- * //删除url中ticket参数
- */
-export function ridUrlParam(url, aParam) {
-  aParam.forEach((item) => {
-    const fromindex = url.indexOf(`${item}=`) //必须加=号，避免参数值中包含item字符串
-    if (fromindex !== -1) {
-      // 通过url特殊符号，计算出=号后面的的字符数，用于生成replace正则
-      const startIndex = url.indexOf('=', fromindex)
-      const endIndex = url.indexOf('&', fromindex)
-      const hashIndex = url.indexOf('#', fromindex)
 
-      let reg
-      if (endIndex !== -1) {
-        // 后面还有search参数的情况
-        const num = endIndex - startIndex
-        reg = new RegExp(`${item}=.{${num}}`)
-        url = url.replace(reg, '')
-      } else if (hashIndex !== -1) {
-        // 有hash参数的情况
-        const num = hashIndex - startIndex - 1
-        reg = new RegExp(`&?${item}=.{${num}}`)
-        url = url.replace(reg, '')
-      } else {
-        // search参数在最后或只有一个参数的情况
-        reg = new RegExp(`&?${item}=.+`)
-        url = url.replace(reg, '')
-      }
-    }
-  })
-  const noSearchParam = url.indexOf('=')
-  if (noSearchParam === -1) {
-    url = url.replace(/\?/, '') // 如果已经没有参数，删除？号
-  }
-  return url
-}
 // 日期选择禁止今天以及未来
 export function disabledDate(current) {
   const yesterday = moment().subtract(1, 'days')
@@ -436,6 +388,7 @@ const filterBy = (item, roles = []) => {
     return [...roles].includes(item.auth)
   }
 }
+
 export function filterRoutes(roles, data, predicate = filterBy) {
   const nodes = cloneDeep(data)
   // 如果已经没有节点了，结束递归
@@ -472,28 +425,58 @@ export function filterMenuRoutes(roles, data, predicate = filterBy) {
   }
   const newChildren = []
   for (const node of nodes) {
-    if (predicate(node, roles)) {
-      // 如果自己（节点）符合条件，直接加入到新的节点集
-      newChildren.push(node)
-      // 并接着处理其 children,（因为父节点符合，子节点一定要在，所以这一步就不递归了）
-      //   node.children = filterRoutes(node.children, predicate)
-    } else {
-      // 如果自己不符合条件，需要根据子集来判断它是否将其加入新节点集
-      // 根据递归调用 filterRoutes() 的返回值来判断
-      const subs = filterMenuRoutes(roles, node.children, predicate)
-      // 以下两个条件任何一个成立，当前节点都应该加入到新子节点集中
-      // 1. 子孙节点中存在符合条件的，即 subs 数组中有值
-      // 2. 自己本身符合条件
-      if ((subs && subs.length) || predicate(node, roles)) {
-        subs.forEach((item) => {
-          if (node.path && node.path[0] !== '/') {
-            item.path = '/' + node.path + '/' + item.path
-          } else {
-            item.path = node.path + '/' + item.path
-          }
-        })
-        node.children = subs
-        newChildren.push(node)
+    if (!node?.hidden) {
+      if (predicate(node, roles)) {
+        // 如果自己（节点）符合条件，直接加入到新的节点集
+        // newChildren.push(node)
+        // 根据递归调用 filterRoutes() 的返回值来判断
+        const subs = filterMenuRoutes(roles, node.children, predicate)
+        // 以下两个条件任何一个成立，当前节点都应该加入到新子节点集中
+        // 1. 子孙节点中存在符合条件的，即 subs 数组中有值
+        // 2. 自己本身符合条件
+        if ((subs && subs.length) || predicate(node, roles)) {
+          subs?.forEach((item) => {
+            if (node.path && node.path[0] !== '/') {
+              item.path = '/' + node.path + '/' + item.path
+              if (item.children) {
+                item?.children?.forEach((child) => {
+                  child.path = '/' + node.path + child.path
+                })
+              }
+            } else {
+              item.path = node.path + '/' + item.path
+            }
+          })
+          node.children = subs
+          newChildren.push(node)
+        }
+        // 并接着处理其 children,（因为父节点符合，子节点一定要在，所以这一步就不递归了）
+        //   node.children = filterRoutes(node.children, predicate)
+      } else {
+        // 如果自己不符合条件，需要根据子集来判断它是否将其加入新节点集
+
+        // 根据递归调用 filterRoutes() 的返回值来判断
+        const subs = filterMenuRoutes(roles, node.children, predicate)
+        // 以下两个条件任何一个成立，当前节点都应该加入到新子节点集中
+        // 1. 子孙节点中存在符合条件的，即 subs 数组中有值
+        // 2. 自己本身符合条件
+        if ((subs && subs.length) || predicate(node, roles)) {
+          subs?.forEach((item) => {
+            if (!node.path) node.path = ''
+            if (node.path && node.path[0] !== '/') {
+              item.path = '/' + node.path + '/' + item.path
+              if (item.children) {
+                item.children?.forEach((child) => {
+                  child.path = '/' + node.path + child.path
+                })
+              }
+            } else {
+              item.path = node.path + '/' + item.path
+            }
+          })
+          node.children = subs
+          newChildren.push(node)
+        }
       }
     }
   }

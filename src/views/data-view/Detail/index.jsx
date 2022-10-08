@@ -155,7 +155,7 @@ export default function Detail(props) {
     }
     if (res.code === '0') {
       message.success('保存成功')
-      goto('feature-manage/data-view')
+      goto('/feature-manage/data-view')
     } else {
       notification['error']({
         message: '保存失败!!!',
@@ -907,7 +907,7 @@ export default function Detail(props) {
             </Button>
             <Button
               onClick={() => {
-                goto('feature-manage/data-view')
+                goto('/feature-manage/data-view')
               }}>
               返回列表页
             </Button>

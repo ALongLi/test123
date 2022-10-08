@@ -1,0 +1,9 @@
+.myEditTable {
+  .gategory-row {
+    //  background: #FAFAFA;
+    background: #ddd;
+  }
+  .ant-table-tbody > tr.gategory-row:hover > td {
+    background: #ddd;
+  }
+}

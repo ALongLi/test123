@@ -1,0 +1,175 @@
+import React, { useState, useEffect, useImperativeHandle, memo } from 'react'
+import { Button } from 'antd'
+import { WarningView } from '@/components/index'
+import { getOperators, expressionCheck, getAttrFeature } from '@/services/graph'
+import AndOrBus from '@/components/AndOrBus'
+import './index.scss'
+import './index.ctc.css'
+function Index(props) {
+  const {
+    id,
+    className = 'graph_default',
+    graphData = '',
+    highlightID = [],
+    graphRef = {},
+    masterFlowNo = '',
+    attrFeature={},
+    mode = 'edit',
+  } = props
+  const [operatorVal, setOperator] = useState({ map: {}, list: [] })
+  const [attrFeatureVal, setAttrFeature] = useState({ map: {}, list: [] })
+  const [graph, setGraph] = useState(null)
+
+  //   const [createModalVisible, setCreateModalVisible] = useState(false)
+  //   const [attrVisible, setAttrVisible] = useState(false)
+  //   const [demandFormValues, setDemandFormValues] = useState({})
+  //   const actionRef = useRef()
+  //   const formRef = useRef()
+
+  useEffect(() => {
+    ;(async () => {
+      const operResult = await getOperators()
+      let attrResult = {map:{},list:[]}
+      //左值业务逻辑取值，如果传了attrFeature则用传入的，否则调接口拿
+      if (attrFeature && Object.keys(attrFeature).length > 0) {
+        attrResult=attrFeature
+      } else {
+        attrResult= await getAttrFeature({ masterDecisionFlowNo: masterFlowNo })
+      }
+      // 
+      if(graph){
+        graph.dispose()
+      }
+      const graphObj = new AndOrBus({
+        containerId: `${id}-container`,
+        data: graphData ? JSON.parse(graphData) : {},
+        //data:mockdata,
+        mode,
+        extend:{masterFlowNo},
+        treeSelectData: attrResult.list,
+        operatorData: operResult.list,
+      })
+      if (highlightID.length > 0) {
+        graphObj.highlight(highlightID, { border: '3px solid #fe941b' })
+      }
+      setOperator(operResult)
+      setAttrFeature(attrResult)
+      setGraph(graphObj)
+    })()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [graphData, highlightID?.length, id, masterFlowNo])
+
+  useImperativeHandle(graphRef, () => ({
+    //公开的函数
+    getGraphData: async () => {
+      //返回的值
+      const result = await getGraphData()
+      return result
+    },
+  }))
+  const allCheck = async () => {
+    const { code, message } = await getGraphData()
+    WarningView({
+      title: '校验结果',
+      content: <div className="wsbs">{code == '0' ? '校验通过' : message.join('\r\n')}</div>,
+    })
+  }
+  const getGraphData = async () => {
+    const graphData = graph.getData()
+    const { isNotEmpty, message } = checkNotEmpty()
+    if (!isNotEmpty) {
+      return {
+        code: '-1',
+        message: message,
+        graphJSON: '',
+      }
+    }
+
+    const { isCheck, valErr } = checkExpressVal()
+    if (!isCheck) {
+      return {
+        code: '-1',
+        message: valErr,
+        graphJSON: '',
+      }
+    }
+    const result = await expressionCheck({ ...graphData })
+    if (result.code == '0') {
+      return { code: '0', message: result.message, graphJSON: JSON.stringify(graphData) }
+    } else {
+      return { code: '-1', message: result.message, graphJSON: '' }
+    }
+  }
+  const checkExpressVal = () => {
+    const graphData = graph.getData()
+    let isCheck = true
+    const errMsg = []
+    graphData.conditions.forEach((item) => {
+      item.conditions.forEach((childItem) => {
+        const { leftValue = '', operator = '', rightValue = '' } = childItem
+        //左值数据类型
+        const dataType = attrFeatureVal.map[leftValue].dataType
+        const rules = operatorVal.map[operator].rules[dataType]
+        rules?.forEach((item) => {
+          const reg = new RegExp(item)
+          if (!reg.test(rightValue)) {
+            isCheck = false
+            errMsg.push(`左值:${leftValue}校验不合法`)
+          }
+        })
+      })
+    })
+    return { isCheck, valErr: errMsg }
+  }
+  const checkNotEmpty = () => {
+    const graphData = graph.getData()
+    let isNotEmpty = true
+    const errMsg = []
+    graphData.conditions.forEach((item) => {
+      item.conditions.forEach((childItem) => {
+        const { leftValue = '', operator = '', rightValue = '' } = childItem
+        if (!leftValue || !operator) isNotEmpty = false
+        if (operator && operatorVal.map[operator].paramsLength > 0 && !rightValue) {
+          //如果表达式中需要右值(paramsLength>0)，但右值为空，则检查失败
+          isNotEmpty = false
+        }
+      })
+    })
+    if (!isNotEmpty) {
+      errMsg.push('条件不可为空')
+      return { isNotEmpty, message: errMsg }
+    }
+    return { isNotEmpty }
+  }
+  return (
+    <>
+      <div id={`${id}-container`} className={className}></div>
+      {mode !== 'view' && (
+        <div className="mt20 tac">
+          <Button type="primary" className="mr10" onClick={allCheck}>
+            条件校验
+          </Button>
+        </div>
+      )}
+    </>
+  )
+}
+// function mapStateToProps(state) {
+//   const {
+//     enumList: { attributeDataTypeSelect, attributeCategorySelect },
+//   } = state
+//   return { attributeDataTypeSelect, attributeCategorySelect }
+// }
+// export default connect(mapStateToProps)(Index)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function isEqual(prevProps: any, nextProps: any) {
+  if (
+    prevProps.graphData === nextProps.graphData &&
+    prevProps.highlightID === nextProps.highlightID
+  ) {
+    return true
+  } else {
+    return false
+  }
+}
+export default memo(Index, isEqual)
