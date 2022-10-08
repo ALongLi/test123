@@ -785,7 +785,6 @@ export default function CodeEditor(props) {
         isMaxScreen
           ? {
               position: 'fixed',
-
               width: ' 100vw',
               height: '100vh',
               left: 0,
