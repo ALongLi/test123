@@ -71,6 +71,14 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
             'node_modules/core-js-pure/es/json/stringify'
           ),
         },
+        {
+          find: '@antv/x6',
+          replacement: '@antv/x6/lib',
+        },
+       {
+          find: '@antv/x6-vue-shape',
+          replacement: '@antv/x6-vue-shape/lib',
+        },
       ],
     },
 

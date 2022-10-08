@@ -1,2 +1,2 @@
-export { getFetchUrl as getNSEFetchUrl } from './serviceUrl'
+export { getFetchUrl as getNSEFetchUrl,getConfigInfosec } from './serviceUrl'
 export { byPassConfig } from './bypass'

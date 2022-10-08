@@ -1,10 +1,11 @@
 /**
  * 流程图工具相关接口
  */
-import { get, post, requestNSE as request } from '@/config/request'
+import { get, post } from '@/services/request'
 
 //获取所有表达式
 export async function getOperators(param) {
+  debugger
   let map = {},
     list = []
   const operator = await get({
@@ -61,7 +62,7 @@ export async function getAttrFeature(param) {
 
 //检查表达式
 export function expressionCheck(param) {
-  return request({
+  return post({
     url: 'expression/simple/check',
     param,
     showMsg:false
@@ -69,7 +70,7 @@ export function expressionCheck(param) {
 }
 //测试表达式
 export function expressionTest(param) {
-  return request({
+  return post({
     url: 'expression/simple/test',
     param,
     showMsg:false

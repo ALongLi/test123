@@ -13,6 +13,7 @@ export {
   riskPublishTypeKey,
   codeToVal,
   filterMenuRoutes,
+  checkQualifiedCp
 } from './common'
 export { getEnv } from './env'
 export { getStroage, setStroage } from './localstroage'
