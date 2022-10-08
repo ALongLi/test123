@@ -25,7 +25,7 @@ const getOldPortUrl = (env, url) => {
 
 //获取新版决策引擎的接口地址
 const getNseUrl = (env, url) => {
-  let fatEnv = 'fat78'
+  let fatEnv = '1305'
   const href = window.location.href
   const fat = href.match(/front\.risk\.(\w+)\.qa\.nt\.ctripcorp\.com/)
   if (fat && fat.length > 1) {
@@ -33,9 +33,10 @@ const getNseUrl = (env, url) => {
   }
 
   // env="pro"
+  // http://nseconfig.backend.fat1305.qa.nt.ctripcorp.com/
   let domain = {
-    // dev: `http://10.32.83.159:8080`,
-    dev: `http://nseconfig.backend.${fatEnv || 'fat254'}.qa.nt.ctripcorp.com`,
+    dev: `http://nseconfig.backend.fat1305.qa.nt.ctripcorp.com`,
+    // dev: `http://nseconfig.backend.${fatEnv || 'fat254'}.qa.nt.ctripcorp.com`,
     fat: `http://nseconfig.backend.${fatEnv || 'fat254'}.qa.nt.ctripcorp.com`,
     uat: 'http://nseconfig.backend.uat.qa.nt.ctripcorp.com',
     pro: 'http://nseconfig.backend.risk.ctripcorp.com',

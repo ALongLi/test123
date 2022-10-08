@@ -1,70 +1,84 @@
 import React, { useState, useRef, useEffect } from 'react'
 import ProTable from '@ant-design/pro-table'
-import { Button, Popconfirm } from 'antd'
+import { Button, Popconfirm, Space, Tag } from 'antd'
 
-import EditorForm from './Form'
-import DetailForm from './DetailForm'
 import { del, getPageList } from '@/services/user'
 import { getPageList as getRoleList } from '@/services/role'
 
 import AuthWrapper from '@/components/AuthWrapper'
-const waitTime = (time) => {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve(true)
-    }, time)
-  })
-}
-function TableList() {
+import { PlusOutlined } from '@ant-design/icons'
+import LinkButton from '@/components/LinkButton'
+import { MyHocPage } from '@/components/BasePage'
+
+function TableList({ goto }) {
   const actionRef = useRef()
   const formRef = useRef()
 
-  const [detailModalVisit, setDetailModalVisit] = useState(false)
-  const [editModalVisit, setEditModalVisit] = useState(false)
-  const [tableRowData, setTableRowData] = useState({})
-  const [editRowData, setEditRowData] = useState({})
-  const [roleList, setRoleList] = useState([])
-
-  useEffect(() => {
-    ;(async () => {
-      // const { data } = await getRoleList({ page: 1, page_size: 999 })
-      // console.log({ data })
-      // setRoleList(data || [])
-    })()
-  }, [])
   const initColumns = [
     {
-      title: '登录账号',
-      dataIndex: 'login_account',
-      hideInSearch: true,
-    },
-
-    {
       title: '用户名',
-      dataIndex: 'name',
-      hideInSearch: true,
-    },
-
-    {
-      title: '所属单位',
-      dataIndex: 'org_name',
-      hideInSearch: true,
+      dataIndex: 'userId',
+      // hideInSearch: true,
     },
     {
-      title: '手机号',
+      title: '姓名',
+      dataIndex: 'userName',
+      hideInSearch: true,
+      render: (_, { administrator }) => {
+        return (
+          <>
+            <span>
+              {_}
+              {administrator && (
+                <Tag style={{ marginLeft: '8px' }} color="red">
+                  管理员
+                </Tag>
+              )}
+            </span>
+          </>
+        )
+      },
+    },
+    {
+      title: '权限组',
+      dataIndex: 'userIddd',
+      hideInTable: true,
+    },
+    {
+      title: '所属权限组',
+      dataIndex: '',
+      hideInSearch: true,
+      width: '50%',
+      render: (_, row) => {
+        return (
+          <>
+            {Array.isArray(row.userGroupList) ? (
+              <Space size={[8, 10]} wrap>
+                {row.userGroupList.map((item) => (
+                  <span key={item.userGroupNo}>
+                    {item.userGroupName}
+                    <Tag style={{ marginLeft: '8px' }}>{item.userGroupNo}</Tag>
+                  </span>
+                ))}
+              </Space>
+            ) : (
+              _
+            )}
+          </>
+        )
+      },
+    },
+    {
+      title: '手机',
       dataIndex: 'mobile',
+      hideInSearch: true,
+    },
+    {
+      title: '邮箱',
+      dataIndex: 'email',
+      hideInSearch: true,
     },
 
-    // {
-    //   title: '创建时间',
-    //   dataIndex: 'create_time',
-    //   hideInSearch: true,
-    // },
-    // {
-    //   title: '更新时间',
-    //   dataIndex: 'update_time',
-    //   hideInSearch: true,
-    // },
     {
       title: '操作',
       key: 'option',
@@ -72,26 +86,18 @@ function TableList() {
       fixed: 'right',
       align: 'center',
       render: (_, record) => [
-        // <a
-        //   key="look"
-        //   onClick={() => {
-        //     onView(record)
-        //   }}>
-        //   查看
-        // </a>,
-        <AuthWrapper key="edit" auth="user:update">
+        <AuthWrapper key="edit" auth="nse_feature_function:view">
           <a
-            key="edit"
             onClick={() => {
               record.modalType = 'edit'
               record.role_id = record.role_assign_list.map((item) => item.id)[0]
 
-              onEdit(record)
+              // onEdit(record)
             }}>
             编辑
           </a>
         </AuthWrapper>,
-        <AuthWrapper key="delete" auth="user:del">
+        <AuthWrapper key="delete" auth="nse_feature_function:view">
           <Popconfirm
             key="delete"
             title={`确认删除吗?`}
@@ -111,24 +117,24 @@ function TableList() {
     actionRef.current.reload()
   }
 
-  /**
-   * 查看数据源
-   */
-  const onView = async (record) => {
-    setDetailModalVisit(true)
-    setTableRowData(record)
-  }
-  /**
-   * 编辑数据源
-   */
-  const onEdit = async (record) => {
-    setEditModalVisit(true)
+  // /**
+  //  * 查看数据源
+  //  */
+  // const onView = async (record) => {
+  //   setDetailModalVisit(true)
+  //   setTableRowData(record)
+  // }
+  // /**
+  //  * 编辑数据源
+  //  */
+  // const onEdit = async (record) => {
+  //   setEditModalVisit(true)
 
-    setEditRowData(record)
-  }
+  //   setEditRowData(record)
+  // }
 
   const onDel = async (record) => {
-    await del(record.uid)
+    await del(record.userId)
     reload()
   }
 
@@ -136,64 +142,63 @@ function TableList() {
     <>
       <ProTable
         headerTitle=""
-        rowKey="uid"
-        columns={initColumns}
+        rowKey="userId"
         actionRef={actionRef}
         formRef={formRef}
-        request={async (params) => {
+        form={{
+          ignoreRules: false,
+        }}
+        request={async (params, sorter) => {
           const relParams = {
             ...params,
-            page: params.current,
-            page_size: params.pageSize,
+            pageNo: params.current,
+            pageSize: params.pageSize,
           }
-          // const { data } = await getPageList(relParams)
-          console.log({ relParams })
-          await waitTime(700)
+
+          delete relParams.current
+          console.log(relParams, 'relParams')
+          const { body } = await getPageList(relParams)
+
           return {
-            data: [{ mobile: 123 }, { mobile: 123 }],
+            data: body?.data || [],
             success: true,
+            total: body?.totalCount || 0,
           }
+        }}
+        columns={initColumns}
+        pagination={{
+          pageSize: 100,
         }}
         search={{
           defaultCollapsed: false,
-          labelWidth: 80,
+          labelWidth: '120',
+          // labelWidth: 'auto',
+          collapseRender: false,
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            <AuthWrapper key="view" auth="user:add">
-              <Button
-                key="add"
-                type="primary"
-                onClick={() => {
-                  onEdit({
-                    modalType: 'add',
-                  })
-                }}>
-                新增
+
+            <LinkButton key="create" href={`/user/edit?type=add`} goto={goto}>
+              <Button icon={<PlusOutlined />} key="create" type="primary">
+                新建
               </Button>
-            </AuthWrapper>,
+            </LinkButton>,
           ],
         }}
-        scroll={{ x: 1200 }}
         manualRequest={false}
-        toolBarRender={false}
-      />
-      <DetailForm
-        key="EditorFormDetail"
-        title="查看详情"
-        visible={detailModalVisit}
-        onVisibleChange={setDetailModalVisit}
-        tableRowData={tableRowData}
-        onEdit={onEdit}
-        reload={reload}></DetailForm>
-      <EditorForm
-        key="EditorFormEdit"
-        visible={editModalVisit}
-        onVisibleChange={setEditModalVisit}
-        tableRowData={editRowData}
-        title={editRowData.modalType == 'edit' ? '编辑' : '新增'}
-        reload={reload}></EditorForm>
+        scroll={{
+          x: 1500,
+        }}
+        tableAlertRender={false}
+        options={{
+          search: false,
+          show: false,
+          density: false,
+          fullScreen: true,
+          setting: true,
+          reload: false,
+        }}></ProTable>
     </>
   )
 }
 
-export default TableList
+export default MyHocPage(TableList)

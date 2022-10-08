@@ -24,7 +24,7 @@ export function logout(data) {
 //  获取表格列表
 export function getPageList(data) {
   return post({
-    url: 'api/hn/bpsa/user/info/query/paging',
+    url: 'user/list',
     data,
   })
 }
@@ -107,10 +107,10 @@ export function edit(data) {
 }
 
 // 删除
-export function del(uid) {
+export function del(userId) {
   return post({
-    url: 'api/hn/bpsa/user/info/del',
-    data: { uid },
+    url: 'user/delete',
+    data: { userId },
   })
 }
 
