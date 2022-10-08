@@ -1,14 +1,18 @@
 /*
  * @Author: Zhenwang Yang
  * @Date: 2022-09-27
- * @LastEditTime: 2022-09-27
+ * @LastEditTime: 2022-10-08
  * @LastEditors:Zhenwang Yang
  * @Description: 数据分发策略
  */
 import React, { useState, useRef } from 'react'
-import { Form, Card, Row, Col, Input, Select } from 'antd'
-import { useParams } from 'react-router-dom'
+import { Form, Card, Row, Col, Input, Select, Switch, message, notification } from 'antd'
+// import { useParams } from 'react-router-dom'
 import { useSelector } from 'react-redux'
+import DistributeCondition from '../components/DistributeCondition'
+import SqlMap from '../components/SqlMap'
+import { getDetail, createOrUpdate } from '@/services/distributionPolicy'
+import { useAsyncEffect } from 'ahooks'
 const FormItem = Form.Item
 const { TextArea } = Input
 const { Option } = Select
@@ -22,17 +26,46 @@ const layout = {
     sm: { span: 10 },
   },
 }
-const Index = () => {
+const Index = (props) => {
+  const { goto, query } = props
   const [form] = Form.useForm()
-  const params = useParams()
   const eventPointSelect = useSelector(({ common }) => common?.eventPoint?.list)
+  const [details, setDetails] = useState({})
   const onFinish = async (values) => {
-    console.log(values)
+    let res = await createOrUpdate({
+      ...values,
+    })
+    if (res.code === '0') {
+      message.success('保存成功')
+      goto('/distributionPolicy/list')
+    } else {
+      notification['error']({
+        message: '保存失败!!!',
+        description: res.message,
+        duration: 5,
+        key: 'error',
+      })
+    }
   }
+  useAsyncEffect(async () => {
+    let res = await getDetail({
+      id: query?.id,
+    })
+    if (res.code === '0') {
+      setDetails(res?.body)
+    }
+  }, [])
+
   return (
     <div>
-      <Form form={form} onFinish={onFinish} initialValues={{}} {...layout}>
-        <Card title="数据分发策略">
+      <Card title="数据分发策略">
+        <Form
+          form={form}
+          onFinish={onFinish}
+          initialValues={{
+            ...details,
+          }}
+          {...layout}>
           <Row gutter={16}>
             <Col span={24}>
               <FormItem
@@ -57,19 +90,38 @@ const Index = () => {
               </FormItem>
             </Col>
             <Col span={24}>
-              <FormItem label="分发条件"></FormItem>
+              <FormItem label="分发条件">
+                <SqlMap />
+              </FormItem>
             </Col>
             <Col span={24}>
-              <FormItem label="数据库字段映射"></FormItem>
+              <FormItem label="数据库字段映射" tooltip="持久化保存，不允许使用明文字段!">
+                <DistributeCondition />
+              </FormItem>
             </Col>
             <Col span={24}>
               <FormItem label="策略描述" name="remark">
                 <TextArea placeholder="请输入" rows={4} maxLength={256} />
               </FormItem>
             </Col>
+            <Col span={24}>
+              <FormItem label="风险事件-Rules表" name="enabled" valuePropName="checked">
+                <Switch checkedChildren="开启" unCheckedChildren="关闭" />
+              </FormItem>
+            </Col>
+            <Col span={24}>
+              <FormItem label="风险事件-Scenes表" name="enabled" valuePropName="checked">
+                <Switch checkedChildren="开启" unCheckedChildren="关闭" />
+              </FormItem>
+            </Col>
+            <Col span={24}>
+              <FormItem label="是否启用" name="enabled" valuePropName="checked">
+                <Switch checkedChildren="开启" unCheckedChildren="关闭" />
+              </FormItem>
+            </Col>
           </Row>
-        </Card>
-      </Form>
+        </Form>
+      </Card>
     </div>
   )
 }
