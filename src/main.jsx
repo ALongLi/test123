@@ -1,14 +1,11 @@
 // React 18
 // import ReactDOM from 'react-dom'
-import ReactDOM, { createRoot } from 'react-dom/client'
-// import 'antd/dist/antd.less'
+import ReactDOM, { createRoot } from 'react-dom'
 
-// import 'antd/es/style/themes/index.less'
-import { persistStore } from 'redux-persist'
-import { PersistGate } from 'redux-persist/integration/react'
+// import { persistStore } from 'redux-persist'
+// import { PersistGate } from 'redux-persist/integration/react'
 // 汉化
 import moment from 'moment'
-// import zh_CN from 'antd/lib/locale-provider/zh_CN'
 import 'moment/locale/zh-cn'
 import { ConfigProvider } from 'antd'
 import zh_CN from 'antd/es/locale/zh_CN'
@@ -24,16 +21,16 @@ import '@ant-design/pro-descriptions/dist/descriptions.css'
 import App from './App'
 import store from './store'
 import { Provider } from 'react-redux'
-let persistor = persistStore(store)
+// let persistor = persistStore(store)
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <>
     <Provider store={store}>
-      <PersistGate loading={null} persistor={persistor}>
-        <ConfigProvider locale={zh_CN}>
-          <App />
-        </ConfigProvider>
-      </PersistGate>
+      {/* <PersistGate loading={null} persistor={persistor}> */}
+      <ConfigProvider locale={zh_CN}>
+        <App />
+      </ConfigProvider>
+      {/* </PersistGate> */}
     </Provider>
   </>
 )
