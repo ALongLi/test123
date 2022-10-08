@@ -5,11 +5,23 @@
  * @LastEditors:Zhenwang Yang
  * @Description: 迁移到京东云部署
  */
-
 import React, { useState, useRef } from 'react'
 import { MyHocPage } from '@/components/BasePage'
 import TabItem from './components/TabItem'
-import { Form, Card, Row, Col, message, Modal, Select, Switch, Tabs } from 'antd'
+import {
+  Form,
+  Card,
+  Row,
+  Col,
+  message,
+  Modal,
+  Select,
+  Switch,
+  Tabs,
+  Space,
+  Button,
+  notification,
+} from 'antd'
 import { CodeEditor } from '@/components/CodeEditor'
 import { compile } from '@/services/script'
 import { useSelector } from 'react-redux'
@@ -65,7 +77,7 @@ function Index(props) {
    */
   const onCompile = async (editorVal) => {
     if (formRef?.current) {
-      let validateParams = await formRef.current.validateFields()
+      // let validateParams = await formRef.current.validateFields()
       let res = await compile({
         scriptBody: editorVal,
       })
@@ -81,7 +93,7 @@ function Index(props) {
     }
   }
   /**
-   *
+   * 测试
    * @param {String} editorVal  编辑器输入得内容
    */
   const onTest = async (editorVal) => {
@@ -98,6 +110,26 @@ function Index(props) {
         })
         return false
       }
+    }
+  }
+  /**
+   * 提交
+   */
+  const onSubmit = async () => {
+    let vals = await form.validateFields()
+    let res = await save({
+      ...vals,
+    })
+    if (res.code === '0') {
+      message.success('保存成功')
+      goto('/basicconfig/eventpoint')
+    } else {
+      notification['error']({
+        message: '保存失败!!!',
+        description: res.message,
+        duration: 5,
+        key: 'error',
+      })
     }
   }
   return (
@@ -159,6 +191,20 @@ function Index(props) {
                 </FormItem>
               </Col>
             </Row>
+            <div className="details_footer">
+              <div className="details_footer_left"></div>
+              <Space size={'large'}>
+                <Button type="primary" onClick={onSubmit}>
+                  保存
+                </Button>
+                <Button
+                  onClick={() => {
+                    goto('/basicconfig/eventpoint')
+                  }}>
+                  返回列表页
+                </Button>
+              </Space>
+            </div>
           </Form>
         )}
       </Card>

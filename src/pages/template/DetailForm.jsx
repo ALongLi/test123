@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react'
 import { Col, Row } from 'antd'
 import { ModalForm } from '@ant-design/pro-form'
-import { EditableProTable } from '@ant-design/pro-table'
+// import { EditableProTable } from '@ant-design/pro-table'
 
 export default (props) => {
   const formItemLayout = {

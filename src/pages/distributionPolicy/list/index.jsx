@@ -1,34 +1,33 @@
 /*
  * @Author: Zhenwang Yang
  * @Date: 2022-09-27
- * @LastEditTime: 2022-09-27
+ * @LastEditTime: 2022-10-08
  * @LastEditors:Zhenwang Yang
  * @Description: 数据分发策略
  */
 import React, { useState, useRef } from 'react'
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Space, Table, Modal } from 'antd'
+import { Button, message, Space, Table, Modal, Tag } from 'antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 // import useUrlState from '@ahooksjs/use-url-state'
-import { deleteById, query } from '@/services/distributionPolicy'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { deleteById, getList } from '@/services/distributionPolicy'
+// import { useLocation, useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { getEnumMap } from '@/utils/common'
 const open_status = []
 const close_status = []
-const TableList = () => {
+const TableList = (props) => {
+  const { goto } = props
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const navigate = useNavigate()
-  let uselocation = useLocation()
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
   const initColumns = [
     {
       title: '接入点',
       width: 200,
-      dataIndex: 'eventPoint',
+      dataIndex: 'epNo',
       fieldProps: {
         showSearch: true,
         allowClear: false,
@@ -37,22 +36,35 @@ const TableList = () => {
     },
     {
       title: '存储的字段',
-      dataIndex: 'remark',
+      dataIndex: 'filedNum',
       hideInSearch: true,
+      render: (_, record) => (
+        <Space>
+          {record?.filedNum?.map((name, i) => (
+            <Tag color={'green'} key={i}>
+              {name}
+            </Tag>
+          ))}
+        </Space>
+      ),
     },
     {
       title: '状态',
-      dataIndex: 'create_time',
+      dataIndex: 'enabled',
       hideInSearch: true,
+      valueEnum: {
+        true: { text: '已启用', status: 'Success' },
+        false: { text: '未启用', status: 'Error' },
+      },
     },
     {
       title: '最后修改人',
-      dataIndex: 'create_time',
+      dataIndex: 'updateUserName',
       hideInSearch: true,
     },
     {
       title: '最后修改时间',
-      dataIndex: 'create_time',
+      dataIndex: 'updateAt',
       hideInSearch: true,
     },
     {
@@ -65,10 +77,10 @@ const TableList = () => {
       render: (_, record) => [
         <div
           key="edit"
-          className={record.status == '上线' || record.status == '上线' ? 'disabled' : ''}>
+          // className={record.enabled ? 'disabled' : ''}
+        >
           <a
             onClick={() => {
-              record.modalType = 'edit'
               onEdit(record)
             }}>
             编辑
@@ -101,7 +113,7 @@ const TableList = () => {
       cancelText: '取消',
       onOk: async (close) => {
         let res = await deleteById({
-          id: record,
+          id: record?.id,
         })
         if (res.code === '0') {
           message.success(res?.message || '删除成功')
@@ -121,7 +133,7 @@ const TableList = () => {
    * 编辑
    */
   const onEdit = async (record) => {
-    navigate(`/details`)
+    goto(`/distributionPolicy/details?id=${record?.id}`)
   }
 
   return (
@@ -195,16 +207,16 @@ const TableList = () => {
           const relParams = {
             ...params,
             pageNo: params.current,
+            current: undefined,
           }
-          const body = {}
-          // const { body, code, message: msg } = await query(relParams)
-          // if (code != 0) {
-          //   message.error(msg)
-          // }
+          const { body, code, message: msg } = await getList(relParams)
+          if (code != 0) {
+            message.error(msg)
+          }
           return {
-            data: body?.dtoList || [],
+            data: body?.data || [],
             success: true,
-            total: body?.total || 0,
+            total: body?.totalCount || 0,
           }
         }}
         search={{
