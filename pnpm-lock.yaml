@@ -26,8 +26,6 @@ specifiers:
   '@typescript-eslint/eslint-plugin': 5.36.1
   '@typescript-eslint/parser': 5.36.1
   '@vitejs/plugin-react': 2.0.1
-  '@wangeditor/editor': 5.1.15
-  '@wangeditor/editor-for-react': ^1.0.3
   ahooks: 3.7.0
   antd: 4.22.8
   autoprefixer: 10.4.8
@@ -44,7 +42,7 @@ specifiers:
   js-md5: ^0.7.3
   jszip: ^3.10.1
   less: 4.1.3
-  lodash-es: ^4.17.21
+  lodash: ^4.17.21
   mockjs: ^1.1.0
   moment: ^2.29.4
   monaco-editor: ^0.34.0
@@ -84,8 +82,6 @@ dependencies:
   '@antv/x6-react-shape': 1.6.2_3mscobj6atk3l4oa5ars2pnh6u
   '@ctrip/nfes-util': 2.0.7
   '@reduxjs/toolkit': 1.8.5_kkwg4cbsojnjnupd3btipussee
-  '@wangeditor/editor': 5.1.15
-  '@wangeditor/editor-for-react': 1.0.5_gvblp5q2mdpwbclkq2i3a3xwei
   ahooks: 3.7.0_react@18.2.0
   antd: 4.22.8_biqbaboplfbrettd7655fr4n2y
   axios: 0.27.2
@@ -95,7 +91,7 @@ dependencies:
   file-saver: 2.0.5
   js-beautify: 1.14.6
   js-md5: 0.7.3
-  lodash-es: 4.17.21
+  lodash: 4.17.21
   moment: 2.29.4
   monaco-editor: 0.34.0
   nprogress: 0.2.0
@@ -203,12 +199,13 @@ packages:
       '@ant-design/icons': 4.7.0_biqbaboplfbrettd7655fr4n2y
       '@ant-design/pro-utils': 1.45.3_biqbaboplfbrettd7655fr4n2y
       '@babel/runtime': 7.19.0
-      antd: 4.22.8_biqbaboplfbrettd7655fr4n2y
+      antd: 4.23.3_biqbaboplfbrettd7655fr4n2y
       classnames: 2.3.2
       omit.js: 2.0.2
       rc-util: 5.24.4_biqbaboplfbrettd7655fr4n2y
       react: 18.2.0
     transitivePeerDependencies:
+      - '@testing-library/dom'
       - react-dom
     dev: false
 
@@ -222,11 +219,12 @@ packages:
       '@ant-design/pro-skeleton': 1.0.13_biqbaboplfbrettd7655fr4n2y
       '@ant-design/pro-utils': 1.45.3_biqbaboplfbrettd7655fr4n2y
       '@babel/runtime': 7.19.0
-      antd: 4.22.8_biqbaboplfbrettd7655fr4n2y
+      antd: 4.23.3_biqbaboplfbrettd7655fr4n2y
       rc-util: 5.24.4_biqbaboplfbrettd7655fr4n2y
       react: 18.2.0
       use-json-comparison: 1.0.6_react@18.2.0
     transitivePeerDependencies:
+      - '@testing-library/dom'
       - rc-field-form
       - react-dom
     dev: false
@@ -264,7 +262,7 @@ packages:
       '@ant-design/pro-utils': 1.45.3_biqbaboplfbrettd7655fr4n2y
       '@babel/runtime': 7.19.0
       '@chenshuai2144/sketch-color': 1.0.8_react@18.2.0
-      antd: 4.22.8_biqbaboplfbrettd7655fr4n2y
+      antd: 4.23.3_biqbaboplfbrettd7655fr4n2y
       classnames: 2.3.2
       lodash.omit: 4.5.0
       lodash.tonumber: 4.0.3
@@ -274,6 +272,7 @@ packages:
       react: 18.2.0
       swr: 1.3.0_react@18.2.0
     transitivePeerDependencies:
+      - '@testing-library/dom'
       - react-dom
     dev: false
 
@@ -316,7 +315,7 @@ packages:
       '@ant-design/pro-utils': 1.45.3_biqbaboplfbrettd7655fr4n2y
       '@babel/runtime': 7.19.0
       '@umijs/use-params': 1.0.9_react@18.2.0
-      antd: 4.22.8_biqbaboplfbrettd7655fr4n2y
+      antd: 4.23.3_biqbaboplfbrettd7655fr4n2y
       classnames: 2.3.2
       lodash.merge: 4.6.2
       omit.js: 2.0.2
@@ -326,6 +325,8 @@ packages:
       react-dom: 18.2.0_react@18.2.0
       use-json-comparison: 1.0.6_react@18.2.0
       use-media-antd-query: 1.1.0_react@18.2.0
+    transitivePeerDependencies:
+      - '@testing-library/dom'
     dev: false
 
   /@ant-design/pro-provider/1.10.0_biqbaboplfbrettd7655fr4n2y:
@@ -334,11 +335,12 @@ packages:
       react: '>=16.9.0'
     dependencies:
       '@babel/runtime': 7.19.0
-      antd: 4.22.8_biqbaboplfbrettd7655fr4n2y
+      antd: 4.23.3_biqbaboplfbrettd7655fr4n2y
       rc-util: 5.24.4_biqbaboplfbrettd7655fr4n2y
       react: 18.2.0
       swr: 1.3.0_react@18.2.0
     transitivePeerDependencies:
+      - '@testing-library/dom'
       - react-dom
     dev: false
 
@@ -363,10 +365,11 @@ packages:
       react: '>=16.9.0'
     dependencies:
       '@babel/runtime': 7.19.0
-      antd: 4.22.8_biqbaboplfbrettd7655fr4n2y
+      antd: 4.23.3_biqbaboplfbrettd7655fr4n2y
       react: 18.2.0
       use-media-antd-query: 1.1.0_react@18.2.0
     transitivePeerDependencies:
+      - '@testing-library/dom'
       - react-dom
     dev: false
 
@@ -384,7 +387,7 @@ packages:
       '@ant-design/pro-provider': 1.10.0_biqbaboplfbrettd7655fr4n2y
       '@ant-design/pro-utils': 1.45.3_biqbaboplfbrettd7655fr4n2y
       '@babel/runtime': 7.19.0
-      antd: 4.22.8_biqbaboplfbrettd7655fr4n2y
+      antd: 4.23.3_biqbaboplfbrettd7655fr4n2y
       classnames: 2.3.2
       moment: 2.29.4
       omit.js: 2.0.2
@@ -395,6 +398,8 @@ packages:
       unstated-next: 1.1.0
       use-json-comparison: 1.0.6_react@18.2.0
       use-media-antd-query: 1.1.0_react@18.2.0
+    transitivePeerDependencies:
+      - '@testing-library/dom'
     dev: false
 
   /@ant-design/pro-utils/1.39.3_cahaojxzfewizjczi2dtqvzhxe:
@@ -426,7 +431,7 @@ packages:
       '@ant-design/icons': 4.7.0_biqbaboplfbrettd7655fr4n2y
       '@ant-design/pro-provider': 1.10.0_biqbaboplfbrettd7655fr4n2y
       '@babel/runtime': 7.19.0
-      antd: 4.22.8_biqbaboplfbrettd7655fr4n2y
+      antd: 4.23.3_biqbaboplfbrettd7655fr4n2y
       classnames: 2.3.2
       moment: 2.29.4
       rc-util: 5.24.4_biqbaboplfbrettd7655fr4n2y
@@ -434,6 +439,8 @@ packages:
       react-dom: 18.2.0_react@18.2.0
       react-sortable-hoc: 2.0.0_biqbaboplfbrettd7655fr4n2y
       swr: 1.3.0_react@18.2.0
+    transitivePeerDependencies:
+      - '@testing-library/dom'
     dev: false
 
   /@ant-design/react-slick/0.29.2_react@18.2.0:
@@ -2996,8 +3003,11 @@ packages:
       picomatch: 2.3.1
     dev: true
 
-  /@transloadit/prettier-bytes/0.0.7:
-    resolution: {integrity: sha1-zbU5n0Rf3WBu2DOHL6DKvbxRaGs=, tarball: '@transloadit/prettier-bytes/download/@transloadit/prettier-bytes-0.0.7.tgz'}
+  /@testing-library/user-event/14.4.3:
+    resolution: {integrity: sha1-r5deNndD+pGYnNZmZmrsMaj1BZE=, tarball: '@testing-library/user-event/download/@testing-library/user-event-14.4.3.tgz'}
+    engines: {node: '>=12', npm: '>=6'}
+    peerDependencies:
+      '@testing-library/dom': '>=7.21.4'
     dev: false
 
   /@types/babel__core/7.1.19:
@@ -3032,10 +3042,6 @@ packages:
   /@types/estree/0.0.39:
     resolution: {integrity: sha1-4Xfmme4bjCLSMXTKqnQiZEOJUJ8=, tarball: '@types/estree/download/@types/estree-0.0.39.tgz'}
     dev: true
-
-  /@types/event-emitter/0.3.3:
-    resolution: {integrity: sha1-cnAyqfxnVl+Wu9eLLigJJ1yX1+c=, tarball: '@types/event-emitter/download/@types/event-emitter-0.3.3.tgz'}
-    dev: false
 
   /@types/hoist-non-react-statics/3.3.1:
     resolution: {integrity: sha1-ESSq/lEYy1kZd66xzqrtEHDrA58=, tarball: '@types/hoist-non-react-statics/download/@types/hoist-non-react-statics-3.3.1.tgz'}
@@ -3244,47 +3250,6 @@ packages:
       react: 18.2.0
     dev: false
 
-  /@uppy/companion-client/2.2.2:
-    resolution: {integrity: sha1-xwtC/cynKO+Is+6/fuPi+gS0kjs=, tarball: '@uppy/companion-client/download/@uppy/companion-client-2.2.2.tgz'}
-    dependencies:
-      '@uppy/utils': 4.1.3
-      namespace-emitter: 2.0.1
-    dev: false
-
-  /@uppy/core/2.3.4:
-    resolution: {integrity: sha1-JguFtr86oDzcZ9ojH4xpz7/cyEo=, tarball: '@uppy/core/download/@uppy/core-2.3.4.tgz'}
-    dependencies:
-      '@transloadit/prettier-bytes': 0.0.7
-      '@uppy/store-default': 2.1.1
-      '@uppy/utils': 4.1.3
-      lodash.throttle: 4.1.1
-      mime-match: 1.0.2
-      namespace-emitter: 2.0.1
-      nanoid: 3.3.4
-      preact: 10.11.0
-    dev: false
-
-  /@uppy/store-default/2.1.1:
-    resolution: {integrity: sha1-YqZWoJm9qgEjBuBU0JN1TLLTbj4=, tarball: '@uppy/store-default/download/@uppy/store-default-2.1.1.tgz'}
-    dev: false
-
-  /@uppy/utils/4.1.3:
-    resolution: {integrity: sha1-nQvm7OTfJfIo0w70C+DxQggljOM=, tarball: '@uppy/utils/download/@uppy/utils-4.1.3.tgz'}
-    dependencies:
-      lodash.throttle: 4.1.1
-    dev: false
-
-  /@uppy/xhr-upload/2.1.3_@uppy+core@2.3.4:
-    resolution: {integrity: sha1-DU41UzL+DG6zctdzExXgTQKu6xg=, tarball: '@uppy/xhr-upload/download/@uppy/xhr-upload-2.1.3.tgz'}
-    peerDependencies:
-      '@uppy/core': ^2.3.3
-    dependencies:
-      '@uppy/companion-client': 2.2.2
-      '@uppy/core': 2.3.4
-      '@uppy/utils': 4.1.3
-      nanoid: 3.3.4
-    dev: false
-
   /@vitejs/plugin-react/2.0.1_vite@3.1.2:
     resolution: {integrity: sha1-MZfAHY5KTrn+2CnHiIxGekOq3U4=, tarball: '@vitejs/plugin-react/download/@vitejs/plugin-react-2.0.1.tgz'}
     engines: {node: ^14.18.0 || >=16.0.0}
@@ -3302,195 +3267,6 @@ packages:
     transitivePeerDependencies:
       - supports-color
     dev: true
-
-  /@wangeditor/basic-modules/1.1.5_hluqh6qbkb3k3mqmvqspjsho4e:
-    resolution: {integrity: sha1-CYwF2TTn29yjOvfCIaKcvmK2fLk=, tarball: '@wangeditor/basic-modules/download/@wangeditor/basic-modules-1.1.5.tgz'}
-    peerDependencies:
-      '@wangeditor/core': 1.x
-      dom7: ^3.0.0
-      lodash.throttle: ^4.1.1
-      nanoid: ^3.2.0
-      slate: ^0.72.0
-      snabbdom: ^3.1.0
-    dependencies:
-      '@wangeditor/core': 1.1.14_qokc4m5r26t2nkvzejrgzroa7e
-      dom7: 3.0.0
-      is-url: 1.2.4
-      lodash.throttle: 4.1.1
-      nanoid: 3.3.4
-      slate: 0.72.8
-      snabbdom: 3.5.1
-    dev: false
-
-  /@wangeditor/code-highlight/1.0.3_jxghvnigwroionb5tn5646gj4m:
-    resolution: {integrity: sha1-kCVoV3FNXAz4OsR1rqZNt78pp80=, tarball: '@wangeditor/code-highlight/download/@wangeditor/code-highlight-1.0.3.tgz'}
-    peerDependencies:
-      '@wangeditor/core': 1.x
-      dom7: ^3.0.0
-      slate: ^0.72.0
-      snabbdom: ^3.1.0
-    dependencies:
-      '@wangeditor/core': 1.1.14_qokc4m5r26t2nkvzejrgzroa7e
-      dom7: 3.0.0
-      prismjs: 1.29.0
-      slate: 0.72.8
-      snabbdom: 3.5.1
-    dev: false
-
-  /@wangeditor/core/1.1.14_qokc4m5r26t2nkvzejrgzroa7e:
-    resolution: {integrity: sha1-XehriCiy19B6BgMSPxUVVOGcgQ8=, tarball: '@wangeditor/core/download/@wangeditor/core-1.1.14.tgz'}
-    peerDependencies:
-      '@uppy/core': ^2.1.1
-      '@uppy/xhr-upload': ^2.0.3
-      dom7: ^3.0.0
-      is-hotkey: ^0.2.0
-      lodash.camelcase: ^4.3.0
-      lodash.clonedeep: ^4.5.0
-      lodash.debounce: ^4.0.8
-      lodash.foreach: ^4.5.0
-      lodash.isequal: ^4.5.0
-      lodash.throttle: ^4.1.1
-      lodash.toarray: ^4.4.0
-      nanoid: ^3.2.0
-      slate: ^0.72.0
-      snabbdom: ^3.1.0
-    dependencies:
-      '@types/event-emitter': 0.3.3
-      '@uppy/core': 2.3.4
-      '@uppy/xhr-upload': 2.1.3_@uppy+core@2.3.4
-      dom7: 3.0.0
-      event-emitter: 0.3.5
-      html-void-elements: 2.0.1
-      i18next: 20.6.1
-      is-hotkey: 0.2.0
-      lodash.camelcase: 4.3.0
-      lodash.clonedeep: 4.5.0
-      lodash.debounce: 4.0.8
-      lodash.foreach: 4.5.0
-      lodash.isequal: 4.5.0
-      lodash.throttle: 4.1.1
-      lodash.toarray: 4.4.0
-      nanoid: 3.3.4
-      scroll-into-view-if-needed: 2.2.29
-      slate: 0.72.8
-      slate-history: 0.66.0_slate@0.72.8
-      snabbdom: 3.5.1
-    dev: false
-
-  /@wangeditor/editor-for-react/1.0.5_gvblp5q2mdpwbclkq2i3a3xwei:
-    resolution: {integrity: sha1-F8BDr8lt0FqPVEj4RD/llE30aNU=, tarball: '@wangeditor/editor-for-react/download/@wangeditor/editor-for-react-1.0.5.tgz'}
-    peerDependencies:
-      '@wangeditor/core': '>=1.1.0'
-      '@wangeditor/editor': '>=5.1.0'
-      react: '>=17.0.2'
-      react-dom: '>=17.0.2'
-    dependencies:
-      '@wangeditor/editor': 5.1.15
-      react: 18.2.0
-      react-dom: 18.2.0_react@18.2.0
-    dev: false
-
-  /@wangeditor/editor/5.1.15:
-    resolution: {integrity: sha1-qy+h7Wz+uAkqaAoRyPWx0rZey3U=, tarball: '@wangeditor/editor/download/@wangeditor/editor-5.1.15.tgz'}
-    dependencies:
-      '@uppy/core': 2.3.4
-      '@uppy/xhr-upload': 2.1.3_@uppy+core@2.3.4
-      '@wangeditor/basic-modules': 1.1.5_hluqh6qbkb3k3mqmvqspjsho4e
-      '@wangeditor/code-highlight': 1.0.3_jxghvnigwroionb5tn5646gj4m
-      '@wangeditor/core': 1.1.14_qokc4m5r26t2nkvzejrgzroa7e
-      '@wangeditor/list-module': 1.0.3_jxghvnigwroionb5tn5646gj4m
-      '@wangeditor/table-module': 1.1.3_lqm5oajios35od7ywhb6ac3do4
-      '@wangeditor/upload-image-module': 1.0.2_oinbqi46i7os6mseysasuof5dm
-      '@wangeditor/video-module': 1.1.3_6dawyzhwcarxg3t6vud2cn7hqe
-      dom7: 3.0.0
-      is-hotkey: 0.2.0
-      lodash.camelcase: 4.3.0
-      lodash.clonedeep: 4.5.0
-      lodash.debounce: 4.0.8
-      lodash.foreach: 4.5.0
-      lodash.isequal: 4.5.0
-      lodash.throttle: 4.1.1
-      lodash.toarray: 4.4.0
-      nanoid: 3.3.4
-      slate: 0.72.8
-      snabbdom: 3.5.1
-    dev: false
-
-  /@wangeditor/list-module/1.0.3_jxghvnigwroionb5tn5646gj4m:
-    resolution: {integrity: sha1-UrEu1htc1IpZHoNbTSy0H+7Ataw=, tarball: '@wangeditor/list-module/download/@wangeditor/list-module-1.0.3.tgz'}
-    peerDependencies:
-      '@wangeditor/core': 1.x
-      dom7: ^3.0.0
-      slate: ^0.72.0
-      snabbdom: ^3.1.0
-    dependencies:
-      '@wangeditor/core': 1.1.14_qokc4m5r26t2nkvzejrgzroa7e
-      dom7: 3.0.0
-      slate: 0.72.8
-      snabbdom: 3.5.1
-    dev: false
-
-  /@wangeditor/table-module/1.1.3_lqm5oajios35od7ywhb6ac3do4:
-    resolution: {integrity: sha1-v9Ko6qbfncMtYfQRS+v3o2TLQfU=, tarball: '@wangeditor/table-module/download/@wangeditor/table-module-1.1.3.tgz'}
-    peerDependencies:
-      '@wangeditor/core': 1.x
-      dom7: ^3.0.0
-      lodash.isequal: ^4.5.0
-      lodash.throttle: ^4.1.1
-      nanoid: ^3.2.0
-      slate: ^0.72.0
-      snabbdom: ^3.1.0
-    dependencies:
-      '@wangeditor/core': 1.1.14_qokc4m5r26t2nkvzejrgzroa7e
-      dom7: 3.0.0
-      lodash.isequal: 4.5.0
-      lodash.throttle: 4.1.1
-      nanoid: 3.3.4
-      slate: 0.72.8
-      snabbdom: 3.5.1
-    dev: false
-
-  /@wangeditor/upload-image-module/1.0.2_oinbqi46i7os6mseysasuof5dm:
-    resolution: {integrity: sha1-iem5Rn4Qy8axHcV0jgjdI6rr7jA=, tarball: '@wangeditor/upload-image-module/download/@wangeditor/upload-image-module-1.0.2.tgz'}
-    peerDependencies:
-      '@uppy/core': ^2.0.3
-      '@uppy/xhr-upload': ^2.0.3
-      '@wangeditor/basic-modules': 1.x
-      '@wangeditor/core': 1.x
-      dom7: ^3.0.0
-      lodash.foreach: ^4.5.0
-      slate: ^0.72.0
-      snabbdom: ^3.1.0
-    dependencies:
-      '@uppy/core': 2.3.4
-      '@uppy/xhr-upload': 2.1.3_@uppy+core@2.3.4
-      '@wangeditor/basic-modules': 1.1.5_hluqh6qbkb3k3mqmvqspjsho4e
-      '@wangeditor/core': 1.1.14_qokc4m5r26t2nkvzejrgzroa7e
-      dom7: 3.0.0
-      lodash.foreach: 4.5.0
-      slate: 0.72.8
-      snabbdom: 3.5.1
-    dev: false
-
-  /@wangeditor/video-module/1.1.3_6dawyzhwcarxg3t6vud2cn7hqe:
-    resolution: {integrity: sha1-ZLtDkrBkJhUX+Mi7zPOUNNRZanM=, tarball: '@wangeditor/video-module/download/@wangeditor/video-module-1.1.3.tgz'}
-    peerDependencies:
-      '@uppy/core': ^2.1.4
-      '@uppy/xhr-upload': ^2.0.7
-      '@wangeditor/core': 1.x
-      dom7: ^3.0.0
-      nanoid: ^3.2.0
-      slate: ^0.72.0
-      snabbdom: ^3.1.0
-    dependencies:
-      '@uppy/core': 2.3.4
-      '@uppy/xhr-upload': 2.1.3_@uppy+core@2.3.4
-      '@wangeditor/core': 1.1.14_qokc4m5r26t2nkvzejrgzroa7e
-      dom7: 3.0.0
-      nanoid: 3.3.4
-      slate: 0.72.8
-      snabbdom: 3.5.1
-    dev: false
 
   /abbrev/1.1.1:
     resolution: {integrity: sha1-+PLIh60Qv2f2NPAFtph/7TF5qsg=, tarball: abbrev/download/abbrev-1.1.1.tgz}
@@ -3640,6 +3416,63 @@ packages:
       react: 18.2.0
       react-dom: 18.2.0_react@18.2.0
       scroll-into-view-if-needed: 2.2.29
+    dev: false
+
+  /antd/4.23.3_biqbaboplfbrettd7655fr4n2y:
+    resolution: {integrity: sha1-Jd1OICDZvy3i8XNO60iztRrytLM=, tarball: antd/download/antd-4.23.3.tgz}
+    peerDependencies:
+      react: '>=16.9.0'
+      react-dom: '>=16.9.0'
+    dependencies:
+      '@ant-design/colors': 6.0.0
+      '@ant-design/icons': 4.7.0_biqbaboplfbrettd7655fr4n2y
+      '@ant-design/react-slick': 0.29.2_react@18.2.0
+      '@babel/runtime': 7.19.0
+      '@ctrl/tinycolor': 3.4.1
+      '@testing-library/user-event': 14.4.3
+      classnames: 2.3.2
+      copy-to-clipboard: 3.3.2
+      lodash: 4.17.21
+      memoize-one: 6.0.0
+      moment: 2.29.4
+      rc-cascader: 3.7.0_biqbaboplfbrettd7655fr4n2y
+      rc-checkbox: 2.3.2_biqbaboplfbrettd7655fr4n2y
+      rc-collapse: 3.3.1_biqbaboplfbrettd7655fr4n2y
+      rc-dialog: 8.9.0_biqbaboplfbrettd7655fr4n2y
+      rc-drawer: 5.1.0_biqbaboplfbrettd7655fr4n2y
+      rc-dropdown: 4.0.1_biqbaboplfbrettd7655fr4n2y
+      rc-field-form: 1.27.1_biqbaboplfbrettd7655fr4n2y
+      rc-image: 5.7.1_biqbaboplfbrettd7655fr4n2y
+      rc-input: 0.1.2_biqbaboplfbrettd7655fr4n2y
+      rc-input-number: 7.3.9_biqbaboplfbrettd7655fr4n2y
+      rc-mentions: 1.9.2_biqbaboplfbrettd7655fr4n2y
+      rc-menu: 9.6.4_biqbaboplfbrettd7655fr4n2y
+      rc-motion: 2.6.2_biqbaboplfbrettd7655fr4n2y
+      rc-notification: 4.6.0_biqbaboplfbrettd7655fr4n2y
+      rc-pagination: 3.1.17_biqbaboplfbrettd7655fr4n2y
+      rc-picker: 2.6.10_biqbaboplfbrettd7655fr4n2y
+      rc-progress: 3.3.3_biqbaboplfbrettd7655fr4n2y
+      rc-rate: 2.9.2_biqbaboplfbrettd7655fr4n2y
+      rc-resize-observer: 1.2.0_biqbaboplfbrettd7655fr4n2y
+      rc-segmented: 2.1.0_biqbaboplfbrettd7655fr4n2y
+      rc-select: 14.1.13_biqbaboplfbrettd7655fr4n2y
+      rc-slider: 10.0.1_biqbaboplfbrettd7655fr4n2y
+      rc-steps: 4.1.4_biqbaboplfbrettd7655fr4n2y
+      rc-switch: 3.2.2_biqbaboplfbrettd7655fr4n2y
+      rc-table: 7.26.0_biqbaboplfbrettd7655fr4n2y
+      rc-tabs: 12.1.0-alpha.1_biqbaboplfbrettd7655fr4n2y
+      rc-textarea: 0.3.7_biqbaboplfbrettd7655fr4n2y
+      rc-tooltip: 5.2.2_biqbaboplfbrettd7655fr4n2y
+      rc-tree: 5.7.0_biqbaboplfbrettd7655fr4n2y
+      rc-tree-select: 5.5.0_biqbaboplfbrettd7655fr4n2y
+      rc-trigger: 5.3.1_biqbaboplfbrettd7655fr4n2y
+      rc-upload: 4.3.4_biqbaboplfbrettd7655fr4n2y
+      rc-util: 5.24.4_biqbaboplfbrettd7655fr4n2y
+      react: 18.2.0
+      react-dom: 18.2.0_react@18.2.0
+      scroll-into-view-if-needed: 2.2.29
+    transitivePeerDependencies:
+      - '@testing-library/dom'
     dev: false
 
   /anymatch/3.1.2:
@@ -4234,13 +4067,6 @@ packages:
   /csstype/3.1.1:
     resolution: {integrity: sha1-hBtTLEXHWO5UahHVvXt7RzyMMLk=, tarball: csstype/download/csstype-3.1.1.tgz}
 
-  /d/1.0.1:
-    resolution: {integrity: sha1-hpgJU3LVjb7jRv/Qxwk/mfj561o=, tarball: d/download/d-1.0.1.tgz}
-    dependencies:
-      es5-ext: 0.10.62
-      type: 1.2.0
-    dev: false
-
   /date-fns/2.29.3:
     resolution: {integrity: sha1-J0AtL8Z+tEK1EbcLvfmOZBHNaKg=, tarball: date-fns/download/date-fns-2.29.3.tgz}
     engines: {node: '>=0.11'}
@@ -4364,12 +4190,6 @@ packages:
     resolution: {integrity: sha1-o20CUx2uDu+iq7DE22WVJQUm8QM=, tarball: dom-align/download/dom-align-1.12.3.tgz}
     dev: false
 
-  /dom7/3.0.0:
-    resolution: {integrity: sha1-uGHOXWemvs16qjrQKUL/FLEkAzE=, tarball: dom7/download/dom7-3.0.0.tgz}
-    dependencies:
-      ssr-window: 3.0.0
-    dev: false
-
   /dot-case/3.0.4:
     resolution: {integrity: sha1-mytnDQCkMWZ6inW6Kc0bmICc51E=, tarball: dot-case/download/dot-case-3.0.4.tgz}
     dependencies:
@@ -4472,31 +4292,6 @@ packages:
       is-date-object: 1.0.5
       is-symbol: 1.0.4
     dev: true
-
-  /es5-ext/0.10.62:
-    resolution: {integrity: sha1-XmrcGabaUkvz0eArvIlg5etJqaU=, tarball: es5-ext/download/es5-ext-0.10.62.tgz}
-    engines: {node: '>=0.10'}
-    requiresBuild: true
-    dependencies:
-      es6-iterator: 2.0.3
-      es6-symbol: 3.1.3
-      next-tick: 1.1.0
-    dev: false
-
-  /es6-iterator/2.0.3:
-    resolution: {integrity: sha1-p96IkUGgWpSwhUQDstCg+/qY87c=, tarball: es6-iterator/download/es6-iterator-2.0.3.tgz}
-    dependencies:
-      d: 1.0.1
-      es5-ext: 0.10.62
-      es6-symbol: 3.1.3
-    dev: false
-
-  /es6-symbol/3.1.3:
-    resolution: {integrity: sha1-utXTwbzawoJp9MszHkMceKxwXRg=, tarball: es6-symbol/download/es6-symbol-3.1.3.tgz}
-    dependencies:
-      d: 1.0.1
-      ext: 1.7.0
-    dev: false
 
   /esbuild-android-64/0.15.9:
     resolution: {integrity: sha1-Sn6zIMqNOjBfFHkgYf2WFMzrt8A=, tarball: esbuild-android-64/download/esbuild-android-64-0.15.9.tgz}
@@ -4881,19 +4676,6 @@ packages:
     engines: {node: '>=0.10.0'}
     dev: true
 
-  /event-emitter/0.3.5:
-    resolution: {integrity: sha1-34xp7vFkeSPHFXuc6DhAYQsCzDk=, tarball: event-emitter/download/event-emitter-0.3.5.tgz}
-    dependencies:
-      d: 1.0.1
-      es5-ext: 0.10.62
-    dev: false
-
-  /ext/1.7.0:
-    resolution: {integrity: sha1-DqQ4PAED1g5wvpnpp/EQJ6M8T18=, tarball: ext/download/ext-1.7.0.tgz}
-    dependencies:
-      type: 2.7.2
-    dev: false
-
   /fast-deep-equal/3.1.3:
     resolution: {integrity: sha1-On1WtVnWy8PrUSMlJE5hmmXGxSU=, tarball: fast-deep-equal/download/fast-deep-equal-3.1.3.tgz}
     dev: true
@@ -5178,16 +4960,6 @@ packages:
     dependencies:
       react-is: 16.13.1
 
-  /html-void-elements/2.0.1:
-    resolution: {integrity: sha1-KUWbiwXCALbF7ph0PEG5edV3VJ8=, tarball: html-void-elements/download/html-void-elements-2.0.1.tgz}
-    dev: false
-
-  /i18next/20.6.1:
-    resolution: {integrity: sha1-U15fbluutoXH0l33DbY788wKo0U=, tarball: i18next/download/i18next-20.6.1.tgz}
-    dependencies:
-      '@babel/runtime': 7.19.0
-    dev: false
-
   /iconv-lite/0.6.3:
     resolution: {integrity: sha1-pS+AvzjaGVLrXGgXkHGYcaGnJQE=, tarball: iconv-lite/download/iconv-lite-0.6.3.tgz}
     engines: {node: '>=0.10.0'}
@@ -5325,10 +5097,6 @@ packages:
       is-extglob: 2.1.1
     dev: true
 
-  /is-hotkey/0.2.0:
-    resolution: {integrity: sha1-GDWmgXGpHlyUYIadljNpR8g0DO8=, tarball: is-hotkey/download/is-hotkey-0.2.0.tgz}
-    dev: false
-
   /is-module/1.0.0:
     resolution: {integrity: sha1-Mlj7afeMFNW4FdZkM2tM/7ZEFZE=, tarball: is-module/download/is-module-1.0.0.tgz}
     dev: true
@@ -5349,11 +5117,6 @@ packages:
     resolution: {integrity: sha1-dTU0W4lnNNX4DE0GxQlVUnoU8Ss=, tarball: is-number/download/is-number-7.0.0.tgz}
     engines: {node: '>=0.12.0'}
     dev: true
-
-  /is-plain-object/5.0.0:
-    resolution: {integrity: sha1-RCf1CrNCnpAl6n1S6QQ6nvQVk0Q=, tarball: is-plain-object/download/is-plain-object-5.0.0.tgz}
-    engines: {node: '>=0.10.0'}
-    dev: false
 
   /is-regex/1.1.4:
     resolution: {integrity: sha1-7vVmPNWfpMCuM5UFMj32hUuxWVg=, tarball: is-regex/download/is-regex-1.1.4.tgz}
@@ -5382,10 +5145,6 @@ packages:
     dependencies:
       has-symbols: 1.0.3
     dev: true
-
-  /is-url/1.2.4:
-    resolution: {integrity: sha1-BKTfRtKMTP89c9Af8Gq+sxihqlI=, tarball: is-url/download/is-url-1.2.4.tgz}
-    dev: false
 
   /is-weakref/1.0.2:
     resolution: {integrity: sha1-lSnzg6kzggXol2XgOS78LxAPBvI=, tarball: is-weakref/download/is-weakref-1.0.2.tgz}
@@ -5546,38 +5305,15 @@ packages:
     resolution: {integrity: sha1-Q+YmxG5lkbd1C+srUBFzkMYJ4+4=, tarball: lodash-es/download/lodash-es-4.17.21.tgz}
     dev: false
 
-  /lodash.camelcase/4.3.0:
-    resolution: {integrity: sha1-soqmKIorn8ZRA1x3EfZathkDMaY=, tarball: lodash.camelcase/download/lodash.camelcase-4.3.0.tgz}
-    dev: false
-
-  /lodash.clonedeep/4.5.0:
-    resolution: {integrity: sha1-4j8/nE+Pvd6HJSnBBxhXoIblzO8=, tarball: lodash.clonedeep/download/lodash.clonedeep-4.5.0.tgz}
-    dev: false
-
   /lodash.debounce/4.0.8:
     resolution: {integrity: sha1-gteb/zCmfEAF/9XiUVMArZyk168=, tarball: lodash.debounce/download/lodash.debounce-4.0.8.tgz}
-
-  /lodash.foreach/4.5.0:
-    resolution: {integrity: sha1-Gmo16s5AEoDH8G3d7DUWWrJ+PlM=, tarball: lodash.foreach/download/lodash.foreach-4.5.0.tgz}
-    dev: false
-
-  /lodash.isequal/4.5.0:
-    resolution: {integrity: sha1-QVxEePK8wwEgwizhDtMib30+GOA=, tarball: lodash.isequal/download/lodash.isequal-4.5.0.tgz}
-    dev: false
+    dev: true
 
   /lodash.merge/4.6.2:
     resolution: {integrity: sha1-VYqlO0O2YeGSWgr9+japoQhf5Xo=, tarball: lodash.merge/download/lodash.merge-4.6.2.tgz}
 
   /lodash.omit/4.5.0:
     resolution: {integrity: sha1-brGa5aHuHdnfC5aeZs4Lf6MLXmA=, tarball: lodash.omit/download/lodash.omit-4.5.0.tgz}
-    dev: false
-
-  /lodash.throttle/4.1.1:
-    resolution: {integrity: sha1-wj6RtxAkKscMN/HhzaknTMOb8vQ=, tarball: lodash.throttle/download/lodash.throttle-4.1.1.tgz}
-    dev: false
-
-  /lodash.toarray/4.4.0:
-    resolution: {integrity: sha1-JMS/zWsvuji/0FlNsRedjptlZWE=, tarball: lodash.toarray/download/lodash.toarray-4.4.0.tgz}
     dev: false
 
   /lodash.tonumber/4.0.3:
@@ -5660,12 +5396,6 @@ packages:
     engines: {node: '>= 0.6'}
     dev: false
 
-  /mime-match/1.0.2:
-    resolution: {integrity: sha1-P4fDHprxpf1IX7nbE0Qosju7e6g=, tarball: mime-match/download/mime-match-1.0.2.tgz}
-    dependencies:
-      wildcard: 1.1.2
-    dev: false
-
   /mime-types/2.1.35:
     resolution: {integrity: sha1-OBqHG2KnNEUGYK497uRIE/cNlZo=, tarball: mime-types/download/mime-types-2.1.35.tgz}
     engines: {node: '>= 0.6'}
@@ -5729,14 +5459,11 @@ packages:
     dev: true
     optional: true
 
-  /namespace-emitter/2.0.1:
-    resolution: {integrity: sha1-l41RNhxhMTtOa4z284U9CN+isXw=, tarball: namespace-emitter/download/namespace-emitter-2.0.1.tgz}
-    dev: false
-
   /nanoid/3.3.4:
     resolution: {integrity: sha1-cwtn480J4t6s8DwCfIHJ2dvF6Ks=, tarball: nanoid/download/nanoid-3.3.4.tgz}
     engines: {node: ^10 || ^12 || ^13.7 || ^14 || >=15.0.1}
     hasBin: true
+    dev: true
 
   /natural-compare/1.4.0:
     resolution: {integrity: sha1-Sr6/7tdUHywnrPspvbvRXI1bpPc=, tarball: natural-compare/download/natural-compare-1.4.0.tgz}
@@ -5755,10 +5482,6 @@ packages:
       - supports-color
     dev: true
     optional: true
-
-  /next-tick/1.1.0:
-    resolution: {integrity: sha1-GDbuMK1W1n7ygbIr0Zn3CUSbNes=, tarball: next-tick/download/next-tick-1.1.0.tgz}
-    dev: false
 
   /no-case/3.0.4:
     resolution: {integrity: sha1-02H9XJgA9VhVGoNp/A3NRmK2Ek0=, tarball: no-case/download/no-case-3.0.4.tgz}
@@ -6072,19 +5795,10 @@ packages:
       source-map-js: 1.0.2
     dev: true
 
-  /preact/10.11.0:
-    resolution: {integrity: sha1-Jq9FoGE/Thehl8w516HqI+CbJTI=, tarball: preact/download/preact-10.11.0.tgz}
-    dev: false
-
   /prelude-ls/1.2.1:
     resolution: {integrity: sha1-3rxkidem5rDnYRiIzsiAM30xY5Y=, tarball: prelude-ls/download/prelude-ls-1.2.1.tgz}
     engines: {node: '>= 0.8.0'}
     dev: true
-
-  /prismjs/1.29.0:
-    resolution: {integrity: sha1-8RNVWo+ptXw15je7onUJ3PgC3RI=, tarball: prismjs/download/prismjs-1.29.0.tgz}
-    engines: {node: '>=6'}
-    dev: false
 
   /process-nextick-args/2.0.1:
     resolution: {integrity: sha1-eCDZsWEgzFXKmud5JoCufbptf+I=, tarball: process-nextick-args/download/process-nextick-args-2.0.1.tgz}
@@ -6171,6 +5885,22 @@ packages:
       classnames: 2.3.2
       rc-select: 14.1.13_biqbaboplfbrettd7655fr4n2y
       rc-tree: 5.6.9_biqbaboplfbrettd7655fr4n2y
+      rc-util: 5.24.4_biqbaboplfbrettd7655fr4n2y
+      react: 18.2.0
+      react-dom: 18.2.0_react@18.2.0
+    dev: false
+
+  /rc-cascader/3.7.0_biqbaboplfbrettd7655fr4n2y:
+    resolution: {integrity: sha1-mBNN9XjOHMoivo+0MZsE3089yjY=, tarball: rc-cascader/download/rc-cascader-3.7.0.tgz}
+    peerDependencies:
+      react: '>=16.9.0'
+      react-dom: '>=16.9.0'
+    dependencies:
+      '@babel/runtime': 7.19.0
+      array-tree-filter: 2.1.0
+      classnames: 2.3.2
+      rc-select: 14.1.13_biqbaboplfbrettd7655fr4n2y
+      rc-tree: 5.7.0_biqbaboplfbrettd7655fr4n2y
       rc-util: 5.24.4_biqbaboplfbrettd7655fr4n2y
       react: 18.2.0
       react-dom: 18.2.0_react@18.2.0
@@ -6302,6 +6032,19 @@ packages:
 
   /rc-input/0.0.1-alpha.7_biqbaboplfbrettd7655fr4n2y:
     resolution: {integrity: sha1-U+PxOHEnXCHZK1H4C2mPOJrUXdM=, tarball: rc-input/download/rc-input-0.0.1-alpha.7.tgz}
+    peerDependencies:
+      react: '>=16.0.0'
+      react-dom: '>=16.0.0'
+    dependencies:
+      '@babel/runtime': 7.19.0
+      classnames: 2.3.2
+      rc-util: 5.24.4_biqbaboplfbrettd7655fr4n2y
+      react: 18.2.0
+      react-dom: 18.2.0_react@18.2.0
+    dev: false
+
+  /rc-input/0.1.2_biqbaboplfbrettd7655fr4n2y:
+    resolution: {integrity: sha1-fWoIWKXx/Yn3gCDPbxPWcneEgbE=, tarball: rc-input/download/rc-input-0.1.2.tgz}
     peerDependencies:
       react: '>=16.0.0'
       react-dom: '>=16.0.0'
@@ -6550,6 +6293,22 @@ packages:
       shallowequal: 1.1.0
     dev: false
 
+  /rc-table/7.26.0_biqbaboplfbrettd7655fr4n2y:
+    resolution: {integrity: sha1-nVF+f6US51cf3MRT6xvxnt+sb7w=, tarball: rc-table/download/rc-table-7.26.0.tgz}
+    engines: {node: '>=8.x'}
+    peerDependencies:
+      react: '>=16.9.0'
+      react-dom: '>=16.9.0'
+    dependencies:
+      '@babel/runtime': 7.19.0
+      classnames: 2.3.2
+      rc-resize-observer: 1.2.0_biqbaboplfbrettd7655fr4n2y
+      rc-util: 5.24.4_biqbaboplfbrettd7655fr4n2y
+      react: 18.2.0
+      react-dom: 18.2.0_react@18.2.0
+      shallowequal: 1.1.0
+    dev: false
+
   /rc-tabs/11.16.1_biqbaboplfbrettd7655fr4n2y:
     resolution: {integrity: sha1-fFe2oJLZ0OLfVEE7AxnxlcJyFKk=, tarball: rc-tabs/download/rc-tabs-11.16.1.tgz}
     engines: {node: '>=8.x'}
@@ -6561,6 +6320,24 @@ packages:
       classnames: 2.3.2
       rc-dropdown: 4.0.1_biqbaboplfbrettd7655fr4n2y
       rc-menu: 9.6.4_biqbaboplfbrettd7655fr4n2y
+      rc-resize-observer: 1.2.0_biqbaboplfbrettd7655fr4n2y
+      rc-util: 5.24.4_biqbaboplfbrettd7655fr4n2y
+      react: 18.2.0
+      react-dom: 18.2.0_react@18.2.0
+    dev: false
+
+  /rc-tabs/12.1.0-alpha.1_biqbaboplfbrettd7655fr4n2y:
+    resolution: {integrity: sha1-APRbnf+pvGr/jOKv9KGgdkyq2lQ=, tarball: rc-tabs/download/rc-tabs-12.1.0-alpha.1.tgz}
+    engines: {node: '>=8.x'}
+    peerDependencies:
+      react: '>=16.9.0'
+      react-dom: '>=16.9.0'
+    dependencies:
+      '@babel/runtime': 7.19.0
+      classnames: 2.3.2
+      rc-dropdown: 4.0.1_biqbaboplfbrettd7655fr4n2y
+      rc-menu: 9.6.4_biqbaboplfbrettd7655fr4n2y
+      rc-motion: 2.6.2_biqbaboplfbrettd7655fr4n2y
       rc-resize-observer: 1.2.0_biqbaboplfbrettd7655fr4n2y
       rc-util: 5.24.4_biqbaboplfbrettd7655fr4n2y
       react: 18.2.0
@@ -6610,8 +6387,39 @@ packages:
       react-dom: 18.2.0_react@18.2.0
     dev: false
 
+  /rc-tree-select/5.5.0_biqbaboplfbrettd7655fr4n2y:
+    resolution: {integrity: sha1-ltk17JlKD2sP7MTBjyL0cv6FMKM=, tarball: rc-tree-select/download/rc-tree-select-5.5.0.tgz}
+    peerDependencies:
+      react: '*'
+      react-dom: '*'
+    dependencies:
+      '@babel/runtime': 7.19.0
+      classnames: 2.3.2
+      rc-select: 14.1.13_biqbaboplfbrettd7655fr4n2y
+      rc-tree: 5.7.0_biqbaboplfbrettd7655fr4n2y
+      rc-util: 5.24.4_biqbaboplfbrettd7655fr4n2y
+      react: 18.2.0
+      react-dom: 18.2.0_react@18.2.0
+    dev: false
+
   /rc-tree/5.6.9_biqbaboplfbrettd7655fr4n2y:
     resolution: {integrity: sha1-tzKQptytZeTtXY3CHLGYswMWQEs=, tarball: rc-tree/download/rc-tree-5.6.9.tgz}
+    engines: {node: '>=10.x'}
+    peerDependencies:
+      react: '*'
+      react-dom: '*'
+    dependencies:
+      '@babel/runtime': 7.19.0
+      classnames: 2.3.2
+      rc-motion: 2.6.2_biqbaboplfbrettd7655fr4n2y
+      rc-util: 5.24.4_biqbaboplfbrettd7655fr4n2y
+      rc-virtual-list: 3.4.8_biqbaboplfbrettd7655fr4n2y
+      react: 18.2.0
+      react-dom: 18.2.0_react@18.2.0
+    dev: false
+
+  /rc-tree/5.7.0_biqbaboplfbrettd7655fr4n2y:
+    resolution: {integrity: sha1-0OMW7urCukocNrKyIB2EiE8cdqE=, tarball: rc-tree/download/rc-tree-5.7.0.tgz}
     engines: {node: '>=10.x'}
     peerDependencies:
       react: '*'
@@ -7160,28 +6968,6 @@ packages:
     engines: {node: '>=8'}
     dev: true
 
-  /slate-history/0.66.0_slate@0.72.8:
-    resolution: {integrity: sha1-rGP925AwmM60yURDPj91/mOs+UA=, tarball: slate-history/download/slate-history-0.66.0.tgz}
-    peerDependencies:
-      slate: '>=0.65.3'
-    dependencies:
-      is-plain-object: 5.0.0
-      slate: 0.72.8
-    dev: false
-
-  /slate/0.72.8:
-    resolution: {integrity: sha1-WgGO3yTkVEhlUpOmi/vPVjqluoE=, tarball: slate/download/slate-0.72.8.tgz}
-    dependencies:
-      immer: 9.0.15
-      is-plain-object: 5.0.0
-      tiny-warning: 1.0.3
-    dev: false
-
-  /snabbdom/3.5.1:
-    resolution: {integrity: sha1-JfgO8VsZS66nA9nVRBiS42neGOE=, tarball: snabbdom/download/snabbdom-3.5.1.tgz}
-    engines: {node: '>=8.3.0'}
-    dev: false
-
   /source-map-js/1.0.2:
     resolution: {integrity: sha1-rbw2HZxi3zgBJefxYfccgm8eSQw=, tarball: source-map-js/download/source-map-js-1.0.2.tgz}
     engines: {node: '>=0.10.0'}
@@ -7213,10 +6999,6 @@ packages:
     engines: {node: '>=0.8'}
     dependencies:
       frac: 1.1.2
-    dev: false
-
-  /ssr-window/3.0.0:
-    resolution: {integrity: sha1-/VuCgBY4lD4MxwTEaRgBQ1r3rDc=, tarball: ssr-window/download/ssr-window-3.0.0.tgz}
     dev: false
 
   /statuses/1.5.0:
@@ -7340,10 +7122,6 @@ packages:
     resolution: {integrity: sha1-f17oI66AUgfACvLfSoTsP8+lcLQ=, tarball: text-table/download/text-table-0.2.0.tgz}
     dev: true
 
-  /tiny-warning/1.0.3:
-    resolution: {integrity: sha1-lKMNtFPfTGQ9D9VmBg1gqHXYR1Q=, tarball: tiny-warning/download/tiny-warning-1.0.3.tgz}
-    dev: false
-
   /tinycolor2/1.4.2:
     resolution: {integrity: sha1-P2pNEHGtB2dtf6Ry4frECnGdiAM=, tarball: tinycolor2/download/tinycolor2-1.4.2.tgz}
     dev: false
@@ -7401,14 +7179,6 @@ packages:
     resolution: {integrity: sha1-G/IH9LKPkVg2ZstfvTJ4hzAc1fQ=, tarball: type-fest/download/type-fest-0.20.2.tgz}
     engines: {node: '>=10'}
     dev: true
-
-  /type/1.2.0:
-    resolution: {integrity: sha1-hI3XaY2vo+VKbEeedZxLw/GIR6A=, tarball: type/download/type-1.2.0.tgz}
-    dev: false
-
-  /type/2.7.2:
-    resolution: {integrity: sha1-I3ahWjoose+g9TUNz3LSTfbvmNA=, tarball: type/download/type-2.7.2.tgz}
-    dev: false
 
   /typescript/4.8.2:
     resolution: {integrity: sha1-47M9XM+1kU5O6rZpnPIIre4/15A=, tarball: typescript/download/typescript-4.8.2.tgz}
@@ -7615,10 +7385,6 @@ packages:
     dependencies:
       isexe: 2.0.0
     dev: true
-
-  /wildcard/1.1.2:
-    resolution: {integrity: sha1-pwIEUwhNjNLv5wup02liY94XEKU=, tarball: wildcard/download/wildcard-1.1.2.tgz}
-    dev: false
 
   /wmf/1.0.2:
     resolution: {integrity: sha1-fRnWIQcaCMK9xrfmiKnENSmMwto=, tarball: wmf/download/wmf-1.0.2.tgz}

@@ -60,22 +60,22 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
           find: '~antd',
           replacement: path.resolve(path.resolve(__dirname), 'node_modules/antd'),
         },
-        {
-          find: /^@babel\/runtime-corejs3\/core-js-stable$/,
-          replacement: path.resolve(path.resolve(__dirname), 'node_modules/core-js-pure/es'),
-        },
-        {
-          find: /^@babel\/runtime-corejs3\/core-js-stable\/json\/stringify$/,
-          replacement: path.resolve(
-            path.resolve(__dirname),
-            'node_modules/core-js-pure/es/json/stringify'
-          ),
-        },
+        // {
+        //   find: /^@babel\/runtime-corejs3\/core-js-stable$/,
+        //   replacement: path.resolve(path.resolve(__dirname), 'node_modules/core-js-pure/es'),
+        // },
+        // {
+        //   find: /^@babel\/runtime-corejs3\/core-js-stable\/json\/stringify$/,
+        //   replacement: path.resolve(
+        //     path.resolve(__dirname),
+        //     'node_modules/core-js-pure/es/json/stringify'
+        //   ),
+        // },
         {
           find: '@antv/x6',
           replacement: '@antv/x6/lib',
         },
-       {
+        {
           find: '@antv/x6-vue-shape',
           replacement: '@antv/x6-vue-shape/lib',
         },
@@ -86,9 +86,9 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
       // basicSsl(),
       react({
         babel: {
-          parserOpts: {
-            plugins: ['decorators-legacy', 'classProperties'],
-          },
+          // parserOpts: {
+          //   plugins: ['decorators-legacy', 'classProperties'],
+          // },
           plugins: [
             [
               '@babel/plugin-proposal-decorators',
@@ -122,7 +122,7 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
         libList: [
           {
             libName: 'antd',
-            style: (name) => `antd/es/${name}/style/index`,
+            style: (name) => `antd/es/${name}/style`,
           },
         ],
       }),
@@ -151,7 +151,7 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
             if (id.includes('node_modules/antd') && id.includes('style')) {
               return 'antd'
             }
-            if (id.includes('node_modules/lodash') && id.includes('style')) {
+            if (id.includes('node_modules/lodash')) {
               return 'lodash'
             }
           },
