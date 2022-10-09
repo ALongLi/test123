@@ -117,28 +117,6 @@ export default function Index() {
     setDefaultOpenKeys(pathArr)
     setDefaultSelectedKeys(uselocation.pathname)
   }, [location.href])
-  const onClick = ({ key }) => {
-    switch (key) {
-      case 'logout':
-        // TODO: 退出登录
-        handleLogout()
-        break
-      default:
-        break
-    }
-  }
-  const handleLogout = (token) => {
-    Modal.confirm({
-      title: '注销',
-      content: '确定要退出系统吗?',
-      okText: '确定',
-      cancelText: '取消',
-      onOk: () => {
-        // logout(token);
-        navigate('login')
-      },
-    })
-  }
 
   // 菜单渲染
   const getMenuNodes = (menuList) => {
@@ -170,24 +148,11 @@ export default function Index() {
       return pre
     }, [])
   }
-  const menu = (
-    <Menu onClick={onClick}>
-      {/* <Menu.Item key="0">
-        <a href="https://www.antgroup.com">1st menu item</a>
-      </Menu.Item>
-      <Menu.Item key="1">
-        <a href="https://www.aliyun.com">2nd menu item</a>
-      </Menu.Item> */}
-      <Menu.Divider />
-      <Menu.Item key="logout">
-        <span className="nametest">退出登录</span>
-      </Menu.Item>
-    </Menu>
-  )
+
   const authDomainsChange = async ({ key }) => {
     // const authDomainKey = getAuthDomainKey()
     const authDomain = key.split('-')
-    const { dispatch, env } = this.props
+    const { env } = this.props
     const domainObj = { code: authDomain[0], title: authDomain[1] }
     Modal.confirm({
       title: '确认切换风险域吗？',
@@ -330,7 +295,7 @@ export default function Index() {
                 selectedKeys={defaultSelectedKeys}
                 defaultOpenKeys={defaultOpenKeys}
                 // openKeys={defaultOpenKeys}
-                onClick={({ item, key, keyPath }) => {
+                onClick={({ key }) => {
                   if (key === match.pattern.path) return
                   navigate(key)
                 }}>

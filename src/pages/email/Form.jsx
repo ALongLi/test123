@@ -1,7 +1,7 @@
-import React, { useRef, useState, useEffect } from 'react'
-import { Button, message, Col, Row, Form } from 'antd'
-import { ModalForm, ProFormText, ProFormSelect, ProFormTextArea } from '@ant-design/pro-form'
 import { save } from '@/services/email'
+import { ModalForm, ProFormText } from '@ant-design/pro-form'
+import { Col, Form, message, Row } from 'antd'
+import React, { useEffect, useRef, useState } from 'react'
 // import ProCard from '@ant-design/pro-card'
 
 export default (props) => {

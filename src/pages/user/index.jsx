@@ -153,7 +153,7 @@ function TableList({ goto }) {
         form={{
           ignoreRules: false,
         }}
-        request={async (params, sorter) => {
+        request={async (params) => {
           const relParams = {
             ...params,
             pageNo: params.current,

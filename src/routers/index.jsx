@@ -1,26 +1,25 @@
 // routers/index.js
+import Loading from '@/components/Loading'
 import LayoutPage from '@/layout'
 import {
+  AimOutlined,
   BranchesOutlined,
+  DotChartOutlined,
   FunctionOutlined,
   MacCommandOutlined,
+  MailOutlined,
   MenuOutlined,
   SendOutlined,
   TabletOutlined,
   ToolOutlined,
+  UsergroupAddOutlined,
   UserOutlined,
   WarningOutlined,
-  DotChartOutlined,
-  AimOutlined,
-  UsergroupAddOutlined,
-  MailOutlined,
 } from '@ant-design/icons'
+import { Spin } from 'antd'
 import React, { lazy, Suspense } from 'react'
 import { useRoutes } from 'react-router-dom'
-import Loading from '@/components/Loading'
-import { Spin } from 'antd'
 // import { filterRoutes } from '@/utils'
-import { memo } from 'react'
 const Index = lazy(() => import('@/pages/index'))
 const NoMatch = lazy(() => import('@/pages/noMatch'))
 const Forbidden = lazy(() => import('@/pages/forbidden'))
@@ -79,8 +78,6 @@ const DecisionCode = lazy(() => import('@/pages/strategy-manage/decision-code'))
 const RuleClassify = lazy(() => import('@/pages/strategy-manage/rule-classify'))
 //规则分类管理
 const Action = lazy(() => import('@/pages/strategy-manage/action'))
-
-
 
 // 函数
 const Func = lazy(() => import('@/pages/func'))
@@ -298,7 +295,7 @@ const routeList = [
 
       {
         icon: <BranchesOutlined />,
-      //  path: 'strategy',
+        //  path: 'strategy',
         title: '策略平台',
         role: [
           'nse_fast_rule:view',
@@ -321,26 +318,26 @@ const routeList = [
                 path: 'strategy-manage/rule-speed',
                 title: '快速规则',
                 role: ['nse_fast_rule:view'],
-                element:lazyLoad(<RuleSpeed/>)
+                element: lazyLoad(<RuleSpeed />),
               },
               {
                 path: 'strategy-manage/rule-speed/detailsView',
                 title: '快速规则查看',
                 role: ['nse_fast_rule:view'],
-                hidden:true,
-                element:lazyLoad(<RuleSpeedView/>)
+                hidden: true,
+                element: lazyLoad(<RuleSpeedView />),
               },
               {
                 path: 'strategy-manage/rule-speed/details',
                 title: '快速规则详情',
                 role: ['nse_fast_rule:view'],
-                hidden:true,
-                element:lazyLoad(<RuleSpeedDetail />)
+                hidden: true,
+                element: lazyLoad(<RuleSpeedDetail />),
               },
             ],
           },
           {
-           // path: 'deep-identify',
+            // path: 'deep-identify',
             title: '深度识别',
             role: [
               'nse_deep_rule:view',
@@ -362,14 +359,14 @@ const routeList = [
                 key: 'flow/selectorView',
                 path: 'flow/selector/detailsView',
                 title: '选择器查看',
-                hidden:true,
+                hidden: true,
                 element: lazyLoad(<SelectorView />),
               },
               {
                 key: 'flow/selectorView',
                 path: 'flow/selector/details',
                 title: '选择器详情',
-                hidden:true,
+                hidden: true,
                 element: lazyLoad(<SelectorDetail />),
               },
               {
@@ -382,14 +379,14 @@ const routeList = [
                 path: 'flow/deciFlow/detailsView',
                 title: '主决策流查看',
                 role: ['nse_master_flow:view'],
-                hidden:true,
+                hidden: true,
                 element: lazyLoad(<DeciFlowView />),
               },
               {
                 path: 'flow/deciFlow/details',
                 title: '主决策详情',
                 role: ['nse_master_flow:view'],
-                hidden:true,
+                hidden: true,
                 element: lazyLoad(<DeciFlowDetail />),
               },
               {
@@ -402,34 +399,34 @@ const routeList = [
                 path: 'flow/recognition/detailsView',
                 title: '识别子流查看',
                 role: ['nse_identification_tree:view'],
-                hidden:true,
+                hidden: true,
                 element: lazyLoad(<RecognitionView />),
               },
               {
                 path: 'flow/recognition/details',
                 title: '识别子流详情',
                 role: ['nse_identification_tree:view'],
-                hidden:true,
-                element: lazyLoad(<RecognitionDetail/>),
+                hidden: true,
+                element: lazyLoad(<RecognitionDetail />),
               },
               {
                 path: 'strategy-manage/rule-depths',
                 title: '深度规则集',
                 role: ['nse_deep_rule_set:view'],
-                element: lazyLoad(<Ruledepths/>),
+                element: lazyLoad(<Ruledepths />),
               },
               {
                 path: 'strategy-manage/rule-depths/detailsView',
                 title: '深度规则集查看',
                 role: ['nse_deep_rule_set:view'],
-                hidden:true,
+                hidden: true,
                 element: lazyLoad(<RuledepthsView />),
               },
               {
                 path: 'strategy-manage/rule-depths/details',
                 title: '深度规则集详情',
                 role: ['nse_deep_rule_set:view'],
-                hidden:true,
+                hidden: true,
                 element: lazyLoad(<RuledepthsDetail />),
               },
               // {
@@ -442,21 +439,21 @@ const routeList = [
                 path: 'flow/deciTree',
                 title: '决策子流',
                 role: ['nse_decision_tree:view'],
-                element:lazyLoad(<DeciTree />)
+                element: lazyLoad(<DeciTree />),
               },
               {
                 path: 'flow/deciTree/detailsView',
                 title: '决策子流查看',
                 role: ['nse_decision_tree:view'],
-                hidden:true,
-                element:lazyLoad(<DeciTreeView />)
+                hidden: true,
+                element: lazyLoad(<DeciTreeView />),
               },
               {
                 path: 'flow/deciTree/details',
                 title: '决策子流详情',
                 role: ['nse_decision_tree:view'],
-                hidden:true,
-                element:lazyLoad(<DeciTreeDetail />)
+                hidden: true,
+                element: lazyLoad(<DeciTreeDetail />),
               },
             ],
           },
@@ -468,21 +465,21 @@ const routeList = [
                 path: 'strategy-manage/custom-decision',
                 title: '自定义决策结果',
                 role: ['custom_decision:view'],
-                element:lazyLoad(<CustomDecision/>)
+                element: lazyLoad(<CustomDecision />),
               },
               {
                 path: 'strategy-manage/custom-decision/detailsView',
                 title: '自定义决策结果查看',
                 role: ['custom_decision:view'],
-                hidden:true,
-                element:lazyLoad(<CustomDecisionView/>)
+                hidden: true,
+                element: lazyLoad(<CustomDecisionView />),
               },
               {
                 path: 'strategy-manage/custom-decision/details',
                 title: '自定义决策结果详情',
                 role: ['custom_decision:view'],
-                hidden:true,
-                element:lazyLoad(<CustomDecisionDetail/>)
+                hidden: true,
+                element: lazyLoad(<CustomDecisionDetail />),
               },
             ],
           },
@@ -494,19 +491,19 @@ const routeList = [
                 path: 'strategy-manage/decision-code',
                 title: '决策码管理',
                 role: ['decision_code:view'],
-                element:lazyLoad(<DecisionCode/>)
+                element: lazyLoad(<DecisionCode />),
               },
               {
                 path: 'strategy-manage/rule-classify',
                 title: '规则分类管理',
                 role: ['rule_category:view'],
-                element:lazyLoad(<RuleClassify/>)
+                element: lazyLoad(<RuleClassify />),
               },
               {
                 path: 'strategy-manage/action',
                 title: 'Action管理',
                 role: ['nse_rule_action:view'],
-                element:lazyLoad(<Action/>)
+                element: lazyLoad(<Action />),
               },
             ],
           },

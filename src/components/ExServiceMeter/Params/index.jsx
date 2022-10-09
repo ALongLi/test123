@@ -1,10 +1,10 @@
-import React from 'react'
-import { Form, Button, Typography, Divider } from 'antd'
 import { Param } from '@/components/ExServiceMeter/Param'
-import { MinusCircleOutlined, PlusOutlined, PlusCircleOutlined } from '@ant-design/icons'
-import { getDefaultLayout, getDefaultLayoutWithOutLabel, check } from './service'
-import './index.scss'
+import { PlusOutlined } from '@ant-design/icons'
+import { Button, Divider, Form, Typography } from 'antd'
+import React from 'react'
 import './index.ctc.css'
+import './index.scss'
+import { check, getDefaultLayout, getDefaultLayoutWithOutLabel } from './service'
 
 const { Title } = Typography
 

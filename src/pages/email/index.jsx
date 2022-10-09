@@ -6,15 +6,13 @@ import { del, getPageList } from '@/services/email'
 import EditorForm from './Form'
 
 import { MyHocPage } from '@/components/BasePage'
-import LinkButton from '@/components/LinkButton'
 import { PlusOutlined } from '@ant-design/icons'
 
-function TableList({ goto }) {
+function TableList() {
   const actionRef = useRef()
   const formRef = useRef()
   const [editModalVisit, setEditModalVisit] = useState(false)
-  const [tableRowData, setTableRowData] = useState({})
-  const [editRowData, setEditRowData] = useState({})
+  const [editRowData] = useState({})
   const initColumns = [
     {
       title: '邮件组名称',
@@ -68,7 +66,7 @@ function TableList({ goto }) {
         form={{
           ignoreRules: false,
         }}
-        request={async (params, sorter) => {
+        request={async (params) => {
           const relParams = {
             ...params,
             pageNo: params.current,

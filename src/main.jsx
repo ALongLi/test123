@@ -1,6 +1,6 @@
 // React 18
 // import ReactDOM from 'react-dom'
-import ReactDOM, { createRoot } from 'react-dom/client'
+import ReactDOM from 'react-dom/client'
 
 // import { persistStore } from 'redux-persist'
 // import { PersistGate } from 'redux-persist/integration/react'

@@ -1,4 +1,4 @@
-import { SelectView } from '@/components/index'
+// import { SelectView } from '@/components/index'
 import { getBloodLine } from '@/services/blood-line'
 import { getEnumMap } from '@/utils'
 import { getDetailLink } from '@/utils/common'
@@ -9,7 +9,7 @@ import { useCallback, useEffect, useState } from 'react'
 import './index.scss'
 
 export default function Index(props) {
-  const { goto, query = {}, nodeTypeSelect = [] } = props
+  const { query = {}, nodeTypeSelect = [] } = props
   const [inVos, setInVos] = useState([])
   const [outVos, setOutVos] = useState([])
   let typeEnum = getEnumMap(nodeTypeSelect, 'desc')

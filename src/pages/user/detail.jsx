@@ -31,7 +31,7 @@ function Detail({ goto, query }) {
   const formRef = useRef()
 
   const { type } = query
-  const [details, setDetails] = useState(() => location?.state || {})
+  const [details] = useState(() => location?.state || {})
   console.log('details', details)
   const [checkboxMap, setCheckboxMap] = useState({ riskDomain: {}, userGroup: {} })
 
