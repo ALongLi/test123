@@ -1,0 +1,400 @@
+import React, { useState, useRef, useEffect, useCallback } from 'react'
+import ProTable from '@ant-design/pro-table'
+import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
+import { Button, message, Modal, Tooltip, Tag } from 'antd'
+import { batchAddRelease } from '@/services/feature-manage'
+import { getEnableFlowList, identiList, identiBatchDelete, identiEnable } from '@/services/flow'
+import CommonStatus from '@/components/CommonStatus'
+import CommonShoping from '@/components/CommonShoping'
+import { connect } from 'react-redux'
+import Apply from '../../FeatureManage/Feature/Modal/Apply'
+import { isCanOption } from '@/utils/member'
+import AuthWrapper from '@/components/AuthWrapper'
+import LinkButton from '@/components/LinkButton'
+import { runtimeStatus } from '@/utils/enum'
+function Index(props) {
+  const { goto, roles } = props
+  const actionRef = useRef()
+  const formRef = useRef()
+  const [list, setList] = useState([])
+  const [masterFlow, setMasterFlow] = useState({})
+  const [selectedRowKeys, setSelectedRowKeys] = useState([])
+
+  // 批量上下线
+  const [batchVisible, setBatchVisible] = useState(false)
+  const [batchType, setBatchType] = useState('')
+
+  const initColumns = [
+    {
+      title: '识别子流名称',
+      dataIndex: 'treeNo',
+      width: 200,
+      render: (_, record) => {
+        return (
+          <Tooltip title={record.treeNo}>
+            {record.temporaryTag && <Tag color="purple">暂存</Tag>}
+            <span>
+              {record.treeNo.length > 20 ? `${record.treeNo.substr(0, 20)}...` : record.treeNo}
+            </span>
+          </Tooltip>
+        )
+      },
+    },
+    {
+      title: '描述',
+      dataIndex: 'treeDesc',
+    },
+    {
+      title: '运行状态',
+      dataIndex: 'runtimeStatus',
+      hideInTable: true,
+      valueEnum: runtimeStatus
+    },
+    {
+      title: '决策流',
+      dataIndex: 'masterDecisionFlowNo',
+      valueType: 'select',
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+      },
+      valueEnum: masterFlow,
+    },
+    {
+      title: '状态',
+      hideInSearch: true,
+      render: (_, record) => {
+        return <CommonStatus record={record} />
+      },
+    },
+    {
+      title: '创建人',
+      dataIndex: 'createUserName',
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'createAtFrom',
+      valueType: 'date',
+      hideInTable: true,
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'createAt',
+      hideInSearch: true,
+    },
+    {
+      title: '更新人',
+      dataIndex: 'updateUserName',
+    },
+    {
+      title: '更新时间',
+      dataIndex: 'updateAtFrom',
+      valueType: 'date',
+      hideInTable: true,
+    },
+    {
+      title: '更新时间',
+      dataIndex: 'updateAt',
+      hideInSearch: true,
+    },
+    {
+      title: '操作',
+      key: 'option',
+      width: 150,
+      valueType: 'option',
+      fixed: 'right',
+      align: 'left',
+      render: (_, record) => {
+        return [
+          <>
+            <AuthWrapper auth={['nse_identification_tree:view']}>
+              <LinkButton
+                key="edit"
+                goto={goto}
+                href={`/flow/recognition/detailsView?ruleNo=${record.treeNo}`}
+              >
+                查看
+              </LinkButton>
+            </AuthWrapper>
+            <AuthWrapper auth={['nse_identification_tree:edit']}>
+              <LinkButton
+                key="copy"
+                goto={goto}
+                href={`/flow/recognition/details?type=copy&ruleNo=${record.treeNo}`}
+               >
+                复制
+              </LinkButton>
+            </AuthWrapper>
+            <AuthWrapper auth={['nse_identification_tree:edit']}>
+              <CommonShoping
+                record={record}
+                key="shopping"
+                ruleCartType={'IDENTIFICATION_TREE'}
+                reload={reload}
+                ruleNo={record?.treeNo}
+              />
+            </AuthWrapper>
+          </>,
+        ]
+      },
+    },
+  ]
+  /**
+   * 编辑
+   * @param {object} record
+   */
+  const onEdit = async (record) => {
+    console.log(record)
+    goto(`feature-manage/data-view/detail?type=edit`)
+  }
+
+  /**
+   * 查看
+   * @param {object} record
+   */
+  const onView = (record) => {
+    goto(`/flow/recognition/detailsView?ruleNo=${record.treeNo}`)
+  }
+
+  const onSelectChange = (selectedRowKeys) => {
+    setSelectedRowKeys(selectedRowKeys)
+  }
+  const reload = useCallback(() => {
+    actionRef.current.reload()
+    setSelectedRowKeys([])
+  }, [])
+
+  const getData = async (values = {}) => {
+    const relParams = {
+      ...values,
+      pageNo: 1,
+      pageSize: 1000,
+    }
+    const { body = [], code, message } = await identiList(relParams)
+
+    setList(body)
+  }
+  useEffect(() => {
+    ;(async () => {
+      const flow = {}
+      const result = await getEnableFlowList()
+      if (result.code == '0') {
+        result.body.forEach((item) => {
+          flow[item.value] = `${item.value}`
+        })
+        setMasterFlow(flow)
+      }
+    })()
+  }, [])
+
+  /**
+   * 删除
+   * @param {string} id
+   */
+  const onDelete = (id) => {
+    Modal.confirm({
+      title: '确认删除吗？',
+      icon: <ExclamationCircleOutlined />,
+      content: '',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async () => {
+        let res = await identiBatchDelete({
+          nos: selectedRowKeys,
+        })
+        if (res.code === '0') {
+          message.success(res.message || '删除成功')
+          reload()
+        } else if (res.code == 1) {
+          message.warning(res?.message)
+          setSelectedRowKeys([])
+          reload()
+        } else {
+          message.error(res.message || '删除失败,请重试!!!')
+        }
+      },
+      // centered: true,
+    })
+  }
+
+  /**
+   * 批量申请上线/下线
+   */
+  const handleBatchONOFF = async (val) => {
+    let res = await identiEnable({
+      ...val,
+      enable: batchType === 'online' ? true : false,
+      nos: selectedRowKeys,
+    })
+    if (res.code === '0') {
+      message.success(res.message)
+      // message.success(res.body || `批量${ batchType === 'online'  ? '上线' : '下线'}成功`)
+      setSelectedRowKeys([])
+      setBatchVisible(false)
+      reload()
+    } else if (res.code == 1) {
+      message.warning(res?.message)
+      setSelectedRowKeys([])
+      setBatchVisible(false)
+      reload()
+    } else {
+      message.success(res.message || `批量${batchType === 'online' ? '上线' : '下线'}失败，请重试`)
+    }
+  }
+
+  const handleOnline = useCallback(() => {
+    setBatchType('online')
+    setBatchVisible(true)
+  }, [])
+  const handleOffline = useCallback(() => {
+    setBatchType('offline')
+    setBatchVisible(true)
+  }, [])
+  /**
+   * 批量添加到待发布清单
+   */
+  const handleBatchAddRelease = async () => {
+    const param = selectedRowKeys.map((item) => {
+      return {
+        ruleCartType: 'IDENTIFICATION_TREE',
+        ruleNo: item,
+      }
+    })
+    Modal.confirm({
+      title: '确认批量添加到待发布清单吗？',
+      icon: <ExclamationCircleOutlined />,
+      content: '',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async (close) => {
+        let res = await batchAddRelease(param)
+        if (res.code === '0') {
+          message.success(`批量添加到待发布清单成功${res.body}`)
+          setSelectedRowKeys([])
+          reload()
+        } else if (res.code == 1) {
+          message.warning(res?.message)
+          actionRef.current.reload()
+          setSelectedRowKeys([])
+        } else {
+          close()
+        }
+      },
+      // centered: true,
+    })
+  }
+  return (
+    <>
+      <ProTable
+        headerTitle=""
+        rowKey="treeNo"
+        actionRef={actionRef}
+        formRef={formRef}
+        request={async (params) => {
+          console.log(params)
+          await getData(params)
+          // const relParams = {
+          //   ...params,
+          //   pageNo: 1,
+          //   pageSize:1000,
+          //   epNo: params.epNos,
+          //   updateUser: params.updateUserName,
+          // }
+          // delete relParams.current
+          // delete relParams.epNos
+          // delete relParams.updateUserName
+          // const { body, code, message: msg } = await getSelectorList(relParams)
+
+          // return {
+          //   data: body || [],
+          //   success: true,
+          //   total: body || [],
+          // }
+        }}
+        dataSource={list}
+        columns={initColumns}
+        pagination={{
+         pageSizeOptions: ['10', '20', '50', '100','500','1000']
+        }}
+        search={{
+          defaultCollapsed: false,
+          labelWidth: '100',
+          optionRender: (searchConfig, formProps, dom) => {
+            let arr = []
+            arr.push(
+              ...[
+                ...dom.reverse(),
+                <Button
+                  icon={<PlusOutlined />}
+                  key="submit"
+                  type="primary"
+                  disabled={!isCanOption(roles, ['nse_identification_tree:edit'])}
+                  onClick={() => {
+                    goto(`flow/recognition/details`)
+                  }}>
+                  新建
+                </Button>,
+              ]
+            )
+
+            return arr
+          },
+        }}
+        manualRequest={false}
+        scroll={{
+          x: 1500,
+        }}
+        rowSelection={{
+          selectedRowKeys,
+          onChange: onSelectChange,
+        }}
+        tableAlertRender={false}
+        toolBarRender={() => {
+          let arr = []
+          if (isCanOption(roles, ['nse_identification_tree:edit'])) {
+            arr.push(
+              ...[
+                <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
+                  批量申请上线
+                </Button>,
+                <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
+                  批量申请下线
+                </Button>,
+                <Button
+                  key="add"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={handleBatchAddRelease}>
+                  批量添加到待发布清单
+                </Button>,
+              ]
+            )
+          }
+          if (isCanOption(roles, ['nse_identification_tree:delete'])) {
+            arr.push(
+              <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
+                批量删除
+              </Button>
+            )
+          }
+          return arr
+        }}></ProTable>
+
+      {/* 批量申请上线/下线 */}
+      <Apply
+        batchVisible={batchVisible}
+        batchType={batchType}
+        setBatchVisible={setBatchVisible}
+        handleBatchONOFF={handleBatchONOFF}
+      />
+    </>
+  )
+}
+function mapStateToProps(state) {
+  const {
+    featureList: { treeData },
+    userInfo,
+    eventPoint,
+  } = state.common
+  return { treeData, userInfo, eventPoint }
+}
+export default connect(mapStateToProps)(Index)

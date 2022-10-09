@@ -1,0 +1,360 @@
+import React, { useRef } from 'react'
+import { EditableProTable } from '@ant-design/pro-table'
+// import { Button } from 'antd'
+import './index.scss'
+import { useUpdateEffect } from 'ahooks'
+const Index = (props) => {
+  const {
+    dataSource,
+    setDataSource,
+    editableKeys,
+    setEditableRowKeys,
+    actionsType,
+    formQmq,
+    formEmail,
+    formCounter,
+  } = props
+  const editorFormRefQmq = useRef()
+  const editorFormRefEmail = useRef()
+  const editorFormRefCounter = useRef()
+  const columnsQmq = [
+    {
+      title: 'QMQ主题',
+      dataIndex: 'topic',
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+      ellipsis: true,
+    },
+    {
+      title: '消息内容',
+      dataIndex: 'body',
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+      fieldProps: (from, { rowKey, rowIndex }) => {
+        const value = from.getFieldValue([rowKey]) || {}
+        const isEqualsBegin = /^=/.test(value.body)
+        return {
+          style: {
+            border: isEqualsBegin ? '3px solid #003dbb' : '',
+          },
+        }
+      },
+      ellipsis: true,
+      valueType: 'textarea',
+    },
+    {
+      title: '操作',
+      valueType: 'option',
+      render: (text, record, _, action) => [
+        <a
+          key="editable"
+          onClick={() => {
+            action?.startEditable?.(record.id)
+          }}>
+          编辑
+        </a>,
+        <a
+          key="delete"
+          onClick={() => {
+            const { dataSourceQmq } = dataSource
+            setDataSource({
+              dataSourceQmq: dataSourceQmq.filter((item) => item.id !== record.id),
+            })
+          }}>
+          删除
+        </a>,
+      ],
+    },
+  ]
+  const columnsEmail = [
+    {
+      title: '收件人',
+      dataIndex: 'receivers',
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+      ellipsis: true,
+    },
+    {
+      title: '邮件主题',
+      dataIndex: 'subject',
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+      ellipsis: true,
+    },
+    {
+      title: '邮件内容',
+      dataIndex: 'content',
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+      fieldProps: (from, { rowKey, rowIndex }) => {
+        const value = from.getFieldValue([rowKey]) || {}
+        const isEqualsBegin = /^=/.test(value.content)
+        return {
+          style: {
+            border: isEqualsBegin ? '3px solid #003dbb' : '',
+          },
+        }
+      },
+      ellipsis: true,
+      valueType: 'textarea',
+    },
+    {
+      title: '操作',
+      valueType: 'option',
+      render: (text, record, _, action) => [
+        <a
+          key="editable"
+          onClick={() => {
+            action?.startEditable?.(record.id)
+          }}>
+          编辑
+        </a>,
+        <a
+          key="delete"
+          onClick={() => {
+            const { dataSourceEmail } = dataSource
+            setDataSource({
+              dataSourceEmail: dataSourceEmail.filter((item) => item.id !== record.id),
+            })
+          }}>
+          删除
+        </a>,
+      ],
+    },
+  ]
+  const columnsCounter = [
+    {
+      title: '名单库编号',
+      dataIndex: 'no',
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+      ellipsis: true,
+    },
+    {
+      title: '属性',
+      dataIndex: 'prop',
+      fieldProps: (from, { rowKey, rowIndex }) => {
+        const value = from.getFieldValue([rowKey]) || {}
+        const isEqualsBegin = /^=/.test(value.prop)
+        return {
+          style: {
+            border: isEqualsBegin ? '3px solid #003dbb' : '',
+          },
+        }
+      },
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+      ellipsis: true,
+      valueType: 'textarea',
+    },
+    {
+      title: '有效期(天)',
+      dataIndex: 'time',
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+      valueType: 'digit',
+      ellipsis: true,
+    },
+    {
+      title: '操作',
+      valueType: 'option',
+      render: (text, record, _, action) => [
+        <a
+          key="editable"
+          onClick={() => {
+            action?.startEditable?.(record.id)
+          }}>
+          编辑
+        </a>,
+        <a
+          key="delete"
+          onClick={() => {
+            const { dataSourceCounter } = dataSource
+            setDataSource({
+              dataSourceCounter: dataSourceCounter.filter((item) => item.id !== record.id),
+            })
+          }}>
+          删除
+        </a>,
+      ],
+    },
+  ]
+  useUpdateEffect(() => {
+    const { dataSourceQmq, dataSourceEmail, dataSourceCounter } = dataSource
+    setEditableRowKeys({
+      editableKeysQmq: dataSourceQmq.map((item) => item.id),
+    })
+    setEditableRowKeys({
+      editableKeysEmail: dataSourceEmail.map((item) => item.id),
+    })
+    setEditableRowKeys({
+      editableKeysCounter: dataSourceCounter.map((item) => item.id),
+    })
+  }, [actionsType])
+
+  return (
+    <div className="action-table mt10">      
+      {actionsType.includes('SEND_QMQ') && (
+        <EditableProTable
+          rowKey="id"
+          editableFormRef={editorFormRefQmq}
+          value={dataSource?.dataSourceQmq}
+          onChange={(val) => {
+            setDataSource({
+              dataSourceQmq: val,
+            })
+          }}
+          headerTitle="发送QMQ消息"
+          recordCreatorProps={{
+            position: 'bottom',
+            record: () => ({ id: `0${Date.now()}`, action: 'SEND_QMQ' }),
+            // newRecordType: 'dataSource',
+            creatorButtonText: '新增发送QMQ消息',
+            newRecordType: 'dataSource',
+          }}
+          toolBarRender={() => [
+            // <Button
+            //   type="text"
+            //   key="rows"
+            //   onClick={() => {
+            //     const rows = editorFormRef.current?.getRowsData?.()
+            //     console.log(rows)
+            //   }}>
+            //   获取 table 的数据
+            // </Button>,
+          ]}
+          columns={columnsQmq}
+          editable={{
+            type: 'multiple',
+            form: formQmq,
+            editableKeys: editableKeys?.editableKeysQmq,
+            onChange: (val) => {
+              setEditableRowKeys({
+                editableKeysQmq: val,
+              })
+            },
+            actionRender: (row, config, defaultDom) => {
+              return [defaultDom.delete || defaultDom.cancel]
+            },
+            // onValuesChange: (record, recordList) => {
+            //   setDataSource({
+            //     dataSourceQmq: recordList,
+            //   })
+            // },
+            // onCancel: (rowKey) => {
+            //   // 只重置当前行  reset only the current row
+            //   formQmq.resetFields([rowKey])
+            // },
+          }}
+          controlled={true}
+          bordered
+        />
+      )}
+      {actionsType.includes('SEND_EMAIL') && (
+        <EditableProTable
+          rowKey="id"
+          editableFormRef={editorFormRefEmail}
+          value={dataSource?.dataSourceEmail}
+          onChange={(val) => {
+            setDataSource({
+              dataSourceEmail: val,
+            })
+          }}
+          headerTitle="发送邮件"
+          recordCreatorProps={{
+            position: 'bottom',
+            record: () => ({ id: `0${Date.now()}`, action: 'SEND_EMAIL' }),
+            creatorButtonText: '新增发送邮件',
+            newRecordType: 'dataSource',
+          }}
+          columns={columnsEmail}
+          editable={{
+            type: 'multiple',
+            form: formEmail,
+            editableKeys: editableKeys?.editableKeysEmail,
+            onChange: (val) => {
+              setEditableRowKeys({
+                editableKeysEmail: val,
+              })
+            },
+            actionRender: (row, config, defaultDom) => {
+              return [defaultDom.delete || defaultDom.cancel]
+            },
+            // onValuesChange: (record, recordList) => {
+            //   setDataSource({
+            //     dataSourceEmail: recordList,
+            //   })
+            // },
+          }}
+          bordered
+          controlled={true}
+        />
+      )}
+      {actionsType.includes('PUSH_COUNTER_LIST') && (
+        <EditableProTable
+          rowKey="id"
+          editableFormRef={editorFormRefCounter}
+          value={dataSource?.dataSourceCounter}
+          onChange={(val) => {
+            setDataSource({
+              dataSourceCounter: val,
+            })
+          }}
+          headerTitle="加入counter名单库"
+          recordCreatorProps={{
+            position: 'end',
+            record: () => ({ id: `0${Date.now()}`, action: 'PUSH_COUNTER_LIST' }),
+            creatorButtonText: '新增加入counter名单库',
+            newRecordType: 'dataSource',
+          }}
+          columns={columnsCounter}
+          editable={{
+            type: 'multiple',
+            form: formCounter,
+            editableKeys: editableKeys?.editableKeysCounter,
+            onChange: (val) => {
+              setEditableRowKeys({
+                editableKeysCounter: val,
+              })
+            },
+            actionRender: (row, config, defaultDom) => {
+              return [defaultDom.delete || defaultDom.cancel]
+            },
+            // onValuesChange: (record, recordList) => {
+            //   setDataSource({
+            //     dataSourceCounter: recordList,
+            //   })
+            // },
+          }}
+          bordered
+          controlled={true}
+        />
+      )}
+    </div>
+  )
+}
+export default Index

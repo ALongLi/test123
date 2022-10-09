@@ -105,9 +105,18 @@ export function getCheckInfo(userId) {
 }
 
 // 编辑
-export function edit(data) {
+export function save(data) {
   return post({
-    url: 'api/hn/bpsa/user/info/update',
+    url: 'user/save',
+    data,
+    showMsg: 'notification',
+  })
+}
+
+// 更新数据
+export function update(data) {
+  return post({
+    url: 'user/update',
     data,
     showMsg: 'notification',
   })
@@ -121,10 +130,19 @@ export function del(userId) {
   })
 }
 
-// 查看
-export function view(uid) {
+// 获取个人信息
+export function profile() {
   return post({
-    url: 'api/hn/bpsa/user/info/query',
-    data: { uid },
+    url: 'user/profile',
+    data: {},
+  })
+}
+
+// 更新个人数据
+export function updateProfile(data) {
+  return post({
+    url: 'user/updateProfile',
+    data,
+    showMsg: 'notification',
   })
 }

@@ -1,0 +1,332 @@
+import CommonHistoryList from '@/components/CommonHistoryList'
+import { getEnableFlowList } from '@/services/flow'
+import ProDescriptions from '@ant-design/pro-descriptions'
+import {
+  Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space
+} from 'antd'
+import { useEffect, useRef, useState } from 'react'
+import { connect } from 'react-redux'
+const {  warning, } = Modal
+
+import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
+import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
+import GraphView from '@/components/Graph2'
+import { isCanOption } from '@/utils/member'
+import { NODE_NAME_TYPE } from '@/views/config/dataType'
+import FlowDescView from '@/views/flow/component'
+import FlowChart from '@/components/FlowChart'
+import './index.ctc.css'
+import './index.module.scss'
+import styles from './index.module.scss'
+
+function DetailsView(props) {
+  const { details, goto, roles } = props
+  const actionRef = useRef()
+
+  const drawFormRef = useRef()
+  const myGraphRef = useRef()
+  const [flowChart, setFlow] = useState({})
+  const [visible, setVisible] = useState(false) //路由节点显示的状态标识
+  const [flowVisible, setFlowVisible] = useState(false) //决策流节点显示的状态标识
+  const [masterFlow, setMasterFlow] = useState([])
+  const [currentNode, setCurrentNode] = useState({
+    nodeId: '',
+    data: { busiData: { name: '', desc: '', expressionJson: '' } },
+  })
+  useEffect(() => {
+    ;(async () => {
+      if (details.selectorNo) {
+        const masterFlow = await getEnableFlowList({ selectorNo: details.selectorNo })
+        if (masterFlow.code == '0' && masterFlow.body) {
+          masterFlow.body.forEach((item) => {
+            item.label = `${item.key}(${item.desc})`
+          })
+          setMasterFlow(masterFlow.body)
+        }
+      }
+    })()
+
+    const flow = new FlowChart({
+      containerId: 'flow-strategy',
+      type: FLOW_TYPE.SELECTOR,
+      nodesRule: {
+        [NODE_TYPE.ROUTE]: {
+          maxLimitForPath: 3,
+        },
+      },
+      graphData: (details.flowGraphJson && JSON.parse(details.flowGraphJson)) || {},
+      //onNodeClick: this.handleNodeClick,
+      mode:"view",
+      onNodeClick: (nodeId, data) => nodeDbClick(nodeId, data, flow),
+      onNodeEdit: (nodeId, data) => {
+        nodeDbClick(nodeId, data, flow)
+      },
+      renderNodeContent: (nodeId, data) => {
+        if (NODE_TYPE.ROUTE == data.nodeData.type) {
+          return data.busiData.desc || '路由'
+        } else if (NODE_TYPE.ROUTE_DEFAULT == data.nodeData.type) {
+          return data.busiData.desc || 'default'
+        } else if (NODE_TYPE.DECISION_FLOW == data.nodeData.type) {
+          return data.busiData.desc || '主决策流'
+        }
+      },
+    })
+    setFlow(flow)
+  }, [])
+
+  const nodeDbClick = (nodeId, data, flow) => {
+    setCurrentNode({ nodeId, data: { ...data } })
+    //去掉高亮
+    flow.unHighlight()
+    switch (data.nodeData.type) {
+      case NODE_TYPE.DECISION_FLOW:
+        setFlowVisible(true)
+        break
+      case NODE_TYPE.ROUTE:
+      case NODE_TYPE.ROUTE_DEFAULT:
+        setVisible(true)
+        break
+    }
+  }
+
+  const onClose = () => {
+    setVisible(false)
+    setFlowVisible(false)
+  }
+  const onOK = async () => {
+    //验证form表单中项
+    const {
+      nodeId,
+      data: {  nodeData },
+    } = currentNode
+    let result = {}
+    const param = drawFormRef.current.getFieldValue()
+    if ([NODE_TYPE.ROUTE_DEFAULT, NODE_TYPE.ROUTE].includes(nodeData.type)) {
+      //路由节点的处理
+      await myGraphRef.current.getGraphData()
+      if (result.code == '-1') {
+        warning({
+          title: `条件表达式验证错误`,
+          content: <div className="wsbs">{result.message.join('\n\r')}</div>,
+        })
+        return
+      }
+    }
+    if (NODE_TYPE.ROUTE_DEFAULT == nodeData.type) {
+      //default节点处理
+      flowChart.updateNodeData(nodeId, {
+        name: param.name ? param.name : `${NODE_NAME_TYPE.ROUTE_DEFAULT}_${Date.now()}`,
+        desc: param.desc,
+        expressionJson: result.graphJSON,
+      })
+    } else if (NODE_TYPE.ROUTE == nodeData.type) {
+      //路由节点处理
+      flowChart.updateNodeData(nodeId, {
+        name: param.name ? param.name : `${NODE_NAME_TYPE.ROUTE}_${Date.now()}`,
+        desc: param.desc,
+        expressionJson: result.graphJSON,
+      })
+    } else if (NODE_TYPE.DECISION_FLOW == nodeData.type) {
+      //决策流节点的处理
+      flowChart.updateNodeData(nodeId, {
+        name: param.name ? param.name : `${NODE_NAME_TYPE.ROUTE_DEFAULT}_${Date.now()}`,
+        desc: param.desc,
+        flowNo: param.flowNo,
+      })
+    }
+    onClose()
+  }
+  const onView = async () => {
+    await drawFormRef.current.validateFields(['flowNo'])
+    const param = drawFormRef.current.getFieldValue()
+    window.open(`/flow/deciFlow/detailsView?ruleNo=${param.flowNo}`)
+  }
+  return (
+    <div className={styles.fmDetails}>
+      <Card title="基本信息" bordered={false}>
+        <ProDescriptions
+          actionRef={actionRef}
+          dataSource={details}
+          column={1}
+          columns={[
+            {
+              title: '接入点',
+              dataIndex: 'epNos',
+            },
+            {
+              title: '选择器名称',
+              dataIndex: 'selectorNo',
+            },
+            {
+              title: '选择器描述',
+              dataIndex: 'selectorDesc',
+            },
+            {
+              title: '执行方式',
+              dataIndex: 'executeType',
+              render: (val) => {
+                return <span>{val == 'SYNC' ? '正式' : '观察'}</span>
+              },
+            },
+            {
+              title: '备注信息',
+              dataIndex: 'remark',
+            },
+          ]}></ProDescriptions>
+      </Card>
+      <Card title="配置信息" extra={<FlowDescView type={FLOW_TYPE.SELECTOR} />}>
+        <Row>
+          <Col span={24} style={{ paddingBottom: '30px' }}>
+            {/* 画布自适应 */}
+            <div
+              style={{
+                width: '100%',
+                height: '500px',
+                flex: 1,
+                display: 'flex',
+                border: '1px solid #eaeaea',
+              }}>
+              <div id="flow-strategy" style={{ flex: 1 }}></div>
+            </div>
+          </Col>
+        </Row>
+      </Card>
+
+      <Drawer
+        title="路由节点详情"
+        width={'70%'}
+        destroyOnClose={true}
+        onClose={onClose}
+        visible={visible}>
+        <Form
+          ref={drawFormRef}
+          onFinish={onOK}
+          initialValues={{
+            ...currentNode.data.busiData,
+          }}>
+          <div className="fwb mb10">基本信息</div>
+          <Row gutter={16} className={'borderBottom1'}>
+            <Col span={12}>
+              <Form.Item name="name" label="节点名称">
+                <Input readOnly placeholder="节点名称自动生成" />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                name="desc"
+                label="节点描述"
+                rules={[{ required: true, message: '请输入节点描述' }]}>
+                <Input style={{ width: '100%' }} placeholder="请输入节点描述" />
+              </Form.Item>
+            </Col>
+          </Row>
+          <div className="fwb mb10">配置信息</div>
+          <Col span={24}>
+            <GraphView
+              graphRef={myGraphRef}
+              id="graph-strategy"
+              graphData={currentNode.data.busiData.expressionJson}
+              highlightID={[]}
+              mode="view"
+              className={`mih500 graphBorder w100b`}
+            />
+          </Col>
+          <div className="jcfe mt10 df pa b0 r10">
+            <Button className="mr10" onClick={onClose}>
+              取消
+            </Button>
+            
+          </div>
+        </Form>
+      </Drawer>
+
+      <Drawer
+        title="主决策流节点详情"
+        width={'40%'}
+        destroyOnClose={true}
+        onClose={onClose}
+        visible={flowVisible}>
+        <Form
+          hideRequiredMark
+          ref={drawFormRef}
+          onFinish={onOK}
+          initialValues={{
+            ...currentNode.data.busiData,
+          }}>
+          <div className="fwb mb10">基本信息</div>
+          {/* <Row gutter={16} className={'borderBottom1'}> */}
+          <Col span={24}>
+            <Form.Item name="name" label="节点名称">
+              <Input readOnly placeholder="节点名称自动生成" />
+            </Form.Item>
+          </Col>
+          <Col span={24} className={'borderBottom1'}>
+            <Form.Item
+              name="desc"
+              label="节点描述"
+              rules={[{ required: true, message: '请输入节点描述' }]}>
+              <Input style={{ width: '100%' }} placeholder="请输入节点描述" />
+            </Form.Item>
+          </Col>
+          {/* </Row> */}
+          <div className="fwb mb10">配置信息</div>
+          <Col span={24}>
+            {/* <Form.Item
+              name="flowNo"
+              label="主决策流"
+              {...customLayout}
+              rules={[{ required: true, message: '请选择主决策流' }]}>
+              <Select placeholder="请选择主决策流" showSearch options={masterFlow}></Select>
+            </Form.Item> */}
+
+            <Form.Item label="主决策流">
+              <div className="df aic">
+                <Form.Item
+                  name="flowNo"
+                  style={{ width: '85%' }}
+                  rules={[{ required: true, message: '请选择主决策流' }]}>
+                  <Select placeholder="请选择主决策流"  showSearch options={masterFlow}></Select>
+                </Form.Item>
+                <span className="ml10 mb24">
+                  <a className="mr5" onClick={onView}>
+                    查看
+                  </a>
+                </span>
+              </div>
+            </Form.Item>
+          </Col>
+          <div className="jcfe mt10 df pa b0 r10">
+            <Button className="mr10" onClick={onClose}>
+              取消
+            </Button>
+          </div>
+        </Form>
+      </Drawer>
+      <CommonHistoryList
+        historyType="FLOW_SELECTOR"
+        ruleNo={details.selectorNo}
+        editAuth={isCanOption(roles, ['nse_flow_selector:edit'])}
+      />
+      <div className={styles.fmDetails_footer}>
+        <div className={styles.fmDetails_footer_left}></div>
+        <Space size={'large'}>
+          <Button
+            onClick={() => {
+              goto('flow/selector')
+            }}>
+            返回列表页
+          </Button>
+        </Space>
+      </div>
+    </div>
+  )
+}
+
+function mapStateToProps(state) {
+  const {
+    eventPoint,
+    decisionCodeList: { treeData },
+  } = state.common
+  return { eventPoint, treeData }
+}
+export default connect(mapStateToProps)(DetailsView)

@@ -1,9 +1,14 @@
 import { setEnumAndEP, setInfo } from '@/store/stateSlice/commonSlice'
 import React, { useEffect, useState } from 'react'
 import { useDispatch } from 'react-redux'
-import { matchRoutes, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom'
+import { matchRoutes, Outlet, useLocation, useMatch, useNavigate, Link } from 'react-router-dom'
 
-import { CaretDownFilled, ExclamationCircleOutlined, RightCircleTwoTone } from '@ant-design/icons'
+import {
+  CaretDownFilled,
+  ExclamationCircleOutlined,
+  RightCircleTwoTone,
+  SettingFilled,
+} from '@ant-design/icons'
 import { Dropdown, Layout, Menu, Modal } from 'antd'
 
 const { SubMenu } = Menu
@@ -44,10 +49,8 @@ export default function Index() {
   const [defaultSelectedKeys, setDefaultSelectedKeys] = useState(uselocation.pathname)
   const routes = matchRoutes(routeList, uselocation.pathname) // 返回匹配到的路由数组对象，每一个对象都是一个路由对象
   const lastRoute = routes[routes.length - 1]
-  // debugger
   document.title = lastRoute?.route?.title || '风控决策引擎'
   if (lastRoute.route?.role && roles.length > 0) {
-    // debugger
     if (!isCanOption(roles, lastRoute.route?.role)) {
       navigate('/403', { replace: true })
     }
@@ -238,13 +241,30 @@ export default function Index() {
     })
     return <Menu onClick={authDomainsChange}>{riskDomain}</Menu>
   }
+
+  const dropMenu = (
+    <Menu
+      items={[
+        {
+          key: '1',
+          icon: <SettingFilled />,
+          label: <Link to="/user/profile">个人资料</Link>,
+        },
+
+        // {
+        //   key: '4',
+        //   label: <a onClick={() => logOut()}>退出登录</a>,
+        // },
+      ]}
+    />
+  )
   return (
     <>
       <section className=" h-screen layout">
         <Header
           className="header h-14"
           style={{ height: '54px', background: '#0049B0', position: 'fixed' }}>
-          <div className="pl20 pr20 df h100b aic">
+          <div className="pl20 pr20 df h100b aic ml-4">
             <div className="cFFFFFF mr10 fs20 fwb" style={{ fontStyle: 'italic' }}>
               NSE
             </div>
@@ -273,13 +293,17 @@ export default function Index() {
                   <CaretDownFilled className="fs11" />
                 </div>
               )}
+              <Dropdown overlay={dropMenu} placement="bottomRight">
+                <div className="fs14 cFFFFFF mr10 flex items-center">
+                  {userInfo.userName}{' '}
+                  <img
+                    className="w39 h39 br50b mr10 ml-2"
+                    src={userInfo.userImg}
+                    onError={(event) => getDefaultImg(event)}
+                  />
+                </div>
+              </Dropdown>
 
-              <div className="fs14 cFFFFFF mr10">{userInfo.userName}</div>
-              <img
-                className="w39 h39 br50b mr10"
-                src={userInfo.userImg}
-                onError={(event) => getDefaultImg(event)}
-              />
               <div className="cFFFFFF df aic" onClick={() => logOut()}>
                 <a className="cFFFFFF a_right mr5">退出</a>
                 <CaretDownFilled className="fs11" />

@@ -147,6 +147,7 @@ export const exampleInitialState = {
   },
 }
 
+//获取特征分类
 export const getFeatureTreeData = createAsyncThunk('common/getFeatureTreeData', async () => {
   let featureList = {}
 
@@ -192,6 +193,98 @@ export const getFeatureTreeData = createAsyncThunk('common/getFeatureTreeData', 
   }
   return featureList
 })
+// //获取决策码
+export const getDecisionCode = createAsyncThunk('common/getDecisionCode', async () => {
+  let decisionCodeList = {}
+  const res = await getDecisionCodeTreeData()
+  if (res.code === '0') {
+    let levelOneList = []
+    let levelTwoList = []
+    let levelTwoListNew = []
+    res.body?.treeData?.forEach((items) => {
+      levelOneList.push({
+        label: items.title,
+        value: items.value,
+      })
+      levelTwoList.push({
+        title: items.title,
+        value: items.value,
+        children: items.children.map((item) => {
+          return {
+            value: item.value,
+            title: item.title,
+          }
+        }),
+      })
+    })
+    res.body?.newData?.forEach((items) => {
+      levelTwoListNew.push({
+        title: items.title,
+        value: items.value,
+        children: items.children.map((item) => {
+          return {
+            value: item.value,
+            title: item.title,
+          }
+        }),
+      })
+    })
+    decisionCodeList = {
+      treeData: res.body?.treeData,
+      levelOneList: levelOneList,
+      levelTwoList: levelTwoList,
+      levelTwoListNew,
+    }
+  }
+  return decisionCodeList
+})
+
+// //获取规则分类
+export const getRuleCategory = createAsyncThunk('common/getRuleCategory', async () => {
+  let ruleCategoryList = {}
+  const res = await getRuleCategoryTreeData()
+  if (res.code === '0') {
+    let levelOneList = []
+    let levelTwoList = []
+    let levelTwoListNew = []
+    res.body?.treeData?.forEach((items) => {
+      levelOneList.push({
+        label: items.title,
+        value: items.value,
+      })
+      levelTwoList.push({
+        title: items.title,
+        value: items.value,
+        children: items.children.map((item) => {
+          return {
+            value: item.value,
+            title: item.title,
+          }
+        }),
+      })
+    })
+    res.body?.newData?.forEach((items) => {
+      levelTwoListNew.push({
+        title: items.title,
+        value: items.value,
+        children: items.children.map((item) => {
+          return {
+            value: item.value,
+            title: item.title,
+          }
+        }),
+      })
+    })
+    ruleCategoryList = {
+      treeData: res.body?.treeData,
+      levelOneList: levelOneList,
+      levelTwoList: levelTwoList,
+      levelTwoListNew,
+    }
+  }
+  return ruleCategoryList
+})
+
 export const commonSlice = createSlice({
   name: 'common',
   initialState: {
@@ -215,6 +308,12 @@ export const commonSlice = createSlice({
   extraReducers: {
     [getFeatureTreeData.fulfilled]: (state, action) => {
       state.featureList = action.payload
+    },
+    [getDecisionCode.fulfilled]: (state, action) => {
+      state.decisionCodeList = action.payload
+    },
+    [getRuleCategory.fulfilled]: (state, action) => {
+      state.ruleCategoryList = action.payload
     },
   },
 })

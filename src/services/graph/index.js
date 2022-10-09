@@ -5,7 +5,6 @@ import { get, post } from '@/services/request'
 
 //获取所有表达式
 export async function getOperators(param) {
-  debugger
   let map = {},
     list = []
   const operator = await get({
