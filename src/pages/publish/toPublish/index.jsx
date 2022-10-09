@@ -27,7 +27,6 @@ import { setPublish } from '@/store/stateSlice/publish'
 // import { uploadFileWithUrl } from '@/utils/file'
 
 import './index.ctc.css'
-import './index.less'
 let qconfigData = {}
 @MyHocPage
 class Index extends MyBasePage {

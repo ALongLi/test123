@@ -77,6 +77,7 @@ const Details = (props) => {
 
   useEffect(() => {
     ;(async () => {
+      form.setFieldsValue({ ...details })
       let res = await getEditorData({
         dvScopeTypes: ['FEATURE', 'ATTRIBUTE_AND_FEATURE'],
         fname: details?.fname,
@@ -86,7 +87,7 @@ const Details = (props) => {
         setDataSource([dataViews, functions, features, attributeDicts])
       }
     })()
-  }, [])
+  }, [details?.fname])
 
   /**
    * 保存

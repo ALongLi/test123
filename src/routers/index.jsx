@@ -12,6 +12,7 @@ import {
   WarningOutlined,
   DotChartOutlined,
   AimOutlined,
+  UsergroupAddOutlined,
 } from '@ant-design/icons'
 import React, { lazy, Suspense, useMemo } from 'react'
 import { useRoutes } from 'react-router-dom'
@@ -24,7 +25,9 @@ const NoMatch = lazy(() => import('@/pages/noMatch'))
 const Forbidden = lazy(() => import('@/pages/forbidden'))
 // const NoPerm = lazy(() => import('@/pages/noPerm'))
 const User = lazy(() => import('@/pages/user'))
-const Role = lazy(() => import('@/pages/role'))
+const UserProfile = lazy(() => import('@/pages/user/profile'))
+const UserEdit = lazy(() => import('@/pages/user/detail'))
+const Perm = lazy(() => import('@/pages/perm'))
 const EventQuery = lazy(() => import('@/pages/eventQuery'))
 const DistributionPolicyList = lazy(() => import('@/pages/distributionPolicy/list'))
 const DistributionPolicyDetails = lazy(() => import('@/pages/distributionPolicy/details'))
@@ -86,8 +89,6 @@ const Biz = lazy(() => import('@/pages/basicconfig/biz/biz'))
 
 import Blood from '@/pages/feature-manage/blood-line/list'
 
-
-
 // Forbidden
 
 // 实现懒加载的用Suspense包裹 定义函数
@@ -120,15 +121,30 @@ const routeList = [
         path: 'user',
         title: '用户管理',
         icon: <UserOutlined />,
-        // auth: 'user:query',
+        auth: 'administrator',
         element: lazyLoad(<User />),
       },
       {
-        path: 'role',
-        title: '角色管理',
-        role: 'perms://role:query',
-        icon: <UserOutlined />,
-        element: lazyLoad(<Role />),
+        path: 'user/profile',
+        title: '个人中心',
+        hidden: true,
+        element: lazyLoad(<UserProfile />),
+      },
+      {
+        path: 'user/edit',
+        title: '用户编辑',
+        hidden: true,
+        // auth: 'user:query',
+        auth: 'administrator',
+        element: lazyLoad(<UserEdit />),
+      },
+      // UserEdit
+      {
+        path: 'permission',
+        title: '权限管理',
+        role: 'administrator',
+        icon: <UsergroupAddOutlined />,
+        element: lazyLoad(<Perm />),
       },
       {
         path: 'event-query',
@@ -163,7 +179,7 @@ const routeList = [
             key: 'cp-info/details',
             path: 'cp-info/details',
             title: '场景契约详情',
-            role:  ['scene_contract:edit', 'scene_contract:view'],
+            role: ['scene_contract:edit', 'scene_contract:view'],
             element: lazyLoad(<CPinfoDetail />),
           },
           {
@@ -172,7 +188,6 @@ const routeList = [
             title: '属性字典',
             role: ['attribute_dict:view'],
             element: lazyLoad(<Attribute />),
-            
           },
         ],
       },

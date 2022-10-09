@@ -24,7 +24,7 @@ export function logout(data) {
 //  获取表格列表
 export function getPageList(data) {
   return post({
-    url: 'api/hn/bpsa/user/info/query/paging',
+    url: 'user/list',
     data,
   })
 }
@@ -97,27 +97,52 @@ export function create(data) {
   })
 }
 
+export function getCheckInfo(userId) {
+  return get({
+    url: 'user/checkBox',
+    params: { userId },
+  })
+}
+
 // 编辑
-export function edit(data) {
+export function save(data) {
   return post({
-    url: 'api/hn/bpsa/user/info/update',
+    url: 'user/save',
+    data,
+    showMsg: 'notification',
+  })
+}
+
+// 更新数据
+export function update(data) {
+  return post({
+    url: 'user/update',
     data,
     showMsg: 'notification',
   })
 }
 
 // 删除
-export function del(uid) {
+export function del(userId) {
   return post({
-    url: 'api/hn/bpsa/user/info/del',
-    data: { uid },
+    url: 'user/delete',
+    data: { userId },
   })
 }
 
-// 查看
-export function view(uid) {
+// 获取个人信息
+export function profile() {
   return post({
-    url: 'api/hn/bpsa/user/info/query',
-    data: { uid },
+    url: 'user/profile',
+    data: {},
+  })
+}
+
+// 更新个人数据
+export function updateProfile(data) {
+  return post({
+    url: 'user/updateProfile',
+    data,
+    showMsg: 'notification',
   })
 }

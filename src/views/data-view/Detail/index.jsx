@@ -75,7 +75,7 @@ export default function Detail(props) {
   const { details, goto, type } = props
   let publishStatus = false
   if (type != 'copy') {
-    publishStatus = details.publishStatus || false
+    publishStatus = details?.publishStatus || false
   }
   const [form] = Form.useForm()
   const [inputParam, setInputParam] = useState([])
@@ -93,6 +93,7 @@ export default function Detail(props) {
   const formRef = useRef()
   const actionRef = useRef()
   useEffect(() => {
+    form.setFieldsValue({ ...details })
     ;(async () => {
       // const datatype = await viewDataType()
       if (details.supportOutputMapping == false) {
@@ -117,7 +118,7 @@ export default function Detail(props) {
         setDVTypeEnumFunc(details.dvScopeType)
       }
     })()
-  }, [])
+  }, [details?.dvName])
   const [scriptInfo, setScriptInfo] = useSetState({
     sceneType: 'View',
     scriptBody: '',

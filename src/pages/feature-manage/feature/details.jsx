@@ -41,9 +41,7 @@ class Index extends BasePage {
     const { type, details } = this.state
     return (
       <div className="main-con">
-        {/* <h3 className="main-title">特征编辑</h3> */}
-
-        {details && <TableList {...this.props} type={type} details={details}></TableList>}
+        <TableList {...this.props} details={details}></TableList>
       </div>
     )
   }

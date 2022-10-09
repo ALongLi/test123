@@ -39,7 +39,7 @@ class Index extends BasePage {
       <div className="main-con">
         {/* <h3 className="main-title">{`视图编辑`}</h3> */}
 
-        {details?.dvName && <TableList {...this.props} type={type} details={details}></TableList>}
+        <TableList {...this.props} type={type} details={details}></TableList>
       </div>
     )
   }

@@ -24,7 +24,7 @@ service.interceptors.request.use(
       // 兼容老写法
       config.data = Object.assign(data || {}, param)
     } else if (method === 'get') {
-      config.data = Object.assign(params || {}, param)
+      config.params = Object.assign(params || {}, param)
     }
     // 先写全路径测试 sso
     if (url.startsWith('http')) {
@@ -33,11 +33,10 @@ service.interceptors.request.use(
     if (!isOldEngine(url)) {
       //新引擎接口，还要加上user-work-domain
       const authDomain = getCookie(authDomainKey)
-      const workDomain = JSON.parse(decodeURIComponent(authDomain)).code
+      const workDomain = authDomain && JSON.parse(decodeURIComponent(authDomain)).code
       config.headers['user-work-domain'] = workDomain
     }
     config.url = `${getFetchUrl(env, url)}`
-
     return config
   },
   (err) => Promise.reject(err)
@@ -58,7 +57,9 @@ service.interceptors.response.use(
     return Promise.resolve(data)
   },
   (err) => {
-    switch (err.response.status) {
+    debugger
+    console.log(err?.response)
+    switch (err?.response?.status) {
       case 401:
         message.error('登录超时，请重新登录')
         sessionStorage.clear()

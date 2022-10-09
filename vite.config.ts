@@ -1,26 +1,21 @@
-import { ConfigEnv, UserConfigExport, splitVendorChunkPlugin, TransformOptions } from 'vite'
+import { ConfigEnv, UserConfigExport, splitVendorChunkPlugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import * as path from 'path'
 import fs from 'fs'
 import monacoEditorPlugin from 'vite-plugin-monaco-editor'
-// import styleImport, { AntdResolve } from 'vite-plugin-style-import'
+import styleImport, { AntdResolve } from 'vite-plugin-style-import'
 import zipPlugin from './plugin/zip'
 
 // import basicSsl from '@vitejs/plugin-basic-ssl'
 
 import vitePluginImp from 'vite-plugin-imp'
 
-// import usePluginImport from 'vite-plugin-importer'
-
-// import monacoEditorPlugin from 'vite-plugin-monaco-editor'
-import { viteMockServe } from 'vite-plugin-mock'
 import { dependencies } from './package.json'
 
 const reactVendorPackages = ['react', 'react-dom', 'react-router-dom']
 const reduxVendorPackages = ['@reduxjs/toolkit', 'react-redux']
 
 const target = 'http://nseconfig.backend.fat78.qa.nt.ctripcorp.com/'
-//const target = 'http://nseconfig.backend.risk.ctripcorp.com/'
 
 // antd es 所有组件依赖项，防止按需加载的时候要继续构建新加载的组件
 const antdDeps = ['antd/es', 'antd/es/locale/zh_CN']
@@ -49,6 +44,7 @@ function renderChunks(deps: Record<string, string>) {
 }
 
 export default ({ command }: ConfigEnv): UserConfigExport => {
+  const isBuild = command === 'build'
   return {
     resolve: {
       alias: [
@@ -60,6 +56,17 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
           find: '~antd',
           replacement: path.resolve(path.resolve(__dirname), 'node_modules/antd'),
         },
+        // {
+        //   find: /^@babel\/runtime-corejs3\/core-js-stable$/,
+        //   replacement: path.resolve(path.resolve(__dirname), 'node_modules/core-js-pure/es'),
+        // },
+        // {
+        //   find: /^@babel\/runtime-corejs3\/core-js-stable\/json\/stringify$/,
+        //   replacement: path.resolve(
+        //     path.resolve(__dirname),
+        //     'node_modules/core-js-pure/es/json/stringify'
+        //   ),
+        // },
         {
           find: /^@babel\/runtime-corejs3\/core-js-stable$/,
           replacement: path.resolve(path.resolve(__dirname), 'node_modules/core-js-pure/es'),
@@ -105,6 +112,7 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
                 legacy: true,
               },
             ],
+            ['@babel/plugin-proposal-class-properties', { loose: true }],
             [
               '@ctrip/babel-plugin-class-to-css',
               {
@@ -120,27 +128,24 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
           ],
         },
       }),
-      // monacoEditorPlugin(),
-      viteMockServe({
-        // default
-        mockPath: 'mock',
-        localEnabled: command === 'serve',
-      }),
+
       splitVendorChunkPlugin(),
-      vitePluginImp({
-        libList: [
-          {
-            libName: 'antd',
-            style: (name) => `antd/es/${name}/style/index`,
-          },
-        ],
-      }),
+      !isBuild &&
+        vitePluginImp({
+          libList: [
+            {
+              libName: 'antd',
+              style: (name) => `antd/es/${name}/style`,
+            },
+          ],
+        }),
       monacoEditorPlugin({
         languageWorkers: ['json'],
       }),
-      // styleImport({
-      //   resolves: [AntdResolve()],
-      // }),
+      isBuild &&
+        styleImport({
+          resolves: [AntdResolve()],
+        }),
       zipPlugin(),
     ],
     esbuild: {
@@ -160,7 +165,7 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
             if (id.includes('node_modules/antd') && id.includes('style')) {
               return 'antd'
             }
-            if (id.includes('node_modules/lodash') && id.includes('style')) {
+            if (id.includes('node_modules/lodash')) {
               return 'lodash'
             }
           },
