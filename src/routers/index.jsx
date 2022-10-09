@@ -12,6 +12,7 @@ import {
   WarningOutlined,
   DotChartOutlined,
   AimOutlined,
+  UsergroupAddOutlined,
 } from '@ant-design/icons'
 import React, { lazy, Suspense, useMemo } from 'react'
 import { useRoutes } from 'react-router-dom'
@@ -25,7 +26,7 @@ const Forbidden = lazy(() => import('@/pages/forbidden'))
 // const NoPerm = lazy(() => import('@/pages/noPerm'))
 const User = lazy(() => import('@/pages/user'))
 const UserEdit = lazy(() => import('@/pages/user/detail'))
-const Role = lazy(() => import('@/pages/role'))
+const Perm = lazy(() => import('@/pages/perm'))
 const EventQuery = lazy(() => import('@/pages/eventQuery'))
 const DistributionPolicyList = lazy(() => import('@/pages/distributionPolicy/list'))
 const DistributionPolicyDetails = lazy(() => import('@/pages/distributionPolicy/details'))
@@ -108,11 +109,11 @@ const routeList = [
       },
       // UserEdit
       {
-        path: 'role',
-        title: '角色管理',
+        path: 'permission',
+        title: '权限管理',
         role: 'administrator',
-        icon: <UserOutlined />,
-        element: lazyLoad(<Role />),
+        icon: <UsergroupAddOutlined />,
+        element: lazyLoad(<Perm />),
       },
       {
         path: 'event-query',

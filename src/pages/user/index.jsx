@@ -1,14 +1,14 @@
-import React, { useState, useRef, useEffect } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { Button, Popconfirm, Space, Tag } from 'antd'
+import React, { useRef, useState } from 'react'
 
 import { del, getPageList } from '@/services/user'
 import { getPageList as getUserGroupList } from '@/services/userGroup'
 
 import AuthWrapper from '@/components/AuthWrapper'
-import { PlusOutlined } from '@ant-design/icons'
-import LinkButton from '@/components/LinkButton'
 import { MyHocPage } from '@/components/BasePage'
+import LinkButton from '@/components/LinkButton'
+import { PlusOutlined } from '@ant-design/icons'
 import { useAsyncEffect } from 'ahooks'
 
 function TableList({ goto }) {
@@ -138,22 +138,6 @@ function TableList({ goto }) {
     setUserGroupList(body?.data)
   }, [])
 
-  // /**
-  //  * 查看数据源
-  //  */
-  // const onView = async (record) => {
-  //   setDetailModalVisit(true)
-  //   setTableRowData(record)
-  // }
-  // /**
-  //  * 编辑数据源
-  //  */
-  // const onEdit = async (record) => {
-  //   setEditModalVisit(true)
-
-  //   setEditRowData(record)
-  // }
-
   const onDel = async (record) => {
     await del(record.userId)
     reload()
@@ -175,11 +159,9 @@ function TableList({ goto }) {
             pageNo: params.current,
             pageSize: params.pageSize,
           }
-          debugger
           params?.userGroupNoList &&
             (relParams.userGroupNoList = [params?.userGroupNoList].filter(Boolean))
           delete relParams.current
-          console.log(relParams, 'relParams')
           const { body } = await getPageList(relParams)
 
           return {
@@ -194,8 +176,8 @@ function TableList({ goto }) {
         }}
         search={{
           defaultCollapsed: false,
-          labelWidth: '120',
-          // labelWidth: 'auto',
+          // labelWidth: '120',
+          labelWidth: 'auto',
           collapseRender: false,
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),

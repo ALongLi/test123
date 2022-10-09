@@ -51,8 +51,6 @@ function Detail({ goto, query }) {
    * @param {Object} values
    */
   const submit = async (values) => {
-    debugger
-
     const params = {
       ...values,
       riskDomainCheckBoxGroup: {
