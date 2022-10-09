@@ -1,0 +1,40 @@
+.fmDetails {
+  .fmDetails_footer {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+   z-index: 3;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 0 24px;
+    line-height: 44px;
+    background: #fff;
+    border-top: 1px solid #f0f0f0;
+    // box-shadow: 0 -6px 16px -8px rgba(0 0 0 / 8%), 0 -9px 28px 0 rgb(0 0 0 / 5%),
+    //   0 -12px 48px 16px rgb(0 0 0 / 3%);
+    transition: width 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
+    .fmDetails_footer_left {
+      flex: 1 1;
+    }
+  }
+}
+.graphBorder{
+  border: 1px solid #e8e8e8;
+}
+.borderBottom1{
+  border-bottom:1px solid #e8e8e8;
+  margin-bottom: 20px;
+}
+.editpro-body .ant-card-body{
+  padding-left: 0px;
+}
+
+.customerInput .ant-input-group{
+  display: flex;
+}
+.customerInput .ant-input-group .ant-input-group-addon{
+  width: 120px;
+  display: inline-block;
+  padding-top: 5px;
+}

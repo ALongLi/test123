@@ -1,0 +1,355 @@
+import React, { useState, useRef, useCallback } from 'react'
+import ProTable from '@ant-design/pro-table'
+import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
+import { Button, message, Modal } from 'antd'
+import { batchAddRelease } from '@/services/feature-manage'
+import CommonStatus from '@/components/CommonStatus'
+import CommonShoping from '@/components/CommonShoping'
+import Apply from '../FeatureManage/Feature/Modal/Apply'
+import { isCanOption } from '@/utils/member'
+import { useSelector } from 'react-redux'
+import { getEnumMap } from '@/utils'
+
+import { useLocalStorageState } from 'ahooks'
+
+import AuthWrapper from '@/components/AuthWrapper'
+import LinkButton from '@/components/LinkButton'
+
+import { getPageList, enableDecision, deleteDecision } from '@/services/custom-decision'
+import { runtimeStatus } from '@/utils/enum'
+export default function Index(props) {
+  const { goto, roles } = props
+
+  const actionRef = useRef()
+  const formRef = useRef()
+  const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  const eventPointSelect = useSelector((state) => state?.enumList?.eventPointSelect)
+  const riskDomainSelect = useSelector((state) => state?.enumList?.riskDomainSelect)
+
+  const eventPointSelectEnum = getEnumMap(eventPointSelect)
+  const riskDomainSelectEnum = getEnumMap(riskDomainSelect)
+  // 批量上下线
+  const [batchVisible, setBatchVisible] = useState(false)
+  const [batchType, setBatchType] = useState('')
+
+  const [columnsStateMap, setColumnsStateMap] = useLocalStorageState('customDecisionColumnsState', {
+    name: {
+      show: false,
+    },
+  })
+  // 批量上下线 --end
+  const initColumns = [
+    {
+      title: '自定义决策结果编号',
+      dataIndex: 'code',
+    },
+    {
+      title: '自定义决策结果名称',
+      dataIndex: 'name',
+      hideInSearch: true,
+    },
+    {
+      title: '接入点',
+      dataIndex: 'epNo',
+      fieldProps: {
+        showSearch: true,
+      },
+      valueEnum: eventPointSelectEnum,
+    },
+    {
+      title: '运行状态',
+      dataIndex: 'runtimeStatus',
+      hideInTable: true,
+      valueEnum: runtimeStatus
+    },
+    {
+      title: '风险域',
+      dataIndex: 'riskDomain',
+      valueEnum: riskDomainSelectEnum,
+      hideInSearch: true,
+    },
+    {
+      title: '状态',
+      dataIndex: 'draftEnable',
+      hideInSearch: true,
+      render: (_, record) => {
+        return <CommonStatus record={record} />
+      },
+    },
+
+    {
+      title: '创建人',
+      dataIndex: 'createUserName',
+      hideInSearch: true,
+      // hideInTable: true,
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'createAt',
+      hideInSearch: true,
+      valueType: 'dateTime',
+      // hideInTable: true,
+    },
+    {
+      title: '更新人',
+      dataIndex: 'updateUserName',
+    },
+    {
+      title: '更新时间',
+      dataIndex: 'updateAt',
+      hideInSearch: true,
+      valueType: 'dateTime',
+      sorter: (a, b) => a.updateAt - b.updateAt,
+    },
+    {
+      title: '操作',
+      key: 'option',
+      width: 200,
+      valueType: 'option',
+      fixed: 'right',
+      align: 'left',
+      render: (_, record) => [
+        <AuthWrapper key="view" auth={['custom_decision:view']}>
+          <LinkButton
+            goto={goto}
+            href={`/strategy-manage/custom-decision/detailsView?ruleNo=${record.code}`}>
+            查看
+          </LinkButton>
+        </AuthWrapper>,
+        <AuthWrapper key="edit" auth={['custom_decision:edit']}>
+          <LinkButton
+            goto={goto}
+            href={`strategy-manage/custom-decision/details?type=copy&ruleNo=${record.code}`}
+          >
+            复制
+          </LinkButton>
+        </AuthWrapper>,
+        <AuthWrapper key="CommonShoping" auth={['custom_decision:edit']}>
+          <CommonShoping
+            record={record}
+            key="shopping"
+            ruleCartType={'CUSTOM_DECISION'}
+            reload={reload}
+            ruleNo={record?.code}
+          />
+        </AuthWrapper>,
+      ],
+    },
+  ]
+  /**
+   * 复制
+   * @param {object} record
+   */
+  const onCopy = async (record) => {
+    goto(`strategy-manage/custom-decision/details?type=copy&ruleNo=${record.code}`)
+  }
+
+  /**
+   * 查看
+   * @param {object} record
+   */
+  const onView = (record) => {
+    goto(`/strategy-manage/custom-decision/detailsView?ruleNo=${record.code}`)
+  }
+  /**
+   * 批量添加到待发布清单
+   */
+  const handleBatchAddRelease = async () => {
+    const param = selectedRowKeys.map((item) => {
+      return {
+        ruleCartType: 'CUSTOM_DECISION',
+        ruleNo: item,
+      }
+    })
+    Modal.confirm({
+      title: '确认批量添加到待发布清单吗？',
+      icon: <ExclamationCircleOutlined />,
+      content: '',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async (close) => {
+        let res = await batchAddRelease(param)
+        if (res.code === '0') {
+          message.success(`批量添加到待发布清单成功${res.body}`)
+          actionRef.current.reload()
+          setSelectedRowKeys([])
+        } else if (res.code == 1) {
+          message.warning(res?.message)
+          setSelectedRowKeys([])
+          reload()
+        } else {
+          close()
+        }
+      },
+      // centered: true,
+    })
+  }
+  /**
+   * 批量申请上线/下线
+   */
+  const handleBatchONOFF = async (val) => {
+    let res = await enableDecision({
+      ...val,
+      enable: batchType === 'online' ? true : false,
+      nos: selectedRowKeys,
+    })
+    if (res.code === '0') {
+      message.success(res.message || '操作成功')
+      setSelectedRowKeys([])
+      setBatchVisible(false)
+      reload()
+    } else if (res.code == 1) {
+      message.warning(res?.message)
+      setSelectedRowKeys([])
+      setBatchVisible(false)
+      reload()
+    }
+  }
+  /**
+   * 删除
+   * @param {string} id
+   */
+  const onDelete = () => {
+    Modal.confirm({
+      title: '确认删除吗？',
+      icon: <ExclamationCircleOutlined />,
+      content: '',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async (close) => {
+        let res = await deleteDecision({
+          codes: selectedRowKeys,
+        })
+        if (res.code === '0') {
+          message.success(res.message || '删除成功')
+          setSelectedRowKeys([])
+          reload()
+        } else if (res.code == 1) {
+          message.warning(res?.message)
+          setSelectedRowKeys([])
+          reload()
+        } else {
+          close()
+        }
+      },
+      // centered: true,
+    })
+  }
+  const onSelectChange = (selectedRowKeys) => {
+    setSelectedRowKeys(selectedRowKeys)
+  }
+  const reload = useCallback(() => {
+    actionRef.current.reload()
+  }, [])
+  const handleOnline = useCallback(() => {
+    setBatchType('online')
+    setBatchVisible(true)
+  }, [])
+  const handleOffline = useCallback(() => {
+    setBatchType('offline')
+    setBatchVisible(true)
+  }, [])
+
+  return (
+    <>
+      <ProTable
+        headerTitle=""
+        rowKey="code"
+        actionRef={actionRef}
+        formRef={formRef}
+        request={async (params, sorter) => {
+          const sorterKey = Object.keys(sorter)[0]
+          const sorterVal = Object.values(sorter)[0]
+          const relParams = {
+            ...params,
+            pageNo: params.current,
+            ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
+            descendBy: sorterVal === 'descend' ? sorterKey : undefined,
+          }
+          delete relParams.current
+
+          const { body, code, message: msg } = await getPageList(relParams)
+          return {
+            data: body?.data || [],
+            success: true,
+            total: body?.totalCount || 0,
+          }
+        }}
+        columns={initColumns}
+        pagination={{
+         pageSizeOptions: ['10', '20', '50', '100','500','1000']
+        }}
+        search={{
+          defaultCollapsed: false,
+          // labelWidth: '110',
+          labelWidth: 'auto',
+
+          optionRender: (searchConfig, formProps, dom) => [
+            ...dom.reverse(),
+            <Button
+              icon={<PlusOutlined />}
+              key="submit"
+              type="primary"
+              disabled={!isCanOption(roles, ['custom_decision:edit'])}
+              onClick={() => {
+                goto(`strategy-manage/custom-decision/details?type=add`)
+              }}>
+              新建
+            </Button>,
+          ],
+        }}
+        columnsState={{
+          value: columnsStateMap,
+          onChange: setColumnsStateMap,
+        }}
+        manualRequest={false}
+        // scroll={{
+        //   x: 1500,
+        // }}
+        rowSelection={{
+          selectedRowKeys,
+          onChange: onSelectChange,
+        }}
+        tableAlertRender={false}
+        toolBarRender={() => [
+          <AuthWrapper key="s" auth={['custom_decision:edit']}>
+            <Button
+              style={{ marginRight: '8px' }}
+              disabled={selectedRowKeys.length === 0}
+              onClick={handleOnline}>
+              批量申请上线
+            </Button>
+            <Button
+              style={{ marginRight: '8px' }}
+              disabled={selectedRowKeys.length === 0}
+              onClick={handleOffline}>
+              批量申请下线
+            </Button>
+            <Button disabled={selectedRowKeys.length === 0} onClick={handleBatchAddRelease}>
+              批量添加到待发布清单
+            </Button>
+          </AuthWrapper>,
+          <AuthWrapper key="del" auth={['custom_decision:delete']}>
+            <Button disabled={selectedRowKeys.length === 0} onClick={onDelete}>
+              批量删除
+            </Button>
+          </AuthWrapper>,
+        ]}
+        options={{
+          search: false,
+          show: false,
+          density: false,
+          fullScreen: true,
+          setting: true,
+          reload: false,
+        }}></ProTable>
+      {/* 批量申请上线/下线 */}
+      <Apply
+        batchVisible={batchVisible}
+        batchType={batchType}
+        setBatchVisible={setBatchVisible}
+        handleBatchONOFF={handleBatchONOFF}
+      />
+    </>
+  )
+}

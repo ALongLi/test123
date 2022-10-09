@@ -196,7 +196,7 @@ export const getFeatureTreeData = createAsyncThunk('common/getFeatureTreeData', 
 // //获取决策码
 export const getDecisionCode = createAsyncThunk('common/getDecisionCode', async () => {
   let decisionCodeList = {}
-  const res = await getDecisionCodeTreeData(ctx)
+  const res = await getDecisionCodeTreeData()
   if (res.code === '0') {
     let levelOneList = []
     let levelTwoList = []
@@ -242,7 +242,7 @@ export const getDecisionCode = createAsyncThunk('common/getDecisionCode', async 
 // //获取规则分类
 export const getRuleCategory = createAsyncThunk('common/getRuleCategory', async () => {
   let ruleCategoryList = {}
-  const res = await getRuleCategoryTreeData(ctx)
+  const res = await getRuleCategoryTreeData()
   if (res.code === '0') {
     let levelOneList = []
     let levelTwoList = []

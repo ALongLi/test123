@@ -1,0 +1,455 @@
+import { useEffect, useRef, useState } from 'react'
+import CommonHistoryList from '@/components/CommonHistoryList'
+import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
+import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
+import {
+  deciTreeQueryEnable, identifTreeQueryEnable, isOpenDomain
+} from '@/services/flow'
+import { isCanOption } from '@/utils/member'
+import { NODE_NAME_TYPE } from '@/views/config/dataType'
+import FlowDescView from '@/views/flow/component'
+import ProDescriptions from '@ant-design/pro-descriptions'
+import {
+  Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space
+} from 'antd'
+import FlowChart from '@/components/FlowChart'
+import ProTable from '@ant-design/pro-table'
+import { connect } from 'react-redux'
+import './index.ctc.css'
+// import './index.module.scss'
+import styles from './index.module.scss'
+const {  warning } = Modal
+
+const fieldsColumns = [
+  {
+    title: '指标名称',
+    dataIndex: 'name',
+  },
+  {
+    title: '指标描述',
+    dataIndex: 'desc',
+  },
+  {
+    title: '指标类型',
+    dataIndex: 'dataType',
+  },
+  {
+    title: '指标默认值',
+    dataIndex: 'defaultValue',
+  },
+]
+function DetailsView(props) {
+  const { details, goto, roles } = props
+  const actionRef = useRef()
+
+  const drawFormRef = useRef()
+  const [flowChart, setFlow] = useState({})
+  const [visible, setVisible] = useState(false) //决策树显示的状态标识
+  const [recogniVisible, setRecogniVisible] = useState(false) //识别树节点显示的状态标识
+  const [deciTreeList, setDeciTreeList] = useState([]) //决策树列表
+  const [recognTreelist, setRecognTreeList] = useState([]) //识别树列表
+  const [isOpen, setIsOpen] = useState(false) //是否权限配置决策指标
+  const [currentNode, setCurrentNode] = useState({
+    nodeId: '',
+    data: { busiData: { name: '', desc: '', expressionJson: '' } },
+  })
+  useEffect(() => {
+    ;(async () => {
+      const dentiList = await identifTreeQueryEnable({ flowNo: details.flowNo })
+      dentiList.body?.forEach((item) => {
+        item.label = `${item.value}(${item.desc})`
+      })
+      const deciList = await deciTreeQueryEnable({ flowNo: details.flowNo })
+      deciList.body?.forEach((item) => {
+        item.label = `${item.value}(${item.desc})`
+      })
+
+      const resultDomain = await isOpenDomain()
+      if (resultDomain.code == '0') {
+        setIsOpen(resultDomain.body)
+      }
+      setRecognTreeList(dentiList.body)
+      setDeciTreeList(deciList.body)
+    })()
+
+    const flow = new FlowChart({
+      containerId: 'flow-strategy',
+      type: FLOW_TYPE.DECISION_FLOW,
+      graphData: (details.flowGraphJson && JSON.parse(details.flowGraphJson)) || {},
+      //graphData: mock,
+      mode:"view",
+      //onNodeClick: this.handleNodeClick,
+      onNodeClick: (nodeId, data) => nodeDbClick(nodeId, data, flow),
+      // onNodeDbClick: (nodeId, data) => nodeDbClick(nodeId, data, flow),
+      onNodeEdit: (nodeId, data) => {
+        nodeDbClick(nodeId, data, flow)
+      },
+      renderNodeContent: (nodeId, data) => {
+        if (NODE_TYPE.RECOGNITION_SET == data.nodeData.type) {
+          if (data.busiData.desc) {
+            let treeNoDescList = []
+            data.busiData?.recogniList?.forEach((item) => {
+              treeNoDescList.push(item.desc)
+            })
+            return (
+              <div className="pt10 pb10">
+                <div className="mt10 mb10">{data.busiData.desc}</div>
+                <div className="wsbs cB9B9B9">{treeNoDescList.join('\n\r')}</div>
+              </div>
+            )
+          }
+          return '识别集'
+        } else if (NODE_TYPE.DECISION_TREE == data.nodeData.type) {
+          return data.busiData.desc || '决策子流'
+        }
+      },
+    })
+    setFlow(flow)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const onView = async () => {
+    await drawFormRef.current.validateFields(['treeNo'])
+    const param = drawFormRef.current.getFieldValue()
+    window.open(`/flow/deciTree/detailsView?ruleNo=${param.treeNo}`)
+  }
+  //添加识别树
+  const recogniOpt = (type, rowIndex, val) => {
+    const tmpCurrent = JSON.parse(JSON.stringify(currentNode))
+    const {
+      data: {
+        busiData: { recogniList },
+      },
+    } = tmpCurrent
+    switch (type) {
+      case 'view':
+        if (!recogniList[rowIndex].treeNo) {
+          warning({
+            title: `缺少必填项`,
+            content: <div className="wsbs">{`没有选中识别子流，识别子流ID不能为空`}</div>,
+          })
+          return
+        }
+        window.open(
+          `/flow/recognition/detailsView?ruleNo=${recogniList[rowIndex].treeNo}`
+        )
+        break
+      case 'add':
+        recogniList.push({ key: new Date().getTime(), treeNo: '', desc: '' })
+        break
+      case 'edit':
+        if (!recogniList[rowIndex].treeNo) {
+          warning({
+            title: `缺少必填项`,
+            content: <div className="wsbs">{`没有选中识别子流，识别子流ID不能为空`}</div>,
+          })
+          return
+        }
+        window.open(
+          `/flow/recognition/details?ruleNo=${recogniList[rowIndex].treeNo}&type=edit`
+        )
+        break
+      case 'del':
+        if (recogniList.length == 1) {
+          warning({
+            title: `不可删除`,
+            content: <div className="wsbs">{`识别子流至少有一项`}</div>,
+          })
+          return
+        }
+        recogniList.splice(rowIndex, 1)
+        break
+      case 'change':
+        recogniList[rowIndex].treeNo = val.value
+        recogniList[rowIndex].desc = val.label
+        break
+    }
+    setCurrentNode(tmpCurrent)
+  }
+  const nodeDbClick = (nodeId, data, flow) => {
+    //去掉高亮
+    flow.unHighlight()
+    let paramdata = {}
+    switch (data.nodeData.type) {
+      case NODE_TYPE.RECOGNITION_SET:
+        //识别子流
+        paramdata = Object.assign({}, data)
+        if (!data.busiData.recogniList) {
+          //如果是一个空的识别子流节点时，默认给一个空数组
+          paramdata.busiData.recogniList = [{ key: new Date().getTime(), treeNo: '', desc: '' }]
+        }
+        setCurrentNode({ nodeId, data: { ...paramdata } })
+        setRecogniVisible(true)
+        break
+      case NODE_TYPE.DECISION_TREE:
+        //决策树
+        setCurrentNode({ nodeId, data })
+        setVisible(true)
+        break
+    }
+  }
+
+  const onClose = () => {
+    setVisible(false)
+    setRecogniVisible(false)
+  }
+  const onOK = async () => {
+    //验证form表单中项
+    const {
+      nodeId,
+      data: {  nodeData },
+    } = currentNode
+    const param = drawFormRef.current.getFieldValue()
+    if (NODE_TYPE.RECOGNITION_SET == nodeData.type) {
+      //更新节点中数据
+      let treeNoList = []
+      currentNode.data.busiData?.recogniList?.forEach((item) => {
+        treeNoList.push(item.treeNo)
+      })
+      flowChart.updateNodeData(nodeId, {
+        name: param.name ? param.name : `${NODE_NAME_TYPE.RECOGNITION_SET}_${Date.now()}`,
+        desc: param.desc,
+        identificationTreeNos: treeNoList,
+        recogniList: currentNode.data.busiData.recogniList,
+      })
+    } else if (NODE_TYPE.DECISION_TREE == nodeData.type) {
+      //决策流节点的处理
+      flowChart.updateNodeData(nodeId, {
+        name: param.name ? param.name : `${NODE_NAME_TYPE.DECISION_TREE}_${Date.now()}`,
+        desc: param.desc,
+        treeNo: param.treeNo,
+      })
+    }
+    onClose()
+  }
+  return (
+    <div className={styles.fmDetails}>
+      <Card title="基本信息" bordered={false}>
+        <ProDescriptions
+          actionRef={actionRef}
+          dataSource={details}
+          column={1}
+          columns={[
+            {
+              title: '主决策流名称',
+              dataIndex: 'flowNo',
+            },
+            {
+              title: '主决策流描述',
+              dataIndex: 'flowDesc',
+            },
+            {
+              title: '选择器名称',
+              dataIndex: 'selectorNo',
+            },
+            {
+              title: '备注信息',
+              dataIndex: 'remark',
+            },
+          ]}></ProDescriptions>
+      </Card>
+      <Card title="配置信息" extra={<FlowDescView type={FLOW_TYPE.DECISION_FLOW} />}>
+        <Row>
+          <Col span={24} style={{ paddingBottom: '30px' }}>
+            {/* 画布自适应 */}
+            <div
+              style={{
+                width: '100%',
+                height: '500px',
+                flex: 1,
+                display: 'flex',
+                border: '1px solid #eaeaea',
+              }}>
+              <div id="flow-strategy" style={{ flex: 1 }}></div>
+            </div>
+          </Col>
+        </Row>
+      </Card>
+      {isOpen == true && (
+        <ProTable
+          headerTitle="决策指标"
+          rowKey="name"
+          dataSource={details.decisionIndicators}
+          columns={fieldsColumns}
+          search={false}
+          manualRequest={false}
+        />
+      )}
+
+      <Drawer
+        title="决策子流节点详情"
+        width={'40%'}
+        destroyOnClose={true}
+        onClose={onClose}
+        visible={visible}>
+        <Form
+          hideRequiredMark
+          ref={drawFormRef}
+          onFinish={onOK}
+          initialValues={{
+            ...currentNode.data.busiData,
+          }}>
+          <div className="fwb mb10">基本信息</div>
+          {/* <Row gutter={16} className={'borderBottom1'}> */}
+          <Col span={24}>
+            <Form.Item name="name" label="节点名称">
+              <Input readOnly placeholder="节点名称自动生成" />
+            </Form.Item>
+          </Col>
+          <Col span={24} className={styles.borderBottom1}>
+            <Form.Item
+              name="desc"
+              label="节点描述"
+              rules={[{ required: true, message: '请输入节点描述' }]}>
+              <Input style={{ width: '100%' }} placeholder="请输入节点描述" />
+            </Form.Item>
+          </Col>
+          {/* </Row> */}
+          <div className="fwb mb10">配置信息</div>
+          <Col span={24}>
+            {/* <Form.Item
+              name="treeNo"
+              label="决策子流"
+              {...customLayout}
+              rules={[{ required: true, message: '请选择决策子流' }]}>
+              <Select
+                placeholder="Please select an owner"
+                showSearch
+                options={deciTreeList}></Select>
+              
+              <span className="ml10 mb24">
+                  <a className="mr5" onClick={onView}>
+                    查看
+                  </a>
+                </span>
+            </Form.Item> */}
+
+            <Form.Item label="决策子流">
+              <div className="df aic">
+                <Form.Item
+                  name="treeNo"
+                  style={{ width: '80%' }}
+                  rules={[{ required: true, message: '请选择决策子流' }]}>
+                  <Select placeholder="请选择决策子" disabled showSearch options={deciTreeList}></Select>
+                </Form.Item>
+                <span className="ml10 mb24">
+                  <a className="mr5" onClick={onView}>
+                    查看
+                  </a>
+                </span>
+              </div>
+            </Form.Item>
+          </Col>
+          <div className="jcfe mt10 df pa b0 r10">
+            <Button className="mr10" onClick={onClose}>
+              取消
+            </Button>
+            {/* <Button type="primary" htmlType="submit">
+              确定
+            </Button> */}
+          </div>
+        </Form>
+      </Drawer>
+
+      <Drawer
+        title={<b>识别集节点详情</b>}
+        width={'40%'}
+        destroyOnClose={true}
+        onClose={onClose}
+        visible={recogniVisible}>
+        <Form
+          hideRequiredMark
+          ref={drawFormRef}
+          onFinish={onOK}
+          initialValues={{
+            ...currentNode.data.busiData,
+          }}>
+          <div className="fwb mb10">基本信息</div>
+          {/* <Row gutter={16} className={'borderBottom1'}> */}
+          <Col span={24}>
+            <Form.Item name="name" label="节点名称">
+              <Input readOnly placeholder="节点名称自动生成" />
+            </Form.Item>
+          </Col>
+          <Col span={24} className={'borderBottom1'}>
+            <Form.Item
+              name="desc"
+              label="节点描述"
+              rules={[{ required: true, message: '请输入节点描述' }]}>
+              <Input style={{ width: '100%' }} placeholder="请输入节点描述" />
+            </Form.Item>
+          </Col>
+          {/* </Row> */}
+          <div className="fwb mb10">配置信息</div>
+          <Col span={24}>
+            {currentNode.data.busiData?.recogniList?.map((item, index) => {
+              return (
+                <div key={item.key} className="mb10">
+                  {/* <span className="dib mr10 w85b">
+                    <Select
+                      labelInValue
+                      className="w100b"
+                      defaultValue={{ value: item.treeNo }}
+                      placeholder="请选择识别节点"
+                      options={recognTreelist}
+                      onChange={(val) => recogniOpt('change', index, val)}></Select>
+                  </span> */}
+
+                  <span className="w15b dib">识别子流：</span>
+                  <span className="dib mr10 w75b">
+                    <Select
+                      labelInValue
+                      className="w100b"
+                      defaultValue={{ value: item.treeNo }}
+                      placeholder="请选择识别节点"
+                      disabled
+                      options={recognTreelist}></Select>
+                  </span>
+                  <span>
+                    <a className="mr5" onClick={() => recogniOpt('view', index, '')}>
+                      查看
+                    </a>
+                  </span>
+                </div>
+              )
+            })}
+          </Col>
+          <div className="jcfe mt10 df pa b0 r10">
+            <Button className="mr10" onClick={onClose}>
+              取消
+            </Button>
+            {/* <Button type="primary" htmlType="submit">
+              确定
+            </Button> */}
+          </div>
+        </Form>
+      </Drawer>
+
+      <CommonHistoryList
+        historyType="MASTER_DECISION_FLOW"
+        ruleNo={details.flowNo}
+        editAuth={isCanOption(roles, ['nse_master_flow:edit'])}
+      />
+      <div className={styles.fmDetails_footer}>
+        <div className={styles.fmDetails_footer_left}></div>
+        <Space size={'large'}>
+          <Button
+            onClick={() => {
+              goto('flow/deciFlow')
+            }}>
+            返回列表页
+          </Button>
+        </Space>
+      </div>
+    </div>
+  )
+}
+
+function mapStateToProps(state) {
+  const {
+    eventPoint,
+    decisionCodeList: { treeData },
+  } = state.common
+  return { eventPoint, treeData }
+}
+export default connect(mapStateToProps)(DetailsView)
