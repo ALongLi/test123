@@ -31,7 +31,7 @@ const getNseUrl = (env, url) => {
     fatEnv = fat[1]
   }
   let domain = {
-    dev: `http://nseconfig.backend.fat78.qa.nt.ctripcorp.com`,
+    dev: `http://nseconfig.backend.fat254.qa.nt.ctripcorp.com`,
     // dev: `http://10.32.83.12:8088`, // 韩庆安
     fat: `http://nseconfig.backend.${fatEnv || 'fat254'}.qa.nt.ctripcorp.com`,
     uat: 'http://nseconfig.backend.uat.qa.nt.ctripcorp.com',

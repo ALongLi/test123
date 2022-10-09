@@ -10,7 +10,7 @@ export function parse(param) {
   //   param,
   // })
   return requestNSE({
-    url: '/script/parse',
+    url: 'script/parse',
     method: 'POST',
     showMsg: false,
     param,
@@ -38,7 +38,7 @@ export function testWithLog(param) {
 // 编译
 export function compile(param) {
   return requestNSE({
-    url: '/script/compile',
+    url: 'script/compile',
     method: 'POST',
     showMsg: false,
     param,

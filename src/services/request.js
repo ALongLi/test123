@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { message } from 'antd'
+import { message, notification } from 'antd'
 import { getFetchUrl, isOldEngine } from '@/config/serviceUrl'
 import { getEnv, getAuthDomainKey } from '@/utils'
 import { getCookie } from '@ctrip/nfes-util'
@@ -45,15 +45,36 @@ service.interceptors.request.use(
 // 设置响应拦截器
 service.interceptors.response.use(
   (res) => {
-    const { data } = res
-    console.log(data)
-    const { returncode, redirectUrl } = data
+    const {
+      data,
+      config: { showMsg = false },
+    } = res
+    console.log(data, res)
+    const { returncode, redirectUrl, message: msg = '' } = data
     if (returncode == '-100') {
       location.href = redirectUrl
     }
-    if (data.code != 0) {
-      message.error(data.message)
+    let codes = ['0', 'success', '1', 0]
+    if (!codes.includes(data.code) && showMsg) {
+      if (showMsg === 'notification') {
+        //弹出提示框
+        notification['error']({
+          message: '操作失败!!!',
+          description: msg,
+          duration: 5,
+          key: 'error',
+        })
+      } else {
+        message.error({
+          content: msg || '接口异常!!!',
+          duration: 5,
+        })
+      }
     }
+
+    // if (data.code != 0) {
+    //   message.error(data.message)
+    // }
     return Promise.resolve(data)
   },
   (err) => {

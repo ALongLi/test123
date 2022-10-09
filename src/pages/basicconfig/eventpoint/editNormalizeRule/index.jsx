@@ -47,6 +47,7 @@ const scriptLayout = {
     span: 15,
   },
 }
+const platformList = [{ label: '携程', value: 'CTRIP' }]
 function Index(props) {
   const {
     goto,
@@ -54,21 +55,28 @@ function Index(props) {
   } = props
   const eventPointSelect = useSelector(({ common }) => common?.eventPoint?.list)
   const [form] = Form.useForm()
-  const formRef = useRef()
+  // const formRef = useRef()
   const [details, setDetails] = useState({})
   const [historyLists, setHistoryLists] = useState([])
   useAsyncEffect(async () => {
-    let res = await getDetail()
-    setDetails(res.body)
-    setHistoryLists(
-      res?.body?.map((item) => {
-        return {
-          label: item?.version,
-          key: item?.version,
-          children: <TabItem value={item?.ruleContent} />,
-        }
+    let res = await getDetail({
+      epNo,
+    })
+    if (res.code === '0') {
+      form.setFieldsValue({
+        ...res?.body,
       })
-    )
+      setDetails(res.body)
+      setHistoryLists(
+        res?.body?.historyLists?.map((item) => {
+          return {
+            label: item?.version,
+            key: item?.version,
+            children: <TabItem value={item?.ruleContent} />,
+          }
+        })
+      )
+    }
   }, [])
 
   /**
@@ -76,20 +84,18 @@ function Index(props) {
    * @param {String} editorVal  编辑器输入得内容
    */
   const onCompile = async (editorVal) => {
-    if (formRef?.current) {
-      // let validateParams = await formRef.current.validateFields()
-      let res = await compile({
-        scriptBody: editorVal,
+    let res = await compile({
+      scriptBody: editorVal,
+      valueType: 'NORMALIZE_RULE',
+    })
+    if (res.code === '0') {
+      message.success('编译成功')
+    } else {
+      Modal.error({
+        width: '50%',
+        title: '编译失败',
+        content: <pre className="code">{res.message}</pre>,
       })
-      if (res.code === '0') {
-        message.success('编译成功')
-      } else {
-        Modal.error({
-          width: '50%',
-          title: '编译失败',
-          content: <pre className="code">{res.message}</pre>,
-        })
-      }
     }
   }
   /**
@@ -97,20 +103,20 @@ function Index(props) {
    * @param {String} editorVal  编辑器输入得内容
    */
   const onTest = async (editorVal) => {
-    if (formRef?.current) {
-      let validateParams = await formRef.current.validateFields(['scriptBody'])
-      let res = await compile({
-        scriptBody: editorVal,
+    // if (formRef?.current) {
+    let res = await compile({
+      scriptBody: editorVal,
+      valueType: 'NORMALIZE_RULE',
+    })
+    if (res.code !== '0') {
+      Modal.error({
+        width: '50%',
+        title: '编译失败',
+        content: <pre className="code">{res.message}</pre>,
       })
-      if (res.code !== '0') {
-        Modal.error({
-          width: '50%',
-          title: '编译失败',
-          content: <pre className="code">{res.message}</pre>,
-        })
-        return false
-      }
+      return false
     }
+    // }
   }
   /**
    * 提交
@@ -123,13 +129,6 @@ function Index(props) {
     if (res.code === '0') {
       message.success('保存成功')
       goto('/basicconfig/eventpoint')
-    } else {
-      notification['error']({
-        message: '保存失败!!!',
-        description: res.message,
-        duration: 5,
-        key: 'error',
-      })
     }
   }
   return (
@@ -138,7 +137,7 @@ function Index(props) {
         {details && (
           <Form
             form={form}
-            formRef={formRef}
+            // formRef={formRef}
             {...layout}
             layout="horizontal"
             initialValues={{
@@ -171,10 +170,12 @@ function Index(props) {
                 </FormItem>
               </Col>
               <Col span={24}>
-                <FormItem label="所属平台" name="platform"></FormItem>
+                <FormItem label="所属平台" name="platform">
+                  <Select options={platformList}></Select>
+                </FormItem>
               </Col>
               <Col span={24}>
-                <FormItem label="是否启用" name="enabled" valuePropName="checked">
+                <FormItem label="是否启用" name="enable" valuePropName="checked">
                   <Switch checkedChildren="开启" unCheckedChildren="关闭" />
                 </FormItem>
               </Col>
@@ -209,7 +210,7 @@ function Index(props) {
         )}
       </Card>
       <Card title="历史记录">
-        <Tabs items={historyLists}></Tabs>
+        <Tabs items={historyLists} type="card"></Tabs>
       </Card>
     </div>
   )
