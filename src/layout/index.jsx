@@ -264,7 +264,7 @@ export default function Index() {
         <Header
           className="header h-14"
           style={{ height: '54px', background: '#0049B0', position: 'fixed' }}>
-          <div className="pl20 pr20 df h100b aic">
+          <div className="pl20 pr20 df h100b aic ml-4">
             <div className="cFFFFFF mr10 fs20 fwb" style={{ fontStyle: 'italic' }}>
               NSE
             </div>
