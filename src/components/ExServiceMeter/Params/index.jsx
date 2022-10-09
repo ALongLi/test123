@@ -14,20 +14,27 @@ const { Title } = Typography
  * @since 2021/10/18
  */
 const Params = (props) => {
-  let { title, name = 'Params', layout, options, map ,defaultLayout=true,localOpt=false} = props
+  let {
+    title,
+    name = 'Params',
+    layout,
+    options,
+    map,
+    defaultLayout = true,
+    localOpt = false,
+  } = props
   const formItemLayout = getDefaultLayout(layout)
-  let  formItemLayoutWithOutLabel = getDefaultLayoutWithOutLabel(formItemLayout)
-  if(!defaultLayout)formItemLayoutWithOutLabel={}
+  let formItemLayoutWithOutLabel = getDefaultLayoutWithOutLabel(formItemLayout)
+  if (!defaultLayout) formItemLayoutWithOutLabel = {}
 
   const checkList = (rule, val, callback) => {
     if (!val || val.length === 0) {
-      return Promise.reject("参数值为必填！")
+      return Promise.reject('参数值为必填！')
     }
-    let paramNames = val.filter(val => val && val.paramName).map(val => val.paramName)
+    let paramNames = val.filter((val) => val && val.paramName).map((val) => val.paramName)
     let paramNameSet = new Set(paramNames)
-    if (paramNameSet.size != paramNames.length)
-    {
-      return Promise.reject("参数名不可重复！")
+    if (paramNameSet.size != paramNames.length) {
+      return Promise.reject('参数名不可重复！')
     }
     return Promise.resolve()
   }
@@ -41,7 +48,7 @@ const Params = (props) => {
         </div>
       )}
 
-      <div>
+      <div className="params_container">
         <Form.List
           name={name}
           validateTrigger={['onChange', 'onBlur']}
@@ -57,8 +64,7 @@ const Params = (props) => {
                   key={field.key}
                   label=""
                   style={{ marginBottom: '10px', marginLeft: '10px' }}
-                  { ...formItemLayoutWithOutLabel}
-                  >
+                  {...formItemLayoutWithOutLabel}>
                   <Form.Item
                     {...field}
                     validateTrigger={['onChange', 'onBlur']}
@@ -69,8 +75,13 @@ const Params = (props) => {
                       },
                     ]}>
                     {/* <Param /> */}
-                    <Param add={add} remove={remove} field={field} index={index} localOpt={localOpt}/>
-
+                    <Param
+                      add={add}
+                      remove={remove}
+                      field={field}
+                      index={index}
+                      localOpt={localOpt}
+                    />
                   </Form.Item>
 
                   {/* <PlusCircleOutlined
@@ -84,7 +95,7 @@ const Params = (props) => {
                 </Form.Item>
               ))}
 
-              <Form.Item >
+              <Form.Item>
                 <Button type="dashed" onClick={() => add({})} icon={<PlusOutlined />}>
                   新增
                 </Button>

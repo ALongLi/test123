@@ -98,7 +98,7 @@ export default (props) => {
           <Col span={24}>
             <ProFormText
               name="groupEmail"
-              label="邮件组名称"
+              label="邮件组地址"
               placeholder="请输入"
               rules={[{ required: true, message: '不能为空' }]}
             />
