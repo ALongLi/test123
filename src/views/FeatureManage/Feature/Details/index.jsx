@@ -177,7 +177,6 @@ const Details = (props) => {
         valueType: valueType || null,
       })
       if (res2.code === '0') {
-        // message.success('编译成功!')
         setInputParams(res?.body?.paramDtoList)
         setScriptInfo({
           scriptBody: value,

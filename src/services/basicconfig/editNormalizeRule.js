@@ -8,6 +8,7 @@ export function save(param) {
   return post({
     url: 'postProcessingRule/save',
     param,
+    showMsg: 'notification',
   })
 }
 //后处理详情
@@ -15,6 +16,6 @@ export function getDetail(param) {
   return get({
     url: 'postProcessingRule/detail',
     param,
-    showMsg: false,
+    showMsg: 'notification',
   })
 }

@@ -11,15 +11,16 @@ import { Button, message, Space, Table, Modal, Tag } from 'antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 // import useUrlState from '@ahooksjs/use-url-state'
 import { deleteById, getList } from '@/services/distributionPolicy'
-// import { useLocation, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { getEnumMap } from '@/utils/common'
 const open_status = []
 const close_status = []
 const TableList = (props) => {
-  const { goto } = props
+  // const { goto } = props
   const actionRef = useRef()
   const formRef = useRef()
+  const goto = useNavigate()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
@@ -228,7 +229,7 @@ const TableList = (props) => {
               key="add"
               type="primary"
               onClick={() => {
-                navigate('../details')
+                goto(`/distributionPolicy/details`)
               }}>
               新建分发策略
             </Button>,

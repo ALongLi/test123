@@ -8,26 +8,14 @@
 import React, { useState, useRef } from 'react'
 import { MyHocPage } from '@/components/BasePage'
 import TabItem from './components/TabItem'
-import {
-  Form,
-  Card,
-  Row,
-  Col,
-  message,
-  Modal,
-  Select,
-  Switch,
-  Tabs,
-  Space,
-  Button,
-  notification,
-} from 'antd'
+import { Form, Card, Row, Col, message, Modal, Select, Switch, Tabs, Space, Button } from 'antd'
 import { CodeEditor } from '@/components/CodeEditor'
-import { compile } from '@/services/script'
+import { compile, parse } from '@/services/script'
 import { useSelector } from 'react-redux'
 // import { useSearchParams } from 'react-router-dom'
 import { save, getDetail } from '@/services/basicconfig/editNormalizeRule'
-import { useAsyncEffect } from 'ahooks'
+import { ModalTest } from '@/components/ScriptTest/index'
+import { useAsyncEffect, useSetState } from 'ahooks'
 import './index.less'
 const FormItem = Form.Item
 const { Option } = Select
@@ -47,6 +35,7 @@ const scriptLayout = {
     span: 15,
   },
 }
+const platformList = [{ label: '携程', value: 'CTRIP' }]
 function Index(props) {
   const {
     goto,
@@ -54,62 +43,108 @@ function Index(props) {
   } = props
   const eventPointSelect = useSelector(({ common }) => common?.eventPoint?.list)
   const [form] = Form.useForm()
-  const formRef = useRef()
+  // const formRef = useRef()
   const [details, setDetails] = useState({})
   const [historyLists, setHistoryLists] = useState([])
+  // 脚本测试
+  const [isModalVisible, setIsModalVisible] = useState(false)
+  const [scriptInfo, setScriptInfo] = useSetState({
+    sceneType: 'NORMALIZE_RULE',
+    scriptBody: '',
+    scriptNo: '',
+    scriptType: 'JAVA',
+    valueType: 'STRING',
+  })
+  const [inputParams, setInputParams] = useState([])
+  // 脚本测试 --end
   useAsyncEffect(async () => {
-    let res = await getDetail()
-    setDetails(res.body)
-    setHistoryLists(
-      res?.body?.map((item) => {
-        return {
-          label: item?.version,
-          key: item?.version,
-          children: <TabItem value={item?.ruleContent} />,
-        }
+    let res = await getDetail({
+      epNo,
+    })
+    if (res.code === '0') {
+      form.setFieldsValue({
+        ...res?.body,
       })
-    )
+      setDetails(res.body)
+      setHistoryLists(
+        res?.body?.historyLists?.map((item) => {
+          return {
+            label: item?.version,
+            key: item?.version,
+            children: <TabItem value={item?.ruleContent} />,
+          }
+        })
+      )
+    }
   }, [])
 
   /**
    *编译
-   * @param {String} editorVal  编辑器输入得内容
+   * @param {String} value  编辑器输入得内容
    */
-  const onCompile = async (editorVal) => {
-    if (formRef?.current) {
-      // let validateParams = await formRef.current.validateFields()
-      let res = await compile({
-        scriptBody: editorVal,
+  const onCompile = async (value) => {
+    let res = await parse({
+      ...scriptInfo,
+      scriptBody: value,
+    })
+    if (res.code === '0') {
+      let res2 = await compile({
+        ...scriptInfo,
+        scriptBody: value,
+        paramDtoList: res.body.paramDtoList,
       })
-      if (res.code === '0') {
-        message.success('编译成功')
+      if (res2.code === '0') {
+        message.success('编译成功!')
       } else {
         Modal.error({
           width: '50%',
           title: '编译失败',
-          content: <pre className="code">{res.message}</pre>,
+          content: <pre className="code">{res2.message}</pre>,
         })
       }
+    } else {
+      Modal.error({
+        width: '50%',
+        title: '编译失败',
+        content: <pre className="code">{res.message}</pre>,
+      })
     }
   }
   /**
    * 测试
-   * @param {String} editorVal  编辑器输入得内容
+   * @param {String} value  编辑器输入得内容
    */
-  const onTest = async (editorVal) => {
-    if (formRef?.current) {
-      let validateParams = await formRef.current.validateFields(['scriptBody'])
-      let res = await compile({
-        scriptBody: editorVal,
+  const onTest = async (value) => {
+    let res = await parse({
+      ...scriptInfo,
+      scriptBody: value,
+    })
+    if (res.code === '0') {
+      let res2 = await compile({
+        ...scriptInfo,
+        scriptBody: value,
+        paramDtoList: res.body?.paramDtoList,
       })
-      if (res.code !== '0') {
+      if (res2.code === '0') {
+        // message.success('编译成功!')
+        setInputParams(res.body?.paramDtoList)
+        setScriptInfo({
+          scriptBody: value,
+        })
+        setIsModalVisible(true)
+      } else {
         Modal.error({
           width: '50%',
           title: '编译失败',
-          content: <pre className="code">{res.message}</pre>,
+          content: <pre className="code">{res2.message}</pre>,
         })
-        return false
       }
+    } else {
+      Modal.error({
+        width: '50%',
+        title: '编译失败',
+        content: <pre className="code">{res.message}</pre>,
+      })
     }
   }
   /**
@@ -123,22 +158,15 @@ function Index(props) {
     if (res.code === '0') {
       message.success('保存成功')
       goto('/basicconfig/eventpoint')
-    } else {
-      notification['error']({
-        message: '保存失败!!!',
-        description: res.message,
-        duration: 5,
-        key: 'error',
-      })
     }
   }
   return (
-    <div>
+    <div className="main-con">
       <Card title="接入点数据标准化规则">
         {details && (
           <Form
             form={form}
-            formRef={formRef}
+            // formRef={formRef}
             {...layout}
             layout="horizontal"
             initialValues={{
@@ -171,10 +199,12 @@ function Index(props) {
                 </FormItem>
               </Col>
               <Col span={24}>
-                <FormItem label="所属平台" name="platform"></FormItem>
+                <FormItem label="所属平台" name="platform">
+                  <Select options={platformList}></Select>
+                </FormItem>
               </Col>
               <Col span={24}>
-                <FormItem label="是否启用" name="enabled" valuePropName="checked">
+                <FormItem label="是否启用" name="enable" valuePropName="checked">
                   <Switch checkedChildren="开启" unCheckedChildren="关闭" />
                 </FormItem>
               </Col>
@@ -209,8 +239,13 @@ function Index(props) {
         )}
       </Card>
       <Card title="历史记录">
-        <Tabs items={historyLists}></Tabs>
+        <Tabs items={historyLists} type="card"></Tabs>
       </Card>
+      <ModalTest
+        visible={isModalVisible}
+        setVisible={setIsModalVisible}
+        scriptInfo={scriptInfo}
+        inputParams={inputParams}></ModalTest>
     </div>
   )
 }
