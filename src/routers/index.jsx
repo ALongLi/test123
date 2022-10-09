@@ -13,8 +13,9 @@ import {
   DotChartOutlined,
   AimOutlined,
   UsergroupAddOutlined,
+  MailOutlined,
 } from '@ant-design/icons'
-import React, { lazy, Suspense, useMemo } from 'react'
+import React, { lazy, Suspense } from 'react'
 import { useRoutes } from 'react-router-dom'
 import Loading from '@/components/Loading'
 import { Spin } from 'antd'
@@ -27,6 +28,7 @@ const Forbidden = lazy(() => import('@/pages/forbidden'))
 const User = lazy(() => import('@/pages/user'))
 const UserProfile = lazy(() => import('@/pages/user/profile'))
 const UserEdit = lazy(() => import('@/pages/user/detail'))
+const Email = lazy(() => import('@/pages/email'))
 const Perm = lazy(() => import('@/pages/perm'))
 const EventQuery = lazy(() => import('@/pages/eventQuery'))
 const DistributionPolicyList = lazy(() => import('@/pages/distributionPolicy/list'))
@@ -97,7 +99,7 @@ const routeList = [
         path: 'user',
         title: '用户管理',
         icon: <UserOutlined />,
-        auth: 'administrator',
+        role: 'administrator',
         element: lazyLoad(<User />),
       },
       {
@@ -110,11 +112,16 @@ const routeList = [
         path: 'user/edit',
         title: '用户编辑',
         hidden: true,
-        // auth: 'user:query',
-        auth: 'administrator',
+        role: 'administrator',
         element: lazyLoad(<UserEdit />),
       },
-      // UserEdit
+      {
+        path: 'email',
+        title: '邮件组管理',
+        icon: <MailOutlined />,
+        role: 'administrator',
+        element: lazyLoad(<Email />),
+      },
       {
         path: 'permission',
         title: '权限管理',
@@ -125,7 +132,6 @@ const routeList = [
       {
         path: 'event-query',
         title: '事件查询',
-        // auth: 'perms://role:query',
         role: 'risk_event:view',
         icon: <MacCommandOutlined />,
         element: lazyLoad(<EventQuery />),
@@ -543,17 +549,8 @@ const routeList = [
     ],
   },
 ]
-function isEqual(prevProps, nextProps) {
-  if (prevProps.roles?.toString() === nextProps.roles?.toString()) {
-    return true
-  } else {
-    return false
-  }
-}
-export default memo((props) => {
-  // let { roles = [] } = props
-  // const memoRouteList = useMemo(() => filterRoutes(roles, routeList), [roles?.toString()])
+
+export default () => {
   return useRoutes(routeList)
-}, isEqual)
+}
 export { routeList }
-// export default RenderRouter
