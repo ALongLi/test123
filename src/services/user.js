@@ -130,10 +130,19 @@ export function del(userId) {
   })
 }
 
-// 查看
-export function view(uid) {
+// 获取个人信息
+export function profile() {
   return post({
-    url: 'api/hn/bpsa/user/info/query',
-    data: { uid },
+    url: 'user/profile',
+    data: {},
+  })
+}
+
+// 更新个人数据
+export function updateProfile(data) {
+  return post({
+    url: 'user/updateProfile',
+    data,
+    showMsg: 'notification',
   })
 }

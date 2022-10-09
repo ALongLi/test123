@@ -25,6 +25,7 @@ const NoMatch = lazy(() => import('@/pages/noMatch'))
 const Forbidden = lazy(() => import('@/pages/forbidden'))
 // const NoPerm = lazy(() => import('@/pages/noPerm'))
 const User = lazy(() => import('@/pages/user'))
+const UserProfile = lazy(() => import('@/pages/user/profile'))
 const UserEdit = lazy(() => import('@/pages/user/detail'))
 const Perm = lazy(() => import('@/pages/perm'))
 const EventQuery = lazy(() => import('@/pages/eventQuery'))
@@ -98,6 +99,12 @@ const routeList = [
         icon: <UserOutlined />,
         auth: 'administrator',
         element: lazyLoad(<User />),
+      },
+      {
+        path: 'user/profile',
+        title: '个人中心',
+        hidden: true,
+        element: lazyLoad(<UserProfile />),
       },
       {
         path: 'user/edit',
