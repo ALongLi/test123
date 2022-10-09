@@ -424,10 +424,13 @@ export const getDetailLink = (ruleType, ruleNo = '') => {
 }
 
 const filterBy = (item, roles = []) => {
-  if (!item.auth && !item?.children) {
+  if (!item.role && !item?.children) {
     return true
   } else {
-    return [...roles].includes(item.auth)
+    if (typeof item.role === 'string') {
+      return roles?.includes(item.role) || false
+    }
+    return [...roles].some((role) => item.role?.includes(role))
   }
 }
 
