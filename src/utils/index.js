@@ -1,4 +1,5 @@
 export {
+  isServer,
   delParam,
   uniqueArr,
   formatArrToObj,
@@ -12,6 +13,7 @@ export {
   getEnumList,
   riskPublishTypeKey,
   codeToVal,
+  ridUrlParam,
   filterMenuRoutes,
   checkQualifiedCp
 } from './common'

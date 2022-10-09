@@ -71,14 +71,22 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
             'node_modules/core-js-pure/es/json/stringify'
           ),
         },
-        {
-          find: '@antv/x6',
-          replacement: '@antv/x6/lib',
-        },
-       {
-          find: '@antv/x6-vue-shape',
-          replacement: '@antv/x6-vue-shape/lib',
-        },
+      //   {
+      //     find: '@antv/x6',
+      //     replacement: '@antv/x6/dist/x6.js',
+      //   },
+      //  {
+      //     find: '@antv/x6-react-shape',
+      //     replacement: '@antv/x6-react-shape/lib',
+      //   },
+      {
+        find: '@antv/x6',
+        replacement: '@antv/x6/lib',
+      },
+     {
+        find: '@antv/x6-react-shape',
+        replacement: '@antv/x6-react-shape/lib',
+      },
       ],
     },
 
@@ -86,10 +94,11 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
       // basicSsl(),
       react({
         babel: {
-          parserOpts: {
-            plugins: ['decorators-legacy', 'classProperties'],
-          },
+          // parserOpts: {
+          //   plugins: ['decorators-legacy', 'classProperties'],
+          // },
           plugins: [
+           // "@compiled/babel-plugin",
             [
               '@babel/plugin-proposal-decorators',
               {
@@ -136,7 +145,7 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
     ],
     esbuild: {
       pure: ['console.log', 'debugger'],
-      loader: 'tsx',
+      //loader: 'ts',
     },
     build: {
       // target: ['es2018'],
@@ -203,7 +212,7 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
     },
     optimizeDeps: {
       include: [...Object.keys(dependencies), ...antdDeps],
-      // exclude: [exclude],
+      // exclude: ['@antv/x6','@antv/x6-react-shape'],
     },
   }
 }

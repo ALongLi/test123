@@ -37,7 +37,31 @@ const Report = lazy(() => import('@/pages/publish/report'))
 //场景契约管理
 const CPinfo = lazy(() => import('@/pages/cp-manager/cp-info'))
 const CPinfoDetail = lazy(() => import('@/pages/cp-manager/cp-info/details'))
-const Attribute=lazy(()=> import('@/pages/cp-manager/attribute'))
+const Attribute = lazy(() => import('@/pages/cp-manager/attribute'))
+
+//策略平台
+//选择器
+const Selector = lazy(() => import('@/pages/flow/selector'))
+const SelectorView = lazy(() => import('@/pages/flow/selector/detailsView'))
+const SelectorDetail = lazy(() => import('@/pages/flow/selector/details'))
+//主决策流
+const DeciFlow = lazy(() => import('@/pages/flow/deciFlow'))
+const DeciFlowView = lazy(() => import('@/pages/flow/deciFlow/detailsView'))
+const DeciFlowDetail = lazy(() => import('@/pages/flow/deciFlow/details'))
+//识别主流
+const Recognition = lazy(() => import('@/pages/flow/recognition'))
+const RecognitionView = lazy(() => import('@/pages/flow/recognition/detailsView'))
+const RecognitionDetail = lazy(() => import('@/pages/flow/recognition/details'))
+//决策子流
+const DeciTree = lazy(() => import('@/pages/flow/deciTree'))
+const DeciTreeView = lazy(() => import('@/pages/flow/deciTree/detailsView'))
+const DeciTreeDetail = lazy(() => import('@/pages/flow/deciTree/details'))
+//深度规则集
+// const Ruledepths = lazy(() => import('@/pages/strategy-manage/rule-depths'))
+// const RuledepthsView = lazy(() => import('@/pages/strategy-manage/rule-depths/detailsView'))
+// const RuledepthsDetail = lazy(() => import('@/pages/strategy-manage/rule-depths/details'))
+
+
 // 函数
 const Func = lazy(() => import('@/pages/func'))
 const FuncDetails = lazy(() => import('@/pages/func/DetailsView'))
@@ -238,7 +262,7 @@ const routeList = [
 
       {
         icon: <BranchesOutlined />,
-        path: 'strategy',
+      //  path: 'strategy',
         title: '策略平台',
         role: [
           'nse_fast_rule:view',
@@ -267,7 +291,7 @@ const routeList = [
             ],
           },
           {
-            path: 'deep-identify',
+           // path: 'deep-identify',
             title: '深度识别',
             role: [
               'nse_deep_rule:view',
@@ -283,37 +307,107 @@ const routeList = [
                 path: 'flow/selector',
                 title: '选择器',
                 role: ['nse_flow_selector:view'],
-                element: <>属性字典</>,
+                element: lazyLoad(<Selector />),
+              },
+              {
+                key: 'flow/selectorView',
+                path: 'flow/selector/detailsView',
+                title: '选择器查看',
+                hidden:true,
+                element: lazyLoad(<SelectorView />),
+              },
+              {
+                key: 'flow/selectorView',
+                path: 'flow/selector/details',
+                title: '选择器详情',
+                hidden:true,
+                element: lazyLoad(<SelectorDetail />),
               },
               {
                 path: 'flow/deciFlow',
                 title: '主决策流',
                 role: ['nse_master_flow:view'],
-                element: <>属性字典</>,
+                element: lazyLoad(<DeciFlow />),
+              },
+              {
+                path: 'flow/deciFlow/detailsView',
+                title: '主决策流查看',
+                role: ['nse_master_flow:view'],
+                hidden:true,
+                element: lazyLoad(<DeciFlowView />),
+              },
+              {
+                path: 'flow/deciFlow/details',
+                title: '主决策详情',
+                role: ['nse_master_flow:view'],
+                hidden:true,
+                element: lazyLoad(<DeciFlowDetail />),
               },
               {
                 path: 'flow/recognition',
                 title: '识别子流',
                 role: ['nse_identification_tree:view'],
-                element: <>属性字典</>,
+                element: lazyLoad(<Recognition />),
               },
               {
-                path: 'strategy-manage/rule-depths',
-                title: '深度规则集',
-                role: ['nse_deep_rule_set:view'],
-                element: <>属性字典</>,
+                path: 'flow/recognition/detailsView',
+                title: '识别子流查看',
+                role: ['nse_identification_tree:view'],
+                hidden:true,
+                element: lazyLoad(<RecognitionView />),
               },
               {
-                path: 'strategy-manage/rule-depth',
-                title: '深度规则',
-                role: ['nse_deep_rule:view'],
-                element: <>属性字典</>,
+                path: 'flow/recognition/details',
+                title: '识别子流详情',
+                role: ['nse_identification_tree:view'],
+                hidden:true,
+                element: lazyLoad(<RecognitionDetail/>),
               },
+              // {
+              //   path: 'strategy-manage/rule-depths',
+              //   title: '深度规则集',
+              //   role: ['nse_deep_rule_set:view'],
+              //   element: lazyLoad(<Ruledepths/>),
+              // },
+              // {
+              //   path: 'strategy-manage/rule-depths/detailsView',
+              //   title: '深度规则集查看',
+              //   role: ['nse_deep_rule_set:view'],
+              //   hidden:true,
+              //   element: lazyLoad(<RuledepthsView />),
+              // },
+              // {
+              //   path: 'strategy-manage/rule-depths/details',
+              //   title: '深度规则集详情',
+              //   role: ['nse_deep_rule_set:view'],
+              //   hidden:true,
+              //   element: lazyLoad(<RuledepthsDetail />),
+              // },
+              // {
+              //   path: 'strategy-manage/rule-depth',
+              //   title: '深度规则',
+              //   role: ['nse_deep_rule:view'],
+              //   element: <>属性字典</>,
+              // },
               {
                 path: 'flow/deciTree',
                 title: '决策子流',
                 role: ['nse_decision_tree:view'],
-                element: <>属性字典</>,
+                element:lazyLoad(<DeciTree />)
+              },
+              {
+                path: 'flow/deciTree/detailsView',
+                title: '决策子流查看',
+                role: ['nse_decision_tree:view'],
+                hidden:true,
+                element:lazyLoad(<DeciTreeView />)
+              },
+              {
+                path: 'flow/deciTree/details',
+                title: '决策子流详情',
+                role: ['nse_decision_tree:view'],
+                hidden:true,
+                element:lazyLoad(<DeciTreeDetail />)
               },
             ],
           },
