@@ -6,32 +6,57 @@
  * @Description: 数据分发策略
  */
 import React, { useState, useRef } from 'react'
-import { Form, Card, Row, Col, Input, Select, Switch, message, notification } from 'antd'
+import {
+  Form,
+  Card,
+  Row,
+  Col,
+  Input,
+  Select,
+  Switch,
+  message,
+  notification,
+  Space,
+  Button,
+} from 'antd'
 // import { useParams } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import DistributeCondition from '../components/DistributeCondition'
-import SqlMap from '../components/SqlMap'
+// import SqlMap from '../components/SqlMap'
 import { getDetail, createOrUpdate } from '@/services/distributionPolicy'
 import { useAsyncEffect } from 'ahooks'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 const FormItem = Form.Item
 const { TextArea } = Input
 const { Option } = Select
 const layout = {
   labelCol: {
     xs: { span: 8 },
-    sm: { span: 2 },
+    sm: { span: 3 },
   },
   wrapperCol: {
     xs: { span: 16 },
     sm: { span: 10 },
   },
 }
-const Index = (props) => {
-  const { goto, query } = props
+const layout2 = {
+  labelCol: {
+    xs: { span: 8 },
+    sm: { span: 3 },
+  },
+  wrapperCol: {
+    xs: { span: 16 },
+    sm: { span: 21 },
+  },
+}
+const Index = () => {
+  const goto = useNavigate()
+  const query = Object.fromEntries(useSearchParams()[0].entries())
   const [form] = Form.useForm()
   const eventPointSelect = useSelector(({ common }) => common?.eventPoint?.list)
   const [details, setDetails] = useState({})
-  const onFinish = async (values) => {
+  const onFinish = async () => {
+    let values = await form.validateFields()
     let res = await createOrUpdate({
       ...values,
     })
@@ -48,11 +73,30 @@ const Index = (props) => {
     }
   }
   useAsyncEffect(async () => {
-    let res = await getDetail({
-      id: query?.id,
-    })
-    if (res.code === '0') {
-      setDetails(res?.body)
+    if (query?.id) {
+      let res = await getDetail({
+        id: query?.id,
+      })
+      if (res.code === '0') {
+        setDetails(res?.body)
+        form.setFieldsValue({
+          ...res?.body,
+        })
+      }
+    } else {
+      let arr = []
+      for (let i = 1; i <= 15; i++) {
+        arr.push({
+          columnName: i < 10 ? `column0${i}` : `column${i}`,
+          id: `0${i}`,
+        })
+      }
+      setDetails({
+        databaseColumns: arr,
+      })
+      form.setFieldsValue({
+        databaseColumns: arr,
+      })
     }
   }, [])
 
@@ -61,7 +105,7 @@ const Index = (props) => {
       <Card title="数据分发策略">
         <Form
           form={form}
-          onFinish={onFinish}
+          // onFinish={onFinish}
           initialValues={{
             ...details,
           }}
@@ -89,28 +133,38 @@ const Index = (props) => {
                 </Select>
               </FormItem>
             </Col>
-            <Col span={24}>
+            {/* <Col span={24}>
               <FormItem label="分发条件">
                 <SqlMap />
               </FormItem>
-            </Col>
+            </Col> */}
             <Col span={24}>
-              <FormItem label="数据库字段映射" tooltip="持久化保存，不允许使用明文字段!">
+              <FormItem
+                label="数据库字段映射"
+                tooltip="持久化保存，不允许使用明文字段!"
+                name="databaseColumns"
+                {...layout2}>
                 <DistributeCondition />
               </FormItem>
             </Col>
             <Col span={24}>
-              <FormItem label="策略描述" name="remark">
-                <TextArea placeholder="请输入" rows={4} maxLength={256} />
+              <FormItem label="策略描述" name="desc">
+                <TextArea placeholder="请输入" rows={4} />
               </FormItem>
             </Col>
             <Col span={24}>
-              <FormItem label="风险事件-Rules表" name="enabled" valuePropName="checked">
+              <FormItem
+                label="风险事件-Rules表"
+                name="eventDataRulesEnabled"
+                valuePropName="checked">
                 <Switch checkedChildren="开启" unCheckedChildren="关闭" />
               </FormItem>
             </Col>
             <Col span={24}>
-              <FormItem label="风险事件-Scenes表" name="enabled" valuePropName="checked">
+              <FormItem
+                label="风险事件-Scenes表"
+                name="eventDataScenesEnabled"
+                valuePropName="checked">
                 <Switch checkedChildren="开启" unCheckedChildren="关闭" />
               </FormItem>
             </Col>
@@ -121,6 +175,20 @@ const Index = (props) => {
             </Col>
           </Row>
         </Form>
+        <div className="details_footer">
+          <div className="details_footer_left"></div>
+          <Space size={'large'}>
+            <Button type="primary" onClick={onFinish}>
+              保存
+            </Button>
+            <Button
+              onClick={() => {
+                goto('/distributionPolicy/list')
+              }}>
+              返回列表页
+            </Button>
+          </Space>
+        </div>
       </Card>
     </div>
   )

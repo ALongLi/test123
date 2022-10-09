@@ -5,7 +5,6 @@ const getOldPortUrl = (env, url) => {
   let fatEnv = ''
   try {
     const href = window.location.href
-    //const href='window'
     const fat = href.match(/front\.risk\.(\w+)\.qa\.nt\.ctripcorp\.com/)
     if (fat && fat.length > 1) {
       fatEnv = fat[1]
@@ -31,12 +30,9 @@ const getNseUrl = (env, url) => {
   if (fat && fat.length > 1) {
     fatEnv = fat[1]
   }
-
-  // env="pro"
-  // http://nseconfig.backend.fat1305.qa.nt.ctripcorp.com/
   let domain = {
-    dev: `http://nseconfig.backend.fat1305.qa.nt.ctripcorp.com`,
-    // dev: `http://nseconfig.backend.${fatEnv || 'fat254'}.qa.nt.ctripcorp.com`,
+    dev: `http://nseconfig.backend.fat78.qa.nt.ctripcorp.com`,
+    // dev: `http://10.32.83.12:8088`, // 韩庆安
     fat: `http://nseconfig.backend.${fatEnv || 'fat254'}.qa.nt.ctripcorp.com`,
     uat: 'http://nseconfig.backend.uat.qa.nt.ctripcorp.com',
     pro: 'http://nseconfig.backend.risk.ctripcorp.com',
