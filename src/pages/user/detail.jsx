@@ -1,29 +1,12 @@
-import React, { useState, useEffect, useRef } from 'react'
-import { Form, Card, Row, Col, Space, Button, message, notification, Modal } from 'antd'
+import { Button, Card, Checkbox, Col, Form, message, Row, Space } from 'antd'
+import React, { useRef, useState } from 'react'
 
-import ProForm, {
-  ProFormText,
-  ProFormSelect,
-  ProFormTextArea,
-  ProFormCheckbox,
-} from '@ant-design/pro-form'
-// import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons'
+import ProForm, { ProFormSwitch, ProFormText } from '@ant-design/pro-form'
 
-import Params from '@/components/ExServiceMeter/Params'
-
-import { querystring } from '@ctrip/nfes-util'
-// import SceneLog from '../../Components/SceneLog'
-import { create, edit, view } from '@/services/func'
-import { compile } from '@/services/script'
-
-import { CodeEditor } from '@/components/CodeEditor'
-import { useSelector } from 'react-redux'
-// import { query } from '@/services/tagManager'
-import { useAsyncEffect, useSetState } from 'ahooks'
-import { getDetail } from '@/services/feature-manage'
-import { useNavigate, useSearchParams } from 'react-router-dom'
 import { withNavigation } from '@/components/BasePage'
-import { getCheckInfo } from '@/services/user'
+import { getCheckInfo, save, update } from '@/services/user'
+import { useAsyncEffect } from 'ahooks'
+import { useLocation } from 'react-router-dom'
 
 const FormItem = Form.Item
 const layout = {
@@ -34,40 +17,33 @@ const layout = {
     span: 10,
   },
 }
-
 const customLayout = {
   labelCol: {
     span: 2,
   },
   wrapperCol: {
-    span: 22,
+    span: 20,
   },
 }
-
-const scriptLayout = {
-  labelCol: {
-    span: 2,
-  },
-  wrapperCol: {
-    span: 15,
-  },
-}
-
 function Detail({ goto, query }) {
   const [form] = Form.useForm()
-
+  let location = useLocation()
   const formRef = useRef()
 
-  const [searchParams] = useSearchParams()
-  const type = searchParams.get('type')
-  const [details, setDetails] = useState({})
+  const { type } = query
+  const [details, setDetails] = useState(() => location?.state || {})
+  console.log('details', details)
+  const [checkboxMap, setCheckboxMap] = useState({ riskDomain: {}, userGroup: {} })
 
   useAsyncEffect(async () => {
     const { userId } = query
-    if (userId) {
-      const { body } = await getCheckInfo()
-      // form.setFieldsValue(body)
-    }
+    const { body } = await getCheckInfo(userId)
+    // form.setFieldsValue(body)
+    setCheckboxMap(body)
+    form.setFieldsValue({
+      userGroupCheck: body.userGroup.defaultValue,
+      riskDomainCheck: body.riskDomain.defaultValue,
+    })
   }, [])
 
   /**
@@ -75,27 +51,26 @@ function Detail({ goto, query }) {
    * @param {Object} values
    */
   const submit = async (values) => {
-    const type = querystring('type', location.href)
+    debugger
+
+    const params = {
+      ...values,
+      riskDomainCheckBoxGroup: {
+        checkedValues: values.riskDomainCheck,
+      },
+      userGroupCheckBoxGroup: {
+        checkedValues: values.userGroupCheck,
+      },
+    }
     let res
     if (type == 'edit') {
-      res = await edit({
-        ...values,
-      })
+      res = await update(params)
     } else {
-      res = await create({
-        ...values,
-      })
+      res = await save(params)
     }
     if (res.code === '0') {
       message.success('保存成功')
-      goto('/feature-manage/func')
-    } else {
-      notification['error']({
-        message: '保存失败!!!',
-        description: res.message,
-        duration: 5,
-        key: 'error',
-      })
+      goto('/user')
     }
   }
 
@@ -152,56 +127,35 @@ function Detail({ goto, query }) {
               />
             </Col>
             <Col span={24}>
-              <ProFormCheckbox.Group
-                name="checkbox"
-                layout="vertical"
-                label="管理员"
-                options={['']}
-              />
+              <ProFormSwitch name="administrator" layout="vertical" label="管理员" />
             </Col>
 
             <Col span={24}>
-              <ProFormCheckbox.Group name="checkbox" label="风险域">
-                <Row>
-                  <Col span={8}>
-                    <ProFormCheckbox value="A">A</ProFormCheckbox>
-                  </Col>
-                  <Col span={8}>
-                    <ProFormCheckbox value="B">B</ProFormCheckbox>
-                  </Col>
-                  <Col span={8}>
-                    <ProFormCheckbox value="C">C</ProFormCheckbox>
-                  </Col>
-                  <Col span={8}>
-                    <ProFormCheckbox value="D">D</ProFormCheckbox>
-                  </Col>
-                  <Col span={8}>
-                    <ProFormCheckbox value="E">E</ProFormCheckbox>
-                  </Col>
-                </Row>
-              </ProFormCheckbox.Group>
+              <FormItem label="风险域" name="riskDomainCheck" {...customLayout}>
+                <Checkbox.Group>
+                  <Row>
+                    {checkboxMap?.riskDomain?.options?.map((item) => (
+                      <Col span={6} className="mb-1" key={item.value}>
+                        <Checkbox value={item.value}>{item.label}</Checkbox>
+                      </Col>
+                    ))}
+                  </Row>
+                </Checkbox.Group>
+              </FormItem>
             </Col>
 
             <Col span={24}>
-              <ProFormCheckbox.Group name="checkbox" label="所属权限组">
-                <Row>
-                  <Col span={8}>
-                    <ProFormCheckbox value="A">A</ProFormCheckbox>
-                  </Col>
-                  <Col span={8}>
-                    <ProFormCheckbox value="B">B</ProFormCheckbox>
-                  </Col>
-                  <Col span={8}>
-                    <ProFormCheckbox value="C">C</ProFormCheckbox>
-                  </Col>
-                  <Col span={8}>
-                    <ProFormCheckbox value="D">D</ProFormCheckbox>
-                  </Col>
-                  <Col span={8}>
-                    <ProFormCheckbox value="E">E</ProFormCheckbox>
-                  </Col>
-                </Row>
-              </ProFormCheckbox.Group>
+              <FormItem label="所属权限组" name="userGroupCheck" {...customLayout}>
+                <Checkbox.Group>
+                  <Row>
+                    {checkboxMap?.userGroup?.options?.map((item) => (
+                      <Col span={6} className="mb-1" key={item.value}>
+                        <Checkbox value={item.value}>{item.label}</Checkbox>
+                      </Col>
+                    ))}
+                  </Row>
+                </Checkbox.Group>
+              </FormItem>
             </Col>
           </Row>
         </Card>
@@ -213,7 +167,7 @@ function Detail({ goto, query }) {
             </Button>
             <Button
               onClick={() => {
-                goto('/feature-manage/func')
+                goto('/user')
               }}>
               返回列表页
             </Button>

@@ -3,16 +3,19 @@ import ProTable from '@ant-design/pro-table'
 import { Button, Popconfirm, Space, Tag } from 'antd'
 
 import { del, getPageList } from '@/services/user'
-import { getPageList as getRoleList } from '@/services/role'
+import { getPageList as getUserGroupList } from '@/services/userGroup'
 
 import AuthWrapper from '@/components/AuthWrapper'
 import { PlusOutlined } from '@ant-design/icons'
 import LinkButton from '@/components/LinkButton'
 import { MyHocPage } from '@/components/BasePage'
+import { useAsyncEffect } from 'ahooks'
 
 function TableList({ goto }) {
   const actionRef = useRef()
   const formRef = useRef()
+
+  const [userGroupList, setUserGroupList] = useState([])
 
   const initColumns = [
     {
@@ -39,10 +42,18 @@ function TableList({ goto }) {
         )
       },
     },
+
     {
-      title: '权限组',
-      dataIndex: 'userIddd',
       hideInTable: true,
+      title: '权限组',
+      dataIndex: 'userGroupNoList',
+
+      valueType: 'select',
+      fieldProps: {
+        options: userGroupList,
+        fieldNames: { label: 'userGroupName', value: 'userGroupNo' },
+      },
+      // valueEnum: resultCode
     },
     {
       title: '所属权限组',
@@ -91,7 +102,9 @@ function TableList({ goto }) {
             onClick={() => {
               // record.modalType = 'edit'
               // record.role_id = record.role_assign_list.map((item) => item.id)[0]
-              goto(`/user/edit?type=edit&ruleNo=${record.userId}`)
+              goto(`/user/edit?type=edit&userId=${record.userId}`, {
+                state: record,
+              })
               // onEdit(record)
             }}>
             编辑
@@ -116,6 +129,14 @@ function TableList({ goto }) {
   const reload = () => {
     actionRef.current.reload()
   }
+
+  useAsyncEffect(async () => {
+    const { body } = await getUserGroupList({
+      pageNo: 1,
+      pageSize: 1000,
+    })
+    setUserGroupList(body?.data)
+  }, [])
 
   // /**
   //  * 查看数据源
@@ -154,7 +175,9 @@ function TableList({ goto }) {
             pageNo: params.current,
             pageSize: params.pageSize,
           }
-
+          debugger
+          params?.userGroupNoList &&
+            (relParams.userGroupNoList = [params?.userGroupNoList].filter(Boolean))
           delete relParams.current
           console.log(relParams, 'relParams')
           const { body } = await getPageList(relParams)

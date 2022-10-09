@@ -105,9 +105,18 @@ export function getCheckInfo(userId) {
 }
 
 // 编辑
-export function edit(data) {
+export function save(data) {
   return post({
-    url: 'api/hn/bpsa/user/info/update',
+    url: 'user/save',
+    data,
+    showMsg: 'notification',
+  })
+}
+
+// 更新数据
+export function update(data) {
+  return post({
+    url: 'user/update',
     data,
     showMsg: 'notification',
   })
