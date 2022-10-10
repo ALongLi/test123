@@ -16,11 +16,11 @@ import { useSelector } from 'react-redux'
 import { getEnumMap } from '@/utils/common'
 const open_status = []
 const close_status = []
-const TableList = (props) => {
-  // const { goto } = props
+const TableList = () => {
+  // const { goto, query } = props
+  const goto = useNavigate()
   const actionRef = useRef()
   const formRef = useRef()
-  const goto = useNavigate()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
