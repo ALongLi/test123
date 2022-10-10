@@ -185,14 +185,6 @@ const routeList = [
         icon: <MacCommandOutlined />,
         element: lazyLoad(<EventQuery />),
       },
-      // {
-      //   path: 'publish/toPublish',
-      //   title: '待发布清单',
-      //   // auth: 'perms:role:query',
-      //   icon: 'team',
-      //   element: lazyLoad(<ToPublish />),
-      // },
-
       {
         icon: <MenuOutlined />,
         title: '场景契约管理',
@@ -309,6 +301,7 @@ const routeList = [
       {
         icon: <BranchesOutlined />,
         path: '',
+        key:'strategy',
         title: '策略平台',
         role: [
           'nse_fast_rule:view',
@@ -326,7 +319,8 @@ const routeList = [
           {
             title: '快速识别',
             role: ['nse_fast_rule:view'],
-            path:'',
+            path: '',
+            key:'quick-iden',
             children: [
               {
                 path: 'strategy-manage/rule-speed',
@@ -352,6 +346,7 @@ const routeList = [
           },
           {
             path: '',
+            key:'deep',
             title: '深度识别',
             role: [
               'nse_deep_rule:view',
@@ -363,21 +358,18 @@ const routeList = [
             ],
             children: [
               {
-                key: 'flow/selector',
                 path: 'flow/selector',
                 title: '选择器',
                 role: ['nse_flow_selector:view'],
                 element: lazyLoad(<Selector />),
               },
               {
-                key: 'flow/selectorView',
                 path: 'flow/selector/detailsView',
                 title: '选择器查看',
                 hidden: true,
                 element: lazyLoad(<SelectorView />),
               },
               {
-                key: 'flow/selectorView',
                 path: 'flow/selector/details',
                 title: '选择器详情',
                 hidden: true,
@@ -488,6 +480,8 @@ const routeList = [
           {
             title: '自定义决策',
             role: ['custom_decision:view'],
+            path:'',
+            key:'custom_decision',
             children: [
               {
                 path: 'strategy-manage/custom-decision',
@@ -514,6 +508,7 @@ const routeList = [
           {
             title: '公共配置',
             role: ['decision_code:view', 'nse_feature:view', 'nse_rule_action:view'],
+            key:'strategy-common',
             children: [
               {
                 path: 'strategy-manage/decision-code',
@@ -589,14 +584,9 @@ const routeList = [
         icon: <TabletOutlined />,
         title: '在线数据产品',
         path: '',
+        key:'data-product',
         role: ['counter_data_flow:view', 'nse_decision_table:view'],
         children: [
-          // {
-          //   path: 'counter',
-          //   title: 'counter流量统计',
-          //   role: ['counter_data_flow:view'],
-          //   element: <>属性字典</>,
-          // },
           {
             path: 'decision-table',
             title: '决策表管理',
