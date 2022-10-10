@@ -19,3 +19,19 @@ export function getDetail(param) {
     showMsg: 'notification',
   })
 }
+//  标准化规则保存
+export function saveNormalizeRule(param) {
+  return post({
+    url: 'normalizeRule/save',
+    param,
+    showMsg: 'notification',
+  })
+}
+//标准化规则详情
+export function getDetailNormalizeRule(param) {
+  return get({
+    url: 'normalizeRule/detail',
+    param,
+    showMsg: 'notification',
+  })
+}

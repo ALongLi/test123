@@ -13,7 +13,12 @@ import { CodeEditor } from '@/components/CodeEditor'
 import { compile, parse } from '@/services/script'
 import { useSelector } from 'react-redux'
 // import { useSearchParams } from 'react-router-dom'
-import { save, getDetail } from '@/services/basicconfig/editNormalizeRule'
+import {
+  save,
+  getDetail,
+  saveNormalizeRule,
+  getDetailNormalizeRule,
+} from '@/services/basicconfig/editNormalizeRule'
 import { ModalTest } from '@/components/ScriptTest/index'
 import { useAsyncEffect, useSetState } from 'ahooks'
 import './index.less'
@@ -35,7 +40,10 @@ const scriptLayout = {
     span: 15,
   },
 }
-const platformList = [{ label: '携程', value: 'CTRIP' }]
+const platformList = [
+  { label: '携程', value: 'CTRIP' },
+  { label: '去哪儿', value: 'QUNAR' },
+]
 function Index(props) {
   const {
     goto,
@@ -58,12 +66,20 @@ function Index(props) {
   const [inputParams, setInputParams] = useState([])
   // 脚本测试 --end
   useAsyncEffect(async () => {
-    let res = await getDetail({
-      epNo,
-    })
+    // 根据type判断接口是后处理还是标准化规则
+    let res =
+      type === 'POST'
+        ? await getDetail({
+            epNo,
+          })
+        : await getDetailNormalizeRule({
+            epNo,
+          })
     if (res.code === '0') {
       form.setFieldsValue({
+        epNo,
         ...res?.body,
+        platform: target,
       })
       setDetails(res.body)
       setHistoryLists(
@@ -152,9 +168,15 @@ function Index(props) {
    */
   const onSubmit = async () => {
     let vals = await form.validateFields()
-    let res = await save({
-      ...vals,
-    })
+    // 根据type判断接口是后处理还是标准化规则
+    let res =
+      type === 'POST'
+        ? await save({
+            ...vals,
+          })
+        : await saveNormalizeRule({
+            ...vals,
+          })
     if (res.code === '0') {
       message.success('保存成功')
       goto('/basicconfig/eventpoint')
@@ -170,10 +192,9 @@ function Index(props) {
             {...layout}
             layout="horizontal"
             initialValues={{
-              epNo,
-              target,
-              type,
               ...details,
+              epNo,
+              platform: target,
             }}
             labelAlign="right">
             <Row>
@@ -200,7 +221,7 @@ function Index(props) {
               </Col>
               <Col span={24}>
                 <FormItem label="所属平台" name="platform">
-                  <Select options={platformList}></Select>
+                  <Select options={platformList} disabled></Select>
                 </FormItem>
               </Col>
               <Col span={24}>

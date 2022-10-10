@@ -28,22 +28,22 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
       sorter: (a, b) => a.epNo > b.epNo,
       render: (epNo, record) => <span className="wbba maw400">{epNo + '-' + record.epName}</span>,
     },
-    {
-      title: '引擎分组',
-      dataIndex: 'engineRouteList',
-      width: 80,
-      sorter: (a, b) => a.engineRouteList[1].localeCompare(b.engineRouteList[1], 'zh-CN'),
-      render: (engineRouteList, record) => (
-        <Button
-          type="primary"
-          size="small"
-          block
-          target="_blank"
-          href={`${url}/editEngineRoute/${record.epNo}`}>
-          {engineRouteList[1]}
-        </Button>
-      ),
-    },
+    // {
+    //   title: '引擎分组',
+    //   dataIndex: 'engineRouteList',
+    //   width: 80,
+    //   sorter: (a, b) => a.engineRouteList[1].localeCompare(b.engineRouteList[1], 'zh-CN'),
+    //   render: (engineRouteList, record) => (
+    //     <Button
+    //       type="primary"
+    //       size="small"
+    //       block
+    //       target="_blank"
+    //       href={`${url}/editEngineRoute/${record.epNo}`}>
+    //       {engineRouteList[1]}
+    //     </Button>
+    //   ),
+    // },
     {
       title: '策略类型',
       dataIndex: 'forbiddenOldRule',

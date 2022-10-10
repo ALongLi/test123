@@ -1,6 +1,6 @@
 import { getEnv } from '@/utils'
 
-//获取接口请求地址
+//获取接口请求地址-EMP
 const getOldPortUrl = (env, url) => {
   let fatEnv = ''
   try {
@@ -22,7 +22,7 @@ const getOldPortUrl = (env, url) => {
   return `${domain[env]}/${url}`
 }
 
-//获取新版决策引擎的接口地址
+//获取新版决策引擎的接口地址-NSE
 const getNseUrl = (env, url) => {
   let fatEnv = 'fat1305'
   const href = window.location.href
@@ -51,9 +51,8 @@ export const getConfigInfosec = (env) => {
   }
   return `${site[env]}`
 }
-
+// 判断是否是emp接口
 export const isOldEngine = (url) => {
-  // 判断是否是emp接口
   const oldUrlList = [/common\/getEventPoints/, /configs\/bypass/, /^(ep|biz)/]
   // let isCheck = false
   let isCheck = oldUrlList.some((item) => {
