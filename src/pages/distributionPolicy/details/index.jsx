@@ -50,6 +50,7 @@ const layout2 = {
   },
 }
 const Index = () => {
+  // const { goto, query } = props
   const goto = useNavigate()
   const query = Object.fromEntries(useSearchParams()[0].entries())
   const [form] = Form.useForm()

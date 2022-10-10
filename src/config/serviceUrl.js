@@ -1,6 +1,6 @@
 import { getEnv } from '@/utils'
 
-//获取接口请求地址
+//获取接口请求地址-EMP
 const getOldPortUrl = (env, url) => {
   let fatEnv = ''
   try {
@@ -22,17 +22,18 @@ const getOldPortUrl = (env, url) => {
   return `${domain[env]}/${url}`
 }
 
-//获取新版决策引擎的接口地址
+//获取新版决策引擎的接口地址-NSE
 const getNseUrl = (env, url) => {
-  let fatEnv = '1305'
+  let fatEnv = 'fat1305'
   const href = window.location.href
   const fat = href.match(/front\.risk\.(\w+)\.qa\.nt\.ctripcorp\.com/)
   if (fat && fat.length > 1) {
     fatEnv = fat[1]
   }
   let domain = {
-    dev: `http://nseconfig.backend.fat254.qa.nt.ctripcorp.com`,
+    // dev: `http://nseconfig.backend.fat254.qa.nt.ctripcorp.com`,
     // dev: `http://10.32.83.12:8088`, // 韩庆安
+    dev: `http://nseconfig.backend.${fatEnv || 'fat254'}.qa.nt.ctripcorp.com`,
     fat: `http://nseconfig.backend.${fatEnv || 'fat254'}.qa.nt.ctripcorp.com`,
     uat: 'http://nseconfig.backend.uat.qa.nt.ctripcorp.com',
     pro: 'http://nseconfig.backend.risk.ctripcorp.com',
@@ -50,9 +51,8 @@ export const getConfigInfosec = (env) => {
   }
   return `${site[env]}`
 }
-
+// 判断是否是emp接口
 export const isOldEngine = (url) => {
-  // 判断是否是emp接口
   const oldUrlList = [/common\/getEventPoints/, /configs\/bypass/, /^(ep|biz)/]
   // let isCheck = false
   let isCheck = oldUrlList.some((item) => {

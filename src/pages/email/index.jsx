@@ -52,7 +52,7 @@ function TableList() {
   }
 
   const onDel = async (record) => {
-    await del(record.userId)
+    await del(record.id)
     reload()
   }
 
@@ -60,7 +60,7 @@ function TableList() {
     <>
       <ProTable
         headerTitle=""
-        rowKey="userId"
+        rowKey="id"
         actionRef={actionRef}
         formRef={formRef}
         form={{

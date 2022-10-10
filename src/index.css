@@ -9,6 +9,9 @@
   padding: 24px !important;
 } */
 
+.ant-checkbox-group {
+  width: 100%;
+}
 .ant-image-preview-img-wrapper {
   display: flex;
   justify-content: center;

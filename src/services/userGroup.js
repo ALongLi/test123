@@ -16,17 +16,17 @@ export function create(data) {
   })
 }
 
-export function getCheckInfo(userId) {
+export function getCheckInfo(userGroupNo) {
   return get({
-    url: 'user/checkBox',
-    params: { userId },
+    url: 'usergroup/checkBox',
+    params: { userGroupNo },
   })
 }
 
 // 编辑
 export function save(data) {
   return post({
-    url: 'user/save',
+    url: 'usergroup/save',
     data,
     showMsg: 'notification',
   })
@@ -35,17 +35,17 @@ export function save(data) {
 // 更新数据
 export function update(data) {
   return post({
-    url: 'user/update',
+    url: 'usergroup/update',
     data,
     showMsg: 'notification',
   })
 }
 
 // 删除
-export function del(userId) {
+export function del(userGroupNo) {
   return post({
-    url: 'user/delete',
-    data: { userId },
+    url: `usergroup/delete/${userGroupNo}`,
+    data: {},
   })
 }
 
