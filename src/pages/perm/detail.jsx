@@ -4,14 +4,14 @@ import React, { useRef, useState } from 'react'
 import ProForm, { ProFormSwitch, ProFormText } from '@ant-design/pro-form'
 
 import { withNavigation } from '@/components/BasePage'
-import { getCheckInfo, save, update } from '@/services/user'
+import { getCheckInfo, save, update } from '@/services/userGroup'
 import { useAsyncEffect } from 'ahooks'
 import { useLocation } from 'react-router-dom'
 
 const FormItem = Form.Item
 const layout = {
   labelCol: {
-    span: 2,
+    span: 3,
   },
   wrapperCol: {
     span: 10,
@@ -19,7 +19,7 @@ const layout = {
 }
 const customLayout = {
   labelCol: {
-    span: 2,
+    span: 3,
   },
   wrapperCol: {
     span: 20,
@@ -33,17 +33,28 @@ function Detail({ goto, query }) {
   const { type } = query
   const [details, setDetails] = useState(() => location?.state || {})
   console.log('details', details)
-  const [checkboxMap, setCheckboxMap] = useState({ riskDomain: {}, userGroup: {} })
+  const [checkboxMap, setCheckboxMap] = useState({ bizList: [], roleList: [] })
 
   useAsyncEffect(async () => {
-    const { userId } = query
-    const { body } = await getCheckInfo(userId)
+    const { userGroupNo } = query
+    const { body } = await getCheckInfo(userGroupNo)
     // form.setFieldsValue(body)
     setCheckboxMap(body)
-    form.setFieldsValue({
-      userGroupCheck: body.userGroup.defaultValue,
-      riskDomainCheck: body.riskDomain.defaultValue,
+    body.bizList.forEach((item) => {
+      form.setFieldsValue({
+        [item.value]: item.defaultValue,
+      })
     })
+    body.roleList.map((item) => {
+      form.setFieldsValue({
+        [item.value]: item.defaultValue,
+      })
+    })
+    // form.setFieldsValue({
+    //   userGroupCheck: ['G902', 'G002'],
+    //   // userGroupCheck: body.userGroup.defaultValue,
+    //   riskDomainCheck: body.riskDomain.defaultValue,
+    // })
   }, [])
 
   /**
@@ -51,14 +62,19 @@ function Detail({ goto, query }) {
    * @param {Object} values
    */
   const submit = async (values) => {
+    // checkboxMap.bizListFormKey
+    checkboxMap.bizList.map((item) => {
+      item.checkedValues = values[item.value] || []
+    })
+    checkboxMap.roleList.map((item) => {
+      item.checkedValues = values[item.value] || []
+    })
+    const { userGroupNo, userGroupName } = values
     const params = {
-      ...values,
-      riskDomainCheckBoxGroup: {
-        checkedValues: values.riskDomainCheck,
-      },
-      userGroupCheckBoxGroup: {
-        checkedValues: values.userGroupCheck,
-      },
+      userGroupNo: 'G' + userGroupNo,
+      userGroupName,
+      bizCheckBox: checkboxMap.bizList,
+      roleCheckBox: checkboxMap.roleList,
     }
     let res
     if (type == 'edit') {
@@ -68,7 +84,7 @@ function Detail({ goto, query }) {
     }
     if (res.code === '0') {
       message.success('保存成功')
-      goto('/user')
+      goto(-1)
     }
   }
 
@@ -84,15 +100,19 @@ function Detail({ goto, query }) {
         onFinish={submit}
         initialValues={{
           ...details,
+          userGroupNo: details.userGroupNo?.substring(1),
           comment: '',
         }}>
         <Card title="基础信息">
           <Row>
             <Col span={24}>
               <ProFormText
-                name="userId"
-                label="用户名"
+                name="userGroupNo"
+                label="权限组编号"
                 placeholder="请输入"
+                fieldProps={{
+                  addonBefore: 'G',
+                }}
                 rules={[{ required: true, message: '请输入' }]}
                 disabled={type === 'edit'}
               />
@@ -100,64 +120,53 @@ function Detail({ goto, query }) {
 
             <Col span={24}>
               <ProFormText
-                name="userName"
-                label="姓名"
+                name="userGroupName"
+                label="权限组名称"
                 placeholder="请输入"
                 rules={[{ required: true, message: '请输入' }]}
               />
-            </Col>
-
-            <Col span={24}>
-              <ProFormText
-                name="mobile"
-                label="其他手机"
-                placeholder="请输入"
-                rules={[{ required: true, message: '请输入' }]}
-              />
-            </Col>
-
-            <Col span={24}>
-              <ProFormText
-                name="email"
-                label="其他邮箱"
-                placeholder="请输入"
-                rules={[{ required: true, message: '请输入' }]}
-              />
-            </Col>
-            <Col span={24}>
-              <ProFormSwitch name="administrator" layout="vertical" label="管理员" />
-            </Col>
-
-            <Col span={24}>
-              <FormItem label="风险域" name="riskDomainCheck" {...customLayout}>
-                <Checkbox.Group>
-                  <Row>
-                    {checkboxMap?.riskDomain?.options?.map((item) => (
-                      <Col span={6} className="mb-1" key={item.value}>
-                        <Checkbox value={item.value}>{item.label}</Checkbox>
-                      </Col>
-                    ))}
-                  </Row>
-                </Checkbox.Group>
-              </FormItem>
-            </Col>
-
-            <Col span={24}>
-              <FormItem label="所属权限组" name="userGroupCheck" {...customLayout}>
-                <Checkbox.Group>
-                  <Row>
-                    {checkboxMap?.userGroup?.options?.map((item) => (
-                      <Col span={6} className="mb-1" key={item.value}>
-                        <Checkbox value={item.value}>{item.label}</Checkbox>
-                      </Col>
-                    ))}
-                  </Row>
-                </Checkbox.Group>
-              </FormItem>
             </Col>
           </Row>
         </Card>
 
+        <Card title="功能权限">
+          <Row>
+            {checkboxMap?.roleList?.map((roleGroup, index) => (
+              <Col span={24} key={roleGroup.value}>
+                <FormItem label={roleGroup.label} name={roleGroup.value} {...customLayout}>
+                  <Checkbox.Group>
+                    <Row>
+                      {roleGroup?.options?.map((item) => (
+                        <Col span={6} className="mb-1" key={item.value}>
+                          <Checkbox value={item.value}>{item.label}</Checkbox>
+                        </Col>
+                      ))}
+                    </Row>
+                  </Checkbox.Group>
+                </FormItem>
+              </Col>
+            ))}
+          </Row>
+        </Card>
+        <Card title="数据权限">
+          <Row>
+            {checkboxMap?.bizList?.map((bizGroup, index) => (
+              <Col span={24} key={bizGroup.value}>
+                <FormItem label={bizGroup.label} name={bizGroup.value} {...customLayout}>
+                  <Checkbox.Group>
+                    <Row>
+                      {bizGroup?.options?.map((item) => (
+                        <Col span={6} className="mb-1" key={item.value}>
+                          <Checkbox value={item.value}>{item.label}</Checkbox>
+                        </Col>
+                      ))}
+                    </Row>
+                  </Checkbox.Group>
+                </FormItem>
+              </Col>
+            ))}
+          </Row>
+        </Card>
         <div className="detail_back">
           <Space size={'large'}>
             <Button type="primary" htmlType="submit">
