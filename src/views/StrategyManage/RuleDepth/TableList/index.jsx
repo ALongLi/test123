@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
-import { querystring } from '@ctrip/nfes/util'
-import ProTable from 'csr!@ant-design/pro-table'
+import { querystring } from '@ctrip/nfes-util'
+import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, message, Modal, TreeSelect } from 'antd'
 import { batchAddRelease } from '@/services/strategy-manage'
@@ -9,15 +9,14 @@ import {
   deleteFastRule,
   applyEnable,
 } from '@/services/strategy-manage/rule-depth'
-import { ridUrlParam } from '@/util'
-import { isCanOption } from '@/util/member'
+import { isCanOption } from '@/utils/member'
 import Apply from '../../RuleSpeed/Modal/Apply'
 import { connect } from 'react-redux'
 import CommonStatus from '@/components/CommonStatus'
 import CommonShoping from '@/components/CommonShoping'
 import LinkButton from '@/components/LinkButton'
 import './index.scss'
-import { runtimeStatus } from '@/util/enum'
+import { runtimeStatus } from '@/utils/enum'
 export const getEnumMap = (enumMap = []) => {
   let newEnumMap = {}
   enumMap.forEach((item) => {
@@ -286,12 +285,6 @@ function TableList(props) {
   const reload = useCallback(() => {
     actionRef.current.reload()
   }, [])
-  useEffect(() => {
-    if (querystring('ticket', location.href)) {
-      const newurl = ridUrlParam(location.href, ['ticket'])
-      history.replaceState(null, '', newurl)
-    }
-  }, [])
 
   return (
     <>
@@ -394,7 +387,7 @@ function mapStateToProps(state) {
   const {
     ruleCategoryList: { treeData },
     userInfo,
-  } = state
+  } = state.common
   return { treeData, userInfo }
 }
 export default connect(mapStateToProps)(TableList)

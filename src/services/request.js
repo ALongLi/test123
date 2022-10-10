@@ -78,7 +78,6 @@ service.interceptors.response.use(
     return Promise.resolve(data)
   },
   (err) => {
-    debugger
     console.log(err?.response)
     switch (err?.response?.status) {
       case 401:

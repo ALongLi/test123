@@ -68,6 +68,12 @@ const RuleSpeedDetail = lazy(() => import('@/pages/strategy-manage/rule-speed/de
 const Ruledepths = lazy(() => import('@/pages/strategy-manage/rule-depths'))
 const RuledepthsView = lazy(() => import('@/pages/strategy-manage/rule-depths/detailsView'))
 const RuledepthsDetail = lazy(() => import('@/pages/strategy-manage/rule-depths/details'))
+//深度规则
+const Ruledepth = lazy(() => import('@/pages/strategy-manage/rule-depth'))
+const RuledepthView = lazy(() => import('@/pages/strategy-manage/rule-depth/detailsView'))
+const RuledepthDetail = lazy(() => import('@/pages/strategy-manage/rule-depth/details'))
+
+
 //自定义决策结果
 const CustomDecision = lazy(() => import('@/pages/strategy-manage/custom-decision'))
 const CustomDecisionView = lazy(() => import('@/pages/strategy-manage/custom-decision/detailsView'))
@@ -78,6 +84,13 @@ const DecisionCode = lazy(() => import('@/pages/strategy-manage/decision-code'))
 const RuleClassify = lazy(() => import('@/pages/strategy-manage/rule-classify'))
 //规则分类管理
 const Action = lazy(() => import('@/pages/strategy-manage/action'))
+
+//在线数据产品
+//决策表
+const DecisionTable=lazy(() => import('@/pages/decision-table'))
+const DecisionTableView = lazy(() => import('@/pages/decision-table/detailsView'))
+const DecisionTableDetail = lazy(() => import('@/pages/decision-table/details'))
+const DecisionTableConfig = lazy(() => import('@/pages/decision-table/data-config'))
 
 // 函数
 const Func = lazy(() => import('@/pages/func'))
@@ -295,7 +308,7 @@ const routeList = [
 
       {
         icon: <BranchesOutlined />,
-        //  path: 'strategy',
+        path: '',
         title: '策略平台',
         role: [
           'nse_fast_rule:view',
@@ -313,6 +326,7 @@ const routeList = [
           {
             title: '快速识别',
             role: ['nse_fast_rule:view'],
+            path:'',
             children: [
               {
                 path: 'strategy-manage/rule-speed',
@@ -337,7 +351,7 @@ const routeList = [
             ],
           },
           {
-            // path: 'deep-identify',
+            path: '',
             title: '深度识别',
             role: [
               'nse_deep_rule:view',
@@ -429,12 +443,26 @@ const routeList = [
                 hidden: true,
                 element: lazyLoad(<RuledepthsDetail />),
               },
-              // {
-              //   path: 'strategy-manage/rule-depth',
-              //   title: '深度规则',
-              //   role: ['nse_deep_rule:view'],
-              //   element: <>属性字典</>,
-              // },
+              {
+                path: 'strategy-manage/rule-depth',
+                title: '深度规则',
+                role: ['nse_deep_rule:view'],
+                element: lazyLoad(<Ruledepth />),
+              },
+              {
+                path: 'strategy-manage/rule-depth/detailsView',
+                title: '深度规则查看',
+                role: ['nse_deep_rule:view'],
+                hidden:true,
+                element: lazyLoad(<RuledepthView />),
+              },
+              {
+                path: 'strategy-manage/rule-depth/details',
+                title: '深度规则详情',
+                role: ['nse_deep_rule:view'],
+                hidden:true,
+                element: lazyLoad(<RuledepthDetail />),
+              },
               {
                 path: 'flow/deciTree',
                 title: '决策子流',
@@ -563,17 +591,38 @@ const routeList = [
         path: '',
         role: ['counter_data_flow:view', 'nse_decision_table:view'],
         children: [
-          {
-            path: 'counter',
-            title: 'counter流量统计',
-            role: ['counter_data_flow:view'],
-            element: <>属性字典</>,
-          },
+          // {
+          //   path: 'counter',
+          //   title: 'counter流量统计',
+          //   role: ['counter_data_flow:view'],
+          //   element: <>属性字典</>,
+          // },
           {
             path: 'decision-table',
             title: '决策表管理',
             role: ['nse_decision_table:view'],
-            element: <>属性字典</>,
+            element: lazyLoad(<DecisionTable />),
+          },
+          {
+            path: 'decision-table/detailsView',
+            title: '决策表查看',
+            role: ['nse_decision_table:view'],
+            hidden:true,
+            element: lazyLoad(<DecisionTableView />),
+          },
+          {
+            path: 'decision-table/details',
+            title: '决策表详情',
+            role: ['nse_decision_table:view'],
+            hidden:true,
+            element: lazyLoad(<DecisionTableDetail />),
+          },
+          {
+            path: 'decision-table/data-config',
+            title: '决策表数据配置',
+            role: ['nse_decision_table:view'],
+            hidden:true,
+            element: lazyLoad(<DecisionTableConfig />),
           },
         ],
       },

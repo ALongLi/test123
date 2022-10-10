@@ -19,7 +19,7 @@ import {
 import { connect } from 'react-redux'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { saveFastRule, getDeepRuleRelationData } from '@/services/strategy-manage/rule-depth'
-import { checkQualified } from '@/util/common'
+import { checkQualified } from '@/utils/common'
 import GraphView from '@/components/Graph2'
 import { paramsToActions, actionsToParams } from '../../utils'
 import ActionEditTable from '../../Components/ActionEditTable'
@@ -352,7 +352,7 @@ function mapStateToProps(state) {
   const {
     ruleCategoryList: { treeData },
     decisionCodeList: { treeData: treeDataDecision },
-  } = state
+  } = state.common
   return { treeData, treeDataDecision }
 }
 export default connect(mapStateToProps)(Details)

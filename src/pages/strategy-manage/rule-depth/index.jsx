@@ -6,23 +6,15 @@
  * @Description: 深度规则
  */
 import React from 'react'
-import { MyHocPage } from '@/components/MyBasePage'
-import { BasePage } from '@ctrip/nfes-mvc/lib'
-import { NfesContext } from '@ctrip/nfes'
+import BasePage,{ MyHocPage } from '@/components/BasePage'
 import { connect } from 'react-redux'
 import TableList from '@/views/StrategyManage/RuleDepth/TableList'
-import { getRuleCategory } from '@/redux/actions'
+import { getRuleCategory } from '@/store/stateSlice/commonSlice'
 @MyHocPage
 class Index extends BasePage {
   static menuRule = ['nse_deep_rule:view'] //菜单权限所用字段
   constructor(props) {
     super(props)
-  }
-  async getInitialState(ctx) {
-    const title = '深度规则|风控决策引擎'
-    return {
-      title,
-    }
   }
   async componentDidMount() {
     const { dispatch, ruleCategoryList } = this.props
@@ -37,16 +29,13 @@ class Index extends BasePage {
     } = this.props
     return (
       <div className="main-con">
-        {/* <h3 className="main-title">深度规则</h3> */}
-        <NfesContext.Consumer>
-          {({ goto }) => <TableList goto={goto} roles={roles} eventPoint={eventPoint}></TableList>}
-        </NfesContext.Consumer>
+        <TableList goto={this.props.goto} roles={roles} eventPoint={eventPoint} />
       </div>
     )
   }
 }
 function mapStateToProps(state) {
-  const { ruleCategoryList } = state
+  const { ruleCategoryList } = state.common
   return { ruleCategoryList }
 }
 export default connect(mapStateToProps)(Index)

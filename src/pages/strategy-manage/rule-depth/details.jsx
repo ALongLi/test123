@@ -6,12 +6,10 @@
  * @Description: 深度规则详情
  */
 import React from 'react'
-import { MyHocPage } from '@/components/MyBasePage'
-import { BasePage } from '@ctrip/nfes-mvc/lib'
-import { NfesContext } from '@ctrip/nfes'
+import BasePage,{ MyHocPage } from '@/components/BasePage'
 import { connect } from 'react-redux'
 import DetailsView from '@/views/StrategyManage/RuleDepth/Details'
-import { getRuleCategory, getDecisionCode } from '@/redux/actions'
+import { getRuleCategory, getDecisionCode } from '@/store/stateSlice/commonSlice'
 import { getDetail } from '@/services/strategy-manage/rule-depth'
 @MyHocPage
 class Index extends BasePage {
@@ -19,9 +17,9 @@ class Index extends BasePage {
   constructor(props) {
     super(props)
   }
-  async getInitialState(ctx) {
-    const title = '深度规则编辑|风控决策引擎'
-    const { ruleNo = '', ruleVersion = '', type = '' } = ctx.query || {}
+  async componentDidMount() {
+    const { dispatch, ruleCategoryList, decisionCodeList } = this.props
+    const { ruleNo = '', ruleVersion = '', type = '' } = this.props.query || {}
     let details = {}
     if (ruleNo) {
       let res = await getDetail({
@@ -32,14 +30,10 @@ class Index extends BasePage {
         details = res.body
       }
     }
-    return {
-      title,
+    this.setState({
       details,
-      type,
-    }
-  }
-  async componentDidMount() {
-    const { dispatch, ruleCategoryList, decisionCodeList } = this.props
+      type
+    })
     if (ruleCategoryList?.treeData?.length === 0) {
       await dispatch(getRuleCategory())
     }
@@ -55,17 +49,13 @@ class Index extends BasePage {
     return (
       <div className="main-con">
         <h3 className="main-title">深度规则编辑</h3>
-        <NfesContext.Consumer>
-          {({ goto }) => (
-            <DetailsView goto={goto} roles={roles} details={details} type={type}></DetailsView>
-          )}
-        </NfesContext.Consumer>
+        {details &&  <DetailsView goto={this.props.goto} roles={roles} details={details} type={type} />}
       </div>
     )
   }
 }
 function mapStateToProps(state) {
-  const { ruleCategoryList, decisionCodeList } = state
+  const { ruleCategoryList, decisionCodeList } = state.common
   return { ruleCategoryList, decisionCodeList }
 }
 export default connect(mapStateToProps)(Index)
