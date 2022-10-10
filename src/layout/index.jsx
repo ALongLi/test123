@@ -59,8 +59,8 @@ export default function Index() {
   const pathArr = []
   if (routes !== null) {
     routes.forEach((item) => {
-      const {path,key}=item.route
-      const path_test =key?key:path
+      const { key } = item.route
+      const path_test = key ? key : item.pathname
       if (path_test) {
         pathArr.push(path_test)
       }
@@ -126,7 +126,7 @@ export default function Index() {
       if (item?.title) {
         if (!item.children) {
           pre.push(
-            <Menu.Item key={item.key?item.key:item.path} icon={item?.icon}>
+            <Menu.Item key={item.key ? item.key : item.path} icon={item?.icon}>
               {/* <Link to={item.path}> */}
               <span>{item.title}</span>
               {/* </Link> */}
@@ -137,7 +137,7 @@ export default function Index() {
           // 向pre添加<SubMenu>
           pre.push(
             <SubMenu
-              key={item.key?item.key:item.path}
+              key={item.key ? item.key : item.path}
               icon={item?.icon}
               title={<span>{item.title}</span>}>
               {getMenuNodes(item.children)}
