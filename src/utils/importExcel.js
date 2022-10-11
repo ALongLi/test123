@@ -1,5 +1,5 @@
 import { saveAs } from 'file-saver'
-import XLSX from 'xlsx'
+import * as XLSX from 'xlsx'
 import { v4 as uuidv4 } from 'uuid'
 
 /**
@@ -19,7 +19,7 @@ import { v4 as uuidv4 } from 'uuid'
  * tableTemplate: ['userCode', 'userName', 'department', 'major', 'position']，其中的值
  * 为表格的字段名，注意字段的顺序应与实际的导入excel一致。
  */
-export default function importExcel(file, tableTemplate=[]) {
+export default function importExcel(file, tableTemplate = []) {
   return new Promise((resolve, reject) => {
     let reader = new FileReader()
     reader.onload = function (e) {
@@ -30,12 +30,12 @@ export default function importExcel(file, tableTemplate=[]) {
       let worksheet = workbook.Sheets[sheetNames[0]] // 这里我们只读取第一张sheet
       let json = XLSX.utils.sheet_to_json(worksheet)
 
-   
-      resolve(json.map((item) => ({
-        ...item,
-        decisionTable$Id: uuidv4(),
-      })))
-     
+      resolve(
+        json.map((item) => ({
+          ...item,
+          decisionTable$Id: uuidv4(),
+        }))
+      )
     }
     reader.readAsBinaryString(file)
   })

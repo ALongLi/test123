@@ -6,7 +6,7 @@ import { EditableProTable } from '@ant-design/pro-table'
 
 import { save } from '@/services/decision-table'
 import { checkQualified } from '@/utils/common'
-import { debounce } from 'lodash-es'
+import debounce from 'lodash/debounce'
 import { useSelector } from 'react-redux'
 import styles from './index.module.scss'
 
@@ -32,7 +32,7 @@ const customLayout = {
 export default function Detail(props) {
   const { details, goto, type } = props
   let { publishStatus = '' } = details
-  if(type=='copy')publishStatus=false
+  if (type == 'copy') publishStatus = false
   const [form] = Form.useForm()
   const dataTypeOpt = useSelector((state) => state?.featureList?.featureEnum)
 
@@ -42,12 +42,9 @@ export default function Detail(props) {
 
   const [dataSource, setDataSource] = useState(() => details.params || [])
   const [outDataSource, setOutDataSource] = useState(() => details.fields || [])
-  const [editableKeys, setEditableRowKeys] = useState(
-    () =>  []
-  )
+  const [editableKeys, setEditableRowKeys] = useState(() => [])
   const [outEditableKeys, setOutEditableKeys] = useState(() => [])
 
- 
   const columns = [
     {
       title: '入参(发布后不支持编辑)',
@@ -103,7 +100,6 @@ export default function Detail(props) {
                   form.setFieldsValue({
                     params: filterData,
                   })
-                 
                 }}>
                 删除
               </a>,
@@ -206,23 +202,23 @@ export default function Detail(props) {
       params: dataSource,
       fields: outDataSource,
     }
-    if(type=="copy") delete params.version
+    if (type == 'copy') delete params.version
     if (set.size !== arr2.length) {
       message.error('参数名称不能重复')
       return
     }
     await editableForm.validateFields()
     await paramsForm.validateFields()
-    
+
     // 后端通过 decisionName 判断是新增还是编辑
-    const {code} = await save({
+    const { code } = await save({
       ...params,
     })
-    
+
     if (code === '0') {
       message.success('保存成功')
       goto('decision-table')
-    } 
+    }
   }
 
   return (
@@ -248,7 +244,10 @@ export default function Detail(props) {
                 name="decisionName"
                 label="决策表名称"
                 placeholder="请输入决策表名称"
-                rules={[{ required: true, message: '请输入决策表名称' },{ validator: checkQualified },]}
+                rules={[
+                  { required: true, message: '请输入决策表名称' },
+                  { validator: checkQualified },
+                ]}
                 disabled={type === 'edit'}
               />
             </Col>

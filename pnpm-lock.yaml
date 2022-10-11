@@ -9,9 +9,6 @@ specifiers:
   '@antv/x6': ^1.34.2
   '@antv/x6-react-components': ^1.1.18
   '@antv/x6-react-shape': ^1.6.2
-  '@babel/plugin-proposal-class-properties': ^7.18.6
-  '@babel/plugin-proposal-decorators': ^7.19.1
-  '@babel/plugin-proposal-optional-chaining': ^7.18.9
   '@babel/preset-env': 7.18.10
   '@babel/preset-react': 7.18.6
   '@babel/preset-typescript': 7.18.6
@@ -42,7 +39,7 @@ specifiers:
   js-md5: ^0.7.3
   jszip: ^3.10.1
   less: 4.1.3
-  lodash: ^4.17.21
+  lodash-es: ^4.17.21
   mockjs: ^1.1.0
   moment: ^2.29.4
   monaco-editor: ^0.34.0
@@ -89,7 +86,7 @@ dependencies:
   file-saver: 2.0.5
   js-beautify: 1.14.6
   js-md5: 0.7.3
-  lodash: 4.17.21
+  lodash-es: 4.17.21
   moment: 2.29.4
   monaco-editor: 0.34.0
   nprogress: 0.2.0
@@ -106,9 +103,6 @@ dependencies:
   xlsx: 0.18.5
 
 devDependencies:
-  '@babel/plugin-proposal-class-properties': 7.18.6
-  '@babel/plugin-proposal-decorators': 7.19.3
-  '@babel/plugin-proposal-optional-chaining': 7.18.9
   '@babel/preset-env': 7.18.10
   '@babel/preset-react': 7.18.6
   '@babel/preset-typescript': 7.18.6
@@ -961,21 +955,6 @@ packages:
       - supports-color
     dev: true
 
-  /@babel/plugin-proposal-decorators/7.19.3:
-    resolution: {integrity: sha1-wZd+SQKhjN+QUb978I2X2y/YsRA=, tarball: '@babel/plugin-proposal-decorators/download/@babel/plugin-proposal-decorators-7.19.3.tgz'}
-    engines: {node: '>=6.9.0'}
-    peerDependencies:
-      '@babel/core': ^7.0.0-0
-    dependencies:
-      '@babel/helper-create-class-features-plugin': 7.19.0
-      '@babel/helper-plugin-utils': 7.19.0
-      '@babel/helper-replace-supers': 7.19.1
-      '@babel/helper-split-export-declaration': 7.18.6
-      '@babel/plugin-syntax-decorators': 7.19.0
-    transitivePeerDependencies:
-      - supports-color
-    dev: true
-
   /@babel/plugin-proposal-decorators/7.19.3_@babel+core@7.19.3:
     resolution: {integrity: sha1-wZd+SQKhjN+QUb978I2X2y/YsRA=, tarball: '@babel/plugin-proposal-decorators/download/@babel/plugin-proposal-decorators-7.19.3.tgz'}
     engines: {node: '>=6.9.0'}
@@ -1314,15 +1293,6 @@ packages:
       '@babel/core': ^7.0.0-0
     dependencies:
       '@babel/core': 7.19.3
-      '@babel/helper-plugin-utils': 7.19.0
-    dev: true
-
-  /@babel/plugin-syntax-decorators/7.19.0:
-    resolution: {integrity: sha1-XxPR2PzpaVG+oBoQQkRjyaWzpZk=, tarball: '@babel/plugin-syntax-decorators/download/@babel/plugin-syntax-decorators-7.19.0.tgz'}
-    engines: {node: '>=6.9.0'}
-    peerDependencies:
-      '@babel/core': ^7.0.0-0
-    dependencies:
       '@babel/helper-plugin-utils': 7.19.0
     dev: true
 

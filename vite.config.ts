@@ -78,22 +78,26 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
             'node_modules/core-js-pure/es/json/stringify'
           ),
         },
-      //   {
-      //     find: '@antv/x6',
-      //     replacement: '@antv/x6/dist/x6.js',
-      //   },
-      //  {
-      //     find: '@antv/x6-react-shape',
-      //     replacement: '@antv/x6-react-shape/lib',
-      //   },
-      {
-        find: '@antv/x6',
-        replacement: '@antv/x6/lib',
-      },
-     {
-        find: '@antv/x6-react-shape',
-        replacement: '@antv/x6-react-shape/lib',
-      },
+        //   {
+        //     find: '@antv/x6',
+        //     replacement: '@antv/x6/dist/x6.js',
+        //   },
+        //  {
+        //     find: '@antv/x6-react-shape',
+        //     replacement: '@antv/x6-react-shape/lib',
+        //   },
+        {
+          find: 'lodash',
+          replacement: 'lodash-es',
+        },
+        {
+          find: '@antv/x6',
+          replacement: '@antv/x6/lib',
+        },
+        {
+          find: '@antv/x6-react-shape',
+          replacement: '@antv/x6-react-shape/lib',
+        },
       ],
     },
 
@@ -101,18 +105,18 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
       // basicSsl(),
       react({
         babel: {
-          // parserOpts: {
-          //   plugins: ['decorators-legacy', 'classProperties'],
-          // },
+          parserOpts: {
+            plugins: ['decorators-legacy', 'classProperties'],
+          },
           plugins: [
-           // "@compiled/babel-plugin",
-            [
-              '@babel/plugin-proposal-decorators',
-              {
-                legacy: true,
-              },
-            ],
-            ['@babel/plugin-proposal-class-properties', { loose: true }],
+            // "@compiled/babel-plugin",
+            // [
+            //   '@babel/plugin-proposal-decorators',
+            //   {
+            //     legacy: true,
+            //   },
+            // ],
+            // ['@babel/plugin-proposal-class-properties', { loose: true }],
             [
               '@ctrip/babel-plugin-class-to-css',
               {
@@ -130,27 +134,36 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
       }),
 
       splitVendorChunkPlugin(),
-      !isBuild &&
-        vitePluginImp({
+
+      {
+        ...vitePluginImp({
           libList: [
             {
               libName: 'antd',
-              style: (name) => `antd/es/${name}/style`,
+              style: (name) => {
+                return `antd/dist/antd.css`
+              },
             },
           ],
         }),
+        apply: 'serve',
+      },
       monacoEditorPlugin({
         languageWorkers: ['json'],
       }),
-      isBuild &&
-        styleImport({
+
+      {
+        ...styleImport({
           resolves: [AntdResolve()],
         }),
+        apply: 'build',
+      },
+
       zipPlugin(),
     ],
     esbuild: {
       pure: ['console.log', 'debugger'],
-      //loader: 'ts',
+      loader: 'tsx',
     },
     build: {
       // target: ['es2018'],
@@ -216,6 +229,11 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
       // },
     },
     optimizeDeps: {
+      esbuildOptions: {
+        loader: {
+          '.jsx': 'tsx',
+        },
+      },
       include: [...Object.keys(dependencies), ...antdDeps],
       // exclude: ['@antv/x6','@antv/x6-react-shape'],
     },
