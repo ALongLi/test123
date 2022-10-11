@@ -205,21 +205,19 @@ const routeList = [
         role: ['scene_contract:view', 'attribute_dict:view'],
         children: [
           {
-            key: 'cp-info',
             path: 'cp-info',
             title: '场景契约',
             role: ['scene_contract:view'],
             element: lazyLoad(<CPinfo />),
           },
           {
-            key: 'cp-info/details',
             path: 'cp-info/details',
             title: '场景契约详情',
             role: ['scene_contract:edit', 'scene_contract:view'],
+            hidden:true,
             element: lazyLoad(<CPinfoDetail />),
           },
           {
-            key: 'attribute',
             path: 'attribute',
             title: '属性字典',
             role: ['attribute_dict:view'],
@@ -521,6 +519,7 @@ const routeList = [
           {
             title: '公共配置',
             role: ['decision_code:view', 'nse_feature:view', 'nse_rule_action:view'],
+            path:'',
             key: 'strategy-common',
             children: [
               {
