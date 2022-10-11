@@ -43,7 +43,7 @@ export function update(data) {
 
 // 删除
 export function del(userGroupNo) {
-  return post({
+  return get({
     url: `usergroup/delete/${userGroupNo}`,
     data: {},
   })
