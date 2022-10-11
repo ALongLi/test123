@@ -10,7 +10,7 @@ import zipPlugin from './plugin/zip'
 
 import vitePluginImp from 'vite-plugin-imp'
 
-import { dependencies } from './package.json'
+// import { dependencies } from './package.json'
 
 const reactVendorPackages = ['react', 'react-dom', 'react-router-dom']
 const reduxVendorPackages = ['@reduxjs/toolkit', 'react-redux']
@@ -182,7 +182,6 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
         },
       },
     },
-
     css: {
       preprocessorOptions: {
         less: {
@@ -226,8 +225,8 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
           '.jsx': 'tsx',
         },
       },
-      include: [...antdDeps,'jquery', 'jquery-mousewheel', 'mousetrap'],
-      exclude: ['@antv/x6','@antv/x6-react-shape'],
+      include: [...antdDeps, 'jquery', 'jquery-mousewheel', 'mousetrap'],
+      exclude: ['@antv/x6', '@antv/x6-react-shape'],
     },
   }
 }

@@ -25,13 +25,6 @@ import './index.ctc.css'
 import './index.less'
 const { Header, Sider, Content } = Layout
 
-// const getUserInfo = (time) => {
-//   return new Promise((resolve) => {
-//     setTimeout(() => {
-//       resolve(data.body)
-//     }, time)
-//   })
-// }
 export default function Index() {
   const [collapsed, setCollapsed] = useState(false)
   const [roles, setRoles] = useState([])

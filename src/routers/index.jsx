@@ -331,7 +331,6 @@ const routeList = [
             title: '快速识别',
             role: ['nse_fast_rule:view'],
             path: '',
-            key: 'quick-iden',
             children: [
               {
                 path: 'strategy-manage/rule-speed',
