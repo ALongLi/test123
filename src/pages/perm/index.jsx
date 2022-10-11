@@ -20,6 +20,7 @@ function TableList({ goto }) {
     {
       title: '权限组编号',
       dataIndex: 'userGroupNo',
+      hideInSearch: true,
       width: 100,
       // hideInSearch: true,
     },
@@ -32,12 +33,12 @@ function TableList({ goto }) {
     {
       hideInTable: true,
       title: '权限组',
-      dataIndex: 'userGroupNoList',
+      dataIndex: 'userGroupNo',
 
       valueType: 'select',
       fieldProps: {
         options: userGroupList,
-        fieldNames: { label: 'userGroupName', value: 'userGroupNo' },
+        // fieldNames: { label: 'userGroupName', value: 'userGroupNo' },
       },
       // valueEnum: resultCode
     },
@@ -94,7 +95,11 @@ function TableList({ goto }) {
       pageNo: 1,
       pageSize: 1000,
     })
-    setUserGroupList(body?.data)
+    const userGroupList = body.data?.map(({ userGroupName, userGroupNo }) => ({
+      label: userGroupNo + ' - ' + userGroupName,
+      value: userGroupNo,
+    }))
+    setUserGroupList(userGroupList)
   }, [])
 
   const onDel = async (record) => {
