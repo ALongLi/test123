@@ -1,7 +1,7 @@
 import { Button, Card, Checkbox, Col, Form, message, Row, Space } from 'antd'
 import React, { useRef, useState } from 'react'
 
-import ProForm, { ProFormSwitch, ProFormText } from '@ant-design/pro-form'
+import ProForm, { ProFormText } from '@ant-design/pro-form'
 
 import { withNavigation } from '@/components/BasePage'
 import { getCheckInfo, save, update } from '@/services/userGroup'
@@ -64,9 +64,11 @@ function Detail({ goto, query }) {
   const submit = async (values) => {
     // checkboxMap.bizListFormKey
     checkboxMap.bizList.map((item) => {
+      item.options = []
       item.checkedValues = values[item.value] || []
     })
     checkboxMap.roleList.map((item) => {
+      item.options = []
       item.checkedValues = values[item.value] || []
     })
     const { userGroupNo, userGroupName } = values
@@ -174,7 +176,7 @@ function Detail({ goto, query }) {
             </Button>
             <Button
               onClick={() => {
-                goto('/user')
+                goto(-1)
               }}>
               返回列表页
             </Button>

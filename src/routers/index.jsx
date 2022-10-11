@@ -7,13 +7,11 @@ import {
   DotChartOutlined,
   FunctionOutlined,
   MacCommandOutlined,
-  MailOutlined,
   MenuOutlined,
   SendOutlined,
   TabletOutlined,
   ToolOutlined,
   UsergroupAddOutlined,
-  UserOutlined,
   WarningOutlined,
 } from '@ant-design/icons'
 import { Spin } from 'antd'
@@ -170,12 +168,7 @@ const routeList = [
             role: 'administrator',
             element: lazyLoad(<UserEdit />),
           },
-          {
-            path: 'email',
-            title: '邮件组管理',
-            role: 'administrator',
-            element: lazyLoad(<Email />),
-          },
+
           {
             path: 'permission',
             title: '权限组管理',
@@ -188,6 +181,12 @@ const routeList = [
             hidden: true,
             role: 'administrator',
             element: lazyLoad(<PermEdit />),
+          },
+          {
+            path: 'email',
+            title: '邮件组管理',
+            role: 'administrator',
+            element: lazyLoad(<Email />),
           },
         ],
       },
@@ -315,7 +314,7 @@ const routeList = [
       {
         icon: <BranchesOutlined />,
         path: '',
-        key:'strategy',
+        key: 'strategy',
         title: '策略平台',
         role: [
           'nse_fast_rule:view',
@@ -334,7 +333,7 @@ const routeList = [
             title: '快速识别',
             role: ['nse_fast_rule:view'],
             path: '',
-            key:'quick-iden',
+            key: 'quick-iden',
             children: [
               {
                 path: 'strategy-manage/rule-speed',
@@ -360,7 +359,7 @@ const routeList = [
           },
           {
             path: '',
-            key:'deep',
+            key: 'deep',
             title: '深度识别',
             role: [
               'nse_deep_rule:view',
@@ -494,8 +493,8 @@ const routeList = [
           {
             title: '自定义决策',
             role: ['custom_decision:view'],
-            path:'',
-            key:'custom_decision',
+            path: '',
+            key: 'custom_decision',
             children: [
               {
                 path: 'strategy-manage/custom-decision',
@@ -522,7 +521,7 @@ const routeList = [
           {
             title: '公共配置',
             role: ['decision_code:view', 'nse_feature:view', 'nse_rule_action:view'],
-            key:'strategy-common',
+            key: 'strategy-common',
             children: [
               {
                 path: 'strategy-manage/decision-code',
@@ -598,7 +597,7 @@ const routeList = [
         icon: <TabletOutlined />,
         title: '在线数据产品',
         path: '',
-        key:'data-product',
+        key: 'data-product',
         role: ['counter_data_flow:view', 'nse_decision_table:view'],
         children: [
           {
