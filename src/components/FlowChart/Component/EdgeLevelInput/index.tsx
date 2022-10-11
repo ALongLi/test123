@@ -2,7 +2,8 @@ import { Edge, Graph, Node } from '@antv/x6'
 import React, { ChangeEvent, Component } from 'react'
 import { message } from 'antd'
 import { IEdgeData, INodeData } from '../../dataManager'
-import ReactDOM from 'react-dom'
+//import ReactDOM from 'react-dom'
+import ReactDOM from 'react-dom/client';
 import { NODE_TYPE } from '../../config/nodes'
 import FlowChart from '../..'
 import { IVerifyResult } from '../../verify'
@@ -107,15 +108,14 @@ export default function onEdgeLabelRendered(
     return level
   }
   if (content) {
-    ReactDOM.render(
+    ReactDOM.createRoot(content).render(
       <EdgeLevelInput
         edge={edge}
         targetNode={node}
         onLevelChange={handleLevelChange}
         onGenerateEdgeLevel={handleGenerateEdgeLevel}
         verifyRouteEdgeLevel={flowRef.verifyManager.verifyRouteEdgeLevel}
-      />,
-      content
+      />
     )
   }
 }

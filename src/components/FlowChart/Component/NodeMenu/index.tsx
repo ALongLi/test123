@@ -1,7 +1,8 @@
 import React from 'react'
 import { Menu } from '@antv/x6-react-components'
 import { Node } from '@antv/x6'
-import ReactDOM from 'react-dom'
+//import ReactDOM from 'react-dom'
+import ReactDOM from 'react-dom/client';
 import FlowChart from '../..'
 import { NODE_TYPE, NODE_TYPE_CONFIG } from '../../config/nodes'
 import { INodeData } from '../../dataManager'
@@ -63,5 +64,5 @@ export default (node: Node, containerRef: HTMLElement, flowRef: FlowChart) => {
     )
     return menu
   }
-  ReactDOM.render(getMenu(), containerRef)
+  ReactDOM.createRoot(containerRef).render(getMenu())
 }
