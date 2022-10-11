@@ -10,12 +10,12 @@ import ProTable from '@ant-design/pro-table'
 import { Button, message, Space, Table, Modal, Tag } from 'antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 // import useUrlState from '@ahooksjs/use-url-state'
-import { deleteById, getList } from '@/services/distributionPolicy'
+import { deleteById, getList, handleEnable } from '@/services/distributionPolicy'
 import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { getEnumMap } from '@/utils/common'
-const open_status = []
-const close_status = []
+// const open_status = []
+// const close_status = []
 const TableList = () => {
   // const { goto, query } = props
   const goto = useNavigate()
@@ -27,11 +27,11 @@ const TableList = () => {
   const initColumns = [
     {
       title: '接入点',
-      width: 200,
+      // width: 250,
       dataIndex: 'epNo',
       fieldProps: {
         showSearch: true,
-        allowClear: false,
+        allowClear: true,
       },
       valueEnum: eventPointSelectEnum,
     },
@@ -41,11 +41,8 @@ const TableList = () => {
       hideInSearch: true,
       render: (_, record) => (
         <Space>
-          {record?.filedNum?.map((name, i) => (
-            <Tag color={'green'} key={i}>
-              {name}
-            </Tag>
-          ))}
+          <Tag color={'green'}>{record?.filedNum}</Tag>
+          <Tag color={'magenta'}>{record?.indexedFieldNum}</Tag>
         </Space>
       ),
     },
@@ -60,7 +57,7 @@ const TableList = () => {
     },
     {
       title: '最后修改人',
-      dataIndex: 'updateUserName',
+      dataIndex: 'createUserId',
       hideInSearch: true,
     },
     {
@@ -136,12 +133,25 @@ const TableList = () => {
   const onEdit = async (record) => {
     goto(`/distributionPolicy/details?id=${record?.id}`)
   }
+  // 批量启用/禁用
+  const handleBatchCheck = async (enable) => {
+    let res = await handleEnable({
+      comment: '',
+      enable,
+      nos: selectedRowKeys,
+    })
+    if (res.code === '0') {
+      message.success('操作成功')
+      setSelectedRowKeys([])
+      actionRef.current?.reload?.()
+    }
+  }
 
   return (
     <>
       <ProTable
         headerTitle=""
-        rowKey="sourceNo"
+        rowKey="id"
         columns={initColumns}
         actionRef={actionRef}
         formRef={formRef}
@@ -152,20 +162,14 @@ const TableList = () => {
           defaultSelectedRowKeys: [],
         }}
         tableAlertRender={({ selectedRowKeys, selectedRows, onCleanSelected }) => {
-          const open_num = selectedRows?.reduce(
-            (pre, item) => (open_status.includes(item.worksheetStatus) ? pre + 1 : pre),
-            0
-          )
-          const close_num = selectedRows?.reduce(
-            (pre, item) => (close_status.includes(item.worksheetStatus) ? pre + 1 : pre),
-            0
-          )
+          const open_num = selectedRows?.reduce((pre, item) => (item?.enabled ? pre + 1 : pre), 0)
+          const close_num = selectedRows?.reduce((pre, item) => (!item?.enabled ? pre + 1 : pre), 0)
           return (
             <div style={{ display: 'flex' }}>
               <Space size={24} style={{ flex: 1 }}>
                 <span>已选 {selectedRowKeys.length} 项</span>
                 <span>{`已启用数量: ${open_num} 个`}</span>
-                <span>{`已禁用数量: ${close_num} 个`}</span>
+                <span>{`未启用数量: ${close_num} 个`}</span>
               </Space>
               <Space size={24}>
                 <a style={{ marginInlineStart: 8 }} onClick={onCleanSelected}>
@@ -173,29 +177,31 @@ const TableList = () => {
                 </a>
                 <a
                   style={{ marginInlineStart: 8 }}
-                  disabled={open_num === 0}
-                  onClick={() => {
+                  disabled={close_num === 0}
+                  onClick={async () => {
                     let arr = []
                     selectedRows.forEach((item) => {
-                      if (open_status.includes(item.worksheetStatus)) {
-                        arr.push(item.worksheetNo)
+                      if (!item?.enabled) {
+                        arr.push(item.id)
                       }
                     })
                     setSelectedRowKeys(arr)
+                    await handleBatchCheck(true)
                   }}>
                   批量启用
                 </a>
                 <a
                   style={{ marginInlineStart: 8 }}
-                  disabled={close_num === 0}
-                  onClick={() => {
+                  disabled={open_num === 0}
+                  onClick={async () => {
                     let arr = []
                     selectedRows.forEach((item) => {
-                      if (close_status.includes(item.worksheetStatus)) {
-                        arr.push(item.worksheetNo)
+                      if (item?.enabled) {
+                        arr.push(item.id)
                       }
                     })
                     setSelectedRowKeys(arr)
+                    await handleBatchCheck(false)
                   }}>
                   批量禁用
                 </a>

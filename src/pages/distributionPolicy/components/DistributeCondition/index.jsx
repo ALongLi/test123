@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react'
 import { Form, Select } from 'antd'
 // import { PlusOutlined } from '@ant-design/icons'
 import { EditableProTable } from '@ant-design/pro-table'
-import { fuzzyQueryAttribute } from '@/services/cp-manager'
+import { fuzzyProperties } from '@/services/distributionPolicy'
 // import { useSafeState } from 'ahooks'
 const { Option } = Select
 function Index(props) {
@@ -10,17 +10,17 @@ function Index(props) {
   const actionRef = useRef()
   const formRef = useRef()
   const [proTableForm] = Form.useForm()
-  const [editableKeys, setEditableRowKeys] = useState(() => value?.map((item) => item?.id))
+  const [editableKeys, setEditableRowKeys] = useState(() => value?.map((item) => item?.columnName))
   // 模糊查询属性字典--start
   const [optionsList, setOptionsList] = useState([])
   const handleSearch = async (val) => {
     if (val) {
-      let res = await fuzzyQueryAttribute({
-        queryText: val,
-        queryCategory: false,
+      let res = await fuzzyProperties({
+        text: val,
       })
       if (res.code === '0') {
-        setOptionsList(res.body)
+        const { attributes = [], features = [] } = res.body
+        setOptionsList([...attributes, ...features])
       } else {
         setOptionsList([])
       }
@@ -30,12 +30,12 @@ function Index(props) {
   const columns = [
     {
       title: 'fact字段(新)',
-      dataIndex: 'columnValue',
+      dataIndex: 'newColumnSource',
       width: '40%',
       fieldProps: () => {
         return {
           showSearch: true,
-          placeholder: '从属性字典里面检索出来',
+          placeholder: '属性和特征',
         }
       },
       valueType: 'select',
@@ -48,8 +48,10 @@ function Index(props) {
         if (type === 'form') {
           return (
             <Select showSearch onSearch={handleSearch} notFoundContent={null} allowClear>
-              {optionsList.map((item) => (
-                <Option key={item.code}>{item.code}</Option>
+              {optionsList.map((item, i) => (
+                <Option key={i} value={Object.keys(item)?.[0]}>{`${Object.keys(item)?.[0]}-${
+                  Object.values(item)?.[0]
+                }`}</Option>
               ))}
             </Select>
           )
@@ -79,7 +81,7 @@ function Index(props) {
       <EditableProTable
         actionRef={actionRef}
         formRef={formRef}
-        rowKey="id"
+        rowKey="columnName"
         headerTitle=""
         recordCreatorProps={false}
         columns={columns}
@@ -90,10 +92,10 @@ function Index(props) {
           editableKeys,
           form: proTableForm,
           onChange: setEditableRowKeys,
-          onCancel: (rowKey) => {
-            // 只重置当前行  reset only the current row
-            proTableForm.resetFields([rowKey])
-          },
+          // onCancel: (rowKey) => {
+          //   // 只重置当前行  reset only the current row
+          //   proTableForm.resetFields([rowKey])
+          // },
           onValuesChange: (record, recordList) => {
             onChange?.(recordList)
           },
@@ -103,7 +105,6 @@ function Index(props) {
             return []
           },
         }}
-        // controlled={true}
         pagination={false}
         toolBarRender={() => [
           // <Button

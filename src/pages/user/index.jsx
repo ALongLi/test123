@@ -51,7 +51,8 @@ function TableList({ goto }) {
       valueType: 'select',
       fieldProps: {
         options: userGroupList,
-        fieldNames: { label: 'userGroupName', value: 'userGroupNo' },
+        showSearch: true,
+        // fieldNames: { label: 'userGroupName', value: 'userGroupNo' },
       },
       // valueEnum: resultCode
     },
@@ -135,7 +136,11 @@ function TableList({ goto }) {
       pageNo: 1,
       pageSize: 1000,
     })
-    setUserGroupList(body?.data)
+    const userGroupList = body.data?.map(({ userGroupName, userGroupNo }) => ({
+      label: userGroupNo + ' - ' + userGroupName,
+      value: userGroupNo,
+    }))
+    setUserGroupList(userGroupList)
   }, [])
 
   const onDel = async (record) => {
