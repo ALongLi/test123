@@ -1,7 +1,7 @@
 import { Button, Card, Checkbox, Col, Form, message, Row, Space } from 'antd'
 import React, { useRef, useState } from 'react'
 
-import ProForm, { ProFormSwitch, ProFormText } from '@ant-design/pro-form'
+import ProForm, { ProFormText } from '@ant-design/pro-form'
 
 import { withNavigation } from '@/components/BasePage'
 import { getCheckInfo, save, update } from '@/services/userGroup'

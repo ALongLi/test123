@@ -7,13 +7,11 @@ import {
   DotChartOutlined,
   FunctionOutlined,
   MacCommandOutlined,
-  MailOutlined,
   MenuOutlined,
   SendOutlined,
   TabletOutlined,
   ToolOutlined,
   UsergroupAddOutlined,
-  UserOutlined,
   WarningOutlined,
 } from '@ant-design/icons'
 import { Spin } from 'antd'
