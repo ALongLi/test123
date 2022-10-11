@@ -49,6 +49,16 @@ const layout2 = {
     sm: { span: 21 },
   },
 }
+let databaseColumnsDefault = []
+for (let i = 1; i <= 15; i++) {
+  databaseColumnsDefault.push({
+    columnName: i < 10 ? `column0${i}` : `column${i}`,
+    id: `0${i}`,
+    display: false,
+    index: false,
+    newColumnSource: '',
+  })
+}
 const Index = () => {
   // const { goto, query } = props
   const goto = useNavigate()
@@ -60,6 +70,7 @@ const Index = () => {
     let values = await form.validateFields()
     let res = await createOrUpdate({
       ...values,
+      id: query?.id,
     })
     if (res.code === '0') {
       message.success('保存成功')
@@ -85,18 +96,11 @@ const Index = () => {
         })
       }
     } else {
-      let arr = []
-      for (let i = 1; i <= 15; i++) {
-        arr.push({
-          columnName: i < 10 ? `column0${i}` : `column${i}`,
-          id: `0${i}`,
-        })
-      }
       setDetails({
-        databaseColumns: arr,
+        databaseColumns: databaseColumnsDefault,
       })
       form.setFieldsValue({
-        databaseColumns: arr,
+        databaseColumns: databaseColumnsDefault,
       })
     }
   }, [])
@@ -109,13 +113,14 @@ const Index = () => {
           // onFinish={onFinish}
           initialValues={{
             ...details,
+            databaseColumns: databaseColumnsDefault,
           }}
           {...layout}>
           <Row gutter={16}>
             <Col span={24}>
               <FormItem
                 label="接入点:"
-                name="epNos"
+                name="epNo"
                 rules={[{ required: true, message: '请选择接入点' }]}>
                 <Select
                   placeholder="请选择接入点"

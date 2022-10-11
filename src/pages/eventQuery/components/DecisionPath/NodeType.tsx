@@ -1,4 +1,4 @@
-import React, { ReactDOM } from 'react'
+import React from 'react'
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import './index.scss'
 import './index.ctc.css'
