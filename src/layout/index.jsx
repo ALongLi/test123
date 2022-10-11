@@ -289,11 +289,12 @@ export default function Index() {
                 selectedKeys={defaultSelectedKeys}
                 defaultOpenKeys={defaultOpenKeys}
                 // openKeys={defaultOpenKeys}
+                items={sideMenuList}
                 onClick={({ key }) => {
                   if (key === match.pattern.path) return
                   navigate(key)
                 }}>
-                {getMenuNodes(sideMenuList)}
+                {/* {getMenuNodes(sideMenuList)} */}
               </Menu>
             </ScrollBar>
           </Sider>

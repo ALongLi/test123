@@ -24,7 +24,7 @@ const getOldPortUrl = (env, url) => {
 
 //获取新版决策引擎的接口地址-NSE
 const getNseUrl = (env, url) => {
-  let fatEnv = 'fat78'
+  let fatEnv = 'fat1305'
   const href = window.location.href
   const fat = href.match(/front\.risk\.(\w+)\.qa\.nt\.ctripcorp\.com/)
   if (fat && fat.length > 1) {

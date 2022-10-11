@@ -38,6 +38,7 @@ function TableList({ goto }) {
       valueType: 'select',
       fieldProps: {
         options: userGroupList,
+        showSearch: true,
         // fieldNames: { label: 'userGroupName', value: 'userGroupNo' },
       },
       // valueEnum: resultCode

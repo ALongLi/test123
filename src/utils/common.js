@@ -1,7 +1,7 @@
 import { message } from 'antd'
-import { getEnv } from './env'
-import moment from 'moment'
 import cloneDeep from 'lodash/cloneDeep'
+import moment from 'moment'
+import { getEnv } from './env'
 
 export const isServer = typeof window === 'undefined'
 //获取fat环境 fat78,fat254等
@@ -166,7 +166,7 @@ export function bracketsIsMatch(str) {
  * @return {string} 返回新URL字符串
  * //删除url中ticket参数
  */
- export function ridUrlParam(url, aParam) {
+export function ridUrlParam(url, aParam) {
   aParam.forEach((item) => {
     const fromindex = url.indexOf(`${item}=`) //必须加=号，避免参数值中包含item字符串
     if (fromindex !== -1) {
@@ -455,13 +455,17 @@ export function filterMenuRoutes(roles, data, predicate = filterBy) {
           subs?.forEach((item) => {
             if (node.path && node.path[0] !== '/') {
               item.path = '/' + node.path + '/' + item.path
+              item.key = item.key || item.path
+
               if (item.children) {
                 item?.children?.forEach((child) => {
                   child.path = '/' + node.path + child.path
+                  child.key = child.key || child.path
                 })
               }
             } else {
               item.path = node.path + '/' + item.path
+              item.key = item.key || item.path
             }
           })
           node.children = subs
@@ -482,13 +486,16 @@ export function filterMenuRoutes(roles, data, predicate = filterBy) {
             if (!node.path) node.path = ''
             if (node.path && node.path[0] !== '/') {
               item.path = '/' + node.path + '/' + item.path
+              item.key = item.key || item.path
               if (item.children) {
                 item.children?.forEach((child) => {
                   child.path = '/' + node.path + child.path
+                  child.key = child.key || child.path
                 })
               }
             } else {
               item.path = node.path + '/' + item.path
+              item.key = item.key || item.path
             }
           })
           node.children = subs
