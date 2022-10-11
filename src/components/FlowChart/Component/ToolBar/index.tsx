@@ -7,7 +7,8 @@ import {
   ZoomInOutlined,
   ZoomOutOutlined,
 } from '@ant-design/icons'
-import ReactDOM from 'react-dom'
+//import ReactDOM from 'react-dom'
+import ReactDOM from 'react-dom/client';
 import FlowChart from '../..'
 import './index.scss'
 
@@ -87,5 +88,5 @@ export default (graphContainerRef: HTMLElement, flowRef: FlowChart) => {
       onTap: handleTap,
     },
   ]
-  ReactDOM.render(<ToolBar toolList={toolList} />, graphContainerRef)
+  ReactDOM.createRoot(graphContainerRef).render(<ToolBar toolList={toolList} />)
 }

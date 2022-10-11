@@ -1,7 +1,7 @@
 import { Space, Button, Tag, Tooltip } from 'antd'
 import { getEnv } from '@/utils'
 import { getConfigInfosec } from '@/config/serviceUrl'
-import localeValues from 'antd/lib/locale/zh_CN'
+// import localeValues from 'antd/lib/locale/zh_CN'
 import './table.ctc.css'
 import './table.less'
 export const publishColumns = (req, anyRule) => {
@@ -180,7 +180,7 @@ export const publishColumns = (req, anyRule) => {
       dataIndex: 'ruleVersion',
       render: (text, record) => {
         return !!text && text != '-' ? (
-          <a href={record.linkUrl} target="_blank">
+          <a href={record.linkUrl} target="_blank" rel="noreferrer">
             {text}
           </a>
         ) : (
@@ -260,7 +260,7 @@ export const publishColumns = (req, anyRule) => {
       dataIndex: 'ruleVersion',
       render: (text, record) => {
         return !!text && text != '-' ? (
-          <a href={record.linkUrl} target="_blank">
+          <a href={record.linkUrl} target="_blank" rel="noreferrer">
             {text}
           </a>
         ) : (

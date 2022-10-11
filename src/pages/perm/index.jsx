@@ -1,9 +1,8 @@
 import ProTable from '@ant-design/pro-table'
-import { Button, Popconfirm, Space, Tag } from 'antd'
+import { Button, Popconfirm } from 'antd'
 import React, { useRef, useState } from 'react'
 
-import { del, getPageList } from '@/services/user'
-import { getPageList as getUserGroupList } from '@/services/userGroup'
+import { del, getPageList as getUserGroupList } from '@/services/userGroup'
 
 import AuthWrapper from '@/components/AuthWrapper'
 import { MyHocPage } from '@/components/BasePage'
@@ -19,28 +18,15 @@ function TableList({ goto }) {
 
   const initColumns = [
     {
-      title: '用户名',
-      dataIndex: 'userId',
+      title: '权限组编号',
+      dataIndex: 'userGroupNo',
+      width: 100,
       // hideInSearch: true,
     },
     {
-      title: '姓名',
-      dataIndex: 'userName',
+      title: '权限组名称',
+      dataIndex: 'userGroupName',
       hideInSearch: true,
-      render: (_, { administrator }) => {
-        return (
-          <>
-            <span>
-              {_}
-              {administrator && (
-                <Tag style={{ marginLeft: '8px' }} color="red">
-                  管理员
-                </Tag>
-              )}
-            </span>
-          </>
-        )
-      },
     },
 
     {
@@ -56,38 +42,11 @@ function TableList({ goto }) {
       // valueEnum: resultCode
     },
     {
-      title: '所属权限组',
-      dataIndex: '',
+      title: '授予的权限',
+      dataIndex: 'roleDescList',
       hideInSearch: true,
-      width: '50%',
-      render: (_, row) => {
-        return (
-          <>
-            {Array.isArray(row.userGroupList) ? (
-              <Space size={[8, 10]} wrap>
-                {row.userGroupList.map((item) => (
-                  <span key={item.userGroupNo}>
-                    {item.userGroupName}
-                    <Tag style={{ marginLeft: '8px' }}>{item.userGroupNo}</Tag>
-                  </span>
-                ))}
-              </Space>
-            ) : (
-              _
-            )}
-          </>
-        )
-      },
-    },
-    {
-      title: '手机',
-      dataIndex: 'mobile',
-      hideInSearch: true,
-    },
-    {
-      title: '邮箱',
-      dataIndex: 'email',
-      hideInSearch: true,
+      width: '67%',
+      render: (text) => text.join('，'),
     },
 
     {
@@ -102,7 +61,7 @@ function TableList({ goto }) {
             onClick={() => {
               // record.modalType = 'edit'
               // record.role_id = record.role_assign_list.map((item) => item.id)[0]
-              goto(`/user/edit?type=edit&userId=${record.userId}`, {
+              goto(`/permission/edit?type=edit&userGroupNo=${record.userGroupNo}`, {
                 state: record,
               })
               // onEdit(record)
@@ -139,7 +98,7 @@ function TableList({ goto }) {
   }, [])
 
   const onDel = async (record) => {
-    await del(record.userId)
+    await del(record.userGroupNo)
     reload()
   }
 
@@ -147,23 +106,21 @@ function TableList({ goto }) {
     <>
       <ProTable
         headerTitle=""
-        rowKey="userId"
+        rowKey="userGroupNo"
         actionRef={actionRef}
         formRef={formRef}
         form={{
           ignoreRules: false,
         }}
-        request={async (params, sorter) => {
+        request={async (params) => {
           const relParams = {
             ...params,
             pageNo: params.current,
             pageSize: params.pageSize,
           }
-          params?.userGroupNoList &&
-            (relParams.userGroupNoList = [params?.userGroupNoList].filter(Boolean))
-          delete relParams.current
-          const { body } = await getPageList(relParams)
 
+          delete relParams.current
+          const { body } = await getUserGroupList(relParams)
           return {
             data: body?.data || [],
             success: true,
@@ -182,7 +139,7 @@ function TableList({ goto }) {
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
 
-            <LinkButton key="create" href={`/user/edit?type=add`} goto={goto}>
+            <LinkButton key="create" href={`/permission/edit?type=add`} goto={goto}>
               <Button icon={<PlusOutlined />} key="create" type="primary">
                 新建
               </Button>

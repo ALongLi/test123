@@ -26,7 +26,7 @@ export function cloneDeep(source) {
   })
   return targetObj
 }
-// import { cloneDeep } from 'lodash-es'
+// import { cloneDeep } from 'lodash'
 import ParamList from './ParamList'
 import { test, testWithLog } from '@/services/script'
 const defaultData = [

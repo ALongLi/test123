@@ -7,13 +7,11 @@ import {
   DotChartOutlined,
   FunctionOutlined,
   MacCommandOutlined,
-  MailOutlined,
   MenuOutlined,
   SendOutlined,
   TabletOutlined,
   ToolOutlined,
   UsergroupAddOutlined,
-  UserOutlined,
   WarningOutlined,
 } from '@ant-design/icons'
 import { Spin } from 'antd'
@@ -29,6 +27,7 @@ const UserProfile = lazy(() => import('@/pages/user/profile'))
 const UserEdit = lazy(() => import('@/pages/user/detail'))
 const Email = lazy(() => import('@/pages/email'))
 const Perm = lazy(() => import('@/pages/perm'))
+const PermEdit = lazy(() => import('@/pages/perm/detail'))
 const EventQuery = lazy(() => import('@/pages/eventQuery'))
 const DistributionPolicyList = lazy(() => import('@/pages/distributionPolicy/list'))
 const DistributionPolicyDetails = lazy(() => import('@/pages/distributionPolicy/details'))
@@ -73,7 +72,6 @@ const Ruledepth = lazy(() => import('@/pages/strategy-manage/rule-depth'))
 const RuledepthView = lazy(() => import('@/pages/strategy-manage/rule-depth/detailsView'))
 const RuledepthDetail = lazy(() => import('@/pages/strategy-manage/rule-depth/details'))
 
-
 //自定义决策结果
 const CustomDecision = lazy(() => import('@/pages/strategy-manage/custom-decision'))
 const CustomDecisionView = lazy(() => import('@/pages/strategy-manage/custom-decision/detailsView'))
@@ -87,7 +85,7 @@ const Action = lazy(() => import('@/pages/strategy-manage/action'))
 
 //在线数据产品
 //决策表
-const DecisionTable=lazy(() => import('@/pages/decision-table'))
+const DecisionTable = lazy(() => import('@/pages/decision-table'))
 const DecisionTableView = lazy(() => import('@/pages/decision-table/detailsView'))
 const DecisionTableDetail = lazy(() => import('@/pages/decision-table/details'))
 const DecisionTableConfig = lazy(() => import('@/pages/decision-table/data-config'))
@@ -145,39 +143,54 @@ const routeList = [
         element: lazyLoad(<Index />),
       },
       {
-        path: 'user',
-        title: '用户管理',
-        icon: <UserOutlined />,
-        role: 'administrator',
-        element: lazyLoad(<User />),
-      },
-      {
-        path: 'user/profile',
-        title: '个人中心',
-        hidden: true,
-        element: lazyLoad(<UserProfile />),
-      },
-      {
-        path: 'user/edit',
-        title: '用户编辑',
-        hidden: true,
-        role: 'administrator',
-        element: lazyLoad(<UserEdit />),
-      },
-      {
-        path: 'email',
-        title: '邮件组管理',
-        icon: <MailOutlined />,
-        role: 'administrator',
-        element: lazyLoad(<Email />),
-      },
-      {
-        path: 'permission',
-        title: '权限管理',
+        path: '',
+        key: 'permission-manage',
         role: 'administrator',
         icon: <UsergroupAddOutlined />,
-        element: lazyLoad(<Perm />),
+        title: '权限管理',
+        children: [
+          {
+            path: 'user',
+            title: '用户管理',
+            role: 'administrator',
+            element: lazyLoad(<User />),
+          },
+          {
+            path: 'user/profile',
+            title: '个人中心',
+            hidden: true,
+            element: lazyLoad(<UserProfile />),
+          },
+          {
+            path: 'user/edit',
+            title: '用户编辑',
+            hidden: true,
+            role: 'administrator',
+            element: lazyLoad(<UserEdit />),
+          },
+
+          {
+            path: 'permission',
+            title: '权限组管理',
+            role: 'administrator',
+            element: lazyLoad(<Perm />),
+          },
+          {
+            path: 'permission/edit',
+            title: '权限组编辑',
+            hidden: true,
+            role: 'administrator',
+            element: lazyLoad(<PermEdit />),
+          },
+          {
+            path: 'email',
+            title: '邮件组管理',
+            role: 'administrator',
+            element: lazyLoad(<Email />),
+          },
+        ],
       },
+
       {
         path: 'event-query',
         title: '事件查询',
@@ -185,14 +198,6 @@ const routeList = [
         icon: <MacCommandOutlined />,
         element: lazyLoad(<EventQuery />),
       },
-      // {
-      //   path: 'publish/toPublish',
-      //   title: '待发布清单',
-      //   // auth: 'perms:role:query',
-      //   icon: 'team',
-      //   element: lazyLoad(<ToPublish />),
-      // },
-
       {
         icon: <MenuOutlined />,
         title: '场景契约管理',
@@ -309,6 +314,7 @@ const routeList = [
       {
         icon: <BranchesOutlined />,
         path: '',
+        key: 'strategy',
         title: '策略平台',
         role: [
           'nse_fast_rule:view',
@@ -326,7 +332,8 @@ const routeList = [
           {
             title: '快速识别',
             role: ['nse_fast_rule:view'],
-            path:'',
+            path: '',
+            key: 'quick-iden',
             children: [
               {
                 path: 'strategy-manage/rule-speed',
@@ -352,6 +359,7 @@ const routeList = [
           },
           {
             path: '',
+            key: 'deep',
             title: '深度识别',
             role: [
               'nse_deep_rule:view',
@@ -363,21 +371,18 @@ const routeList = [
             ],
             children: [
               {
-                key: 'flow/selector',
                 path: 'flow/selector',
                 title: '选择器',
                 role: ['nse_flow_selector:view'],
                 element: lazyLoad(<Selector />),
               },
               {
-                key: 'flow/selectorView',
                 path: 'flow/selector/detailsView',
                 title: '选择器查看',
                 hidden: true,
                 element: lazyLoad(<SelectorView />),
               },
               {
-                key: 'flow/selectorView',
                 path: 'flow/selector/details',
                 title: '选择器详情',
                 hidden: true,
@@ -453,14 +458,14 @@ const routeList = [
                 path: 'strategy-manage/rule-depth/detailsView',
                 title: '深度规则查看',
                 role: ['nse_deep_rule:view'],
-                hidden:true,
+                hidden: true,
                 element: lazyLoad(<RuledepthView />),
               },
               {
                 path: 'strategy-manage/rule-depth/details',
                 title: '深度规则详情',
                 role: ['nse_deep_rule:view'],
-                hidden:true,
+                hidden: true,
                 element: lazyLoad(<RuledepthDetail />),
               },
               {
@@ -488,6 +493,8 @@ const routeList = [
           {
             title: '自定义决策',
             role: ['custom_decision:view'],
+            path: '',
+            key: 'custom_decision',
             children: [
               {
                 path: 'strategy-manage/custom-decision',
@@ -514,6 +521,7 @@ const routeList = [
           {
             title: '公共配置',
             role: ['decision_code:view', 'nse_feature:view', 'nse_rule_action:view'],
+            key: 'strategy-common',
             children: [
               {
                 path: 'strategy-manage/decision-code',
@@ -589,14 +597,9 @@ const routeList = [
         icon: <TabletOutlined />,
         title: '在线数据产品',
         path: '',
+        key: 'data-product',
         role: ['counter_data_flow:view', 'nse_decision_table:view'],
         children: [
-          // {
-          //   path: 'counter',
-          //   title: 'counter流量统计',
-          //   role: ['counter_data_flow:view'],
-          //   element: <>属性字典</>,
-          // },
           {
             path: 'decision-table',
             title: '决策表管理',
@@ -607,21 +610,21 @@ const routeList = [
             path: 'decision-table/detailsView',
             title: '决策表查看',
             role: ['nse_decision_table:view'],
-            hidden:true,
+            hidden: true,
             element: lazyLoad(<DecisionTableView />),
           },
           {
             path: 'decision-table/details',
             title: '决策表详情',
             role: ['nse_decision_table:view'],
-            hidden:true,
+            hidden: true,
             element: lazyLoad(<DecisionTableDetail />),
           },
           {
             path: 'decision-table/data-config',
             title: '决策表数据配置',
             role: ['nse_decision_table:view'],
-            hidden:true,
+            hidden: true,
             element: lazyLoad(<DecisionTableConfig />),
           },
         ],

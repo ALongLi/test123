@@ -86,7 +86,7 @@ const show = (props) => {
       props.onClose()
     }
   }
-  ReactDOM.render(
+  ReactDOM.createRoot(div).render(
     <ModalView
       {...props}
       onClose={onClose}
@@ -98,7 +98,6 @@ const show = (props) => {
       isShow={true}>
       {props.content}
     </ModalView>,
-    div
   )
   //return ()=>component.onClose()
 }

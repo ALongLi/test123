@@ -59,9 +59,10 @@ export default function Index() {
   const pathArr = []
   if (routes !== null) {
     routes.forEach((item) => {
-      const path = item.pathname
-      if (path) {
-        pathArr.push(path)
+      const { key } = item.route
+      const path_test = key ? key : item.pathname
+      if (path_test) {
+        pathArr.push(path_test)
       }
     })
   }
@@ -101,20 +102,20 @@ export default function Index() {
   }, [])
   useEffect(() => {
     // console.log('uselocation.pathname', uselocation.pathname)
-    const routes = matchRoutes(routeList, uselocation.pathname) // 返回匹配到的路由数组对象，每一个对象都是一个路由对象
+    // const routes = matchRoutes(routeList, uselocation.pathname) // 返回匹配到的路由数组对象，每一个对象都是一个路由对象
 
-    console.log('matchRoutes', routes)
-    const pathArr = []
-    if (routes !== null) {
-      routes.forEach((item) => {
-        const path = item.pathname
-        if (path) {
-          pathArr.push(path)
-        }
-      })
-    }
-    // console.log('pathArr', pathArr)
-    setDefaultOpenKeys(pathArr)
+    // console.log('matchRoutes', routes)
+    // const pathArr = []
+    // if (routes !== null) {
+    //   routes.forEach((item) => {
+    //     const path = item.pathname
+    //     if (path) {
+    //       pathArr.push(path)
+    //     }
+    //   })
+    // }
+    // // console.log('pathArr', pathArr)
+    // setDefaultOpenKeys(pathArr)
     setDefaultSelectedKeys(uselocation.pathname)
   }, [location.href])
 
@@ -125,7 +126,7 @@ export default function Index() {
       if (item?.title) {
         if (!item.children) {
           pre.push(
-            <Menu.Item key={item.path || item.key} icon={item?.icon}>
+            <Menu.Item key={item.key ? item.key : item.path} icon={item?.icon}>
               {/* <Link to={item.path}> */}
               <span>{item.title}</span>
               {/* </Link> */}
@@ -136,7 +137,7 @@ export default function Index() {
           // 向pre添加<SubMenu>
           pre.push(
             <SubMenu
-              key={item.path || item.key}
+              key={item.key ? item.key : item.path}
               icon={item?.icon}
               title={<span>{item.title}</span>}>
               {getMenuNodes(item.children)}
