@@ -6,6 +6,7 @@ import { getList, update, deleteById, save } from '@/services/feature-manage'
 import { isCanOption } from '@/utils/member'
 import EditModal from '../Modal/EditModal'
 import { getFeatureTreeData } from '@/store/stateSlice/commonSlice'
+import { connect } from 'react-redux'
 
 export const getEnumMap = (enumMap = []) => {
   let newEnumMap = {}
@@ -268,12 +269,12 @@ function TableList(props) {
     </>
   )
 }
-// function mapStateToProps(state) {
-//   const {
-//     featureList: { levelOneList },
-//     userInfo,
-//   } = state
-//   return { levelOneList, userInfo }
-// }
-// export default connect(mapStateToProps)(TableList)
-export default TableList
+function mapStateToProps(state) {
+  const {
+    featureList: { levelOneList },
+    userInfo,
+  } = state.common
+  return { levelOneList, userInfo }
+}
+export default connect(mapStateToProps)(TableList)
+// export default TableList
