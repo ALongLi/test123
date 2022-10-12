@@ -6,13 +6,15 @@ import { isCanOption } from '@/utils/member'
 import { PlusOutlined } from '@ant-design/icons'
 import { Button, TreeSelect } from 'antd'
 import ProTable from '@ant-design/pro-table'
-import { useRef, useState } from 'react'
-import { connect } from 'react-redux'
+import { useEffect, useRef, useState } from 'react'
+import { connect, useDispatch } from 'react-redux'
 // import BloodLine from '../Modal/BloodLine'
 
 import { runtimeStatus } from '@/utils/enum'
 import './index.scss'
 import { withNavigation } from '@/components/BasePage'
+import { useAsyncEffect } from 'ahooks'
+import { getFeatureTreeData } from '@/store/stateSlice/commonSlice'
 // const getEnumMap = (enumMap = []) => {
 //   let newEnumMap = {}
 //   enumMap.forEach((item) => {
@@ -28,14 +30,15 @@ function TableList(props) {
   const { goto, roles, treeData } = props
   const actionRef = useRef()
   const formRef = useRef()
-  const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const [importVisible, setImportVisible] = useState(false)
-  const [bloodVisible, setBloodVisible] = useState(false)
+  const dispatch = useDispatch()
+  //   const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  //   const [importVisible, setImportVisible] = useState(false)
+  //   const [bloodVisible, setBloodVisible] = useState(false)
   const [urlState, setUrlState] = useUrlState({})
-  const [fname, setFname] = useState()
+  //   const [fname, setFname] = useState()
   // 批量上下线
-  const [batchVisible, setBatchVisible] = useState(false)
-  const [batchType, setBatchType] = useState('')
+  //   const [batchVisible, setBatchVisible] = useState(false)
+  //   const [batchType, setBatchType] = useState('')
   // 批量上下线 --end
   // const treeDataEnumMap = getEnumMap(treeData)
   const initColumns = [
@@ -190,6 +193,12 @@ function TableList(props) {
   // useEffect(() => {
   //   actionRef.current.reload()
   // }, [currentDomain.code])
+
+  useAsyncEffect(async () => {
+    if (treeData?.length === 0) {
+      await dispatch(getFeatureTreeData())
+    }
+  }, [])
 
   return (
     <>
