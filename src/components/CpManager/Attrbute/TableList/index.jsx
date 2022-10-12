@@ -233,7 +233,7 @@ function TableList(props) {
             ...dom.reverse(),
             <Button
               icon={<PlusOutlined />}
-              key="submit"
+              key="add"
               type="primary"
               onClick={() => {
                 setDemandFormValues({})

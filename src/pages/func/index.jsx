@@ -293,7 +293,7 @@ function Index(props) {
                     ...dom.reverse(),
                     <Button
                       icon={<PlusOutlined />}
-                      key="submit"
+                      key="add"
                       type="primary"
                       disabled={!isCanOption(roles, ['nse_feature_function:edit'])}
                       onClick={() => {

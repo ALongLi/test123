@@ -53,7 +53,7 @@ export default function Index() {
     })
   }
   const defaultOpenKeys = pathArr
-  // console.log(uselocation)
+  console.log(uselocation)
   // console.log('match', match)
 
   const filetRouteList = filterMenuRoutes(roles, routeList)
@@ -62,6 +62,7 @@ export default function Index() {
   const toggle = () => {
     setCollapsed(!collapsed)
   }
+  // 获取用户信息和应用全局初始化
   useEffect(() => {
     ;(async () => {
       // const sso = await ssoUser()
@@ -70,7 +71,7 @@ export default function Index() {
     })()
   }, [])
   useEffect(() => {
-    // console.log('uselocation.pathname', uselocation.pathname)
+    console.log('uselocation.pathname', uselocation)
     // const routes = matchRoutes(routeList, uselocation.pathname) // 返回匹配到的路由数组对象，每一个对象都是一个路由对象
 
     // console.log('matchRoutes', routes)
