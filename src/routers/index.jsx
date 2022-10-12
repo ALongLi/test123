@@ -115,6 +115,7 @@ const Biz = lazy(() => import('@/pages/basicconfig/biz/biz'))
 // 通用工具
 const ScenesSwitch = lazy(() => import('@/pages/tool/ScenesSwitch'))
 const FeatureQuery = lazy(() => import('@/pages/tool/FeatureQuery'))
+const RuleQuery = lazy(() => import('@/pages/tool/RuleQuery'))
 
 import Blood from '@/pages/feature-manage/blood-line/list'
 
@@ -643,7 +644,7 @@ const routeList = [
             path: 'strategy-common',
             label: '规则查询',
             role: ['system_tools_d:view'],
-            element: <>属性字典</>,
+            element: lazyLoad(<RuleQuery />),
           },
           {
             path: 'scenes-switch',
