@@ -59,13 +59,13 @@ function TableList(props) {
       title: '运行状态',
       dataIndex: 'runtimeStatus',
       hideInTable: true,
-      valueEnum: runtimeStatus
+      valueEnum: runtimeStatus,
     },
     {
       title: '关联深度规则个数',
       dataIndex: 'deepRuleNumber',
       width: 150,
-      hideInSearch: true
+      hideInSearch: true,
     },
     {
       title: '关联主决策流',
@@ -127,8 +127,7 @@ function TableList(props) {
             <LinkButton
               key="view"
               goto={goto}
-              href={`/strategy-manage/rule-depths/detailsView?ruleNo=${record.ruleSetNo}`}
-              >
+              href={`/strategy-manage/rule-depths/detailsView?ruleNo=${record.ruleSetNo}`}>
               查看
             </LinkButton>
           )
@@ -261,7 +260,6 @@ function TableList(props) {
     actionRef.current.reload()
   }, [])
 
-
   return (
     <>
       <ProTable
@@ -284,7 +282,7 @@ function TableList(props) {
         }}
         columns={initColumns}
         pagination={{
-         pageSizeOptions: ['10', '20', '50', '100','500','1000']
+          pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
         }}
         search={{
           defaultCollapsed: false,

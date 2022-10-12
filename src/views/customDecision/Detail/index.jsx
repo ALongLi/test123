@@ -72,7 +72,6 @@ export default function Detail(props) {
 
   const formRef = useRef()
 
-
   // useEffect(() => {
   //   ;(async () => {
   //     let dvScopeTypes = []
@@ -93,7 +92,7 @@ export default function Detail(props) {
       if (ruleNo) {
         const { body } = await view({
           code: ruleNo,
-          version:ruleVersion,
+          version: ruleVersion,
         })
         setDetails(body || {})
         form.setFieldsValue({
@@ -101,16 +100,22 @@ export default function Detail(props) {
         })
         setDetailId(body?.id)
 
-        if(type == 'edit') {
+        if (type == 'edit') {
           let dvScopeTypes = []
           let res = await getEditorData({
             dvScopeTypes,
-            includeIndicators:true,
-            epNo:body?.epNo,
+            includeIndicators: true,
+            epNo: body?.epNo,
           })
           if (res.code === '0') {
-            const { dataViews = [], features = [], functions = [], attributeDicts = [],decisionIndicators=[] } = res.body
-            setDataSource([dataViews, functions, features, attributeDicts,decisionIndicators])
+            const {
+              dataViews = [],
+              features = [],
+              functions = [],
+              attributeDicts = [],
+              decisionIndicators = [],
+            } = res.body
+            setDataSource([dataViews, functions, features, attributeDicts, decisionIndicators])
           }
         }
 
@@ -164,7 +169,7 @@ export default function Detail(props) {
     }
     if (res.code === '0') {
       message.success('保存成功')
-      goto('strategy-manage/custom-decision')
+      goto('/strategy-manage/custom-decision')
     } else {
       notification['error']({
         message: '保存失败!!!',
@@ -183,15 +188,21 @@ export default function Detail(props) {
     })
     if (code != 0) return
     let dvScopeTypes = []
-      let res = await getEditorData({
-        dvScopeTypes,
-        includeIndicators:true,
-        epNo,
-      })
-      if (res.code === '0') {
-        const { dataViews = [], features = [], functions = [], attributeDicts = [],decisionIndicators=[] } = res.body
-        setDataSource([dataViews, functions, features, attributeDicts,decisionIndicators])
-      }
+    let res = await getEditorData({
+      dvScopeTypes,
+      includeIndicators: true,
+      epNo,
+    })
+    if (res.code === '0') {
+      const {
+        dataViews = [],
+        features = [],
+        functions = [],
+        attributeDicts = [],
+        decisionIndicators = [],
+      } = res.body
+      setDataSource([dataViews, functions, features, attributeDicts, decisionIndicators])
+    }
   }
   /**
    * 编译
@@ -207,7 +218,7 @@ export default function Detail(props) {
       ...scriptInfo,
       scriptBody: value,
       valueType: valueType || null,
-      eventPoint:eventPoint
+      eventPoint: eventPoint,
     })
     if (res.code === '0') {
       let res2 = await compile({
@@ -215,7 +226,7 @@ export default function Detail(props) {
         scriptBody: value,
         paramDtoList: res.body.paramDtoList,
         valueType: valueType || null,
-        eventPoint:eventPoint
+        eventPoint: eventPoint,
       })
       if (res2.code === '0') {
         message.success('编译成功!')
@@ -249,8 +260,7 @@ export default function Detail(props) {
       ...scriptInfo,
       scriptBody: value,
       valueType: valueType || null,
-      eventPoint:eventPoint
-
+      eventPoint: eventPoint,
     })
     if (res.code === '0') {
       let res2 = await compile({
@@ -258,15 +268,14 @@ export default function Detail(props) {
         scriptBody: value,
         paramDtoList: res.body.paramDtoList,
         valueType: valueType || null,
-        eventPoint:eventPoint
-
+        eventPoint: eventPoint,
       })
       if (res2.code === '0') {
         // message.success('编译成功!')
         setInputParams(res?.body?.paramDtoList)
         setScriptInfo({
           scriptBody: value,
-          eventPoint:eventPoint
+          eventPoint: eventPoint,
         })
         setIsModalVisible(true)
       } else {
@@ -368,7 +377,11 @@ export default function Detail(props) {
                 {...customLayout}
                 rules={[{ required: true, message: '请输入脚本信息' }]}>
                 <CodeEditor
-                  side={{ dataSource: dataSource, width: 404, showTags: [false, true, true, true,true] }}
+                  side={{
+                    dataSource: dataSource,
+                    width: 404,
+                    showTags: [false, true, true, true, true],
+                  }}
                   onCompile={onCompile}
                   onTest={onTest}
                 />
@@ -385,7 +398,7 @@ export default function Detail(props) {
             <Button
               onClick={() => {
                 // history.back()
-                goto('strategy-manage/custom-decision')
+                goto('/strategy-manage/custom-decision')
               }}>
               返回列表页
             </Button>

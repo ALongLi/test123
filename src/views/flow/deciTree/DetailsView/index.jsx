@@ -2,11 +2,22 @@ import CommonHistoryList from '@/components/CommonHistoryList'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import {
-  Button, Card, Col, Drawer, Form, Input, Modal, Popover, Radio, Row, Space, TreeSelect
+  Button,
+  Card,
+  Col,
+  Drawer,
+  Form,
+  Input,
+  Modal,
+  Popover,
+  Radio,
+  Row,
+  Space,
+  TreeSelect,
 } from 'antd'
 import React, { useEffect, useRef, useState } from 'react'
 import { connect } from 'react-redux'
-const { warning,  } = Modal
+const { warning } = Modal
 
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
@@ -57,7 +68,7 @@ function DetailsView(props) {
       type: FLOW_TYPE.DECISION_TREE,
       graphData: (details.flowGraphJson && JSON.parse(details.flowGraphJson)) || {},
       //onNodeClick: this.handleNodeClick,
-      mode:"view",
+      mode: 'view',
       onNodeClick: (nodeId, data) => nodeDbClick(nodeId, data, flow),
       onNodeEdit: (nodeId, data) => {
         nodeDbClick(nodeId, data, flow)
@@ -73,7 +84,7 @@ function DetailsView(props) {
       },
     })
     setFlow(flow)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const nodeDbClick = (nodeId, data, flow) => {
@@ -176,7 +187,7 @@ function DetailsView(props) {
     //验证form表单中项
     const {
       nodeId,
-      data: {  nodeData },
+      data: { nodeData },
     } = currentNode
     //await drawFormRef.current.validateFields()
     if ([NODE_TYPE.ROUTE_DEFAULT, NODE_TYPE.ROUTE].includes(nodeData.type)) {
@@ -398,7 +409,7 @@ function DetailsView(props) {
             </Form.Item>
           </Col>
           <Col span={24}>
-            <div className='desc'>
+            <div className="desc">
               <Popover content={<ActionContent />} title="输入说明">
                 脚本说明
               </Popover>
@@ -427,7 +438,7 @@ function DetailsView(props) {
         <Space size={'large'}>
           <Button
             onClick={() => {
-              goto('flow/deciTree')
+              goto('/flow/deciTree')
             }}>
             返回列表页
           </Button>

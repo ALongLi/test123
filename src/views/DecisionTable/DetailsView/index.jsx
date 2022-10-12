@@ -9,7 +9,7 @@ import { getAuthDomainKey } from '@/utils'
 import { getCookie } from '@ctrip/nfes-util'
 import RenderTitle from '../component/RenderTitle'
 export default function DetailsView(props) {
-  const { goto, details, roles,ruleVersion } = props
+  const { goto, details, roles, ruleVersion } = props
   const actionRef = useRef()
   const authDomainKey = getAuthDomainKey() //取风险域的key名
   const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey))).code
@@ -126,7 +126,7 @@ export default function DetailsView(props) {
           <Button
             type="primary"
             onClick={() => {
-              goto('decision-table')
+              goto('/decision-table')
             }}>
             返回列表页
           </Button>

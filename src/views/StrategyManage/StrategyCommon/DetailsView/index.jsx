@@ -115,15 +115,17 @@ const DetailsView = (props) => {
             {
               title: '决策操作',
               dataIndex: 'actions',
-              render: (item=[]) => {
+              render: (item = []) => {
                 const dataSource = paramsToActions(item)
                 // const title = item.map((i) => {
                 //   const name = actionsMap[i.action]
                 //   return  <Tag key={i}>{name}</Tag>
                 // })
-                return <div>
-                <ActionViewTable dataSource={dataSource}></ActionViewTable>
-                </div>
+                return (
+                  <div>
+                    <ActionViewTable dataSource={dataSource}></ActionViewTable>
+                  </div>
+                )
               },
             },
           ]}></ProDescriptions>
@@ -140,7 +142,7 @@ const DetailsView = (props) => {
           <Button
             type="primary"
             onClick={() => {
-              goto('strategy-manage/rule-speed')
+              goto('/strategy-manage/rule-speed')
             }}>
             返回列表页
           </Button>

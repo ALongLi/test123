@@ -48,7 +48,7 @@ function Index(props) {
       title: '运行状态',
       dataIndex: 'runtimeStatus',
       hideInTable: true,
-      valueEnum: runtimeStatus
+      valueEnum: runtimeStatus,
     },
     {
       title: '决策流',
@@ -111,8 +111,7 @@ function Index(props) {
               <LinkButton
                 key="edit"
                 goto={goto}
-                href={`/flow/recognition/detailsView?ruleNo=${record.treeNo}`}
-              >
+                href={`/flow/recognition/detailsView?ruleNo=${record.treeNo}`}>
                 查看
               </LinkButton>
             </AuthWrapper>
@@ -120,8 +119,7 @@ function Index(props) {
               <LinkButton
                 key="copy"
                 goto={goto}
-                href={`/flow/recognition/details?type=copy&ruleNo=${record.treeNo}`}
-               >
+                href={`/flow/recognition/details?type=copy&ruleNo=${record.treeNo}`}>
                 复制
               </LinkButton>
             </AuthWrapper>
@@ -145,7 +143,7 @@ function Index(props) {
    */
   const onEdit = async (record) => {
     console.log(record)
-    goto(`feature-manage/data-view/detail?type=edit`)
+    goto(`/feature-manage/data-view/detail?type=edit`)
   }
 
   /**
@@ -314,7 +312,7 @@ function Index(props) {
         dataSource={list}
         columns={initColumns}
         pagination={{
-         pageSizeOptions: ['10', '20', '50', '100','500','1000']
+          pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
         }}
         search={{
           defaultCollapsed: false,
@@ -330,7 +328,7 @@ function Index(props) {
                   type="primary"
                   disabled={!isCanOption(roles, ['nse_identification_tree:edit'])}
                   onClick={() => {
-                    goto(`flow/recognition/details`)
+                    goto(`/flow/recognition/details`)
                   }}>
                   新建
                 </Button>,

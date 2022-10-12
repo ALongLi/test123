@@ -60,7 +60,7 @@ export default function Index(props) {
       title: '运行状态',
       dataIndex: 'runtimeStatus',
       hideInTable: true,
-      valueEnum: runtimeStatus
+      valueEnum: runtimeStatus,
     },
     {
       title: '风险域',
@@ -119,8 +119,7 @@ export default function Index(props) {
         <AuthWrapper key="edit" auth={['custom_decision:edit']}>
           <LinkButton
             goto={goto}
-            href={`strategy-manage/custom-decision/details?type=copy&ruleNo=${record.code}`}
-          >
+            href={`strategy-manage/custom-decision/details?type=copy&ruleNo=${record.code}`}>
             复制
           </LinkButton>
         </AuthWrapper>,
@@ -141,7 +140,7 @@ export default function Index(props) {
    * @param {object} record
    */
   const onCopy = async (record) => {
-    goto(`strategy-manage/custom-decision/details?type=copy&ruleNo=${record.code}`)
+    goto(`/strategy-manage/custom-decision/details?type=copy&ruleNo=${record.code}`)
   }
 
   /**
@@ -277,7 +276,7 @@ export default function Index(props) {
         }}
         columns={initColumns}
         pagination={{
-         pageSizeOptions: ['10', '20', '50', '100','500','1000']
+          pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
         }}
         search={{
           defaultCollapsed: false,
@@ -292,7 +291,7 @@ export default function Index(props) {
               type="primary"
               disabled={!isCanOption(roles, ['custom_decision:edit'])}
               onClick={() => {
-                goto(`strategy-manage/custom-decision/details?type=add`)
+                goto(`/strategy-manage/custom-decision/details?type=add`)
               }}>
               新建
             </Button>,

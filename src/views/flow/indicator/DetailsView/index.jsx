@@ -1,9 +1,20 @@
 import { masterFlowIndicator } from '@/services/flow'
 import {
-  Button, Card, Col, Drawer, Form, Input, Modal, Popover, Row, Select, Space, TreeSelect
+  Button,
+  Card,
+  Col,
+  Drawer,
+  Form,
+  Input,
+  Modal,
+  Popover,
+  Row,
+  Select,
+  Space,
+  TreeSelect,
 } from 'antd'
 import React, { useEffect, useRef, useState } from 'react'
-const {  warning } = Modal
+const { warning } = Modal
 const { Option } = Select
 
 import { renderTreeNode } from '@/components/AndOrBus/components/Cascade'
@@ -22,8 +33,8 @@ import FlowDescView from '@/views/flow/component'
 import FlowChart from 'csr!@/components/FlowChart'
 import { detail, getList } from '@/services/decision-table'
 
-Array.prototype.myForEach = async function(callback, thisArg) {
-  for (let i = 0; i < this.length; i ++) {
+Array.prototype.myForEach = async function (callback, thisArg) {
+  for (let i = 0; i < this.length; i++) {
     await callback.call(thisArg, this[i], i, this)
   }
 }
@@ -31,7 +42,7 @@ import './index.ctc.css'
 import styles from './index.module.scss'
 
 function DetailsView(props) {
-  const { details, goto,  nodeCode, ruleIndex } = props
+  const { details, goto, nodeCode, ruleIndex } = props
   const actionRef = useRef()
 
   const drawFormRef = useRef()
@@ -55,11 +66,16 @@ function DetailsView(props) {
       const result = await masterFlowIndicator({ flowNo: details.masterDecisionFlowNo })
       if (result.code == '0') {
         result.body.forEach((item) => {
-          indicatorList.push({ label: `${item.name}(${item.desc}) - ${item.dataType}`, value: item.name })
+          indicatorList.push({
+            label: `${item.name}(${item.desc}) - ${item.dataType}`,
+            value: item.name,
+          })
         })
         setIndicator(indicatorList)
       }
-      const  attrResult= await getAttrFeature({ masterDecisionFlowNo: details.masterDecisionFlowNo })
+      const attrResult = await getAttrFeature({
+        masterDecisionFlowNo: details.masterDecisionFlowNo,
+      })
       // const decisionTableRes = await getList({ pageNo: 1, pageSize: 9999999 })
       // if (decisionTableRes.code == '0') {
       //   const list = decisionTableRes.body?.data?.map((item) => ({
@@ -87,9 +103,9 @@ function DetailsView(props) {
       containerId: 'flow-strategy',
       type: FLOW_TYPE.DECISION_METRICS,
       graphData: graphData,
-      mode:"view",
+      mode: 'view',
       onNodeClick: (nodeId, data) => nodeDbClick(nodeId, data, flow),
-      onNodeEdit: (nodeId,data) => {
+      onNodeEdit: (nodeId, data) => {
         nodeDbClick(nodeId, data, flow)
       },
       renderNodeContent: (nodeId, data) => {
@@ -103,7 +119,7 @@ function DetailsView(props) {
       },
     })
     setFlow(flow)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const handleSearch = async (value) => {
     if (value) {
@@ -116,7 +132,7 @@ function DetailsView(props) {
         setDecisionTableList(list)
       }
     } else {
-      setDecisionTableList([]);
+      setDecisionTableList([])
     }
   }
   const nodeDbClick = async (nodeId, data, flow) => {
@@ -129,28 +145,30 @@ function DetailsView(props) {
         if (data.busiData.expression) {
           //expression是传给服务端用的数据格式，assignList是页面中UI层用的数据格式
           const assignList = JSON.parse(data.busiData.expression).assignmentStatements
-         
-          const list =[]
+
+          const list = []
           await assignList.myForEach(async (item) => {
-            const {rightType,rightValue} = item
-            if(rightType=="decision_table"){
+            const { rightType, rightValue } = item
+            if (rightType == 'decision_table') {
               const valObj = JSON.parse(rightValue)
-              const {tableNo,tableDesc} = valObj
-              const {body} =  await  detail({
-                decisionName:tableNo,
+              const { tableNo, tableDesc } = valObj
+              const { body } = await detail({
+                decisionName: tableNo,
                 version: '',
               })
-              const {fields} = body
-              valObj.fields = fields.map((item)=>({
+              const { fields } = body
+              valObj.fields = fields.map((item) => ({
                 ...item,
                 value: item.name,
-                label:item.desc? `${item.name}(${item.desc}) - ${item.dataType}` :item.name,
+                label: item.desc ? `${item.name}(${item.desc}) - ${item.dataType}` : item.name,
               }))
-              item.rightValue=valObj
-              list.filter((item)=>item.value==tableNo).length==0?list.push({value:tableNo,label:tableDesc?tableDesc:tableNo}):null
+              item.rightValue = valObj
+              list.filter((item) => item.value == tableNo).length == 0
+                ? list.push({ value: tableNo, label: tableDesc ? tableDesc : tableNo })
+                : null
             }
           })
-          paramdata.busiData.assignList =assignList
+          paramdata.busiData.assignList = assignList
           setDecisionTableList(list)
         } else if (!data.busiData.assignList) {
           //如果是一个空的识别树节点时，默认给一个空数组
@@ -177,7 +195,7 @@ function DetailsView(props) {
     //验证form表单中项
     const {
       nodeId,
-      data: {  nodeData },
+      data: { nodeData },
     } = currentNode
     let result = {}
     const param = drawFormRef.current.getFieldValue()
@@ -218,7 +236,7 @@ function DetailsView(props) {
     }
     onClose()
   }
-  const decisionTablecols=[
+  const decisionTablecols = [
     {
       title: 'key',
       dataIndex: 'keyCodeDesc',
@@ -267,7 +285,7 @@ function DetailsView(props) {
             },
           ]}></ProDescriptions>
       </Card>
-      <Card title="配置信息" extra={<FlowDescView type={FLOW_TYPE.DECISION_METRICS }/>}>
+      <Card title="配置信息" extra={<FlowDescView type={FLOW_TYPE.DECISION_METRICS} />}>
         <Row>
           <Col span={24} style={{ paddingBottom: '30px' }}>
             {/* 画布自适应 */}
@@ -369,11 +387,10 @@ function DetailsView(props) {
           </Row>
           <div className="fwb mb10">配置信息</div>
           <Col span={24}>
-          <Popover content={<AssignmentContent/>} title="输入说明">
-            <span className='c1890ff mb10'>赋值说明</span>
+            <Popover content={<AssignmentContent />} title="输入说明">
+              <span className="c1890ff mb10">赋值说明</span>
             </Popover>
             {currentNode.data.busiData?.assignList?.map((item) => {
-             
               return (
                 <>
                   {/* <div key={item.id} className="mb10 df aic"> */}
@@ -476,7 +493,7 @@ function DetailsView(props) {
         <Space size={'large'}>
           <Button
             onClick={() => {
-              goto('flow/recognition')
+              goto('/flow/recognition')
             }}>
             返回列表页
           </Button>

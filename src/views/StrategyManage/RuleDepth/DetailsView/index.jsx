@@ -118,9 +118,11 @@ const DetailsView = (props) => {
                 //   const name = actionsMap[i.action]
                 //   return  <Tag key={i}>{name}</Tag>
                 // })
-                return <div>
-                <ActionViewTable dataSource={dataSource}></ActionViewTable>
-                </div>
+                return (
+                  <div>
+                    <ActionViewTable dataSource={dataSource}></ActionViewTable>
+                  </div>
+                )
               },
             },
           ]}></ProDescriptions>
@@ -137,7 +139,7 @@ const DetailsView = (props) => {
           <Button
             type="primary"
             onClick={() => {
-              goto('strategy-manage/rule-depth')
+              goto('/strategy-manage/rule-depth')
             }}>
             返回列表页
           </Button>

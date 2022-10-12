@@ -202,13 +202,13 @@ function Detail(props) {
         content: <>{result.code == '0' ? '操作成功' : result.message}</>,
         afterClose: () => {
           if (result.code == '0') {
-            goto('flow/selector')
+            goto('/flow/selector')
           }
         },
       })
-     // Loading.hide()
+      // Loading.hide()
     } catch (e) {
-     // Loading.hide()
+      // Loading.hide()
     }
   }
   const getFlowData = () => {
@@ -308,7 +308,7 @@ function Detail(props) {
                 name="selectorNo"
                 label="选择器名称"
                 fieldProps={{
-                  isreplace:"true",
+                  isreplace: 'true',
                 }}
                 disabled={type == 'edit' ? true : false}
                 placeholder="请输入选择器名称"
@@ -392,7 +392,7 @@ function Detail(props) {
             </Button>
             <Button
               onClick={() => {
-                goto('flow/selector')
+                goto('/flow/selector')
               }}>
               返回列表页
             </Button>

@@ -46,7 +46,7 @@ export default function DetailsView(props) {
           rules: rowIndex > 1 ? [{ required: true, message: '此项为必填项' }] : [],
         }
       },
-      render: text => text.toString()
+      render: (text) => text.toString(),
     }
   })
   const outputColumns = fields.map((param) => {
@@ -54,7 +54,7 @@ export default function DetailsView(props) {
       title: param.name,
       dataIndex: param.name,
       hideInSearch: true,
-      render: text => text.toString()
+      render: (text) => text.toString(),
 
       // formItemProps: (form, { rowIndex }) => {
       //   return {
@@ -138,27 +138,29 @@ export default function DetailsView(props) {
         }, {}),
       }
     })
-    console.log({ dataSource,data })
+    console.log({ dataSource, data })
 
     let matrixData = {}
     if (tabKey == 2) {
       matrixData = onRef.current.getData()
       console.log({ matrixData })
     }
-    const {res,code,message:msg}= await saveData({
+    const {
+      res,
+      code,
+      message: msg,
+    } = await saveData({
       data,
       decisionName: details?.decisionName,
       version: details?.version || '',
       delList,
       ...matrixData,
     })
-    if(code !=-1){
+    if (code != -1) {
       actionRef.current.reload()
       message.success('操作成功')
-      goto('decision-table')
+      goto('/decision-table')
     }
-   
-
   }
   const handleCancel = (key, row, originRow) => {
     const { field } = originRow
@@ -344,7 +346,7 @@ export default function DetailsView(props) {
             <TabPane tab="矩阵模式" key="2">
               {tabKey == 2 && (
                 <MatrixTable
-                  dataSource={dataSource.filter(item=>item?.params)}
+                  dataSource={dataSource.filter((item) => item?.params)}
                   params={params}
                   fields={fields}
                   onRef={onRef}
@@ -361,7 +363,7 @@ export default function DetailsView(props) {
       <CommonHistoryList
         historyType="DECISION_TABLE"
         ruleNo={details.decisionName}
-        editAuth={ isCanOption(roles, ['nse_decision_table:edit'])}
+        editAuth={isCanOption(roles, ['nse_decision_table:edit'])}
       />
 
       <Import
@@ -387,7 +389,7 @@ export default function DetailsView(props) {
           )}
           <Button
             onClick={() => {
-              goto('decision-table')
+              goto('/decision-table')
             }}>
             返回列表页
           </Button>

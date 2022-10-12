@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
-import { Button, Space, Card ,message,Modal} from 'antd'
+import { Button, Space, Card, message, Modal } from 'antd'
 import { connect } from 'react-redux'
 import styles from './index.module.scss'
 
@@ -15,9 +15,9 @@ import { ModalTest } from '@/components/ScriptTest/index'
 import { compile, parse } from '@/services/script'
 import CommonHistoryList from '@/components/CommonHistoryList'
 
-import {useSetState} from 'ahooks';
+import { useSetState } from 'ahooks'
 const DetailsView = (props) => {
-  const { goto ,roles} = props
+  const { goto, roles } = props
   const [details, setDetails] = useState({})
 
   // const [sceneList, setSceneList] = useState([])
@@ -82,14 +82,12 @@ const DetailsView = (props) => {
     let res = await parse({
       ...scriptInfo,
       scriptBody: value,
-
     })
     if (res.code === '0') {
       let res2 = await compile({
         ...scriptInfo,
         scriptBody: value,
         paramDtoList: res.body.paramDtoList,
-
       })
       if (res2.code === '0') {
         message.success('编译成功!')
@@ -115,7 +113,7 @@ const DetailsView = (props) => {
       const ruleVersion = +searchParams.get('ruleVersion') || ''
       const { body } = await view({
         code: ruleNo,
-        version:ruleVersion,
+        version: ruleVersion,
       })
       setDetails(body || {})
       setScriptInfo({
@@ -184,7 +182,7 @@ const DetailsView = (props) => {
         />
       </Card> */}
 
-<Card
+      <Card
         title="脚本信息"
         style={{
           marginTop: '20px',
@@ -210,7 +208,7 @@ const DetailsView = (props) => {
           <Button
             type="primary"
             onClick={() => {
-              goto('strategy-manage/custom-decision')
+              goto('/strategy-manage/custom-decision')
             }}>
             返回列表页
           </Button>

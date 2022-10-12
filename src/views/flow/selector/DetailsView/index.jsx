@@ -1,12 +1,10 @@
 import CommonHistoryList from '@/components/CommonHistoryList'
 import { getEnableFlowList } from '@/services/flow'
 import ProDescriptions from '@ant-design/pro-descriptions'
-import {
-  Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space
-} from 'antd'
+import { Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { connect } from 'react-redux'
-const {  warning, } = Modal
+const { warning } = Modal
 
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
@@ -56,7 +54,7 @@ function DetailsView(props) {
       },
       graphData: (details.flowGraphJson && JSON.parse(details.flowGraphJson)) || {},
       //onNodeClick: this.handleNodeClick,
-      mode:"view",
+      mode: 'view',
       onNodeClick: (nodeId, data) => nodeDbClick(nodeId, data, flow),
       onNodeEdit: (nodeId, data) => {
         nodeDbClick(nodeId, data, flow)
@@ -97,7 +95,7 @@ function DetailsView(props) {
     //验证form表单中项
     const {
       nodeId,
-      data: {  nodeData },
+      data: { nodeData },
     } = currentNode
     let result = {}
     const param = drawFormRef.current.getFieldValue()
@@ -235,7 +233,6 @@ function DetailsView(props) {
             <Button className="mr10" onClick={onClose}>
               取消
             </Button>
-            
           </div>
         </Form>
       </Drawer>
@@ -285,7 +282,7 @@ function DetailsView(props) {
                   name="flowNo"
                   style={{ width: '85%' }}
                   rules={[{ required: true, message: '请选择主决策流' }]}>
-                  <Select placeholder="请选择主决策流"  showSearch options={masterFlow}></Select>
+                  <Select placeholder="请选择主决策流" showSearch options={masterFlow}></Select>
                 </Form.Item>
                 <span className="ml10 mb24">
                   <a className="mr5" onClick={onView}>
@@ -312,7 +309,7 @@ function DetailsView(props) {
         <Space size={'large'}>
           <Button
             onClick={() => {
-              goto('flow/selector')
+              goto('/flow/selector')
             }}>
             返回列表页
           </Button>

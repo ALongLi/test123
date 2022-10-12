@@ -255,7 +255,7 @@ export default function Index(props) {
                     type="primary"
                     // disabled={!isCanOption(roles, ['nse_feature_function:edit'])}
                     onClick={() => {
-                      goto(`decision-table/details?type=add`)
+                      goto(`/decision-table/details?type=add`)
                     }}>
                     新建
                   </Button>,

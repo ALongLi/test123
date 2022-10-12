@@ -1,4 +1,4 @@
-import React, { useState, useEffect,useRef } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import {
   Form,
   Card,
@@ -157,14 +157,14 @@ const Details = (props) => {
       inputBasicAttributeTree: loopDataSourceFilter(dataSource),
       inputExtendAttributeTree,
       outputBasicAttributeTree,
-      mergeData:mergeDataSource,
+      mergeData: mergeDataSource,
       identifyCondition: convertExpressionToStr(values?.identifyCondition),
       id: type === 'edit' ? details?.id : undefined,
     })
     //Loading.hide()
     if (res.code === '0') {
       message.success('保存成功')
-      goto('cp-manager/cp-info')
+      goto('/cp-manager/cp-info')
     } else {
       // message.error(res.message || '保存失败!!!,请重试')
       notification['error']({
@@ -194,17 +194,16 @@ const Details = (props) => {
     // inputExtendAttributeTree?.forEach((item) => {
     //   newData[item.code] = `${item.code}|${item.name}`
     // })
-    const newData=dataSource.concat(inputExtendAttributeTree)
+    const newData = dataSource.concat(inputExtendAttributeTree)
     return newData
   }
 
-  const getSceneCode = ()=>{
-    return form.getFieldValue('sceneCode');
+  const getSceneCode = () => {
+    return form.getFieldValue('sceneCode')
   }
 
-  const getSceneVersion = ()=>{
-  
-    return form.getFieldValue('sceneVersion');
+  const getSceneVersion = () => {
+    return form.getFieldValue('sceneVersion')
   }
 
   return (
@@ -248,13 +247,8 @@ const Details = (props) => {
                 <Input placeholder="请输入场景中文名" disabled={type === 'view'} />
               </FormItem>
 
-              
-                <FormItem
-                label="场景版本:"
-                name="sceneVersion"
-                hidden
-                >
-                <Input placeholder="场景版本"  hidden/>
+              <FormItem label="场景版本:" name="sceneVersion" hidden>
+                <Input placeholder="场景版本" hidden />
               </FormItem>
             </Col>
             <Col span={8}>
@@ -380,8 +374,8 @@ const Details = (props) => {
         </Card>
         <EditTable
           title="入参-基础信息"
-          sceneCodeFunc={() => getSceneCode()} 
-          sceneVersionFunc={() =>getSceneVersion()} 
+          sceneCodeFunc={() => getSceneCode()}
+          sceneVersionFunc={() => getSceneVersion()}
           dataSource={dataSource}
           setDataSource={setDataSource}
           type={type}
@@ -419,7 +413,7 @@ const Details = (props) => {
         />
         <EditTableReleva
           title="缓存-数据合并"
-          sceneCodeFunc={() => getSceneCode()} 
+          sceneCodeFunc={() => getSceneCode()}
           relevaRef={tableRelevaRef}
           inputDataSource={mergeInputData()}
           dataSource={mergeDataSource}
@@ -441,7 +435,7 @@ const Details = (props) => {
               </Button>
               <Button
                 onClick={() => {
-                  goto('cp-manager/cp-info')
+                  goto('/cp-manager/cp-info')
                 }}>
                 关闭
               </Button>

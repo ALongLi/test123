@@ -1,8 +1,19 @@
-import ProForm, {
-  ProFormText
-} from '@ant-design/pro-form'
+import ProForm, { ProFormText } from '@ant-design/pro-form'
 import ProTable from '@ant-design/pro-table'
-import { Button, Card, Col, Drawer, Form, Input, Modal, Popover, Row, Select, Space, TreeSelect } from 'antd'
+import {
+  Button,
+  Card,
+  Col,
+  Drawer,
+  Form,
+  Input,
+  Modal,
+  Popover,
+  Row,
+  Select,
+  Space,
+  TreeSelect,
+} from 'antd'
 import React, { useEffect, useRef, useState } from 'react'
 
 const { Option } = Select
@@ -28,8 +39,8 @@ import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import FlowChart from 'csr!@/components/FlowChart'
 import './index.ctc.css'
 import './index.scss'
-Array.prototype.myForEach = async function(callback, thisArg) {
-  for (let i = 0; i < this.length; i ++) {
+Array.prototype.myForEach = async function (callback, thisArg) {
+  for (let i = 0; i < this.length; i++) {
     await callback.call(thisArg, this[i], i, this)
   }
 }
@@ -62,7 +73,9 @@ function Detail(props) {
         })
         setIndicator(indicatorList)
       }
-     const  attrResult= await getAttrFeature({ masterDecisionFlowNo: details.masterDecisionFlowNo })
+      const attrResult = await getAttrFeature({
+        masterDecisionFlowNo: details.masterDecisionFlowNo,
+      })
       // const decisionTableRes = await getList({ pageNo: 1, pageSize: 50 })
       // if (decisionTableRes.code == '0') {
       //   const list = decisionTableRes.body?.data?.map((item) => ({
@@ -107,7 +120,7 @@ function Detail(props) {
       },
     })
     setFlow(flow)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   //添加识别树
@@ -143,10 +156,8 @@ function Detail(props) {
         assignList[rowIndex].rightType = leftVal
         if (leftVal == 'script') {
           assignList[rowIndex].rightValue = ''
-        }else{
-          assignList[rowIndex].rightValue = {
-
-          }
+        } else {
+          assignList[rowIndex].rightValue = {}
         }
         break
       case 'change':
@@ -175,50 +186,49 @@ function Detail(props) {
         busiData: { assignList },
       },
     } = tmpCurrent
-  const {body} =  await  detail({
+    const { body } = await detail({
       // decisionName: val,
       decisionName: val.value,
       version: '',
     })
-    const {params,fields} = body
+    const { params, fields } = body
     assignList[rowIndex].rightValue = {
       ...assignList[rowIndex].rightValue,
-      tableNo:val.value,
-      tableDesc:val.label,
+      tableNo: val.value,
+      tableDesc: val.label,
       // tableNo:val,
       // tableDesc:val,
-      inputs:  params.map((item)=>({
+      inputs: params.map((item) => ({
         ...item,
         keyCode: item.name,
-        keyCodeDesc: item.desc? `${item.name}(${item.desc})` :item.name,
-        valueCode: "",
-        valueType:"",
-        valueDataType:"",
+        keyCodeDesc: item.desc ? `${item.name}(${item.desc})` : item.name,
+        valueCode: '',
+        valueType: '',
+        valueDataType: '',
       })),
-      fields:fields.map((item)=>({
+      fields: fields.map((item) => ({
         ...item,
         value: item.name,
-        label:item.desc? `${item.name}(${item.desc}) - ${item.dataType}` :item.name,
+        label: item.desc ? `${item.name}(${item.desc}) - ${item.dataType}` : item.name,
       })),
-      output:''
+      output: '',
     }
     setCurrentNode(tmpCurrent)
   }
- const changeTableOutput = (val, rowIndex) => {
-  const tmpCurrent = JSON.parse(JSON.stringify(currentNode))
-  const {
-    data: {
-      busiData: { assignList },
-    },
-  } = tmpCurrent
-  assignList[rowIndex].rightValue = {
-    ...assignList[rowIndex].rightValue,
-    output:val
+  const changeTableOutput = (val, rowIndex) => {
+    const tmpCurrent = JSON.parse(JSON.stringify(currentNode))
+    const {
+      data: {
+        busiData: { assignList },
+      },
+    } = tmpCurrent
+    assignList[rowIndex].rightValue = {
+      ...assignList[rowIndex].rightValue,
+      output: val,
+    }
+    console.log({ tmpCurrent })
+    setCurrentNode(tmpCurrent)
   }
-  console.log({tmpCurrent})
-  setCurrentNode(tmpCurrent)
-
- }
   const handleSearch = async (value) => {
     if (value) {
       const decisionTableRes = await getList({ pageNo: 1, pageSize: 50, decisionName: value })
@@ -230,7 +240,7 @@ function Detail(props) {
         setDecisionTableList(list)
       }
     } else {
-      setDecisionTableList([]);
+      setDecisionTableList([])
     }
   }
   const nodeDbClick = async (nodeId, data, flow) => {
@@ -243,35 +253,37 @@ function Detail(props) {
         if (data.busiData.expression) {
           //expression是传给服务端用的数据格式，assignList是页面中UI层用的数据格式
           const assignList = JSON.parse(data.busiData.expression).assignmentStatements
-          const list =[]
-         await assignList.myForEach(async (item) => {
-            const {rightType,rightValue} = item
-            if(rightType=="decision_table"){
+          const list = []
+          await assignList.myForEach(async (item) => {
+            const { rightType, rightValue } = item
+            if (rightType == 'decision_table') {
               const valObj = JSON.parse(rightValue)
-              const {tableNo,tableDesc} = valObj
-              const {body} =  await  detail({
+              const { tableNo, tableDesc } = valObj
+              const { body } = await detail({
                 // decisionName: val,
-                decisionName:tableNo,
+                decisionName: tableNo,
                 version: '',
               })
-              const {fields} = body
-              valObj.fields = fields.map((item)=>({
+              const { fields } = body
+              valObj.fields = fields.map((item) => ({
                 ...item,
                 value: item.name,
-                label:item.desc? `${item.name}(${item.desc}) - ${item.dataType}` :item.name,
+                label: item.desc ? `${item.name}(${item.desc}) - ${item.dataType}` : item.name,
               }))
-              item.rightValue=valObj
-              list.filter((item)=>item.value==tableNo).length==0?list.push({value:tableNo,label:tableDesc?tableDesc:tableNo}):null
+              item.rightValue = valObj
+              list.filter((item) => item.value == tableNo).length == 0
+                ? list.push({ value: tableNo, label: tableDesc ? tableDesc : tableNo })
+                : null
             }
           })
-          paramdata.busiData.assignList =assignList
+          paramdata.busiData.assignList = assignList
           setDecisionTableList(list)
 
           // TODO 决策表赋值 rightValue转为对象
         } else if (!data.busiData.assignList) {
           //如果是一个空的识别树节点时，默认给一个空数组
           paramdata.busiData.assignList = [
-            { id: new Date().getTime(), leftValue: '', rightValue: '',rightType: 'script' },
+            { id: new Date().getTime(), leftValue: '', rightValue: '', rightType: 'script' },
           ]
         }
         setCurrentNode({ nodeId, data: { ...paramdata } })
@@ -427,7 +439,7 @@ function Detail(props) {
     //验证form表单中项
     const {
       nodeId,
-      data: {  nodeData },
+      data: { nodeData },
     } = currentNode
     let result = {}
     const param = drawFormRef.current.getFieldValue()
@@ -462,19 +474,19 @@ function Detail(props) {
       let isCheck = true
       // TODO rightValue 处理为对象
       currentNode.data.busiData.assignList.forEach((item) => {
-        const {rightType,rightValue} = item
-        if(rightType=="decision_table"){
-          const paramsValue = rightValue.inputs.filter((item)=>item.valueCode)
+        const { rightType, rightValue } = item
+        if (rightType == 'decision_table') {
+          const paramsValue = rightValue.inputs.filter((item) => item.valueCode)
           // 决策表
-          if(!rightValue.output ||paramsValue.length!=rightValue.inputs.length){
+          if (!rightValue.output || paramsValue.length != rightValue.inputs.length) {
             // 决策表没有输出参数，入参没全部填值
             isCheck = false
-            
+
             return
           }
           delete rightValue.fields
-          item.rightValue=JSON.stringify(rightValue)
-        }else{
+          item.rightValue = JSON.stringify(rightValue)
+        } else {
           if (!item.leftValue || !item.rightValue) {
             isCheck = false
             return
@@ -498,13 +510,12 @@ function Detail(props) {
     }
     onClose()
   }
-  const handleSelectLeft = (v,rowIndex,rowData) => {
+  const handleSelectLeft = (v, rowIndex, rowData) => {
     // findItem
-    const { dataType, ruleType } = findItem(v, attrList) || {};
-    rowData.valueCode=v
-    rowData.valueType=ruleType,
-    rowData.valueDataType=dataType
-    console.log({currentNode})
+    const { dataType, ruleType } = findItem(v, attrList) || {}
+    rowData.valueCode = v
+    ;(rowData.valueType = ruleType), (rowData.valueDataType = dataType)
+    console.log({ currentNode })
     const tmpCurrent = JSON.parse(JSON.stringify(currentNode))
     // let isEqualBegin = false
     // const {
@@ -516,8 +527,8 @@ function Detail(props) {
 
     // changeNodeData(id, { 'leftValue': v, "leftType": ruleType, 'operator': null, 'rightValue': "" });
     // this.setState({ operatorList: this.filterOperator(dataType), showRight: true });
-}
-  const decisionTablecols=[
+  }
+  const decisionTablecols = [
     {
       title: 'key',
       dataIndex: 'keyCodeDesc',
@@ -530,7 +541,7 @@ function Detail(props) {
           <div className="table-select">
             <TreeSelect
               placeholder="请选择(特征、属性、指标)"
-              onChange={(val) => handleSelectLeft(val, rowIndex,record)}
+              onChange={(val) => handleSelectLeft(val, rowIndex, record)}
               value={record.valueCode}
               showSearch
               style={{ width: '100%', marginBottom: 0 }}
@@ -566,7 +577,7 @@ function Detail(props) {
               <ProFormText
                 name="indicatorRuleNo"
                 fieldProps={{
-                  isreplace:"true",
+                  isreplace: 'true',
                 }}
                 label="指标规则名称"
                 disabled={type == 'edit' ? true : false}
@@ -615,7 +626,7 @@ function Detail(props) {
             </Button>
             <Button
               onClick={() => {
-                goto('flow/recognition')
+                goto('/flow/recognition')
               }}>
               返回列表页
             </Button>
@@ -770,14 +781,14 @@ function Detail(props) {
                         {item.rightType == 'decision_table' && (
                           <>
                             <a
-                             disabled={!item.rightValue?.tableNo }
+                              disabled={!item.rightValue?.tableNo}
                               href={`/decision-table/detailsView?ruleNo=${item.rightValue?.tableNo}`}
                               target="_blank"
                               rel="noreferrer">
                               查看
                             </a>
                             <a
-                              disabled={!item.rightValue?.tableNo }
+                              disabled={!item.rightValue?.tableNo}
                               href={`/decision-table/data-config?ruleNo=${item.rightValue?.tableNo}`}
                               target="_blank"
                               rel="noreferrer">
@@ -808,7 +819,7 @@ function Detail(props) {
                             dataSource={item.rightValue.inputs}></ProTable>
                         </Card>
                       </Col>
-                      <Col span={8} style={{maxWidth:'34%',paddingRight:0,flexBasis:"34%"}}>
+                      <Col span={8} style={{ maxWidth: '34%', paddingRight: 0, flexBasis: '34%' }}>
                         <Card size="small" title="决策表出参">
                           <Select
                             // labelInValue

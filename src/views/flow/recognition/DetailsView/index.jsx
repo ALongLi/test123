@@ -1,9 +1,7 @@
 import CommonHistoryList from '@/components/CommonHistoryList'
-import {
-  Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space
-} from 'antd'
+import { Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space } from 'antd'
 import { useEffect, useRef, useState } from 'react'
-const { warning  } = Modal
+const { warning } = Modal
 
 import ProDescriptions from '@ant-design/pro-descriptions'
 import ProTable from '@ant-design/pro-table'
@@ -55,7 +53,8 @@ const initColumns = [
           <a
             key="edit"
             href={`/strategy-manage/rule-depth/detailsView?ruleNo=${record.ruleNo}`}
-            target="_blank" rel="noreferrer">
+            target="_blank"
+            rel="noreferrer">
             查看
           </a>
         </>,
@@ -92,7 +91,8 @@ const indicatorColumns = [
           <a
             key="edit"
             href={`/strategy-manage/rule-depth/detailsView?ruleNo=${record.ruleNo}`}
-            target="_blank" rel="noreferrer">
+            target="_blank"
+            rel="noreferrer">
             查看
           </a>
         </>,
@@ -102,7 +102,7 @@ const indicatorColumns = [
 ]
 
 function DetailsView(props) {
-  const { details, goto, type,roles,ruleVersion } = props
+  const { details, goto, type, roles, ruleVersion } = props
   const actionRef = useRef()
 
   const formRef = useRef()
@@ -135,8 +135,8 @@ function DetailsView(props) {
       dataIndex: 'assignedIndicators',
       ellipsis: true,
       render: (_, record) => {
-        return <span className='wsbs'>{ record.assignedIndicators.join('\n\r')}</span>
-      }
+        return <span className="wsbs">{record.assignedIndicators.join('\n\r')}</span>
+      },
     },
     {
       title: '操作',
@@ -148,7 +148,8 @@ function DetailsView(props) {
           <>
             <a
               href={`/flow/indicator/detailsView?ruleNo=${details.treeNo}&ruleVersion=${ruleVersion}&nodeCode=${nodeCode}&ruleIndex=${index}`}
-              target="_blank" rel="noreferrer">
+              target="_blank"
+              rel="noreferrer">
               查看
             </a>
           </>,
@@ -180,12 +181,12 @@ function DetailsView(props) {
         graphData: (details.flowGraphJson && JSON.parse(details.flowGraphJson)) || {},
         //graphData: mock,
         //onNodeClick: this.handleNodeClick,
-        nodesRule:{
+        nodesRule: {
           [NODE_TYPE.DECISION_METRICS]: {
-            maxLimitForPath:resultDomain.body==false?0:Infinity,
+            maxLimitForPath: resultDomain.body == false ? 0 : Infinity,
           },
         },
-        mode:"view",
+        mode: 'view',
         onNodeClick: (nodeId, data) => nodeDbClick(nodeId, data, flow),
         onNodeEdit: (nodeId, data) => {
           nodeDbClick(nodeId, data, flow)
@@ -202,7 +203,7 @@ function DetailsView(props) {
           }
         },
       })
-  
+
       if (type == 'edit') {
         const nodes = JSON.parse(details.flowGraphJson).nodes
         nodes.forEach((item) => {
@@ -226,10 +227,7 @@ function DetailsView(props) {
         })
       }
       setFlow(flow)
-
     })()
-
-
   }, [])
 
   const ruleSetListChange = async (value) => {
@@ -241,7 +239,7 @@ function DetailsView(props) {
     }
   }
   const nodeDbClick = (nodeId, data, flow) => {
-    let indicatorNodes=[]
+    let indicatorNodes = []
     //去掉高亮
     flow.unHighlight()
     switch (data.nodeData.type) {
@@ -256,10 +254,10 @@ function DetailsView(props) {
         break
       case NODE_TYPE.DECISION_METRICS:
         //重新取接口中的指标信息，塞到节点中
-        indicatorNodes=details.decisionIndicatorNodes?.filter((item) => {
-          return item.name==data.busiData?.name
+        indicatorNodes = details.decisionIndicatorNodes?.filter((item) => {
+          return item.name == data.busiData?.name
         })
-        data.busiData.decisionIndicatorRules=indicatorNodes[0]?.decisionIndicatorRules || []
+        data.busiData.decisionIndicatorRules = indicatorNodes[0]?.decisionIndicatorRules || []
         setCurrentNode({ nodeId, data })
         setMetricSetVisible(true)
         break
@@ -331,8 +329,8 @@ function DetailsView(props) {
   const getAssignList = (list) => {
     let assingList = []
     list.forEach((item) => {
-      const { indicatorRuleNo, indicatorRuleDesc,assignedIndicators=[] } = item
-      assingList.push({ indicatorRuleNo, indicatorRuleDesc,assignedIndicators })
+      const { indicatorRuleNo, indicatorRuleDesc, assignedIndicators = [] } = item
+      assingList.push({ indicatorRuleNo, indicatorRuleDesc, assignedIndicators })
     })
     return assingList
   }
@@ -369,7 +367,7 @@ function DetailsView(props) {
             },
           ]}></ProDescriptions>
       </Card>
-      <Card title="配置信息" extra={<FlowDescView type={FLOW_TYPE.RECOGNITION_TREE }/>}>
+      <Card title="配置信息" extra={<FlowDescView type={FLOW_TYPE.RECOGNITION_TREE} />}>
         <Row>
           <Col span={24} style={{ paddingBottom: '30px' }}>
             {/* 画布自适应 */}
@@ -575,16 +573,17 @@ function DetailsView(props) {
           </div>
         </Form>
       </Drawer>
-      <CommonHistoryList historyType="IDENTIFICATION_TREE" ruleNo={details.treeNo}
-         editAuth={isCanOption(roles, ['nse_identification_tree:edit'])}
-      
+      <CommonHistoryList
+        historyType="IDENTIFICATION_TREE"
+        ruleNo={details.treeNo}
+        editAuth={isCanOption(roles, ['nse_identification_tree:edit'])}
       />
       <div className={styles.fmDetails_footer}>
         <div className={styles.fmDetails_footer_left}></div>
         <Space size={'large'}>
           <Button
             onClick={() => {
-              goto('flow/recognition')
+              goto('/flow/recognition')
             }}>
             返回列表页
           </Button>

@@ -22,20 +22,15 @@ class Index extends BasePage {
   async getInitialState(ctx) {
     const title = '风控决策引擎'
     return {
-        title
+      title,
     }
   }
   async componentDidMount() {
     // console.log(1111
-      this.goto('/flow/recognition')
+    this.goto('/flow/recognition')
   }
   render() {
-
-    return (
-        <div>
-            
-      </div>
-    )
+    return <div></div>
   }
 }
 

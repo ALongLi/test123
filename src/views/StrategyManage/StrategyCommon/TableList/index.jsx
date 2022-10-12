@@ -4,9 +4,7 @@ import ProTable from 'csr!@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, message, Modal, Tooltip, TreeSelect } from 'antd'
 import { batchAddRelease } from '@/services/strategy-manage'
-import {
-  getRuleCategoryList
-} from '@/services/strategy-manage/common-strategy'
+import { getRuleCategoryList } from '@/services/strategy-manage/common-strategy'
 import { ridUrlParam } from '@/util'
 import { isCanOption } from '@/util/member'
 import Apply from '../Modal/Apply'
@@ -92,7 +90,7 @@ function TableList(props) {
       title: '规则分类',
       dataIndex: 'categoryPath',
       hideInSearch: true,
-      ellipsis:true
+      ellipsis: true,
     },
     {
       title: '创建人',
@@ -132,23 +130,23 @@ function TableList(props) {
         ],
       },
       valueEnum: {
-        FastRule : {text: '快速规则', status : 'fastrule'},
-        Selector : {text: '选择器', status : 'Selector'},
-        MasterDecisionFlow : {text: '决策主流', status: 'MasterDecisionFlow'},
-        IdentificationTree : {text: '识别子流', status: 'IdentificationTree'},
-        DecisionTree: {text: '决策子流', status: 'DecisionTree'},
-        DeepRule: {text: '深度规则', status: 'DeepRule'},
-        DeepRuleSet: {text: '深度规则集', status: 'DeepRuleSet'},
+        FastRule: { text: '快速规则', status: 'fastrule' },
+        Selector: { text: '选择器', status: 'Selector' },
+        MasterDecisionFlow: { text: '决策主流', status: 'MasterDecisionFlow' },
+        IdentificationTree: { text: '识别子流', status: 'IdentificationTree' },
+        DecisionTree: { text: '决策子流', status: 'DecisionTree' },
+        DeepRule: { text: '深度规则', status: 'DeepRule' },
+        DeepRuleSet: { text: '深度规则集', status: 'DeepRuleSet' },
       },
       hideInTable: true,
     },
     {
       title: '忽略风险域',
-      dataIndex:'isDomainIgnored',
+      dataIndex: 'isDomainIgnored',
       initialValue: 'true',
       valueEnum: {
-        true: {text: '是'},
-        false: {text: '否'},
+        true: { text: '是' },
+        false: { text: '否' },
       },
       hideInTable: true,
       //hideInSearch: true,
@@ -182,28 +180,41 @@ function TableList(props) {
    * @param {object} record
    */
   const onView = (record) => {
-    if (record.strategyType == "FastRule") {
-      window.open(`rule-speed/detailsView?riskDomain=${record.riskDomain}&ruleNo=${record.strategyNo}`)
+    if (record.strategyType == 'FastRule') {
+      window.open(
+        `rule-speed/detailsView?riskDomain=${record.riskDomain}&ruleNo=${record.strategyNo}`
+      )
       // goto(`/strategy-manage/rule-speed/detailsView?riskDomain=${record.riskDomain}&isDebug=true&ruleNo=${record.strategyNo}`)
-    }
-    else if(record.strategyType == "Selector")
-      window.open(`/flow/selector/detailsView?riskDomain=${record.riskDomain}&ruleNo=${record.strategyNo}`)
-      // goto(`/flow/selector/detailsView?riskDomain=${record.riskDomain}&isDebug=true&ruleNo=${record.strategyNo}`)
-    else if(record.strategyType == "MasterDecisionFlow")
-      window.open(`/flow/deciFlow/detailsView?riskDomain=${record.riskDomain}&ruleNo=${record.strategyNo}`)
-      // goto(`/flow/deciFlow/detailsView?riskDomain=${record.riskDomain}&isDebug=true&ruleNo=${record.strategyNo}`)
-    else if(record.strategyType == "DecisionTree")
-      window.open(`/flow/deciTree/detailsView?riskDomain=${record.riskDomain}&ruleNo=${record.strategyNo}`)
-      // goto(`/flow/deciTree/detailsView?riskDomain=${record.riskDomain}&isDebug=true&ruleNo=${record.strategyNo}`)
-    else if(record.strategyType == "IdentificationTree")
-      window.open(`/flow/recognition/detailsView?riskDomain=${record.riskDomain}&ruleNo=${record.strategyNo}`)
-      // goto(`/flow/recognition/detailsView?riskDomain=${record.riskDomain}&isDebug=true&ruleNo=${record.strategyNo}`)
-    else if(record.strategyType == "DeepRule")
-      window.open(`rule-depth/detailsView?riskDomain=${record.riskDomain}&ruleNo=${record.strategyNo}`)
-      // goto(`/strategy-manage/rule-depth/detailsView?riskDomain=${record.riskDomain}&isDebug=true&ruleNo=${record.strategyNo}`)    
-    else if(record.strategyType == "DeepRuleSet")
-      window.open(`rule-depths/detailsView?riskDomain=${record.riskDomain}&ruleNo=${record.strategyNo}`)
-      // goto(`/strategy-manage/rule-depths/detailsView?riskDomain=${record.riskDomain}&isDebug=true&ruleNo=${record.strategyNo}`)    
+    } else if (record.strategyType == 'Selector')
+      window.open(
+        `/flow/selector/detailsView?riskDomain=${record.riskDomain}&ruleNo=${record.strategyNo}`
+      )
+    // goto(`/flow/selector/detailsView?riskDomain=${record.riskDomain}&isDebug=true&ruleNo=${record.strategyNo}`)
+    else if (record.strategyType == 'MasterDecisionFlow')
+      window.open(
+        `/flow/deciFlow/detailsView?riskDomain=${record.riskDomain}&ruleNo=${record.strategyNo}`
+      )
+    // goto(`/flow/deciFlow/detailsView?riskDomain=${record.riskDomain}&isDebug=true&ruleNo=${record.strategyNo}`)
+    else if (record.strategyType == 'DecisionTree')
+      window.open(
+        `/flow/deciTree/detailsView?riskDomain=${record.riskDomain}&ruleNo=${record.strategyNo}`
+      )
+    // goto(`/flow/deciTree/detailsView?riskDomain=${record.riskDomain}&isDebug=true&ruleNo=${record.strategyNo}`)
+    else if (record.strategyType == 'IdentificationTree')
+      window.open(
+        `/flow/recognition/detailsView?riskDomain=${record.riskDomain}&ruleNo=${record.strategyNo}`
+      )
+    // goto(`/flow/recognition/detailsView?riskDomain=${record.riskDomain}&isDebug=true&ruleNo=${record.strategyNo}`)
+    else if (record.strategyType == 'DeepRule')
+      window.open(
+        `rule-depth/detailsView?riskDomain=${record.riskDomain}&ruleNo=${record.strategyNo}`
+      )
+    // goto(`/strategy-manage/rule-depth/detailsView?riskDomain=${record.riskDomain}&isDebug=true&ruleNo=${record.strategyNo}`)
+    else if (record.strategyType == 'DeepRuleSet')
+      window.open(
+        `rule-depths/detailsView?riskDomain=${record.riskDomain}&ruleNo=${record.strategyNo}`
+      )
+    // goto(`/strategy-manage/rule-depths/detailsView?riskDomain=${record.riskDomain}&isDebug=true&ruleNo=${record.strategyNo}`)
   }
 
   return (
@@ -234,11 +245,8 @@ function TableList(props) {
         search={{
           defaultCollapsed: false,
           labelWidth: '100',
-          optionRender: (searchConfig, formProps, dom) => [
-            ...dom.reverse(),
-          ],
+          optionRender: (searchConfig, formProps, dom) => [...dom.reverse()],
         }}
-        
         scroll={{
           x: 1300,
         }}

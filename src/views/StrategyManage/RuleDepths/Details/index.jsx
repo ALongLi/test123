@@ -130,7 +130,7 @@ const Details = (props) => {
     })
     if (res.code === '0') {
       message.success('保存成功')
-      goto('strategy-manage/rule-depths')
+      goto('/strategy-manage/rule-depths')
     } else {
       notification['error']({
         message: '保存失败!!!',
@@ -233,7 +233,7 @@ const Details = (props) => {
             </Button>
             <Button
               onClick={() => {
-                goto('strategy-manage/rule-depths')
+                goto('/strategy-manage/rule-depths')
               }}>
               返回列表页
             </Button>

@@ -15,7 +15,7 @@ import { connect } from 'react-redux'
 import CommonStatus from '@/components/CommonStatus'
 import CommonShoping from '@/components/CommonShoping'
 
-import LinkButton from '@/components/LinkButton';
+import LinkButton from '@/components/LinkButton'
 import './index.scss'
 import { runtimeStatus } from '@/utils/enum'
 export const getEnumMap = (enumMap = []) => {
@@ -59,9 +59,8 @@ function TableList(props) {
         showSearch: true,
         allowClear: true,
       },
-      width:200,
-      ellipsis: true,     
-      
+      width: 200,
+      ellipsis: true,
     },
     {
       title: '规则名称',
@@ -77,7 +76,7 @@ function TableList(props) {
       title: '运行状态',
       dataIndex: 'runtimeStatus',
       hideInTable: true,
-      valueEnum: runtimeStatus
+      valueEnum: runtimeStatus,
     },
     {
       title: '状态',
@@ -109,7 +108,7 @@ function TableList(props) {
       title: '规则分类',
       dataIndex: 'categoryPath',
       hideInSearch: true,
-      ellipsis:true
+      ellipsis: true,
     },
 
     {
@@ -157,8 +156,7 @@ function TableList(props) {
             <LinkButton
               key="view"
               goto={goto}
-              href={`/strategy-manage/rule-speed/detailsView?ruleNo=${record.ruleNo}`}
-              >
+              href={`/strategy-manage/rule-speed/detailsView?ruleNo=${record.ruleNo}`}>
               查看
             </LinkButton>
           )
@@ -169,8 +167,7 @@ function TableList(props) {
               <LinkButton
                 key="copy"
                 goto={goto}
-                href={`/strategy-manage/rule-speed/details?type=copy&ruleNo=${record.ruleNo}`}
-               >
+                href={`/strategy-manage/rule-speed/details?type=copy&ruleNo=${record.ruleNo}`}>
                 复制
               </LinkButton>,
               <CommonShoping
@@ -292,7 +289,6 @@ function TableList(props) {
     actionRef.current.reload()
   }, [])
 
-
   return (
     <>
       <ProTable
@@ -315,7 +311,7 @@ function TableList(props) {
         }}
         columns={initColumns}
         pagination={{
-         pageSizeOptions: ['10', '20', '50', '100','500','1000']
+          pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
         }}
         search={{
           defaultCollapsed: false,

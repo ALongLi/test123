@@ -1,11 +1,8 @@
-import ProForm, {
-  ProFormSelect, ProFormText, ProFormTextArea
-} from '@ant-design/pro-form'
+import ProForm, { ProFormSelect, ProFormText, ProFormTextArea } from '@ant-design/pro-form'
 import ProTable from '@ant-design/pro-table'
 import { Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { connect } from 'react-redux'
-
 
 const { warning, confirm } = Modal
 
@@ -14,7 +11,12 @@ import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import GraphView from '@/components/Graph2'
 import {
-  getEnableFlowList, getRuleSetDetail, getRuleSetList, identiDetail, identiSave, isOpenDomain
+  getEnableFlowList,
+  getRuleSetDetail,
+  getRuleSetList,
+  identiDetail,
+  identiSave,
+  isOpenDomain,
 } from '@/services/flow'
 import { checkQualified } from '@/utils/common'
 import { compareFlow } from '@/utils/flow'
@@ -61,7 +63,8 @@ const initColumns = [
           <a
             key="edit"
             href={`/strategy-manage/rule-depth/detailsView?ruleNo=${record.ruleNo}`}
-            target="_blank" rel="noreferrer">
+            target="_blank"
+            rel="noreferrer">
             查看
           </a>
         </>,
@@ -176,9 +179,9 @@ function Detail(props) {
         graphData: (details.flowGraphJson && JSON.parse(details.flowGraphJson)) || {},
         //graphData: mock,
         //onNodeClick: this.handleNodeClick,
-        nodesRule:{
+        nodesRule: {
           [NODE_TYPE.DECISION_METRICS]: {
-            maxLimitForPath:resultDomain.body==false?0:Infinity,
+            maxLimitForPath: resultDomain.body == false ? 0 : Infinity,
           },
         },
         onNodeDbClick: (nodeId, data) => nodeDbClick(nodeId, data, flow),
@@ -222,7 +225,7 @@ function Detail(props) {
       }
       setFlow(flow)
     })()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const ruleSetListChange = async (value) => {
@@ -255,9 +258,10 @@ function Detail(props) {
         break
       case NODE_TYPE.DECISION_METRICS:
         //重新取接口中的指标信息，塞到节点中
-        indicatorNodes = details.decisionIndicatorNodes?.filter((item) => {
-          return item.name == data.busiData?.name
-        }) || []
+        indicatorNodes =
+          details.decisionIndicatorNodes?.filter((item) => {
+            return item.name == data.busiData?.name
+          }) || []
         data.busiData.decisionIndicatorRules = indicatorNodes[0]?.decisionIndicatorRules || []
         setCurrentNode({ nodeId, data })
         setMetricSetVisible(true)
@@ -377,7 +381,7 @@ function Detail(props) {
         content: <>{result.code == '0' ? '操作成功' : result.message}</>,
         afterClose: () => {
           if (result.code == '0') {
-            goto('flow/recognition')
+            goto('/flow/recognition')
           }
         },
       })
@@ -452,7 +456,7 @@ function Detail(props) {
         onOk: async () => {
           if (!param) return
           try {
-           // Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
+            // Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
             let result = await identiSave(param)
             debugger
             warning({
@@ -466,14 +470,14 @@ function Detail(props) {
                       `flow/indicator/details?ruleNo=${baseFields.treeNo}&ruleVersion=${result.body}&nodeCode=${nodedata.name}`
                     )
                   } else if (optType == 'edit') {
-                    goto(`${linkUrl}&ruleVersion=${result.body}`)
+                    goto(`/${linkUrl}&ruleVersion=${result.body}`)
                   }
                 }
               },
             })
-           // Loading.hide()
+            // Loading.hide()
           } catch (e) {
-           // Loading.hide()
+            // Loading.hide()
           }
         },
       })
@@ -484,7 +488,7 @@ function Detail(props) {
           `flow/indicator/details?ruleNo=${baseFields.treeNo}&ruleVersion=${ruleVersion}&nodeCode=${nodedata.name}`
         )
       } else if (optType == 'edit') {
-        goto(`${linkUrl}&ruleVersion=${ruleVersion}`)
+        goto(`/${linkUrl}&ruleVersion=${ruleVersion}`)
       }
     }
   }
@@ -504,9 +508,7 @@ function Detail(props) {
   const onEdit = async () => {
     await drawFormRef.current.validateFields(['ruleSetNo'])
     const param = drawFormRef.current.getFieldValue()
-    window.open(
-      `/strategy-manage/rule-depths/details?ruleNo=${param.ruleSetNo}&type=edit`
-    )
+    window.open(`/strategy-manage/rule-depths/details?ruleNo=${param.ruleSetNo}&type=edit`)
   }
   const onClose = () => {
     setVisible(false)
@@ -517,7 +519,7 @@ function Detail(props) {
     //验证form表单中项
     const {
       nodeId,
-      data: {  nodeData },
+      data: { nodeData },
     } = currentNode
     let result = {}
     const param = drawFormRef.current.getFieldValue()
@@ -591,7 +593,7 @@ function Detail(props) {
               <ProFormText
                 name="treeNo"
                 fieldProps={{
-                  isreplace:"true",
+                  isreplace: 'true',
                 }}
                 label="识别子流名称"
                 disabled={type == 'edit' ? true : false}
@@ -631,7 +633,7 @@ function Detail(props) {
             </Col>
           </Row>
         </Card>
-        <Card title="配置信息" extra={<FlowDescView type={FLOW_TYPE.RECOGNITION_TREE }/>}>
+        <Card title="配置信息" extra={<FlowDescView type={FLOW_TYPE.RECOGNITION_TREE} />}>
           <Row>
             <Col span={24} style={{ paddingBottom: '30px' }}>
               <div
@@ -674,7 +676,7 @@ function Detail(props) {
             </Button>
             <Button
               onClick={() => {
-                goto('flow/recognition')
+                goto('/flow/recognition')
               }}>
               返回列表页
             </Button>

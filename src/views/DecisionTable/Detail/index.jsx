@@ -217,7 +217,7 @@ export default function Detail(props) {
 
     if (code === '0') {
       message.success('保存成功')
-      goto('decision-table')
+      goto('/decision-table')
     }
   }
 
@@ -395,7 +395,7 @@ export default function Detail(props) {
             </Button>
             <Button
               onClick={() => {
-                goto('decision-table')
+                goto('/decision-table')
               }}>
               返回列表页
             </Button>

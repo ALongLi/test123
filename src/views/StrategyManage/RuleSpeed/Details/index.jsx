@@ -165,7 +165,7 @@ const Details = (props) => {
       })
       if (res.code === '0') {
         message.success('保存成功')
-        goto('strategy-manage/rule-speed')
+        goto('/strategy-manage/rule-speed')
       } else {
         notification['error']({
           message: '保存失败!!!',
@@ -207,8 +207,7 @@ const Details = (props) => {
                   style={{ width: '100%' }}
                   allowClear
                   mode="multiple"
-                  disabled={type === 'edit'}
-                >
+                  disabled={type === 'edit'}>
                   {list.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
@@ -321,14 +320,14 @@ const Details = (props) => {
             label="决策操作:"
             {...formItemLayout2}
             rules={[{ required: false, message: '请选择' }]}>
-              <Select
-                placeholder="请选择"
-                options={actions}
-                style={{ width: '55.5%' }}
-                mode="multiple"
-                defaultValue={actionsType}
-                onChange={handleChange}
-              />
+            <Select
+              placeholder="请选择"
+              options={actions}
+              style={{ width: '55.5%' }}
+              mode="multiple"
+              defaultValue={actionsType}
+              onChange={handleChange}
+            />
             <ActionPop />
             <ActionEditTable
               dataSource={dataSource}
@@ -344,17 +343,17 @@ const Details = (props) => {
         </Card>
         {type === 'edit' && (
           <Card>
-          <Row gutter={16}>
-            <Col span={24}>
-              <FormItem
-                label="变更描述:"
-                name="comment"
-                rules={[{ required: true, message: '请输入变更描述' }]}>
-                <TextArea placeholder="请输入备注" rows={4} maxLength={256} />
-              </FormItem>
-            </Col>
+            <Row gutter={16}>
+              <Col span={24}>
+                <FormItem
+                  label="变更描述:"
+                  name="comment"
+                  rules={[{ required: true, message: '请输入变更描述' }]}>
+                  <TextArea placeholder="请输入备注" rows={4} maxLength={256} />
+                </FormItem>
+              </Col>
             </Row>
-            </Card>
+          </Card>
         )}
         <div className="details_footer">
           <div className="details_footer_left"></div>
@@ -364,7 +363,7 @@ const Details = (props) => {
             </Button>
             <Button
               onClick={() => {
-                goto('strategy-manage/rule-speed')
+                goto('/strategy-manage/rule-speed')
               }}>
               返回列表页
             </Button>

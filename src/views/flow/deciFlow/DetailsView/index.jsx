@@ -2,23 +2,19 @@ import { useEffect, useRef, useState } from 'react'
 import CommonHistoryList from '@/components/CommonHistoryList'
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
-import {
-  deciTreeQueryEnable, identifTreeQueryEnable, isOpenDomain
-} from '@/services/flow'
+import { deciTreeQueryEnable, identifTreeQueryEnable, isOpenDomain } from '@/services/flow'
 import { isCanOption } from '@/utils/member'
 import { NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 import ProDescriptions from '@ant-design/pro-descriptions'
-import {
-  Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space
-} from 'antd'
+import { Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space } from 'antd'
 import FlowChart from '@/components/FlowChart'
 import ProTable from '@ant-design/pro-table'
 import { connect } from 'react-redux'
 import './index.ctc.css'
 // import './index.module.scss'
 import styles from './index.module.scss'
-const {  warning } = Modal
+const { warning } = Modal
 
 const fieldsColumns = [
   {
@@ -77,7 +73,7 @@ function DetailsView(props) {
       type: FLOW_TYPE.DECISION_FLOW,
       graphData: (details.flowGraphJson && JSON.parse(details.flowGraphJson)) || {},
       //graphData: mock,
-      mode:"view",
+      mode: 'view',
       //onNodeClick: this.handleNodeClick,
       onNodeClick: (nodeId, data) => nodeDbClick(nodeId, data, flow),
       // onNodeDbClick: (nodeId, data) => nodeDbClick(nodeId, data, flow),
@@ -105,7 +101,7 @@ function DetailsView(props) {
       },
     })
     setFlow(flow)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const onView = async () => {
@@ -130,9 +126,7 @@ function DetailsView(props) {
           })
           return
         }
-        window.open(
-          `/flow/recognition/detailsView?ruleNo=${recogniList[rowIndex].treeNo}`
-        )
+        window.open(`/flow/recognition/detailsView?ruleNo=${recogniList[rowIndex].treeNo}`)
         break
       case 'add':
         recogniList.push({ key: new Date().getTime(), treeNo: '', desc: '' })
@@ -145,9 +139,7 @@ function DetailsView(props) {
           })
           return
         }
-        window.open(
-          `/flow/recognition/details?ruleNo=${recogniList[rowIndex].treeNo}&type=edit`
-        )
+        window.open(`/flow/recognition/details?ruleNo=${recogniList[rowIndex].treeNo}&type=edit`)
         break
       case 'del':
         if (recogniList.length == 1) {
@@ -197,7 +189,7 @@ function DetailsView(props) {
     //验证form表单中项
     const {
       nodeId,
-      data: {  nodeData },
+      data: { nodeData },
     } = currentNode
     const param = drawFormRef.current.getFieldValue()
     if (NODE_TYPE.RECOGNITION_SET == nodeData.type) {
@@ -330,7 +322,11 @@ function DetailsView(props) {
                   name="treeNo"
                   style={{ width: '80%' }}
                   rules={[{ required: true, message: '请选择决策子流' }]}>
-                  <Select placeholder="请选择决策子" disabled showSearch options={deciTreeList}></Select>
+                  <Select
+                    placeholder="请选择决策子"
+                    disabled
+                    showSearch
+                    options={deciTreeList}></Select>
                 </Form.Item>
                 <span className="ml10 mb24">
                   <a className="mr5" onClick={onView}>
@@ -435,7 +431,7 @@ function DetailsView(props) {
         <Space size={'large'}>
           <Button
             onClick={() => {
-              goto('flow/deciFlow')
+              goto('/flow/deciFlow')
             }}>
             返回列表页
           </Button>

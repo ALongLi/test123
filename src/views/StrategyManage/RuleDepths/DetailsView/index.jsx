@@ -106,7 +106,7 @@ const DetailsView = (props) => {
           <Button
             type="primary"
             onClick={() => {
-              goto('strategy-manage/rule-depths')
+              goto('/strategy-manage/rule-depths')
             }}>
             返回列表页
           </Button>

@@ -30,10 +30,16 @@ function Index(props) {
       dataIndex: 'selectorNo',
       width: 200,
       render: (_, record) => {
-        return <Tooltip title={record.selectorNo}>
-         {record.temporaryTag && <Tag color="purple">暂存</Tag>}
-          <span>{record.selectorNo.length>20?`${record.selectorNo.substr(0,20)}...`:record.selectorNo}</span>
-       </Tooltip>
+        return (
+          <Tooltip title={record.selectorNo}>
+            {record.temporaryTag && <Tag color="purple">暂存</Tag>}
+            <span>
+              {record.selectorNo.length > 20
+                ? `${record.selectorNo.substr(0, 20)}...`
+                : record.selectorNo}
+            </span>
+          </Tooltip>
+        )
       },
     },
     {
@@ -44,7 +50,7 @@ function Index(props) {
       title: '运行状态',
       dataIndex: 'runtimeStatus',
       hideInTable: true,
-      valueEnum: runtimeStatus
+      valueEnum: runtimeStatus,
     },
     {
       title: '接入点',
@@ -118,8 +124,7 @@ function Index(props) {
               <LinkButton
                 key="edit"
                 goto={goto}
-                href={`/flow/selector/detailsView?ruleNo=${record.selectorNo}`}
-               >
+                href={`/flow/selector/detailsView?ruleNo=${record.selectorNo}`}>
                 查看
               </LinkButton>
             </AuthWrapper>
@@ -152,10 +157,8 @@ function Index(props) {
   //  */
   // const onEdit = async (record) => {
   //   console.log(record)
-  //   goto(`feature-manage/data-view/detail?type=edit`)
+  //   goto(`/feature-manage/data-view/detail?type=edit`)
   // }
-
-
 
   const onSelectChange = (selectedRowKeys) => {
     setSelectedRowKeys(selectedRowKeys)
@@ -168,7 +171,7 @@ function Index(props) {
   const getData = async (values = {}) => {
     const relParams = {
       ...values,
-      epNos:values.epNos?[values.epNos]:[],
+      epNos: values.epNos ? [values.epNos] : [],
       pageNo: 1,
       pageSize: 1000,
     }
@@ -286,7 +289,7 @@ function Index(props) {
         dataSource={list}
         columns={initColumns}
         pagination={{
-         pageSizeOptions: ['10', '20', '50', '100','500','1000']
+          pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
         }}
         search={{
           defaultCollapsed: false,
@@ -302,7 +305,7 @@ function Index(props) {
                     key="submit"
                     type="primary"
                     onClick={() => {
-                      goto(`flow/selector/details`)
+                      goto(`/flow/selector/details`)
                     }}>
                     新建
                   </Button>,

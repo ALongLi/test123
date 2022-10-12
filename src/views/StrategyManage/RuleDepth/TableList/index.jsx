@@ -63,7 +63,7 @@ function TableList(props) {
       title: '运行状态',
       dataIndex: 'runtimeStatus',
       hideInTable: true,
-      valueEnum: runtimeStatus
+      valueEnum: runtimeStatus,
     },
     {
       title: '状态',
@@ -150,8 +150,7 @@ function TableList(props) {
             <LinkButton
               key="view"
               goto={goto}
-              href={`/strategy-manage/rule-depth/detailsView?ruleNo=${record.ruleNo}`}
-             >
+              href={`/strategy-manage/rule-depth/detailsView?ruleNo=${record.ruleNo}`}>
               查看
             </LinkButton>
           )
@@ -162,9 +161,7 @@ function TableList(props) {
               <LinkButton
                 key="copy"
                 goto={goto}
-
-                href={`/strategy-manage/rule-depth/details?type=copy&ruleNo=${record.ruleNo}`
-                }>
+                href={`/strategy-manage/rule-depth/details?type=copy&ruleNo=${record.ruleNo}`}>
                 复制
               </LinkButton>,
               <CommonShoping
@@ -308,7 +305,7 @@ function TableList(props) {
         }}
         columns={initColumns}
         pagination={{
-         pageSizeOptions: ['10', '20', '50', '100','500','1000']
+          pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
         }}
         search={{
           defaultCollapsed: false,

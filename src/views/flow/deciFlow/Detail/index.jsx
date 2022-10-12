@@ -15,7 +15,7 @@ import ProTable, { EditableProTable } from '@ant-design/pro-table'
 import { connect } from 'react-redux'
 
 import { querystring } from '@ctrip/nfes-util'
-import { existRepeatingElement,checkQualified } from '@/utils/common'
+import { existRepeatingElement, checkQualified } from '@/utils/common'
 // import SceneLog from '../../Components/SceneLog'
 import {
   masterFlowSave,
@@ -150,9 +150,9 @@ function Detail(props) {
         graphData: (details.flowGraphJson && JSON.parse(details.flowGraphJson)) || {},
         //graphData: mock,
         //onNodeClick: this.handleNodeClick,
-        nodesRule:{
+        nodesRule: {
           [NODE_TYPE.RECOGNITION_SET]: {
-            maxLimitForPath:resultDomain.body==false?1:Infinity,
+            maxLimitForPath: resultDomain.body == false ? 1 : Infinity,
           },
         },
         onNodeDbClick: (nodeId, data) => nodeDbClick(nodeId, data, flow),
@@ -181,7 +181,6 @@ function Detail(props) {
       })
       setFlow(flow)
     })()
-
   }, [])
 
   //添加识别树
@@ -201,9 +200,7 @@ function Detail(props) {
           })
           return
         }
-        window.open(
-          `/flow/recognition/detailsView?ruleNo=${recogniList[rowIndex].treeNo}`
-        )
+        window.open(`/flow/recognition/detailsView?ruleNo=${recogniList[rowIndex].treeNo}`)
         break
       case 'add':
         recogniList.push({ key: new Date().getTime(), treeNo: '', desc: '' })
@@ -216,9 +213,7 @@ function Detail(props) {
           })
           return
         }
-        window.open(
-          `/flow/recognition/details?ruleNo=${recogniList[rowIndex].treeNo}&type=edit`
-        )
+        window.open(`/flow/recognition/details?ruleNo=${recogniList[rowIndex].treeNo}&type=edit`)
         break
       case 'del':
         if (recogniList.length == 1) {
@@ -360,20 +355,20 @@ function Detail(props) {
       param.id = details.id
     }
     try {
-     // Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
+      // Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
       let result = await masterFlowSave(param)
       warning({
         title: `主决策流变更`,
         content: <>{result.code == '0' ? '操作成功' : result.message}</>,
         afterClose: () => {
           if (result.code == '0') {
-            goto('flow/deciFlow')
+            goto('/flow/deciFlow')
           }
         },
       })
-     // Loading.hide()
+      // Loading.hide()
     } catch (e) {
-     // Loading.hide()
+      // Loading.hide()
     }
   }
   const getFlowData = () => {
@@ -467,7 +462,7 @@ function Detail(props) {
               <ProFormText
                 name="flowNo"
                 fieldProps={{
-                  isreplace:"true",
+                  isreplace: 'true',
                 }}
                 label="主决策流名称"
                 disabled={type == 'edit' ? true : false}
@@ -507,7 +502,7 @@ function Detail(props) {
             </Col>
           </Row>
         </Card>
-        <Card title="配置信息" extra={<FlowDescView type={FLOW_TYPE.DECISION_FLOW }/>}>
+        <Card title="配置信息" extra={<FlowDescView type={FLOW_TYPE.DECISION_FLOW} />}>
           <Row>
             <Col span={24} style={{ paddingBottom: '30px' }}>
               <div
@@ -584,7 +579,7 @@ function Detail(props) {
             </Button>
             <Button
               onClick={() => {
-                goto('flow/deciFlow')
+                goto('/flow/deciFlow')
               }}>
               返回列表页
             </Button>

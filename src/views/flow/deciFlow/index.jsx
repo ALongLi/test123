@@ -1,9 +1,14 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
-import { Button, message, Modal,Tooltip,Tag } from 'antd'
+import { Button, message, Modal, Tooltip, Tag } from 'antd'
 import { batchAddRelease } from '@/services/feature-manage'
-import { getMasterList, masterFlowEnable, masterBatchDelete,getSelectorList } from '@/services/flow'
+import {
+  getMasterList,
+  masterFlowEnable,
+  masterBatchDelete,
+  getSelectorList,
+} from '@/services/flow'
 import CommonStatus from '@/components/CommonStatus'
 import CommonShoping from '@/components/CommonShoping'
 import { connect } from 'react-redux'
@@ -17,9 +22,9 @@ function Index(props) {
   const { goto, roles, userInfo } = props
   const actionRef = useRef()
   const formRef = useRef()
-  const [list,setList]=useState([])
+  const [list, setList] = useState([])
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const [selectorMap,setSelectorMap]=useState({})
+  const [selectorMap, setSelectorMap] = useState({})
   const workDomain = userInfo.currentDomain.code
 
   // 批量上下线
@@ -31,29 +36,33 @@ function Index(props) {
       title: '主决策流名称',
       dataIndex: 'flowNo',
       render: (_, record) => {
-        return <Tooltip title={record.flowNo}>
-         {record.temporaryTag && <Tag color="purple">暂存</Tag>}
-          <span>{record.flowNo.length>20?`${record.flowNo.substr(0,20)}...`:record.flowNo}</span>
-       </Tooltip>
+        return (
+          <Tooltip title={record.flowNo}>
+            {record.temporaryTag && <Tag color="purple">暂存</Tag>}
+            <span>
+              {record.flowNo.length > 20 ? `${record.flowNo.substr(0, 20)}...` : record.flowNo}
+            </span>
+          </Tooltip>
+        )
       },
     },
     {
       title: '描述',
       ellipsis: true,
-      width:200,
+      width: 200,
       dataIndex: 'flowDesc',
     },
     {
       title: '运行状态',
       dataIndex: 'runtimeStatus',
       hideInTable: true,
-      valueEnum: runtimeStatus
+      valueEnum: runtimeStatus,
     },
     {
       title: '选择器',
       dataIndex: 'selectorNo',
       valueType: 'select',
-      ellipsis:true,
+      ellipsis: true,
       fieldProps: {
         showSearch: true,
         allowClear: true,
@@ -111,8 +120,7 @@ function Index(props) {
               <LinkButton
                 key="edit"
                 href={`/flow/deciFlow/detailsView?ruleNo=${record.flowNo}`}
-                goto={goto}
-               >
+                goto={goto}>
                 查看
               </LinkButton>
             </AuthWrapper>
@@ -145,7 +153,7 @@ function Index(props) {
   //  */
   // const onEdit = async (record) => {
   //   console.log(record)
-  //   goto(`feature-manage/data-view/detail?type=edit`)
+  //   goto(`/feature-manage/data-view/detail?type=edit`)
   // }
 
   // /**
@@ -164,15 +172,15 @@ function Index(props) {
     setSelectedRowKeys([])
   }, [])
 
-  const getData = async (values={}) => {
-      const relParams = {
-            ...values,
-            pageNo: 1,
-            pageSize:1000,
-          }
-          const { body=[] } = await getMasterList(relParams)
+  const getData = async (values = {}) => {
+    const relParams = {
+      ...values,
+      pageNo: 1,
+      pageSize: 1000,
+    }
+    const { body = [] } = await getMasterList(relParams)
 
-         setList(body)
+    setList(body)
   }
   useEffect(() => {
     ;(async () => {
@@ -180,13 +188,12 @@ function Index(props) {
       const result = await getSelectorList()
       if (result.code == '0') {
         result.body.forEach((item) => {
-          selectMap[item.selectorNo]=`${item.selectorNo}`
+          selectMap[item.selectorNo] = `${item.selectorNo}`
         })
         setSelectorMap(selectMap)
       }
     })()
   }, [])
-
 
   /**
    * 删除
@@ -314,28 +321,28 @@ function Index(props) {
         dataSource={list}
         columns={initColumns}
         pagination={{
-         pageSizeOptions: ['10', '20', '50', '100','500','1000']
+          pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
         }}
         search={{
           defaultCollapsed: false,
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = []
-              arr.push(
-                ...[
-                  ...dom.reverse(),
-                  <Button
-                    icon={<PlusOutlined />}
-                    key="submit"
-                    type="primary"
-                    disabled={!isCanOption(roles, ['nse_master_flow:edit'])}
-                    onClick={() => {
-                      goto(`flow/deciFlow/details`)
-                    }}>
-                    新建
-                  </Button>,
-                ]
-              )
+            arr.push(
+              ...[
+                ...dom.reverse(),
+                <Button
+                  icon={<PlusOutlined />}
+                  key="submit"
+                  type="primary"
+                  disabled={!isCanOption(roles, ['nse_master_flow:edit'])}
+                  onClick={() => {
+                    goto(`/flow/deciFlow/details`)
+                  }}>
+                  新建
+                </Button>,
+              ]
+            )
             return arr
           },
         }}

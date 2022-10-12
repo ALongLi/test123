@@ -210,7 +210,7 @@ function TableList(props) {
               <a
                 key="copy"
                 onClick={() => {
-                  goto(`cp-manager/cp-info/details?sceneCode=${record.sceneCode}&type=copy`)
+                  goto(`/cp-manager/cp-info/details?sceneCode=${record.sceneCode}&type=copy`)
                 }}>
                 复制
               </a>,
@@ -362,7 +362,6 @@ function TableList(props) {
     actionRef.current.reload()
   }, [])
 
-
   return (
     <>
       <ProTable
@@ -394,7 +393,7 @@ function TableList(props) {
               key="submit"
               type="primary"
               onClick={() => {
-                goto('cp-manager/cp-info/details')
+                goto('/cp-manager/cp-info/details')
               }}>
               新建
             </Button>,

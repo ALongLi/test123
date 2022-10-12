@@ -15,7 +15,7 @@ import {
   Popover,
   TreeSelect,
   Tooltip,
-  Typography
+  Typography,
 } from 'antd'
 import { PlusOutlined, ExclamationCircleOutlined, DeleteTwoTone } from '@ant-design/icons'
 
@@ -63,7 +63,6 @@ const customLayout = {
     span: 20,
   },
 }
-
 
 const riskLevelContent = (
   <div>
@@ -254,20 +253,20 @@ function Detail(props) {
       param.id = details.id
     }
     try {
-    //  Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
+      //  Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
       let result = await deciTreeSave(param)
       warning({
         title: `决策子流变更`,
         content: <>{result.code == '0' ? '操作成功' : result.message}</>,
         afterClose: () => {
           if (result.code == '0') {
-            goto('flow/deciTree')
+            goto('/flow/deciTree')
           }
         },
       })
-     // Loading.hide()
+      // Loading.hide()
     } catch (e) {
-     // Loading.hide()
+      // Loading.hide()
     }
   }
   const getFlowData = () => {
@@ -315,7 +314,7 @@ function Detail(props) {
       newdata.data.busiData.actions.splice(rowIndex, 1)
     } else if (type == 'change') {
       newdata.data.busiData.actions[rowIndex].subjectJson[itemName] = itemVal
-      newdata.data.busiData.actions[rowIndex].isEqualBegin =/^=/.test(itemVal)
+      newdata.data.busiData.actions[rowIndex].isEqualBegin = /^=/.test(itemVal)
     }
     setCurrentNode(newdata)
   }
@@ -546,7 +545,7 @@ function Detail(props) {
               <ProFormText
                 name="treeNo"
                 fieldProps={{
-                  isreplace:"true",
+                  isreplace: 'true',
                 }}
                 label="决策子流名称"
                 disabled={type == 'edit' ? true : false}
@@ -629,7 +628,7 @@ function Detail(props) {
             </Button>
             <Button
               onClick={() => {
-                goto('flow/deciTree')
+                goto('/flow/deciTree')
               }}>
               返回列表页
             </Button>
@@ -707,7 +706,7 @@ function Detail(props) {
           <div className="fwb mb10">基本信息</div>
           {/* <Row gutter={16} className={'borderBottom1'}> */}
           <Col span={24}>
-            <Form.Item name="name" label="节点名称" >
+            <Form.Item name="name" label="节点名称">
               <Input readOnly placeholder="节点名称自动生成" />
             </Form.Item>
           </Col>
@@ -788,7 +787,7 @@ function Detail(props) {
             </Form.Item>
           </Col>
           <Col span={24}>
-            <Form.Item  name="codes" label="决策码">
+            <Form.Item name="codes" label="决策码">
               <TreeSelect
                 showSearch
                 treeNodeFilterProp="title"
@@ -807,20 +806,20 @@ function Detail(props) {
               // labelCol={{ span: 4 }} wrapperCol={{ span: 15 }}
             >
               <Space>
-                <Form.Item name="action" style={{marginBottom:'0px',width:'250px' }}>
+                <Form.Item name="action" style={{ marginBottom: '0px', width: '250px' }}>
                   <Select
                     placeholder="请选择决策操作"
                     options={actions}
-                    style={{ width: '100%'}}
+                    style={{ width: '100%' }}
                   />
                 </Form.Item>
                 <Button type="primary" onClick={actionAdd}>
                   新增决策
                 </Button>
-                <Popover content={<ActionContent/>} title="QMQ消息内容及邮件内容输入说明:">
+                <Popover content={<ActionContent />} title="QMQ消息内容及邮件内容输入说明:">
                   <ExclamationCircleOutlined />
                 </Popover>
-                </Space>
+              </Space>
             </Form.Item>
           </Col>
           <Col span={24}>{renderActions(currentNode.data.busiData.actions)}</Col>
