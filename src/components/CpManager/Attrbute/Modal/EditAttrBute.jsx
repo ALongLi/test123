@@ -17,14 +17,11 @@ const { TextArea } = Input
 function CreateForm(props) {
   const {
     createModalVisible,
-    setCreateModalVisible,
     setAttrVisible,
     demandFormValues,
     onSubmit,
     onCancel,
-    // attributeValueSourceSelect,
     attributeCategorySelect,
-    // attributeTypeSelect,
     attributeDataTypeSelect,
     type,
   } = props

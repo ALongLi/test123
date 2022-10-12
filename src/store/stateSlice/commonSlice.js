@@ -1,5 +1,4 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
-
 import { getViConfigSelectList } from '@/services/cp-manager'
 import { getTreeData } from '@/services/feature-manage'
 import { getDecisionCodeTreeData, getRuleCategoryTreeData } from '@/services/strategy-manage'
@@ -150,7 +149,6 @@ export const exampleInitialState = {
 //获取特征分类
 export const getFeatureTreeData = createAsyncThunk('common/getFeatureTreeData', async () => {
   let featureList = {}
-  debugger
   const res = await getTreeData()
   if (res.code === '0') {
     let levelOneList = []
@@ -304,6 +302,12 @@ export const commonSlice = createSlice({
       state.eventPoint = action.payload.eventPoint
       state.enumList = action.payload.enumList
     },
+    setAttr: (state, action) => {
+      state.enumList = {
+        ...state.enumList,
+        attributeCategorySelect: [...state.enumList.attributeCategorySelect, action.payload],
+      }
+    },
   },
   extraReducers: {
     [getFeatureTreeData.fulfilled]: (state, action) => {
@@ -319,6 +323,6 @@ export const commonSlice = createSlice({
 })
 
 // Action creators are generated for each case reducer function
-export const { setInfo, setEnumList, setEventPoint, setEnumAndEP } = commonSlice.actions
+export const { setInfo, setEnumList, setEventPoint, setEnumAndEP, setAttr } = commonSlice.actions
 
 export default commonSlice.reducer
