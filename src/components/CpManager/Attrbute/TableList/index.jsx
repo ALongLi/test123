@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react'
-import { querystring } from '@ctrip/nfes-util'
+import { setAttr } from '@/store/stateSlice/commonSlice'
+// import { querystring } from '@ctrip/nfes-util'
 import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, message, Modal } from 'antd'
@@ -7,10 +8,9 @@ import {
   queryAttributeDictPageList,
   saveAttributeDict,
   addCategory,
-  findById,
   deleteById,
 } from '@/services/cp-manager'
-import { getEnumMap, ridUrlParam } from '@/utils'
+import { getEnumMap } from '@/utils'
 import { isCanOption } from '@/utils/member'
 // import { getEnumAction } from '@/redux/actions'
 import { connect } from 'react-redux'
@@ -191,14 +191,19 @@ function TableList(props) {
     const res = await addCategory(values)
     if (res.code === '0') {
       setAttrVisible(false)
-      // await dispatch(getEnumAction())
-      dispatch({
-        type: 'SET_ATTR',
-        attributeCategorySelect: {
+      // dispatch({
+      //   type: 'common/SET_ATTR',
+      //   attributeCategorySelect: {
+      //     key: values?.categoryCode,
+      //     value: values?.categoryName,
+      //   },
+      // })
+      dispatch(
+        setAttr({
           key: values?.categoryCode,
           value: values?.categoryName,
-        },
-      })
+        })
+      )
       message.success('添加成功')
     } else {
       message.error(res.message)
