@@ -1,8 +1,8 @@
-import { setEnumAndEP, setInfo } from '@/store/stateSlice/commonSlice'
+import { setInfo, getEnumAndEP, getInfo } from '@/store/stateSlice/commonSlice'
 import React, { useEffect, useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { matchRoutes, Outlet, useLocation, useMatch, useNavigate, Link } from 'react-router-dom'
-
+import { useSelector } from 'react-redux'
 import {
   CaretDownFilled,
   ExclamationCircleOutlined,
@@ -16,8 +16,6 @@ const { SubMenu } = Menu
 import { isCanOption } from '@/components/AuthWrapper'
 import ScrollBar from '@/components/ScrollBar'
 import { routeList } from '@/routers'
-import { getEventPoint, getViConfigSelectList } from '@/services/common'
-import { getUserInfo, ssoUser } from '@/services/user'
 import { filterMenuRoutes, getEnv } from '@/utils'
 import { getDefaultImg, logOut } from '@/utils/member'
 import { setCookie } from '@ctrip/nfes-util'
@@ -27,17 +25,12 @@ const { Header, Sider, Content } = Layout
 
 export default function Index() {
   const [collapsed, setCollapsed] = useState(false)
-  const [roles, setRoles] = useState([])
-  const [userInfo, setUserInfo] = useState({})
+  const userInfo = useSelector(({ common }) => common?.userInfo)
+  const { roles } = userInfo
   let uselocation = useLocation()
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const env = getEnv()
-  // const token = localStorage.getItem('token')
-  // if (!token) {
-  //   navigate('/login')
-  //   return <Navigate to="/login" replace />
-  // }
   const match = useMatch(uselocation.pathname)
   const [defaultSelectedKeys, setDefaultSelectedKeys] = useState(uselocation.pathname)
   const routes = matchRoutes(routeList, uselocation.pathname) // 返回匹配到的路由数组对象，每一个对象都是一个路由对象
@@ -59,8 +52,7 @@ export default function Index() {
       }
     })
   }
-  const [defaultOpenKeys, setDefaultOpenKeys] = useState(pathArr)
-
+  const defaultOpenKeys = pathArr
   // console.log(uselocation)
   // console.log('match', match)
 
@@ -72,25 +64,9 @@ export default function Index() {
   }
   useEffect(() => {
     ;(async () => {
-      // debugger
       // const sso = await ssoUser()
-      const userData = await getUserInfo()
-      //const userInfo=mock_UserInfo
-      const { administrator, roles } = userData
-      setUserInfo(userData)
-      if (administrator) roles.push('administrator')
-      setRoles(roles)
-      dispatch(setInfo(userData))
-      const [{ body: valueEnumData }, cpNo] = await Promise.all([
-        getViConfigSelectList(),
-        getEventPoint(),
-      ])
-      let enumList, eventPoint
-      enumList = { ...valueEnumData }
-      if (cpNo.list.length > 0) {
-        eventPoint = { ...cpNo }
-      }
-      dispatch(setEnumAndEP({ enumList, eventPoint }))
+      dispatch(getInfo())
+      dispatch(getEnumAndEP())
     })()
   }, [])
   useEffect(() => {
