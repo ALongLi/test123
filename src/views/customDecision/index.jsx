@@ -287,7 +287,7 @@ export default function Index(props) {
             ...dom.reverse(),
             <Button
               icon={<PlusOutlined />}
-              key="submit"
+              key="add"
               type="primary"
               disabled={!isCanOption(roles, ['custom_decision:edit'])}
               onClick={() => {
