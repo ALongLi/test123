@@ -96,7 +96,6 @@ export default function Index() {
   useEffect(() => {
     // console.log('uselocation.pathname', uselocation.pathname)
     // const routes = matchRoutes(routeList, uselocation.pathname) // 返回匹配到的路由数组对象，每一个对象都是一个路由对象
-
     // console.log('matchRoutes', routes)
     // const pathArr = []
     // if (routes !== null) {

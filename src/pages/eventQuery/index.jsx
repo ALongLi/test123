@@ -78,9 +78,27 @@ export default function Index() {
       initialValue: urlState?.decisionResult,
 
       valueType: 'select',
-      //   fieldProps: {
-      //     options: resultCode,
-      //   },
+      fieldProps: {
+        options: [
+          {
+            label: '通过',
+            value: 'pass',
+          },
+          {
+            label: '拒绝',
+
+            value: 'refuse',
+          },
+          {
+            label: '事中审核',
+            value: 'review',
+          },
+          {
+            label: '核身',
+            value: 'authentic',
+          },
+        ],
+      },
       // valueEnum: resultCode
     },
     {
