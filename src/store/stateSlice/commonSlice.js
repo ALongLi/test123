@@ -150,7 +150,6 @@ export const exampleInitialState = {
 //获取特征分类
 export const getFeatureTreeData = createAsyncThunk('common/getFeatureTreeData', async () => {
   let featureList = {}
-  debugger
   const res = await getTreeData()
   if (res.code === '0') {
     let levelOneList = []
