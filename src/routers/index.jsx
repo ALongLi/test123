@@ -112,6 +112,9 @@ const ActionLog = lazy(() => import('@/pages/basicconfig/actionlog/actionlog'))
 const Biz = lazy(() => import('@/pages/basicconfig/biz/biz'))
 // const Blood = lazy(() => import('@/pages/feature-manage/blood-line/list'))
 
+// 通用工具
+const ScenesSwitch = lazy(() => import('@/pages/tool/ScenesSwitch'))
+
 import Blood from '@/pages/feature-manage/blood-line/list'
 
 // Forbidden
@@ -215,7 +218,7 @@ const routeList = [
             path: 'cp-info/details',
             label: '场景契约详情',
             role: ['scene_contract:edit', 'scene_contract:view'],
-            hidden:true,
+            hidden: true,
             element: lazyLoad(<CPinfoDetail />),
           },
           {
@@ -519,7 +522,7 @@ const routeList = [
           {
             label: '公共配置',
             role: ['decision_code:view', 'nse_feature:view', 'nse_rule_action:view'],
-            path:'',
+            path: '',
             key: 'strategy-common',
             children: [
               {
@@ -632,7 +635,7 @@ const routeList = [
       {
         icon: <ToolOutlined />,
         label: '通用工具',
-        path: 'utils',
+        path: 'tool',
         role: ['system_tools_d:view'],
         children: [
           {
@@ -645,7 +648,7 @@ const routeList = [
             path: 'scenes-switch',
             label: '场景切流配置',
             role: ['scenes_switch_config:view'],
-            element: <>属性字典</>,
+            element: lazyLoad(<ScenesSwitch />),
           },
           {
             path: 'feature-commontool',

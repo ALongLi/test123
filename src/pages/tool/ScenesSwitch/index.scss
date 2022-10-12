@@ -1,0 +1,16 @@
+.scenes-form {
+  .ant-form-item {
+    min-width: 300px;
+  }
+  .ant-space-align-center {
+    align-items: baseline;
+  }
+  .ant-switch-checked .ant-switch-handle {
+    left: calc(100% - 18px - 2px);
+  }
+}
+.scenes-info {
+  .ant-form-item {
+    margin-bottom: 5px;
+  }
+}
