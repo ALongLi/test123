@@ -6,22 +6,23 @@
  * @Description: CP管理
  */
 import React from 'react'
-import MyBasePage,{ MyHocPage } from '@/components/BasePage'
+import MyBasePage, { MyHocPage } from '@/components/BasePage'
 // import { connect } from 'react-redux'
 import TableList from '@/components/CpManager/CpInfo/TableList'
 @MyHocPage
 class Index extends MyBasePage {
-  static title = '场景契约|风控决策引擎'
-  static menuRule = ['scene_contract:view'] //菜单权限所用字段
-  constructor(props) {
-    super(props)
-  }
+  // static title = '场景契约|风控决策引擎'
+  // static menuRule = ['scene_contract:view'] //菜单权限所用字段
+  // constructor(props) {
+  //   super(props)
+  // }
   componentDidMount() {
     // console.log(this.props)
   }
   render() {
     const {
       userInfo: { roles },
+      goto,
     } = this.props
     return (
       <div className="main-con">
@@ -29,7 +30,7 @@ class Index extends MyBasePage {
         {/* <NfesContext.Consumer>
           {({ goto }) => <TableList goto={goto} roles={roles}></TableList>}
         </NfesContext.Consumer> */}
-        <TableList goto={this.props.goto} roles={roles} />
+        <TableList goto={goto} roles={roles} />
       </div>
     )
   }
