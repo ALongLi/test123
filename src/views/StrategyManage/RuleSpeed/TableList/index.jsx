@@ -320,7 +320,7 @@ function TableList(props) {
             ...dom.reverse(),
             <Button
               icon={<PlusOutlined />}
-              key="submit"
+              key="add"
               type="primary"
               disabled={!isCanOption(roles, ['nse_fast_rule:edit'])}
               onClick={() => {

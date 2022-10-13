@@ -1,5 +1,7 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
-import { getViConfigSelectList } from '@/services/cp-manager'
+import { getUserInfo } from '@/services/user'
+// import { getViConfigSelectList } from '@/services/cp-manager'
+import { getEventPoint, getViConfigSelectList } from '@/services/common'
 import { getTreeData } from '@/services/feature-manage'
 import { getDecisionCodeTreeData, getRuleCategoryTreeData } from '@/services/strategy-manage'
 import { getNodeTypeSelectList } from '@/services/blood-line'
@@ -236,7 +238,6 @@ export const getDecisionCode = createAsyncThunk('common/getDecisionCode', async 
   }
   return decisionCodeList
 })
-
 // //获取规则分类
 export const getRuleCategory = createAsyncThunk('common/getRuleCategory', async () => {
   let ruleCategoryList = {}
@@ -282,6 +283,42 @@ export const getRuleCategory = createAsyncThunk('common/getRuleCategory', async 
   }
   return ruleCategoryList
 })
+// 获取用户信息
+export const getInfo = createAsyncThunk('common/getInfo', async () => {
+  const userData = await getUserInfo()
+  const { administrator, roles } = userData
+  if (administrator) roles.push('administrator')
+  return userData
+})
+// 获取枚举值和cp点
+export const getEnumAndEP = createAsyncThunk('common/getEnumAndEP', async () => {
+  // let enumList = {}
+  // const [valueEnumData] = await Promise.all([getViConfigSelectList()])
+  // if (valueEnumData.code === '0') {
+  //   enumList = { ...valueEnumData.body }
+  // }
+  // return enumList
+  let enumList = {},
+    eventPoint = {}
+  const [{ body: valueEnumData }, cpNo] = await Promise.all([
+    getViConfigSelectList(),
+    getEventPoint(),
+  ])
+  enumList = { ...valueEnumData }
+  if (cpNo.list.length > 0) {
+    eventPoint = { ...cpNo }
+  }
+  return { enumList, eventPoint }
+})
+// 获取枚举值
+export const setCommonEnum = createAsyncThunk('common/setCommonEnum', async () => {
+  let commonEnum = {}
+  const [nodeTypeData] = await Promise.all([getNodeTypeSelectList()])
+  if (nodeTypeData.code === '0') {
+    commonEnum = { nodeTypeSelect: nodeTypeData.body }
+  }
+  return commonEnum
+})
 
 export const commonSlice = createSlice({
   name: 'common',
@@ -319,10 +356,15 @@ export const commonSlice = createSlice({
     [getRuleCategory.fulfilled]: (state, action) => {
       state.ruleCategoryList = action.payload
     },
+    [getInfo.fulfilled]: (state, action) => {
+      state.userInfo = action.payload
+    },
+    [getEnumAndEP.fulfilled]: (state, action) => {
+      state.eventPoint = action.payload.eventPoint
+      state.enumList = action.payload.enumList
+    },
   },
 })
-
-// Action creators are generated for each case reducer function
 export const { setInfo, setEnumList, setEventPoint, setEnumAndEP, setAttr } = commonSlice.actions
 
 export default commonSlice.reducer

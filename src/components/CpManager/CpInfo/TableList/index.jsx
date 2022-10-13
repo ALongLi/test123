@@ -222,7 +222,7 @@ function TableList(props) {
                 ruleNo={record?.sceneCode}
               />,
               <Dropdown overlay={getMenu(record)} key="more">
-                <a key="more">
+                <a>
                   <EllipsisOutlined />
                 </a>
               </Dropdown>,
@@ -390,7 +390,7 @@ function TableList(props) {
             ...dom.reverse(),
             <Button
               icon={<PlusOutlined />}
-              key="submit"
+              key="add"
               type="primary"
               onClick={() => {
                 goto('/cp-manager/cp-info/details')

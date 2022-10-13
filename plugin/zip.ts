@@ -7,10 +7,9 @@ export interface Options {
   fileName?: string
 }
 export default function zipPack(options?: Options): PluginOption {
-  const defaultFileName=moment().format('YYYYMMDDhhmm');
-  let fileName = options?.fileName || defaultFileName
+  let fileName = options?.fileName || 'dist'
   const output = path.resolve(__dirname, '../dist')
-  fileName += '.zip'
+  fileName += moment().format('YYYYMMDDHHmmss') + '.zip'
 
   const makeZip = function () {
     const html = fs.readFileSync(path.resolve(output, './index.html'), 'utf-8')
@@ -20,7 +19,7 @@ export default function zipPack(options?: Options): PluginOption {
       .replace(antdLink as string, '')
       .replace('<!-- antd-ui-style -->', antdLink as string)
     fs.writeFileSync(path.resolve(output, './index.html'), replacedHtml)
-    console.log('html', replacedHtml)
+    // console.log('html', replacedHtml)
     const zip = new JSZip()
     const distPath = path.resolve(output)
     const readDir = function (zip: any, dirPath: string) {
@@ -67,7 +66,7 @@ export default function zipPack(options?: Options): PluginOption {
     zipDir()
   }
   return {
-    name: 'vite-plugin-auto-zip',
+    name: 'vite-plugin-zip',
     apply: 'build',
     closeBundle() {
       makeZip()

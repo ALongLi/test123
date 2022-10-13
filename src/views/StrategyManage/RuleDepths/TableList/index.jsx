@@ -291,7 +291,7 @@ function TableList(props) {
             ...dom.reverse(),
             <Button
               icon={<PlusOutlined />}
-              key="submit"
+              key="add"
               type="primary"
               disabled={!isCanOption(roles, ['nse_deep_rule_set:edit'])}
               onClick={() => {
@@ -361,7 +361,7 @@ function mapStateToProps(state) {
   const {
     // ruleCategoryList: { treeData },
     userInfo,
-  } = state
+  } = state.common
   return { userInfo }
 }
 export default connect(mapStateToProps)(TableList)
