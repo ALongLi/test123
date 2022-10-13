@@ -2,14 +2,14 @@ import { PluginOption } from 'vite'
 import fs from 'fs'
 import path from 'path'
 import JSZip from 'jszip'
+import moment from 'moment'
 export interface Options {
   fileName?: string
 }
 export default function zipPack(options?: Options): PluginOption {
   let fileName = options?.fileName || 'dist'
   const output = path.resolve(__dirname, '../dist')
-  fileName += '.zip'
-
+  fileName += moment().format('YYYYMMDDHHmmss') + '.zip'
   const makeZip = function () {
     const html = fs.readFileSync(path.resolve(output, './index.html'), 'utf-8')
     const reg = /<link rel="stylesheet" href="\/assets\/css\/antd-[a-z0-9.">]+/ //antd css 重新调整位置
@@ -18,7 +18,7 @@ export default function zipPack(options?: Options): PluginOption {
       .replace(antdLink as string, '')
       .replace('<!-- antd-ui-style -->', antdLink as string)
     fs.writeFileSync(path.resolve(output, './index.html'), replacedHtml)
-    console.log('html', replacedHtml)
+    // console.log('html', replacedHtml)
     const zip = new JSZip()
     const distPath = path.resolve(output)
     const readDir = function (zip: any, dirPath: string) {
@@ -65,7 +65,7 @@ export default function zipPack(options?: Options): PluginOption {
     zipDir()
   }
   return {
-    name: 'vite-plugin-auto-zip',
+    name: 'vite-plugin-zip',
     apply: 'build',
     closeBundle() {
       makeZip()
