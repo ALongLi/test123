@@ -2,11 +2,13 @@ import { PluginOption } from 'vite'
 import fs from 'fs'
 import path from 'path'
 import JSZip from 'jszip'
+import moment from 'moment';
 export interface Options {
   fileName?: string
 }
 export default function zipPack(options?: Options): PluginOption {
-  let fileName = options?.fileName || 'dist'
+  const defaultFileName=moment().format('YYYYMMDDhhmm');
+  let fileName = options?.fileName || defaultFileName
   const output = path.resolve(__dirname, '../dist')
   fileName += '.zip'
 
