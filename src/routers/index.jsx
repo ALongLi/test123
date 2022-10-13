@@ -188,12 +188,12 @@ const routeList = [
             role: 'administrator',
             element: lazyLoad(<PermEdit />),
           },
-          {
-            path: 'email',
-            label: '邮件组管理',
-            role: 'administrator',
-            element: lazyLoad(<Email />),
-          },
+          // {
+          //   path: 'email',
+          //   label: '邮件组管理',
+          //   role: 'administrator',
+          //   element: lazyLoad(<Email />),
+          // },
         ],
       },
 
