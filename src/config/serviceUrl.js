@@ -53,8 +53,8 @@ export const getConfigInfosec = (env) => {
 }
 // 判断是否是emp接口
 export const isOldEngine = (url) => {
-  const oldUrlList = [/common\/getEventPoints/, /configs\/bypass/, /^(ep|biz)/]
-  // let isCheck = false
+  // const oldUrlList = [/common\/getEventPoints/, /configs\/bypass/, /^(ep|biz)/]
+  const oldUrlList = [/common\/getEventPoints/, /configs\/bypass/]
   let isCheck = oldUrlList.some((item) => {
     return item.test(url)
   })

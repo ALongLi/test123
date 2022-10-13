@@ -109,7 +109,7 @@ const EventpointDetail = lazy(() => import('@/pages/basicconfig/eventpoint/detai
 const EventpointMore = lazy(() => import('@/pages/basicconfig/eventpoint/more'))
 const EditNormalizeRule = lazy(() => import('@/pages/basicconfig/eventpoint/editNormalizeRule'))
 const ActionLog = lazy(() => import('@/pages/basicconfig/actionlog/actionlog'))
-const Biz = lazy(() => import('@/pages/basicconfig/biz/biz'))
+// const Biz = lazy(() => import('@/pages/basicconfig/biz/biz'))
 // const Blood = lazy(() => import('@/pages/feature-manage/blood-line/list'))
 
 // 通用工具
@@ -694,11 +694,11 @@ const routeList = [
             label: '操作日志',
             element: lazyLoad(<ActionLog />),
           },
-          {
-            path: 'biz',
-            label: '业务线',
-            element: lazyLoad(<Biz />),
-          },
+          // {
+          //   path: 'biz',
+          //   label: '业务线',
+          //   element: lazyLoad(<Biz />),
+          // },
         ],
       },
       {

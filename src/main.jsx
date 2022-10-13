@@ -36,11 +36,3 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   </>
 )
 
-// ReactDOM.render(
-//   <Provider store={store}>
-//     <PersistGate loading={null} persistor={persistor}>
-//       <App />
-//     </PersistGate>
-//   </Provider>,
-//   container
-// )

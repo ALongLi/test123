@@ -73,8 +73,11 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
       dataIndex: 'normalizeCRule',
       width: 80,
       render: (normalizeCRule, record) => {
-        let normalizeConfig = normalizeCRule && normalizeCRule.ruleEnabled ? 'primary' : 'default'
-        let postConfig = record.postCRule && record.postCRule.ruleEnabled ? 'primary' : 'default'
+        console.log(normalizeCRule, record)
+        // let normalizeConfig = normalizeCRule && normalizeCRule.ruleEnabled ? 'primary' : 'default'
+        // let postConfig = record.postCRule && record.postCRule.ruleEnabled ? 'primary' : 'default'
+        let normalizeConfig = record?.hasEnableNormalizeCRule ? 'primary' : 'default'
+        let postConfig = record?.hasEnablePostProcessingCRule ? 'primary' : 'default'
         return (
           <>
             <Link to={`/basicconfig/editNormalizeRule?epNo=${record.epNo}&target=CTRIP`}>
@@ -110,8 +113,10 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
       dataIndex: 'normalizeQRule',
       width: 80,
       render: (normalizeQRule, record) => {
-        let normalizeConfig = normalizeQRule && normalizeQRule.ruleEnabled ? 'primary' : 'default'
-        let postConfig = record.postQRule && record.postQRule.ruleEnabled ? 'primary' : 'default'
+        // let normalizeConfig = normalizeQRule && normalizeQRule.ruleEnabled ? 'primary' : 'default'
+        // let postConfig = record.postQRule && record.postQRule.ruleEnabled ? 'primary' : 'default'
+        let normalizeConfig = record?.hasEnableNormalizeQRule ? 'primary' : 'default'
+        let postConfig = record?.hasEnablePostProcessingQRule ? 'primary' : 'default'
         return (
           <>
             <Link to={`/basicconfig/editNormalizeRule?epNo=${record.epNo}&target=QUNAR`}>
@@ -177,7 +182,8 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
               size="small"
               block
               target="_blank"
-              href={`${url}/editClientRouteRule/${record.epNo}`}>
+              // href={`${url}/editClientRouteRule/${record.epNo}`}
+            >
               异步
             </Button>
           )
@@ -188,7 +194,8 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
               size="small"
               block
               target="_blank"
-              href={`${url}/editClientRouteRule/${record.epNo}`}>
+              // href={`${url}/editClientRouteRule/${record.epNo}`}
+            >
               {clientRouteRule && clientRouteRule.channel === 'REST' ? '正式' : '观察'}
               {clientRouteRule && clientRouteRule.timeout != undefined
                 ? `[${clientRouteRule.timeout}ms]`
@@ -210,7 +217,8 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
             size="small"
             block
             target="_blank"
-            href={`${url}/editClientRouteRule/${record.epNo}`}>
+            // href={`${url}/editClientRouteRule/${record.epNo}`}
+          >
             {isIntercepted ? 'Y' : 'N'}
           </Button>
         )
@@ -228,7 +236,8 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
             size="small"
             block
             target="_blank"
-            href={`${url}/cache/${record.epNo}`}>
+            // href={`${url}/cache/${record.epNo}`}
+          >
             {isCache ? '缓存开启' : '缓存停用'}
           </Button>
         )

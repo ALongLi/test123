@@ -3,20 +3,19 @@ import react from '@vitejs/plugin-react'
 import * as path from 'path'
 import fs from 'fs'
 import monacoEditorPlugin from 'vite-plugin-monaco-editor'
-import styleImport, { AntdResolve } from 'vite-plugin-style-import'
+import styleImport, { AntdResolve } from 'vite-plugin-style-import' // 由于 vite 本身已按需导入了组件库，因此仅样式不是按需导入的，因此只需按需导入样式即可。
 import zipPlugin from './plugin/zip'
 
 // import basicSsl from '@vitejs/plugin-basic-ssl'
 
-import vitePluginImp from 'vite-plugin-imp'
+import vitePluginImp from 'vite-plugin-imp' // 按需引入
 
 // import { dependencies } from './package.json'
 
 const reactVendorPackages = ['react', 'react-dom', 'react-router-dom']
 const reduxVendorPackages = ['@reduxjs/toolkit', 'react-redux']
 
-const target = 'http://nseconfig.backend.fat78.qa.nt.ctripcorp.com/'
-
+// const target = 'http://nseconfig.backend.fat78.qa.nt.ctripcorp.com/'
 // antd es 所有组件依赖项，防止按需加载的时候要继续构建新加载的组件
 const antdDeps = ['antd/es', 'antd/es/locale/zh_CN']
 fs.readdirSync('node_modules/antd/es').forEach((dirname) => {
