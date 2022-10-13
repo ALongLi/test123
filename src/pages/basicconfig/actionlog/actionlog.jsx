@@ -7,7 +7,7 @@
  */
 import React from 'react'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
-import { Button, Input, DatePicker, Space} from 'antd'
+import { Button, Input, DatePicker, Space, Spin } from 'antd'
 // import zh_CN from 'antd/lib/locale-provider/zh_CN'
 // import 'moment/locale/zh-cn'
 import { SearchOutlined } from '@ant-design/icons'
@@ -30,6 +30,7 @@ export default class ActionLog extends MyBasePage {
   state = {
     actionLogColumns: [],
     actionLogList: [],
+    loading: true,
   }
 
   // init
@@ -50,16 +51,22 @@ export default class ActionLog extends MyBasePage {
   }
 
   getActionLogList = async () => {
-    let bizRoleGroup = await this.fetchData({ url: 'ep/getActionLogList', param: this.searchParam })
-    if (
-      bizRoleGroup.code == '0' &&
-      bizRoleGroup.body &&
-      bizRoleGroup.body.actionLogDetailEntityList
-    ) {
-      bizRoleGroup.body.actionLogDetailEntityList.forEach((item, index) => {
+    this.setState({
+      loading: true,
+    })
+    let bizRoleGroup = await this.fetchData({
+      url: 'ep/getActionLogList',
+      param: { ...this.searchParam },
+      pageSize: 1000,
+    })
+    this.setState({
+      loading: false,
+    })
+    if (bizRoleGroup.code === '0' && bizRoleGroup.body?.data) {
+      bizRoleGroup.body?.data?.forEach((item, index) => {
         item.key = `actionLog_${index}`
       })
-      return bizRoleGroup.body.actionLogDetailEntityList
+      return bizRoleGroup.body.data
     }
     return []
   }
@@ -86,7 +93,7 @@ export default class ActionLog extends MyBasePage {
   }
 
   render() {
-    const { actionLogColumns, actionLogList } = this.state
+    const { actionLogColumns, actionLogList, loading } = this.state
     return (
       <div>
         {/* <span className="c697882 fs22 mb20">操作日志</span> */}
@@ -99,9 +106,9 @@ export default class ActionLog extends MyBasePage {
               <label className="w20b tar">操作时间 </label>
               <div className="w80b  pl10 pr10">
                 {/* <LocaleProvider locale={zh_CN}> */}
-                  <Space direction="vertical" size={12}>
-                    <RangePicker onChange={this.onDateChange} allowClear />
-                  </Space>
+                <Space direction="vertical" size={12}>
+                  <RangePicker onChange={this.onDateChange} allowClear />
+                </Space>
                 {/* </LocaleProvider> */}
               </div>
             </div>
@@ -123,10 +130,12 @@ export default class ActionLog extends MyBasePage {
         </div>
 
         <div className="content bgcfff mt30">
-          <ProTableView
-            columns={actionLogColumns}
-            dataSource={actionLogList ? actionLogList : []}
-          />
+          <Spin spinning={loading}>
+            <ProTableView
+              columns={actionLogColumns}
+              dataSource={actionLogList ? actionLogList : []}
+            />
+          </Spin>
         </div>
       </div>
     )
