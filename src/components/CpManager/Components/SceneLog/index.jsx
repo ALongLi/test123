@@ -7,7 +7,6 @@ import { queryHistoryPageList } from '@/services/cp-manager'
 const SceneLog = (props) => {
   const { param, goto } = props
   const columns = [
-
     {
       title: '版本号 ',
       dataIndex: 'sceneContractVersion',
@@ -51,7 +50,7 @@ const SceneLog = (props) => {
             key="link2"
             onClick={() => {
               goto(
-                `cp-manager/cp-info/details?sceneCode=${record?.sceneCode}&sceneContractVersion=${record?.sceneContractVersion}&type=view`
+                `/cp-manager/cp-info/details?sceneCode=${record?.sceneCode}&sceneContractVersion=${record?.sceneContractVersion}&type=view`
               )
             }}>
             查看
@@ -60,7 +59,7 @@ const SceneLog = (props) => {
             key="link"
             onClick={() => {
               goto(
-                `cp-manager/cp-info/details?sceneCode=${record?.sceneCode}&sceneContractVersion=${record?.sceneContractVersion}&type=edit`
+                `/cp-manager/cp-info/details?sceneCode=${record?.sceneCode}&sceneContractVersion=${record?.sceneContractVersion}&type=edit`
               )
             }}>
             编辑
@@ -87,7 +86,7 @@ const SceneLog = (props) => {
         rowKey="id"
         pagination={{
           showQuickJumper: true,
-          defaultPageSize: 10
+          defaultPageSize: 10,
         }}
         search={false}
         dateFormatter="string"

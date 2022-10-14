@@ -10,28 +10,12 @@ import MyBasePage, { MyHocPage } from '@/components/BasePage'
 // import { connect } from 'react-redux'
 import TableList from '@/components/CpManager/CpInfo/Details'
 import { getDetail } from '@/services/cp-manager'
-import { querystring } from '@ctrip/nfes-util'
+// import { querystring } from '@ctrip/nfes-util'
 @MyHocPage
 class Index extends MyBasePage {
-  // async getInitialState(ctx) {
-  //   let details = {}
-  //   const { epNo = '', sceneCode = '', type = '', sceneContractVersion = '' } = ctx.query || {}
-  //   if (sceneCode) {
-  //     let res = await getDetail({
-  //       epNo: epNo,
-  //       sceneCode: sceneCode,
-  //       sceneContractVersion,
-  //     })
-  //     if (res.code === '0') {
-  //       details = res.body
-  //     }
-  //   }
-  //   return {
-  //     details,
-  //     type,
-  //     sceneContractVersion,
-  //   }
-  // }
+  state = {
+    details: {},
+  }
   async componentDidMount() {
     let details = {}
     const {
@@ -57,13 +41,13 @@ class Index extends MyBasePage {
     })
   }
   render() {
-    const { details, type = '' } = this.state
+    const { details } = this.state
+    const { type = '' } = this.props?.query || {}
     return (
       <div className="main-con">
-        {type && (
+        {/* {type && (
           <h3 className="main-title">{type === 'view' ? '场景契约查看' : '场景契约编辑'}</h3>
-        )}
-
+        )} */}
         {/* <NfesContext.Consumer>
           {({ goto }) => <TableList goto={goto} details={details} type={type}></TableList>}
         </NfesContext.Consumer> */}
