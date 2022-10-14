@@ -5,14 +5,14 @@
  * @LastEditors: zhenwangYang
  * @Description: CP管理
  */
-import React from 'react'
-import MyBasePage, { MyHocPage } from '@/components/BasePage'
+import React, { Component } from 'react'
+import { MyHocPage } from '@/components/BasePage'
 // import { connect } from 'react-redux'
 import TableList from '@/components/CpManager/CpInfo/Details'
 import { getDetail } from '@/services/cp-manager'
 // import { querystring } from '@ctrip/nfes-util'
 @MyHocPage
-class Index extends MyBasePage {
+class Index extends Component {
   state = {
     details: {},
   }

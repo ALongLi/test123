@@ -18,6 +18,7 @@ import {
   notification,
   Space,
   Button,
+  Spin,
 } from 'antd'
 // import { useParams } from 'react-router-dom'
 import { useSelector } from 'react-redux'
@@ -64,6 +65,7 @@ const Index = () => {
   const goto = useNavigate()
   const query = Object.fromEntries(useSearchParams()[0].entries())
   const [form] = Form.useForm()
+  const [loading, setLoading] = useState(true)
   const eventPointSelect = useSelector(({ common }) => common?.eventPoint?.list)
   const [details, setDetails] = useState({})
   const onFinish = async () => {
@@ -89,112 +91,119 @@ const Index = () => {
       let res = await getDetail({
         id: query?.id,
       })
+      setLoading(false)
       if (res.code === '0') {
-        setDetails(res?.body)
+        setDetails({
+          ...res?.body,
+        })
+        // form.resetFields()
         form.setFieldsValue({
           ...res?.body,
         })
       }
     } else {
+      setLoading(false)
       setDetails({
         databaseColumns: databaseColumnsDefault,
       })
+      // form.resetFields()
       form.setFieldsValue({
         databaseColumns: databaseColumnsDefault,
       })
     }
-  }, [])
+  }, [form])
 
   return (
     <div>
       <Card title="数据分发策略">
-        <Form
-          form={form}
-          // onFinish={onFinish}
-          initialValues={{
-            ...details,
-            databaseColumns: databaseColumnsDefault,
-          }}
-          {...layout}>
-          <Row gutter={16}>
-            <Col span={24}>
-              <FormItem
-                label="接入点:"
-                name="epNo"
-                rules={[{ required: true, message: '请选择接入点' }]}>
-                <Select
-                  placeholder="请选择接入点"
-                  showSearch
-                  style={{ width: '100%' }}
-                  allowClear
-                  // mode="multiple"
-                >
-                  {eventPointSelect.map((v) => {
-                    return (
-                      <Option key={v.key} value={v.code}>
-                        {v.desc}
-                      </Option>
-                    )
-                  })}
-                </Select>
-              </FormItem>
-            </Col>
-            {/* <Col span={24}>
+        <Spin spinning={loading}>
+          <Form
+            form={form}
+            // onFinish={onFinish}
+            initialValues={{
+              ...details,
+            }}
+            {...layout}>
+            <Row gutter={16}>
+              <Col span={24}>
+                <FormItem
+                  label="接入点:"
+                  name="epNo"
+                  rules={[{ required: true, message: '请选择接入点' }]}>
+                  <Select
+                    placeholder="请选择接入点"
+                    showSearch
+                    style={{ width: '100%' }}
+                    allowClear
+                    // mode="multiple"
+                    disabled={query?.id}>
+                    {eventPointSelect.map((v) => {
+                      return (
+                        <Option key={v.key} value={v.code}>
+                          {v.desc}
+                        </Option>
+                      )
+                    })}
+                  </Select>
+                </FormItem>
+              </Col>
+              {/* <Col span={24}>
               <FormItem label="分发条件">
                 <SqlMap />
               </FormItem>
             </Col> */}
-            <Col span={24}>
-              <FormItem
-                label="数据库字段映射"
-                tooltip="持久化保存，不允许使用明文字段!"
-                name="databaseColumns"
-                {...layout2}>
-                <DistributeCondition />
-              </FormItem>
-            </Col>
-            <Col span={24}>
-              <FormItem label="策略描述" name="desc">
-                <TextArea placeholder="请输入" rows={4} />
-              </FormItem>
-            </Col>
-            <Col span={24}>
-              <FormItem
-                label="风险事件-Rules表"
-                name="eventDataRulesEnabled"
-                valuePropName="checked">
-                <Switch checkedChildren="开启" unCheckedChildren="关闭" />
-              </FormItem>
-            </Col>
-            <Col span={24}>
-              <FormItem
-                label="风险事件-Scenes表"
-                name="eventDataScenesEnabled"
-                valuePropName="checked">
-                <Switch checkedChildren="开启" unCheckedChildren="关闭" />
-              </FormItem>
-            </Col>
-            <Col span={24}>
-              <FormItem label="是否启用" name="enabled" valuePropName="checked">
-                <Switch checkedChildren="开启" unCheckedChildren="关闭" />
-              </FormItem>
-            </Col>
-          </Row>
-        </Form>
-        <div className="details_footer">
-          <div className="details_footer_left"></div>
-          <Space size={'large'}>
-            <Button type="primary" onClick={onFinish}>
-              保存
-            </Button>
-            <Button
-              onClick={() => {
-                goto('/distributionPolicy/list')
-              }}>
-              返回列表页
-            </Button>
-          </Space>
-        </div>
+              <Col span={24}>
+                <FormItem
+                  label="数据库字段映射"
+                  tooltip="持久化保存，不允许使用明文字段!"
+                  name="databaseColumns"
+                  {...layout2}>
+                  <DistributeCondition />
+                </FormItem>
+              </Col>
+              <Col span={24}>
+                <FormItem label="策略描述" name="desc">
+                  <TextArea placeholder="请输入" rows={4} />
+                </FormItem>
+              </Col>
+              <Col span={24}>
+                <FormItem
+                  label="风险事件-Rules表"
+                  name="eventDataRulesEnabled"
+                  valuePropName="checked">
+                  <Switch checkedChildren="开启" unCheckedChildren="关闭" />
+                </FormItem>
+              </Col>
+              <Col span={24}>
+                <FormItem
+                  label="风险事件-Scenes表"
+                  name="eventDataScenesEnabled"
+                  valuePropName="checked">
+                  <Switch checkedChildren="开启" unCheckedChildren="关闭" />
+                </FormItem>
+              </Col>
+              <Col span={24}>
+                <FormItem label="是否启用" name="enabled" valuePropName="checked">
+                  <Switch checkedChildren="开启" unCheckedChildren="关闭" />
+                </FormItem>
+              </Col>
+            </Row>
+          </Form>
+          <div className="details_footer">
+            <div className="details_footer_left"></div>
+            <Space size={'large'}>
+              <Button type="primary" onClick={onFinish}>
+                保存
+              </Button>
+              <Button
+                onClick={() => {
+                  goto('/distributionPolicy/list')
+                }}>
+                返回列表页
+              </Button>
+            </Space>
+          </div>
+        </Spin>
       </Card>
     </div>
   )

@@ -1,16 +1,17 @@
-import React, { useRef, useState } from 'react'
+import React, { useRef, useState, useEffect } from 'react'
 import { Form, Select } from 'antd'
 // import { PlusOutlined } from '@ant-design/icons'
 import { EditableProTable } from '@ant-design/pro-table'
 import { fuzzyProperties } from '@/services/distributionPolicy'
 // import { useSafeState } from 'ahooks'
 const { Option } = Select
+const getEditableKeys = (value) => value?.map((item) => item?.columnName)
 function Index(props) {
   const { value, onChange } = props
   const actionRef = useRef()
   const formRef = useRef()
   const [proTableForm] = Form.useForm()
-  const [editableKeys, setEditableRowKeys] = useState(() => value?.map((item) => item?.columnName))
+  const [editableKeys, setEditableRowKeys] = useState(getEditableKeys(value))
   // 模糊查询属性字典--start
   const [optionsList, setOptionsList] = useState([])
   const handleSearch = async (val) => {
@@ -26,6 +27,9 @@ function Index(props) {
       }
     }
   }
+  useEffect(() => {
+    setEditableRowKeys(getEditableKeys(value))
+  }, [value])
 
   const columns = [
     {
