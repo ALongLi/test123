@@ -981,7 +981,12 @@ export default function Index(props) {
     console.log({ Here: event })
 
     if (drawerSyncVisible == true || drawerAsyncVisible == true) {
-      if (!event?.target?.className.match('LogButton')) {
+      try {
+        if (!event?.target?.className.match('LogButton')) {
+          setDrawerSyncVisible(false)
+          setDrawerAsyncVisible(false)
+        }
+      } catch (error) {
         setDrawerSyncVisible(false)
         setDrawerAsyncVisible(false)
       }
