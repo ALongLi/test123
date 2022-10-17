@@ -4,7 +4,7 @@ import GraphView from '@/components/Graph2'
 import { useSelector } from 'react-redux'
 import { resultCode } from '@/views/config/dataType'
 export default function Index(props) {
-  const { dataSource, sync, roles, tabKey } = props
+  const { dataSource, sync, tabKey } = props
   const authDomains = useSelector(({ common }) => common?.userInfo?.authDomains)
 
   const authDomainMap = authDomains.reduce((pre, next) => {

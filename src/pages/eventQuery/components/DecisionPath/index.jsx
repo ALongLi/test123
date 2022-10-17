@@ -399,7 +399,6 @@ export default function Index(props) {
         }
       }
     })()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [node?.key])
 
   useEffect(() => {
@@ -441,7 +440,6 @@ export default function Index(props) {
     const curNode = findTreeNode(curTreeData, 'SELECT', 'typeCode')
     setNode(curNode)
     setRiskObj(curNode?.riskResult)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [details])
 
   return (

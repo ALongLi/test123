@@ -1,14 +1,14 @@
-import React, { useState, useRef, useCallback, useEffect } from 'react'
 import ProTable from '@ant-design/pro-table'
+import React, { useEffect, useRef, useState } from 'react'
 
-import { useSelector } from 'react-redux'
 import { getEnumMap } from '@/utils/common'
 import { useLocalStorageState } from 'ahooks'
 import moment from 'moment'
+import { useSelector } from 'react-redux'
 
-import DecisionScore from './components/DecisionScore'
 import AuthWrapper from '@/components/AuthWrapper'
 import { getCPQuery, getPageList } from '@/services/eventQuery'
+import DecisionScore from './components/DecisionScore'
 // import { resultCode } from '@/views/config/dataType'
 import useUrlState from '@/hooks/useUrlState'
 import { resultCode } from '@/views/config/dataType'
@@ -188,7 +188,7 @@ export default function Index() {
       ],
     },
   ]
-  const queryColumns = cpQuery?.map(({ key, value, label }) => ({
+  const queryColumns = cpQuery?.map(({ key, value }) => ({
     title: value,
     dataIndex: key,
     initialValue: urlState?.[key],
@@ -221,9 +221,9 @@ export default function Index() {
     window.open(`event-query/detailsView?eventId=${record.eventId}`)
   }
 
-  const reload = useCallback(() => {
-    actionRef.current.reload()
-  }, [])
+  // const reload = useCallback(() => {
+  //   actionRef.current.reload()
+  // }, [])
 
   return (
     <>
@@ -235,7 +235,7 @@ export default function Index() {
         form={{
           ignoreRules: false,
         }}
-        request={async (params, sorter) => {
+        request={async (params) => {
           if (params.eventPoint) {
             const relParams = {
               ...params,

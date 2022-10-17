@@ -1,29 +1,26 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react'
-import ProTable from '@ant-design/pro-table'
-import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
-import { Button, message, Modal, Space } from 'antd'
-import useUrlState from '@/hooks/useUrlState'
-import { batchAddRelease } from '@/services/feature-manage'
-import { getFuncList, deleteFeatureFunction, enableFeatureFunction } from '@/services/func'
-import CommonStatus from '@/components/CommonStatus'
-import CommonShoping from '@/components/CommonShoping'
 import Apply from '@/components/Apply'
+import CommonShoping from '@/components/CommonShoping'
+import CommonStatus from '@/components/CommonStatus'
 import LinkButton from '@/components/LinkButton'
+import { batchAddRelease } from '@/services/feature-manage'
+import { deleteFeatureFunction, enableFeatureFunction, getFuncList } from '@/services/func'
+import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
+import ProTable from '@ant-design/pro-table'
+import { Button, message, Modal } from 'antd'
+import React, { useCallback, useRef, useState } from 'react'
 
-import { getCookie } from '@ctrip/nfes-util'
+import { isCanOption } from '@/components/AuthWrapper'
+import { withNavigation } from '@/components/BasePage'
 import { getAuthDomainKey } from '@/utils'
 import { runtimeStatus } from '@/utils/enum'
-import { isCanOption } from '@/components/AuthWrapper'
+import { getCookie } from '@ctrip/nfes-util'
 import { useSelector } from 'react-redux'
-import { useNavigate } from 'react-router-dom'
-import { withNavigation } from '@/components/BasePage'
 
 function Index(props) {
   const { goto } = props
   const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
   const actionRef = useRef()
   const formRef = useRef()
-  const [urlState, setUrlState] = useUrlState({})
 
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const authDomainKey = getAuthDomainKey() //取风险域的key名
@@ -37,12 +34,10 @@ function Index(props) {
     {
       title: '函数名称',
       dataIndex: 'funcName',
-      initialValue: urlState?.funcName,
     },
     {
       title: '函数描述',
       dataIndex: 'funcDesc',
-      initialValue: urlState?.funcDesc,
     },
     {
       title: '运行状态',
@@ -75,7 +70,6 @@ function Index(props) {
     {
       title: '更新人',
       dataIndex: 'updateUserName',
-      initialValue: urlState?.updateUserName,
     },
     {
       title: '更新时间',
@@ -139,21 +133,6 @@ function Index(props) {
       },
     },
   ]
-  /**
-   * 复制
-   * @param {object} record
-   */
-  const onCopy = async (record) => {
-    goto(`/feature-manage/func/details?type=copy&ruleNo=${record.funcName}`)
-  }
-
-  /**
-   * 查看
-   * @param {object} record
-   */
-  const onView = (record) => {
-    goto(`/feature-manage/func/detailsView?ruleNo=${record.funcName}`)
-  }
 
   /**
    * 批量添加到待发布清单
@@ -268,7 +247,7 @@ function Index(props) {
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
           }
           delete relParams.current
-          const { body, code, message: msg } = await getFuncList(relParams)
+          const { body } = await getFuncList(relParams)
           // setUrlState(params)
 
           return {
