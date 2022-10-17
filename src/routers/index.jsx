@@ -29,6 +29,7 @@ const Email = lazy(() => import('@/pages/email'))
 const Perm = lazy(() => import('@/pages/perm'))
 const PermEdit = lazy(() => import('@/pages/perm/detail'))
 const EventQuery = lazy(() => import('@/pages/eventQuery'))
+const EventQueryDetail = lazy(() => import('@/pages/eventQuery/details'))
 const DistributionPolicyList = lazy(() => import('@/pages/distributionPolicy/list'))
 const DistributionPolicyDetails = lazy(() => import('@/pages/distributionPolicy/details'))
 //发布单
@@ -203,6 +204,13 @@ const routeList = [
         role: 'risk_event:view',
         icon: <MacCommandOutlined />,
         element: lazyLoad(<EventQuery />),
+      },
+      {
+        path: 'event-query/detailsView',
+        label: '事件查询详情',
+        role: 'risk_event:view',
+        hidden: true,
+        element: lazyLoad(<EventQueryDetail />),
       },
       {
         icon: <MenuOutlined />,

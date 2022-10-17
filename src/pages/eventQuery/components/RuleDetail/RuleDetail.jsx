@@ -2,7 +2,7 @@ import ProDescriptions from '@ant-design/pro-descriptions'
 import { Card } from 'antd'
 import DecisionPath from '../DecisionPath'
 
-import { resultCode } from '@/components/flow/config'
+import { resultCode } from '@/views/config/dataType'
 import FastRule from '../FastRule'
 import './index.scss'
 const syncColumns = [
@@ -36,8 +36,7 @@ const asyncColumns = [
  * @returns
  */
 export default function Ruledetail(props) {
-  const { dataSource, sync } = props
-
+  const { dataSource, sync, tabKey } = props
 
   const riskFact = dataSource?.riskFact || {}
   const decisionFlowResults = riskFact?.decisionFlowResults || {}
@@ -46,8 +45,6 @@ export default function Ruledetail(props) {
   if (sync) {
     columns = asyncColumns
   }
-
-
 
   return (
     <>
@@ -108,20 +105,13 @@ export default function Ruledetail(props) {
         </>
       )}
 
-   
-      <FastRule {...props} />
+      <FastRule key={tabKey} tabKey={tabKey} {...props} />
       <Card
         title="深度识别"
         bordered={false}
         style={{
           marginTop: '20px',
         }}>
-        
-
-        {/* { eventQueryRiskDetailMap && Object.keys(eventQueryRiskDetailMap).length > 0 && ( 
-          <EventPath goto={props.goto}  oldLink={props.oldLink} eventQueryRiskDetailMap = {eventQueryRiskDetailMap}/>
-        )} */}
-
         {decisionFlowResults && Object.keys(decisionFlowResults).length > 0 && (
           <DecisionPath
             goto={props.goto}

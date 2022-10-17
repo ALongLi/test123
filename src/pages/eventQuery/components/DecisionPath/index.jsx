@@ -539,7 +539,11 @@ export default function Index(props) {
                 </div>
               )}
               {node?.typeCode == 'RL' && (
-                <Table dataSource={deepRules} columns={columns} pagination={false}></Table>
+                <Table
+                  rowKey="ruleNo"
+                  dataSource={deepRules}
+                  columns={columns}
+                  pagination={false}></Table>
               )}
               {node?.typeCode == 'DR' && DRObj && (
                 <>
@@ -604,7 +608,7 @@ export default function Index(props) {
         </Col>
         <Modal
           title="路由节点"
-          visible={graphNodeObj.visible}
+          open={graphNodeObj.visible}
           onOk={() => {
             // setIsModalVisible(false)
             setGraphNodeObj({ visible: false })
@@ -625,7 +629,7 @@ export default function Index(props) {
         </Modal>
         <Modal
           title="决策节点"
-          visible={graphNodeObj.decisionVisible}
+          open={graphNodeObj.decisionVisible}
           onOk={() => {
             // setIsModalVisible(false)
             setGraphNodeObj({ decisionVisible: false })
@@ -664,7 +668,7 @@ export default function Index(props) {
 
         <Modal
           title="决策节点"
-          visible={graphNodeObj.recognitionVisible}
+          open={graphNodeObj.recognitionVisible}
           onOk={() => {
             // setIsModalVisible(false)
             setGraphNodeObj({ recognitionVisible: false })

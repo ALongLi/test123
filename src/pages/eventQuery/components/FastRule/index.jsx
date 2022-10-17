@@ -2,10 +2,10 @@ import React, { useState } from 'react'
 import { Card, Radio, Row, Col, Table, Modal } from 'antd'
 import GraphView from '@/components/Graph2'
 import { useSelector } from 'react-redux'
-import { resultCode } from '@/components/flow/config'
+import { resultCode } from '@/views/config/dataType'
 export default function Index(props) {
-  const { dataSource, sync, roles } = props
-  const authDomains = useSelector((state) => state?.userInfo?.authDomains)
+  const { dataSource, sync, roles, tabKey } = props
+  const authDomains = useSelector(({ common }) => common?.userInfo?.authDomains)
 
   const authDomainMap = authDomains.reduce((pre, next) => {
     let authItem = next.split('-')
@@ -74,6 +74,7 @@ export default function Index(props) {
           <Table
             dataSource={fastRule[domainVal]}
             pagination={false}
+            rowKey={(record) => record?.rule?.ruleNo}
             columns={[
               {
                 title: '规则编号',
@@ -142,13 +143,14 @@ export default function Index(props) {
 
         <Modal
           title="快照"
-          visible={isModalVisible}
+          open={isModalVisible}
           onOk={handleCancel}
           width={1000}
           footer={null}
           onCancel={handleCancel}>
           <GraphView
-            id="graph-strategy-event"
+            // id="graph-strategy-event"
+            id={'graph-strategy-event' + tabKey}
             graphData={snapshotData?.conditionExpression}
             highlightID={snapshotData?.highlightID}
             mode="view"

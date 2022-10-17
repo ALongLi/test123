@@ -9,9 +9,9 @@ import moment from 'moment'
 import DecisionScore from './components/DecisionScore'
 import AuthWrapper from '@/components/AuthWrapper'
 import { getCPQuery, getPageList } from '@/services/eventQuery'
-// import { resultCode } from '@/components/flow/config'
+// import { resultCode } from '@/views/config/dataType'
 import useUrlState from '@/hooks/useUrlState'
-
+import { resultCode } from '@/views/config/dataType'
 // import useUrlState from '@ahooksjs/use-url-state'
 
 export default function Index() {
@@ -79,25 +79,7 @@ export default function Index() {
 
       valueType: 'select',
       fieldProps: {
-        options: [
-          {
-            label: '通过',
-            value: 'pass',
-          },
-          {
-            label: '拒绝',
-
-            value: 'refuse',
-          },
-          {
-            label: '事中审核',
-            value: 'review',
-          },
-          {
-            label: '核身',
-            value: 'authentic',
-          },
-        ],
+        options: resultCode,
       },
       // valueEnum: resultCode
     },
