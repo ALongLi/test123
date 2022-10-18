@@ -1,21 +1,18 @@
 export {
-  isServer,
-  delParam,
   uniqueArr,
   formatArrToObj,
   randomNum,
-  replaceParamVal,
   getSSOKey,
   getAuthDomainKey,
   getThousandNum,
-  disabledDate,
+  // disabledDate,
   getEnumMap,
   getEnumList,
   riskPublishTypeKey,
-  codeToVal,
-  ridUrlParam,
+  // codeToVal,
+  // ridUrlParam,
   filterMenuRoutes,
-  checkQualifiedCp
+  checkQualifiedCp,
 } from './common'
 export { getEnv } from './env'
-export { getStroage, setStroage } from './localstroage'
+// export { getStroage, setStroage } from './localstroage'

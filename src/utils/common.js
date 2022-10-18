@@ -3,7 +3,6 @@ import cloneDeep from 'lodash/cloneDeep'
 import moment from 'moment'
 import { getEnv } from './env'
 
-export const isServer = typeof window === 'undefined'
 //获取fat环境 fat78,fat254等
 export function getFatEnv() {
   let fatEnv = ''
@@ -15,38 +14,14 @@ export function getFatEnv() {
   }
   return fatEnv
 }
-//删除url中参数
-export function delParam(paramKey) {
-  var url = window.location.href //页面url
-  var urlParam = window.location.search.substr(1) //页面参数
-  var beforeUrl = url.substr(0, url.indexOf('?')) //页面主地址（参数之前地址）
-  var nextUrl = ''
 
-  var arr = new Array([])
-  if (urlParam != '') {
-    var urlParamArr = urlParam.split('&') //将参数按照&符分成数组
-    for (var i = 0; i < urlParamArr.length; i++) {
-      var paramArr = urlParamArr[i].split('=') //将参数键，值拆开
-      //如果键雨要删除的不一致，则加入到参数中
-      if (paramArr[0] != paramKey) {
-        arr.push(urlParamArr[i])
-      }
-    }
-  }
-  if (arr.length > 0) {
-    nextUrl = '?' + arr.join('&')
-  }
-  url = beforeUrl + nextUrl
-  return url
-}
-
-//替换指定传入参数的值,paramName为参数,replaceWith为新值
-export function replaceParamVal(paramName, replaceWith) {
-  var oUrl = window.location.href.toString()
-  var re = eval('/(' + paramName + '=)([^&]*)/gi')
-  var nUrl = oUrl.replace(re, paramName + '=' + replaceWith)
-  return nUrl
-}
+// //替换指定传入参数的值,paramName为参数,replaceWith为新值
+// export function replaceParamVal(paramName, replaceWith) {
+//   var oUrl = window.location.href.toString()
+//   var re = eval('/(' + paramName + '=)([^&]*)/gi')
+//   var nUrl = oUrl.replace(re, paramName + '=' + replaceWith)
+//   return nUrl
+// }
 
 //数组去重
 export function uniqueArr(arr) {
@@ -128,15 +103,15 @@ export function getThousandNum(num) {
   return str.slice(1)
 }
 
-export function isNum(str) {
-  if (!str) {
-    return false
-  }
+// export function isNum(str) {
+//   if (!str) {
+//     return false
+//   }
 
-  let regPos = /^\d+(\.\d+)?$/ //非负浮点数
-  let regNeg = /^(-(([0-9]+\.[0-9]*[1-9][0-9]*)|([0-9]*[1-9][0-9]*\.[0-9]+)|([0-9]*[1-9][0-9]*)))$/ //负浮点数
-  return regPos.test(str) || regNeg.test(str)
-}
+//   let regPos = /^\d+(\.\d+)?$/ //非负浮点数
+//   let regNeg = /^(-(([0-9]+\.[0-9]*[1-9][0-9]*)|([0-9]*[1-9][0-9]*\.[0-9]+)|([0-9]*[1-9][0-9]*)))$/ //负浮点数
+//   return regPos.test(str) || regNeg.test(str)
+// }
 
 // 校验括号是否匹配
 export function bracketsIsMatch(str) {
@@ -159,53 +134,53 @@ export function bracketsIsMatch(str) {
   return n === 0
 }
 
-/**
- * 删除URL中指定search参数,会将参数值一起删除
- * @param {string} url 地址字符串
- * @param {array} aParam 要删除的参数key数组，如['name','age']
- * @return {string} 返回新URL字符串
- * //删除url中ticket参数
- */
-export function ridUrlParam(url, aParam) {
-  aParam.forEach((item) => {
-    const fromindex = url.indexOf(`${item}=`) //必须加=号，避免参数值中包含item字符串
-    if (fromindex !== -1) {
-      // 通过url特殊符号，计算出=号后面的的字符数，用于生成replace正则
-      const startIndex = url.indexOf('=', fromindex)
-      const endIndex = url.indexOf('&', fromindex)
-      const hashIndex = url.indexOf('#', fromindex)
+// /**
+//  * 删除URL中指定search参数,会将参数值一起删除
+//  * @param {string} url 地址字符串
+//  * @param {array} aParam 要删除的参数key数组，如['name','age']
+//  * @return {string} 返回新URL字符串
+//  * //删除url中ticket参数
+//  */
+// export function ridUrlParam(url, aParam) {
+//   aParam.forEach((item) => {
+//     const fromindex = url.indexOf(`${item}=`) //必须加=号，避免参数值中包含item字符串
+//     if (fromindex !== -1) {
+//       // 通过url特殊符号，计算出=号后面的的字符数，用于生成replace正则
+//       const startIndex = url.indexOf('=', fromindex)
+//       const endIndex = url.indexOf('&', fromindex)
+//       const hashIndex = url.indexOf('#', fromindex)
 
-      let reg
-      if (endIndex !== -1) {
-        // 后面还有search参数的情况
-        const num = endIndex - startIndex
-        reg = new RegExp(`${item}=.{${num}}`)
-        url = url.replace(reg, '')
-      } else if (hashIndex !== -1) {
-        // 有hash参数的情况
-        const num = hashIndex - startIndex - 1
-        reg = new RegExp(`&?${item}=.{${num}}`)
-        url = url.replace(reg, '')
-      } else {
-        // search参数在最后或只有一个参数的情况
-        reg = new RegExp(`&?${item}=.+`)
-        url = url.replace(reg, '')
-      }
-    }
-  })
-  const noSearchParam = url.indexOf('=')
-  if (noSearchParam === -1) {
-    url = url.replace(/\?/, '') // 如果已经没有参数，删除？号
-  }
-  return url
-}
+//       let reg
+//       if (endIndex !== -1) {
+//         // 后面还有search参数的情况
+//         const num = endIndex - startIndex
+//         reg = new RegExp(`${item}=.{${num}}`)
+//         url = url.replace(reg, '')
+//       } else if (hashIndex !== -1) {
+//         // 有hash参数的情况
+//         const num = hashIndex - startIndex - 1
+//         reg = new RegExp(`&?${item}=.{${num}}`)
+//         url = url.replace(reg, '')
+//       } else {
+//         // search参数在最后或只有一个参数的情况
+//         reg = new RegExp(`&?${item}=.+`)
+//         url = url.replace(reg, '')
+//       }
+//     }
+//   })
+//   const noSearchParam = url.indexOf('=')
+//   if (noSearchParam === -1) {
+//     url = url.replace(/\?/, '') // 如果已经没有参数，删除？号
+//   }
+//   return url
+// }
 
-// 日期选择禁止今天以及未来
-export function disabledDate(current) {
-  const yesterday = moment().subtract(1, 'days')
-  return current > yesterday
-  // return current && current > moment().endOf('day')
-}
+// // 日期选择禁止今天以及未来
+// export function disabledDate(current) {
+//   const yesterday = moment().subtract(1, 'days')
+//   return current > yesterday
+//   // return current && current > moment().endOf('day')
+// }
 /**
  * enumMap 后端返回枚举值
  */
@@ -234,59 +209,59 @@ export const getEnumList = (enumMap = []) => {
   return newEnumList
 }
 
-export const containsValue = (obj = {}, value = '', keys) => {
-  if (!keys) {
-    keys = Object.values(obj)
-  }
-  for (let i = 0; i < keys.length; i++) {
-    let key = keys[i]
-    if (obj[key].toLowerCase().indexOf(value.toLowerCase()) > -1) {
-      return true
-    }
-  }
-}
-export function msgTip(status = 0, msg) {
-  if (status != 0) {
-    message.error(msg)
-  } else {
-    message.success(msg)
-  }
-}
+// export const containsValue = (obj = {}, value = '', keys) => {
+//   if (!keys) {
+//     keys = Object.values(obj)
+//   }
+//   for (let i = 0; i < keys.length; i++) {
+//     let key = keys[i]
+//     if (obj[key].toLowerCase().indexOf(value.toLowerCase()) > -1) {
+//       return true
+//     }
+//   }
+// }
+// export function msgTip(status = 0, msg) {
+//   if (status != 0) {
+//     message.error(msg)
+//   } else {
+//     message.success(msg)
+//   }
+// }
 
-export function validatorFn(rule, val, callback) {
-  let reg = /^[a-z_]+$/
-  if (reg.test(val)) {
-    callback()
-  }
-  callback('只能输入小写字母和下划线')
-}
+// export function validatorFn(rule, val, callback) {
+//   let reg = /^[a-z_]+$/
+//   if (reg.test(val)) {
+//     callback()
+//   }
+//   callback('只能输入小写字母和下划线')
+// }
 
-export function object2Array(planeObject) {
-  let arrayList = []
-  for (const key in planeObject) {
-    if (Object.hasOwnProperty.call(planeObject, key)) {
-      const element = planeObject[key]
-      arrayList.push({
-        value: key,
-        label: key + '--' + element,
-      })
-    }
-  }
+// export function object2Array(planeObject) {
+//   let arrayList = []
+//   for (const key in planeObject) {
+//     if (Object.hasOwnProperty.call(planeObject, key)) {
+//       const element = planeObject[key]
+//       arrayList.push({
+//         value: key,
+//         label: key + '--' + element,
+//       })
+//     }
+//   }
 
-  return arrayList
-}
+//   return arrayList
+// }
 
-export function rewriteUrl(url, key) {
-  let urlObject = new URL(url)
-  let keys = []
-  if (typeof key == 'string') {
-    keys = [key]
-  } else {
-    keys = key
-  }
-  keys.forEach((item) => urlObject.searchParams.delete(item))
-  return urlObject.href
-}
+// export function rewriteUrl(url, key) {
+//   let urlObject = new URL(url)
+//   let keys = []
+//   if (typeof key == 'string') {
+//     keys = [key]
+//   } else {
+//     keys = key
+//   }
+//   keys.forEach((item) => urlObject.searchParams.delete(item))
+//   return urlObject.href
+// }
 
 // 校验字符串是否由小写字母、数字、下划线组成
 export function isQualified(str) {
@@ -332,60 +307,60 @@ export const checkQualifiedCp = async (
     return Promise.reject(new Error(msg))
   }
 }
-export const getTitle = (action) => {
-  let title = '新增'
-  if (action === 'view') {
-    title = '查看'
-  } else if (action === 'update') {
-    title = '修改'
-  }
-  return title
-}
+// export const getTitle = (action) => {
+//   let title = '新增'
+//   if (action === 'view') {
+//     title = '查看'
+//   } else if (action === 'update') {
+//     title = '修改'
+//   }
+//   return title
+// }
 
 // export const getTargetUrl = () => {
 //   return getConfigInfosec(getEnv())
 // }
 
-export const platformEnum = {
-  CTRIP: { text: '携程' },
-  QUNAR: { text: '去哪儿' },
-}
+// export const platformEnum = {
+//   CTRIP: { text: '携程' },
+//   QUNAR: { text: '去哪儿' },
+// }
 
-export const dataTypeEnum = {
-  STRING: { text: '字符串' },
-  DOUBLE: { text: '浮点数' },
-  LONG: { text: '整数' },
-  BOOLEAN: { text: '布尔' },
-  FIX: { text: '固定值' },
-}
-/**
- * 字典值映射获取
- * @param {array} list 源数据
- * @param {any} val 值
- * @param {code} key 值对应的对象键名 比如 'value'
- * @param {code} newKey 转换对象键名 'title'
- */
-export const codeToVal = (list = [], val, key, newKey) => {
-  let newVal = ''
-  const loopFun = (list, val, key, newKey) => {
-    for (let item of list) {
-      if (item[key] === val) {
-        newVal = item[newKey]
-        return []
-      }
-      if (item?.children?.length > 0) {
-        let value = loopFun(item?.children, val, key, newKey)
-        if (value) {
-          // return value.concat(item[newKey])
-          value?.unshift(item[newKey])
-          return value
-        }
-      }
-    }
-  }
-  let newValFather = loopFun(list, val, key, newKey)
-  return [newVal, newValFather]
-}
+// export const dataTypeEnum = {
+//   STRING: { text: '字符串' },
+//   DOUBLE: { text: '浮点数' },
+//   LONG: { text: '整数' },
+//   BOOLEAN: { text: '布尔' },
+//   FIX: { text: '固定值' },
+// }
+// /**
+//  * 字典值映射获取
+//  * @param {array} list 源数据
+//  * @param {any} val 值
+//  * @param {code} key 值对应的对象键名 比如 'value'
+//  * @param {code} newKey 转换对象键名 'title'
+//  */
+// export const codeToVal = (list = [], val, key, newKey) => {
+//   let newVal = ''
+//   const loopFun = (list, val, key, newKey) => {
+//     for (let item of list) {
+//       if (item[key] === val) {
+//         newVal = item[newKey]
+//         return []
+//       }
+//       if (item?.children?.length > 0) {
+//         let value = loopFun(item?.children, val, key, newKey)
+//         if (value) {
+//           // return value.concat(item[newKey])
+//           value?.unshift(item[newKey])
+//           return value
+//         }
+//       }
+//     }
+//   }
+//   let newValFather = loopFun(list, val, key, newKey)
+//   return [newVal, newValFather]
+// }
 
 export const ruleTypeEnum = {
   attribute: { text: '属性', link: '/cp-manager/attribute' },
