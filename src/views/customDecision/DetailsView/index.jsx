@@ -22,7 +22,7 @@ const DetailsView = (props) => {
 
   // const [sceneList, setSceneList] = useState([])
   // const [scenesCustoms, setScenesCustoms] = useState(() => details.scenesCustoms || [])
-  const eventPointSelect = useSelector((state) => state?.enumList?.eventPointSelect)
+  const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
 
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
   const actionRef = useRef()

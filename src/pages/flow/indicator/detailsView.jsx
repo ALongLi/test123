@@ -21,11 +21,11 @@ class Index extends BasePage {
   }
   async getInitialState(ctx) {
     const title = '决策指标详情|风控决策引擎'
-    const { ruleNo = '', ruleVersion = '',nodeCode='',ruleIndex=0 } = ctx.query || {}
+    const { ruleNo = '', ruleVersion = '', nodeCode = '', ruleIndex = 0 } = ctx.query || {}
     let details = {}
     if (ruleNo) {
       let res = await identiDetail({
-        treeNo:ruleNo,
+        treeNo: ruleNo,
         ruleVersion,
       })
       if (res.code === '0') {
@@ -36,7 +36,7 @@ class Index extends BasePage {
       title,
       details,
       nodeCode,
-      ruleIndex:parseInt(ruleIndex),
+      ruleIndex: parseInt(ruleIndex),
     }
   }
   async componentDidMount() {
@@ -50,12 +50,19 @@ class Index extends BasePage {
     const {
       userInfo: { roles },
     } = this.props
-    const { details,nodeCode,ruleIndex } = this.state
+    const { details, nodeCode, ruleIndex } = this.state
     return (
       <div className="main-con">
         <h3 className="main-title">决策指标详情</h3>
         <NfesContext.Consumer>
-          {({ goto }) => <DetailsView goto={goto} roles={roles} nodeCode={nodeCode} ruleIndex={ruleIndex} details={details}></DetailsView>}
+          {({ goto }) => (
+            <DetailsView
+              goto={goto}
+              roles={roles}
+              nodeCode={nodeCode}
+              ruleIndex={ruleIndex}
+              details={details}></DetailsView>
+          )}
         </NfesContext.Consumer>
       </div>
     )
@@ -64,7 +71,7 @@ class Index extends BasePage {
 
 // export default Index
 function mapStateToProps(state) {
-  const { decisionCodeList } = state
+  const { decisionCodeList } = state.common
   return { decisionCodeList }
 }
 export default connect(mapStateToProps)(Index)

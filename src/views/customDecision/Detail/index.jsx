@@ -42,8 +42,8 @@ const customLayout = {
 
 export default function Detail(props) {
   const { goto, type } = props
-  const eventPointSelect = useSelector((state) => state?.enumList?.eventPointSelect)
-  const currentDomain = useSelector((state) => state?.userInfo?.currentDomain)
+  const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
+  const currentDomain = useSelector(({ common }) => common?.userInfo?.currentDomain)
 
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
 

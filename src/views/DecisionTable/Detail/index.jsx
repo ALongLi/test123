@@ -34,7 +34,7 @@ export default function Detail(props) {
   let { publishStatus = '' } = details
   if (type == 'copy') publishStatus = false
   const [form] = Form.useForm()
-  const dataTypeOpt = useSelector((state) => state?.featureList?.featureEnum)
+  const dataTypeOpt = useSelector(({ common }) => common?.featureList?.featureEnum)
 
   const formRef = useRef()
   const [editableForm] = Form.useForm()

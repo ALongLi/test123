@@ -269,7 +269,7 @@ function mapStateToProps(state) {
   const {
     ruleCategoryList: { treeData },
     userInfo,
-  } = state
+  } = state.common
   return { treeData, userInfo }
 }
 export default connect(mapStateToProps)(TableList)

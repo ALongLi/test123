@@ -63,7 +63,7 @@ class Index extends BasePage {
   }
 }
 function mapStateToProps(state) {
-  const { decisionCodeList } = state
+  const { decisionCodeList } = state.common
   return { decisionCodeList }
 }
 export default connect(mapStateToProps)(Index)

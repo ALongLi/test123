@@ -88,7 +88,7 @@ export default function Detail(props) {
   const [editKeys, setEditKeys] = useState([])
   const [outputIsDisable, setOutputIsDisable] = useState(false)
 
-  const dataTypeOpt = useSelector((state) => state?.featureList?.featureEnum)
+  const dataTypeOpt = useSelector(({ common }) => common?.featureList?.featureEnum)
 
   const formRef = useRef()
   const actionRef = useRef()
@@ -96,14 +96,15 @@ export default function Detail(props) {
     form.setFieldsValue({ ...details })
     ;(async () => {
       // const datatype = await viewDataType()
-      if (details.supportOutputMapping == false) {
-        setOutputIsDisable(true)
-      }
       const scopetype = await viewDvScopeType()
       const dvtype = await viewDvType()
       // setDataTypeEnum(datatype)
       setScopeTypeEnum(scopetype)
       allDvType = dvtype
+      if (details.supportOutputMapping == false) {
+        setOutputIsDisable(true)
+      }
+
       // setDVTypeEnum(dvtype.list.filter(Boolean))
       if (type != 'add') {
         details.inputParameter.map((item, index) => {

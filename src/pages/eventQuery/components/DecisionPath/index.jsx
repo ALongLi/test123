@@ -114,7 +114,7 @@ export default function Index(props) {
   const { details, properties, decisionFlowIndicators } = props
   propertiesMap = properties
   const [descObj, setDescObj] = useState({})
-  const userInfo = useSelector((state) => state?.userInfo)
+  const userInfo = useSelector(({ common }) => common?.userInfo)
 
   const { authDomains, currentDomain } = userInfo
 

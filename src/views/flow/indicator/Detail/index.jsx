@@ -854,7 +854,7 @@ function mapStateToProps(state) {
   const {
     eventPoint,
     decisionCodeList: { treeData },
-  } = state
+  } = state.common
   return { eventPoint, treeData }
 }
 export default connect(mapStateToProps)(Detail)

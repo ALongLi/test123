@@ -25,7 +25,7 @@ class Index extends BasePage {
       title,
     }
   }
-  
+
   async componentDidMount() {
     const { dispatch, ruleCategoryList } = this.props
     if (ruleCategoryList?.treeData?.length === 0) {
@@ -48,7 +48,7 @@ class Index extends BasePage {
   }
 }
 function mapStateToProps(state) {
-  const { ruleCategoryList } = state
+  const { ruleCategoryList } = state.common
   return { ruleCategoryList }
 }
 export default connect(mapStateToProps)(Index)

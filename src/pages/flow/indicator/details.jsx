@@ -23,11 +23,17 @@ class Index extends BasePage {
   async getInitialState(ctx) {
     const title = '指标规则编辑|风控决策引擎'
 
-    const { type = '', ruleNo = '', ruleVersion = '',nodeCode='',ruleIndex=0 } = ctx.query || {}
-    let details = { }
+    const {
+      type = '',
+      ruleNo = '',
+      ruleVersion = '',
+      nodeCode = '',
+      ruleIndex = 0,
+    } = ctx.query || {}
+    let details = {}
     if (ruleNo) {
       let res = await identiDetail({
-        treeNo:ruleNo,
+        treeNo: ruleNo,
         ruleVersion,
       })
       if (res.code === '0') {
@@ -39,9 +45,9 @@ class Index extends BasePage {
       title,
       type,
       nodeCode,
-      ruleIndex:parseInt(ruleIndex),
+      ruleIndex: parseInt(ruleIndex),
       details,
-      ruleVersion
+      ruleVersion,
     }
   }
   async componentDidMount() {
@@ -54,19 +60,29 @@ class Index extends BasePage {
     const {
       userInfo: { roles },
     } = this.props
-    const { type, nodeCode,ruleIndex, details,ruleVersion } = this.state
+    const { type, nodeCode, ruleIndex, details, ruleVersion } = this.state
     return (
       <div className="main-con">
         <h3 className="main-title">{`指标规则编辑`}</h3>
         <NfesContext.Consumer>
-          {({ goto }) => <FlowView goto={goto} type={type} roles={roles} ruleVersion={ruleVersion} nodeCode={nodeCode} ruleIndex={ruleIndex} details={details} />}
+          {({ goto }) => (
+            <FlowView
+              goto={goto}
+              type={type}
+              roles={roles}
+              ruleVersion={ruleVersion}
+              nodeCode={nodeCode}
+              ruleIndex={ruleIndex}
+              details={details}
+            />
+          )}
         </NfesContext.Consumer>
       </div>
     )
   }
 }
 function mapStateToProps(state) {
-  const { decisionCodeList } = state
+  const { decisionCodeList } = state.common
   return { decisionCodeList }
 }
 export default connect(mapStateToProps)(Index)

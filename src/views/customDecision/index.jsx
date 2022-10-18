@@ -23,8 +23,8 @@ export default function Index(props) {
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const eventPointSelect = useSelector((state) => state?.enumList?.eventPointSelect)
-  const riskDomainSelect = useSelector((state) => state?.enumList?.riskDomainSelect)
+  const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
+  const riskDomainSelect = useSelector(({ common }) => common?.enumList?.riskDomainSelect)
 
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
   const riskDomainSelectEnum = getEnumMap(riskDomainSelect)
