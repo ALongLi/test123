@@ -186,7 +186,16 @@
     bottom: 4px;
   }
 }
-
+.table-select {
+  .ant-form-item {
+    margin-bottom: 0 !important;
+  }
+}
+.no_padding {
+  .ant-card-body {
+    padding: 0 !important;
+  }
+}
 .dynamic-operate-button {
   display: inline-flex;
   align-items: center;
