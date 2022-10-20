@@ -59,7 +59,7 @@ export async function getEventPoint() {
   const map: any = {},
     list: Array<EventPoint> = []
   try {
-    const eventPoints =await service({url:'configs/common/getEventPoints'})
+    const eventPoints =await service({url:'common/getEventPoints'})
       //(await cModelIns.fetch(getFetchUrl(env, 'configs/common/getEventPoints?a=1111'), {})) || {}
     if (eventPoints.code == '0') {
      const  [map,selectMap] = formatToEnum(eventPoints.body)

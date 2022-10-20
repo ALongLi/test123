@@ -41,7 +41,7 @@ const getNseUrl = (env, url) => {
 
 export const getConfigInfosec = (env) => {
   let site = {
-    dev: `http://se-config-jdcloud.fat254.qa.nt.ctripcorp.com`,
+    dev: `http://nse-config-jdcloud.fat254.qa.nt.ctripcorp.com`,
     fat: `http://configs.infosec.fat254.qa.nt.ctripcorp.com`,
     uat: `http://configs.infosec.fat1305.qa.nt.ctripcorp.com`,
     pro: 'http://configs.infosec.ctripcorp.com',
@@ -64,11 +64,11 @@ export const getFetchUrl = (env = getEnv(), url) => {
     return url
   }
 
-  //return getNseUrl(env, url)
+  return getNseUrl(env, url)
 
-  if (isOldEngine(url)) {
-    return getOldPortUrl(env, url)
-  } else {
-    return getNseUrl(env, url)
-  }
+  // if (isOldEngine(url)) {
+  //   return getOldPortUrl(env, url)
+  // } else {
+  //   return getNseUrl(env, url)
+  // }
 }
