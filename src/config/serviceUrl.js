@@ -14,7 +14,8 @@ const getOldPortUrl = (env, url) => {
   }
 
   let domain = {
-    dev: `http://configs.background.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com`,
+    dev: `http://test.local.qa.nt.ctripcorp.com:8080`, //本机 host 10.130.45.169
+    // dev: `http://configs.background.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com`,
     fat: `http://configs.background.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com`,
     pro: 'http://configs.background.risk.ctripcorp.com',
   }
