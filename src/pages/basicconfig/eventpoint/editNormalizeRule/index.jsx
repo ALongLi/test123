@@ -86,6 +86,10 @@ function Index(props) {
         ...details,
         ...res.body,
       })
+      setDetails({
+        ...details,
+        ...res.body,
+      })
       setHistoryLists(
         res?.body?.historyLists?.map((item) => {
           return {

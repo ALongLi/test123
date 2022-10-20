@@ -15,7 +15,6 @@ const getOldPortUrl = (env, url) => {
 
   let domain = {
     dev: `http://se-config-jdcloud.fat254.qa.nt.ctripcorp.com`, //本机 host 10.130.45.169
-    // dev: `http://configs.background.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com`,
     fat: `http://configs.background.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com`,
     pro: 'http://configs.background.risk.ctripcorp.com',
   }
@@ -32,8 +31,8 @@ const getNseUrl = (env, url) => {
     fatEnv = fat[1]
   }
   let domain = {
-    dev: `http://nse-config-vi-back.fat254.qa.nt.ctripcorp.com:8080`,
-    fat: `http://nseconfig.backend.${fatEnv || 'fat254'}.qa.nt.ctripcorp.com`,
+     dev: `http://nse-config-jdcloud.fat254.qa.nt.ctripcorp.com`,
+    fat: `http://nse-config-jdcloud.fat254.qa.nt.ctripcorp.com`,
     uat: 'http://nseconfig.backend.uat.qa.nt.ctripcorp.com',
     pro: 'http://nseconfig.backend.risk.ctripcorp.com',
   }

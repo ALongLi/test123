@@ -191,7 +191,7 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
       // devSourcemap: true,
     },
     server: {
-      port: 3005, // 你需要定义的端口号
+      port: 8080, // 你需要定义的端口号
       // "preinstall": "npx only-allow pnpm",
       // https: true,
       // proxy: {
