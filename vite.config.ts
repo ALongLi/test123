@@ -99,28 +99,30 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
           parserOpts: {
             plugins: ['decorators-legacy', 'classProperties'],
           },
-          plugins: [
-            // "@compiled/babel-plugin",
-            // [
-            //   '@babel/plugin-proposal-decorators',
-            //   {
-            //     legacy: true,
-            //   },
-            // ],
-            // ['@babel/plugin-proposal-class-properties', { loose: true }],
-            [
-              '@ctrip/babel-plugin-class-to-css',
-              {
-                rules: [
-                  // 文本
-                  { reg: '^toe($|_.*)', to: 'text-overflow:ellipsis' },
-                  { reg: /^blc([0-9a-fA-F]{3,8})($|_.*)/, to: 'border-left-color:#$1' },
+          plugins: isBuild
+            ? []
+            : [
+                // "@compiled/babel-plugin",
+                // [
+                //   '@babel/plugin-proposal-decorators',
+                //   {
+                //     legacy: true,
+                //   },
+                // ],
+                // ['@babel/plugin-proposal-class-properties', { loose: true }],
+                [
+                  '@ctrip/babel-plugin-class-to-css',
+                  {
+                    rules: [
+                      // 文本
+                      { reg: '^toe($|_.*)', to: 'text-overflow:ellipsis' },
+                      { reg: /^blc([0-9a-fA-F]{3,8})($|_.*)/, to: 'border-left-color:#$1' },
+                    ],
+                    imgUrl: '//images3.c-ctrip.com/creditcard/xcode-shop/image',
+                    units: { '/pages/two12/': 'rem' },
+                  },
                 ],
-                imgUrl: '//images3.c-ctrip.com/creditcard/xcode-shop/image',
-                units: { '/pages/two12/': 'rem' },
-              },
-            ],
-          ],
+              ],
         },
       }),
 
