@@ -1,5 +1,7 @@
 import axios from 'axios'
-import { message, notification } from 'antd'
+import { message, notification, Spin } from 'antd'
+import ReactDOM from 'react-dom/client'
+
 import { getFetchUrl, isOldEngine } from '@/config/serviceUrl'
 import { getEnv, getAuthDomainKey } from '@/utils'
 import { getCookie } from '@ctrip/nfes-util'
@@ -14,11 +16,25 @@ const service = axios.create({
   withCredentials: true,
   secure: false,
 })
+let requestCount = 0
+// 显示loading
+function showLoading() {
+  var dom = document.createElement('div')
+  dom.setAttribute('id', 'loading')
+  document.body.appendChild(dom)
+  ReactDOM.createRoot(dom).render(<Spin tip="加载中..." size="large" />)
+}
+
+// 隐藏loading
+function hideLoading() {
+  document.body.removeChild(document.getElementById('loading'))
+}
 
 // 设置拦截器
 service.interceptors.request.use(
   (config) => {
-    const { method, url, data, param, params } = config
+    const { method, url, data, param, params, loading = false } = config
+    if (loading) showLoading()
     const env = getEnv()
     if (method === 'post') {
       // 兼容老写法
@@ -47,9 +63,10 @@ service.interceptors.response.use(
   (res) => {
     const {
       data,
-      config: { showMsg = false },
+      config: { showMsg = false, loading = false },
     } = res
     console.log(data, res)
+    if (loading) hideLoading()
     const { returncode, redirectUrl, message: msg = '' } = data
     if (returncode == '-100') {
       location.href = redirectUrl
@@ -78,6 +95,11 @@ service.interceptors.response.use(
     return Promise.resolve(data)
   },
   (err) => {
+    const {
+      config: { loading = false },
+    } = err
+    if (loading) hideLoading()
+
     console.log(err?.response)
     switch (err?.response?.status) {
       case 401:
