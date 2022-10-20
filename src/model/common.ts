@@ -1,6 +1,5 @@
-
 import service from '@/services/request'
-import {setPublish} from '@/store/stateSlice/publish'
+import { setPublish } from '@/store/stateSlice/publish'
 interface EventPoint {
   key: string
   name: string
@@ -8,42 +7,39 @@ interface EventPoint {
   desc: string
 }
 
-
 export async function getCommonData() {
-    let platForm =await service({url:'common/platForms', method: 'GET'})  
-    platForm = formatBaseList(platForm).body
-  
-    let cartType =await service({url:'common/ruleCartType', method: 'GET'})  
-    cartType = formatBaseList(cartType).body
-  
-    let ruleGroup =await service({url:'common/ruleGroups', method: 'GET'})
-    ruleGroup = formatBaseList(ruleGroup).body
-  
-    let releaseTarStatus =await service({url:'common/ruleReleaseTarStatus', method: 'GET'})
-    releaseTarStatus = formatBaseList(releaseTarStatus).body
-  
-    let historyType =await service({url:'common/historyType', method: 'GET'})
-    historyType = formatBaseList(historyType).body
-  
-    const cartTypeMap = formatToObj(cartType)
-    const releaseStatusMap = formatToObj(releaseTarStatus)
-    const historyTypeMap = formatToObj(historyType)
-    const ruleGroupMap = formatToObj(ruleGroup)
-    return {
-      platForm,
-      cartType,
-      ruleGroup,
-      releaseTarStatus,
-      historyType,
-      MapObj: {
-        cartTypeMap,
-        releaseStatusMap,
-        historyTypeMap,
-        ruleGroupMap,
-      },
-    }
-  
+  let platForm = await service({ url: 'common/platForms', method: 'GET' })
+  platForm = formatBaseList(platForm).body
 
+  let cartType = await service({ url: 'common/ruleCartType', method: 'GET' })
+  cartType = formatBaseList(cartType).body
+
+  let ruleGroup = await service({ url: 'common/ruleGroups', method: 'GET' })
+  ruleGroup = formatBaseList(ruleGroup).body
+
+  let releaseTarStatus = await service({ url: 'common/ruleReleaseTarStatus', method: 'GET' })
+  releaseTarStatus = formatBaseList(releaseTarStatus).body
+
+  let historyType = await service({ url: 'common/historyType', method: 'GET' })
+  historyType = formatBaseList(historyType).body
+
+  const cartTypeMap = formatToObj(cartType)
+  const releaseStatusMap = formatToObj(releaseTarStatus)
+  const historyTypeMap = formatToObj(historyType)
+  const ruleGroupMap = formatToObj(ruleGroup)
+  return {
+    platForm,
+    cartType,
+    ruleGroup,
+    releaseTarStatus,
+    historyType,
+    MapObj: {
+      cartTypeMap,
+      releaseStatusMap,
+      historyTypeMap,
+      ruleGroupMap,
+    },
+  }
 }
 function formatBaseList(obj) {
   if (obj.code == '0' && obj.body && obj.body.length > 0) {
@@ -59,10 +55,10 @@ export async function getEventPoint() {
   const map: any = {},
     list: Array<EventPoint> = []
   try {
-    const eventPoints =await service({url:'configs/common/getEventPoints'})
-      //(await cModelIns.fetch(getFetchUrl(env, 'configs/common/getEventPoints?a=1111'), {})) || {}
+    const eventPoints = await service({ url: 'common/getEventPoints' })
+    //(await cModelIns.fetch(getFetchUrl(env, 'common/getEventPoints?a=1111'), {})) || {}
     if (eventPoints.code == '0') {
-     const  [map,selectMap] = formatToEnum(eventPoints.body)
+      const [map, selectMap] = formatToEnum(eventPoints.body)
       eventPoints.body &&
         eventPoints.body.forEach((item: EventPoint) => {
           list.push({
@@ -72,36 +68,34 @@ export async function getEventPoint() {
             desc: `${item.code}-${item.name}`,
           })
         })
-        return {
-          map,
-          list,
-          selectMap
-        }
+      return {
+        map,
+        list,
+        selectMap,
+      }
     }
-   
   } catch (e) {
     return {
       map: {},
       list: [],
-      selectMap:{}
+      selectMap: {},
     }
   }
 }
 
 //接入点转成对像格式，传入数据示例:[{"code":"CP0001001","name":"支付适配"}])
 export function formatToEnum(dataArr = []) {
-  const map = {},selectMap={}
+  const map = {},
+    selectMap = {}
   if (dataArr.length < 1) {
-    return [map,selectMap]
+    return [map, selectMap]
   }
-
 
   dataArr.forEach((item) => {
     map[item.code] = item.name
-    selectMap[item.code] = item.code + "-"+item.name
-
+    selectMap[item.code] = item.code + '-' + item.name
   })
-  return [map,selectMap]
+  return [map, selectMap]
 }
 
 export function formatToObj(dataArr = []) {
