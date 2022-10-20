@@ -52,7 +52,11 @@ function Index(props) {
   const eventPointSelect = useSelector(({ common }) => common?.eventPoint?.list)
   const [form] = Form.useForm()
   // const formRef = useRef()
-  const [details, setDetails] = useState({})
+  const [details, setDetails] = useState({
+    epNo,
+    platform: target,
+    enable: false,
+  })
   const [historyLists, setHistoryLists] = useState([])
   // 脚本测试
   const [isModalVisible, setIsModalVisible] = useState(false)
@@ -79,11 +83,9 @@ function Index(props) {
           })
     if (res.code === '0') {
       form.setFieldsValue({
-        epNo,
-        ...res?.body,
-        platform: target,
+        ...details,
+        ...res.body,
       })
-      setDetails(res.body)
       setHistoryLists(
         res?.body?.historyLists?.map((item) => {
           return {
@@ -187,79 +189,72 @@ function Index(props) {
   return (
     <div className="main-con">
       <Card title="接入点数据标准化规则">
-        {details && (
-          <Form
-            form={form}
-            // formRef={formRef}
-            {...layout}
-            layout="horizontal"
-            initialValues={{
-              ...details,
-              epNo,
-              platform: target,
-            }}
-            labelAlign="right">
-            <Row>
-              <Col span={24}>
-                <FormItem
-                  label="接入点:"
-                  name="epNo"
-                  rules={[{ required: true, message: '请选择' }]}>
-                  <Select
-                    placeholder="请选择"
-                    showSearch
-                    style={{ width: '100%' }}
-                    allowClear
-                    disabled={true}>
-                    {eventPointSelect.map((v) => {
-                      return (
-                        <Option key={v.key} value={v.code}>
-                          {v.desc}
-                        </Option>
-                      )
-                    })}
-                  </Select>
-                </FormItem>
-              </Col>
-              <Col span={24}>
-                <FormItem label="所属平台" name="platform">
-                  <Select options={platformList} disabled></Select>
-                </FormItem>
-              </Col>
-              <Col span={24}>
-                <FormItem label="是否启用" name="enable" valuePropName="checked">
-                  <Switch checkedChildren="开启" unCheckedChildren="关闭" />
-                </FormItem>
-              </Col>
-              <Col span={24}>
-                <FormItem
-                  label="标准化规则内容"
-                  name="ruleContent"
-                  rules={[{ required: true, message: '请输入' }]}
-                  {...scriptLayout}
-                  wrapperCol={{
-                    span: 22,
-                  }}>
-                  <CodeEditor side={false} onTest={onTest} onCompile={onCompile}></CodeEditor>
-                </FormItem>
-              </Col>
-            </Row>
-            <div className="details_footer">
-              <div className="details_footer_left"></div>
-              <Space size={'large'}>
-                <Button type="primary" onClick={onSubmit}>
-                  保存
-                </Button>
-                <Button
-                  onClick={() => {
-                    goto('/basicconfig/eventpoint')
-                  }}>
-                  返回列表页
-                </Button>
-              </Space>
-            </div>
-          </Form>
-        )}
+        <Form
+          form={form}
+          // formRef={formRef}
+          {...layout}
+          layout="horizontal"
+          initialValues={{
+            ...details,
+          }}
+          labelAlign="right">
+          <Row>
+            <Col span={24}>
+              <FormItem label="接入点:" name="epNo" rules={[{ required: true, message: '请选择' }]}>
+                <Select
+                  placeholder="请选择"
+                  showSearch
+                  style={{ width: '100%' }}
+                  allowClear
+                  disabled={true}>
+                  {eventPointSelect.map((v) => {
+                    return (
+                      <Option key={v.key} value={v.code}>
+                        {v.desc}
+                      </Option>
+                    )
+                  })}
+                </Select>
+              </FormItem>
+            </Col>
+            <Col span={24}>
+              <FormItem label="所属平台" name="platform">
+                <Select options={platformList} disabled></Select>
+              </FormItem>
+            </Col>
+            <Col span={24}>
+              <FormItem label="是否启用" name="enable" valuePropName="checked">
+                <Switch checkedChildren="开启" unCheckedChildren="关闭" />
+              </FormItem>
+            </Col>
+            <Col span={24}>
+              <FormItem
+                label="标准化规则内容"
+                name="ruleContent"
+                rules={[{ required: true, message: '请输入' }]}
+                {...scriptLayout}
+                wrapperCol={{
+                  span: 22,
+                }}>
+                <CodeEditor side={false} onTest={onTest} onCompile={onCompile}></CodeEditor>
+              </FormItem>
+            </Col>
+          </Row>
+          <div className="details_footer">
+            <div className="details_footer_left"></div>
+            <Space size={'large'}>
+              <Button type="primary" onClick={onSubmit}>
+                保存
+              </Button>
+              <Button
+                onClick={() => {
+                  goto('/basicconfig/eventpoint')
+                }}>
+                返回列表页
+              </Button>
+            </Space>
+          </div>
+        </Form>
       </Card>
       <Card title="历史记录">
         <Tabs items={historyLists} type="card"></Tabs>

@@ -14,13 +14,13 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
   // const url = getConfigInfosec(env) + '/eventPoint'
 
   const epColumns = [
-    {
-      title: '业务线',
-      dataIndex: 'biz',
-      width: 100,
-      sorter: (a, b) => a.bizNo.localeCompare(b.bizNo, 'zh-CN'),
-      render: (biz) => <span className="wbba maw400">{biz.bizNo + ' - ' + biz.bizName}</span>,
-    },
+    // {
+    //   title: '业务线',
+    //   dataIndex: 'biz',
+    //   width: 100,
+    //   sorter: (a, b) => a.bizNo.localeCompare(b.bizNo, 'zh-CN'),
+    //   render: (biz) => <span className="wbba maw400">{biz?.bizNo + ' - ' + biz?.bizName}</span>,
+    // },
     {
       title: '接入点',
       dataIndex: 'epNo',

@@ -14,7 +14,7 @@ const getOldPortUrl = (env, url) => {
   }
 
   let domain = {
-    dev: `http://test.local.qa.nt.ctripcorp.com:8080`, //本机 host 10.130.45.169
+    dev: `http://se-config-jdcloud.fat254.qa.nt.ctripcorp.com`, //本机 host 10.130.45.169
     // dev: `http://configs.background.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com`,
     fat: `http://configs.background.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com`,
     pro: 'http://configs.background.risk.ctripcorp.com',
@@ -43,7 +43,7 @@ const getNseUrl = (env, url) => {
 
 export const getConfigInfosec = (env) => {
   let site = {
-    dev: `http://nse-config-vi-back.fat254.qa.nt.ctripcorp.com:8080`,
+    dev: `http://se-config-jdcloud.fat254.qa.nt.ctripcorp.com`,
     fat: `http://configs.infosec.fat254.qa.nt.ctripcorp.com`,
     // fat: `http://configs.infosec.${fatEnv || 'fat254'}.qa.nt.ctripcorp.com`,
     uat: `http://configs.infosec.fat1305.qa.nt.ctripcorp.com`,
