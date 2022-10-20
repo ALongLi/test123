@@ -99,9 +99,7 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
           parserOpts: {
             plugins: ['decorators-legacy', 'classProperties'],
           },
-          plugins: isBuild
-            ? []
-            : [
+          plugins:  [
                 // "@compiled/babel-plugin",
                 // [
                 //   '@babel/plugin-proposal-decorators',
