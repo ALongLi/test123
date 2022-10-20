@@ -1,4 +1,4 @@
-import { setInfo, getEnumAndEP, getInfo } from '@/store/stateSlice/commonSlice'
+import { getEnumAndEP, getInfo } from '@/store/stateSlice/commonSlice'
 import React, { useEffect, useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { matchRoutes, Outlet, useLocation, useMatch, useNavigate, Link } from 'react-router-dom'
@@ -8,6 +8,7 @@ import {
   ExclamationCircleOutlined,
   RightCircleTwoTone,
   SettingFilled,
+  ExportOutlined,
 } from '@ant-design/icons'
 import { Dropdown, Layout, Menu, Modal } from 'antd'
 
@@ -187,11 +188,11 @@ export default function Index() {
           icon: <SettingFilled />,
           label: <Link to="/user/profile">个人资料</Link>,
         },
-
-        // {
-        //   key: '4',
-        //   label: <a onClick={() => logOut()}>退出登录</a>,
-        // },
+        {
+          key: '4',
+          icon: <ExportOutlined />,
+          label: <a onClick={() => logOut()}>退出登录</a>,
+        },
       ]}
     />
   )
@@ -241,10 +242,10 @@ export default function Index() {
                 </div>
               </Dropdown>
 
-              <div className="cFFFFFF df aic" onClick={() => logOut()}>
+              {/* <div className="cFFFFFF df aic" onClick={() => logOut()}>
                 <a className="cFFFFFF a_right mr5">退出</a>
                 <CaretDownFilled className="fs11" />
-              </div>
+              </div> */}
             </div>
           </div>
         </Header>

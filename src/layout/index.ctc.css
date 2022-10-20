@@ -7,10 +7,8 @@
 .pa{position:absolute}
 .r50{right:50px}
 .jcc{justify-content:center}
-.cFFFFFF{color:#FFFFFF}
-.fs11{font-size:11px}
-.mr5{margin-right:5px}
 .fs14{font-size:14px}
+.cFFFFFF{color:#FFFFFF}
 .mr10{margin-right:10px}
 .w39{width:39px}
 .h39{height:39px}
@@ -18,6 +16,7 @@
 .ml-3{margin-left:-3px}
 .mr20{margin-right:20px}
 .fwb{font-weight:bold}
+.fs11{font-size:11px}
 .dib{display:inline-block}
 .ml5{margin-left:5px}
 .fs16{font-size:16px}
