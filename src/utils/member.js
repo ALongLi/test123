@@ -1,9 +1,13 @@
 import { getFetchUrl } from '@/config/serviceUrl'
 import md5 from 'js-md5'
+import { getEnv } from './env'
 
 export function logOut() {
-  const logoutUrl =
-    getFetchUrl('', 'http://test.xy.qa.nt.ctripcorp.com:8080/logout') + `?service=${location.href}`
+  // const logoutUrl =
+  //   getFetchUrl('', 'http://test.xy.qa.nt.ctripcorp.com:8080/logout') + `?service=${location.href}`
+
+  const logoutUrl = getFetchUrl(getEnv(), 'logout') + `?service=${location.href}`
+
   location.href = logoutUrl
 }
 
@@ -21,7 +25,7 @@ export function getDefaultImg(event) {
 //判断是否有页面按钮操作权限
 export function isCanOption(userRoles, pageRole) {
   const pagerole = pageRole.length > 0 ? pageRole.join(',') : ''
-  const roles = userRoles?.filter((item, index) => {
+  const roles = userRoles?.filter((item) => {
     return pagerole.indexOf(item) > -1
   })
   return roles?.length > 0

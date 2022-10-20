@@ -232,7 +232,7 @@ export default function Index() {
                 <div className="fs14 cFFFFFF mr10 flex items-center">
                   {userInfo.userName}{' '}
                   <img
-                    className="w39 h39 br50b mr10 ml-2"
+                    className="w39 h39 br50b mr10 ml10 ml-3"
                     src={userInfo.userImg}
                     onError={(event) => getDefaultImg(event)}
                   />

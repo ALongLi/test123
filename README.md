@@ -35,3 +35,7 @@ pnpm start
 # 打包代码
 pnpm build
 ```
+
+- configs/expression/mock
+- configs/common/getEventPoints
+- configs/ex-service-meter/**/**
