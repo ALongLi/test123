@@ -71,10 +71,6 @@ service.interceptors.response.use(
         })
       }
     }
-
-    // if (data.code != 0) {
-    //   message.error(data.message)
-    // }
     return Promise.resolve(data)
   },
   (err) => {

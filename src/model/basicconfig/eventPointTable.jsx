@@ -7,11 +7,11 @@
  */
 import { Space, Button, Tag, Popover } from 'antd'
 import './eventPointTable.ctc.css'
-import { getConfigInfosec } from '@/config/serviceUrl'
+// import { getConfigInfosec } from '@/config/serviceUrl'
 import { getThousandNum } from '@/utils'
 import { Link } from 'react-router-dom'
 export const eventPointListColumns = (env, basicConfigEditRule) => {
-  const url = getConfigInfosec(env) + '/eventPoint'
+  // const url = getConfigInfosec(env) + '/eventPoint'
 
   const epColumns = [
     {

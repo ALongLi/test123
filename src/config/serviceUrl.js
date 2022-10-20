@@ -31,9 +31,8 @@ const getNseUrl = (env, url) => {
     fatEnv = fat[1]
   }
   let domain = {
-    // dev: `http://nseconfig.backend.fat254.qa.nt.ctripcorp.com`,
     // dev: `http://10.32.83.12:8088`, // 韩庆安
-    dev: `http://nseconfig.backend.${fatEnv || 'fat254'}.qa.nt.ctripcorp.com`,
+    dev: `http://nse-config-vi-back.fat254.qa.nt.ctripcorp.com:8080`,
     fat: `http://nseconfig.backend.${fatEnv || 'fat254'}.qa.nt.ctripcorp.com`,
     uat: 'http://nseconfig.backend.uat.qa.nt.ctripcorp.com',
     pro: 'http://nseconfig.backend.risk.ctripcorp.com',
@@ -43,7 +42,7 @@ const getNseUrl = (env, url) => {
 
 export const getConfigInfosec = (env) => {
   let site = {
-    dev: `http://configs.infosec.fat254.qa.nt.ctripcorp.com`,
+    dev: `http://nse-config-vi-back.fat254.qa.nt.ctripcorp.com:8080`,
     fat: `http://configs.infosec.fat254.qa.nt.ctripcorp.com`,
     // fat: `http://configs.infosec.${fatEnv || 'fat254'}.qa.nt.ctripcorp.com`,
     uat: `http://configs.infosec.fat1305.qa.nt.ctripcorp.com`,
