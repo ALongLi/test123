@@ -14,7 +14,6 @@ import { getDetail } from '@/services/cp-manager'
 @MyHocPage
 class Index extends Component {
   state = {
-    details: {},
   }
   async componentDidMount() {
     let details = {}
