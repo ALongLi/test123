@@ -28,7 +28,7 @@ export const testModalShow = (values) => {
 
 const testModalOk = async (expression, data) => {
   let params = {
-    url: 'configs/expression/mock',
+    url: 'simple/test',
     param: {
       expression,
       data,
