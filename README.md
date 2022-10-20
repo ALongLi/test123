@@ -38,4 +38,4 @@ pnpm build
 
 - configs/expression/mock
 - configs/common/getEventPoints
-- configs/ex-service-meter/\*\*
+- configs/ex-service-meter/**/**

@@ -337,7 +337,7 @@ const EditTable = (props) => {
           graphData={ruleInfo.data.conditionExpression || ''}
           attrFeature={leftSource}
           highlightID={[]}
-          className={`mih500 graphBorder w100b`}
+          className={"mih500 graphBorder w100b"}
         />
       </Modal>
     </>

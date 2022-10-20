@@ -24,19 +24,20 @@ export const Param = (props) => {
     { key: 'BOOLEAN', value: 'BOOLEAN', desc: 'BOOLEAN' },
     { key: 'Map', value: 'MAP', desc: 'MAP' },
   ]
-  let [meterParamDataTypeOptions, setMeterParamDataTypeOptions] = useState(
-    defaultMeterParamDataTypeOptions
-  )
+  // let [meterParamDataTypeOptions, setMeterParamDataTypeOptions] = useState(
+  //   defaultMeterParamDataTypeOptions
+  // )
   let [paramName, setParamName] = useState(value.paramName || '')
 
-  useEffect(() => {
-    if (!localOpt) {
-      let res = getRequest('configs/ex-service-meter/getMeterParamDataTypeOptions')
-      res.then((meterParamDataTypeOptions) =>
-        setMeterParamDataTypeOptions(meterParamDataTypeOptions)
-      )
-    }
-  }, [])
+  // useEffect(() => {
+  //   if (!localOpt) {
+  //     // nse 用默认值 不请求后台
+  //     // let res = getRequest('configs/ex-service-meter/getMeterParamDataTypeOptions')
+  //     // res.then((meterParamDataTypeOptions) =>
+  //     //   setMeterParamDataTypeOptions(meterParamDataTypeOptions)
+  //     // )
+  //   }
+  // }, [])
 
   return (
     <span>
@@ -58,7 +59,7 @@ export const Param = (props) => {
       <span style={{ width: '5%', marginRight: '1%' }}>数据类型</span>
       <SelectBox
         style={{ width: '7%', marginRight: '1%' }}
-        options={meterParamDataTypeOptions}
+        options={defaultMeterParamDataTypeOptions}
         defaultValue={value && value.dataType ? value.dataType : ''}
         allowClear={false}
         onChange={(val) => onInputValueChange(val, 'dataType', value, onChange, setShow)}
