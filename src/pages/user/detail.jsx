@@ -60,6 +60,8 @@ function Detail({ goto, query }) {
         checkedValues: values.userGroupCheck,
       },
     }
+    delete params.riskDomainCheck
+    delete params.userGroupCheck
     let res
     if (type == 'edit') {
       res = await update(params)
