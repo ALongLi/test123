@@ -216,10 +216,7 @@ const TableList = () => {
             pageNo: params.current,
             current: undefined,
           }
-          const { body, code, message: msg } = await getList(relParams)
-          if (code != 0) {
-            message.error(msg)
-          }
+          const { body } = await getList(relParams)
           return {
             data: body?.data || [],
             success: true,

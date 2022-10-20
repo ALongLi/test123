@@ -71,9 +71,11 @@ function Index(props) {
       type === 'POST'
         ? await getDetail({
             epNo,
+            target,
           })
         : await getDetailNormalizeRule({
             epNo,
+            target,
           })
     if (res.code === '0') {
       form.setFieldsValue({
