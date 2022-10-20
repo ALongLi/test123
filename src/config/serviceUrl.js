@@ -31,7 +31,7 @@ const getNseUrl = (env, url) => {
     fatEnv = fat[1]
   }
   let domain = {
-     dev: `http://nse-config-jdcloud.fat254.qa.nt.ctripcorp.com`,
+    dev: `http://nse-config-jdcloud.fat254.qa.nt.ctripcorp.com`,
     fat: `http://nse-config-jdcloud.fat254.qa.nt.ctripcorp.com`,
     uat: 'http://nseconfig.backend.uat.qa.nt.ctripcorp.com',
     pro: 'http://nseconfig.backend.risk.ctripcorp.com',
