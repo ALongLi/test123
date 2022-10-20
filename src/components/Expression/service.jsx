@@ -30,12 +30,12 @@ const testModalOk = async (expression, data) => {
   let params = {
     url: 'simple/test',
     param: {
-      expression,
+      expr: expression,
       data,
     },
   }
   let res = await request(params)
-  InfoView(res.message, res.code)
+  InfoView('测试结果为：' + res.body?.finalResult, res.code)
 }
 
 export const getDefaultLayout = (layout) => {
