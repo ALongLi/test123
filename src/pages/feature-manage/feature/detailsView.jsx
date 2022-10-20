@@ -33,7 +33,6 @@ class Index extends BasePage {
     this.setState({ ...this.state, details })
   }
   async componentDidMount() {
-    debugger
     await this.getInitialState()
     const { dispatch, featureList } = this.props
     if (featureList?.treeData?.length === 0) {

@@ -72,6 +72,7 @@ export const MyHocPage = (Component) => {
       roles={useSelector(({ common }) => common?.userInfo.roles)}
       searchParams={useSearchParams()[0]}
       query={Object.fromEntries(useSearchParams()[0].entries())}
+      type={useSearchParams()[0].get('type')}
     />
   )
 }

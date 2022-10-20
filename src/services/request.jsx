@@ -16,7 +16,6 @@ const service = axios.create({
   withCredentials: true,
   secure: false,
 })
-let requestCount = 0
 // 显示loading
 function showLoading() {
   var dom = document.createElement('div')

@@ -25,6 +25,7 @@ const { Header, Sider, Content } = Layout
 
 export default function Index() {
   const [collapsed, setCollapsed] = useState(false)
+  const [outKey, setOutKey] = useState(false)
   const userInfo = useSelector(({ common }) => common?.userInfo)
   const { roles } = userInfo
   let uselocation = useLocation()
@@ -53,7 +54,7 @@ export default function Index() {
     })
   }
   const defaultOpenKeys = pathArr
-  console.log(uselocation)
+  // console.log(uselocation)
   // console.log('match', match)
 
   const filetRouteList = filterMenuRoutes(roles, routeList)
@@ -71,7 +72,7 @@ export default function Index() {
     })()
   }, [])
   useEffect(() => {
-    console.log('uselocation.pathname', uselocation)
+    // console.log('uselocation.pathname', uselocation)
     // const routes = matchRoutes(routeList, uselocation.pathname) // 返回匹配到的路由数组对象，每一个对象都是一个路由对象
     // console.log('matchRoutes', routes)
     // const pathArr = []
@@ -86,6 +87,7 @@ export default function Index() {
     // // console.log('pathArr', pathArr)
     // setDefaultOpenKeys(pathArr)
     setDefaultSelectedKeys(uselocation.pathname)
+    setOutKey(location.href)
   }, [location.href])
 
   // 菜单渲染
@@ -276,7 +278,7 @@ export default function Index() {
           </Sider>
 
           <Content id="content" className="p-6 relative">
-            <Outlet></Outlet>
+            <Outlet key={outKey}></Outlet>
           </Content>
         </Layout>
       </section>
