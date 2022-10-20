@@ -345,6 +345,7 @@ const routeList = [
             label: '快速识别',
             role: ['nse_fast_rule:view'],
             path: '',
+            key: 'fastIdentify',
             children: [
               {
                 path: 'strategy-manage/rule-speed',
