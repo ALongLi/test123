@@ -99,6 +99,7 @@ export async function saveSceneContract(param) {
     url: 'sceneContract/save',
     method: 'POST',
     param,
+    loading:true
   })
 }
 
