@@ -106,6 +106,7 @@ export default class Index extends MyBasePage {
     //Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
     const result = await this.fetchData({
       url: `configs/diff/riskResultCompare?originEventId=${record.orginEventId}&bypassEventId=${record.bypassEventId}`,
+      loading:true
     })
     if (result.code == '0') {
       this.setState({

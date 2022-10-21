@@ -33,6 +33,7 @@ export function testWithLog(param) {
     method: 'POST',
     showMsg: false,
     param,
+    loading:true
   })
 }
 // 编译

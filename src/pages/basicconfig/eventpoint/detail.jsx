@@ -200,7 +200,7 @@ export default class CreateEventPoint extends MyBasePage {
     const { actionType } = this.state
     const url = actionType === 'add' ? 'ep/saveEventPoint' : 'ep/updateEventPoint'
     // Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
-    const result = await this.fetchData({ url: url, param: this.eventPointParam })
+    const result = await this.fetchData({ url: url, param: this.eventPointParam,loading:true })
     // Loading.hide()
     if (result.code == '0') {
       message.success('保存成功！')

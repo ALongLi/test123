@@ -932,7 +932,7 @@ class List extends MyBasePage {
           return
         }
       }
-      result = await this.fetchData({ url: 'configs/rule/release-tar/apply', param: params })
+      result = await this.fetchData({ url: 'configs/rule/release-tar/apply', param: params,loading:true })
     } else {
       const params = {
         releaseTarNo,
@@ -943,6 +943,7 @@ class List extends MyBasePage {
       result = await this.fetchData({
         url: 'configs/rule/release_order/apply',
         param: params,
+        loading:true
       })
     }
     this.setState({

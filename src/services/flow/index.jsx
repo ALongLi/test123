@@ -16,6 +16,7 @@ export function edit(param) {
     url: 'selector/edit',
     param,
     showMsg: false,
+    loading:true
   })
 }
 
@@ -69,6 +70,7 @@ export function masterFlowSave(param) {
     url: 'masterDecisionFlow/save',
     param,
     showMsg: false,
+    loading:true
   })
 }
 
@@ -136,6 +138,7 @@ export function identiSave(param) {
     url: 'identificationTree/save',
     param,
     showMsg: false,
+    loading:true
   })
 }
 //识别树启用禁用
@@ -199,6 +202,7 @@ export function deciTreeSave(param) {
     url: 'decisionFlowTree/save',
     param,
     showMsg: false,
+    loading:true
   })
 }
 //决策树启用禁用
