@@ -1,40 +1,13 @@
 import { getEnv } from '@/utils'
 
-//获取接口请求地址-EMP
-const getOldPortUrl = (env, url) => {
-  let fatEnv = ''
-  try {
-    const href = window.location.href
-    const fat = href.match(/front\.risk\.(\w+)\.qa\.nt\.ctripcorp\.com/)
-    if (fat && fat.length > 1) {
-      fatEnv = fat[1]
-    }
-  } catch (e) {
-    console.warn(e)
-  }
-
-  let domain = {
-    dev: `http://se-config-jdcloud.fat254.qa.nt.ctripcorp.com`, //本机 host 10.130.45.169
-    fat: `http://configs.background.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com`,
-    pro: 'http://configs.background.risk.ctripcorp.com',
-  }
-
-  return `${domain[env]}/${url}`
-}
 
 //获取新版决策引擎的接口地址-NSE
 const getNseUrl = (env, url) => {
-  let fatEnv = 'fat78'
-  const href = window.location.href
-  const fat = href.match(/front\.risk\.(\w+)\.qa\.nt\.ctripcorp\.com/)
-  if (fat && fat.length > 1) {
-    fatEnv = fat[1]
-  }
   let domain = {
     dev: `http://nse-config-jdcloud.fat254.qa.nt.ctripcorp.com`,
     fat: `http://nse-config-jdcloud.fat254.qa.nt.ctripcorp.com`,
-    uat: 'http://nseconfig.backend.uat.qa.nt.ctripcorp.com',
-    pro: 'http://nseconfig.backend.risk.ctripcorp.com',
+    uat: 'http://nse-config-jdcloud.fat254.qa.nt.ctripcorp.com',
+    pro: 'http://nse-config-jdcloud.fat254.qa.nt.ctripcorp.com',
   }
   return `${domain[env]}/${url}`
 }
@@ -63,12 +36,5 @@ export const getFetchUrl = (env = getEnv(), url) => {
   if (url.startsWith('http')) {
     return url
   }
-
   return getNseUrl(env, url)
-
-  // if (isOldEngine(url)) {
-  //   return getOldPortUrl(env, url)
-  // } else {
-  //   return getNseUrl(env, url)
-  // }
 }
