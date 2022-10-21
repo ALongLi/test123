@@ -35,7 +35,7 @@ import { detail, getList } from '@/services/decision-table'
 import { getAttrFeature } from '@/services/graph'
 import { layout, NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
-import Loading from '@ctrip/nfes-ui/lib/components/Loading'
+//import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import FlowChart from 'csr!@/components/FlowChart'
 import './index.ctc.css'
 import './index.scss'
@@ -412,7 +412,7 @@ function Detail(props) {
     }
 
     try {
-      Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
+     // Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
       let result = await identiSave(newDetail)
       warning({
         title: `保存指标规则`,
@@ -425,9 +425,9 @@ function Detail(props) {
           }
         },
       })
-      Loading.hide()
+     // Loading.hide()
     } catch (e) {
-      Loading.hide()
+      //Loading.hide()
     }
   }
 
