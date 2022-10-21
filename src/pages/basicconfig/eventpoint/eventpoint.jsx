@@ -178,7 +178,7 @@ class EventPoint extends MyBasePage {
 
   deleteByEpNo = async (epNo) => {
     // Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
-    let result = await this.fetchData({ url: `ep/deleteEventPoint/${epNo}`, method: 'GET' })
+    let result = await this.fetchData({ url: `ep/deleteEventPoint/${epNo}`, method: 'GET',loading:true })
     // Loading.hide()
     if (result.code === '0') {
       message.success('接入点已禁用')
