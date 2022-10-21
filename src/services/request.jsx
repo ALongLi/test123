@@ -64,7 +64,6 @@ service.interceptors.response.use(
       data,
       config: { showMsg = false, loading = false },
     } = res
-    console.log(data, res)
     if (loading) hideLoading()
     const { returncode, redirectUrl, message: msg = '' } = data
     if (returncode == '-100') {
