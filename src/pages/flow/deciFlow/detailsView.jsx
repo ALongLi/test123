@@ -61,7 +61,6 @@ class Index extends MyBasePage {
     const { details } = this.state
     return (
       <div className="main-con">
-        <h3 className="main-title">决策流详情</h3>
         {/* <NfesContext.Consumer>
           {({ goto }) => <DetailsView goto={goto} roles={roles} details={details}></DetailsView>}
         </NfesContext.Consumer> */}

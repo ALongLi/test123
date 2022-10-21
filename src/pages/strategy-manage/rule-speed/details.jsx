@@ -49,7 +49,6 @@ class Index extends BasePage {
     const { type, details } = this.state
     return (
       <div className="main-con">
-        <h3 className="main-title">快速规则编辑</h3>
         {details && (
           <TableList
             goto={this.props.goto}

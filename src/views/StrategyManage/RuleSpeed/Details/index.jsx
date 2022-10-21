@@ -316,7 +316,7 @@ const Details = (props) => {
               treeDefaultExpandAll
             />
           </FormItem>
-          <FormItem
+          {/* <FormItem
             label="决策操作:"
             {...formItemLayout2}
             rules={[{ required: false, message: '请选择' }]}>
@@ -339,7 +339,7 @@ const Details = (props) => {
               formEmail={formEmail}
               formCounter={formCounter}
             />
-          </FormItem>
+          </FormItem> */}
         </Card>
         {type === 'edit' && (
           <Card>

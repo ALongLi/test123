@@ -47,7 +47,6 @@ class Index extends BasePage {
     const { details } = this.state
     return (
       <div className="main-con">
-        <h3 className="main-title">深度规则详情</h3>
         {details &&  <DetailsView goto={this.props.goto} roles={roles} details={details} />}
       </div>
     )

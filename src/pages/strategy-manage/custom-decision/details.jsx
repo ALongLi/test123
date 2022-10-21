@@ -25,7 +25,6 @@ class Index extends BasePage {
 
     return (
       <div className="main-con">
-        <h3 className="main-title">自定义决策结果编辑</h3>
         <TableList
               goto={this.props.goto}
               roles={roles}

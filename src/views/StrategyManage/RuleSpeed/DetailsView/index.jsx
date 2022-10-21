@@ -112,22 +112,18 @@ const DetailsView = (props) => {
                 })
               },
             },
-            {
-              title: '决策操作',
-              dataIndex: 'actions',
-              render: (item = []) => {
-                const dataSource = paramsToActions(item)
-                // const title = item.map((i) => {
-                //   const name = actionsMap[i.action]
-                //   return  <Tag key={i}>{name}</Tag>
-                // })
-                return (
-                  <div>
-                    <ActionViewTable dataSource={dataSource}></ActionViewTable>
-                  </div>
-                )
-              },
-            },
+            // {
+            //   title: '决策操作',
+            //   dataIndex: 'actions',
+            //   render: (item = []) => {
+            //     const dataSource = paramsToActions(item)
+            //     return (
+            //       <div>
+            //         <ActionViewTable dataSource={dataSource}></ActionViewTable>
+            //       </div>
+            //     )
+            //   },
+            // },
           ]}></ProDescriptions>
       </Card>
       <CommonHistoryList

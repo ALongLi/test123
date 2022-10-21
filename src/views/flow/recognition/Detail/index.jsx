@@ -458,7 +458,6 @@ function Detail(props) {
           try {
             // Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
             let result = await identiSave(param)
-            debugger
             warning({
               title: `保存识别树`,
               content: <>{result.code == '0' ? '操作成功' : result.message}</>,
@@ -724,7 +723,7 @@ function Detail(props) {
               masterFlowNo={formRef.current?.getFieldValue('masterDecisionFlowNo')}
               graphData={currentNode.data.busiData.expressionJson}
               highlightID={[]}
-              className={`mih500 graphBorder w100b`}
+              className={"mih500 graphBorder w100b"}
             />
           </Col>
           <div className="jcfe mt10 df">

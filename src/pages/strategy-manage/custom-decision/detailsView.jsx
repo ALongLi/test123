@@ -29,7 +29,6 @@ class Index extends BasePage {
     } = this.props
     return (
       <div className="main-con">
-        <h3 className="main-title">自定义决策结果详情</h3>
         <DetailsView goto={this.props.goto} roles={roles} />
       </div>
     )

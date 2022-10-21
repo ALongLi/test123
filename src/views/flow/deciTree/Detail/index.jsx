@@ -676,7 +676,7 @@ function Detail(props) {
               id="graph-strategy"
               graphData={currentNode.data.busiData.expressionJson}
               highlightID={[]}
-              className={`mih500 graphBorder w100b`}
+              className={"mih500 graphBorder w100b"}
             />
           </Col>
           <div className="jcfe mt10 df">
@@ -800,11 +800,9 @@ function Detail(props) {
               />
             </Form.Item>
           </Col>
-          <Col span={24}>
+          {/* <Col span={24}>
             <Form.Item
-              label="决策操作"
-              // labelCol={{ span: 4 }} wrapperCol={{ span: 15 }}
-            >
+              label="决策操作">
               <Space>
                 <Form.Item name="action" style={{ marginBottom: '0px', width: '250px' }}>
                   <Select
@@ -822,7 +820,7 @@ function Detail(props) {
               </Space>
             </Form.Item>
           </Col>
-          <Col span={24}>{renderActions(currentNode.data.busiData.actions)}</Col>
+          <Col span={24}>{renderActions(currentNode.data.busiData.actions)}</Col> */}
 
           <div className="jcfe mt10 df pa b0 r10">
             <Button className="mr10" onClick={onClose}>

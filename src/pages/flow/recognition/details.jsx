@@ -46,7 +46,6 @@ class Index extends MyBasePage {
     const { type, details,ruleVersion } = this.state
     return (
       <div className="main-con">
-        <h3 className="main-title">{`识别树编辑`}</h3>
         {details &&  <FlowView goto={this.props.goto} type={type} ruleVersion={ruleVersion} roles={roles} details={details} />}
       </div>
     )

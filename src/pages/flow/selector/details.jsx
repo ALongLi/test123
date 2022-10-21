@@ -50,7 +50,8 @@ class Index extends MyBasePage {
       }
     }
     this.setState({
-      details
+      details,
+      type
     })
     if (decisionCodeList?.treeData?.length === 0) {
       await dispatch(getDecisionCode())
@@ -63,7 +64,6 @@ class Index extends MyBasePage {
     const { type, details } = this.state
     return (
       <div className="main-con">
-        <h3 className="main-title">{`选择器编辑`}</h3>
         {/* <NfesContext.Consumer>
           {({ goto }) => <FlowView goto={goto} type={type} roles={roles} details={details} />}
         </NfesContext.Consumer> */}
