@@ -167,7 +167,9 @@ export default function Index() {
       const children = item.children.map((childItem) => {
         return (
           <Menu.Item key={`${childItem?.code}-${childItem?.title}`}>
-            <div className="w60">{childItem.title}</div>
+            <div className="w60" style={{ wordBreak: 'keep-all' }}>
+              {childItem.title}
+            </div>
           </Menu.Item>
         )
       })
