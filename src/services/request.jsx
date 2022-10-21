@@ -18,7 +18,7 @@ const service = axios.create({
 })
 // 显示loading
 function showLoading() {
-  var dom = document.createElement('div')
+  let dom = document.createElement('div')
   dom.setAttribute('id', 'loading')
   document.body.appendChild(dom)
   ReactDOM.createRoot(dom).render(<Spin tip="加载中..." size="large" />)

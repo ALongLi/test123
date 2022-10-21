@@ -73,7 +73,7 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
       dataIndex: 'normalizeCRule',
       width: 80,
       render: (normalizeCRule, record) => {
-        console.log(normalizeCRule, record)
+        // console.log(normalizeCRule, record)
         // let normalizeConfig = normalizeCRule && normalizeCRule.ruleEnabled ? 'primary' : 'default'
         // let postConfig = record.postCRule && record.postCRule.ruleEnabled ? 'primary' : 'default'
         let normalizeConfig = record?.hasEnableNormalizeCRule ? 'primary' : 'default'

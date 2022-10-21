@@ -1,7 +1,7 @@
 /*
  * @Author: ziqian.wang
  * @Date: 2021/6/2
- * @LastEditTime: 2022-09-29
+ * @LastEditTime: 2022-10-21
  * @LastEditors:Zhenwang Yang
  * @Description: 迁移到京东云部署
  */
@@ -14,7 +14,7 @@ import { getFetchUrl } from '@/config/serviceUrl'
 
 import { Button, Input, message, Select, Typography, Form, Divider, Modal } from 'antd'
 import {
-  SelectView,
+  // SelectView,
   ConfirmView,
   WarningView,
   ProTableView,
@@ -34,8 +34,7 @@ const { Title } = Typography
 export default class CreateEventPoint extends MyBasePage {
   static menuRule = ['base_configs:edit']
   pageName = 'event-point'
-
-  CreateEpModalRef = React.createRef()
+  formRef = React.createRef()
 
   // the params of sreach
   // traceLogStatus: 0 - 启用, 1 - 启用10mins, 2 - 启用30mins, 3 - 启用1hour, 4 - 启用1天, 6 - 禁用
@@ -66,23 +65,26 @@ export default class CreateEventPoint extends MyBasePage {
     eventPointDeleteInfoTable: [],
     eventPointDeleteInfoList: [], // 接入点禁用失败提示信息列表
   }
-  componentDidMount = async () => {
+  async componentDidMount() {
     const { searchParams } = this.props
     const actionType = searchParams.get('type')
-    if (actionType === 'edit') {
-      // 修改时，需要reset参数
-      this.beforeEdit(oldEventPoint, functionDisableTable, bizRoleGroupCheckBox)
-    }
     const oldEpNo = searchParams.get('epNo')
     const { epColumns, functionDisableTable, eventPointDeleteInfoTable } = eventPointListColumns()
     const oldEventPoint = actionType === 'edit' ? await this.getEventPoint(oldEpNo) : {}
     const env = getEnv()
     const oldUrl = getFetchUrl(env, 'eventPoint')
     let bizRoleGroupCheckBox = await this.getBizRoleGroupCheckBox(oldEventPoint)
-    let bizSelect = await this.getBizSelect()
     this.getCreateParamFromEventPoint(oldEventPoint, actionType)
+    // let bizSelect = await this.getBizSelect()
+    if (actionType === 'edit') {
+      // 修改时，需要reset参数
+      this.beforeEdit(oldEventPoint, functionDisableTable, bizRoleGroupCheckBox)
+    }
+    this.formRef?.current?.setFieldsValue({
+      ...oldEventPoint,
+    })
     this.setState({
-      bizSelect,
+      // bizSelect,
       actionType,
       oldEpNo,
       oldEventPoint,
@@ -117,7 +119,9 @@ export default class CreateEventPoint extends MyBasePage {
       return
     }
     Object.keys(this.eventPointParam).forEach((key) => {
-      if (eventpoint[key] != undefined) this.eventPointParam[key] = eventpoint[key]
+      if (eventpoint[key] != undefined) {
+        this.eventPointParam[key] = eventpoint[key]
+      }
     })
     if (eventpoint['bizRoleMap'] && eventpoint['bizRoleMap']['bizRuleW']) {
       this.eventPointParam['bizRoleList'] = eventpoint['bizRoleMap']['bizRuleW']
@@ -132,16 +136,16 @@ export default class CreateEventPoint extends MyBasePage {
     }
     return eventPointRes.body
   }
+  //  围栏京东部署去掉业务线
+  // getBizSelect = async () => {
+  //   let bizList = await this.fetchData({ url: 'ep/getBizList', method: 'GET' })
+  //   let bizSelect = []
+  //   bizList.body.forEach((item) => {
+  //     bizSelect.push({ key: item.bizNo, value: item.bizNo, desc: `${item.bizNo}-${item.bizName}` })
+  //   })
 
-  getBizSelect = async () => {
-    let bizList = await this.fetchData({ url: 'ep/getBizList', method: 'GET' })
-    let bizSelect = []
-    bizList.body.forEach((item) => {
-      bizSelect.push({ key: item.bizNo, value: item.bizNo, desc: `${item.bizNo}-${item.bizName}` })
-    })
-
-    return bizSelect
-  }
+  //   return bizSelect
+  // }
 
   getBizRoleGroupCheckBox = async (oldEventPoint) => {
     let bizRoleGroup = await this.fetchData({ url: 'ep/getBizRoleGroup', method: 'GET' })
@@ -200,7 +204,7 @@ export default class CreateEventPoint extends MyBasePage {
     const { actionType } = this.state
     const url = actionType === 'add' ? 'ep/saveEventPoint' : 'ep/updateEventPoint'
     // Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
-    const result = await this.fetchData({ url: url, param: this.eventPointParam,loading:true })
+    const result = await this.fetchData({ url: url, param: this.eventPointParam, loading: true })
     // Loading.hide()
     if (result.code == '0') {
       message.success('保存成功！')
@@ -259,13 +263,12 @@ export default class CreateEventPoint extends MyBasePage {
   }
 
   render() {
-    const { bizSelect, bizRoleGroupCheckBox, functionDisableCheckBox, actionType, oldEventPoint } =
-      this.state
+    const { bizRoleGroupCheckBox, functionDisableCheckBox, actionType, oldEventPoint } = this.state
     return (
       <div>
         {/* <span className="c697882 fs22">{actionType === 'add' ? '保存' : '更新'}接入点</span> */}
         <div className="p24 bgcfff mt20">
-          <Form labelCol={{ span: 2 }} wrapperCol={{ span: 22 }} name="basic">
+          <Form labelCol={{ span: 2 }} wrapperCol={{ span: 22 }} name="basic" ref={this.formRef}>
             <Title level={5}>接入点管理</Title>
             <Divider />
 
@@ -279,7 +282,7 @@ export default class CreateEventPoint extends MyBasePage {
                 ]}
                 initialValue={actionType === 'edit' ? oldEventPoint['epNo'] : ''}>
                 <Input
-                  addonBefore={actionType === 'add' ? 'CP' + this.eventPointParam.bizNo : ''}
+                  addonBefore={actionType === 'add' ? 'CP' + this?.eventPointParam?.bizNo : ''}
                   disabled={actionType === 'edit'}
                   onChange={(e) => this.onEventPointParamChange(e.target.value, 'epNo')}
                 />
@@ -293,7 +296,7 @@ export default class CreateEventPoint extends MyBasePage {
                 <Input onChange={(e) => this.onEventPointParamChange(e.target.value, 'epName')} />
               </Form.Item>
 
-              <Form.Item
+              {/* <Form.Item
                 label="所属业务线："
                 name="bizNo"
                 rules={[{ required: true }]}
@@ -309,7 +312,7 @@ export default class CreateEventPoint extends MyBasePage {
                   option={bizSelect || []}
                   onChange={(val) => this.onEventPointParamChange(val, 'bizNo')}
                 />
-              </Form.Item>
+              </Form.Item> */}
 
               <Form.Item
                 label="备注："
