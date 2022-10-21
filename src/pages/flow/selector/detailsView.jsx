@@ -12,7 +12,7 @@ import BasePage,{ MyHocPage } from '@/components/BasePage'
 import { connect } from 'react-redux'
 import DetailsView from '@/views/flow/selector/DetailsView'
 import { detail } from '@/services/flow'
-import { getFeatureTreeData } from '@/store/stateSlice/commonSlice'
+import { getFeatureTreeData,getDecisionCode } from '@/store/stateSlice/commonSlice'
 @MyHocPage
 class Index extends BasePage {
   static title = '选择器详情|风控决策引擎'
@@ -57,7 +57,7 @@ class Index extends BasePage {
       details
     })
     if (decisionCodeList?.treeData?.length === 0) {
-      await dispatch(getFeatureTreeData())
+      await dispatch(getDecisionCode())
     }
   }
   render() {
@@ -67,7 +67,6 @@ class Index extends BasePage {
     const { details } = this.state
     return (
       <div className="main-con">
-        <h3 className="main-title">选择器详情</h3>
         {/* <NfesContext.Consumer>
           {({ goto }) => <DetailsView goto={goto} roles={roles} details={details}></DetailsView>}
         </NfesContext.Consumer> */}
