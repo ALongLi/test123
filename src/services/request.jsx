@@ -67,6 +67,7 @@ service.interceptors.response.use(
     if (loading) hideLoading()
     const { returncode, redirectUrl, message: msg = '' } = data
     if (returncode == '-100') {
+      debugger
       location.href = redirectUrl
     }
     let codes = ['0', 'success', '1', 0]
