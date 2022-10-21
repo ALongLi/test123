@@ -770,7 +770,7 @@ export default function CodeEditor(props) {
       content: (
         <div>
           <iframe
-            src={location.origin + '/static/nse-script-help.html'}
+            src={location.origin + '/nse-script-help.html'}
             width="100%"
             height="700px"
             frameBorder="0"></iframe>
