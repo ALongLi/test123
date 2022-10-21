@@ -120,7 +120,7 @@ function DetailsView(props) {
           dom = (
             <div className="df mb20">
               <div className="w17b pr10 tar">决策操作{index + 1}:</div>
-              <div className={`customerInput w83b`}>
+              <div className="customerInput w83b">
                 <Input className="mb5" addonBefore="类型" defaultValue={'发送QMQ消息'} disabled />
                 <Input
                   className="mb5"
@@ -326,7 +326,7 @@ function DetailsView(props) {
               masterFlowNo={details.masterDecisionFlowNo}
               graphData={currentNode.data.busiData.expressionJson}
               highlightID={[]}
-              className={`mih500  w100b`}
+              className='mih500  w100b'
             />
           </Col>
           <div className="jcfe mt10 df">
