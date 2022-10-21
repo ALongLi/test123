@@ -8,7 +8,7 @@
 import React from 'react'
 import MyBasePage,{ MyHocPage } from '@/components/BasePage'
 import { connect } from 'react-redux'
-import { getFeatureTreeData } from '@/store/stateSlice/commonSlice'
+import { getFeatureTreeData,getDecisionCode } from '@/store/stateSlice/commonSlice'
 import FlowView from '@/views/flow/selector/Detail'
 import { detail } from '@/services/flow'
 @MyHocPage
@@ -53,7 +53,7 @@ class Index extends MyBasePage {
       details
     })
     if (decisionCodeList?.treeData?.length === 0) {
-      await dispatch(getFeatureTreeData())
+      await dispatch(getDecisionCode())
     }
   }
   render() {

@@ -12,7 +12,7 @@ import MyBasePage,{ MyHocPage } from '@/components/BasePage'
 import { connect } from 'react-redux'
 import DetailsView from '@/views/flow/recognition/DetailsView'
 import { identiDetail } from '@/services/flow'
-import { getFeatureTreeData } from '@/store/stateSlice/commonSlice'
+import { getFeatureTreeData,getDecisionCode } from '@/store/stateSlice/commonSlice'
 @MyHocPage
 class Index extends MyBasePage {
   static menuRule = ['nse_identification_tree:view'] //菜单权限所用字段
@@ -38,7 +38,7 @@ class Index extends MyBasePage {
       ruleVersion
     })
     if (decisionCodeList?.treeData?.length === 0) {
-      await dispatch(getFeatureTreeData())
+      await dispatch(getDecisionCode())
     }
   }
   render() {
