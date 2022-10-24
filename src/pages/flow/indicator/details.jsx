@@ -6,30 +6,26 @@
  * @Description: 特征详情
  */
 import React from 'react'
-import { MyHocPage } from '@/components/MyBasePage'
-import { BasePage } from '@ctrip/nfes-mvc/lib'
-import { NfesContext } from '@ctrip/nfes'
+import MyBasePage,{ MyHocPage } from '@/components/BasePage'
 import { connect } from 'react-redux'
-import { getDecisionCode } from '@/redux/actions'
 // import { connect } from 'react-redux'
 import FlowView from '@/views/flow/indicator/Detail'
 import { identiDetail } from '@/services/flow'
+import { getDecisionCode } from '@/store/stateSlice/commonSlice'
 @MyHocPage
-class Index extends BasePage {
+class Index extends MyBasePage {
   static menuRule = ['nse_identification_tree:edit'] //菜单权限所用字段
   constructor(props) {
     super(props)
   }
-  async getInitialState(ctx) {
-    const title = '指标规则编辑|风控决策引擎'
-
+  async getInitialState() {
     const {
       type = '',
       ruleNo = '',
       ruleVersion = '',
       nodeCode = '',
       ruleIndex = 0,
-    } = ctx.query || {}
+    } = this.props.query || {}
     let details = {}
     if (ruleNo) {
       let res = await identiDetail({
@@ -40,17 +36,16 @@ class Index extends BasePage {
         details = res.body
       }
     }
-
-    return {
-      title,
+    this.setState({
       type,
       nodeCode,
       ruleIndex: parseInt(ruleIndex),
       details,
       ruleVersion,
-    }
+    })
   }
   async componentDidMount() {
+    this.getInitialState()
     const { dispatch, decisionCodeList } = this.props
     if (decisionCodeList?.treeData?.length === 0) {
       await dispatch(getDecisionCode())
@@ -63,20 +58,17 @@ class Index extends BasePage {
     const { type, nodeCode, ruleIndex, details, ruleVersion } = this.state
     return (
       <div className="main-con">
-        <h3 className="main-title">{`指标规则编辑`}</h3>
-        <NfesContext.Consumer>
-          {({ goto }) => (
-            <FlowView
-              goto={goto}
-              type={type}
-              roles={roles}
-              ruleVersion={ruleVersion}
-              nodeCode={nodeCode}
-              ruleIndex={ruleIndex}
-              details={details}
-            />
-          )}
-        </NfesContext.Consumer>
+        {
+          details &&   <FlowView
+            goto={this.props.goto}
+            type={type}
+            roles={roles}
+            ruleVersion={ruleVersion}
+            nodeCode={nodeCode}
+            ruleIndex={ruleIndex}
+            details={details}
+          />
+        }
       </div>
     )
   }

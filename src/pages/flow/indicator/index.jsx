@@ -6,15 +6,10 @@
  * @Description: 特征编辑
  */
 import React from 'react'
-import { MyHocPage } from '@/components/MyBasePage'
-import { BasePage } from '@ctrip/nfes-mvc/lib'
-import { NfesContext } from '@ctrip/nfes'
-import { connect } from 'react-redux'
-import DetailsView from '@/views/flow/indicator/DetailsView'
-import { identiDetail } from '@/services/flow'
-import { getDecisionCode } from '@/redux/actions'
+import MyBasePage,{ MyHocPage } from '@/components/BasePage'
+
 @MyHocPage
-class Index extends BasePage {
+class Index extends MyBasePage {
   static menuRule = ['nse_identification_tree:view'] //菜单权限所用字段
   constructor(props) {
     super(props)

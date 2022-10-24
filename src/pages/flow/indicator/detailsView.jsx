@@ -6,21 +6,19 @@
  * @Description: 特征编辑
  */
 import React from 'react'
-import { MyHocPage } from '@/components/MyBasePage'
-import { BasePage } from '@ctrip/nfes-mvc/lib'
-import { NfesContext } from '@ctrip/nfes'
+import MyBasePage,{ MyHocPage } from '@/components/BasePage'
 import { connect } from 'react-redux'
 import DetailsView from '@/views/flow/indicator/DetailsView'
 import { identiDetail } from '@/services/flow'
-import { getDecisionCode } from '@/redux/actions'
+import { getDecisionCode } from '@/store/stateSlice/commonSlice'
+
 @MyHocPage
-class Index extends BasePage {
+class Index extends MyBasePage {
   static menuRule = ['nse_identification_tree:view'] //菜单权限所用字段
   constructor(props) {
     super(props)
   }
-  async getInitialState(ctx) {
-    const title = '决策指标详情|风控决策引擎'
+  async getInitialState() {
     const { ruleNo = '', ruleVersion = '', nodeCode = '', ruleIndex = 0 } = ctx.query || {}
     let details = {}
     if (ruleNo) {
@@ -32,15 +30,15 @@ class Index extends BasePage {
         details = res.body
       }
     }
-    return {
-      title,
+    this.setState({
       details,
       nodeCode,
       ruleIndex: parseInt(ruleIndex),
-    }
+    })
   }
   async componentDidMount() {
     // console.log(1111)
+    this.getInitialState()
     const { dispatch, decisionCodeList } = this.props
     if (decisionCodeList?.treeData?.length === 0) {
       await dispatch(getDecisionCode())
@@ -53,17 +51,14 @@ class Index extends BasePage {
     const { details, nodeCode, ruleIndex } = this.state
     return (
       <div className="main-con">
-        <h3 className="main-title">决策指标详情</h3>
-        <NfesContext.Consumer>
-          {({ goto }) => (
-            <DetailsView
-              goto={goto}
-              roles={roles}
-              nodeCode={nodeCode}
-              ruleIndex={ruleIndex}
-              details={details}></DetailsView>
-          )}
-        </NfesContext.Consumer>
+        {
+          details && <DetailsView
+          goto={this.props.goto}
+          roles={roles}
+          nodeCode={nodeCode}
+          ruleIndex={ruleIndex}
+          details={details}></DetailsView>
+        }
       </div>
     )
   }
