@@ -7,7 +7,7 @@ const getNseUrl = (env, url) => {
   const jdCloudDomain = {
     fat: 'http://rsk.vl.fws.qa.nt.ctripcorp.com:8099',
     uat: 'http://rsk.vl.fws.qa.nt.ctripcorp.com:8099',
-    pro:'rsk.vl.config.ctripcorp.com'
+    pro:'http://rsk.vl.config.ctripcorp.com'
   }
   let domain = {
     dev: `http://nse-config-jdcloud.fat254.qa.nt.ctripcorp.com`,
@@ -15,7 +15,7 @@ const getNseUrl = (env, url) => {
     uat: 'http://nse-config-jdcloud.fat254.qa.nt.ctripcorp.com',
     pro: 'http://nse-config-jdcloud.fat254.qa.nt.ctripcorp.com',
   }
-  if (hostname.indexOf('risk.front')>-1) {
+  if (hostname.indexOf('rsk.front')>-1) {
     return  `${jdCloudDomain[env]}/${url}`
   }
   return `${domain[env]}/${url}`
