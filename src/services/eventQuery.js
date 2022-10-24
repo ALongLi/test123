@@ -19,6 +19,9 @@ export function getCPQuery(epNo) {
   return post({
     url: `eventquery/getCriteriaByEventPoint?eventPoint=${epNo}`,
     data: {},
+    params: {
+      newConfig: true,
+    },
     showbody: false,
   })
 }

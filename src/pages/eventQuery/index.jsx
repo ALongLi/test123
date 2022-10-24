@@ -12,6 +12,7 @@ import DecisionScore from './components/DecisionScore'
 // import { resultCode } from '@/views/config/dataType'
 import useUrlState from '@/hooks/useUrlState'
 import { resultCode } from '@/views/config/dataType'
+import { message } from 'antd'
 // import useUrlState from '@ahooksjs/use-url-state'
 
 export default function Index() {
@@ -38,12 +39,11 @@ export default function Index() {
         showSearch: true,
         allowClear: false,
         onChange: async (value) => {
-          const { body } = await getCPQuery({
-            ...value,
-            newConfig: true,
-          })
-          setCPQuery(body)
-          console.log(value)
+          const { body, code, message: msg } = await getCPQuery(value)
+          if (code == -1) {
+            message.error(msg)
+          }
+          setCPQuery(body || [])
         },
       },
       formItemProps: {
@@ -211,8 +211,11 @@ export default function Index() {
   useEffect(() => {
     ;(async () => {
       if (urlState?.eventPoint) {
-        const { body } = await getCPQuery(urlState?.eventPoint)
-        setCPQuery(body)
+        const { body, code, message: msg } = await getCPQuery(urlState?.eventPoint)
+        if (code == -1) {
+          message.error(msg)
+        }
+        setCPQuery(body || [])
       }
     })()
   }, [])
