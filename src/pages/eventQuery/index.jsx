@@ -38,7 +38,10 @@ export default function Index() {
         showSearch: true,
         allowClear: false,
         onChange: async (value) => {
-          const { body } = await getCPQuery(value)
+          const { body } = await getCPQuery({
+            ...value,
+            newConfig: true,
+          })
           setCPQuery(body)
           console.log(value)
         },
@@ -248,6 +251,7 @@ export default function Index() {
               maxLevel: params?.risklevel?.[1] || '',
               startDate: params?.dateRange?.[0],
               endDate: params?.dateRange?.[1],
+              newConfig: true,
             }
             if (params.bypass == '2') {
               //选了场景切流多传个字段
