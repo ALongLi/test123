@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react'
+import React, { useState, useRef, useCallback } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, message, Modal, TreeSelect } from 'antd'
@@ -12,12 +12,11 @@ import {
 import { isCanOption } from '@/utils/member'
 import Import from '../Modal/Import'
 import BloodLine from '../Modal/BloodLine'
-import Apply from '../Modal/Apply'
 import { connect } from 'react-redux'
 import CommonStatus from '@/components/CommonStatus'
 import CommonShoping from '@/components/CommonShoping'
 import LinkButton from '@/components/LinkButton'
-import useUrlState from '@/hooks/useUrlState'
+import Apply from '@/components/Apply'
 
 import './index.scss'
 import { runtimeStatus } from '@/utils/enum'
@@ -39,8 +38,6 @@ function TableList(props) {
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [importVisible, setImportVisible] = useState(false)
   const [bloodVisible, setBloodVisible] = useState(false)
-  const [urlState, setUrlState] = useUrlState({})
-  const [fname, setFname] = useState()
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
@@ -51,13 +48,11 @@ function TableList(props) {
       title: '特征名称',
       dataIndex: 'fname',
       width: 200,
-      initialValue: urlState?.fname,
     },
     {
       title: '特征描述',
       dataIndex: 'desc',
       width: 150,
-      initialValue: urlState?.desc,
     },
     {
       title: '特征类型',
@@ -95,7 +90,6 @@ function TableList(props) {
         }
         return defaultRender(_)
       },
-      initialValue: urlState?.fcno,
     },
     {
       title: '特征分类',
@@ -134,7 +128,6 @@ function TableList(props) {
       title: '脚本内容',
       dataIndex: 'scriptBody',
       hideInTable: true,
-      initialValue: urlState?.scriptBody,
     },
     {
       title: '创建人',
@@ -439,12 +432,12 @@ function TableList(props) {
       {/* 导入 */}
       <Import importVisible={importVisible} setImportVisible={setImportVisible} reload={reload} />
       {/* 批量申请上线/下线 */}
-      {/* <Apply
+      <Apply
         batchVisible={batchVisible}
         batchType={batchType}
         setBatchVisible={setBatchVisible}
         handleBatchONOFF={handleBatchONOFF}
-      /> */}
+      />
       {/* <BloodLine fname={fname} bloodVisible={bloodVisible} setBloodVisible={setBloodVisible} /> */}
     </>
   )

@@ -1,27 +1,24 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react'
-import { querystring } from '@ctrip/nfes-util'
-import ProTable from '@ant-design/pro-table'
-import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
-import { Button, message, Modal } from 'antd'
-import { batchAddRelease } from '@/services/feature-manage'
-import { getViewList, viewDvType, opt, del } from '@/services/data-view'
-import CommonStatus from '@/components/CommonStatus'
-import CommonShoping from '@/components/CommonShoping'
-import { connect } from 'react-redux'
 import Apply from '@/components/Apply'
-import { isCanOption } from '@/utils/member'
-import { getCookie } from '@ctrip/nfes-util'
-import { getAuthDomainKey } from '@/utils'
 import AuthWrapper from '@/components/AuthWrapper'
+import CommonShoping from '@/components/CommonShoping'
+import CommonStatus from '@/components/CommonStatus'
 import LinkButton from '@/components/LinkButton'
-import useUrlState from '@/hooks/useUrlState'
+import { del, getViewList, opt, viewDvType } from '@/services/data-view'
+import { batchAddRelease } from '@/services/feature-manage'
+import { getAuthDomainKey } from '@/utils'
 import { runtimeStatus } from '@/utils/enum'
+import { isCanOption } from '@/utils/member'
+import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
+import ProTable from '@ant-design/pro-table'
+import { getCookie } from '@ctrip/nfes-util'
+import { useAsyncEffect } from 'ahooks'
+import { Button, message, Modal } from 'antd'
+import React, { useCallback, useRef, useState } from 'react'
 function Index(props) {
   const { goto, roles } = props
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const [urlState, setUrlState] = useUrlState()
   const authDomainKey = getAuthDomainKey() //取风险域的key名
   const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey))).code
 
@@ -34,13 +31,11 @@ function Index(props) {
     {
       title: '视图名称',
       dataIndex: 'dvName',
-      initialValue: urlState?.dvName,
     },
     {
       title: '视图描述',
       dataIndex: 'dvDesc',
       hideInTable: true,
-      initialValue: urlState?.dvDesc,
     },
     {
       title: '视图描述',
@@ -58,7 +53,6 @@ function Index(props) {
       dataIndex: 'dvType',
       valueType: 'select',
       valueEnum: dvTypeEnum.map,
-      initialValue: urlState?.dvType,
     },
     {
       title: '返回类型',
@@ -92,7 +86,6 @@ function Index(props) {
     {
       title: '更新人',
       dataIndex: 'updatePerson',
-      initialValue: urlState?.updatePerson,
     },
     {
       title: '更新时间',
@@ -103,7 +96,6 @@ function Index(props) {
     {
       title: '脚本内容',
       dataIndex: 'scriptContent',
-      initialValue: urlState?.scriptContent,
       hideInTable: true,
     },
     {
@@ -181,13 +173,10 @@ function Index(props) {
     },
   ]
 
-  /**
-   * 查看
-   * @param {object} record
-   */
-  const onView = (record) => {
-    goto(`/feature-manage/data-view/detailsView?ruleNo=${record.dvName}`)
-  }
+  useAsyncEffect(async () => {
+    const dvtype = await viewDvType()
+    setDVTypeEnum(dvtype)
+  }, [])
 
   const onSelectChange = (selectedRowKeys) => {
     setSelectedRowKeys(selectedRowKeys)

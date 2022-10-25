@@ -1,27 +1,16 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react'
-import { querystring } from '@ctrip/nfes-util'
-import ProTable from '@ant-design/pro-table'
-import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
-import { Button, message, Modal, TreeSelect } from 'antd'
-import {
-  getFeatureList,
-  deleteFeature,
-  share,
-  batchAddRelease,
-  applyEnable,
-} from '@/services/feature-manage'
-import { isCanOption } from '@/utils/member'
-import Import from '../Modal/Import'
-import BloodLine from '../Modal/BloodLine'
-import Apply from '../Modal/Apply'
-import { connect } from 'react-redux'
 import CommonStatus from '@/components/CommonStatus'
-import CommonShoping from '@/components/CommonShoping'
 import LinkButton from '@/components/LinkButton'
-import useUrlState from '@/hooks/useUrlState'
+import { getFeatureList } from '@/services/feature-manage'
+import { isCanOption } from '@/utils/member'
+import { PlusOutlined } from '@ant-design/icons'
+import ProTable from '@ant-design/pro-table'
+import { Button, TreeSelect } from 'antd'
+import React, { useRef, useState } from 'react'
+import { connect } from 'react-redux'
+import BloodLine from '../Modal/BloodLine'
 
-import './index.scss'
 import { runtimeStatus } from '@/utils/enum'
+import './index.scss'
 // const getEnumMap = (enumMap = []) => {
 //   let newEnumMap = {}
 //   enumMap.forEach((item) => {
@@ -37,28 +26,19 @@ function TableList(props) {
   const { goto, roles, treeData } = props
   const actionRef = useRef()
   const formRef = useRef()
-  const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const [importVisible, setImportVisible] = useState(false)
   const [bloodVisible, setBloodVisible] = useState(false)
-  const [urlState, setUrlState] = useUrlState({})
   const [fname, setFname] = useState()
-  // 批量上下线
-  const [batchVisible, setBatchVisible] = useState(false)
-  const [batchType, setBatchType] = useState('')
-  // 批量上下线 --end
   // const treeDataEnumMap = getEnumMap(treeData)
   const initColumns = [
     {
       title: '特征名称',
       dataIndex: 'fname',
       width: 200,
-      initialValue: urlState?.fname,
     },
     {
       title: '特征描述',
       dataIndex: 'desc',
       width: 150,
-      initialValue: urlState?.desc,
     },
     {
       title: '特征类型',
@@ -96,7 +76,6 @@ function TableList(props) {
         }
         return defaultRender(_)
       },
-      initialValue: urlState?.fcno,
     },
     {
       title: '特征分类',
@@ -135,7 +114,6 @@ function TableList(props) {
       title: '脚本内容',
       dataIndex: 'scriptBody',
       hideInTable: true,
-      initialValue: urlState?.scriptBody,
     },
     {
       title: '创建人',
