@@ -1,4 +1,3 @@
-
 import React, { Component } from 'react'
 import { Modal } from 'antd'
 // import ReactDOM from 'react-dom'
@@ -78,15 +77,18 @@ const show = (props) => {
   const div = document.createElement('div')
   div.className = props.className || 'testtest'
   document.body.appendChild(div)
+  const root = ReactDOM.createRoot(div)
+
   const onClose = () => {
-    ReactDOM.unmountComponentAtNode(div)
+    // ReactDOM.unmountComponentAtNode(div)
+    root.unmount()
     document.body.removeChild(div)
 
     if (typeof props.onClose === 'function') {
       props.onClose()
     }
   }
-  ReactDOM.createRoot(div).render(
+  root.render(
     <ModalView
       {...props}
       onClose={onClose}
@@ -97,7 +99,7 @@ const show = (props) => {
       ref={(c) => (component = c)}
       isShow={true}>
       {props.content}
-    </ModalView>,
+    </ModalView>
   )
   //return ()=>component.onClose()
 }
