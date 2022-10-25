@@ -211,7 +211,7 @@ export default function Index() {
             <div className="cFFFFFF mr10 fs14 mr20 pt3">新版决策引擎</div>
             <img
               className="w20 h14"
-              src="https://images3.c-ctrip.com/creditcard/risk/sidebar-toggle-light.png"
+              src={"/img/sidebar-toggle-light.png"}
               onClick={toggle}
             />
             <div className="df w48 h30 bgcf36a5a aic jcc cFFF ml20">{env.toUpperCase()}</div>
@@ -238,8 +238,8 @@ export default function Index() {
                   {userInfo.userName}{' '}
                   <img
                     className="w39 h39 br50b mr10 ml10 ml-3"
-                    src={userInfo.userImg}
-                    onError={(event) => getDefaultImg(event)}
+                    //src={userInfo.userImg}
+                    src={"/img/default-user.jpg"}
                   />
                 </div>
               </Dropdown>
