@@ -241,7 +241,7 @@ function TableList(props) {
 function mapStateToProps(state) {
   const {
     featureList: { treeData },
-  } = state
+  } = state.common
   return { treeData }
 }
 export default connect(mapStateToProps)(TableList)

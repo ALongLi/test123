@@ -1,58 +1,36 @@
 import CommonStatus from '@/components/CommonStatus'
 import LinkButton from '@/components/LinkButton'
-import useUrlState from '@/hooks/useUrlState'
 import { getFeatureList } from '@/services/feature-manage'
 import { isCanOption } from '@/utils/member'
 import { PlusOutlined } from '@ant-design/icons'
-import { Button, TreeSelect } from 'antd'
 import ProTable from '@ant-design/pro-table'
-import { useEffect, useRef, useState } from 'react'
+import { Button, TreeSelect } from 'antd'
+import { useRef } from 'react'
 import { connect, useDispatch } from 'react-redux'
 // import BloodLine from '../Modal/BloodLine'
 
-import { runtimeStatus } from '@/utils/enum'
-import './index.scss'
 import { withNavigation } from '@/components/BasePage'
-import { useAsyncEffect } from 'ahooks'
 import { getFeatureTreeData } from '@/store/stateSlice/commonSlice'
-// const getEnumMap = (enumMap = []) => {
-//   let newEnumMap = {}
-//   enumMap.forEach((item) => {
-//     if (item?.value) {
-//       newEnumMap[item?.value] = {
-//         text: item?.title,
-//       }
-//     }
-//   })
-//   return newEnumMap
-// }
+import { runtimeStatus } from '@/utils/enum'
+import { useAsyncEffect } from 'ahooks'
+import './index.scss'
+
 function TableList(props) {
   const { goto, roles, treeData } = props
   const actionRef = useRef()
   const formRef = useRef()
   const dispatch = useDispatch()
-  //   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  //   const [importVisible, setImportVisible] = useState(false)
-  //   const [bloodVisible, setBloodVisible] = useState(false)
-  const [urlState, setUrlState] = useUrlState({})
-  //   const [fname, setFname] = useState()
-  // 批量上下线
-  //   const [batchVisible, setBatchVisible] = useState(false)
-  //   const [batchType, setBatchType] = useState('')
-  // 批量上下线 --end
-  // const treeDataEnumMap = getEnumMap(treeData)
+
   const initColumns = [
     {
       title: '特征名称',
       dataIndex: 'fname',
       width: 200,
-      initialValue: urlState?.fname,
     },
     {
       title: '特征描述',
       dataIndex: 'desc',
       width: 150,
-      initialValue: urlState?.desc,
     },
     {
       title: '特征类型',
@@ -69,14 +47,7 @@ function TableList(props) {
       title: '特征分类',
       dataIndex: 'fcno',
       hideInTable: true,
-      // valueType: 'treeSelect',
-      // fieldProps: () => {
-      //   return {
-      //     allowClear: true,
-      //     showSearch: true,
-      //     treeData,
-      //   }
-      // },
+
       renderFormItem: (_, { defaultRender, type }) => {
         if (type !== 'form') {
           return (
@@ -90,7 +61,6 @@ function TableList(props) {
         }
         return defaultRender(_)
       },
-      initialValue: urlState?.fcno,
     },
     {
       title: '特征分类',
@@ -129,7 +99,6 @@ function TableList(props) {
       title: '脚本内容',
       dataIndex: 'scriptBody',
       hideInTable: true,
-      initialValue: urlState?.scriptBody,
     },
     {
       title: '创建人',
@@ -256,7 +225,6 @@ function TableList(props) {
           setting: true,
           reload: false,
         }}></ProTable>
-      {/* <BloodLine fname={fname} bloodVisible={bloodVisible} setBloodVisible={setBloodVisible} /> */}
     </>
   )
 }
