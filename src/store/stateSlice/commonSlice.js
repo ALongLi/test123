@@ -348,7 +348,10 @@ export const commonSlice = createSlice({
   },
   extraReducers: {
     [getFeatureTreeData.fulfilled]: (state, action) => {
-      state.featureList = action.payload
+      state.featureList = {
+        ...state.featureList,
+        ...action.payload,
+      }
     },
     [getDecisionCode.fulfilled]: (state, action) => {
       state.decisionCodeList = action.payload

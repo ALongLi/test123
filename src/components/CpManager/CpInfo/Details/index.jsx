@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useRef } from 'react'
 import {
   Form,
   Card,
@@ -22,9 +22,7 @@ import EditTableReleva from '../../Components/EditTableReleva'
 import SceneLog from '../../Components/SceneLog'
 import { Expression } from '@/components/index'
 import { connect } from 'react-redux'
-import { getEnv } from '@/utils'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
-import { getConfigInfosec } from '@/config'
 import { saveSceneContract } from '@/services/cp-manager'
 import { checkQualifiedCp } from '@/utils/common'
 import styles from './index.module.scss'
@@ -60,19 +58,9 @@ const formItemLayout2 = {
     sm: { span: 22 },
   },
 }
-const priorityMessage = (
-  <div>
-    <p>通过:0-80,90-99</p>
-    <p>拒绝:200及以上</p>
-    <p>事中审核:100-199</p>
-    <p>核身:81-89</p>
-  </div>
-)
 
 const { Option } = Select
 const { TextArea } = Input
-const env = getEnv()
-const url = getConfigInfosec(env) + '/eventPoint'
 const loopDataSourceFilter = (data) => {
   return data
     .map((item) => {

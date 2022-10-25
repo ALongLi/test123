@@ -67,7 +67,6 @@ service.interceptors.response.use(
     if (loading) hideLoading()
     const { returncode, redirectUrl, message: msg = '' } = data
     if (returncode == '-100') {
-      debugger
       location.href = redirectUrl
     }
     let codes = ['0', 'success', '1', 0]
@@ -98,13 +97,18 @@ service.interceptors.response.use(
     console.log(err?.response)
     switch (err?.response?.status) {
       case 401:
-        message.error('登录超时，请重新登录')
-        sessionStorage.clear()
         location.href = '/login'
+        break
+      case 403:
+        notification['error']({
+          message: '操作失败!!!',
+          description: '未授权，请联系管理员',
+          duration: 5,
+          key: 'error',
+        })
         break
       case 404:
         message.error(err.message)
-
         break
       case 500:
         message.error(err.message)
