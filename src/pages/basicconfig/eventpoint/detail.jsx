@@ -282,9 +282,9 @@ export default class CreateEventPoint extends MyBasePage {
                 ]}
                 initialValue={actionType === 'edit' ? oldEventPoint['epNo'] : ''}>
                 <Input
-                  addonBefore={actionType === 'add' ? 'CP7001' : ''}
+                  addonBefore={actionType === 'add' ? 'CP7700' : ''}
                   disabled={actionType === 'edit'}
-                  onChange={(e) => this.onEventPointParamChange(actionType === 'add' ? 'CP7001' + e.target.value : e.target.value, 'epNo')}
+                  onChange={(e) => this.onEventPointParamChange(actionType === 'add' ? 'CP7700' + e.target.value : e.target.value, 'epNo')}
                 />
               </Form.Item>
 
