@@ -10,10 +10,10 @@ import AuthWrapper from '@/components/AuthWrapper'
 import { getCPQuery, getPageList } from '@/services/eventQuery'
 import DecisionScore from './components/DecisionScore'
 // import { resultCode } from '@/views/config/dataType'
-import useUrlState from '@/hooks/useUrlState'
+// import useUrlState from '@/hooks/useUrlState'
 import { resultCode } from '@/views/config/dataType'
 import { message } from 'antd'
-// import useUrlState from '@ahooksjs/use-url-state'
+import useUrlState from '@ahooksjs/use-url-state'
 
 export default function Index() {
   const actionRef = useRef()

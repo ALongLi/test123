@@ -36,6 +36,6 @@ pnpm start
 pnpm build
 ```
 
-- configs/expression/mock
-- configs/common/getEventPoints
-- configs/ex-service-meter/**/**
+- react-monaco-editor
+- query-string
+-
