@@ -282,9 +282,9 @@ export default class CreateEventPoint extends MyBasePage {
                 ]}
                 initialValue={actionType === 'edit' ? oldEventPoint['epNo'] : ''}>
                 <Input
-                  addonBefore={actionType === 'add' ? 'CP0001' : ''}
+                  addonBefore={actionType === 'add' ? 'CP7001' : ''}
                   disabled={actionType === 'edit'}
-                  onChange={(e) => this.onEventPointParamChange(actionType === 'add' ? 'CP0001' + e.target.value : e.target.value, 'epNo')}
+                  onChange={(e) => this.onEventPointParamChange(actionType === 'add' ? 'CP7001' + e.target.value : e.target.value, 'epNo')}
                 />
               </Form.Item>
 
@@ -326,7 +326,7 @@ export default class CreateEventPoint extends MyBasePage {
 
               <Form.Item
                 label="Trace Log："
-                name="traceLog"
+                name="traceLogStatus"
                 wrapperCol={{ span: 9 }}
                 initialValue={actionType === 'edit' ? oldEventPoint['traceLogStatus'] : 0}>
                 <Select
