@@ -331,7 +331,6 @@ const Details = (props) => {
           </Card>
         )}
         <div className="details_footer">
-          <div className="details_footer_left"></div>
           <Space size={'large'}>
             <Button type="primary" htmlType="submit">
               保存

@@ -190,7 +190,6 @@ const Index = () => {
             </Row>
           </Form>
           <div className="details_footer">
-            <div className="details_footer_left"></div>
             <Space size={'large'}>
               <Button type="primary" onClick={onFinish}>
                 保存

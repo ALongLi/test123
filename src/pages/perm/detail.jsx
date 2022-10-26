@@ -169,7 +169,7 @@ function Detail({ goto, query }) {
             ))}
           </Row>
         </Card>
-        <div className="detail_back">
+        <div className="details_footer">
           <Space size={'large'}>
             <Button type="primary" htmlType="submit">
               保存

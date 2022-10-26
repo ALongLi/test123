@@ -13,7 +13,7 @@ import 'moment/dist/locale/zh-cn'
 moment.locale('zh')
 
 import './index.css'
-import './style/app.less'
+// import './style/app.less'
 // import 'antd/dist/antd.css'
 import '@ant-design/pro-form/dist/form.css'
 import '@ant-design/pro-table/dist/table.css'
@@ -35,4 +35,3 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     </Provider>
   </>
 )
-

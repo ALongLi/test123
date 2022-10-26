@@ -133,7 +133,6 @@ const DetailsView = (props) => {
       />
 
       <div className="details_footer">
-        <div className="details_footer_left"></div>
         <Space size={'large'}>
           <Button
             type="primary"
