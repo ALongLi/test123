@@ -1,5 +1,5 @@
 import ProTable from '@ant-design/pro-table'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import { getEnumMap } from '@/utils/common'
 import { useLocalStorageState } from 'ahooks'
@@ -10,10 +10,10 @@ import AuthWrapper from '@/components/AuthWrapper'
 import { getCPQuery, getPageList } from '@/services/eventQuery'
 import DecisionScore from './components/DecisionScore'
 // import { resultCode } from '@/views/config/dataType'
-// import useUrlState from '@/hooks/useUrlState'
+import useUrlState from '@/hooks/useUrlState'
 import { resultCode } from '@/views/config/dataType'
 import { message } from 'antd'
-import useUrlState from '@ahooksjs/use-url-state'
+// import useUrlState from '@ahooksjs/use-url-state'
 
 export default function Index() {
   const actionRef = useRef()
@@ -228,7 +228,7 @@ export default function Index() {
   }
 
   // const reload = useCallback(() => {
-  //   actionRef.current.reload()
+  //   actionRef.current?.reload()
   // }, [])
 
   return (
@@ -270,15 +270,8 @@ export default function Index() {
             delete relParams.risklevel
             relParams.dataColumn = dataColumn
             console.log(relParams, 'relParams')
-            const { body } = await getPageList(relParams)
-            // setParams(params)
-            // globalParam = params
             setUrlState(params)
-            // const newurl= location.origin + location.pathname + '?' +stringify({ ...params });
-            //
-
-            // history.pushState(null, '', newurl)
-            // setCount(count + 1)
+            const { body } = await getPageList(relParams)
             return {
               data: body?.eventQueryList || [],
               success: true,
@@ -305,7 +298,7 @@ export default function Index() {
           value: columnsStateMap,
           onChange: setColumnsStateMap,
         }}
-        manualRequest={true}
+        manualRequest={false}
         scroll={{
           x: 1500,
         }}

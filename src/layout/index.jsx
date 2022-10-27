@@ -88,7 +88,11 @@ export default function Index() {
     // // console.log('pathArr', pathArr)
     // setDefaultOpenKeys(pathArr)
     setDefaultSelectedKeys(uselocation.pathname)
-    setOutKey(location.href)
+    if (uselocation.pathname == 'event-query') {
+      setOutKey('event-query')
+    } else {
+      setOutKey(location.href)
+    }
   }, [location.href])
 
   // 菜单渲染
@@ -209,11 +213,7 @@ export default function Index() {
               NSE
             </div>
             <div className="cFFFFFF mr10 fs14 mr20 pt3">新版决策引擎</div>
-            <img
-              className="w20 h14"
-              src={"/img/sidebar-toggle-light.png"}
-              onClick={toggle}
-            />
+            <img className="w20 h14" src={'/img/sidebar-toggle-light.png'} onClick={toggle} />
             <div className="df w48 h30 bgcf36a5a aic jcc cFFF ml20">{env.toUpperCase()}</div>
             <div className="pa df r50 aic jcc">
               {userInfo.currentDomain?.title ? (
@@ -239,7 +239,7 @@ export default function Index() {
                   <img
                     className="w39 h39 br50b mr10 ml10 ml-3"
                     //src={userInfo.userImg}
-                    src={"/img/default-user.jpg"}
+                    src={'/img/default-user.jpg'}
                   />
                 </div>
               </Dropdown>

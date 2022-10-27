@@ -1,30 +1,24 @@
 import React from 'react'
 
+import { ModalView, ProTableView, SelectView, UploadFile, WarningView } from '@/components/antdView'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
-import { getEnv} from '@/utils'
+import { approveColumns } from '@/model/approve/table'
+import { filterRuleGroup, getCommonData } from '@/model/common'
+import { reportColumns } from '@/model/report/table'
+import { setPublish } from '@/store/stateSlice/publish'
+import { getEnv } from '@/utils'
+import { isCanOption } from '@/utils/member'
+import { getPublishUrl, getReleaseOrderEvent } from '@/utils/publish'
+import { SearchOutlined } from '@ant-design/icons'
 import { querystring } from '@ctrip/nfes-util'
-import { Button, Input, message, Checkbox, Spin } from 'antd'
+import { Button, Input, Spin } from 'antd'
+import ReactDiffViewer from 'react-diff-viewer'
+import { connect } from 'react-redux'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 const { TextArea } = Input
-import { SearchOutlined, MenuUnfoldOutlined } from '@ant-design/icons'
-import {
-  SelectView,
-  ModalView,
-  WarningView,
-  ProTableView,
-  UploadFile
-} from '@/components/antdView'
-import { approveColumns } from '@/model/approve/table'
-import { reportColumns } from '@/model/report/table'
-import { getCommonData, filterRuleGroup } from '@/model/common'
-import ReactDiffViewer from 'react-diff-viewer'
-import { isCanOption } from '@/utils/member'
-import { getReleaseOrderEvent, getPublishUrl } from '@/utils/publish'
-import { connect } from 'react-redux'
-import { setPublish } from '@/store/stateSlice/publish'
 
-import './index.less'
 import './index.ctc.css'
+import './index.less'
 
 @MyHocPage
 class Index extends MyBasePage {
@@ -63,7 +57,7 @@ class Index extends MyBasePage {
         show: false,
       },
     },
-    loading:false
+    loading: false,
   }
   constructor(props) {
     super(props)
@@ -85,8 +79,8 @@ class Index extends MyBasePage {
   //   }
   // }
   initData() {
-    let approve =this.getQConfig('publish','publish_approve')
-    let qconfigCommon =this.getQConfig('common')
+    let approve = this.getQConfig('publish', 'publish_approve')
+    let qconfigCommon = this.getQConfig('common')
     const columns = approveColumns()
     const reptColumns = reportColumns()
     return {
@@ -129,7 +123,7 @@ class Index extends MyBasePage {
     } else {
       const list = await this.fetchData({
         url: 'configs/rule/release_order/list',
-        param: { ...param, source: 'approve',pageNo:1,pageSize:1000 },
+        param: { ...param, source: 'approve', pageNo: 1, pageSize: 1000 },
       })
       releaseTar.body = list.body.data
     }
@@ -150,14 +144,14 @@ class Index extends MyBasePage {
     return releaseTar
   }
   componentDidMount = async () => {
-    let {newRuleGroup, isAnyRule } = this.state
+    let { newRuleGroup, isAnyRule } = this.state
     const { qconfigData, columns, reptColumns } = this.initData()
     await this.getCommEnum()
 
     // if (!publishRedux.commEnum) {
     //   await dispatch(setPublishType())
     // }
-    
+
     const releaseTar = await this.getReleaseTarList()
     try {
       newRuleGroup = filterRuleGroup(
@@ -174,7 +168,7 @@ class Index extends MyBasePage {
       isAnyRule,
       qconfigData,
       columns,
-      reptColumns
+      reptColumns,
     })
   }
   onAudit = async (status, type) => {
@@ -283,14 +277,16 @@ class Index extends MyBasePage {
       method: 'GET',
     })
 
-    this.setState({
-      currentTar: result.body[0],
-      modalViewType: 'edit',
-      report: report.body,
-    }, () => {
-      this.MyModalRef.current.show()
-    })
-    
+    this.setState(
+      {
+        currentTar: result.body[0],
+        modalViewType: 'edit',
+        report: report.body,
+      },
+      () => {
+        this.MyModalRef.current.show()
+      }
+    )
   }
   setColumnsStateMap = (val) => {
     this.setState({
@@ -300,7 +296,7 @@ class Index extends MyBasePage {
   onRuleDiff = async (record, event) => {
     const { common } = this.state.qconfigData
     const { publishRedux } = this.props
-    const diffDesc =common.diffDesc
+    const diffDesc = common.diffDesc
     let diffList = []
     if (event.target.className != 'rowdiff') {
       return
@@ -472,33 +468,34 @@ class Index extends MyBasePage {
   }
   renderRemark() {
     const { currentTar } = this.state
-    return (<>
-      <div className="df mt10">
-        <div className="fwb w100">旁路验证总结：</div>
-        <TextArea
-          style={{ height: 50, width: '90%' }}
-          value={currentTar.releaseVerifyRemark}
-          disabled={true}
-        />
-      </div>
-      {
-        currentTar.reportFileId &&
+    return (
+      <>
         <div className="df mt10">
-          <div className="fwb w100">上线申请报告：</div>
-          <UploadFile
-            showUploadButton = {false}
-            showRemoveIcon = {false}
-            defaultFileList = {[
-            {
-              key: currentTar.reportFileId,
-              uid: currentTar.reportFileId,
-              name: currentTar.reportFileName,
-              status: 'done',
-              downloadUrl: `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`
-            }
-            ]} />
+          <div className="fwb w100">旁路验证总结：</div>
+          <TextArea
+            style={{ height: 50, width: '90%' }}
+            value={currentTar.releaseVerifyRemark}
+            disabled={true}
+          />
+        </div>
+        {currentTar.reportFileId && (
+          <div className="df mt10">
+            <div className="fwb w100">上线申请报告：</div>
+            <UploadFile
+              showUploadButton={false}
+              showRemoveIcon={false}
+              defaultFileList={[
+                {
+                  key: currentTar.reportFileId,
+                  uid: currentTar.reportFileId,
+                  name: currentTar.reportFileName,
+                  status: 'done',
+                  downloadUrl: `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`,
+                },
+              ]}
+            />
           </div>
-        }
+        )}
       </>
     )
   }
@@ -516,7 +513,7 @@ class Index extends MyBasePage {
         isButtonShow={isButtonShow}
         ref={this.MyModalRef}
         okText={'审核通过'}
-        cancelText={'审核拒绝1111'}
+        cancelText={'审核拒绝'}
         onOk={() => this.onAudit('PASSED')}
         onClose={() => this.onAudit('REJECTED')}>
         <ProTableView
@@ -619,7 +616,6 @@ class Index extends MyBasePage {
     })
   }
 
-
   renderDOM() {
     const {
       selectedRowKeys,
@@ -708,15 +704,13 @@ class Index extends MyBasePage {
   }
 
   render() {
-    const {
-      loading
-    } = this.state
+    const { loading } = this.state
     const { eventPoint, publishRedux } = this.props
-    
+
     return (
       <div>
-         <Spin spinning={loading}>
-        {Object.keys(publishRedux).length == 0 ? <></> : this.renderDOM()}
+        <Spin spinning={loading}>
+          {Object.keys(publishRedux).length == 0 ? <></> : this.renderDOM()}
           {this.renderModalView()}
         </Spin>
       </div>
