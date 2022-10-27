@@ -3,7 +3,6 @@ import { Form, Button, Modal, Input, TreeSelect } from 'antd'
 // import { generateDemandId, saveDemandInfo, submitDemandInfo } from '@/services/bench'
 // import { PlusOutlined } from '@ant-design/icons'
 import { connect } from 'react-redux'
-import styles from './index.module.scss'
 const FormItem = Form.Item
 // const { Option } = Select
 // const { TreeNode } = TreeSelect
@@ -105,7 +104,6 @@ function CreateForm(props) {
       destroyOnClose={true}
       maskClosable={false}
       visible={createModalVisible}
-      wrapClassName={styles.createModal}
       title={'特征分类字典'}
       onCancel={() => {
         onCancel()
