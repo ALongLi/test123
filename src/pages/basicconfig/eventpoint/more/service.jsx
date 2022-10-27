@@ -35,16 +35,16 @@ export function getInitConditions(eventPoint) {
   }
 }
 
-export const onFinish = async (epNo, values) => {
+export const onFinish = async (epNo, values, goto) => {
   ConfirmView({
     title: '确定保存接入点配置吗?',
     onOk: () => {
-      onSave(epNo, values)
+      onSave(epNo, values, goto)
     },
   })
 }
 
-const onSave = async (epNo, values) => {
+const onSave = async (epNo, values, goto) => {
   let model = getClientRouteRuleModel(epNo, values)
   let res = await request({ url: 'ep/updateClientRouteRule', param: model })
   ConfirmView({
@@ -53,7 +53,8 @@ const onSave = async (epNo, values) => {
     cancelText: '返回',
     icon: <CheckCircleTwoTone twoToneColor="#52c41a" />,
     onOk: () => {
-      window.location.replace(`/basicconfig/eventpoint/eventpoint?epNo=${epNo}`)
+      // window.location.replace(`/basicconfig/eventpoint/eventpoint?epNo=${epNo}`)
+      goto(`/basicconfig/eventpoint?epNo=${epNo}`)
     },
   })
 }
