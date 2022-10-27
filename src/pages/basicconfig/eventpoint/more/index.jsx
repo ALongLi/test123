@@ -21,6 +21,8 @@ export default class More extends MyBasePage {
 
   pageName = 'event-point-more'
 
+  formRef = React.createRef()
+
   state = {
     epNo: '',
     eventPoints: [],
@@ -37,6 +39,10 @@ export default class More extends MyBasePage {
     this.setState({
       epNo,
       initialValues,
+    })
+    // form.resetFields()
+    this.formRef?.current?.setFieldsValue({
+      ...initialValues,
     })
   }
 
@@ -58,7 +64,7 @@ export default class More extends MyBasePage {
 
   render() {
     const { initialValues, eventPoints, epNo } = this.state
-    const { goto } = this.props
+
     return (
       <div>
         <span className="c697882 fs22 mb20">接入点配置</span>
@@ -66,9 +72,10 @@ export default class More extends MyBasePage {
           <Form
             name="advanced_search"
             className="mr15 ml15"
-            onFinish={(values) => onFinish(epNo, values, goto)}
+            onFinish={(values) => onFinish(epNo, values)}
             initialValues={initialValues}
-            layout={formItemLayout}>
+            layout={formItemLayout}
+            ref={this.formRef}>
             <Form.Item name="forwardCondition">
               <Expression title="转发条件" name="forwardCondition" />
             </Form.Item>
@@ -88,7 +95,7 @@ export default class More extends MyBasePage {
                 className="mr20"
                 // href={`/basicconfig/eventpoint/eventpoint?epNo=${epNo}`}
                 onClick={() => {
-                  goto(`/basicconfig/eventpoint?epNo=${epNo}`)
+                  this.props.goto(`/basicconfig/eventpoint?epNo=${epNo}`)
                 }}>
                 返回
               </Button>
