@@ -102,9 +102,9 @@ export const initValue = (value, defaultValue) => {
       expr: '',
       conditions: [],
     }
-  } else if (!value.expr) {
+  } else if (!value?.expr) {
     value.expr = ''
-  } else if (!value.conditions) {
+  } else if (!value?.conditions) {
     value.conditions = []
   }
   return value

@@ -5,7 +5,7 @@
  * @LastEditors:Zhenwang Yang
  * @Description: 迁移到京东云部署
  */
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Input, Form, Button, Typography, Divider } from 'antd'
 import { Condition } from '@/components/Condition'
 import {
@@ -20,7 +20,7 @@ import {
   getDefaultLayoutWithOutLabel,
   addRow,
   removeRow,
-  initValue,
+  // initValue,
   onConditionChange,
   onExprChange,
 } from './service'
@@ -33,11 +33,10 @@ import './index.ctc.css'
 // const { Option } = Select
 const { Title } = Typography
 export const Expression = (props) => {
-  let { title, name, defaultValue, layout, value, onChange, type = 'edit' } = props
+  let { title, name, layout, value, onChange, type = 'edit' } = props
   const formItemLayout = getDefaultLayout(layout)
   const formItemLayoutWithOutLabel = getDefaultLayoutWithOutLabel(formItemLayout)
-  value = initValue(value, defaultValue)
-
+  // value = initValue(value, defaultValue)
   return (
     <>
       {title && (
@@ -47,9 +46,7 @@ export const Expression = (props) => {
         </>
       )}
 
-      <Form.List
-        name={`${name || title}_condition`}
-        initialValue={value && value.conditions ? value.conditions : {}}>
+      <Form.List name={`${name}_condition`} initialValue={value?.conditions || []}>
         {(fields, { add, remove }, { errors }) => (
           <>
             {fields.map((field, index) => (
@@ -105,9 +102,9 @@ export const Expression = (props) => {
 
       <Form.Item label="运算" {...formItemLayout}>
         <Form.Item
-          name={`${name || title}_expr`}
+          name={`${name}_expr`}
           validateTrigger={['onChange', 'onBlur']}
-          initialValue={value.expr ? value.expr : ''}
+          initialValue={value?.expr || ''}
           rules={[
             {
               validator: (rule, val, callback) => checkExpr(rule, val, callback, value),
