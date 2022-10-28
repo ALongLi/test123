@@ -145,6 +145,7 @@ export default function Index() {
           '/',
           env == 'pro' ? '.ctripcorp.com' : '.qa.nt.ctripcorp.com'
         )
+        //test
         // await dispatch(setAuthDomain(domainObj))
         // await dispatch(getFeatureTreeData())
         // await dispatch(getRuleCategory())
