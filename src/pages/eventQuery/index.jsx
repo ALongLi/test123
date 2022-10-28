@@ -188,6 +188,7 @@ export default withNavigation(({ query }) => {
         form={{
           ignoreRules: false,
           syncToUrl: true,
+          isKeyPressSubmit: true,
         }}
         request={async (params) => {
           if (params.eventPoint) {

@@ -5,14 +5,7 @@ export function getPageList(data) {
   return post({
     url: 'usergroup/list',
     data,
-  })
-}
-
-// 新增
-export function create(data) {
-  return post({
-    url: 'api/hn/bpsa/user/info/add',
-    data,
+    showMsg: true,
   })
 }
 
@@ -20,6 +13,7 @@ export function getCheckInfo(userGroupNo) {
   return get({
     url: 'usergroup/checkBox',
     params: { userGroupNo },
+    showMsg: true,
   })
 }
 
@@ -46,13 +40,6 @@ export function del(userGroupNo) {
   return get({
     url: `usergroup/delete/${userGroupNo}`,
     data: {},
-  })
-}
-
-// 查看
-export function view(uid) {
-  return post({
-    url: 'api/hn/bpsa/user/info/query',
-    data: { uid },
+    showMsg: true,
   })
 }
