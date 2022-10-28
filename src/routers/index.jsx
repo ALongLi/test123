@@ -548,12 +548,12 @@ const routeList = [
                 role: ['rule_category:view'],
                 element: lazyLoad(<RuleClassify />),
               },
-              {
-                path: 'strategy-manage/action',
-                label: 'Action管理',
-                role: ['nse_rule_action:view'],
-                element: lazyLoad(<Action />),
-              },
+              // {
+              //   path: 'strategy-manage/action',
+              //   label: 'Action管理',
+              //   role: ['nse_rule_action:view'],
+              //   element: lazyLoad(<Action />),
+              // },
             ],
           },
         ],
@@ -655,12 +655,12 @@ const routeList = [
             role: ['system_tools_d:view'],
             element: lazyLoad(<RuleQuery />),
           },
-          {
-            path: 'scenes-switch',
-            label: '场景切流配置',
-            role: ['scenes_switch_config:view'],
-            element: lazyLoad(<ScenesSwitch />),
-          },
+          // {
+          //   path: 'scenes-switch',
+          //   label: '场景切流配置',
+          //   role: ['scenes_switch_config:view'],
+          //   element: lazyLoad(<ScenesSwitch />),
+          // },
           {
             path: 'feature-query',
             label: '特征查询',
