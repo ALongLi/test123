@@ -17,7 +17,7 @@ const { SubMenu } = Menu
 import { isCanOption } from '@/components/AuthWrapper'
 import ScrollBar from '@/components/ScrollBar'
 import { routeList } from '@/routers'
-import { filterMenuRoutes, getEnv } from '@/utils'
+import { filterMenuRoutes, getEnv,getAuthDomainKey } from '@/utils'
 import { getDefaultImg, logOut } from '@/utils/member'
 import { setCookie } from '@ctrip/nfes-util'
 import './index.ctc.css'
@@ -126,10 +126,10 @@ export default function Index() {
     }, [])
   }
 
-  const authDomainsChange = async ({ key }) => {
-    // const authDomainKey = getAuthDomainKey()
+  const authDomainsChange =  ({ key }) => {
+    const authDomainKey = getAuthDomainKey()
+    console.log('this---',this)
     const authDomain = key.split('-')
-    const { env } = this.props
     const domainObj = { code: authDomain[0], title: authDomain[1] }
     Modal.confirm({
       title: '确认切换风险域吗？',
@@ -137,9 +137,9 @@ export default function Index() {
       content: '风险域切换后刷新当前页面',
       okText: '确认',
       cancelText: '取消',
-      onOk: async (close) => {
+      onOk:  (close) => {
         setCookie(
-          // authDomainKey,
+          authDomainKey,
           JSON.stringify(domainObj),
           new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 7),
           '/',
