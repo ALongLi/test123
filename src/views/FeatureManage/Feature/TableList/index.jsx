@@ -11,7 +11,7 @@ import {
 } from '@/services/feature-manage'
 import { isCanOption } from '@/utils/member'
 import Import from '../Modal/Import'
-import BloodLine from '../Modal/BloodLine'
+// import BloodLine from '../Modal/BloodLine'
 import { connect } from 'react-redux'
 import CommonStatus from '@/components/CommonStatus'
 import CommonShoping from '@/components/CommonShoping'
@@ -37,7 +37,7 @@ function TableList(props) {
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [importVisible, setImportVisible] = useState(false)
-  const [bloodVisible, setBloodVisible] = useState(false)
+  // const [bloodVisible, setBloodVisible] = useState(false)
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')

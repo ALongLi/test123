@@ -1,23 +1,22 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react'
-import { querystring } from '@ctrip/nfes-util'
-import ProTable from '@ant-design/pro-table'
-import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
-import { Button, message, Modal, TreeSelect } from 'antd'
+import CommonShoping from '@/components/CommonShoping'
+import CommonStatus from '@/components/CommonStatus'
 import { batchAddRelease } from '@/services/strategy-manage'
 import {
-  getRuleCategoryList,
-  deleteFastRule,
   applyEnable,
+  deleteFastRule,
+  getRuleCategoryList,
 } from '@/services/strategy-manage/rule-speed'
 import { isCanOption } from '@/utils/member'
-import Apply from '../Modal/Apply'
+import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
+import ProTable from '@ant-design/pro-table'
+import { Button, message, Modal, TreeSelect } from 'antd'
+import React, { useCallback, useRef, useState } from 'react'
 import { connect } from 'react-redux'
-import CommonStatus from '@/components/CommonStatus'
-import CommonShoping from '@/components/CommonShoping'
+import Apply from '../Modal/Apply'
 
 import LinkButton from '@/components/LinkButton'
-import './index.scss'
 import { runtimeStatus } from '@/utils/enum'
+import './index.scss'
 export const getEnumMap = (enumMap = []) => {
   let newEnumMap = {}
   enumMap.forEach((item) => {
@@ -34,7 +33,6 @@ function TableList(props) {
     goto,
     roles,
     treeData,
-    userInfo: { currentDomain },
     eventPoint: { list },
   } = props
   const actionRef = useRef()
@@ -90,7 +88,7 @@ function TableList(props) {
       title: '规则分类',
       dataIndex: 'categoryCode',
       hideInTable: true,
-      renderFormItem: (_, { defaultRender, type }, form) => {
+      renderFormItem: (_, { defaultRender, type }) => {
         if (type !== 'form') {
           return (
             <TreeSelect

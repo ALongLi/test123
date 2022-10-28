@@ -54,7 +54,7 @@ const getEnumList = (map) => {
   return list
 }
 function TableList(props) {
-  const { goto, roles } = props
+  const { roles } = props
   // 编辑action
   const [createModalVisible, setCreateModalVisible] = useState(false)
   const [demandFormValues, setDemandFormValues] = useState({})

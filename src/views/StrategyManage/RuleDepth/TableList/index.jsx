@@ -1,22 +1,21 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react'
-import { querystring } from '@ctrip/nfes-util'
-import ProTable from '@ant-design/pro-table'
-import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
-import { Button, message, Modal, TreeSelect } from 'antd'
+import CommonShoping from '@/components/CommonShoping'
+import CommonStatus from '@/components/CommonStatus'
+import LinkButton from '@/components/LinkButton'
 import { batchAddRelease } from '@/services/strategy-manage'
 import {
-  getRuleCategoryList,
-  deleteFastRule,
   applyEnable,
+  deleteFastRule,
+  getRuleCategoryList,
 } from '@/services/strategy-manage/rule-depth'
-import { isCanOption } from '@/utils/member'
-import Apply from '../../RuleSpeed/Modal/Apply'
-import { connect } from 'react-redux'
-import CommonStatus from '@/components/CommonStatus'
-import CommonShoping from '@/components/CommonShoping'
-import LinkButton from '@/components/LinkButton'
-import './index.scss'
 import { runtimeStatus } from '@/utils/enum'
+import { isCanOption } from '@/utils/member'
+import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
+import ProTable from '@ant-design/pro-table'
+import { Button, message, Modal, TreeSelect } from 'antd'
+import React, { useCallback, useRef, useState } from 'react'
+import { connect } from 'react-redux'
+import Apply from '../../RuleSpeed/Modal/Apply'
+import './index.scss'
 export const getEnumMap = (enumMap = []) => {
   let newEnumMap = {}
   enumMap.forEach((item) => {
@@ -77,7 +76,7 @@ function TableList(props) {
       title: '规则分类',
       dataIndex: 'categoryCode',
       hideInTable: true,
-      renderFormItem: (_, { defaultRender, type }, form) => {
+      renderFormItem: (_, { defaultRender, type }) => {
         if (type !== 'form') {
           return (
             <TreeSelect
@@ -178,13 +177,6 @@ function TableList(props) {
       },
     },
   ]
-  /**
-   * 查看
-   * @param {object} record
-   */
-  const onView = (record) => {
-    goto(`/strategy-manage/rule-depth/detailsView?ruleNo=${record.ruleNo}`)
-  }
 
   /**
    * 批量添加到待发布清单

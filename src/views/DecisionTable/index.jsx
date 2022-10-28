@@ -10,16 +10,16 @@ import ProTable from '@ant-design/pro-table'
 import React, { useCallback, useRef, useState } from 'react'
 import Apply from '../FeatureManage/Feature/Modal/Apply'
 
-import { getAuthDomainKey } from '@/utils'
-import { getCookie } from '@ctrip/nfes-util'
+// import { getAuthDomainKey } from '@/utils'
+// import { getCookie } from '@ctrip/nfes-util'
 export default function Index(props) {
   const { goto, roles } = props
   const actionRef = useRef()
   const formRef = useRef()
 
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const authDomainKey = getAuthDomainKey() //取风险域的key名
-  const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey))).code
+  // const authDomainKey = getAuthDomainKey() //取风险域的key名
+  // const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey))).code
 
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)

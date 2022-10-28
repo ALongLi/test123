@@ -24,7 +24,7 @@ function TableList(props) {
   const actionRef = useRef()
   const formRef = useRef()
   const dispatch = useDispatch()
-  const { goto, roles, treeData } = props
+  const { roles, treeData } = props
   useState
   // const [selectedRowKeys, setSelectedRowKeys] = useState([])
   //   const [importVisible, setImportVisible] = useState(false)
@@ -55,7 +55,7 @@ function TableList(props) {
       dataIndex: 'categoryCode',
       hideInTable: true,
       hideInSearch: true,
-      renderFormItem: (_, { defaultRender, type }, form) => {
+      renderFormItem: (_, { defaultRender, type }) => {
         if (type !== 'form') {
           return (
             <TreeSelect
