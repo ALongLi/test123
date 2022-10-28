@@ -1,21 +1,20 @@
 import ProTable from '@ant-design/pro-table'
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useRef, useState } from 'react'
 
 import { getEnumMap } from '@/utils/common'
-import { useLocalStorageState } from 'ahooks'
-import moment from 'moment'
+import { useAsyncEffect, useLocalStorageState } from 'ahooks'
 import { useSelector } from 'react-redux'
 
 import AuthWrapper from '@/components/AuthWrapper'
 import { getCPQuery, getPageList } from '@/services/eventQuery'
 import DecisionScore from './components/DecisionScore'
 // import { resultCode } from '@/views/config/dataType'
-import useUrlState from '@/hooks/useUrlState'
 import { resultCode } from '@/views/config/dataType'
 import { message } from 'antd'
+import { withNavigation } from '@/components/BasePage'
 // import useUrlState from '@ahooksjs/use-url-state'
 
-export default function Index() {
+export default withNavigation(({ query }) => {
   const actionRef = useRef()
   const formRef = useRef()
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
@@ -24,7 +23,6 @@ export default function Index() {
   // 批量案件库
   const [cpQuery, setCPQuery] = useState([])
 
-  const [urlState, setUrlState] = useUrlState({})
   const [columnsStateMap, setColumnsStateMap] = useLocalStorageState('customDecisionColumnsState', {
     name: {
       show: false,
@@ -54,7 +52,6 @@ export default function Index() {
           },
         ],
       },
-      initialValue: urlState?.eventPoint,
 
       valueEnum: eventPointSelectEnum,
       hideInTable: true,
@@ -72,13 +69,11 @@ export default function Index() {
         0: '正式',
         1: '观察',
       },
-      initialValue: urlState?.async,
       hideInTable: true,
     },
     {
       title: '决策结果',
       dataIndex: 'decisionResult',
-      initialValue: urlState?.decisionResult,
 
       valueType: 'select',
       fieldProps: {
@@ -89,7 +84,6 @@ export default function Index() {
     {
       title: '决策分',
       dataIndex: 'risklevel',
-      initialValue: urlState?.risklevel,
 
       renderFormItem: () => {
         return <DecisionScore />
@@ -98,13 +92,12 @@ export default function Index() {
     {
       title: '决策码',
       dataIndex: 'decisionCode',
-      initialValue: urlState?.decisionCode,
     },
     {
       title: '运行类型',
       dataIndex: 'bypass',
       valueType: 'radioButton',
-      initialValue: urlState?.bypass || '0',
+      initialValue: '0',
       width: 150,
       hideInTable: true,
       valueEnum: {
@@ -120,37 +113,10 @@ export default function Index() {
       // width: 120,
       valueType: 'dateRange',
       hideInTable: true,
-
-      // formItemProps: {
-      //   rules: [
-      //     {
-      //       required: true,
-      //       message: '此项为必填项',
-      //     },
-      //   ],
-      // },
-
-      initialValue: [moment(urlState?.dateRange?.[0]), moment(urlState?.dateRange?.[1])],
     },
   ]
 
   const lastColumns = [
-    // {
-    //   title: '案件标记',
-    //   dataIndex: '案件标记',
-    //   hideInSearch: true,
-    // },
-    // {
-    //   title: '案件分类',
-    //   dataIndex: '案件分类',
-    //   hideInSearch: true,
-    // },
-
-    // {
-    //   title: '案件来源',
-    //   dataIndex: '案件来源',
-    //   hideInSearch: true,
-    // },
     {
       title: '请求时间',
       dataIndex: 'requestReceive',
@@ -172,53 +138,34 @@ export default function Index() {
             查看详情
           </a>
         </AuthWrapper>,
-        //   <AuthWrapper key="view" auth={['risk_event:view']}>
-        //   <a
-        //     onClick={() => {
-        //       onTotalViewPath(record)
-        //     }}>
-        //     事件快照
-        //   </a>
-        // </AuthWrapper>,
-        // <AuthWrapper key="view" auth={['risk_event:view']}>
-        //   <a
-        //     onClick={() => {
-        //       onViewPath(record)
-        //     }}>
-        //     稽核路径
-        //   </a>
-        // </AuthWrapper>,
       ],
     },
   ]
   const queryColumns = cpQuery?.map(({ key, value }) => ({
     title: value,
     dataIndex: key,
-    initialValue: urlState?.[key],
     hideInTable: true,
   }))
 
   const tableColumns = cpQuery?.map(({ key, value, label }) => ({
     title: label ? `${value} (${label})` : value,
     dataIndex: key,
-    initialValue: urlState?.[key],
     hideInSearch: true,
     render: (_, record) => record['dataColumn'][value] || '-',
   }))
   // const queryColumns=[]
   const initColumns = [...staticColumns, ...queryColumns, ...tableColumns, ...lastColumns]
 
-  useEffect(() => {
-    ;(async () => {
-      if (urlState?.eventPoint) {
-        const { body, code, message: msg } = await getCPQuery(urlState?.eventPoint)
-        if (code == -1) {
-          message.error(msg)
-        }
-        setCPQuery(body || [])
+  useAsyncEffect(async () => {
+    if (query?.eventPoint) {
+      const { body, code, message: msg } = await getCPQuery(query?.eventPoint)
+      if (code == -1) {
+        message.error(msg)
       }
-    })()
+      setCPQuery(body || [])
+    }
   }, [])
+
   /**
    * 查看
    * @param {object} record
@@ -240,6 +187,7 @@ export default function Index() {
         formRef={formRef}
         form={{
           ignoreRules: false,
+          syncToUrl: true,
         }}
         request={async (params) => {
           if (params.eventPoint) {
@@ -270,7 +218,6 @@ export default function Index() {
             delete relParams.risklevel
             relParams.dataColumn = dataColumn
             console.log(relParams, 'relParams')
-            setUrlState(params)
             const { body } = await getPageList(relParams)
             return {
               data: body?.eventQueryList || [],
@@ -302,18 +249,7 @@ export default function Index() {
         scroll={{
           x: 1500,
         }}
-        // rowSelection={{
-        //   selectedRowKeys,
-        //   onChange: onSelectChange,
-        // }}
         tableAlertRender={false}
-        // toolBarRender={() => [
-        //   <AuthWrapper key="del" auth={['custom_decision:del']}>
-        //     <Button disabled={selectedRowKeys.length === 0} onClick={onMark}>
-        //       案件标记
-        //     </Button>
-        //   </AuthWrapper>,
-        // ]}
         options={{
           search: false,
           show: false,
@@ -324,4 +260,4 @@ export default function Index() {
         }}></ProTable>
     </>
   )
-}
+})
