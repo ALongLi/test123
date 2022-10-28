@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react'
+import React, { useState, useRef } from 'react'
 import { setAttr } from '@/store/stateSlice/commonSlice'
 // import { querystring } from '@ctrip/nfes-util'
 import ProTable from '@ant-design/pro-table'
@@ -18,7 +18,6 @@ import EditUser from '../Modal/EditAttrBute'
 import AddUser from '../Modal/AddAttrBute'
 function TableList(props) {
   const {
-    goto,
     attributeDataTypeSelect,
     attributeCategorySelect,
     // attributeTypeSelect,
@@ -217,7 +216,7 @@ function TableList(props) {
         rowKey="id"
         actionRef={actionRef}
         formRef={formRef}
-        request={(params, sorter, filter) => {
+        request={(params) => {
           const relParams = {
             ...params,
             pageNo: params.current,

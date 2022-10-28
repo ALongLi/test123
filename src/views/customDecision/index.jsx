@@ -135,21 +135,7 @@ export default function Index(props) {
       ],
     },
   ]
-  /**
-   * 复制
-   * @param {object} record
-   */
-  const onCopy = async (record) => {
-    goto(`/strategy-manage/custom-decision/details?type=copy&ruleNo=${record.code}`)
-  }
 
-  /**
-   * 查看
-   * @param {object} record
-   */
-  const onView = (record) => {
-    goto(`/strategy-manage/custom-decision/detailsView?ruleNo=${record.code}`)
-  }
   /**
    * 批量添加到待发布清单
    */
@@ -267,7 +253,7 @@ export default function Index(props) {
           }
           delete relParams.current
 
-          const { body, code, message: msg } = await getPageList(relParams)
+          const { body } = await getPageList(relParams)
           return {
             data: body?.data || [],
             success: true,

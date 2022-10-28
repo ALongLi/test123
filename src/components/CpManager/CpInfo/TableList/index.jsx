@@ -1,36 +1,27 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react'
+import { EllipsisOutlined, ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
-import { querystring } from '@ctrip/nfes-util'
-import { PlusOutlined, ExclamationCircleOutlined, EllipsisOutlined } from '@ant-design/icons'
-import { Button, message, Modal, Menu, Dropdown, Tooltip, Tag, Space } from 'antd'
+import { Button, Dropdown, Menu, message, Modal, Space } from 'antd'
+import React, { useCallback, useRef, useState } from 'react'
 // import { InfoCircleOutlined } from '@ant-design/icons'
-import {
-  querySceneContractPageList,
-  deleteBySceneId,
-  batchAddRelease,
-  prepareCopyData,
-  applyEnable,
-} from '@/services/cp-manager'
-import { getEnumMap, getEnumList } from '@/utils'
-import { isCanOption } from '@/utils/member'
-import { connect } from 'react-redux'
-import CommonStatus from '@/components/CommonStatus'
-import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
 import CommonShoping from '@/components/CommonShoping'
+import CommonStatus from '@/components/CommonStatus'
+import {
+  applyEnable,
+  batchAddRelease,
+  deleteBySceneId,
+  prepareCopyData,
+  querySceneContractPageList,
+} from '@/services/cp-manager'
+import { getEnumMap } from '@/utils'
 import { runtimeStatus } from '@/utils/enum'
-const layout = {
-  labelCol: {
-    span: 4,
-  },
-  wrapperCol: {
-    span: 16,
-  },
-}
+import { isCanOption } from '@/utils/member'
+import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
+import { connect } from 'react-redux'
 
 function TableList(props) {
   const { goto, eventPointSelect, riskDomainSelect, roles } = props
-  const [modalVisit, setModalVisit] = useState(false)
-  const [id, setId] = useState({})
+  // const [modalVisit, setModalVisit] = useState(false)
+  // const [id, setId] = useState({})
   const actionRef = useRef()
   const formRef = useRef()
   const eventPointSelectMap = getEnumMap(eventPointSelect)
@@ -404,7 +395,7 @@ function TableList(props) {
           selectedRowKeys,
           onChange: onSelectChange,
         }}
-        tableAlertRender={({ selectedRowKeys, selectedRows, onCleanSelected }) => (
+        tableAlertRender={({ selectedRowKeys }) => (
           <Space size={24}>
             <span>
               已选 {selectedRowKeys.length} 项

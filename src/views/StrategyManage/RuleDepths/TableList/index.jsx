@@ -29,11 +29,7 @@ export const getEnumMap = (enumMap = []) => {
   return newEnumMap
 }
 function TableList(props) {
-  const {
-    goto,
-    roles,
-    userInfo: { currentDomain },
-  } = props
+  const { goto, roles } = props
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
@@ -155,13 +151,6 @@ function TableList(props) {
       },
     },
   ]
-  /**
-   * 查看
-   * @param {object} record
-   */
-  const onView = (record) => {
-    goto(`/strategy-manage/rule-depths/detailsView?ruleNo=${record.ruleSetNo}`)
-  }
 
   /**
    * 批量添加到待发布清单

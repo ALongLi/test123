@@ -5,22 +5,21 @@
  * @LastEditors: hyhua
  * @Description: 规则分类
  */
-import React, { useState, useRef, useEffect } from 'react'
-import { querystring } from '@ctrip/nfes-util'
-import ProTable from '@ant-design/pro-table'
-import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
-import { Button, message, Modal } from 'antd'
 import {
+  deleteRuleCategoryById,
   getRuleCategoryList,
   ruleCategorySave,
-  deleteRuleCategoryById,
   ruleCategoryUpdate,
 } from '@/services/strategy-manage'
 import { isCanOption } from '@/utils/member'
+import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
+import ProTable from '@ant-design/pro-table'
+import { Button, message, Modal } from 'antd'
+import React, { useRef, useState } from 'react'
 // import { isCanOption } from '@/util/member'
+import { getRuleCategory } from '@/store/stateSlice/commonSlice'
 import { connect } from 'react-redux'
 import EditModal from '../Modal/EditModal'
-import { getRuleCategory } from '@/store/stateSlice/commonSlice'
 export const getEnumMap = (enumMap = []) => {
   let newEnumMap = {}
   enumMap.forEach((item) => {
@@ -209,7 +208,7 @@ function TableList(props) {
         rowKey="code"
         actionRef={actionRef}
         formRef={formRef}
-        request={(params, sorter, filter) => {
+        request={(params) => {
           const relParams = {
             ...params,
             pageNo: params.current,
@@ -219,7 +218,7 @@ function TableList(props) {
         }}
         columns={initColumns}
         pagination={{
-         pageSizeOptions: ['10', '20', '50', '100','500','1000']
+          pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
         }}
         search={{
           defaultCollapsed: false,

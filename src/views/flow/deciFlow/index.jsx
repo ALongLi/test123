@@ -19,13 +19,13 @@ import LinkButton from '@/components/LinkButton'
 import { runtimeStatus } from '@/utils/enum'
 
 function Index(props) {
-  const { goto, roles, userInfo } = props
+  const { goto, roles } = props
   const actionRef = useRef()
   const formRef = useRef()
   const [list, setList] = useState([])
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [selectorMap, setSelectorMap] = useState({})
-  const workDomain = userInfo.currentDomain.code
+  // const workDomain = userInfo.currentDomain.code
 
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
@@ -199,7 +199,7 @@ function Index(props) {
    * 删除
    * @param {string} id
    */
-  const onDelete = (id) => {
+  const onDelete = () => {
     Modal.confirm({
       title: '确认删除吗？',
       icon: <ExclamationCircleOutlined />,
