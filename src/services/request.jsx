@@ -158,6 +158,7 @@ export const requestNSEBlob = (opts) => {
     url: '',
     data: {},
     params: {},
+    responseType: 'blob',
   }
   const options = Object.assign({}, defaultOptions, opts)
   return service(options)
