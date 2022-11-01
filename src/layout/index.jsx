@@ -12,13 +12,11 @@ import {
 } from '@ant-design/icons'
 import { Dropdown, Layout, Menu, Modal } from 'antd'
 
-const { SubMenu } = Menu
-
 import { isCanOption } from '@/components/AuthWrapper'
 import ScrollBar from '@/components/ScrollBar'
 import { routeList } from '@/routers'
-import { filterMenuRoutes, getEnv,getAuthDomainKey } from '@/utils'
-import { getDefaultImg, logOut } from '@/utils/member'
+import { filterMenuRoutes, getEnv, getAuthDomainKey } from '@/utils'
+import { logOut } from '@/utils/member'
 import { setCookie } from '@ctrip/nfes-util'
 import './index.ctc.css'
 import './index.less'
@@ -26,7 +24,6 @@ const { Header, Sider, Content } = Layout
 
 export default function Index() {
   const [collapsed, setCollapsed] = useState(false)
-  const [outKey, setOutKey] = useState(false)
   const userInfo = useSelector(({ common }) => common?.userInfo)
   const { roles } = userInfo
   let uselocation = useLocation()
@@ -66,69 +63,17 @@ export default function Index() {
   }
   // 获取用户信息和应用全局初始化
   useEffect(() => {
-    ;(async () => {
-      // const sso = await ssoUser()
-      dispatch(getInfo())
-      dispatch(getEnumAndEP())
-    })()
+    dispatch(getInfo())
+    dispatch(getEnumAndEP())
   }, [])
+
   useEffect(() => {
-    // console.log('uselocation.pathname', uselocation)
-    // const routes = matchRoutes(routeList, uselocation.pathname) // 返回匹配到的路由数组对象，每一个对象都是一个路由对象
-    // console.log('matchRoutes', routes)
-    // const pathArr = []
-    // if (routes !== null) {
-    //   routes.forEach((item) => {
-    //     const path = item.pathname
-    //     if (path) {
-    //       pathArr.push(path)
-    //     }
-    //   })
-    // }
-    // // console.log('pathArr', pathArr)
-    // setDefaultOpenKeys(pathArr)
     setDefaultSelectedKeys(uselocation.pathname)
-    if (uselocation.pathname == 'event-query') {
-      setOutKey('event-query')
-    } else {
-      setOutKey(location.href)
-    }
   }, [location.href])
 
-  // 菜单渲染
-  const getMenuNodes = (menuList) => {
-    // 得到当前请求的路由路径
-    return menuList.reduce((pre, item) => {
-      if (item?.title) {
-        if (!item.children) {
-          pre.push(
-            <Menu.Item key={item.key ? item.key : item.path} icon={item?.icon}>
-              {/* <Link to={item.path}> */}
-              <span>{item.title}</span>
-              {/* </Link> */}
-            </Menu.Item>
-          )
-        } else {
-          // console.log('SubMenu', item)
-          // 向pre添加<SubMenu>
-          pre.push(
-            <SubMenu
-              key={item.key ? item.key : item.path}
-              icon={item?.icon}
-              title={<span>{item.title}</span>}>
-              {getMenuNodes(item.children)}
-            </SubMenu>
-          )
-        }
-      }
-
-      return pre
-    }, [])
-  }
-
-  const authDomainsChange =  ({ key }) => {
+  const authDomainsChange = ({ key }) => {
     const authDomainKey = getAuthDomainKey()
-    console.log('this---',this)
+    console.log('this---', this)
     const authDomain = key.split('-')
     const domainObj = { code: authDomain[0], title: authDomain[1] }
     Modal.confirm({
@@ -137,7 +82,7 @@ export default function Index() {
       content: '风险域切换后刷新当前页面',
       okText: '确认',
       cancelText: '取消',
-      onOk:  (close) => {
+      onOk: (close) => {
         setCookie(
           authDomainKey,
           JSON.stringify(domainObj),
@@ -270,19 +215,16 @@ export default function Index() {
                 defaultSelectedKeys={defaultSelectedKeys}
                 selectedKeys={defaultSelectedKeys}
                 defaultOpenKeys={defaultOpenKeys}
-                // openKeys={defaultOpenKeys}
                 items={sideMenuList}
                 onClick={({ key }) => {
                   if (key === match.pattern.path) return
                   navigate(key)
-                }}>
-                {/* {getMenuNodes(sideMenuList)} */}
-              </Menu>
+                }}></Menu>
             </ScrollBar>
           </Sider>
 
           <Content id="content" className="p-6 relative">
-            <Outlet key={outKey}></Outlet>
+            <Outlet key={location.href}></Outlet>
           </Content>
         </Layout>
       </section>
