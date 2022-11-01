@@ -252,7 +252,7 @@ export default function Detail(props) {
                 defaultValue={record.paramName}
                 onChange={(e) =>
                   fieldChange({
-                    type: 'paramName',
+                    fieldType: 'paramName',
                     value: e.target.value,
                     rowIndex,
                     paramType: 'input',
@@ -268,11 +268,6 @@ export default function Detail(props) {
       dataIndex: 'valueType',
       width: 120,
       hideInSearch: true,
-      valueEnum: {
-        attribute: '属性',
-        constant: '常量',
-        Map: 'Map',
-      },
       render: (value, record, rowIndex) => {
         return (
           //   <ProFormSelect
@@ -284,14 +279,14 @@ export default function Detail(props) {
           //   rules={[{ required: true, message: '不能为空' }]}
           // />
           <div className="table-select">
-            <ProFormSelect
+            <Select
               defaultValue={record.valueType}
               value={record.valueType}
               style={{ width: '100%', marginBottom: 0 }}
-              valueEnum={valueTypeEnum}
+              options={[{ label: '属性', value: 'ATTRIBUTE' }, {label:'常量',value:'CONSTANT'},{label:'Map',value:'MAP'}]}
               disabled={publishStatus}
               onChange={(val) =>
-                fieldChange({ type: 'valueType', value: val, rowIndex, paramType: 'input' })
+                fieldChange({ fieldType: 'valueType', value: val, rowIndex, paramType: 'input' })
               }
             />
           </div>
@@ -317,7 +312,7 @@ export default function Detail(props) {
                   options={attributeList}
                   disabled={publishStatus}
                   onChange={(val) =>
-                    fieldChange({ type: 'paramValue', value: val, rowIndex, paramType: 'input' })
+                    fieldChange({ fieldType: 'paramValue', value: val, rowIndex, paramType: 'input' })
                   }
                 />
               )
@@ -328,7 +323,7 @@ export default function Detail(props) {
                   value={record.paramValue}
                   onChange={(e) =>
                     fieldChange({
-                      type: 'paramValue',
+                      fieldType: 'paramValue',
                       value: e.target.value,
                       rowIndex,
                       paramType: 'input',
@@ -372,7 +367,7 @@ export default function Detail(props) {
             value={record.dataType}
             disabled={publishStatus || record.valueType == 'ATTRIBUTE' || record.valueType == 'MAP'}
             onChange={(val) =>
-              fieldChange({ type: 'dataType', value: val, rowIndex, paramType: 'input' })
+              fieldChange({ fieldType: 'dataType', value: val, rowIndex, paramType: 'input' })
             }
           />
         )
@@ -390,7 +385,7 @@ export default function Detail(props) {
                 defaultValue={record.paramDesc}
                 onChange={(e) =>
                   fieldChange({
-                    type: 'paramDesc',
+                    fieldType: 'paramDesc',
                     value: e.target.value,
                     rowIndex,
                     paramType: 'input',
@@ -427,7 +422,7 @@ export default function Detail(props) {
             disabled={publishStatus && !editKeys.includes(record.key)}
             onChange={(e) =>
               fieldChange({
-                type: 'alias',
+                fieldType: 'alias',
                 value: e.target.value,
                 rowIndex,
                 paramType: 'output',
@@ -447,7 +442,7 @@ export default function Detail(props) {
             defaultValue={record.path}
             onChange={(e) =>
               fieldChange({
-                type: 'path',
+                fieldType: 'path',
                 value: e.target.value,
                 rowIndex,
                 paramType: 'output',
@@ -472,19 +467,19 @@ export default function Detail(props) {
         )
       },
     })
-  const fieldChange = ({ type, value, rowIndex, paramType }) => {
+  const fieldChange = ({ fieldType, value, rowIndex, paramType }) => {
     if (paramType == 'input') {
       // inputParam[rowIndex][type] = value
-      let oldValue = inputParam[rowIndex][type]
+      let oldValue = inputParam[rowIndex][fieldType]
 
       // 切换取值类型，清空取值
-      if (type == 'valueType') {
+      if (fieldType == 'valueType') {
         inputParam[rowIndex]['paramValue'] = ''
       }
-      if (type == 'valueType' && value == 'MAP') {
+      if (fieldType == 'valueType' && value == 'MAP') {
         inputParam[rowIndex]['dataType'] = 'MAP'
       }
-      if (type == 'paramValue' && inputParam[rowIndex].valueType == 'ATTRIBUTE') {
+      if (fieldType == 'paramValue' && inputParam[rowIndex].valueType == 'ATTRIBUTE') {
         // 取属性的返回值类型
         let checkAttr, dataType
         if (Array.isArray(value)) {
@@ -497,10 +492,10 @@ export default function Detail(props) {
 
           if (dataType.length > 1) {
             message.error('数据类型不一致')
-            inputParam[rowIndex][type] = oldValue
+            inputParam[rowIndex][fieldType] = oldValue
           } else {
             inputParam[rowIndex]['dataType'] = dataType[0]
-            inputParam[rowIndex][type] = value.join()
+            inputParam[rowIndex][fieldType] = value.join()
           }
           dataType = dataType?.[0]
         } else {
@@ -510,7 +505,7 @@ export default function Detail(props) {
 
         inputParam[rowIndex]['dataType'] = dataType || 'STRING'
       } else {
-        inputParam[rowIndex][type] = value
+        inputParam[rowIndex][fieldType] = value
       }
       // if (type == 'paramValue') {
       //   inputParam[rowIndex]['value'] = value
@@ -521,13 +516,13 @@ export default function Detail(props) {
       //改了入参，清空视图预览，需重新生成
       formRef.current.setFieldsValue({ dvPreview: '' })
     } else if (paramType == 'output') {
-      outputParam[rowIndex][type] = value
+      outputParam[rowIndex][fieldType] = value
     }
   }
   const addParam = (paramType) => {
     if (paramType == 'input') {
       //新增入参
-      let newInput = JSON.parse(JSON.stringify(inputParam))
+      const newInput=cloneDeep(inputParam)
       newInput.push({
         key: `paramName_${new Date().getTime()}`,
         paramName: '',
