@@ -5,21 +5,6 @@ import { get, post } from './request'
 import { getUserImg } from '@/utils/member'
 import { getAuthDomainKey } from '@/utils'
 import { getCookie, setCookie } from '@ctrip/nfes-util'
-// 登录
-export function login(data) {
-  return post({
-    url: 'api/hn/bpsa/auth/to/login',
-    data,
-  })
-}
-
-// 登出
-export function logout(data) {
-  return post({
-    url: 'api/hn/bpsa/auth/to/login/out',
-    data,
-  })
-}
 
 //  获取表格列表
 export function getPageList(data) {
@@ -86,13 +71,6 @@ export async function getUserInfo(data) {
 export function ssoUser(data) {
   return get({
     url: 'http://test.xy.qa.nt.ctripcorp.com:8080/userInfo',
-    data,
-  })
-}
-// 新增
-export function create(data) {
-  return post({
-    url: 'api/hn/bpsa/user/info/add',
     data,
   })
 }

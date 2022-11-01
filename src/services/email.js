@@ -19,15 +19,6 @@ export function save(data) {
   })
 }
 
-// 编辑更新
-export function update(data) {
-  return post({
-    url: 'api/hn/bpsa/org/info/update',
-    data,
-    showMsg: 'notification',
-  })
-}
-
 // 删除
 export function del(id) {
   return get({
