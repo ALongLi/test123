@@ -12,10 +12,6 @@ import vitePluginImp from 'vite-plugin-imp' // 按需引入
 
 // import { dependencies } from './package.json'
 
-const reactVendorPackages = ['react', 'react-dom', 'react-router-dom']
-const reduxVendorPackages = ['@reduxjs/toolkit', 'react-redux']
-
-// const target = 'http://nseconfig.backend.fat78.qa.nt.ctripcorp.com/'
 // antd es 所有组件依赖项，防止按需加载的时候要继续构建新加载的组件
 const antdDeps = ['antd/es', 'antd/es/locale/zh_CN']
 fs.readdirSync('node_modules/antd/es').forEach((dirname) => {
@@ -31,60 +27,20 @@ fs.readdirSync('node_modules/antd/es').forEach((dirname) => {
   }
 })
 
-// 分包
-function renderChunks(deps: Record<string, string>) {
-  let chunks = {}
-  Object.keys(deps).forEach((key) => {
-    if (reactVendorPackages.includes(key)) return
-    if (reduxVendorPackages.includes(key)) return
-    chunks[key] = [key]
-  })
-  return chunks
-}
-
 export default ({ command }: ConfigEnv): UserConfigExport => {
-  const isBuild = command === 'build'
+  // const isBuild = command === 'build'
   return {
     resolve: {
       alias: [
         {
           find: '@',
-          replacement: path.resolve(path.resolve(__dirname), 'src'),
+          replacement: path.resolve(__dirname, 'src'),
         },
         {
           find: '~antd',
-          replacement: path.resolve(path.resolve(__dirname), 'node_modules/antd'),
+          replacement: path.resolve(__dirname, 'node_modules/antd'),
         },
-        // {
-        //   find: /^@babel\/runtime-corejs3\/core-js-stable$/,
-        //   replacement: path.resolve(path.resolve(__dirname), 'node_modules/core-js-pure/es'),
-        // },
-        // {
-        //   find: /^@babel\/runtime-corejs3\/core-js-stable\/json\/stringify$/,
-        //   replacement: path.resolve(
-        //     path.resolve(__dirname),
-        //     'node_modules/core-js-pure/es/json/stringify'
-        //   ),
-        // },
-        {
-          find: /^@babel\/runtime-corejs3\/core-js-stable$/,
-          replacement: path.resolve(path.resolve(__dirname), 'node_modules/core-js-pure/es'),
-        },
-        {
-          find: /^@babel\/runtime-corejs3\/core-js-stable\/json\/stringify$/,
-          replacement: path.resolve(
-            path.resolve(__dirname),
-            'node_modules/core-js-pure/es/json/stringify'
-          ),
-        },
-        //   {
-        //     find: '@antv/x6',
-        //     replacement: '@antv/x6/dist/x6.js',
-        //   },
-        //  {
-        //     find: '@antv/x6-react-shape',
-        //     replacement: '@antv/x6-react-shape/lib',
-        //   },
+
         {
           find: 'lodash',
           replacement: 'lodash-es',
@@ -100,14 +56,6 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
             plugins: ['decorators-legacy', 'classProperties'],
           },
           plugins: [
-            // "@compiled/babel-plugin",
-            // [
-            //   '@babel/plugin-proposal-decorators',
-            //   {
-            //     legacy: true,
-            //   },
-            // ],
-            // ['@babel/plugin-proposal-class-properties', { loose: true }],
             [
               '@ctrip/babel-plugin-class-to-css',
               {
@@ -157,9 +105,6 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
       loader: 'tsx',
     },
     build: {
-      // target: ['es2018'],
-      // do not set it as the context-path (this app uses "static")
-      // assetsDir: 'assets',
       rollupOptions: {
         output: {
           chunkFileNames: 'assets/js/[name]-[hash].js',
@@ -173,26 +118,18 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
               return 'lodash'
             }
           },
-          // manualChunks: {
-          //   react: reactVendorPackages,
-          //   redux: reduxVendorPackages,
-          //   ...renderChunks(dependencies),
-          // },
         },
       },
     },
     css: {
       preprocessorOptions: {
         less: {
-          // 支持内联 JavaScript
           javascriptEnabled: true,
         },
       },
-      // devSourcemap: true,
     },
     server: {
       port: 8080, // 你需要定义的端口号
-      // "preinstall": "npx only-allow pnpm",
       // https: true,
       // proxy: {
       //   '/user/': {
@@ -229,4 +166,3 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
     },
   }
 }
-// @babel/runtime-corejs3/core-js-stable/json/stringify
