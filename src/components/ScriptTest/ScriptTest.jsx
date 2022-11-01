@@ -298,7 +298,7 @@ export default function ModalTest(props) {
       <Modal
         width={width}
         title="测试脚本"
-        visible={visible}
+        open={visible}
         onOk={handleOk}
         onCancel={handleCancel}
         zIndex={1002}
@@ -352,7 +352,7 @@ export default function ModalTest(props) {
       <Modal
         width={width}
         title="响应详情"
-        visible={resBodyVisible}
+        open={resBodyVisible}
         // onOk={handleOk}
         onCancel={handleResCancel}
         zIndex={1100}

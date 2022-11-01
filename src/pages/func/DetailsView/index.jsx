@@ -133,7 +133,7 @@ const DetailsView = () => {
             // },
           ]}>
           {/* <ProDescriptions.Item dataIndex="scriptBody" label="脚本信息" valueType="code">
-         
+
         </ProDescriptions.Item> */}
         </ProDescriptions>
       </Card>
@@ -145,6 +145,7 @@ const DetailsView = () => {
         }}>
         <Table
           dataSource={details?.inputs}
+          rowKey="paramName"
           columns={[
             {
               title: '参数名',

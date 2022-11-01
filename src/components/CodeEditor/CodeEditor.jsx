@@ -19,7 +19,18 @@ const { Option } = Select
 import './index.scss'
 // -- Monaco Editor Imports --
 import * as monaco from 'monaco-editor'
+// import editorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker'
+// import jsonWorker from 'monaco-editor/esm/vs/language/json/json.worker?worker'
 
+// self.MonacoEnvironment = {
+//   getWorker(_, label) {
+//     if (label === 'json') {
+//       return new jsonWorker()
+//     }
+
+//     return new editorWorker()
+//   },
+// }
 import useUpdate from './hooks/useUpdate'
 import beautify from './utils'
 // import { debounce } from '@/utils/common'

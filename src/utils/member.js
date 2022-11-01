@@ -1,5 +1,5 @@
 import { getFetchUrl } from '@/config/serviceUrl'
-import md5 from 'js-md5'
+// import md5 from 'js-md5'
 import { getEnv } from './env'
 
 export function logOut() {
@@ -12,8 +12,8 @@ export function logOut() {
 }
 
 export function getUserImg(accountId) {
-  let val = md5('CTRIP888_' + accountId.toUpperCase())
-  return `https://download2.ctrip.com/ChengguanjiaRes/avatar/${val}`
+  // let val = md5('CTRIP888_' + accountId.toUpperCase())
+  return `https://download2.ctrip.com/ChengguanjiaRes/avatar/${accountId}`
 }
 
 export function getDefaultImg(event) {

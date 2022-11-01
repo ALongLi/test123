@@ -181,7 +181,7 @@ export default function Index() {
               )}
               <Dropdown overlay={dropMenu} placement="bottomRight">
                 <div className="fs14 cFFFFFF mr10 flex items-center">
-                  {userInfo.userName}{' '}
+                  {userInfo.userName}
                   <img
                     className="w39 h39 br50b mr10 ml10 ml-3"
                     //src={userInfo.userImg}
