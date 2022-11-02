@@ -103,8 +103,8 @@ export function update(data) {
 // 删除
 export function del(userId) {
   return get({
-    url: 'user/delete',
-    data: { userId },
+    url: `user/delete/${userId}`,
+    data: {},
   })
 }
 
