@@ -34,14 +34,15 @@ let typeEnum = {
  * @param { Array } result 输出结果
  */
 
-export const generateTree = (data, result = [],routeList=[]) => {
+export const generateTree = (data, result = [], routeList = []) => {
   if (Array.isArray(data)) {
-    data.forEach(({ name, riskResult, conditionResult }) => {
+    data.forEach(({ name, version, riskResult, conditionResult }) => {
       result.push({
         title: `深度规则（${name}）`,
         type: '深度规则',
-        key: name+'丨DR',
-        id:name,
+        key: name + '丨DR',
+        id: name,
+        version,
         typeCode: 'DR',
         hilightNodes: Object.keys(conditionResult.conditionResults),
         riskResult,
@@ -61,41 +62,49 @@ export const generateTree = (data, result = [],routeList=[]) => {
           key.startsWith('DE_') ||
           key.startsWith('DI_')
         ) {
-          if (element.nodeResults ) {
-            generateTree(element.nodeResults,[],routeList)
+          if (element.nodeResults) {
+            generateTree(element.nodeResults, [], routeList)
           }
           if (element.flowResults) {
-            generateTree(element.flowResults[0].nodeResults,[],routeList)
+            generateTree(element.flowResults[0].nodeResults, [], routeList)
           }
           if (element.ruleSetResults) {
-            generateTree(element.ruleSetResults[0].ruleResults, [],routeList)
+            generateTree(element.ruleSetResults[0].ruleResults, [], routeList)
           }
           if (key.startsWith('RO_')) {
             routeList.push(element)
           }
         } else {
-          let hilightNodes, id,execEngine,title
+          let hilightNodes, id, execEngine, title, version
           let typeCode = key.split('_')[0]
 
           if (element.nodeResults) {
             hilightNodes = Object.keys(element.nodeResults)
             id = element.flowId
+            version = element?.flowVersion
             typeCode = 'SELECT'
-            execEngine=element.execEngine=="async"?'观察':'正式'
+            execEngine = element.execEngine == 'async' ? '观察' : '正式'
           }
           if (element?.flowResults?.[0]?.nodeResults) {
             hilightNodes = Object.keys(element?.flowResults?.[0]?.nodeResults)
             id = element.flowResults?.[0]?.flowId
+            version = element.flowResults?.[0]?.flowVersion
           }
           if (element.ruleSetResults) {
-            hilightNodes =(element?.ruleSetResults?.[0]?.ruleResults)?.filter(item=>item.conditionResult.finalResult)
+            hilightNodes = element?.ruleSetResults?.[0]?.ruleResults?.filter(
+              (item) => item.conditionResult.finalResult
+            )
             id = element.ruleSetResults?.[0]?.name
+            version = element.ruleSetResults?.[0]?.version
           }
-          title =  execEngine?`${typeEnum[typeCode]}(${id})(${execEngine||''})` :`${typeEnum[typeCode]}(${id})`
+          title = execEngine
+            ? `${typeEnum[typeCode]}(${id})(${execEngine || ''})`
+            : `${typeEnum[typeCode]}(${id})`
           const newItem = {
             title,
             key: `${id}丨${typeCode}`,
             id,
+            version,
             type: typeEnum[typeCode],
             typeCode,
             hilightNodes,
@@ -103,47 +112,44 @@ export const generateTree = (data, result = [],routeList=[]) => {
             riskDomain: element?.riskDomain,
             children: [],
           }
-          if(typeCode=="DT"){
+          if (typeCode == 'DT') {
             result.push(newItem)
-          }else{
-            
+          } else {
             result.unshift(newItem)
           }
-          if(typeCode=="DF"){
+          if (typeCode == 'DF') {
             // result.push(newItem)
           }
           if (element.nodeResults && typeCode != 'DT') {
-            generateTree(element.nodeResults, newItem.children,routeList)
+            generateTree(element.nodeResults, newItem.children, routeList)
           }
           if (element.flowResults && typeCode != 'DT') {
-
             element.flowResults.forEach((flow) => {
-              generateTree(flow.nodeResults, newItem.children,routeList,newItem)
+              generateTree(flow.nodeResults, newItem.children, routeList, newItem)
             })
             // newItem.children[0].parent = newItem.key
-            newItem.children.forEach((item) => {item.parent = newItem.key})
-
+            newItem.children.forEach((item) => {
+              item.parent = newItem.key
+            })
           }
           if (element.ruleSetResults && typeCode != 'DT') {
             // console.log(element.ruleSetResults[0].ruleResults)
-            generateTree(element.ruleSetResults[0].ruleResults, newItem.children,routeList)
+            generateTree(element.ruleSetResults[0].ruleResults, newItem.children, routeList)
           }
-          if(typeCode == 'DT'){
-          
-            if (element.flowResults ) {
+          if (typeCode == 'DT') {
+            if (element.flowResults) {
               element.flowResults.forEach((flow) => {
                 // generateTree(flow.nodeResults, newItem.children,routeList)
-                generateTree(flow.nodeResults, [],routeList)
+                generateTree(flow.nodeResults, [], routeList)
               })
             }
-           
           }
         }
       }
     }
   }
 
-  return [result,routeList]
+  return [result, routeList]
 }
 
 export function findHilightIds(graphData, busiNodes) {
