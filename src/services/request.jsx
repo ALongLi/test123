@@ -36,8 +36,10 @@ service.interceptors.request.use(
     if (loading) showLoading()
     const env = getEnv()
     if (method === 'post') {
-      // 兼容老写法
-      config.data = Object.assign(data || {}, param)
+      // 兼容老写法,不能直接用assign,param如果是一个数组，直接被序列化成了对像
+      //config.data = Object.assign(data || {}, param)
+      const tempdata=(data && Object.keys(data).length>0)?data:param
+      config.data=tempdata
     } else if (method === 'get') {
       config.params = Object.assign(params || {}, param)
     }
