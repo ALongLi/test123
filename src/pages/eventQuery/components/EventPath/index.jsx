@@ -32,7 +32,6 @@ const { Panel } = Collapse
 const AllPanelKey = ['']
 
 export default function Index(props) {
-  const { oldLink, dataSource, sync, roles } = props
   const [eventQueryRiskDetailMap, setEventQueryRiskDetailMap] = useState({})
   const [traceLogTmLnNodes, setTraceLogTmLnNodes] = useState(null)
   const [openPanels, setOpenPanels] = useState([])
@@ -979,7 +978,15 @@ export default function Index(props) {
 
   const onClose = (event) => {
     console.log({ Here: event })
-
+    if (event.currentTarget.className == 'ant-drawer-close') {
+      setDrawerSyncVisible(false)
+      setDrawerAsyncVisible(false)
+    }
+    if (
+      document.querySelector('.ant-drawer-open .ant-drawer-content-wrapper').contains(event.target)
+    ) {
+      return
+    }
     if (drawerSyncVisible == true || drawerAsyncVisible == true) {
       try {
         if (!event?.target?.className.match('LogButton')) {
@@ -1129,7 +1136,7 @@ export default function Index(props) {
         open={drawerAsyncVisible}
         destroyOnClose={true}
         // getContainer={false}
-        width={800}>
+        width={1200}>
         <Timeline>{dom}</Timeline>
       </Drawer>
     )
@@ -1204,7 +1211,7 @@ export default function Index(props) {
             destroyOnClose={false}
             open={drawerSyncVisible}
             // getContainer={false}
-            width={800}>
+            width={1200}>
             {testDom}
           </Drawer>
         </div>
