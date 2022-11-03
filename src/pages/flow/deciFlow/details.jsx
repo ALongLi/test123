@@ -52,7 +52,8 @@ class Index extends MyBasePage {
       }
     }
     this.setState({
-      details
+      details,
+      type
     })
     if (decisionCodeList?.treeData?.length === 0) {
       await dispatch(getDecisionCode())
