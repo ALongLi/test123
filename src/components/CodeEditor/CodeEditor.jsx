@@ -401,7 +401,6 @@ export default function CodeEditor(props) {
       console.log(error)
     }
   }
-
   const createEditor = () => {
     editor?.dispose()
     const editorInstance = monaco.editor.create(editorRef.current, {
