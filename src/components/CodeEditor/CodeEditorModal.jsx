@@ -135,26 +135,28 @@ export default function index(props) {
     setScriptVisible(false)
   }
   useEffect(() => {
-    ;(async () => {
-      // 属性
-      let dvScopeTypes = []
-      switch (sceneType) {
-        case 'Attribute':
-          dvScopeTypes = ['ATTRIBUTE', 'ATTRIBUTE_AND_FEATURE']
-          break
-        case 'CUSTOM_DECISION':
-          dvScopeTypes = []
-          break
-      }
-      let res = await getEditorData({
-        dvScopeTypes,
-      })
-      if (res.code === '0') {
-        const { dataViews = [], features = [], functions = [], attributeDicts = [] } = res.body
-        setDataSource([dataViews, functions, features, attributeDicts])
-      }
-    })()
-  }, [])
+    if (scriptVisible) {
+      ;(async () => {
+        // 属性
+        let dvScopeTypes = []
+        switch (sceneType) {
+          case 'Attribute':
+            dvScopeTypes = ['ATTRIBUTE', 'ATTRIBUTE_AND_FEATURE']
+            break
+          case 'CUSTOM_DECISION':
+            dvScopeTypes = []
+            break
+        }
+        let res = await getEditorData({
+          dvScopeTypes,
+        })
+        if (res.code === '0') {
+          const { dataViews = [], features = [], functions = [], attributeDicts = [] } = res.body
+          setDataSource([dataViews, functions, features, attributeDicts])
+        }
+      })()
+    }
+  }, [scriptVisible])
   return (
     <>
       <Modal

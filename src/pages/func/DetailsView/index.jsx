@@ -23,7 +23,6 @@ const DetailsView = () => {
   const [details, setDetails] = useState({})
   const authDomainKey = getAuthDomainKey() //取风险域的key名
   const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey))).code
-  console.log(details)
   const [scriptInfo, setScriptInfo] = useSetState({
     sceneType: 'Function',
     scriptBody: '',
