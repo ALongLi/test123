@@ -26,10 +26,10 @@ const SELECT = {
   descKey: 'selectorDesc',
 
   flowType: FLOW_TYPE.SELECTOR,
-  query: (id) => {
+  query: (id, ruleVersion = '') => {
     return detail({
       selectorNo: id,
-      ruleVersion: '',
+      ruleVersion,
       skipDomain: true,
     })
   },
@@ -44,10 +44,10 @@ const DF = {
   desc: '决策流',
   flowType: FLOW_TYPE.DECISION_FLOW,
   descKey: 'flowDesc',
-  query: (id) => {
+  query: (id, ruleVersion = '') => {
     return masterFlowDetail({
       flowNo: id,
-      ruleVersion: '',
+      ruleVersion,
       skipDomain: true,
     })
   },
@@ -56,10 +56,10 @@ const IS = {
   desc: '识别树',
   flowType: FLOW_TYPE.RECOGNITION_TREE,
   descKey: 'treeDesc',
-  query: (id) => {
+  query: (id, ruleVersion = '') => {
     return identiDetail({
       treeNo: id,
-      ruleVersion: '',
+      ruleVersion,
       skipDomain: true,
     })
   },
@@ -68,10 +68,10 @@ const DT = {
   desc: '决策树',
   flowType: FLOW_TYPE.DECISION_TREE,
   descKey: 'treeDesc',
-  query: (id) => {
+  query: (id, ruleVersion = '') => {
     return deciTreeDetail({
       treeNo: id,
-      ruleVersion: '',
+      ruleVersion,
       skipDomain: true,
     })
   },
@@ -80,10 +80,10 @@ const RL = {
   desc: '规则集',
   flowType: null,
   descKey: 'ruleSetDesc',
-  query: (id) => {
+  query: (id, ruleVersion = '') => {
     return getDetail({
       ruleSetNo: id,
-      ruleVersion: '',
+      ruleVersion,
       skipDomain: true,
     })
   },
@@ -92,10 +92,10 @@ const DR = {
   desc: '深度规则',
   flowType: null,
   descKey: 'ruleDesc',
-  query: (id) => {
+  query: (id, ruleVersion = '') => {
     return getRuleDetail({
       ruleNo: id,
-      ruleVersion: '',
+      ruleVersion,
       skipDomain: true,
     })
   },
@@ -230,7 +230,7 @@ export default function Index(props) {
       if (noDomainAuth) {
         return false
       }
-      const { body } = await treeNodeHelp.query(curNode.id)
+      const { body } = await treeNodeHelp.query(curNode.id, curNode?.version)
       const flowGraphJson = (body.flowGraphJson && JSON.parse(body.flowGraphJson)) || {}
       setDescObj({
         type: curNode.type,
