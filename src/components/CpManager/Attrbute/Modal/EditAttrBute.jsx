@@ -249,14 +249,16 @@ function CreateForm(props) {
         footer={renderFooter()}>
         {renderContent()}
       </Modal>
-      <ModalCodeEditor
-        scriptVisible={scriptVisible}
-        setScriptVisible={setScriptVisible}
-        handleOk={handleOk}
-        valueScript={valueScript.value}
-        valueType={valueScript.valueType}
-        width={1000}
-      />
+      {scriptVisible && (
+        <ModalCodeEditor
+          scriptVisible={scriptVisible}
+          setScriptVisible={setScriptVisible}
+          handleOk={handleOk}
+          valueScript={valueScript.value}
+          valueType={valueScript.valueType}
+          width={1000}
+        />
+      )}
     </>
   )
 }
