@@ -19,6 +19,4 @@ const  bwList = {
     bwScenesConfigDisable: ['list_library:disable:enable'], //名单库定义和服务场景配置启用禁用权限
   }
   
-export default {
-      bwList
-  }
+export default bwList

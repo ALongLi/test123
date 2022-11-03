@@ -27,7 +27,7 @@ export const getConfigInfosec = (env) => {
 // 判断是否是emp接口
 export const isOldEngine = (url) => {
   // const oldUrlList = [/common\/getEventPoints/, /configs\/bypass/, /^(ep|biz)/]
-  const oldUrlList = [/common\/getEventPoints/, /configs\/bypass/]
+  const oldUrlList = [/common\/getEventPoints/, /configs\/bypass/,/bw\//]
   let isCheck = oldUrlList.some((item) => {
     return item.test(url)
   })
@@ -38,6 +38,9 @@ export const getFetchUrl = (env = getEnv(), url) => {
   // 先写全路径测试 sso
   if (url.startsWith('http')) {
     return url
+  }
+  if (url.indexOf('bw') > -1) {
+    return `http://configs.background.fat78.qa.nt.ctripcorp.com/${url}`
   }
   return getNseUrl(env, url)
 }

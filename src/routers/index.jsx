@@ -13,6 +13,7 @@ import {
   ToolOutlined,
   UsergroupAddOutlined,
   WarningOutlined,
+  FileMarkdownOutlined
 } from '@ant-design/icons'
 import { Spin } from 'antd'
 import React, { lazy, Suspense } from 'react'
@@ -32,6 +33,11 @@ const EventQuery = lazy(() => import('@/pages/eventQuery'))
 const EventQueryDetail = lazy(() => import('@/pages/eventQuery/details'))
 const DistributionPolicyList = lazy(() => import('@/pages/distributionPolicy/list'))
 const DistributionPolicyDetails = lazy(() => import('@/pages/distributionPolicy/details'))
+//名单库
+const BwList = lazy(() => import('@/pages/bwlist/bwList'))
+const QueryBwList = lazy(() => import('@/pages/bwlist/queryBwList'))
+const QueryScenes = lazy(() => import('@/pages/bwlist/queryScenes'))
+const QueryLog = lazy(() => import('@/pages/bwlist/queryLog'))
 //发布单
 const ToPublish = lazy(() => import('@/pages/publish/toPublish'))
 const PublishList = lazy(() => import('@/pages/publish/list/list'))
@@ -557,6 +563,34 @@ const routeList = [
             ],
           },
         ],
+      },
+      {
+        icon: <FileMarkdownOutlined />,
+        label: '名单库管理',
+        path: 'bwlist',
+        role: ['bwlist_detail:view', 'list_library:view'],
+        children: [
+          {
+            path: 'queryBwList',
+            label: '名单查询',
+            element: lazyLoad(<QueryBwList />),
+          },
+          {
+            path: 'bwlist',
+            label: '名单库定义',
+            element: lazyLoad(<BwList />),
+          },
+          {
+            path: 'queryScenes',
+            label: '服务场景配置',
+            element: lazyLoad(<QueryScenes />),
+          },
+          {
+            path: 'queryLog',
+            label: '名单库日志查询',
+            element: lazyLoad(<QueryLog />),
+          },
+        ]
       },
       {
         icon: <SendOutlined />,

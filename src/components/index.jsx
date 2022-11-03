@@ -9,9 +9,7 @@ import { Expression } from '@/components/Expression'
 // import { StepsView } from '@/components/Steps'
 import ModalView from '@/components/Modal'
 import { Values } from '@/components/Values'
-// import { SearchForm } from '@/components/Search'
-// import { DescriptionView } from '@/components/DescriptionView'
-// import { UploadFile } from '@/components/Upload'
+import {Required} from '@/components/Required'
 
 export {
   SelectView,
@@ -30,4 +28,5 @@ export {
   ConfirmView,
   WarningView,
   InfoView,
+  Required
 }
