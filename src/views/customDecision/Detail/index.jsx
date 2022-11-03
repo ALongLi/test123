@@ -1,23 +1,22 @@
-/* eslint-disable react-hooks/exhaustive-deps */
-import React, { useState, useEffect, useRef } from 'react'
-import { Form, Card, Row, Col, Space, Button, message, notification, Modal } from 'antd'
+import { Button, Card, Col, Form, message, Modal, notification, Row, Space } from 'antd'
+import React, { useEffect, useRef, useState } from 'react'
 
-import ProForm, { ProFormText, ProFormSelect, ProFormTextArea } from '@ant-design/pro-form'
+import ProForm, { ProFormSelect, ProFormText, ProFormTextArea } from '@ant-design/pro-form'
 
 // import Params from '@/components/ExServiceMeter/Params'
-import EditTable from '../components/EditTable'
-import { querystring } from '@ctrip/nfes-util'
-import { check, create, edit, getSceneSelectList, view } from '@/services/custom-decision'
-import styles from './index.module.scss'
-import { checkQualified } from '@/utils/common'
-import { useSelector } from 'react-redux'
-import { getEnumMap } from '@/utils'
+// import EditTable from '../components/EditTable'
 import { CodeEditor } from '@/components/CodeEditor'
 import { ModalTest } from '@/components/ScriptTest/index'
+import { check, create, edit, view } from '@/services/custom-decision'
 import { compile, parse } from '@/services/script'
+import { getEnumMap } from '@/utils'
+import { checkQualified } from '@/utils/common'
+import { querystring } from '@ctrip/nfes-util'
+import { useSelector } from 'react-redux'
+import styles from './index.module.scss'
 
-import { useSetState } from 'ahooks'
 import { getEditorData } from '@/services/feature-manage'
+import { useSetState } from 'ahooks'
 
 const FormItem = Form.Item
 const layout = {
@@ -47,13 +46,12 @@ export default function Detail(props) {
 
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
 
-  const [sceneList, setSceneList] = useState([])
   const [details, setDetails] = useState({})
   const [detailId, setDetailId] = useState()
 
   const editTableRef = useRef()
 
-  const [scenesCustoms, setScenesCustoms] = useState(() => details.scenesCustoms || [])
+  const [scenesCustoms] = useState(() => details.scenesCustoms || [])
 
   // 辑器所有数据 - 特征、函数、数据视图,属性
   const [dataSource, setDataSource] = useState([[], [], [], []])

@@ -1,19 +1,18 @@
-import React, { useEffect, useRef, useState } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
-import { Button, Space, Card, message, Modal } from 'antd'
-import { connect } from 'react-redux'
+import { Button, Card, message, Modal, Space } from 'antd'
+import React, { useEffect, useRef, useState } from 'react'
 import styles from './index.module.scss'
 
-import { useSelector } from 'react-redux'
+import { view } from '@/services/custom-decision'
 import { getEnumMap } from '@/utils'
-import { view, getSceneSelectList } from '@/services/custom-decision'
-import EditTable from '../components/EditTable'
-import { isCanOption } from '@/utils/member'
+import { useSelector } from 'react-redux'
+// import EditTable from '../components/EditTable'
 import { CodeEditor } from '@/components/CodeEditor'
 import { ModalTest } from '@/components/ScriptTest/index'
+import { isCanOption } from '@/utils/member'
 // import { parseScript } from '@/services/feature-manage'
-import { compile, parse } from '@/services/script'
 import CommonHistoryList from '@/components/CommonHistoryList'
+import { compile, parse } from '@/services/script'
 
 import { useSetState } from 'ahooks'
 const DetailsView = (props) => {
@@ -162,7 +161,7 @@ const DetailsView = (props) => {
             },
           ]}>
           {/* <ProDescriptions.Item dataIndex="scriptBody" label="脚本信息" valueType="code">
-         
+
         </ProDescriptions.Item> */}
         </ProDescriptions>
       </Card>
@@ -222,10 +221,5 @@ const DetailsView = (props) => {
     </div>
   )
 }
-function mapStateToProps(state) {
-  const {
-    featureList: { treeData, featureEnum },
-  } = state.common
-  return { treeData, featureEnum }
-}
-export default connect(mapStateToProps)(DetailsView)
+
+export default DetailsView

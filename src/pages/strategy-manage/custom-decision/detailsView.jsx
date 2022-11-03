@@ -5,11 +5,9 @@
  * @LastEditors: zhenwangYang
  * @Description: 特征编辑
  */
-import React from 'react'
-import BasePage,{ MyHocPage } from '@/components/BasePage'
-import { connect } from 'react-redux'
+import BasePage, { MyHocPage } from '@/components/BasePage'
 import DetailsView from '@/views/customDecision/DetailsView'
-import { getFeatureTreeData } from '@/store/stateSlice/commonSlice'
+import React from 'react'
 
 @MyHocPage
 class Index extends BasePage {
@@ -17,25 +15,14 @@ class Index extends BasePage {
   constructor(props) {
     super(props)
   }
-  async componentDidMount() {
-    const { dispatch, featureList } = this.props
-    if (featureList?.treeData?.length === 0) {
-      await dispatch(getFeatureTreeData())
-    }
-  }
+
   render() {
-    const {
-      userInfo: { roles },
-    } = this.props
     return (
       <div className="main-con">
-        <DetailsView goto={this.props.goto} roles={roles} />
+        <DetailsView {...this.props} />
       </div>
     )
   }
 }
-function mapStateToProps(state) {
-  const { featureList } = state.common
-  return { featureList }
-}
-export default connect(mapStateToProps)(Index)
+
+export default Index
