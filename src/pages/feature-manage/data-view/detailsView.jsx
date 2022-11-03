@@ -16,27 +16,7 @@ class Index extends BasePage {
   constructor(props) {
     super(props)
   }
-  async getInitialState(ctx) {
-    const title = '视图详情|风控决策引擎'
-    const { ruleNo = '', ruleVersion = '' } = ctx.query || {}
-    let details
-    const scopetype = await viewDvScopeType()
-    const dvtype = await viewDvType()
-    let res = await getDetail({
-      dvName: ruleNo,
-      version: ruleVersion,
-    })
 
-    if (res.code === '0') {
-      details = res.body
-      details.dvScopeTypeDesc = scopetype.map[details.dvScopeType]
-      details.dvTypeDesc = dvtype.map[details.dvType]
-    }
-    return {
-      title,
-      details,
-    }
-  }
   async componentDidMount() {
     const { ruleNo = '', ruleVersion = '' } = this.props.query || {}
     let details
@@ -64,7 +44,7 @@ class Index extends BasePage {
     return (
       <div className="main-con">
         {/* <h3 className="main-title">视图详情</h3> */}
-        {<DetailsView goto={goto} roles={roles} details={details}></DetailsView>}
+        {details && <DetailsView goto={goto} roles={roles} details={details}></DetailsView>}
       </div>
     )
   }
