@@ -564,34 +564,34 @@ const routeList = [
           },
         ],
       },
-      {
-        icon: <FileMarkdownOutlined />,
-        label: '名单库管理',
-        path: 'bwlist',
-        role: ['bwlist_detail:view', 'list_library:view'],
-        children: [
-          {
-            path: 'queryBwList',
-            label: '名单查询',
-            element: lazyLoad(<QueryBwList />),
-          },
-          {
-            path: 'bwlist',
-            label: '名单库定义',
-            element: lazyLoad(<BwList />),
-          },
-          {
-            path: 'queryScenes',
-            label: '服务场景配置',
-            element: lazyLoad(<QueryScenes />),
-          },
-          {
-            path: 'queryLog',
-            label: '名单库日志查询',
-            element: lazyLoad(<QueryLog />),
-          },
-        ]
-      },
+      // {
+      //   icon: <FileMarkdownOutlined />,
+      //   label: '名单库管理',
+      //   path: 'bwlist',
+      //   role: ['bwlist_detail:view', 'list_library:view'],
+      //   children: [
+      //     {
+      //       path: 'queryBwList',
+      //       label: '名单查询',
+      //       element: lazyLoad(<QueryBwList />),
+      //     },
+      //     {
+      //       path: 'bwlist',
+      //       label: '名单库定义',
+      //       element: lazyLoad(<BwList />),
+      //     },
+      //     {
+      //       path: 'queryScenes',
+      //       label: '服务场景配置',
+      //       element: lazyLoad(<QueryScenes />),
+      //     },
+      //     {
+      //       path: 'queryLog',
+      //       label: '名单库日志查询',
+      //       element: lazyLoad(<QueryLog />),
+      //     },
+      //   ]
+      // },
       {
         icon: <SendOutlined />,
         label: '发布管理',
