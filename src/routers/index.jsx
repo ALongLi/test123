@@ -13,123 +13,14 @@ import {
   ToolOutlined,
   UsergroupAddOutlined,
   WarningOutlined,
-  FileMarkdownOutlined
+  FileMarkdownOutlined,
 } from '@ant-design/icons'
 import { Spin } from 'antd'
 import React, { lazy, Suspense } from 'react'
 import { useRoutes } from 'react-router-dom'
-// import { filterRoutes } from '@/utils'
-const Index = lazy(() => import('@/pages/index'))
-const NoMatch = lazy(() => import('@/pages/noMatch'))
-const Forbidden = lazy(() => import('@/pages/forbidden'))
-// const NoPerm = lazy(() => import('@/pages/noPerm'))
-const User = lazy(() => import('@/pages/user'))
-const UserProfile = lazy(() => import('@/pages/user/profile'))
-const UserEdit = lazy(() => import('@/pages/user/detail'))
-// const Email = lazy(() => import('@/pages/email'))
-const Perm = lazy(() => import('@/pages/perm'))
-const PermEdit = lazy(() => import('@/pages/perm/detail'))
-const EventQuery = lazy(() => import('@/pages/eventQuery'))
-const EventQueryDetail = lazy(() => import('@/pages/eventQuery/details'))
-const DistributionPolicyList = lazy(() => import('@/pages/distributionPolicy/list'))
-const DistributionPolicyDetails = lazy(() => import('@/pages/distributionPolicy/details'))
-//名单库
-const BwList = lazy(() => import('@/pages/bwlist/bwList'))
-const QueryBwList = lazy(() => import('@/pages/bwlist/queryBwList'))
-const QueryScenes = lazy(() => import('@/pages/bwlist/queryScenes'))
-const QueryLog = lazy(() => import('@/pages/bwlist/queryLog'))
-//发布单
-const ToPublish = lazy(() => import('@/pages/publish/toPublish'))
-const PublishList = lazy(() => import('@/pages/publish/list/list'))
-const Approve = lazy(() => import('@/pages/publish/approve'))
-const History = lazy(() => import('@/pages/publish/history/history'))
-const Report = lazy(() => import('@/pages/publish/report'))
-//场景契约管理
-const CPinfo = lazy(() => import('@/pages/cp-manager/cp-info'))
-const CPinfoDetail = lazy(() => import('@/pages/cp-manager/cp-info/details'))
-const Attribute = lazy(() => import('@/pages/cp-manager/attribute'))
 
-//策略平台
-//选择器
-const Selector = lazy(() => import('@/pages/flow/selector'))
-const SelectorView = lazy(() => import('@/pages/flow/selector/detailsView'))
-const SelectorDetail = lazy(() => import('@/pages/flow/selector/details'))
-//主决策流
-const DeciFlow = lazy(() => import('@/pages/flow/deciFlow'))
-const DeciFlowView = lazy(() => import('@/pages/flow/deciFlow/detailsView'))
-const DeciFlowDetail = lazy(() => import('@/pages/flow/deciFlow/details'))
-//识别主流
-const Recognition = lazy(() => import('@/pages/flow/recognition'))
-const RecognitionView = lazy(() => import('@/pages/flow/recognition/detailsView'))
-const RecognitionDetail = lazy(() => import('@/pages/flow/recognition/details'))
-//决策子流
-const DeciTree = lazy(() => import('@/pages/flow/deciTree'))
-const DeciTreeView = lazy(() => import('@/pages/flow/deciTree/detailsView'))
-const DeciTreeDetail = lazy(() => import('@/pages/flow/deciTree/details'))
-//快速规则
-const RuleSpeed = lazy(() => import('@/pages/strategy-manage/rule-speed'))
-const RuleSpeedView = lazy(() => import('@/pages/strategy-manage/rule-speed/detailsView'))
-const RuleSpeedDetail = lazy(() => import('@/pages/strategy-manage/rule-speed/details'))
-//深度规则集
-const Ruledepths = lazy(() => import('@/pages/strategy-manage/rule-depths'))
-const RuledepthsView = lazy(() => import('@/pages/strategy-manage/rule-depths/detailsView'))
-const RuledepthsDetail = lazy(() => import('@/pages/strategy-manage/rule-depths/details'))
-//深度规则
-const Ruledepth = lazy(() => import('@/pages/strategy-manage/rule-depth'))
-const RuledepthView = lazy(() => import('@/pages/strategy-manage/rule-depth/detailsView'))
-const RuledepthDetail = lazy(() => import('@/pages/strategy-manage/rule-depth/details'))
-
-//自定义决策结果
-const CustomDecision = lazy(() => import('@/pages/strategy-manage/custom-decision'))
-const CustomDecisionView = lazy(() => import('@/pages/strategy-manage/custom-decision/detailsView'))
-const CustomDecisionDetail = lazy(() => import('@/pages/strategy-manage/custom-decision/details'))
-//决策码管理
-const DecisionCode = lazy(() => import('@/pages/strategy-manage/decision-code'))
-//规则分类管理
-const RuleClassify = lazy(() => import('@/pages/strategy-manage/rule-classify'))
-//规则分类管理
-const Action = lazy(() => import('@/pages/strategy-manage/action'))
-
-//在线数据产品
-//决策表
-const DecisionTable = lazy(() => import('@/pages/decision-table'))
-const DecisionTableView = lazy(() => import('@/pages/decision-table/detailsView'))
-const DecisionTableDetail = lazy(() => import('@/pages/decision-table/details'))
-const DecisionTableConfig = lazy(() => import('@/pages/decision-table/data-config'))
-
-// 函数
-const Func = lazy(() => import('@/pages/func'))
-const FuncDetails = lazy(() => import('@/pages/func/DetailsView'))
-const FuncEdit = lazy(() => import('@/pages/func/Detail'))
-// 数据视图
-const DataViewList = lazy(() => import('@/pages/feature-manage/data-view'))
-const DataViewDetail = lazy(() => import('@/pages/feature-manage/data-view/detailsView'))
-const DataViewEdit = lazy(() => import('@/pages/feature-manage/data-view/details'))
-// feature-classify
-const FeatureClassifyList = lazy(() => import('@/pages/feature-manage/feature-classify'))
-const Feature = lazy(() => import('@/pages/feature-manage/feature'))
-const FeatureEdit = lazy(() => import('@/pages/feature-manage/feature/details'))
-const FeatureDetail = lazy(() => import('@/pages/feature-manage/feature/detailsView'))
-// emp-基础配置
-const Eventpoint = lazy(() => import('@/pages/basicconfig/eventpoint/eventpoint'))
-const EventpointDetail = lazy(() => import('@/pages/basicconfig/eventpoint/detail'))
-const EventpointMore = lazy(() => import('@/pages/basicconfig/eventpoint/more'))
-const EditNormalizeRule = lazy(() => import('@/pages/basicconfig/eventpoint/editNormalizeRule'))
-const ActionLog = lazy(() => import('@/pages/basicconfig/actionlog/actionlog'))
-// const Biz = lazy(() => import('@/pages/basicconfig/biz/biz'))
-// const Blood = lazy(() => import('@/pages/feature-manage/blood-line/list'))
-
-// 通用工具
-const ScenesSwitch = lazy(() => import('@/pages/tool/ScenesSwitch'))
-const FeatureQuery = lazy(() => import('@/pages/tool/FeatureQuery'))
-const RuleQuery = lazy(() => import('@/pages/tool/RuleQuery'))
-
-import Blood from '@/pages/feature-manage/blood-line/list'
-
-// Forbidden
-
-// 实现懒加载的用Suspense包裹 定义函数
-const lazyLoad = (children) => {
+const lazyLoad = (path) => {
+  const Component = lazy(path)
   return (
     <Suspense
       fallback={
@@ -140,11 +31,11 @@ const lazyLoad = (children) => {
           </div>
         </>
       }>
-      {children}
+      {/* {children} */}
+      <Component />
     </Suspense>
   )
 }
-
 const routeList = [
   {
     path: '',
@@ -152,7 +43,7 @@ const routeList = [
     children: [
       {
         path: '/',
-        element: lazyLoad(<Index />),
+        element: lazyLoad(() => import('@/pages/index')),
         hidden: true,
       },
       {
@@ -166,34 +57,34 @@ const routeList = [
             path: 'user',
             label: '用户管理',
             role: 'administrator',
-            element: lazyLoad(<User />),
+            element: lazyLoad(() => import('@/pages/user')),
           },
           {
             path: 'user/profile',
             label: '个人中心',
             hidden: true,
-            element: lazyLoad(<UserProfile />),
+            element: lazyLoad(() => import('@/pages/user/profile')),
           },
           {
             path: 'user/edit',
             label: '用户编辑',
             hidden: true,
             role: 'administrator',
-            element: lazyLoad(<UserEdit />),
+            element: lazyLoad(() => import('@/pages/user/detail')),
           },
 
           {
             path: 'permission',
             label: '权限组管理',
             role: 'administrator',
-            element: lazyLoad(<Perm />),
+            element: lazyLoad(() => import('@/pages/perm')),
           },
           {
             path: 'permission/edit',
             label: '权限组编辑',
             hidden: true,
             role: 'administrator',
-            element: lazyLoad(<PermEdit />),
+            element: lazyLoad(() => import('@/pages/perm/detail')),
           },
           // {
           //   path: 'email',
@@ -209,14 +100,14 @@ const routeList = [
         label: '事件查询',
         role: 'risk_event:view',
         icon: <MacCommandOutlined />,
-        element: lazyLoad(<EventQuery />),
+        element: lazyLoad(() => import('@/pages/eventQuery')),
       },
       {
         path: 'event-query/detailsView',
         label: '事件查询详情',
         role: 'risk_event:view',
         hidden: true,
-        element: lazyLoad(<EventQueryDetail />),
+        element: lazyLoad(() => import('@/pages/eventQuery/details')),
       },
       {
         icon: <MenuOutlined />,
@@ -228,20 +119,20 @@ const routeList = [
             path: 'cp-info',
             label: '场景契约',
             role: ['scene_contract:view'],
-            element: lazyLoad(<CPinfo />),
+            element: lazyLoad(() => import('@/pages/cp-manager/cp-info')),
           },
           {
             path: 'cp-info/details',
             label: '场景契约详情',
             role: ['scene_contract:edit', 'scene_contract:view'],
             hidden: true,
-            element: lazyLoad(<CPinfoDetail />),
+            element: lazyLoad(() => import('@/pages/cp-manager/cp-info/details')),
           },
           {
             path: 'attribute',
             label: '属性字典',
             role: ['attribute_dict:view'],
-            element: lazyLoad(<Attribute />),
+            element: lazyLoad(() => import('@/pages/cp-manager/attribute')),
           },
         ],
       },
@@ -254,34 +145,35 @@ const routeList = [
           {
             path: 'feature',
             label: '特征管理',
-            element: lazyLoad(<Feature />),
+            // element: lazyLoad(<Feature />),
+            element: lazyLoad(() => import('@/pages/feature-manage/feature')),
             role: ['nse_feature:view'],
           },
           {
             path: 'feature/details',
             label: '特征编辑',
             hidden: true,
-            element: lazyLoad(<FeatureEdit />),
+            element: lazyLoad(() => import('@/pages/feature-manage/feature/details')),
             role: ['nse_feature:view'],
           },
           {
             path: 'feature/detailsView',
             hidden: true,
             label: '特征详情',
-            element: lazyLoad(<FeatureDetail />),
+            element: lazyLoad(() => import('@/pages/feature-manage/feature/detailsView')),
             role: ['nse_feature:view'],
           },
           {
             path: 'func',
             label: '函数管理',
-            element: lazyLoad(<Func />),
+            element: lazyLoad(() => import('@/pages/func')),
             role: ['nse_feature_function:view'],
           },
           {
             path: 'func/details',
             label: '函数编辑',
             // element: <>函数详情</>,
-            element: lazyLoad(<FuncEdit />),
+            element: lazyLoad(() => import('@/pages/func/Detail')),
             hidden: true,
             role: ['nse_feature_function:view'],
           },
@@ -289,14 +181,14 @@ const routeList = [
             path: 'func/detailsView',
             label: '函数详情',
             // element: <>函数详情</>,
-            element: lazyLoad(<FuncDetails />),
+            element: lazyLoad(() => import('@/pages/func/DetailsView')),
             hidden: true,
             role: ['nse_feature_function:view'],
           },
           {
             path: 'data-view',
             label: '数据视图',
-            element: lazyLoad(<DataViewList />),
+            element: lazyLoad(() => import('@/pages/feature-manage/data-view')),
             role: ['nse_data_view:view'],
           },
           {
@@ -304,26 +196,26 @@ const routeList = [
             label: '数据视图编辑',
             hidden: true,
 
-            element: lazyLoad(<DataViewEdit />),
+            element: lazyLoad(() => import('@/pages/feature-manage/data-view/details')),
             role: ['nse_data_view:view'],
           },
           {
             path: 'data-view/detailsView',
             hidden: true,
             label: '数据视图详情',
-            element: lazyLoad(<DataViewDetail />),
+            element: lazyLoad(() => import('@/pages/feature-manage/data-view/detailsView')),
             role: ['nse_data_view:view'],
           },
           {
             path: 'blood-line/list',
             label: '血缘关系',
-            element: lazyLoad(<Blood />),
+            element: lazyLoad(() => import('@/pages/feature-manage/blood-line/list')),
             // role: [],
           },
           {
             path: 'feature-classify',
             label: '特征分类管理',
-            element: lazyLoad(<FeatureClassifyList />),
+            element: lazyLoad(() => import('@/pages/feature-manage/feature-classify')),
             role: ['nse_feature:view'],
           },
         ],
@@ -357,21 +249,21 @@ const routeList = [
                 path: 'strategy-manage/rule-speed',
                 label: '快速规则',
                 role: ['nse_fast_rule:view'],
-                element: lazyLoad(<RuleSpeed />),
+                element: lazyLoad(() => import('@/pages/strategy-manage/rule-speed')),
               },
               {
                 path: 'strategy-manage/rule-speed/detailsView',
                 label: '快速规则查看',
                 role: ['nse_fast_rule:view'],
                 hidden: true,
-                element: lazyLoad(<RuleSpeedView />),
+                element: lazyLoad(() => import('@/pages/strategy-manage/rule-speed/detailsView')),
               },
               {
                 path: 'strategy-manage/rule-speed/details',
                 label: '快速规则详情',
                 role: ['nse_fast_rule:view'],
                 hidden: true,
-                element: lazyLoad(<RuleSpeedDetail />),
+                element: lazyLoad(() => import('@/pages/strategy-manage/rule-speed/details')),
               },
             ],
           },
@@ -392,119 +284,119 @@ const routeList = [
                 path: 'flow/selector',
                 label: '选择器',
                 role: ['nse_flow_selector:view'],
-                element: lazyLoad(<Selector />),
+                element: lazyLoad(() => import('@/pages/flow/selector')),
               },
               {
                 path: 'flow/selector/detailsView',
                 label: '选择器查看',
                 hidden: true,
-                element: lazyLoad(<SelectorView />),
+                element: lazyLoad(() => import('@/pages/flow/selector/detailsView')),
               },
               {
                 path: 'flow/selector/details',
                 label: '选择器详情',
                 hidden: true,
-                element: lazyLoad(<SelectorDetail />),
+                element: lazyLoad(() => import('@/pages/flow/selector/details')),
               },
               {
                 path: 'flow/deciFlow',
                 label: '主决策流',
                 role: ['nse_master_flow:view'],
-                element: lazyLoad(<DeciFlow />),
+                element: lazyLoad(() => import('@/pages/flow/deciFlow')),
               },
               {
                 path: 'flow/deciFlow/detailsView',
                 label: '主决策流查看',
                 role: ['nse_master_flow:view'],
                 hidden: true,
-                element: lazyLoad(<DeciFlowView />),
+                element: lazyLoad(() => import('@/pages/flow/deciFlow/detailsView')),
               },
               {
                 path: 'flow/deciFlow/details',
                 label: '主决策详情',
                 role: ['nse_master_flow:view'],
                 hidden: true,
-                element: lazyLoad(<DeciFlowDetail />),
+                element: lazyLoad(() => import('@/pages/flow/deciFlow/details')),
               },
               {
                 path: 'flow/recognition',
                 label: '识别子流',
                 role: ['nse_identification_tree:view'],
-                element: lazyLoad(<Recognition />),
+                element: lazyLoad(() => import('@/pages/flow/recognition')),
               },
               {
                 path: 'flow/recognition/detailsView',
                 label: '识别子流查看',
                 role: ['nse_identification_tree:view'],
                 hidden: true,
-                element: lazyLoad(<RecognitionView />),
+                element: lazyLoad(() => import('@/pages/flow/recognition/detailsView')),
               },
               {
                 path: 'flow/recognition/details',
                 label: '识别子流详情',
                 role: ['nse_identification_tree:view'],
                 hidden: true,
-                element: lazyLoad(<RecognitionDetail />),
+                element: lazyLoad(() => import('@/pages/flow/recognition/details')),
               },
               {
                 path: 'strategy-manage/rule-depths',
                 label: '深度规则集',
                 role: ['nse_deep_rule_set:view'],
-                element: lazyLoad(<Ruledepths />),
+                element: lazyLoad(() => import('@/pages/strategy-manage/rule-depths')),
               },
               {
                 path: 'strategy-manage/rule-depths/detailsView',
                 label: '深度规则集查看',
                 role: ['nse_deep_rule_set:view'],
                 hidden: true,
-                element: lazyLoad(<RuledepthsView />),
+                element: lazyLoad(() => import('@/pages/strategy-manage/rule-depths/detailsView')),
               },
               {
                 path: 'strategy-manage/rule-depths/details',
                 label: '深度规则集详情',
                 role: ['nse_deep_rule_set:view'],
                 hidden: true,
-                element: lazyLoad(<RuledepthsDetail />),
+                element: lazyLoad(() => import('@/pages/strategy-manage/rule-depths/details')),
               },
               {
                 path: 'strategy-manage/rule-depth',
                 label: '深度规则',
                 role: ['nse_deep_rule:view'],
-                element: lazyLoad(<Ruledepth />),
+                element: lazyLoad(() => import('@/pages/strategy-manage/rule-depth')),
               },
               {
                 path: 'strategy-manage/rule-depth/detailsView',
                 label: '深度规则查看',
                 role: ['nse_deep_rule:view'],
                 hidden: true,
-                element: lazyLoad(<RuledepthView />),
+                element: lazyLoad(() => import('@/pages/strategy-manage/rule-depth/detailsView')),
               },
               {
                 path: 'strategy-manage/rule-depth/details',
                 label: '深度规则详情',
                 role: ['nse_deep_rule:view'],
                 hidden: true,
-                element: lazyLoad(<RuledepthDetail />),
+                element: lazyLoad(() => import('@/pages/strategy-manage/rule-depth/details')),
               },
               {
                 path: 'flow/deciTree',
                 label: '决策子流',
                 role: ['nse_decision_tree:view'],
-                element: lazyLoad(<DeciTree />),
+                element: lazyLoad(() => import('@/pages/flow/deciTree')),
               },
               {
                 path: 'flow/deciTree/detailsView',
                 label: '决策子流查看',
                 role: ['nse_decision_tree:view'],
                 hidden: true,
-                element: lazyLoad(<DeciTreeView />),
+                element: lazyLoad(() => import('@/pages/flow/deciTree/detailsView')),
               },
               {
                 path: 'flow/deciTree/details',
                 label: '决策子流详情',
                 role: ['nse_decision_tree:view'],
                 hidden: true,
-                element: lazyLoad(<DeciTreeDetail />),
+                element: lazyLoad(() => import('@/pages/flow/deciTree/details')),
               },
             ],
           },
@@ -518,21 +410,23 @@ const routeList = [
                 path: 'strategy-manage/custom-decision',
                 label: '自定义决策结果',
                 role: ['custom_decision:view'],
-                element: lazyLoad(<CustomDecision />),
+                element: lazyLoad(() => import('@/pages/strategy-manage/custom-decision')),
               },
               {
                 path: 'strategy-manage/custom-decision/detailsView',
                 label: '自定义决策结果查看',
                 role: ['custom_decision:view'],
                 hidden: true,
-                element: lazyLoad(<CustomDecisionView />),
+                element: lazyLoad(() =>
+                  import('@/pages/strategy-manage/custom-decision/detailsView')
+                ),
               },
               {
                 path: 'strategy-manage/custom-decision/details',
                 label: '自定义决策结果详情',
                 role: ['custom_decision:view'],
                 hidden: true,
-                element: lazyLoad(<CustomDecisionDetail />),
+                element: lazyLoad(() => import('@/pages/strategy-manage/custom-decision/details')),
               },
             ],
           },
@@ -546,19 +440,19 @@ const routeList = [
                 path: 'strategy-manage/decision-code',
                 label: '决策码管理',
                 role: ['decision_code:view'],
-                element: lazyLoad(<DecisionCode />),
+                element: lazyLoad(() => import('@/pages/strategy-manage/decision-code')),
               },
               {
                 path: 'strategy-manage/rule-classify',
                 label: '规则分类管理',
                 role: ['rule_category:view'],
-                element: lazyLoad(<RuleClassify />),
+                element: lazyLoad(() => import('@/pages/strategy-manage/rule-classify')),
               },
               // {
               //   path: 'strategy-manage/action',
               //   label: 'Action管理',
               //   role: ['nse_rule_action:view'],
-              //   element: lazyLoad(<Action />),
+              //   element: lazyLoad(() => import('@/pages/strategy-manage/action'))
               // },
             ],
           },
@@ -573,24 +467,24 @@ const routeList = [
       //     {
       //       path: 'queryBwList',
       //       label: '名单查询',
-      //       element: lazyLoad(<QueryBwList />),
+      //       element: lazyLoad(() => import('@/pages/bwlist/queryBwList')),
       //     },
       //     {
       //       path: 'bwlist',
       //       label: '名单库定义',
-      //       element: lazyLoad(<BwList />),
+      //       element: lazyLoad(() => import('@/pages/bwlist/bwList')),
       //     },
       //     {
       //       path: 'queryScenes',
       //       label: '服务场景配置',
-      //       element: lazyLoad(<QueryScenes />),
+      //       element: lazyLoad(() => import('@/pages/bwlist/queryScenes')),
       //     },
       //     {
       //       path: 'queryLog',
       //       label: '名单库日志查询',
-      //       element: lazyLoad(<QueryLog />),
+      //       element: lazyLoad(() => import('@/pages/bwlist/queryLog')),
       //     },
-      //   ]
+      //   ],
       // },
       {
         icon: <SendOutlined />,
@@ -601,28 +495,28 @@ const routeList = [
           {
             path: 'toPublish',
             label: '待发布清单',
-            element: lazyLoad(<ToPublish />),
+            element: lazyLoad(() => import('@/pages/publish/toPublish')),
           },
           {
             path: 'list',
             label: '发布单',
-            element: lazyLoad(<PublishList />),
+            element: lazyLoad(() => import('@/pages/publish/list/list')),
           },
           {
             path: 'approve',
             label: '待审核',
-            element: lazyLoad(<Approve />),
+            element: lazyLoad(() => import('@/pages/publish/approve')),
           },
           {
             path: 'history',
             label: '发布历史',
-            element: lazyLoad(<History />),
+            element: lazyLoad(() => import('@/pages/publish/history/history')),
           },
           {
             path: 'report',
             label: '旁路报告',
-            element: lazyLoad(<Report />),
             hidden: true,
+            element: lazyLoad(() => import('@/pages/publish/report')),
           },
         ],
       },
@@ -651,28 +545,28 @@ const routeList = [
             path: 'decision-table',
             label: '决策表管理',
             role: ['nse_decision_table:view'],
-            element: lazyLoad(<DecisionTable />),
+            element: lazyLoad(() => import('@/pages/decision-table')),
           },
           {
             path: 'decision-table/detailsView',
             label: '决策表查看',
             role: ['nse_decision_table:view'],
             hidden: true,
-            element: lazyLoad(<DecisionTableView />),
+            element: lazyLoad(() => import('@/pages/decision-table/detailsView')),
           },
           {
             path: 'decision-table/details',
             label: '决策表详情',
             role: ['nse_decision_table:view'],
             hidden: true,
-            element: lazyLoad(<DecisionTableDetail />),
+            element: lazyLoad(() => import('@/pages/decision-table/details')),
           },
           {
             path: 'decision-table/data-config',
             label: '决策表数据配置',
             role: ['nse_decision_table:view'],
             hidden: true,
-            element: lazyLoad(<DecisionTableConfig />),
+            element: lazyLoad(() => import('@/pages/decision-table/data-config')),
           },
         ],
       },
@@ -687,19 +581,19 @@ const routeList = [
             path: 'strategy-common',
             label: '规则查询',
             role: ['system_tools_d:view'],
-            element: lazyLoad(<RuleQuery />),
+            element: lazyLoad(() => import('@/pages/tool/RuleQuery')),
           },
           // {
           //   path: 'scenes-switch',
           //   label: '场景切流配置',
           //   role: ['scenes_switch_config:view'],
-          //   element: lazyLoad(<ScenesSwitch />),
+          //   element: lazyLoad(() => import('@/pages/tool/ScenesSwitch'))
           // },
           {
             path: 'feature-query',
             label: '特征查询',
             role: ['system_tools_d:view'],
-            element: lazyLoad(<FeatureQuery />),
+            element: lazyLoad(() => import('@/pages/tool/FeatureQuery')),
           },
         ],
       },
@@ -712,36 +606,36 @@ const routeList = [
           {
             path: 'eventpoint',
             label: '接入点管理',
-            element: lazyLoad(<Eventpoint />),
+            element: lazyLoad(() => import('@/pages/basicconfig/eventpoint/eventpoint')),
           },
           {
             path: 'detail',
             label: '接入点管理-详情',
-            element: lazyLoad(<EventpointDetail />),
             hidden: true,
+            element: lazyLoad(() => import('@/pages/basicconfig/eventpoint/detail')),
           },
           {
             path: 'eventpoint/more',
             label: '接入点配置',
-            element: lazyLoad(<EventpointMore />),
             hidden: true,
+            element: lazyLoad(() => import('@/pages/basicconfig/eventpoint/more')),
           },
           {
             path: 'editNormalizeRule',
             label: '接入点数据标准化规则',
-            element: lazyLoad(<EditNormalizeRule />),
             hidden: true,
+            element: lazyLoad(() => import('@/pages/basicconfig/eventpoint/editNormalizeRule')),
           },
           {
             path: 'actionlog',
             label: '操作日志',
-            element: lazyLoad(<ActionLog />),
+            element: lazyLoad(() => import('@/pages/basicconfig/actionlog/actionlog')),
           },
-          // {
-          //   path: 'biz',
-          //   label: '业务线',
-          //   element: lazyLoad(<Biz />),
-          // },
+          {
+            path: 'biz',
+            label: '业务线',
+            element: lazyLoad(() => import('@/pages/basicconfig/biz/biz')),
+          },
         ],
       },
       {
@@ -754,27 +648,27 @@ const routeList = [
             path: 'list',
             label: '数据分发策略',
             // role: [],
-            element: lazyLoad(<DistributionPolicyList />),
+            element: lazyLoad(() => import('@/pages/distributionPolicy/list')),
           },
           {
             path: 'details',
             label: '数据分发策略详情',
             // role: [],
             hidden: true,
-            element: lazyLoad(<DistributionPolicyDetails />),
+            element: lazyLoad(() => import('@/pages/distributionPolicy/details')),
           },
         ],
       },
       {
         path: '403',
         name: '无权限',
-        element: lazyLoad(<Forbidden />),
+        element: lazyLoad(() => import('@/pages/forbidden')),
       },
       {
         path: '*',
         name: 'No Match',
         key: '*',
-        element: lazyLoad(<NoMatch />),
+        element: lazyLoad(() => import('@/pages/noMatch')),
       },
     ],
   },

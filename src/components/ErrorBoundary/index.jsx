@@ -1,5 +1,5 @@
+import { Result } from 'antd'
 import React from 'react'
-import { Button, Result, Typography } from 'antd'
 
 export default class ErrorBoundary extends React.Component {
   state = {
@@ -15,7 +15,7 @@ export default class ErrorBoundary extends React.Component {
       return (
         <div>
           <Result status="error" title="页面出错了">
-            <div className="desc">
+            <div>
               <pre>{error.stack}</pre>
             </div>
           </Result>
