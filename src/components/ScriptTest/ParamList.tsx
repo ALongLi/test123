@@ -1,17 +1,24 @@
 import React, { useState } from 'react'
 import { Input, Col, Row } from 'antd'
-const { TextArea } = Input;
-
+const { TextArea } = Input
+type ParamListProps = {
+  dataType: string
+  paramDesc: string
+  paramName: string
+  paramValue: string
+  valueType: string
+  value?: string
+}
 const ParamList: React.FC<{
-  value?: any[]
-  onChange?: (value: any[]) => void
-  inputParams?: any[]
+  value: Array<ParamListProps>
+  onChange: (value: any[]) => void
+  inputParams: Array<ParamListProps>
 }> = ({ value, onChange, inputParams }) => {
-
-  const [inputValue, setInputValue] = useState<any[]>(value?.length > 0 &&value?.length== inputParams.length? value : inputParams)
+  const [inputValue, setInputValue] = useState<Array<ParamListProps>>(
+    value?.length == inputParams?.length ? value : inputParams
+  )
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>, index: number) => {
     inputValue[index].value = e.target.value
-
     setInputValue(inputValue)
     onChange?.(inputValue)
   }
@@ -30,7 +37,8 @@ const ParamList: React.FC<{
           <TextArea
             // size="small"
             style={{ width: '90%' }}
-            value={inputValue[index]?.value}
+            defaultValue={inputValue[index]?.value}
+            // value={inputValue[index]?.value}
             onChange={(val) => handleInputChange(val, index)}
             onBlur={handleInputConfirm}
             onPressEnter={handleInputConfirm}
