@@ -398,6 +398,20 @@ const routeList = [
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/flow/deciTree/details')),
               },
+              {
+                path: 'flow/indicator/details',
+                label: '指标规则详情',
+                role: ['nse_decision_tree:view'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/flow/indicator/details')),
+              },
+              {
+                path: 'flow/indicator/detailsView',
+                label: '指标规则查看',
+                role: ['nse_identification_tree:view'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/flow/indicator/detailsView')),
+              },
             ],
           },
           {

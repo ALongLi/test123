@@ -24,7 +24,7 @@ import { connect } from 'react-redux'
 
 // import SceneLog from '../../Components/SceneLog'
 import { identiSave, masterFlowIndicator } from '@/services/flow'
-import { checkQualified } from '@/util/common'
+import { checkQualified } from '@/utils/common'
 
 import { findItem, renderTreeNode } from '@/components/AndOrBus/components/Cascade'
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
@@ -36,7 +36,7 @@ import { getAttrFeature } from '@/services/graph'
 import { layout, NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
-import FlowChart from 'csr!@/components/FlowChart'
+import FlowChart from '@/components/FlowChart'
 import './index.ctc.css'
 import './index.scss'
 Array.prototype.myForEach = async function (callback, thisArg) {
@@ -420,7 +420,7 @@ function Detail(props) {
         afterClose: () => {
           if (result.code == '0') {
             goto(
-              `flow/recognition/details?ruleNo=${newDetail.treeNo}&ruleVersion=${result.body}&type=edit`
+              `/flow/recognition/details?ruleNo=${newDetail.treeNo}&ruleVersion=${result.body}&type=edit`
             )
           }
         },

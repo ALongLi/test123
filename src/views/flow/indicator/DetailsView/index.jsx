@@ -30,7 +30,7 @@ import { AssignmentContent } from '@/components/TipsDesc/flow'
 import { getAttrFeature } from '@/services/graph'
 import { NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
-import FlowChart from 'csr!@/components/FlowChart'
+import FlowChart from '@/components/FlowChart'
 import { detail, getList } from '@/services/decision-table'
 
 Array.prototype.myForEach = async function (callback, thisArg) {

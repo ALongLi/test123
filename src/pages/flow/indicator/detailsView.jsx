@@ -19,7 +19,7 @@ class Index extends MyBasePage {
     super(props)
   }
   async getInitialState() {
-    const { ruleNo = '', ruleVersion = '', nodeCode = '', ruleIndex = 0 } = ctx.query || {}
+    const { ruleNo = '', ruleVersion = '', nodeCode = '', ruleIndex = 0 } = this.props.query || {}
     let details = {}
     if (ruleNo) {
       let res = await identiDetail({

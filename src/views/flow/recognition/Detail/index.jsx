@@ -120,7 +120,8 @@ function Detail(props) {
       key: 'option',
       width: 130,
       render: (_, record, index) => {
-        const nodeCode = drawFormRef.current?.getFieldValue('name')
+        //const nodeCode = drawFormRef.current?.getFieldValue('name')
+        const nodeCode = currentNode.data.busiData.name;
         return [
           <>
             <a
@@ -466,7 +467,7 @@ function Detail(props) {
                 if (result.code == '0') {
                   if (optType == 'add') {
                     goto(
-                      `flow/indicator/details?ruleNo=${baseFields.treeNo}&ruleVersion=${result.body}&nodeCode=${nodedata.name}`
+                      `/flow/indicator/details?ruleNo=${baseFields.treeNo}&ruleVersion=${result.body}&nodeCode=${nodedata.name}`
                     )
                   } else if (optType == 'edit') {
                     goto(`/${linkUrl}&ruleVersion=${result.body}`)
@@ -484,7 +485,7 @@ function Detail(props) {
       //没有变化直接跳转
       if (optType == 'add') {
         goto(
-          `flow/indicator/details?ruleNo=${baseFields.treeNo}&ruleVersion=${ruleVersion}&nodeCode=${nodedata.name}`
+          `/flow/indicator/details?ruleNo=${baseFields.treeNo}&ruleVersion=${ruleVersion}&nodeCode=${nodedata.name}`
         )
       } else if (optType == 'edit') {
         goto(`/${linkUrl}&ruleVersion=${ruleVersion}`)

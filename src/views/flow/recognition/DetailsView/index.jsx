@@ -62,44 +62,7 @@ const initColumns = [
     },
   },
 ]
-const indicatorColumns = [
-  {
-    title: '指标名称',
-    dataIndex: 'name',
-    ellipsis: true,
-  },
-  {
-    title: '指标描述',
-    dataIndex: 'desc',
-    ellipsis: true,
-  },
-  {
-    title: '操作人',
-    dataIndex: 'createUserName',
-  },
-  {
-    title: '操作时间',
-    dataIndex: 'createAt',
-  },
-  {
-    title: '操作',
-    key: 'option',
-    width: 60,
-    render: (_, record) => {
-      return [
-        <>
-          <a
-            key="edit"
-            href={`/strategy-manage/rule-depth/detailsView?ruleNo=${record.ruleNo}`}
-            target="_blank"
-            rel="noreferrer">
-            查看
-          </a>
-        </>,
-      ]
-    },
-  },
-]
+
 
 function DetailsView(props) {
   const { details, goto, type, roles, ruleVersion } = props
@@ -143,7 +106,8 @@ function DetailsView(props) {
       key: 'option',
       width: 80,
       render: (_, record, index) => {
-        const nodeCode = drawFormRef.current?.getFieldValue('name')
+        //const nodeCode = drawFormRef.current?.getFieldValue('name')
+        const nodeCode=currentNode.data.busiData.name
         return [
           <>
             <a
