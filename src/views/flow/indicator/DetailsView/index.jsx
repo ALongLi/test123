@@ -42,7 +42,7 @@ import './index.ctc.css'
 import styles from './index.module.scss'
 
 function DetailsView(props) {
-  const { details, goto, nodeCode, ruleIndex } = props
+  const { details, goto, nodeCode,indicatorRuleNo } = props
   const actionRef = useRef()
 
   const drawFormRef = useRef()
@@ -90,7 +90,10 @@ function DetailsView(props) {
     const decisionIndicator = details.decisionIndicatorNodes.filter((item) => {
       return item.name == nodeCode
     })
-    const rule = decisionIndicator[0]?.decisionIndicatorRules[ruleIndex]
+   // const rule = decisionIndicator[0]?.decisionIndicatorRules[ruleIndex]
+    const rule = decisionIndicator[0]?.decisionIndicatorRules.filter((item) => {
+      return item.indicatorRuleNo==indicatorRuleNo
+   })[0] || {}
     graphData = rule.flowGraphJson
     graphData = graphData && JSON.parse(graphData)
     setIndicRule({

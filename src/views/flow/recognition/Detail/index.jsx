@@ -122,10 +122,11 @@ function Detail(props) {
       render: (_, record, index) => {
         //const nodeCode = drawFormRef.current?.getFieldValue('name')
         const nodeCode = currentNode.data.busiData.name;
+        const indicatorRuleNo= record.indicatorRuleNo
         return [
           <>
             <a
-              href={`/flow/indicator/detailsView?ruleNo=${details.treeNo}&ruleVersion=${ruleVersion}&nodeCode=${nodeCode}&ruleIndex=${index}`}
+              href={`/flow/indicator/detailsView?ruleNo=${details.treeNo}&ruleVersion=${ruleVersion}&nodeCode=${nodeCode}&indicatorRuleNo=${indicatorRuleNo}`}
               target="_blank"
               rel="noreferrer">
               查看
@@ -137,18 +138,18 @@ function Detail(props) {
                   const treeNo = form.getFieldValue('treeNo')
                   assignmentOpt(
                     'edit',
-                    `flow/indicator/details?ruleNo=${treeNo}&nodeCode=${nodeCode}&ruleIndex=${index}&type=edit`
+                    `flow/indicator/details?ruleNo=${treeNo}&nodeCode=${nodeCode}&indicatorRuleNo=${indicatorRuleNo}&type=edit`
                   )
                 } else {
                   assignmentOpt(
                     'edit',
-                    `flow/indicator/details?ruleNo=${details.treeNo}&nodeCode=${nodeCode}&ruleIndex=${index}&type=edit`
+                    `flow/indicator/details?ruleNo=${details.treeNo}&nodeCode=${nodeCode}&indicatorRuleNo=${indicatorRuleNo}&type=edit`
                   )
                 }
               }}>
               编辑
             </a>
-            <a onClick={() => delAssignment(index)} className="ml10">
+            <a onClick={() => delAssignment(indicatorRuleNo)} className="ml10">
               删除
             </a>
           </>,
@@ -405,9 +406,15 @@ function Detail(props) {
   //     setCurrentNode(newCurrent)
   //   }
   // }
-  const delAssignment = async (id) => {
+  const delAssignment = async (indicatorRuleNo) => {
     const newCurrent = Object.assign({}, currentNode)
-    newCurrent.data.busiData.decisionIndicatorRules.splice(id, 1)
+    let rowIndex = undefined
+    newCurrent.data.busiData?.decisionIndicatorRules.forEach((item, index) => {
+      if (item.indicatorRuleNo ==indicatorRuleNo) {
+        rowIndex=index
+      }
+    })
+    newCurrent.data.busiData.decisionIndicatorRules.splice(rowIndex, 1)
     setCurrentNode(newCurrent)
   }
   const assignmentOpt = async (optType, linkUrl) => {
@@ -863,6 +870,7 @@ function Detail(props) {
                 manualRequest={false}
                 toolBarRender={false}
                 bordered
+                pagination={{pageSize:10}}
                 dataSource={getAssignList(currentNode.data.busiData?.decisionIndicatorRules || [])}
                 search={false}></ProTable>
             </>

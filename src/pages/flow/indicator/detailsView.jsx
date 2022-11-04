@@ -19,7 +19,7 @@ class Index extends MyBasePage {
     super(props)
   }
   async getInitialState() {
-    const { ruleNo = '', ruleVersion = '', nodeCode = '', ruleIndex = 0 } = this.props.query || {}
+    const { ruleNo = '', ruleVersion = '', nodeCode = '',indicatorRuleNo } = this.props.query || {}
     let details = {}
     if (ruleNo) {
       let res = await identiDetail({
@@ -33,7 +33,7 @@ class Index extends MyBasePage {
     this.setState({
       details,
       nodeCode,
-      ruleIndex: parseInt(ruleIndex),
+      indicatorRuleNo
     })
   }
   async componentDidMount() {
@@ -48,7 +48,7 @@ class Index extends MyBasePage {
     const {
       userInfo: { roles },
     } = this.props
-    const { details, nodeCode, ruleIndex } = this.state
+    const { details, nodeCode, indicatorRuleNo } = this.state
     return (
       <div className="main-con">
         {
@@ -56,7 +56,7 @@ class Index extends MyBasePage {
           goto={this.props.goto}
           roles={roles}
           nodeCode={nodeCode}
-          ruleIndex={ruleIndex}
+          indicatorRuleNo={indicatorRuleNo}
           details={details}></DetailsView>
         }
       </div>

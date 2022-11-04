@@ -24,7 +24,7 @@ class Index extends MyBasePage {
       ruleNo = '',
       ruleVersion = '',
       nodeCode = '',
-      ruleIndex = 0,
+      indicatorRuleNo
     } = this.props.query || {}
     let details = {}
     if (ruleNo) {
@@ -39,9 +39,9 @@ class Index extends MyBasePage {
     this.setState({
       type,
       nodeCode,
-      ruleIndex: parseInt(ruleIndex),
       details,
       ruleVersion,
+      indicatorRuleNo
     })
   }
   async componentDidMount() {
@@ -55,7 +55,7 @@ class Index extends MyBasePage {
     const {
       userInfo: { roles },
     } = this.props
-    const { type, nodeCode, ruleIndex, details, ruleVersion } = this.state
+    const { type, nodeCode, details, ruleVersion,indicatorRuleNo } = this.state
     return (
       <div className="main-con">
         {
@@ -65,7 +65,7 @@ class Index extends MyBasePage {
             roles={roles}
             ruleVersion={ruleVersion}
             nodeCode={nodeCode}
-            ruleIndex={ruleIndex}
+            indicatorRuleNo={indicatorRuleNo}
             details={details}
           />
         }

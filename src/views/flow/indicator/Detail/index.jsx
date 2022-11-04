@@ -45,7 +45,7 @@ Array.prototype.myForEach = async function (callback, thisArg) {
   }
 }
 function Detail(props) {
-  const { details, goto, type, nodeCode, ruleIndex } = props
+  const { details, goto, type, nodeCode,indicatorRuleNo } = props
   const [form] = Form.useForm()
   const formRef = useRef()
   const drawFormRef = useRef()
@@ -91,7 +91,10 @@ function Detail(props) {
       const decisionIndicator = details.decisionIndicatorNodes.filter((item) => {
         return item.name == nodeCode
       })
-      const rule = decisionIndicator[0]?.decisionIndicatorRules[ruleIndex]
+     // const rule = decisionIndicator[0]?.decisionIndicatorRules[ruleIndex]
+      const rule = decisionIndicator[0]?.decisionIndicatorRules.filter((item) => {
+        return item.indicatorRuleNo==indicatorRuleNo
+     })[0] || {}
       graphData = rule.flowGraphJson
       formRef.current.setFieldsValue({
         indicatorRuleNo: rule.indicatorRuleNo,
@@ -406,6 +409,12 @@ function Detail(props) {
       return
     }
     if (type == 'edit') {
+      let ruleIndex=undefined
+      newDetail.decisionIndicatorNodes[nodeIndex].decisionIndicatorRules.forEach((item, index) => {
+        if (item.indicatorRuleNo == indicatorRuleNo) {
+          ruleIndex=index
+        }
+      })
       newDetail.decisionIndicatorNodes[nodeIndex].decisionIndicatorRules[ruleIndex] = param
     } else {
       newDetail.decisionIndicatorNodes[nodeIndex].decisionIndicatorRules.push(param)

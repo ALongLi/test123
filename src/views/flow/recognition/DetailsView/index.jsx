@@ -107,11 +107,12 @@ function DetailsView(props) {
       width: 80,
       render: (_, record, index) => {
         //const nodeCode = drawFormRef.current?.getFieldValue('name')
-        const nodeCode=currentNode.data.busiData.name
+        const nodeCode = currentNode.data.busiData.name
+        const indicatorRuleNo= record.indicatorRuleNo
         return [
           <>
             <a
-              href={`/flow/indicator/detailsView?ruleNo=${details.treeNo}&ruleVersion=${ruleVersion}&nodeCode=${nodeCode}&ruleIndex=${index}`}
+              href={`/flow/indicator/detailsView?ruleNo=${details.treeNo}&ruleVersion=${ruleVersion}&nodeCode=${nodeCode}&indicatorRuleNo=${indicatorRuleNo}`}
               target="_blank"
               rel="noreferrer">
               查看
@@ -522,6 +523,7 @@ function DetailsView(props) {
                 manualRequest={false}
                 toolBarRender={false}
                 bordered
+                pagination={{pageSize:10}}
                 dataSource={getAssignList(currentNode.data.busiData?.decisionIndicatorRules || [])}
                 search={false}></ProTable>
             </>
