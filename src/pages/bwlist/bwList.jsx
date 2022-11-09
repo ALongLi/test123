@@ -599,7 +599,7 @@ class BwList extends MyBasePage {
     addModel['expression'] = expression
 
     // add
-    const result = await this.fetchData({ url: 'bw/addBWList', param: addModel })
+    const result = await this.fetchData({ url: 'bw/addBWList', param: addModel,loading:true })
     WarningView({
       title: '创建名单库',
       content: (
@@ -716,7 +716,7 @@ class BwList extends MyBasePage {
       riskLabel,
       riskScene,  
     }
-    const result = await this.fetchData({ url: 'bw/editBWList', param })
+    const result = await this.fetchData({ url: 'bw/editBWList', param,loading:true })
     WarningView({
       title: '编辑名单库',
       content: <div>{result.message}</div>,

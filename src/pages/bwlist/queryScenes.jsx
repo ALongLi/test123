@@ -264,7 +264,7 @@ import './queryScenes.ctc.css'
     }
     //Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
 
-    const result = await this.fetchData({ url: 'bw/editScenesConfig', param: param,loading:true })
+    const result = await this.fetchData({ url: 'bw/editScenesConfig', param: param })
     //Loading.hide()
     const scenesList = await this.queryScenesConfig()
     this.setState({

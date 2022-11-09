@@ -362,7 +362,7 @@ class QueryBwList extends MyBasePage {
   saveBwList = async () => {
     let addModel = this.createListParam
     addModel.dimension = this.dimensionParam
-    const result = await this.fetchData({ url: 'bw/inputBWList', param: addModel })
+    const result = await this.fetchData({ url: 'bw/inputBWList', param: addModel,loading:true })
     WarningView({
       title: '人工录入',
       content: (
