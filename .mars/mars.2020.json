@@ -6,5 +6,6 @@
     "subenvname": "FWS",
     "cpus": "1",
     "memory": "1024",
-    "vdir": "/"
+    "vdir": "/",
+    "installed": "2022-11-10T02:55:29.948Z"
 }
