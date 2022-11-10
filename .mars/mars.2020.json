@@ -1,0 +1,10 @@
+{
+    "type": "SLAPP",
+    "node": "16",
+    "app_id": "100040417",
+    "envname": "FWS",
+    "subenvname": "FWS",
+    "cpus": "1",
+    "memory": "1024",
+    "vdir": "/"
+}
