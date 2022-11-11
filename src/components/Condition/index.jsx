@@ -30,13 +30,13 @@ export const Condition = (props) => {
   return (
     <span className={className}>
       <Input
-        class="serialNum"
+        className="serialNum"
         style={{ width: '5%', marginRight: '2%' }}
         defaultValue={value ? value.id : ''}
         disabled={disabled}
         onChange={(e) => onInputValueChange(e.target.value, 'id', value, onChange)}></Input>
       <SelectBox
-        class="pathType"
+        className="pathType"
         disabled={disabled}
         style={{ width: '7%', marginRight: '2%' }}
         options={field_types}
@@ -44,7 +44,7 @@ export const Condition = (props) => {
         defaultValue={value && value.field_type ? value.field_type : field_types[0].value}
         onChange={(val) => onInputValueChange(val, 'field_type', value, onChange)}></SelectBox>
       <Input
-        class="path"
+        className="path"
         disabled={disabled}
         placeholder="请输入表达式"
         style={{ width: '27%', marginRight: '2%' }}
@@ -53,7 +53,7 @@ export const Condition = (props) => {
           onInputValueChange(e.target.value, 'field_value', value, onChange)
         }></Input>
       <SelectBox
-        class="operation"
+        className="operation"
         disabled={disabled}
         allowClear={false}
         defaultValue={value && value.predicate ? value.predicate : predicates[2].value}
@@ -64,7 +64,7 @@ export const Condition = (props) => {
         }></SelectBox>
       {show && (
         <SelectBox
-          class="expectValueType"
+          className="expectValueType"
           disabled={disabled}
           allowClear={false}
           defaultValue={value && value.values_type ? value.values_type : value_types[0].value}
@@ -74,7 +74,7 @@ export const Condition = (props) => {
       )}
       {show && (
         <Input
-          class="expectValue"
+          className="expectValue"
           disabled={disabled}
           placeholder="请输入匹配的值"
           style={{ width: '27%', marginRight: '0%' }}
