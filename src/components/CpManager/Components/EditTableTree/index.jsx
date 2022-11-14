@@ -360,6 +360,7 @@ const EditTable = (props) => {
         if (record.nodeType === 'CATEGORY') {
           return [
             <a
+              class="editable"
               key="editable"
               onClick={() => {
                 let valuePath = ''
@@ -377,6 +378,7 @@ const EditTable = (props) => {
               编辑
             </a>,
             <a
+              class="addChildrenItem"
               key="addChildrenItem"
               onClick={async () => {
                 await handleAdd(action, record)
@@ -385,6 +387,7 @@ const EditTable = (props) => {
               添加子节点
             </a>,
             <a
+              class="delete"
               key="delete"
               onClick={() => {
                 setDataSource(loopDataSourceFilter(dataSource, record.id))
@@ -395,6 +398,7 @@ const EditTable = (props) => {
         }
         return [
           <a
+            class="editable"
             key="editable"
             onClick={() => {
               // setValuePath(`${record.valuePath}.`)
@@ -413,6 +417,7 @@ const EditTable = (props) => {
             编辑
           </a>,
           <a
+            class="delete"
             key="delete"
             onClick={() => {
               setDataSource(loopDataSourceFilter(dataSource, record.id))
@@ -456,6 +461,7 @@ const EditTable = (props) => {
           toolBarRender={() => [
             type !== 'view' && (
               <Button
+                class="add"
                 type="dashed"
                 onClick={() => {
                   if (isAdd) {
@@ -494,6 +500,7 @@ const EditTable = (props) => {
             ),
             type == 'edit' && title == '入参-基础信息' && (
               <Button
+                class="importSceneAttribute"
                 key="importSceneAttribute"
                 type="primary"
                 onClick={() => {
@@ -507,6 +514,7 @@ const EditTable = (props) => {
             type == 'edit' && title == '入参-基础信息' && (
               <Button type="primary">
                 <a
+                  id="exportAttribute"
                   href={getExportUrl(
                     'sceneContract/batchExportAttribute?sceneCode=' +
                       sceneCodeFunc() +
