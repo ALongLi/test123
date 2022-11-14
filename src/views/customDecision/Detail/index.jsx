@@ -390,10 +390,11 @@ export default function Detail(props) {
         <div className={styles.fmDetails_footer}>
           <div className={styles.fmDetails_footer_left}></div>
           <Space size={'large'}>
-            <Button type="primary" htmlType="submit">
+            <Button id="submitBtn" type="primary" htmlType="submit">
               保存
             </Button>
             <Button
+              id="returnListBtn"
               onClick={() => {
                 // history.back()
                 goto('/strategy-manage/custom-decision')

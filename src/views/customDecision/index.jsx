@@ -272,6 +272,7 @@ export default function Index(props) {
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
             <Button
+              id="add"
               icon={<PlusOutlined />}
               key="add"
               type="primary"
@@ -298,24 +299,26 @@ export default function Index(props) {
         tableAlertRender={false}
         toolBarRender={() => [
           <AuthWrapper key="s" auth={['custom_decision:edit']}>
-            <Button
+            <Button 
+              id="batchShow"
               style={{ marginRight: '8px' }}
               disabled={selectedRowKeys.length === 0}
               onClick={handleOnline}>
               批量申请上线
             </Button>
             <Button
+              id="batchOut"
               style={{ marginRight: '8px' }}
               disabled={selectedRowKeys.length === 0}
               onClick={handleOffline}>
               批量申请下线
             </Button>
-            <Button disabled={selectedRowKeys.length === 0} onClick={handleBatchAddRelease}>
+            <Button id="addPublish" disabled={selectedRowKeys.length === 0} onClick={handleBatchAddRelease}>
               批量添加到待发布清单
             </Button>
           </AuthWrapper>,
           <AuthWrapper key="del" auth={['custom_decision:delete']}>
-            <Button disabled={selectedRowKeys.length === 0} onClick={onDelete}>
+            <Button id="batchDelete" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
               批量删除
             </Button>
           </AuthWrapper>,
