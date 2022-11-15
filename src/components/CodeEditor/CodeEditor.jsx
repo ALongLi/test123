@@ -742,7 +742,6 @@ export default function CodeEditor(props) {
             <List.Item
               actions={[
                 <a
-                id="link_detail"
                   key="list-insert"
                   // href="/feature-manage/func/detailsView?ruleNo=aceshi01"
                   // href={detailLinks[funcType] + item.label}
@@ -751,7 +750,6 @@ export default function CodeEditor(props) {
                   详情
                 </a>,
                 <a
-                id="link_insert"
                   key="list-insert"
                   onClick={() => {
                     changeInsert(item.insertText)
