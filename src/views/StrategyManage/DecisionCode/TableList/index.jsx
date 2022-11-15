@@ -120,6 +120,7 @@ function TableList(props) {
         if (isCanOption(roles, ['decision_code:edit'])) {
           arr.push(
             <a
+              class="edit"
               key="edit"
               disabled={
                 !record.parentCode ||
@@ -137,6 +138,7 @@ function TableList(props) {
         if (isCanOption(roles, ['decision_code:delete'])) {
           arr.push(
             <a
+              class="delete"
               key="delete"
               disabled={
                 !record.parentCode ||
@@ -226,6 +228,7 @@ function TableList(props) {
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
             <Button
+              id="addDesionCode"
               icon={<PlusOutlined />}
               key="submit"
               type="primary"

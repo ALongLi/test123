@@ -111,6 +111,7 @@ export default function Index(props) {
       render: (_, record) => [
         <AuthWrapper key="view" auth={['custom_decision:view']}>
           <LinkButton
+            className="view"
             goto={goto}
             href={`/strategy-manage/custom-decision/detailsView?ruleNo=${record.code}`}>
             查看
@@ -118,6 +119,7 @@ export default function Index(props) {
         </AuthWrapper>,
         <AuthWrapper key="edit" auth={['custom_decision:edit']}>
           <LinkButton
+            className="copy"
             goto={goto}
             href={`strategy-manage/custom-decision/details?type=copy&ruleNo=${record.code}`}>
             复制
