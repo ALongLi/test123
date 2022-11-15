@@ -826,7 +826,6 @@ export default function CodeEditor(props) {
 
               <div className="btn-group">
                 <InputNumber
-                  id="fontSizeInput"
                   className="risk-editor-font-size"
                   min={12}
                   max={30}
@@ -883,7 +882,6 @@ export default function CodeEditor(props) {
       {showFooter && (
         <div className="text-right operate-container">
           <Button
-            id="compileBtn"
             icon={<SettingOutlined />}
             onClick={handleCompile}
             id="btnCompile"
