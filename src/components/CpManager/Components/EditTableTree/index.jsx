@@ -461,7 +461,7 @@ const EditTable = (props) => {
           toolBarRender={() => [
             type !== 'view' && (
               <Button
-                class="add"
+                className="add"
                 type="dashed"
                 onClick={() => {
                   if (isAdd) {
