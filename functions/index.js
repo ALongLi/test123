@@ -3,7 +3,8 @@ const path = require('path')
 const html = fs.readFileSync(path.resolve(__dirname, '../dist/index.html'), 'utf-8')
 
 module.exports = async function (ctx) {
-  if (/(\/[^\\.]*|\.html)$/.test(ctx.path)) {
+  console.log('ctx.path', ctx.path)
+  if (/(\/[^\\.]*|\.html)$/.test(ctx.path) && !ctx.path.endsWith('nse-script-help.html')) {
     const { assetsPath } = ctx.assets
     console.log({
       assetsPath: assetsPath,
