@@ -88,6 +88,7 @@ export const Expression = (props) => {
 
             <Form.Item {...formItemLayoutWithOutLabel}>
               <Button
+                id="addCondition"
                 type="dashed"
                 onClick={() => addRow(onChange, add, value)}
                 disabled={type === 'view'}
@@ -117,6 +118,7 @@ export const Expression = (props) => {
           />
         </Form.Item>
         <Button
+          id="testBtn"
           size="small"
           icon={<SafetyCertificateOutlined />}
           onClick={() => testModalShow(value)}

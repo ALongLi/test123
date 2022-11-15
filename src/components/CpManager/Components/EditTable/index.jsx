@@ -262,6 +262,7 @@ const EditTable = (props) => {
         }
         return [
           <a
+            class="editable"
             key="editable"
             onClick={() => {
               action?.startEditable?.(record.id)
@@ -269,6 +270,7 @@ const EditTable = (props) => {
             编辑
           </a>,
           <a
+            class="delete"
             key="delete"
             onClick={() => {
               // setDataSource(loopDataSourceFilter(dataSource, record.id))
@@ -324,6 +326,7 @@ const EditTable = (props) => {
         toolBarRender={() => [
           type !== 'view' && (
             <Button
+              id="addExtendParam"
               type="dashed"
               onClick={() => {
                 actionRef.current?.addEditRecord?.(

@@ -121,6 +121,7 @@ function TableList(props) {
         if (isCanOption(roles, ['rule_category:edit'])) {
           arr.push(
             <a
+              id="edit"
               key="edit"
               disabled={
                 !record.parentCode ||
@@ -137,6 +138,7 @@ function TableList(props) {
         if (isCanOption(roles, ['rule_category:delete'])) {
           arr.push(
             <a
+              id="delete"
               key="delete"
               disabled={
                 !record.parentCode ||
@@ -226,6 +228,7 @@ function TableList(props) {
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
             <Button
+              id="addRuleClass"
               icon={<PlusOutlined />}
               key="add"
               type="primary"

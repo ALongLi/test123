@@ -75,7 +75,7 @@ function SceneAttributeUploader(props) {
   return (
     <>
       <Upload {...uploadProps}>
-        <Button icon={<UploadOutlined />} type="primary">
+        <Button id="uploadBtn" icon={<UploadOutlined />} type="primary">
           上传
         </Button>
       </Upload>

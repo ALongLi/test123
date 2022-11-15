@@ -169,7 +169,7 @@ function TableList(props) {
             <LinkButton
               key="view"
               href={`/feature-manage/feature/detailsView?ruleNo=${record.fname}`}
-              goto={goto}>
+              goto={goto} id="btnFeatureDetail">
               查看
             </LinkButton>
           )
@@ -179,6 +179,7 @@ function TableList(props) {
             ...[
               <LinkButton
                 key="copy"
+                id="btnFeatureCopy"
                 goto={goto}
                 href={`/feature-manage/feature/details?type=copy&ruleNo=${record.fname}`}>
                 复制
@@ -356,6 +357,7 @@ function TableList(props) {
               icon={<PlusOutlined />}
               key="create"
               type="primary"
+              id="btnFeatureAdd"
               disabled={!isCanOption(roles, ['nse_feature:edit'])}
               onClick={() => {
                 goto(`/feature-manage/feature/details?type=add`)
@@ -378,14 +380,15 @@ function TableList(props) {
           if (isCanOption(roles, ['nse_feature:edit'])) {
             arr.push(
               ...[
-                <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
+                <Button key="show" id="btnBatchOnline" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
                   批量申请上线
                 </Button>,
-                <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
+                <Button key="out" id="btnBatchOffline" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                   批量申请下线
                 </Button>,
                 <Button
                   key="add"
+                  id="btnBatchPublish"
                   disabled={selectedRowKeys.length === 0}
                   onClick={handleBatchAddRelease}>
                   批量添加到待发布清单
@@ -393,6 +396,7 @@ function TableList(props) {
 
                 <Button
                   type="primary"
+                  id="btnShare"
                   key="share"
                   onClick={handleShare}
                   disabled={selectedRowKeys.length === 0}>
@@ -401,6 +405,7 @@ function TableList(props) {
                 <Button
                   type="primary"
                   key="import"
+                  id="btnImport"
                   onClick={() => {
                     setImportVisible(true)
                   }}>
@@ -411,7 +416,7 @@ function TableList(props) {
           }
           if (isCanOption(roles, ['nse_feature:delete'])) {
             arr.push(
-              <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
+              <Button key="del" id="btnBatchDel" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除
               </Button>
             )

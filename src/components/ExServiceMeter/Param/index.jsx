@@ -46,12 +46,14 @@ export const Param = (props) => {
         placeholder="小写字母，数字、下划线组合"
         style={{ width: '19%', marginRight: '1%' }}
         value={paramName}
+        id={"parame_"+ index }
         onChange={(e) =>
           onInputValueChange(e.target.value, 'paramName', value, onChange, setShow, setParamName)
         }
       />
       <span style={{ width: '5%', marginRight: '1%' }}>参数描述</span>
       <Input
+      id={"paramDesc_"+ index }
         style={{ width: '19%', marginRight: '1%' }}
         defaultValue={value ? value.paramDesc : ''}
         onChange={(e) => onInputValueChange(e.target.value, 'paramDesc', value, onChange)}
@@ -67,6 +69,7 @@ export const Param = (props) => {
       {show && (
         <>
           <Input
+          id={"fixValues_"+ index }
             style={{ width: '20%' }}
             defaultValue={value ? value.fixValues : ''}
             onChange={(e) => onInputValueChange(e.target.value, 'fixValues', value, onChange)}

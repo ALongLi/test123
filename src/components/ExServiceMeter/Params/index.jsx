@@ -96,7 +96,7 @@ const Params = (props) => {
               ))}
 
               <Form.Item>
-                <Button type="dashed" onClick={() => add({})} icon={<PlusOutlined />}>
+                <Button id="btnAdd" type="dashed" onClick={() => add({})} icon={<PlusOutlined />}>
                   新增
                 </Button>
                 <Form.ErrorList errors={errors} />

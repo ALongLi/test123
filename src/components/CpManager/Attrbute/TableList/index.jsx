@@ -91,6 +91,7 @@ function TableList(props) {
         if (isCanOption(roles, ['attribute_dict:edit'])) {
           return [
             <a
+              class="edit"
               key="edit"
               onClick={() => {
                 onEdit(record)
@@ -98,6 +99,7 @@ function TableList(props) {
               修改
             </a>,
             <a
+              class="view"
               key="view"
               onClick={() => {
                 onView(record)
@@ -105,6 +107,7 @@ function TableList(props) {
               查看
             </a>,
             <a
+              class="delete"
               key="delete"
               onClick={() => {
                 onDelete(record.id)
@@ -231,6 +234,7 @@ function TableList(props) {
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
             <Button
+              id="add"
               icon={<PlusOutlined />}
               key="add"
               type="primary"

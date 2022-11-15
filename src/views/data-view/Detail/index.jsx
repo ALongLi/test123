@@ -249,6 +249,7 @@ export default function Detail(props) {
         ? (value, record, rowIndex) => {
             return (
               <Input
+                id={"paramName_"+rowIndex}
                 defaultValue={record.paramName}
                 onChange={(e) =>
                   fieldChange({
@@ -280,6 +281,7 @@ export default function Detail(props) {
           // />
           <div className="table-select">
             <Select
+              id={"valueType_"+rowIndex}
               defaultValue={record.valueType}
               value={record.valueType}
               style={{ width: '100%', marginBottom: 0 }}
@@ -302,6 +304,7 @@ export default function Detail(props) {
             if (record.valueType == 'ATTRIBUTE') {
               return (
                 <Select
+                id={"paramValue_"+rowIndex}
                   className="w-100"
                   defaultValue={record.paramValue?.split(',')?.filter(Boolean)}
                   // valueEnum={attributeEnum}
@@ -319,6 +322,7 @@ export default function Detail(props) {
             } else {
               return (
                 <Input
+                id={"paramValue_"+rowIndex}
                   defaultValue={record.paramValue}
                   value={record.paramValue}
                   onChange={(e) =>
@@ -362,6 +366,7 @@ export default function Detail(props) {
         // }
         return (
           <Select
+            id={"dataType_"+rowIndex}
             defaultValue={record.dataType}
             options={dataTypeOpt}
             value={record.dataType}
@@ -382,6 +387,7 @@ export default function Detail(props) {
         ? (value, record, rowIndex) => {
             return (
               <Input
+              id={"paramDesc_"+rowIndex}
                 defaultValue={record.paramDesc}
                 onChange={(e) =>
                   fieldChange({
@@ -418,6 +424,7 @@ export default function Detail(props) {
       render: (value, record, rowIndex) => {
         return (
           <Input
+            id={"alias_"+rowIndex}
             defaultValue={record.alias}
             disabled={publishStatus && !editKeys.includes(record.key)}
             onChange={(e) =>
@@ -439,6 +446,7 @@ export default function Detail(props) {
       render: (value, record, rowIndex) => {
         return (
           <Input
+          id={"put_"+rowIndex}
             defaultValue={record.path}
             onChange={(e) =>
               fieldChange({
@@ -828,6 +836,7 @@ export default function Detail(props) {
                 <div className="df">
                   {
                     <Button
+                     id="btnAddOutput"
                       className="mb10 mr20"
                       key="submit"
                       type="primary"
@@ -873,7 +882,7 @@ export default function Detail(props) {
                 />
 
                 {!publishStatus && (
-                  <Button type="primary" onClick={onViewPreview}>
+                  <Button type="primary" onClick={onViewPreview} id="btnPreView">
                     生成预览
                   </Button>
                 )}
@@ -899,7 +908,7 @@ export default function Detail(props) {
         <div className={styles.fmDetails_footer}>
           <div className={styles.fmDetails_footer_left}></div>
           <Space size={'large'}>
-            <Button type="primary" htmlType="submit">
+            <Button type="primary" htmlType="submit" id="btnSave">
               保存
             </Button>
             <Button

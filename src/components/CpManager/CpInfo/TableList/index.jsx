@@ -39,6 +39,7 @@ function TableList(props) {
         {isCanOption(roles, ['scene_contract:delete ']) && record?.canDel && (
           <Menu.Item key="del">
             <a
+              class="delete"
               key="delete"
               onClick={() => {
                 onDelete(record.id)
@@ -50,6 +51,7 @@ function TableList(props) {
 
         <Menu.Item key="issue">
           <a
+            class="issue"
             key="issue"
             onClick={() => {
               // onPublish(record)
@@ -181,6 +183,7 @@ function TableList(props) {
         if (isCanOption(roles, ['scene_contract:view'])) {
           arr.push(
             <a
+              class="view"
               key="view"
               href={`cp-info/details?sceneCode=${record.sceneCode}&type=view`}
               target="_blank"
@@ -199,6 +202,7 @@ function TableList(props) {
           arr.push(
             ...[
               <a
+                class="copy"
                 key="copy"
                 onClick={() => {
                   goto(`/cp-manager/cp-info/details?sceneCode=${record.sceneCode}&type=copy`)
@@ -213,7 +217,7 @@ function TableList(props) {
                 ruleNo={record?.sceneCode}
               />,
               <Dropdown overlay={getMenu(record)} key="more">
-                <a>
+                <a class="elli">
                   <EllipsisOutlined />
                 </a>
               </Dropdown>,
@@ -380,6 +384,7 @@ function TableList(props) {
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
             <Button
+              id="addContract"
               icon={<PlusOutlined />}
               key="add"
               type="primary"
@@ -412,13 +417,13 @@ function TableList(props) {
           x: 1500,
         }}
         toolBarRender={() => [
-          <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
+          <Button id="batchShow" key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
             批量申请上线
           </Button>,
-          <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
+          <Button id="batchOut" key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
             批量申请下线
           </Button>,
-          <Button key="add" disabled={selectedRowKeys.length === 0} onClick={handleBatchAddRelease}>
+          <Button id="addPublish" key="add" disabled={selectedRowKeys.length === 0} onClick={handleBatchAddRelease}>
             批量添加到待发布清单
           </Button>,
         ]}></ProTable>

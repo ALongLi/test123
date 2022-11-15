@@ -109,6 +109,7 @@ function TableList(props) {
         if (isCanOption(roles, ['nse_feature:edit'])) {
           arr.push(
             <a
+            id="link_edit"
               key="edit"
               disabled={
                 !record.parentCode ||
@@ -125,6 +126,7 @@ function TableList(props) {
         if (isCanOption(roles, ['nse_feature:delete'])) {
           arr.push(
             <a
+            id="link_del"
               key="delete"
               disabled={
                 !record.parentCode ||
@@ -244,6 +246,7 @@ function TableList(props) {
         }}
         toolBarRender={() => [
           <Button
+          id="btnAdd"
             icon={<PlusOutlined />}
             key="submit"
             type="primary"

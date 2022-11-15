@@ -67,6 +67,7 @@ const CommonHistoryList = (props) => {
       render: (_, record) => {
         let btns = [
           <Link
+            id="view"
             to={`${pagePath}/detailsView?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}`}
             key="view">
             查看
@@ -75,6 +76,7 @@ const CommonHistoryList = (props) => {
         if (editAuth) {
           btns.push(
             <Link
+              id="edit"
               to={`${pagePath}/details?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`}
               key="edit">
               编辑
@@ -84,6 +86,7 @@ const CommonHistoryList = (props) => {
         if (editAuth && historyType === 'DECISION_TABLE' && record.status !== 'RELEASE') {
           btns.push(
             <Link
+              id="editData"
               to={`${pagePath}/data-config?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`}
               key="edit">
               编辑数据

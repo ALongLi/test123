@@ -298,7 +298,7 @@ function Detail(props) {
         <div className={styles.fmDetails_footer}>
           <div className={styles.fmDetails_footer_left}></div>
           <Space size={'large'}>
-            <Button type="primary" htmlType="submit">
+            <Button type="primary" htmlType="submit" id="btnSubmit">
               保存
             </Button>
             <Button

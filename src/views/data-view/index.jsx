@@ -110,6 +110,7 @@ function Index(props) {
           <>
             <AuthWrapper auth={['nse_data_view:view']}>
               <LinkButton
+              id="linkDetail"
                 key="edit"
                 href={`/feature-manage/data-view/detailsView?ruleNo=${record.dvName}`}
                 goto={goto}>
@@ -118,6 +119,7 @@ function Index(props) {
             </AuthWrapper>
             <AuthWrapper auth={['nse_data_view:edit']} workDomainAuth={workDomain == 'common'}>
               <LinkButton
+              id="linkCopy"
                 key="copy"
                 href={`/feature-manage/data-view/details?type=copy&ruleNo=${record.dvName}`}
                 goto={goto}>
@@ -317,6 +319,7 @@ function Index(props) {
                   ...[
                     ...dom.reverse(),
                     <Button
+                    id="btnAdd"
                       icon={<PlusOutlined />}
                       key="add"
                       type="primary"
@@ -349,13 +352,14 @@ function Index(props) {
           if (isCanOption(roles, ['nse_data_view:edit']) && workDomain == 'common') {
             arr.push(
               ...[
-                <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
+                <Button id="btnBatchOnline" key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
                   批量申请上线
                 </Button>,
-                <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
+                <Button id="btnBatchOffline" key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                   批量申请下线
                 </Button>,
                 <Button
+                id="btnBatchPublish"
                   key="add"
                   disabled={selectedRowKeys.length === 0}
                   onClick={handleBatchAddRelease}>
@@ -366,7 +370,7 @@ function Index(props) {
           }
           if (isCanOption(roles, ['nse_data_view:delete']) && workDomain == 'common') {
             arr.push(
-              <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
+              <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete} id="btnBatchDel">
                 批量删除
               </Button>
             )
