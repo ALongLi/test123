@@ -90,6 +90,7 @@ function Index(props) {
         if (isCanOption(roles, ['nse_feature_function:view'])) {
           arr.push(
             <LinkButton
+              id="btnDetail"
               href={`/feature-manage/func/detailsView?ruleNo=${record.funcName}`}
               goto={goto}>
               查看
@@ -101,6 +102,7 @@ function Index(props) {
             arr.push(
               ...[
                 <LinkButton
+                id="btnCopy"
                   key="copy"
                   href={`/feature-manage/func/details?type=copy&ruleNo=${record.funcName}`}
                   goto={goto}>
@@ -271,6 +273,7 @@ function Index(props) {
                   ...[
                     ...dom.reverse(),
                     <Button
+                    id="btnAdd"
                       icon={<PlusOutlined />}
                       key="add"
                       type="primary"
@@ -313,13 +316,14 @@ function Index(props) {
           if (isCanOption(roles, ['nse_feature_function:edit']) && workDomain == 'common') {
             arr.push(
               ...[
-                <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
+                <Button id="btnBatchOnline" key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
                   批量申请上线
                 </Button>,
-                <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
+                <Button id="btnBatchOffline" key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                   批量申请下线
                 </Button>,
                 <Button
+                 id="btnBatchPulish"
                   key="add"
                   disabled={selectedRowKeys.length === 0}
                   onClick={handleBatchAddRelease}>
@@ -330,7 +334,7 @@ function Index(props) {
           }
           if (isCanOption(roles, ['nse_feature_function:delete']) && workDomain == 'common') {
             arr.push(
-              <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
+              <Button id="btnBatchDel" key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除
               </Button>
             )

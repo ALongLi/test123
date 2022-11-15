@@ -83,10 +83,10 @@ function CreateForm(props) {
   const renderFooter = () => {
     return (
       <>
-        <Button type="primary" onClick={submit}>
+        <Button type="primary" onClick={submit} id="btnSave">
           保存
         </Button>
-        <Button
+        <Button id="btnClose"
           onClick={() => {
             setCreateModalVisible(false)
           }}>

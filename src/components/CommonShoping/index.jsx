@@ -36,6 +36,7 @@ function Index(props) {
       className="icon-shoppong"
       //   disabled={record?.canAddCart}
       key="add"
+      id="btnShoping"
       onClick={() => {
         handleAddRelease(record)
       }}></a>

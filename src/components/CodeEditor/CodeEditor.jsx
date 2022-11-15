@@ -710,6 +710,7 @@ export default function CodeEditor(props) {
         style={{ width: width + 'px' }}>
         <div className="head_container ">
           <Radio.Group
+          id="rdGroup"
             defaultValue={funcType}
             value={funcType}
             onChange={sideBarChange}
@@ -723,6 +724,7 @@ export default function CodeEditor(props) {
           {search && (
             <div className="search">
               <Input
+              id="searchVal"
                 placeholder="输入名称搜索"
                 value={searchVal}
                 onPressEnter={(e) => {
@@ -741,6 +743,7 @@ export default function CodeEditor(props) {
             <List.Item
               actions={[
                 <a
+                id="link_detail"
                   key="list-insert"
                   // href="/feature-manage/func/detailsView?ruleNo=aceshi01"
                   // href={detailLinks[funcType] + item.label}
@@ -749,6 +752,7 @@ export default function CodeEditor(props) {
                   详情
                 </a>,
                 <a
+                id="link_insert"
                   key="list-insert"
                   onClick={() => {
                     changeInsert(item.insertText)
@@ -809,13 +813,13 @@ export default function CodeEditor(props) {
             <div>
               <div className="btn-group">
                 <Tooltip title="撤销">
-                  <Button className="btn" icon={<UndoOutlined />} onClick={changeUndo}>
+                  <Button className="btn" icon={<UndoOutlined />} onClick={changeUndo} id="btnRevoke">
                     撤销
                   </Button>
                 </Tooltip>
 
                 <Tooltip title="重做">
-                  <Button className="btn" icon={<RedoOutlined />} onClick={changeRedo}>
+                  <Button className="btn" icon={<RedoOutlined />} onClick={changeRedo} id="btnRedoOut">
                     重做
                   </Button>
                 </Tooltip>
@@ -828,12 +832,13 @@ export default function CodeEditor(props) {
                   max={30}
                   defaultValue={14}
                   onChange={handleFontSize}
+                  id="inputCodeSize"
                 />
               </div>
 
               <div className="btn-group ml8">
                 <Tooltip title="格式化">
-                  <Button icon={<CodeOutlined />} onClick={handleFormat}>
+                  <Button icon={<CodeOutlined />} onClick={handleFormat} id="btnFormat">
                     格式化
                   </Button>
                 </Tooltip>
@@ -854,10 +859,10 @@ export default function CodeEditor(props) {
               <div className="btn-group ml8">
                 {/* <Button icon={<QuestionOutlined />} onClick={handletriggerSuggest}></Button> */}
                 <Tooltip title="帮助文档">
-                  <Button icon={<QuestionOutlined />} onClick={helpDoc}></Button>
+                  <Button icon={<QuestionOutlined />} onClick={helpDoc} id="btnHelp"></Button>
                 </Tooltip>
                 <Tooltip title="全屏">
-                  <Button icon={<FullscreenOutlined />} onClick={fullScreen}></Button>
+                  <Button icon={<FullscreenOutlined />} onClick={fullScreen} id="btnFullScreen"></Button>
                 </Tooltip>
               </div>
             </div>
@@ -880,10 +885,11 @@ export default function CodeEditor(props) {
           <Button
             icon={<SettingOutlined />}
             onClick={handleCompile}
+            id="btnCompile"
             style={{ marginRight: '10px' }}>
             编译
           </Button>
-          <Button icon={<SafetyOutlined />} onClick={handleTest}>
+          <Button icon={<SafetyOutlined />} onClick={handleTest} id="btnTest">
             测试
           </Button>
         </div>
