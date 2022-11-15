@@ -205,6 +205,7 @@ const DetailsView = (props) => {
         <div className={styles.fmDetails_footer_left}></div>
         <Space size={'large'}>
           <Button
+            id="returnListBtn"
             type="primary"
             onClick={() => {
               goto('/strategy-manage/custom-decision')

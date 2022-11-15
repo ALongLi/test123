@@ -724,7 +724,6 @@ export default function CodeEditor(props) {
           {search && (
             <div className="search">
               <Input
-              id="searchVal"
                 placeholder="输入名称搜索"
                 value={searchVal}
                 onPressEnter={(e) => {
@@ -813,13 +812,13 @@ export default function CodeEditor(props) {
             <div>
               <div className="btn-group">
                 <Tooltip title="撤销">
-                  <Button className="btn" icon={<UndoOutlined />} onClick={changeUndo} id="btnRevoke">
+                  <Button id="undoBtn" className="btn" icon={<UndoOutlined />} onClick={changeUndo}>
                     撤销
                   </Button>
                 </Tooltip>
 
                 <Tooltip title="重做">
-                  <Button className="btn" icon={<RedoOutlined />} onClick={changeRedo} id="btnRedoOut">
+                  <Button id="redoBtn" className="btn" icon={<RedoOutlined />} onClick={changeRedo}>
                     重做
                   </Button>
                 </Tooltip>
@@ -827,6 +826,7 @@ export default function CodeEditor(props) {
 
               <div className="btn-group">
                 <InputNumber
+                  id="fontSizeInput"
                   className="risk-editor-font-size"
                   min={12}
                   max={30}
@@ -838,14 +838,14 @@ export default function CodeEditor(props) {
 
               <div className="btn-group ml8">
                 <Tooltip title="格式化">
-                  <Button icon={<CodeOutlined />} onClick={handleFormat} id="btnFormat">
+                  <Button id="formatBtn" icon={<CodeOutlined />} onClick={handleFormat}>
                     格式化
                   </Button>
                 </Tooltip>
               </div>
 
               <div className="btn-group ml8">
-                <Select defaultValue={theme} style={{ width: 120 }} onChange={handleThemeChange}>
+                <Select id="themeValue" defaultValue={theme} style={{ width: 120 }} onChange={handleThemeChange}>
                   <Option value="vs-light">vs-light</Option>
                   <Option value="myCoolTheme">vs-dark</Option>
                 </Select>
@@ -859,10 +859,10 @@ export default function CodeEditor(props) {
               <div className="btn-group ml8">
                 {/* <Button icon={<QuestionOutlined />} onClick={handletriggerSuggest}></Button> */}
                 <Tooltip title="帮助文档">
-                  <Button icon={<QuestionOutlined />} onClick={helpDoc} id="btnHelp"></Button>
+                  <Button id="tempDoc" icon={<QuestionOutlined />} onClick={helpDoc}></Button>
                 </Tooltip>
                 <Tooltip title="全屏">
-                  <Button icon={<FullscreenOutlined />} onClick={fullScreen} id="btnFullScreen"></Button>
+                  <Button id="fullScreen" icon={<FullscreenOutlined />} onClick={fullScreen}></Button>
                 </Tooltip>
               </div>
             </div>
@@ -883,13 +883,16 @@ export default function CodeEditor(props) {
       {showFooter && (
         <div className="text-right operate-container">
           <Button
+            id="compileBtn"
             icon={<SettingOutlined />}
             onClick={handleCompile}
             id="btnCompile"
             style={{ marginRight: '10px' }}>
             编译
           </Button>
-          <Button icon={<SafetyOutlined />} onClick={handleTest} id="btnTest">
+          <Button 
+          id="testBtn"
+          icon={<SafetyOutlined />} onClick={handleTest}>
             测试
           </Button>
         </div>

@@ -29,13 +29,13 @@ function CreateForm(props) {
             name="categoryCode"
             label="分类名称"
             rules={[{ required: true, message: '请输入分类名称！' }]}>
-            <Input placeholder="请输入分类名称(英文)"></Input>
+            <Input id="categoryCodeNew" placeholder="请输入分类名称(英文)"></Input>
           </FormItem>
           <FormItem
             name="categoryName"
             label="分类描述"
             rules={[{ required: true, message: '请输入分类描述！' }]}>
-            <Input placeholder="请输入分类描述(中文)"></Input>
+            <Input id="categoryNameNew" placeholder="请输入分类描述(中文)"></Input>
           </FormItem>
         </Form>
       </>
@@ -44,10 +44,11 @@ function CreateForm(props) {
   const renderFooter = () => {
     return (
       <>
-        <Button type="primary" onClick={submit}>
+        <Button id="categorySubmitBtn" type="primary" onClick={submit}>
           保存
         </Button>
         <Button
+          id="categoryCancelBtn"
           onClick={() => {
             onCancel()
           }}>

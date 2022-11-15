@@ -105,10 +105,11 @@ function CreateForm(props) {
   const renderFooter = () => {
     return (
       <>
-        <Button type="primary" onClick={submit}>
+        <Button id="demandFormSubmit" type="primary" onClick={submit}>
           保存
         </Button>
         <Button
+          id="demandFormCancel"
           onClick={() => {
             setCreateModalVisible(false)
           }}>

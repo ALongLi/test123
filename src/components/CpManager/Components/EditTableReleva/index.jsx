@@ -204,6 +204,7 @@ const EditTable = (props) => {
         }
         let btn = [
           <a
+            class="mergeDataEditable"
             key="editable"
             onClick={() => {
               action?.startEditable?.(record.id)
@@ -214,6 +215,7 @@ const EditTable = (props) => {
         if (record.canDel) {
           btn.push(
             <a
+              class="mergeDataDelete"
               key="delete"
               onClick={() => {
                 setDataSource(dataSource.filter((item) => item.id !== record.id))
@@ -285,6 +287,7 @@ const EditTable = (props) => {
           toolBarRender={() => [
             type !== 'view' && (
               <Button
+                id="addMergeData"
                 type="dashed"
                 onClick={() => {
                   const id = (Math.random() * 1000000).toFixed(0)
@@ -302,6 +305,7 @@ const EditTable = (props) => {
             ),
             type == 'edit' && (
               <Button
+                id="importMergeData"
                 key="importMergeData"
                 type="primary"
                 onClick={() => {

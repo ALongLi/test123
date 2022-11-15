@@ -116,6 +116,7 @@ function CreateForm(props) {
               </FormItem>
               <Tooltip title="添加属性">
                 <Button
+                  id="addBtn"
                   key="button"
                   icon={<PlusOutlined />}
                   type="primary"
@@ -219,10 +220,11 @@ function CreateForm(props) {
     }
     return (
       <>
-        <Button type="primary" onClick={submit}>
+        <Button id="submitBtn" type="primary" onClick={submit}>
           保存
         </Button>
         <Button
+          id="cancelBtn"
           onClick={() => {
             onCancel()
           }}>

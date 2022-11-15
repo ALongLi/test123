@@ -419,16 +419,17 @@ const Details = (props) => {
           <div className={styles.cpDetails_footer}>
             <div className={styles.cpDetails_footer_left}></div>
             <Space size={'large'}>
-              <Button type="primary" htmlType="submit">
+              <Button id="submitBtn" type="primary" htmlType="submit">
                 提交
               </Button>
               <Button
+                id="cancelBtn"
                 onClick={() => {
                   goto('/cp-manager/cp-info')
                 }}>
                 关闭
               </Button>
-              <Button onClick={checkoutScript}>标准化校验脚本</Button>
+              <Button id="checkoutScriptBtn" onClick={checkoutScript}>标准化校验脚本</Button>
             </Space>
           </div>
         )}

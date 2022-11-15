@@ -19,6 +19,7 @@ export const SelectBox = (props) => {
 
   return (
     <Select
+      className='selectBox'
       loading={props.loading ? props.loading : false}
       showArrow
       allowClear={props.allowClear != undefined ? props.allowClear : true}
