@@ -472,34 +472,34 @@ const routeList = [
           },
         ],
       },
-      // {
-      //   icon: <FileMarkdownOutlined />,
-      //   label: '名单库管理',
-      //   path: 'bwlist',
-      //   role: ['bwlist_detail:view', 'list_library:view'],
-      //   children: [
-      //     {
-      //       path: 'queryBwList',
-      //       label: '名单查询',
-      //       element: lazyLoad(() => import('@/pages/bwlist/queryBwList')),
-      //     },
-      //     {
-      //       path: 'bwlist',
-      //       label: '名单库定义',
-      //       element: lazyLoad(() => import('@/pages/bwlist/bwList')),
-      //     },
-      //     {
-      //       path: 'queryScenes',
-      //       label: '服务场景配置',
-      //       element: lazyLoad(() => import('@/pages/bwlist/queryScenes')),
-      //     },
-      //     {
-      //       path: 'queryLog',
-      //       label: '名单库日志查询',
-      //       element: lazyLoad(() => import('@/pages/bwlist/queryLog')),
-      //     },
-      //   ],
-      // },
+      {
+        icon: <FileMarkdownOutlined />,
+        label: '名单库管理',
+        path: 'bwlist',
+        role: ['bwlist_detail:view', 'list_library:view'],
+        children: [
+          {
+            path: 'queryBwList',
+            label: '名单查询',
+            element: lazyLoad(() => import('@/pages/bwlist/queryBwList')),
+          },
+          {
+            path: 'bwlist',
+            label: '名单库定义',
+            element: lazyLoad(() => import('@/pages/bwlist/bwList')),
+          },
+          {
+            path: 'queryScenes',
+            label: '服务场景配置',
+            element: lazyLoad(() => import('@/pages/bwlist/queryScenes')),
+          },
+          {
+            path: 'queryLog',
+            label: '名单库日志查询',
+            element: lazyLoad(() => import('@/pages/bwlist/queryLog')),
+          },
+        ],
+      },
       {
         icon: <SendOutlined />,
         label: '发布管理',
