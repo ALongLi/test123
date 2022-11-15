@@ -213,12 +213,17 @@ class List extends MyBasePage {
       releaseTar.body.map((item, index) => {
         const status = item.status
         item.key = item.releaseTarNo //表格渲染时每行数据都要有个key
-        let epNosDesc = []
+        let epNosDesc = [],relatedEpNosDesc=[]
         item.epNos?.forEach((epno, index) => {
           const epnodesc = `${epno}-${eventPoint.map[epno]}`
           epNosDesc.push(epnodesc)
         })
+        item.relatedEpNos?.forEach((epno, index) => {
+          const epnodesc = `${epno}-${eventPoint.map[epno]}`
+          relatedEpNosDesc.push(epnodesc)
+        })
         item['epNosDesc'] = epNosDesc
+        item['relatedEpNosDesc'] = relatedEpNosDesc
         item['statusDesc'] = publishRedux.commEnum.MapObj.releaseStatusMap[item.status]
         item['teamdesc'] = item.team ? publishRedux.commEnum.MapObj.ruleGroupMap[item.team] : ''
       })
