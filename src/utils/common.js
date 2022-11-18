@@ -386,6 +386,42 @@ export const ruleTypeEnum = {
   counter: { text: 'counter流量统计', link: '/counter' },
 }
 
+export function deepClone(data) {
+  const map = new WeakMap()
+
+  const isObjType = (obj, type) => {
+    if (typeof obj !== 'object') return false
+    return Object.prototype.toString.call(obj) === `[object ${type}]`
+  }
+
+  const _clone = (target) => {
+    if (target === null) return null
+    if (target !== target) return NaN
+    if (typeof target !== 'object') return target
+
+    let base
+
+    // 对正则对象做特殊处理
+    if (isObjType(target, 'RegExp')) return new RegExp(target.source, target.flags)
+    // 对Date对象做特殊处理
+    if (isObjType(target, 'Date')) return new Date(target.getTime())
+
+    base = isObjType(target, 'Array') ? [] : {}
+
+    // 处理循环引用
+    if (map.get(target)) return map.get(target)
+    map.set(target, base)
+
+    for (let i in target) {
+      base[i] = _clone(target[i])
+    }
+
+    return base
+  }
+
+  return _clone(data)
+}
+
 export const getDetailLink = (ruleType, ruleNo = '') => {
   let link = ruleTypeEnum[ruleType]?.link
   let noDetailArr = ['attribute']

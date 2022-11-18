@@ -13,6 +13,7 @@ export {
   // ridUrlParam,
   filterMenuRoutes,
   checkQualifiedCp,
+  deepClone
 } from './common'
 export { getEnv } from './env'
 // export { getStroage, setStroage } from './localstroage'

@@ -475,28 +475,51 @@ const routeList = [
       {
         icon: <FileMarkdownOutlined />,
         label: '名单库管理',
-        path: 'bwlist',
+        path: '',
+        key: 'bwlist',
         role: ['bwlist_detail:view', 'list_library:view'],
         children: [
           {
-            path: 'queryBwList',
+            path: 'bwlist/queryBwList',
             label: '名单查询',
             element: lazyLoad(() => import('@/pages/bwlist/queryBwList')),
           },
           {
-            path: 'bwlist',
+            path: 'bwlist/bwlist',
             label: '名单库定义',
             element: lazyLoad(() => import('@/pages/bwlist/bwList')),
           },
           {
-            path: 'queryScenes',
+            path: 'bwlist/queryScenes',
             label: '服务场景配置',
             element: lazyLoad(() => import('@/pages/bwlist/queryScenes')),
           },
           {
-            path: 'queryLog',
+            path: 'bwlist/queryLog',
             label: '名单库日志查询',
             element: lazyLoad(() => import('@/pages/bwlist/queryLog')),
+          },
+          {
+            path: 'list-rule',
+            label: '名单库规则配置',
+            element: lazyLoad(() => import('@/pages/list-rule')),
+          },
+          {
+            path: 'list-rule/detailsView',
+            label: '名单库规则查看',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/list-rule/detailsView')),
+          },
+          {
+            path: 'list-rule/details',
+            label: '名单库规则编辑',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/list-rule/details')),
+          },
+          {
+            path: 'list-rule/history',
+            label: '名单规则发布历史',
+            element: lazyLoad(() => import('@/pages/list-rule/history')),
           },
         ],
       },
@@ -644,11 +667,6 @@ const routeList = [
             path: 'actionlog',
             label: '操作日志',
             element: lazyLoad(() => import('@/pages/basicconfig/actionlog/actionlog')),
-          },
-          {
-            path: 'biz',
-            label: '业务线',
-            element: lazyLoad(() => import('@/pages/basicconfig/biz/biz')),
           },
         ],
       },
