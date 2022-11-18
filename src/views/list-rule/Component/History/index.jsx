@@ -41,12 +41,9 @@ const CommonHistoryList = (props) => {
     {
       title: '类别',
       dataIndex: 'status',
-      valueEnum: {
-        DRAFT: { text: '草稿版本', status: 'Warning' },
-        FREEZING: { text: '冻结版本', status: 'Success' },
-        ONLINE: { text: '线上版本', status: 'Processing' },
-        RELEASE: { text: '历史版本', status: 'Default' },
-      },
+      render: (val, record) => {
+        return <span>{ val==1?'启用':'禁用'}</span>
+      }
     },
     {
       title: '变更描述',

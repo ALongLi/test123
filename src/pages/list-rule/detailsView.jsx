@@ -10,7 +10,7 @@ import BasePage, { MyHocPage } from '@/components/BasePage'
 
 import { connect } from 'react-redux'
 import DetailsView from '@/views/list-rule/DetailsView'
-import { getDetail } from '@/services/list-rule'
+import { getDetail,getHisDetail } from '@/services/list-rule'
 @MyHocPage
 class Index extends BasePage {
   static menuRule = ['nse_feature:view'] //菜单权限所用字段
@@ -18,15 +18,20 @@ class Index extends BasePage {
     super(props)
   }
   async getInitialState(ctx) {
-    const { ruleNo = '' } = this.props.query || {}
-    let details
-    if (ruleNo) {
-      let res = await getDetail({
-        ruleNo,
+    const { ruleNo = '',ruleVersion='' } = this.props.query || {}
+    let details={},res={}
+    if (ruleVersion) {
+      res = await getHisDetail({
+        hisId:ruleVersion,
       })
-      if (res.code === '0') {
-        details = res.body
-      }
+
+    } else {
+      res = await getDetail({
+        ruleNo:ruleNo,
+      })
+    }
+    if (res.code === '0') {
+      details = res.body
     }
     this.setState({ ...this.state, details })
   }
