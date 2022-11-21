@@ -240,9 +240,7 @@ const Details = (props) => {
               <FormItem
                 label="配置编号:"
                 name="ruleNo"
-                rules={[
-                  { required: true, message: '请输入配置编号' },
-                ]}>
+              >
                 <Input placeholder="请输入配置编号" disabled={type === 'edit'} />
               </FormItem>
             </Col>
