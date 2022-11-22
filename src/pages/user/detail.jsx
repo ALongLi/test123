@@ -110,21 +110,11 @@ function Detail({ goto, query }) {
             </Col>
 
             <Col span={24}>
-              <ProFormText
-                name="mobile"
-                label="其他手机"
-                placeholder="请输入"
-                rules={[{ required: true, message: '请输入' }]}
-              />
+              <ProFormText name="mobile" label="其他手机" placeholder="请输入" />
             </Col>
 
             <Col span={24}>
-              <ProFormText
-                name="email"
-                label="其他邮箱"
-                placeholder="请输入"
-                rules={[{ required: true, message: '请输入' }]}
-              />
+              <ProFormText name="email" label="其他邮箱" placeholder="请输入" />
             </Col>
             <Col span={24}>
               <ProFormSwitch name="administrator" layout="vertical" label="管理员" />
