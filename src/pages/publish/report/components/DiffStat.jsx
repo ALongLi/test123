@@ -253,7 +253,7 @@ export default function Diffstat(props) {
               dataIndex: 'requestTime',
               width:78,
               render: (value, row) => (
-                <a href={`${row?.bypassSample?.eventLink}${row?.bypassSample?.eventId}`} target="_blank" rel="noreferrer">详情</a>
+                <a href={`/event-query/detailsView?eventId=${row?.bypassSample?.eventId}`} target="_blank" rel="noreferrer">详情</a>
               ),
             },
           ],
@@ -280,7 +280,7 @@ export default function Diffstat(props) {
               width:78,
               dataIndex: 'requestTime',
               render: (value, row) => (
-                <a href={`${row?.onlineSample?.eventLink}${row?.onlineSample?.eventId}`} target="_blank" rel="noreferrer">详情</a>
+                <a href={`/event-query/detailsView?eventId=${row?.onlineSample?.eventId}`} target="_blank" rel="noreferrer">详情</a>
               ),
             },
           ],

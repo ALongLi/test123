@@ -295,7 +295,8 @@ export default class Index extends MyBasePage {
   }
   renderAssoDesc = () => {
     const { rpColummns } = this.state
-    const { associatedReleaseTars=[] } = this
+    const { associatedReleaseTars = [] } = this
+  if (associatedReleaseTars.length < 1) return <></>
     associatedReleaseTars.forEach((item, index) => {
       // return <div className="mb10" key={`assodesc_`+index}>
       //             <label  className="mr10">{index==0?'当前发布单':'关联发布单'}：<span className="fwb">{item.releaseTarNo}</span></label>
@@ -334,33 +335,32 @@ export default class Index extends MyBasePage {
                         <Button type="primary" icon={<SearchOutlined />} onClick={()=>this.search()}>搜索</Button>
                     </div>
                 </div> */}
-
-        <div className="content p24 bgcfff">
-          <div className="mb10 fs16 fwb">旁路验证报告</div>
-          <div className="mt10 mb20 df">
-            <div className="mr100">
-              <span className="fwb">发布单号：</span>
-              <span>{this.releaseTarNo}</span>
+        {reportList && reportList.length > 0 && (
+          <div className="content p24 bgcfff">
+            <div className="mb10 fs16 fwb">旁路验证报告</div>
+            <div className="mt10 mb20 df">
+              <div className="mr100">
+                <span className="fwb">发布单号：</span>
+                <span>{this.releaseTarNo}</span>
+              </div>
+              <div className="mr100">
+                <span className="fwb">验证开始时间：</span>
+                <span>{this.verifyStartTime}</span>
+              </div>
+              <div className="">
+                <span className="fwb">验证结束时间：</span>
+                <span>{this.verifyEndTime}</span>
+              </div>
             </div>
-            <div className="mr100">
-              <span className="fwb">验证开始时间：</span>
-              <span>{this.verifyStartTime}</span>
-            </div>
-            <div className="">
-              <span className="fwb">验证结束时间：</span>
-              <span>{this.verifyEndTime}</span>
-            </div>
+            {this.renderAssoDesc()}
+              <ProTableView
+                toolBarRender={false}
+                columns={rpColummns?.list}
+                dataSource={this.createNewArr(reportList)}
+                onRowClick={this.onRowClick}
+              />
           </div>
-          {this.renderAssoDesc()}
-          {reportList && reportList.length > 0 && (
-            <ProTableView
-              toolBarRender={false}
-              columns={rpColummns?.list}
-              dataSource={this.createNewArr(reportList)}
-              onRowClick={this.onRowClick}
-            />
-          )}
-        </div>
+        )}
 
         {this.renderModalView()}
         {this.renderErrorEventModal()}
