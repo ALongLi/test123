@@ -114,6 +114,7 @@ export const reportColumns = (req, isNSETarNO) => {
             {text}
           </a>
         )
+
       },
     },
     {
@@ -126,6 +127,7 @@ export const reportColumns = (req, isNSETarNO) => {
             {text}
           </a>
         )
+
       },
     },
     {
@@ -177,11 +179,8 @@ export const reportColumns = (req, isNSETarNO) => {
       dataIndex: 'eventId',
       render: (text) => {
         return (
-          // <a href={`${getConfigInfosec(env)}/event/${text}`} target="_blank" rel="noreferrer">
-          //   {text}(此处跳链要修改，待完善)
-          // </a>
-             <a href={`#`} target="_blank" rel="noreferrer">
-             {text}(此处跳链要修改，待完善)
+             <a href={`/event-query/detailsView?eventId=${text}`} target="_blank" rel="noreferrer">
+             {text}
            </a>
         )
       },
