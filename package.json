@@ -9,7 +9,7 @@
     "dev": "vite",
     "start:mock": "cross-env mock=true noproxy=true vite",
     "build": "vite build",
-    "build2": "vite build",
+    "build:jd": "vite build",
     "serve": "vite preview",
     "prettier": "prettier --write .",
     "lint": "eslint .",
