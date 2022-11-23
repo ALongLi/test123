@@ -30,11 +30,11 @@ export default class EventManager {
   private init() {
     if (!this.graphRef) return
     // 节点 的事件
-    this.graphRef.on('node:click', ({ node }) => {
-      this.handleNodeClick(node)
+    this.graphRef.on('node:click', ({  e, x, y, node, view }) => {
+      this.handleNodeClick(node,e)
     })
-    this.graphRef.on('node:dblclick', ({ node }) => {
-      this.handleNodeDblclick(node)
+    this.graphRef.on('node:dblclick', ({  e, x, y, node, view }) => {
+      this.handleNodeDblclick(node,e)
     })
     this.graphRef.on('node:mouseenter', ({ x, y, e, node }) => {
       // 
@@ -87,14 +87,14 @@ export default class EventManager {
     this.flowRef.edgeManager.deleteEdgeDeleteBtn(edge)
   }
   /** 双击 */
-  handleNodeDblclick(node: Node) {
+  handleNodeDblclick(node: Node,event:Event) {
     const { nodeData, busiData } = node?.getData<INodeData>() || {}
-    this.flowRef?.onNodeDbClick(node?.id, { nodeData, busiData })
+    this.flowRef?.onNodeDbClick(node?.id, { nodeData, busiData },event)
   }
   /** 单击 */
-  handleNodeClick(node: Node) {
+  handleNodeClick(node: Node,event:Event) {
     const { nodeData, busiData } = node?.getData<INodeData>() || {}
-    this.flowRef?.onNodeClick(node?.id, { nodeData, busiData })
+    this.flowRef?.onNodeClick(node?.id, { nodeData, busiData },event)
   }
   /** 鼠标驶入 */
   handleNodeMouseenter(node: Node) {

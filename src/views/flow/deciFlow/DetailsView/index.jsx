@@ -2,15 +2,16 @@ import { useEffect, useRef, useState } from 'react'
 import CommonHistoryList from '@/components/CommonHistoryList'
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
-import { deciTreeQueryEnable, identifTreeQueryEnable, isOpenDomain } from '@/services/flow'
+import { deciTreeQueryEnable, identifTreeQueryEnable, isOpenDomain,identiDetail } from '@/services/flow'
 import { isCanOption } from '@/utils/member'
 import { NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 import ProDescriptions from '@ant-design/pro-descriptions'
-import { Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space } from 'antd'
+import { Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space,Spin } from 'antd'
 import FlowChart from '@/components/FlowChart'
 import ProTable from '@ant-design/pro-table'
 import { connect } from 'react-redux'
+import RecognFlowForMaster from '@/views/flow/component/recognForMaster'
 import './index.ctc.css'
 // import './index.module.scss'
 import styles from './index.module.scss'
@@ -45,6 +46,7 @@ function DetailsView(props) {
   const [deciTreeList, setDeciTreeList] = useState([]) //决策树列表
   const [recognTreelist, setRecognTreeList] = useState([]) //识别树列表
   const [isOpen, setIsOpen] = useState(false) //是否权限配置决策指标
+  const [nodeClickData,setNodeClickData]=useState({})
   const [currentNode, setCurrentNode] = useState({
     nodeId: '',
     data: { busiData: { name: '', desc: '', expressionJson: '' } },
@@ -75,7 +77,15 @@ function DetailsView(props) {
       //graphData: mock,
       mode: 'view',
       //onNodeClick: this.handleNodeClick,
-      onNodeClick: (nodeId, data) => nodeDbClick(nodeId, data, flow),
+      onNodeClick: (nodeId, data, event) => {
+        const className = event.target.className
+        //遇到特定处理的节点(classname为custom-event),执行自定义的事件，其它情况默认展开侧边栏
+        if (className.indexOf('custom-event') > -1) {
+         // regonclick(nodeId, data)
+        } else {
+          nodeDbClick(nodeId, data, flow)
+        }
+      },
       // onNodeDbClick: (nodeId, data) => nodeDbClick(nodeId, data, flow),
       onNodeEdit: (nodeId, data) => {
         nodeDbClick(nodeId, data, flow)
@@ -90,7 +100,18 @@ function DetailsView(props) {
             return (
               <div className="pt10 pb10">
                 <div className="mt10 mb10">{data.busiData.desc}</div>
-                <div className="wsbs cB9B9B9">{treeNoDescList.join('\n\r')}</div>
+                {/* <div className="wsbs cB9B9B9">{treeNoDescList.join('\n\r')}</div> */}
+                {data.busiData?.recogniList.map((item, index) => {
+                  return (
+                    <a
+                      className="db custom-event"
+                      key={`treeNoDescList_${index}`}
+                      onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}>
+                      {item.treeNo}
+                    </a>
+                  )
+                })}
+                <a></a>
               </div>
             )
           }
@@ -104,6 +125,9 @@ function DetailsView(props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  const regonclick = (type, id)=>{
+    setNodeClickData({id,type,visible:true})
+  }
   const onView = async () => {
     await drawFormRef.current.validateFields(['treeNo'])
     const param = drawFormRef.current.getFieldValue()
@@ -160,6 +184,7 @@ function DetailsView(props) {
   }
   const nodeDbClick = (nodeId, data, flow) => {
     //去掉高亮
+    console.log(22)
     flow.unHighlight()
     let paramdata = {}
     switch (data.nodeData.type) {
@@ -420,12 +445,13 @@ function DetailsView(props) {
           </div>
         </Form>
       </Drawer>
-
+      
       <CommonHistoryList
         historyType="MASTER_DECISION_FLOW"
         ruleNo={details.flowNo}
         editAuth={isCanOption(roles, ['nse_master_flow:edit'])}
       />
+      <RecognFlowForMaster nodeClickData={nodeClickData} />
       <div className={styles.fmDetails_footer}>
         <div className={styles.fmDetails_footer_left}></div>
         <Space size={'large'}>

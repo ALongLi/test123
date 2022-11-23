@@ -20,7 +20,7 @@ import toolBar from './Component/ToolBar'
 import { connectingConfig } from './config/edge'
 import './index.scss'
 
-export type ICommonCallBack = (nodeId: string, data: INodeData) => void
+export type ICommonCallBack = (nodeId: string, data: INodeData,event:Event) => void
 export type IRenderNodeContent = (nodeId: string, data: INodeData) => ReactNode
 export interface IOptions {
   /** 画布容器id命名 */
@@ -219,14 +219,14 @@ export default class FlowChart {
   getGraphType() {
     return this.options.type
   }
-  onNodeClick = (nodeId: string, data: INodeData) => {
-    this.options.onNodeClick && this.options.onNodeClick(nodeId, data)
+  onNodeClick = (nodeId: string, data: INodeData,event:Event) => {
+    this.options.onNodeClick && this.options.onNodeClick(nodeId, data,event)
   }
-  onNodeDbClick = (nodeId: string, data: INodeData) => {
+  onNodeDbClick = (nodeId: string, data: INodeData,event:Event) => {
     if (this.options.onNodeDbClick) {
-      this.options.onNodeDbClick(nodeId, data)
+      this.options.onNodeDbClick(nodeId, data,event)
     } else {
-      this.options.onNodeEdit(nodeId, data)
+      this.options.onNodeEdit(nodeId, data,event)
     }
   }
   onNodeEdit = (nodeId: string, data: INodeData) => {
