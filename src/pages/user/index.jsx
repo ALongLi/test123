@@ -98,7 +98,7 @@ function TableList({ goto }) {
       fixed: 'right',
       align: 'center',
       render: (_, record) => [
-        <AuthWrapper key="edit" auth="nse_feature_function:view">
+        <AuthWrapper key="edit" auth="administrator">
           <a
             onClick={() => {
               // record.modalType = 'edit'
@@ -111,7 +111,7 @@ function TableList({ goto }) {
             编辑
           </a>
         </AuthWrapper>,
-        <AuthWrapper key="delete" auth="nse_feature_function:view">
+        <AuthWrapper key="delete" auth="administrator">
           <Popconfirm
             key="delete"
             title={`确认删除吗?`}
