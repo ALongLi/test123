@@ -210,7 +210,7 @@ const routeList = [
             path: 'blood-line/list',
             label: '血缘关系',
             element: lazyLoad(() => import('@/pages/feature-manage/blood-line/list')),
-            // role: [],
+            role: ['nse_feature:view', 'nse_feature_function:view', 'nse_data_view:view'],
           },
           {
             path: 'feature-classify',
@@ -532,21 +532,25 @@ const routeList = [
           {
             path: 'toPublish',
             label: '待发布清单',
+            role: ['rule_basic:view', 'rule_biz:view'],
             element: lazyLoad(() => import('@/pages/publish/toPublish')),
           },
           {
             path: 'list',
             label: '发布单',
+            role: ['rule_basic:view', 'rule_biz:view'],
             element: lazyLoad(() => import('@/pages/publish/list/list')),
           },
           {
             path: 'approve',
             label: '待审核',
+            role: ['rule_basic:view', 'rule_biz:view'],
             element: lazyLoad(() => import('@/pages/publish/approve')),
           },
           {
             path: 'history',
             label: '发布历史',
+            role: ['rule_basic:view', 'rule_biz:view'],
             element: lazyLoad(() => import('@/pages/publish/history/history')),
           },
           {
@@ -643,6 +647,7 @@ const routeList = [
           {
             path: 'eventpoint',
             label: '接入点管理',
+            role: ['base_configs:view'],
             element: lazyLoad(() => import('@/pages/basicconfig/eventpoint/eventpoint')),
           },
           {
@@ -666,6 +671,7 @@ const routeList = [
           {
             path: 'actionlog',
             label: '操作日志',
+            role: ['base_configs:view'],
             element: lazyLoad(() => import('@/pages/basicconfig/actionlog/actionlog')),
           },
         ],
@@ -679,7 +685,7 @@ const routeList = [
           {
             path: 'list',
             label: '数据分发策略',
-            // role: [],
+            role: ['data_dispatcher:view'],
             element: lazyLoad(() => import('@/pages/distributionPolicy/list')),
           },
           {
