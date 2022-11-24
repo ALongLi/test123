@@ -20,7 +20,6 @@ import { logOut } from '@/utils/member'
 import { setCookie } from '@ctrip/nfes-util'
 import './index.ctc.css'
 import './index.less'
-import ErrorBoundary from '@/components/ErrorBoundary'
 const { Header, Sider, Content } = Layout
 
 export default function Index() {
@@ -225,9 +224,7 @@ export default function Index() {
           </Sider>
 
           <Content id="content" className="p-6 relative">
-            <ErrorBoundary>
-              <Outlet key={location.href} />
-            </ErrorBoundary>
+            <Outlet key={location.href} />
           </Content>
         </Layout>
       </section>
