@@ -107,7 +107,7 @@ function DetailsView(props) {
                       className="db custom-event"
                       key={`treeNoDescList_${index}`}
                       onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}>
-                      {item.treeNo}
+                      {`${item.desc}`}
                     </a>
                   )
                 })}

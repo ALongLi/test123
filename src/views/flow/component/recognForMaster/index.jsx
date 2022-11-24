@@ -122,9 +122,8 @@ export default function RecognFlowForMaster(props) {
 
   // }
   // )
-
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       if (visible == true && id) {
         const res = await identiDetail({
           treeNo: id,
@@ -133,68 +132,73 @@ export default function RecognFlowForMaster(props) {
         if (res.code == '0') {
           setDetails(res.body)
         }
-        setRegModalVisible(true)
-        const setInter = setInterval(() => {
-          if (document.getElementById('regon-strategy')) {
-            const regonFlow = new FlowChart({
-              containerId: 'regon-strategy',
-              type: FLOW_TYPE.RECOGNITION_TREE,
-              graphData: (res.body.flowGraphJson && JSON.parse(res.body.flowGraphJson)) || {},
-              //graphData: mock,
-              //onNodeClick: this.handleNodeClick,
-              mode: 'view',
-              onNodeClick: (nodeId, data) => {
-                const className = event.target.className
-                //遇到特定处理的节点(classname为custom-event),执行自定义的事件，其它情况默认展开侧边栏
-                if (className.indexOf('custom-event') > -1) {
-                  // regonclick(nodeId, data)
-                } else {
-                  nodeDbClick(nodeId, data)
-                }
-              },
-              onNodeEdit: (nodeId, data) => {
-                //nodeDbClick(nodeId, data)
-              },
-              renderNodeContent: (nodeId, data) => {
-                if (NODE_TYPE.ROUTE == data.nodeData.type) {
-                  return data.busiData.desc || '路由'
-                } else if (NODE_TYPE.ROUTE_DEFAULT == data.nodeData.type) {
-                  return data.busiData.desc || 'default'
-                } else if (NODE_TYPE.RULE_SET == data.nodeData.type) {
-                  return data.busiData.desc || '深度规则集'
-                } else if (NODE_TYPE.DECISION_METRICS == data.nodeData.type) {
-                  //return data.busiData.desc || '决策指标'
-                  const metrisList = res.body
-                  const indicatorNodes = metrisList.decisionIndicatorNodes?.filter((item) => {
-                    return item.name == data.busiData?.name
-                  })
-                  return (
-                    <div>
-                      <div className="mb20">{data.busiData.desc || '决策指标'}</div>
-                      <span className="c006705 db fwb">指标明细</span>
-                      {indicatorNodes[0]?.decisionIndicatorRules?.map((item) => {
-                        return (
-                          <a
-                            className="custom-event db"
-                            key={item.indicatorRuleNo}
-                            onClick={() =>
-                              indicatorHandle(indicatorNodes[0].name, item.indicatorRuleNo)
-                            }>
-                            {item.indicatorRuleDesc}
-                          </a>
-                        )
-                      })}
-                    </div>
-                  )
-                }
-              },
-            })
-            setLoading(false)
-            clearInterval(setInter)
-          }
-        }, 500)
       }
     })()
+    },[props.nodeClickData])
+  useEffect(() => {
+    if (visible == true) {
+      setRegModalVisible(true)
+      const setInter = setInterval(() => {
+        if (document.getElementById('regon-strategy')) {
+          const regonFlow = new FlowChart({
+            containerId: 'regon-strategy',
+            type: FLOW_TYPE.RECOGNITION_TREE,
+            graphData: (details.flowGraphJson && JSON.parse(details.flowGraphJson)) || {},
+            //graphData: mock,
+            //onNodeClick: this.handleNodeClick,
+            mode: 'view',
+            onNodeClick: (nodeId, data) => {
+              const className = event.target.className
+              //遇到特定处理的节点(classname为custom-event),执行自定义的事件，其它情况默认展开侧边栏
+              if (className.indexOf('custom-event') > -1) {
+                // regonclick(nodeId, data)
+              } else {
+                nodeDbClick(nodeId, data)
+              }
+            },
+            onNodeEdit: (nodeId, data) => {
+              //nodeDbClick(nodeId, data)
+            },
+            renderNodeContent: (nodeId, data) => {
+              if (NODE_TYPE.ROUTE == data.nodeData.type) {
+                return data.busiData.desc || '路由'
+              } else if (NODE_TYPE.ROUTE_DEFAULT == data.nodeData.type) {
+                return data.busiData.desc || 'default'
+              } else if (NODE_TYPE.RULE_SET == data.nodeData.type) {
+                return data.busiData.desc || '深度规则集'
+              } else if (NODE_TYPE.DECISION_METRICS == data.nodeData.type) {
+                //return data.busiData.desc || '决策指标'
+                //const metrisList = details
+                const indicatorNodes = details.decisionIndicatorNodes?.filter((item) => {
+                  return item.name == data.busiData?.name
+                })
+                return (
+                  <div>
+                    <div className="mb20">{data.busiData.desc || '决策指标'}</div>
+                    <span className="c006705 db fwb">指标明细</span>
+                    {indicatorNodes[0]?.decisionIndicatorRules?.map((item) => {
+                      return (
+                        <a
+                          className="custom-event db"
+                          key={item.indicatorRuleNo}
+                          onClick={() =>
+                            indicatorHandle(indicatorNodes[0].name, item.indicatorRuleNo)
+                          }>
+                          {item.indicatorRuleDesc}
+                        </a>
+                      )
+                    })}
+                  </div>
+                )
+              }
+            },
+          })
+          setLoading(false)
+          clearInterval(setInter)
+        }
+      }, 500)
+    }
+ 
   }, [props.nodeClickData])
 
   const indicatorHandle = async (name, indicatorRuleNo) => {
@@ -262,6 +266,7 @@ export default function RecognFlowForMaster(props) {
         break
       case NODE_TYPE.DECISION_METRICS:
         //重新取接口中的指标信息，塞到节点中
+        console.log('details---',details)
         indicatorNodes = details.decisionIndicatorNodes?.filter((item) => {
           return item.name == data.busiData?.name
         })
