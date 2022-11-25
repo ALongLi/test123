@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import CommonHistoryList from '@/components/CommonHistoryList'
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
-import { deciTreeQueryEnable, identifTreeQueryEnable, isOpenDomain,identiDetail } from '@/services/flow'
+import { deciTreeQueryEnable, identifTreeQueryEnable, isOpenDomain,identiDetail,deciTreeDetail } from '@/services/flow'
 import { isCanOption } from '@/utils/member'
 import { NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
@@ -12,6 +12,7 @@ import FlowChart from '@/components/FlowChart'
 import ProTable from '@ant-design/pro-table'
 import { connect } from 'react-redux'
 import RecognFlowForMaster from '@/views/flow/component/recognForMaster'
+import ChildFlowView from '@/views/flow/component/childFlow'
 import './index.ctc.css'
 // import './index.module.scss'
 import styles from './index.module.scss'
@@ -46,7 +47,8 @@ function DetailsView(props) {
   const [deciTreeList, setDeciTreeList] = useState([]) //决策树列表
   const [recognTreelist, setRecognTreeList] = useState([]) //识别树列表
   const [isOpen, setIsOpen] = useState(false) //是否权限配置决策指标
-  const [nodeClickData,setNodeClickData]=useState({})
+  const [nodeClickData, setNodeClickData] = useState({})
+  const [childFlowData,setChildFlowData]=useState({type:'',id:'',details:{}})
   const [currentNode, setCurrentNode] = useState({
     nodeId: '',
     data: { busiData: { name: '', desc: '', expressionJson: '' } },
@@ -106,12 +108,15 @@ function DetailsView(props) {
                     <a
                       className="db custom-event"
                       key={`treeNoDescList_${index}`}
-                      onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}>
+                    // onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}
+                      onClick={() => { 
+                        nodeDbClick(nodeId, data, flow,item.treeNo)}
+                      }
+                    >
                       {`${item.desc}`}
                     </a>
                   )
                 })}
-                <a></a>
               </div>
             )
           }
@@ -182,11 +187,10 @@ function DetailsView(props) {
     }
     setCurrentNode(tmpCurrent)
   }
-  const nodeDbClick = (nodeId, data, flow) => {
+  const nodeDbClick =async (nodeId, data, flow,nodeItemId) => {
     //去掉高亮
-    console.log(22)
     flow.unHighlight()
-    let paramdata = {}
+    let paramdata = {},res={}
     switch (data.nodeData.type) {
       case NODE_TYPE.RECOGNITION_SET:
         //识别子流
@@ -195,12 +199,31 @@ function DetailsView(props) {
           //如果是一个空的识别子流节点时，默认给一个空数组
           paramdata.busiData.recogniList = [{ key: new Date().getTime(), treeNo: '', desc: '' }]
         }
+        if (nodeItemId) {
+          res = await identiDetail({
+            treeNo:nodeItemId,
+            ruleVersion:'',
+          })
+          setChildFlowData({type:FLOW_TYPE.RECOGNITION_TREE,id:nodeItemId,details:res.body || {}})
+        } else {
+          setChildFlowData({type:FLOW_TYPE.RECOGNITION_TREE,id:"",details:{}})
+        }
+
         setCurrentNode({ nodeId, data: { ...paramdata } })
         setRecogniVisible(true)
+
         break
       case NODE_TYPE.DECISION_TREE:
         //决策树
         setCurrentNode({ nodeId, data })
+        res = await deciTreeDetail({
+          treeNo:data.busiData.treeNo,
+          ruleVersion:'',
+        })
+      
+      if (res.code == '0') {
+        setChildFlowData({type:FLOW_TYPE.DECISION_TREE,id:data.busiData.treeNo,details:res.body})
+      }
         setVisible(true)
         break
     }
@@ -295,7 +318,7 @@ function DetailsView(props) {
 
       <Drawer
         title="决策子流节点详情"
-        width={'40%'}
+        width={'70%'}
         destroyOnClose={true}
         onClose={onClose}
         visible={visible}>
@@ -361,6 +384,7 @@ function DetailsView(props) {
               </div>
             </Form.Item>
           </Col>
+          <ChildFlowView childFlowData={childFlowData} className="mt20" />
           <div className="jcfe mt10 df pa b0 r10">
             <Button className="mr10" onClick={onClose}>
               取消
@@ -374,7 +398,7 @@ function DetailsView(props) {
 
       <Drawer
         title={<b>识别集节点详情</b>}
-        width={'40%'}
+        width={'70%'}
         destroyOnClose={true}
         onClose={onClose}
         visible={recogniVisible}>
@@ -435,14 +459,12 @@ function DetailsView(props) {
               )
             })}
           </Col>
-          <div className="jcfe mt10 df pa b0 r10">
+          <ChildFlowView childFlowData={childFlowData} className="mt20" />
+          {/* <div className="jcfe mt10 df pa b10 r10 pb10">
             <Button className="mr10" onClick={onClose}>
               取消
             </Button>
-            {/* <Button type="primary" htmlType="submit">
-              确定
-            </Button> */}
-          </div>
+          </div> */}
         </Form>
       </Drawer>
       

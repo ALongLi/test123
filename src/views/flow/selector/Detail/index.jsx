@@ -16,7 +16,7 @@ import { connect } from 'react-redux'
 
 import { querystring } from '@ctrip/nfes-util'
 // import SceneLog from '../../Components/SceneLog'
-import { edit, getEnableFlowList } from '@/services/flow'
+import { edit, getEnableFlowList,masterFlowDetail } from '@/services/flow'
 import { checkQualified } from '@/utils/common'
 
 import FlowChart from '@/components/FlowChart'
@@ -26,6 +26,7 @@ import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { NODE_NAME_TYPE, layout, customLayout, layoutLong } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
+import ChildFlowView from '@/views/flow/component/childFlow'
 import './index.ctc.css'
 import './index.scss'
 
@@ -40,6 +41,7 @@ function Detail(props) {
   const [visible, setVisible] = useState(false) //路由节点显示的状态标识
   const [flowVisible, setFlowVisible] = useState(false) //决策流节点显示的状态标识
   const [masterFlow, setMasterFlow] = useState([])
+  const [childFlowData,setChildFlowData]=useState({type:'',id:'',details:{}})
   const [currentNode, setCurrentNode] = useState({
     nodeId: '',
     data: { busiData: { name: '', desc: '', expressionJson: '' } },
@@ -85,12 +87,21 @@ function Detail(props) {
     setFlow(flow)
   }, [])
 
-  const nodeDbClick = (nodeId, data, flow) => {
+  const nodeDbClick =async (nodeId, data, flow) => {
     setCurrentNode({ nodeId, data })
     //去掉高亮
+    let res={}
     flow.unHighlight()
     switch (data.nodeData.type) {
       case NODE_TYPE.DECISION_FLOW:
+
+        res = await masterFlowDetail({
+          flowNo:data.busiData.flowNo,
+          ruleVersion:''
+        })
+      if (res.code == '0') {
+        setChildFlowData({type:FLOW_TYPE.DECISION_FLOW,id:data.busiData.flowNo,details:res.body})
+      }
         setFlowVisible(true)
         break
       case NODE_TYPE.ROUTE:
@@ -451,7 +462,7 @@ function Detail(props) {
 
       <Drawer
         title="主决策流节点详情"
-        width={'40%'}
+        width={'70%'}
         destroyOnClose={true}
         onClose={onClose}
         visible={flowVisible}>
@@ -497,6 +508,7 @@ function Detail(props) {
               </div>
             </Form.Item>
           </Col>
+          <ChildFlowView childFlowData={childFlowData} />
           <div className="jcfe mt10 df pa b0 r10">
             <Button className="mr10" onClick={onClose}>
               取消

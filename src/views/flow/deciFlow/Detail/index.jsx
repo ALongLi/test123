@@ -23,6 +23,8 @@ import {
   identifTreeQueryEnable,
   deciTreeQueryEnable,
   isOpenDomain,
+  identiDetail,
+  deciTreeDetail,
 } from '@/services/flow'
 
 import FlowChart from '@/components/FlowChart'
@@ -32,6 +34,7 @@ import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { dataTypeMap, NODE_NAME_TYPE, layout2, customLayout } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
+import ChildFlowView from '@/views/flow/component/childFlow'
 import './index.ctc.css'
 import './index.scss'
 
@@ -51,6 +54,7 @@ function Detail(props) {
   const [editableKeys, setEditableKeys] = useState([])
   const [indiList, setIndilist] = useState([])
   const [isOpen, setIsOpen] = useState(false) //是否权限配置决策指标
+  const [childFlowData, setChildFlowData] = useState({ type: '', id: '', details: {} })
   const [currentNode, setCurrentNode] = useState({
     nodeId: '',
     data: { busiData: { name: '', desc: '', recogniList: [] } },
@@ -155,21 +159,38 @@ function Detail(props) {
             maxLimitForPath: resultDomain.body == false ? 1 : Infinity,
           },
         },
-        onNodeDbClick: (nodeId, data) => nodeDbClick(nodeId, data, flow),
+        onNodeDbClick: (nodeId, data) => {
+          const className = event.target.className
+          //遇到特定处理的节点(classname为custom-event),执行自定义的事件，其它情况默认展开侧边栏
+          if (className.indexOf('custom-event') > -1) {
+            // regonclick(nodeId, data)
+          } else {
+            nodeDbClick(nodeId, data, flow)
+          }
+        },
         onNodeEdit: (nodeId, data) => {
           nodeDbClick(nodeId, data, flow)
         },
         renderNodeContent: (nodeId, data) => {
           if (NODE_TYPE.RECOGNITION_SET == data.nodeData.type) {
             if (data.busiData.desc) {
-              let treeNoDescList = []
-              data.busiData?.recogniList?.forEach((item) => {
-                treeNoDescList.push(item.desc)
-              })
               return (
                 <div className="pt10 pb10">
                   <div className="mt10 mb10">{data.busiData.desc}</div>
-                  <div className="wsbs cB9B9B9">{treeNoDescList.join('\n\r')}</div>
+                  {/* <div className="wsbs cB9B9B9">{treeNoDescList.join('\n\r')}</div> */}
+                  {data.busiData?.recogniList.map((item, index) => {
+                    return (
+                      <a
+                        className="db custom-event"
+                        key={`treeNoDescList_${index}`}
+                        // onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}
+                        onClick={() => {
+                          nodeDbClick(nodeId, data, flow, item.treeNo)
+                        }}>
+                        {`${item.desc}`}
+                      </a>
+                    )
+                  })}
                 </div>
               )
             }
@@ -233,10 +254,11 @@ function Detail(props) {
     setCurrentNode(tmpCurrent)
   }
 
-  const nodeDbClick = (nodeId, data, flow) => {
+  const nodeDbClick = async (nodeId, data, flow, nodeItemId) => {
     //去掉高亮
     flow.unHighlight()
-    let paramdata = {}
+    let paramdata = {},
+      res = {}
     switch (data.nodeData.type) {
       case NODE_TYPE.RECOGNITION_SET:
         //识别子流
@@ -245,12 +267,37 @@ function Detail(props) {
           //如果是一个空的识别子流节点时，默认给一个空数组
           paramdata.busiData.recogniList = [{ key: new Date().getTime(), treeNo: '', desc: '' }]
         }
+        if (nodeItemId) {
+          res = await identiDetail({
+            treeNo: nodeItemId,
+            ruleVersion: '',
+          })
+          setChildFlowData({
+            type: FLOW_TYPE.RECOGNITION_TREE,
+            id: nodeItemId,
+            details: res.body || {},
+          })
+        } else {
+          setChildFlowData({ type: FLOW_TYPE.RECOGNITION_TREE, id: '', details: {} })
+        }
         setCurrentNode({ nodeId, data: { ...paramdata } })
         setRecogniVisible(true)
         break
       case NODE_TYPE.DECISION_TREE:
         //决策树
         setCurrentNode({ nodeId, data })
+        res = await deciTreeDetail({
+          treeNo: data.busiData.treeNo,
+          ruleVersion: '',
+        })
+
+        if (res.code == '0') {
+          setChildFlowData({
+            type: FLOW_TYPE.DECISION_TREE,
+            id: data.busiData.treeNo,
+            details: res.body,
+          })
+        }
         setVisible(true)
         break
     }
@@ -589,7 +636,7 @@ function Detail(props) {
 
       <Drawer
         title="决策子流节点详情"
-        width={'40%'}
+        width={'70%'}
         destroyOnClose={true}
         onClose={onClose}
         visible={visible}>
@@ -635,6 +682,7 @@ function Detail(props) {
               </div>
             </Form.Item>
           </Col>
+          <ChildFlowView childFlowData={childFlowData} className="mt20" />
           <div className="jcfe mt10 df pa b0 r10">
             <Button className="mr10" onClick={onClose}>
               取消
@@ -648,7 +696,7 @@ function Detail(props) {
 
       <Drawer
         title={<b>识别集节点详情</b>}
-        width={'40%'}
+        width={'70%'}
         destroyOnClose={true}
         onClose={onClose}
         visible={recogniVisible}>
@@ -685,7 +733,7 @@ function Detail(props) {
             {currentNode.data.busiData?.recogniList?.map((item, index) => {
               return (
                 <div key={item.key} className="mb10">
-                  <span className="w15b dib">识别子流：</span>
+                  <span className="w7b dib">识别子流：</span>
                   <span className="dib mr10 w63b">
                     <Select
                       labelInValue
@@ -708,6 +756,7 @@ function Detail(props) {
               )
             })}
           </Col>
+          <ChildFlowView childFlowData={childFlowData} className="mt20" />
           <div className="jcfe mt10 df pa b0 r10">
             <Button className="mr10" onClick={onClose}>
               取消

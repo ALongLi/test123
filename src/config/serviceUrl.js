@@ -4,10 +4,10 @@ import { getEnv } from '@/utils'
 //获取新版决策引擎的接口地址-NSE
 const getNseUrl = (env, url) => {
   let domain = {
-    dev: `http://rsk.vl.fws.qa.nt.ctripcorp.com:8099`,
-    fat: `http://rsk.vl.fws.qa.nt.ctripcorp.com:8099`,
-    uat: 'http://rsk.vl.fws.qa.nt.ctripcorp.com:8099',
-    pro: 'http://nse-config-jdcloud.fat254.qa.nt.ctripcorp.com',
+    dev: `http://rsk.vl.fws.qa.nt.ctripcorp.com:8080`,
+    fat: `http://rsk.vl.fws.qa.nt.ctripcorp.com:8080`,
+    uat: 'http://rsk.vl.fws.qa.nt.ctripcorp.com:8080',
+    pro: 'http://rsk.vl.ctripcorp.com',
   }
   // if (hostname.indexOf('rsk.front')>-1) {
   //   return  `${jdCloudDomain[env]}/${url}`

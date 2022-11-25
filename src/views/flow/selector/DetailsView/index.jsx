@@ -1,5 +1,5 @@
 import CommonHistoryList from '@/components/CommonHistoryList'
-import { getEnableFlowList } from '@/services/flow'
+import { getEnableFlowList,masterFlowDetail } from '@/services/flow'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space } from 'antd'
 import { useEffect, useRef, useState } from 'react'
@@ -13,6 +13,8 @@ import { isCanOption } from '@/utils/member'
 import { NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 import FlowChart from '@/components/FlowChart'
+import ChildFlowView from '@/views/flow/component/childFlow'
+
 import './index.ctc.css'
 import './index.module.scss'
 import styles from './index.module.scss'
@@ -27,6 +29,7 @@ function DetailsView(props) {
   const [visible, setVisible] = useState(false) //路由节点显示的状态标识
   const [flowVisible, setFlowVisible] = useState(false) //决策流节点显示的状态标识
   const [masterFlow, setMasterFlow] = useState([])
+  const [childFlowData,setChildFlowData]=useState({type:'',id:'',details:{}})
   const [currentNode, setCurrentNode] = useState({
     nodeId: '',
     data: { busiData: { name: '', desc: '', expressionJson: '' } },
@@ -72,13 +75,21 @@ function DetailsView(props) {
     setFlow(flow)
   }, [])
 
-  const nodeDbClick = (nodeId, data, flow) => {
+  const nodeDbClick =async (nodeId, data, flow) => {
     setCurrentNode({ nodeId, data: { ...data } })
+    let res={}
     //去掉高亮
     flow.unHighlight()
     switch (data.nodeData.type) {
       case NODE_TYPE.DECISION_FLOW:
-        setFlowVisible(true)
+          res = await masterFlowDetail({
+            flowNo:data.busiData.flowNo,
+            ruleVersion:''
+          })
+        if (res.code == '0') {
+          setChildFlowData({type:FLOW_TYPE.DECISION_FLOW,id:data.busiData.flowNo,details:res.body})
+        }
+        setFlowVisible(true);
         break
       case NODE_TYPE.ROUTE:
       case NODE_TYPE.ROUTE_DEFAULT:
@@ -239,7 +250,7 @@ function DetailsView(props) {
 
       <Drawer
         title="主决策流节点详情"
-        width={'40%'}
+        width={'70%'}
         destroyOnClose={true}
         onClose={onClose}
         visible={flowVisible}>
@@ -292,6 +303,7 @@ function DetailsView(props) {
               </div>
             </Form.Item>
           </Col>
+          <ChildFlowView childFlowData={childFlowData} />
           <div className="jcfe mt10 df pa b0 r10">
             <Button className="mr10" onClick={onClose}>
               取消

@@ -9,13 +9,13 @@ import { NODE_TYPE } from './nodes'
 export enum FLOW_TYPE {
   /** 选择器 */
   SELECTOR = 'SELECTOR',
-  /** 决策流 */
+  /** 主决策流 */
   DECISION_FLOW = 'DECISION_FLOW',
-  /** 识别树 */
+  /** 识别子流 */
   RECOGNITION_TREE = 'RECOGNITION_TREE',
   /** 决策指标 */
   DECISION_METRICS = 'DECISION_METRICS',
-  /** 决策树 */
+  /** 决策子流 */
   DECISION_TREE = 'DECISION_TREE',
 }
 // 每个画布都会有个开始节点

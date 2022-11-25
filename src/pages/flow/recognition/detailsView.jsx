@@ -35,7 +35,8 @@ class Index extends MyBasePage {
     }
     this.setState({
       details,
-      ruleVersion
+      ruleVersion,
+      ruleNo
     })
     if (decisionCodeList?.treeData?.length === 0) {
       await dispatch(getDecisionCode())
@@ -45,13 +46,13 @@ class Index extends MyBasePage {
     const {
       userInfo: { roles },
     } = this.props
-    const { details,ruleVersion } = this.state
+    const { details,ruleVersion,ruleNo } = this.state
     return (
       <div className="main-con">
         {/* <NfesContext.Consumer>
           {({ goto }) => <DetailsView goto={goto} roles={roles} ruleVersion={ruleVersion} details={details}></DetailsView>}
         </NfesContext.Consumer> */}
-        {details && <DetailsView goto={this.props.goto} roles={roles} ruleVersion={ruleVersion} details={details} />}
+        {details && <DetailsView goto={this.props.goto} roles={roles} ruleNo={ruleNo} ruleVersion={ruleVersion} details={details} />}
       </div>
     )
   }

@@ -24,6 +24,7 @@ import { layout2, layoutLong, NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import FlowChart from '@/components/FlowChart'
+import ChildFlowView from '@/views/flow/component/childFlow'
 import './index.ctc.css'
 import './index.scss'
 
@@ -74,7 +75,7 @@ const initColumns = [
 ]
 
 function Detail(props) {
-  const { details, goto, type, ruleVersion } = props
+  const { details, goto, type,ruleNo, ruleVersion } = props
   const [form] = Form.useForm()
   const formRef = useRef()
   const drawFormRef = useRef()
@@ -85,6 +86,7 @@ function Detail(props) {
   const [ruleSetVisible, setRuleSetVisible] = useState(false) //规则集节点显示的状态标识
   const [metricVisible, setMetricSetVisible] = useState(false) //决策指标节点显示的状态标识
   const [ruleSetList, setRuleSetList] = useState({}) //规则集
+  const [childFlowData,setChildFlowData]=useState({type:'',id:'',details:{}})
   const [currentNode, setCurrentNode] = useState({
     nodeId: '',
     data: {
@@ -198,7 +200,31 @@ function Detail(props) {
           } else if (NODE_TYPE.RULE_SET == data.nodeData.type) {
             return data.busiData.desc || '深度规则集'
           } else if (NODE_TYPE.DECISION_METRICS == data.nodeData.type) {
-            return data.busiData.desc || '决策指标'
+            const indicatorNodes = details.decisionIndicatorNodes?.filter((item) => {
+              return item.name == data.busiData?.name
+            })
+            if (data.busiData.desc) {
+              return (
+                <div className="pt10 pb10">
+                  <div className="mt10 mb10">{data.busiData.desc}</div>
+                  <div className='c006705 fwb'>指标明细</div>
+                  {
+                      indicatorNodes[0]?.decisionIndicatorRules?.map((item,index) => {
+                        return <a
+                        className="db custom-event"
+                        key={`indicatorList_${index}`}
+                      // onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}
+                        onClick={() => { 
+                          nodeDbClick(nodeId, data, flow,item.indicatorRuleNo)}
+                        }>
+                        {`${item.indicatorRuleDesc}`}
+                      </a>
+                  })
+                }
+                  </div>
+              )      
+            }
+            return '决策指标'
           }
         },
       })
@@ -227,7 +253,6 @@ function Detail(props) {
       }
       setFlow(flow)
     })()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const ruleSetListChange = async (value) => {
@@ -238,13 +263,21 @@ function Detail(props) {
       setCurrentNode(nodedata)
     }
   }
-  const nodeDbClick = (nodeId, data, flow) => {
-    let indicatorNodes = []
+  const nodeDbClick =async (nodeId, data, flow,nodeItemId) => {
+    let indicatorNodes = [],indiDetail={},rulesSetDetail={}
     //去掉高亮
     flow.unHighlight()
     switch (data.nodeData.type) {
       case NODE_TYPE.RULE_SET:
-        setCurrentNode({ nodeId, data })
+        if (data.busiData?.ruleSetNo) {
+          rulesSetDetail = await getRuleSetDetail({ ruleSetNo: data.busiData.ruleSetNo })
+         // const nodedata = Object.assign({}, currentNode)
+
+          data.busiData.dataSource = rulesSetDetail.body || []
+          setCurrentNode({nodeId, data})
+        } else {
+          setCurrentNode({ nodeId, data })
+        }
         setRuleSetVisible(true)
         break
       case NODE_TYPE.ROUTE:
@@ -266,6 +299,16 @@ function Detail(props) {
           }) || []
         data.busiData.decisionIndicatorRules = indicatorNodes[0]?.decisionIndicatorRules || []
         setCurrentNode({ nodeId, data })
+
+        if (nodeItemId) {
+          //决策指标节点，点击了某个具体指标，则把对应数据筛出来
+          indiDetail = indicatorNodes[0]?.decisionIndicatorRules.filter((item) => {
+            return item.indicatorRuleNo==nodeItemId
+         })[0] || {}
+          setChildFlowData({type:FLOW_TYPE.DECISION_METRICS,id:nodeItemId,details:indiDetail})
+        } else {
+          setChildFlowData({type:FLOW_TYPE.DECISION_METRICS,id:"",details:{}})
+        }
         setMetricSetVisible(true)
         break
     }
@@ -829,7 +872,7 @@ function Detail(props) {
 
       <Drawer
         title="决策指标节点详情"
-        width={'40%'}
+        width={'70%'}
         destroyOnClose={true}
         onClose={onClose}
         visible={metricVisible}>
@@ -876,6 +919,7 @@ function Detail(props) {
             </>
             {/* )} */}
           </Col>
+          <ChildFlowView childFlowData={childFlowData} className="mt20" />
           <div className="jcfe mt10 df pa b0 r10">
             <Button className="mr10" onClick={onClose}>
               取消
