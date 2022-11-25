@@ -121,7 +121,7 @@ export default function Index(props) {
           <LinkButton
             className="copy"
             goto={goto}
-            href={`strategy-manage/custom-decision/details?type=copy&ruleNo=${record.code}`}>
+            href={`/strategy-manage/custom-decision/details?type=copy&ruleNo=${record.code}`}>
             复制
           </LinkButton>
         </AuthWrapper>,
@@ -301,7 +301,7 @@ export default function Index(props) {
         tableAlertRender={false}
         toolBarRender={() => [
           <AuthWrapper key="s" auth={['custom_decision:edit']}>
-            <Button 
+            <Button
               id="batchShow"
               style={{ marginRight: '8px' }}
               disabled={selectedRowKeys.length === 0}
@@ -315,7 +315,10 @@ export default function Index(props) {
               onClick={handleOffline}>
               批量申请下线
             </Button>
-            <Button id="addPublish" disabled={selectedRowKeys.length === 0} onClick={handleBatchAddRelease}>
+            <Button
+              id="addPublish"
+              disabled={selectedRowKeys.length === 0}
+              onClick={handleBatchAddRelease}>
               批量添加到待发布清单
             </Button>
           </AuthWrapper>,
