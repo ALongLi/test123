@@ -94,25 +94,25 @@ export default function ChildFlowView(props) {
     })
   }, [props.childFlowData])
 
-    const view = () => {
-        let url = ''
-        const {ext: {ruleNo,ruleVersion,nodeCode}}=props.childFlowData
-        switch (type){
-            case FLOW_TYPE.DECISION_FLOW:
-                url=`/flow/deciFlow/detailsView?ruleNo=${id}`
-                break;
-            case FLOW_TYPE.RECOGNITION_TREE:
-                url=`/flow/recognition/detailsView?ruleNo=${id}`
-                break;
-            case FLOW_TYPE.DECISION_TREE:
-                url = `/flow/deciTree/detailsView?ruleNo=${id}`
-                break;
-            case FLOW_TYPE.DECISION_METRICS:
-                url=`/flow/indicator/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}&nodeCode=${nodeCode}&indicatorRuleNo=${id}`
-        }
-        if (url) {
-            window.open(url)
-        }
+  const view = () => {
+    let url = ''
+    const { ruleNo, ruleVersion, nodeCode } = props.childFlowData.ext || {}
+    switch (type) {
+      case FLOW_TYPE.DECISION_FLOW:
+        url = `/flow/deciFlow/detailsView?ruleNo=${id}`
+        break
+      case FLOW_TYPE.RECOGNITION_TREE:
+        url = `/flow/recognition/detailsView?ruleNo=${id}`
+        break
+      case FLOW_TYPE.DECISION_TREE:
+        url = `/flow/deciTree/detailsView?ruleNo=${id}`
+        break
+      case FLOW_TYPE.DECISION_METRICS:
+        url = `/flow/indicator/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}&nodeCode=${nodeCode}&indicatorRuleNo=${id}`
+    }
+    if (url) {
+      window.open(url)
+    }
   }
   return (
     <div className={className}>
@@ -120,7 +120,9 @@ export default function ChildFlowView(props) {
         <>
           <div className="df aic jcsb">
             <FlowDescView type={type} />
-            <a className='fs18 fwb' onClick={view}>查看完整配置</a>
+            <a className="fs18 fwb" onClick={view}>
+              查看完整配置
+            </a>
           </div>
           <div
             style={{
