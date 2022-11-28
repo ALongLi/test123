@@ -7,6 +7,8 @@
   "scripts": {
     "start": "vite --force",
     "dev": "vite",
+    "dev:sc": "vite --mode sc",
+    "build:sc": "vite build --mode sc",
     "start:mock": "cross-env mock=true noproxy=true vite",
     "build": "vite build",
     "build:jd": "vite build",
