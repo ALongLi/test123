@@ -2,9 +2,10 @@ import { getEnv } from '@/utils'
 
 //获取新版决策引擎的接口地址-NSE
 const platform = import.meta.env.VITE_APP_PLATFORM
+
+const SC_DEV = 'http://sc.nseconfig.risk.fat78.qa.nt.ctripcorp.com'
 const getNseUrl = (env, url) => {
   console.log(platform)
-  debugger
   let domain = {
     dev: `http://rsk.vl.fws.qa.nt.ctripcorp.com:8080`,
     fat: `http://rsk.vl.fws.qa.nt.ctripcorp.com:8080`,
@@ -14,8 +15,8 @@ const getNseUrl = (env, url) => {
   if (platform == 'sc') {
     domain = {
       ...domain,
-      dev: `http://sc.nseconfig.risk.fat78.qa.nt.ctripcorp.com`,
-      fat: `http://sc.nseconfig.risk.fat78.qa.nt.ctripcorp.com`,
+      dev: SC_DEV,
+      fat: SC_DEV,
     }
   }
   // if (hostname.indexOf('rsk.front')>-1) {
