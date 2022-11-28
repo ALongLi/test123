@@ -15,6 +15,7 @@ const getNseUrl = (env, url) => {
     domain = {
       ...domain,
       dev: `http://sc.nseconfig.risk.fat78.qa.nt.ctripcorp.com`,
+      fat: `http://sc.nseconfig.risk.fat78.qa.nt.ctripcorp.com`,
     }
   }
   // if (hostname.indexOf('rsk.front')>-1) {
