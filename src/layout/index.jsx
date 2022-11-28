@@ -17,7 +17,7 @@ import { Link, matchRoutes, Outlet, useLocation, useMatch, useNavigate } from 'r
 import { isCanOption } from '@/components/AuthWrapper'
 import ScrollBar from '@/components/ScrollBar'
 import { routeList } from '@/routers'
-import { filterMenuRoutes, getAuthDomainKey, getEnv } from '@/utils'
+import { filterMenuRoutes, getAuthDomainKey, getEnv, platform } from '@/utils'
 import { logOut } from '@/utils/member'
 import { setCookie } from '@ctrip/nfes-util'
 import './index.ctc.css'
@@ -144,71 +144,73 @@ export default function Index() {
           icon: <SettingFilled />,
           label: <Link to="/user/profile">个人资料</Link>,
         },
-        {
-          key: '2',
-          icon: <EyeInvisibleOutlined />,
-          label: (
-            <ModalForm
-              title="修改密码"
-              trigger={<a>修改密码</a>}
-              form={form}
-              autoFocusFirstInput
-              modalProps={{
-                destroyOnClose: true,
-                onCancel: () => console.log('run'),
-              }}
-              submitTimeout={2000}
-              onFinish={async (values) => {
-                console.log(values.name)
-                message.success('提交成功')
-                return true
-              }}>
-              <ProFormText.Password
-                name="oldPassword"
-                label="旧密码"
-                placeholder={'请输入旧密码'}
-                rules={[
-                  {
-                    required: true,
-                    message: '请输入旧密码',
-                  },
-                ]}
-              />
+        platform == 'sc'
+          ? {
+              key: '2',
+              icon: <EyeInvisibleOutlined />,
+              label: (
+                <ModalForm
+                  title="修改密码"
+                  trigger={<a>修改密码</a>}
+                  form={form}
+                  autoFocusFirstInput
+                  modalProps={{
+                    destroyOnClose: true,
+                    onCancel: () => console.log('run'),
+                  }}
+                  submitTimeout={2000}
+                  onFinish={async (values) => {
+                    console.log(values.name)
+                    message.success('提交成功')
+                    return true
+                  }}>
+                  <ProFormText.Password
+                    name="oldPassword"
+                    label="旧密码"
+                    placeholder={'请输入旧密码'}
+                    rules={[
+                      {
+                        required: true,
+                        message: '请输入旧密码',
+                      },
+                    ]}
+                  />
 
-              <ProFormText.Password
-                name="newPassword"
-                label="新密码"
-                placeholder={'请输入新密码'}
-                rules={[
-                  {
-                    required: true,
-                    message: '请输入新密码！',
-                  },
-                ]}
-              />
-              <ProFormText.Password
-                name="confirmPassword"
-                label="确认密码"
-                dependencies={['newPassword']}
-                placeholder={'请再次输入新密码！'}
-                rules={[
-                  {
-                    required: true,
-                    message: '请再次输入新密码！',
-                  },
-                  ({ getFieldValue }) => ({
-                    validator(_, value) {
-                      if (!value || getFieldValue('newPassword') === value) {
-                        return Promise.resolve()
-                      }
-                      return Promise.reject(new Error('两次输入密码不匹配!'))
-                    },
-                  }),
-                ]}
-              />
-            </ModalForm>
-          ),
-        },
+                  <ProFormText.Password
+                    name="newPassword"
+                    label="新密码"
+                    placeholder={'请输入新密码'}
+                    rules={[
+                      {
+                        required: true,
+                        message: '请输入新密码！',
+                      },
+                    ]}
+                  />
+                  <ProFormText.Password
+                    name="confirmPassword"
+                    label="确认密码"
+                    dependencies={['newPassword']}
+                    placeholder={'请再次输入新密码！'}
+                    rules={[
+                      {
+                        required: true,
+                        message: '请再次输入新密码！',
+                      },
+                      ({ getFieldValue }) => ({
+                        validator(_, value) {
+                          if (!value || getFieldValue('newPassword') === value) {
+                            return Promise.resolve()
+                          }
+                          return Promise.reject(new Error('两次输入密码不匹配!'))
+                        },
+                      }),
+                    ]}
+                  />
+                </ModalForm>
+              ),
+            }
+          : null,
         {
           key: '4',
           icon: <ExportOutlined />,

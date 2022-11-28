@@ -1,7 +1,6 @@
-import { getEnv } from '@/utils'
+import { getEnv, platform } from '@/utils'
 
 //获取新版决策引擎的接口地址-NSE
-const platform = import.meta.env.VITE_APP_PLATFORM
 
 const SC_DEV = 'http://sc.nseconfig.risk.fat78.qa.nt.ctripcorp.com'
 const getNseUrl = (env, url) => {
@@ -12,6 +11,7 @@ const getNseUrl = (env, url) => {
     uat: 'http://rsk.vl.fws.qa.nt.ctripcorp.com:8080',
     pro: 'http://rsk.vl.ctripcorp.com:8080',
   }
+
   if (platform == 'sc') {
     domain = {
       ...domain,
