@@ -163,7 +163,7 @@ export default function Index() {
                 message.success('提交成功')
                 return true
               }}>
-              <ProFormText
+              <ProFormText.Password
                 name="oldPassword"
                 label="旧密码"
                 placeholder={'请输入旧密码'}
@@ -174,10 +174,11 @@ export default function Index() {
                   },
                 ]}
               />
+
               <ProFormText.Password
                 name="newPassword"
                 label="新密码"
-                placeholder={'密码: ant.design'}
+                placeholder={'请输入新密码'}
                 rules={[
                   {
                     required: true,
@@ -189,7 +190,7 @@ export default function Index() {
                 name="confirmPassword"
                 label="确认密码"
                 dependencies={['newPassword']}
-                placeholder={'密码: ant.design'}
+                placeholder={'请再次输入新密码！'}
                 rules={[
                   {
                     required: true,
