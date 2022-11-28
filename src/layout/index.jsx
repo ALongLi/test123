@@ -88,7 +88,7 @@ export default function Index() {
           JSON.stringify(domainObj),
           new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 7),
           '/',
-          env == 'pro' ? '.ctripcorp.com' : '.qa.nt.ctripcorp.com'
+          ''
         )
         //test
         // await dispatch(setAuthDomain(domainObj))
