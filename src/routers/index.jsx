@@ -476,59 +476,58 @@ const routeList = [
           },
         ],
       },
-      getEnv() == 'pro'
-        ? {}
-        : {
-            icon: <FileMarkdownOutlined />,
-            label: '名单库管理',
-            path: '',
-            key: 'bwlist',
-            role: ['bwlist_detail:view', 'list_library:view'],
-            children: [
-              {
-                path: 'bwlist/queryBwList',
-                label: '名单查询',
-                element: lazyLoad(() => import('@/pages/bwlist/queryBwList')),
-              },
-              {
-                path: 'bwlist/bwlist',
-                label: '名单库定义',
-                element: lazyLoad(() => import('@/pages/bwlist/bwList')),
-              },
-              {
-                path: 'bwlist/queryScenes',
-                label: '服务场景配置',
-                element: lazyLoad(() => import('@/pages/bwlist/queryScenes')),
-              },
-              {
-                path: 'bwlist/queryLog',
-                label: '名单库日志查询',
-                element: lazyLoad(() => import('@/pages/bwlist/queryLog')),
-              },
-              {
-                path: 'list-rule',
-                label: '名单库规则配置',
-                element: lazyLoad(() => import('@/pages/list-rule')),
-              },
-              {
-                path: 'list-rule/detailsView',
-                label: '名单库规则查看',
-                hidden: true,
-                element: lazyLoad(() => import('@/pages/list-rule/detailsView')),
-              },
-              {
-                path: 'list-rule/details',
-                label: '名单库规则编辑',
-                hidden: true,
-                element: lazyLoad(() => import('@/pages/list-rule/details')),
-              },
-              {
-                path: 'list-rule/history',
-                label: '名单规则发布历史',
-                element: lazyLoad(() => import('@/pages/list-rule/history')),
-              },
-            ],
+      {
+        icon: <FileMarkdownOutlined />,
+        label: '名单库管理',
+        path: '',
+        key: 'bwlist',
+        hidden: getEnv() == 'pro',
+        role: ['bwlist_detail:view', 'list_library:view'],
+        children: [
+          {
+            path: 'bwlist/queryBwList',
+            label: '名单查询',
+            element: lazyLoad(() => import('@/pages/bwlist/queryBwList')),
           },
+          {
+            path: 'bwlist/bwlist',
+            label: '名单库定义',
+            element: lazyLoad(() => import('@/pages/bwlist/bwList')),
+          },
+          {
+            path: 'bwlist/queryScenes',
+            label: '服务场景配置',
+            element: lazyLoad(() => import('@/pages/bwlist/queryScenes')),
+          },
+          {
+            path: 'bwlist/queryLog',
+            label: '名单库日志查询',
+            element: lazyLoad(() => import('@/pages/bwlist/queryLog')),
+          },
+          {
+            path: 'list-rule',
+            label: '名单库规则配置',
+            element: lazyLoad(() => import('@/pages/list-rule')),
+          },
+          {
+            path: 'list-rule/detailsView',
+            label: '名单库规则查看',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/list-rule/detailsView')),
+          },
+          {
+            path: 'list-rule/details',
+            label: '名单库规则编辑',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/list-rule/details')),
+          },
+          {
+            path: 'list-rule/history',
+            label: '名单规则发布历史',
+            element: lazyLoad(() => import('@/pages/list-rule/history')),
+          },
+        ],
+      },
       {
         icon: <SendOutlined />,
         label: '发布管理',
