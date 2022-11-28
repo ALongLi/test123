@@ -1,10 +1,10 @@
 import { getEnv } from '@/utils'
 
 //获取新版决策引擎的接口地址-NSE
+const platform = import.meta.env.VITE_APP_PLATFORM
 const getNseUrl = (env, url) => {
-  console.log(import.meta.env.VITE_APP_PLATFORM) // undefined
-  const platform = import.meta.env.VITE_APP_PLATFORM
-
+  console.log(platform)
+  debugger
   let domain = {
     dev: `http://rsk.vl.fws.qa.nt.ctripcorp.com:8080`,
     fat: `http://rsk.vl.fws.qa.nt.ctripcorp.com:8080`,
