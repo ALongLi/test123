@@ -224,7 +224,7 @@ export default function Index() {
           </Sider>
 
           <Content id="content" className="p-6 relative">
-            <Outlet key={location.href} />
+            <Outlet key={location.pathname + location.search} />
           </Content>
         </Layout>
       </section>
