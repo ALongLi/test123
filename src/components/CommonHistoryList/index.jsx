@@ -115,16 +115,23 @@ const CommonHistoryList = (props) => {
       rowKey="ruleVersion"
       columns={initColumns}
       actionRef={actionRef}
-      request={async (params, sorter, filter) => {
-        const data = await request({
-          url: `history/list/${historyType}/${ruleNo}`,
-          method: 'GET',
-          showMsg: true,
-        })
+      request={async () => {
+        if (ruleNo) {
+          const data = await request({
+            url: `history/list/${historyType}/${ruleNo}`,
+            method: 'GET',
+            showMsg: true,
+          })
+          return {
+            data: data?.body || [],
+            success: true,
+            total: data?.body.length,
+          }
+        }
         return {
-          data: data?.body || [],
+          data: [],
           success: true,
-          total: data?.body.length,
+          total: 0,
         }
       }}
       pagination={{

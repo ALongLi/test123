@@ -232,12 +232,16 @@ export default withNavigation(({ query, roles }) => {
       label: '稽核路径',
       key: '4',
       children: (
-        <RuleDetail
-          tabKey={tabKey}
-          dataSource={details}
-          sync={0}
-          oldLink={oldLink}
-          roles={roles}></RuleDetail>
+        <>
+          {tabKey == 4 && (
+            <RuleDetail
+              tabKey={tabKey}
+              dataSource={details}
+              sync={0}
+              oldLink={oldLink}
+              roles={roles}></RuleDetail>
+          )}
+        </>
       ),
     },
     isCanOption(roles, ['system_tools_d:view']) && {

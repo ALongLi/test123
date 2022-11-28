@@ -20,7 +20,6 @@ import { logOut } from '@/utils/member'
 import { setCookie } from '@ctrip/nfes-util'
 import './index.ctc.css'
 import './index.less'
-import ErrorBoundary from '@/components/ErrorBoundary'
 const { Header, Sider, Content } = Layout
 
 export default function Index() {
@@ -89,7 +88,7 @@ export default function Index() {
           JSON.stringify(domainObj),
           new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 7),
           '/',
-          env == 'pro' ? '.ctripcorp.com' : '.qa.nt.ctripcorp.com'
+          ''
         )
         //test
         // await dispatch(setAuthDomain(domainObj))
@@ -225,9 +224,7 @@ export default function Index() {
           </Sider>
 
           <Content id="content" className="p-6 relative">
-            <ErrorBoundary>
-              <Outlet key={location.href} />
-            </ErrorBoundary>
+            <Outlet key={location.pathname + location.search} />
           </Content>
         </Layout>
       </section>
