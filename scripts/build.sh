@@ -1,13 +1,13 @@
 #! /usr/bin/env node
 
-const { spawn } = require('child_process');
+const { spawn } = require('child_process')
 
 if (process.env.JS_BUILD) {
-    spawn('npm', ['run', 'build:jd'], {
-        stdio: 'inherit'
-    });
+  spawn('npm', ['run', 'build:sc'], {
+    stdio: 'inherit',
+  })
 } else {
-    spawn('npm', ['run', 'build'], {
-        stdio: 'inherit'
-    });
+  spawn('npm', ['run', 'build'], {
+    stdio: 'inherit',
+  })
 }
