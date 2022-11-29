@@ -384,8 +384,6 @@ import './queryScenes.ctc.css'
             <SelectView
               style={{ width: '86%' }}
               option={enctyType}
-              disabled
-              defaultValue={'sd'}
               onChange={this.getBwListByChange}
             />
             <span className="ml5 cFF0000">*</span>
