@@ -165,7 +165,7 @@ export default function Index() {
                     console.log(values.name)
                     if (code != -1) {
                       form.resetFields()
-                      message.success('提交成功')
+                      message.success('修改成功，请重新登录')
                       return true
                     }
                   }}>
