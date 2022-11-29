@@ -1,3 +1,4 @@
+import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 interface CompareFlow {
   ruleSetNodes: Array<{ name: string; desc: string; ruleSetNo: string }>
   flowEdges: Array<{ name: string; desc: string; source: string; target: string; instruct: string }>
@@ -87,4 +88,24 @@ export function compareFlow(currentFlow: any, originalFlow: any) {
   }
 
   //路由节点内容校验
+}
+
+//节点比较
+export function compareNodeData(type:string,currentNodeData: any, originalNodeData: any) {
+  switch (type) {
+    case NODE_TYPE.ROUTE:
+      //路由节点比较
+      break
+    case NODE_TYPE.DECISION_FLOW:
+      //决策流节点比较
+      break
+    case NODE_TYPE.RECOGNITION_SET:
+      //识别集节点比较
+      break;
+    case NODE_TYPE.DECISION_TREE:
+      //决策子流节点
+      break;
+    //case 
+    
+  }
 }

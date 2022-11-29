@@ -15,7 +15,7 @@ export enum NODE_TYPE {
   DECISION_FLOW = 'DECISION_FLOW',
   /** 识别集 */
   RECOGNITION_SET = 'RECOGNITION_SET',
-  /** 决策树 */
+  /** 决策子流 */
   DECISION_TREE = 'DECISION_TREE',
   /** 规则集 */
   RULE_SET = 'RULE_SET',
