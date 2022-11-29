@@ -526,6 +526,11 @@ const routeList = [
             label: '名单规则发布历史',
             element: lazyLoad(() => import('@/pages/list-rule/history')),
           },
+          {
+            path: 'bwlist/log',
+            label: '名单更新日志',
+            element: lazyLoad(() => import('@/pages/bwlist/log')),
+          },
         ],
       },
       {

@@ -42,7 +42,8 @@ class BwList extends MyBasePage {
     createListName: '',
     createListNo: '',
     createOriginListNo: '',
-    createSource: '',
+    createSource: '1',
+    enType:'sd'
   }
   createQueryDimension = {}
   state = {
@@ -844,8 +845,10 @@ class BwList extends MyBasePage {
           <div className="df mb10 aic">
             <div className="fwb w12b fs15"><Required/>加密方式：</div>
             <div   className='w35b'>
-            <SelectBox
-                    options={enctyType}
+              <SelectBox
+                disabled
+                options={enctyType}
+                defaultValue={'sd'}
                     onChange={(val) => this.onCreateListPramChange(val, 'enType')}
               />
               </div>
