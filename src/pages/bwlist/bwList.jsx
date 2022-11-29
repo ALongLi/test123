@@ -42,7 +42,7 @@ class BwList extends MyBasePage {
     createListName: '',
     createListNo: '',
     createOriginListNo: '',
-    createSource: '1',
+    createSource: '2',
     enType:'sd'
   }
   createQueryDimension = {}

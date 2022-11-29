@@ -1,8 +1,8 @@
 //名单库配置
 const  bwList = {
     sourceList: [
-      { desc: '人行变量', value: '1', key: 'sourceList_1' },
-      // { desc: '征信数据', value: '2', key: 'sourceList_2' },
+      // { desc: '人行变量', value: '1', key: 'sourceList_1' },
+      { desc: '征信数据', value: '2', key: 'sourceList_2' },
       // { desc: '接入点数据', value: '3', key: 'sourceList_3' },
       // { desc: 'DW', value: '4', key: 'sourceList_4' },
       // { desc: '运营', value: '9', key: 'sourceList_9' },
