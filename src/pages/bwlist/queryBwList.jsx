@@ -124,7 +124,7 @@ class QueryBwList extends MyBasePage {
     if (bwListResult.code == '0' && bwListResult.body && bwListResult.body.lists) {
       bwListResult.body.lists.map((item) => {
         item['key'] = item['id']
-        item['oldQueryPage'] = `${getConfigInfosec(env)}/bwlist/${item['id']}/log`
+        item['oldQueryPage'] = `/bwlist/log?id=${item['id']}`
       })
       return bwListResult.body.lists
     }

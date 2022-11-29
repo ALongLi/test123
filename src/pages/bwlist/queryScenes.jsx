@@ -22,7 +22,9 @@ import './queryScenes.ctc.css'
   MyModalRef = React.createRef()
   ProTableRef = React.createRef()
   selectParam = { listNo: '', scenesName: '', scenesNo: '', status: '', pageNo: 1, pageSize: 100 }
-  addParam = {}
+   addParam = {
+    enType:'sd'
+  }
   clickIndex = 0
   comment = ''
   remark = ''
@@ -456,6 +458,7 @@ import './queryScenes.ctc.css'
               value={enType}
               style={{ width: '86%' }}
               option={enctyType}
+              disabled
               onChange={this.getBwListByChange}
             />
             <span className="ml5 cFF0000">*</span>

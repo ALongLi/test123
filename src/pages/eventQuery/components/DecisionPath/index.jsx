@@ -230,7 +230,7 @@ export default function Index(props) {
       if (noDomainAuth) {
         return false
       }
-      const { body } = await treeNodeHelp.query(curNode.id, curNode?.version)
+      const { body } = (await treeNodeHelp?.query(curNode.id, curNode?.version)) || {}
       const flowGraphJson = (body.flowGraphJson && JSON.parse(body.flowGraphJson)) || {}
       setDescObj({
         type: curNode.type,

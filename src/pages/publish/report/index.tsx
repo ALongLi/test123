@@ -37,6 +37,7 @@ export default class Index extends MyBasePage {
   verifyEndTime = ''
   epNos = []
   associatedReleaseTars = []
+  isRenderEchart=false
   state = {
     reportList: {},
   }
@@ -77,8 +78,12 @@ export default class Index extends MyBasePage {
       reportList,
       rpColummns,
     })
-
-    this.ganntView()
+  }
+  componentDidUpdate = () => {
+    if (!this.isRenderEchart) {
+      this.ganntView()
+      this.isRenderEchart=true
+    }
   }
   associatedList = (associated) => {}
 

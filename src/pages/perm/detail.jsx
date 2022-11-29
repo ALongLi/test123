@@ -157,11 +157,19 @@ function Detail({ goto, query }) {
                 <FormItem label={bizGroup.label} name={bizGroup.value} {...customLayout}>
                   <Checkbox.Group>
                     <Row>
-                      {bizGroup?.options?.map((item) => (
-                        <Col span={6} className="mb-1" key={item.value}>
-                          <Checkbox value={item.value}>{item.label}</Checkbox>
-                        </Col>
-                      ))}
+                      {
+                        //QA说： 页面上名单库用value显示更直观，其它的用label显示
+                        ['scenesNoS','listNoU'].includes(bizGroup.value)? bizGroup?.options?.map((item) => (
+                          <Col span={6} className="mb-1" key={item.value}>
+                            <Checkbox value={item.value}>{item.value}</Checkbox>
+                          </Col>
+                        )):bizGroup?.options?.map((item) => (
+                          <Col span={6} className="mb-1" key={item.value}>
+                            <Checkbox value={item.value}>{item.label}</Checkbox>
+                          </Col>
+                        ))
+                      }
+                  
                     </Row>
                   </Checkbox.Group>
                 </FormItem>

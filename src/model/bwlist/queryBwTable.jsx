@@ -92,6 +92,12 @@ export const queryBwListColumns = (bwScenesQueryRule) => {
       sorter: (a, b) => new Date(a.endTime).getTime() - new Date(b.endTime).getTime(),
     },
     {
+      title: '更新时间',
+      dataIndex: 'updateTime',
+      width: 200,
+      sorter: (a, b) => new Date(a.updateTime).getTime() - new Date(b.updateTime).getTime(),
+    },
+    {
       title: '操作',
       key: 'action',
       fixed: 'right',
