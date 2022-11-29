@@ -163,8 +163,11 @@ export default function Index() {
                   onFinish={async (values) => {
                     const { code } = await modifyPassword(values)
                     console.log(values.name)
-                    message.success('提交成功')
-                    return true
+                    if (code != -1) {
+                      form.resetFields()
+                      message.success('提交成功')
+                      return true
+                    }
                   }}>
                   <ProFormText.Password
                     name="oldPassword"
@@ -181,14 +184,24 @@ export default function Index() {
                   <ProFormText.Password
                     name="newPassword"
                     label="新密码"
+                    dependencies={['oldPassword']}
                     placeholder={'请输入新密码'}
                     rules={[
                       {
                         required: true,
                         message: '请输入新密码！',
                       },
+                      ({ getFieldValue }) => ({
+                        validator(_, value) {
+                          if (!value || getFieldValue('oldPassword') != value) {
+                            return Promise.resolve()
+                          }
+                          return Promise.reject(new Error('新密码不能与旧密码一样!'))
+                        },
+                      }),
                     ]}
                   />
+
                   <ProFormText.Password
                     name="confirmPassword"
                     label="确认密码"
