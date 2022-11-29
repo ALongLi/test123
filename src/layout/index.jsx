@@ -22,6 +22,7 @@ import { logOut } from '@/utils/member'
 import { setCookie } from '@ctrip/nfes-util'
 import './index.ctc.css'
 import './index.less'
+import { modifyPassword } from '@/services/user'
 const { Header, Sider, Content } = Layout
 
 export default function Index() {
@@ -160,6 +161,7 @@ export default function Index() {
                   }}
                   submitTimeout={2000}
                   onFinish={async (values) => {
+                    const { code } = await modifyPassword(values)
                     console.log(values.name)
                     message.success('提交成功')
                     return true

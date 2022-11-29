@@ -124,3 +124,12 @@ export function updateProfile(data) {
     showMsg: 'notification',
   })
 }
+
+// 更新个人密码
+export function modifyPassword(data) {
+  return post({
+    url: 'user/modifyPassword',
+    data,
+    showMsg: 'notification',
+  })
+}
