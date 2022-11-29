@@ -1,7 +1,7 @@
 /**
  * 名单库相关接口
  */
-import { getRequest } from '@/config/request'
+import { getRequest,get } from '@/config/request'
 
 //获取名单库枚举接口
 export async function getBWEnum(param) {
@@ -25,4 +25,10 @@ export async function getBWEnum(param) {
     riskScene,
     riskLabel,
   }
+}
+export async function getHisById(param) {
+  return get({
+    url: 'bw/his',
+    param,
+  })
 }

@@ -13,8 +13,8 @@ export const optType = [
 ]
 export const enctyType = [
   { key: 'encrypt_1', value: 'sd', desc: '神盾加密' },
-  { key: 'encrypt_2', value: 'tc', desc: 'TC加密' },
-  { key: 'encrypt_3', value: 'plain', desc: '明文' },
+  // { key: 'encrypt_2', value: 'tc', desc: 'TC加密' },
+  // { key: 'encrypt_3', value: 'plain', desc: '明文' },
 ]
 export const validUnitList = [
   { label: '天', value: '1' },
