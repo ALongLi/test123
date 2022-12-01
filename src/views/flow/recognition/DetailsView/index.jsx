@@ -174,16 +174,14 @@ function DetailsView(props) {
           } else if (NODE_TYPE.RULE_SET == data.nodeData.type) {
             return data.busiData.desc || '深度规则集'
           } else if (NODE_TYPE.DECISION_METRICS == data.nodeData.type) {
-            const indicatorNodes = details.decisionIndicatorNodes?.filter((item) => {
-              return item.name == data.busiData?.name
-            })
+            const decisionIndicatorRules = data.busiData.decisionIndicatorRules || []
             if (data.busiData.desc) {
               return (
                 <div className="pt10 pb10">
                   <div className="mt10 mb10">{data.busiData.desc}</div>
                   <div className='c006705 fwb'>指标明细</div>
                   {
-                      indicatorNodes[0]?.decisionIndicatorRules?.map((item,index) => {
+                      decisionIndicatorRules?.map((item,index) => {
                         return <a
                         className="db custom-event"
                         key={`indicatorList_${index}`}
@@ -260,15 +258,10 @@ function DetailsView(props) {
         setVisible(true)
         break
       case NODE_TYPE.DECISION_METRICS:
-        //重新取接口中的指标信息，塞到节点中
-        indicatorNodes = details.decisionIndicatorNodes?.filter((item) => {
-          return item.name == data.busiData?.name
-        })
-        data.busiData.decisionIndicatorRules = indicatorNodes[0]?.decisionIndicatorRules || []
         setCurrentNode({ nodeId, data })
         if (nodeItemId) {
           //决策指标节点，点击了某个具体指标，则把对应数据筛出来
-          indiDetail = indicatorNodes[0]?.decisionIndicatorRules.filter((item) => {
+          const indiDetail =data.busiData.decisionIndicatorRules?.filter((item) => {
             return item.indicatorRuleNo==nodeItemId
          })[0] || {}
           setChildFlowData({ type: FLOW_TYPE.DECISION_METRICS, id: nodeItemId, details: indiDetail, ext: {ruleNo,ruleVersion,nodeCode:data.busiData.name}})

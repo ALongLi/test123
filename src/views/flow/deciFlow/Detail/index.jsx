@@ -35,8 +35,10 @@ import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import { dataTypeMap, NODE_NAME_TYPE, layout2, customLayout } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 import ChildFlowView from '@/views/flow/component/childFlow'
+import {compareNodeData} from '@/utils/flow'
 import './index.ctc.css'
 import './index.scss'
+
 
 function Detail(props) {
   const { details, goto, type, eventPoint } = props
@@ -435,9 +437,91 @@ function Detail(props) {
     const param = drawFormRef.current.getFieldValue()
     window.open(`/flow/deciTree/details?ruleNo=${param.treeNo}&type=edit`)
   }
-  const onClose = () => {
+  const onCloseForOK = () => {
     setVisible(false)
     setRecogniVisible(false)
+  }
+  const onClose = () => {
+    let data = {}
+    const param = drawFormRef.current.getFieldValue()
+    const nodeDataType = currentNode.data.nodeData.type
+    let originalNodeData={}
+    if (NODE_TYPE.RECOGNITION_SET == nodeDataType) {
+      let recogniList = []
+      currentNode.data.busiData.recogniList.forEach((item) => {
+        recogniList.push(item.treeNo)
+      })
+      data = {
+        desc:param.desc,
+        recogniList
+      }
+      originalNodeData = {
+        nodeId: currentNode.nodeId,
+        data:flowChart.getNodeData(currentNode.nodeId)
+      }
+    } else if (NODE_TYPE.DECISION_TREE == nodeDataType) {
+      data = {
+        desc:param.desc,
+        treeNo:param.treeNo
+      }
+      originalNodeData=currentNode
+    }
+    if (compareNodeData(data,originalNodeData)) {
+      Modal.confirm({
+        title: '缓存提醒',
+        content: '检测到节点内容有变化，是否先缓存',
+        okText: '确认',
+        cancelText: '取消',
+        onOk: async () => {
+          if (NODE_TYPE.DECISION_TREE == type) {
+            onOK()
+            setVisible(false)
+            setRecogniVisible(false)
+          } else {
+            if (onOKBeforeCheck()) {
+              onOK()
+              setVisible(false)
+              setRecogniVisible(false)
+            }
+          }
+
+        },
+        onCancel: () => {
+          setVisible(false)
+          setRecogniVisible(false)
+        }
+        // centered: true,
+      })
+      return 
+    }
+
+
+    setVisible(false)
+    setRecogniVisible(false)
+  }
+  const onOKBeforeCheck = () => {
+    let isEmpty = false,treeNoList = [];
+    let errTitle = []
+    currentNode.data.busiData?.recogniList?.forEach((item) => {
+      if (!item.treeNo) {
+        isEmpty = true
+      }
+      treeNoList.push(item.treeNo)
+    })
+    if (isEmpty) {
+      errTitle.push('识别子流不可为空')
+    }
+    if (existRepeatingElement(treeNoList)) {
+      errTitle.push('识别子流不可重复选择')
+    }
+    if (errTitle.length > 0) {
+      warning({
+        title: '参数错误',
+        content: <div className="wsbs">{errTitle.join('\n\r')}</div>,
+      })
+      return false
+    }
+    return true
   }
   const onOK = async () => {
     //验证form表单中项
@@ -448,30 +532,14 @@ function Detail(props) {
     const param = drawFormRef.current.getFieldValue()
     if (NODE_TYPE.RECOGNITION_SET == nodeData.type) {
       //识别子流节点的处理
-      let isEmpty = false,
-        treeNoList = [],
-        treeNoDescList = []
-      let errTitle = []
-      currentNode.data.busiData?.recogniList?.forEach((item) => {
-        if (!item.treeNo) {
-          isEmpty = true
-        }
-        treeNoList.push(item.treeNo)
-        treeNoDescList.push(item.desc)
-      })
-      if (isEmpty) {
-        errTitle.push('识别子流不可为空')
-      }
-      if (existRepeatingElement(treeNoList)) {
-        errTitle.push('识别子流不可重复选择')
-      }
-      if (errTitle.length > 0) {
-        warning({
-          title: '参数错误',
-          content: <div className="wsbs">{errTitle.join('\n\r')}</div>,
-        })
+      let  treeNoList = [];
+      if (!onOKBeforeCheck()) {
+        //保存前先检查下表单项是否都正确
         return
       }
+      currentNode.data.busiData?.recogniList?.forEach((item) => {
+        treeNoList.push(item.treeNo)
+      })
       //更新节点中数据
       flowChart.updateNodeData(nodeId, {
         name: param.name ? param.name : `${NODE_NAME_TYPE.RECOGNITION_SET}_${Date.now()}`,
@@ -487,7 +555,8 @@ function Detail(props) {
         treeNo: param.treeNo,
       })
     }
-    onClose()
+    onCloseForOK()
+    
   }
   return (
     <div className={'fmDetails'}>

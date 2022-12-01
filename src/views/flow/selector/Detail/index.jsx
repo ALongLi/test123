@@ -27,6 +27,7 @@ import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import { NODE_NAME_TYPE, layout, customLayout, layoutLong } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 import ChildFlowView from '@/views/flow/component/childFlow'
+import {compareNodeData} from '@/utils/flow'
 import './index.ctc.css'
 import './index.scss'
 
@@ -239,7 +240,46 @@ function Detail(props) {
     const param = drawFormRef.current.getFieldValue()
     window.open(`/flow/deciFlow/details?ruleNo=${param.flowNo}&type=edit`)
   }
-  const onClose = () => {
+  const onCloseForOK = async () => {
+    //点了侧边栏确定按钮后的关闭，只关闭不再做验证了
+    setVisible(false)
+    setFlowVisible(false)
+  }
+  const onClose = async () => {
+    let data = {}
+    const param= drawFormRef.current.getFieldValue()
+    if (NODE_TYPE.ROUTE == currentNode.data.nodeData.type) {
+      const result = await myGraphRef.current.getGraphData()
+      data = {
+        desc:param.desc,
+        expressionJson:result.graphJSON
+      }
+    } else if (NODE_TYPE.DECISION_FLOW == currentNode.data.nodeData.type) {
+      data = {
+        desc:param.desc,
+        flowNo:param.flowNo
+      }
+
+    }
+    if (compareNodeData(data,currentNode)) {
+      Modal.confirm({
+        title: '缓存提醒',
+        content: '检测到节点内容有变化，是否先缓存',
+        okText: '确认',
+        cancelText: '取消',
+        onOk: async () => {
+          onOK()
+          setVisible(false)
+          setFlowVisible(false)
+        },
+        onCancel: () => {
+          setVisible(false)
+          setFlowVisible(false)
+        }
+        // centered: true,
+      })
+      return 
+    }
     setVisible(false)
     setFlowVisible(false)
   }
@@ -284,7 +324,7 @@ function Detail(props) {
         flowNo: param.flowNo,
       })
     }
-    onClose()
+    onCloseForOK()
   }
   return (
     <div className={'fmDetails'}>

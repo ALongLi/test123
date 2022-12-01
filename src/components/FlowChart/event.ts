@@ -11,6 +11,7 @@ import Flow from '../FlowChart'
 import { FLOW_CONFIG, FLOW_TYPE, IFLOW_CONFIG_ITEM } from './config/flows'
 import { NODE_TYPE } from './config/nodes'
 import { INode, INodeData } from './dataManager'
+import {genBusiDataName} from '@/utils/flow'
 interface IEventManagerParam {
   flowRef: Flow
   type: FLOW_TYPE
@@ -60,6 +61,34 @@ export default class EventManager {
     })
     this.graphRef.on('edge:connected', ({ edge }) => {
       this.handleEdgeConnected(edge)
+    })
+    this.graphRef.bindKey(['meta+c', 'ctrl+c'], () => {
+      const cells = this.graphRef.getSelectedCells()
+      if (cells.length) {
+        this.graphRef.copy(cells)
+      }
+      return false
+    })
+    this.graphRef.bindKey(['meta+v', 'ctrl+v'], () => {
+      if (!this.graphRef.isClipboardEmpty()) {
+        const cells = this.graphRef.paste({ offset: 32 })
+        //把ID改一下
+        const newName = genBusiDataName(cells[0].data.nodeData.type)
+        cells[0].data.busiData.name=newName
+        //先移除原有的工具
+        cells[0].removeTools()
+        //再添加上新工具
+        this.flowRef.nodeManager.addNodeTool(cells[0])
+        this.graphRef.cleanSelection()
+        this.graphRef.select(cells)
+      }
+      return false
+    })
+    this.graphRef.bindKey(['backspace','delete'], () => {
+      const cells = this.graphRef.getSelectedCells()
+      if (cells.length) {
+        this.graphRef.removeCells(cells)
+      }
     })
   }
   updateY(node: Node) {
