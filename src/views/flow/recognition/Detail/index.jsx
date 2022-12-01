@@ -611,7 +611,7 @@ function Detail(props) {
       //决策指标节点
       data = {
         desc: param.desc,
-        rules:  currentNode.data.busiData.decisionIndicatorRules
+        rules:  currentNode.data.busiData.decisionIndicatorRules || []
       }
       originalNodeData = {
         nodeId: currentNode.nodeId,
