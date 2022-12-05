@@ -84,25 +84,25 @@ export default function ModalTest(props) {
     }
   })
 
-  useEffect(() => {
-    console.log('inputParams useEffect', inputParams)
-    if (dataSource[0].paramDtoList.length === 0) {
-      const id = Date.now().toString()
-      setDataSource([
-        {
-          id,
-          expectResult: ``,
-          result: '',
-          isExpect: false,
-          paramDtoList: cloneDeep(inputParams),
-        },
-      ])
-      setEditableRowKeys([id])
-    }
-    forceUpdate()
+  // useEffect(() => {
+  //   console.log('inputParams useEffect', inputParams)
+  //   if (dataSource[0].paramDtoList.length === 0) {
+  //     const id = Date.now().toString()
+  //     setDataSource([
+  //       {
+  //         id,
+  //         expectResult: ``,
+  //         result: '',
+  //         isExpect: false,
+  //         paramDtoList: cloneDeep(inputParams),
+  //       },
+  //     ])
+  //     setEditableRowKeys([id])
+  //   }
+  //   forceUpdate()
 
-    console.log('inputParams useEffect', dataSource)
-  }, [JSON.stringify(inputParams)])
+  //   console.log('inputParams useEffect', dataSource)
+  // }, [JSON.stringify(inputParams)])
 
   const columns = [
     {
@@ -158,7 +158,7 @@ export default function ModalTest(props) {
       editable: false,
       width: '100px',
       render: (_, row) => {
-        console.log('row', row)
+        // console.log('row', row)
         if (!row.expectResult && row?.result) {
           return <>符合</>
         }
@@ -181,7 +181,7 @@ export default function ModalTest(props) {
 
       // width: 150,
       renderFormItem: (item, { defaultRender, recordKey, type }) => {
-        console.log('item', item)
+        // console.log('item', item)
         if (type === 'form') {
           return (
             item?.entry?.traceLog && (
@@ -236,7 +236,6 @@ export default function ModalTest(props) {
 
   const handleTest = async () => {
     forceUpdate()
-
     const paramGroupList = dataSource.map((item) => ({ paramDtoList: item.paramDtoList }))
     const params = {
       paramGroupList,
@@ -339,7 +338,7 @@ export default function ModalTest(props) {
                 ]
               },
               onValuesChange: (record, recordList) => {
-                console.log(recordList, 'recordList')
+                // console.log(recordList, 'recordList')
                 setDataSource(recordList)
                 // onChange(recordList)
               },
