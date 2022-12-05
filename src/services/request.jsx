@@ -81,22 +81,33 @@ service.interceptors.response.use(
       location.href = redirectUrl
     }
     let codes = ['0', 'success', '1', 0]
-    if (!codes.includes(data.code) && showMsg) {
-      if (showMsg === 'notification') {
-        //弹出提示框
-        notification['error']({
-          message: '操作失败!!!',
-          description: msg,
-          duration: 5,
-          key: 'error',
-        })
-      } else {
-        message.error({
-          content: msg || '接口异常!!!',
-          duration: 5,
-        })
+    if (data.code == -2) {
+      // 风险域不匹配
+      notification['error']({
+        message: '操作失败!!!',
+        description: '风险域不匹配,请重新选择风险域',
+        duration: 5,
+        key: 'error',
+      })
+    } else {
+      if (!codes.includes(data.code) && showMsg) {
+        if (showMsg === 'notification') {
+          //弹出提示框
+          notification['error']({
+            message: '操作失败!!!',
+            description: msg,
+            duration: 5,
+            key: 'error',
+          })
+        } else {
+          message.error({
+            content: msg || '接口异常!!!',
+            duration: 5,
+          })
+        }
       }
     }
+
     return Promise.resolve(data)
   },
   (err) => {
