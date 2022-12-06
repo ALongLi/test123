@@ -1,5 +1,6 @@
 import CommonHistoryList from '@/components/CommonHistoryList'
 import { Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space } from 'antd'
+import {CheckOutlined} from '@ant-design/icons';
 import { useEffect, useRef, useState } from 'react'
 const { warning } = Modal
 
@@ -89,6 +90,15 @@ function DetailsView(props) {
       title: '指标规则名称',
       dataIndex: 'indicatorRuleNo',
       ellipsis: true,
+      render: (val, record) => {
+        const id=record.indicatorRuleNo
+        return <a onClick={() => {
+          const indiDetail =currentNode.data.busiData.decisionIndicatorRules?.filter((item) => {
+            return item.indicatorRuleNo==id
+         })[0] || {}
+          setChildFlowData({type:FLOW_TYPE.DECISION_METRICS,id,details:indiDetail})
+        }}>{id}</a>
+      }
     },
     {
       title: '描述',
@@ -189,7 +199,7 @@ function DetailsView(props) {
                         onClick={() => { 
                           nodeDbClick(nodeId, data, flow,item.indicatorRuleNo)}
                         }>
-                        {`${item.indicatorRuleDesc}`}
+                        {`${item.indicatorRuleNo}`}
                       </a>
                   })
                 }
@@ -345,7 +355,7 @@ function DetailsView(props) {
   }
   return (
     <div className={styles.fmDetails}>
-      <Card title="基本信息" bordered={false}>
+      <Card title="基本信息(识别子流)" bordered={false}>
         <ProDescriptions
           actionRef={actionRef}
           dataSource={details}
@@ -490,6 +500,7 @@ function DetailsView(props) {
                     placeholder="请选择深度规则集"
                     showSearch
                     options={ruleSetList}
+                    disabled
                     onChange={ruleSetListChange}
                   />
                 </Form.Item>
@@ -567,7 +578,13 @@ function DetailsView(props) {
                 manualRequest={false}
                 toolBarRender={false}
                 bordered
-                pagination={{pageSize:10}}
+                pagination={{ pageSize: 10 }}
+                rowClassName={(record, index) => {
+                  if (record.indicatorRuleNo == childFlowData.id) { 
+                    return styles.indicatorRow1
+                  }
+                  return styles.indicatorRow2
+                }}
                 dataSource={getAssignList(currentNode.data.busiData?.decisionIndicatorRules || [])}
                 search={false}></ProTable>
             </>

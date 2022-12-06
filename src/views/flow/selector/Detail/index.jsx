@@ -340,7 +340,7 @@ function Detail(props) {
           ...details,
           comment: '',
         }}>
-        <Card title="基础信息">
+        <Card title="基础信息(选择器)">
           <Row>
             <Col span={24}>
               <ProFormSelect

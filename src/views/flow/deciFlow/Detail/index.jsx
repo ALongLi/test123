@@ -572,7 +572,7 @@ function Detail(props) {
           ...details,
           comment: '',
         }}>
-        <Card title="基础信息">
+        <Card title="基础信息(主决策流)">
           <Row>
             <Col span={24}>
               <ProFormText

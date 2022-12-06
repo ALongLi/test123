@@ -1,4 +1,4 @@
-import ProForm, { ProFormText,ProFormSelect } from '@ant-design/pro-form'
+import ProForm, { ProFormText, ProFormSelect } from '@ant-design/pro-form'
 import ProTable from '@ant-design/pro-table'
 import {
   Button,
@@ -57,7 +57,7 @@ function Detail(props) {
   const [indicator, setIndicator] = useState([]) //每个流下面的决策指标
   const [decisionTableList, setDecisionTableList] = useState([]) //每个流下面的决策表
   const [attrList, setAttrList] = useState([]) //每个流下面的决策指标
-  const [decisionName,setDecisionName]=useState([])
+  const [decisionName, setDecisionName] = useState([])
   const [currentNode, setCurrentNode] = useState({
     nodeId: '',
     data: { busiData: { name: '', desc: '', expressionJson: '', assignList: [] } },
@@ -88,30 +88,27 @@ function Detail(props) {
       // }
       setAttrList(attrResult.list)
     })()
-    let graphData = {}
+    let graphData = {},
+      deciList = [],
+      decisionIndicator = {}
+    details.decisionIndicatorNodes.forEach((item) => {
+      const { name, desc } = item
+      deciList.push({ key: name, label: `${desc}(${name})`, value: name })
+      if (name == nodeCode) {
+        decisionIndicator = item
+      }
+    })
+    setDecisionName(deciList)
     if (['edit', 'copy'].includes(type)) {
-      let deciList = [];
-      let decisionIndicator = {}
-      details.decisionIndicatorNodes.forEach((item) => {
-        const {name,desc}=item
-        deciList.push({ key:name, label:`${desc}(${name})`, value:name })
-        if (name == nodeCode) {
-          decisionIndicator=item
-        }
-      })
-      setDecisionName(deciList)
-      // const decisionIndicator = details.decisionIndicatorNodes.filter((item) => {
-      //   return item.name == nodeCode
-      // })
-      // const rule = decisionIndicator[0]?.decisionIndicatorRules[ruleIndex]
-      const rule =decisionIndicator?.decisionIndicatorRules.filter((item) => {
+      const rule =
+        decisionIndicator?.decisionIndicatorRules.filter((item) => {
           return item.indicatorRuleNo == indicatorRuleNo
         })[0] || {}
       graphData = rule.flowGraphJson
       formRef.current.setFieldsValue({
-        indicatorRuleNo:type=="copy"? rule.indicatorRuleNo+'_copy':rule.indicatorRuleNo,
+        indicatorRuleNo: type == 'copy' ? rule.indicatorRuleNo + '_copy' : rule.indicatorRuleNo,
         indicatorRuleDesc: rule.indicatorRuleDesc,
-        decisionName:type=='edit'?nodeCode:''
+        decisionName: type == 'edit' ? nodeCode : '',
       })
       graphData = graphData && JSON.parse(graphData)
     }
@@ -491,7 +488,7 @@ function Detail(props) {
         okText: '确认',
         cancelText: '取消',
         onOk: async () => {
-          const isCheck=await onOKBeforeCheck()
+          const isCheck = await onOKBeforeCheck()
           if (isCheck) {
             onOK()
             setVisible(false)
@@ -572,7 +569,7 @@ function Detail(props) {
     } = currentNode
     let result = {}
     const param = drawFormRef.current.getFieldValue()
-    const isCheck=await onOKBeforeCheck()
+    const isCheck = await onOKBeforeCheck()
     if (!isCheck) {
       //保存前先检查下各个参数
       return
@@ -669,7 +666,7 @@ function Detail(props) {
         initialValues={{
           ...details,
         }}>
-        <Card title="基础信息">
+        <Card title="基础信息(指标规则)">
           <Row>
             <Col span={24}>
               <ProFormText name="treeNo" label="所属识别子流" disabled={true} />

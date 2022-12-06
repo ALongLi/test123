@@ -14,6 +14,7 @@ import FlowChart from '.'
 import { Modal } from 'antd'
 import { IBusiData, INodeData, IPosition } from './dataManager'
 import nodeMenu from './Component/NodeMenu'
+import {genBusiDataName} from '@/utils/flow'
 interface INodeManagerParam {
   flowRef: FlowChart
 }
@@ -314,6 +315,24 @@ export default class NodeManager {
         this.flowRef.unHighlight([nodeId])
       },
     })
+  }
+  copyNode = (nodeId: string) => {
+    const tmpCell = this.graphRef.getCellById(nodeId)
+    if (!tmpCell) {
+      return
+    }
+    //先复制
+    this.graphRef.copy([tmpCell])
+    const cells = this.graphRef.paste({ offset: 32 })
+    //把ID改一下
+    const newName = genBusiDataName(cells[0].data.nodeData.type)
+    cells[0].data.busiData.name = newName
+    //先移除原有的工具
+    cells[0].removeTools()
+    //再添加上新工具
+    this.flowRef.nodeManager.addNodeTool(cells[0])
+    this.graphRef.cleanSelection()
+    this.graphRef.select(cells)
   }
   editNode = (nodeId: string, data: INodeData) => {
     this.flowRef.onNodeEdit(nodeId, data)

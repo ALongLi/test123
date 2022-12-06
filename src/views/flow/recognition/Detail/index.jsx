@@ -1,6 +1,7 @@
 import ProForm, { ProFormSelect, ProFormText, ProFormTextArea } from '@ant-design/pro-form'
 import ProTable from '@ant-design/pro-table'
 import { Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space } from 'antd'
+import {CheckOutlined} from '@ant-design/icons';
 import { useEffect, useRef, useState } from 'react'
 import { connect } from 'react-redux'
 
@@ -104,6 +105,15 @@ function Detail(props) {
       title: '指标规则名称',
       dataIndex: 'indicatorRuleNo',
       ellipsis: true,
+      render: (val, record) => {
+        const id=record.indicatorRuleNo
+        return <a onClick={() => {
+          const indiDetail =currentNode.data.busiData.decisionIndicatorRules?.filter((item) => {
+            return item.indicatorRuleNo==id
+         })[0] || {}
+          setChildFlowData({type:FLOW_TYPE.DECISION_METRICS,id,details:indiDetail})
+        }}>{id}</a>
+      }
     },
     {
       title: '描述',
@@ -140,13 +150,13 @@ function Detail(props) {
                 if (type == 'copy') {
                   const treeNo = form.getFieldValue('treeNo')
                   assignmentOpt(
-                    'copy',
-                    `flow/indicator/details?ruleNo=${treeNo}&nodeCode=${nodeCode}&indicatorRuleNo=${indicatorRuleNo}&type=copy`
+                    'edit',
+                    `flow/indicator/details?ruleNo=${treeNo}&nodeCode=${nodeCode}&indicatorRuleNo=${indicatorRuleNo}&type=edit`
                   )
                 } else {
                   assignmentOpt(
                     'copy',
-                    `flow/indicator/details?ruleNo=${details.treeNo}&nodeCode=${nodeCode}&indicatorRuleNo=${indicatorRuleNo}&type=copy`
+                    `flow/indicator/details?ruleNo=${details.treeNo}&nodeCode=${nodeCode}&indicatorRuleNo=${indicatorRuleNo}&type=edit`
                   )
                 }
               }}>
@@ -158,12 +168,12 @@ function Detail(props) {
                 if (type == 'copy') {
                   const treeNo = form.getFieldValue('treeNo')
                   assignmentOpt(
-                    'edit',
+                    'copy',
                     `flow/indicator/details?ruleNo=${treeNo}&nodeCode=${nodeCode}&indicatorRuleNo=${indicatorRuleNo}&type=copy`
                   )
                 } else {
                   assignmentOpt(
-                    'edit',
+                    'copy',
                     `flow/indicator/details?ruleNo=${details.treeNo}&nodeCode=${nodeCode}&indicatorRuleNo=${indicatorRuleNo}&type=copy`
                   )
                 }
@@ -703,6 +713,9 @@ function Detail(props) {
     })
     return assingList
   }
+  const onSelect = (id, record) => {
+    console.log(id,record)
+  }
   return (
     <div className={'fmDetails'}>
       <ProForm
@@ -717,7 +730,7 @@ function Detail(props) {
           ...details,
           comment: '',
         }}>
-        <Card title="基础信息">
+        <Card title="基础信息(识别子流)">
           <Row>
             <Col span={24}>
               <ProFormText
@@ -993,11 +1006,16 @@ function Detail(props) {
                 manualRequest={false}
                 toolBarRender={false}
                 bordered
-                pagination={{pageSize:10}}
+                pagination={{ pageSize: 10 }}
+                rowClassName={(record, index) => {
+                  if (record.indicatorRuleNo == childFlowData.id) { 
+                    return 'indicatorRow1'
+                  }
+                  return 'indicatorRow2'
+                }}
                 dataSource={getAssignList(currentNode.data.busiData?.decisionIndicatorRules || [])}
                 search={false}></ProTable>
             </>
-            {/* )} */}
           </Col>
           <ChildFlowView childFlowData={childFlowData} className="mt20" />
           <div className="jcfe mt10 df pa b0 r10">

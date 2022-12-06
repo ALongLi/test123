@@ -73,6 +73,8 @@ export default class FlowChart {
     this.rootNodeId = options.rootNodeId || 'start'
     this.mode = options.mode || 'edit'
     this.graphContainerRef = document.getElementById(this.containerId)
+    //先把节点清空，以防重复塞入内容
+    this.graphContainerRef.innerHTML=''
     this.init()
   }
   private initManager() {
