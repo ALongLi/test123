@@ -113,7 +113,7 @@ function DetailsView(props) {
                         nodeDbClick(nodeId, data, flow,item.treeNo)}
                       }
                     >
-                      {`${item.desc}`}
+                      {`${item.treeNo}`}
                     </a>
                   )
                 })}

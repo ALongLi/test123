@@ -35,10 +35,9 @@ import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import { dataTypeMap, NODE_NAME_TYPE, layout2, customLayout } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 import ChildFlowView from '@/views/flow/component/childFlow'
-import {compareNodeData} from '@/utils/flow'
+import { compareNodeData } from '@/utils/flow'
 import './index.ctc.css'
 import './index.scss'
-
 
 function Detail(props) {
   const { details, goto, type, eventPoint } = props
@@ -189,7 +188,7 @@ function Detail(props) {
                         onClick={() => {
                           nodeDbClick(nodeId, data, flow, item.treeNo)
                         }}>
-                        {`${item.desc}`}
+                        {`${item.treeNo}`}
                       </a>
                     )
                   })}
@@ -207,8 +206,9 @@ function Detail(props) {
   }, [])
 
   //添加识别树
-  const recogniOpt = (type, rowIndex, val) => {
+  const recogniOpt = async (type, rowIndex, val) => {
     const tmpCurrent = JSON.parse(JSON.stringify(currentNode))
+    let res = {}
     const {
       data: {
         busiData: { recogniList },
@@ -251,6 +251,16 @@ function Detail(props) {
       case 'change':
         recogniList[rowIndex].treeNo = val.value
         recogniList[rowIndex].desc = val.label
+
+        res = await identiDetail({
+          treeNo: val.value,
+          ruleVersion: '',
+        })
+        setChildFlowData({
+          type: FLOW_TYPE.RECOGNITION_TREE,
+          id: val.value,
+          details: res.body || {},
+        })
         break
     }
     setCurrentNode(tmpCurrent)
@@ -445,28 +455,28 @@ function Detail(props) {
     let data = {}
     const param = drawFormRef.current.getFieldValue()
     const nodeDataType = currentNode.data.nodeData.type
-    let originalNodeData={}
+    let originalNodeData = {}
     if (NODE_TYPE.RECOGNITION_SET == nodeDataType) {
       let recogniList = []
       currentNode.data.busiData.recogniList.forEach((item) => {
         recogniList.push(item.treeNo)
       })
       data = {
-        desc:param.desc,
-        recogniList
+        desc: param.desc,
+        recogniList,
       }
       originalNodeData = {
         nodeId: currentNode.nodeId,
-        data:flowChart.getNodeData(currentNode.nodeId)
+        data: flowChart.getNodeData(currentNode.nodeId),
       }
     } else if (NODE_TYPE.DECISION_TREE == nodeDataType) {
       data = {
-        desc:param.desc,
-        treeNo:param.treeNo
+        desc: param.desc,
+        treeNo: param.treeNo,
       }
-      originalNodeData=currentNode
+      originalNodeData = currentNode
     }
-    if (compareNodeData(data,originalNodeData)) {
+    if (compareNodeData(data, originalNodeData)) {
       Modal.confirm({
         title: '缓存提醒',
         content: '检测到节点内容有变化，是否先缓存',
@@ -484,23 +494,22 @@ function Detail(props) {
               setRecogniVisible(false)
             }
           }
-
         },
         onCancel: () => {
           setVisible(false)
           setRecogniVisible(false)
-        }
+        },
         // centered: true,
       })
-      return 
+      return
     }
-
 
     setVisible(false)
     setRecogniVisible(false)
   }
   const onOKBeforeCheck = () => {
-    let isEmpty = false,treeNoList = [];
+    let isEmpty = false,
+      treeNoList = []
     let errTitle = []
     currentNode.data.busiData?.recogniList?.forEach((item) => {
       if (!item.treeNo) {
@@ -532,7 +541,7 @@ function Detail(props) {
     const param = drawFormRef.current.getFieldValue()
     if (NODE_TYPE.RECOGNITION_SET == nodeData.type) {
       //识别子流节点的处理
-      let  treeNoList = [];
+      let treeNoList = []
       if (!onOKBeforeCheck()) {
         //保存前先检查下表单项是否都正确
         return
@@ -556,7 +565,6 @@ function Detail(props) {
       })
     }
     onCloseForOK()
-    
   }
   return (
     <div className={'fmDetails'}>

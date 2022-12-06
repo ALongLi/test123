@@ -337,7 +337,7 @@ function Detail(props) {
           const indiDetail =data.busiData.decisionIndicatorRules?.filter((item) => {
             return item.indicatorRuleNo==nodeItemId
          })[0] || {}
-          setChildFlowData({type:FLOW_TYPE.DECISION_METRICS,id:nodeItemId,details:indiDetail})
+          setChildFlowData({type:FLOW_TYPE.DECISION_METRICS,id:nodeItemId,details:indiDetail, ext: {ruleNo,ruleVersion,nodeCode:data.busiData.name}})
         } else {
           setChildFlowData({type:FLOW_TYPE.DECISION_METRICS,id:"",details:{}})
         }
@@ -712,9 +712,6 @@ function Detail(props) {
       assingList.push({ indicatorRuleNo, indicatorRuleDesc, assignedIndicators })
     })
     return assingList
-  }
-  const onSelect = (id, record) => {
-    console.log(id,record)
   }
   return (
     <div className={'fmDetails'}>

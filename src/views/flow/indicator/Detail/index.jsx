@@ -676,6 +676,7 @@ function Detail(props) {
                 label="所属决策指标节点"
                 showSearch
                 options={decisionName}
+                disabled={type == 'edit' ? true : false}
                 name="decisionName"
                 rules={[{ required: true, message: '不能为空' }]}
               />
