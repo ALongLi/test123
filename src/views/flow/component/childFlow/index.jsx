@@ -40,7 +40,7 @@ export default function ChildFlowView(props) {
                 {data.busiData?.recogniList.map((item, index) => {
                   return (
                     <div className="db custom-event" key={`treeNoDescList_${index}`}>
-                      {`${item.desc}`}
+                      {`${item.treeNo}`}
                     </div>
                   )
                 })}

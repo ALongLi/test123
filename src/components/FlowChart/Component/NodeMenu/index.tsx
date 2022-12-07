@@ -70,8 +70,8 @@ export default (node: Node, containerRef: HTMLElement, flowRef: FlowChart) => {
       <Menu onClick={handleMenuClick}>
         {getChildNodeType()}
         {getIsShowEdit() && <Menu.Item name={MENU_TYPE.EDIT}>编辑节点</Menu.Item>}
-        {getIsShowDelete() && <Menu.Item name={MENU_TYPE.DELETE}>删除节点</Menu.Item>}
         {getIsShowCopy() && <Menu.Item name={MENU_TYPE.COPY}>复制节点</Menu.Item>}
+        {getIsShowDelete() && <Menu.Item name={MENU_TYPE.DELETE}>删除节点</Menu.Item>}
       </Menu>
     )
     return menu

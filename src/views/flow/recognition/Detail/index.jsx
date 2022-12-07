@@ -147,7 +147,7 @@ function Detail(props) {
             <a
               className="ml10"
               onClick={() => {
-                if (type == 'copy') {
+                if (type == 'edit') {
                   const treeNo = form.getFieldValue('treeNo')
                   assignmentOpt(
                     'edit',
@@ -155,7 +155,7 @@ function Detail(props) {
                   )
                 } else {
                   assignmentOpt(
-                    'copy',
+                    'edit',
                     `flow/indicator/details?ruleNo=${details.treeNo}&nodeCode=${nodeCode}&indicatorRuleNo=${indicatorRuleNo}&type=edit`
                   )
                 }
@@ -552,6 +552,8 @@ function Detail(props) {
                       `/flow/indicator/details?ruleNo=${baseFields.treeNo}&ruleVersion=${result.body}&nodeCode=${nodedata.name}`
                     )
                   } else if (optType == 'edit') {
+                    goto(`/${linkUrl}&ruleVersion=${result.body}`)
+                  }else if (optType == 'copy') {
                     goto(`/${linkUrl}&ruleVersion=${result.body}`)
                   }
                 }

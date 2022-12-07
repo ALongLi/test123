@@ -47,7 +47,6 @@ function DetailsView(props) {
   const [deciTreeList, setDeciTreeList] = useState([]) //决策树列表
   const [recognTreelist, setRecognTreeList] = useState([]) //识别树列表
   const [isOpen, setIsOpen] = useState(false) //是否权限配置决策指标
-  const [nodeClickData, setNodeClickData] = useState({})
   const [childFlowData,setChildFlowData]=useState({type:'',id:'',details:{}})
   const [currentNode, setCurrentNode] = useState({
     nodeId: '',
@@ -130,9 +129,6 @@ function DetailsView(props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const regonclick = (type, id)=>{
-    setNodeClickData({id,type,visible:true})
-  }
   const onView = async () => {
     await drawFormRef.current.validateFields(['treeNo'])
     const param = drawFormRef.current.getFieldValue()
@@ -441,7 +437,7 @@ function DetailsView(props) {
                   </span> */}
 
                   <span className="w15b dib">识别子流：</span>
-                  <span className="dib mr10 w75b">
+                  <span className="dib mr10 w75b" style={{border:item.treeNo==childFlowData.id?"1px solid #2B8400":null}}>
                     <Select
                       labelInValue
                       className="w100b"
@@ -473,7 +469,6 @@ function DetailsView(props) {
         ruleNo={details.flowNo}
         editAuth={isCanOption(roles, ['nse_master_flow:edit'])}
       />
-      <RecognFlowForMaster nodeClickData={nodeClickData} />
       <div className={styles.fmDetails_footer}>
         <div className={styles.fmDetails_footer_left}></div>
         <Space size={'large'}>
