@@ -193,17 +193,14 @@ export default function Index() {
                       //密码强度正则，最少6位，包括至少1个大写字母，1个小写字母，1个数字，1个特殊字符 var pPattern = /^.*(?=.{6,})(?=.*\d)(?=.*[A-Z])(?=.*[a-z])(?=.*[!@#$%^&*? ]).*$/;
                       ({ getFieldValue }) => ({
                         validator(_, value) {
-                          const pPattern =
-                            /^.*(?=.{6,})(?=.*\d)(?=.*[A-Z])(?=.*[a-z])(?=.*[!@#$%^&*? ]).*$/
+                          const pPattern = /^.*(?=.{6,})(?=.*\d)(?=.*[A-Z])(?=.*[a-z]).*$/
                           if (getFieldValue('oldPassword') == value) {
                             return Promise.reject(new Error('新密码不能与旧密码一样!'))
                           } else if (pPattern.test(value)) {
                             return Promise.resolve()
                           } else {
                             return Promise.reject(
-                              new Error(
-                                '最少6位，至少1个大写字母，1个小写字母，1个数字，1个特殊字符!'
-                              )
+                              new Error('最少6位，至少1个大写字母，1个小写字母，1个数字!')
                             )
                           }
                         },
