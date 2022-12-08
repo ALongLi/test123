@@ -58,7 +58,19 @@ export default function ChildFlowView(props) {
         } else if (NODE_TYPE.RULE_SET == data.nodeData.type) {
           return data.busiData.desc || '深度规则集'
         } else if (NODE_TYPE.DECISION_METRICS == data.nodeData.type) {
-          return data.busiData.desc || '决策指标'
+          const indicatorRuleNoList = data.busiData.decisionIndicatorRules
+          if (data.busiData.desc) {
+            return (
+              <div className="pt10 pb10">
+                <div className="mt10 mb10">{data.busiData.desc}</div>
+                <div className="c006705 fwb">指标明细</div>
+                {indicatorRuleNoList?.map((item, index) => {
+                  return <div key={item.indicatorRuleNo}>{item.indicatorRuleNo}</div>
+                })}
+              </div>
+            )
+          }
+          return '决策指标'
         }
         if (NODE_TYPE.DECISION == data.nodeData.type) {
           return data.busiData.desc || '决策'

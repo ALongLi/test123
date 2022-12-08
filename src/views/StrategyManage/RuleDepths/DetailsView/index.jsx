@@ -56,7 +56,7 @@ const DetailsView = (props) => {
   const actionRef = useRef()
   return (
     <div className="con-bg">
-      <Card title="基础信息">
+      <Card title="基础信息(深度规则集)">
         <ProDescriptions
           actionRef={actionRef}
           title=""

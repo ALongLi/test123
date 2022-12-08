@@ -192,7 +192,7 @@ const Details = (props) => {
           comment: '',
           decisionCode: details?.decisionCode || [],
         }}>
-        <Card title="基础信息">
+        <Card title="基础信息(深度规则)">
           <Row gutter={16}>
             <Col span={24}>
               <FormItem

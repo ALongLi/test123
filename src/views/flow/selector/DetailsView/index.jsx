@@ -293,7 +293,7 @@ function DetailsView(props) {
                   name="flowNo"
                   style={{ width: '85%' }}
                   rules={[{ required: true, message: '请选择主决策流' }]}>
-                  <Select placeholder="请选择主决策流" showSearch options={masterFlow}></Select>
+                  <Select placeholder="请选择主决策流" showSearch options={masterFlow} disabled></Select>
                 </Form.Item>
                 <span className="ml10 mb24">
                   <a className="mr5" onClick={onView}>
