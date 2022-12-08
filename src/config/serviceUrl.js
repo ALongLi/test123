@@ -1,13 +1,23 @@
-import { getEnv } from '@/utils'
-
+import { getEnv, platform } from '@/utils'
 
 //获取新版决策引擎的接口地址-NSE
+
+const SC_DEV = 'http://sc.nseconfig.risk.fat78.qa.nt.ctripcorp.com'
 const getNseUrl = (env, url) => {
+  console.log(platform)
   let domain = {
     dev: `http://rsk.vl.fws.qa.nt.ctripcorp.com:8080`,
     fat: `http://rsk.vl.fws.qa.nt.ctripcorp.com:8080`,
     uat: 'http://rsk.vl.fws.qa.nt.ctripcorp.com:8080',
     pro: 'http://rsk.vl.ctripcorp.com:8080',
+  }
+
+  if (platform == 'sc') {
+    domain = {
+      ...domain,
+      dev: SC_DEV,
+      fat: SC_DEV,
+    }
   }
   // if (hostname.indexOf('rsk.front')>-1) {
   //   return  `${jdCloudDomain[env]}/${url}`
@@ -27,7 +37,7 @@ export const getConfigInfosec = (env) => {
 // 判断是否是emp接口
 export const isOldEngine = (url) => {
   // const oldUrlList = [/common\/getEventPoints/, /configs\/bypass/, /^(ep|biz)/]
-  const oldUrlList = [/common\/getEventPoints/, /configs\/bypass/,/bw\//]
+  const oldUrlList = [/common\/getEventPoints/, /configs\/bypass/, /bw\//]
   let isCheck = oldUrlList.some((item) => {
     return item.test(url)
   })

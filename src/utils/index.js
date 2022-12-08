@@ -13,7 +13,9 @@ export {
   // ridUrlParam,
   filterMenuRoutes,
   checkQualifiedCp,
-  deepClone
+  deepClone,
 } from './common'
 export { getEnv } from './env'
+export const platform = import.meta.env.VITE_APP_PLATFORM
+
 // export { getStroage, setStroage } from './localstroage'

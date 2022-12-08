@@ -6,7 +6,6 @@ node_modules
 .husky
 .idea
 .vscode
-*.sh
 *.ico
 *.txt
 *.svg
