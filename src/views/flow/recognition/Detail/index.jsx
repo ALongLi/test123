@@ -29,6 +29,7 @@ import ChildFlowView from '@/views/flow/component/childFlow'
 import {compareNodeData} from '@/utils/flow'
 import './index.ctc.css'
 import './index.scss'
+import { cloneDeep } from '@/components/ScriptTest';
 
 const initColumns = [
   {
@@ -490,7 +491,7 @@ function Detail(props) {
   //   }
   // }
   const delAssignment = async (indicatorRuleNo) => {
-    const newCurrent = Object.assign({}, currentNode)
+    const newCurrent =cloneDeep(currentNode)
     let rowIndex = undefined
     newCurrent.data.busiData?.rules.forEach((item, index) => {
       if (item.indicatorRuleNo ==indicatorRuleNo) {
@@ -707,10 +708,11 @@ function Detail(props) {
     } else if (NODE_TYPE.DECISION_METRICS == nodeData.type) {
       //决策指标节点处理
       let indicatorRuleNoList = []
-      currentNode.data.busiData?.decisionIndicatorRules.forEach((item) => {
+      currentNode.data.busiData?.rules.forEach((item) => {
         const {indicatorRuleDesc,indicatorRuleNo}=item
         indicatorRuleNoList.push({indicatorRuleDesc,indicatorRuleNo})
       })
+      debugger
       flowChart.updateNodeData(nodeId, {
         name: param.name ? param.name : `${NODE_NAME_TYPE.DECISION_METRICS}_${Date.now()}`,
         desc: param.desc,
