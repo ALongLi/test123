@@ -23,7 +23,11 @@ export default (node: Node, containerRef: HTMLElement, flowRef: FlowChart) => {
   const getIsShowCopy = () => {
     const { nodeData } = node?.getData<INodeData>() || {}
     const { type } = nodeData || {}
-    return type !== NODE_TYPE.START
+   //开始节点、决策指标节点不可复制
+    if ([NODE_TYPE.START, NODE_TYPE.DECISION_METRICS].includes(type)) {
+      return false
+    }
+    return true
   }
   const getIsShowDelete = () => {
     const canDeteleNode = flowRef.verifyManager.verifyCanDeteleNode(node?.id)

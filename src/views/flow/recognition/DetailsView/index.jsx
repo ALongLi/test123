@@ -95,8 +95,8 @@ function DetailsView(props) {
         return <a onClick={() => {
           const indiDetail =currentNode.data.busiData.decisionIndicatorRules?.filter((item) => {
             return item.indicatorRuleNo==id
-         })[0] || {}
-          setChildFlowData({type:FLOW_TYPE.DECISION_METRICS,id,details:indiDetail})
+          })[0] || {}
+          setChildFlowData({type:FLOW_TYPE.DECISION_METRICS,id,details:indiDetail, ext: {ruleNo,ruleVersion,nodeCode:currentNode.data.busiData.name}})
         }}>{id}</a>
       }
     },

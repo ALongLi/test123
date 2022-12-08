@@ -64,6 +64,10 @@ export default class EventManager {
     })
     this.graphRef.bindKey(['meta+c', 'ctrl+c'], () => {
       const cells = this.graphRef.getSelectedCells()
+      if (cells[0].getData().nodeData.type == NODE_TYPE.DECISION_METRICS) {
+        //决策指标不复制，不然会乱
+        return 
+      }
       if (cells.length) {
         this.graphRef.copy(cells)
       }

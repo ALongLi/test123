@@ -111,8 +111,8 @@ function Detail(props) {
         return <a onClick={() => {
           const indiDetail =currentNode.data.busiData.rules?.filter((item) => {
             return item.indicatorRuleNo==id
-         })[0] || {}
-          setChildFlowData({type:FLOW_TYPE.DECISION_METRICS,id,details:indiDetail})
+          })[0] || {}
+          setChildFlowData({type:FLOW_TYPE.DECISION_METRICS,id,details:indiDetail, ext: {ruleNo,ruleVersion,nodeCode:currentNode.data.busiData.name}})
         }}>{id}</a>
       }
     },
@@ -304,7 +304,8 @@ function Detail(props) {
     }
   }
   const nodeDbClick =async (nodeId, data,nodeItemId) => {
-    let indicatorNodes = [],indiDetail={},rulesSetDetail={}
+    let indicatorNodes = [], indiDetail = {}, rulesSetDetail = {}
+    let ruleNoList=[],rules=[]
     //去掉高亮
     flow.unHighlight && flow.unHighlight()
     switch (data.nodeData.type) {
@@ -333,11 +334,16 @@ function Detail(props) {
         break
       case NODE_TYPE.DECISION_METRICS:
         //重新取接口中的指标信息，塞到节点中
-        indicatorNodes =
-          details.decisionIndicatorNodes?.filter((item) => {
+        indicatorNodes =details.decisionIndicatorNodes?.filter((item) => {
             return item.name == data.busiData?.name
-          }) || []
-        data.busiData.rules = indicatorNodes[0]?.decisionIndicatorRules || []
+        }) || []
+        data.busiData.decisionIndicatorRules.forEach((item) => {
+          ruleNoList.push(item.indicatorRuleNo)
+        })
+        rules=indicatorNodes[0]?.decisionIndicatorRules.filter((item) => {
+          return ruleNoList.includes(item.indicatorRuleNo)
+        })
+        data.busiData.rules =rules || []
         
         setCurrentNode({ nodeId, data })
 
@@ -400,6 +406,7 @@ function Detail(props) {
       decisionIndicatorNodes: [],
       flowEdges: [],
     }
+    let ruleNoList=[],filterData=[],decisionIndicatorRules=[]
     flowData.nodes.forEach((item) => {
       const {
         data: { busiData, nodeData },
@@ -421,7 +428,22 @@ function Detail(props) {
           flowParam['ruleSetNodes'].push({ ...busiData })
           break
         case NODE_TYPE.DECISION_METRICS:
-          flowParam['decisionIndicatorNodes'].push({ ...busiData })
+          //此处逻辑稍复杂，图中节点存不下太多数据，数组decisionIndicatorRules只存了indicatorRuleNo,desc,根据indicatorRuleNo重新到details中取出数据，塞回请求报文中
+          busiData.decisionIndicatorRules?.forEach((item) => {
+            ruleNoList.push(item.indicatorRuleNo)
+          })
+          //第一步找到这个节点
+          filterData = details.decisionIndicatorNodes.filter((nodeItem) => {
+            return nodeItem.name==busiData.name
+          })
+          //第二步，筛选出节点中decisionIndicatorRules数据
+          if (filterData && filterData[0]) {
+            decisionIndicatorRules=filterData[0].decisionIndicatorRules.filter((item) => {
+                return ruleNoList.includes(item.indicatorRuleNo)
+              })
+          }
+          //第三步，组合报文
+          flowParam['decisionIndicatorNodes'].push({name:busiData.name,desc:busiData.desc,decisionIndicatorRules })
           break
       }
     })
@@ -463,7 +485,7 @@ function Detail(props) {
       //Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
       let result = await identiSave(param)
       warning({
-        title: `保存识别树`,
+        title: `保存识别子流`,
         content: <>{result.code == '0' ? '操作成功' : result.message}</>,
         afterClose: () => {
           if (result.code == '0') {
@@ -511,17 +533,17 @@ function Detail(props) {
     const baseFields = formRef.current.getFieldsValue()
     let errTitle = []
     if (!baseFields.treeNo) {
-      errTitle.push('识别树名称不可为空')
+      errTitle.push('识别子流名称不可为空')
     }
     if (!baseFields.treeDesc) {
-      errTitle.push('识别树描述不可为空')
+      errTitle.push('识别子流描述不可为空')
     }
     if (!baseFields.masterDecisionFlowNo) {
       errTitle.push('所属决策不可为空')
     }
     if (errTitle.length > 0) {
       warning({
-        title: '缺少识别树基础信息',
+        title: '缺少识别子流基础信息',
         content: <span className="wsbs">{errTitle.join('/n/r')}</span>,
         afterClose: () => {
           onClose()
@@ -542,8 +564,8 @@ function Detail(props) {
     const isCheck = compareFlow(param, details)
     if (['add', 'copy'].includes(type) || isCheck == false) {
       confirm({
-        title: `保存识别树`,
-        content: `${optType == 'add' ? '新建' : '编辑'}决策指标时，需先暂存识别树`,
+        title: `保存识别子流`,
+        content: `${optType == 'add' ? '新建' : '编辑'}决策指标时，需先暂存识别子流`,
         okText: '暂存',
         onOk: async () => {
           if (!param) return
@@ -551,7 +573,7 @@ function Detail(props) {
             // Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
             let result = await identiSave(param)
             warning({
-              title: `保存识别树`,
+              title: `保存识别子流`,
               content: <>{result.code == '0' ? '操作成功' : result.message}</>,
               afterClose: () => {
                 //暂存后会生成新的草稿(之前无草稿状态)，此时ruleVersion要用草稿的
