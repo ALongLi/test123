@@ -447,6 +447,20 @@ function Detail(props) {
     const param = drawFormRef.current.getFieldValue()
     window.open(`/flow/deciTree/details?ruleNo=${param.treeNo}&type=edit`)
   }
+  const deciFlowChange = async (value) => {
+    const res = await deciTreeDetail({
+      treeNo: value,
+      ruleVersion: '',
+    })
+
+    if (res.code == '0') {
+      setChildFlowData({
+        type: FLOW_TYPE.DECISION_TREE,
+        id: value,
+        details: res.body,
+      })
+    }
+  }
   const onCloseForOK = () => {
     setVisible(false)
     setRecogniVisible(false)
@@ -748,7 +762,11 @@ function Detail(props) {
                   name="treeNo"
                   style={{ width: '80%' }}
                   rules={[{ required: true, message: '请选择决策子流' }]}>
-                  <Select placeholder="请选择决策子流" showSearch options={deciTreeList}></Select>
+                  <Select
+                    placeholder="请选择决策子流"
+                    showSearch
+                    options={deciTreeList}
+                    onChange={deciFlowChange}></Select>
                 </Form.Item>
                 <span className="ml10 mb24">
                   <a className="mr5" onClick={onView}>
