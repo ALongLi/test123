@@ -2,7 +2,7 @@ import { PluginOption } from 'vite'
 import fs from 'fs'
 import path from 'path'
 import JSZip from 'jszip'
-import moment from 'moment';
+import moment from 'moment'
 export interface Options {
   fileName?: string
 }
@@ -69,7 +69,12 @@ export default function zipPack(options?: Options): PluginOption {
     name: 'vite-plugin-zip',
     apply: 'build',
     closeBundle() {
-      makeZip()
+      try {
+        console.log('zipPack start')
+        makeZip()
+      } catch (error) {
+        console.log('error', error)
+      }
     },
   }
 }
