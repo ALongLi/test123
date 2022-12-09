@@ -1,28 +1,32 @@
 import { getEnumAndEP, getInfo } from '@/store/stateSlice/commonSlice'
-import React, { useEffect, useState } from 'react'
-import { useDispatch } from 'react-redux'
-import { matchRoutes, Outlet, useLocation, useMatch, useNavigate, Link } from 'react-router-dom'
-import { useSelector } from 'react-redux'
 import {
   CaretDownFilled,
   ExclamationCircleOutlined,
+  ExportOutlined,
+  EyeInvisibleOutlined,
   RightCircleTwoTone,
   SettingFilled,
-  ExportOutlined,
 } from '@ant-design/icons'
-import { Dropdown, Layout, Menu, Modal } from 'antd'
+import { ModalForm, ProFormText } from '@ant-design/pro-form'
+import { Dropdown, Layout, Menu, message, Modal, Form } from 'antd'
+import React, { useEffect, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
+import { Link, matchRoutes, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom'
 
 import { isCanOption } from '@/components/AuthWrapper'
 import ScrollBar from '@/components/ScrollBar'
 import { routeList } from '@/routers'
-import { filterMenuRoutes, getEnv, getAuthDomainKey } from '@/utils'
+import { filterMenuRoutes, getAuthDomainKey, getEnv, platform } from '@/utils'
 import { logOut } from '@/utils/member'
 import { setCookie } from '@ctrip/nfes-util'
 import './index.ctc.css'
 import './index.less'
+import { modifyPassword } from '@/services/user'
 const { Header, Sider, Content } = Layout
 
 export default function Index() {
+  const [form] = Form.useForm()
+
   const [collapsed, setCollapsed] = useState(false)
   const userInfo = useSelector(({ common }) => common?.userInfo)
   const { roles } = userInfo
@@ -139,6 +143,92 @@ export default function Index() {
           key: '1',
           icon: <SettingFilled />,
           label: <Link to="/user/profile">个人资料</Link>,
+        },
+        {
+          key: '2',
+          icon: <EyeInvisibleOutlined />,
+          label: (
+            <ModalForm
+              title="修改密码"
+              trigger={<a>修改密码</a>}
+              form={form}
+              autoFocusFirstInput
+              modalProps={{
+                destroyOnClose: true,
+                onCancel: () => console.log('run'),
+              }}
+              submitTimeout={2000}
+              onFinish={async (values) => {
+                const { code } = await modifyPassword(values)
+                console.log(values.name)
+                if (code != -1) {
+                  form.resetFields()
+                  message.success('修改成功，请重新登录')
+                  return true
+                }
+              }}>
+              <ProFormText.Password
+                name="oldPassword"
+                label="旧密码"
+                placeholder={'请输入旧密码'}
+                rules={[
+                  {
+                    required: true,
+                    message: '请输入旧密码',
+                  },
+                ]}
+              />
+
+              <ProFormText.Password
+                name="newPassword"
+                label="新密码"
+                dependencies={['oldPassword']}
+                placeholder={'请输入新密码'}
+                rules={[
+                  {
+                    required: true,
+                    message: '请输入新密码！',
+                  },
+                  //密码强度正则，最少6位，包括至少1个大写字母，1个小写字母，1个数字，1个特殊字符 var pPattern = /^.*(?=.{6,})(?=.*\d)(?=.*[A-Z])(?=.*[a-z])(?=.*[!@#$%^&*? ]).*$/;
+                  ({ getFieldValue }) => ({
+                    validator(_, value) {
+                      const pPattern = /^.*(?=.{6,})(?=.*\d)(?=.*[A-Z])(?=.*[a-z]).*$/
+                      if (getFieldValue('oldPassword') == value) {
+                        return Promise.reject(new Error('新密码不能与旧密码一样!'))
+                      } else if (pPattern.test(value)) {
+                        return Promise.resolve()
+                      } else {
+                        return Promise.reject(
+                          new Error('最少6位，至少1个大写字母，1个小写字母，1个数字!')
+                        )
+                      }
+                    },
+                  }),
+                ]}
+              />
+
+              <ProFormText.Password
+                name="confirmPassword"
+                label="确认密码"
+                dependencies={['newPassword']}
+                placeholder={'请再次输入新密码！'}
+                rules={[
+                  {
+                    required: true,
+                    message: '请再次输入新密码！',
+                  },
+                  ({ getFieldValue }) => ({
+                    validator(_, value) {
+                      if (!value || getFieldValue('newPassword') === value) {
+                        return Promise.resolve()
+                      }
+                      return Promise.reject(new Error('两次输入密码不匹配!'))
+                    },
+                  }),
+                ]}
+              />
+            </ModalForm>
+          ),
         },
         {
           key: '4',

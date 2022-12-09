@@ -50,54 +50,6 @@ const routeList = [
         element: lazyLoad(() => import('@/pages/index')),
         hidden: true,
       },
-      {
-        path: '',
-        key: 'permission-manage',
-        role: 'administrator',
-        icon: <UsergroupAddOutlined />,
-        label: '权限管理',
-        children: [
-          {
-            path: 'user',
-            label: '用户管理',
-            role: 'administrator',
-            element: lazyLoad(() => import('@/pages/user')),
-          },
-          {
-            path: 'user/profile',
-            label: '个人中心',
-            hidden: true,
-            element: lazyLoad(() => import('@/pages/user/profile')),
-          },
-          {
-            path: 'user/edit',
-            label: '用户编辑',
-            hidden: true,
-            role: 'administrator',
-            element: lazyLoad(() => import('@/pages/user/detail')),
-          },
-
-          {
-            path: 'permission',
-            label: '权限组管理',
-            role: 'administrator',
-            element: lazyLoad(() => import('@/pages/perm')),
-          },
-          {
-            path: 'permission/edit',
-            label: '权限组编辑',
-            hidden: true,
-            role: 'administrator',
-            element: lazyLoad(() => import('@/pages/perm/detail')),
-          },
-          // {
-          //   path: 'email',
-          //   label: '邮件组管理',
-          //   role: 'administrator',
-          //   element: lazyLoad(<Email />),
-          // },
-        ],
-      },
 
       {
         path: 'event-query',
@@ -708,13 +660,63 @@ const routeList = [
         ],
       },
       {
+        path: '',
+        key: 'permission-manage',
+        role: 'administrator',
+        icon: <UsergroupAddOutlined />,
+        label: '权限管理',
+        children: [
+          {
+            path: 'user',
+            label: '用户管理',
+            role: 'administrator',
+            element: lazyLoad(() => import('@/pages/user')),
+          },
+          {
+            path: 'user/profile',
+            label: '个人中心',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/user/profile')),
+          },
+          {
+            path: 'user/edit',
+            label: '用户编辑',
+            hidden: true,
+            role: 'administrator',
+            element: lazyLoad(() => import('@/pages/user/detail')),
+          },
+
+          {
+            path: 'permission',
+            label: '权限组管理',
+            role: 'administrator',
+            element: lazyLoad(() => import('@/pages/perm')),
+          },
+          {
+            path: 'permission/edit',
+            label: '权限组编辑',
+            hidden: true,
+            role: 'administrator',
+            element: lazyLoad(() => import('@/pages/perm/detail')),
+          },
+          // {
+          //   path: 'email',
+          //   label: '邮件组管理',
+          //   role: 'administrator',
+          //   element: lazyLoad(<Email />),
+          // },
+        ],
+      },
+      {
         path: '403',
         name: '无权限',
+        hidden: true,
         element: lazyLoad(() => import('@/pages/forbidden')),
       },
       {
         path: '*',
         name: 'No Match',
+        hidden: true,
         key: '*',
         element: lazyLoad(() => import('@/pages/noMatch')),
       },
