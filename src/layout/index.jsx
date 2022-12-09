@@ -16,7 +16,7 @@ import { Link, matchRoutes, Outlet, useLocation, useMatch, useNavigate } from 'r
 import { isCanOption } from '@/components/AuthWrapper'
 import ScrollBar from '@/components/ScrollBar'
 import { routeList } from '@/routers'
-import { filterMenuRoutes, getAuthDomainKey, getEnv, platform,platformEnum } from '@/utils'
+import { filterMenuRoutes, getAuthDomainKey, getEnv, platform, platformEnum } from '@/utils'
 import { logOut } from '@/utils/member'
 import { setCookie } from '@ctrip/nfes-util'
 import './index.ctc.css'
@@ -44,7 +44,6 @@ export default function Index() {
       navigate('/403', { replace: true })
     }
   }
-  // console.log('matchRoutes', routes)
   const pathArr = []
   if (routes !== null) {
     routes.forEach((item) => {
@@ -56,8 +55,6 @@ export default function Index() {
     })
   }
   const defaultOpenKeys = pathArr
-  // console.log(uselocation)
-  // console.log('match', match)
 
   const filetRouteList = filterMenuRoutes(roles, routeList)
   // 侧边栏菜单，约定只取数组第一项
@@ -94,11 +91,7 @@ export default function Index() {
           '/',
           ''
         )
-        //test
-        // await dispatch(setAuthDomain(domainObj))
-        // await dispatch(getFeatureTreeData())
-        // await dispatch(getRuleCategory())
-        // await dispatch(getDecisionCode())
+
         const matchArr = location.href.match(
           /flow|feature-manage|detailsView|details|strategy-manage|type=add/g
         )
@@ -243,7 +236,7 @@ export default function Index() {
           className="header h-14"
           style={{
             height: '54px',
-            background: platform ==platformEnum.SC ? '#2D5812' : '#0049B0',
+            background: platform == platformEnum.SC ? '#2D5812' : '#0049B0',
             position: 'fixed',
           }}>
           <div className="pl20 pr20 df h100b aic ml-4">
@@ -274,18 +267,9 @@ export default function Index() {
               <Dropdown overlay={dropMenu} placement="bottomRight">
                 <div className="fs14 cFFFFFF mr10 flex items-center">
                   {userInfo.userName}
-                  <img
-                    className="w39 h39 br50b mr10 ml10 ml-3"
-                    //src={userInfo.userImg}
-                    src={'/img/default-user.jpg'}
-                  />
+                  <img className="w39 h39 br50b mr10 ml10 ml-3" src={'/img/default-user.jpg'} />
                 </div>
               </Dropdown>
-
-              {/* <div className="cFFFFFF df aic" onClick={() => logOut()}>
-                <a className="cFFFFFF a_right mr5">退出</a>
-                <CaretDownFilled className="fs11" />
-              </div> */}
             </div>
           </div>
         </Header>
@@ -302,7 +286,6 @@ export default function Index() {
                 suppressScrollX: true,
               }}>
               <Menu
-                // theme="dark"
                 mode="inline"
                 defaultSelectedKeys={defaultSelectedKeys}
                 selectedKeys={defaultSelectedKeys}
