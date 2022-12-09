@@ -6,7 +6,7 @@ import { approveColumns } from '@/model/approve/table'
 import { filterRuleGroup, getCommonData } from '@/model/common'
 import { reportColumns } from '@/model/report/table'
 import { setPublish } from '@/store/stateSlice/publish'
-import { getEnv } from '@/utils'
+import { getEnv, platform,platformEnum } from '@/utils'
 import { isCanOption } from '@/utils/member'
 import { getPublishUrl, getReleaseOrderEvent } from '@/utils/publish'
 import { SearchOutlined } from '@ant-design/icons'
@@ -112,7 +112,7 @@ class Index extends MyBasePage {
         }
       })
     }
-    param.status = ['PENDING']
+    param.status =platform==platformEnum.SC?['PENDING','SECOND_PENDING']:['PENDING']
     let releaseTar = {}
     if (publishRedux.publishType == '1') {
       const list = await this.fetchData({
@@ -211,9 +211,11 @@ class Index extends MyBasePage {
     this.setState({
       loading: false,
     })
-    if (status == 'PASSED') {
-      title = '审核通过，进入发布流程'
-    } else if (status == 'REJECTED') {
+    if (this.currentTar.status=='PENDING' && status == 'PASSED') {
+      title = '审核通过'
+    } else if (this.currentTar.status=='SECOND_PENDING' && status == 'PASSED') {
+      title = '复审通过'
+     }else if (status == 'REJECTED') {
       title = '审核拒绝，发布流程终止'
     }
     WarningView({
@@ -505,15 +507,33 @@ class Index extends MyBasePage {
     if (modalViewType != 'edit') {
       return
     }
-    const isButtonShow = currentTar.status == 'PENDING' && isAnyRule
+    let isButtonShow=false,okText='',cancelText=''
+    if (platform == platformEnum.SC) {
+      isButtonShow = ['PENDING', 'SECOND_PENDING'].includes(currentTar.status) && isAnyRule
+      if (currentTar.status == 'PENDING') {
+        okText = '审核通过'
+        cancelText='审核拒绝'
+      }
+      if (currentTar.status == 'SECOND_PENDING') {
+        okText = '复审通过'
+        cancelText='复审拒绝'
+      }
+    } else {
+      isButtonShow = ['PENDING'].includes(currentTar.status) && isAnyRule
+      okText = '审核通过'
+      cancelText='审核拒绝'
+    } 
+
+  
+
     const childElem = (
       <ModalView
         title={'发布单详情'}
         width={'60%'}
         isButtonShow={isButtonShow}
         ref={this.MyModalRef}
-        okText={'审核通过'}
-        cancelText={'审核拒绝'}
+        okText={okText}
+        cancelText={cancelText}
         onOk={() => this.onAudit('PASSED')}
         onClose={() => this.onAudit('REJECTED')}>
         <ProTableView
