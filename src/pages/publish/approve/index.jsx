@@ -187,7 +187,6 @@ class Index extends MyBasePage {
     //   url: 'configs/rule/release-tar/apply',
     //   param: { releaseTarNos, status },
     // })
-
     let result = {}
     if (publishRedux.publishType == '1') {
       result = await this.fetchData({
@@ -211,9 +210,9 @@ class Index extends MyBasePage {
     this.setState({
       loading: false,
     })
-    if (this.currentTar.status=='PENDING' && status == 'PASSED') {
+    if (this.state.currentTar.status=='PENDING' && status == 'PASSED') {
       title = '审核通过'
-    } else if (this.currentTar.status=='SECOND_PENDING' && status == 'PASSED') {
+    } else if (this.state.currentTar.status=='SECOND_PENDING' && status == 'PASSED') {
       title = '复审通过'
      }else if (status == 'REJECTED') {
       title = '审核拒绝，发布流程终止'
