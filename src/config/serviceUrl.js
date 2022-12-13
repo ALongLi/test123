@@ -1,4 +1,4 @@
-import { getEnv, platform } from '@/utils'
+import { getEnv, platform,platformEnum } from '@/utils'
 
 //获取新版决策引擎的接口地址-NSE
 
@@ -9,10 +9,10 @@ const getNseUrl = (env, url) => {
     dev: `http://rsk.vl.fws.qa.nt.ctripcorp.com:8080`,
     fat: `http://rsk.vl.fws.qa.nt.ctripcorp.com:8080`,
     uat: 'http://rsk.vl.fws.qa.nt.ctripcorp.com:8080',
-    pro: 'http://rsk.vl.ctripcorp.com:8080',
+    pro: 'http://nse.risk.cfjd.com:8080',
   }
 
-  if (platform == 'sc') {
+  if (platform ==platformEnum.SC) {
     domain = {
       ...domain,
       dev: SC_DEV,

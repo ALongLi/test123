@@ -93,6 +93,7 @@ function Detail(props) {
    */
   const submit = async (values) => {
     const type = querystring('type', location.href)
+    values.inputs=values.inputs || []
     let res
     if (type == 'edit') {
       res = await edit({
@@ -265,7 +266,7 @@ function Detail(props) {
                 wrapperCol={{
                   span: 22,
                 }}>
-                <Params name="inputs" defaultLayout={false} localOpt={true} />
+                <Params name="inputs" defaultLayout={false} localOpt={true} checkEmpty={false}  />
               </FormItem>
             </Col>
 
