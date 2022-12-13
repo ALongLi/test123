@@ -58,7 +58,7 @@ export default function Index() {
 
   const filetRouteList = filterMenuRoutes(roles, routeList)
   // 侧边栏菜单，约定只取数组第一项
-  const sideMenuList = filetRouteList[0].children
+  const sideMenuList = filetRouteList[0]?.children
   const toggle = () => {
     setCollapsed(!collapsed)
   }
