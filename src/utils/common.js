@@ -1,6 +1,6 @@
 import { message } from 'antd'
 import cloneDeep from 'lodash/cloneDeep'
-import moment from 'moment'
+// import moment from 'moment'
 import { getEnv } from './env'
 
 //获取fat环境 fat78,fat254等
@@ -14,14 +14,6 @@ export function getFatEnv() {
   }
   return fatEnv
 }
-
-// //替换指定传入参数的值,paramName为参数,replaceWith为新值
-// export function replaceParamVal(paramName, replaceWith) {
-//   var oUrl = window.location.href.toString()
-//   var re = eval('/(' + paramName + '=)([^&]*)/gi')
-//   var nUrl = oUrl.replace(re, paramName + '=' + replaceWith)
-//   return nUrl
-// }
 
 //数组去重
 export function uniqueArr(arr) {
@@ -103,16 +95,6 @@ export function getThousandNum(num) {
   return str.slice(1)
 }
 
-// export function isNum(str) {
-//   if (!str) {
-//     return false
-//   }
-
-//   let regPos = /^\d+(\.\d+)?$/ //非负浮点数
-//   let regNeg = /^(-(([0-9]+\.[0-9]*[1-9][0-9]*)|([0-9]*[1-9][0-9]*\.[0-9]+)|([0-9]*[1-9][0-9]*)))$/ //负浮点数
-//   return regPos.test(str) || regNeg.test(str)
-// }
-
 // 校验括号是否匹配
 export function bracketsIsMatch(str) {
   if (!str) {
@@ -174,13 +156,6 @@ export function bracketsIsMatch(str) {
 //   }
 //   return url
 // }
-
-// // 日期选择禁止今天以及未来
-// export function disabledDate(current) {
-//   const yesterday = moment().subtract(1, 'days')
-//   return current > yesterday
-//   // return current && current > moment().endOf('day')
-// }
 /**
  * enumMap 后端返回枚举值
  */
@@ -208,60 +183,6 @@ export const getEnumList = (enumMap = []) => {
   })
   return newEnumList
 }
-
-// export const containsValue = (obj = {}, value = '', keys) => {
-//   if (!keys) {
-//     keys = Object.values(obj)
-//   }
-//   for (let i = 0; i < keys.length; i++) {
-//     let key = keys[i]
-//     if (obj[key].toLowerCase().indexOf(value.toLowerCase()) > -1) {
-//       return true
-//     }
-//   }
-// }
-// export function msgTip(status = 0, msg) {
-//   if (status != 0) {
-//     message.error(msg)
-//   } else {
-//     message.success(msg)
-//   }
-// }
-
-// export function validatorFn(rule, val, callback) {
-//   let reg = /^[a-z_]+$/
-//   if (reg.test(val)) {
-//     callback()
-//   }
-//   callback('只能输入小写字母和下划线')
-// }
-
-// export function object2Array(planeObject) {
-//   let arrayList = []
-//   for (const key in planeObject) {
-//     if (Object.hasOwnProperty.call(planeObject, key)) {
-//       const element = planeObject[key]
-//       arrayList.push({
-//         value: key,
-//         label: key + '--' + element,
-//       })
-//     }
-//   }
-
-//   return arrayList
-// }
-
-// export function rewriteUrl(url, key) {
-//   let urlObject = new URL(url)
-//   let keys = []
-//   if (typeof key == 'string') {
-//     keys = [key]
-//   } else {
-//     keys = key
-//   }
-//   keys.forEach((item) => urlObject.searchParams.delete(item))
-//   return urlObject.href
-// }
 
 // 校验字符串是否由小写字母、数字、下划线组成
 export function isQualified(str) {
@@ -307,61 +228,6 @@ export const checkQualifiedCp = async (
     return Promise.reject(new Error(msg))
   }
 }
-// export const getTitle = (action) => {
-//   let title = '新增'
-//   if (action === 'view') {
-//     title = '查看'
-//   } else if (action === 'update') {
-//     title = '修改'
-//   }
-//   return title
-// }
-
-// export const getTargetUrl = () => {
-//   return getConfigInfosec(getEnv())
-// }
-
-// export const platformEnum = {
-//   CTRIP: { text: '携程' },
-//   QUNAR: { text: '去哪儿' },
-// }
-
-// export const dataTypeEnum = {
-//   STRING: { text: '字符串' },
-//   DOUBLE: { text: '浮点数' },
-//   LONG: { text: '整数' },
-//   BOOLEAN: { text: '布尔' },
-//   FIX: { text: '固定值' },
-// }
-// /**
-//  * 字典值映射获取
-//  * @param {array} list 源数据
-//  * @param {any} val 值
-//  * @param {code} key 值对应的对象键名 比如 'value'
-//  * @param {code} newKey 转换对象键名 'title'
-//  */
-// export const codeToVal = (list = [], val, key, newKey) => {
-//   let newVal = ''
-//   const loopFun = (list, val, key, newKey) => {
-//     for (let item of list) {
-//       if (item[key] === val) {
-//         newVal = item[newKey]
-//         return []
-//       }
-//       if (item?.children?.length > 0) {
-//         let value = loopFun(item?.children, val, key, newKey)
-//         if (value) {
-//           // return value.concat(item[newKey])
-//           value?.unshift(item[newKey])
-//           return value
-//         }
-//       }
-//     }
-//   }
-//   let newValFather = loopFun(list, val, key, newKey)
-//   return [newVal, newValFather]
-// }
-
 export const ruleTypeEnum = {
   attribute: { text: '属性', link: '/cp-manager/attribute' },
   scene: { text: '场景', link: '/cp-manager/cp-info' },
