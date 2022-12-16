@@ -82,12 +82,24 @@ function DetailsView(props) {
     flow.unHighlight()
     switch (data.nodeData.type) {
       case NODE_TYPE.DECISION_FLOW:
+        if (data.busiData.flowNo) {
           res = await masterFlowDetail({
-            flowNo:data.busiData.flowNo,
-            ruleVersion:''
+            flowNo: data.busiData.flowNo,
+            ruleVersion: '',
           })
-        if (res.code == '0') {
-          setChildFlowData({type:FLOW_TYPE.DECISION_FLOW,id:data.busiData.flowNo,details:res.body})
+          if (res.code == '0') {
+            setChildFlowData({
+              type: FLOW_TYPE.DECISION_FLOW,
+              id: data.busiData.flowNo,
+              details: res.body,
+            })
+          }
+        } else {
+          setChildFlowData({
+            type: FLOW_TYPE.DECISION_FLOW,
+            id: '',
+            details: {},
+          })
         }
         setFlowVisible(true);
         break
