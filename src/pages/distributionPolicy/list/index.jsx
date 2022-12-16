@@ -57,7 +57,7 @@ const TableList = () => {
     },
     {
       title: '最后修改人',
-      dataIndex: 'createUserId',
+      dataIndex: 'updateUserId',
       hideInSearch: true,
     },
     {
