@@ -298,18 +298,27 @@ function Detail(props) {
       case NODE_TYPE.DECISION_TREE:
         //决策树
         setCurrentNode({ nodeId, data })
-        res = await deciTreeDetail({
-          treeNo: data.busiData.treeNo,
-          ruleVersion: '',
-        })
-
-        if (res.code == '0') {
+        if (data.busiData.treeNo) {
+          res = await deciTreeDetail({
+            treeNo: data.busiData.treeNo,
+            ruleVersion: '',
+          })
+  
+          if (res.code == '0') {
+            setChildFlowData({
+              type: FLOW_TYPE.DECISION_TREE,
+              id: data.busiData.treeNo,
+              details: res.body,
+            })
+          }
+        } else {
           setChildFlowData({
             type: FLOW_TYPE.DECISION_TREE,
-            id: data.busiData.treeNo,
-            details: res.body,
+            id: '',
+            details:{},
           })
         }
+
         setVisible(true)
         break
     }

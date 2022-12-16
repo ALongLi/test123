@@ -115,8 +115,8 @@ export function compareNodeData(newNodeData: any, originalNodeData: any) {
     case NODE_TYPE.RECOGNITION_SET:
       //识别集节点比较
       if (newNodeData.desc == originData.desc &&
-        newNodeData.recogniList.length == originalNodeData.data.busiData.identificationTreeNos.length &&
-        JSON.stringify(newNodeData.recogniList) == JSON.stringify(originalNodeData.data.busiData.identificationTreeNos || [])
+        newNodeData.recogniList.length == (originalNodeData.data.busiData.identificationTreeNos || [''])?.length &&
+        JSON.stringify(newNodeData.recogniList) == JSON.stringify(originalNodeData.data.busiData.identificationTreeNos || [''])
       ) {
         isChange = false
       }
