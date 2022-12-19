@@ -75,19 +75,36 @@ export default function Index() {
           </LinkButton>
         )
       }
-
       item.children?.forEach((childItem) => {
         const labTitle = childItem.label
-        childItem.label = (
-          <LinkButton
-            key="edit"
-            href={childItem.key}
-            onClick={() => {
-              navigate(childItem.key)
-            }}>
-            {labTitle}
-          </LinkButton>
-        )
+        if (childItem.children) {
+          childItem.children.forEach((threeItem) => {
+            const threeTitle=threeItem.label
+            threeItem.label = (
+              <LinkButton
+                key="edit"
+                href={threeItem.key}
+                onClick={() => {
+                  navigate(threeItem.key)
+                }}>
+                {threeTitle}
+              </LinkButton>
+            )
+          })
+
+        } else {
+          childItem.label = (
+            <LinkButton
+              key="edit"
+              href={childItem.key}
+              onClick={() => {
+                navigate(childItem.key)
+              }}>
+              {labTitle}
+            </LinkButton>
+          )
+        }
+
       })
     })
     return sideMenuList
