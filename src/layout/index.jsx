@@ -17,6 +17,8 @@ import { isCanOption } from '@/components/AuthWrapper'
 import ScrollBar from '@/components/ScrollBar'
 import { routeList } from '@/routers'
 import { filterMenuRoutes, getAuthDomainKey, getEnv, platform, platformEnum } from '@/utils'
+import LinkButton from '@/components/LinkButton'
+
 import { logOut } from '@/utils/member'
 import { setCookie } from '@ctrip/nfes-util'
 import './index.ctc.css'
@@ -57,8 +59,42 @@ export default function Index() {
   const defaultOpenKeys = pathArr
 
   const filetRouteList = filterMenuRoutes(roles, routeList)
+  const navOrLink = (sideMenuList) => {
+    sideMenuList.forEach((item) => {
+      const labTitle = item.label
+      if (item.key.indexOf('event-query')>-1) {
+        //事件查询没有子菜单就一级，给它加个LinkButton, 其它一级目录不加
+        item.label = (
+          <LinkButton
+            key="edit"
+            href={item.key}
+            onClick={() => {
+              navigate(item.key)
+            }}>
+            {labTitle}
+          </LinkButton>
+        )
+      }
+
+      item.children?.forEach((childItem) => {
+        const labTitle = childItem.label
+        childItem.label = (
+          <LinkButton
+            key="edit"
+            href={childItem.key}
+            onClick={() => {
+              navigate(childItem.key)
+            }}>
+            {labTitle}
+          </LinkButton>
+        )
+      })
+    })
+    return sideMenuList
+  }
   // 侧边栏菜单，约定只取数组第一项
   const sideMenuList = filetRouteList[0]?.children
+  const newLabel = sideMenuList ? navOrLink(sideMenuList) : []
   const toggle = () => {
     setCollapsed(!collapsed)
   }
@@ -290,11 +326,8 @@ export default function Index() {
                 defaultSelectedKeys={defaultSelectedKeys}
                 selectedKeys={defaultSelectedKeys}
                 defaultOpenKeys={defaultOpenKeys}
-                items={sideMenuList}
-                onClick={({ key }) => {
-                  if (key === match.pattern.path) return
-                  navigate(key)
-                }}></Menu>
+                items={newLabel}
+              ></Menu>
             </ScrollBar>
           </Sider>
 
