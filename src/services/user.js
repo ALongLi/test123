@@ -107,7 +107,13 @@ export function del(userId) {
     data: {},
   })
 }
-
+// 重置密码
+export function resetPassword(userId) {
+  return post({
+    url: `user/resetPassword`,
+    data: { userId },
+  })
+}
 // 获取个人信息
 export function profile() {
   return post({
