@@ -347,7 +347,7 @@ export default class Layout {
       if (x >= 0 && y >= 0 && x < this.layoutMargin.x && y <= this.layoutMargin.y) return
       this.flowRef.nodeManager.updateNodePosition(item?.id, {
         x: this.layoutMargin.x * Math.random(),
-        y: this.layoutMargin.y * Math.random(),
+        y: this.layoutMargin.y * Math.random()+20,  //加20是留点安全距离，防止太靠顶，工具tips被遮挡
       })
     })
   }

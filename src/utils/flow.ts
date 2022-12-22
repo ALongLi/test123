@@ -1,3 +1,5 @@
+import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
+import {NODE_NAME_TYPE} from '@/views/config/dataType'
 interface CompareFlow {
   ruleSetNodes: Array<{ name: string; desc: string; ruleSetNo: string }>
   flowEdges: Array<{ name: string; desc: string; source: string; target: string; instruct: string }>
@@ -87,4 +89,106 @@ export function compareFlow(currentFlow: any, originalFlow: any) {
   }
 
   //路由节点内容校验
+}
+
+//节点比较
+export function compareNodeData(newNodeData: any, originalNodeData: any) {
+  const type = originalNodeData.data.nodeData.type
+  const originData = originalNodeData.data.busiData
+  
+  newNodeData.desc = newNodeData.desc || ''
+  originData.desc= originData.desc || ''
+  let isChange = true;//标识是否内容改变，true改变，false未变化
+  switch (type) {
+    case NODE_TYPE.ROUTE:
+      //路由节点比较
+      if (newNodeData.desc == originData.desc && newNodeData.expressionJson == (originData.expressionJson || '')) {
+        isChange = false
+      }
+      break
+    case NODE_TYPE.DECISION_FLOW:
+      //决策流节点比较
+      if (newNodeData.desc == originData.desc && newNodeData.flowNo == originData.flowNo) {
+        isChange = false
+      }
+      break
+    case NODE_TYPE.RECOGNITION_SET:
+      //识别集节点比较
+      if (newNodeData.desc == originData.desc &&
+        newNodeData.recogniList.length == (originalNodeData.data.busiData.identificationTreeNos || [''])?.length &&
+        JSON.stringify(newNodeData.recogniList) == JSON.stringify(originalNodeData.data.busiData.identificationTreeNos || [''])
+      ) {
+        isChange = false
+      }
+  
+      break;
+    case NODE_TYPE.DECISION_TREE:
+      //决策子流节点
+      if (newNodeData.desc == originData.desc && newNodeData.treeNo == originData.treeNo) {
+        isChange = false
+      }
+      break;
+    case NODE_TYPE.DECISION_METRICS:
+      //决策指标节点,仅判断节点描述和拥有的规则数量即可， 因为指标规则新建和编辑时会跳出页面
+      if (newNodeData.desc == originData.desc && newNodeData.rules.length == (originData.decisionIndicatorRules || []).length) {
+        isChange = false
+      }
+      break
+    case NODE_TYPE.RULE_SET:
+      if (newNodeData.desc == originData.desc && newNodeData.ruleSetNo == originData.ruleSetNo) {
+        isChange = false
+      }
+      break
+    case NODE_TYPE.DECISION:
+      if (newNodeData.desc == originData.desc &&
+        newNodeData.result == originData.result && 
+        newNodeData.riskLevel == originData.riskLevel && 
+        JSON.stringify(newNodeData.codes)==JSON.stringify(originData.codes)) {
+        isChange=false
+      }
+      break
+    case NODE_TYPE.ASSIGN:
+      if (newNodeData.desc == originData.desc &&
+          JSON.stringify(newNodeData.assignList)==(originData.expression || '{"assignmentStatements":[]}')){
+        isChange=false
+      }
+      break
+    
+  }
+  return isChange
+}
+
+export function genBusiDataName(type: string) {
+  let name=''
+  switch (type) {
+    case NODE_TYPE.ROUTE:
+      name=NODE_NAME_TYPE.ROUTE+`_${Date.now()}`
+      break;
+    case NODE_TYPE.ROUTE_DEFAULT:
+      name=NODE_NAME_TYPE.ROUTE_DEFAULT+`_${Date.now()}`
+      break
+    case NODE_TYPE.DECISION_FLOW:
+      name=NODE_NAME_TYPE.DECISION_FLOW+`_${Date.now()}`
+      break;
+    case NODE_TYPE.RECOGNITION_SET:
+      name=NODE_NAME_TYPE.RECOGNITION_SET+`_${Date.now()}`
+      break;
+    case NODE_TYPE.DECISION_TREE:
+      name=NODE_NAME_TYPE.DECISION_TREE+`_${Date.now()}`
+      break;
+    case NODE_TYPE.RULE_SET:
+      name=NODE_NAME_TYPE.RULE_SET+`_${Date.now()}`
+      break;
+    case NODE_TYPE.DECISION_METRICS:
+      name=NODE_NAME_TYPE.DECISION_METRICS+`_${Date.now()}`
+      break;
+    case NODE_TYPE.ASSIGN:
+      name=NODE_NAME_TYPE.ASSIGN+`_${Date.now()}`
+      break;
+    case NODE_TYPE.DECISION:
+      name=NODE_NAME_TYPE.DECISION+`_${Date.now()}`
+      break; 
+  } 
+  return name
+  
 }

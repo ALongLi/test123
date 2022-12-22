@@ -11,6 +11,7 @@ import './index.scss'
 enum MENU_TYPE {
   'EDIT' = 'EDIT',
   'DELETE' = 'DELETE',
+  'COPY'='COPY'
 }
 export default (node: Node, containerRef: HTMLElement, flowRef: FlowChart) => {
   const getIsShowEdit = () => {
@@ -18,10 +19,21 @@ export default (node: Node, containerRef: HTMLElement, flowRef: FlowChart) => {
     const { type } = nodeData || {}
     return type !== NODE_TYPE.START
   }
+  //除了开始节点(只能有一个)，其它节点都可以复制
+  const getIsShowCopy = () => {
+    const { nodeData } = node?.getData<INodeData>() || {}
+    const { type } = nodeData || {}
+   //开始节点、决策指标节点不可复制
+    if ([NODE_TYPE.START, NODE_TYPE.DECISION_METRICS].includes(type)) {
+      return false
+    }
+    return true
+  }
   const getIsShowDelete = () => {
     const canDeteleNode = flowRef.verifyManager.verifyCanDeteleNode(node?.id)
     return canDeteleNode
   }
+
   const getChildNodeType = () => {
     const childType = flowRef.verifyManager.getAddNodeMenu(node?.id)
     if (!childType?.length)
@@ -37,7 +49,7 @@ export default (node: Node, containerRef: HTMLElement, flowRef: FlowChart) => {
     )
   }
   const handleMenuClick = (name: MENU_TYPE | NODE_TYPE) => {
-    const { deleteNode, addNode, deleteNodeMenu } = flowRef.nodeManager
+    const { deleteNode, addNode, deleteNodeMenu,copyNode } = flowRef.nodeManager
     const { onNodeEdit } = flowRef
     const { busiData, nodeData } = node?.getData<INodeData>() || {}
     switch (name) {
@@ -46,6 +58,9 @@ export default (node: Node, containerRef: HTMLElement, flowRef: FlowChart) => {
         break
       case MENU_TYPE.DELETE:
         deleteNode && deleteNode(node?.id)
+        break
+      case MENU_TYPE.COPY:
+        copyNode && copyNode(node?.id)
         break
       // 增加节点
       default:
@@ -59,6 +74,7 @@ export default (node: Node, containerRef: HTMLElement, flowRef: FlowChart) => {
       <Menu onClick={handleMenuClick}>
         {getChildNodeType()}
         {getIsShowEdit() && <Menu.Item name={MENU_TYPE.EDIT}>编辑节点</Menu.Item>}
+        {getIsShowCopy() && <Menu.Item name={MENU_TYPE.COPY}>复制节点</Menu.Item>}
         {getIsShowDelete() && <Menu.Item name={MENU_TYPE.DELETE}>删除节点</Menu.Item>}
       </Menu>
     )

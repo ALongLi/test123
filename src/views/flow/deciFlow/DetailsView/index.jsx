@@ -2,15 +2,23 @@ import { useEffect, useRef, useState } from 'react'
 import CommonHistoryList from '@/components/CommonHistoryList'
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
-import { deciTreeQueryEnable, identifTreeQueryEnable, isOpenDomain } from '@/services/flow'
+import {
+  deciTreeQueryEnable,
+  identifTreeQueryEnable,
+  isOpenDomain,
+  identiDetail,
+  deciTreeDetail,
+} from '@/services/flow'
 import { isCanOption } from '@/utils/member'
 import { NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 import ProDescriptions from '@ant-design/pro-descriptions'
-import { Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space } from 'antd'
+import { Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space, Spin } from 'antd'
 import FlowChart from '@/components/FlowChart'
 import ProTable from '@ant-design/pro-table'
 import { connect } from 'react-redux'
+import RecognFlowForMaster from '@/views/flow/component/recognForMaster'
+import ChildFlowView from '@/views/flow/component/childFlow'
 import './index.ctc.css'
 // import './index.module.scss'
 import styles from './index.module.scss'
@@ -45,10 +53,52 @@ function DetailsView(props) {
   const [deciTreeList, setDeciTreeList] = useState([]) //决策树列表
   const [recognTreelist, setRecognTreeList] = useState([]) //识别树列表
   const [isOpen, setIsOpen] = useState(false) //是否权限配置决策指标
+  const [childFlowData, setChildFlowData] = useState({ type: '', id: '', details: {} })
   const [currentNode, setCurrentNode] = useState({
     nodeId: '',
     data: { busiData: { name: '', desc: '', expressionJson: '' } },
   })
+
+  const regonColumns = [
+    {
+      title: '识别子流编号',
+      dataIndex: 'treeNo',
+      render: (val, record) => {
+        const id= record.treeNo
+    
+        return <a onClick={async() => {
+          const res = await identiDetail({
+            treeNo:id,
+            ruleVersion: '',
+          })
+          setChildFlowData({type:FLOW_TYPE.RECOGNITION_TREE,id,details:res.body})
+        }}>{ id}</a>
+      }
+    },
+    {
+      title: '识别子流描述',
+      dataIndex: 'desc',
+    },
+    {
+      title: '操作',
+      key: 'option',
+      width: 60,
+      render: (_, record) => {
+        return [
+          <>
+            <a
+              key="edit"
+              href={`/flow/recognition/detailsView?ruleNo=${record.treeNo}`}
+              target="_blank"
+              rel="noreferrer">
+              查看
+            </a>
+          </>,
+        ]
+      },
+    },
+  ]
+
   useEffect(() => {
     ;(async () => {
       const dentiList = await identifTreeQueryEnable({ flowNo: details.flowNo })
@@ -75,7 +125,15 @@ function DetailsView(props) {
       //graphData: mock,
       mode: 'view',
       //onNodeClick: this.handleNodeClick,
-      onNodeClick: (nodeId, data) => nodeDbClick(nodeId, data, flow),
+      onNodeClick: (nodeId, data, event) => {
+        const className = event.target.className
+        //遇到特定处理的节点(classname为custom-event),执行自定义的事件，其它情况默认展开侧边栏
+        if (className.indexOf('custom-event') > -1) {
+          // regonclick(nodeId, data)
+        } else {
+          nodeDbClick(nodeId, data, flow)
+        }
+      },
       // onNodeDbClick: (nodeId, data) => nodeDbClick(nodeId, data, flow),
       onNodeEdit: (nodeId, data) => {
         nodeDbClick(nodeId, data, flow)
@@ -90,7 +148,20 @@ function DetailsView(props) {
             return (
               <div className="pt10 pb10">
                 <div className="mt10 mb10">{data.busiData.desc}</div>
-                <div className="wsbs cB9B9B9">{treeNoDescList.join('\n\r')}</div>
+                {/* <div className="wsbs cB9B9B9">{treeNoDescList.join('\n\r')}</div> */}
+                {data.busiData?.recogniList.map((item, index) => {
+                  return (
+                    <a
+                      className="db custom-event"
+                      key={`treeNoDescList_${index}`}
+                      // onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}
+                      onClick={() => {
+                        nodeDbClick(nodeId, data, flow, item.treeNo)
+                      }}>
+                      {`${item.treeNo}`}
+                    </a>
+                  )
+                })}
               </div>
             )
           }
@@ -158,10 +229,11 @@ function DetailsView(props) {
     }
     setCurrentNode(tmpCurrent)
   }
-  const nodeDbClick = (nodeId, data, flow) => {
+  const nodeDbClick = async (nodeId, data, flow, nodeItemId) => {
     //去掉高亮
     flow.unHighlight()
-    let paramdata = {}
+    let paramdata = {},
+      res = {}
     switch (data.nodeData.type) {
       case NODE_TYPE.RECOGNITION_SET:
         //识别子流
@@ -170,12 +242,48 @@ function DetailsView(props) {
           //如果是一个空的识别子流节点时，默认给一个空数组
           paramdata.busiData.recogniList = [{ key: new Date().getTime(), treeNo: '', desc: '' }]
         }
+        if (nodeItemId) {
+          res = await identiDetail({
+            treeNo: nodeItemId,
+            ruleVersion: '',
+          })
+          setChildFlowData({
+            type: FLOW_TYPE.RECOGNITION_TREE,
+            id: nodeItemId,
+            details: res.body || {},
+          })
+        } else {
+          setChildFlowData({ type: FLOW_TYPE.RECOGNITION_TREE, id: '', details: {} })
+        }
+
         setCurrentNode({ nodeId, data: { ...paramdata } })
         setRecogniVisible(true)
+
         break
       case NODE_TYPE.DECISION_TREE:
         //决策树
         setCurrentNode({ nodeId, data })
+        if (data.busiData.treeNo) {
+          res = await deciTreeDetail({
+            treeNo: data.busiData.treeNo,
+            ruleVersion: '',
+          })
+  
+          if (res.code == '0') {
+            setChildFlowData({
+              type: FLOW_TYPE.DECISION_TREE,
+              id: data.busiData.treeNo,
+              details: res.body,
+            })
+          }
+        } else {
+          setChildFlowData({
+            type: FLOW_TYPE.DECISION_TREE,
+            id: '',
+            details:{},
+          })
+        }
+
         setVisible(true)
         break
     }
@@ -216,7 +324,7 @@ function DetailsView(props) {
   }
   return (
     <div className={styles.fmDetails}>
-      <Card title="基本信息" bordered={false}>
+      <Card title="基本信息(主决策流)" bordered={false}>
         <ProDescriptions
           actionRef={actionRef}
           dataSource={details}
@@ -270,7 +378,7 @@ function DetailsView(props) {
 
       <Drawer
         title="决策子流节点详情"
-        width={'40%'}
+        width={'70%'}
         destroyOnClose={true}
         onClose={onClose}
         visible={visible}>
@@ -336,6 +444,7 @@ function DetailsView(props) {
               </div>
             </Form.Item>
           </Col>
+          <ChildFlowView childFlowData={childFlowData} className="mt20" />
           <div className="jcfe mt10 df pa b0 r10">
             <Button className="mr10" onClick={onClose}>
               取消
@@ -349,7 +458,7 @@ function DetailsView(props) {
 
       <Drawer
         title={<b>识别集节点详情</b>}
-        width={'40%'}
+        width={'70%'}
         destroyOnClose={true}
         onClose={onClose}
         visible={recogniVisible}>
@@ -378,21 +487,12 @@ function DetailsView(props) {
           {/* </Row> */}
           <div className="fwb mb10">配置信息</div>
           <Col span={24}>
-            {currentNode.data.busiData?.recogniList?.map((item, index) => {
+            {/* {currentNode.data.busiData?.recogniList?.map((item, index) => {
               return (
                 <div key={item.key} className="mb10">
-                  {/* <span className="dib mr10 w85b">
-                    <Select
-                      labelInValue
-                      className="w100b"
-                      defaultValue={{ value: item.treeNo }}
-                      placeholder="请选择识别节点"
-                      options={recognTreelist}
-                      onChange={(val) => recogniOpt('change', index, val)}></Select>
-                  </span> */}
 
                   <span className="w15b dib">识别子流：</span>
-                  <span className="dib mr10 w75b">
+                  <span className="dib mr10 w75b" style={{border:item.treeNo==childFlowData.id?"1px solid #2B8400":null}}>
                     <Select
                       labelInValue
                       className="w100b"
@@ -408,16 +508,29 @@ function DetailsView(props) {
                   </span>
                 </div>
               )
-            })}
+            })} */}
+            <ProTable
+              headerTitle=""
+              rowKey="key"
+              columns={regonColumns}
+              manualRequest={false}
+              toolBarRender={false}
+              bordered
+              rowClassName={(record, index) => {
+                if (record.treeNo == childFlowData.id) {
+                  return  styles.rowClass1
+                }
+                return styles.rowClass2
+              }}
+              dataSource={currentNode.data.busiData?.recogniList}
+              search={false}></ProTable>
           </Col>
-          <div className="jcfe mt10 df pa b0 r10">
+          <ChildFlowView childFlowData={childFlowData} className="mt20" />
+          {/* <div className="jcfe mt10 df pa b10 r10 pb10">
             <Button className="mr10" onClick={onClose}>
               取消
             </Button>
-            {/* <Button type="primary" htmlType="submit">
-              确定
-            </Button> */}
-          </div>
+          </div> */}
         </Form>
       </Drawer>
 

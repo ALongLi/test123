@@ -18,7 +18,6 @@ function Index(props) {
   const formRef = useRef()
   const [list, setList] = useState([])
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const workDomain = userInfo.currentDomain.code
 
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)

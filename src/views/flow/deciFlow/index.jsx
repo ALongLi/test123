@@ -25,7 +25,6 @@ function Index(props) {
   const [list, setList] = useState([])
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [selectorMap, setSelectorMap] = useState({})
-  // const workDomain = userInfo.currentDomain.code
 
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)

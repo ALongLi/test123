@@ -25,8 +25,6 @@ function Index(props) {
   const [list, setList] = useState([])
   const [masterFlow, setMasterFlow] = useState({})
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const workDomain = userInfo.currentDomain.code
-
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')

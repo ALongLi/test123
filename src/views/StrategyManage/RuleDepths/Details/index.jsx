@@ -160,7 +160,7 @@ const Details = (props) => {
           ...details,
           comment: '',
         }}>
-        <Card title="基础信息">
+        <Card title="基础信息(深度规则集)">
           <Row gutter={16}>
             <Col span={24}>
               <FormItem
