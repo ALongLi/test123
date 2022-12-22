@@ -294,7 +294,7 @@ export default function Index() {
           }}>
           <div className="pl20 pr20 df h100b aic ml-4">
             <div className="cFFFFFF mr10 fs20 fwb" style={{ fontStyle: 'italic' }}>
-              {platform == platformEnum.SC ? 'SC-VL-NSE' : 'JD-VL-NSE'}
+              {platform == platformEnum.SC ? 'DMS-RISK' : 'VL-NSE'}
             </div>
             <div className="cFFFFFF mr10 fs14 mr20 pt3">决策引擎</div>
             <img className="w20 h14" src={'/img/sidebar-toggle-light.png'} onClick={toggle} />
