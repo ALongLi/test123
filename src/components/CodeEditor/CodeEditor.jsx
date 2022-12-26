@@ -403,6 +403,10 @@ export default function CodeEditor(props) {
   }
   const createEditor = () => {
     editor?.dispose()
+    monaco.languages.setLanguageConfiguration('java', {
+      // wordPattern: /[a-zA-Z]+|([^`~!@#%^&*()-=+[{]}\|;:'",.<>\/?\s]+)/,
+      wordPattern: /[a-zA-Z$*@#]+/,
+    })
     const editorInstance = monaco.editor.create(editorRef.current, {
       value,
       ...mergeOptions,
@@ -710,7 +714,7 @@ export default function CodeEditor(props) {
         style={{ width: width + 'px' }}>
         <div className="head_container ">
           <Radio.Group
-          id="rdGroup"
+            id="rdGroup"
             defaultValue={funcType}
             value={funcType}
             onChange={sideBarChange}
@@ -842,7 +846,11 @@ export default function CodeEditor(props) {
               </div>
 
               <div className="btn-group ml8">
-                <Select id="themeValue" defaultValue={theme} style={{ width: 120 }} onChange={handleThemeChange}>
+                <Select
+                  id="themeValue"
+                  defaultValue={theme}
+                  style={{ width: 120 }}
+                  onChange={handleThemeChange}>
                   <Option value="vs-light">vs-light</Option>
                   <Option value="myCoolTheme">vs-dark</Option>
                 </Select>
@@ -859,7 +867,10 @@ export default function CodeEditor(props) {
                   <Button id="tempDoc" icon={<QuestionOutlined />} onClick={helpDoc}></Button>
                 </Tooltip>
                 <Tooltip title="全屏">
-                  <Button id="fullScreen" icon={<FullscreenOutlined />} onClick={fullScreen}></Button>
+                  <Button
+                    id="fullScreen"
+                    icon={<FullscreenOutlined />}
+                    onClick={fullScreen}></Button>
                 </Tooltip>
               </div>
             </div>
@@ -886,9 +897,7 @@ export default function CodeEditor(props) {
             style={{ marginRight: '10px' }}>
             编译
           </Button>
-          <Button 
-          id="testBtn"
-          icon={<SafetyOutlined />} onClick={handleTest}>
+          <Button id="testBtn" icon={<SafetyOutlined />} onClick={handleTest}>
             测试
           </Button>
         </div>
