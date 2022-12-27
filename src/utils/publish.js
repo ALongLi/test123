@@ -20,6 +20,9 @@ export const getReleaseOrderEvent = (status) => {
     case 'PENDING':
       publishEvent = 'APPLY_FOR_ONLINE' //申请上线
       break
+    case 'FIRST_PASSED':
+      publishEvent = 'FIRST_PASSED'
+      break
     case 'PASSED':
       publishEvent = 'PASSED' //审核通过
       break
