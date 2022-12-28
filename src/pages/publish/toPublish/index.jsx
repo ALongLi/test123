@@ -482,15 +482,15 @@ class Index extends MyBasePage {
         onCancel={this.destroy}>
         <div className="df mb10 aic w80b">
           <div className="fwb w12b fs15">发布单编号：</div>
-          <Input className="w35b" defaultValue="系统自动生成" disabled={true} />
+          <Input defaultValue="系统自动生成" disabled={true}  style={{width: '35%' }} />
           <div className="fwb w12b fs15" style={{ marginLeft: '6%' }}>
             发布单名称：
           </div>
-          <Input className="w35b" onChange={(e) => this.onDescChange(e, 'releaseTarName')} />
+          <Input  style={{width: '35%' }} onChange={(e) => this.onDescChange(e, 'releaseTarName')} />
         </div>
         <div className="df mb10 aic w80b">
           <div className="fwb w12b fs15">发布单描述：</div>
-          <Input className="w88b" onChange={(e) => this.onDescChange(e, 'releaseDesc')} />
+          <Input  style={{width: '88%' }}  onChange={(e) => this.onDescChange(e, 'releaseDesc')} />
         </div>
         {shoppingColumns && (
           <ProTableView

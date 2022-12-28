@@ -1348,21 +1348,21 @@ class List extends MyBasePage {
               </div>
             </div>
             <div className="df aic searchItem w30b">
-              <label className="w20b tar">所属平台 </label>
-              <div className="w80b pl10 pr10">
-                <SelectView
-                  option={publishRedux.commEnum.platForm || []}
-                  onChange={(val) => this.onEnumChange(val, 'platform')}
-                />
-              </div>
-            </div>
-            <div className="df aic searchItem w30b">
               <label className="w20b tar">发布单状态 </label>
               <div className="w80b pl10 pr10">
                 <SelectView
                   mode={'multiple'}
                   option={publishRedux.commEnum.releaseTarStatus || []}
                   onChange={(val) => this.onEnumChange(val, 'status')}
+                />
+              </div>
+            </div>
+            <div className="df aic searchItem w30b">
+              <label className="w20b tar">所属团队 </label>
+              <div className="w80b pl10 pr10">
+                <SelectView
+                  option={newRuleGroup}
+                  onChange={(val) => this.onEnumChange(val, 'team')}
                 />
               </div>
             </div>
@@ -1378,15 +1378,6 @@ class List extends MyBasePage {
               <label className="w20b tar">发布单编号 </label>
               <div className="w80b pl10 pr10">
                 <Input onChange={(e) => this.onEnumChange(e.target.value, 'releaseTarNo')} />
-              </div>
-            </div>
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">所属团队 </label>
-              <div className="w80b pl10 pr10">
-                <SelectView
-                  option={newRuleGroup}
-                  onChange={(val) => this.onEnumChange(val, 'team')}
-                />
               </div>
             </div>
           </div>

@@ -512,7 +512,7 @@ class Index extends MyBasePage {
                   uid: currentTar.reportFileId,
                   name: currentTar.reportFileName,
                   status: 'done',
-                  downloadUrl: `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`,
+                  downloadUrl: `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`,
                 },
               ]}
             />
@@ -691,33 +691,20 @@ class Index extends MyBasePage {
               </div>
             </div>
             <div className="df aic searchItem w30b">
-              <label className="w20b tar">所属平台 </label>
-              <div className="w80b pl10 pr10">
-                <SelectView
-                  option={commEnum.platForm}
-                  onChange={(val) => this.onEnumChange(val, 'platform')}
-                />
-              </div>
-            </div>
-            {/* <div className="df aic searchItem w30b">
-                            <label className="w20b tar">发布单状态 </label>
-                            <div className="w80b pl10 pr10"><SelectView mode={'multiple'} option={initData.releaseTarStatus.body || []} type={'status'} onChange={(val)=>this.onEnumChange(val,'status')} /></div>
-                        </div> */}
-          </div>
-          <div className="df mt20">
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">发布单编号 </label>
-              <div className="w80b pl10 pr10">
-                <Input onChange={(e) => this.onEnumChange(e.target.value, 'releaseTarNo')} />
-              </div>
-            </div>
-            <div className="df aic searchItem w30b">
               <label className="w20b tar">所属团队 </label>
               <div className="w80b pl10 pr10">
                 <SelectView
                   option={newRuleGroup}
                   onChange={(val) => this.onEnumChange(val, 'team')}
                 />
+              </div>
+            </div>
+          </div>
+          <div className="df mt20">
+            <div className="df aic searchItem w30b">
+              <label className="w20b tar">发布单编号 </label>
+              <div className="w80b pl10 pr10">
+                <Input onChange={(e) => this.onEnumChange(e.target.value, 'releaseTarNo')} />
               </div>
             </div>
             <div className="df aic searchItem w30b">
