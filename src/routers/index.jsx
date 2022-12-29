@@ -50,7 +50,6 @@ const routeList = [
         element: lazyLoad(() => import('@/pages/index')),
         hidden: true,
       },
-
       {
         path: 'event-query',
         label: '事件查询',
@@ -597,6 +596,17 @@ const routeList = [
             label: '特征查询',
             role: ['system_tools_d:view'],
             element: lazyLoad(() => import('@/pages/tool/FeatureQuery')),
+          },
+          {
+            path: 'post-routing',
+            label: '后置路由',
+            element: lazyLoad(() => import('@/pages/tool/post-routing')),
+          },
+          {
+            path: 'post-routing/details',
+            label: '后置路由-详情',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/tool/post-routing/details')),
           },
         ],
       },
