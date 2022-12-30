@@ -42,14 +42,26 @@ const TableList = () => {
       },
     },
     {
-      title: '最后修改人',
-      dataIndex: 'updateUserId',
+      title: '创建人',
+      dataIndex: 'createUserName',
       hideInSearch: true,
     },
     {
-      title: '最后修改时间',
+      title: '创建时间',
+      dataIndex: 'createAt',
+      hideInSearch: true,
+      valueType: 'dateTime',
+    },
+    {
+      title: '更新人',
+      dataIndex: 'updateUserName',
+      hideInSearch: true,
+    },
+    {
+      title: '更新时间',
       dataIndex: 'updateAt',
       hideInSearch: true,
+      valueType: 'dateTime',
     },
     {
       title: '操作',

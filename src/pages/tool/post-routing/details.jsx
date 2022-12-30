@@ -58,6 +58,7 @@ function Index(props) {
   const [details, setDetails] = useState({
     epNo,
     enable: false,
+    id: undefined,
   })
   const [historyLists, setHistoryLists] = useState([])
   const [loading, setLoading] = useState(true)
@@ -175,6 +176,7 @@ function Index(props) {
     let vals = await form.validateFields()
     let res = await save({
       ...vals,
+      id: details?.id,
     })
     if (res.code === '0') {
       message.success('保存成功')
