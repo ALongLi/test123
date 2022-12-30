@@ -7,12 +7,26 @@
  */
 import React, { useState, useRef } from 'react'
 import { MyHocPage } from '@/components/BasePage'
-import { Form, Card, Row, Col, message, Modal, Select, Space, Button, Spin } from 'antd'
+import {
+  Form,
+  Card,
+  Row,
+  Col,
+  message,
+  Modal,
+  Select,
+  Space,
+  Button,
+  Spin,
+  Switch,
+  Tabs,
+} from 'antd'
 import { CodeEditor } from '@/components/CodeEditor'
 import { compile, parse } from '@/services/script'
 import { useSelector } from 'react-redux'
-import { createOrUpdate, getDetail } from '@/services/post-routing'
+import { save, getDetail } from '@/services/post-routing'
 import { ModalTest } from '@/components/ScriptTest/index'
+import TabItem from '@/pages/basicconfig/eventpoint/editNormalizeRule/components/TabItem'
 import { useAsyncEffect, useSetState } from 'ahooks'
 // import './index.less'
 const FormItem = Form.Item
@@ -36,19 +50,21 @@ const scriptLayout = {
 function Index(props) {
   const {
     goto,
-    query: { epNo, id },
+    query: { epNo },
   } = props
   const eventPointSelect = useSelector(({ common }) => common?.eventPoint?.list)
   const [form] = Form.useForm()
   const formRef = useRef()
   const [details, setDetails] = useState({
     epNo,
+    enable: false,
   })
+  const [historyLists, setHistoryLists] = useState([])
   const [loading, setLoading] = useState(true)
   // 脚本测试
   const [isModalVisible, setIsModalVisible] = useState(false)
   const [scriptInfo, setScriptInfo] = useSetState({
-    sceneType: 'NORMALIZE_RULE',
+    sceneType: 'POST_ROUTE',
     scriptBody: '',
     scriptNo: '',
     scriptType: 'JAVA',
@@ -70,6 +86,15 @@ function Index(props) {
           ...details,
           ...res.body,
         })
+        setHistoryLists(
+          res?.body?.historyLists?.map((item) => {
+            return {
+              label: item?.version,
+              key: item?.version,
+              children: <TabItem value={item?.content} />,
+            }
+          })
+        )
       }
     }
     setLoading(false)
@@ -148,12 +173,12 @@ function Index(props) {
    */
   const onSubmit = async () => {
     let vals = await form.validateFields()
-    let res = await createOrUpdate({
+    let res = await save({
       ...vals,
     })
     if (res.code === '0') {
       message.success('保存成功')
-      goto('/post-routing')
+      goto('/tool/post-routing')
     }
   }
   return (
@@ -180,7 +205,7 @@ function Index(props) {
                     showSearch
                     style={{ width: '100%' }}
                     allowClear
-                    disabled={true}>
+                    disabled={epNo}>
                     {eventPointSelect.map((v) => {
                       return (
                         <Option key={v.key} value={v.code}>
@@ -192,9 +217,14 @@ function Index(props) {
                 </FormItem>
               </Col>
               <Col span={24}>
+                <FormItem label="是否启用" name="enable" valuePropName="checked">
+                  <Switch checkedChildren="开启" unCheckedChildren="关闭" />
+                </FormItem>
+              </Col>
+              <Col span={24}>
                 <FormItem
                   label="脚本"
-                  name="ruleContent"
+                  name="content"
                   rules={[{ required: true, message: '请输入' }]}
                   {...scriptLayout}
                   wrapperCol={{
@@ -211,7 +241,7 @@ function Index(props) {
                 </Button>
                 <Button
                   onClick={() => {
-                    goto('/post-routing')
+                    goto('/tool/post-routing')
                   }}>
                   返回列表页
                 </Button>
@@ -219,6 +249,11 @@ function Index(props) {
             </div>
           </Form>
         </Card>
+        {epNo && (
+          <Card title="历史记录">
+            <Tabs items={historyLists} type="card"></Tabs>
+          </Card>
+        )}
         <ModalTest
           visible={isModalVisible}
           setVisible={setIsModalVisible}

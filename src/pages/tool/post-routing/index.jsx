@@ -5,14 +5,15 @@
  * @LastEditors:Zhenwang Yang
  * @Description: 后置路由
  */
-import React, { useState, useRef } from 'react'
+import React, { useRef } from 'react'
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Space, Modal, Tag } from 'antd'
+import { Button, message, Modal } from 'antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { deleteById, getList } from '@/services/post-routing'
 import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { getEnumMap } from '@/utils/common'
+import AuthWrapper from '@/components/AuthWrapper'
 const TableList = () => {
   // const { goto, query } = props
   const goto = useNavigate()
@@ -32,19 +33,8 @@ const TableList = () => {
       valueEnum: eventPointSelectEnum,
     },
     {
-      title: '存储的字段',
-      dataIndex: 'filedNum',
-      hideInSearch: true,
-      render: (_, record) => (
-        <Space>
-          <Tag color={'green'}>{record?.filedNum}</Tag>
-          <Tag color={'magenta'}>{record?.indexedFieldNum}</Tag>
-        </Space>
-      ),
-    },
-    {
       title: '状态',
-      dataIndex: 'enabled',
+      dataIndex: 'enable',
       hideInSearch: true,
       valueEnum: {
         true: { text: '已启用', status: 'Success' },
@@ -69,21 +59,22 @@ const TableList = () => {
       fixed: 'right',
       align: 'center',
       render: (_, record) => [
-        <div key="edit">
+        <AuthWrapper key="edit" auth={['base_configs:edit']}>
           <a
             onClick={() => {
               onEdit(record)
             }}>
             编辑
           </a>
-        </div>,
-        <a
-          key="look"
-          onClick={() => {
-            onDelete(record)
-          }}>
-          删除
-        </a>,
+        </AuthWrapper>,
+        <AuthWrapper key="del" auth={['base_configs:delete']}>
+          <a
+            onClick={() => {
+              onDelete(record)
+            }}>
+            删除
+          </a>
+        </AuthWrapper>,
       ],
     },
   ]
@@ -104,14 +95,13 @@ const TableList = () => {
       cancelText: '取消',
       onOk: async (close) => {
         let res = await deleteById({
-          id: record?.id,
+          epNo: record?.epNo,
         })
         if (res.code === '0') {
           message.success(res?.message || '删除成功')
           reload()
         } else if (res.code == 1) {
           message.warning(res?.message)
-          setSelectedRowKeys([])
           reload()
         } else {
           close()
@@ -123,7 +113,7 @@ const TableList = () => {
    * 编辑
    */
   const onEdit = async (record) => {
-    goto(`/post-routing/details?id=${record?.id}`)
+    goto(`/tool/post-routing/details?epNo=${record?.epNo}`)
   }
   return (
     <>
@@ -152,18 +142,19 @@ const TableList = () => {
           labelWidth: 80,
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            <Button
-              key="add"
-              type="primary"
-              onClick={() => {
-                goto(`/post-routing/details`)
-              }}>
-              新建
-            </Button>,
+            <AuthWrapper key="add" auth={['base_configs:edit']}>
+              <Button
+                type="primary"
+                onClick={() => {
+                  goto(`/tool/post-routing/details`)
+                }}>
+                新建
+              </Button>
+            </AuthWrapper>,
           ],
         }}
         manualRequest={false}
-        toolBarRender={false}
+        // toolBarRender={false}
       />
     </>
   )
