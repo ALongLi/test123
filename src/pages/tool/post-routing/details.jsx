@@ -91,7 +91,7 @@ function Index(props) {
           res?.body?.historyLists?.map((item) => {
             return {
               label: item?.createAt,
-              key: item?.version,
+              key: item?.id,
               children: <TabItem value={item?.content} />,
             }
           })
