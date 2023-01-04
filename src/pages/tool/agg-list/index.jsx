@@ -1,12 +1,13 @@
 import ProTable from '@ant-design/pro-table'
 import React, { useRef, useState } from 'react'
-import { message } from 'antd'
+// import { message } from 'antd'
+import moment from 'moment'
 import { getEnumMap } from '@/utils/common'
 import { useAsyncEffect, useLocalStorageState } from 'ahooks'
 import { useSelector } from 'react-redux'
 
 import AuthWrapper from '@/components/AuthWrapper'
-import { getQuery, getPageList } from '@/services/agg-list'
+import { getQuery, getPageList, getAggProcesses } from '@/services/agg-list'
 
 import { withNavigation } from '@/components/BasePage'
 
@@ -15,9 +16,9 @@ export default withNavigation(({ query }) => {
   const formRef = useRef()
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
-  // 批量案件库
   const [cpQuery, setCPQuery] = useState([])
-
+  // 聚合查询配置
+  const [aggProcessesEnum, setAggProcessesEnum] = useState({})
   const [columnsStateMap, setColumnsStateMap] = useLocalStorageState('customDecisionColumnsState', {
     name: {
       show: false,
@@ -26,16 +27,21 @@ export default withNavigation(({ query }) => {
   const staticColumns = [
     {
       title: '接入点',
-      dataIndex: 'eventPoint',
+      dataIndex: 'epNo',
+      valueEnum: eventPointSelectEnum,
+      hideInSearch: true,
+    },
+    {
+      title: '聚合查询配置',
+      dataIndex: 'processCode',
       fieldProps: {
         showSearch: true,
         allowClear: false,
         onChange: async (value) => {
-          const { body, code, message: msg } = await getQuery(value)
-          if (code == -1) {
-            message.error(msg)
+          const { body, code } = await getQuery(value)
+          if (code === '0') {
+            setCPQuery(body || [])
           }
-          setCPQuery(body || [])
         },
       },
       formItemProps: {
@@ -46,28 +52,43 @@ export default withNavigation(({ query }) => {
           },
         ],
       },
-      valueEnum: eventPointSelectEnum,
-      //   hideInTable: true,
+      valueEnum: aggProcessesEnum,
+      hideInTable: true,
     },
     {
       title: '时间',
-      dataIndex: 'dateRange',
+      dataIndex: 'date',
       valueType: 'dateRange',
-      ellipsis:true
+      ellipsis: true,
+      //   fieldProps: {
+      //     allowEmpty: [true, true],
+      //   },
+      formItemProps: {
+        rules: [
+          {
+            required: true,
+            message: '此项为必选项',
+          },
+        ],
+      },
+      initialValue: [moment().add(-1, 'days'), moment()],
+      render: (_, record) => {
+        return record?.date ? moment(record?.date).format('YYYY-MM-DD HH:mm:ss') : '-'
+      },
       //   hideInTable: true,
     },
     {
       title: '内容',
       dataIndex: 'content',
       hideInSearch: true,
-      width:'50%',
-      ellipsis:true
+      width: '60%',
+      ellipsis: true,
     },
     {
       title: '分值',
-      dataIndex: 'risklevel',
+      dataIndex: 'riskLevel',
       hideInSearch: true,
-      ellipsis:true
+      ellipsis: true,
     },
   ]
 
@@ -91,27 +112,24 @@ export default withNavigation(({ query }) => {
       ],
     },
   ]
-  const queryColumns = cpQuery?.map(({ key, value }) => ({
-    title: value,
-    dataIndex: key,
+  const queryColumns = cpQuery?.map((item) => ({
+    title: item,
+    dataIndex: item,
     hideInTable: true,
   }))
-
-  const tableColumns = cpQuery?.map(({ key, value, label }) => ({
-    title: label ? `${value} (${label})` : value,
-    dataIndex: key,
-    hideInSearch: true,
-    render: (_, record) => record['dataColumn'][value] || '-',
-  }))
-  const initColumns = [...staticColumns, ...queryColumns, ...tableColumns, ...lastColumns]
+  const initColumns = [...staticColumns, ...queryColumns, ...lastColumns]
 
   useAsyncEffect(async () => {
-    if (query?.eventPoint) {
-      const { body, code, message: msg } = await getQuery(query?.eventPoint)
-      if (code == -1) {
-        message.error(msg)
+    let res = await getAggProcesses()
+    if (res.code === '0') {
+      let listMap = getEnumMap(res?.body)
+      setAggProcessesEnum(listMap)
+    }
+    if (query?.processCode) {
+      const { body, code } = await getQuery(query?.processCode)
+      if (code === '0') {
+        setCPQuery(body || [])
       }
-      setCPQuery(body || [])
     }
   }, [])
 
@@ -120,46 +138,42 @@ export default withNavigation(({ query }) => {
    * @param {object} record
    */
   const onView = (record) => {
-    window.open(`event-query/detailsView?eventId=${record.eventId}`)
+    window.open(`event-query/detailsView?eventId=${record?.eventId}`)
   }
 
   return (
     <>
       <ProTable
         headerTitle=""
-        rowKey="code"
+        rowKey="eventId"
         actionRef={actionRef}
         formRef={formRef}
         form={{
           ignoreRules: false,
-          syncToUrl: true,
-          isKeyPressSubmit: true,
+        //   syncToUrl: true,
+        //   isKeyPressSubmit: true,
         }}
         request={async (params) => {
-          if (params.eventPoint) {
+          if (params.processCode) {
             const relParams = {
-              ...params,
-              pageReq: {
-                pageNo: params.current,
-                pageSize: params.pageSize,
-              },
-              startDate: params?.dateRange?.[0],
-              endDate: params?.dateRange?.[1],
-              current: undefined,
-              dateRange: undefined,
+              //   ...params,
+              startDate: params?.date?.[0] || undefined,
+              endDate: params?.date?.[1] || undefined,
+              processCode: params?.processCode,
+              //   current: undefined,
+              //   date: undefined,
+              //   pageSize: undefined,
             }
             const dataColumn = cpQuery.reduce((pre, next) => {
-              pre[next.key] = params?.[next.key] || ''
+              pre[next] = params?.[next] || ''
               return pre
             }, {})
-            // delete relParams.current
-            // delete relParams.dateRange
-            relParams.dataColumn = dataColumn
+            relParams.keyWordMap = dataColumn
             const { body } = await getPageList(relParams)
             return {
-              data: body?.eventQueryList || [],
+              data: body || [],
               success: true,
-              total: body?.totalCount || 0,
+              total: body?.length || 0,
             }
           } else {
             setCPQuery([])

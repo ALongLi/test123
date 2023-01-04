@@ -4,7 +4,7 @@ import React, { useRef, useState } from 'react'
 import { getEnumMap } from '@/utils/common'
 import { useAsyncEffect, useLocalStorageState } from 'ahooks'
 import { useSelector } from 'react-redux'
-
+import moment from 'moment'
 import AuthWrapper from '@/components/AuthWrapper'
 import { getCPQuery, getPageList } from '@/services/eventQuery'
 import DecisionScore from './components/DecisionScore'
@@ -111,6 +111,15 @@ export default withNavigation(({ query }) => {
       dataIndex: 'dateRange',
       // width: 120,
       valueType: 'dateRange',
+      initialValue: [moment().add(-1, 'days'), moment()],
+      formItemProps: {
+        rules: [
+          {
+            required: true,
+            message: '此项为必选项',
+          },
+        ],
+      },
       hideInTable: true,
     },
   ]

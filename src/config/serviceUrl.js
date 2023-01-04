@@ -4,15 +4,16 @@ import { getEnv, platform, platformEnum } from '@/utils'
 
 const SC_DEV = 'http://sc.nseconfig.risk.fat78.qa.nt.ctripcorp.com'
 const getNseUrl = (env, url) => {
-  console.log(platform)
+  // console.log(platform)
   let domain = {
     dev: `http://rsk.vl.fws.qa.nt.ctripcorp.com:8080`,
+    // dev: `http://nseconfig.backend.fat1022.qa.nt.ctripcorp.com`,
     fat: `http://rsk.vl.fws.qa.nt.ctripcorp.com:8080`,
     uat: 'http://rsk.vl.fws.qa.nt.ctripcorp.com:8080',
     pro: 'http://nse.risk.cfjd.com:8080',
   }
 
-  if (platform == platformEnum.SC) {
+  if (platform === platformEnum.SC) {
     domain = {
       ...domain,
       dev: SC_DEV,
