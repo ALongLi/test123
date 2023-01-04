@@ -1,8 +1,8 @@
 import ProTable from '@ant-design/pro-table'
-import { Button, Popconfirm, Space, Tag } from 'antd'
+import { Button, message, Popconfirm, Space, Tag } from 'antd'
 import React, { useRef, useState } from 'react'
 
-import { del, getPageList } from '@/services/user'
+import { del, getPageList, resetPassword } from '@/services/user'
 import { getPageList as getUserGroupList } from '@/services/userGroup'
 
 import AuthWrapper from '@/components/AuthWrapper'
@@ -10,7 +10,9 @@ import { MyHocPage } from '@/components/BasePage'
 import LinkButton from '@/components/LinkButton'
 import { PlusOutlined } from '@ant-design/icons'
 import { useAsyncEffect } from 'ahooks'
+import { platform } from '@/utils'
 
+console.log('platform', platform)
 function TableList({ goto }) {
   const actionRef = useRef()
   const formRef = useRef()
@@ -97,33 +99,53 @@ function TableList({ goto }) {
       valueType: 'option',
       fixed: 'right',
       align: 'center',
-      render: (_, record) => [
-        <AuthWrapper key="edit" auth="administrator">
-          <a
-            onClick={() => {
-              // record.modalType = 'edit'
-              // record.role_id = record.role_assign_list.map((item) => item.id)[0]
-              goto(`/user/edit?type=edit&userId=${record.userId}`, {
-                state: record,
-              })
-              // onEdit(record)
-            }}>
-            编辑
-          </a>
-        </AuthWrapper>,
-        <AuthWrapper key="delete" auth="administrator">
-          <Popconfirm
-            key="delete"
-            title={`确认删除吗?`}
-            okText="确定"
-            cancelText="取消"
-            onConfirm={() => {
-              onDel(record)
-            }}>
-            <a key="del">删除</a>
-          </Popconfirm>
-        </AuthWrapper>,
-      ],
+      render: (_, record) => {
+        const arr = [
+          <AuthWrapper key="edit" auth="administrator">
+            <a
+              onClick={() => {
+                // record.modalType = 'edit'
+                // record.role_id = record.role_assign_list.map((item) => item.id)[0]
+                goto(`/user/edit?type=edit&userId=${record.userId}`, {
+                  state: record,
+                })
+                // onEdit(record)
+              }}>
+              编辑
+            </a>
+          </AuthWrapper>,
+          <AuthWrapper key="delete" auth="administrator">
+            <Popconfirm
+              key="delete"
+              title={`确认删除吗?`}
+              okText="确定"
+              cancelText="取消"
+              onConfirm={() => {
+                onDel(record)
+              }}>
+              <a key="del">删除</a>
+            </Popconfirm>
+          </AuthWrapper>,
+        ]
+
+        if (platform !== 'sc') {
+          arr.push(
+            <AuthWrapper key="reset" auth="administrator">
+              <Popconfirm
+                key="delete"
+                title={`确认重置吗?`}
+                okText="确定"
+                cancelText="取消"
+                onConfirm={() => {
+                  onReset(record)
+                }}>
+                <a key="">重置密码</a>
+              </Popconfirm>
+            </AuthWrapper>
+          )
+        }
+        return arr
+      },
     },
   ]
 
@@ -147,7 +169,11 @@ function TableList({ goto }) {
     await del(record.userId)
     reload()
   }
-
+  const onReset = async (record) => {
+    await resetPassword(record.userId)
+    message.success('重置成功')
+    reload()
+  }
   return (
     <>
       <ProTable

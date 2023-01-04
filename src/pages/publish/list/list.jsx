@@ -213,7 +213,8 @@ class List extends MyBasePage {
       releaseTar.body.map((item, index) => {
         const status = item.status
         item.key = item.releaseTarNo //表格渲染时每行数据都要有个key
-        let epNosDesc = [],relatedEpNosDesc=[]
+        let epNosDesc = [],
+          relatedEpNosDesc = []
         item.epNos?.forEach((epno, index) => {
           const epnodesc = `${epno}-${eventPoint.map[epno]}`
           epNosDesc.push(epnodesc)
@@ -479,7 +480,7 @@ class List extends MyBasePage {
       return true
     }
     try {
-      const fileId = await uploadFileWithUrl('configs/rule/release-tar/uploadReport', reportFile)
+      const fileId = await uploadFileWithUrl('configs/rule/release_order/uploadReport', reportFile)
       if (!fileId) {
         return false
       } else {
@@ -924,33 +925,31 @@ class List extends MyBasePage {
       loading: true,
     })
     let { currentTar, reportFile } = this.state
-    const { releaseTarNo, releaseVerifyRemark } = currentTar
+    const { releaseTarNo, releaseVerifyRemark,reportFileId='',reportFileName='' } = currentTar
     const remark = this['releaseVerifyRemark'] || releaseVerifyRemark
     const puhlishEvent = getReleaseOrderEvent(status)
     let result = {}
-    if (publishRedux.publishType == '1') {
-      const params = { releaseTarNos: [releaseTarNo], releaseVerifyRemark: remark, status }
-      if (status == 'PENDING' && reportFile != {} && !!reportFile) {
-        let success = await this.addFileId(reportFile, params)
-        if (!success) {
-          InfoView('文件上传失败，请重试', 'error')
-          return
-        }
+    let fileObj = { reportFileId, reportFileName }
+    if (reportFile != {} && !!reportFile) {
+      let success = await this.addFileId(reportFile, fileObj)
+      if (!success) {
+        InfoView('文件上传失败，请重试', 'error')
+        return
       }
-      result = await this.fetchData({ url: 'configs/rule/release-tar/apply', param: params,loading:true })
-    } else {
+    }
       const params = {
         releaseTarNo,
         releaseVerifyRemark: remark,
         currentStatus: currentTar.status,
         event: puhlishEvent,
+        ...fileObj
       }
       result = await this.fetchData({
         url: 'configs/rule/release_order/apply',
         param: params,
-        loading:true
+        loading: true,
       })
-    }
+    
     this.setState({
       loading: false,
     })
@@ -959,6 +958,36 @@ class List extends MyBasePage {
   renderRemark() {
     const { currentTar } = this.state
     const { publishRedux } = this.props
+    const uploadView = (
+      <div className="mt10  df">
+        <div className="fwb w120 fs15">
+          上线申请报告<span className="cFF0000 ml4 mr4">*</span>：
+        </div>
+        <UploadFile
+          accept=".doc,.docx,.xls,.xlsx,.pdf,.email,.eml,.oft,.msg"
+          msgList={[
+            '格式：.doc,.docx,.xls,.xlsx,.pdf,.email,.eml,.oft,.msg（最大可上传10M）',
+            '报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。 ',
+          ]}
+          onUpload={this.onUpload.bind(this)}
+          defaultFileList={
+            currentTar.reportFileId
+              ? [
+                  {
+                    key: currentTar.reportFileId,
+                    uid: currentTar.reportFileId,
+                    name: currentTar.reportFileName,
+                    status: 'done',
+                    downloadUrl: `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`,
+                  },
+                ]
+              : []
+          }
+          showUploadButton={currentTar.releaseVerifyRemark?false:true} //currentTar.releaseVerifyRemark有值说明已经提交上线申请了，就不能再上传报告
+          showRemoveIcon={currentTar.releaseVerifyRemark?false:true}
+        />
+      </div>
+    )
     if (currentTar.status == 'VERIFIED' && currentTar.verifyStartTime) {
       return (
         <>
@@ -970,21 +999,7 @@ class List extends MyBasePage {
             />
             <span className="ml5 cFF0000">*</span>
           </div>
-          {publishRedux.publishType == '1' && (
-            <div className="mt10  df">
-              <div className="fwb w120 fs15">
-                上线申请报告<span className="cFF0000 ml4 mr4">*</span>：
-              </div>
-              <UploadFile
-                accept=".doc,.docx,.xls,.xlsx,.pdf,.email,.eml,.oft,.msg"
-                msgList={[
-                  '格式：.doc,.docx,.xls,.xlsx,.pdf,.email,.eml,.oft,.msg（最大可上传10M）',
-                  '报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。 ',
-                ]}
-                onUpload={this.onUpload.bind(this)}
-              />
-            </div>
-          )}
+          {uploadView}
         </>
       )
     } else if (currentTar.releaseVerifyRemark) {
@@ -997,27 +1012,13 @@ class List extends MyBasePage {
               value={currentTar.releaseVerifyRemark}
               readOnly={true}
             />
-          </div>{' '}
-          {currentTar.reportFileId && (
-            <div className="mt10  df">
-              <div className="fwb fs15 w120">上线申请报告：</div>
-              <UploadFile
-                showUploadButton={false}
-                showRemoveIcon={false}
-                defaultFileList={[
-                  {
-                    key: currentTar.reportFileId,
-                    uid: currentTar.reportFileId,
-                    name: currentTar.reportFileName,
-                    status: 'done',
-                    downloadUrl: `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`,
-                  },
-                ]}
-              />
-            </div>
-          )}
+          </div>
+          {uploadView}
         </>
       )
+    } else {
+      //上传组件总是兜底显示， 1.4.2的需求
+      return uploadView
     }
   }
   // 发布单旁路验证流程中，【验证通过】【终止发布】【验证失败】【申请上线】【发布】增加二次弹框提示
@@ -1221,21 +1222,17 @@ class List extends MyBasePage {
                 <span className="ml5 cFF0000">*</span>
               </div>
             )}
-            {selectedBypDataSource != 'AUTONOMOUS_PUSH' &&
-              selectedBypPass == '5' &&
-              publishRedux.publishType == '1' && (
-                <div className="mt10 fwb df">
-                  <div className="fwb w120 fs15">上线申请报告：</div>
-                  <UploadFile
-                    accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg"
-                    msgList={[
-                      '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg（最大可上传10M）',
-                      '报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。 ',
-                    ]}
-                    onUpload={this.onUpload.bind(this)}
-                  />
-                </div>
-              )}
+            <div className="mt10 fwb df">
+              <div className="fwb w120 fs15">上线申请报告：</div>
+              <UploadFile
+                accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg"
+                msgList={[
+                  '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg（最大可上传10M）',
+                  '报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。 ',
+                ]}
+                onUpload={this.onUpload.bind(this)}
+              />
+            </div>
           </ModalView>
         )
 
@@ -1351,21 +1348,21 @@ class List extends MyBasePage {
               </div>
             </div>
             <div className="df aic searchItem w30b">
-              <label className="w20b tar">所属平台 </label>
-              <div className="w80b pl10 pr10">
-                <SelectView
-                  option={publishRedux.commEnum.platForm || []}
-                  onChange={(val) => this.onEnumChange(val, 'platform')}
-                />
-              </div>
-            </div>
-            <div className="df aic searchItem w30b">
               <label className="w20b tar">发布单状态 </label>
               <div className="w80b pl10 pr10">
                 <SelectView
                   mode={'multiple'}
                   option={publishRedux.commEnum.releaseTarStatus || []}
                   onChange={(val) => this.onEnumChange(val, 'status')}
+                />
+              </div>
+            </div>
+            <div className="df aic searchItem w30b">
+              <label className="w20b tar">所属团队 </label>
+              <div className="w80b pl10 pr10">
+                <SelectView
+                  option={newRuleGroup}
+                  onChange={(val) => this.onEnumChange(val, 'team')}
                 />
               </div>
             </div>
@@ -1381,15 +1378,6 @@ class List extends MyBasePage {
               <label className="w20b tar">发布单编号 </label>
               <div className="w80b pl10 pr10">
                 <Input onChange={(e) => this.onEnumChange(e.target.value, 'releaseTarNo')} />
-              </div>
-            </div>
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">所属团队 </label>
-              <div className="w80b pl10 pr10">
-                <SelectView
-                  option={newRuleGroup}
-                  onChange={(val) => this.onEnumChange(val, 'team')}
-                />
               </div>
             </div>
           </div>

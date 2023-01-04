@@ -275,15 +275,6 @@ class History extends MyBasePage {
               </div>
             </div>
             <div className="df aic searchItem w30b">
-              <label className="w20b tar">所属平台 </label>
-              <div className="w80b pl10 pr10">
-                <SelectView
-                  option={commEnum.platForm}
-                  onChange={(val) => this.onEnumChange(val, 'platform')}
-                />
-              </div>
-            </div>
-            <div className="df aic searchItem w30b">
               <label className="w20b tar">类型 </label>
               <div className="w80b pl10 pr10">
                 <SelectView

@@ -52,6 +52,7 @@ import {
   RESULTCODE_TYPE,
 } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
+import {compareNodeData} from '@/utils/flow'
 import './index.ctc.css'
 import './index.scss'
 //
@@ -276,7 +277,49 @@ function Detail(props) {
     const verifyGraph = flowChart.verifyGraph()
     console.log('verifyGraph', verifyGraph)
   }
-  const onClose = () => {
+  const onCloseForOK = async () => {
+    setVisible(false)
+    setDeciVisible(false)
+  }
+  const onClose = async () => {
+    let data = {}
+    const param = drawFormRef.current.getFieldValue()
+    const nodeDataType = currentNode.data.nodeData.type
+    if (NODE_TYPE.ROUTE ==nodeDataType ) {
+      const result = await myGraphRef.current.getGraphData()
+      data = {
+        desc:param.desc,
+        expressionJson:result.graphJSON
+      }
+    } else if (NODE_TYPE.DECISION == nodeDataType) {
+      data = {
+        desc:param.desc,
+        result: param.result,
+        riskLevel: param.riskLevel,
+        codes:param.codes
+      }
+     
+    }
+    if (compareNodeData(data,currentNode)) {
+      Modal.confirm({
+        title: '缓存提醒',
+        content: '检测到节点内容有变化，是否先缓存',
+        okText: '确认',
+        cancelText: '取消',
+        onOk: async () => {
+          onOK('confirm')       
+          setVisible(false)
+          setDeciVisible(false)
+        },
+        onCancel: () => {
+          setVisible(false)
+          setDeciVisible(false)
+        }
+        // centered: true,
+      })
+      return 
+    }
+
     setVisible(false)
     setDeciVisible(false)
   }
@@ -523,7 +566,8 @@ function Detail(props) {
         actions,
       })
     }
-    onClose()
+    onCloseForOK()
+    
   }
   return (
     <div className={'fmDetails'}>
@@ -539,7 +583,7 @@ function Detail(props) {
           ...details,
           comment: '',
         }}>
-        <Card title="基础信息">
+        <Card title="基础信息(决策子流)">
           <Row>
             <Col span={24}>
               <ProFormText

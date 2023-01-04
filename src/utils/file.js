@@ -29,7 +29,7 @@ export const uploadFileWithUrl = async (url, file) => {
         'content-type': 'multipart/form-data',
       },
       data: params,
-      loading:true
+      url
     }
     res = await service(defaultOptions)
   } catch (e) {

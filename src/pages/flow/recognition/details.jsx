@@ -33,7 +33,8 @@ class Index extends MyBasePage {
     this.setState({
       type,
       details,
-      ruleVersion
+      ruleVersion,
+      ruleNo
     })
     if (decisionCodeList?.treeData?.length === 0) {
       await dispatch(getDecisionCode())
@@ -43,10 +44,10 @@ class Index extends MyBasePage {
     const {
       userInfo: { roles },
     } = this.props
-    const { type, details,ruleVersion } = this.state
+    const { type, details,ruleVersion,ruleNo } = this.state
     return (
       <div className="main-con">
-        {details &&  <FlowView goto={this.props.goto} type={type} ruleVersion={ruleVersion} roles={roles} details={details} />}
+        {details &&  <FlowView goto={this.props.goto} type={type} ruleNo={ruleNo} ruleVersion={ruleVersion} roles={roles} details={details} />}
       </div>
     )
   }

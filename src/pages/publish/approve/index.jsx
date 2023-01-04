@@ -6,7 +6,7 @@ import { approveColumns } from '@/model/approve/table'
 import { filterRuleGroup, getCommonData } from '@/model/common'
 import { reportColumns } from '@/model/report/table'
 import { setPublish } from '@/store/stateSlice/publish'
-import { getEnv } from '@/utils'
+import { getEnv, platform, platformEnum } from '@/utils'
 import { isCanOption } from '@/utils/member'
 import { getPublishUrl, getReleaseOrderEvent } from '@/utils/publish'
 import { SearchOutlined } from '@ant-design/icons'
@@ -112,7 +112,9 @@ class Index extends MyBasePage {
         }
       })
     }
-    param.status = ['PENDING']
+    if (param.status == undefined || param.status.length == 0) {
+      param.status = ['PENDING', 'SECOND_PENDING']
+    }
     let releaseTar = {}
     if (publishRedux.publishType == '1') {
       const list = await this.fetchData({
@@ -177,7 +179,13 @@ class Index extends MyBasePage {
     })
     const {
       selectedRowKeys,
-      currentTar: { releaseTarNo, releaseVerifyRemark },
+      currentTar: {
+        releaseTarNo,
+        releaseVerifyRemark,
+        canSecondAudit,
+        reportFileId = '',
+        reportFileName = '',
+      },
     } = this.state
     const { publishRedux } = this.props
     const puhlishEvent = getReleaseOrderEvent(status)
@@ -187,12 +195,12 @@ class Index extends MyBasePage {
     //   url: 'configs/rule/release-tar/apply',
     //   param: { releaseTarNos, status },
     // })
-
+    let fileObj = { reportFileId, reportFileName }
     let result = {}
     if (publishRedux.publishType == '1') {
       result = await this.fetchData({
         url: 'configs/rule/release-tar/apply',
-        param: { releaseTarNos: [releaseTarNo], status },
+        param: { releaseTarNos: [releaseTarNo], status, ...fileObj },
       })
     } else {
       const params = {
@@ -200,6 +208,7 @@ class Index extends MyBasePage {
         releaseVerifyRemark: releaseVerifyRemark,
         currentStatus: this.state.currentTar.status,
         event: puhlishEvent,
+        ...fileObj,
       }
       result = await this.fetchData({
         url: 'configs/rule/release_order/apply',
@@ -207,14 +216,27 @@ class Index extends MyBasePage {
       })
     }
 
-    let title = ''
+    let title = '审核通过'
     this.setState({
       loading: false,
     })
-    if (status == 'PASSED') {
-      title = '审核通过，进入发布流程'
-    } else if (status == 'REJECTED') {
-      title = '审核拒绝，发布流程终止'
+    if (canSecondAudit) {
+      if (status == 'FIRST_PASSED') {
+        title = '初审通过'
+      }
+      if (status == 'PASSED') {
+        title = '复审通过'
+      }
+      if (status == 'REJECTED') {
+        title = '审核拒绝，发布流程终止'
+      }
+    } else {
+      if (status == 'PASSED') {
+        title = '审核通过，进入发布流程'
+      }
+      if (status == 'REJECTED') {
+        title = '审核拒绝，发布流程终止'
+      }
     }
     WarningView({
       title: '审核结果',
@@ -490,7 +512,7 @@ class Index extends MyBasePage {
                   uid: currentTar.reportFileId,
                   name: currentTar.reportFileName,
                   status: 'done',
-                  downloadUrl: `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`,
+                  downloadUrl: `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`,
                 },
               ]}
             />
@@ -505,16 +527,34 @@ class Index extends MyBasePage {
     if (modalViewType != 'edit') {
       return
     }
-    const isButtonShow = currentTar.status == 'PENDING' && isAnyRule
+
+    let isButtonShow = ['PENDING', 'SECOND_PENDING'].includes(currentTar.status) && isAnyRule
+    let okText = '审核通过',
+      cancelText = '审核拒绝',
+      eventStatus = 'PASSED'
+    if (currentTar.canSecondAudit) {
+      //需要复审的
+      if (currentTar.status == 'PENDING') {
+        okText = '初审通过'
+        cancelText = '初审拒绝'
+        eventStatus = 'FIRST_PASSED'
+      }
+      if (currentTar.status == 'SECOND_PENDING') {
+        okText = '复审通过'
+        cancelText = '复审拒绝'
+        eventStatus = 'PASSED'
+      }
+    }
+
     const childElem = (
       <ModalView
         title={'发布单详情'}
         width={'60%'}
         isButtonShow={isButtonShow}
         ref={this.MyModalRef}
-        okText={'审核通过'}
-        cancelText={'审核拒绝'}
-        onOk={() => this.onAudit('PASSED')}
+        okText={okText}
+        cancelText={cancelText}
+        onOk={() => this.onAudit(eventStatus)}
         onClose={() => this.onAudit('REJECTED')}>
         <ProTableView
           columns={publishRedux.publishType == '0' ? columns?.detailForNSE : columns?.detail}
@@ -651,18 +691,14 @@ class Index extends MyBasePage {
               </div>
             </div>
             <div className="df aic searchItem w30b">
-              <label className="w20b tar">所属平台 </label>
+              <label className="w20b tar">所属团队 </label>
               <div className="w80b pl10 pr10">
                 <SelectView
-                  option={commEnum.platForm}
-                  onChange={(val) => this.onEnumChange(val, 'platform')}
+                  option={newRuleGroup}
+                  onChange={(val) => this.onEnumChange(val, 'team')}
                 />
               </div>
             </div>
-            {/* <div className="df aic searchItem w30b">
-                            <label className="w20b tar">发布单状态 </label>
-                            <div className="w80b pl10 pr10"><SelectView mode={'multiple'} option={initData.releaseTarStatus.body || []} type={'status'} onChange={(val)=>this.onEnumChange(val,'status')} /></div>
-                        </div> */}
           </div>
           <div className="df mt20">
             <div className="df aic searchItem w30b">
@@ -672,11 +708,23 @@ class Index extends MyBasePage {
               </div>
             </div>
             <div className="df aic searchItem w30b">
-              <label className="w20b tar">所属团队 </label>
+              <label className="w20b tar">发布单状态 </label>
               <div className="w80b pl10 pr10">
                 <SelectView
-                  option={newRuleGroup}
-                  onChange={(val) => this.onEnumChange(val, 'team')}
+                  mode={'multiple'}
+                  option={[
+                    {
+                      key: 'PENDING',
+                      code: 'PENDING',
+                      desc: `待审核`,
+                    },
+                    {
+                      key: 'SECOND_PENDING',
+                      code: 'SECOND_PENDING',
+                      desc: `待复审`,
+                    },
+                  ]}
+                  onChange={(val) => this.onEnumChange(val, 'status')}
                 />
               </div>
             </div>

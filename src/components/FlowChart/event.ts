@@ -11,6 +11,7 @@ import Flow from '../FlowChart'
 import { FLOW_CONFIG, FLOW_TYPE, IFLOW_CONFIG_ITEM } from './config/flows'
 import { NODE_TYPE } from './config/nodes'
 import { INode, INodeData } from './dataManager'
+import {genBusiDataName} from '@/utils/flow'
 interface IEventManagerParam {
   flowRef: Flow
   type: FLOW_TYPE
@@ -30,11 +31,11 @@ export default class EventManager {
   private init() {
     if (!this.graphRef) return
     // 节点 的事件
-    this.graphRef.on('node:click', ({ node }) => {
-      this.handleNodeClick(node)
+    this.graphRef.on('node:click', ({  e, x, y, node, view }) => {
+      this.handleNodeClick(node,e)
     })
-    this.graphRef.on('node:dblclick', ({ node }) => {
-      this.handleNodeDblclick(node)
+    this.graphRef.on('node:dblclick', ({  e, x, y, node, view }) => {
+      this.handleNodeDblclick(node,e)
     })
     this.graphRef.on('node:mouseenter', ({ x, y, e, node }) => {
       // 
@@ -60,6 +61,38 @@ export default class EventManager {
     })
     this.graphRef.on('edge:connected', ({ edge }) => {
       this.handleEdgeConnected(edge)
+    })
+    this.graphRef.bindKey(['meta+c', 'ctrl+c'], () => {
+      const cells = this.graphRef.getSelectedCells()
+      if (cells[0].getData().nodeData.type == NODE_TYPE.DECISION_METRICS) {
+        //决策指标不复制，不然会乱
+        return 
+      }
+      if (cells.length) {
+        this.graphRef.copy(cells)
+      }
+      return false
+    })
+    this.graphRef.bindKey(['meta+v', 'ctrl+v'], () => {
+      if (!this.graphRef.isClipboardEmpty()) {
+        const cells = this.graphRef.paste({ offset: 32 })
+        //把ID改一下
+        const newName = genBusiDataName(cells[0].data.nodeData.type)
+        cells[0].data.busiData.name=newName
+        //先移除原有的工具
+        cells[0].removeTools()
+        //再添加上新工具
+        this.flowRef.nodeManager.addNodeTool(cells[0])
+        this.graphRef.cleanSelection()
+        this.graphRef.select(cells)
+      }
+      return false
+    })
+    this.graphRef.bindKey(['backspace','delete'], () => {
+      const cells = this.graphRef.getSelectedCells()
+      if (cells.length) {
+        this.graphRef.removeCells(cells)
+      }
     })
   }
   updateY(node: Node) {
@@ -87,14 +120,14 @@ export default class EventManager {
     this.flowRef.edgeManager.deleteEdgeDeleteBtn(edge)
   }
   /** 双击 */
-  handleNodeDblclick(node: Node) {
+  handleNodeDblclick(node: Node,event:Event) {
     const { nodeData, busiData } = node?.getData<INodeData>() || {}
-    this.flowRef?.onNodeDbClick(node?.id, { nodeData, busiData })
+    this.flowRef?.onNodeDbClick(node?.id, { nodeData, busiData },event)
   }
   /** 单击 */
-  handleNodeClick(node: Node) {
+  handleNodeClick(node: Node,event:Event) {
     const { nodeData, busiData } = node?.getData<INodeData>() || {}
-    this.flowRef?.onNodeClick(node?.id, { nodeData, busiData })
+    this.flowRef?.onNodeClick(node?.id, { nodeData, busiData },event)
   }
   /** 鼠标驶入 */
   handleNodeMouseenter(node: Node) {

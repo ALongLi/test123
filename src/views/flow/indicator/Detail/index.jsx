@@ -1,4 +1,4 @@
-import ProForm, { ProFormText } from '@ant-design/pro-form'
+import ProForm, { ProFormText, ProFormSelect } from '@ant-design/pro-form'
 import ProTable from '@ant-design/pro-table'
 import {
   Button,
@@ -37,6 +37,7 @@ import { layout, NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import FlowChart from '@/components/FlowChart'
+import { compareNodeData } from '@/utils/flow'
 import './index.ctc.css'
 import './index.scss'
 Array.prototype.myForEach = async function (callback, thisArg) {
@@ -45,7 +46,7 @@ Array.prototype.myForEach = async function (callback, thisArg) {
   }
 }
 function Detail(props) {
-  const { details, goto, type, nodeCode,indicatorRuleNo } = props
+  const { details, goto, type, nodeCode, indicatorRuleNo } = props
   const [form] = Form.useForm()
   const formRef = useRef()
   const drawFormRef = useRef()
@@ -56,6 +57,7 @@ function Detail(props) {
   const [indicator, setIndicator] = useState([]) //每个流下面的决策指标
   const [decisionTableList, setDecisionTableList] = useState([]) //每个流下面的决策表
   const [attrList, setAttrList] = useState([]) //每个流下面的决策指标
+  const [decisionName, setDecisionName] = useState([])
   const [currentNode, setCurrentNode] = useState({
     nodeId: '',
     data: { busiData: { name: '', desc: '', expressionJson: '', assignList: [] } },
@@ -86,19 +88,27 @@ function Detail(props) {
       // }
       setAttrList(attrResult.list)
     })()
-    let graphData = {}
-    if (type == 'edit') {
-      const decisionIndicator = details.decisionIndicatorNodes.filter((item) => {
-        return item.name == nodeCode
-      })
-     // const rule = decisionIndicator[0]?.decisionIndicatorRules[ruleIndex]
-      const rule = decisionIndicator[0]?.decisionIndicatorRules.filter((item) => {
-        return item.indicatorRuleNo==indicatorRuleNo
-     })[0] || {}
+    let graphData = {},
+      deciList = [],
+      decisionIndicator = {}
+    details.decisionIndicatorNodes.forEach((item) => {
+      const { name, desc } = item
+      deciList.push({ key: name, label: `${desc}(${name})`, value: name })
+      if (name == nodeCode) {
+        decisionIndicator = item
+      }
+    })
+    setDecisionName(deciList)
+    if (['edit', 'copy'].includes(type)) {
+      const rule =
+        decisionIndicator?.decisionIndicatorRules.filter((item) => {
+          return item.indicatorRuleNo == indicatorRuleNo
+        })[0] || {}
       graphData = rule.flowGraphJson
       formRef.current.setFieldsValue({
-        indicatorRuleNo: rule.indicatorRuleNo,
+        indicatorRuleNo: type == 'copy' ? rule.indicatorRuleNo + '_copy' : rule.indicatorRuleNo,
         indicatorRuleDesc: rule.indicatorRuleDesc,
+        decisionName: type == 'edit' ? nodeCode : '',
       })
       graphData = graphData && JSON.parse(graphData)
     }
@@ -123,7 +133,6 @@ function Detail(props) {
       },
     })
     setFlow(flow)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   //添加识别树
@@ -285,9 +294,10 @@ function Detail(props) {
           // TODO 决策表赋值 rightValue转为对象
         } else if (!data.busiData.assignList) {
           //如果是一个空的识别树节点时，默认给一个空数组
-          paramdata.busiData.assignList = [
-            { id: new Date().getTime(), leftValue: '', rightValue: '', rightType: 'script' },
-          ]
+          paramdata.busiData.assignList = []
+          // paramdata.busiData.assignList = [
+          //   { id: new Date().getTime(), leftValue: '', rightValue: '', rightType: 'script' },
+          // ]
         }
         setCurrentNode({ nodeId, data: { ...paramdata } })
         setAssignVisible(true)
@@ -396,7 +406,7 @@ function Detail(props) {
     }
     let nodeIndex
     for (let i = 0; i < newDetail.decisionIndicatorNodes.length; i++) {
-      if (newDetail.decisionIndicatorNodes[i].name == nodeCode) {
+      if (newDetail.decisionIndicatorNodes[i].name == values.decisionName) {
         nodeIndex = i
         break
       }
@@ -409,19 +419,18 @@ function Detail(props) {
       return
     }
     if (type == 'edit') {
-      let ruleIndex=undefined
+      let ruleIndex = undefined
       newDetail.decisionIndicatorNodes[nodeIndex].decisionIndicatorRules.forEach((item, index) => {
         if (item.indicatorRuleNo == indicatorRuleNo) {
-          ruleIndex=index
+          ruleIndex = index
         }
       })
       newDetail.decisionIndicatorNodes[nodeIndex].decisionIndicatorRules[ruleIndex] = param
     } else {
       newDetail.decisionIndicatorNodes[nodeIndex].decisionIndicatorRules.push(param)
     }
-
     try {
-     // Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
+      // Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
       let result = await identiSave(newDetail)
       warning({
         title: `保存指标规则`,
@@ -434,24 +443,77 @@ function Detail(props) {
           }
         },
       })
-     // Loading.hide()
+      // Loading.hide()
     } catch (e) {
       //Loading.hide()
     }
   }
-
-  const onClose = () => {
+  const onCloseForOK = async () => {
     setVisible(false)
     setAssignVisible(false)
   }
-  const onOK = async () => {
-    //验证form表单中项
+  const onClose = async () => {
+    let data = {}
+    const param = drawFormRef.current.getFieldValue()
+    const nodeDataType = currentNode.data.nodeData.type
+    let originalNodeData = {}
+    if (NODE_TYPE.ROUTE == nodeDataType) {
+      const result = await myGraphRef.current.getGraphData()
+      data = {
+        desc: param.desc,
+        expressionJson: result.graphJSON,
+      }
+      originalNodeData = currentNode
+    } else if (NODE_TYPE.ASSIGN == nodeDataType) {
+      /*赋值节点示例数据结构：
+      {"assignmentStatements":[{"id":1669019254613,"leftValue":"uid","rightValue":"=aa","rightType":"script","isEqualBegin":true},
+      {"id":1669019310511,"leftValue":"cid","rightValue":"=bb","rightType":"script","isEqualBegin":true}]}
+      */
+
+      data = {
+        desc: param.desc,
+        assignList: {
+          assignmentStatements: currentNode.data.busiData?.assignList || [],
+        },
+      }
+      originalNodeData = {
+        nodeId: currentNode.nodeId,
+        data: flowChart.getNodeData(currentNode.nodeId),
+      }
+    }
+    if (compareNodeData(data, originalNodeData)) {
+      Modal.confirm({
+        title: '缓存提醒',
+        content: '检测到节点内容有变化，是否先缓存',
+        okText: '确认',
+        cancelText: '取消',
+        onOk: async () => {
+          const isCheck = await onOKBeforeCheck()
+          if (isCheck) {
+            onOK()
+            setVisible(false)
+            setAssignVisible(false)
+          }
+        },
+        onCancel: () => {
+          setVisible(false)
+          setAssignVisible(false)
+        },
+        // centered: true,
+      })
+      return
+    }
+
+    setVisible(false)
+    setAssignVisible(false)
+  }
+  const onOKBeforeCheck = async () => {
+    let isCheck = true
     const {
       nodeId,
       data: { nodeData },
     } = currentNode
     let result = {}
-    const param = drawFormRef.current.getFieldValue()
     if ([NODE_TYPE.ROUTE_DEFAULT, NODE_TYPE.ROUTE].includes(nodeData.type)) {
       //路由节点的处理
       result = await myGraphRef.current.getGraphData()
@@ -460,28 +522,18 @@ function Detail(props) {
           title: `条件表达式验证错误`,
           content: <div className="wsbs">{result.message.join('\n\r')}</div>,
         })
-        return
+        isCheck = false
       }
-    }
-
-    if (NODE_TYPE.ROUTE_DEFAULT == nodeData.type) {
-      //更新节点中数据
-      flowChart.updateNodeData(nodeId, {
-        name: param.name ? param.name : `${NODE_NAME_TYPE.ROUTE_DEFAULT}_${Date.now()}`,
-        desc: param.desc,
-        expressionJson: result.graphJSON,
-      })
-    } else if (NODE_TYPE.ROUTE == nodeData.type) {
-      //更新节点中数据
-      flowChart.updateNodeData(nodeId, {
-        name: param.name ? param.name : `${NODE_NAME_TYPE.ROUTE}_${Date.now()}`,
-        desc: param.desc,
-        expressionJson: result.graphJSON,
-      })
+      return isCheck
     } else if (NODE_TYPE.ASSIGN == nodeData.type) {
       //决策流节点的处理
-      let isCheck = true
-      // TODO rightValue 处理为对象
+      if (currentNode.data.busiData.assignList.length == 0) {
+        warning({
+          title: `缺少赋值条件`,
+          content: <span>赋值条件至少有一项</span>,
+        })
+        return false
+      }
       currentNode.data.busiData.assignList.forEach((item) => {
         const { rightType, rightValue } = item
         if (rightType == 'decision_table') {
@@ -490,13 +542,10 @@ function Detail(props) {
           if (!rightValue.output || paramsValue.length != rightValue.inputs.length) {
             // 决策表没有输出参数，入参没全部填值
             isCheck = false
-
             return
           }
-          delete rightValue.fields
-          item.rightValue = JSON.stringify(rightValue)
         } else {
-          if (!item.leftValue || !item.rightValue) {
+          if (!item.leftValue || !item.rightType || !item.rightValue) {
             isCheck = false
             return
           }
@@ -507,8 +556,48 @@ function Detail(props) {
           title: `赋值条件不可为空`,
           content: <span>请检查赋值条件</span>,
         })
-        return
+        return false
       }
+      return true
+    }
+  }
+  const onOK = async () => {
+    //验证form表单中项
+    const {
+      nodeId,
+      data: { nodeData },
+    } = currentNode
+    let result = {}
+    const param = drawFormRef.current.getFieldValue()
+    const isCheck = await onOKBeforeCheck()
+    if (!isCheck) {
+      //保存前先检查下各个参数
+      return
+    }
+    if (NODE_TYPE.ROUTE_DEFAULT == nodeData.type) {
+      //更新节点中数据
+      result = await myGraphRef.current.getGraphData()
+      flowChart.updateNodeData(nodeId, {
+        name: param.name ? param.name : `${NODE_NAME_TYPE.ROUTE_DEFAULT}_${Date.now()}`,
+        desc: param.desc,
+        expressionJson: result.graphJSON,
+      })
+    } else if (NODE_TYPE.ROUTE == nodeData.type) {
+      //更新节点中数据
+      result = await myGraphRef.current.getGraphData()
+      flowChart.updateNodeData(nodeId, {
+        name: param.name ? param.name : `${NODE_NAME_TYPE.ROUTE}_${Date.now()}`,
+        desc: param.desc,
+        expressionJson: result.graphJSON,
+      })
+    } else if (NODE_TYPE.ASSIGN == nodeData.type) {
+      currentNode.data.busiData.assignList.forEach((item) => {
+        const { rightType, rightValue } = item
+        if (rightType == 'decision_table') {
+          delete rightValue.fields
+          item.rightValue = JSON.stringify(rightValue)
+        }
+      })
       flowChart.updateNodeData(nodeId, {
         name: param.name ? param.name : `${NODE_NAME_TYPE.ASSIGN}_${Date.now()}`,
         desc: param.desc,
@@ -517,7 +606,7 @@ function Detail(props) {
           : '',
       })
     }
-    onClose()
+    onCloseForOK()
   }
   const handleSelectLeft = (v, rowIndex, rowData) => {
     // findItem
@@ -577,10 +666,20 @@ function Detail(props) {
         initialValues={{
           ...details,
         }}>
-        <Card title="基础信息">
+        <Card title="基础信息(指标规则)">
           <Row>
             <Col span={24}>
               <ProFormText name="treeNo" label="所属识别子流" disabled={true} />
+            </Col>
+            <Col span={24}>
+              <ProFormSelect
+                label="所属决策指标节点"
+                showSearch
+                options={decisionName}
+                disabled={type == 'edit' ? true : false}
+                name="decisionName"
+                rules={[{ required: true, message: '不能为空' }]}
+              />
             </Col>
             <Col span={24}>
               <ProFormText
@@ -683,7 +782,7 @@ function Detail(props) {
               id="graph-strategy"
               graphData={currentNode.data.busiData.expressionJson}
               highlightID={[]}
-              className='mih500 graphBorder w100b'
+              className="mih500 graphBorder w100b"
             />
           </Col>
           <div className="jcfe mt10 df">

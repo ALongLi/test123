@@ -9,7 +9,7 @@ const getNseUrl = (env, url) => {
     dev: `http://rsk.vl.fws.qa.nt.ctripcorp.com:8080`,
     fat: `http://rsk.vl.fws.qa.nt.ctripcorp.com:8080`,
     uat: 'http://rsk.vl.fws.qa.nt.ctripcorp.com:8080',
-    pro: 'http://rsk.vl.ctripcorp.com:8080',
+    pro: 'http://nse.risk.cfjd.com:8080',
   }
 
   if (platform ==platformEnum.SC) {

@@ -20,7 +20,7 @@ import toolBar from './Component/ToolBar'
 import { connectingConfig } from './config/edge'
 import './index.scss'
 
-export type ICommonCallBack = (nodeId: string, data: INodeData) => void
+export type ICommonCallBack = (nodeId: string, data: INodeData, event: Event) => void
 export type IRenderNodeContent = (nodeId: string, data: INodeData) => ReactNode
 export interface IOptions {
   /** 画布容器id命名 */
@@ -73,6 +73,8 @@ export default class FlowChart {
     this.rootNodeId = options.rootNodeId || 'start'
     this.mode = options.mode || 'edit'
     this.graphContainerRef = document.getElementById(this.containerId)
+    //先把节点清空，以防重复塞入内容
+    this.graphContainerRef.innerHTML=''
     this.init()
   }
   private initManager() {
@@ -151,6 +153,12 @@ export default class FlowChart {
       highlighting: {
         ...highlightingConfig,
       },
+      //点选|框选配置
+      selecting: {
+        enabled: true, //开启选择交互
+      },
+      keyboard: true, //键盘快截键
+      clipboard: true, //剪切版
     })
   }
   /**
@@ -219,14 +227,14 @@ export default class FlowChart {
   getGraphType() {
     return this.options.type
   }
-  onNodeClick = (nodeId: string, data: INodeData) => {
-    this.options.onNodeClick && this.options.onNodeClick(nodeId, data)
+  onNodeClick = (nodeId: string, data: INodeData, event: Event) => {
+    this.options.onNodeClick && this.options.onNodeClick(nodeId, data, event)
   }
-  onNodeDbClick = (nodeId: string, data: INodeData) => {
+  onNodeDbClick = (nodeId: string, data: INodeData, event: Event) => {
     if (this.options.onNodeDbClick) {
-      this.options.onNodeDbClick(nodeId, data)
+      this.options.onNodeDbClick(nodeId, data, event)
     } else {
-      this.options.onNodeEdit(nodeId, data)
+      this.options.onNodeEdit(nodeId, data, event)
     }
   }
   onNodeEdit = (nodeId: string, data: INodeData) => {

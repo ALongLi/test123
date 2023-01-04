@@ -16,7 +16,7 @@ import { connect } from 'react-redux'
 
 import { querystring } from '@ctrip/nfes-util'
 // import SceneLog from '../../Components/SceneLog'
-import { edit, getEnableFlowList } from '@/services/flow'
+import { edit, getEnableFlowList, masterFlowDetail } from '@/services/flow'
 import { checkQualified } from '@/utils/common'
 
 import FlowChart from '@/components/FlowChart'
@@ -26,6 +26,8 @@ import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { NODE_NAME_TYPE, layout, customLayout, layoutLong } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
+import ChildFlowView from '@/views/flow/component/childFlow'
+import { compareNodeData } from '@/utils/flow'
 import './index.ctc.css'
 import './index.scss'
 
@@ -40,6 +42,7 @@ function Detail(props) {
   const [visible, setVisible] = useState(false) //路由节点显示的状态标识
   const [flowVisible, setFlowVisible] = useState(false) //决策流节点显示的状态标识
   const [masterFlow, setMasterFlow] = useState([])
+  const [childFlowData, setChildFlowData] = useState({ type: '', id: '', details: {} })
   const [currentNode, setCurrentNode] = useState({
     nodeId: '',
     data: { busiData: { name: '', desc: '', expressionJson: '' } },
@@ -85,17 +88,48 @@ function Detail(props) {
     setFlow(flow)
   }, [])
 
-  const nodeDbClick = (nodeId, data, flow) => {
+  const nodeDbClick = async (nodeId, data, flow) => {
     setCurrentNode({ nodeId, data })
     //去掉高亮
+    let res = {}
     flow.unHighlight()
     switch (data.nodeData.type) {
       case NODE_TYPE.DECISION_FLOW:
+        if (data.busiData.flowNo) {
+          res = await masterFlowDetail({
+            flowNo: data.busiData.flowNo,
+            ruleVersion: '',
+          })
+          if (res.code == '0') {
+            setChildFlowData({
+              type: FLOW_TYPE.DECISION_FLOW,
+              id: data.busiData.flowNo,
+              details: res.body,
+            })
+          }
+        } else {
+          setChildFlowData({
+            type: FLOW_TYPE.DECISION_FLOW,
+            id: '',
+            details: {},
+          })
+        }
+
         setFlowVisible(true)
         break
       case NODE_TYPE.ROUTE:
         setVisible(true)
         break
+    }
+  }
+
+  const masterFlowChange = async (value) => {
+    const res = await masterFlowDetail({
+      flowNo: value,
+      ruleVersion: '',
+    })
+    if (res.code == '0') {
+      setChildFlowData({ type: FLOW_TYPE.DECISION_FLOW, id: value, details: res.body })
     }
   }
 
@@ -228,7 +262,45 @@ function Detail(props) {
     const param = drawFormRef.current.getFieldValue()
     window.open(`/flow/deciFlow/details?ruleNo=${param.flowNo}&type=edit`)
   }
-  const onClose = () => {
+  const onCloseForOK = async () => {
+    //点了侧边栏确定按钮后的关闭，只关闭不再做验证了
+    setVisible(false)
+    setFlowVisible(false)
+  }
+  const onClose = async () => {
+    let data = {}
+    const param = drawFormRef.current.getFieldValue()
+    if (NODE_TYPE.ROUTE == currentNode.data.nodeData.type) {
+      const result = await myGraphRef.current.getGraphData()
+      data = {
+        desc: param.desc,
+        expressionJson: result.graphJSON,
+      }
+    } else if (NODE_TYPE.DECISION_FLOW == currentNode.data.nodeData.type) {
+      data = {
+        desc: param.desc,
+        flowNo: param.flowNo,
+      }
+    }
+    if (compareNodeData(data, currentNode)) {
+      Modal.confirm({
+        title: '缓存提醒',
+        content: '检测到节点内容有变化，是否先缓存',
+        okText: '确认',
+        cancelText: '取消',
+        onOk: async () => {
+          onOK()
+          setVisible(false)
+          setFlowVisible(false)
+        },
+        onCancel: () => {
+          setVisible(false)
+          setFlowVisible(false)
+        },
+        // centered: true,
+      })
+      return
+    }
     setVisible(false)
     setFlowVisible(false)
   }
@@ -273,7 +345,7 @@ function Detail(props) {
         flowNo: param.flowNo,
       })
     }
-    onClose()
+    onCloseForOK()
   }
   return (
     <div className={'fmDetails'}>
@@ -289,7 +361,7 @@ function Detail(props) {
           ...details,
           comment: '',
         }}>
-        <Card title="基础信息">
+        <Card title="基础信息(选择器)">
           <Row>
             <Col span={24}>
               <ProFormSelect
@@ -451,7 +523,7 @@ function Detail(props) {
 
       <Drawer
         title="主决策流节点详情"
-        width={'40%'}
+        width={'70%'}
         destroyOnClose={true}
         onClose={onClose}
         visible={flowVisible}>
@@ -486,7 +558,11 @@ function Detail(props) {
                   name="flowNo"
                   style={{ width: '80%' }}
                   rules={[{ required: true, message: '请选择主决策流' }]}>
-                  <Select placeholder="请选择主决策流" showSearch options={masterFlow}></Select>
+                  <Select
+                    placeholder="请选择主决策流"
+                    showSearch
+                    options={masterFlow}
+                    onChange={(value) => masterFlowChange(value)}></Select>
                 </Form.Item>
                 <span className="ml10 mb24">
                   <a className="mr5" onClick={onView}>
@@ -497,6 +573,7 @@ function Detail(props) {
               </div>
             </Form.Item>
           </Col>
+          <ChildFlowView childFlowData={childFlowData} />
           <div className="jcfe mt10 df pa b0 r10">
             <Button className="mr10" onClick={onClose}>
               取消

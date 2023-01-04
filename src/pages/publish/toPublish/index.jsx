@@ -13,6 +13,7 @@ import {
   SelectView,
   SelectBox,
 } from '@/components/antdView'
+import { UploadFile } from '@/components/index'
 import { SearchOutlined } from '@ant-design/icons'
 import { byPassConfig, byPassConfigMap, dataSourceSelectArr } from '@/config/bypass'
 import { getPublishUrl } from '@/utils/publish'
@@ -24,7 +25,7 @@ import { getCommonData } from '@/model/common'
 import { setPublish } from '@/store/stateSlice/publish'
 // import { setPublishType } from '@/redux/actions'
 // import { requestNSE } from '@/config/request'
-// import { uploadFileWithUrl } from '@/utils/file'
+import { uploadFileWithUrl } from '@/utils/file'
 
 import './index.ctc.css'
 let qconfigData = {}
@@ -157,17 +158,18 @@ class Index extends MyBasePage {
   }
 
   addFileId = async (reportFile, addModel) => {
-    // if (JSON.stringify(reportFile) === "{}") {
-    //   return true
-    // }
-    // const fileId = await uploadFileWithUrl("configs/rule/release-tar/uploadReport", reportFile)
-    // if (!fileId) {
-    //   return false
-    // } else {
-    //   addModel.reportFileId = fileId
-    //   addModel.reportFileName = reportFile.name
-    // }
-    // return true
+    if (JSON.stringify(reportFile) === '{}') {
+      return true
+    }
+    const loadUrl = 'configs/rule/release_order/uploadReport'
+    const fileId = await uploadFileWithUrl(loadUrl, reportFile)
+    if (!fileId) {
+      return false
+    } else {
+      addModel.reportFileId = fileId
+      addModel.reportFileName = reportFile.name
+    }
+    return true
   }
   onOk = async () => {
     const { publishRedux } = this.props
@@ -222,7 +224,7 @@ class Index extends MyBasePage {
       time,
       dataSource: selectedBypDataSource,
     }
-    if (reportFile != {} && !!reportFile && time === 0) {
+    if (reportFile != {} && !!reportFile) {
       let success = await this.addFileId(reportFile, addModel)
       if (!success) {
         InfoView('文件上传失败，请重试', 'error')
@@ -480,15 +482,15 @@ class Index extends MyBasePage {
         onCancel={this.destroy}>
         <div className="df mb10 aic w80b">
           <div className="fwb w12b fs15">发布单编号：</div>
-          <Input className="w35b" defaultValue="系统自动生成" disabled={true} />
+          <Input defaultValue="系统自动生成" disabled={true}  style={{width: '35%' }} />
           <div className="fwb w12b fs15" style={{ marginLeft: '6%' }}>
             发布单名称：
           </div>
-          <Input className="w35b" onChange={(e) => this.onDescChange(e, 'releaseTarName')} />
+          <Input  style={{width: '35%' }} onChange={(e) => this.onDescChange(e, 'releaseTarName')} />
         </div>
         <div className="df mb10 aic w80b">
           <div className="fwb w12b fs15">发布单描述：</div>
-          <Input className="w88b" onChange={(e) => this.onDescChange(e, 'releaseDesc')} />
+          <Input  style={{width: '88%' }}  onChange={(e) => this.onDescChange(e, 'releaseDesc')} />
         </div>
         {shoppingColumns && (
           <ProTableView
@@ -536,6 +538,17 @@ class Index extends MyBasePage {
             />
           </div>
         )}
+        <div className="mt10 fwb df">
+          <div className="fwb w120 fs15">上线申请报告：</div>
+          <UploadFile
+            accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg"
+            msgList={[
+              '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg（最大可上传10M）',
+              '报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。 ',
+            ]}
+            onUpload={this.onUpload.bind(this)}
+          />
+        </div>
       </ModalView>
     )
   }

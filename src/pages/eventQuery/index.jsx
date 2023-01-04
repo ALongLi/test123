@@ -104,7 +104,6 @@ export default withNavigation(({ query }) => {
         // all: { text: '全部', status: 'Default' },
         0: '正式',
         1: '旁路',
-        2: '场景迁移',
       },
     },
     {
