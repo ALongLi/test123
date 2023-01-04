@@ -2,13 +2,13 @@ import React, { useState } from 'react'
 import { Input, Row, Button,InputNumber  } from 'antd'
 
 
-const arr:number[] = []
+// const arr:number[] = []
 const DecisionScore: React.FC<{
   value?: number[]
   onChange?: (value: number[]) => void
 }> = ({ value, onChange }) => {
   const [inputValue, setInputValue] = useState<number[]>(
-    value?.length > 0 && value?.length == 2 ? value :arr
+    value?.length > 0 && value?.length == 2 ? value :[]
   )
   const handleInputChange = (value:number, index: number) => {
   inputValue[index] = value
