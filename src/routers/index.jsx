@@ -611,6 +611,11 @@ const routeList = [
             hidden: true,
             element: lazyLoad(() => import('@/pages/tool/post-routing/details')),
           },
+           {
+            path: 'agg-list',
+            label: '事件聚合查询',
+            element: lazyLoad(() => import('@/pages/tool/agg-list'))
+          },
         ],
       },
       {
