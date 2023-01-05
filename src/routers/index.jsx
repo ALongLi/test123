@@ -611,10 +611,10 @@ const routeList = [
             hidden: true,
             element: lazyLoad(() => import('@/pages/tool/post-routing/details')),
           },
-           {
+          {
             path: 'agg-list',
             label: '事件聚合查询',
-            element: lazyLoad(() => import('@/pages/tool/agg-list'))
+            element: lazyLoad(() => import('@/pages/tool/agg-list')),
           },
         ],
       },
@@ -624,6 +624,19 @@ const routeList = [
         // role: ['base_configs:view'],
         path: 'basicconfig',
         children: [
+          {
+            path: 'event/polymers',
+            label: '事件聚合配置',
+            role: ['base_configs:view'],
+            element: lazyLoad(() => import('@/pages/basicconfig/event-polymers')),
+          },
+          {
+            path: 'event/polymers/details',
+            label: '事件聚合配置-详情',
+            role: ['base_configs:view'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/basicconfig/event-polymers/Detail')),
+          },
           {
             path: 'eventpoint',
             label: '接入点管理',
