@@ -1,5 +1,5 @@
 import ProTable from '@ant-design/pro-table'
-import React, { useRef, useState } from 'react'
+import React, { useRef, useState, useEffect } from 'react'
 // import { message } from 'antd'
 import moment from 'moment'
 import { getEnumMap } from '@/utils/common'
@@ -125,11 +125,15 @@ export default withNavigation(({ query }) => {
       let listMap = getEnumMap(res?.body)
       setAggProcessesEnum(listMap)
     }
+  }, [])
+  useEffect(() => {
     if (query?.processCode) {
-      const { body, code } = await getQuery(query?.processCode)
-      if (code === '0') {
-        setCPQuery(body || [])
-      }
+      ;(async () => {
+        const { body, code } = await getQuery(query?.processCode)
+        if (code === '0') {
+          setCPQuery(body || [])
+        }
+      })()
     }
   }, [])
 
@@ -138,7 +142,7 @@ export default withNavigation(({ query }) => {
    * @param {object} record
    */
   const onView = (record) => {
-    window.open(`event-query/detailsView?eventId=${record?.eventId}`)
+    window.open(`/event-query/detailsView?eventId=${record?.eventId}`)
   }
 
   return (
@@ -150,8 +154,8 @@ export default withNavigation(({ query }) => {
         formRef={formRef}
         form={{
           ignoreRules: false,
-        //   syncToUrl: true,
-        //   isKeyPressSubmit: true,
+          // syncToUrl: true,
+          // isKeyPressSubmit: true,
         }}
         request={async (params) => {
           if (params.processCode) {
