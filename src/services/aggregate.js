@@ -33,7 +33,7 @@ export function getIndexFieldsByEpNo(epNo) {
 // 删除
 export function del(id) {
   return get({
-    url: `/aggregate/detail/${id}`,
+    url: `/aggregate/delete/${id}`,
     param: {},
   })
 }

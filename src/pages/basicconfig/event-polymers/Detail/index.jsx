@@ -44,12 +44,10 @@ function Detail(props) {
   const [details, setDetails] = useState({})
 
   useAsyncEffect(async () => {
-    const ruleNo = searchParams.get('ruleNo')
-    if (ruleNo) {
-      const { body } = await view({
-        ruleNo,
-        ruleVersion: searchParams.get('ruleVersion'),
-      })
+    const id = searchParams.get('id')
+    if (id) {
+      const { body } = await view(id)
+
       form.setFieldsValue(body)
     }
   }, [])
@@ -68,12 +66,9 @@ function Detail(props) {
     // if (type == 'edit') {
     const { code } = await edit({
       ...values,
+      id: searchParams.get('id'),
     })
-    // } else {
-    //   res = await create({
-    //     ...values,
-    //   })
-    // }
+
     if (code === '0') {
       message.success('保存成功')
       goto('/basicconfig/event/polymers')

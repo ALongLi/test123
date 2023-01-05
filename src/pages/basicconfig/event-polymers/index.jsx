@@ -15,7 +15,7 @@ import { getAuthDomainKey } from '@/utils'
 import { runtimeStatus } from '@/utils/enum'
 import { getCookie } from '@ctrip/nfes-util'
 import { useSelector } from 'react-redux'
-import { del, getList } from '@/services/aggregate'
+import { del, getList, edit } from '@/services/aggregate'
 
 function Index(props) {
   const { goto } = props
@@ -83,9 +83,14 @@ function Index(props) {
           arr.push(
             <LinkButton
               id="btnDetail"
-              href={`/feature-manage/func/detailsView?ruleNo=${record.funcName}`}
-              onClick={() => {
+              onClick={async () => {
                 // TODO  状态更改
+
+                await edit({
+                  ...record,
+                  enabled: !record.enabled,
+                })
+                reload()
               }}>
               {record.enabled ? '禁用' : '启用'}
             </LinkButton>
@@ -97,7 +102,7 @@ function Index(props) {
               <LinkButton
                 id="btnCopy"
                 key="copy"
-                href={`/basicconfig/event/polymers/details?type=edit&ruleNo=${record.id}`}
+                href={`/basicconfig/event/polymers/details?type=edit&id=${record.id}`}
                 goto={goto}>
                 修改
               </LinkButton>,
@@ -229,7 +234,7 @@ function Index(props) {
           }
           delete relParams.current
 
-          const { body } = await getList()
+          const { body } = await getList(params)
           // setUrlState(params)
 
           return {
