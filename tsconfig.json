@@ -12,14 +12,28 @@
     "experimentalDecorators": true,
     "jsx": "react",
     "sourceMap": true,
-    "lib": ["es5", "es6", "es7", "dom", "DOM", "DOM.Iterable", "ESNext"], //"lib": ["DOM", "DOM.Iterable", "ESNext"],
+    "lib": [
+      "es5",
+      "es6",
+      "es7",
+      "dom",
+      "DOM",
+      "DOM.Iterable",
+      "ESNext"
+    ], //"lib": ["DOM", "DOM.Iterable", "ESNext"],
     "allowJs": true,
+    "checkJs": false,
     "noUnusedLocals": true,
     "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": [
+        "src/*"
+      ]
     },
-    "types": ["vite/client", "node"],
+    "types": [
+      "vite/client",
+      "node"
+    ],
     "skipLibCheck": true,
     "esModuleInterop": false,
     "suppressImplicitAnyIndexErrors": true,
@@ -28,5 +42,7 @@
     "isolatedModules": true,
     "noEmit": true
   },
-  "exclude": ["node_modules"]
+  "exclude": [
+    "node_modules"
+  ]
 }
