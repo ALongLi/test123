@@ -1,7 +1,7 @@
 import { Button, Card, Col, Form, message, Row, Space } from 'antd'
 import React, { useRef, useState } from 'react'
 
-import ProForm, { ProFormText } from '@ant-design/pro-form'
+import ProForm, { ProFormSwitch, ProFormText } from '@ant-design/pro-form'
 // import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons'
 
 // import SceneLog from '../../Components/SceneLog'
@@ -88,8 +88,8 @@ function Detail(props) {
         submitter={false}
         onFinish={submit}
         initialValues={{
+          enabled: true,
           ...details,
-          comment: '',
         }}>
         <Card title="基础信息">
           <Row>
@@ -109,6 +109,18 @@ function Detail(props) {
                 placeholder="请输入名称"
                 rules={[{ required: true, message: '请输入' }]}
                 disabled={type === 'edit'}
+              />
+            </Col>
+
+            <Col span={24}>
+              <ProFormSwitch
+                name="enabled"
+                layout="vertical"
+                label="状态"
+                fieldProps={{
+                  checkedChildren: '启用',
+                  unCheckedChildren: '禁用',
+                }}
               />
             </Col>
             <Col span={24}>

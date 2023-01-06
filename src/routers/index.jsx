@@ -614,6 +614,7 @@ const routeList = [
           {
             path: 'agg-list',
             label: '事件聚合查询',
+            role: ['agg_query:view'],
             element: lazyLoad(() => import('@/pages/tool/agg-list')),
           },
         ],
@@ -627,13 +628,13 @@ const routeList = [
           {
             path: 'event/polymers',
             label: '事件聚合配置',
-            role: ['base_configs:view'],
+            role: ['agg_query:view'],
             element: lazyLoad(() => import('@/pages/basicconfig/event-polymers')),
           },
           {
             path: 'event/polymers/details',
             label: '事件聚合配置-详情',
-            role: ['base_configs:view'],
+            role: ['agg_query:config'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/basicconfig/event-polymers/Detail')),
           },

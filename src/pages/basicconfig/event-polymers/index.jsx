@@ -79,24 +79,24 @@ function Index(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_feature_function:view'])) {
-          arr.push(
-            <LinkButton
-              id="btnDetail"
-              onClick={async () => {
-                // TODO  状态更改
+        // if (isCanOption(roles, ['nse_feature_function:view'])) {
+        //   arr.push(
+        //     <LinkButton
+        //       id="btnDetail"
+        //       onClick={async () => {
+        //         // TODO  状态更改
 
-                await edit({
-                  ...record,
-                  enabled: !record.enabled,
-                })
-                reload()
-              }}>
-              {record.enabled ? '禁用' : '启用'}
-            </LinkButton>
-          )
-        }
-        if (isCanOption(roles, ['nse_feature_function:edit'])) {
+        //         await edit({
+        //           ...record,
+        //           enabled: !record.enabled,
+        //         })
+        //         reload()
+        //       }}>
+        //       {record.enabled ? '禁用' : '启用'}
+        //     </LinkButton>
+        //   )
+        // }
+        if (isCanOption(roles, ['agg_query:config'])) {
           arr.push(
             ...[
               <LinkButton
@@ -109,7 +109,6 @@ function Index(props) {
               <LinkButton
                 id="btnDetail"
                 key="del"
-                // href={`/basicconfig/event/polymers/details?type=add&ruleNo=${record.id}`}
                 onClick={async () => {
                   const { code } = await del(record.id)
                   reload()
@@ -252,29 +251,26 @@ function Index(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = []
-            if (isCanOption(roles, ['nse_feature_function:edit', 'nse_feature_function:view'])) {
-              if (workDomain == 'common') {
-                arr.push(
-                  ...[
-                    ...dom.reverse(),
-                    <Button
-                      id="btnAdd"
-                      icon={<PlusOutlined />}
-                      key="add"
-                      type="primary"
-                      disabled={!isCanOption(roles, ['nse_feature_function:edit'])}
-                      onClick={() => {
-                        goto(`/basicconfig/event/polymers/details?type=add`)
-                      }}>
-                      新建
-                    </Button>,
-                  ]
-                )
-              } else {
-                return [...dom.reverse()]
-              }
+            if (isCanOption(roles, ['agg_query:config'])) {
+              arr.push(
+                ...[
+                  ...dom.reverse(),
+                  <Button
+                    id="btnAdd"
+                    icon={<PlusOutlined />}
+                    key="add"
+                    type="primary"
+                    disabled={!isCanOption(roles, ['nse_feature_function:edit'])}
+                    onClick={() => {
+                      goto(`/basicconfig/event/polymers/details?type=add`)
+                    }}>
+                    新建
+                  </Button>,
+                ]
+              )
+              return arr
             }
-            return arr
+            return [...dom.reverse()]
           },
         }}
         manualRequest={false}
