@@ -63,8 +63,5 @@ export const getFetchUrl = (env = getEnv(), url) => {
   if (url.startsWith('http')) {
     return url
   }
-  // if (url.indexOf('bw') > -1) {
-  //   return `http://configs.background.fat78.qa.nt.ctripcorp.com/${url}`
-  // }
   return getNseUrl(env, url)
 }
