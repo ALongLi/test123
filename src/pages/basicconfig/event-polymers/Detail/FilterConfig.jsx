@@ -1,19 +1,13 @@
+import { ProFormList, ProFormSelect, ProFormText } from '@ant-design/pro-form'
+import { Col, Row, Tooltip } from 'antd'
 import React, { useRef } from 'react'
-import {
-  ProFormGroup,
-  ProFormList,
-  ProFormText,
-  ProFormSelect,
-  ProFormDependency,
-} from '@ant-design/pro-form'
-import { Col, Collapse, Divider, Row, Button, Tooltip } from 'antd'
 
-import { Card } from 'antd'
-import { useAsyncEffect } from 'ahooks'
-import { useSelector } from 'react-redux'
-import { getEnumMap } from '@/utils'
 import { getIndexFieldsByEpNo } from '@/services/aggregate'
+import { getEnumMap } from '@/utils'
 import { DeleteOutlined } from '@ant-design/icons'
+import { useAsyncEffect } from 'ahooks'
+import { Card } from 'antd'
+import { useSelector } from 'react-redux'
 
 const customLayout = {
   labelCol: {
@@ -23,15 +17,7 @@ const customLayout = {
     span: 20,
   },
 }
-const customLayout2 = {
-  labelCol: {
-    span: 3,
-  },
-  wrapperCol: {
-    span: 18,
-  },
-}
-const { Panel } = Collapse
+
 Array.prototype.myForEach = async function (callback, thisArg) {
   for (let i = 0; i < this.length; i++) {
     await callback.call(thisArg, this[i], i, this)
@@ -43,7 +29,6 @@ export default function FilterConfig({ initialProcessConditions }) {
   const [fieldList, setFieldList] = React.useState({})
   const actionRef = useRef()
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
-  // useAsyncEffect()
 
   useAsyncEffect(async () => {
     if (initialProcessConditions) {
@@ -104,9 +89,6 @@ export default function FilterConfig({ initialProcessConditions }) {
         initialValue={[]}
         copyIconProps={false}
         className="pro-form-list"
-        // deleteIconProps={{
-        //   tooltipText: '删除字段配置',
-        // }}
         deleteIconProps={false}
         actionRef={actionRef}
         creatorRecord={{
@@ -121,8 +103,6 @@ export default function FilterConfig({ initialProcessConditions }) {
         }}
         creatorButtonProps={{ creatorButtonText: '添加关键字', type: 'primary' }}>
         {(f, index, action) => {
-          // console.log(f, index, action)
-
           return (
             <Card>
               <Row>
@@ -153,32 +133,8 @@ export default function FilterConfig({ initialProcessConditions }) {
                 creatorRecord={{
                   epNo: '',
                   fieldName: '',
-                  filterConditions: [
-                    {
-                      op: '=',
-                    },
-                  ],
-                }}
-                // deleteIconProps={{
-                //   tooltipText: '删除字段',
-                // }}
-                // itemRender={(row, row2) => {
-                //   const { listDom, action } = row
-                //   const { record } = row2
-                //   return (
-                //     <Card
-                //       bordered
-                //       style={{
-                //         marginBlockEnd: 8,
-                //       }}>
-                //       <Row>
-                //         <Col span={16}>{listDom}</Col>
-                //         <Col span={2}>{action}</Col>
-                //       </Row>
-                //     </Card>
-                //   )
-                // }}
-              >
+                  filterConditions: [],
+                }}>
                 {(f, epIndex, action) => {
                   console.log('epIndex', '' + index + epIndex)
                   const calcIndex = '' + index + epIndex
@@ -246,9 +202,7 @@ export default function FilterConfig({ initialProcessConditions }) {
                         deleteIconProps={{
                           tooltipText: '删除过滤字段',
                         }}
-                        itemRender={(row, row2) => {
-                          const { listDom, action } = row
-                          const { record } = row2
+                        itemRender={({ listDom, action }) => {
                           return (
                             <Row align="bottom">
                               <Col span={22}>{listDom}</Col>

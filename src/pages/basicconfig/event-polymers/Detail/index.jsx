@@ -2,13 +2,10 @@ import { Button, Card, Col, Form, message, Row, Space } from 'antd'
 import React, { useRef, useState } from 'react'
 
 import ProForm, { ProFormSwitch, ProFormText } from '@ant-design/pro-form'
-// import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons'
 
-// import SceneLog from '../../Components/SceneLog'
-import { edit, getIndexFieldsByEpNo, view } from '@/services/aggregate'
+import { edit, view } from '@/services/aggregate'
 import './index.scss'
 
-// import { query } from '@/services/tagManager'
 import { withNavigation } from '@/components/BasePage'
 import FilterConfig from '@/pages/basicconfig/event-polymers/Detail/FilterConfig'
 import { useAsyncEffect } from 'ahooks'
@@ -71,13 +68,6 @@ function Detail(props) {
    * @param {Object} values
    */
   const submit = async (values) => {
-    console.log('values', values)
-    // const type = searchParams.get('type')
-
-    // values.inputs = values.inputs || []
-    // let res
-
-    // if (type == 'edit') {
     const { code } = await edit({
       ...values,
       id: searchParams.get('id'),
@@ -156,7 +146,6 @@ function Detail(props) {
                 wrapperCol={{
                   span: 22,
                 }}>
-                {/* <Params name="inputs" defaultLayout={false} localOpt={true} checkEmpty={false} /> */}
                 <FilterConfig initialProcessConditions={details?.processConditions || ''} />
               </FormItem>
             </Col>
