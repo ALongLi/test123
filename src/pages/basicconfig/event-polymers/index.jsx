@@ -23,6 +23,10 @@ function Index(props) {
       dataIndex: 'processName',
     },
     {
+      title: '配置编码',
+      dataIndex: 'processCode',
+    },
+    {
       title: '描述',
       dataIndex: 'desc',
       hideInSearch: true,

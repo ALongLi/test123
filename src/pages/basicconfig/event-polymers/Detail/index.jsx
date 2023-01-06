@@ -41,7 +41,24 @@ function Detail(props) {
 
   const [searchParams] = useSearchParams()
   const type = searchParams.get('type')
-  const [details, setDetails] = useState({})
+  const [details, setDetails] = useState({
+    processConditions: [
+      {
+        keyWord: '',
+        keyConfigs: [
+          {
+            epNo: '',
+            fieldName: '',
+            filterConditions: [
+              {
+                op: '=',
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  })
 
   useAsyncEffect(async () => {
     const id = searchParams.get('id')

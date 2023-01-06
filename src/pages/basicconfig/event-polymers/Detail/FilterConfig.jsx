@@ -123,7 +123,7 @@ export default function FilterConfig({ initialProcessConditions }) {
             },
           ],
         }}
-        creatorButtonProps={{ creatorButtonText: '添加关键字' }}>
+        creatorButtonProps={{ creatorButtonText: '添加关键字', type: 'primary' }}>
         {(f, index, action) => {
           // console.log(f, index, action)
 
