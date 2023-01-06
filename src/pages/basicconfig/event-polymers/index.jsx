@@ -1,21 +1,13 @@
-import Apply from '@/components/Apply'
-import CommonShoping from '@/components/CommonShoping'
-import CommonStatus from '@/components/CommonStatus'
 import LinkButton from '@/components/LinkButton'
-import { batchAddRelease } from '@/services/feature-manage'
-import { deleteFeatureFunction, enableFeatureFunction, getFuncList } from '@/services/func'
-import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
+import { PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Modal } from 'antd'
-import React, { useCallback, useRef, useState } from 'react'
+import { Button, Popconfirm } from 'antd'
+import React, { useCallback, useRef } from 'react'
 
 import { isCanOption } from '@/components/AuthWrapper'
 import { withNavigation } from '@/components/BasePage'
-import { getAuthDomainKey } from '@/utils'
-import { runtimeStatus } from '@/utils/enum'
-import { getCookie } from '@ctrip/nfes-util'
+import { del, getList } from '@/services/aggregate'
 import { useSelector } from 'react-redux'
-import { del, getList, edit } from '@/services/aggregate'
 
 function Index(props) {
   const { goto } = props
@@ -23,13 +15,7 @@ function Index(props) {
   const actionRef = useRef()
   const formRef = useRef()
 
-  const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const authDomainKey = getAuthDomainKey() //取风险域的key名
-  const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey))).code
-
   // 批量上下线
-  const [batchVisible, setBatchVisible] = useState(false)
-  const [batchType, setBatchType] = useState('')
   // 批量上下线 --end
   const initColumns = [
     {
@@ -106,15 +92,18 @@ function Index(props) {
                 goto={goto}>
                 修改
               </LinkButton>,
-              <LinkButton
-                id="btnDetail"
-                key="del"
-                onClick={async () => {
+
+              <Popconfirm
+                key="delete"
+                title={`确认删除吗?`}
+                okText="确定"
+                cancelText="取消"
+                onConfirm={async () => {
                   const { code } = await del(record.id)
                   reload()
                 }}>
-                删除
-              </LinkButton>,
+                <a>删除</a>
+              </Popconfirm>,
             ]
           )
         }
@@ -123,107 +112,15 @@ function Index(props) {
     },
   ]
 
-  /**
-   * 批量添加到待发布清单
-   */
-  const handleBatchAddRelease = async () => {
-    const param = selectedRowKeys.map((item) => {
-      return {
-        ruleCartType: 'FUNCTION',
-        ruleNo: item,
-      }
-    })
-    Modal.confirm({
-      title: '确认批量添加到待发布清单吗？',
-      icon: <ExclamationCircleOutlined />,
-      content: '',
-      okText: '确认',
-      cancelText: '取消',
-      onOk: async (close) => {
-        let res = await batchAddRelease(param)
-        if (res.code === '0') {
-          message.success(`批量添加到待发布清单成功${res.body}`)
-          actionRef.current.reload()
-          setSelectedRowKeys([])
-        } else if (res.code == 1) {
-          message.warning(res?.message)
-          actionRef.current.reload()
-          setSelectedRowKeys([])
-        } else {
-          close()
-        }
-      },
-      // centered: true,
-    })
-  }
-  /**
-   * 批量申请上线/下线
-   */
-  const handleBatchONOFF = async (val) => {
-    let res = await enableFeatureFunction({
-      ...val,
-      enable: batchType === 'online' ? true : false,
-      funcNames: selectedRowKeys,
-    })
-    if (res.code === '0') {
-      message.success(res.message)
-      setSelectedRowKeys([])
-      setBatchVisible(false)
-      reload()
-    } else if (res.code == 1) {
-      message.warning(res?.message)
-      setSelectedRowKeys([])
-      setBatchVisible(false)
-      reload()
-    }
-  }
-  /**
-   * 删除
-   * @param {string} id
-   */
-  const onDelete = () => {
-    Modal.confirm({
-      title: '确认删除吗？',
-      icon: <ExclamationCircleOutlined />,
-      content: '',
-      okText: '确认',
-      cancelText: '取消',
-      onOk: async (close) => {
-        let res = await deleteFeatureFunction({
-          funcNames: selectedRowKeys,
-        })
-        if (res.code === '0') {
-          message.success(res.message || '删除成功')
-          actionRef.current.reload()
-        } else if (res.code == 1) {
-          message.warning(res?.message)
-          actionRef.current.reload()
-        } else {
-          close()
-        }
-      },
-      // centered: true,
-    })
-  }
-  const onSelectChange = (selectedRowKeys) => {
-    setSelectedRowKeys(selectedRowKeys)
-  }
   const reload = useCallback(() => {
     actionRef.current.reload()
   }, [])
-  const handleOnline = useCallback(() => {
-    setBatchType('online')
-    setBatchVisible(true)
-  }, [])
-  const handleOffline = useCallback(() => {
-    setBatchType('offline')
-    setBatchVisible(true)
-  }, [])
+
   return (
     <>
       <ProTable
         headerTitle=""
-        rowKey="funcName"
+        rowKey="id"
         actionRef={actionRef}
         formRef={formRef}
         request={async (params) => {
@@ -274,25 +171,7 @@ function Index(props) {
           },
         }}
         manualRequest={false}
-        // scroll={{
-        //   x: 1500,
-        // }}
-        rowSelection={{
-          selectedRowKeys,
-          onChange: onSelectChange,
-        }}
         tableAlertRender={false}
-        // tableAlertRender={({ selectedRowKeys, selectedRows, onCleanSelected }) => (
-        //   <Space size={24}>
-        //     <span>
-        //       已选 {selectedRowKeys.length} 项
-        //       <a style={{ marginLeft: 8 }} onClick={onCleanSelected}>
-        //         取消选择
-        //       </a>
-        //     </span>
-        //   </Space>
-        // )}
-
         options={{
           search: false,
           show: false,
@@ -301,13 +180,6 @@ function Index(props) {
           setting: true,
           reload: false,
         }}></ProTable>
-      {/* 批量申请上线/下线 */}
-      <Apply
-        batchVisible={batchVisible}
-        batchType={batchType}
-        setBatchVisible={setBatchVisible}
-        handleBatchONOFF={handleBatchONOFF}
-      />
     </>
   )
 }
