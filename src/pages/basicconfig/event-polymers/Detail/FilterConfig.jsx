@@ -115,11 +115,7 @@ export default function FilterConfig({ initialProcessConditions }) {
             {
               epNo: '',
               fieldName: '',
-              filterConditions: [
-                {
-                  op: '=',
-                },
-              ],
+              filterConditions: [],
             },
           ],
         }}

@@ -49,11 +49,7 @@ function Detail(props) {
           {
             epNo: '',
             fieldName: '',
-            filterConditions: [
-              {
-                op: '=',
-              },
-            ],
+            filterConditions: [],
           },
         ],
       },
