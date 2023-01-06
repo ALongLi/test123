@@ -5,7 +5,7 @@ import ProForm, { ProFormSwitch, ProFormText } from '@ant-design/pro-form'
 // import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons'
 
 // import SceneLog from '../../Components/SceneLog'
-import { edit, view } from '@/services/aggregate'
+import { edit, getIndexFieldsByEpNo, view } from '@/services/aggregate'
 import './index.scss'
 
 // import { query } from '@/services/tagManager'
@@ -48,6 +48,7 @@ function Detail(props) {
     if (id) {
       const { body } = await view(id)
 
+      setDetails(body)
       form.setFieldsValue(body)
     }
   }, [])
@@ -143,7 +144,7 @@ function Detail(props) {
                   span: 22,
                 }}>
                 {/* <Params name="inputs" defaultLayout={false} localOpt={true} checkEmpty={false} /> */}
-                <FilterConfig />
+                <FilterConfig initialProcessConditions={details?.processConditions || ''} />
               </FormItem>
             </Col>
           </Row>

@@ -32,8 +32,12 @@ const customLayout2 = {
   },
 }
 const { Panel } = Collapse
-
-export default function FilterConfig({ value, onChange }) {
+Array.prototype.myForEach = async function (callback, thisArg) {
+  for (let i = 0; i < this.length; i++) {
+    await callback.call(thisArg, this[i], i, this)
+  }
+}
+export default function FilterConfig({ initialProcessConditions }) {
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
 
   const [fieldList, setFieldList] = React.useState({})
@@ -41,6 +45,25 @@ export default function FilterConfig({ value, onChange }) {
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
   // useAsyncEffect()
 
+  useAsyncEffect(async () => {
+    if (initialProcessConditions) {
+      initialProcessConditions.myForEach(async (item, i) => {
+        item.keyConfigs.myForEach(async (epItem, index) => {
+          const { epNo } = epItem
+          const { body } = await getIndexFieldsByEpNo(epNo)
+          const data =
+            body?.map(({ key, value }) => ({
+              label: value,
+              value: key,
+            })) || []
+
+          setFieldList((previousState) => {
+            return { ...previousState, [`${i}${index}`]: data }
+          })
+        })
+      })
+    }
+  }, [initialProcessConditions])
   const handleChange = async (value, index) => {
     const { body } = await getIndexFieldsByEpNo(value)
     const data =
