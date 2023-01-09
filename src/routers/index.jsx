@@ -1,7 +1,6 @@
 // routers/index.js
 import ErrorBoundary from '@/components/ErrorBoundary'
 import Loading from '@/components/Loading'
-import Dashboard from '@/pages/fact-monitor/dashboard'
 import LayoutPage from '@/layout'
 import { getEnv, platform, platformEnum } from '@/utils'
 import {
@@ -656,7 +655,7 @@ const routeList = [
             label: '业务监控-详情',
             element: lazyLoad(() => import('@/pages/fact-monitor/definition/details')),
             hidden: true,
-            role: ['rule_biz:view'],
+            role: ['rule_biz:edit'],
           },
           {
             path: 'fact-monitor/dashboard/manager',

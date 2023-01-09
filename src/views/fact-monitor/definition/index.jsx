@@ -108,7 +108,7 @@ function Index(props) {
       render: (_, record) => {
         return [
           <>
-            <AuthWrapper auth={['nse_flow_selector:view']}>
+            <AuthWrapper auth={['rule_biz:view']}>
               <LinkButton
                 key="look"
                 goto={goto}
@@ -320,7 +320,7 @@ function Index(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = []
-            if (isCanOption(roles, ['nse_flow_selector:edit'])) {
+            if (isCanOption(roles, ['rule_biz:edit'])) {
               arr.push(
                 ...[
                   ...dom.reverse(),
@@ -350,7 +350,7 @@ function Index(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_flow_selector:edit'])) {
+          if (isCanOption(roles, ['rule_biz:edit'])) {
             arr.push(
               ...[
                 <Button
@@ -375,7 +375,7 @@ function Index(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['nse_flow_selector:delete'])) {
+          if (isCanOption(roles, ['rule_biz:delete'])) {
             arr.push(
               <Button
                 danger

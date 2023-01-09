@@ -71,7 +71,7 @@ export default function Manager({ goto }) {
         <LinkButton key="look" href={`/fact-monitor/dashboard?id=${record.id}`} goto={goto}>
           查看
         </LinkButton>,
-        <AuthWrapper key="edit" auth={['rule_biz:delete']}>
+        <AuthWrapper key="edit" auth={['rule_biz:edit']}>
           <LinkButton
             onClick={() => {
               setModalState({
@@ -160,7 +160,7 @@ export default function Manager({ goto }) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            <AuthWrapper key="edit" auth={['rule_biz:delete']}>
+            <AuthWrapper key="edit" auth={['rule_biz:edit']}>
               <Button
                 icon={<PlusOutlined />}
                 key="add"
