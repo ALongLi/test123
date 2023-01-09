@@ -49,7 +49,7 @@ export function existRepeatingElement(arr) {
 }
 
 /*
-   生成一个区间的随机数，调用示例 
+   生成一个区间的随机数，调用示例
    randomNum(10) 取0-9的随机数
    randomNum(1,10) 取1-9的随机数
 */
@@ -382,4 +382,18 @@ export function filterMenuRoutes(roles, data, predicate = filterBy) {
     }
   }
   return newChildren
+}
+
+//生成uuid
+export function generateUUID() {
+  var d = new Date().getTime()
+  if (window.performance && typeof window.performance.now === 'function') {
+    d += performance.now() //use high-precision timer if available
+  }
+  var uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+    var r = (d + Math.random() * 16) % 16 | 0
+    d = Math.floor(d / 16)
+    return (c == 'x' ? r : (r & 0x3) | 0x8).toString(16)
+  })
+  return uuid
 }

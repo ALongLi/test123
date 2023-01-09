@@ -11,6 +11,7 @@ export {
   filterMenuRoutes,
   checkQualifiedCp,
   deepClone,
+  generateUUID,
 } from './common'
 export { getEnv } from './env'
 

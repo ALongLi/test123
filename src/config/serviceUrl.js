@@ -3,6 +3,8 @@ import { getEnv, platform, platformEnum } from '@/utils'
 //获取新版决策引擎的接口地址-NSE
 
 const CTRIP_SC_DEV = 'http://sc.nseconfig.risk.fat78.qa.nt.ctripcorp.com'
+// const CTRIP_SC_DEV = 'http://nseconfig.backend.fat1305.qa.nt.ctripcorp.com' //sc 环境没数据，用nse数据测试下
+// http://nseconfig.backend.fat1305.qa.nt.ctripcorp.com
 const getNseUrl = (env, url) => {
   // console.log(platform)
   let domain = {

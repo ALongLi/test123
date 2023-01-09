@@ -1,6 +1,7 @@
 // routers/index.js
 import ErrorBoundary from '@/components/ErrorBoundary'
 import Loading from '@/components/Loading'
+import Dashboard from '@/pages/fact-monitor/dashboard'
 import LayoutPage from '@/layout'
 import { getEnv, platform, platformEnum } from '@/utils'
 import {
@@ -16,6 +17,7 @@ import {
   UsergroupAddOutlined,
   WarningOutlined,
   FileMarkdownOutlined,
+  MonitorOutlined,
 } from '@ant-design/icons'
 import { Spin } from 'antd'
 import React, { lazy, Suspense } from 'react'
@@ -616,6 +618,58 @@ const routeList = [
             label: '事件聚合查询',
             role: ['agg_query:view'],
             element: lazyLoad(() => import('@/pages/tool/agg-list')),
+          },
+        ],
+      },
+
+      {
+        key: 'fact-monitor',
+        icon: <MonitorOutlined />,
+        label: '业务监控',
+        role: ['rule_biz:view'],
+        path: '',
+        children: [
+          {
+            path: 'fact-monitor/dashboard',
+            label: '我的关注',
+            role: ['rule_biz:view'],
+            element: lazyLoad(() => import('@/pages/fact-monitor/dashboard')),
+            // element: <Dashboard />,
+          },
+          {
+            path: 'fact-monitor/definition',
+            label: '业务监控',
+            element: lazyLoad(() => import('@/pages/fact-monitor/definition')),
+
+            role: ['rule_biz:view'],
+          },
+
+          {
+            path: 'fact-monitor/dashboard/graph',
+            label: '业务监控-图表',
+            element: lazyLoad(() => import('@/pages/fact-monitor/dashboard/graph')),
+            hidden: true,
+            role: ['rule_biz:view'],
+          },
+          {
+            path: 'fact-monitor/definition/details',
+            label: '业务监控-详情',
+            element: lazyLoad(() => import('@/pages/fact-monitor/definition/details')),
+            hidden: true,
+            role: ['rule_biz:view'],
+          },
+          {
+            path: 'fact-monitor/dashboard/manager',
+            element: lazyLoad(() => import('@/pages/fact-monitor/dashboard/manager')),
+
+            label: '管理仪表盘',
+            role: ['rule_biz:view'],
+          },
+          {
+            path: 'fact-monitor/alert-log',
+            element: lazyLoad(() => import('@/pages/fact-monitor/alert-log')),
+            label: '告警日志',
+            role: ['rule_biz:view'],
           },
         ],
       },
