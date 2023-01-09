@@ -1,0 +1,111 @@
+import { getGraphData } from '@/services/fact-monitor/dashboard'
+import { RollbackOutlined } from '@ant-design/icons'
+import { useToggle } from 'ahooks'
+import { Button, Card, DatePicker, Input, Select, Space } from 'antd'
+import { chunk } from 'lodash-es'
+import moment from 'moment'
+import { useEffect, useRef, useState } from 'react'
+import LineChart from './LineChart'
+function disabledDate(current) {
+  return current && current > moment().endOf('day')
+}
+export default function Graph() {
+  const [graphData, setGraphData] = useState([])
+  const [date, setDate] = useState(moment(Date.now()).format('YYYY-MM-DD'))
+  const [type, setType] = useState('basic')
+  const [bypass, { toggle }] = useToggle(0, 1)
+  const graphDataRef =   useRef()
+  const handleGraphData = async (bypass) => {
+    const searchParams = new URL(location.href).searchParams
+    const id = searchParams.get('id') || ''
+    const { body } = await getGraphData({
+      id: id,
+      date,
+      bypass,
+    })
+    body.forEach((graphItem) => {
+      const xData = graphItem.data.map((item) => moment(item[0]).format('YYYY-MM-DD HH:mm:ss'))
+      const yData = graphItem.data.map((item) => item[1])
+      graphItem?.sample?.forEach((item) =>{
+        item[0]=moment(item[0]).format('YYYY-MM-DD HH:mm:ss')
+      })
+      graphItem.samplObj = Object.fromEntries(graphItem?.sample|| [])
+      graphItem.xData = xData
+      graphItem.yData = yData
+      graphItem.yDataChunk = chunk(yData, 60);
+    })
+    graphDataRef.current = body
+    setGraphData(body?.filter((item) => item.dataType == 'basic'))
+  }
+  useEffect( () => {
+    handleGraphData(bypass)
+    let timer
+    clearInterval(timer)
+    timer = setInterval(() => {
+      handleGraphData(bypass)
+    }, 1000 * 60)
+    return () => {
+      clearInterval(timer)
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [date, bypass])
+  return (
+    <>
+      <Card
+        title="业务监控图表"
+        extra={
+          <Space>
+            <Button
+              icon={<RollbackOutlined />}
+              onClick={() => {
+                // goto(-1)
+                history.go(-1)
+              }}>
+              返回
+            </Button>
+            <Button type="primary" onClick={toggle}>
+              {bypass == 0 ? '切换至旁路' : '切换至正式'}
+            </Button>
+          </Space>
+        }>
+        <div>
+          <Space>
+            <Input.Group compact>
+              <Input style={{ width: '70px' }} readOnly disabled defaultValue="预测线" />
+              <Select
+                defaultValue="basic"
+                options={[
+                  {
+                    label: '不显示',
+                    value: 'basic',
+                  },
+                  { label: '十日平均', value: 'avg10' },
+                  { label: '移动平均', value: 'ma' },
+                ]}
+                onChange={(val) => {
+                  const filterData =  graphDataRef.current?.filter(
+                    (item) => item.dataType == 'basic' || item.dataType == val
+                  )
+
+                  setGraphData(filterData)
+                  setType(val)
+                  console.log('click')
+                }}></Select>
+            </Input.Group>
+
+            <DatePicker
+              allowClear={false}
+              defaultValue={moment(Date.now())}
+              disabledDate={disabledDate}
+              onChange={(date, dateString) => {
+                setDate(dateString)
+              }}
+            />
+          </Space>
+        </div>
+
+        <LineChart type="large" bypass={bypass} date={date}  dataType={type} graphData={graphData} height={400} />
+      </Card>
+    </>
+  )
+}

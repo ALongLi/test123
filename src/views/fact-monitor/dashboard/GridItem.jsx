@@ -1,0 +1,88 @@
+import { useState } from 'react'
+
+import moment from 'moment'
+import { getGraphData, removeWidgets } from '@/services/fact-monitor/dashboard'
+import { DeleteOutlined, EditOutlined, FullscreenOutlined } from '@ant-design/icons'
+import { useSortable } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { useAsyncEffect } from 'ahooks'
+import { Button, Card, Space, message } from 'antd'
+
+import LineChart from './LineChart'
+
+const GridItem = ({ item, canEdit, dashboardId, handleDashboard, now, goto }) => {
+  const sortable = useSortable({ ...item, id: item.id })
+
+  const [graphData, setGraphData] = useState([])
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = sortable
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  }
+  useAsyncEffect(async () => {
+    if (item.id) {
+      const { body } = await getGraphData({
+        id: item.id,
+        duration: 60,
+      })
+      body.forEach((graphItem) => {
+        const xData = graphItem.data.map((item) => moment(item[0]).format('YYYY-MM-DD HH:mm:ss'))
+        const yData = graphItem.data.map((item) => item[1])
+        graphItem.xData = xData
+        graphItem.yData = yData
+      })
+
+      setGraphData(body)
+    }
+  }, [now])
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      {...attributes}
+      {...listeners}
+      className={isDragging ? 'grid-item-active' : 'grid-item'}>
+      <Card
+        title={item.label}
+        bordered={false}
+        size="small"
+        extra={
+          <Space>
+            {canEdit && (
+              <>
+                <Button
+                  icon={<DeleteOutlined />}
+                  onClick={async () => {
+                    await removeWidgets({
+                      id: dashboardId,
+                      widgets: [item.id],
+                    })
+                    handleDashboard()
+                    message.success('删除成功')
+                  }}
+                />
+                <Button
+                  icon={<EditOutlined />}
+                  onClick={() => {
+                    goto(`/fact-monitor/definition/details?type=edit&id=${item.id}`)
+                  }}
+                />
+              </>
+            )}
+            <Button
+              icon={<FullscreenOutlined />}
+              onClick={() => {
+                goto(`/fact-monitor/dashboard/graph?id=${item.id}`)
+              }}
+            />
+          </Space>
+        }>
+        <LineChart showTable={false} graphData={graphData} height={200} />
+      </Card>
+    </div>
+  )
+}
+
+export default GridItem
