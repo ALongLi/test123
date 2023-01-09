@@ -2,7 +2,7 @@ import { getEnv, platform, platformEnum } from '@/utils'
 
 //获取新版决策引擎的接口地址-NSE
 
-const SC_DEV = 'http://sc.nseconfig.risk.fat78.qa.nt.ctripcorp.com'
+const CTRIP_SC_DEV = 'http://sc.nseconfig.risk.fat78.qa.nt.ctripcorp.com'
 const getNseUrl = (env, url) => {
   // console.log(platform)
   let domain = {
@@ -12,17 +12,31 @@ const getNseUrl = (env, url) => {
     uat: 'http://rsk.vl.fws.qa.nt.ctripcorp.com:8080',
     pro: 'http://nse.risk.cfjd.com:8080',
   }
-
-  if (platform === platformEnum.SC) {
-    domain = {
-      ...domain,
-      dev: SC_DEV,
-      fat: SC_DEV,
-    }
+  let scDomain = {
+    dev: CTRIP_SC_DEV,
+    fat_ctrip: CTRIP_SC_DEV,
+    fat_sc: 'http://dms-test.sccfc.info:8099',
+    pro_ctrip: 'http://sc.nseconfig.risk.ctripcorp.com',
+    pro_sc: 'http://dms.sccfc.info',
   }
-  // if (hostname.indexOf('rsk.front')>-1) {
-  //   return  `${jdCloudDomain[env]}/${url}`
-  // }
+
+  if (platform == platformEnum.SC) {
+    const hostname = location.hostname
+    let rootUrl = scDomain['dev']
+    if (hostname.indexOf('test.sccfc.info') > -1) {
+      //尚诚测试环境
+      rootUrl = scDomain['fat_sc']
+    }
+    if (hostname.indexOf('dms.sccfc.info') > -1) {
+      //尚诚生产环境
+      rootUrl = scDomain['pro_sc']
+    }
+    if (hostname.indexOf('fat') > -1) {
+      //携程测试环境
+      rootUrl = scDomain['fat_ctrip']
+    }
+    return `${rootUrl}/${url}`
+  }
   return `${domain[env]}/${url}`
 }
 
