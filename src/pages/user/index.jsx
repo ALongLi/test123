@@ -128,22 +128,19 @@ function TableList({ goto }) {
           </AuthWrapper>,
         ]
 
-        if (platform !== 'sc') {
-          arr.push(
-            <AuthWrapper key="reset" auth="administrator">
-              <Popconfirm
-                key="delete"
-                title={`确认重置吗?`}
-                okText="确定"
-                cancelText="取消"
-                onConfirm={() => {
-                  onReset(record)
-                }}>
-                <a key="">重置密码</a>
-              </Popconfirm>
-            </AuthWrapper>
-          )
-        }
+        arr.push(
+          <AuthWrapper key="reset" auth="administrator">
+            <Popconfirm
+              title={`确认重置吗?`}
+              okText="确定"
+              cancelText="取消"
+              onConfirm={() => {
+                onReset(record)
+              }}>
+              <a key="">重置密码</a>
+            </Popconfirm>
+          </AuthWrapper>
+        )
         return arr
       },
     },
