@@ -4,7 +4,6 @@ import { getEnv, platform, platformEnum } from '@/utils'
 
 const CTRIP_SC_DEV = 'http://sc.nseconfig.risk.fat78.qa.nt.ctripcorp.com'
 // const CTRIP_SC_DEV = 'http://nseconfig.backend.fat1305.qa.nt.ctripcorp.com' //sc 环境没数据，用nse数据测试下
-// http://nseconfig.backend.fat1305.qa.nt.ctripcorp.com
 const getNseUrl = (env, url) => {
   // console.log(platform)
   let domain = {
@@ -17,9 +16,9 @@ const getNseUrl = (env, url) => {
   let scDomain = {
     dev: CTRIP_SC_DEV,
     fat_ctrip: CTRIP_SC_DEV,
-    fat_sc: 'http://dms-test.sccfc.info:8099',
+    fat_sc: 'http://dms-test.sccfc.info/ws',
     pro_ctrip: 'http://sc.nseconfig.risk.ctripcorp.com',
-    pro_sc: 'http://dms.sccfc.info',
+    pro_sc: 'http://dms.sccfc.info/ws',
   }
 
   if (platform == platformEnum.SC) {
@@ -62,9 +61,5 @@ export const isOldEngine = (url) => {
 }
 
 export const getFetchUrl = (env = getEnv(), url) => {
-  // 先写全路径测试 sso
-  if (url.startsWith('http')) {
-    return url
-  }
   return getNseUrl(env, url)
 }

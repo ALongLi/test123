@@ -41,20 +41,17 @@ service.interceptors.request.use(
       //const tempdata=(data && Object.keys(data).length>0)?data:param
       let tempdata = {}
       if (data && data instanceof Array) {
-        tempdata=data
-      } else if (param && param instanceof Array) { 
-        tempdata=param
-      }else {
-        tempdata = Object.assign(data || {},param)
+        tempdata = data
+      } else if (param && param instanceof Array) {
+        tempdata = param
+      } else {
+        tempdata = Object.assign(data || {}, param)
       }
-      config.data=tempdata
+      config.data = tempdata
     } else if (method === 'get') {
       config.params = Object.assign(params || {}, param)
     }
-    // 先写全路径测试 sso
-    if (url.startsWith('http')) {
-      return config
-    }
+
     if (!isOldEngine(url)) {
       //新引擎接口，还要加上user-work-domain
       const authDomain = getCookie(authDomainKey)
