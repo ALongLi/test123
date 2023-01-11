@@ -14,14 +14,14 @@ const getNseUrl = (env, url) => {
   let scDomain = {
     dev: 'http://sc.nseconfig.risk.fat78.qa.nt.ctripcorp.com',
     fat_ctrip: 'http://sc.nseconfig.risk.fat78.qa.nt.ctripcorp.com',
-    fat_sc: 'http://dms-test.sccfc.info:8099',
+    fat_sc: 'http://dms-test.sccfc.info/ws',
     pro_ctrip: 'http://sc.nseconfig.risk.ctripcorp.com',
-    pro_sc: 'http://dms.sccfc.info',
+    pro_sc: 'http://dms.sccfc.info/ws',
   }
 
   if (platform == platformEnum.SC) {
     const hostname = location.hostname
-    let rootUrl =scDomain['dev']
+    let rootUrl = scDomain['dev']
     if (hostname.indexOf('test.sccfc.info') > -1) {
       //尚诚测试环境
       rootUrl = scDomain['fat_sc']
