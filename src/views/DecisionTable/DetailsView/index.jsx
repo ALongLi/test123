@@ -55,7 +55,7 @@ export default function DetailsView(props) {
             text="查看数据"
             goto={goto}
             link={
-              'decision-table/data-config?ruleNo=' +
+              '/decision-table/data-config?ruleNo=' +
               details.decisionName +
               '&ruleVersion=' +
               ruleVersion
