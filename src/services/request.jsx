@@ -3,7 +3,7 @@ import { message, notification, Spin } from 'antd'
 import ReactDOM from 'react-dom/client'
 
 import { getFetchUrl, isOldEngine } from '@/config/serviceUrl'
-import { getEnv, getAuthDomainKey } from '@/utils'
+import { getEnv, getAuthDomainKey, excelDownload } from '@/utils'
 import { getCookie } from '@ctrip/nfes-util'
 const authDomainKey = getAuthDomainKey() //取风险域的key名
 
@@ -69,8 +69,16 @@ service.interceptors.response.use(
   (res) => {
     const {
       data,
-      config: { showMsg = false, loading = false },
+      config: { showMsg = false, loading = false, responseType },
     } = res
+
+    if (responseType === 'blob') {
+      // excel下载
+      const contentDisposition = res.headers['content-disposition']
+      const filename = contentDisposition.split(';')[1].split('=')[1].replace(/"/g, '')
+      excelDownload(data, filename)
+      return Promise.resolve(data)
+    }
     if (loading) hideLoading()
     const { returncode, redirectUrl, message: msg = '' } = data
     if (returncode == '-100') {
