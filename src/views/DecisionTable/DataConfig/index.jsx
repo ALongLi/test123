@@ -250,7 +250,7 @@ export default function DetailsView(props) {
                 const formatData = body?.map((item) => ({
                   ...item,
                   decisionTable$Id: item.dataId,
-                  ...Object.assign({}, ...item.params, ...item.outputs),
+                  ...Object.assign({}, item.params, item.outputs),
                 }))
 
                 setDataSource(formatData)
