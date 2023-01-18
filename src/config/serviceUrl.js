@@ -18,7 +18,7 @@ const getNseUrl = (env, url) => {
     fat_ctrip: CTRIP_SC_DEV,
     fat_sc: 'http://dms-test.sccfc.info/ws',
     pro_ctrip: 'http://sc.nseconfig.risk.ctripcorp.com',
-    pro_sc: 'http://dms.sccfc.info/ws',
+    pro_sc: 'http://dms-mgt.sccfc.cc/ws',
   }
 
   if (platform == platformEnum.SC) {
