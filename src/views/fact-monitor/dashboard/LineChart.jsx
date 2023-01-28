@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 
 import * as echarts from 'echarts'
 import { List, Modal, Table, Typography } from 'antd'
-import { getFatEnv } from '@/utils/common'
+// import { getFatEnv } from '@/utils/common'
+import { getWebHost } from '@/config/serviceUrl'
 
 export default function LineChart({
   graphData,
@@ -15,8 +16,9 @@ export default function LineChart({
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [samplData, setSamplData] = useState([])
-  const fatEnv = getFatEnv()
-  let oldLink
+  // const fatEnv = getFatEnv()
+  let oldLink = getWebHost('event-query/detailsView?eventId=')
+  // let oldLink
   var timeColumn = Array.from(Array(24), (item, index) => ({
     title: String(index).padStart(2, '0'),
     dataIndex: index,
@@ -26,11 +28,11 @@ export default function LineChart({
     },
   }))
 
-  if (fatEnv) {
-    oldLink = `http://configs.infosec.${fatEnv}.qa.nt.ctripcorp.com/event/`
-  } else {
-    oldLink = `http://configs.infosec.ctripcorp.com/event/`
-  }
+  // if (fatEnv) {
+  //   oldLink = `http://configs.infosec.${fatEnv}.qa.nt.ctripcorp.com/event/`
+  // } else {
+  //   oldLink = `http://configs.infosec.ctripcorp.com/event/`
+  // }
   const chartRef = useRef()
   const chartInstanceRef = useRef()
 
