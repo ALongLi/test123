@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react'
 import * as echarts from 'echarts'
 import { List, Modal, Table, Typography } from 'antd'
 // import { getFatEnv } from '@/utils/common'
-import { getWebHost } from '@/config/serviceUrl'
 
 export default function LineChart({
   graphData,
@@ -17,7 +16,7 @@ export default function LineChart({
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [samplData, setSamplData] = useState([])
   // const fatEnv = getFatEnv()
-  let oldLink = getWebHost('event-query/detailsView?eventId=')
+  let oldLink = location.origin + '/event-query/detailsView?eventId='
   // let oldLink
   var timeColumn = Array.from(Array(24), (item, index) => ({
     title: String(index).padStart(2, '0'),

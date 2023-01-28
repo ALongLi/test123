@@ -63,7 +63,3 @@ export const isOldEngine = (url) => {
 export const getFetchUrl = (env = getEnv(), url) => {
   return getNseUrl(env, url)
 }
-
-export const getWebHost = (url) => {
-  return getNseUrl(getEnv(), url)
-}
