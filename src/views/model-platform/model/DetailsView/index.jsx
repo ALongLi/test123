@@ -1,0 +1,248 @@
+import React, { useState, useEffect, useRef } from 'react'
+import {
+  Card,
+  Row,
+  Space,
+  Col,
+  Button,
+  Modal,
+  Cascader,
+  notification
+} from 'antd'
+import styles from './index.module.scss'
+import ProDescriptions from '@ant-design/pro-descriptions'
+import ProForm, {
+  ProFormList,
+  ProFormSelect,
+  ProFormText,
+  ProFormTextArea,
+  ProFormUploadButton,
+} from '@ant-design/pro-form'
+import { downloadNSEFFileWithUrl } from '@/util/file'
+import { getNSEFetchUrl } from '@/config'
+import { connect } from 'react-redux'
+import CommonHistoryList from '@/components/CommonHistoryList'
+import { isCanOption } from '@/util/member'
+
+const layout = {
+  labelCol: {
+    span: 2,
+  },
+  wrapperCol: {
+    span: 22,
+  },
+}
+
+const paramLayout = {
+  labelCol: {
+    span: 8,
+  },
+  wrapperCol: {
+    span: 16,
+  },
+}
+
+const DetailsView = (props) => {
+  const { details, goto, dataTypeSelect = [], ruleVersion, roles } = props
+
+  const uploadProps = {
+    name: 'file',
+    label: '模型文件上传',
+    accept: '.pmml',
+    fieldProps: {
+      withCredentials: true,
+      listType: 'text',
+      onDownload: (file) => downloadNSEFFileWithUrl('file/download/' + file?.fileId, file),
+      showUploadList: {
+        showDownloadIcon: true,
+        showRemoveIcon: false,
+      },
+    },
+    labelCol: {
+      span: 2,
+    },
+    wrapperCol: {
+      span: 8,
+    },
+    max: 1,
+  }
+
+  return (
+    <div className="con-bg">
+    <ProForm
+      {...layout}
+      layout="horizontal"
+      submitter={false}
+      initialValues={details}>
+      <Card title="基础信息">
+        <ProDescriptions
+          labelStyle={{
+            width: '100px',
+            justifyContent: 'flex-end',
+          }}
+          column={1}
+          title=""
+          dataSource={details}
+          columns={[
+            {
+              title: '模型名称',
+              dataIndex: 'modelName',
+              copyable: true,
+            },
+            {
+              title: '模型描述',
+              dataIndex: 'desc',
+              ellipsis: true,
+            },
+            {
+              title: '模型备注',
+              dataIndex: 'remark',
+            },
+          ]}></ProDescriptions>
+      </Card>
+      <Card title="文件信息" style={{
+          marginTop: '20px',
+        }}>
+        <ProFormSelect
+          options={[
+            {
+              value: true,
+              label: '是',
+            },
+            {
+              value: false,
+              label: '否',
+            },
+          ]}
+          width="md"
+          name="iteration"
+          label="是否自动迭代"
+          
+        disabled={true}/>
+        <ProFormUploadButton {...uploadProps}/>
+      </Card>
+      <Card title="配置信息" style={{
+          marginTop: '20px',
+        }}>
+        <Row>
+          <Col span={24}>
+            <ProFormList
+              label="入参配置"
+              name="inputs"
+              alwaysShowItemLabel
+              copyIconProps={false}
+              deleteIconProps={false}
+              creatorButtonProps={false}>
+              <ProForm.Group key="intputGroup">
+                <Row>
+                  <Col span={6}>
+                    <ProFormText disabled={true} name="key" label="模型入参名称" {...paramLayout} />
+                  </Col>
+                  <Col span={6}>
+                    <ProForm.Item width="md" name="valueSelect" label="引擎参数名称">
+                      <Cascader allowClear={false} />
+                    </ProForm.Item>
+                  </Col>
+                  <Col span={6}>
+                    <ProFormText disabled={true} name="desc" label="参数描述" {...paramLayout} />
+                  </Col>
+                  <Col span={6}>
+                    <ProFormSelect
+                      disabled={true}
+                      options={dataTypeSelect}
+                      width="md"
+                      name="dataType"
+                      label="数据类型"
+                      {...paramLayout}
+                    />
+                  </Col>
+                </Row>
+              </ProForm.Group>
+            </ProFormList>
+          </Col>
+        </Row>
+        <Row>
+          <Col span={24}>
+            <ProFormList
+              label="出参配置"
+              name="outputs"
+              alwaysShowItemLabel
+              copyIconProps={false}
+              deleteIconProps={false}
+              creatorButtonProps={false}>
+              <ProForm.Group key="outputsGroup">
+                <Row>
+                  <Col span={8}>
+                    <ProFormText
+                      disabled={true}
+                      width="md"
+                      name="key"
+                      label="参数名称"
+                      {...paramLayout}
+                    />
+                  </Col>
+                  <Col span={8}>
+                    <ProFormText
+                      disabled={true}
+                      width="md"
+                      name="desc"
+                      label="参数描述"
+                      {...paramLayout}
+                    />
+                  </Col>
+                  <Col span={8}>
+                    <ProFormSelect
+                      disabled={true}
+                      options={dataTypeSelect}
+                      width="md"
+                      name="dataType"
+                      label="数据类型"
+                      {...paramLayout}
+                    />
+                  </Col>
+                </Row>
+              </ProForm.Group>
+            </ProFormList>
+          </Col>
+        </Row>
+      </Card>
+      {!!ruleVersion && (
+        <Card style={{
+          marginTop: '20px',
+        }}>
+          <ProFormTextArea
+          disabled={true}
+            width="xl"
+            name="comment"
+            label="变更描述"
+          />
+        </Card>
+      )}
+      <CommonHistoryList
+        historyType="MODEL"
+        ruleNo={details.modelName}
+        editAuth={isCanOption(roles, ['nse_model:edit'])}
+      />
+    </ProForm>
+          <div className={styles.fmDetails_footer}>
+        <div className={styles.fmDetails_footer_left}></div>
+        <Space size={'large'}>
+          <Button
+            type="primary"
+            onClick={() => {
+              goto('model-platform/model')
+            }}>
+            返回列表页
+          </Button>
+        </Space>
+      </div>
+      </div>
+  )
+}
+function mapStateToProps(state) {
+  const {
+    enumList: { dataTypeSelect }
+  } = state
+  return { dataTypeSelect }
+}
+export default connect(mapStateToProps)(DetailsView)

@@ -93,6 +93,20 @@ const routeList = [
         ],
       },
       {
+        key: 'model',
+        icon: <MenuOutlined />,
+        title: '模型管理',
+        role: ['nse_model:view'],
+        childrens: [
+          {
+            key: '/model-platform/model',
+            href: '/model-platform/model',
+            title: '模型',
+            role: ['nse_model:view'],
+          },
+        ],
+      },
+      {
         icon: <FunctionOutlined />,
         label: '特征平台',
         path: 'feature-manage',
