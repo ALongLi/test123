@@ -36,6 +36,7 @@ import { dataTypeMap, NODE_NAME_TYPE, layout2, customLayout } from '@/views/conf
 import FlowDescView from '@/views/flow/component'
 import ChildFlowView from '@/views/flow/component/childFlow'
 import { compareNodeData } from '@/utils/flow'
+import IndicatorImport from './IndicatorImport/importIndex'
 import './index.ctc.css'
 import './index.scss'
 
@@ -55,12 +56,17 @@ function Detail(props) {
   const [editableKeys, setEditableKeys] = useState([])
   const [indiList, setIndilist] = useState([])
   const [isOpen, setIsOpen] = useState(false) //是否权限配置决策指标
+  const [flowNo, setFlowNo] = useState('')
+  const [importVisible, setImportVisible] = useState(false)
   const [childFlowData, setChildFlowData] = useState({ type: '', id: '', details: {} })
   const [currentNode, setCurrentNode] = useState({
     nodeId: '',
     data: { busiData: { name: '', desc: '', recogniList: [] } },
   })
 
+  const getFlowNo = () => {
+    return form.getFieldValue('flowNo')
+  }
   const fieldsColumns = [
     {
       title: '指标名称',
@@ -303,7 +309,7 @@ function Detail(props) {
             treeNo: data.busiData.treeNo,
             ruleVersion: '',
           })
-  
+
           if (res.code == '0') {
             setChildFlowData({
               type: FLOW_TYPE.DECISION_TREE,
@@ -315,7 +321,7 @@ function Detail(props) {
           setChildFlowData({
             type: FLOW_TYPE.DECISION_TREE,
             id: '',
-            details:{},
+            details: {},
           })
         }
 
@@ -695,10 +701,29 @@ function Detail(props) {
                   },
                   onChange: setEditableKeys,
                 }}
+                toolBarRender={() => [
+                  <Button
+                    key="importIndicator"
+                    type="primary"
+                    onClick={() => {
+                      let flowNo = getFlowNo()
+                      setFlowNo(flowNo)
+                      setImportVisible(true)
+                    }}>
+                    导入
+                  </Button>,
+                ]}
               />
             </div>
           </Card>
         )}
+
+        {/* 导入 */}
+        <IndicatorImport
+          importVisible={importVisible}
+          flowNo={flowNo}
+          setImportVisible={setImportVisible}
+        />
 
         {type == 'edit' && (
           <Card>

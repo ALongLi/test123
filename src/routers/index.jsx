@@ -415,6 +415,30 @@ const routeList = [
             ],
           },
           {
+            label: '后置路由',
+            role: ['base_configs:view'],
+            path: '',
+            key: 'post-routing',
+            children: [
+              {
+                path: 'post-routing',
+                label: '后置路由规则',
+                role: ['base_configs:view'],
+                hidden: platform !== platformEnum.SC,
+                element: lazyLoad(() => import('@/pages/tool/post-routing')),
+              },
+              {
+                path: 'post-routing/details',
+                label: '后置路由-详情',
+                role: ['base_configs:edit'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/tool/post-routing/details')),
+              },
+
+            ],
+          },
+
+          {
             label: '公共配置',
             role: ['decision_code:view', 'nse_feature:view', 'nse_rule_action:view'],
             path: '',
@@ -611,20 +635,6 @@ const routeList = [
             label: '特征查询',
             role: ['system_tools_d:view'],
             element: lazyLoad(() => import('@/pages/tool/FeatureQuery')),
-          },
-          {
-            path: 'post-routing',
-            label: '后置路由',
-            role: ['base_configs:view'],
-            hidden: platform !== platformEnum.SC,
-            element: lazyLoad(() => import('@/pages/tool/post-routing')),
-          },
-          {
-            path: 'post-routing/details',
-            label: '后置路由-详情',
-            role: ['base_configs:edit'],
-            hidden: true,
-            element: lazyLoad(() => import('@/pages/tool/post-routing/details')),
           },
           {
             path: 'agg-list',
