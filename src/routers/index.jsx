@@ -93,9 +93,9 @@ const routeList = [
         ],
       },
       {
-        key: 'model',
         icon: <MenuOutlined />,
-        title: '模型管理',
+        label: '模型管理',
+        path: 'model-platform',
         role: ['nse_model:view'],
         childrens: [
           {
