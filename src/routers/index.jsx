@@ -97,12 +97,12 @@ const routeList = [
         label: '模型管理',
         path: 'model-platform',
         role: ['nse_model:view'],
-        childrens: [
+        children: [
           {
-            key: '/model-platform/model',
-            href: '/model-platform/model',
-            title: '模型',
+            path: 'model',
+            label: '模型',
             role: ['nse_model:view'],
+            element: lazyLoad(() => import('@/pages/model-platform/model')),
           },
         ],
       },
