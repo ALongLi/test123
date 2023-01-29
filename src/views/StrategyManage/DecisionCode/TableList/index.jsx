@@ -80,6 +80,11 @@ function TableList(props) {
       hideInSearch: true,
     },
     {
+      title: '决策码编码',
+      dataIndex: 'code',
+      hideInSearch: true,
+    },
+    {
       title: '决策码描述',
       dataIndex: 'desc',
       hideInSearch: true,
