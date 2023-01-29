@@ -4,23 +4,21 @@
  * @Description: 模型详情
  */
 import React from 'react'
-import { MyHocPage } from '@/components/MyBasePage'
-import { BasePage } from '@ctrip/nfes-mvc/lib'
-import { NfesContext } from '@ctrip/nfes'
+import BasePage, { MyHocPage } from '@/components/BasePage'
 import { connect } from 'react-redux'
 import Datail from '@/views/model-platform/model/Details'
 import { getDetail } from '@/services/model-platform'
-import { getModelInputValueTreeData } from '@/redux/actions'
+import { getModelInputValueTreeData } from '@/store/stateSlice/commonSlice'
 @MyHocPage
 class Index extends BasePage {
   static menuRule = ['nse_model:edit'] //菜单权限所用字段
   constructor(props) {
     super(props)
   }
-  async getInitialState(ctx) {
-    const title = '模型编辑|风控决策引擎'
-    const { type = '', ruleNo = '', ruleVersion = '' } = ctx.query || {}
-    let details = {}
+
+  async componentDidMount() {
+    const { type = '', ruleNo = '', ruleVersion = '' } = this.props.query || {}
+    let details
     if (ruleNo) {
       let res = await getDetail({
         modelName: ruleNo,
@@ -32,31 +30,18 @@ class Index extends BasePage {
         details?.inputs.map(input => input.valueSelect = [input?.valueType, input?.value])
       }
     }
-
-    return {
-      title,
-      type,
-      details,
-    }
-  }
-  async componentDidMount() {
-    const { dispatch, modelList} = this.props
-    if (JSON.stringify(modelList?.modelInputValueMap) === '{}') {
+    this.setState({ ...this.state, details, type })
+    const { dispatch, modelList } = this.props
+    if (!modelList?.modelInputValueMap || JSON.stringify(modelList?.modelInputValueMap) === '{}') {
       await dispatch(getModelInputValueTreeData())
     }
   }
+
   render() {
-    const {
-      userInfo: { roles },
-    } = this.props
     const { type, details } = this.state
     return (
       <div className="main-con">
-        <NfesContext.Consumer>
-          {({ goto }) => (
-            <Datail goto={goto} roles={roles} type={type} details={details}></Datail>
-          )}
-        </NfesContext.Consumer>
+        <Datail {...this.props} details={details} />
       </div>
     )
   }
@@ -64,7 +49,7 @@ class Index extends BasePage {
 function mapStateToProps(state) {
   const {
     modelList
-  } = state
+  } = state.common
   return { modelList }
 }
 export default connect(mapStateToProps)(Index)

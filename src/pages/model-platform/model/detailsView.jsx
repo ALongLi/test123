@@ -6,23 +6,20 @@
  * @Description: 模型编辑
  */
 import React from 'react'
-import { MyHocPage } from '@/components/MyBasePage'
-import { BasePage } from '@ctrip/nfes-mvc/lib'
-import { NfesContext } from '@ctrip/nfes'
+import BasePage, { MyHocPage } from '@/components/BasePage'
 import { connect } from 'react-redux'
 import DetailsView from '@/views/model-platform/model/DetailsView'
 import { getDetail } from '@/services/model-platform'
-import { getModelInputValueTreeData } from '@/redux/actions'
+import { getModelInputValueTreeData } from '@/store/stateSlice/commonSlice'
 @MyHocPage
 class Index extends BasePage {
   static menuRule = ['nse_model:view'] //菜单权限所用字段
   constructor(props) {
     super(props)
   }
-  async getInitialState(ctx) {
-    const title = '模型编辑|风控决策引擎'
-    const { ruleNo = '', ruleVersion = '' } = ctx.query || {}
-    let details = {}
+  async componentDidMount() {
+    const { type = '', ruleNo = '', ruleVersion = '' } = this.props.query || {}
+    let details
     if (ruleNo) {
       let res = await getDetail({
         modelName: ruleNo,
@@ -34,29 +31,19 @@ class Index extends BasePage {
         details?.inputs.map(input => input.valueSelect = [input?.valueType, input?.value])
       }
     }
-
-    return {
-      title,
-      details,
-      ruleVersion
-    }
-  }
-  async componentDidMount() {
+    this.setState({ ...this.state, details, ruleVersion })
     const { dispatch, modelList} = this.props
     if (JSON.stringify(modelList?.modelInputValueMap) === '{}') {
       await dispatch(getModelInputValueTreeData())
     }
   }
   render() {
-    const {
-      userInfo: { roles },
-    } = this.props
-    const { details, ruleVersion } = this.state
+    const { details } = this.state
     return (
       <div className="main-con">
-        <NfesContext.Consumer>
-          {({ goto }) => <DetailsView goto={goto} roles={roles} details={details} ruleVersion={ruleVersion}></DetailsView>}
-        </NfesContext.Consumer>
+        {/* <h3 className="main-title">特征详情</h3> */}
+
+        {<DetailsView {...this.props} details={details}></DetailsView>}
       </div>
     )
   }
@@ -64,7 +51,7 @@ class Index extends BasePage {
 function mapStateToProps(state) {
   const {
     modelList
-  } = state
+  } = state.common
   return { modelList }
 }
 export default connect(mapStateToProps)(Index)

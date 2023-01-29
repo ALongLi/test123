@@ -5,6 +5,7 @@ import { getEventPoint, getViConfigSelectList } from '@/services/common'
 import { getTreeData } from '@/services/feature-manage'
 import { getDecisionCodeTreeData, getRuleCategoryTreeData } from '@/services/strategy-manage'
 import { getNodeTypeSelectList } from '@/services/blood-line'
+import { getModelInputValueTreeDataMap } from '@/services/model-platform'
 export const exampleInitialState = {
   // 用户信息
   userInfo: {},
@@ -17,6 +18,10 @@ export const exampleInitialState = {
     attributeValueSourceSelect: [], //取值来源
     eventPointSelect: [], //接入点列表
     //ruleGroupSelect: [], //规则团队
+  },
+  // 模型
+  modelList: {
+    modelInputValueMap:{}
   },
   // 特征
   featureList: {
@@ -193,6 +198,18 @@ export const getFeatureTreeData = createAsyncThunk('common/getFeatureTreeData', 
   }
   return featureList
 })
+// 获取模型输入参数下拉框
+export const getModelInputValueTreeData = createAsyncThunk('model/getModelInputValueTreeData', async () => {
+  debugger
+  let modelList = {}
+  const res = await getModelInputValueTreeDataMap()
+  if (res.code === '0') {
+    modelList = {
+      modelInputValueMap: res.body
+    }
+  }
+  return modelList
+})
 // //获取决策码
 export const getDecisionCode = createAsyncThunk('common/getDecisionCode', async () => {
   let decisionCodeList = {}
@@ -352,6 +369,9 @@ export const commonSlice = createSlice({
         ...state.featureList,
         ...action.payload,
       }
+    },
+    [getModelInputValueTreeData.fulfilled]: (state, action) => {
+      state.modelList = action.payload
     },
     [getDecisionCode.fulfilled]: (state, action) => {
       state.decisionCodeList = action.payload

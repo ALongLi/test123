@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
-import { querystring } from '@ctrip/nfes/util'
-import ProTable from 'csr!@ant-design/pro-table'
+import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, message, Modal, TreeSelect } from 'antd'
 import {
@@ -9,28 +8,16 @@ import {
   batchAddRelease,
   applyEnable,
 } from '@/services/model-platform'
-import { ridUrlParam } from '@/util'
-import { isCanOption } from '@/util/member'
+import { isCanOption } from '@/utils/member'
 import Apply from '../Modal/Apply'
 import { connect } from 'react-redux'
 import CommonStatus from '@/components/CommonStatus'
 import CommonShoping from '@/components/CommonShoping'
 import LinkButton from '@/components/LinkButton'
-import useUrlState from '@/hooks/useUrlState'
 
 import './index.scss'
-import { runtimeStatus } from '@/util/enum'
-// const getEnumMap = (enumMap = []) => {
-//   let newEnumMap = {}
-//   enumMap.forEach((item) => {
-//     if (item?.value) {
-//       newEnumMap[item?.value] = {
-//         text: item?.title,
-//       }
-//     }
-//   })
-//   return newEnumMap
-// }
+import { runtimeStatus } from '@/utils/enum'
+
 function TableList(props) {
   const { goto, roles, treeData } = props
   const actionRef = useRef()
@@ -92,7 +79,6 @@ function TableList(props) {
       dataIndex: 'updateUserName',
       // hideInSearch: true,
     },
-
     {
       title: '操作',
       key: 'option',
@@ -231,16 +217,6 @@ function TableList(props) {
   const reload = useCallback(() => {
     actionRef.current.reload()
   }, [])
-  useEffect(() => {
-    if (querystring('ticket', location.href)) {
-      const newurl = ridUrlParam(location.href, ['ticket'])
-      history.replaceState(null, '', newurl)
-    }
-  }, [])
-
-  // useEffect(() => {
-  //   actionRef.current.reload()
-  // }, [currentDomain.code])
 
   return (
     <>
@@ -329,7 +305,6 @@ function TableList(props) {
           setting: true,
           reload: false,
         }}></ProTable>
-      {/* 批量申请上线/下线 */}
       <Apply
         batchVisible={batchVisible}
         batchType={batchType}
@@ -339,10 +314,4 @@ function TableList(props) {
     </>
   )
 }
-function mapStateToProps(state) {
-  const {
-    featureList: { treeData },
-  } = state
-  return { treeData }
-}
-export default connect(mapStateToProps)(TableList)
+export default TableList
