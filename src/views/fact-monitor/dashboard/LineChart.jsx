@@ -219,6 +219,11 @@ export default function LineChart({
         }
       })
     }
+    chartInstance.dispatchAction({
+      type: 'takeGlobalCursor',
+      key: 'dataZoomSelect',
+      dataZoomSelectActive: true,
+    })
   }
   const handleResize = () => {
     chartInstanceRef.current && chartInstanceRef.current?.resize()
