@@ -104,6 +104,20 @@ const routeList = [
             role: ['nse_model:view'],
             element: lazyLoad(() => import('@/pages/model-platform/model')),
           },
+          {
+            path: 'model/details',
+            label: '模型编辑',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/model-platform/model/details')),
+            role: ['nse_model:view'],
+          },
+          {
+            path: 'model/detailsView',
+            label: '模型详情',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/model-platform/model/detailsView')),
+            role: ['nse_model:view'],
+          },
         ],
       },
       {

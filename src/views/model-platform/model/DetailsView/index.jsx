@@ -18,11 +18,11 @@ import ProForm, {
   ProFormTextArea,
   ProFormUploadButton,
 } from '@ant-design/pro-form'
-import { downloadNSEFFileWithUrl } from '@/util/file'
+import { downloadNSEFFileWithUrl } from '@/utils/file'
 import { getNSEFetchUrl } from '@/config'
 import { connect } from 'react-redux'
 import CommonHistoryList from '@/components/CommonHistoryList'
-import { isCanOption } from '@/util/member'
+import { isCanOption } from '@/utils/member'
 
 const layout = {
   labelCol: {
@@ -44,7 +44,7 @@ const paramLayout = {
 
 const DetailsView = (props) => {
   const { details, goto, dataTypeSelect = [], ruleVersion, roles } = props
-
+  const formRef = useRef()
   const uploadProps = {
     name: 'file',
     label: '模型文件上传',
@@ -67,9 +67,16 @@ const DetailsView = (props) => {
     max: 1,
   }
 
+  useEffect(() => {
+    ;(async () => {
+      formRef.current.setFieldsValue({ ...details })
+    })()
+  }, [details?.modelName])
+
   return (
     <div className="con-bg">
     <ProForm
+      formRef={formRef}
       {...layout}
       layout="horizontal"
       submitter={false}
@@ -117,7 +124,6 @@ const DetailsView = (props) => {
           width="md"
           name="iteration"
           label="是否自动迭代"
-          
         disabled={true}/>
         <ProFormUploadButton {...uploadProps}/>
       </Card>
@@ -220,7 +226,7 @@ const DetailsView = (props) => {
       )}
       <CommonHistoryList
         historyType="MODEL"
-        ruleNo={details.modelName}
+        ruleNo={details?.modelName}
         editAuth={isCanOption(roles, ['nse_model:edit'])}
       />
     </ProForm>
@@ -230,7 +236,7 @@ const DetailsView = (props) => {
           <Button
             type="primary"
             onClick={() => {
-              goto('model-platform/model')
+              goto('/model-platform/model')
             }}>
             返回列表页
           </Button>
@@ -242,7 +248,7 @@ const DetailsView = (props) => {
 function mapStateToProps(state) {
   const {
     enumList: { dataTypeSelect }
-  } = state
+  } = state.common
   return { dataTypeSelect }
 }
 export default connect(mapStateToProps)(DetailsView)

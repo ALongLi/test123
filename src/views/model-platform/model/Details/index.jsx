@@ -21,10 +21,10 @@ import ProForm, {
   ProFormTextArea,
   ProFormUploadButton,
 } from '@ant-design/pro-form'
-import { downloadNSEFFileWithUrl } from '@/util/file'
+import { downloadNSEFFileWithUrl } from '@/utils/file'
 import { getNSEFetchUrl } from '@/config'
-import { getEnv } from '@/util'
-import { checkQualified } from '@/util/common'
+import { getEnv } from '@/utils'
+import { checkQualified } from '@/utils/common'
 import BatchInputValues from '../Modal/BatchInputValues'
 const { confirm, warning, info, error, success } = Modal
 
@@ -50,23 +50,6 @@ const Details = (props) => {
   const { details, goto, type = 'add', dataTypeSelect = [], modelInputValueMap = {} } = props
   const formRef = useRef()
   const [modalVisible, setModalVisible] = useState(false)
-
-  // 旧的输入输出的值赋给新的输入输出
-  const fillNewWithOld = (oldList, newList) => {
-    if (oldList?.length > 0) {
-      let currentMap = {}
-      oldList.forEach(item => {
-        currentMap[item.key] = item
-      })
-      return newList.map(item => {
-        let oldItem = currentMap[item.key]
-        return oldItem && oldItem.dataType === item.dataType ? oldItem : item
-      })
-    } else {
-      return newList
-    }
-  }
-
   const uploadProps = {
     name: 'file',
     action: getNSEFetchUrl(getEnv(), 'model/parseAndCheckPmml'),
@@ -124,6 +107,28 @@ const Details = (props) => {
     }
   }
 
+  useEffect(() => {
+    ;(async () => {
+      formRef.current.setFieldsValue({ ...details })
+    })()
+  }, [details?.modelName])
+
+  // 旧的输入输出的值赋给新的输入输出
+  const fillNewWithOld = (oldList, newList) => {
+    if (oldList?.length > 0) {
+      let currentMap = {}
+      oldList.forEach(item => {
+        currentMap[item.key] = item
+      })
+      return newList.map(item => {
+        let oldItem = currentMap[item.key]
+        return oldItem && oldItem.dataType === item.dataType ? oldItem : item
+      })
+    } else {
+      return newList
+    }
+  }
+
   /**
    * 保存
    * @param {Object} values
@@ -147,7 +152,7 @@ const Details = (props) => {
     }
     if (res.code === '0') {
       message.success('保存成功')
-      goto('model-platform/model')
+      goto('/model-platform/model')
     } else {
       notification['error']({
         message: '保存失败!!!',
@@ -340,7 +345,7 @@ const Details = (props) => {
             </Button>
             <Button
               onClick={() => {
-                goto('model-platform/model')
+                goto('/model-platform/model')
               }}>
               返回列表页
             </Button>
@@ -352,10 +357,11 @@ const Details = (props) => {
   )
 }
 function mapStateToProps(state) {
+  debugger
   const {
     enumList: { dataTypeSelect },
     modelList: { modelInputValueMap },
-  } = state
+  } = state.common
   return { dataTypeSelect, modelInputValueMap }
 }
 export default connect(mapStateToProps)(Details)

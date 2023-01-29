@@ -45,6 +45,36 @@ export const uploadFileWithUrl = async (url, file) => {
   }
 }
 
+export const uploadNSEFileWithUrl = async (param) => {
+  if (param?.param) {
+    const formData = new FormData()
+    for (let key in param.param) {
+      formData.append(key, param.param[key])
+    }
+    param.param = formData
+  }
+  return requestNSE({ ...param, contentType: 'multipart/form-data', isForm: true})
+}
+
+export const downloadNSEFFileWithUrl = async (url, file) => {
+  if (!url) {
+    return
+  }
+  const serviceUrl = getNSEFetchUrl(env, url)
+  var xhr = new XMLHttpRequest()
+  xhr.open('POST', serviceUrl, true)
+  xhr.responseType = 'blob'
+  xhr.withCredentials = true
+  xhr.onload = function () {
+    if (this.status === 200) {
+      var blob = this.response
+      downloadFileWithBlob(blob, file.name)
+    }
+  }
+  xhr.send()
+}
+
+
 export const downloadFileWithUrl = async (url, file) => {
   if (!url) {
     return
