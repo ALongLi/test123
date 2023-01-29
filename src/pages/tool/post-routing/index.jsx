@@ -125,7 +125,7 @@ const TableList = () => {
    * 编辑
    */
   const onEdit = async (record) => {
-    goto(`/tool/post-routing/details?epNo=${record?.epNo}`)
+    goto(`/post-routing/details?epNo=${record?.epNo}`)
   }
   return (
     <>
@@ -158,7 +158,7 @@ const TableList = () => {
               <Button
                 type="primary"
                 onClick={() => {
-                  goto(`/tool/post-routing/details`)
+                  goto(`/post-routing/details`)
                 }}>
                 新建
               </Button>

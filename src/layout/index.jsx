@@ -288,7 +288,7 @@ export default function Index() {
           className="header h-14"
           style={{
             height: '54px',
-            background: platform == platformEnum.SC ? '#2D5812' : '#0049B0',
+            background: platform == platformEnum.SC ? '#0049B0' : '#0049B0',
             position: 'fixed',
           }}>
           <div className="pl20 pr20 df h100b aic ml-4">
