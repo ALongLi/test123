@@ -77,7 +77,7 @@ const Details = (props) => {
 
   useEffect(() => {
     ;(async () => {
-      form.setFieldsValue({ ...details })
+      form.setFieldsValue({ ...details,   comment: '',fname: type === 'copy' ? `${details?.fname}_copy` : details?.fname, })
       let res = await getEditorData({
         dvScopeTypes: ['FEATURE', 'ATTRIBUTE_AND_FEATURE'],
         fname: details?.fname,
