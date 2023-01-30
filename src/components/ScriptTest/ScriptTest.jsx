@@ -64,7 +64,7 @@ const defaultData = [
    */
 }
 export default function ModalTest(props) {
-  const { inputParams, scriptInfo = {}, width = '1200px' } = props
+  const { inputParams, scriptInfo = {}, width = '1200px', ruleType } = props
   const { visible, setVisible } = props
   defaultData[0].paramDtoList = cloneDeep(inputParams)
   const data = cloneDeep(defaultData)
@@ -114,7 +114,7 @@ export default function ModalTest(props) {
       render: (_, row, index) => index + 1,
     },
     {
-      title: '入参',
+      title: ruleType === 'MODEL' ? '模型名' : '入参',
       dataIndex: 'paramDtoList',
       width: '30%',
       renderFormItem: () => {

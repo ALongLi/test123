@@ -55,7 +55,7 @@ const Details = (props) => {
     action: getNSEFetchUrl(getEnv(), 'model/parseAndCheckPmml'),
     title: '添加文件',
     label: '模型文件上传',
-    accept: '.pmml,.pmml.gz,.xml,.xml.gz,.pb,.pb.tar,.pb.tar.zip,.pb.tar.gz',
+    accept: '.pmml,.pmml.gz,.xml,.xml.gz,.pb,.pb.tar,.pb.tar.gz,.pb.tar.zip',
     fieldProps: {
       maxCount: 1,
       withCredentials: true,
@@ -107,28 +107,6 @@ const Details = (props) => {
     }
   }
 
-  useEffect(() => {
-    ;(async () => {
-      formRef.current.setFieldsValue({ ...details })
-    })()
-  }, [details?.modelName])
-
-  // 旧的输入输出的值赋给新的输入输出
-  const fillNewWithOld = (oldList, newList) => {
-    if (oldList?.length > 0) {
-      let currentMap = {}
-      oldList.forEach(item => {
-        currentMap[item.key] = item
-      })
-      return newList.map(item => {
-        let oldItem = currentMap[item.key]
-        return oldItem && oldItem.dataType === item.dataType ? oldItem : item
-      })
-    } else {
-      return newList
-    }
-  }
-
   /**
    * 保存
    * @param {Object} values
@@ -174,7 +152,7 @@ const Details = (props) => {
       initialValues={{
         ...details,
         comment: '',
-        modelName: type === 'copy' ? `${details.modelName}_copy` : details?.modelName,
+        modelName: type === 'copy' ? `${details?.modelName}_copy` : details?.modelName,
       }}>
       <Card title="基础信息">
         <ProFormText

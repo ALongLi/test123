@@ -87,6 +87,7 @@ export default function Detail(props) {
   const [attributeList, setAttributeList] = useState([])
   const [editKeys, setEditKeys] = useState([])
   const [outputIsDisable, setOutputIsDisable] = useState(false)
+  const [dvType, setDvType] = useState(details?.dvType)
 
   const dataTypeOpt = useSelector(({ common }) => common?.featureList?.featureEnum)
 
@@ -594,7 +595,7 @@ export default function Detail(props) {
         'script',
         'supportOutputMapping',
       ])
-      setScriptInfo({ scriptBody: editorVal, outputPathExist: validateFields.supportOutputMapping })
+      setScriptInfo({ scriptBody: editorVal, outputPathExist: validateFields.supportOutputMapping, dvType: validateFields?.dvType })
       let res = await compile({
         ...scriptInfo,
         scriptBody: editorVal,
@@ -765,7 +766,7 @@ export default function Detail(props) {
             <Col span={24}>
               <ProFormSelect
                 // valueEnum={dvTypeEnum}
-                // onChange={onDVTypeChange}
+                onChange={(value) => setDvType(value)}
                 options={dvTypeEnum}
                 name="dvType"
                 label="视图类型"
@@ -958,7 +959,8 @@ export default function Detail(props) {
         visible={isModalVisible}
         setVisible={setIsModalVisible}
         scriptInfo={scriptInfo}
-        inputParams={inputParam}></ModalTest>
+        inputParams={inputParam}
+        ruleType={dvType}></ModalTest>
     </div>
   )
 }
