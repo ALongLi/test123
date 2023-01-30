@@ -83,7 +83,7 @@ function Detail(props) {
         ruleNo,
         ruleVersion: searchParams.get('ruleVersion'),
       })
-      form.setFieldsValue(body)
+      form.setFieldsValue({ ...body,comment:'' })
     }
   }, [])
 

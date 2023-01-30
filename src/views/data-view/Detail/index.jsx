@@ -93,7 +93,7 @@ export default function Detail(props) {
   const formRef = useRef()
   const actionRef = useRef()
   useEffect(() => {
-    form.setFieldsValue({ ...details })
+    form.setFieldsValue({ ...details,comment:'' })
     ;(async () => {
       // const datatype = await viewDataType()
       const scopetype = await viewDvScopeType()
