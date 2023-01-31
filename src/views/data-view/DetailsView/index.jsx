@@ -10,7 +10,7 @@ import { useSetState } from 'ahooks'
 import { ModalTest } from '@/components/ScriptTest/index'
 
 import { isCanOption } from '@/utils/member'
-import { getCookie } from '@ctrip/nfes-util'
+import { getCookie,querystring } from '@ctrip/nfes-util'
 import { getAuthDomainKey } from '@/utils'
 import { compile } from '@/services/script'
 import { valueTypeEnum } from '../operate'
@@ -21,12 +21,15 @@ const DetailsView = (props) => {
   const [isModalVisible, setIsModalVisible] = useState(false)
   const authDomainKey = getAuthDomainKey() //取风险域的key名
   const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey))).code
-  console.log(details)
+  const [dvType, setDvType] = useState(details?.dvType)
   const [scriptInfo, setScriptInfo] = useSetState({
     sceneType: 'View',
     scriptBody: '',
     scriptNo: '',
     scriptType: 'JAVA',
+    ruleNo: querystring('ruleNo', location.href),
+    ruleVersion: querystring('ruleVersion', location.href),
+    dvType:details?.dvType
   })
   const [inputParams, setInputParams] = useState([])
 
@@ -231,7 +234,8 @@ const DetailsView = (props) => {
         visible={isModalVisible}
         setVisible={setIsModalVisible}
         scriptInfo={scriptInfo}
-        inputParams={inputParams}></ModalTest>
+        inputParams={inputParams}
+      ></ModalTest>
     </div>
   )
 }

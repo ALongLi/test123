@@ -7,7 +7,7 @@ import CommonHistoryList from '@/components/CommonHistoryList'
 import { useSetState } from 'ahooks'
 import { ModalTest } from '@/components/ScriptTest/index'
 import { isCanOption } from '@/utils/member'
-import { getCookie } from '@ctrip/nfes-util'
+import { getCookie,querystring } from '@ctrip/nfes-util'
 import { getAuthDomainKey } from '@/utils'
 import { compile } from '@/services/script'
 import { view } from '@/services/func'
@@ -28,6 +28,8 @@ const DetailsView = () => {
     scriptBody: '',
     scriptNo: '',
     scriptType: 'JAVA',
+    ruleNo: querystring('ruleNo', location.href),
+    ruleVersion: querystring('ruleVersion', location.href),
   })
   const [inputParams, setInputParams] = useState([])
   let [searchParams] = useSearchParams()

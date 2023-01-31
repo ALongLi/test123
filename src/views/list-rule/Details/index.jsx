@@ -19,7 +19,8 @@ import { checkQualified,deepClone } from '@/utils/common'
 import { compile, parse } from '@/services/script'
 import { CodeEditor } from '@/components/CodeEditor'
 import { ModalTest } from '@/components/ScriptTest/index'
-import {validUnitList} from '@/config/bwconfig'
+import { validUnitList } from '@/config/bwconfig'
+import { querystring } from '@ctrip/nfes-util'
 import styles from './index.module.scss'
 import './index.ctc.css'
 import { useSetState } from 'ahooks'
@@ -75,6 +76,8 @@ const Details = (props) => {
     scriptNo: '',
     scriptType: 'JAVA',
     valueType: null,
+    ruleNo:type=='edit'?querystring('ruleNo', location.href):'',
+    ruleVersion:querystring('ruleVersion', location.href)
   })
   const [inputParams, setInputParams] = useState([])
   const [hisCurrent, setHisCurrent] = useState({ index: 0, code: '' })

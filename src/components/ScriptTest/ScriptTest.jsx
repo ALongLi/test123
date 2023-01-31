@@ -64,7 +64,7 @@ const defaultData = [
    */
 }
 export default function ModalTest(props) {
-  const { inputParams, scriptInfo = {}, width = '1200px', ruleType } = props
+  const { inputParams, scriptInfo = {}, width = '1200px' } = props
   const { visible, setVisible } = props
   defaultData[0].paramDtoList = cloneDeep(inputParams)
   const data = cloneDeep(defaultData)
@@ -114,9 +114,9 @@ export default function ModalTest(props) {
       render: (_, row, index) => index + 1,
     },
     {
-      title: ruleType === 'MODEL' ? '模型名' : '入参',
+      title: scriptInfo.dvType === 'MODEL' ? '模型名' : '入参',
       dataIndex: 'paramDtoList',
-      width: '30%',
+      width: '240px',
       renderFormItem: () => {
         return <ParamList inputParams={cloneDeep(inputParams)} />
       },
@@ -137,10 +137,28 @@ export default function ModalTest(props) {
         )
       },
     },
+
+    {
+      title: scriptInfo.dvType === 'MODEL' ? '模型输入参数' : '上下文参数',
+      dataIndex: 'contextParams',
+      initialValue:
+      scriptInfo.dvType === 'MODEL'
+          ? `{
+      inputName:inputValue
+      }`
+          : `{
+        eventId: "testEventId",
+        eventPoint: "testEp",
+        scene: "testScene",
+      }`,
+      valueType: 'code',
+      width: '250px',
+    },
     {
       title: '预期结果',
-      dataIndex: 'expectResult',
+      dataIndex: 'expectedResult',
       valueType: 'code',
+      width: '200px',
     },
 
     {
@@ -236,8 +254,15 @@ export default function ModalTest(props) {
 
   const handleTest = async () => {
     forceUpdate()
-    const paramGroupList = dataSource.map((item) => ({ paramDtoList: item.paramDtoList }))
+    const { ruleNo, ruleVersion } = scriptInfo
+    const paramGroupList = dataSource.map((item) => ({
+      paramDtoList: item.paramDtoList,
+      contextParams: item.contextParams,
+      expectedResult: item.expectedResult,
+    }))
     const params = {
+      configNo: ruleNo,
+      configVersion: ruleVersion,
       paramGroupList,
       ...scriptInfo,
     }

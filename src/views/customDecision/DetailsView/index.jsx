@@ -13,7 +13,7 @@ import { isCanOption } from '@/utils/member'
 // import { parseScript } from '@/services/feature-manage'
 import CommonHistoryList from '@/components/CommonHistoryList'
 import { compile, parse } from '@/services/script'
-
+import { querystring } from '@ctrip/nfes-util'
 import { useSetState } from 'ahooks'
 const DetailsView = (props) => {
   const { goto, roles } = props
@@ -35,6 +35,8 @@ const DetailsView = (props) => {
     scriptType: 'JAVA',
     valueType: details?.dataType || null,
     eventPoint: details?.epNo || null,
+    ruleNo: querystring('ruleNo', location.href),
+    ruleVersion: querystring('ruleVersion', location.href),
   })
   const [inputParams, setInputParams] = useState([])
   // 脚本测试 --end

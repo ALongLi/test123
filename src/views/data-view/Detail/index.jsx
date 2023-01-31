@@ -25,7 +25,7 @@ import ProTable from '@ant-design/pro-table'
 
 import { compile } from '@/services/script'
 import { ModalTest, cloneDeep } from '@/components/ScriptTest/index'
-
+import { querystring } from '@ctrip/nfes-util'
 // import SceneLog from '../../Components/SceneLog'
 import { viewDataType, viewDvScopeType, viewDvType, add, edit } from '@/services/data-view'
 import styles from './index.module.scss'
@@ -126,6 +126,8 @@ export default function Detail(props) {
     scriptBody: '',
     scriptNo: '',
     scriptType: 'JAVA',
+    ruleNo: type=='edit'?querystring('ruleNo', location.href):'',
+    ruleVersion: querystring('ruleVersion', location.href),
   })
 
   /**
@@ -960,7 +962,7 @@ export default function Detail(props) {
         setVisible={setIsModalVisible}
         scriptInfo={scriptInfo}
         inputParams={inputParam}
-        ruleType={dvType}></ModalTest>
+        ></ModalTest>
     </div>
   )
 }

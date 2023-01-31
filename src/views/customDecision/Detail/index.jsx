@@ -64,6 +64,8 @@ export default function Detail(props) {
     scriptNo: '',
     scriptType: 'JAVA',
     valueType: null,
+    ruleNo:type=='edit'?querystring('ruleNo', location.href):'',
+    ruleVersion: querystring('ruleVersion', location.href),
   })
   const [inputParams, setInputParams] = useState([])
   // 脚本测试 --end

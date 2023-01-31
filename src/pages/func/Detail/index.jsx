@@ -73,6 +73,9 @@ function Detail(props) {
     scriptBody: '',
     scriptNo: '',
     scriptType: 'JAVA',
+    ruleNo: type=='edit'?querystring('ruleNo', location.href):'',
+    ruleVersion: querystring('ruleVersion', location.href)
+	
   })
   const [inputParams, setInputParams] = useState([])
 

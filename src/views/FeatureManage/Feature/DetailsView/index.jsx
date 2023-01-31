@@ -12,6 +12,7 @@ import styles from './index.module.scss'
 // import { codeToVal } from '@/util'
 import { useSetState } from 'ahooks'
 import { isCanOption } from '@/utils/member'
+import { querystring } from '@ctrip/nfes-util'
 const DetailsView = (props) => {
   const { featureEnum, goto, details, roles } = props
   const actionRef = useRef()
@@ -24,6 +25,8 @@ const DetailsView = (props) => {
     scriptNo: '',
     scriptType: 'JAVA',
     valueType: details?.dataType || null,
+    ruleNo: querystring('ruleNo', location.href),
+    ruleVersion:querystring('ruleVersion', location.href)
   })
   const [inputParams, setInputParams] = useState([])
   // 脚本测试 --end

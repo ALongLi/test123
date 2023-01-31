@@ -7,6 +7,7 @@ import { ModalTest } from '@/components/ScriptTest/index'
 import {validUnitList} from '@/config/bwconfig'
 // import { parseScript } from '@/services/feature-manage'
 import { compile, parse } from '@/services/script'
+import { querystring } from '@ctrip/nfes-util'
 import styles from './index.module.scss'
 // import { codeToVal } from '@/util'
 import { useSetState } from 'ahooks'
@@ -22,6 +23,8 @@ const DetailsView = (props) => {
     scriptNo: '',
     scriptType: 'JAVA',
     valueType: details?.dataType || null,
+    ruleNo: querystring('ruleNo', location.href),
+    ruleVersion:querystring('ruleVersion', location.href)
   })
   const [inputParams, setInputParams] = useState([])
   // 脚本测试 --end

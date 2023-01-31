@@ -60,6 +60,7 @@ export default function Index() {
   const filetRouteList = filterMenuRoutes(roles, routeList)
   const navOrLink = (sideMenuList) => {
     sideMenuList.forEach((item) => {
+      item.label = <span className='fwb'>{item.label}</span>
       const labTitle = item.label
       if (item.key.indexOf('event-query')>-1) {
         //事件查询没有子菜单就一级，给它加个LinkButton, 其它一级目录不加
@@ -70,15 +71,15 @@ export default function Index() {
             onClick={() => {
               navigate(item.key)
             }}>
-            {labTitle}
+           {labTitle}
           </LinkButton>
         )
       }
       item.children?.forEach((childItem) => {
+        childItem.label = <span className='fwb'>{childItem.label}</span>
         const labTitle = childItem.label
         if (childItem.children) {
           childItem.children.forEach((threeItem) => {
-            const threeTitle=threeItem.label
             threeItem.label = (
               <LinkButton
                 key="edit"
@@ -86,7 +87,7 @@ export default function Index() {
                 onClick={() => {
                   navigate(threeItem.key)
                 }}>
-                {threeTitle}
+                <span className='fwb'>{threeItem.label}</span>
               </LinkButton>
             )
           })

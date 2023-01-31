@@ -22,6 +22,7 @@ import { CodeEditor } from '@/components/CodeEditor'
 import { ModalTest } from '@/components/ScriptTest/index'
 import styles from './index.module.scss'
 import { useSetState } from 'ahooks'
+import { querystring } from '@ctrip/nfes-util'
 // import CommonHistoryList from '@/components/CommonHistoryList'
 // import SelectTable from '../../Components/SelectTable'
 const FormItem = Form.Item
@@ -71,6 +72,8 @@ const Details = (props) => {
     scriptNo: '',
     scriptType: 'JAVA',
     valueType: null,
+    ruleNo:type=='edit'?querystring('ruleNo', location.href):'',
+    ruleVersion:querystring('ruleVersion', location.href)
   })
   const [inputParams, setInputParams] = useState([])
   // 脚本测试 --end
@@ -344,7 +347,8 @@ const Details = (props) => {
         visible={isModalVisible}
         setVisible={setIsModalVisible}
         scriptInfo={scriptInfo}
-        inputParams={inputParams}></ModalTest>
+        inputParams={inputParams}
+      ></ModalTest>
     </div>
   )
 }

@@ -33,6 +33,7 @@ import * as monaco from 'monaco-editor'
 // }
 import useUpdate from './hooks/useUpdate'
 import beautify from './utils'
+import { uniqueArr } from '@/utils/common'
 // import { debounce } from '@/utils/common'
 
 // 编辑器的选项
@@ -82,6 +83,78 @@ const detailLinks = [
   '/feature-manage/feature/detailsView?ruleNo=',
   '/cp-manager/attribute?ruleNo=',
 ]
+const languageKeywords = [
+  'Collections.emptySet()',
+  'abstract',
+  'continue',
+  'for',
+  'new',
+  'switch',
+  'assert',
+  'default',
+  'goto',
+  'package',
+  'synchronized',
+  'boolean',
+  'do',
+  'if',
+  'private',
+  'this',
+  'break',
+  'double',
+  'implements',
+  'protected',
+  'throw',
+  'byte',
+  'else',
+  'import',
+  'public',
+  'throws',
+  'case',
+  'enum',
+  'instanceof',
+  'return',
+  'transient',
+  'catch',
+  'extends',
+  'int',
+  'short',
+  'try',
+  'char',
+  'final',
+  'interface',
+  'static',
+  'void',
+  'class',
+  'finally',
+  'long',
+  'Integer',
+  'strictfp',
+  'volatile',
+  'const',
+  'float',
+  'native',
+  'super',
+  'while',
+  'true',
+  'false',
+  'Map',
+  'Integer',
+  'String',
+  'Number',
+  'Byte',
+  'Short',
+  'Long',
+  'Float',
+  'Double',
+  'Boolean',
+  'Character',
+  'ArrayList',
+  'LinkedList',
+  'HashSet',
+  'HashMap',
+  'Object',
+]
 monaco.languages.setLanguageConfiguration('java', {
   // wordPattern: /[a-zA-Z]+|([^`~!@#%^&*()-=+[{]}\|;:'",.<>\/?\s]+)/,
   wordPattern: /[a-zA-Z$*@#]+/,
@@ -89,78 +162,7 @@ monaco.languages.setLanguageConfiguration('java', {
 monaco.languages.setMonarchTokensProvider('java', {
   defaultToken: '',
   tokenPostfix: '.java',
-  keywords: [
-    'Collections.emptySet()',
-    'abstract',
-    'continue',
-    'for',
-    'new',
-    'switch',
-    'assert',
-    'default',
-    'goto',
-    'package',
-    'synchronized',
-    'boolean',
-    'do',
-    'if',
-    'private',
-    'this',
-    'break',
-    'double',
-    'implements',
-    'protected',
-    'throw',
-    'byte',
-    'else',
-    'import',
-    'public',
-    'throws',
-    'case',
-    'enum',
-    'instanceof',
-    'return',
-    'transient',
-    'catch',
-    'extends',
-    'int',
-    'short',
-    'try',
-    'char',
-    'final',
-    'interface',
-    'static',
-    'void',
-    'class',
-    'finally',
-    'long',
-    'Integer',
-    'strictfp',
-    'volatile',
-    'const',
-    'float',
-    'native',
-    'super',
-    'while',
-    'true',
-    'false',
-    'Map',
-    'Integer',
-    'String',
-    'Number',
-    'Byte',
-    'Short',
-    'Long',
-    'Float',
-    'Double',
-    'Boolean',
-    'Character',
-    'ArrayList',
-    'LinkedList',
-    'HashSet',
-    'HashMap',
-    'Object',
-  ],
+  keywords:languageKeywords,
   operators: [
     '=',
     '>',
@@ -481,6 +483,8 @@ export default function CodeEditor(props) {
 
       provideCompletionItems: (model, position) => {
         const { lineNumber, column } = position
+        const textValue = model.getValue()
+        var suggestions = []
         const wordUntilPosition = model.getWordUntilPosition(position)
 
         const textBeforePointer = model.getValueInRange({
@@ -489,47 +493,29 @@ export default function CodeEditor(props) {
           endLineNumber: lineNumber,
           endColumn: column,
         })
-        const word = wordUntilPosition.word
-        const pre = ['##', '@@', '**', '~~']
-
-        const str = wordUntilPosition.word.slice(0, 2)
-        console.log({
-          wordUntilPositionWord: wordUntilPosition.word,
-          textBeforePointer,
-        })
+ 
 
         //
-        const suggestions = flatData.map((id) => ({
+        const wordMatch = textValue.match(/(\w+)/gi) || []
+        const snippets = flatData.map((id) => ({
           label: id.label,
           kind: id.kind,
           documentation: id.documentation,
           insertText: id.insertText,
           detail: id.detail,
-          // insertTextRules: id.insertTextRules || 1,
-          // range: {
-          //   startLineNumber: position.lineNumber,
-          //   startColumn: wordUntilPosition.startColumn,
-          //   endLineNumber: position.lineNumber,
-          //   endColumn: wordUntilPosition.endColumn - 1,
-          // },
         }))
 
-        // if(word.startsWith("$") ){
-        //   if(word.length>1){
-        //     return { suggestions, incomplete: true,  }
-        //   }else{
-        //     return { suggestions:[], incomplete: true,  }
-        //   }
-        // }
-        // if(pre.includes(str) ){
-        //   if(word.length>2){
-
-        //     return { suggestions, incomplete: true,  }
-        //   }else{
-        //     return { suggestions:[], incomplete: true,  }
-        //   }
-        // }
-        // return Promise.resolve({ suggestions:[], incomplete: true,  })
+        const words = [...uniqueArr(wordMatch.concat(languageKeywords))]
+        suggestions = [
+          ...words.map((w) => {
+            return {
+              kind: monaco.languages.CompletionItemKind.Text,
+              label: w,
+              insertText: w,
+            }
+          }),
+          ...snippets,
+        ]
         return Promise.resolve({ suggestions, incomplete: true })
       },
     })

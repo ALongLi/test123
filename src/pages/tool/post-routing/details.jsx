@@ -70,6 +70,7 @@ function Index(props) {
     scriptNo: '',
     scriptType: 'JAVA',
     valueType: 'STRING',
+    
   })
   const [inputParams, setInputParams] = useState([])
   // 脚本测试 --end
