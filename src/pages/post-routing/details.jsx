@@ -181,7 +181,7 @@ function Index(props) {
     })
     if (res.code === '0') {
       message.success('保存成功')
-      goto('/tool/post-routing')
+      goto('/post-routing')
     }
   }
   return (
@@ -244,7 +244,7 @@ function Index(props) {
                 </Button>
                 <Button
                   onClick={() => {
-                    goto('/tool/post-routing')
+                    goto('/post-routing')
                   }}>
                   返回列表页
                 </Button>

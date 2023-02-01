@@ -490,14 +490,14 @@ const routeList = [
                 label: '后置路由规则',
                 role: ['base_configs:view'],
                 hidden: platform !== platformEnum.SC,
-                element: lazyLoad(() => import('@/pages/tool/post-routing')),
+                element: lazyLoad(() => import('@/pages/post-routing')),
               },
               {
                 path: 'post-routing/details',
                 label: '后置路由-详情',
                 role: ['base_configs:edit'],
                 hidden: true,
-                element: lazyLoad(() => import('@/pages/tool/post-routing/details')),
+                element: lazyLoad(() => import('@/pages/post-routing/details')),
               },
 
             ],
