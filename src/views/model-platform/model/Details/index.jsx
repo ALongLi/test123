@@ -107,6 +107,29 @@ const Details = (props) => {
     }
   }
 
+  useEffect(() => {
+    ;(async () => {
+      details.modelName = type === 'copy' ? `${details?.modelName}_copy` : details?.modelName
+      formRef.current.setFieldsValue({ ...details })
+    })()
+  }, [details?.modelName])
+
+  // 旧的输入输出的值赋给新的输入输出
+  const fillNewWithOld = (oldList, newList) => {
+    if (oldList?.length > 0) {
+      let currentMap = {}
+      oldList.forEach(item => {
+        currentMap[item.key] = item
+      })
+      return newList.map(item => {
+        let oldItem = currentMap[item.key]
+        return oldItem && oldItem.dataType === item.dataType ? oldItem : item
+      })
+    } else {
+      return newList
+    }
+  }
+
   /**
    * 保存
    * @param {Object} values
@@ -148,12 +171,7 @@ const Details = (props) => {
       formRef={formRef}
       layout="horizontal"
       onFinish={submit}
-      submitter={false}
-      initialValues={{
-        ...details,
-        comment: '',
-        modelName: type === 'copy' ? `${details?.modelName}_copy` : details?.modelName,
-      }}>
+      submitter={false}>
       <Card title="基础信息">
         <ProFormText
           width="md"
