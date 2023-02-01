@@ -77,6 +77,7 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
       'IDENTIFICATION_TREE',
       'DECISION_TREE',
       'DECISION_TABLE',
+      'MODEL'
     ].includes(ruleCartType)
   ) {
     linkUrl = `${urlConfig[ruleCartType]}?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
@@ -85,6 +86,6 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
   } else {
     linkUrl = `${urlConfig[ruleCartType]}/${ruleNo}/${ruleVersion}`
   }
-  linkUrl = isLink ? `/${linkUrl}` : `${getConfigInfosec(env)}/${linkUrl}`
+  linkUrl = isLink ? `/${linkUrl}` : `${location.host}/${linkUrl}`
   return linkUrl
 }

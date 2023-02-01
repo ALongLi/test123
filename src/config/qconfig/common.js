@@ -15,7 +15,8 @@ export const common = {
       'MASTER_DECISION_FLOW',
       'IDENTIFICATION_TREE',
       'DECISION_TREE',
-      'DECISION_TABLE',
+    'DECISION_TABLE',
+      'MODEL'
     ],
     //#购物车中用到的类型
     ruleRootUrl: {
@@ -44,6 +45,7 @@ export const common = {
       IDENTIFICATION_TREE: 'flow/recognition/detailsView',
       DECISION_TREE: 'flow/deciTree/detailsView',
       DECISION_TABLE: 'decision-table/detailsView',
+      MODEL:'model-platform/model/detailsView'
     },
     //#发布单中用到的类型
     ruleRootPublishUrl: {
@@ -75,6 +77,7 @@ export const common = {
       IDENTIFICATION_TREE: 'flow/recognition/detailsView',
       DECISION_TREE: 'flow/deciTree/detailsView',
       DECISION_TABLE: 'decision-table/detailsView',
+      MODEL:'model-platform/model/detailsView'
     },
     historyPublishUrl: { D_FLOW: 'configs/rule/release/view' },
     //#diff时类型对应的名称=
