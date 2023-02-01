@@ -144,12 +144,12 @@ export default function ModalTest(props) {
       initialValue:
       scriptInfo.dvType === 'MODEL'
           ? `{
-      inputName:inputValue
+      "inputName":"inputValue"
       }`
           : `{
-        eventId: "testEventId",
-        eventPoint: "testEp",
-        scene: "testScene",
+        "eventId": "testEventId",
+        "eventPoint": "testEp",
+        "scene": "testScene"
       }`,
       valueType: 'code',
       width: '250px',
