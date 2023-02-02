@@ -116,7 +116,7 @@ class History extends MyBasePage {
         url: 'configs/rule/release_order/history/query',
         param: { ...param, pageNo: 1, pageSize: 1000 },
       })
-      historyQuery.body = list.body
+      historyQuery.body = list.body.data
     }
 
     let newData = []

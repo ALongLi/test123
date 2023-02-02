@@ -39,16 +39,16 @@ class List extends MyBasePage {
   pageId = '1111'
   MyModalRef = React.createRef()
   ProTableRef = React.createRef()
-  selectParam = {
-    epNo: '',
-    platform: '',
-    releaseTarNam: '',
-    releaseTarNo: '',
-    team: '',
-    status: [],
-    onlyCareMine: 'true',
-    reportFile: {},
-  }
+  // selectParam = {
+  //   epNo: '',
+  //   platform: '',
+  //   releaseTarNam: '',
+  //   releaseTarNo: '',
+  //   team: '',
+  //   status: [],
+  //   onlyCareMine: 'true',
+  //   reportFile: {},
+  // }
   clickIndex = 0
   releaseTarName = ''
   releaseDesc = ''
@@ -76,6 +76,17 @@ class List extends MyBasePage {
       },
     },
     loading: false,
+    releaseTarNo: '',
+    selectParam: {
+      epNo: '',
+      platform: '',
+      releaseTarName: '',
+      releaseTarNo: '',
+      team: '',
+      status: [],
+      onlyCareMine: 'true',
+    },
+    reportFile:{}
   }
   constructor(props) {
     super(props)
@@ -83,6 +94,7 @@ class List extends MyBasePage {
   initData() {
     let qconfigList = this.getQConfig('publish', 'publish_list')
     let qconfigCommon = this.getQConfig('common')
+    const tarNo= querystring('releaseTarNo', location.href) 
     const publishColummns = publishColumns()
     const shoppingColumns = shoppingList()
     return {
@@ -92,24 +104,14 @@ class List extends MyBasePage {
       },
       publishColummns,
       shoppingColumns,
+      selectParam: {
+        ...this.state.selectParam,
+        releaseTarNo: tarNo,
+        onlyCareMine:tarNo?'false':'true' //url上带了releaseTarNo则查所有
+      }
+     
     }
   }
-  // async getInitialState(ctx) {
-  //   let qconfigList = await this.getQConfig('publish_list', ctx)
-  //   let qconfigCommon = await this.getQConfig('common', ctx)
-  //   const publishColummns = publishColumns(ctx.req)
-  //   const shoppingColumns = shoppingList(ctx.req)
-  //   const title = '发布单|风控决策引擎'
-  //   return {
-  //     qconfigData: {
-  //       list: qconfigList,
-  //       common: qconfigCommon,
-  //     },
-  //     title,
-  //     publishColummns,
-  //     shoppingColumns,
-  //   }
-  // }
   async getCommEnum() {
     const { dispatch, publishRedux } = this.props
     if (!publishRedux.commonEnum || Object.keys(publishRedux.commonEnum).length === 0) {
@@ -119,7 +121,7 @@ class List extends MyBasePage {
   }
   componentDidMount = async () => {
     let { newRuleGroup, isAnyRule } = this.state
-    const { qconfigData, publishColummns, shoppingColumns } = this.initData()
+    const { qconfigData, publishColummns, shoppingColumns,selectParam } = this.initData()
     await this.getCommEnum()
 
     // if (!publishRedux.commEnum) {
@@ -132,7 +134,7 @@ class List extends MyBasePage {
     //     await dispatch(setPublishType())
     //   }
     // }
-    const releaseTar = await this.getReleaseTarList()
+    const releaseTar = await this.getReleaseTarList(selectParam)
     try {
       newRuleGroup = filterRuleGroup(
         this.props.publishRedux.commEnum.ruleGroup,
@@ -149,51 +151,21 @@ class List extends MyBasePage {
       qconfigData,
       publishColummns,
       shoppingColumns,
+      selectParam
     })
   }
-  getReleaseTarList = async (releaseNo = '') => {
+  getReleaseTarList = async (selectParam) => {
     const { eventPoint, publishRedux } = this.props
-    // if (Object.keys(param).length === 0) {
-    //     param.status = ["VERIFYING", "VERIFIED", "CANCELED", "PENDING", "PASSED", "REJECTED", "PUBLISHED", "DISCARDED"]
-    // }
-    const releaseTarNo = querystring('releaseTarNo', location.href) || releaseNo
+    const searchParam=selectParam ||  this.state.selectParam
 
-    let param = {}
-    if (releaseTarNo) {
-      //带了发布单号直接查
-      param = { releaseTarNo }
-    } else {
-      //根据条件查
-      Object.keys(this.selectParam).forEach((key) => {
-        if (this.selectParam[key]) {
-          param[key] = this.selectParam[key]
-        }
-      })
-      // if (param['status'].length == 0) {
-      //   //默认查询的发布单状态
-      //   param['status'] = [
-      //     'VERIFYING',
-      //     'VERIFIED',
-      //     'CANCELED',
-      //     'PENDING',
-      //     'PASSED',
-      //     'REJECTED',
-      //     'PUBLISHED',
-      //     'DISCARDED',
-      //   ]
-      // }
-      //带了搜索条件，把验收通过的状态也加上
-      // if (
-      //   (this.selectParam['epNo'] ||
-      //     this.selectParam['platform'] ||
-      //     this.selectParam['releaseTarNam'] ||
-      //     this.selectParam['releaseTarNo'] ||
-      //     this.selectParam['team']) &&
-      //   param['status'].includes('CHECK_PASSED') == false
-      // ) {
-      //   param['status'].push('CHECK_PASSED')
-      // }
-    }
+     let param ={}
+   
+
+    Object.keys(searchParam).forEach((key) => {
+      if (searchParam[key]) {
+        param[key] = searchParam[key]
+      }
+    })
 
     let releaseTar = {}
     if (publishRedux.publishType == '1') {
@@ -350,7 +322,7 @@ class List extends MyBasePage {
   }
   onOk = (e) => {
     const { selectedRowKeys } = this.ProTableRef.current.state
-    const { selectedBypPass, modalViewType, reportFile } = this.state
+    const { selectedBypPass, modalViewType } = this.state
     const { releaseTarName, releaseDesc, releaseVerifyRemark } = this
     let errTitle = []
     if (this.checkPlatform() == false) {
@@ -568,7 +540,7 @@ class List extends MyBasePage {
     // } = this.state
     const isUserName = userName === createUserName
     const { className } = event.target
-    let result = await this.getReleaseTarList(releaseTarNo)
+    let result = await this.getReleaseTarList({ releaseTarNo })
     if (className == 'lookrow') {
       //   const result = await this.fetchData({
       //     url: 'configs/rule/release-tar/list',
@@ -896,7 +868,7 @@ class List extends MyBasePage {
       //     url: 'configs/rule/release-tar/list',
       //     param: { releaseTarNo },
       //   })
-      const currentTar = await this.getReleaseTarList(releaseTarNo)
+      const currentTar = await this.getReleaseTarList({ releaseTarNo })
       this.setState({
         currentTar: currentTar.body[0],
       })
@@ -1305,12 +1277,24 @@ class List extends MyBasePage {
     return childElem
   }
   onEnumChange = (value, type) => {
-    if (type == 'status') {
-      let index = -1
-      this.selectParam.status = value
-      return
-    }
-    this.selectParam[type] = value
+    const {selectParam}=this.state
+    // if (type == 'status') {
+    //   this.selectParam.status = value
+    //   return
+    // }
+    // if (['releaseTarNo','onlyCareMine'].includes(type)) {
+    //   this.setState({
+    //     [type]:value
+    //   })
+    // }
+    // this.selectParam[type] = value
+
+    this.setState({
+      selectParam: {
+        ...selectParam,
+        [type]:value
+      } 
+    })
   }
   search = async () => {
     const releaseTar = await this.getReleaseTarList()
@@ -1332,6 +1316,15 @@ class List extends MyBasePage {
       isAnyRule,
       newRuleGroup,
       columnsStateMap,
+      selectParam: {
+        epNo,
+        platform,
+        releaseTarName,
+        releaseTarNo,
+        team,
+        status,
+        onlyCareMine,
+      }
     } = this.state
     const { eventPoint, publishRedux } = this.props
     return (
@@ -1342,6 +1335,7 @@ class List extends MyBasePage {
               <label className="w20b tar">接入点</label>
               <div className="w80b pl10 pr10">
                 <SelectView
+                  value={epNo}
                   option={eventPoint.list}
                   onChange={(val) => this.onEnumChange(val, 'epNo')}
                 />
@@ -1351,6 +1345,7 @@ class List extends MyBasePage {
               <label className="w20b tar">发布单状态 </label>
               <div className="w80b pl10 pr10">
                 <SelectView
+                  value={status}
                   mode={'multiple'}
                   option={publishRedux.commEnum.releaseTarStatus || []}
                   onChange={(val) => this.onEnumChange(val, 'status')}
@@ -1361,6 +1356,7 @@ class List extends MyBasePage {
               <label className="w20b tar">所属团队 </label>
               <div className="w80b pl10 pr10">
                 <SelectView
+                  value={team}
                   option={newRuleGroup}
                   onChange={(val) => this.onEnumChange(val, 'team')}
                 />
@@ -1371,13 +1367,13 @@ class List extends MyBasePage {
             <div className="df aic searchItem w30b">
               <label className="w20b tar">发布单名称 </label>
               <div className="w80b pl10 pr10">
-                <Input onChange={(e) => this.onEnumChange(e.target.value, 'releaseTarName')} />
+                <Input value={releaseTarName} onChange={(e) => this.onEnumChange(e.target.value, 'releaseTarName')} />
               </div>
             </div>
             <div className="df aic searchItem w30b">
               <label className="w20b tar">发布单编号 </label>
               <div className="w80b pl10 pr10">
-                <Input onChange={(e) => this.onEnumChange(e.target.value, 'releaseTarNo')} />
+                <Input value={releaseTarNo} onChange={(e) => this.onEnumChange(e.target.value, 'releaseTarNo')} />
               </div>
             </div>
           </div>
@@ -1387,7 +1383,8 @@ class List extends MyBasePage {
               <div className="w80b pl10 pr10">
                 <Radio.Group
                   onChange={(e) => this.onEnumChange(e.target.value, 'onlyCareMine')}
-                  defaultValue={'true'}>
+                  //url带了releaseTarNo默认显示全部
+                  value={onlyCareMine}>
                   <Radio value={'true'}>仅看自己</Radio>
                   <Radio value={'false'}>全部</Radio>
                 </Radio.Group>
