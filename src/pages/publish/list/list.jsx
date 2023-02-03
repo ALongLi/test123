@@ -530,15 +530,15 @@ class List extends MyBasePage {
     })
   }
   onRowClick = async (record, event) => {
-    const { releaseTarNo, createUserName } = record
+    const { releaseTarNo, createUserId } = record
     // const { publishRedux } = this.props
     const {
-      userInfo: { userName },
+      userInfo: { account },
     } = this.props
     // const {
     //   currentTar: { createUserName },
     // } = this.state
-    const isUserName = userName === createUserName
+    const isUserName = account === createUserId
     const { className } = event.target
     let result = await this.getReleaseTarList({ releaseTarNo })
     if (className == 'lookrow') {
@@ -816,12 +816,12 @@ class List extends MyBasePage {
   onByPass = async (status) => {
     // const that = this
     const {
-      userInfo: { userName },
+      userInfo: { account },
     } = this.props
     const {
-      currentTar: { createUserName },
+      currentTar: { createUserId },
     } = this.state
-    const isUserName = userName === createUserName
+    const isUserName = account === createUserId
     const releaseVerifyRemark = this['releaseVerifyRemark']
     let title = ''
     if (status == 'PENDING') {
@@ -996,12 +996,12 @@ class List extends MyBasePage {
   // 发布单旁路验证流程中，【验证通过】【终止发布】【验证失败】【申请上线】【发布】增加二次弹框提示
   onPublish = async () => {
     const {
-      userInfo: { userName },
+      userInfo: { account },
     } = this.props
     const {
-      currentTar: { createUserName },
+      currentTar: { createUserId },
     } = this.state
-    const isUserName = userName === createUserName
+    const isUserName = account === createUserId
     ConfirmView({
       title: '操作提示',
       content: isUserName ? (
@@ -1049,12 +1049,12 @@ class List extends MyBasePage {
   // 发布单旁路验证流程中，【验证通过】【终止发布】【验证失败】【申请上线】【发布】增加二次弹框提示
   onReject = async () => {
     const {
-      userInfo: { userName },
+      userInfo: { account },
     } = this.props
     const {
-      currentTar: { createUserName },
+      currentTar: { createUserId },
     } = this.state
-    const isUserName = userName === createUserName
+    const isUserName = account === createUserId
     ConfirmView({
       title: '操作提示',
       content: isUserName ? (
