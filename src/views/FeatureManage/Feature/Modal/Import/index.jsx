@@ -77,7 +77,7 @@ function Import(props) {
                       extra="">
                       <Uploader
                         url="feature/batchImport"
-                        params={{}}
+                        params={{type:'common'}}
                         reload={reload}
                         setImportVisible={setImportVisible}
                       />
