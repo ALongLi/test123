@@ -162,7 +162,7 @@ const DetailsView = (props) => {
           <Button
             type="primary"
             onClick={() => {
-              goto('/feature-manage/feature')
+              goto('/list-rule')
             }}>
             返回列表页
           </Button>

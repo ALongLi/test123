@@ -305,7 +305,7 @@ const Details = (props) => {
             <Col span={24}>
               <FormItem
                 label="变更描述:"
-                name="comment"
+                name="common"
                 rules={[{ required: true, message: '请输入变更描述' }]}>
                 <TextArea placeholder="请输入变更描述" rows={4} maxLength={256} />
               </FormItem>

@@ -2,18 +2,18 @@ import React, { useRef, useEffect, useState, useCallback } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { querystring } from '@ctrip/nfes-util'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
-import {message, Modal } from 'antd'
+import { message, Modal } from 'antd'
 import { Link } from 'react-router-dom'
 import { requestNSE as request } from '@/config/request'
 import LinkButton from '@/components/LinkButton'
 import { auditEnabled } from '@/services/list-rule'
-import {getDetail} from '@/services/list-rule'
+import { getDetail } from '@/services/list-rule'
 
 // const { confirm } = Modal
 
 const CommonHistoryList = (props) => {
   const { ruleNo, editAuth = true, data = [] } = props
-  const [dataSource,setDataSource]=useState([])
+  const [dataSource, setDataSource] = useState([])
   const actionRef = useRef()
   // const [pagePath, setPagePath] = useState('')
   const ruleVersion = querystring('ruleVersion', location.href)
@@ -26,8 +26,8 @@ const CommonHistoryList = (props) => {
   }
 
   useEffect(() => {
-   setDataSource(data)
- }, [data])
+    setDataSource(data)
+  }, [data])
 
   const initColumns = [
     {
@@ -42,8 +42,16 @@ const CommonHistoryList = (props) => {
       title: '类别',
       dataIndex: 'status',
       render: (val, record) => {
-        return <span>{ val==1?'启用':'禁用'}</span>
-      }
+        let title = ''
+        if (val == 1) {
+          title = '草稿版本'
+        } else if (val == 2) {
+          title = '历史版本'
+        } else if (val == 3) {
+          title = '线上版本'
+        }
+        return <span>{title}</span>
+      },
     },
     {
       title: '变更描述',
@@ -117,12 +125,12 @@ const CommonHistoryList = (props) => {
       cancelText: '取消',
       onOk: async (close) => {
         let res = await auditEnabled({
-          historyId:String(hisId)
+          historyId: String(hisId),
         })
         if (res.code === '0') {
           message.success(`操作成功`)
           reload()
-        } else{
+        } else {
           message.error(res?.message)
           close()
         }
@@ -130,7 +138,6 @@ const CommonHistoryList = (props) => {
       // centered: true,
     })
   }
-  
 
   return !ruleVersion ? (
     <ProTable

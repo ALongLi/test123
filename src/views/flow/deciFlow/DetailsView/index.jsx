@@ -431,7 +431,7 @@ function DetailsView(props) {
                   style={{ width: '80%' }}
                   rules={[{ required: true, message: '请选择决策子流' }]}>
                   <Select
-                    placeholder="请选择决策子"
+                    placeholder="请选择决策子流"
                     disabled
                     showSearch
                     options={deciTreeList}></Select>
