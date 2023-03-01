@@ -28,7 +28,7 @@ const getNseUrl = (env, url) => {
       //尚诚测试环境
       rootUrl = scDomain['fat_sc']
     }
-    if (hostname.indexOf('dms.sccfc.info') > -1) {
+    if (hostname.indexOf('dms-mgt.sccfc.cc') > -1) {
       //尚诚生产环境
       rootUrl = scDomain['pro_sc']
     }
