@@ -70,7 +70,6 @@ function Index(props) {
     scriptNo: '',
     scriptType: 'JAVA',
     valueType: 'STRING',
-    
   })
   const [inputParams, setInputParams] = useState([])
   // 脚本测试 --end
@@ -209,7 +208,7 @@ function Index(props) {
                     style={{ width: '100%' }}
                     allowClear
                     disabled={epNo}>
-                    {eventPointSelect.map((v) => {
+                    {eventPointSelect?.map((v) => {
                       return (
                         <Option key={v.key} value={v.code}>
                           {v.desc}

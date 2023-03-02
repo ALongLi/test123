@@ -217,7 +217,7 @@ const Details = (props) => {
                   placeholder="只能搜索不能录入"
                   showSearch
                   disabled={type === 'view' || type === 'edit'}>
-                  {eventPointSelect.map((item) => {
+                  {eventPointSelect?.map((item) => {
                     return (
                       <Option key={item.key} value={item.key}>
                         {item.value}
@@ -314,7 +314,7 @@ const Details = (props) => {
                           <Checkbox value={item.key}>{item.value}</Checkbox>
                         </Col>
                       )
-                    })} 
+                    })}
                   </Row> */}
                   {teamRiskDomainSelect.map((item, i) => {
                     return (
@@ -429,7 +429,9 @@ const Details = (props) => {
                 }}>
                 关闭
               </Button>
-              <Button id="checkoutScriptBtn" onClick={checkoutScript}>标准化校验脚本</Button>
+              <Button id="checkoutScriptBtn" onClick={checkoutScript}>
+                标准化校验脚本
+              </Button>
             </Space>
           </div>
         )}

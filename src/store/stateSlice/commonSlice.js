@@ -21,7 +21,7 @@ export const exampleInitialState = {
   },
   // 模型
   modelList: {
-    modelInputValueMap:{}
+    modelInputValueMap: {},
   },
   // 特征
   featureList: {
@@ -199,17 +199,20 @@ export const getFeatureTreeData = createAsyncThunk('common/getFeatureTreeData', 
   return featureList
 })
 // 获取模型输入参数下拉框
-export const getModelInputValueTreeData = createAsyncThunk('model/getModelInputValueTreeData', async () => {
-  debugger
-  let modelList = {}
-  const res = await getModelInputValueTreeDataMap()
-  if (res.code === '0') {
-    modelList = {
-      modelInputValueMap: res.body
+export const getModelInputValueTreeData = createAsyncThunk(
+  'model/getModelInputValueTreeData',
+  async () => {
+    debugger
+    let modelList = {}
+    const res = await getModelInputValueTreeDataMap()
+    if (res.code === '0') {
+      modelList = {
+        modelInputValueMap: res.body,
+      }
     }
+    return modelList
   }
-  return modelList
-})
+)
 // //获取决策码
 export const getDecisionCode = createAsyncThunk('common/getDecisionCode', async () => {
   let decisionCodeList = {}
@@ -316,7 +319,9 @@ export const getEnumAndEP = createAsyncThunk('common/getEnumAndEP', async () => 
   // }
   // return enumList
   let enumList = {},
-    eventPoint = {}
+    eventPoint = {
+      list: [],
+    }
   const [{ body: valueEnumData }, cpNo] = await Promise.all([
     getViConfigSelectList(),
     getEventPoint(),

@@ -211,7 +211,7 @@ function Index(props) {
                   style={{ width: '100%' }}
                   allowClear
                   disabled={true}>
-                  {eventPointSelect.map((v) => {
+                  {eventPointSelect?.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
                         {v.desc}

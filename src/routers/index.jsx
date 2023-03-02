@@ -499,7 +499,6 @@ const routeList = [
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/post-routing/details')),
               },
-
             ],
           },
 
@@ -688,6 +687,12 @@ const routeList = [
             label: '规则查询',
             role: ['system_tools_d:view'],
             element: lazyLoad(() => import('@/pages/tool/RuleQuery')),
+          },
+          {
+            path: 'bypass-verify',
+            label: '旁路验证',
+            role: ['system_tools_d:view'],
+            element: lazyLoad(() => import('@/pages/tool/BypassVerify')),
           },
           // {
           //   path: 'scenes-switch',

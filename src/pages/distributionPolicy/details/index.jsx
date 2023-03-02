@@ -137,7 +137,7 @@ const Index = () => {
                     allowClear
                     // mode="multiple"
                     disabled={query?.id}>
-                    {eventPointSelect.map((v) => {
+                    {eventPointSelect?.map((v) => {
                       return (
                         <Option key={v.key} value={v.code}>
                           {v.desc}
