@@ -15,6 +15,7 @@ export default function LineChart({
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [samplData, setSamplData] = useState([])
+  const ctrlDownRef = useRef(false)
   // const fatEnv = getFatEnv()
   let oldLink = location.origin + '/event-query/detailsView?eventId='
   // let oldLink
@@ -34,6 +35,7 @@ export default function LineChart({
   // }
   const chartRef = useRef()
   const chartInstanceRef = useRef()
+  const dataRef = useRef()
 
   const columns = [
     {
@@ -66,19 +68,55 @@ export default function LineChart({
   // 每当props改变的时候就会实时重新渲染
   useEffect(() => {
     if (graphData?.length > 0) {
-      renderChart()
+      if (dataRef.current?.length > 0) {
+        let chartInstance = chartInstanceRef.current
+
+        if (chartInstance) {
+          chartInstance.setOption({
+            xAxis: {
+              data: graphData[0]?.xData,
+            },
+            series: graphData?.map((item) => ({
+              name: item.name,
+              type: 'line',
+              showSymbol: false,
+              data: item.yData,
+            })),
+          })
+        }
+      } else {
+        renderChart()
+      }
+
+      dataRef.current = graphData
     }
   }, [graphData, dataType])
 
   useEffect(() => {
     chartInstanceRef.current?.clear()
   }, [bypass, date])
+  const handleKeyDown = (event) => {
+    // ctrl
+    if (event.keyCode == 17) {
+      ctrlDownRef.current = true
+    }
+  }
+  const handleKeyUpp = (event) => {
+    // ctrl
+    if (event.keyCode == 17) {
+      ctrlDownRef.current = false
+    }
+  }
   useEffect(() => {
     window.addEventListener('resize', handleResize)
+    document.addEventListener('keydown', handleKeyDown)
+    document.addEventListener('keyup', handleKeyUpp)
     return () => {
       chartInstanceRef.current && chartInstanceRef.current.dispose()
       chartInstanceRef.current = null
       window.removeEventListener('resize', handleResize)
+      document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('keyup', handleKeyUpp)
     }
   }, [])
   const renderChart = () => {
@@ -154,9 +192,14 @@ export default function LineChart({
       })),
     }
 
-    options && chartInstance.setOption(options, true)
+    options && chartInstance.setOption(options)
     chartInstance.off('legendselectchanged')
     chartInstance.on('legendselectchanged', ({ name, selected }) => {
+      console.log('legendselectchanged', name, selected, ctrlDownRef.current)
+      if (ctrlDownRef.current) {
+        // ctrl按下 用默认行为
+        return
+      }
       for (const key in selected) {
         if (Object.hasOwnProperty.call(selected, key)) {
           selected[key] = false
@@ -235,6 +278,8 @@ export default function LineChart({
         <Table
           dataSource={graphData.filter((item) => item.dataType == 'basic')}
           pagination={false}
+          scroll={{ x: 1500 }}
+          size="small"
           columns={columns}></Table>
       )}
 

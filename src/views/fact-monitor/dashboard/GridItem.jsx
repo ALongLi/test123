@@ -45,7 +45,20 @@ const GridItem = ({ item, canEdit, dashboardId, handleDashboard, now, goto }) =>
       {...listeners}
       className={isDragging ? 'grid-item-active' : 'grid-item'}>
       <Card
-        title={item.label}
+        title={
+          <>
+            <span
+              style={
+                item.enabled === false
+                  ? {
+                      color: 'red',
+                    }
+                  : {}
+              }>
+              {item.label}
+            </span>
+          </>
+        }
         bordered={false}
         size="small"
         extra={
