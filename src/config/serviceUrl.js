@@ -15,11 +15,7 @@ const getNseUrl = (env, url) => {
   const href = window.location.href
   //const href='window'
   const fatMatch = href.match(/[a-z]+\.(\w+)\.qa\.nt\.ctripcorp\.com/)
-  let fatEnv = fatMatch?.[1] || 'fat78'
-  if (fatEnv == 'fat1305') {
-    // 1305环境后端没有尚城环境数据，用78环境的数据
-    fatEnv = 'fat78'
-  }
+  let fatEnv = fatMatch?.[1] || 'fat1305'
 
   const CTRIP_SC_DEV = `http://sc.nseconfig.risk.${fatEnv}.qa.nt.ctripcorp.com`
 
