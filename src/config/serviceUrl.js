@@ -2,7 +2,6 @@ import { getEnv, platform, platformEnum } from '@/utils'
 
 //获取新版决策引擎的接口地址-NSE
 
-const CTRIP_SC_DEV = 'http://sc.nseconfig.risk.fat78.qa.nt.ctripcorp.com'
 // const CTRIP_SC_DEV = 'http://nseconfig.backend.fat1305.qa.nt.ctripcorp.com' //sc 环境没数据，用nse数据测试下
 const getNseUrl = (env, url) => {
   // console.log(platform)
@@ -16,7 +15,11 @@ const getNseUrl = (env, url) => {
   const href = window.location.href
   //const href='window'
   const fatMatch = href.match(/[a-z]+\.(\w+)\.qa\.nt\.ctripcorp\.com/)
-  const fatEnv = fatMatch?.[1] || 'fat78'
+  let fatEnv = fatMatch?.[1] || 'fat78'
+  if (fatEnv == 'fat1305') {
+    // 1305环境后端没有尚城环境数据，用78环境的数据
+    fatEnv = 'fat78'
+  }
 
   const CTRIP_SC_DEV = `http://sc.nseconfig.risk.${fatEnv}.qa.nt.ctripcorp.com`
 
