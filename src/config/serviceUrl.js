@@ -13,6 +13,13 @@ const getNseUrl = (env, url) => {
     uat: 'http://rsk.vl.fws.qa.nt.ctripcorp.com:8080',
     pro: 'http://nse.risk.cfjd.com:8080',
   }
+  const href = window.location.href
+  //const href='window'
+  const fatMatch = href.match(/[a-z]+\.(\w+)\.qa\.nt\.ctripcorp\.com/)
+  const fatEnv = fatMatch?.[1] || 'fat78'
+
+  const CTRIP_SC_DEV = `http://sc.nseconfig.risk.${fatEnv}.qa.nt.ctripcorp.com`
+
   let scDomain = {
     dev: CTRIP_SC_DEV,
     fat_ctrip: CTRIP_SC_DEV,
