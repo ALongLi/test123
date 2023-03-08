@@ -129,7 +129,7 @@ function TableList({ goto }) {
         ]
 
         arr.push(
-          <AuthWrapper key="reset" auth="administrator">
+          <AuthWrapper key="reset" auth="nse_auth_mnt:reset_pw">
             <Popconfirm
               title={`确认重置吗?`}
               okText="确定"
@@ -210,11 +210,13 @@ function TableList({ goto }) {
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
 
-            <LinkButton key="create" href={`/user/edit?type=add`} goto={goto}>
-              <Button icon={<PlusOutlined />} key="create" type="primary">
-                新建
-              </Button>
-            </LinkButton>,
+            <AuthWrapper key="edit" auth="nse_auth_mnt:user_mnt">
+              <LinkButton key="create" href={`/user/edit?type=add`} goto={goto}>
+                <Button icon={<PlusOutlined />} key="create" type="primary">
+                  新建
+                </Button>
+              </LinkButton>
+            </AuthWrapper>,
           ],
         }}
         manualRequest={false}

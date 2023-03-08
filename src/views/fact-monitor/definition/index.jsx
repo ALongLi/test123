@@ -108,7 +108,7 @@ function Index(props) {
       render: (_, record) => {
         return [
           <>
-            <AuthWrapper auth={['rule_biz:view']}>
+            <AuthWrapper auth={['biz_monitor:view']}>
               <LinkButton
                 key="look"
                 goto={goto}
@@ -125,7 +125,7 @@ function Index(props) {
                 复制
               </a>
             </AuthWrapper> */}
-            <AuthWrapper auth={['rule_biz:edit']}>
+            <AuthWrapper auth={['biz_monitor:edit']}>
               <LinkButton
                 key="copy"
                 goto={goto}
@@ -139,7 +139,7 @@ function Index(props) {
                 修改
               </LinkButton>
             </AuthWrapper>
-            <AuthWrapper auth={['rule_biz:delete']}>
+            <AuthWrapper auth={['biz_monitor:delete']}>
               <LinkButton key="del">
                 <span className="cFF005A" onClick={() => onDelete('single', record.id)}>
                   删除
@@ -320,7 +320,7 @@ function Index(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = []
-            if (isCanOption(roles, ['rule_biz:edit'])) {
+            if (isCanOption(roles, ['biz_monitor:edit'])) {
               arr.push(
                 ...[
                   ...dom.reverse(),
@@ -350,7 +350,7 @@ function Index(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['rule_biz:edit'])) {
+          if (isCanOption(roles, ['biz_monitor:edit'])) {
             arr.push(
               ...[
                 <Button
@@ -375,7 +375,7 @@ function Index(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['rule_biz:delete'])) {
+          if (isCanOption(roles, ['biz_monitor:delete'])) {
             arr.push(
               <Button
                 danger

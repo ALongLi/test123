@@ -69,13 +69,13 @@ const routeList = [
         key: 'fact-monitor',
         icon: <MonitorOutlined />,
         label: '业务监控',
-        role: ['rule_biz:view'],
+        role: ['biz_monitor:view'],
         path: '',
         children: [
           {
             path: 'fact-monitor/dashboard',
             label: '我的关注',
-            role: ['rule_biz:view'],
+            role: ['biz_monitor:view'],
             element: lazyLoad(() => import('@/pages/fact-monitor/dashboard')),
             // element: <Dashboard />,
           },
@@ -83,8 +83,7 @@ const routeList = [
             path: 'fact-monitor/definition',
             label: '业务监控',
             element: lazyLoad(() => import('@/pages/fact-monitor/definition')),
-
-            role: ['rule_biz:view'],
+            role: ['biz_monitor:view'],
           },
 
           {
@@ -92,27 +91,26 @@ const routeList = [
             label: '业务监控-图表',
             element: lazyLoad(() => import('@/pages/fact-monitor/dashboard/graph')),
             hidden: true,
-            role: ['rule_biz:view'],
+            role: ['biz_monitor:view'],
           },
           {
             path: 'fact-monitor/definition/details',
             label: '业务监控-详情',
             element: lazyLoad(() => import('@/pages/fact-monitor/definition/details')),
             hidden: true,
-            role: ['rule_biz:edit'],
+            role: ['biz_monitor:edit'],
           },
           {
             path: 'fact-monitor/dashboard/manager',
             element: lazyLoad(() => import('@/pages/fact-monitor/dashboard/manager')),
-
             label: '管理仪表盘',
-            role: ['rule_biz:view'],
+            role: ['biz_monitor:view'],
           },
           {
             path: 'fact-monitor/alert-log',
             element: lazyLoad(() => import('@/pages/fact-monitor/alert-log')),
             label: '告警日志',
-            role: ['rule_biz:view'],
+            role: ['biz_monitor:view'],
           },
         ],
       },
@@ -787,16 +785,36 @@ const routeList = [
         ],
       },
       {
+        icon: <DotChartOutlined />,
+        label: '异步风控引擎',
+        path: '',
+        role: [],
+        children: [
+          {
+            path: 'asyncrisk/executeLog',
+            label: '执行日志查询',
+            //role: [''],
+            element: lazyLoad(() => import('@/pages/asyncrisk/executeLog')),
+          },
+          {
+            path: 'asyncrisk/hangupTask',
+            label: '挂起任务查询',
+            //role: [''],
+            element: lazyLoad(() => import('@/pages/asyncrisk/hangupTask')),
+          },
+        ],
+      },
+      {
         path: '',
         key: 'permission-manage',
-        role: 'administrator',
+        role: 'nse_auth_mnt:user_mnt',
         icon: <UsergroupAddOutlined />,
         label: '权限管理',
         children: [
           {
             path: 'user',
             label: '用户管理',
-            role: 'administrator',
+            role: 'nse_auth_mnt:user_mnt',
             element: lazyLoad(() => import('@/pages/user')),
           },
           {
@@ -809,21 +827,26 @@ const routeList = [
             path: 'user/edit',
             label: '用户编辑',
             hidden: true,
-            role: 'administrator',
+            role: 'nse_auth_mnt:user_mnt',
             element: lazyLoad(() => import('@/pages/user/detail')),
           },
-
           {
             path: 'permission',
-            label: '权限组管理',
-            role: 'administrator',
+            label: '角色管理',
+            role: 'nse_auth_mnt:role',
             element: lazyLoad(() => import('@/pages/perm')),
           },
           {
+            path: 'user/log',
+            label: '操作日志',
+            role:'nse_auth_mnt_log:view',
+            element: lazyLoad(() => import('@/pages/user/log')),
+          },
+          {
             path: 'permission/edit',
-            label: '权限组编辑',
+            label: '角色编辑',
             hidden: true,
-            role: 'administrator',
+            role: 'nse_auth_mnt:role',
             element: lazyLoad(() => import('@/pages/perm/detail')),
           },
           // {

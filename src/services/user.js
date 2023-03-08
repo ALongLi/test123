@@ -139,3 +139,11 @@ export function modifyPassword(data) {
     showMsg: 'notification',
   })
 }
+//获取用户操作日志
+export function getUserOperLog(data) {
+  return post({
+    url: 'authOperationLog/queryPageList',
+    data,
+    showMsg: 'notification',
+  })
+}
