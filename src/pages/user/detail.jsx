@@ -34,7 +34,6 @@ function Detail({ goto, query }) {
   const { type } = query
   const [details] = useState(() => location?.state || {})
   const [checkboxMap, setCheckboxMap] = useState({ riskDomain: {}, userGroup: {} })
-  const [userType,setUserType]=useState('')
 
   useAsyncEffect(async () => {
     const { userId } = query
@@ -46,21 +45,6 @@ function Detail({ goto, query }) {
       riskDomainCheck: body.riskDomain.defaultValue,
     })
   }, [])
-
-  const userTypeChange = (value) => {
-    setUserType(value)
-    if (value == 'systemAdmin') {
-      //选了系统管理员，默认给勾选的权限组
-      form.setFieldsValue({
-        userGroupCheck:['G001'],
-      })
-    } else {
-      form.setFieldsValue({
-        userGroupCheck:[],
-      })
-    }
-    
-  }
 
   /**
    * 保存
@@ -88,6 +72,18 @@ function Detail({ goto, query }) {
       message.success('保存成功')
       goto('/user')
     }
+  }
+  //判断下权限组是否可勾选，只有超级管理员才可以选中系统管理员权限组G001
+  const isDisabled = (item) => {
+    if (item.value == 'G001') {
+      if (userInfo.administrator == true) {
+        return false
+      } else {
+        return true
+      }
+     
+    }
+    return false
   }
 
   return (
@@ -139,29 +135,6 @@ function Detail({ goto, query }) {
               />
             </Col>
             <Col span={24}>
-              {/* <ProFormSwitch name="administrator" layout="vertical" label="管理员" /> */}
-
-              <ProFormSelect
-                name="userType"
-                label="用户类型"
-                className="select"
-                showSearch
-                rules={[{ required: true, message: '请输入' }]}
-                onChange={userTypeChange}
-                valueEnum={
-                  userInfo.administrator
-                    ? {
-                        systemAdmin: '系统管理员',
-                        ordinaryUser: '普通用户',
-                      }
-                    : {
-                        ordinaryUser: '普通用户',
-                      }
-                }
-              />
-            </Col>
-
-            <Col span={24}>
               <FormItem label="风险域" name="riskDomainCheck" {...customLayout}>
                 <Checkbox.Group>
                   <Row>
@@ -176,13 +149,13 @@ function Detail({ goto, query }) {
             </Col>
 
             <Col span={24}>
-              <FormItem label="所属权限组" name="userGroupCheck" {...customLayout}>
+              <FormItem label="所属角色" name="userGroupCheck" {...customLayout}>
                 <Checkbox.Group >
                   <Row>
                     {checkboxMap?.userGroup?.options?.map((item) => (
                       <Col span={6} className="mb-1" key={item.value}>
                         {/* 普通用户不能分配系统管理员权限组 */}
-                        <Checkbox value={item.value} disabled={userType=='ordinaryUser' && item.value=='G001'?true:false}>{item.label}</Checkbox>
+                        <Checkbox value={item.value} disabled={isDisabled(item)}>{item.label}</Checkbox>
                       </Col>
                     ))}
                   </Row>
