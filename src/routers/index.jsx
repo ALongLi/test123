@@ -479,21 +479,21 @@ const routeList = [
           },
           {
             label: '后置路由',
-            role: ['base_configs:view'],
+            role: ['post_route:view'],
             path: '',
             key: 'post-routing',
             children: [
               {
                 path: 'post-routing',
                 label: '后置路由规则',
-                role: ['base_configs:view'],
+                role: ['post_route:view'],
                 hidden: platform !== platformEnum.SC,
                 element: lazyLoad(() => import('@/pages/post-routing')),
               },
               {
                 path: 'post-routing/details',
                 label: '后置路由-详情',
-                role: ['base_configs:edit'],
+                role: ['post_route:view'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/post-routing/details')),
               },
@@ -589,35 +589,36 @@ const routeList = [
         icon: <SendOutlined />,
         label: '发布管理',
         path: 'publish',
-        role: ['rule_basic:view', 'rule_biz:view'],
+        role: ['shopping_cart:view', 'release_order_list:view','release_order:apply','release_order_history:view'],
         children: [
           {
             path: 'toPublish',
             label: '待发布清单',
-            role: ['rule_basic:view', 'rule_biz:view'],
+            role: ['shopping_cart:view'],
             element: lazyLoad(() => import('@/pages/publish/toPublish')),
           },
           {
             path: 'list',
             label: '发布单',
-            role: ['rule_basic:view', 'rule_biz:view'],
+            role: ['release_order_list:view'],
             element: lazyLoad(() => import('@/pages/publish/list/list')),
           },
           {
             path: 'approve',
             label: '待审核',
-            role: ['rule_basic:view', 'rule_biz:view'],
+            role: ['release_order_wait_apply:view'],
             element: lazyLoad(() => import('@/pages/publish/approve')),
           },
           {
             path: 'history',
             label: '发布历史',
-            role: ['rule_basic:view', 'rule_biz:view'],
+            role: ['release_order_history:view'],
             element: lazyLoad(() => import('@/pages/publish/history/history')),
           },
           {
             path: 'report',
             label: '旁路报告',
+            role: ['release_bypass_report:view'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/publish/report')),
           },
@@ -689,7 +690,7 @@ const routeList = [
           {
             path: 'bypass-verify',
             label: '旁路验证',
-            role: ['system_tools_d:view'],
+            role: ['nse_tool_bypass_verify:view'],
             element: lazyLoad(() => import('@/pages/tool/BypassVerify')),
           },
           // {
@@ -701,7 +702,7 @@ const routeList = [
           {
             path: 'feature-query',
             label: '特征查询',
-            role: ['system_tools_d:view'],
+            role: ['nse_tool_feature_search:view'],
             element: lazyLoad(() => import('@/pages/tool/FeatureQuery')),
           },
           {
@@ -793,13 +794,13 @@ const routeList = [
           {
             path: 'asyncrisk/executeLog',
             label: '执行日志查询',
-            //role: [''],
+            role: ['async_risk_task:view'],
             element: lazyLoad(() => import('@/pages/asyncrisk/executeLog')),
           },
           {
             path: 'asyncrisk/hangupTask',
             label: '挂起任务查询',
-            //role: [''],
+            role: ['async_risk_handle_up:view'],
             element: lazyLoad(() => import('@/pages/asyncrisk/hangupTask')),
           },
         ],

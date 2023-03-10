@@ -23,7 +23,6 @@ import './index.less'
 @MyHocPage
 class Index extends MyBasePage {
   // Initial Page
-  static menuRule = ['rule_basic:view', 'rule_biz:view'] //菜单权限所用字段
   static title = '发布单审核|风控决策引擎'
   pageName = 'publish-list'
   pageId = '1111'

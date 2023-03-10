@@ -2,19 +2,20 @@ import ProTable from '@ant-design/pro-table'
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { Button, Modal, message, Popconfirm, Space, Tag } from 'antd'
 const { confirm } = Modal;
-import React, { useRef, useState,useCallback } from 'react'
+import React, { useRef, useState, useCallback } from 'react'
+import { useAsyncEffect } from 'ahooks'
 import { useSelector } from 'react-redux'
-import { del, resetPassword } from '@/services/user'
-import { getLogQuery } from '@/services/asyncrisk'
+import { getLogQuery,operateAsyncTask,getTaskStatus } from '@/services/asyncrisk'
 
 import AuthWrapper from '@/components/AuthWrapper'
 import { MyHocPage } from '@/components/BasePage'
-import { executelogData } from './mock'
+import './executeLog.ctc.css'
 
 function TableList({ goto }) {
   const actionRef = useRef()
   const formRef = useRef()
   const eventPoint = useSelector(({ common }) => common?.eventPoint)
+  const [taskStatus,setTaskStatus]=useState({})
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   
 
@@ -48,8 +49,10 @@ function TableList({ goto }) {
     {
       title: '风控结果',
       dataIndex: 'riskMsg',
-      width: '40%',
       hideInSearch: true,
+      render: (_,record) => {
+        return <span className='w500 dib wbba'>{_}</span>
+      }
     },
     {
       title: '请求时间',
@@ -70,10 +73,7 @@ function TableList({ goto }) {
       title: '状态',
       dataIndex: 'status',
       valueType: 'select',
-      valueEnum: {
-        SECONDS: '秒',
-        MINUTES: '分钟',
-      },
+      valueEnum: taskStatus.map,
     },
     {
       title: '请求次数',
@@ -86,16 +86,19 @@ function TableList({ goto }) {
       hideInSearch: true,
     },
   ]
-
-  const onDel = async (record) => {
-    await del(record.userId)
-    reload()
-  }
-  const onReset = async (record) => {
-    await resetPassword(record.userId)
-    message.success('重置成功')
-    reload()
-  }
+  useAsyncEffect(async () => {
+    const { body, code } = await getTaskStatus()
+    let map={}
+    if (code == '0') {
+      body?.forEach((item) => {
+        map[item.value]=item.label
+      })
+    }
+    setTaskStatus({
+      list: body,
+      map
+    })
+  }, [])
   const onSelectChange = (selectedRowKeys) => {
     setSelectedRowKeys(selectedRowKeys)
   }
@@ -104,15 +107,18 @@ function TableList({ goto }) {
     setSelectedRowKeys([])
   }, [])
   const operation = (type) => {
-    let title = '', content = ''
+    let title = '', content = '',url=''
     switch (type) {
       case 'cancel':
+        url='/async_risk/cancel_tasks'
         title = '确认要取消吗?'
         break;
       case 'pause':
+        url='async_risk/task/manual_stop'
         title='确认要暂停吗?'
         break;
       case 'retry':
+        url='async_risk/task/batch_retry'
         title='确认要重试吗?'
         break
     }
@@ -123,13 +129,13 @@ function TableList({ goto }) {
       okText: '确认',
       cancelText: '取消',
       onOk: async() => {
-        let res = await getLogQuery({})
+        let res = await operateAsyncTask({ url, data:selectedRowKeys})
         if (res.code === '0') {
-          message.success(`批量操作${title}成功`)
+          message.success(res.body)
           setSelectedRowKeys([])
           reload()
         } else {
-          message.warning(res?.message)
+          message.error(res?.message)
         }
       }
     });
@@ -145,22 +151,27 @@ function TableList({ goto }) {
           ignoreRules: false,
         }}
         request={async (params) => {
+      
           const relParams = {
             ...params,
             pageNo: params.current,
             pageSize: params.pageSize,
           }
-          //const { body } = await getLogQuery(relParams)
-          const { body } = executelogData
+          if (!relParams.bizId) {
+            delete relParams.bizId
+          }
+          delete relParams.current
+          const { body } = await getLogQuery(relParams)
+         // const { body } = executelogData
           return {
-            data: body?.list || [],
+            data: body?.data || [],
             success: true,
             total: body?.totalCount || 0,
           }
         }}
         columns={initColumns}
         pagination={{
-          pageSize: 20,
+          pageSize: 10,
         }}
         search={{
           defaultCollapsed: false,
@@ -180,17 +191,17 @@ function TableList({ goto }) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = [
-            <AuthWrapper key="edit" auth="administrator">
+            <AuthWrapper key="edit" auth="async_risk_task:edit">
               <Button key="show" disabled={selectedRowKeys.length === 0} onClick={()=>operation('cancel')}>
                 取消
               </Button>
             </AuthWrapper>,
-            <AuthWrapper key="edit" auth="administrator">
+            <AuthWrapper key="edit" auth="async_risk_task:edit">
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={()=>operation('pause')}>
                 暂停
               </Button>
             </AuthWrapper>,
-            <AuthWrapper key="edit" auth="administrator">
+            <AuthWrapper key="edit" auth="async_risk_task:edit">
               <Button key="add" disabled={selectedRowKeys.length === 0} onClick={()=>operation('retry')}>
                 重试
               </Button>

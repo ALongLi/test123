@@ -18,9 +18,6 @@ const getNseUrl = (env, url) => {
   let fatEnv = fatMatch?.[1] || 'fat1305'
 
   let CTRIP_SC_DEV = `http://sc.nseconfig.risk.${fatEnv}.qa.nt.ctripcorp.com`
-  if (url.indexOf('log') > -1) {
-    CTRIP_SC_DEV='http://rsk.async.fat78.qa.nt.ctripcorp.com'
-  }
   let scDomain = {
     dev: CTRIP_SC_DEV,
     fat_ctrip: CTRIP_SC_DEV,

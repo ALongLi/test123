@@ -33,8 +33,6 @@ import './list.ctc.css'
 
 @MyHocPage
 class List extends MyBasePage {
-  // Initial Page
-  static menuRule = ['rule_basic:view', 'rule_biz:view'] //菜单权限所用字段
   pageName = 'publish-list'
   pageId = '1111'
   MyModalRef = React.createRef()
@@ -1112,10 +1110,12 @@ class List extends MyBasePage {
       currentTar,
       report,
       isAnyRule,
+      qconfigData={},
       selectedBypDataSource,
     } = this.state
     const { publishRedux } = this.props
     let isButtonShow = false
+    let isReportView=false
     let childElem = <></>
     switch (modalViewType) {
       case 'add':
@@ -1212,6 +1212,7 @@ class List extends MyBasePage {
       case 'edit':
         //审核过了才能继续下一步操作
         isButtonShow = currentTar.status == 'PASSED' && isAnyRule
+        isReportView=isCanOption(this.props.userInfo.roles, qconfigData.list?.reportViewRule)
         childElem = (
           <ModalView
             title={'发布单详情'}
@@ -1233,7 +1234,7 @@ class List extends MyBasePage {
               onRowClick={this.onRuleDiff}
             />
             <div className="mt20"></div>
-            {currentTar.verifyStartTime && currentTar.dataSource != 'AUTONOMOUS_PUSH' && (
+            {isReportView && currentTar.verifyStartTime && currentTar.dataSource != 'AUTONOMOUS_PUSH' && (
               <div className="df mb10 aic mt20">
                 <span className="fwb fs15 w120 dib">验证报告：</span>
                 {this.renderReport()}

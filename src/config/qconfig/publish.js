@@ -1,22 +1,21 @@
-
-
 const topublish = {
-    anyRuleEdit:["rule_basic:edit", "rule_biz:edit"],
-anyRuleDelete:["rule_biz:edit"]
+  anyRuleEdit: ['release_order:create'],
+  anyRuleDelete: ['shopping_cart:delete'],
 }
 const publish_list = {
-    anyRule:["rule_basic:edit", "rule_biz:edit"]
+  anyRule: ['release_order:create'],
+  reportViewRule: ['release_bypass_report:view'],
 }
 const history = {
-    linkUrlTyp:{"WHITE_LIST":"white_list_rule/view/"}
+  linkUrlTyp: { WHITE_LIST: 'white_list_rule/view/' },
 }
 const publish_approve = {
-    anyRule:["rule_biz:publish"]
+  anyRule: ['release_order:apply'],
 }
 
 export default {
-    topublish,
-    publish_list,
-    history,
-    publish_approve
+  topublish,
+  publish_list,
+  history,
+  publish_approve,
 }

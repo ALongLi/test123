@@ -1,220 +1,147 @@
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Popconfirm, Space, Tag } from 'antd'
-import React, { useRef, useState } from 'react'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
+import { Button, Modal, message, Popconfirm, Space, Tag } from 'antd'
+const { confirm } = Modal
+import React, { useRef, useState, useCallback } from 'react'
+import { useAsyncEffect } from 'ahooks'
 import { useSelector } from 'react-redux'
-import { del, getPageList, resetPassword } from '@/services/user'
-import { getPageList as getUserGroupList } from '@/services/userGroup'
+import { operateAsyncTask, handUpQuery } from '@/services/asyncrisk'
 
 import AuthWrapper from '@/components/AuthWrapper'
 import { MyHocPage } from '@/components/BasePage'
-import LinkButton from '@/components/LinkButton'
-import { PlusOutlined } from '@ant-design/icons'
-import { useAsyncEffect } from 'ahooks'
-import { platform } from '@/utils'
-
+import './hangupTask.ctc.css'
 
 function TableList({ goto }) {
   const actionRef = useRef()
   const formRef = useRef()
-  const eventPoint = useSelector(({ common }) => common?.eventPoint)
-  const [userGroupList, setUserGroupList] = useState([])
+  const [selectedRowKeys, setSelectedRowKeys] = useState([])
 
   const initColumns = [
     {
-      title: 'appid',
-      dataIndex: 'appId',
-      hideInSearch:true
+      title: 'CP点',
+      dataIndex: 'eventPoint',
+      hideInSearch: true,
     },
     {
-      title: '接入点',
-      dataIndex: 'epNo',
-      valueType: 'select',
-      valueEnum:eventPoint?.selectMap
+      title: '最大重试次数',
+      dataIndex: 'retryTimes',
+      hideInSearch: true,
     },
     {
-      title: '业务ID',
-      dataIndex: 'bizId',
+      title: '执行最大等待时间(分钟)',
+      dataIndex: 'maxWaitTime',
+      hideInSearch: true,
     },
     {
-      title: 'riskLevel',
-      dataIndex: 'riskLevel',
-      hideInSearch:true
+      title: '业务最大等待时间(分钟)',
+      dataIndex: 'bizMaxWaitTime',
+      hideInSearch: true,
     },
     {
-      title: '风控结果',
-      dataIndex: 'riskMsg',
-      hideInSearch:true
-    },
-    {
-      title: '请求时间',
-      dataIndex: 'requestTime',
-      hideInSearch:true
-    },
-    {
-      title: 'delayTime',
-      dataIndex: 'delayTime',
-      hideInSearch:true
-    },
-    {
-      title: '执行时间',
-      dataIndex: 'executeTime',
-      hideInSearch:true
-    },
-    {
-      title: '状态',
-      dataIndex: 'status',
-      valueType: 'select',
-      valueEnum:  {
-          SECONDS: '秒',
-          MINUTES: '分钟'
-        }
-    },
-    {
-      title: '请求次数',
-      dataIndex: 'reqTimes',
-      hideInSearch:true
-    },
-    {
-      title: '最新更新时间',
-      dataIndex: 'dataChangeLastTime',
-      hideInSearch:true
-    },
-
-
-    // {
-    //   hideInTable: true,
-    //   title: '权限组',
-    //   dataIndex: 'userGroupNoList',
-
-    //   valueType: 'select',
-    //   fieldProps: {
-    //     options: userGroupList,
-    //     showSearch: true,
-    //     // fieldNames: { label: 'userGroupName', value: 'userGroupNo' },
-    //   },
-    //   // valueEnum: resultCode
-    // },
-    {
-      title: '操作',
-      key: 'option',
-      valueType: 'option',
-      fixed: 'right',
-      align: 'center',
-      render: (_, record) => {
-        const arr = [
-          <AuthWrapper key="edit" auth="administrator">
-            <a
-              onClick={() => {
-                // record.modalType = 'edit'
-                // record.role_id = record.role_assign_list.map((item) => item.id)[0]
-                goto(`/user/edit?type=edit&userId=${record.userId}`, {
-                  state: record,
-                })
-                // onEdit(record)
-              }}>
-              编辑
-            </a>
-          </AuthWrapper>,
-          <AuthWrapper key="delete" auth="administrator">
-            <Popconfirm
-              key="delete"
-              title={`确认删除吗?`}
-              okText="确定"
-              cancelText="取消"
-              onConfirm={() => {
-                onDel(record)
-              }}>
-              <a key="del">删除</a>
-            </Popconfirm>
-          </AuthWrapper>,
-        ]
-
-        arr.push(
-          <AuthWrapper key="reset" auth="administrator">
-            <Popconfirm
-              title={`确认重置吗?`}
-              okText="确定"
-              cancelText="取消"
-              onConfirm={() => {
-                onReset(record)
-              }}>
-              <a key="">重置密码</a>
-            </Popconfirm>
-          </AuthWrapper>
-        )
-        return arr
+      title: '挂起开关',
+      dataIndex: 'switchStatus',
+      hideInSearch: true,
+      render: (val) => {
+        return val == true ? <Tag color="#f50">ON</Tag> : <Tag color="#616161">OFF</Tag>
       },
     },
+    {
+      title: '挂起次数',
+      dataIndex: 'taskNums',
+      hideInSearch: true,
+    },
   ]
-
-  const reload = () => {
+  const onSelectChange = (selectedRowKeys) => {
+    setSelectedRowKeys(selectedRowKeys)
+  }
+  const reload = useCallback(() => {
     actionRef.current.reload()
-  }
-
-  useAsyncEffect(async () => {
-
+    setSelectedRowKeys([])
   }, [])
-
-  const onDel = async (record) => {
-    await del(record.userId)
-    reload()
-  }
-  const onReset = async (record) => {
-    await resetPassword(record.userId)
-    message.success('重置成功')
-    reload()
+  const operation = (type) => {
+    let title = '',
+      content = '',
+      url = ''
+    switch (type) {
+      case 'cancel':
+        url = 'async_risk/cancel_handle_up'
+        title = '确认要操作取消吗?'
+        break
+      case 'hangup':
+        url = 'async_risk/handle_up'
+        title = '确认要操作挂起吗?'
+        break
+    }
+    confirm({
+      title: title,
+      icon: <ExclamationCircleOutlined />,
+      content: content,
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async () => {
+        let res = await operateAsyncTask({ url, data: selectedRowKeys })
+        if (res.code === '0') {
+          message.success(res.body)
+          setSelectedRowKeys([])
+          reload()
+        } else {
+          message.error(res?.message)
+        }
+      },
+    })
   }
   return (
     <>
       <ProTable
         headerTitle=""
-        rowKey="userId"
+        rowKey="eventPoint"
         actionRef={actionRef}
         formRef={formRef}
         form={{
           ignoreRules: false,
         }}
         request={async (params) => {
-          const relParams = {
-            ...params,
-            pageNo: params.current,
-            pageSize: params.pageSize,
-          }
-          params?.userGroupNoList &&
-            (relParams.userGroupNoList = [params?.userGroupNoList].filter(Boolean))
-          delete relParams.current
-          const { body } = await getPageList(relParams)
-
+          const { body } = await handUpQuery()
+          // const { body } = executelogData
           return {
-            data: body?.data || [],
+            data: body || [],
             success: true,
-            total: body?.totalCount || 0,
           }
         }}
         columns={initColumns}
-        pagination={{
-          pageSize: 100,
-        }}
-        search={{
-          defaultCollapsed: false,
-          // labelWidth: '120',
-          labelWidth: 'auto',
-          collapseRender: false,
-          optionRender: (searchConfig, formProps, dom) => [
-            ...dom.reverse(),
-
-            <LinkButton key="create" href={`/user/edit?type=add`} goto={goto}>
-              <Button icon={<PlusOutlined />} key="create" type="primary">
-                新建
-              </Button>
-            </LinkButton>,
-          ],
-        }}
+        pagination={false}
+        search={false}
         manualRequest={false}
         scroll={{
           x: 1500,
         }}
+        rowSelection={{
+          selectedRowKeys,
+          onChange: onSelectChange,
+        }}
         tableAlertRender={false}
+        toolBarRender={() => {
+          let arr = [
+            <AuthWrapper key="edit" auth="async_risk_handle_up:edit">
+              <Button
+                key="show"
+                disabled={selectedRowKeys.length === 0}
+                onClick={() => operation('hangup')}>
+                挂起
+              </Button>
+            </AuthWrapper>,
+            <AuthWrapper key="edit" auth="async_risk_handle_up:edit">
+              <Button
+                key="out"
+                disabled={selectedRowKeys.length === 0}
+                onClick={() => operation('cancel')}>
+                取消挂起
+              </Button>
+            </AuthWrapper>,
+          ]
+
+          return arr
+        }}
         options={{
           search: false,
           show: false,

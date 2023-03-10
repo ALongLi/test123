@@ -32,7 +32,6 @@ let qconfigData = {}
 @MyHocPage
 class Index extends MyBasePage {
   static title = '待发布清单|风控决策引擎'
-  // static menuRule = ['rule_basic:view', 'rule_biz:view'] //菜单权限所用字段
   pageName = 'toPublish'
   pageId = '1111'
   selectParam = {
