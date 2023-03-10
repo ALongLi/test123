@@ -193,17 +193,17 @@ function TableList({ goto }) {
           let arr = [
             <AuthWrapper key="edit" auth="async_risk_task:edit">
               <Button key="show" disabled={selectedRowKeys.length === 0} onClick={()=>operation('cancel')}>
-                取消
+                批量取消
               </Button>
             </AuthWrapper>,
             <AuthWrapper key="edit" auth="async_risk_task:edit">
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={()=>operation('pause')}>
-                暂停
+                批量暂停
               </Button>
             </AuthWrapper>,
             <AuthWrapper key="edit" auth="async_risk_task:edit">
               <Button key="add" disabled={selectedRowKeys.length === 0} onClick={()=>operation('retry')}>
-                重试
+                批量重试
               </Button>
             </AuthWrapper>,
           ]

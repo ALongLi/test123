@@ -127,7 +127,7 @@ function TableList({ goto }) {
                 key="show"
                 disabled={selectedRowKeys.length === 0}
                 onClick={() => operation('hangup')}>
-                挂起
+                批量挂起
               </Button>
             </AuthWrapper>,
             <AuthWrapper key="edit" auth="async_risk_handle_up:edit">
@@ -135,7 +135,7 @@ function TableList({ goto }) {
                 key="out"
                 disabled={selectedRowKeys.length === 0}
                 onClick={() => operation('cancel')}>
-                取消挂起
+                批量取消挂起
               </Button>
             </AuthWrapper>,
           ]
