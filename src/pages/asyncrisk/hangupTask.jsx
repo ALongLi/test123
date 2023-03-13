@@ -3,8 +3,6 @@ import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, Modal, message, Popconfirm, Space, Tag } from 'antd'
 const { confirm } = Modal
 import React, { useRef, useState, useCallback } from 'react'
-import { useAsyncEffect } from 'ahooks'
-import { useSelector } from 'react-redux'
 import { operateAsyncTask, handUpQuery } from '@/services/asyncrisk'
 
 import AuthWrapper from '@/components/AuthWrapper'

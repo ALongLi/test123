@@ -101,7 +101,7 @@ function TableList({ goto }) {
       align: 'center',
       render: (_, record) => {
         const arr = [
-          <AuthWrapper key="edit" auth="administrator">
+          <AuthWrapper key="edit" auth="nse_auth_mnt:user_mnt">
             <a
               onClick={() => {
                 // record.modalType = 'edit'
@@ -114,7 +114,7 @@ function TableList({ goto }) {
               编辑
             </a>
           </AuthWrapper>,
-          <AuthWrapper key="delete" auth="administrator">
+          <AuthWrapper key="delete" auth="nse_auth_mnt:user_mnt">
             <Popconfirm
               key="delete"
               title={`确认删除吗?`}

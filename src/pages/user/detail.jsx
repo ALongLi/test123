@@ -73,18 +73,7 @@ function Detail({ goto, query }) {
       goto('/user')
     }
   }
-  //判断下权限组是否可勾选，只有超级管理员才可以选中系统管理员权限组G001
-  const isDisabled = (item) => {
-    if (item.value == 'G001') {
-      if (userInfo.administrator == true) {
-        return false
-      } else {
-        return true
-      }
-     
-    }
-    return false
-  }
+
 
   return (
     <div>
@@ -155,7 +144,7 @@ function Detail({ goto, query }) {
                     {checkboxMap?.userGroup?.options?.map((item) => (
                       <Col span={6} className="mb-1" key={item.value}>
                         {/* 普通用户不能分配系统管理员权限组 */}
-                        <Checkbox value={item.value} disabled={isDisabled(item)}>{item.label}</Checkbox>
+                        <Checkbox value={item.value}>{item.label}</Checkbox>
                       </Col>
                     ))}
                   </Row>
