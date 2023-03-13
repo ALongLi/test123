@@ -28,7 +28,8 @@ function TableList({ goto }) {
     {
       title: '操作内容',
       dataIndex: 'opContent',
-      hideInSearch: true
+      hideInSearch: true,
+      width:'60%'
     },
     {
       title: '操作时间',

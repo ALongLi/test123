@@ -58,7 +58,7 @@ function TableList({ goto }) {
       fixed: 'right',
       align: 'center',
       render: (_, record) => [
-        <AuthWrapper key="edit" auth="nse_feature_function:view">
+        <AuthWrapper key="edit" auth="nse_auth_mnt:role">
           <a
             onClick={() => {
               // record.modalType = 'edit'
@@ -71,7 +71,7 @@ function TableList({ goto }) {
             编辑
           </a>
         </AuthWrapper>,
-        <AuthWrapper key="delete" auth="nse_feature_function:view">
+        <AuthWrapper key="delete" auth="nse_auth_mnt:role">
           <Popconfirm
             key="delete"
             title={`确认删除吗?`}
@@ -144,12 +144,13 @@ function TableList({ goto }) {
           collapseRender: false,
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-
-            <LinkButton key="create" href={`/permission/edit?type=add`} goto={goto}>
-              <Button icon={<PlusOutlined />} key="create" type="primary">
-                新建
-              </Button>
-            </LinkButton>,
+            <AuthWrapper key="delete" auth="nse_auth_mnt:role">
+              <LinkButton key="create" href={`/permission/edit?type=add`} goto={goto}>
+                <Button icon={<PlusOutlined />} key="create" type="primary">
+                  新建
+                </Button>
+              </LinkButton>
+            </AuthWrapper>,
           ],
         }}
         manualRequest={false}
