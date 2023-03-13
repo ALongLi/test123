@@ -104,8 +104,8 @@ const Grid = ({ goto }) => {
       opt: selectOpt,
       defaultValue: currentDashboardId || defaultDashboardId,
     })
-    widgetsInDashboard.map((item) => ({ ...item, id: item.key }))
-    setItems(widgetsInDashboard.map((item) => ({ ...item, id: item.key })))
+    widgetsInDashboard?.map((item) => ({ ...item, id: item.key }))
+    setItems(widgetsInDashboard?.map((item) => ({ ...item, id: item.key })))
   }
   useAsyncEffect(async () => {
     handleDashboard()

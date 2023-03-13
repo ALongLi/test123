@@ -18,6 +18,7 @@ export default withNavigation(({ query }) => {
   const actionRef = useRef()
   const formRef = useRef()
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
+  const userInfo=useSelector(({ common }) => common?.userInfo)
   //   const riskDomainSelect = useSelector(({ common }) => common?.enumList?.riskDomainSelect)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
   // 批量案件库
@@ -28,6 +29,16 @@ export default withNavigation(({ query }) => {
       show: false,
     },
   })
+  const getByPassType = () => {
+    let bypassEnum={}
+    if (userInfo.roles.includes('risk_event:view')) {
+      bypassEnum[0]='正式'
+    }
+    if (userInfo.roles.includes('risk_event_bypass:view')) {
+      bypassEnum[0]='旁路'
+    }
+    return bypassEnum
+  }
   // 批量上下线 --end
   const staticColumns = [
     {
@@ -100,11 +111,7 @@ export default withNavigation(({ query }) => {
       initialValue: '0',
       width: 150,
       hideInTable: true,
-      valueEnum: {
-        // all: { text: '全部', status: 'Default' },
-        0: '正式',
-        1: '旁路',
-      },
+      valueEnum:getByPassType()
     },
     {
       title: '时间',

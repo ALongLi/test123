@@ -53,6 +53,8 @@ const options = [
 let tempMetricData = []
 export const Metric = (props) => {
   const { value = [], metricRef = {}, enumData } = props
+  const initIndex=value.length>0?value.length+1:1  //行索引，设个初始值，后面增加时累加
+  const [countIndex,setCountIndex]=useState(initIndex)
   const [data, setMetricData] = useState(value)
   useEffect(() => {
     tempMetricData = value
@@ -70,19 +72,20 @@ export const Metric = (props) => {
   const metricOpt = (type, index) => {
     let tempdata = deepClone(tempMetricData)
     if (type == 'add') {
-      let count = tempdata.length
       tempdata.push({
         alertConfigs: [],
         cacheKey: [],
-        code: `M${++count}`,
+        code: `M${countIndex}`,
         condition: '',
         name: '',
         visible: true,
       })
+      setMetricData(tempdata)
+      setCountIndex(countIndex+1)
     } else if (type == 'del') {
       tempdata.splice(index, 1)
+      setMetricData(tempdata)
     }
-    setMetricData(tempdata)
     tempMetricData = tempdata
   }
   const expressChange = (data, index) => {
@@ -372,12 +375,12 @@ export const Metric = (props) => {
                 expressChange={expressChange}
               /> */}
               <Expression
-                key={`metric_${generateUUID()}_${index}}`}
+                key={`condition_${item.code}`}
                 value={formatCondit}
                 onChange={(exp_data) => {
                   expressChange(exp_data, index)
                 }}
-                name={`metric_${index}}`}
+                name={`${item.code}`}
                 type={'add'}
               />
             </div>
@@ -426,7 +429,7 @@ export const Metric = (props) => {
         <div
           className="df mb20 borderD9D9D9"
           style={{ borderColor: '#565656' }}
-          key={`metric_${index}`}>
+          key={`${item.code}`}>
           <div className="w90b left p20" style={{ borderRightColor: '#565656' }}>
             {listView}
           </div>

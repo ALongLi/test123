@@ -128,6 +128,14 @@ function Detail({ goto, query }) {
                 rules={[{ required: true, message: '请输入' }]}
               />
             </Col>
+            <Col span={24}>
+              <ProFormText
+                name="userGroupDesc"
+                label="权限组描述"
+                placeholder="请输入"
+                rules={[{ required: true, message: '请输入' }]}
+              />
+            </Col>
           </Row>
         </Card>
 

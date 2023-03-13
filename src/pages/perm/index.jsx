@@ -29,12 +29,15 @@ function TableList({ goto }) {
       dataIndex: 'userGroupName',
       hideInSearch: true,
     },
-
+    {
+      title: '权限组描述',
+      dataIndex: 'userGroupDesc',
+      hideInSearch: true,
+    },
     {
       hideInTable: true,
       title: '权限组',
       dataIndex: 'userGroupNo',
-
       valueType: 'select',
       fieldProps: {
         options: userGroupList,
@@ -43,14 +46,6 @@ function TableList({ goto }) {
       },
       // valueEnum: resultCode
     },
-    {
-      title: '授予的权限',
-      dataIndex: 'roleDescList',
-      hideInSearch: true,
-      width: '67%',
-      render: (text) => text.join('，'),
-    },
-
     {
       title: '操作',
       key: 'option',
