@@ -71,12 +71,13 @@ function Detail({ goto, query }) {
       item.options = []
       item.checkedValues = values[item.value] || []
     })
-    const { userGroupNo, userGroupName } = values
+    const { userGroupNo, userGroupName,userGroupDesc } = values
     const params = {
       userGroupNo: 'G' + userGroupNo,
       userGroupName,
       bizCheckBox: checkboxMap.bizList,
       roleCheckBox: checkboxMap.roleList,
+      userGroupDesc
     }
     let res
     if (type == 'edit') {
