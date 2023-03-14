@@ -54,14 +54,14 @@ const routeList = [
       {
         path: 'event-query',
         label: '事件查询',
-        role: 'risk_event:view',
+        role: ['risk_event:view','risk_event_bypass:view'],
         icon: <MacCommandOutlined />,
         element: lazyLoad(() => import('@/pages/eventQuery')),
       },
       {
         path: 'event-query/detailsView',
         label: '事件查询详情',
-        role: 'risk_event:view',
+        role: ['risk_event:view','risk_event_bypass:view'],
         hidden: true,
         element: lazyLoad(() => import('@/pages/eventQuery/details')),
       },
@@ -502,7 +502,7 @@ const routeList = [
 
           {
             label: '公共配置',
-            role: ['decision_code:view', 'nse_feature:view', 'nse_rule_action:view'],
+            role: ['decision_code:view', 'nse_rule_action:view'],
             path: '',
             key: 'strategy-common',
             children: [
