@@ -722,7 +722,7 @@ const routeList = [
           {
             path: 'event/polymers',
             label: '事件聚合配置',
-            role: ['agg_query:view'],
+            role: ['agg_query:config'],
             element: lazyLoad(() => import('@/pages/basicconfig/event-polymers')),
           },
           {
@@ -758,7 +758,7 @@ const routeList = [
           },
           {
             path: 'actionlog',
-            label: '操作日志',
+            label: '接入配置操作日志',
             role: ['base_configs:view'],
             element: lazyLoad(() => import('@/pages/basicconfig/actionlog/actionlog')),
           },
