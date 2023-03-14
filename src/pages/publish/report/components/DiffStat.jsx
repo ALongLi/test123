@@ -55,7 +55,7 @@ export default function Diffstat(props) {
     subTitle:"",
   })
   useEffect(() => {
-    const releaseTarNo = querystring('releaseTarNo', location.href)
+    const releaseTarNo = querystring('releaseOrderNo', location.href)
     console.log({ releaseTarNo })
     ;(async () => {
       const { body } = await getByPassDiff(releaseTarNo)
@@ -203,7 +203,7 @@ export default function Diffstat(props) {
           onClick={async () => {
 
             const { epNo, ruleName, ruleType,scenesNo="" } = row
-            const releaseTarNo = querystring('releaseTarNo', location.href)
+            const releaseTarNo = querystring('releaseOrderNo', location.href)
 
             const { body } = await byPassSample({
               epNo,

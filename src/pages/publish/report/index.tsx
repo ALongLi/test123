@@ -59,7 +59,7 @@ export default class Index extends MyBasePage {
   //   }
   // }
   initData() {
-    const releaseTarNo = querystring('releaseTarNo', location.href)
+    const releaseTarNo = querystring('releaseOrderNo', location.href)
     const rpColummns = reportColumns({}, true)
     return {
       releaseTarNo,

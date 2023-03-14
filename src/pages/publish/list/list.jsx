@@ -92,7 +92,7 @@ class List extends MyBasePage {
   initData() {
     let qconfigList = this.getQConfig('publish', 'publish_list')
     let qconfigCommon = this.getQConfig('common')
-    const tarNo= querystring('releaseTarNo', location.href) 
+    const tarNo= querystring('releaseOrderNo', location.href) 
     const publishColummns = publishColumns()
     const shoppingColumns = shoppingList()
     return {
@@ -1090,7 +1090,7 @@ class List extends MyBasePage {
     const { report, currentTar } = this.state
     if (report.releaseTarNo) {
       return (
-        <a href={`/publish/report?releaseTarNo=${currentTar.releaseTarNo}`} target="blank">
+        <a href={`/publish/report?releaseOrderNo=${currentTar.releaseTarNo}`} target="blank">
           <span className="fwb">查看报告</span>
         </a>
       )

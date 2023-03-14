@@ -101,7 +101,7 @@ class Index extends MyBasePage {
   getReleaseTarList = async () => {
     const { eventPoint, publishRedux } = this.props
     let param = {}
-    const releaseTarNo = querystring('releaseTarNo', location.href)
+    const releaseTarNo = querystring('releaseOrderNo', location.href)
     if (releaseTarNo) {
       param = { releaseTarNo }
     } else {
