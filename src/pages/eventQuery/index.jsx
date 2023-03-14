@@ -32,10 +32,10 @@ export default withNavigation(({ query }) => {
   const getByPassType = () => {
     let bypassEnum={}
     if (userInfo.roles.includes('risk_event:view')) {
-      bypassEnum[1]='正式'
+      bypassEnum[0]='正式'
     }
     if (userInfo.roles.includes('risk_event_bypass:view')) {
-      bypassEnum[0]='旁路'
+      bypassEnum[1]='旁路'
     }
     return bypassEnum
   }
@@ -144,15 +144,13 @@ export default withNavigation(({ query }) => {
       valueType: 'option',
       fixed: 'right',
       align: 'left',
-      render: (_, record) => [
-        <AuthWrapper key="view" auth={['risk_event:view']}>
-          <a
+      render: (_, record) => [<a
+            key={'look'}
             onClick={() => {
               onView(record)
             }}>
             查看详情
           </a>
-        </AuthWrapper>,
       ],
     },
   ]

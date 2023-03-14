@@ -19,6 +19,7 @@ function TableList({ goto }) {
     {
       title: '用户名',
       dataIndex: 'opUserId',
+      hideInSearch:true
     },
     {
       title: '中文姓名',
