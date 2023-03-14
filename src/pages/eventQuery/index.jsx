@@ -32,7 +32,7 @@ export default withNavigation(({ query }) => {
   const getByPassType = () => {
     let bypassEnum={}
     if (userInfo.roles.includes('risk_event:view')) {
-      bypassEnum[0]='正式'
+      bypassEnum[1]='正式'
     }
     if (userInfo.roles.includes('risk_event_bypass:view')) {
       bypassEnum[0]='旁路'
