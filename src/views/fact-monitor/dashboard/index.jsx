@@ -17,12 +17,12 @@ import { Button, Select, Space, message } from 'antd'
 import { EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons'
 import useUrlState from '@/hooks/useUrlState'
 
-const Grid = ({ goto }) => {
+const Grid = ({ goto,roles }) => {
   const [items, setItems] = useState([])
 
   const [now, setNow] = useState(Date.now())
   const [urlState, setUrlState] = useUrlState({})
-
+  const byPassFlag=roles.includes('biz_monitor:view')?0:1  //有业务监控正式权限bypass传0,否则传1
   const [state, setState] = useSetState({
     opt: [],
     defaultValue: '',
@@ -241,6 +241,7 @@ const Grid = ({ goto }) => {
                     dashboardId={state.defaultValue}
                     canEdit={state?.canEdit}
                     item={item}
+                    bypass={byPassFlag}
                   />
                 )
               })}

@@ -12,12 +12,12 @@ import AuthWrapper from '@/components/AuthWrapper'
 function disabledDate(current) {
   return current && current > moment().endOf('day')
 }
-export default function Graph() {
+export default function Graph(props) {
   const [graphData, setGraphData] = useState([])
   const userInfo = useSelector(({ common }) => common?.userInfo)
   const [date, setDate] = useState(moment(Date.now()).format('YYYY-MM-DD'))
   const [type, setType] = useState('basic')
-  const [bypass, { toggle }] = useToggle(0, 1)
+  const bypass=parseInt(props.query?.bypass || 0)
   const graphDataRef = useRef()
   const handleGraphData = async (bypass) => {
     const searchParams = new URL(location.href).searchParams
@@ -67,11 +67,6 @@ export default function Graph() {
               }}>
               返回
             </Button>
-            {userInfo.roles.includes('biz_monitor_bypass:view') && (
-              <Button type="primary" onClick={toggle}>
-                {bypass == 0 ? '切换至旁路' : '切换至正式'}
-              </Button>
-            )}
           </Space>
         }>
         <div>

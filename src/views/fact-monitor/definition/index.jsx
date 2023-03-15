@@ -101,7 +101,7 @@ function Index(props) {
     {
       title: '操作',
       key: 'option',
-      width: 200,
+      width: 300,
       valueType: 'option',
       fixed: 'right',
       align: 'left',
@@ -112,8 +112,16 @@ function Index(props) {
               <LinkButton
                 key="look"
                 goto={goto}
-                href={`/fact-monitor/dashboard/graph?id=${record.id}`}>
-                图表
+                href={`/fact-monitor/dashboard/graph?id=${record.id}&bypass=0`}>
+                图表(正式)
+              </LinkButton>
+            </AuthWrapper>
+            <AuthWrapper auth={['biz_monitor_bypass:view']}>
+              <LinkButton
+                key="look"
+                goto={goto}
+                href={`/fact-monitor/dashboard/graph?id=${record.id}&bypass=1`}>
+                图表(旁路)
               </LinkButton>
             </AuthWrapper>
             {/* <AuthWrapper auth={['nse_data_view:edit']}>

@@ -69,13 +69,13 @@ const routeList = [
         key: 'fact-monitor',
         icon: <MonitorOutlined />,
         label: '业务监控',
-        role: ['biz_monitor:view'],
+        role: ['biz_monitor:view','biz_monitor_bypass:view'],
         path: '',
         children: [
           {
             path: 'fact-monitor/dashboard',
             label: '我的关注',
-            role: ['biz_monitor:view'],
+            role: ['biz_monitor:view','biz_monitor_bypass:view'],
             element: lazyLoad(() => import('@/pages/fact-monitor/dashboard')),
             // element: <Dashboard />,
           },
@@ -83,7 +83,7 @@ const routeList = [
             path: 'fact-monitor/definition',
             label: '业务监控',
             element: lazyLoad(() => import('@/pages/fact-monitor/definition')),
-            role: ['biz_monitor:view'],
+            role: ['biz_monitor:view','biz_monitor_bypass:view'],
           },
 
           {
@@ -91,7 +91,7 @@ const routeList = [
             label: '业务监控-图表',
             element: lazyLoad(() => import('@/pages/fact-monitor/dashboard/graph')),
             hidden: true,
-            role: ['biz_monitor:view'],
+            role: ['biz_monitor:view','biz_monitor_bypass:view'],
           },
           {
             path: 'fact-monitor/definition/details',
@@ -104,13 +104,13 @@ const routeList = [
             path: 'fact-monitor/dashboard/manager',
             element: lazyLoad(() => import('@/pages/fact-monitor/dashboard/manager')),
             label: '管理仪表盘',
-            role: ['biz_monitor:view'],
+            role: ['biz_monitor:view','biz_monitor_bypass:view'],
           },
           {
             path: 'fact-monitor/alert-log',
             element: lazyLoad(() => import('@/pages/fact-monitor/alert-log')),
             label: '告警日志',
-            role: ['biz_monitor:view'],
+            role: ['biz_monitor:view','biz_monitor_bypass:view'],
           },
         ],
       },
