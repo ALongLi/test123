@@ -138,7 +138,7 @@ class Index extends MyBasePage {
           epNosDesc.push(epnodesc)
         })
         item['epNosDesc'] = epNosDesc
-        item.status = publishRedux.commEnum.MapObj.releaseStatusMap[item.status]
+        item.statusDesc = publishRedux.commEnum.MapObj.releaseStatusMap[item.status]
         item.teamdesc = item.team ? publishRedux.commEnum.MapObj.ruleGroupMap[item.team] : ''
       })
     }
@@ -269,7 +269,7 @@ class Index extends MyBasePage {
     })
   }
   onRowClick = async (record, event) => {
-    const { releaseTarNo } = record
+    const { releaseTarNo,status } = record
     const { publishRedux } = this.props
     if (event.target.className != 'lookrow') {
       return
@@ -279,13 +279,13 @@ class Index extends MyBasePage {
     if (publishRedux.publishType == '1') {
       const list = await this.fetchData({
         url: 'configs/rule/release-tar/list',
-        param: { releaseTarNo, source: 'approve' },
+        param: { releaseTarNo, source: 'approve',status:[status] },
       })
       result.body = list.body
     } else {
       const list = await this.fetchData({
         url: 'configs/rule/release_order/list',
-        param: { releaseTarNo, source: 'approve' },
+        param: { releaseTarNo, source: 'approve',status:[status] },
       })
       result.body = list.body.data
     }

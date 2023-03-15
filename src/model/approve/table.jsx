@@ -222,7 +222,7 @@ export const approveColumns = (req, anyRule) => {
     },
     {
       title: '发布状态',
-      dataIndex: 'status',
+      dataIndex: 'statusDesc',
       width: 120,
       render: (text) => {
         return <span className="wspre">{text}</span>
