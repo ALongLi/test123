@@ -136,7 +136,7 @@ class List extends MyBasePage {
     try {
       newRuleGroup = filterRuleGroup(
         this.props.publishRedux.commEnum.ruleGroup,
-        this.props.userInfo.bizRoles.bizRuleW
+        this.props.userInfo.bizRoles.bizRuleR
       )
       isAnyRule = isCanOption(this.props.userInfo.roles, qconfigData.list.anyRule)
     } catch (e) {
