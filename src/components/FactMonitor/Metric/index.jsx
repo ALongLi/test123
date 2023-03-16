@@ -53,13 +53,37 @@ const options = [
 let tempMetricData = []
 export const Metric = (props) => {
   const { value = [], metricRef = {}, enumData } = props
-  const initIndex=value.length>0?value.length+1:1  //行索引，设个初始值，后面增加时累加
-  const [countIndex,setCountIndex]=useState(initIndex)
   const [data, setMetricData] = useState(value)
   useEffect(() => {
     tempMetricData = value
   }, [])
 
+  /*
+   初始一个行索引值
+   1.修改或复制时，遍历下数组中的所有code，截取出数字，取出最大的，再加1
+   2.新增时(数组为空)从1开始
+  */
+   const genInitIndex = () => {
+    let maxVal=1
+    if (value.length > 0) {
+      let number=[]
+      value.forEach((item) => {
+        const max = /(\d)+$/.exec(item.code)
+        if (max) {
+          number.push(max[1])
+        }
+      })
+      maxVal=number.length==0?1:Math.max(...number)+1
+    } else {
+      maxVal = 1
+    }
+
+    return maxVal
+  }
+
+  const initIndex=genInitIndex()  //行索引，设个初始值，后面增加时累加
+  const [countIndex, setCountIndex] = useState(initIndex)
+  
   useImperativeHandle(metricRef, () => ({
     //公开的函数
     getData: () => {
