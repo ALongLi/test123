@@ -89,3 +89,9 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
   linkUrl = isLink ? `/${linkUrl}` : `${location.host}/${linkUrl}`
   return linkUrl
 }
+
+//是否从发布管理入口进入的， true：是，false:否
+export function isPublishMenu() {
+  return location.pathname.indexOf('publish') > -1
+ }
+

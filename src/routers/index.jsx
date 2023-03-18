@@ -11,6 +11,7 @@ import {
   MacCommandOutlined,
   MenuOutlined,
   SendOutlined,
+  CheckSquareOutlined,
   TabletOutlined,
   ToolOutlined,
   UsergroupAddOutlined,
@@ -586,17 +587,44 @@ const routeList = [
         ],
       },
       {
+        icon: <CheckSquareOutlined />,
+        label: '旁路验证',
+        path: 'bypass',
+        role: ['shopping_cart:view', 'release_order_list:view', 'release_order:apply', 'release_order_history:view'],
+        children: [
+          {
+            path: 'toPublish',
+            label: '待验证清单',
+            role: ['shopping_cart:view'],
+            element: lazyLoad(() => import('@/pages/publish/toPublish')),
+          },
+          {
+            path: 'list',
+            label: '旁路验证任务',
+            role: ['release_order_list:view'],
+            element: lazyLoad(() => import('@/pages/publish/list/list')),
+          },
+          {
+            path: 'history',
+            label: '发布历史',
+            role: ['release_order_history:view'],
+            element: lazyLoad(() => import('@/pages/publish/history/history')),
+          },
+          {
+            path: 'report',
+            label: '旁路报告',
+            role: ['release_bypass_report:view'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/publish/report')),
+          },
+        ],
+      },
+      {
         icon: <SendOutlined />,
         label: '发布管理',
         path: 'publish',
         role: ['shopping_cart:view', 'release_order_list:view','release_order:apply','release_order_history:view'],
         children: [
-          {
-            path: 'toPublish',
-            label: '待发布清单',
-            role: ['shopping_cart:view'],
-            element: lazyLoad(() => import('@/pages/publish/toPublish')),
-          },
           {
             path: 'list',
             label: '发布单',

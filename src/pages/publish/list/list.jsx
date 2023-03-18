@@ -24,17 +24,21 @@ import { publishColumns } from '@/model/publish/table'
 import { shoppingList } from '@/model/shoppingCart/table'
 import { getCommonData, filterRuleGroup } from '@/model/common'
 import { isCanOption } from '@/utils/member'
-import { getReleaseOrderEvent, getPublishUrl } from '@/utils/publish'
+import { getReleaseOrderEvent, getPublishUrl,isPublishMenu } from '@/utils/publish'
 import ReactDiffViewer from 'react-diff-viewer'
 import { connect } from 'react-redux'
 import { setPublish } from '@/store/stateSlice/publish'
 import './list.less'
 import './list.ctc.css'
 
+//是否从发布管理进来的
+
+
 @MyHocPage
 class List extends MyBasePage {
   pageName = 'publish-list'
   pageId = '1111'
+  pageTitle=isPublishMenu()?'发布单':'旁路验证任务'
   MyModalRef = React.createRef()
   ProTableRef = React.createRef()
   // selectParam = {
@@ -330,19 +334,19 @@ class List extends MyBasePage {
       errTitle.push(<div>没有选中任何项</div>)
     }
     if (releaseTarName == '') {
-      errTitle.push(<div>发布单名称不能为空</div>)
+      errTitle.push(<div>{this.pageTitle}名称不能为空</div>)
     } else if (releaseTarName.length < 2) {
-      errTitle.push(<div>发布单名称不能少于2位</div>)
+      errTitle.push(<div>{this.pageTitle}名称不能少于2位</div>)
     } else if (releaseTarName.length > 20) {
-      errTitle.push(<div>发布单名称不能大于20位</div>)
+      errTitle.push(<div>{this.pageTitle}名称不能大于20位`</div>)
     }
 
     if (releaseDesc == '') {
-      errTitle.push(<div>发布单描述不能为空</div>)
+      errTitle.push(<div>{this.pageTitle}描述不能为空</div>)
     } else if (releaseDesc.length < 2) {
-      errTitle.push(<div>发布单描述小能少于2位</div>)
+      errTitle.push(<div>{this.pageTitle}描述小能少于2位</div>)
     } else if (releaseDesc.length > 50) {
-      errTitle.push(<div>发布单描述不能大于50位</div>)
+      errTitle.push(<div>{this.pageTitle}描述不能大于50位</div>)
     }
 
     if (!selectedBypPass) {
@@ -415,11 +419,11 @@ class List extends MyBasePage {
 
     //通用条件判断
     if (isctrip && isqunar) {
-      title.push('一个发布单只允许发布一个平台的策略，不允许跨平台')
+      title.push(`一个${this.pageTitle}只允许发布一个平台的策略，不允许跨平台`)
     } else if (isctrip == false && isqunar && selectedBypPass != '5') {
       title.push('只有Q端策略,请选择跳过旁路')
     } else if (uniqueArr(teamList).length > 1) {
-      title.push('一个发布单只允许发布同一团队的规则，不允许跨团队')
+      title.push(`一个${this.pageTitle}只允许发布同一团队的规则，不允许跨团队`)
     }
 
     //C端特有判断
@@ -502,7 +506,7 @@ class List extends MyBasePage {
     this.isCanFetch = true
     //const result={}
     WarningView({
-      title: '创建发布单',
+      title: `创建${this.pageTitle}`,
       content: (
         <>
           <div dangerouslySetInnerHTML={{ __html: result.message }} />
@@ -581,7 +585,7 @@ class List extends MyBasePage {
               '确定要继续操作吗?'
             ) : (
               <>
-                <span className="info-waring">当前操作人和发布单创建人不一致,</span>
+                <span className="info-waring">当前操作人和{this.pageTitle}创建人不一致,</span>
                 确定要继续操作吗?
               </>
             ),
@@ -760,6 +764,10 @@ class List extends MyBasePage {
       publishRedux: { publishType },
     } = this.props
     const { currentTar } = this.state
+    if (isPublishMenu()) {
+      //从发布管理进来的，这些菜单隐藏，因为发布人员不需要关注中间流程
+      return <></>
+    }
     if (currentTar.status == 'VERIFYING' && currentTar.verifyStartTime) {
       return (
         <div className="mt20 tar">
@@ -767,10 +775,10 @@ class List extends MyBasePage {
           <Button
             type="primary"
             onClick={() => this.onByPass(`${publishType == '1' ? 'CANCELED' : 'VERIFY_FAIL'}`)}>
-            终止发布
+            终止{ this.pageTitle}
           </Button>
           <Button type="primary" onClick={() => this.onByPass('VERIFIED')} className="ml10">
-            验证通过
+            {this.pageTitle}通过
           </Button>
         </div>
       )
@@ -779,10 +787,10 @@ class List extends MyBasePage {
       return (
         <div className="mt20 tar">
           <Button type="primary" onClick={() => this.onByPass('CANCELED')}>
-            终止发布
+            终止{ this.pageTitle}
           </Button>
           <Button type="primary" onClick={() => this.onByPass('PENDING')} className="ml10">
-            申请上线
+            上线{ this.pageTitle}
           </Button>
         </div>
       )
@@ -797,14 +805,14 @@ class List extends MyBasePage {
     if (currentTar.status == 'PENDING') {
       return (
         <div className="mb10 fs15">
-          <span className="fwb w120 dib">旁路结果：</span>
+          <span className="fwb w140 dib">旁路结果：</span>
           <span className="fwb c008243">旁路验证通过</span>
         </div>
       )
     } else if (currentTar.status == 'CANCELED') {
       return (
         <div className="mb10 fs15">
-          <span className="fwb w120 dib">旁路结果：</span>
+          <span className="fwb w140 dib">旁路结果：</span>
           <span className="fwb cE21225">旁路验证失败</span>
         </div>
       )
@@ -840,7 +848,7 @@ class List extends MyBasePage {
         '确定要继续操作吗?'
       ) : (
         <>
-          <span className="info-waring">当前操作人和发布单创建人不一致,</span>确定要继续操作吗?
+          <span className="info-waring">当前操作人和{this.pageTitle}创建人不一致,</span>确定要继续操作吗?
         </>
       ),
       onOk: async () => await this.onByPassOk(status),
@@ -851,13 +859,13 @@ class List extends MyBasePage {
     const result = await this.updateApply(status)
     let resultTitle = ''
     if (status == 'VERIFIED') {
-      resultTitle = '旁路验证通过'
+      resultTitle = `${this.pageTitle}通过`
     } else if (status == 'VERIFY_FAIL') {
-      resultTitle = '旁路验证失败'
+      resultTitle = `${this.pageTitle}失败`
     } else if (status == 'CANCELED') {
-      resultTitle = '发布流程终止'
+      resultTitle = `${this.pageTitle}流程终止`
     } else if (status == 'PENDING') {
-      resultTitle = '已提交上线申请,进入待审核流程'
+      resultTitle = `已提交${this.pageTitle}申请,进入待审核流程`
     }
 
     if (result.code == '0' && status == 'VERIFIED') {
@@ -930,7 +938,7 @@ class List extends MyBasePage {
     const { publishRedux } = this.props
     const uploadView = (
       <div className="mt10  df">
-        <div className="fwb w120 fs15">
+        <div className="fwb w140 fs15">
           上线申请报告<span className="cFF0000 ml4 mr4">*</span>：
         </div>
         <UploadFile
@@ -962,7 +970,7 @@ class List extends MyBasePage {
       return (
         <>
           <div className="mt10  df">
-            <div className="fs15 w120 fwb">旁路验证小结：</div>
+            <div className="fs15 w140 fwb">旁路验证小结：</div>
             <TextArea
               style={{ height: 50, width: '90%' }}
               onChange={(e) => this.onDescChange(e, 'releaseVerifyRemark')}
@@ -976,7 +984,7 @@ class List extends MyBasePage {
       return (
         <>
           <div className="mt10  df">
-            <div className="fwb fs15 w120">旁路验证小结：</div>
+            <div className="fwb fs15 w140">旁路验证小结：</div>
             <TextArea
               style={{ height: 50, width: '90%' }}
               value={currentTar.releaseVerifyRemark}
@@ -1006,7 +1014,7 @@ class List extends MyBasePage {
         '确定要继续操作吗?'
       ) : (
         <>
-          <span className="info-waring">当前操作人和发布单创建人不一致,</span>确定要继续操作吗?
+          <span className="info-waring">当前操作人和{this.pageTitle}创建人不一致,</span>确定要继续操作吗?
         </>
       ),
       onOk: async () => await this.onPublishOk(),
@@ -1059,7 +1067,7 @@ class List extends MyBasePage {
         '确定要继续操作吗?'
       ) : (
         <>
-          <span className="info-waring">当前操作人和发布单创建人不一致,</span>确定要继续操作吗?
+          <span className="info-waring">当前操作人和{this.pageTitle}创建人不一致,</span>确定要继续操作吗?
         </>
       ),
       onOk: async () => await this.onRejectOk(),
@@ -1121,23 +1129,23 @@ class List extends MyBasePage {
       case 'add':
         childElem = (
           <ModalView
-            title={'创建发布单'}
+            title={`创建${this.pageTitle}`}
             width={'60%'}
             ref={this.MyModalRef}
             onOk={this.onOk}
             onCancel={this.destroy}>
             <div className="df mb10 aic w80b">
-              <div className="fwb w12b fs15">发布单编号：</div>
-              <Input className="w35b" defaultValue="系统自动生成" disabled={true} />
-              <div className="fwb w12b fs15" style={{ marginLeft: '6%' }}>
-                发布单名称：
+              <div className="fwb w16b fs15 tar">{this.pageTitle}编号：</div>
+              <Input className="w31b" defaultValue="系统自动生成" disabled={true} />
+              <div className="fwb w16b fs15 tar" style={{ marginLeft: '6%' }}>
+              {this.pageTitle}名称：
               </div>
-              <Input className="w35b" onChange={(e) => this.onDescChange(e, 'releaseTarName')} />
+              <Input className="w31b" onChange={(e) => this.onDescChange(e, 'releaseTarName')} />
               <span className="ml5 cFF0000">*</span>
             </div>
             <div className="df mb10 aic w80b">
-              <div className="fwb w12b fs15">发布单描述：</div>
-              <Input className="w88b" onChange={(e) => this.onDescChange(e, 'releaseDesc')} />
+              <div className="fwb w16b fs15 tar">{this.pageTitle}描述：</div>
+              <Input className="w84b" onChange={(e) => this.onDescChange(e, 'releaseDesc')} />
               <span className="ml5 cFF0000">*</span>
             </div>
             <ProTableView
@@ -1215,7 +1223,7 @@ class List extends MyBasePage {
         isReportView=isCanOption(this.props.userInfo.roles, qconfigData.list?.reportViewRule)
         childElem = (
           <ModalView
-            title={'发布单详情'}
+            title={`${this.pageTitle}详情`}
             width={'60%'}
             isButtonShow={isButtonShow}
             ref={this.MyModalRef}
@@ -1236,28 +1244,28 @@ class List extends MyBasePage {
             <div className="mt20"></div>
             {isReportView && currentTar.verifyStartTime && currentTar.dataSource != 'AUTONOMOUS_PUSH' && (
               <div className="df mb10 aic mt20">
-                <span className="fwb fs15 w120 dib">验证报告：</span>
+                <span className="fwb fs15 w140 dib">验证报告：</span>
                 {this.renderReport()}
               </div>
             )}
             <div className="df mb10 aic">
-              <span className="fwb fs15 w120 dib">数据来源：</span>
+              <span className="fwb fs15 w140 dib">数据来源：</span>
               {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'}
             </div>
             <div className="df mb10 aic">
-              <span className="fwb fs15 w120 dib">发布单名称：</span>
+              <span className="fwb fs15 w140 dib">{this.pageTitle}名称：</span>
               {currentTar.releaseTarName}
             </div>
             <div className="df mb10 aic">
-              <span className="fwb fs15 w120 dib">发布单描述：</span>
+              <span className="fwb fs15 w140 dib">{this.pageTitle}描述：</span>
               {currentTar.releaseDesc}
             </div>
             <div className="fwb  mb10 fs15">
-              <span className="w120 dib">发布单状态：</span>
+              <span className="w140 dib">{this.pageTitle}状态：</span>
               <span className="cFF0000">{this.renderTitle()}</span>
             </div>
             <div className="mb10">
-              <span className="fwb fs15 w120 dib">旁路时间：</span>
+              <span className="fwb fs15 w140 dib">旁路时间：</span>
               {currentTar.verifyStartTime ? (
                 <span className="fwb">
                   {currentTar.verifyStartTime}&nbsp;&nbsp;至&nbsp;&nbsp;{currentTar.verifyEndTime}
@@ -1343,8 +1351,8 @@ class List extends MyBasePage {
               </div>
             </div>
             <div className="df aic searchItem w30b">
-              <label className="w20b tar">发布单状态 </label>
-              <div className="w80b pl10 pr10">
+              <label className="w22b tar">{this.pageTitle}状态 </label>
+              <div className="w78b pl10 pr10">
                 <SelectView
                   value={status}
                   mode={'multiple'}
@@ -1366,14 +1374,14 @@ class List extends MyBasePage {
           </div>
           <div className="df mt20">
             <div className="df aic searchItem w30b">
-              <label className="w20b tar">发布单名称 </label>
-              <div className="w80b pl10 pr10">
+              <label className="w22b tar">{this.pageTitle}名称 </label>
+              <div className="w78b pl10 pr10">
                 <Input value={releaseTarName} onChange={(e) => this.onEnumChange(e.target.value, 'releaseTarName')} />
               </div>
             </div>
             <div className="df aic searchItem w30b">
-              <label className="w20b tar">发布单编号 </label>
-              <div className="w80b pl10 pr10">
+              <label className="w22b tar">{this.pageTitle}编号 </label>
+              <div className="w78b pl10 pr10">
                 <Input value={releaseTarNo} onChange={(e) => this.onEnumChange(e.target.value, 'releaseTarNo')} />
               </div>
             </div>
@@ -1396,7 +1404,8 @@ class List extends MyBasePage {
             <Button type="primary" icon={<SearchOutlined />} onClick={this.search.bind(this)}>
               搜索
             </Button>
-            {isAnyRule && (
+            {/* isPublishMenu必须为false，即旁路验证入口进入的才显示新建按钮 */}
+            {isAnyRule && !isPublishMenu() && (
               <Button className="ml20" type="primary" onClick={this.onAdd}>
                 新建
               </Button>
