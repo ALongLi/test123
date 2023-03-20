@@ -504,6 +504,9 @@ export default function ModalTest(props) {
               }),
               creatorButtonText: '添加测试case',
             }}
+            rowClassName={(record, index) => {
+              return 'scrictTest_Row'
+            }}
             toolBarRender={false}
             scroll={{
               x: 1500,
