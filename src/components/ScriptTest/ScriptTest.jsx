@@ -1,7 +1,7 @@
 import React, { useRef, useState, useImperativeHandle, useReducer, useEffect } from 'react'
-import { EditableProTable } from '@ant-design/pro-table'
+import ProTable,{ EditableProTable } from '@ant-design/pro-table'
 // import ProCard from '@ant-design/pro-card'
-import { Button, Col, Modal } from 'antd'
+import { Button, Col, Modal,message } from 'antd'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { CodeEditor } from '@/components/CodeEditor'
 
@@ -26,9 +26,9 @@ export function cloneDeep(source) {
   })
   return targetObj
 }
-// import { cloneDeep } from 'lodash'
 import ParamList from './ParamList'
-import { test, testWithLog } from '@/services/script'
+import { test, testWithLog, testHis } from '@/services/script'
+import './ScriptTest.scss'
 const defaultData = [
   {
     id: Date.now().toString(),
@@ -64,7 +64,7 @@ const defaultData = [
    */
 }
 export default function ModalTest(props) {
-  const { inputParams, scriptInfo = {}, width = '1200px' } = props
+  const { inputParams, scriptInfo = {}, width = '1200px', titleExtra = {}, } = props
   const { visible, setVisible } = props
   defaultData[0].paramDtoList = cloneDeep(inputParams)
   const data = cloneDeep(defaultData)
@@ -75,6 +75,7 @@ export default function ModalTest(props) {
 
   const [resBodyVisible, setResBodyVisible] = useState(false)
   const [resBody, setResBody] = useState({})
+  const [testHisBody, setTestHisBody] = useState({ visible: false, data: [] })
 
   useImperativeHandle(props.onRef, () => {
     // 需要将暴露的接口返回出去
@@ -84,25 +85,7 @@ export default function ModalTest(props) {
     }
   })
 
-  // useEffect(() => {
-  //   console.log('inputParams useEffect', inputParams)
-  //   if (dataSource[0].paramDtoList.length === 0) {
-  //     const id = Date.now().toString()
-  //     setDataSource([
-  //       {
-  //         id,
-  //         expectResult: ``,
-  //         result: '',
-  //         isExpect: false,
-  //         paramDtoList: cloneDeep(inputParams),
-  //       },
-  //     ])
-  //     setEditableRowKeys([id])
-  //   }
-  //   forceUpdate()
 
-  //   console.log('inputParams useEffect', dataSource)
-  // }, [JSON.stringify(inputParams)])
 
   const columns = [
     {
@@ -236,6 +219,118 @@ export default function ModalTest(props) {
     },
   ]
 
+  const testHisColumns = [
+    {
+      title: '序号',
+      dataIndex: 'id',
+      width: '100px',
+    },
+    {
+      title: '入参',
+      dataIndex: 'inputParams',
+      width: '100px',
+      // renderFormItem: () => {
+      //   return <ParamList inputParams={cloneDeep(inputParams)} />
+      // },
+      render: (_) => {
+        return (
+          <>
+            {Array.isArray(_)
+              ? (_ || []).map((item) => (
+                  <>
+                    <span style={{ width: '100%' }}>{item.paramName}:</span>
+                    <span style={{ width: '100%' }}>{item.value}</span>
+                  </>
+                ))
+              : _}
+          </>
+        )
+      },
+    },
+    {
+      title: '预期结果',
+      dataIndex: 'expectedResult',
+      valueType: 'code',
+      width: '80px',
+      // ellipsis: true,
+    },
+    {
+      title: '输出结果',
+      dataIndex: 'outputResult',
+      width: '80px',
+    },
+
+    {
+      title: '上下文参数',
+      dataIndex: 'contextParams',
+      width: '150px',
+    },
+    {
+      title: '符合预期',
+      dataIndex: 'meetExpectation',
+      width: '80px',
+      ellipsis: true,
+      render: (val) => {
+        if (val == true) {
+          return <span>符合</span>
+        }
+        return <span>不符合</span>
+      },
+    },
+    {
+      title: 'traceLog',
+      dataIndex: 'traceLog',
+      // valueType: 'jsonCode',
+      // valueType: 'textarea',
+      width: '80px',
+      render: (traceLog, record) => {
+        return (
+          traceLog && (
+            <Button
+              size="small"
+              type="primary"
+              onClick={() => {
+                setResBody(JSON.stringify(traceLog, null, 2).replace(/\\"/g, ''))
+                // setResBody('asdasdasdasdasd')
+                setResBodyVisible(true)
+              }}>
+              点击查看
+            </Button>
+          )
+        )
+      },
+    },
+    {
+      title: '版本',
+      dataIndex: 'configVersion',
+      width: '50px',
+    },
+    {
+      title: '操作时间',
+      dataIndex: 'createAt',
+      width: '100px',
+    },
+    {
+      title: '操作人',
+      dataIndex: 'createUserName',
+      width: '100px',
+    },
+    {
+      title: '操作',
+      valueType: 'option',
+      width: '50px',
+      render: (text, record, _, action) => [
+        <a
+          key="editable"
+          onClick={() => {
+            handleRetry(record)
+          }}>
+          重试
+        </a>,
+      ],
+    },
+  ]
+
   const handleCopy = (row) => {
     let id = Date.now().toString()
     const cloneRow = cloneDeep(row)
@@ -317,11 +412,70 @@ export default function ModalTest(props) {
   const handleResCancel = () => {
     setResBodyVisible(false)
   }
+  const getTestHistory = async () => {
+    if (!scriptInfo.ruleNo) {
+      message.error('无规则编号，请检查')
+      return
+    }
+    const result = await testHis({ configNo: scriptInfo.ruleNo, sceneType: scriptInfo.sceneType })
+    if (result.code == '0') {
+      setTestHisBody({ visible: true, data: result.body })
+      setVisible(false)
+    }
+  }
+  const cancelTestHis = () => {
+    const newdata = cloneDeep(testHisBody)
+    newdata.visible = false
+    setTestHisBody(newdata)
+  }
+  const handleRetry = (record) => {
+    //先复制一个空的
+    const newdata = cloneDeep(defaultData)
+    //补充所需要的参数
+    newdata[0].paramDtoList = cloneDeep(inputParams)
+    //将上次测试时的数据回填输入框中
+    newdata[0].contextParams = record.contextParams
+    newdata[0].expectedResult = record.expectedResult
+    newdata[0].paramDtoList?.forEach((item) => {
+      const hisData = record.inputParams?.filter((testItem) => {
+        return testItem.paramName == item.paramName
+      })
+      if (hisData && hisData[0]) {
+        item.value = hisData[0].value
+      }
+    })
+
+    let id = Date.now().toString()
+    setDataSource([
+      {
+        ...newdata[0],
+        id,
+      },
+    ])
+
+    setEditableRowKeys([id])
+
+    setVisible(true)
+    setTestHisBody(false)
+  }
   return (
     <>
       <Modal
         width={width}
-        title="测试脚本"
+        title={
+          //提供了一个参数,isTestHide=true时，不显示测试历史
+          titleExtra.isTestHide == true ? (
+            <div>测试脚本</div>
+          ) : scriptInfo.ruleNo ? (
+            //传了ruleNo才把测试历史显示出来
+            <div className="modalTest_header_title">
+              <div>测试脚本</div>
+              <a onClick={getTestHistory}>测试历史</a>
+            </div>
+          ) : (
+            <div>测试脚本</div>
+          )
+        }
         open={visible}
         onOk={handleOk}
         onCancel={handleCancel}
@@ -351,6 +505,9 @@ export default function ModalTest(props) {
               creatorButtonText: '添加测试case',
             }}
             toolBarRender={false}
+            scroll={{
+              x: 1500,
+            }}
             editable={{
               type: 'multiple',
               editableKeys,
@@ -394,6 +551,29 @@ export default function ModalTest(props) {
             language="json"
           />
         </div>
+      </Modal>
+
+      <Modal
+        title="测试历史"
+        width={'80%'}
+        style={{ maxWidth: '80%' }}
+        visible={testHisBody.visible}
+        onCancel={cancelTestHis}
+        zIndex={1100}
+        footer={[
+          <Button key="back" onClick={cancelTestHis}>
+            关闭
+          </Button>,
+        ]}>
+        <ProTable
+          headerTitle=""
+          rowKey="indicatorRuleNo"
+          columns={testHisColumns}
+          manualRequest={false}
+          toolBarRender={false}
+          bordered
+          dataSource={testHisBody.data}
+          search={false}></ProTable>
       </Modal>
     </>
   )

@@ -21,11 +21,6 @@ function TableList({ goto }) {
       hideInSearch: true,
     },
     {
-      title: '最大重试次数',
-      dataIndex: 'retryTimes',
-      hideInSearch: true,
-    },
-    {
       title: '执行最大等待时间(分钟)',
       dataIndex: 'maxWaitTime',
       hideInSearch: true,
@@ -44,7 +39,7 @@ function TableList({ goto }) {
       },
     },
     {
-      title: '挂起次数',
+      title: '挂起任务数',
       dataIndex: 'taskNums',
       hideInSearch: true,
     },
