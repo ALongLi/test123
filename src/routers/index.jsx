@@ -606,7 +606,7 @@ const routeList = [
           },
           {
             path: 'history',
-            label: '发布历史',
+            label: '旁路验证记录',
             role: ['release_order_history:view'],
             element: lazyLoad(() => import('@/pages/publish/history/history')),
           },
