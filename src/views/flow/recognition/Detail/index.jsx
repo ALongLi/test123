@@ -337,7 +337,7 @@ function Detail(props) {
         indicatorNodes =details.decisionIndicatorNodes?.filter((item) => {
             return item.name == data.busiData?.name
         }) || []
-        data.busiData.decisionIndicatorRules.forEach((item) => {
+        data.busiData.decisionIndicatorRules?.forEach((item) => {
           ruleNoList.push(item.indicatorRuleNo)
         })
         rules=indicatorNodes[0]?.decisionIndicatorRules.filter((item) => {
@@ -433,7 +433,7 @@ function Detail(props) {
             ruleNoList.push(item.indicatorRuleNo)
           })
           //第一步找到这个节点
-          filterData = details.decisionIndicatorNodes.filter((nodeItem) => {
+          filterData = details.decisionIndicatorNodes?.filter((nodeItem) => {
             return nodeItem.name==busiData.name
           })
           //第二步，筛选出节点中decisionIndicatorRules数据
