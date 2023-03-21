@@ -105,9 +105,6 @@ function TableList({ goto }) {
         pagination={false}
         search={false}
         manualRequest={false}
-        scroll={{
-          x: 1500,
-        }}
         rowSelection={{
           selectedRowKeys,
           onChange: onSelectChange,
