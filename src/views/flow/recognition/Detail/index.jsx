@@ -406,8 +406,9 @@ function Detail(props) {
       decisionIndicatorNodes: [],
       flowEdges: [],
     }
-    let ruleNoList=[],filterData=[],decisionIndicatorRules=[]
+ 
     flowData.nodes.forEach((item) => {
+      let ruleNoList=[],filterData=[],decisionIndicatorRules=[]
       const {
         data: { busiData, nodeData },
       } = item
