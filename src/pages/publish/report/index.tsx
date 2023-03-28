@@ -27,7 +27,6 @@ import './index.ctc.css'
 export default class Index extends MyBasePage {
   // Initial Page
   static title = '发布单|风控决策引擎'
-  static menuRule = ['rule_basic:view', 'rule_biz:view'] //菜单权限所用字段
   pageName = 'publish-list'
   pageId = '1111'
   MyModalRef = React.createRef()
@@ -60,7 +59,7 @@ export default class Index extends MyBasePage {
   //   }
   // }
   initData() {
-    const releaseTarNo = querystring('releaseTarNo', location.href)
+    const releaseTarNo = querystring('releaseOrderNo', location.href)
     const rpColummns = reportColumns({}, true)
     return {
       releaseTarNo,

@@ -29,12 +29,15 @@ function TableList({ goto }) {
       dataIndex: 'userGroupName',
       hideInSearch: true,
     },
-
+    {
+      title: '权限组描述',
+      dataIndex: 'userGroupDesc',
+      hideInSearch: true,
+    },
     {
       hideInTable: true,
       title: '权限组',
       dataIndex: 'userGroupNo',
-
       valueType: 'select',
       fieldProps: {
         options: userGroupList,
@@ -44,21 +47,13 @@ function TableList({ goto }) {
       // valueEnum: resultCode
     },
     {
-      title: '授予的权限',
-      dataIndex: 'roleDescList',
-      hideInSearch: true,
-      width: '67%',
-      render: (text) => text.join('，'),
-    },
-
-    {
       title: '操作',
       key: 'option',
       valueType: 'option',
       fixed: 'right',
       align: 'center',
       render: (_, record) => [
-        <AuthWrapper key="edit" auth="nse_feature_function:view">
+        <AuthWrapper key="edit" auth="nse_auth_mnt:role">
           <a
             onClick={() => {
               // record.modalType = 'edit'
@@ -71,7 +66,7 @@ function TableList({ goto }) {
             编辑
           </a>
         </AuthWrapper>,
-        <AuthWrapper key="delete" auth="nse_feature_function:view">
+        <AuthWrapper key="delete" auth="nse_auth_mnt:role">
           <Popconfirm
             key="delete"
             title={`确认删除吗?`}
@@ -144,12 +139,13 @@ function TableList({ goto }) {
           collapseRender: false,
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-
-            <LinkButton key="create" href={`/permission/edit?type=add`} goto={goto}>
-              <Button icon={<PlusOutlined />} key="create" type="primary">
-                新建
-              </Button>
-            </LinkButton>,
+            <AuthWrapper key="delete" auth="nse_auth_mnt:role">
+              <LinkButton key="create" href={`/permission/edit?type=add`} goto={goto}>
+                <Button icon={<PlusOutlined />} key="create" type="primary">
+                  新建
+                </Button>
+              </LinkButton>
+            </AuthWrapper>,
           ],
         }}
         manualRequest={false}

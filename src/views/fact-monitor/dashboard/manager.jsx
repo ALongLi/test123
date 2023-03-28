@@ -71,7 +71,7 @@ export default function Manager({ goto }) {
         <LinkButton key="look" href={`/fact-monitor/dashboard?id=${record.id}`} goto={goto}>
           查看
         </LinkButton>,
-        <AuthWrapper key="edit" auth={['rule_biz:edit']}>
+        <AuthWrapper key="edit" auth={['biz_monitor:edit']}>
           <LinkButton
             onClick={() => {
               setModalState({
@@ -160,7 +160,7 @@ export default function Manager({ goto }) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            <AuthWrapper key="edit" auth={['rule_biz:edit']}>
+            <AuthWrapper key="edit" auth={['biz_monitor:edit']}>
               <Button
                 icon={<PlusOutlined />}
                 key="add"
@@ -209,7 +209,7 @@ export default function Manager({ goto }) {
               <ProFormSelect name="userId" label="用户列表" showSearch options={userList} />
             </ModalForm>
           </AuthWrapper>,
-          <AuthWrapper key="del" auth={['rule_biz:delete']}>
+          <AuthWrapper key="del" auth={['biz_monitor:delete']}>
             <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
               批量删除
             </Button>

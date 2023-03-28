@@ -215,7 +215,7 @@ export const reportColumns = (req, isNSETarNO) => {
       render: (text, record) => {
         if (record.totalCount > 0) {
           return (
-            <a href={`/publish/report?releaseTarNo=${text}`} target="blank">
+            <a href={`/publish/report?releaseOrderNo=${text}`} target="blank">
               查看
             </a>
           )

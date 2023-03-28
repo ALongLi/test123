@@ -58,6 +58,32 @@ export const Metric = (props) => {
     tempMetricData = value
   }, [])
 
+  /*
+   初始一个行索引值
+   1.修改或复制时，遍历下数组中的所有code，截取出数字，取出最大的，再加1
+   2.新增时(数组为空)从1开始
+  */
+   const genInitIndex = () => {
+    let maxVal=1
+    if (value.length > 0) {
+      let number=[]
+      value.forEach((item) => {
+        const max = /(\d)+$/.exec(item.code)
+        if (max) {
+          number.push(max[1])
+        }
+      })
+      maxVal=number.length==0?1:Math.max(...number)+1
+    } else {
+      maxVal = 1
+    }
+
+    return maxVal
+  }
+
+  const initIndex=genInitIndex()  //行索引，设个初始值，后面增加时累加
+  const [countIndex, setCountIndex] = useState(initIndex)
+  
   useImperativeHandle(metricRef, () => ({
     //公开的函数
     getData: () => {
@@ -70,19 +96,20 @@ export const Metric = (props) => {
   const metricOpt = (type, index) => {
     let tempdata = deepClone(tempMetricData)
     if (type == 'add') {
-      let count = tempdata.length
       tempdata.push({
         alertConfigs: [],
         cacheKey: [],
-        code: `M${++count}`,
+        code: `M${countIndex}`,
         condition: '',
         name: '',
         visible: true,
       })
+      setMetricData(tempdata)
+      setCountIndex(countIndex+1)
     } else if (type == 'del') {
       tempdata.splice(index, 1)
+      setMetricData(tempdata)
     }
-    setMetricData(tempdata)
     tempMetricData = tempdata
   }
   const expressChange = (data, index) => {
@@ -372,12 +399,12 @@ export const Metric = (props) => {
                 expressChange={expressChange}
               /> */}
               <Expression
-                key={`metric_${generateUUID()}_${index}}`}
+                key={`condition_${item.code}`}
                 value={formatCondit}
                 onChange={(exp_data) => {
                   expressChange(exp_data, index)
                 }}
-                name={`metric_${index}}`}
+                name={`${item.code}`}
                 type={'add'}
               />
             </div>
@@ -426,7 +453,7 @@ export const Metric = (props) => {
         <div
           className="df mb20 borderD9D9D9"
           style={{ borderColor: '#565656' }}
-          key={`metric_${index}`}>
+          key={`${item.code}`}>
           <div className="w90b left p20" style={{ borderRightColor: '#565656' }}>
             {listView}
           </div>

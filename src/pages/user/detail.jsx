@@ -1,7 +1,7 @@
 import { Button, Card, Checkbox, Col, Form, message, Row, Space } from 'antd'
 import React, { useRef, useState } from 'react'
-
-import ProForm, { ProFormSwitch, ProFormText } from '@ant-design/pro-form'
+import { useSelector } from 'react-redux'
+import ProForm, { ProFormSwitch, ProFormText, ProFormSelect } from '@ant-design/pro-form'
 
 import { withNavigation } from '@/components/BasePage'
 import { getCheckInfo, save, update } from '@/services/user'
@@ -28,11 +28,11 @@ const customLayout = {
 function Detail({ goto, query }) {
   const [form] = Form.useForm()
   let location = useLocation()
+  const userInfo = useSelector(({ common }) => common?.userInfo)
   const formRef = useRef()
 
   const { type } = query
   const [details] = useState(() => location?.state || {})
-  console.log('details', details)
   const [checkboxMap, setCheckboxMap] = useState({ riskDomain: {}, userGroup: {} })
 
   useAsyncEffect(async () => {
@@ -74,6 +74,7 @@ function Detail({ goto, query }) {
     }
   }
 
+
   return (
     <div>
       <ProForm
@@ -87,6 +88,7 @@ function Detail({ goto, query }) {
         initialValues={{
           ...details,
           comment: '',
+          selectCCC:'G001'
         }}>
         <Card title="基础信息">
           <Row>
@@ -110,21 +112,17 @@ function Detail({ goto, query }) {
             </Col>
 
             <Col span={24}>
-              <ProFormText name="mobile" label="其他手机" placeholder="请输入" />
+              <ProFormText name="mobile" label="手机" placeholder="请输入" />
             </Col>
 
             <Col span={24}>
               <ProFormText
                 name="email"
-                label="其他邮箱"
+                label="邮箱"
                 placeholder="请输入"
                 rules={[{ required: true, message: '请输入' }]}
               />
             </Col>
-            <Col span={24}>
-              <ProFormSwitch name="administrator" layout="vertical" label="管理员" />
-            </Col>
-
             <Col span={24}>
               <FormItem label="风险域" name="riskDomainCheck" {...customLayout}>
                 <Checkbox.Group>
@@ -140,11 +138,12 @@ function Detail({ goto, query }) {
             </Col>
 
             <Col span={24}>
-              <FormItem label="所属权限组" name="userGroupCheck" {...customLayout}>
-                <Checkbox.Group>
+              <FormItem label="所属角色" name="userGroupCheck" {...customLayout}>
+                <Checkbox.Group >
                   <Row>
                     {checkboxMap?.userGroup?.options?.map((item) => (
                       <Col span={6} className="mb-1" key={item.value}>
+                        {/* 普通用户不能分配系统管理员权限组 */}
                         <Checkbox value={item.value}>{item.label}</Checkbox>
                       </Col>
                     ))}
@@ -154,7 +153,6 @@ function Detail({ goto, query }) {
             </Col>
           </Row>
         </Card>
-
         <div className="details_footer">
           <Space size={'large'}>
             <Button type="primary" htmlType="submit">

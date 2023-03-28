@@ -45,3 +45,13 @@ export function compile(param) {
     param,
   })
 }
+
+//测试历史
+export function testHis(param) {
+  return requestNSE({
+    url: '/script/testHistory',
+    method: 'POST',
+    showMsg: false,
+    param,
+  })
+}

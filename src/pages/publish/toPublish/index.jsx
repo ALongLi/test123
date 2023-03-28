@@ -31,8 +31,7 @@ import './index.ctc.css'
 let qconfigData = {}
 @MyHocPage
 class Index extends MyBasePage {
-  static title = '待发布清单|风控决策引擎'
-  // static menuRule = ['rule_basic:view', 'rule_biz:view'] //菜单权限所用字段
+  static title = '待验证清单|风控决策引擎'
   pageName = 'toPublish'
   pageId = '1111'
   selectParam = {
@@ -181,29 +180,29 @@ class Index extends MyBasePage {
       return
     }
     if (releaseTarName == '') {
-      errTitle.push(<div>发布单名称不能为空</div>)
+      errTitle.push(<div>旁路验证任务名称不能为空</div>)
     } else if (releaseTarName.length < 2) {
-      errTitle.push(<div>发布单名称不能少于2位</div>)
+      errTitle.push(<div>旁路验证任务名称不能少于2位</div>)
     } else if (releaseTarName.length > 20) {
-      errTitle.push(<div>发布单名称不能大于20位</div>)
+      errTitle.push(<div>旁路验证任务名称不能大于20位</div>)
     }
 
     if (releaseDesc == '') {
-      errTitle.push(<div>发布单描述不能为空</div>)
+      errTitle.push(<div>旁路验证任务描述不能为空</div>)
     } else if (releaseDesc.length < 2) {
-      errTitle.push(<div>发布单描述小能少于2位</div>)
+      errTitle.push(<div>旁路验证任务描述小能少于2位</div>)
     } else if (releaseDesc.length > 50) {
-      errTitle.push(<div>发布单描述小能大于50位</div>)
+      errTitle.push(<div>旁路验证任务描述小能大于50位</div>)
     }
 
     if (!selectedBypPass) {
       errTitle.push(<div>旁路配置不能为空</div>)
     }
     if (selectedBypPass == '5' && releaseVerifyRemark == '') {
-      errTitle.push(<div>旁路验证小结不能为空</div>)
+      errTitle.push(<div>旁路验证任务小结不能为空</div>)
     }
     if (releaseVerifyRemark && releaseVerifyRemark.length < 10) {
-      errTitle.push(<div>旁路验证小结不能小于10位</div>)
+      errTitle.push(<div>旁路验证任务小结不能小于10位</div>)
     }
     if (errTitle.length > 0) {
       WarningView({
@@ -240,7 +239,7 @@ class Index extends MyBasePage {
 
     this.isCanFetch = true
     WarningView({
-      title: '创建发布单',
+      title: '创建旁路验证任务',
       content: (
         <>
           <div dangerouslySetInnerHTML={{ __html: result.message }} />
@@ -337,7 +336,7 @@ class Index extends MyBasePage {
         title: '请先选择规则编号',
         content: (
           <div className="mt20">
-            <div>选择规则编号后才能创建发布单</div>
+            <div>选择规则编号后才能创建旁路验证任务</div>
           </div>
         ),
       })
@@ -362,14 +361,14 @@ class Index extends MyBasePage {
     if (!this.isSamePlatForm(newCartList)) {
       WarningView({
         title: '警告:验证提醒',
-        content: <div className="mt20">一个发布单只允许发布一个平台的策略，不允许跨平台</div>,
+        content: <div className="mt20">一个旁路验证任务只允许验证一个平台的策略，不允许跨平台</div>,
       })
       return
     }
     if (uniqueArr(teamList).length > 1) {
       WarningView({
         title: '警告:验证提醒',
-        content: <div className="mt20">一个发布单只允许发布同一团队的规则，不允许跨团队</div>,
+        content: <div className="mt20">一个旁路验证任务只允许验证同一团队的规则，不允许跨团队</div>,
       })
       return
     }
@@ -475,22 +474,22 @@ class Index extends MyBasePage {
     const { publishRedux } = this.props
     return (
       <ModalView
-        title={'创建发布单'}
+        title={'创建旁路验证任务'}
         width={'60%'}
         ref={this.MyModalRef}
         onOk={this.onOk}
         onCancel={this.destroy}>
         <div className="df mb10 aic w80b">
-          <div className="fwb w12b fs15">发布单编号：</div>
-          <Input defaultValue="系统自动生成" disabled={true}  style={{width: '35%' }} />
-          <div className="fwb w12b fs15" style={{ marginLeft: '6%' }}>
-            发布单名称：
+          <div className="fwb w16b fs15">旁路验证任务编号：</div>
+          <Input defaultValue="系统自动生成" disabled={true}  style={{width: '31%' }} />
+          <div className="fwb w16b fs15" style={{ marginLeft: '6%' }}>
+            旁路验证任务名称：
           </div>
-          <Input  style={{width: '35%' }} onChange={(e) => this.onDescChange(e, 'releaseTarName')} />
+          <Input  style={{width: '31%' }} onChange={(e) => this.onDescChange(e, 'releaseTarName')} />
         </div>
         <div className="df mb10 aic w80b">
-          <div className="fwb w12b fs15">发布单描述：</div>
-          <Input  style={{width: '88%' }}  onChange={(e) => this.onDescChange(e, 'releaseDesc')} />
+          <div className="fwb w16b fs15">旁路验证任务描述：</div>
+          <Input  style={{width: '84%' }}  onChange={(e) => this.onDescChange(e, 'releaseDesc')} />
         </div>
         {shoppingColumns && (
           <ProTableView
@@ -538,7 +537,7 @@ class Index extends MyBasePage {
             />
           </div>
         )}
-        <div className="mt10 fwb df">
+        {/* <div className="mt10 fwb df">
           <div className="fwb w120 fs15">上线申请报告：</div>
           <UploadFile
             accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg"
@@ -548,7 +547,7 @@ class Index extends MyBasePage {
             ]}
             onUpload={this.onUpload.bind(this)}
           />
-        </div>
+        </div> */}
       </ModalView>
     )
   }
@@ -608,7 +607,7 @@ class Index extends MyBasePage {
           <div className="tar pr20 pt10">
             {isAnyRule.ruleEdit && (
               <Button type="primary" className="mr10" onClick={() => this.onCreate()}>
-                创建发布单
+                创建旁路验证任务单
               </Button>
             )}
             {isAnyRule.ruleDelete && (

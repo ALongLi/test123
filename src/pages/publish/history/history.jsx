@@ -20,7 +20,6 @@ let qconfigData={}
 @MyHocPage
 class History extends MyBasePage {
   // Initial Page
-  static menuRule = ['rule_basic:view', 'rule_biz:view'] //菜单权限所用字段
   static title = '发布历史|风控决策引擎'
   pageName = 'toPublish'
   pageId = '1111'

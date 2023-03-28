@@ -17,8 +17,7 @@ const getNseUrl = (env, url) => {
   const fatMatch = href.match(/[a-z]+\.(\w+)\.qa\.nt\.ctripcorp\.com/)
   let fatEnv = fatMatch?.[1] || 'fat1305'
 
-  const CTRIP_SC_DEV = `http://sc.nseconfig.risk.${fatEnv}.qa.nt.ctripcorp.com`
-
+  let CTRIP_SC_DEV = `http://sc.nseconfig.risk.${fatEnv}.qa.nt.ctripcorp.com`
   let scDomain = {
     dev: CTRIP_SC_DEV,
     fat_ctrip: CTRIP_SC_DEV,

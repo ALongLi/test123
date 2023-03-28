@@ -1,17 +1,19 @@
 import { Space, Button, Tag, Tooltip } from 'antd'
 import { getEnv } from '@/utils'
+import { isPublishMenu} from '@/utils/publish'
 // import localeValues from 'antd/lib/locale/zh_CN'
 import './table.ctc.css'
 import './table.less'
 export const publishColumns = (req, anyRule) => {
+  const publishTtitle=isPublishMenu()?'发布单':'旁路验证任务'
   const env = getEnv(req)
   const list = [
     {
-      title: '发布单编号',
+      title: `${publishTtitle}编号`,
       dataIndex: 'releaseTarNo',
     },
     {
-      title: '发布单名称',
+      title: `${publishTtitle}名称`,
       width: 200,
       dataIndex: 'releaseTarName',
       render: (releaseTarName) => {
@@ -101,18 +103,46 @@ export const publishColumns = (req, anyRule) => {
       },
     },
     {
-      title: '发布状态',
+      title: `${publishTtitle}状态`,
       dataIndex: 'statusDesc',
       width: 120,
       render: (text) => {
         return <span className="wspre">{text}</span>
       },
     },
-    {
+
+  ]
+
+  /*从发布管理入口进入的，有查看、终止发布按钮
+  从旁路验证入口进入的，有查看、验收通过按钮
+  */
+  if (isPublishMenu()) {
+    list.push(    {
       title: '操作',
       key: 'action',
       render: (text, record) => (
         <div className="w140">
+          <Space size="middle">
+            <Button type="primary" size="small">
+              <a className="lookrow">查看</a>
+            </Button>
+            {
+              record.statusDesc === '待审核' && (
+                <Button type="primary" size="small">
+                  <a className="cancelAudit">终止发布</a>
+                </Button>
+              )
+            }
+          </Space>
+        </div>
+      ),
+    })
+  } else {
+    list.push(    {
+      title: '操作',
+      key: 'action',
+      render: (text, record) => (
+        <div className="w120">
           <Space size="middle">
             <Button type="primary" size="small">
               <a className="lookrow">查看</a>
@@ -122,16 +152,11 @@ export const publishColumns = (req, anyRule) => {
                 <a className="updaterow">验收通过</a>
               </Button>
             )}
-            {record.statusDesc === '待审核' && (
-              <Button type="primary" size="small">
-                <a className="cancelAudit">终止发布</a>
-              </Button>
-            )}
           </Space>
         </div>
       ),
-    },
-  ]
+    })
+  }
   const detail = [
     {
       title: '规则编号',

@@ -71,12 +71,13 @@ function Detail({ goto, query }) {
       item.options = []
       item.checkedValues = values[item.value] || []
     })
-    const { userGroupNo, userGroupName } = values
+    const { userGroupNo, userGroupName,userGroupDesc } = values
     const params = {
       userGroupNo: 'G' + userGroupNo,
       userGroupName,
       bizCheckBox: checkboxMap.bizList,
       roleCheckBox: checkboxMap.roleList,
+      userGroupDesc
     }
     let res
     if (type == 'edit') {
@@ -124,6 +125,14 @@ function Detail({ goto, query }) {
               <ProFormText
                 name="userGroupName"
                 label="权限组名称"
+                placeholder="请输入"
+                rules={[{ required: true, message: '请输入' }]}
+              />
+            </Col>
+            <Col span={24}>
+              <ProFormText
+                name="userGroupDesc"
+                label="权限组描述"
                 placeholder="请输入"
                 rules={[{ required: true, message: '请输入' }]}
               />

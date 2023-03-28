@@ -2,19 +2,23 @@ import { getGraphData } from '@/services/fact-monitor/dashboard'
 import { RollbackOutlined } from '@ant-design/icons'
 import { useToggle } from 'ahooks'
 import { Button, Card, DatePicker, Input, Select, Space } from 'antd'
+import { useSelector } from 'react-redux'
 import { chunk } from 'lodash-es'
 import moment from 'moment'
 import { useEffect, useRef, useState } from 'react'
 import LineChart from './LineChart'
+import AuthWrapper from '@/components/AuthWrapper'
+
 function disabledDate(current) {
   return current && current > moment().endOf('day')
 }
-export default function Graph() {
+export default function Graph(props) {
   const [graphData, setGraphData] = useState([])
+  const userInfo = useSelector(({ common }) => common?.userInfo)
   const [date, setDate] = useState(moment(Date.now()).format('YYYY-MM-DD'))
   const [type, setType] = useState('basic')
-  const [bypass, { toggle }] = useToggle(0, 1)
-  const graphDataRef =   useRef()
+  const bypass=parseInt(props.query?.bypass || 0)
+  const graphDataRef = useRef()
   const handleGraphData = async (bypass) => {
     const searchParams = new URL(location.href).searchParams
     const id = searchParams.get('id') || ''
@@ -26,18 +30,18 @@ export default function Graph() {
     body.forEach((graphItem) => {
       const xData = graphItem.data.map((item) => moment(item[0]).format('YYYY-MM-DD HH:mm:ss'))
       const yData = graphItem.data.map((item) => item[1])
-      graphItem?.sample?.forEach((item) =>{
-        item[0]=moment(item[0]).format('YYYY-MM-DD HH:mm:ss')
+      graphItem?.sample?.forEach((item) => {
+        item[0] = moment(item[0]).format('YYYY-MM-DD HH:mm:ss')
       })
-      graphItem.samplObj = Object.fromEntries(graphItem?.sample|| [])
+      graphItem.samplObj = Object.fromEntries(graphItem?.sample || [])
       graphItem.xData = xData
       graphItem.yData = yData
-      graphItem.yDataChunk = chunk(yData, 60);
+      graphItem.yDataChunk = chunk(yData, 60)
     })
     graphDataRef.current = body
     setGraphData(body?.filter((item) => item.dataType == 'basic'))
   }
-  useEffect( () => {
+  useEffect(() => {
     handleGraphData(bypass)
     let timer
     clearInterval(timer)
@@ -47,7 +51,7 @@ export default function Graph() {
     return () => {
       clearInterval(timer)
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [date, bypass])
   return (
     <>
@@ -62,9 +66,6 @@ export default function Graph() {
                 history.go(-1)
               }}>
               返回
-            </Button>
-            <Button type="primary" onClick={toggle}>
-              {bypass == 0 ? '切换至旁路' : '切换至正式'}
             </Button>
           </Space>
         }>
@@ -83,7 +84,7 @@ export default function Graph() {
                   { label: '移动平均', value: 'ma' },
                 ]}
                 onChange={(val) => {
-                  const filterData =  graphDataRef.current?.filter(
+                  const filterData = graphDataRef.current?.filter(
                     (item) => item.dataType == 'basic' || item.dataType == val
                   )
 
@@ -104,7 +105,14 @@ export default function Graph() {
           </Space>
         </div>
 
-        <LineChart type="large" bypass={bypass} date={date}  dataType={type} graphData={graphData} height={400} />
+        <LineChart
+          type="large"
+          bypass={bypass}
+          date={date}
+          dataType={type}
+          graphData={graphData}
+          height={400}
+        />
       </Card>
     </>
   )
