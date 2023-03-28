@@ -108,7 +108,7 @@ export default withNavigation(({ query }) => {
       title: '运行类型',
       dataIndex: 'bypass',
       valueType: 'radioButton',
-      initialValue: '0',
+      initialValue:userInfo.roles.includes('risk_event:view')?'0':'1',
       width: 150,
       hideInTable: true,
       valueEnum:getByPassType()

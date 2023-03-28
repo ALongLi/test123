@@ -320,6 +320,9 @@ export default function Detail(props) {
                     onCancel: handleCancel,
                     onValuesChange: (record, recordList) => {
                       setDataSource(recordList)
+                      form.setFieldsValue({
+                        params: recordList,
+                      })
                     },
                     actionRender: (row, config, defaultDoms) => {
                       return [defaultDoms.delete]
@@ -361,6 +364,9 @@ export default function Detail(props) {
                     onCancel: handleOutCancel,
                     onValuesChange: (record, recordList) => {
                       setOutDataSource(recordList)
+                      form.setFieldsValue({
+                        fields: recordList,
+                      })
                     },
                     actionRender: (row, config, defaultDoms) => {
                       return [defaultDoms.delete]
