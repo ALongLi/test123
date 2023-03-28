@@ -46,10 +46,12 @@ const DetailsView = (props) => {
   const onTest = async () => {
     let res = await compile({
       ...scriptInfo,
+      dvType,
       scriptBody: details?.script,
       paramDtoList: details?.inputParameter,
       valueType: null,
     })
+    setScriptInfo({ ...setScriptInfo, dvType })
     if (res.code != '0') {
       Modal.error({
         width: '50%',
@@ -67,6 +69,7 @@ const DetailsView = (props) => {
   const onCompile = async (editorVal) => {
     let res = await compile({
       ...scriptInfo,
+      dvType,
       scriptBody: details?.script,
       paramDtoList: details?.inputParameter,
       valueType: null,

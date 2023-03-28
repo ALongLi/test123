@@ -21,7 +21,7 @@ export const exampleInitialState = {
   },
   // 模型
   modelList: {
-    modelInputValueMap: {},
+    modelInputValueMap: [],
   },
   // 特征
   featureList: {
@@ -202,7 +202,6 @@ export const getFeatureTreeData = createAsyncThunk('common/getFeatureTreeData', 
 export const getModelInputValueTreeData = createAsyncThunk(
   'model/getModelInputValueTreeData',
   async () => {
-    debugger
     let modelList = {}
     const res = await getModelInputValueTreeDataMap()
     if (res.code === '0') {

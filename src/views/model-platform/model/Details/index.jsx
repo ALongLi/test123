@@ -14,6 +14,7 @@ import { connect } from 'react-redux'
 import { saveModel, updateModel } from '@/services/model-platform'
 import styles from './index.module.scss'
 import ProForm, {
+  ModalForm,
   ProFormList,
   ProFormSelect,
   ProFormDependency,
@@ -26,6 +27,7 @@ import { getNSEFetchUrl } from '@/config'
 import { getEnv } from '@/utils'
 import { checkQualified } from '@/utils/common'
 import BatchInputValues from '../Modal/BatchInputValues'
+import TestModal from '../Modal/TestModal'
 const { confirm, warning, info, error, success } = Modal
 
 const layout = {
@@ -47,9 +49,10 @@ const paramLayout = {
 }
 
 const Details = (props) => {
-  const { details, goto, type = 'add', dataTypeSelect = [], modelInputValueMap = {} } = props
+  const { details, goto, type = 'add', dataTypeSelect = [], modelInputValueMap = [] } = props
   const formRef = useRef()
   const [modalVisible, setModalVisible] = useState(false)
+  const [testModalVisible, setTestModalVisible] = useState(false)
   const uploadProps = {
     name: 'file',
     action: getNSEFetchUrl(getEnv(), 'model/parseAndCheckPmml'),
@@ -123,6 +126,7 @@ const Details = (props) => {
       })
       return newList.map(item => {
         let oldItem = currentMap[item.key]
+        item.valueSelect = oldItem?.valueSelect ? oldItem.valueSelect : []
         return oldItem && oldItem.dataType === item.dataType ? oldItem : item
       })
     } else {
@@ -210,7 +214,7 @@ const Details = (props) => {
         <ProFormText hidden={true} name="fileName" />
         <ProFormText hidden={true} name="fileVersion" />
       </Card>
-      <Card title="配置信息" extra={<Button type="primary" onClick={() => setModalVisible(true)}>批量添加引擎参数</Button>}>
+      <Card title="配置信息" extra={<Space><Button type="primary" onClick={() => setModalVisible(true)}>批量添加引擎参数</Button><Button type="primary" onClick={() => setTestModalVisible(true)}>模型测试</Button></Space>}>
         <Row>
           <Col span={24}>
             <ProFormList
@@ -344,12 +348,12 @@ const Details = (props) => {
           </Space>
         </div>
     </ProForm>
+    <TestModal form={formRef} testModalVisible={testModalVisible} setTestModalVisible={setTestModalVisible}></TestModal>
     <BatchInputValues form={formRef} modalVisible={modalVisible} setModalVisible={setModalVisible}></BatchInputValues>
     </div>
   )
 }
 function mapStateToProps(state) {
-  debugger
   const {
     enumList: { dataTypeSelect },
     modelList: { modelInputValueMap },

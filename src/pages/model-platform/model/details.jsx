@@ -32,7 +32,7 @@ class Index extends BasePage {
     }
     this.setState({ ...this.state, details, type })
     const { dispatch, modelList } = this.props
-    if (!modelList?.modelInputValueMap || JSON.stringify(modelList?.modelInputValueMap) === '{}') {
+    if (!modelList?.modelInputValueMap || modelList?.modelInputValueMap?.length === 0) {
       await dispatch(getModelInputValueTreeData())
     }
   }

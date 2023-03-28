@@ -23,6 +23,7 @@ import { getNSEFetchUrl } from '@/config'
 import { connect } from 'react-redux'
 import CommonHistoryList from '@/components/CommonHistoryList'
 import { isCanOption } from '@/utils/member'
+import TestModal from '../Modal/TestModal'
 
 const layout = {
   labelCol: {
@@ -44,6 +45,9 @@ const paramLayout = {
 
 const DetailsView = (props) => {
   const { details, goto, dataTypeSelect = [], ruleVersion, roles } = props
+
+  
+  const [testModalVisible, setTestModalVisible] = useState(false)
   const formRef = useRef()
   const uploadProps = {
     name: 'file',
@@ -75,12 +79,7 @@ const DetailsView = (props) => {
 
   return (
     <div className="con-bg">
-    <ProForm
-      formRef={formRef}
-      {...layout}
-      layout="horizontal"
-      submitter={false}
-      initialValues={details}>
+    <ProForm {...layout} formRef={formRef} layout="horizontal" submitter={false} initialValues={details}>
       <Card title="基础信息">
         <ProDescriptions
           labelStyle={{
@@ -107,7 +106,9 @@ const DetailsView = (props) => {
             },
           ]}></ProDescriptions>
       </Card>
-      <Card title="文件信息" style={{
+      <Card
+        title="文件信息"
+        style={{
           marginTop: '20px',
         }}>
         <ProFormSelect
@@ -124,12 +125,20 @@ const DetailsView = (props) => {
           width="md"
           name="iteration"
           label="是否自动迭代"
-        disabled={true}/>
-        <ProFormUploadButton {...uploadProps}/>
+          disabled={true}
+        />
+        <ProFormUploadButton {...uploadProps} />
       </Card>
-      <Card title="配置信息" style={{
+      <Card
+        title="配置信息"
+        style={{
           marginTop: '20px',
-        }}>
+        }}
+        extra={
+          <Button type="primary" onClick={() => setTestModalVisible(true)}>
+            模型测试
+          </Button>
+        }>
         <Row>
           <Col span={24}>
             <ProFormList
@@ -142,7 +151,12 @@ const DetailsView = (props) => {
               <ProForm.Group key="intputGroup">
                 <Row>
                   <Col span={6}>
-                    <ProFormText disabled={true} name="key" label="模型入参名称" {...paramLayout} />
+                    <ProFormText
+                      disabled={true}
+                      name="key"
+                      label="模型入参名称"
+                      {...paramLayout}
+                    />
                   </Col>
                   <Col span={6}>
                     <ProForm.Item width="md" name="valueSelect" label="引擎参数名称">
@@ -213,15 +227,11 @@ const DetailsView = (props) => {
         </Row>
       </Card>
       {!!ruleVersion && (
-        <Card style={{
-          marginTop: '20px',
-        }}>
-          <ProFormTextArea
-          disabled={true}
-            width="xl"
-            name="comment"
-            label="变更描述"
-          />
+        <Card
+          style={{
+            marginTop: '20px',
+          }}>
+          <ProFormTextArea disabled={true} width="xl" name="comment" label="变更描述" />
         </Card>
       )}
       <CommonHistoryList
@@ -230,19 +240,20 @@ const DetailsView = (props) => {
         editAuth={isCanOption(roles, ['nse_model:edit'])}
       />
     </ProForm>
-          <div className={styles.fmDetails_footer}>
-        <div className={styles.fmDetails_footer_left}></div>
-        <Space size={'large'}>
-          <Button
-            type="primary"
-            onClick={() => {
-              goto('/model-platform/model')
-            }}>
-            返回列表页
-          </Button>
-        </Space>
-      </div>
-      </div>
+    <div className={styles.fmDetails_footer}>
+      <div className={styles.fmDetails_footer_left}></div>
+      <Space size={'large'}>
+        <Button
+          type="primary"
+          onClick={() => {
+            goto('model-platform/model')
+          }}>
+          返回列表页
+        </Button>
+      </Space>
+    </div>
+    <TestModal form={formRef} testModalVisible={testModalVisible} setTestModalVisible={setTestModalVisible}></TestModal>
+  </div>
   )
 }
 function mapStateToProps(state) {
