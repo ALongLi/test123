@@ -26,6 +26,7 @@ class Index extends MyBasePage {
   static title = '发布单审核|风控决策引擎'
   pageName = 'publish-list'
   pageId = '1111'
+  isFirstAppove=location.pathname.indexOf('approve/first')>-1?true:false
   MyModalRef = React.createRef()
   selectParam = {
     epNo: '',
@@ -111,9 +112,7 @@ class Index extends MyBasePage {
         }
       })
     }
-    if (param.status == undefined || param.status.length == 0) {
-      param.status = ['PENDING', 'SECOND_PENDING']
-    }
+    param.status =this.isFirstAppove?['PENDING']: ['SECOND_PENDING']
     let releaseTar = {}
     if (publishRedux.publishType == '1') {
       const list = await this.fetchData({
@@ -527,7 +526,9 @@ class Index extends MyBasePage {
       return
     }
 
-    let isButtonShow = ['PENDING', 'SECOND_PENDING'].includes(currentTar.status) && isAnyRule
+    const status=this.isFirstAppove ?['PENDING']: ['SECOND_PENDING']
+    let isButtonShow = status.includes(currentTar.status) && isAnyRule
+    
     let okText = '审核通过',
       cancelText = '审核拒绝',
       eventStatus = 'PASSED'
@@ -704,27 +705,6 @@ class Index extends MyBasePage {
               <label className="w20b tar">发布单编号 </label>
               <div className="w80b pl10 pr10">
                 <Input onChange={(e) => this.onEnumChange(e.target.value, 'releaseTarNo')} />
-              </div>
-            </div>
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">发布单状态 </label>
-              <div className="w80b pl10 pr10">
-                <SelectView
-                  mode={'multiple'}
-                  option={[
-                    {
-                      key: 'PENDING',
-                      code: 'PENDING',
-                      desc: `待审核`,
-                    },
-                    {
-                      key: 'SECOND_PENDING',
-                      code: 'SECOND_PENDING',
-                      desc: `待复审`,
-                    },
-                  ]}
-                  onChange={(val) => this.onEnumChange(val, 'status')}
-                />
               </div>
             </div>
           </div>

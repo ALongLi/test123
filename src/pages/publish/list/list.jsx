@@ -24,7 +24,7 @@ import { publishColumns } from '@/model/publish/table'
 import { shoppingList } from '@/model/shoppingCart/table'
 import { getCommonData, filterRuleGroup } from '@/model/common'
 import { isCanOption } from '@/utils/member'
-import { getReleaseOrderEvent, getPublishUrl,isPublishMenu } from '@/utils/publish'
+import { getReleaseOrderEvent, getPublishUrl,getStatusByPage } from '@/utils/publish'
 import ReactDiffViewer from 'react-diff-viewer'
 import { connect } from 'react-redux'
 import { setPublish } from '@/store/stateSlice/publish'
@@ -33,12 +33,12 @@ import './list.ctc.css'
 
 //是否从发布管理进来的
 
-
 @MyHocPage
 class List extends MyBasePage {
   pageName = 'publish-list'
   pageId = '1111'
-  pageTitle=isPublishMenu()?'发布单':'旁路验证任务'
+  isByPassList = location.pathname.indexOf('bypass/list') > -1 ? true : false
+  pageTitle = '旁路验证任务'
   MyModalRef = React.createRef()
   ProTableRef = React.createRef()
   // selectParam = {
@@ -88,7 +88,7 @@ class List extends MyBasePage {
       status: [],
       onlyCareMine: 'true',
     },
-    reportFile:{}
+    reportFile: {},
   }
   constructor(props) {
     super(props)
@@ -96,7 +96,7 @@ class List extends MyBasePage {
   initData() {
     let qconfigList = this.getQConfig('publish', 'publish_list')
     let qconfigCommon = this.getQConfig('common')
-    const tarNo= querystring('releaseOrderNo', location.href) 
+    const tarNo = querystring('releaseOrderNo', location.href)
     const publishColummns = publishColumns()
     const shoppingColumns = shoppingList()
     return {
@@ -109,9 +109,8 @@ class List extends MyBasePage {
       selectParam: {
         ...this.state.selectParam,
         releaseTarNo: tarNo,
-        onlyCareMine:tarNo?'false':'true' //url上带了releaseTarNo则查所有
-      }
-     
+        onlyCareMine: tarNo ? 'false' : 'true', //url上带了releaseTarNo则查所有
+      },
     }
   }
   async getCommEnum() {
@@ -123,7 +122,7 @@ class List extends MyBasePage {
   }
   componentDidMount = async () => {
     let { newRuleGroup, isAnyRule } = this.state
-    const { qconfigData, publishColummns, shoppingColumns,selectParam } = this.initData()
+    const { qconfigData, publishColummns, shoppingColumns, selectParam } = this.initData()
     await this.getCommEnum()
 
     // if (!publishRedux.commEnum) {
@@ -137,6 +136,10 @@ class List extends MyBasePage {
     //   }
     // }
     const releaseTar = await this.getReleaseTarList(selectParam)
+    const statusForSearch = getStatusByPage(
+      this.isByPassList?'bypassList':'bypassTask',
+      this.props.publishRedux.commEnum.releaseTarStatus
+    )
     try {
       newRuleGroup = filterRuleGroup(
         this.props.publishRedux.commEnum.ruleGroup,
@@ -153,21 +156,25 @@ class List extends MyBasePage {
       qconfigData,
       publishColummns,
       shoppingColumns,
-      selectParam
+      selectParam,
+      statusForSearch
     })
   }
   getReleaseTarList = async (selectParam) => {
     const { eventPoint, publishRedux } = this.props
-    const searchParam=selectParam ||  this.state.selectParam
+    const searchParam = selectParam || this.state.selectParam
 
-     let param ={}
-   
+    let param = {}
 
     Object.keys(searchParam).forEach((key) => {
       if (searchParam[key]) {
         param[key] = searchParam[key]
       }
     })
+    if (!this.isByPassList && searchParam['status']?.length == 0) {
+      //从旁路验证任务进入的，默认只查验证中、旁路验证完成、旁路验证取消三种状态
+      param['status']=['VERIFYING', 'VERIFIED', 'VERIFY_CANCEL']
+    }
 
     let releaseTar = {}
     if (publishRedux.publishType == '1') {
@@ -764,10 +771,6 @@ class List extends MyBasePage {
       publishRedux: { publishType },
     } = this.props
     const { currentTar } = this.state
-    if (isPublishMenu()) {
-      //从发布管理进来的，这些菜单隐藏，因为发布人员不需要关注中间流程
-      return <></>
-    }
     if (currentTar.status == 'VERIFYING' && currentTar.verifyStartTime) {
       return (
         <div className="mt20 tar">
@@ -775,7 +778,7 @@ class List extends MyBasePage {
           <Button
             type="primary"
             onClick={() => this.onByPass(`${publishType == '1' ? 'CANCELED' : 'VERIFY_FAIL'}`)}>
-            终止{ this.pageTitle}
+            终止{this.pageTitle}
           </Button>
           <Button type="primary" onClick={() => this.onByPass('VERIFIED')} className="ml10">
             {this.pageTitle}通过
@@ -787,10 +790,10 @@ class List extends MyBasePage {
       return (
         <div className="mt20 tar">
           <Button type="primary" onClick={() => this.onByPass('CANCELED')}>
-            终止{ this.pageTitle}
+            终止{this.pageTitle}
           </Button>
           <Button type="primary" onClick={() => this.onByPass('PENDING')} className="ml10">
-            上线{ this.pageTitle}
+            申请{this.pageTitle}上线
           </Button>
         </div>
       )
@@ -848,7 +851,8 @@ class List extends MyBasePage {
         '确定要继续操作吗?'
       ) : (
         <>
-          <span className="info-waring">当前操作人和{this.pageTitle}创建人不一致,</span>确定要继续操作吗?
+          <span className="info-waring">当前操作人和{this.pageTitle}创建人不一致,</span>
+          确定要继续操作吗?
         </>
       ),
       onOk: async () => await this.onByPassOk(status),
@@ -903,7 +907,7 @@ class List extends MyBasePage {
       loading: true,
     })
     let { currentTar, reportFile } = this.state
-    const { releaseTarNo, releaseVerifyRemark,reportFileId='',reportFileName='' } = currentTar
+    const { releaseTarNo, releaseVerifyRemark, reportFileId = '', reportFileName = '' } = currentTar
     const remark = this['releaseVerifyRemark'] || releaseVerifyRemark
     const puhlishEvent = getReleaseOrderEvent(status)
     let result = {}
@@ -915,19 +919,19 @@ class List extends MyBasePage {
         return
       }
     }
-      const params = {
-        releaseTarNo,
-        releaseVerifyRemark: remark,
-        currentStatus: currentTar.status,
-        event: puhlishEvent,
-        ...fileObj
-      }
-      result = await this.fetchData({
-        url: 'configs/rule/release_order/apply',
-        param: params,
-        loading: true,
-      })
-    
+    const params = {
+      releaseTarNo,
+      releaseVerifyRemark: remark,
+      currentStatus: currentTar.status,
+      event: puhlishEvent,
+      ...fileObj,
+    }
+    result = await this.fetchData({
+      url: 'configs/rule/release_order/apply',
+      param: params,
+      loading: true,
+    })
+
     this.setState({
       loading: false,
     })
@@ -961,8 +965,8 @@ class List extends MyBasePage {
                 ]
               : []
           }
-          showUploadButton={currentTar.releaseVerifyRemark?false:true} //currentTar.releaseVerifyRemark有值说明已经提交上线申请了，就不能再上传报告
-          showRemoveIcon={currentTar.releaseVerifyRemark?false:true}
+          showUploadButton={currentTar.releaseVerifyRemark ? false : true} //currentTar.releaseVerifyRemark有值说明已经提交上线申请了，就不能再上传报告
+          showRemoveIcon={currentTar.releaseVerifyRemark ? false : true}
         />
       </div>
     )
@@ -1014,7 +1018,8 @@ class List extends MyBasePage {
         '确定要继续操作吗?'
       ) : (
         <>
-          <span className="info-waring">当前操作人和{this.pageTitle}创建人不一致,</span>确定要继续操作吗?
+          <span className="info-waring">当前操作人和{this.pageTitle}创建人不一致,</span>
+          确定要继续操作吗?
         </>
       ),
       onOk: async () => await this.onPublishOk(),
@@ -1067,7 +1072,8 @@ class List extends MyBasePage {
         '确定要继续操作吗?'
       ) : (
         <>
-          <span className="info-waring">当前操作人和{this.pageTitle}创建人不一致,</span>确定要继续操作吗?
+          <span className="info-waring">当前操作人和{this.pageTitle}创建人不一致,</span>
+          确定要继续操作吗?
         </>
       ),
       onOk: async () => await this.onRejectOk(),
@@ -1118,12 +1124,12 @@ class List extends MyBasePage {
       currentTar,
       report,
       isAnyRule,
-      qconfigData={},
+      qconfigData = {},
       selectedBypDataSource,
     } = this.state
     const { publishRedux } = this.props
     let isButtonShow = false
-    let isReportView=false
+    let isReportView = false
     let childElem = <></>
     switch (modalViewType) {
       case 'add':
@@ -1138,7 +1144,7 @@ class List extends MyBasePage {
               <div className="fwb w16b fs15 tar">{this.pageTitle}编号：</div>
               <Input className="w31b" defaultValue="系统自动生成" disabled={true} />
               <div className="fwb w16b fs15 tar" style={{ marginLeft: '6%' }}>
-              {this.pageTitle}名称：
+                {this.pageTitle}名称：
               </div>
               <Input className="w31b" onChange={(e) => this.onDescChange(e, 'releaseTarName')} />
               <span className="ml5 cFF0000">*</span>
@@ -1220,7 +1226,7 @@ class List extends MyBasePage {
       case 'edit':
         //审核过了才能继续下一步操作
         isButtonShow = currentTar.status == 'PASSED' && isAnyRule
-        isReportView=isCanOption(this.props.userInfo.roles, qconfigData.list?.reportViewRule)
+        isReportView = isCanOption(this.props.userInfo.roles, qconfigData.list?.reportViewRule)
         childElem = (
           <ModalView
             title={`${this.pageTitle}详情`}
@@ -1242,12 +1248,14 @@ class List extends MyBasePage {
               onRowClick={this.onRuleDiff}
             />
             <div className="mt20"></div>
-            {isReportView && currentTar.verifyStartTime && currentTar.dataSource != 'AUTONOMOUS_PUSH' && (
-              <div className="df mb10 aic mt20">
-                <span className="fwb fs15 w140 dib">验证报告：</span>
-                {this.renderReport()}
-              </div>
-            )}
+            {isReportView &&
+              currentTar.verifyStartTime &&
+              currentTar.dataSource != 'AUTONOMOUS_PUSH' && (
+                <div className="df mb10 aic mt20">
+                  <span className="fwb fs15 w140 dib">验证报告：</span>
+                  {this.renderReport()}
+                </div>
+              )}
             <div className="df mb10 aic">
               <span className="fwb fs15 w140 dib">数据来源：</span>
               {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'}
@@ -1286,7 +1294,7 @@ class List extends MyBasePage {
     return childElem
   }
   onEnumChange = (value, type) => {
-    const {selectParam}=this.state
+    const { selectParam } = this.state
     // if (type == 'status') {
     //   this.selectParam.status = value
     //   return
@@ -1301,8 +1309,8 @@ class List extends MyBasePage {
     this.setState({
       selectParam: {
         ...selectParam,
-        [type]:value
-      } 
+        [type]: value,
+      },
     })
   }
   search = async () => {
@@ -1325,15 +1333,8 @@ class List extends MyBasePage {
       isAnyRule,
       newRuleGroup,
       columnsStateMap,
-      selectParam: {
-        epNo,
-        platform,
-        releaseTarName,
-        releaseTarNo,
-        team,
-        status,
-        onlyCareMine,
-      }
+      selectParam: { epNo, platform, releaseTarName, releaseTarNo, team, status, onlyCareMine },
+      statusForSearch
     } = this.state
     const { eventPoint, publishRedux } = this.props
     return (
@@ -1351,13 +1352,11 @@ class List extends MyBasePage {
               </div>
             </div>
             <div className="df aic searchItem w30b">
-              <label className="w22b tar">{this.pageTitle}状态 </label>
+              <label className="w22b tar">{this.pageTitle}名称 </label>
               <div className="w78b pl10 pr10">
-                <SelectView
-                  value={status}
-                  mode={'multiple'}
-                  option={publishRedux.commEnum.releaseTarStatus || []}
-                  onChange={(val) => this.onEnumChange(val, 'status')}
+                <Input
+                  value={releaseTarName}
+                  onChange={(e) => this.onEnumChange(e.target.value, 'releaseTarName')}
                 />
               </div>
             </div>
@@ -1374,17 +1373,25 @@ class List extends MyBasePage {
           </div>
           <div className="df mt20">
             <div className="df aic searchItem w30b">
-              <label className="w22b tar">{this.pageTitle}名称 </label>
-              <div className="w78b pl10 pr10">
-                <Input value={releaseTarName} onChange={(e) => this.onEnumChange(e.target.value, 'releaseTarName')} />
-              </div>
-            </div>
-            <div className="df aic searchItem w30b">
               <label className="w22b tar">{this.pageTitle}编号 </label>
               <div className="w78b pl10 pr10">
-                <Input value={releaseTarNo} onChange={(e) => this.onEnumChange(e.target.value, 'releaseTarNo')} />
+                <Input
+                  value={releaseTarNo}
+                  onChange={(e) => this.onEnumChange(e.target.value, 'releaseTarNo')}
+                />
               </div>
             </div>
+              <div className="df aic searchItem w30b">
+                <label className="w22b tar">{this.pageTitle}状态 </label>
+                <div className="w78b pl10 pr10">
+                  <SelectView
+                    value={status}
+                    mode={'multiple'}
+                    option={ statusForSearch || []}
+                    onChange={(val) => this.onEnumChange(val, 'status')}
+                  />
+                </div>
+              </div>
           </div>
           <div className="df mt30">
             <div className="df aic searchItem w30b">
@@ -1404,8 +1411,7 @@ class List extends MyBasePage {
             <Button type="primary" icon={<SearchOutlined />} onClick={this.search.bind(this)}>
               搜索
             </Button>
-            {/* isPublishMenu必须为false，即旁路验证入口进入的才显示新建按钮 */}
-            {isAnyRule && !isPublishMenu() && (
+            {isAnyRule && (
               <Button className="ml20" type="primary" onClick={this.onAdd}>
                 新建
               </Button>

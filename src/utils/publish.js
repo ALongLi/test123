@@ -18,6 +18,9 @@ export const getReleaseOrderEvent = (status) => {
       publishEvent = 'STOP_RELEASE' //发布终止
       break
     case 'PENDING':
+      publishEvent='BYPASS_SUBMIT_PUBLISH_APPLY'   //旁路提交上线申请
+      break
+    case 'READY_TO_PUBLISH':
       publishEvent = 'APPLY_FOR_ONLINE' //申请上线
       break
     case 'FIRST_PASSED':
@@ -93,5 +96,40 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
 //是否从发布管理入口进入的， true：是，false:否
 export function isPublishMenu() {
   return location.pathname.indexOf('publish') > -1
- }
+}
+ 
+/*
+  页面id获取该页面所需要的发布单状态
+  发布管理
+  1.待申请页需要的状态为： 待发布 
+  2.待审批列表：pending
+  3.待复审列表：second_pending
+  3.待上线:PASSED
+  4.发布记录列表：待发布、已取消、待审核、待复审、已拒绝、已作废、已审核、已发布、生产验证完成
+  5.发布记录列表(策略维度)：待发布、已取消、待审核、待复审、已拒绝、已作废、已审核、已发布、生产验证完成
+
+ releaseHis:发布单-发布历史
+ bypassTask：旁路验证-旁路验证任务
+ bypassList:旁路验证-旁路验证记录
+*/
+export function getStatusByPage(type, allStatus) {
+  if (['bypassList'].includes(type)) {
+    //旁路验证记录入口进入的，返回全部的状态
+    return allStatus
+  }
+
+  let flag = []
+  switch (type) {
+    case 'releaseHis':
+      flag=['READY_TO_PUBLISH','CANCELED','PENDING','SECOND_PENDING','REJECTED','DISCARDED','PASSED','PUBLISHED','CHECK_PASSED']
+      break;
+    case 'bypassTask':
+      flag = ['VERIFYING', 'VERIFIED', 'VERIFY_CANCEL']
+      break;
+  }
+  const respon=allStatus.filter((item) => {
+    return flag.includes(item.name)
+  })
+  return respon
+}
 
