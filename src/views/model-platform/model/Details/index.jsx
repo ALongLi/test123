@@ -245,7 +245,7 @@ const Details = (props) => {
                             fieldProps={{
                               showSearch: true,
                             }}>
-                            <Cascader options={modelInputValueMap[dataType] || []} />
+                            <Cascader options={modelInputValueMap || []} />
                           </ProForm.Item>
                         )
                       }}
@@ -262,12 +262,10 @@ const Details = (props) => {
                   </Col>
                   <Col span={6}>
                     <ProFormSelect
-                      disabled={true}
                       options={dataTypeSelect}
                       width="md"
                       name="dataType"
                       label="数据类型"
-                      rules={[{ required: true, message: '请选择数据类型' }]}
                       {...paramLayout}
                     />
                   </Col>
@@ -308,12 +306,10 @@ const Details = (props) => {
                   </Col>
                   <Col span={8}>
                     <ProFormSelect
-                      disabled={true}
                       options={dataTypeSelect}
                       width="md"
                       name="dataType"
                       label="数据类型"
-                      rules={[{ required: true, message: '请选择数据类型' }]}
                       {...paramLayout}
                     />
                   </Col>
