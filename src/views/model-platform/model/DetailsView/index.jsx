@@ -46,7 +46,6 @@ const paramLayout = {
 const DetailsView = (props) => {
   const { details, goto, dataTypeSelect = [], ruleVersion, roles } = props
 
-  
   const [testModalVisible, setTestModalVisible] = useState(false)
   const formRef = useRef()
   const uploadProps = {
