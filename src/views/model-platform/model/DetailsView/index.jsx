@@ -19,7 +19,6 @@ import ProForm, {
   ProFormUploadButton,
 } from '@ant-design/pro-form'
 import { downloadNSEFFileWithUrl } from '@/utils/file'
-import { getNSEFetchUrl } from '@/config'
 import { connect } from 'react-redux'
 import CommonHistoryList from '@/components/CommonHistoryList'
 import { isCanOption } from '@/utils/member'
