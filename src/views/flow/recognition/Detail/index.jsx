@@ -735,7 +735,6 @@ function Detail(props) {
         const {indicatorRuleDesc,indicatorRuleNo}=item
         indicatorRuleNoList.push({indicatorRuleDesc,indicatorRuleNo})
       })
-      debugger
       flowChart.updateNodeData(nodeId, {
         name: param.name ? param.name : `${NODE_NAME_TYPE.DECISION_METRICS}_${Date.now()}`,
         desc: param.desc,

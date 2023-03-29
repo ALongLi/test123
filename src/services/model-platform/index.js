@@ -4,6 +4,15 @@
 import { requestNSE as request, requestNSEBlob as requestBlob } from '@/config/request'
 import { uploadNSEFileWithUrl as uploadFileWithUrl } from '@/utils/file'
 
+
+ // 模型-测试
+ export async function testModel(param) {
+  return request({
+    url: 'model/test',
+    method: 'POST',
+    param,
+  })
+}
 // 模型-批量添加引擎参数
 export async function batchInputValues(param) {
   return request({

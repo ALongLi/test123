@@ -60,7 +60,7 @@ export const downloadNSEFFileWithUrl = async (url, file) => {
   if (!url) {
     return
   }
-  const serviceUrl = getNSEFetchUrl(env, url)
+  const serviceUrl = getFetchUrl(env, url)
   var xhr = new XMLHttpRequest()
   xhr.open('POST', serviceUrl, true)
   xhr.responseType = 'blob'
