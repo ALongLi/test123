@@ -637,12 +637,6 @@ const routeList = [
             role: ['release_order_wait_apply:view'],
             element: lazyLoad(() => import('@/pages/publish/approve')),
           },
-          // {
-          //   path: 'approve',
-          //   label: '待复审',
-          //   role: ['release_order_wait_apply:view'],
-          //   element: lazyLoad(() => import('@/pages/publish/approve')),
-          // },
           {
             path: 'release',
             label: '待发布',

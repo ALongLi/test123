@@ -26,7 +26,6 @@ class Index extends MyBasePage {
   static title = '发布单审核|风控决策引擎'
   pageName = 'publish-list'
   pageId = '1111'
-  isFirstAppove=location.pathname.indexOf('approve/first')>-1?true:false
   MyModalRef = React.createRef()
   selectParam = {
     epNo: '',
