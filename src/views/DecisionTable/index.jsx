@@ -29,11 +29,15 @@ export default function Index(props) {
     {
       title: '决策表名称',
       dataIndex: 'decisionName',
+      width: 200,
+      ellipsis:true
     },
     {
       title: '入参',
       dataIndex: 'param',
       hideInSearch: true,
+      width: 200,
+      ellipsis:true
     },
     {
       title: '入参',
@@ -44,6 +48,8 @@ export default function Index(props) {
       title: '出参',
       dataIndex: 'output',
       hideInSearch: true,
+      width: 200,
+      ellipsis:true
     },
     {
       title: '出参',

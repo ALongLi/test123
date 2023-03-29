@@ -48,7 +48,7 @@ export const bwLog = () => {
   ]
   const scenesLog = [
     {
-      title: '场景编号1111',
+      title: '场景编号',
       width: 200,
       dataIndex: 'relationId',
     },

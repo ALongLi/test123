@@ -27,6 +27,8 @@ export function cloneDeep(source) {
   return targetObj
 }
 import ParamList from './ParamList'
+import { Input } from 'antd';
+const { TextArea } = Input;
 import { test, testWithLog, testHis } from '@/services/script'
 import './ScriptTest.scss'
 const defaultData = [
@@ -147,11 +149,12 @@ export default function ModalTest(props) {
     {
       title: '输出结果',
       dataIndex: 'result',
-      // 不允许编辑
-      editable: false,
-      render: (_, row) => {
-        return row?.result
-      },
+      valueType: 'code',
+      fieldProps: () => {
+        return {
+          readOnly:true
+        }
+      }
     },
     {
       title: '符合预期',
@@ -257,7 +260,10 @@ export default function ModalTest(props) {
     {
       title: '输出结果',
       dataIndex: 'outputResult',
-      width: '80px',
+      width:150,
+      render: (val) => {
+        return <TextArea rows={4} value={val} />
+      }
     },
 
     {

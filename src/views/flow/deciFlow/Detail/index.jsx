@@ -640,7 +640,7 @@ function Detail(props) {
                 showSearch
                 valueEnum={selectorMap}
                 name="selectorNo"
-                // disabled={type == 'edit' ? true : false}
+                disabled={type == 'edit' ? true : false}
                 rules={[{ required: true, message: '不能为空' }]}
               />
             </Col>

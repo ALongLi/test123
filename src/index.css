@@ -226,3 +226,19 @@ body {
   user-select: none;
   pointer-events: none;
 }
+
+
+
+
+/*  antd disabled 全局样式修改 disabled设为白色底 */
+.ant-input[disabled],
+.ant-input-number-disabled,
+.ant-select-disabled.ant-select:not(.ant-select-customize-input) .ant-select-selector,
+.ant-checkbox-disabled + span {
+  color: rgba(0, 0, 0, 1) !important;
+  background: #fff !important;
+}
+.ant-input-affix-wrapper-disabled,
+.ant-input-number-disabled {
+  background: #fff !important;
+}
