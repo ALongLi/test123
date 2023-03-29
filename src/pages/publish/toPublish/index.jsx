@@ -481,15 +481,18 @@ class Index extends MyBasePage {
         onCancel={this.destroy}>
         <div className="df mb10 aic w80b">
           <div className="fwb w16b fs15">旁路验证任务编号：</div>
-          <Input defaultValue="系统自动生成" disabled={true}  style={{width: '31%' }} />
+          <Input defaultValue="系统自动生成" disabled={true} style={{ width: '31%' }} />
           <div className="fwb w16b fs15" style={{ marginLeft: '6%' }}>
             旁路验证任务名称：
           </div>
-          <Input  style={{width: '31%' }} onChange={(e) => this.onDescChange(e, 'releaseTarName')} />
+          <Input
+            style={{ width: '31%' }}
+            onChange={(e) => this.onDescChange(e, 'releaseTarName')}
+          />
         </div>
         <div className="df mb10 aic w80b">
           <div className="fwb w16b fs15">旁路验证任务描述：</div>
-          <Input  style={{width: '84%' }}  onChange={(e) => this.onDescChange(e, 'releaseDesc')} />
+          <Input style={{ width: '84%' }} onChange={(e) => this.onDescChange(e, 'releaseDesc')} />
         </div>
         {shoppingColumns && (
           <ProTableView
@@ -537,17 +540,19 @@ class Index extends MyBasePage {
             />
           </div>
         )}
-        {/* <div className="mt10 fwb df">
-          <div className="fwb w120 fs15">上线申请报告：</div>
-          <UploadFile
-            accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg"
-            msgList={[
-              '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg（最大可上传10M）',
-              '报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。 ',
-            ]}
-            onUpload={this.onUpload.bind(this)}
-          />
-        </div> */}
+        {selectedBypPass == '5' && (
+          <div className="mt10 fwb df">
+            <div className="fwb w120 fs15">上线申请报告：</div>
+            <UploadFile
+              accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg"
+              msgList={[
+                '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg（最大可上传10M）',
+                '报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。 ',
+              ]}
+              onUpload={this.onUpload.bind(this)}
+            />
+          </div>
+        )}
       </ModalView>
     )
   }

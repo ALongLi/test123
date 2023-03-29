@@ -24,7 +24,7 @@ import { publishColumns } from '@/model/publish/table'
 import { shoppingList } from '@/model/shoppingCart/table'
 import { getCommonData, filterRuleGroup } from '@/model/common'
 import { isCanOption } from '@/utils/member'
-import { getReleaseOrderEvent, getPublishUrl,getStatusByPage } from '@/utils/publish'
+import { getReleaseOrderEvent, getPublishUrl, getStatusByPage } from '@/utils/publish'
 import ReactDiffViewer from 'react-diff-viewer'
 import { connect } from 'react-redux'
 import { setPublish } from '@/store/stateSlice/publish'
@@ -137,7 +137,7 @@ class List extends MyBasePage {
     // }
     const releaseTar = await this.getReleaseTarList(selectParam)
     const statusForSearch = getStatusByPage(
-      this.isByPassList?'bypassList':'bypassTask',
+      this.isByPassList ? 'bypassList' : 'bypassTask',
       this.props.publishRedux.commEnum.releaseTarStatus
     )
     try {
@@ -157,7 +157,7 @@ class List extends MyBasePage {
       publishColummns,
       shoppingColumns,
       selectParam,
-      statusForSearch
+      statusForSearch,
     })
   }
   getReleaseTarList = async (selectParam) => {
@@ -173,7 +173,7 @@ class List extends MyBasePage {
     })
     if (!this.isByPassList && searchParam['status']?.length == 0) {
       //从旁路验证任务进入的，默认只查验证中、旁路验证完成、旁路验证取消三种状态
-      param['status']=['VERIFYING', 'VERIFIED', 'VERIFY_CANCEL']
+      param['status'] = ['VERIFYING', 'VERIFIED', 'VERIFY_CANCEL']
     }
 
     let releaseTar = {}
@@ -869,7 +869,7 @@ class List extends MyBasePage {
     } else if (status == 'CANCELED') {
       resultTitle = `${this.pageTitle}流程终止`
     } else if (status == 'PENDING') {
-      resultTitle = `已提交${this.pageTitle}申请,进入待审核流程`
+      resultTitle = `已提交${this.pageTitle}上线申请,进入待上线流程`
     }
 
     if (result.code == '0' && status == 'VERIFIED') {
@@ -998,9 +998,6 @@ class List extends MyBasePage {
           {uploadView}
         </>
       )
-    } else {
-      //上传组件总是兜底显示， 1.4.2的需求
-      return uploadView
     }
   }
   // 发布单旁路验证流程中，【验证通过】【终止发布】【验证失败】【申请上线】【发布】增加二次弹框提示
@@ -1199,95 +1196,152 @@ class List extends MyBasePage {
                             <Input className="w60b" onChange={(e)=>this.onDescChange(e,'comment')} />
                         </div> */}
             {selectedBypPass == '5' && (
-              <div className="mt10 fwb df">
-                <div className="fwb w120 fs15">旁路验证小结：</div>
-                <TextArea
-                  style={{ height: 50, width: '90%' }}
-                  onChange={(e) => this.onDescChange(e, 'releaseVerifyRemark')}
-                />
-                <span className="ml5 cFF0000">*</span>
-              </div>
+              <>
+                <div className="mt10 fwb df">
+                  <div className="fwb w120 fs15">旁路验证小结：</div>
+                  <TextArea
+                    style={{ height: 50, width: '90%' }}
+                    onChange={(e) => this.onDescChange(e, 'releaseVerifyRemark')}
+                  />
+                  <span className="ml5 cFF0000">*</span>
+                </div>
+                <div className="mt10 fwb df">
+                  <div className="fwb w120 fs15">上线申请报告：</div>
+                  <UploadFile
+                    accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg"
+                    msgList={[
+                      '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg（最大可上传10M）',
+                      '报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。 ',
+                    ]}
+                    onUpload={this.onUpload.bind(this)}
+                  />
+                </div>
+              </>
             )}
-            <div className="mt10 fwb df">
-              <div className="fwb w120 fs15">上线申请报告：</div>
-              <UploadFile
-                accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg"
-                msgList={[
-                  '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg（最大可上传10M）',
-                  '报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。 ',
-                ]}
-                onUpload={this.onUpload.bind(this)}
-              />
-            </div>
           </ModalView>
         )
 
         break
       case 'edit':
-        //审核过了才能继续下一步操作
-        isButtonShow = currentTar.status == 'PASSED' && isAnyRule
-        isReportView = isCanOption(this.props.userInfo.roles, qconfigData.list?.reportViewRule)
-        childElem = (
-          <ModalView
-            title={`${this.pageTitle}详情`}
-            width={'60%'}
-            isButtonShow={isButtonShow}
-            ref={this.MyModalRef}
-            okText={'发布'}
-            cancelText={'终止发布'}
-            onOk={() => this.onPublish()}
-            onClose={() => this.onReject()}>
-            <ProTableView
-              columns={
-                publishRedux.publishType == '0'
-                  ? publishColummns.detailForNSE
-                  : publishColummns.detail
-              }
-              toolBarRender={false}
-              dataSource={this.getPublishDetail()}
-              onRowClick={this.onRuleDiff}
-            />
-            <div className="mt20"></div>
-            {isReportView &&
-              currentTar.verifyStartTime &&
-              currentTar.dataSource != 'AUTONOMOUS_PUSH' && (
-                <div className="df mb10 aic mt20">
-                  <span className="fwb fs15 w140 dib">验证报告：</span>
-                  {this.renderReport()}
-                </div>
-              )}
-            <div className="df mb10 aic">
-              <span className="fwb fs15 w140 dib">数据来源：</span>
-              {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'}
-            </div>
-            <div className="df mb10 aic">
-              <span className="fwb fs15 w140 dib">{this.pageTitle}名称：</span>
-              {currentTar.releaseTarName}
-            </div>
-            <div className="df mb10 aic">
-              <span className="fwb fs15 w140 dib">{this.pageTitle}描述：</span>
-              {currentTar.releaseDesc}
-            </div>
-            <div className="fwb  mb10 fs15">
-              <span className="w140 dib">{this.pageTitle}状态：</span>
-              <span className="cFF0000">{this.renderTitle()}</span>
-            </div>
-            <div className="mb10">
-              <span className="fwb fs15 w140 dib">旁路时间：</span>
-              {currentTar.verifyStartTime ? (
-                <span className="fwb">
-                  {currentTar.verifyStartTime}&nbsp;&nbsp;至&nbsp;&nbsp;{currentTar.verifyEndTime}
-                </span>
-              ) : (
-                <span className="fwb c00860D">跳过旁路</span>
-              )}
-            </div>
-            {this.renderByPassResult()}
-            {this.renderRemark()}
-            {isAnyRule && this.renderBtn()}
-          </ModalView>
-        )
-
+        if (this.isByPassList) {
+          //旁路验证记录页面进入的
+          childElem = (
+            <ModalView
+              title={`${this.pageTitle}详情`}
+              width={'60%'}
+              isButtonShow={false}
+              ref={this.MyModalRef}
+              >
+              
+              <ProTableView
+                columns={
+                  publishRedux.publishType == '0'
+                    ? publishColummns.detailForNSE
+                    : publishColummns.detail
+                }
+                toolBarRender={false}
+                dataSource={this.getPublishDetail()}
+                onRowClick={this.onRuleDiff}
+              />
+              <div className="mt20"></div>
+              {
+                currentTar.verifyStartTime &&
+                currentTar.dataSource != 'AUTONOMOUS_PUSH' && (
+                  <div className="df mb10 aic mt20">
+                    <span className="fwb fs15 w140 dib">验证报告：</span>
+                    {this.renderReport()}
+                  </div>
+                )}
+              <div className="df mb10 aic">
+                <span className="fwb fs15 w140 dib">数据来源：</span>
+                {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'}
+              </div>
+              <div className="df mb10 aic">
+                <span className="fwb fs15 w140 dib">{this.pageTitle}名称：</span>
+                {currentTar.releaseTarName}
+              </div>
+              <div className="df mb10 aic">
+                <span className="fwb fs15 w140 dib">{this.pageTitle}描述：</span>
+                {currentTar.releaseDesc}
+              </div>
+              <div className="fwb  mb10 fs15">
+                <span className="w140 dib">{this.pageTitle}状态：</span>
+                <span className="cFF0000">{this.renderTitle()}</span>
+              </div>
+              <div className="mb10">
+                <span className="fwb fs15 w140 dib">旁路时间：</span>
+                {currentTar.verifyStartTime ? (
+                  <span className="fwb">
+                    {currentTar.verifyStartTime}&nbsp;&nbsp;至&nbsp;&nbsp;{currentTar.verifyEndTime}
+                  </span>
+                ) : (
+                  <span className="fwb c00860D">跳过旁路</span>
+                )}
+              </div>
+              {this.renderByPassResult()}
+              {this.renderRemark()}
+            </ModalView>
+          )
+        } else {
+          //旁路验证任务页面进入的
+          childElem = (
+            <ModalView
+              title={`${this.pageTitle}详情`}
+              width={'60%'}
+              isButtonShow={false}
+              ref={this.MyModalRef}
+            >
+              <ProTableView
+                columns={
+                  publishRedux.publishType == '0'
+                    ? publishColummns.detailForNSE
+                    : publishColummns.detail
+                }
+                toolBarRender={false}
+                dataSource={this.getPublishDetail()}
+                onRowClick={this.onRuleDiff}
+              />
+              <div className="mt20"></div>
+              {isReportView &&
+                currentTar.verifyStartTime &&
+                currentTar.dataSource != 'AUTONOMOUS_PUSH' && (
+                  <div className="df mb10 aic mt20">
+                    <span className="fwb fs15 w140 dib">验证报告：</span>
+                    {this.renderReport()}
+                  </div>
+                )}
+              <div className="df mb10 aic">
+                <span className="fwb fs15 w140 dib">数据来源：</span>
+                {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'}
+              </div>
+              <div className="df mb10 aic">
+                <span className="fwb fs15 w140 dib">{this.pageTitle}名称：</span>
+                {currentTar.releaseTarName}
+              </div>
+              <div className="df mb10 aic">
+                <span className="fwb fs15 w140 dib">{this.pageTitle}描述：</span>
+                {currentTar.releaseDesc}
+              </div>
+              <div className="fwb  mb10 fs15">
+                <span className="w140 dib">{this.pageTitle}状态：</span>
+                <span className="cFF0000">{this.renderTitle()}</span>
+              </div>
+              <div className="mb10">
+                <span className="fwb fs15 w140 dib">旁路时间：</span>
+                {currentTar.verifyStartTime ? (
+                  <span className="fwb">
+                    {currentTar.verifyStartTime}&nbsp;&nbsp;至&nbsp;&nbsp;{currentTar.verifyEndTime}
+                  </span>
+                ) : (
+                  <span className="fwb c00860D">跳过旁路</span>
+                )}
+              </div>
+              {this.renderByPassResult()}
+              {this.renderRemark()}
+              {isAnyRule && this.renderBtn()}
+            </ModalView>
+          )
+        }
         break
     }
 
@@ -1334,7 +1388,7 @@ class List extends MyBasePage {
       newRuleGroup,
       columnsStateMap,
       selectParam: { epNo, platform, releaseTarName, releaseTarNo, team, status, onlyCareMine },
-      statusForSearch
+      statusForSearch,
     } = this.state
     const { eventPoint, publishRedux } = this.props
     return (
@@ -1381,17 +1435,17 @@ class List extends MyBasePage {
                 />
               </div>
             </div>
-              <div className="df aic searchItem w30b">
-                <label className="w22b tar">{this.pageTitle}状态 </label>
-                <div className="w78b pl10 pr10">
-                  <SelectView
-                    value={status}
-                    mode={'multiple'}
-                    option={ statusForSearch || []}
-                    onChange={(val) => this.onEnumChange(val, 'status')}
-                  />
-                </div>
+            <div className="df aic searchItem w30b">
+              <label className="w22b tar">{this.pageTitle}状态 </label>
+              <div className="w78b pl10 pr10">
+                <SelectView
+                  value={status}
+                  mode={'multiple'}
+                  option={statusForSearch || []}
+                  onChange={(val) => this.onEnumChange(val, 'status')}
+                />
               </div>
+            </div>
           </div>
           <div className="df mt30">
             <div className="df aic searchItem w30b">
