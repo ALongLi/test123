@@ -854,7 +854,7 @@ class List extends MyBasePage {
       return
     }
     WarningView({
-      title: '旁路验证',
+      title: '发布单验证',
       content: (
         <>
           <div>{result.code == '0' ? resultTitle : result.message}</div>
@@ -939,38 +939,19 @@ class List extends MyBasePage {
         />
       </div>
     )
-    if (currentTar.status == 'VERIFIED' && currentTar.verifyStartTime) {
-      return (
-        <>
-          <div className="mt10  df">
-            <div className="fs15 w140 fwb">旁路验证小结：</div>
-            <TextArea
-              style={{ height: 50, width: '90%' }}
-              onChange={(e) => this.onDescChange(e, 'releaseVerifyRemark')}
-            />
-            <span className="ml5 cFF0000">*</span>
-          </div>
-          {uploadView}
-        </>
-      )
-    } else if (currentTar.releaseVerifyRemark) {
-      return (
-        <>
-          <div className="mt10  df">
-            <div className="fwb fs15 w140">旁路验证小结：</div>
-            <TextArea
-              style={{ height: 50, width: '90%' }}
-              value={currentTar.releaseVerifyRemark}
-              readOnly={true}
-            />
-          </div>
-          {uploadView}
-        </>
-      )
-    } else {
-      //上传组件总是兜底显示， 1.4.2的需求
-      return uploadView
-    }
+    return (
+      <>
+        <div className="mt10  df">
+          <div className="fwb fs15 w140">旁路验证小结：</div>
+          <TextArea
+            style={{ height: 50, width: '90%' }}
+            value={currentTar.releaseVerifyRemark}
+            readOnly={true}
+          />
+        </div>
+        {uploadView}
+      </>
+    )
   }
   // 发布单旁路验证流程中，【验证通过】【终止发布】【验证失败】【申请上线】【发布】增加二次弹框提示
   onPublish = async (optStatus) => {
@@ -1016,8 +997,8 @@ class List extends MyBasePage {
     }
 
     WarningView({
-      title: '发布结果',
-      content: <div>{result.code == '0' ? '发布成功' : result.message}</div>,
+      title: '发布单状态变更',
+      content: <div>{result.message}</div>,
       afterClose: () => {
         if (result.code == '0') {
           this.MyModalRef.current.hide()
@@ -1109,6 +1090,7 @@ class List extends MyBasePage {
           title={`${this.pageTitle}详情`}
           width={'60%'}
           ref={this.MyModalRef}
+          isButtonShow={ isCanOption(this.props.userInfo.roles,['release_order_online:apply'])}
           okText={'申请上线'}
           cancelText={'终止发布'}
           onOk={() => this.onPublish('READY_TO_PUBLISH')}
@@ -1168,6 +1150,7 @@ class List extends MyBasePage {
         <ModalView
           title={`${this.pageTitle}详情`}
           width={'60%'}
+          isButtonShow={ isCanOption(this.props.userInfo.roles,['release_order_publish:apply'])}
           ref={this.MyModalRef}
           okText={'发布'}
           cancelText={'终止发布'}
@@ -1477,12 +1460,6 @@ class List extends MyBasePage {
             <Button type="primary" icon={<SearchOutlined />} onClick={this.search.bind(this)}>
               搜索
             </Button>
-            {/* isPublishMenu必须为false，即旁路验证入口进入的才显示新建按钮 */}
-            {isAnyRule && !isPublishMenu() && (
-              <Button className="ml20" type="primary" onClick={this.onAdd}>
-                新建
-              </Button>
-            )}
           </div>
         </div>
 

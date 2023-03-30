@@ -590,7 +590,7 @@ const routeList = [
         icon: <CheckSquareOutlined />,
         label: '旁路验证',
         path: 'bypass',
-        role: ['shopping_cart:view', 'release_order_list:view', 'release_order:apply', 'release_order_history:view'],
+        role: ['shopping_cart:view', 'release_order_bypass_verify_list:view', 'release_order_bypass_verify_history:view'],
         children: [
           {
             path: 'toPublish',
@@ -601,14 +601,20 @@ const routeList = [
           {
             path: 'task',
             label: '旁路验证任务',
-            role: ['release_order_list:view'],
+            role: ['release_order_bypass_verify_list:view'],
             element: lazyLoad(() => import('@/pages/publish/list/list')),
           },
           {
             path: 'list',
             label: '旁路验证记录',
-            role: ['release_order_history:view'],
+            role: ['release_order_bypass_verify_history:view'],
             element: lazyLoad(() => import('@/pages/publish/list/list')),
+          },
+          {
+            path: 'bypass-verify',
+            label: '旁路验证',
+            role: ['nse_tool_bypass_verify:view'],
+            element: lazyLoad(() => import('@/pages/tool/BypassVerify')),
           },
           {
             path: 'report',
@@ -623,12 +629,12 @@ const routeList = [
         icon: <SendOutlined />,
         label: '发布管理',
         path: 'publish',
-        role: ['shopping_cart:view', 'release_order_list:view','release_order:apply','release_order_history:view'],
+        role: ['release_order_wait_online:view','release_order_wait_apply:view','release_order_wait_publish:view','release_order_list:view','release_order_history:view'],
         children: [
           {
             path: 'toOnline',
             label: '待上线',
-            role: ['release_order_list:view'],
+            role: ['release_order_wait_online:view'],
             element: lazyLoad(() => import('@/pages/publish/release')),
           },
           {
@@ -640,13 +646,13 @@ const routeList = [
           {
             path: 'release',
             label: '待发布',
-            role: ['release_order_wait_apply:view'],
+            role: ['release_order_wait_publish:view'],
             element: lazyLoad(() => import('@/pages/publish/release')),
           },
           {
             path: 'releaseHis',
             label: '发布历史',
-            role: ['release_order_wait_apply:view'],
+            role: ['release_order_list:view'],
             element: lazyLoad(() => import('@/pages/publish/release')),
           },
           {
@@ -744,12 +750,6 @@ const routeList = [
             label: '规则查询',
             role: ['system_tools_d:view'],
             element: lazyLoad(() => import('@/pages/tool/RuleQuery')),
-          },
-          {
-            path: 'bypass-verify',
-            label: '旁路验证',
-            role: ['nse_tool_bypass_verify:view'],
-            element: lazyLoad(() => import('@/pages/tool/BypassVerify')),
           },
           // {
           //   path: 'scenes-switch',

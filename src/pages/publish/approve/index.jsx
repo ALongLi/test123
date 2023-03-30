@@ -549,6 +549,7 @@ class Index extends MyBasePage {
         title={'发布单详情'}
         width={'60%'}
         ref={this.MyModalRef}
+        isButtonShow={ isCanOption(this.props.userInfo.roles,['release_order:apply'])}
         okText={okText}
         cancelText={cancelText}
         onOk={() => this.onAudit(eventStatus)}

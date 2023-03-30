@@ -147,11 +147,6 @@ export const publishColumns = (req, anyRule) => {
             <Button type="primary" size="small">
               <a className="lookrow">查看</a>
             </Button>
-            {record.statusDesc == '已发布' && (
-              <Button type="primary" size="small">
-                <a className="updaterow">验收通过</a>
-              </Button>
-            )}
           </Space>
         </div>
       ),

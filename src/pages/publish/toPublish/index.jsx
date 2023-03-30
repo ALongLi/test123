@@ -26,7 +26,7 @@ import { setPublish } from '@/store/stateSlice/publish'
 // import { setPublishType } from '@/redux/actions'
 // import { requestNSE } from '@/config/request'
 import { uploadFileWithUrl } from '@/utils/file'
-
+import AuthWrapper from '@/components/AuthWrapper'
 import './index.ctc.css'
 let qconfigData = {}
 @MyHocPage
@@ -610,16 +610,16 @@ class Index extends MyBasePage {
 
         <div className="content bgcfff mt30">
           <div className="tar pr20 pt10">
-            {isAnyRule.ruleEdit && (
+            <AuthWrapper auth={['release_order_bypass_verify:create']}>
               <Button type="primary" className="mr10" onClick={() => this.onCreate()}>
                 创建旁路验证任务单
               </Button>
-            )}
-            {isAnyRule.ruleDelete && (
+            </AuthWrapper>
+            <AuthWrapper auth={['shopping_cart:delete']}>
               <Button type="primary" danger onClick={() => this.onDel()}>
                 批量删除
               </Button>
-            )}
+            </AuthWrapper>
           </div>
 
           {shoppingColumns?.shoppingCartColumns?.nse && (

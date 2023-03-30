@@ -1,4 +1,5 @@
 import { Space, Button } from 'antd'
+import AuthWrapper from '@/components/AuthWrapper'
 import './table.ctc.css'
 import { getEnv } from '@/utils'
 export const shoppingList = (req, anyRule) => {
@@ -58,13 +59,13 @@ export const shoppingList = (req, anyRule) => {
                   查看
                 </a>
               </Button>
-              {anyRule.ruleDelete && (
+              <AuthWrapper auth={['shopping_cart:delete']}>
                 <Button type="primary" size="small" danger>
                   <a className="delrow" name="delete">
                     删除
                   </a>
                 </Button>
-              )}
+           </AuthWrapper>
             </Space>
           </div>
         )

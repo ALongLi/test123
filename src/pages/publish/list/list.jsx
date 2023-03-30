@@ -28,6 +28,7 @@ import { getReleaseOrderEvent, getPublishUrl, getStatusByPage } from '@/utils/pu
 import ReactDiffViewer from 'react-diff-viewer'
 import { connect } from 'react-redux'
 import { setPublish } from '@/store/stateSlice/publish'
+import AuthWrapper from '@/components/AuthWrapper'
 import './list.less'
 import './list.ctc.css'
 
@@ -773,29 +774,33 @@ class List extends MyBasePage {
     const { currentTar } = this.state
     if (currentTar.status == 'VERIFYING' && currentTar.verifyStartTime) {
       return (
-        <div className="mt20 tar">
-          {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
-          <Button
-            type="primary"
-            onClick={() => this.onByPass(`${publishType == '1' ? 'CANCELED' : 'VERIFY_FAIL'}`)}>
-            终止{this.pageTitle}
-          </Button>
-          <Button type="primary" onClick={() => this.onByPass('VERIFIED')} className="ml10">
-            {this.pageTitle}通过
-          </Button>
-        </div>
+        <AuthWrapper auth={['release_order_bypass_verify:apply']}>
+          <div className="mt20 tar">
+            {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
+            <Button
+              type="primary"
+              onClick={() => this.onByPass(`${publishType == '1' ? 'CANCELED' : 'VERIFY_FAIL'}`)}>
+              终止{this.pageTitle}
+            </Button>
+            <Button type="primary" onClick={() => this.onByPass('VERIFIED')} className="ml10">
+              {this.pageTitle}通过
+            </Button>
+          </div>
+        </AuthWrapper>
       )
     }
     if (currentTar.status == 'VERIFIED') {
       return (
-        <div className="mt20 tar">
-          <Button type="primary" onClick={() => this.onByPass('CANCELED')}>
-            终止{this.pageTitle}
-          </Button>
-          <Button type="primary" onClick={() => this.onByPass('PENDING')} className="ml10">
-            申请{this.pageTitle}上线
-          </Button>
-        </div>
+        <AuthWrapper auth={['release_order_wait_online:add']}>
+          <div className="mt20 tar">
+            <Button type="primary" onClick={() => this.onByPass('CANCELED')}>
+              终止{this.pageTitle}
+            </Button>
+            <Button type="primary" onClick={() => this.onByPass('PENDING')} className="ml10">
+              申请{this.pageTitle}上线
+            </Button>
+          </div>
+        </AuthWrapper>
       )
     }
   }
@@ -885,7 +890,7 @@ class List extends MyBasePage {
       return
     }
     WarningView({
-      title: '旁路验证',
+      title: '旁路验证任务状态变更',
       content: (
         <>
           <div>{result.code == '0' ? resultTitle : result.message}</div>
@@ -1044,8 +1049,8 @@ class List extends MyBasePage {
     }
 
     WarningView({
-      title: '发布结果',
-      content: <div>{result.code == '0' ? '发布成功' : result.message}</div>,
+      title: '旁路验证任务状态变更',
+      content: <div>{result.message}</div>,
       afterClose: () => {
         if (result.code == '0') {
           this.MyModalRef.current.hide()
@@ -1083,10 +1088,10 @@ class List extends MyBasePage {
     //const result = await this.fetchData({ url: `configs/rule/release-tar/apply/`, param: params })
     const result = await this.updateApply('DISCARDED')
     WarningView({
-      title: '发布结果',
+      title: '旁路验证任务状态变更',
       content: (
         <>
-          <div>{result.code == '0' ? '取消发布' : result.message}</div>
+          <div>{result.code == '0' ? '取消旁路验证任务' : result.message}</div>
         </>
       ),
       afterClose: () => {
@@ -1230,9 +1235,7 @@ class List extends MyBasePage {
               title={`${this.pageTitle}详情`}
               width={'60%'}
               isButtonShow={false}
-              ref={this.MyModalRef}
-              >
-              
+              ref={this.MyModalRef}>
               <ProTableView
                 columns={
                   publishRedux.publishType == '0'
@@ -1244,14 +1247,12 @@ class List extends MyBasePage {
                 onRowClick={this.onRuleDiff}
               />
               <div className="mt20"></div>
-              {
-                currentTar.verifyStartTime &&
-                currentTar.dataSource != 'AUTONOMOUS_PUSH' && (
-                  <div className="df mb10 aic mt20">
-                    <span className="fwb fs15 w140 dib">验证报告：</span>
-                    {this.renderReport()}
-                  </div>
-                )}
+              {currentTar.verifyStartTime && currentTar.dataSource != 'AUTONOMOUS_PUSH' && (
+                <div className="df mb10 aic mt20">
+                  <span className="fwb fs15 w140 dib">验证报告：</span>
+                  {this.renderReport()}
+                </div>
+              )}
               <div className="df mb10 aic">
                 <span className="fwb fs15 w140 dib">数据来源：</span>
                 {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'}
@@ -1289,8 +1290,7 @@ class List extends MyBasePage {
               title={`${this.pageTitle}详情`}
               width={'60%'}
               isButtonShow={false}
-              ref={this.MyModalRef}
-            >
+              ref={this.MyModalRef}>
               <ProTableView
                 columns={
                   publishRedux.publishType == '0'
@@ -1338,7 +1338,7 @@ class List extends MyBasePage {
               </div>
               {this.renderByPassResult()}
               {this.renderRemark()}
-              {isAnyRule && this.renderBtn()}
+              {this.renderBtn()}
             </ModalView>
           )
         }
@@ -1465,10 +1465,12 @@ class List extends MyBasePage {
             <Button type="primary" icon={<SearchOutlined />} onClick={this.search.bind(this)}>
               搜索
             </Button>
-            {isAnyRule && (
-              <Button className="ml20" type="primary" onClick={this.onAdd}>
-                新建
-              </Button>
+            {!this.isByPassList && (
+              <AuthWrapper auth={['release_order_bypass_verify:create']}>
+                <Button className="ml20" type="primary" onClick={this.onAdd}>
+                  新建旁路验证任务
+                </Button>
+              </AuthWrapper>
             )}
           </div>
         </div>
