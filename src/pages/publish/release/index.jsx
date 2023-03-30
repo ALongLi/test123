@@ -172,7 +172,17 @@ class List extends MyBasePage {
       param.status = ['PASSED']
     } else if (this.pageFlag == 'releaseHis' && param.status?.length == 0) {
       //发布记录进入的，默认查： 待发布、已取消、待审核、待复审、已拒绝、已作废、已审核、已发布、生产验证完成
-      param.status=['READY_TO_PUBLISH','CANCELED','PENDING','SECOND_PENDING','REJECTED','DISCARDED','PASSED','PUBLISHED','CHECK_PASSED']
+      param.status = [
+        'READY_TO_PUBLISH',
+        'CANCELED',
+        'PENDING',
+        'SECOND_PENDING',
+        'REJECTED',
+        'DISCARDED',
+        'PASSED',
+        'PUBLISHED',
+        'CHECK_PASSED',
+      ]
     }
 
     let releaseTar = {}
@@ -549,7 +559,7 @@ class List extends MyBasePage {
     const isUserName = account === createUserId
     const { className } = event.target
     if (!['lookrow', 'updaterow'].includes(className)) {
-      return 
+      return
     }
     let result = await this.getReleaseTarList({ releaseTarNo })
     if (className == 'lookrow') {
@@ -1078,19 +1088,19 @@ class List extends MyBasePage {
       selectedBypDataSource,
     } = this.state
     const { publishRedux } = this.props
-    let isReportView =true
+    let isReportView = true
     let childElem = <></>
     if (modalViewType != 'edit') {
-      return 
+      return
     }
-    if (this.pageFlag=='toOnline') {
+    if (this.pageFlag == 'toOnline') {
       //待上线菜单进入的
       childElem = (
         <ModalView
           title={`${this.pageTitle}详情`}
           width={'60%'}
           ref={this.MyModalRef}
-          isButtonShow={ isCanOption(this.props.userInfo.roles,['release_order_online:apply'])}
+          isButtonShow={isCanOption(this.props.userInfo.roles, ['release_order_online:apply'])}
           okText={'申请上线'}
           cancelText={'终止发布'}
           onOk={() => this.onPublish('READY_TO_PUBLISH')}
@@ -1150,7 +1160,7 @@ class List extends MyBasePage {
         <ModalView
           title={`${this.pageTitle}详情`}
           width={'60%'}
-          isButtonShow={ isCanOption(this.props.userInfo.roles,['release_order_publish:apply'])}
+          isButtonShow={isCanOption(this.props.userInfo.roles, ['release_order_publish:apply'])}
           ref={this.MyModalRef}
           okText={'发布'}
           cancelText={'终止发布'}
@@ -1203,6 +1213,31 @@ class List extends MyBasePage {
           </div>
           {this.renderByPassResult()}
           {this.renderRemark()}
+          {currentTar.auditRecords.length > 0 && (
+            <div className="mt10 df">
+              <span className="fwb fs15 w140 dib">审核日志：</span>
+              <span className="w50b">
+                <ProTableView
+                  columns={[
+                    {
+                      title: '审核时间',
+                      dataIndex: 'auditAt',
+                    },
+                    {
+                      title: '审核人',
+                      dataIndex: 'auditUserName',
+                    },
+                    {
+                      title: '审核结果',
+                      dataIndex: 'auditResult',
+                    },
+                  ]}
+                  toolBarRender={false}
+                  dataSource={currentTar.auditRecords}
+                />
+              </span>
+            </div>
+          )}
         </ModalView>
       )
     } else {
@@ -1212,8 +1247,7 @@ class List extends MyBasePage {
           title={`${this.pageTitle}详情`}
           width={'60%'}
           ref={this.MyModalRef}
-          isButtonShow={false}
-        >
+          isButtonShow={false}>
           <ProTableView
             columns={
               publishRedux.publishType == '0'
@@ -1261,13 +1295,37 @@ class List extends MyBasePage {
           </div>
           {this.renderByPassResult()}
           {this.renderRemark()}
+          {currentTar.auditRecords.length > 0 && (
+            <div className="mt10 df">
+              <span className="fwb fs15 w140 dib">审核日志：</span>
+              <span className="w50b">
+                <ProTableView
+                  columns={[
+                    {
+                      title: '审核时间',
+                      dataIndex: 'auditAt',
+                    },
+                    {
+                      title: '审核人',
+                      dataIndex: 'auditUserName',
+                    },
+                    {
+                      title: '审核结果',
+                      dataIndex: 'auditResult',
+                    },
+                  ]}
+                  toolBarRender={false}
+                  dataSource={currentTar.auditRecords}
+                />
+              </span>
+            </div>
+          )}
         </ModalView>
       )
-    } 
+    }
 
     // switch (modalViewType) {
     //   case 'add':
-
 
     //     break
     //   case 'edit':
