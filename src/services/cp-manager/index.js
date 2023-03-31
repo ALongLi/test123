@@ -139,7 +139,7 @@ export async function deleteBySceneId(param) {
     param,
   })
 }
-//待发布清单-批量添加到待发布清单
+//待发布清单-批量添加到待验证清单
 export async function batchAddRelease(param) {
   return request({
     url: 'configs/rule/shopping-cart/batchAdd',

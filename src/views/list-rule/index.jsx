@@ -168,7 +168,7 @@ function Index(props) {
 
 
   /**
-   * 批量添加到待发布清单
+   * 批量添加到待验证清单
    */
   const handleStatus = async (type) => {
     Modal.confirm({

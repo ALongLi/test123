@@ -259,7 +259,7 @@ function Index(props) {
     })
   }
   /**
-   * 批量添加到待发布清单
+   * 批量添加到待验证清单
    */
   // const handleAdd = async () => {
   //   const param = selectedRowKeys.map((item) => {
@@ -277,7 +277,7 @@ function Index(props) {
   //     onOk: async (close) => {
   //       let res = await add(param)
   //       if (res.code === '0') {
-  //         message.success(`批量添加到待发布清单成功${res.body}`)
+  //         message.success(`批量添加到待验证清单成功${res.body}`)
   //         setSelectedRowKeys([])
   //         reload()
   //       } else if (res.code == 1) {

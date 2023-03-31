@@ -242,7 +242,7 @@ function Index(props) {
     setBatchVisible(true)
   }, [])
   /**
-   * 批量添加到待发布清单
+   * 批量添加到待验证清单
    */
   const handleBatchAddRelease = async () => {
     const param = selectedRowKeys.map((item) => {
@@ -252,7 +252,7 @@ function Index(props) {
       }
     })
     Modal.confirm({
-      title: '确认批量添加到待发布清单吗？',
+      title: '确认批量添加到待验证清单吗？',
       icon: <ExclamationCircleOutlined />,
       content: '',
       okText: '确认',
@@ -260,7 +260,7 @@ function Index(props) {
       onOk: async (close) => {
         let res = await batchAddRelease(param)
         if (res.code === '0') {
-          message.success(`批量添加到待发布清单成功${res.body}`)
+          message.success(`批量添加到待验证清单成功${res.body}`)
           setSelectedRowKeys([])
           reload()
         } else if (res.code == 1) {
@@ -338,7 +338,7 @@ function Index(props) {
                   key="add"
                   disabled={selectedRowKeys.length === 0}
                   onClick={handleBatchAddRelease}>
-                  批量添加到待发布清单
+                  批量添加到待验证清单
                 </Button>,
               ]
             )
