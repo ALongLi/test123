@@ -779,7 +779,7 @@ class List extends MyBasePage {
             {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
             <Button
               type="primary"
-              onClick={() => this.onByPass(`${publishType == '1' ? 'CANCELED' : 'VERIFY_FAIL'}`)}>
+              onClick={() => this.onByPass('VERIFY_FAIL')}>
               终止{this.pageTitle}
             </Button>
             <Button type="primary" onClick={() => this.onByPass('VERIFIED')} className="ml10">
@@ -793,7 +793,7 @@ class List extends MyBasePage {
       return (
         <AuthWrapper auth={['release_order_wait_online:add']}>
           <div className="mt20 tar">
-            <Button type="primary" onClick={() => this.onByPass('CANCELED')}>
+            <Button type="primary" onClick={() => this.onByPass('BYPASS_STOP')}>
               终止{this.pageTitle}
             </Button>
             <Button type="primary" onClick={() => this.onByPass('PENDING')} className="ml10">

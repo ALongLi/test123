@@ -963,6 +963,35 @@ class List extends MyBasePage {
       </>
     )
   }
+  renderAudit() {
+    const { currentTar } = this.state
+    if (currentTar.auditRecords.length == 0) return <></>
+    return (
+      <div className="mt10 df">
+        <span className="fwb fs15 w140 dib">审核日志：</span>
+        <span className="w50b">
+          <ProTableView
+            columns={[
+              {
+                title: '审核时间',
+                dataIndex: 'auditAt',
+              },
+              {
+                title: '审核人',
+                dataIndex: 'auditUserName',
+              },
+              {
+                title: '审核结果',
+                dataIndex: 'auditResult',
+              },
+            ]}
+            toolBarRender={false}
+            dataSource={currentTar.auditRecords}
+          />
+        </span>
+      </div>
+    )
+  }
   // 发布单旁路验证流程中，【验证通过】【终止发布】【验证失败】【申请上线】【发布】增加二次弹框提示
   onPublish = async (optStatus) => {
     const {
@@ -1213,31 +1242,7 @@ class List extends MyBasePage {
           </div>
           {this.renderByPassResult()}
           {this.renderRemark()}
-          {currentTar.auditRecords.length > 0 && (
-            <div className="mt10 df">
-              <span className="fwb fs15 w140 dib">审核日志：</span>
-              <span className="w50b">
-                <ProTableView
-                  columns={[
-                    {
-                      title: '审核时间',
-                      dataIndex: 'auditAt',
-                    },
-                    {
-                      title: '审核人',
-                      dataIndex: 'auditUserName',
-                    },
-                    {
-                      title: '审核结果',
-                      dataIndex: 'auditResult',
-                    },
-                  ]}
-                  toolBarRender={false}
-                  dataSource={currentTar.auditRecords}
-                />
-              </span>
-            </div>
-          )}
+          {this.renderAudit()}
         </ModalView>
       )
     } else {
@@ -1295,31 +1300,7 @@ class List extends MyBasePage {
           </div>
           {this.renderByPassResult()}
           {this.renderRemark()}
-          {currentTar.auditRecords.length > 0 && (
-            <div className="mt10 df">
-              <span className="fwb fs15 w140 dib">审核日志：</span>
-              <span className="w50b">
-                <ProTableView
-                  columns={[
-                    {
-                      title: '审核时间',
-                      dataIndex: 'auditAt',
-                    },
-                    {
-                      title: '审核人',
-                      dataIndex: 'auditUserName',
-                    },
-                    {
-                      title: '审核结果',
-                      dataIndex: 'auditResult',
-                    },
-                  ]}
-                  toolBarRender={false}
-                  dataSource={currentTar.auditRecords}
-                />
-              </span>
-            </div>
-          )}
+          {this.renderAudit()}
         </ModalView>
       )
     }

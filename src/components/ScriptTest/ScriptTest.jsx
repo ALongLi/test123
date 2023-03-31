@@ -145,15 +145,14 @@ export default function ModalTest(props) {
       valueType: 'code',
       width: '200px',
     },
-
     {
       title: '输出结果',
       dataIndex: 'result',
-      valueType: 'code',
-      fieldProps: () => {
-        return {
-          readOnly:true
-        }
+      // 不允许编辑
+      editable: false,
+      width:150,
+      render: (_, row) => {
+        return <TextArea style={{marginTop:'-5px'}} rows={5} value={row.result} />
       }
     },
     {

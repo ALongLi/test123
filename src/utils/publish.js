@@ -13,6 +13,9 @@ export const getReleaseOrderEvent = (status) => {
     case 'VERIFY_FAIL':
       publishEvent = 'CLICK_BYPASS_VERIFICATION_TO_FAIL' //旁路验证失败
       break
+    case 'BYPASS_STOP':
+      publishEvent='BYPASS_VERIFICATION_STOP'
+      break
     case 'CANCELED':
     case 'DISCARDED':
       publishEvent = 'STOP_RELEASE' //发布终止
