@@ -600,14 +600,7 @@ class List extends MyBasePage {
           // })
           ConfirmView({
             title: '操作提示',
-            content: isUserName ? (
-              '确定要继续操作吗?'
-            ) : (
-              <>
-                <span className="info-waring">当前操作人和{this.pageTitle}创建人不一致,</span>
-                确定要继续操作吗?
-              </>
-            ),
+            content:'确定要继续操作吗?',
             onOk: async () => await this.updateReleaseStatus(releaseTarNo),
           })
         }
@@ -826,14 +819,7 @@ class List extends MyBasePage {
     }
     ConfirmView({
       title: '操作提示',
-      content: isUserName ? (
-        '确定要继续操作吗?'
-      ) : (
-        <>
-          <span className="info-waring">当前操作人和{this.pageTitle}创建人不一致,</span>
-          确定要继续操作吗?
-        </>
-      ),
+      content: '确定要继续操作吗?',
       onOk: async () => await this.onByPassOk(status),
     })
   }
@@ -987,6 +973,7 @@ class List extends MyBasePage {
             ]}
             toolBarRender={false}
             dataSource={currentTar.auditRecords}
+            pagination={{ hideOnSinglePage: true }}
           />
         </span>
       </div>
@@ -1003,14 +990,7 @@ class List extends MyBasePage {
     const isUserName = account === createUserId
     ConfirmView({
       title: '操作提示',
-      content: isUserName ? (
-        '确定要继续操作吗?'
-      ) : (
-        <>
-          <span className="info-waring">当前操作人和{this.pageTitle}创建人不一致,</span>
-          确定要继续操作吗?
-        </>
-      ),
+      content:'确定要继续操作吗?',
       onOk: async () => await this.onPublishOk(optStatus),
     })
   }
@@ -1057,14 +1037,7 @@ class List extends MyBasePage {
     const isUserName = account === createUserId
     ConfirmView({
       title: '操作提示',
-      content: isUserName ? (
-        '确定要继续操作吗?'
-      ) : (
-        <>
-          <span className="info-waring">当前操作人和{this.pageTitle}创建人不一致,</span>
-          确定要继续操作吗?
-        </>
-      ),
+      content:'确定要继续操作吗?',
       onOk: async () => await this.onRejectOk(),
     })
   }

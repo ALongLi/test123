@@ -1303,6 +1303,7 @@ class List extends MyBasePage {
                       ]}
                       toolBarRender={false}
                       dataSource={currentTar.auditRecords}
+                      pagination={{ hideOnSinglePage: true }}
                     />
                   </span>
                 </div>
