@@ -248,7 +248,7 @@ const Details = (props) => {
                             fieldProps={{
                               showSearch: true,
                             }}>
-                            <Cascader options={modelInputValueMap || []} />
+                            <Cascader options={modelInputValueMap || []} showSearch={{filter}} />
                     </ProForm.Item>
                   </Col>
                   <Col span={6}>
