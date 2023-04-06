@@ -43,7 +43,7 @@ const paramLayout = {
 }
 
 const DetailsView = (props) => {
-  const { details, goto, dataTypeSelect = [], ruleVersion, roles } = props
+  const { details, goto, dataTypeSelect = [], ruleVersion, roles, modelInputValueMap = [] } = props
 
   const [testModalVisible, setTestModalVisible] = useState(false)
   const formRef = useRef()
@@ -158,7 +158,7 @@ const DetailsView = (props) => {
                   </Col>
                   <Col span={6}>
                     <ProForm.Item width="md" name="valueSelect" label="引擎参数名称">
-                      <Cascader allowClear={false} />
+                      <Cascader options={modelInputValueMap || []} allowClear={false} disabled={true} className={styles.antCascaderPickerDisabled} />
                     </ProForm.Item>
                   </Col>
                   <Col span={6}>
@@ -256,8 +256,9 @@ const DetailsView = (props) => {
 }
 function mapStateToProps(state) {
   const {
-    enumList: { dataTypeSelect }
+    enumList: { dataTypeSelect },
+    modelList: { modelInputValueMap },
   } = state.common
-  return { dataTypeSelect }
+  return { dataTypeSelect, modelInputValueMap }
 }
 export default connect(mapStateToProps)(DetailsView)
