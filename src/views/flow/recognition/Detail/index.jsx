@@ -1055,7 +1055,7 @@ function Detail(props) {
                 search={false}></ProTable>
             </>
           </Col>
-          <ChildFlowView childFlowData={childFlowData} className="mt20" />
+          <ChildFlowView childFlowData={childFlowData} className="mt20" isShow={metricVisible} />
           <div className="jcfe mt10 df pa b0 r10">
             <Button className="mr10" onClick={onClose}>
               取消

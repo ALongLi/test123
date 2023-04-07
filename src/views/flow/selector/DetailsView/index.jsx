@@ -315,7 +315,7 @@ function DetailsView(props) {
               </div>
             </Form.Item>
           </Col>
-          <ChildFlowView childFlowData={childFlowData} />
+          <ChildFlowView childFlowData={childFlowData} isShow={flowVisible} />
           <div className="jcfe mt10 df pa b0 r10">
             <Button className="mr10" onClick={onClose}>
               取消

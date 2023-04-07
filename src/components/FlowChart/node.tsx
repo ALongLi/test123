@@ -6,7 +6,7 @@
  */
 import { Cell, Graph, Node } from '@antv/x6'
 import React from 'react'
-import '@antv/x6-react-shape'
+import  '@antv/x6-react-shape'
 import RectangleNode, { RECTANGLE_NODE, RECTANGLE_NODE_2 } from './Component/RectangleNode'
 import { NODE_TYPE, NODE_TYPE_CONFIG } from './config/nodes'
 import { FLOW_TYPE } from './config/flows'
@@ -76,7 +76,7 @@ export default class NodeManager {
     this.registerNode()
   }
   private registerNode() {
-    this.registerRectangleNode()
+   this.registerRectangleNode()
   }
   private registerRectangleNode() {
     // eslint-disable-next-line @typescript-eslint/no-this-alias
@@ -255,6 +255,7 @@ export default class NodeManager {
    * @param parentNodeId
    */
   addNode = (nodeType: NODE_TYPE, parentNodeId?: string) => {
+    const self=this
     const isRootNode = nodeType === NODE_TYPE.START
     const nodeConfig = NODE_TYPE_CONFIG[nodeType]
     const { name } = nodeConfig || {}
@@ -262,11 +263,21 @@ export default class NodeManager {
       id: isRootNode ? this.flowRef.rootNodeId : undefined,
       position: this.flowRef.layout?.calculateNodePositon(parentNodeId),
       shape: RECTANGLE_NODE.name,
+      //shape: 'react-shape',
+      component(node: Node) {
+       return <RectangleNode
+          node={node}
+          flowType={self.flowRef.options.type}
+          addNodeTool={self.flowRef.nodeManager.addNodeTool}
+          renderNodeContent={self.flowRef.options.renderNodeContent}
+        />
+      },
       data: {
         nodeData: {
           type: nodeType,
           name,
         },
+        busiData: {},
       },
     })
     parentNodeId &&

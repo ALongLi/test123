@@ -811,7 +811,7 @@ function Detail(props) {
               </div>
             </Form.Item>
           </Col>
-          <ChildFlowView childFlowData={childFlowData} className="mt20" />
+          <ChildFlowView childFlowData={childFlowData} className="mt20" isShow={visible} />
           <div className="jcfe mt10 df pa b0 r10">
             <Button className="mr10" onClick={onClose}>
               取消
@@ -885,7 +885,7 @@ function Detail(props) {
               )
             })}
           </Col>
-          <ChildFlowView childFlowData={childFlowData} className="mt20" />
+          <ChildFlowView childFlowData={childFlowData} className="mt20" isShow={recogniVisible} />
           <div className="jcfe mt10 df pa b0 r10">
             <Button className="mr10" onClick={onClose}>
               取消

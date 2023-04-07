@@ -7,13 +7,22 @@ import './index.ctc.css'
 import './index.scss'
 export default function ChildFlowView(props) {
   const { type, id, details } = props.childFlowData
-  const { className = '' } = props
+  const { className = '' ,isShow} = props
+  const [childFlow, setChildFlow] = useState(null)
 
+
+  useEffect(() => { 
+    if (isShow==false && childFlow) {
+      //隐藏
+      childFlow._graphRef?.dispose()
+    }
+  },[isShow])
   useEffect(() => {
     if (!id) {
       return
     }
-    const childFlow = new FlowChart({
+
+    const flowchart = new FlowChart({
       containerId: 'childFlow-strategy',
       type: type,
       graphData: (details.flowGraphJson && JSON.parse(details.flowGraphJson)) || {},
@@ -104,7 +113,8 @@ export default function ChildFlowView(props) {
         //}
       },
     })
-  }, [props.childFlowData])
+    setChildFlow(flowchart)
+  }, [props.childFlowData,id,type])
 
   const view = () => {
     let url = ''

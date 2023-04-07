@@ -590,7 +590,7 @@ function DetailsView(props) {
             </>
             {/* )} */}
           </Col>
-          <ChildFlowView childFlowData={childFlowData} className="mt20" />
+          <ChildFlowView childFlowData={childFlowData} className="mt20" isShow={metricVisible} />
         </Form>
       </Drawer>
       <CommonHistoryList

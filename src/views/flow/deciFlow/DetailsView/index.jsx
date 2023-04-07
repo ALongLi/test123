@@ -444,7 +444,7 @@ function DetailsView(props) {
               </div>
             </Form.Item>
           </Col>
-          <ChildFlowView childFlowData={childFlowData} className="mt20" />
+          <ChildFlowView childFlowData={childFlowData} className="mt20" isShow={visible} />
           <div className="jcfe mt10 df pa b0 r10">
             <Button className="mr10" onClick={onClose}>
               取消
@@ -525,7 +525,7 @@ function DetailsView(props) {
               dataSource={currentNode.data.busiData?.recogniList}
               search={false}></ProTable>
           </Col>
-          <ChildFlowView childFlowData={childFlowData} className="mt20" />
+          <ChildFlowView childFlowData={childFlowData} className="mt20"  isShow={recogniVisible} />
           {/* <div className="jcfe mt10 df pa b10 r10 pb10">
             <Button className="mr10" onClick={onClose}>
               取消
