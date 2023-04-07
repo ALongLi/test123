@@ -152,17 +152,18 @@ const DetailsView = (props) => {
                     <ProFormText
                       disabled={true}
                       name="key"
+                      width="md"
                       label="模型入参名称"
                       {...paramLayout}
                     />
                   </Col>
                   <Col span={6}>
-                    <ProForm.Item width="md" name="valueSelect" label="引擎参数名称">
+                    <ProForm.Item width="md" name="valueSelect" label="引擎参数名称"  {...paramLayout}>
                       <Cascader options={modelInputValueMap || []} allowClear={false} disabled={true} className={styles.antCascaderPickerDisabled} />
                     </ProForm.Item>
                   </Col>
                   <Col span={6}>
-                    <ProFormText disabled={true} name="desc" label="参数描述" {...paramLayout} />
+                    <ProFormText width="md" disabled={true} name="desc" label="参数描述" {...paramLayout} />
                   </Col>
                   <Col span={6}>
                     <ProFormSelect
