@@ -168,6 +168,8 @@ const Details = (props) => {
     }
   }
 
+  const filter = (inputValue, path) => path.some((option) => option.label.toLowerCase().indexOf(inputValue.toLowerCase()) > -1);
+
   return (
     <div className={styles.fmDetails}>
     <ProForm
@@ -237,10 +239,7 @@ const Details = (props) => {
                     />
                   </Col>
                   <Col span={6}>
-                    <ProFormDependency name={['dataType']}>
-                      {({ dataType }) => {
-                        return (
-                          <ProForm.Item
+                    <ProForm.Item
                             width="md"
                             name="valueSelect"
                             label="引擎参数名称"
@@ -249,11 +248,8 @@ const Details = (props) => {
                             fieldProps={{
                               showSearch: true,
                             }}>
-                            <Cascader options={modelInputValueMap || []} />
-                          </ProForm.Item>
-                        )
-                      }}
-                    </ProFormDependency>
+                            <Cascader options={modelInputValueMap || []} showSearch={{filter}} />
+                    </ProForm.Item>
                   </Col>
                   <Col span={6}>
                     <ProFormText
