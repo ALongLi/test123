@@ -87,7 +87,10 @@ export default function Index(props) {
               id={anChorStr}
               style={{ marginTop: '5px', paddingTop: '3px' }}>
               <span>{item.data.logPrefix + '[' + item.data.ip + ']'}</span>
-              <div>{'\n' + item.data.createdAt + ' - ' + item.data.committedAt}</div>
+              <div>
+                <span className={ item.usage>=1000?'time-consum-err':'time-consum'}>耗时:{ item.usage}</span>
+                <span>{item.data.createdAt + ' - ' + item.data.committedAt }</span>
+              </div>
               {item.data.traceLoggerData &&
                 renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
               {/* <Collapse activeKey={openPanels} onChange={setOpenPanels}>
@@ -1025,7 +1028,11 @@ export default function Index(props) {
             <span style={{ color: getPanelColor(item.data.logPrefix) }}>
               {item.data.logPrefix + '[' + item.data.ip + ']'}
             </span>
-            <div>{'\n' + item.data.createdAt + ' - ' + item.data.committedAt}</div>
+            <div>
+                <span className={ item.usage>=1000?'time-consum-err':'time-consum'}>耗时:{ item.usage}</span>
+                <span>{item.data.createdAt + ' - ' + item.data.committedAt }</span>
+              </div>
+
             {item.data.traceLoggerData &&
               renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
             {item.nodes && renderTimeLine(item.nodes, domain, execEngine)}
@@ -1040,7 +1047,10 @@ export default function Index(props) {
             <span style={{ color: getPanelColor(item.data.logPrefix) }}>
               {item.data.logPrefix + '[' + item.data.ip + ']'}
             </span>
-            <div>{'\n' + item.data.createdAt + ' - ' + item.data.committedAt}</div>
+            <div>
+                <span className={ item.usage>=1000?'time-consum-err':'time-consum'}>耗时:{ item.usage}</span>
+                <span>{item.data.createdAt + ' - ' + item.data.committedAt }</span>
+              </div>
             {item.data.traceLoggerData &&
               renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
             {item.nodes && renderTimeLine(item.nodes, domain, execEngine)}
@@ -1119,7 +1129,10 @@ export default function Index(props) {
             id={anChorStr}
             style={{ marginTop: '5px', paddingTop: '3px' }}>
             <span>{item.data.logPrefix + '[' + item.data.ip + ']'}</span>
-            <div>{'\n' + item.data.createdAt + ' - ' + item.data.committedAt}</div>
+            <div>
+                <span className={ item.usage>=1000?'time-consum-err':'time-consum'}>耗时:{ item.usage}</span>
+                <span>{item.data.createdAt + ' - ' + item.data.committedAt }</span>
+              </div>
             {item.data.traceLoggerData &&
               renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
             {item.nodes && renderTimeLine(item.nodes, anChorStr, 'async')}
