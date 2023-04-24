@@ -68,7 +68,7 @@ export const Metric = (props) => {
     if (value.length > 0) {
       let number=[]
       value.forEach((item) => {
-        const max = /(\d)+$/.exec(item.code)
+        const max = /(\d+)$/.exec(item.code)
         if (max) {
           number.push(max[1])
         }
