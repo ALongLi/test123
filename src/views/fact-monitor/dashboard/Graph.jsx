@@ -17,11 +17,15 @@ export default function Graph(props) {
   const userInfo = useSelector(({ common }) => common?.userInfo)
   const [date, setDate] = useState(moment(Date.now()).format('YYYY-MM-DD'))
   const [type, setType] = useState('basic')
-  const bypass=parseInt(props.query?.bypass || 0)
+  const bypass = parseInt(props.query?.bypass || 0)
   const graphDataRef = useRef()
+  const nameRef = useRef()
+
   const handleGraphData = async (bypass) => {
     const searchParams = new URL(location.href).searchParams
     const id = searchParams.get('id') || ''
+    const label = searchParams.get('label') || ''
+    nameRef.current = label
     const { body } = await getGraphData({
       id: id,
       date,
@@ -103,6 +107,13 @@ export default function Graph(props) {
               }}
             />
           </Space>
+          <div
+            style={{
+              marginLeft: 'calc(50% - 400px)',
+              fontSize: '20px',
+            }}>
+            {nameRef.current}
+          </div>
         </div>
 
         <LineChart

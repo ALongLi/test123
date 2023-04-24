@@ -10,7 +10,7 @@ import { Button, Card, Space, message } from 'antd'
 
 import LineChart from './LineChart'
 
-const GridItem = ({ item, canEdit, dashboardId, handleDashboard, now, goto,bypass }) => {
+const GridItem = ({ item, canEdit, dashboardId, handleDashboard, now, goto, bypass }) => {
   const sortable = useSortable({ ...item, id: item.id })
 
   const [graphData, setGraphData] = useState([])
@@ -25,7 +25,7 @@ const GridItem = ({ item, canEdit, dashboardId, handleDashboard, now, goto,bypas
       const { body } = await getGraphData({
         id: item.id,
         duration: 60,
-        bypass
+        bypass,
       })
       body.forEach((graphItem) => {
         const xData = graphItem.data.map((item) => moment(item[0]).format('YYYY-MM-DD HH:mm:ss'))
@@ -88,7 +88,10 @@ const GridItem = ({ item, canEdit, dashboardId, handleDashboard, now, goto,bypas
             <Button
               icon={<FullscreenOutlined />}
               onClick={() => {
-                goto(`/fact-monitor/dashboard/graph?id=${item.id}&bypass=${bypass}`)
+                // goto(`/fact-monitor/dashboard/graph?id=${item.id}&bypass=${bypass}`)
+                window.open(
+                  `/fact-monitor/dashboard/graph?id=${item.id}&label=${item.label}&bypass=${bypass}`
+                )
               }}
             />
           </Space>
