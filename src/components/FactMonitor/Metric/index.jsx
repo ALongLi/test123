@@ -1,4 +1,4 @@
-import { Checkbox, Input, Button, Select } from 'antd'
+import { Checkbox, Input, Button, Select, Space } from 'antd'
 import {
   MinusCircleOutlined,
   PlusOutlined,
@@ -63,17 +63,17 @@ export const Metric = (props) => {
    1.修改或复制时，遍历下数组中的所有code，截取出数字，取出最大的，再加1
    2.新增时(数组为空)从1开始
   */
-   const genInitIndex = () => {
-    let maxVal=1
+  const genInitIndex = () => {
+    let maxVal = 1
     if (value.length > 0) {
-      let number=[]
+      let number = []
       value.forEach((item) => {
         const max = /(\d+)$/.exec(item.code)
         if (max) {
           number.push(max[1])
         }
       })
-      maxVal=number.length==0?1:Math.max(...number)+1
+      maxVal = number.length == 0 ? 1 : Math.max(...number) + 1
     } else {
       maxVal = 1
     }
@@ -81,9 +81,9 @@ export const Metric = (props) => {
     return maxVal
   }
 
-  const initIndex=genInitIndex()  //行索引，设个初始值，后面增加时累加
+  const initIndex = genInitIndex() //行索引，设个初始值，后面增加时累加
   const [countIndex, setCountIndex] = useState(initIndex)
-  
+
   useImperativeHandle(metricRef, () => ({
     //公开的函数
     getData: () => {
@@ -105,10 +105,17 @@ export const Metric = (props) => {
         visible: true,
       })
       setMetricData(tempdata)
-      setCountIndex(countIndex+1)
+      setCountIndex(countIndex + 1)
     } else if (type == 'del') {
       tempdata.splice(index, 1)
       setMetricData(tempdata)
+    } else if (type == 'copy') {
+      tempdata.splice(index + 1, 0, {
+        ...tempdata[index],
+        code: `M${countIndex}`,
+      })
+      setMetricData(tempdata)
+      setCountIndex(countIndex + 1)
     }
     tempMetricData = tempdata
   }
@@ -458,9 +465,14 @@ export const Metric = (props) => {
             {listView}
           </div>
           <div className="w10b df aic jcc">
-            <Button type="primary" danger onClick={() => metricOpt('del', index)}>
-              删除
-            </Button>
+            <Space>
+              <Button type="primary" danger onClick={() => metricOpt('del', index)}>
+                删除
+              </Button>
+              <Button type="primary" onClick={() => metricOpt('copy', index)}>
+                复制
+              </Button>
+            </Space>
           </div>
         </div>
       )

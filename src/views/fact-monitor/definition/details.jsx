@@ -8,6 +8,7 @@ import { convertExpressionToStr, convertStrToExpression } from '@/utils/expressi
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import './details.ctc.css'
 import styles from './details.module.scss'
+import { QuestionCircleOutlined } from '@ant-design/icons'
 
 const { warning } = Modal
 
@@ -184,7 +185,21 @@ const Details = (props) => {
             <Expression title="" name="condit" type={type} />
           </FormItem>
         </Card>
-        <Card title="统计指标">
+        <Card
+          title={
+            <>
+              统计指标
+              <QuestionCircleOutlined
+                style={{
+                  marginLeft: '10px',
+                }}
+                onClick={() => {
+                  // TODO 尚城没这个链接
+                  window.open('http://conf.ctripcorp.com/pages/viewpage.action?pageId=1184201397')
+                }}
+              />
+            </>
+          }>
           <Metric
             value={details?.items ? details.items : []}
             enumData={enumData}
