@@ -26,7 +26,7 @@ const DetailsView = (props) => {
     scriptType: 'JAVA',
     valueType: details?.dataType || null,
     ruleNo: querystring('ruleNo', location.href),
-    ruleVersion:querystring('ruleVersion', location.href)
+    ruleVersion: querystring('ruleVersion', location.href),
   })
   const [inputParams, setInputParams] = useState([])
   // 脚本测试 --end
@@ -160,6 +160,9 @@ const DetailsView = (props) => {
           value={details?.scriptBody}
           onTest={onTest}
           showFooter={true}
+          originalScript={details?.scriptBody}
+          historyType="FEATURE"
+          ruleNo={details?.fname}
           onCompile={onCompile}
         />
       </Card>

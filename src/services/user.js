@@ -14,6 +14,13 @@ export function getPageList(data) {
   })
 }
 
+//  获取表格列表
+export function getAllUserOption() {
+  return get({
+    url: `user/getAllUserOption`,
+  })
+}
+
 //  获取用户信息
 export async function getUserInfo(data) {
   let userInfo = {}

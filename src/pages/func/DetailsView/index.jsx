@@ -7,7 +7,7 @@ import CommonHistoryList from '@/components/CommonHistoryList'
 import { useSetState } from 'ahooks'
 import { ModalTest } from '@/components/ScriptTest/index'
 import { isCanOption } from '@/utils/member'
-import { getCookie,querystring } from '@ctrip/nfes-util'
+import { getCookie, querystring } from '@ctrip/nfes-util'
 import { getAuthDomainKey } from '@/utils'
 import { compile } from '@/services/script'
 import { view } from '@/services/func'
@@ -176,6 +176,9 @@ const DetailsView = () => {
           side={false}
           value={details?.scriptBody}
           onTest={onTest}
+          originalScript={details?.scriptBody}
+          historyType="FUNCTION"
+          ruleNo={details?.funcName}
           onCompile={onCompile}
         />
       </Card>

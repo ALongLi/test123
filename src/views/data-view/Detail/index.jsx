@@ -94,7 +94,7 @@ export default function Detail(props) {
   const formRef = useRef()
   const actionRef = useRef()
   useEffect(() => {
-    form.setFieldsValue({ ...details,comment:'' })
+    form.setFieldsValue({ ...details, comment: '' })
     ;(async () => {
       // const datatype = await viewDataType()
       const scopetype = await viewDvScopeType()
@@ -126,7 +126,7 @@ export default function Detail(props) {
     scriptBody: '',
     scriptNo: '',
     scriptType: 'JAVA',
-    ruleNo: type=='edit'?querystring('ruleNo', location.href):'',
+    ruleNo: type == 'edit' ? querystring('ruleNo', location.href) : '',
     ruleVersion: querystring('ruleVersion', location.href),
   })
 
@@ -597,7 +597,11 @@ export default function Detail(props) {
         'script',
         'supportOutputMapping',
       ])
-      setScriptInfo({ scriptBody: editorVal, outputPathExist: validateFields.supportOutputMapping, dvType: validateFields?.dvType })
+      setScriptInfo({
+        scriptBody: editorVal,
+        outputPathExist: validateFields.supportOutputMapping,
+        dvType: validateFields?.dvType,
+      })
       let res = await compile({
         ...scriptInfo,
         scriptBody: editorVal,
@@ -839,7 +843,12 @@ export default function Detail(props) {
                   span: 22,
                 }}>
                 {/* <RiskEditor side={false} onCompile={onCompile} onTest={onTest}></RiskEditor> */}
-                <CodeEditor side={false} onTest={onTest} onCompile={onCompile}></CodeEditor>
+                <CodeEditor
+                  side={false}
+                  onTest={onTest}
+                  originalScript={details?.script}
+                  historyType="DATA_VIEW"
+                  onCompile={onCompile}></CodeEditor>
               </FormItem>
             </Col>
 
@@ -961,8 +970,7 @@ export default function Detail(props) {
         visible={isModalVisible}
         setVisible={setIsModalVisible}
         scriptInfo={scriptInfo}
-        inputParams={inputParam}
-        ></ModalTest>
+        inputParams={inputParam}></ModalTest>
     </div>
   )
 }

@@ -1,7 +1,7 @@
 import React, { useRef, useState, useImperativeHandle, useReducer, useEffect } from 'react'
-import ProTable,{ EditableProTable } from '@ant-design/pro-table'
+import ProTable, { EditableProTable } from '@ant-design/pro-table'
 // import ProCard from '@ant-design/pro-card'
-import { Button, Col, Modal,message } from 'antd'
+import { Button, Col, Modal, message } from 'antd'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { CodeEditor } from '@/components/CodeEditor'
 
@@ -27,8 +27,8 @@ export function cloneDeep(source) {
   return targetObj
 }
 import ParamList from './ParamList'
-import { Input } from 'antd';
-const { TextArea } = Input;
+import { Input } from 'antd'
+const { TextArea } = Input
 import { test, testWithLog, testHis } from '@/services/script'
 import './ScriptTest.scss'
 const defaultData = [
@@ -66,7 +66,7 @@ const defaultData = [
    */
 }
 export default function ModalTest(props) {
-  const { inputParams, scriptInfo = {}, width = '1200px', titleExtra = {}, } = props
+  const { inputParams, scriptInfo = {}, width = '1200px', titleExtra = {} } = props
   const { visible, setVisible } = props
   defaultData[0].paramDtoList = cloneDeep(inputParams)
   const data = cloneDeep(defaultData)
@@ -86,8 +86,6 @@ export default function ModalTest(props) {
       setDataSource: setDataSource,
     }
   })
-
-
 
   const columns = [
     {
@@ -127,7 +125,7 @@ export default function ModalTest(props) {
       title: scriptInfo.dvType === 'MODEL' ? '模型输入参数' : '上下文参数',
       dataIndex: 'contextParams',
       initialValue:
-      scriptInfo.dvType === 'MODEL'
+        scriptInfo.dvType === 'MODEL'
           ? `{
       "inputName":"inputValue"
       }`
@@ -150,10 +148,10 @@ export default function ModalTest(props) {
       dataIndex: 'result',
       // 不允许编辑
       editable: false,
-      width:150,
+      width: 150,
       render: (_, row) => {
-        return <TextArea style={{marginTop:'-5px'}} rows={5} value={row.result} />
-      }
+        return <TextArea style={{ marginTop: '-5px' }} rows={5} value={row.result} />
+      },
     },
     {
       title: '符合预期',
@@ -192,8 +190,7 @@ export default function ModalTest(props) {
                 size="small"
                 type="primary"
                 onClick={() => {
-                  setResBody(JSON.stringify(item?.entry?.traceLog, null, 2).replace(/\\"/g, ''))
-                  // setResBody('asdasdasdasdasd')
+                  setResBody(JSON.stringify(item?.entry?.traceLog, null, 2))
                   setResBodyVisible(true)
                 }}>
                 点击查看
@@ -259,10 +256,10 @@ export default function ModalTest(props) {
     {
       title: '输出结果',
       dataIndex: 'outputResult',
-      width:150,
+      width: 150,
       render: (val) => {
         return <TextArea rows={4} value={val} />
-      }
+      },
     },
 
     {
@@ -295,8 +292,7 @@ export default function ModalTest(props) {
               size="small"
               type="primary"
               onClick={() => {
-                setResBody(JSON.stringify(traceLog, null, 2).replace(/\\"/g, ''))
-                // setResBody('asdasdasdasdasd')
+                setResBody(JSON.stringify(traceLog, null, 2))
                 setResBodyVisible(true)
               }}>
               点击查看
@@ -425,7 +421,7 @@ export default function ModalTest(props) {
     const result = await testHis({ configNo: scriptInfo.ruleNo, sceneType: scriptInfo.sceneType })
     if (result.code == '0') {
       setTestHisBody({ visible: true, data: result.body })
-      setVisible(false)
+      // setVisible(false)
     }
   }
   const cancelTestHis = () => {

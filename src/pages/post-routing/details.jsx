@@ -232,7 +232,13 @@ function Index(props) {
                   wrapperCol={{
                     span: 22,
                   }}>
-                  <CodeEditor side={false} onTest={onTest} onCompile={onCompile}></CodeEditor>
+                  <CodeEditor
+                    side={false}
+                    ruleNo={epNo}
+                    historyType="postRoute"
+                    originalScript={details?.content}
+                    onTest={onTest}
+                    onCompile={onCompile}></CodeEditor>
                 </FormItem>
               </Col>
             </Row>
