@@ -1,3 +1,4 @@
+import React, { useState, useEffect } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { Card } from 'antd'
 import DecisionPath from '../DecisionPath'
@@ -40,16 +41,75 @@ export default function Ruledetail(props) {
 
   const riskFact = dataSource?.riskFact || {}
   const decisionFlowResults = riskFact?.decisionFlowResults || {}
+  const [baseData, setBaseData] = useState({ columns: [], data: {} })
 
   let columns = syncColumns
   if (sync) {
     columns = asyncColumns
   }
 
+  useEffect(() => {
+    const baseColumns = [
+      {
+        title: '接入点',
+        dataIndex: 'eventPoint',
+        width: 200,
+      },
+      {
+        title: `eventId(${riskFact.ext?.riskDecision == 'SIN' ? 'TRIP环境' : 'CTRIP环境'})`,
+        dataIndex: 'eventId',
+        width: 200,
+      },
+    ]
+    const data = {
+      eventPoint: riskFact.eventPoint,
+      eventId: riskFact.eventId,
+      refere_eventId: riskFact.ext?.referenceEventId,
+      intent: `${riskFact.ext?.CORP}/${riskFact.ext?.APP_ID}/${riskFact.ext?.CHANNEL}`,
+      timeList: [riskFact.requestTime, riskFact.requestReceive, riskFact.responseTime],
+    }
+    if (riskFact.ext?.referenceEventId) {
+      baseColumns.push({
+        title: `refere_eventId(${riskFact.ext?.riskDecision == 'SIN' ? 'CTRIP环境' : 'TRIP环境'})`,
+        dataIndex: 'refere_eventId',
+      })
+    }
+    baseColumns.push(
+      {
+        title: '接入方式',
+        dataIndex: 'intent',
+      },
+      {
+        title: '时间戳',
+        dataIndex: 'timeList',
+        render: (val) => {
+          return (
+            <div>
+              <span>request：{val[0]}</span>，
+              <span>receive：{val[1]}</span>，
+              <span>response：{val[2]}</span>
+            </div>
+          )
+        },
+      }
+    )
+    setBaseData({ columns: baseColumns, data })
+  }, [])
+
   return (
     <>
       {sync != 1 && (
         <>
+          <Card title="请求信息" bordered={false}>
+            <ProDescriptions
+              column={1}
+              dataSource={baseData.data}
+              columns={baseData.columns}
+              labelStyle={{
+                justifyContent: 'flex-end',
+                width: 200,
+              }}></ProDescriptions>
+          </Card>
           <Card
             title="决策信息"
             bordered={false}

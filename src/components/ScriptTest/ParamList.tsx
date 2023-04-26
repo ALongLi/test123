@@ -42,7 +42,7 @@ const ParamList: React.FC<{
             onChange={(val) => handleInputChange(val, index)}
             onBlur={handleInputConfirm}
             onPressEnter={handleInputConfirm}
-            autoSize
+            rows={4}
           />
         </Col>
       ))}

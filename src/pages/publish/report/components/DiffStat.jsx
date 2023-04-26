@@ -4,13 +4,14 @@ import { byPassSample, getByPassDiff } from '@/services/bypass'
 import { Table, Modal } from 'antd'
 import ProTable from '@ant-design/pro-table'
 
-import {useSetState} from 'ahooks';
+import { useSetState } from 'ahooks'
+import './index.scss'
 
 const ruleTypeEnum = {
-  "fastRule":  "规则" ,
-  "feature":  "特征" ,
-  "scenes":  "场景契约" ,
-  "attribute":  "属性" ,
+  fastRule: '规则',
+  feature: '特征',
+  scenes: '场景契约',
+  attribute: '属性',
 }
 //得到公用的合并单元格
 function mergeCells(dataSource, type) {
@@ -51,8 +52,8 @@ export default function Diffstat(props) {
   const [modalVisible, setModalVisible] = useState(false)
   // const [, setRowData] = useState({})
   const [state, setState] = useSetState({
-    title:"",
-    subTitle:"",
+    title: '',
+    subTitle: '',
   })
   useEffect(() => {
     const releaseTarNo = querystring('releaseOrderNo', location.href)
@@ -63,24 +64,20 @@ export default function Diffstat(props) {
       const arr = []
       formatBody.forEach((item) => {
         arr.push(item)
-        if(item.details){
+        if (item.details) {
           item.details.forEach((e) => {
             arr.push({
               ...e,
-              parentType:item.ruleType,
-              scenesNo:item.ruleName,
+              parentType: item.ruleType,
+              scenesNo: item.ruleName,
             })
           })
         }
       })
-    
-   
-      setDataSource(arr)
 
+      setDataSource(arr)
     })()
   }, [])
-
-
 
   const columns = [
     {
@@ -110,9 +107,9 @@ export default function Diffstat(props) {
       dataIndex: 'operateType',
       render: (value, row, index) => {
         console.log({ value, row, index })
-        if(row.parentType){
-          return  <div style={{textIndent:"2em"}}>{value}</div>
-        }else{
+        if (row.parentType) {
+          return <div style={{ textIndent: '2em' }}>{value}</div>
+        } else {
           return value
         }
       },
@@ -123,9 +120,9 @@ export default function Diffstat(props) {
       valueEnum: ruleTypeEnum,
       render: (value, row, index) => {
         console.log({ value, row, index })
-        if(row.parentType){
-          return  <div style={{textIndent:"2em"}}>{value}</div>
-        }else{
+        if (row.parentType) {
+          return <div style={{ textIndent: '2em' }}>{value}</div>
+        } else {
           return value
         }
       },
@@ -138,13 +135,13 @@ export default function Diffstat(props) {
       title: '旁路计算值1',
       dataIndex: 'byPassValue1',
       render: (value, row) => {
-        if(row.ruleType === 'scenes'){
+        if (row.ruleType === 'scenes') {
           const obj = {
-            children: "请求量：" + row.byPassRequestCount,
-            props: {colSpan:2},
+            children: '请求量：' + row.byPassRequestCount,
+            props: { colSpan: 2 },
           }
           return obj
-        }else{
+        } else {
           return value
         }
       },
@@ -153,13 +150,13 @@ export default function Diffstat(props) {
       title: '旁路计算值2',
       dataIndex: 'byPassValue2',
       render: (value, row) => {
-        if(row.ruleType === 'scenes'){
+        if (row.ruleType === 'scenes') {
           const obj = {
-            children: "",
-            props: {colSpan:0},
+            children: '',
+            props: { colSpan: 0 },
           }
           return obj
-        }else{
+        } else {
           return value
         }
       },
@@ -168,63 +165,61 @@ export default function Diffstat(props) {
       title: '生产计算值1',
       dataIndex: 'onlineValue1',
       render: (value, row) => {
-        if(row.ruleType === 'scenes'){
+        if (row.ruleType === 'scenes') {
           const obj = {
-            children: "请求量：" + row.onlineRequestCount,
-            props: {colSpan:2},
+            children: '请求量：' + row.onlineRequestCount,
+            props: { colSpan: 2 },
           }
           return obj
-        }else{
+        } else {
           return value
         }
       },
-   
-      
     },
     {
       title: '生产计算值2',
       dataIndex: 'onlineValue2',
       render: (value, row) => {
-        if(row.ruleType === 'scenes'){
+        if (row.ruleType === 'scenes') {
           const obj = {
-            children: "请求量：" + row.onlineRequestCount,
-            props: {colSpan:0},
+            children: '请求量：' + row.onlineRequestCount,
+            props: { colSpan: 0 },
           }
           return obj
-        }else{
+        } else {
           return value
         }
       },
     },
     {
       title: '操作',
-      render: (text, row) => (
-        row.ruleType!="scenes"&& <a
-          onClick={async () => {
+      render: (text, row) =>
+        row.ruleType != 'scenes' && (
+          <a
+            onClick={async () => {
+              const { epNo, ruleName, ruleType, scenesNo = '' } = row
+              const releaseTarNo = querystring('releaseOrderNo', location.href)
 
-            const { epNo, ruleName, ruleType,scenesNo="" } = row
-            const releaseTarNo = querystring('releaseOrderNo', location.href)
-
-            const { body } = await byPassSample({
-              epNo,
-              releaseTarNo,
-              ruleNo:ruleName,
-              // ruleNo:"lxy_rule",
-              ruleType,
-              scenesNo,
-            })
-            setSampleDataSource(body)
-            // setRowData(row)
-            ruleTypeEnum[ruleType]
-            setState({
-              title:`(${ruleName}) ${ruleTypeEnum[ruleType]}抽样`,
-              subTitle:`${ruleTypeEnum[ruleType]}结果`,
-            })
-            setModalVisible(true)
-          }}>
-          抽样
-        </a>
-      ),
+              const { body } = await byPassSample({
+                epNo,
+                releaseTarNo,
+                ruleNo: ruleName,
+                // ruleNo:"lxy_rule",
+                ruleType,
+                scenesNo,
+              })
+              setSampleDataSource(body)
+              // setRowData(row)
+              ruleTypeEnum[ruleType]
+              setState({
+                title: `(${ruleName}) ${ruleTypeEnum[ruleType]}抽样`,
+                subTitle: `${ruleTypeEnum[ruleType]}结果`,
+              })
+              setModalVisible(true)
+            }}>
+            抽样
+          </a>
+        ),
     },
   ]
   const sampleColumns = [
@@ -245,15 +240,22 @@ export default function Diffstat(props) {
             },
             {
               title: state.subTitle,
-              width:120,
-              render: (value, row) => row?.bypassSample?.ruleResult,
+              width: 120,
+              render: (value, row) => (
+                <span className="result-w150">{row?.bypassSample?.ruleResult}</span>
+              ),
             },
             {
               title: '详情',
               dataIndex: 'requestTime',
-              width:78,
+              width: 78,
               render: (value, row) => (
-                <a href={`/event-query/detailsView?eventId=${row?.bypassSample?.eventId}`} target="_blank" rel="noreferrer">详情</a>
+                <a
+                  href={`/event-query/detailsView?eventId=${row?.bypassSample?.eventId}`}
+                  target="_blank"
+                  rel="noreferrer">
+                  详情
+                </a>
               ),
             },
           ],
@@ -272,15 +274,22 @@ export default function Diffstat(props) {
             },
             {
               title: state.subTitle,
-              width:120,
-              render: (value, row) => row?.onlineSample?.ruleResult,
+              width: 120,
+              render: (value, row) => (
+                <span className="result-w150">{row?.onlineSample?.ruleResult}</span>
+              ),
             },
             {
               title: '详情',
-              width:78,
+              width: 78,
               dataIndex: 'requestTime',
               render: (value, row) => (
-                <a href={`/event-query/detailsView?eventId=${row?.onlineSample?.eventId}`} target="_blank" rel="noreferrer">详情</a>
+                <a
+                  href={`/event-query/detailsView?eventId=${row?.onlineSample?.eventId}`}
+                  target="_blank"
+                  rel="noreferrer">
+                  详情
+                </a>
               ),
             },
           ],
@@ -317,11 +326,13 @@ export default function Diffstat(props) {
           setModalVisible(false)
         }}
         zIndex={1001}>
-        <Table
-          dataSource={sampleDataSource}
-          columns={sampleColumns}
-          pagination={false}
-          bordered></Table>
+        <div className="of_auto">
+          <Table
+            dataSource={sampleDataSource}
+            columns={sampleColumns}
+            pagination={false}
+            bordered></Table>
+        </div>
       </Modal>
     </>
   )

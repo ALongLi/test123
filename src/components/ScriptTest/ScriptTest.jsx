@@ -1,9 +1,11 @@
 import React, { useRef, useState, useImperativeHandle, useReducer, useEffect } from 'react'
-import ProTable,{ EditableProTable } from '@ant-design/pro-table'
+import ProTable, { EditableProTable } from '@ant-design/pro-table'
 // import ProCard from '@ant-design/pro-card'
-import { Button, Col, Modal,message } from 'antd'
+import { Button, Col, Modal, message, Radio } from 'antd'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { CodeEditor } from '@/components/CodeEditor'
+import { ORIGIN } from '@/config/codeEdit'
+import { platformEnum, platform } from '@/utils'
 
 /**
  * This is just a simple version of deep copy
@@ -27,19 +29,10 @@ export function cloneDeep(source) {
   return targetObj
 }
 import ParamList from './ParamList'
-import { Input } from 'antd';
-const { TextArea } = Input;
+import { Input } from 'antd'
+const { TextArea } = Input
 import { test, testWithLog, testHis } from '@/services/script'
 import './ScriptTest.scss'
-const defaultData = [
-  {
-    id: Date.now().toString(),
-    expectResult: ``,
-    result: '',
-    isExpect: false,
-    paramDtoList: [],
-  },
-]
 {
   /**
    *
@@ -66,8 +59,28 @@ const defaultData = [
    */
 }
 export default function ModalTest(props) {
-  const { inputParams, scriptInfo = {}, width = '1200px', titleExtra = {}, } = props
+  const { inputParams, scriptInfo = {}, width = '1200px', titleExtra = {} } = props
   const { visible, setVisible } = props
+  const defaultData = [
+    {
+      id: Date.now().toString(),
+      expectResult: ``,
+      result: '',
+      isExpect: false,
+      testPlatform: 'CN',
+      contextParams:
+        scriptInfo.dvType === 'MODEL'
+          ? `{
+  "inputName":"inputValue"
+}`
+          : `{
+    "eventId": "testEventId",
+    "eventPoint": "testEp",
+    "scene": "testScene"
+}`,
+      paramDtoList: [],
+    },
+  ]
   defaultData[0].paramDtoList = cloneDeep(inputParams)
   const data = cloneDeep(defaultData)
   const actionRef = useRef()
@@ -86,10 +99,36 @@ export default function ModalTest(props) {
       setDataSource: setDataSource,
     }
   })
+  useEffect(() => {
+    console.log('inputParams useEffect', inputParams)
+    if (dataSource[0].paramDtoList.length === 0) {
+      const id = Date.now().toString()
+      setDataSource([
+        {
+          id: Date.now().toString(),
+          expectResult: ``,
+          result: '',
+          isExpect: false,
+          testPlatform: 'CN',
+          contextParams:
+            scriptInfo.dvType === 'MODEL'
+              ? `{
+      "inputName":"inputValue"
+}`
+              : `{
+        "eventId": "testEventId",
+        "eventPoint": "testEp",
+        "scene": "testScene"
+}`,
+          paramDtoList: cloneDeep(inputParams),
+        },
+      ])
+      setEditableRowKeys([id])
+    }
+    forceUpdate()
+  }, [JSON.stringify(inputParams)])
 
-
-
-  const columns = [
+  const baseColumn = [
     {
       title: '序号',
       dataIndex: 'index',
@@ -98,6 +137,19 @@ export default function ModalTest(props) {
 
       render: (_, row, index) => index + 1,
     },
+  ]
+  if (platformEnum.NSE === platform) {
+    baseColumn.push({
+      title: '请求来源',
+      dataIndex: 'testPlatform',
+      width: '150px',
+      renderFormItem: (item) => {
+        return <Radio.Group defaultValue={item.testPlatform} options={ORIGIN} />
+      },
+    })
+  }
+
+  const paramColumn = [
     {
       title: scriptInfo.dvType === 'MODEL' ? '模型名' : '入参',
       dataIndex: 'paramDtoList',
@@ -127,7 +179,7 @@ export default function ModalTest(props) {
       title: scriptInfo.dvType === 'MODEL' ? '模型输入参数' : '上下文参数',
       dataIndex: 'contextParams',
       initialValue:
-      scriptInfo.dvType === 'MODEL'
+        scriptInfo.dvType === 'MODEL'
           ? `{
       "inputName":"inputValue"
       }`
@@ -150,10 +202,10 @@ export default function ModalTest(props) {
       dataIndex: 'result',
       // 不允许编辑
       editable: false,
-      width:150,
+      width: 150,
       render: (_, row) => {
-        return <TextArea style={{marginTop:'-5px'}} rows={5} value={row.result} />
-      }
+        return <TextArea style={{ marginTop: '-5px' }} rows={5} value={row.result} />
+      },
     },
     {
       title: '符合预期',
@@ -220,11 +272,17 @@ export default function ModalTest(props) {
       ],
     },
   ]
+  const columns = [...baseColumn, ...paramColumn]
 
   const testHisColumns = [
     {
       title: '序号',
       dataIndex: 'id',
+      width: '100px',
+    },
+    {
+      title: '请求来源',
+      dataIndex: 'testPlatform',
       width: '100px',
     },
     {
@@ -259,10 +317,10 @@ export default function ModalTest(props) {
     {
       title: '输出结果',
       dataIndex: 'outputResult',
-      width:150,
+      width: 150,
       render: (val) => {
         return <TextArea rows={4} value={val} />
-      }
+      },
     },
 
     {
@@ -359,6 +417,7 @@ export default function ModalTest(props) {
       paramDtoList: item.paramDtoList,
       contextParams: item.contextParams,
       expectedResult: item.expectedResult,
+      testPlatform: item.testPlatform,
     }))
     const params = {
       configNo: ruleNo,
@@ -441,6 +500,7 @@ export default function ModalTest(props) {
     //将上次测试时的数据回填输入框中
     newdata[0].contextParams = record.contextParams
     newdata[0].expectedResult = record.expectedResult
+    newdata[0].testPlatform = record.testPlatform
     newdata[0].paramDtoList?.forEach((item) => {
       const hisData = record.inputParams?.filter((testItem) => {
         return testItem.paramName == item.paramName

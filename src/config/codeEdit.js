@@ -1,0 +1,1 @@
+export const ORIGIN = [{ label: 'CN-中国', value: 'CN' }, {label:'SG-新加坡',value:'SG'}]

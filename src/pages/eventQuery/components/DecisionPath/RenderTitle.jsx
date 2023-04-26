@@ -1,6 +1,8 @@
 import React from 'react'
 
 import NodeType from './NodeType'
+import { platformEnum, platform } from '@/utils'
+
 export default function RenderTitle(props) {
   const { typeCode, oldLink } = props
   if (['SELECT', 'DF', 'RS', 'DT'].includes(typeCode)) {
@@ -12,9 +14,15 @@ export default function RenderTitle(props) {
             <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
               <NodeType typeCode={typeCode} />
 
-              <a href={oldLink} target="_blank" rel="noreferrer" style={{ fontSize: '14px',lineHeight:"30px" }}>
-                查看执行日志
-              </a>
+              {platformEnum.NSE == platform && (
+                <a
+                  href={oldLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ fontSize: '14px', lineHeight: '30px' }}>
+                  查看执行日志
+                </a>
+              )}
             </div>
           </div>
         </>

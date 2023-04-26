@@ -8,7 +8,11 @@ import { getNodeTypeSelectList } from '@/services/blood-line'
 import { getModelInputValueTreeDataMap } from '@/services/model-platform'
 export const exampleInitialState = {
   // 用户信息
-  userInfo: {},
+  userInfo: {
+    roles: [],
+    bizRoles: [],
+    authDomains:[]
+  },
   // 枚举值
   enumList: {
     attributeCategorySelect: [], // 属性分类

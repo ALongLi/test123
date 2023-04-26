@@ -9,6 +9,7 @@ import { TreeSelect, Select, Input, Button, Tooltip } from 'antd'
 import { DeleteOutlined, CopyOutlined, EyeOutlined } from '@ant-design/icons'
 import { LeftType } from '@/components/AndOr/config/nodes'
 import { TreeNode } from 'antd/lib/tree-select'
+import { getAttrFeature } from '@/services/graph'
 import './index.scss'
 
 interface IProp {
@@ -24,9 +25,12 @@ interface IState {
   operatorList: any
   showRight: boolean
   title: string
+  treeData: Array<any>
 }
 
 const NOTSHOWRIGHTLIST = ['empty', 'notEmpty']
+
+let timeid = null
 class Calculate extends React.Component<IProp, IState> {
   constructor(prop: IProp) {
     super(prop)
@@ -38,6 +42,7 @@ class Calculate extends React.Component<IProp, IState> {
       ),
       showRight: this.showRight(operator),
       title: (this.findItem(leftValue, treeSelectData) || {})['title'],
+      treeData: treeSelectData,
     }
   }
 
@@ -76,17 +81,47 @@ class Calculate extends React.Component<IProp, IState> {
   handleSelectLeftBlur = () => {
     const { data = {}, treeSelectData } = this.props
     const { getNodeData, id } = data
+    const { treeData } = this.state
     const { leftValue } = getNodeData(id) || {}
-    const { title } = this.findItem(leftValue, treeSelectData) || {}
+    const { title } = this.findItem(leftValue, treeData) || {}
     this.setState({ title })
   }
 
   handleSelectLeft = (v: string) => {
-    const { data = {}, treeSelectData } = this.props
+    const { data = {} } = this.props
     const { changeNodeData, id } = data as any
-    const { dataType, ruleType } = this.findItem(v, treeSelectData) || {}
+    const { treeData } = this.state
+    const { dataType, ruleType } = this.findItem(v, treeData) || {}
     changeNodeData(id, { leftValue: v, leftType: ruleType, operator: null, rightValue: '' })
     this.setState({ operatorList: this.filterOperator(dataType), showRight: true })
+  }
+
+  handleSearch = async (v: string) => {
+    const { extend } = this.props
+      if (v.length >= 3) {
+        const attrResult = await getAttrFeature({
+          masterDecisionFlowNo: extend.masterFlowNo,
+          queryText: v,
+        })
+        this.setState({
+          treeData: attrResult?.list || [],
+        })
+      } else if (v == '') {
+        //删除完搜索内容后，用初始值填充
+        this.setState({
+          treeData:this.props.treeSelectData
+        })
+    }
+  }
+  debounce =(func,wait,param) => {
+    return function () {
+      if (timeid) {
+        clearTimeout(timeid)
+      }
+      timeid = setTimeout(function () { 
+        func(param);
+      },wait)
+    }
   }
 
   handleSelectOperator = (v: string) => {
@@ -138,7 +173,8 @@ class Calculate extends React.Component<IProp, IState> {
   }
 
   render(): React.ReactNode {
-    const { data = {}, treeSelectData, node, mode = 'edit' } = this.props
+    const { data = {}, node, mode = 'edit' } = this.props
+    const { treeData } = this.state
     const style = node.prop('style')
     const { width, height, getNodeData, id } = data as any
     const { leftValue, operator, rightValue, runtimeValue } = getNodeData(id) || {}
@@ -170,13 +206,17 @@ class Calculate extends React.Component<IProp, IState> {
               onBlur={this.handleSelectLeftBlur}
               onFocus={this.handleSelectLeftFocus}
               onChange={this.handleSelectLeft}
+              onSearch={(value) => { 
+                const run = this.debounce(this.handleSearch, 1000, value)
+                run()
+              }}
               value={leftValue}
               showSearch
               dropdownStyle={{ maxHeight: 600, overflow: 'auto' }}
               allowClear
               disabled={mode != 'edit'}
               treeDefaultExpandAll>
-              {renderTreeNode(treeSelectData)}
+              {renderTreeNode(treeData)}
             </TreeSelect>
           </Tooltip>
         </div>

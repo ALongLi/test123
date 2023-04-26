@@ -19,6 +19,14 @@ export const resultCode = [
     value: 'authentic',
   },
 ]
+export const cloudOrigin = [{
+  label: '海外',
+  value: 'SIN',
+}, {
+  label: '国内',
+  value: 'CHN',
+}]
+
 export enum RESULTCODE_TYPE{
   PASS = 'pass',
   REFUSE = 'refuse',

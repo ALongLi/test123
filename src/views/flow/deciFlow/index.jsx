@@ -11,7 +11,7 @@ import {
 } from '@/services/flow'
 import CommonStatus from '@/components/CommonStatus'
 import CommonShoping from '@/components/CommonShoping'
-import { connect } from 'react-redux'
+import { connect,useSelector } from 'react-redux'
 import Apply from '../../FeatureManage/Feature/Modal/Apply'
 import { isCanOption } from '@/utils/member'
 import AuthWrapper from '@/components/AuthWrapper'
@@ -25,6 +25,7 @@ function Index(props) {
   const [list, setList] = useState([])
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [selectorMap, setSelectorMap] = useState({})
+  const eventPoint = useSelector(({ common }) => common?.eventPoint)
 
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
@@ -67,6 +68,22 @@ function Index(props) {
         allowClear: true,
       },
       valueEnum: selectorMap,
+    },
+    {
+      title: '接入点',
+      dataIndex: 'epNos',
+      valueType: 'select',
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+      },
+      valueEnum: eventPoint.selectMap,
+      render: (_, record) => {
+        return record?.epNos?.map((item) => {
+          return <p key={item}>{item}</p>
+        })
+      },
+      
     },
     {
       title: '状态',
@@ -176,6 +193,7 @@ function Index(props) {
       ...values,
       pageNo: 1,
       pageSize: 1000,
+      epNos: values?.epNos ? [values.epNos] : [],
     }
     const { body = [] } = await getMasterList(relParams)
 
