@@ -78,6 +78,16 @@ export default withNavigation(({ query }) => {
       //   hideInTable: true,
     },
     {
+      title: '运行类型',
+      dataIndex: 'isBypass',
+      hideInTable: true,
+      valueEnum: {
+        false: '正式',
+        true: '旁路',
+      },
+      ellipsis: true,
+    },
+    {
       title: '内容',
       dataIndex: 'content',
       hideInSearch: true,
@@ -164,6 +174,7 @@ export default withNavigation(({ query }) => {
               startDate: params?.date?.[0] || undefined,
               endDate: params?.date?.[1] || undefined,
               processCode: params?.processCode,
+              isBypass: params.isBypass,
               //   current: undefined,
               //   date: undefined,
               //   pageSize: undefined,

@@ -191,6 +191,9 @@ const DetailsView = (props) => {
         <CodeEditor
           side={false}
           value={details?.scriptBody}
+          originalScript={details?.scriptBody}
+          historyType="CUSTOM_DECISION"
+          ruleNo={details?.code}
           onTest={onTest}
           showFooter={true}
           onCompile={onCompile}

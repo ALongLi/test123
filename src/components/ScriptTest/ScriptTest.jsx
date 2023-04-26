@@ -244,8 +244,7 @@ export default function ModalTest(props) {
                 size="small"
                 type="primary"
                 onClick={() => {
-                  setResBody(JSON.stringify(item?.entry?.traceLog, null, 2).replace(/\\"/g, ''))
-                  // setResBody('asdasdasdasdasd')
+                  setResBody(JSON.stringify(item?.entry?.traceLog, null, 2))
                   setResBodyVisible(true)
                 }}>
                 点击查看
@@ -353,8 +352,7 @@ export default function ModalTest(props) {
               size="small"
               type="primary"
               onClick={() => {
-                setResBody(JSON.stringify(traceLog, null, 2).replace(/\\"/g, ''))
-                // setResBody('asdasdasdasdasd')
+                setResBody(JSON.stringify(traceLog, null, 2))
                 setResBodyVisible(true)
               }}>
               点击查看
@@ -484,7 +482,7 @@ export default function ModalTest(props) {
     const result = await testHis({ configNo: scriptInfo.ruleNo, sceneType: scriptInfo.sceneType })
     if (result.code == '0') {
       setTestHisBody({ visible: true, data: result.body })
-      setVisible(false)
+      // setVisible(false)
     }
   }
   const cancelTestHis = () => {

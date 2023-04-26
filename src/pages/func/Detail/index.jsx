@@ -73,9 +73,8 @@ function Detail(props) {
     scriptBody: '',
     scriptNo: '',
     scriptType: 'JAVA',
-    ruleNo: type=='edit'?querystring('ruleNo', location.href):'',
-    ruleVersion: querystring('ruleVersion', location.href)
-	
+    ruleNo: type == 'edit' ? querystring('ruleNo', location.href) : '',
+    ruleVersion: querystring('ruleVersion', location.href),
   })
   const [inputParams, setInputParams] = useState([])
 
@@ -86,7 +85,7 @@ function Detail(props) {
         ruleNo,
         ruleVersion: searchParams.get('ruleVersion'),
       })
-      form.setFieldsValue({ ...body,comment:'' })
+      form.setFieldsValue({ ...body, comment: '' })
     }
   }, [])
 
@@ -96,7 +95,7 @@ function Detail(props) {
    */
   const submit = async (values) => {
     const type = querystring('type', location.href)
-    values.inputs=values.inputs || []
+    values.inputs = values.inputs || []
     let res
     if (type == 'edit') {
       res = await edit({
@@ -269,7 +268,7 @@ function Detail(props) {
                 wrapperCol={{
                   span: 22,
                 }}>
-                <Params name="inputs" defaultLayout={false} localOpt={true} checkEmpty={false}  />
+                <Params name="inputs" defaultLayout={false} localOpt={true} checkEmpty={false} />
               </FormItem>
             </Col>
 
@@ -282,7 +281,14 @@ function Detail(props) {
                 wrapperCol={{
                   span: 22,
                 }}>
-                <CodeEditor side={false} onTest={onTest} onCompile={onCompile}></CodeEditor>
+                <CodeEditor
+                  side={false}
+                  originalScript={details?.scriptBody}
+                  // historyList={historyList}
+                  historyType="FUNCTION"
+                  ruleNo={details?.funcName}
+                  onTest={onTest}
+                  onCompile={onCompile}></CodeEditor>
               </FormItem>
             </Col>
             {type == 'edit' && (

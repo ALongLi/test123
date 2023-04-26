@@ -64,7 +64,7 @@ export default function Detail(props) {
     scriptNo: '',
     scriptType: 'JAVA',
     valueType: null,
-    ruleNo:type=='edit'?querystring('ruleNo', location.href):'',
+    ruleNo: type == 'edit' ? querystring('ruleNo', location.href) : '',
     ruleVersion: querystring('ruleVersion', location.href),
   })
   const [inputParams, setInputParams] = useState([])
@@ -382,6 +382,9 @@ export default function Detail(props) {
                     width: 404,
                     showTags: [false, true, true, true, true],
                   }}
+                  originalScript={details?.scriptBody}
+                  historyType="CUSTOM_DECISION"
+                  ruleNo={details?.code}
                   onCompile={onCompile}
                   onTest={onTest}
                 />

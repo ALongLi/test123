@@ -10,7 +10,7 @@ import { useSetState } from 'ahooks'
 import { ModalTest } from '@/components/ScriptTest/index'
 
 import { isCanOption } from '@/utils/member'
-import { getCookie,querystring } from '@ctrip/nfes-util'
+import { getCookie, querystring } from '@ctrip/nfes-util'
 import { getAuthDomainKey } from '@/utils'
 import { compile } from '@/services/script'
 import { valueTypeEnum } from '../operate'
@@ -29,7 +29,7 @@ const DetailsView = (props) => {
     scriptType: 'JAVA',
     ruleNo: querystring('ruleNo', location.href),
     ruleVersion: querystring('ruleVersion', location.href),
-    dvType:details?.dvType
+    dvType: details?.dvType,
   })
   const [inputParams, setInputParams] = useState([])
 
@@ -132,7 +132,7 @@ const DetailsView = (props) => {
             },
           ]}>
           {/* <ProDescriptions.Item dataIndex="scriptBody" label="脚本信息" valueType="code">
-         
+
         </ProDescriptions.Item> */}
         </ProDescriptions>
       </Card>
@@ -190,7 +190,16 @@ const DetailsView = (props) => {
         style={{
           marginTop: '20px',
         }}>
-        <CodeEditor side={false} value={details?.script} onTest={onTest} onCompile={onCompile} />
+        <CodeEditor
+          side={false}
+          value={details?.script}
+          onTest={onTest}
+          onCompile={onCompile}
+          originalScript={details?.script}
+          historyType="DATA_VIEW"
+          // historyList={historyList}
+          ruleNo={details?.dvName}
+        />
       </Card>
       <Card title="视图预览" bordered={false}>
         <div>{details?.dvPreview}</div>
@@ -237,8 +246,7 @@ const DetailsView = (props) => {
         visible={isModalVisible}
         setVisible={setIsModalVisible}
         scriptInfo={scriptInfo}
-        inputParams={inputParams}
-      ></ModalTest>
+        inputParams={inputParams}></ModalTest>
     </div>
   )
 }

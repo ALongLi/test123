@@ -73,7 +73,10 @@ export default function Graph(props) {
             </Button>
           </Space>
         }>
-        <div>
+        <div
+          style={{
+            display: 'flex',
+          }}>
           <Space>
             <Input.Group compact>
               <Input style={{ width: '70px' }} readOnly disabled defaultValue="预测线" />

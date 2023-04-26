@@ -13,15 +13,26 @@ import {
   TreeSelect,
   Modal,
 } from 'antd'
+import moment from 'moment'
+
 // import SceneLog from '../../Components/SceneLog'
 import { connect } from 'react-redux'
-import { saveFeature, updateFeature, getEditorData } from '@/services/feature-manage'
+import {
+  saveFeature,
+  updateFeature,
+  getEditorData,
+  addRelease,
+  batchAddRelease,
+} from '@/services/feature-manage'
+import { getAllUserOption } from '@/services/user'
 import { checkQualified } from '@/utils/common'
-import { compile, parse } from '@/services/script'
+import { compile, parse, testHis } from '@/services/script'
 import { CodeEditor } from '@/components/CodeEditor'
 import { ModalTest } from '@/components/ScriptTest/index'
 import styles from './index.module.scss'
 import { useSetState } from 'ahooks'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
+
 import { querystring } from '@ctrip/nfes-util'
 // import CommonHistoryList from '@/components/CommonHistoryList'
 // import SelectTable from '../../Components/SelectTable'
@@ -60,7 +71,7 @@ const formItemLayout2 = {
 const { TextArea } = Input
 
 const Details = (props) => {
-  const { details, goto, treeData, type = 'add', featureEnum } = props
+  const { details, goto, treeData, type = 'add', featureEnum, currentDomain, query } = props
   // 辑器所有数据 - 特征、函数、数据视图,属性
   const [dataSource, setDataSource] = useState([[], [], [], []])
   const [form] = Form.useForm()
@@ -72,15 +83,21 @@ const Details = (props) => {
     scriptNo: '',
     scriptType: 'JAVA',
     valueType: null,
-    ruleNo:type=='edit'?querystring('ruleNo', location.href):'',
-    ruleVersion:querystring('ruleVersion', location.href)
+    ruleNo: type == 'edit' ? query.ruleNo : '',
+    ruleVersion: query.ruleVersion,
   })
   const [inputParams, setInputParams] = useState([])
+  const [allUserOpt, setAllUserOpt] = useState([])
+
   // 脚本测试 --end
 
   useEffect(() => {
     ;(async () => {
-      form.setFieldsValue({ ...details,   comment: '',fname: type === 'copy' ? `${details?.fname}_copy` : details?.fname, })
+      form.setFieldsValue({
+        ...details,
+        comment: '',
+        fname: type === 'copy' ? `${details?.fname}_copy` : details?.fname,
+      })
       let res = await getEditorData({
         dvScopeTypes: ['FEATURE', 'ATTRIBUTE_AND_FEATURE'],
         fname: details?.fname,
@@ -89,6 +106,15 @@ const Details = (props) => {
         const { dataViews = [], features = [], functions = [], attributeDicts = [] } = res.body
         setDataSource([dataViews, functions, features, attributeDicts])
       }
+      if (currentDomain?.code == 'consumerLoanCredit') {
+        const userRes = await getAllUserOption()
+        if (userRes.code == '0') {
+          userRes.body.forEach((item) => {
+            item.label = `${item.value}(${item.desc})`
+          })
+          setAllUserOpt(userRes.body)
+        }
+      }
     })()
   }, [details?.fname])
 
@@ -96,7 +122,7 @@ const Details = (props) => {
    * 保存
    * @param {Object} values
    */
-  const submit = async (values) => {
+  const submit = async (values, publish = false) => {
     let res
     if (type === 'edit') {
       res = await updateFeature({
@@ -109,8 +135,22 @@ const Details = (props) => {
       })
     }
     if (res.code === '0') {
-      message.success('保存成功')
-      goto('/feature-manage/feature')
+      if (publish) {
+        //加入待发布清单
+        let { code } = await batchAddRelease([
+          {
+            ruleCartType: 'FEATURE',
+            ruleNo: values?.fname,
+          },
+        ])
+        if (code == 0) {
+          message.success('保存并加入发布清单成功')
+          goto('/feature-manage/feature')
+        }
+      } else {
+        message.success('保存成功')
+        goto('/feature-manage/feature')
+      }
     } else {
       notification['error']({
         message: '保存失败!!!',
@@ -120,6 +160,38 @@ const Details = (props) => {
       })
     }
   }
+  /**
+   * 保存并加入待发布清单
+   */
+  const submitAndPublish = async (publish = false) => {
+    const values = await form.validateFields()
+    const endAt = moment().format('YYYY-MM-DD HH:mm:ss')
+    const startAt = moment(endAt).subtract(1, 'days').format('YYYY-MM-DD HH:mm:ss')
+    const { body } = await testHis({
+      configNo: values.fname,
+      sceneType: 'Feature',
+      startAt,
+      endAt,
+    })
+    // 编辑状态下，24小时未进行测试
+    if (!body?.length && type == 'edit') {
+      //未进行测试
+      Modal.confirm({
+        title: publish ? '确认保存并加入待发布清单？' : '确认保存?',
+        icon: <ExclamationCircleOutlined />,
+        content: '特征并未进行测试验证，是否继续',
+        okText: '确认',
+        cancelText: '取消',
+        onOk: async (close) => {
+          submit(values, publish)
+          close()
+        },
+      })
+    } else {
+      submit(values, publish)
+    }
+  }
+
   /**
    * 编译
    * @param {String} value  编辑器输入得内容
@@ -206,7 +278,9 @@ const Details = (props) => {
       <Form
         form={form}
         {...layout}
-        onFinish={submit}
+        onFinish={() => {
+          submitAndPublish(false)
+        }}
         initialValues={{
           ...details,
           comment: '',
@@ -287,7 +361,18 @@ const Details = (props) => {
                 }}
               </FormItem>
             </Col>
-
+            {currentDomain?.code == 'consumerLoanCredit' && (
+              <Col span={24}>
+                <FormItem label="需求方:" name="demandProposer">
+                  <Select
+                    showSearch
+                    mode={'multiple'}
+                    placeholder="请选择需求方"
+                    options={allUserOpt}
+                  />
+                </FormItem>
+              </Col>
+            )}
             {/* <Col span={24}>
               <FormItem
                 label="特征风险域:"
@@ -312,9 +397,25 @@ const Details = (props) => {
             <CodeEditor
               side={{ dataSource: dataSource, width: 404 }}
               onCompile={onCompile}
+              historyType="FEATURE"
+              originalScript={details?.scriptBody}
+              ruleNo={details?.fname}
               onTest={onTest}
             />
           </FormItem>
+        </Card>
+        <Card
+          title="血缘关系 "
+          style={{
+            marginTop: '20px',
+            marginBottom: '20px',
+          }}>
+          <a
+            href={`/feature-manage/blood-line/list?nodeType=feature&ruleNo=${query.ruleNo}`}
+            target="_blank"
+            rel="noreferrer">
+            特征血缘关系查询
+          </a>
         </Card>
         {type === 'edit' && (
           <Row gutter={16}>
@@ -331,6 +432,13 @@ const Details = (props) => {
         <div className={styles.fmDetails_footer}>
           <div className={styles.fmDetails_footer_left}></div>
           <Space size={'large'}>
+            <Button
+              type="primary"
+              onClick={() => {
+                submitAndPublish(true)
+              }}>
+              保存并加入待发布清单
+            </Button>
             <Button type="primary" htmlType="submit" id="btnSubmit">
               保存
             </Button>
@@ -347,8 +455,7 @@ const Details = (props) => {
         visible={isModalVisible}
         setVisible={setIsModalVisible}
         scriptInfo={scriptInfo}
-        inputParams={inputParams}
-      ></ModalTest>
+        inputParams={inputParams}></ModalTest>
     </div>
   )
 }

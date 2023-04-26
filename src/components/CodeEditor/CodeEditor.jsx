@@ -8,32 +8,40 @@ import {
   CodeOutlined,
   FullscreenOutlined,
   QuestionOutlined,
+  ForkOutlined,
+  HistoryOutlined,
 } from '@ant-design/icons'
-import { Button, Tooltip, InputNumber, Radio, List, Modal, Input, Select } from 'antd'
+import {
+  Button,
+  Tooltip,
+  InputNumber,
+  Radio,
+  List,
+  Modal,
+  Input,
+  Select,
+  Row,
+  Col,
+  Table,
+  message,
+} from 'antd'
 import ProDescriptions from '@ant-design/pro-descriptions'
 
-import { useDebounceEffect } from 'ahooks'
+import { useAsyncEffect, useDebounceEffect, useLocalStorageState, useSetState } from 'ahooks'
 
 const { Option } = Select
 
 import './index.scss'
 // -- Monaco Editor Imports --
 import * as monaco from 'monaco-editor'
-// import editorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker'
-// import jsonWorker from 'monaco-editor/esm/vs/language/json/json.worker?worker'
 
-// self.MonacoEnvironment = {
-//   getWorker(_, label) {
-//     if (label === 'json') {
-//       return new jsonWorker()
-//     }
+import DiffEditor from './DiffEditor'
 
-//     return new editorWorker()
-//   },
-// }
 import useUpdate from './hooks/useUpdate'
 import beautify from './utils'
 import { uniqueArr } from '@/utils/common'
+import { requestNSE as request } from '@/config/request'
+
 // import { debounce } from '@/utils/common'
 
 // 编辑器的选项
@@ -162,7 +170,7 @@ monaco.languages.setLanguageConfiguration('java', {
 monaco.languages.setMonarchTokensProvider('java', {
   defaultToken: '',
   tokenPostfix: '.java',
-  keywords:languageKeywords,
+  keywords: languageKeywords,
   operators: [
     '=',
     '>',
@@ -383,6 +391,11 @@ export default function CodeEditor(props) {
     theme = 'myCoolTheme',
     language = 'java',
     side,
+    originalScript = '',
+    historyList = [],
+    historyType = 'feature',
+    target = '',
+    ruleNo = '', // 规则号如果存在就发起请求，否则用 historyList
   } = props
   const { dataSource } = side
 
@@ -395,7 +408,27 @@ export default function CodeEditor(props) {
   const [isMaxScreen, setIsMaxScreen] = useState(false)
   const editorRef = useRef(null)
   const rootRef = useRef(null)
-  const mergeOptions = Object.assign({}, defaultOption, options, { language, theme, fontSize: 14 })
+  const originalScriptRef = useRef(null)
+
+  const [diffState, setDiffState] = useSetState({
+    original: '',
+    modified: '',
+    originalSelectedKey: [],
+    modifiedSelectedKey: [],
+    showTable: false,
+    tableDataSouce: historyList,
+    openModal: false,
+  })
+  const [editorOpt, setEditorOpt] = useLocalStorageState('codeEditorOpt', {
+    defaultValue: {},
+  })
+  const mergeOptions = Object.assign(
+    {},
+    defaultOption,
+    options,
+    { language, theme, fontSize: 14 },
+    editorOpt
+  )
   const editorDidMount = (editor) => {
     try {
       props?.editorDidMount && props?.editorDidMount(editor, monaco)
@@ -438,14 +471,36 @@ export default function CodeEditor(props) {
 
   useEffect(() => {
     createEditor()
-
+    if (value) originalScriptRef.current = value
     return () => {
       // editorRef.current = null
       editor?.dispose()
       console.log('卸载')
     }
   }, [])
+  useAsyncEffect(async () => {
+    if (ruleNo) {
+      const { body } = await request({
+        url: `script/list`,
+        method: 'GET',
+        showMsg: true,
+        param: {
+          no: ruleNo,
+          type: historyType,
+          target: target,
+        },
+      })
 
+      setDiffState({
+        tableDataSouce: body || [],
+      })
+    }
+
+    // setHistoryList(data?.body || [])
+  }, [ruleNo])
+  useEffect(() => {
+    if (originalScript) originalScriptRef.current = originalScript
+  }, [originalScript])
   useUpdate(
     () => {
       console.log('useUpdate', value)
@@ -493,7 +548,6 @@ export default function CodeEditor(props) {
           endLineNumber: lineNumber,
           endColumn: column,
         })
- 
 
         //
         const wordMatch = textValue.match(/(\w+)/gi) || []
@@ -630,6 +684,7 @@ export default function CodeEditor(props) {
   }
   const handleFontSize = (fontSize) => {
     if (editor) {
+      setEditorOpt({ ...editorOpt, fontSize })
       editor.updateOptions({
         fontSize,
       })
@@ -638,14 +693,6 @@ export default function CodeEditor(props) {
 
   const fullScreen = () => {
     setIsMaxScreen(!isMaxScreen)
-    // if (!rootRef.current || !document.fullscreenEnabled) {
-    //   return
-    // }
-    // if (document.fullscreenElement) {
-    //   document.exitFullscreen()
-    // } else {
-    //   rootRef.current.requestFullscreen()
-    // }
   }
   const sideBarChange = (e) => {
     setFuncType(e.target.value)
@@ -656,6 +703,7 @@ export default function CodeEditor(props) {
 
   const handleThemeChange = (theme) => {
     if (editor) {
+      setEditorOpt({ ...editorOpt, theme })
       monaco.editor.setTheme(theme)
     }
   }
@@ -779,115 +827,280 @@ export default function CodeEditor(props) {
       ),
     })
   }
+  const handleRowClick = (record, type = 'original') => {
+    debugger
+    if (type == 'original') {
+      setDiffState({
+        original: record.scriptBody,
+        originalSelectedKey: [record.version],
+      })
+    } else {
+      setDiffState({
+        modified: record.scriptBody,
+        modifiedSelectedKey: [record.version],
+      })
+    }
+  }
+  const initColumns = [
+    {
+      title: '更新时间',
+      dataIndex: 'updateAt',
+    },
+
+    {
+      title: '变更描述',
+      dataIndex: 'comment',
+      ellipsis: true,
+    },
+    {
+      title: '更新人',
+      dataIndex: 'updateUserName',
+    },
+
+    {
+      title: '操作',
+      width: 200,
+      valueType: 'option',
+      fixed: 'right',
+      align: 'left',
+      render: (_, record) => [
+        <a
+          key="back"
+          id="rollback"
+          type="link"
+          onClick={() => {
+            editor.setValue(record?.scriptBody)
+            message.success('操作成功')
+          }}>
+          回滚内容
+        </a>,
+      ],
+    },
+  ]
   return (
-    <div
-      ref={rootRef}
-      style={
-        isMaxScreen
-          ? {
-              position: 'fixed',
-              width: ' 100vw',
-              height: '100vh',
-              left: 0,
-              top: 0,
-              zIndex: 99,
-            }
-          : {}
-      }>
-      <div>
-        {showHead && (
-          <div className="head operate-container">
-            <div>
-              <div className="btn-group">
-                <Tooltip title="撤销">
-                  <Button id="undoBtn" className="btn" icon={<UndoOutlined />} onClick={changeUndo}>
-                    撤销
-                  </Button>
-                </Tooltip>
+    <>
+      <div
+        ref={rootRef}
+        style={
+          isMaxScreen
+            ? {
+                position: 'fixed',
+                width: ' 100vw',
+                height: '100vh',
+                left: 0,
+                top: 0,
+                zIndex: 99,
+              }
+            : {}
+        }>
+        <div>
+          {showHead && (
+            <div className="head operate-container">
+              <div>
+                <div className="btn-group">
+                  <Tooltip title="撤销">
+                    <Button
+                      id="undoBtn"
+                      className="btn"
+                      icon={<UndoOutlined />}
+                      onClick={changeUndo}>
+                      撤销
+                    </Button>
+                  </Tooltip>
 
-                <Tooltip title="重做">
-                  <Button id="redoBtn" className="btn" icon={<RedoOutlined />} onClick={changeRedo}>
-                    重做
-                  </Button>
-                </Tooltip>
-              </div>
+                  <Tooltip title="重做">
+                    <Button
+                      id="redoBtn"
+                      className="btn"
+                      icon={<RedoOutlined />}
+                      onClick={changeRedo}>
+                      重做
+                    </Button>
+                  </Tooltip>
+                </div>
 
-              <div className="btn-group">
-                <InputNumber
-                  className="risk-editor-font-size"
-                  min={12}
-                  max={30}
-                  defaultValue={14}
-                  onChange={handleFontSize}
-                  id="inputCodeSize"
-                />
-              </div>
+                <div className="btn-group">
+                  <InputNumber
+                    className="risk-editor-font-size"
+                    min={12}
+                    max={30}
+                    defaultValue={14}
+                    onChange={handleFontSize}
+                    id="inputCodeSize"
+                  />
+                </div>
 
-              <div className="btn-group ml8">
-                <Tooltip title="格式化">
-                  <Button id="formatBtn" icon={<CodeOutlined />} onClick={handleFormat}>
-                    格式化
-                  </Button>
-                </Tooltip>
-              </div>
+                <div className="btn-group ml8">
+                  <Tooltip title="格式化">
+                    <Button id="formatBtn" icon={<CodeOutlined />} onClick={handleFormat}>
+                      格式化
+                    </Button>
+                  </Tooltip>
+                </div>
 
-              <div className="btn-group ml8">
-                <Select
-                  id="themeValue"
-                  defaultValue={theme}
-                  style={{ width: 120 }}
-                  onChange={handleThemeChange}>
-                  <Option value="vs-light">vs-light</Option>
-                  <Option value="myCoolTheme">vs-dark</Option>
-                </Select>
-              </div>
+                <div className="btn-group ml8">
+                  <Select
+                    id="themeValue"
+                    defaultValue={theme}
+                    style={{ width: 120 }}
+                    onChange={handleThemeChange}>
+                    <Option value="vs-light">vs-light</Option>
+                    <Option value="myCoolTheme">vs-dark</Option>
+                  </Select>
+                </div>
 
-              {/* <div className="btn-group ml8">
+                {/* <div className="btn-group ml8">
                 <Button icon={<FullscreenOutlined />} onClick={fullScreen}></Button>
               </div> */}
-            </div>
-            <div>
-              <div className="btn-group ml8">
-                {/* <Button icon={<QuestionOutlined />} onClick={handletriggerSuggest}></Button> */}
-                <Tooltip title="帮助文档">
-                  <Button id="tempDoc" icon={<QuestionOutlined />} onClick={helpDoc}></Button>
-                </Tooltip>
-                <Tooltip title="全屏">
-                  <Button
-                    id="fullScreen"
-                    icon={<FullscreenOutlined />}
-                    onClick={fullScreen}></Button>
-                </Tooltip>
+              </div>
+              <div>
+                <div className="btn-group ml8">
+                  {/* <Button icon={<QuestionOutlined />} onClick={handletriggerSuggest}></Button> */}
+
+                  <Tooltip title="比较">
+                    <Button
+                      id="compareBtn"
+                      icon={<ForkOutlined />}
+                      onClick={() => {
+                        setDiffState({
+                          original: originalScriptRef.current,
+                          modified: editor?.getValue(),
+                          showTable: false,
+                          openModal: true,
+                        })
+                      }}></Button>
+                  </Tooltip>
+                  <Tooltip title="提交历史">
+                    <Button
+                      id="historyBtn"
+                      icon={<HistoryOutlined />}
+                      onClick={() => {
+                        setDiffState({
+                          original: '',
+                          modified: '',
+                          originalSelectedKey: [],
+                          modifiedSelectedKey: [],
+                          showTable: true,
+                          openModal: true,
+                        })
+                      }}></Button>
+                  </Tooltip>
+                  <Tooltip title="帮助文档">
+                    <Button id="tempDoc" icon={<QuestionOutlined />} onClick={helpDoc}></Button>
+                  </Tooltip>
+                  <Tooltip title="全屏">
+                    <Button
+                      id="fullScreen"
+                      icon={<FullscreenOutlined />}
+                      onClick={fullScreen}></Button>
+                  </Tooltip>
+                </div>
               </div>
             </div>
+          )}
+        </div>
+
+        <div
+          className={'monaco_editor_container border ' + className}
+          style={{ ...style, height: isMaxScreen ? 'calc(100vh - 100px)' : height + 'px' }}>
+          <div
+            id="monaco_editor"
+            style={{ width: `calc(100% - ${side ? side?.width : 0}px)` }}
+            ref={editorRef}></div>
+          {side && renderSide()}
+        </div>
+
+        {showFooter && (
+          <div className="text-right operate-container">
+            <Button
+              icon={<SettingOutlined />}
+              onClick={handleCompile}
+              id="btnCompile"
+              style={{ marginRight: '10px' }}>
+              编译
+            </Button>
+            <Button id="testBtn" icon={<SafetyOutlined />} onClick={handleTest}>
+              测试
+            </Button>
           </div>
         )}
       </div>
+      <Modal
+        title={diffState.showTable ? '提交历史' : '比较'}
+        width={'90vw'}
+        visible={diffState.openModal}
+        wrapClassName="modal-wrap"
+        onOk={() => {
+          setDiffState({ openModal: false })
+        }}
+        onCancel={() => {
+          setDiffState({ openModal: false })
+        }}>
+        {diffState.showTable && (
+          <Row gutter={16}>
+            <Col span={12}>
+              <Table
+                rowKey="version"
+                columns={initColumns}
+                rowSelection={{
+                  selectedRowKeys: diffState.originalSelectedKey,
+                  onChange: (selectedRowKeys, selectedRows) => {
+                    handleRowClick(selectedRows, 'original')
+                  },
+                  type: 'radio',
+                }}
+                onRow={(record) => {
+                  return {
+                    onClick: (event) => {
+                      event.stopPropagation()
+                      if (event.target.id === 'rollback') {
+                        return
+                      }
+                      handleRowClick(record, 'original')
+                    },
+                  }
+                }}
+                pagination={{
+                  pageSize: 5,
+                }}
+                dataSource={diffState.tableDataSouce}
+                size="small"
+              />
+            </Col>
+            <Col span={12}>
+              <Table
+                rowKey="version"
+                columns={initColumns}
+                rowSelection={{
+                  selectedRowKeys: diffState.modifiedSelectedKey,
+                  onChange: (selectedRowKeys, selectedRows) => {
+                    handleRowClick(selectedRows, 'modified')
+                  },
+                  type: 'radio',
+                }}
+                onRow={(record) => {
+                  return {
+                    onClick: (event) => {
+                      event.stopPropagation()
+                      if (event.target.id === 'rollback') {
+                        return
+                      }
+                      handleRowClick(record, 'modified')
+                    },
+                  }
+                }}
+                pagination={{
+                  pageSize: 5,
+                }}
+                dataSource={diffState.tableDataSouce}
+                size="small"
+              />
+            </Col>
+          </Row>
+        )}
 
-      <div
-        className={'monaco_editor_container border ' + className}
-        style={{ ...style, height: isMaxScreen ? 'calc(100vh - 100px)' : height + 'px' }}>
-        <div
-          id="monaco_editor"
-          style={{ width: `calc(100% - ${side ? side?.width : 0}px)` }}
-          ref={editorRef}></div>
-        {side && renderSide()}
-      </div>
-
-      {showFooter && (
-        <div className="text-right operate-container">
-          <Button
-            icon={<SettingOutlined />}
-            onClick={handleCompile}
-            id="btnCompile"
-            style={{ marginRight: '10px' }}>
-            编译
-          </Button>
-          <Button id="testBtn" icon={<SafetyOutlined />} onClick={handleTest}>
-            测试
-          </Button>
-        </div>
-      )}
-    </div>
+        <DiffEditor {...diffState}></DiffEditor>
+      </Modal>
+    </>
   )
 }
