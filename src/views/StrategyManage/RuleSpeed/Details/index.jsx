@@ -28,6 +28,7 @@ import { useSetState } from 'ahooks'
 import { paramsToActions, actionsToParams } from '../../utils'
 import styles from './index.module.scss'
 import './index.ctc.css'
+import { platform } from '@/utils'
 const FormItem = Form.Item
 const layout = {
   labelCol: {
@@ -83,7 +84,7 @@ const Details = (props) => {
   // action决策配置
   const [formQmq] = Form.useForm()
   const [formEmail] = Form.useForm()
-  const [formCounter] = Form.useForm()
+  const [formEngine] = Form.useForm()
   const [dataSource, setDataSource] = useSetState(paramsToActions(details?.actions || []))
   const [editableKeys, setEditableRowKeys] = useSetState({
     editableKeysQmq: [],
@@ -92,15 +93,15 @@ const Details = (props) => {
   })
   const [actionsType, setActionsType] = useState(() => {
     let arr = []
-    const { dataSourceQmq, dataSourceEmail, dataSourceCounter } = dataSource
+    const { dataSourceQmq, dataSourceEmail, dataSourceEngine } = dataSource
     if (dataSourceQmq.length > 0) {
       arr.push('SEND_QMQ')
     }
     if (dataSourceEmail.length > 0) {
       arr.push('SEND_EMAIL')
     }
-    if (dataSourceCounter.length > 0) {
-      arr.push('PUSH_COUNTER_LIST')
+    if (dataSourceEngine.length > 0) {
+      arr.push('PUSH_ENGINE_LIST')
     }
     return arr
   })
@@ -119,7 +120,7 @@ const Details = (props) => {
     // const isAction =
     //   (actionsType.includes('SEND_QMQ') && editableKeysQmq.length > 0) ||
     //   (actionsType.includes('SEND_EMAIL') && editableKeysEmail.length > 0) ||
-    //   (actionsType.includes('PUSH_COUNTER_LIST') && editableKeysCounter.length > 0)
+    //   (actionsType.includes('PUSH_ENGINE_LIST') && editableKeysCounter.length > 0)
     // if (isAction) {
     //   Modal.confirm({
     //     title: '确认提交吗？',
@@ -139,7 +140,7 @@ const Details = (props) => {
     // let newActions = {
     //   dataSourceQmq: [],
     //   dataSourceEmail: [],
-    //   dataSourceCounter: [],
+    //   dataSourceEngine: [],
     // }
     if (actionsType.includes('SEND_QMQ')) {
       await formQmq.validateFields()
@@ -147,8 +148,8 @@ const Details = (props) => {
     if (actionsType.includes('SEND_EMAIL')) {
       await formEmail.validateFields()
     }
-    if (actionsType.includes('PUSH_COUNTER_LIST')) {
-      await formCounter.validateFields()
+    if (actionsType.includes('PUSH_ENGINE_LIST')) {
+      await formEngine.validateFields()
     }
     await handleSubmit(values)
   }
@@ -316,30 +317,32 @@ const Details = (props) => {
               treeDefaultExpandAll
             />
           </FormItem>
-          {/* <FormItem
-            label="决策操作:"
-            {...formItemLayout2}
-            rules={[{ required: false, message: '请选择' }]}>
-            <Select
-              placeholder="请选择"
-              options={actions}
-              style={{ width: '55.5%' }}
-              mode="multiple"
-              defaultValue={actionsType}
-              onChange={handleChange}
-            />
-            <ActionPop />
-            <ActionEditTable
-              dataSource={dataSource}
-              setDataSource={setDataSource}
-              editableKeys={editableKeys}
-              setEditableRowKeys={setEditableRowKeys}
-              actionsType={actionsType}
-              formQmq={formQmq}
-              formEmail={formEmail}
-              formCounter={formCounter}
-            />
-          </FormItem> */}
+          {platform == 'trip' && (
+            <FormItem
+              label="决策操作:"
+              {...formItemLayout2}
+              rules={[{ required: false, message: '请选择' }]}>
+              <Select
+                placeholder="请选择"
+                options={actions}
+                style={{ width: '55.5%' }}
+                mode="multiple"
+                defaultValue={actionsType}
+                onChange={handleChange}
+              />
+              <ActionPop />
+              <ActionEditTable
+                dataSource={dataSource}
+                setDataSource={setDataSource}
+                editableKeys={editableKeys}
+                setEditableRowKeys={setEditableRowKeys}
+                actionsType={actionsType}
+                formQmq={formQmq}
+                formEmail={formEmail}
+                formEngine={formEngine}
+              />
+            </FormItem>
+          )}
         </Card>
         {type === 'edit' && (
           <Card>

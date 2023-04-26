@@ -1,60 +1,57 @@
-import React, { useState, useEffect, useRef } from 'react'
+import { DeleteTwoTone, ExclamationCircleOutlined, PlusCircleTwoTone } from '@ant-design/icons'
+import ProForm, { ProFormSelect, ProFormText, ProFormTextArea } from '@ant-design/pro-form'
 import {
-  Form,
-  Card,
-  Row,
-  Col,
-  Space,
   Button,
-  Modal,
+  Card,
+  Col,
   Drawer,
+  Form,
   Input,
-  DatePicker,
-  Select,
-  Radio,
+  Modal,
   Popover,
-  TreeSelect,
+  Radio,
+  Row,
+  Select,
+  Space,
   Tooltip,
-  Typography,
+  TreeSelect,
 } from 'antd'
-import { PlusOutlined, ExclamationCircleOutlined, DeleteTwoTone } from '@ant-design/icons'
+import React, { useEffect, useRef, useState } from 'react'
+import { connect } from 'react-redux'
 
 const { Option } = Select
 const { TextArea } = Input
 const { warning } = Modal
-import ProForm, {
-  ProFormText,
-  ProFormSelect,
-  ProFormTextArea,
-  ProFormCheckbox,
-} from '@ant-design/pro-form'
-import ProTable, { EditableProTable } from '@ant-design/pro-table'
-import { connect } from 'react-redux'
 
-import { querystring } from '@ctrip/nfes-util'
-import { existRepeatingElement } from '@/utils/common'
 // import SceneLog from '../../Components/SceneLog'
-import { getEnableFlowList, deciTreeSave } from '@/services/flow'
+import { deciTreeSave, getEnableFlowList, getSelectorList } from '@/services/flow'
 import { checkQualified } from '@/utils/common'
 
 import FlowChart from '@/components/FlowChart'
-import GraphView from '@/components/Graph2'
-import { ActionContent } from '@/components/TipsDesc/flow'
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
+import GraphView from '@/components/Graph2'
+import { ActionContent } from '@/components/TipsDesc/flow'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
+import { compareNodeData } from '@/utils/flow'
 import {
-  resultCode,
-  actions,
   ACTIONS_TYPE,
   NODE_NAME_TYPE,
-  layout2,
   RESULTCODE_TYPE,
+  actions,
+  layout2,
+  resultCode,
 } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
-import {compareNodeData} from '@/utils/flow'
+import { cloneDeep } from 'lodash-es'
+
+import { getAllBwListNos, getDimensionsByNo } from '@/services/common'
+import { fuzzyQueryAttribute } from '@/services/cp-manager'
+import { platform } from '@/utils'
+import { useAsyncEffect, useSetState } from 'ahooks'
 import './index.ctc.css'
 import './index.scss'
+
 //
 const customLayout = {
   labelCol: {
@@ -80,18 +77,32 @@ function Detail(props) {
   const myGraphRef = useRef()
   const formRef = useRef()
   const drawFormRef = useRef()
-  const actionRef = useRef()
+  // const actionRef = useRef()
   const [flowChart, setFlow] = useState({})
   const [visible, setVisible] = useState(false) //路由节点显示的状态标识
   const [deciVisible, setDeciVisible] = useState(false) //决策节点显示的状态标识
   const [enableFlowList, setEnableFlow] = useState([])
-  const [defaultId, setDefaultId] = useState(0)
+  const [selectorMap, setSelectMap] = useState({}) // 选择器
+  const [optionsList, setOptionsList] = useState([])
+
   const [currentNode, setCurrentNode] = useState({
     nodeId: '',
     data: { busiData: { name: '', desc: '', recogniList: [], actions: [] } },
   })
+  const [state, setState] = useSetState({
+    bwList: [],
+  })
   useEffect(() => {
     ;(async () => {
+      // 选择器
+      let select = {}
+      const result = await getSelectorList()
+      if (result.code == '0') {
+        result.body.forEach((item) => {
+          select[item.selectorNo] = `${item.selectorNo}(${item.selectorDesc})`
+        })
+        setSelectMap(select)
+      }
       const masterFlow = await getEnableFlowList()
       if (masterFlow.code == '0' && masterFlow.body) {
         masterFlow.body.forEach((item) => {
@@ -124,7 +135,7 @@ function Detail(props) {
     setFlow(flow)
   }, [])
 
-  const nodeDbClick = (nodeId, data, flow) => {
+  const nodeDbClick = async (nodeId, data, flow) => {
     //去掉高亮
     let newdata = Object.assign({}, data)
     flow.unHighlight()
@@ -145,12 +156,41 @@ function Detail(props) {
           //初始决策操作给一个空数组
           newdata.busiData.actions = []
         }
+        await newdata.busiData.actions.myForEach(async ({ action, subjectJson }) => {
+          if (action == 'PUSH_ENGINE_LIST') {
+            // 推送引擎名单库
+            const { listNo } = subjectJson
+            const { body, code } = await getDimensionsByNo(subjectJson.listNo)
+            if (code == '-1') {
+              setState({
+                [listNo]: [],
+              })
+            } else {
+              console.log('ahdadasdad', body)
+              setState({
+                [listNo]: body || [],
+              })
+            }
+          }
+        })
         setCurrentNode({ nodeId, data })
         setDeciVisible(true)
         break
     }
   }
-
+  const handleSearch = async (val) => {
+    if (val) {
+      const res = await fuzzyQueryAttribute({
+        queryText: val,
+        queryCategory: false,
+      })
+      if (res.code === '0') {
+        setOptionsList(res.body)
+      } else {
+        setOptionsList([])
+      }
+    }
+  }
   //暂存
   const tempSubmit = async () => {
     await formRef.current.validateFields()
@@ -227,7 +267,29 @@ function Detail(props) {
           //actions要重新处理下，序列化后给后端
           newActions = []
           busiData.actions?.forEach((item) => {
-            newActions.push({ action: item.action, subjectJson: JSON.stringify(item.subjectJson) })
+            // TODO 引擎名单库还要单独处理下
+            const { action, subjectJson, dataMap } = item
+            if (action == 'PUSH_ENGINE_LIST') {
+              const { ttl, listHitDetail, listNo } = subjectJson
+              const formatDataMap = dataMap.reduce((previous, current) => {
+                previous[current.key] = current.value
+                return previous
+              }, {})
+              newActions.push({
+                action: item.action,
+                subjectJson: JSON.stringify({
+                  ttl,
+                  listHitDetail,
+                  listNo,
+                  ...formatDataMap,
+                }),
+              })
+            } else {
+              newActions.push({
+                action: item.action,
+                subjectJson: JSON.stringify(item.subjectJson),
+              })
+            }
           })
           flowParam['decisionNodes'].push({ ...busiData, actions: newActions })
           break
@@ -282,42 +344,43 @@ function Detail(props) {
     setDeciVisible(false)
   }
   const onClose = async () => {
-    let data = {}
+    //data当前取到的值，originalData节点上次保存的值
+    let data = {},
+      originalData = cloneDeep(currentNode)
     const param = drawFormRef.current.getFieldValue()
     const nodeDataType = currentNode.data.nodeData.type
-    if (NODE_TYPE.ROUTE ==nodeDataType ) {
+    if (NODE_TYPE.ROUTE == nodeDataType) {
       const result = await myGraphRef.current.getGraphData()
       data = {
-        desc:param.desc,
-        expressionJson:result.graphJSON
+        desc: param.desc,
+        expressionJson: result.graphJSON,
       }
     } else if (NODE_TYPE.DECISION == nodeDataType) {
-      data = {
-        desc:param.desc,
-        result: param.result,
-        riskLevel: param.riskLevel,
-        codes:param.codes
+      //决策节点比较特殊，修改配置信息时数据临时放在了currentNode中，此时的currentNode不是真实的上次保存节点数据
+      //需要重新再取下
+      data = param
+      const tmpdata = flowChart.getNodeData(currentNode.nodeId)
+      originalData = {
+        nodeId: currentNode.nodeId,
+        data: tmpdata,
       }
-     
     }
-    if (compareNodeData(data,currentNode)) {
+    if (compareNodeData(data, originalData)) {
       Modal.confirm({
         title: '缓存提醒',
         content: '检测到节点内容有变化，是否先缓存',
         okText: '确认',
         cancelText: '取消',
         onOk: async () => {
-          onOK('confirm')       
-          setVisible(false)
-          setDeciVisible(false)
+          onOK('confirm')
         },
         onCancel: () => {
           setVisible(false)
           setDeciVisible(false)
-        }
+        },
         // centered: true,
       })
-      return 
+      return
     }
 
     setVisible(false)
@@ -344,21 +407,75 @@ function Detail(props) {
       case ACTIONS_TYPE.CREATE_WORKER_ORDER:
         subjectJson = { order_type: '' }
         break
-      case ACTIONS_TYPE.PUSH_COUNTER_LIST:
-        subjectJson = { no: '', prop: '', time: '' }
+      case ACTIONS_TYPE.PUSH_ENGINE_LIST:
+        subjectJson = { listNo: '', listHitDetail: '', ttl: '', dataMap: '' }
         break
     }
     newdata.data.busiData.actions.push({ action, subjectJson })
     setCurrentNode(newdata)
   }
-  const actionOpt = (type, rowIndex, itemName, itemVal) => {
+  const formatTime = (ttl) => {
+    return isNaN(parseFloat(ttl)) ? '' : parseFloat(ttl)
+  }
+  const actionOpt = async (type, rowIndex, itemName, itemVal) => {
     let newdata = Object.assign({}, currentNode)
     if (type == 'del') {
       newdata.data.busiData.actions.splice(rowIndex, 1)
     } else if (type == 'change') {
       newdata.data.busiData.actions[rowIndex].subjectJson[itemName] = itemVal
+      if (itemName == 'listNo') {
+        // 引擎名单库更改名单库选择
+        const { body, code } = await getDimensionsByNo(itemVal)
+        if (code == '-1') {
+          setState({
+            [itemVal]: [],
+          })
+        } else {
+          console.log('ahdadasdad', body)
+          setState({
+            [itemVal]: body || [],
+          })
+        }
+        newdata.data.busiData.actions[rowIndex].dataMap = [{ key: '', value: '' }]
+      }
+      let ttlVal = newdata.data.busiData.actions[rowIndex].subjectJson['ttl']
+      let ttlUnitVal = newdata.data.busiData.actions[rowIndex].subjectJson['ttlUnit'] || 'd'
+      if (itemName == 'ttl') {
+        newdata.data.busiData.actions[rowIndex].subjectJson['ttl'] = ttlVal + ttlUnitVal
+      }
+      if (itemName == 'ttlUnit') {
+        if (itemVal == '-1d') {
+          newdata.data.busiData.actions[rowIndex].subjectJson['ttl'] = '-1d'
+        } else {
+          if (ttlVal == '-1d') ttlVal = ''
+          newdata.data.busiData.actions[rowIndex].subjectJson['ttl'] = formatTime(ttlVal) + itemVal
+        }
+      }
       newdata.data.busiData.actions[rowIndex].isEqualBegin = /^=/.test(itemVal)
     }
+
+    setCurrentNode(newdata)
+  }
+
+  const actionDataMapOpt = (type, rowIndex, dataMapIndex, key, itemVal) => {
+    let newdata = Object.assign({}, currentNode)
+    if (type == 'change') {
+      newdata.data.busiData.actions[rowIndex].dataMap[dataMapIndex][key] = itemVal
+      newdata.data.busiData.actions[rowIndex].isEqualBegin = /^=/.test(itemVal)
+    }
+    if (type == 'changeDataMap') {
+      // 维度添加一条
+      newdata.data.busiData.actions[rowIndex].dataMap.insert(dataMapIndex + 1, {
+        key: '',
+        value: '',
+      })
+    }
+    if (type == 'delDataMap') {
+      // 维度删除
+      newdata.data.busiData.actions[rowIndex].dataMap.splice(dataMapIndex, 1)
+    }
+    debugger
+
     setCurrentNode(newdata)
   }
   const renderActions = (actions = []) => {
@@ -460,36 +577,148 @@ function Detail(props) {
             </div>
           )
           break
-        case ACTIONS_TYPE.PUSH_COUNTER_LIST:
+        case ACTIONS_TYPE.PUSH_ENGINE_LIST: {
+          const { subjectJson, dataMap = [] } = item
+          if (dataMap?.length) {
+            // 存在
+          } else {
+            for (const key in subjectJson) {
+              if (Object.hasOwnProperty.call(subjectJson, key)) {
+                const element = subjectJson[key]
+                if (key.startsWith('dataMap.') && !key.endsWith('[script]')) {
+                  dataMap.push({
+                    key: key,
+                    value: element,
+                  })
+                }
+              }
+            }
+          }
+          item.dataMap = dataMap
           dom = (
-            <div className="df mb20" key={`${ACTIONS_TYPE.PUSH_COUNTER_LIST}_${index}`}>
+            <div className="df mb20" key={`${ACTIONS_TYPE.PUSH_ENGINE_LIST}_${index}`}>
               <div className="w17b pr10 tar">操作{index + 1}:</div>
               <div className="customerInput w70b">
                 <Input
                   className="mb5"
                   addonBefore="类型"
-                  defaultValue={'加入counter名单库'}
+                  defaultValue={'推送引擎名单库'}
                   disabled
                 />
-                <Input
-                  className="mb5"
-                  addonBefore="名单库编号"
-                  defaultValue={item.subjectJson.no}
-                  onChange={(e) => actionOpt('change', index, 'no', e.target.value)}
-                />
+
                 <div className="df mb5">
-                  <span className="ant-input-group-addon w121 pt5">属性</span>
+                  <span className="ant-input-group-addon w121 pt5">名单库编号</span>
+                  <Select
+                    style={{
+                      width: '100%',
+                    }}
+                    showSearch
+                    options={state.bwList}
+                    defaultValue={item.subjectJson.listNo}
+                    onChange={(val) => actionOpt('change', index, 'listNo', val)}
+                  />
+                </div>
+                <div className="df mb5">
+                  <div className="ant-input-group-addon w121 pt5">维度</div>
+                  <div
+                    style={{
+                      width: '100%',
+                    }}>
+                    {dataMap?.map((dataMapItem, dataMapIndex) => {
+                      return (
+                        <div key={dataMapItem.key}>
+                          <Select
+                            style={{
+                              width: '40%',
+                            }}
+                            // options={state.bwList}
+                            defaultValue={dataMapItem.key}
+                            onChange={(val) =>
+                              actionDataMapOpt('change', index, dataMapIndex, 'key', val)
+                            }>
+                            {state[item.subjectJson.listNo]?.map((item) => (
+                              <Option key={item} value={'dataMap.' + item}>
+                                {item}
+                              </Option>
+                            ))}
+                          </Select>
+                          <Select
+                            style={{
+                              width: '40%',
+                            }}
+                            showSearch
+                            onSearch={handleSearch}
+                            defaultValue={dataMapItem.value}
+                            onChange={(val) =>
+                              actionDataMapOpt('change', index, dataMapIndex, 'value', val)
+                            }>
+                            {optionsList.map((item) => (
+                              <Option
+                                key={item.code}
+                                value={'$' + item.code}>{`${item.code} | ${item?.name}`}</Option>
+                            ))}
+                          </Select>
+                          <PlusCircleTwoTone
+                            className="ml20 fs18"
+                            onClick={() => actionDataMapOpt('changeDataMap', index, dataMapIndex)}
+                          />
+                          <DeleteTwoTone
+                            twoToneColor="#F90000"
+                            className="ml20 fs18"
+                            onClick={() => actionDataMapOpt('delDataMap', index, dataMapIndex)}
+                          />
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+                <div className="df mb5">
+                  <span className="ant-input-group-addon w121 pt5">录入描述</span>
                   <TextArea
                     rows={2}
                     style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
-                    defaultValue={item.subjectJson.prop}
-                    onChange={(e) => actionOpt('change', index, 'prop', e.target.value)}
+                    defaultValue={item.subjectJson.listHitDetail}
+                    onChange={(e) => actionOpt('change', index, 'listHitDetail', e.target.value)}
                   />
                 </div>
+                {/* {item.subjectJson.ttl} */}
                 <Input
-                  addonBefore="有效期(天)"
-                  defaultValue={item.subjectJson.time}
-                  onChange={(e) => actionOpt('change', index, 'time', e.target.value)}
+                  addonBefore="有效期"
+                  value={
+                    item.subjectJson.ttl
+                      ? item.subjectJson.ttl == '-1d'
+                        ? ''
+                        : formatTime(item.subjectJson.ttl)
+                      : ''
+                  }
+                  disabled={item.subjectJson.ttl == '-1d'}
+                  addonAfter={
+                    <Tooltip
+                      placement="topLeft"
+                      title={
+                        <>
+                          <div>
+                            决策操作设置名单永久有效期(代表截止时间为2099-12-31 23:59:59)，
+                            <br />{' '}
+                            若对应为counter名单库，在counter名单库下线之前，同步到counter名单库时永久对应有效期为50年(适配现counter名单库支持的最大时间)
+                          </div>
+                        </>
+                      }>
+                      <Select
+                        value={
+                          item.subjectJson.ttl == '-1d'
+                            ? item.subjectJson.ttl
+                            : item.subjectJson.ttl?.slice(-1) || 'd'
+                        }
+                        onChange={(val) => actionOpt('change', index, 'ttlUnit', val)}>
+                        <Option value="d">天</Option>
+                        <Option value="m">月</Option>
+                        <Option value="y">年</Option>
+                        <Option value="-1d">永久</Option>
+                      </Select>
+                    </Tooltip>
+                  }
+                  onChange={(e) => actionOpt('change', index, 'ttl', e.target.value)}
                 />
               </div>
               <DeleteTwoTone
@@ -499,6 +728,10 @@ function Detail(props) {
               />
             </div>
           )
+          break
+        }
+        default:
+          dom = ''
           break
       }
       return dom
@@ -514,6 +747,7 @@ function Detail(props) {
     //路由节点的处理
     let result = {}
     const param = drawFormRef.current.getFieldValue()
+    //保存前先检查下参数
     if ([NODE_TYPE.ROUTE_DEFAULT, NODE_TYPE.ROUTE].includes(nodeData.type)) {
       result = await myGraphRef.current.getGraphData()
       if (result.code == '-1') {
@@ -523,8 +757,28 @@ function Detail(props) {
         })
         return
       }
+    } else if (NODE_TYPE.DECISION == nodeData.type) {
+      //决策节点的处理
+      let isNotEmpty = true
+      const { actions = [] } = param
+      actions.forEach((item) => {
+        item.subjectJson.dataMap = item.dataMap
+        for (let key in item.subjectJson) {
+          if (!item.subjectJson[key]) {
+            isNotEmpty = false
+          }
+        }
+      })
+      debugger
+      if (!isNotEmpty) {
+        warning({
+          title: `决策操作项不可为空`,
+          content: `决策操作项不可为空，请检查决策配置`,
+        })
+        return
+      }
     }
-
+    // "{\"listNo\":\"huatest123\",\"dataMap.customer_account\":\"$risk_message\",\"ttl\":\"2d\",\"listHitDetail\":\"4\"}"
     if (NODE_TYPE.ROUTE_DEFAULT == nodeData.type) {
       //更新节点中数据
       flowChart.updateNodeData(nodeId, {
@@ -543,20 +797,7 @@ function Detail(props) {
       //决策节点的处理
       let isNotEmpty = true
       const { desc, result, riskLevel, codes, actions = [] } = param
-      actions.forEach((item) => {
-        for (let key in item.subjectJson) {
-          if (!item.subjectJson[key]) {
-            isNotEmpty = false
-          }
-        }
-      })
-      if (!isNotEmpty) {
-        warning({
-          title: `决策操作项不可为空`,
-          content: `决策操作项不可为空，请检查决策配置`,
-        })
-        return
-      }
+
       flowChart.updateNodeData(nodeId, {
         name: param.name ? param.name : `${NODE_NAME_TYPE.DECISION}_${Date.now()}`,
         desc,
@@ -567,8 +808,33 @@ function Detail(props) {
       })
     }
     onCloseForOK()
-    
   }
+
+  useAsyncEffect(async () => {
+    const { body } = await getAllBwListNos()
+    setState({
+      bwList: body.map((value) => ({
+        label: value,
+        value,
+      })),
+    })
+    // await dataSourceEngine.myForEach(async ({listNo}) => {
+    //   const { body,code } = await getDimensionsByNo( listNo)
+    //   if (code == '-1') {
+    //     setState({
+    //       [listNo]:[]
+    //     })
+    //   } else {
+    //     setState({
+    //       [listNo]:body ||[]
+    //     })
+    //   }
+    // })
+    // const res = await queryAttributeDictPageList({
+    //   pageNo:1,
+    //   pageSize:1000
+    // })
+  }, [])
   return (
     <div className={'fmDetails'}>
       <ProForm
@@ -608,6 +874,34 @@ function Detail(props) {
                 rules={[{ required: true, message: '请输入决策子流描述' }]}
               />
             </Col>
+            {/* TODO nse独有 */}
+            {/* 增加CP点和选择器信息 2022-12-12*/}
+            {platform == 'trip' && type == 'edit' && (
+              <>
+                <Col span={24}>
+                  <ProFormSelect
+                    name="epNos"
+                    showSearch
+                    valueEnum={eventPoint.selectMap}
+                    label="接入点"
+                    disabled={type == 'edit' ? true : false}
+                    placeholder="请输入接入点"
+                    rules={[{ required: true, message: '请输入接入点' }]}
+                  />
+                </Col>
+                <Col span={24}>
+                  <ProFormSelect
+                    label="选择器编号"
+                    showSearch
+                    valueEnum={selectorMap}
+                    name="selectorNo"
+                    disabled={type == 'edit' ? true : false}
+                    rules={[{ required: true, message: '不能为空' }]}
+                  />
+                </Col>
+              </>
+            )}
+            {/* 增加CP点和选择器信息 2022-12-12*/}
             <Col span={24}>
               <ProFormSelect
                 label="所属主决策流"
@@ -720,7 +1014,7 @@ function Detail(props) {
               id="graph-strategy"
               graphData={currentNode.data.busiData.expressionJson}
               highlightID={[]}
-              className={"mih500 graphBorder w100b"}
+              className={'mih500 graphBorder w100b'}
             />
           </Col>
           <div className="jcfe mt10 df">
@@ -844,27 +1138,30 @@ function Detail(props) {
               />
             </Form.Item>
           </Col>
-          {/* <Col span={24}>
-            <Form.Item
-              label="决策操作">
-              <Space>
-                <Form.Item name="action" style={{ marginBottom: '0px', width: '250px' }}>
-                  <Select
-                    placeholder="请选择决策操作"
-                    options={actions}
-                    style={{ width: '100%' }}
-                  />
+          {platform == 'trip' && (
+            <>
+              <Col span={24}>
+                <Form.Item label="决策操作">
+                  <Space>
+                    <Form.Item name="action" style={{ marginBottom: '0px', width: '250px' }}>
+                      <Select
+                        placeholder="请选择决策操作"
+                        options={actions}
+                        style={{ width: '100%' }}
+                      />
+                    </Form.Item>
+                    <Button type="primary" onClick={actionAdd}>
+                      新增决策
+                    </Button>
+                    <Popover content={<ActionContent />} title="QMQ消息内容及邮件内容输入说明:">
+                      <ExclamationCircleOutlined />
+                    </Popover>
+                  </Space>
                 </Form.Item>
-                <Button type="primary" onClick={actionAdd}>
-                  新增决策
-                </Button>
-                <Popover content={<ActionContent />} title="QMQ消息内容及邮件内容输入说明:">
-                  <ExclamationCircleOutlined />
-                </Popover>
-              </Space>
-            </Form.Item>
-          </Col>
-          <Col span={24}>{renderActions(currentNode.data.busiData.actions)}</Col> */}
+              </Col>
+              <Col span={24}>{renderActions(currentNode.data.busiData.actions)}</Col>
+            </>
+          )}
 
           <div className="jcfe mt10 df pa b0 r10">
             <Button className="mr10" onClick={onClose}>

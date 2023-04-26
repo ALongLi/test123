@@ -54,6 +54,9 @@ export default function Index(props) {
       fieldProps: {
         showSearch: true,
       },
+      render(text, { epNo, epName }) {
+        return epNo + '-' + epName
+      },
       valueEnum: eventPointSelectEnum,
     },
     {

@@ -14,11 +14,13 @@ import {
   Row,
   Space,
   TreeSelect,
+  Select,
+  Tooltip,
 } from 'antd'
 import React, { useEffect, useRef, useState } from 'react'
 import { connect } from 'react-redux'
 const { warning } = Modal
-
+const { Option } = Select
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import GraphView from '@/components/Graph2'
@@ -29,6 +31,7 @@ import FlowDescView from '@/views/flow/component'
 import FlowChart from '@/components/FlowChart'
 import './index.ctc.css'
 import styles from './index.module.scss'
+import { platform } from '@/utils'
 //import './index.scss'
 
 const customLayout = {
@@ -112,6 +115,9 @@ function DetailsView(props) {
     setVisible(false)
     setDeciVisible(false)
   }
+  const formatTime = (ttl) => {
+    return isNaN(parseFloat(ttl)) ? '' : parseFloat(ttl)
+  }
   const renderActions = (actions = []) => {
     const actionDom = actions.map((item, index) => {
       let dom = React.createElement()
@@ -120,7 +126,7 @@ function DetailsView(props) {
           dom = (
             <div className="df mb20">
               <div className="w17b pr10 tar">决策操作{index + 1}:</div>
-              <div className="customerInput w83b">
+              <div className={`customerInput w83b`}>
                 <Input className="mb5" addonBefore="类型" defaultValue={'发送QMQ消息'} disabled />
                 <Input
                   className="mb5"
@@ -160,23 +166,132 @@ function DetailsView(props) {
             </div>
           )
           break
-        case ACTIONS_TYPE.PUSH_COUNTER_LIST:
+        case ACTIONS_TYPE.PUSH_ENGINE_LIST: {
+          const { subjectJson, dataMap = [] } = item
+          if (dataMap?.length) {
+            // 存在
+          } else {
+            for (const key in subjectJson) {
+              if (Object.hasOwnProperty.call(subjectJson, key)) {
+                const element = subjectJson[key]
+                if (key.startsWith('dataMap.') && !key.endsWith('[script]')) {
+                  dataMap.push({
+                    key: key,
+                    value: element,
+                  })
+                }
+              }
+            }
+          }
+          item.dataMap = dataMap
           dom = (
-            <div className="df mb20">
-              <div className="w17b pr10 tar">决策操作{index + 1}:</div>
-              <div className="customerInput w83b">
+            <div className="df mb20" key={`${ACTIONS_TYPE.PUSH_ENGINE_LIST}_${index}`}>
+              <div className="w17b pr10 tar">操作{index + 1}:</div>
+              <div className="customerInput w70b">
                 <Input
                   className="mb5"
                   addonBefore="类型"
-                  defaultValue={'加入counter名单库'}
+                  defaultValue={'推送引擎名单库'}
                   disabled
                 />
-                <Input addonBefore="名单库编号" defaultValue={item.subjectJson.no} />
-                <Input addonBefore="属性" defaultValue={item.subjectJson.prop} />
-                <Input addonBefore="有效期" defaultValue={item.subjectJson.time} />
+
+                <div className="df mb5">
+                  <span className="ant-input-group-addon w121 pt5">名单库编号</span>
+                  <Input
+                    style={{
+                      width: '100%',
+                    }}
+                    defaultValue={item.subjectJson.listNo}
+                  />
+                </div>
+                <div className="df mb5">
+                  <div className="ant-input-group-addon w121 pt5">维度</div>
+                  <div
+                    style={{
+                      width: '100%',
+                    }}>
+                    {dataMap?.map((dataMapItem, dataMapIndex) => {
+                      return (
+                        <div key={dataMapItem.key}>
+                          <Input
+                            style={{
+                              width: '50%',
+                            }}
+                            // options={state.bwList}
+                            defaultValue={dataMapItem.key?.replace('dataMap.', '')}>
+                            {/* {state[item.subjectJson.listNo]?.map((item) => (
+                                  <Option key={item} value={'dataMap.' + item}>
+                                    {item}
+                                  </Option>
+                                ))} */}
+                          </Input>
+                          <Input
+                            style={{
+                              width: '50%',
+                            }}
+                            showSearch
+                            defaultValue={dataMapItem.value}>
+                            {/* {optionsList.map((item) => (
+                                  <Option
+                                    key={item.code}
+                                    value={'$' + item.code}>{`${item.code} | ${item?.name}`}</Option>
+                                ))} */}
+                          </Input>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+                <div className="df mb5">
+                  <span className="ant-input-group-addon w121 pt5">录入描述</span>
+                  <Input
+                    rows={2}
+                    style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
+                    defaultValue={item.subjectJson.listHitDetail}
+                  />
+                </div>
+                <Input
+                  addonBefore="有效期"
+                  defaultValue={
+                    item.subjectJson.ttl
+                      ? item.subjectJson.ttl == '-1d'
+                        ? ''
+                        : formatTime(item.subjectJson.ttl)
+                      : ''
+                  }
+                  addonAfter={
+                    <Tooltip
+                      placement="topLeft"
+                      title={
+                        <>
+                          <div>
+                            决策操作设置名单永久有效期(代表截止时间为2099-12-31 23:59:59)，
+                            <br />{' '}
+                            若对应为counter名单库，在counter名单库下线之前，同步到counter名单库时永久对应有效期为50年(适配现counter名单库支持的最大时间)
+                          </div>
+                        </>
+                      }>
+                      <Select
+                        defaultValue={
+                          item.subjectJson.ttl == '-1d'
+                            ? item.subjectJson.ttl
+                            : item.subjectJson.ttl?.slice(-1) || 'd'
+                        }>
+                        <Option value="d">天</Option>
+                        <Option value="m">月</Option>
+                        <Option value="y">年</Option>
+                        <Option value="-1d">永久</Option>
+                      </Select>
+                    </Tooltip>
+                  }
+                />
               </div>
             </div>
           )
+          break
+        }
+        default:
+          dom = ''
           break
       }
       return dom
@@ -259,6 +374,14 @@ function DetailsView(props) {
               title: '决策子流描述',
               dataIndex: 'treeDesc',
             },
+            platform=="trip"?{
+              title: '接入点',
+              dataIndex: 'epNos',
+            }:null,
+            platform=="trip"?{
+              title: '选择器名称',
+              dataIndex: 'selectorNo',
+            }:null,
             {
               title: '所属主决策流',
               dataIndex: 'masterDecisionFlowNo',
@@ -267,7 +390,7 @@ function DetailsView(props) {
               title: '备注信息',
               dataIndex: 'remark',
             },
-          ]}></ProDescriptions>
+          ].filter(Boolean)}></ProDescriptions>
       </Card>
       <Card title="配置信息" extra={<FlowDescView type={FLOW_TYPE.DECISION_TREE} />}>
         <Row>
@@ -326,7 +449,7 @@ function DetailsView(props) {
               masterFlowNo={details.masterDecisionFlowNo}
               graphData={currentNode.data.busiData.expressionJson}
               highlightID={[]}
-              className='mih500  w100b'
+              className="mih500  w100b"
             />
           </Col>
           <div className="jcfe mt10 df">
@@ -408,14 +531,14 @@ function DetailsView(props) {
               />
             </Form.Item>
           </Col>
-          {/* <Col span={24}>
+          {platform=="trip"&&(<Col span={24}>
             <div className="desc">
               <Popover content={<ActionContent />} title="输入说明">
                 脚本说明
               </Popover>
             </div>
             {renderActions(currentNode.data.busiData.actions)}
-          </Col> */}
+          </Col> )}
 
           <div className="jcfe mt10 df pa b0 r10">
             <Button className="mr10" onClick={onClose}>

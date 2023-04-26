@@ -1,8 +1,12 @@
-import React, { useRef } from 'react'
+import { getAllBwListNos, getDimensionsByNo } from '@/services/common'
 import { EditableProTable } from '@ant-design/pro-table'
-// import { Button } from 'antd'
+import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
+import { Tag } from 'antd'
+import { useRef } from 'react'
+import DimensionInput from './DimensionInput'
+import TimeInput from './TimeInput'
 import './index.scss'
-import { useUpdateEffect } from 'ahooks'
+
 const Index = (props) => {
   const {
     dataSource,
@@ -12,11 +16,15 @@ const Index = (props) => {
     actionsType,
     formQmq,
     formEmail,
-    formCounter,
+    formEngine,
   } = props
   const editorFormRefQmq = useRef()
   const editorFormRefEmail = useRef()
   const editorFormRefCounter = useRef()
+  const { dataSourceEngine } = dataSource
+  const [state, setState] = useSetState({
+    bwList: [],
+  })
   const columnsQmq = [
     {
       title: 'QMQ主题',
@@ -137,20 +145,102 @@ const Index = (props) => {
       ],
     },
   ]
-  const columnsCounter = [
+  const columnsEngine = [
     {
       title: '名单库编号',
-      dataIndex: 'no',
       formItemProps: () => {
         return {
           rules: [{ required: true, message: '此项为必填项' }],
         }
       },
+      width: 200,
+      // valueEnum: state.bwList,
+      valueType: 'select',
+      fieldProps: (from, { rowKey, rowIndex }) => {
+        return {
+          showSearch: true,
+          allowClear: false,
+          options: state.bwList,
+          onChange: async (value) => {
+            const vals = from.getFieldsValue()
+            const { body, code } = await getDimensionsByNo(value)
+            if (code == '-1') {
+              setState({
+                [value]: [],
+              })
+            } else {
+              setState({
+                [value]: body || [],
+              })
+            }
+            const { dataSourceEngine } = dataSource
+            dataSourceEngine[rowIndex].dataMap = [{ key: undefined, value: undefined }]
+            dataSourceEngine[rowIndex].listNo = value
+
+            from.setFieldsValue({
+              [rowKey]: {
+                dataMap: [
+                  {
+                    key: undefined,
+                    value: undefined,
+                  },
+                ],
+              },
+            })
+
+            setDataSource({
+              dataSourceEngine: dataSourceEngine,
+            })
+            // console.log(value)
+          },
+        }
+      },
+
+      dataIndex: 'listNo',
       ellipsis: true,
     },
     {
-      title: '属性',
-      dataIndex: 'prop',
+      title: '维度',
+      dataIndex: 'dataMap',
+      width: 600,
+      fieldProps: (from, { rowKey, rowIndex }) => {
+        const value = from.getFieldValue([rowKey]) || {}
+        const isEqualsBegin = /^=/.test(value.prop)
+        return {
+          style: {
+            border: isEqualsBegin ? '3px solid #003dbb' : '',
+          },
+        }
+      },
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+      renderFormItem: (_, { record, ...rest }) => {
+        // debugger
+        return (
+          <DimensionInput key={record?.id} name={record?.id} dimensions={state[record?.listNo]} />
+        )
+      },
+      render(_, { dataMap }) {
+        console.log('record', dataMap)
+        return dataMap.map(({ key, value }) => {
+          return (
+            <>
+              <Tag>
+                {key.replace('dataMap.', '')} : {value}{' '}
+              </Tag>{' '}
+              <br />
+            </>
+          )
+        })
+      },
+      ellipsis: true,
+    },
+    {
+      title: '录入描述',
+      dataIndex: 'listHitDetail',
       fieldProps: (from, { rowKey, rowIndex }) => {
         const value = from.getFieldValue([rowKey]) || {}
         const isEqualsBegin = /^=/.test(value.prop)
@@ -169,12 +259,18 @@ const Index = (props) => {
       valueType: 'textarea',
     },
     {
-      title: '有效期(天)',
-      dataIndex: 'time',
+      title: '有效期',
+      dataIndex: 'ttl',
       formItemProps: () => {
         return {
           rules: [{ required: true, message: '此项为必填项' }],
         }
+      },
+      renderFormItem: () => {
+        return <TimeInput />
+      },
+      render(_, record) {
+        return <TimeInput value={record.ttl} />
       },
       valueType: 'digit',
       ellipsis: true,
@@ -182,6 +278,7 @@ const Index = (props) => {
     {
       title: '操作',
       valueType: 'option',
+      width: 80,
       render: (text, record, _, action) => [
         <a
           key="editable"
@@ -193,9 +290,9 @@ const Index = (props) => {
         <a
           key="delete"
           onClick={() => {
-            const { dataSourceCounter } = dataSource
+            const { dataSourceEngine } = dataSource
             setDataSource({
-              dataSourceCounter: dataSourceCounter.filter((item) => item.id !== record.id),
+              dataSourceEngine: dataSourceEngine.filter((item) => item.id !== record.id),
             })
           }}>
           删除
@@ -204,7 +301,7 @@ const Index = (props) => {
     },
   ]
   useUpdateEffect(() => {
-    const { dataSourceQmq, dataSourceEmail, dataSourceCounter } = dataSource
+    const { dataSourceQmq, dataSourceEmail, dataSourceEngine } = dataSource
     setEditableRowKeys({
       editableKeysQmq: dataSourceQmq.map((item) => item.id),
     })
@@ -212,12 +309,37 @@ const Index = (props) => {
       editableKeysEmail: dataSourceEmail.map((item) => item.id),
     })
     setEditableRowKeys({
-      editableKeysCounter: dataSourceCounter.map((item) => item.id),
+      editableKeysCounter: dataSourceEngine?.map((item) => item.id),
     })
   }, [actionsType])
 
+  useAsyncEffect(async () => {
+    const { body } = await getAllBwListNos()
+    setState({
+      bwList: body.map((value) => ({
+        label: value,
+        value,
+      })),
+    })
+    await dataSourceEngine.myForEach(async ({ listNo }) => {
+      const { body, code } = await getDimensionsByNo(listNo)
+      if (code == '-1') {
+        setState({
+          [listNo]: [],
+        })
+      } else {
+        setState({
+          [listNo]: body || [],
+        })
+      }
+    })
+    // const res = await queryAttributeDictPageList({
+    //   pageNo:1,
+    //   pageSize:1000
+    // })
+  }, [])
   return (
-    <div className="action-table mt10">      
+    <div className="action-table mt10">
       {actionsType.includes('SEND_QMQ') && (
         <EditableProTable
           rowKey="id"
@@ -314,27 +436,27 @@ const Index = (props) => {
           controlled={true}
         />
       )}
-      {actionsType.includes('PUSH_COUNTER_LIST') && (
+      {actionsType.includes('PUSH_ENGINE_LIST') && (
         <EditableProTable
           rowKey="id"
           editableFormRef={editorFormRefCounter}
-          value={dataSource?.dataSourceCounter}
+          value={dataSource?.dataSourceEngine}
           onChange={(val) => {
             setDataSource({
-              dataSourceCounter: val,
+              dataSourceEngine: val,
             })
           }}
-          headerTitle="加入counter名单库"
+          headerTitle="推送引擎名单库"
           recordCreatorProps={{
             position: 'end',
-            record: () => ({ id: `0${Date.now()}`, action: 'PUSH_COUNTER_LIST' }),
-            creatorButtonText: '新增加入counter名单库',
+            record: () => ({ id: `0${Date.now()}`, action: 'PUSH_ENGINE_LIST', listNo: undefined }),
+            creatorButtonText: '新增加入引擎名单库',
             newRecordType: 'dataSource',
           }}
-          columns={columnsCounter}
+          columns={columnsEngine}
           editable={{
             type: 'multiple',
-            form: formCounter,
+            form: formEngine,
             editableKeys: editableKeys?.editableKeysCounter,
             onChange: (val) => {
               setEditableRowKeys({
@@ -346,7 +468,7 @@ const Index = (props) => {
             },
             // onValuesChange: (record, recordList) => {
             //   setDataSource({
-            //     dataSourceCounter: recordList,
+            //     dataSourceEngine: recordList,
             //   })
             // },
           }}

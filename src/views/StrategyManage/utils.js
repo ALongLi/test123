@@ -3,11 +3,12 @@
  * @param {*} actions
  * 参数转化成actions配置数据
  */
- export const paramsToActions = (actions) => {
+export const paramsToActions = (actions) => {
   let newActions = {
     dataSourceQmq: [],
     dataSourceEmail: [],
     dataSourceCounter: [],
+    dataSourceEngine: [],
   }
   if (actions?.length > 0) {
     actions.forEach((item, i) => {
@@ -27,14 +28,38 @@
             ...subjectJson,
           })
           break
-        case 'PUSH_COUNTER_LIST':
-          newActions.dataSourceCounter.push({
+        // case 'PUSH_COUNTER_LIST':
+        //   newActions.dataSourceCounter.push({
+        //     action: item.action,
+        //     id: `00${i}`,
+        //     ...subjectJson,
+        //   })
+        //   break
+        case 'PUSH_ENGINE_LIST': {
+          const formatJson = {
+            ...subjectJson,
+            // dataMap:JSON.parse(subjectJson?.dataMap)
+          }
+          const dataMap = []
+          for (const key in subjectJson) {
+            if (Object.hasOwnProperty.call(subjectJson, key)) {
+              const element = subjectJson[key]
+              if (key.startsWith('dataMap') && !key.endsWith('[script]')) {
+                dataMap.push({
+                  key: key,
+                  value: element,
+                })
+              }
+            }
+          }
+          newActions.dataSourceEngine.push({
             action: item.action,
             id: `00${i}`,
-            ...subjectJson,
+            ...formatJson,
+            dataMap,
           })
           break
-
+        }
         default:
           break
       }
@@ -48,8 +73,8 @@
  * action配置数据转化成参数
  */
 export const actionsToParams = (
-  { dataSourceQmq = [], dataSourceEmail = [], dataSourceCounter = [] },
-  actionsType = ['SEND_QMQ', 'SEND_EMAIL', 'PUSH_COUNTER_LIST']
+  { dataSourceQmq = [], dataSourceEmail = [], dataSourceEngine = [] },
+  actionsType = ['SEND_QMQ', 'SEND_EMAIL', 'PUSH_ENGINE_LIST']
 ) => {
   let actions = []
   actionsType.includes('SEND_QMQ') &&
@@ -75,11 +100,23 @@ export const actionsToParams = (
         subjectJson: JSON.stringify(subjectJson),
       })
     })
-  actionsType.includes('PUSH_COUNTER_LIST') &&
-    dataSourceCounter?.forEach((item) => {
-      const subjectJson = { no: item?.no, prop: item?.prop, time: item?.time }
+  // actionsType.includes('PUSH_COUNTER_LIST') &&
+  //   dataSourceCounter?.forEach((item) => {
+  //     const subjectJson = { no: item?.no, prop: item?.prop, time: item?.time }
+  //     actions.push({
+  //       action: item.action,
+  //       subjectJson: JSON.stringify(subjectJson),
+  //     })
+  //   })
+  actionsType.includes('PUSH_ENGINE_LIST') &&
+    dataSourceEngine?.forEach(({ listNo, listHitDetail, dataMap, ttl, action }) => {
+      const formatDataMap = dataMap.reduce((previous, current) => {
+        previous[current.key] = current.value
+        return previous
+      }, {})
+      const subjectJson = { listNo, ...formatDataMap, ttl, listHitDetail }
       actions.push({
-        action: item.action,
+        action,
         subjectJson: JSON.stringify(subjectJson),
       })
     })

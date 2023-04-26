@@ -55,3 +55,19 @@ export function getUserInfo(data) {
     data,
   })
 }
+// 获取所有引擎名单库编号
+
+export function getAllBwListNos(param) {
+  return get({
+    url: 'common/getAllBwListNos',
+    param,
+  })
+}
+
+// 获取引擎名单库维度
+export function getDimensionsByNo(listNo) {
+  return get({
+    url: 'common/getDimensionsByNo',
+    param: { listNo },
+  })
+}
