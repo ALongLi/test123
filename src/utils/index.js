@@ -12,12 +12,14 @@ export {
   checkQualifiedCp,
   deepClone,
   generateUUID,
+  getFatEnv
 } from './common'
 export { getEnv } from './env'
 
 export const platformEnum = {
   SC: 'sc',
   JD: 'jd',
+  NSE:'nse'
 }
 export const platform = import.meta.env.VITE_APP_PLATFORM
 

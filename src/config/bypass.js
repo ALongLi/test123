@@ -1,29 +1,35 @@
 //旁路时间下拉框配置
 export const byPassConfig = [
-    { 'desc': '10分钟', 'value': '1', 'key': 'byPassConfig_1' },
-    { 'desc': '30分钟', 'value': '2', 'key': 'byPassConfig_2' },
-    { 'desc': '60分钟', 'value': '3', 'key': 'byPassConfig_3' },
-    { 'desc': '1天', 'value': '4', 'key': 'byPassConfig_4' },
-    { 'desc': '跳过旁路', 'value': '5', 'key': 'byPassConfig_5' }]
+  { desc: '10分钟', value: '1', key: 'byPassConfig_1' },
+  { desc: '30分钟', value: '2', key: 'byPassConfig_2' },
+  { desc: '60分钟', value: '3', key: 'byPassConfig_3' },
+  { desc: '1天', value: '4', key: 'byPassConfig_4' },
+  { desc: '7天', value: '6', key: 'byPassConfig_6' },
+  { desc: '跳过旁路', value: '5', key: 'byPassConfig_5' },
+]
 
 //获取旁路时间
 export function getPassTime(name) {
-    let time = 0
-    byPassConfig.forEach((item, index) => {
-        if (item.name == name) {
-            time = item.value
-            return
-        }
-    })
-    return time
+  let time = 0
+  byPassConfig.forEach((item, index) => {
+    if (item.name == name) {
+      time = item.value
+      return
+    }
+  })
+  return time
 }
 
 //旁路时间下拉框配置，具体分钟
-export const byPassConfigMap = { '1': 10, '2': 30, '3': 60, '4': 24 * 60, '5': 0 }
+export const byPassConfigMap = { 1: 10, 2: 30, 3: 60, 4: 24 * 60, 5: 0, 6: 7 * 24 * 60 }
 
 //旁路时间下拉框配置
 export const dataSourceSelectArr = [
-    { 'desc': '实时流量', 'value': 'REALTIME_FLOW', 'key': 'REALTIME_FLOW' },
-    { 'desc': '手动推送', 'value': 'AUTONOMOUS_PUSH', 'key': 'AUTONOMOUS_PUSH' }]
+  { desc: '实时流量', value: 'REALTIME_FLOW', key: 'REALTIME_FLOW' },
+  { desc: '手动推送', value: 'AUTONOMOUS_PUSH', key: 'AUTONOMOUS_PUSH' },
+]
 
-export const publishTypeOpt = [{ 'desc': '新决策引擎(NSE)', value: '0', key: 'publishType_0' }, { 'desc': '决策引擎', value: '1', key: 'publishType_1' }]
+export const publishTypeOpt = [
+  { desc: '新决策引擎(NSE)', value: '0', key: 'publishType_0' },
+  { desc: '决策引擎', value: '1', key: 'publishType_1' },
+]

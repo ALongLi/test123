@@ -13,7 +13,7 @@ import DetailsView from '@/views/DecisionTable/DetailsView'
 import { detail } from '@/services/decision-table'
 @MyHocPage
 class Index extends BasePage {
-  static menuRule = ['nse_feature_function:view'] //菜单权限所用字段
+  static menuRule = ['nse_decision_table:view'] //菜单权限所用字段
   constructor(props) {
     super(props)
   }

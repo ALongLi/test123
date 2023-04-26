@@ -2,12 +2,15 @@ import { withNavigation } from '@/components/BasePage'
 import React, { useState } from 'react'
 import { view } from '@/services/event-query'
 import { useAsyncEffect } from 'ahooks'
-import { Card, Table, Tabs } from 'antd'
+import { Card, Table, Tabs, Button, Tag, Switch } from 'antd'
 import EventPath from './components/EventPath'
 import RuleDetail from './components/RuleDetail'
 import { isCanOption } from '@/utils/member'
+import { platformEnum, platform, getFatEnv,deepClone } from '@/utils'
+import ReactJson from 'react-json-view'
 // const { TabPane } = Tabs
 import './index.scss'
+import './details.ctc.css'
 
 export default withNavigation(({ query, roles }) => {
   function callback(key) {
@@ -19,16 +22,17 @@ export default withNavigation(({ query, roles }) => {
   const [details, setDetails] = useState({})
   const [evenType, setEvenType] = useState('')
 
-  //   const authViewIn = () => {
-  //     // return <EventPath goto={.goto}  oldLink={props.oldLink}/>
-  //     if (isCanOption(roles, ['system_tools_d:view'])) {
-  //       return (
-  //         <TabPane tab="稽核路径（开发版）" key="5">
-  //           <EventPath oldLink={oldLink} dataSource={details} sync={0} roles={roles} />
-  //         </TabPane>
-  //       )
-  //     }
-  //   }
+  const [propertyList, setPropertyList] = useState([])
+  const [mergeCell, setMergeCell] = useState({})
+  const [featureList, setFeatureList] = useState({
+    sync: [],
+    async: [],
+  })
+  const [switchVal, setSwitchVal] = useState({ isEmpty: false, isDefault: false })
+  const [switchFeatureVal, setSwitchFeatureVal] = useState({
+    sync: { isEmpty: false, isDefault: false },
+    async: { isEmpty: false, isDefault: false },
+  })
 
   useAsyncEffect(async () => {
     const { eventId } = query || {}
@@ -56,48 +60,278 @@ export default withNavigation(({ query, roles }) => {
       // 正式
       setEvenType('(正式)')
     }
+    const { propertyList, featureMap } = details
+    const feature = {
+      sync: featureMap?.[0] || [],
+      async: featureMap?.[1] || [],
+    }
     setDetails(details)
+    setPropertyList(propertyList)
+    setFeatureList(feature)
+    const celldata = cellMergeOpt(propertyList, feature, 'all')
+    setMergeCell({ ...celldata })
   }, [])
+
+  const genRequestInfo = () => {
+    const riskFact = details.riskFact || {}
+    const data = {
+      eventPoint: riskFact.eventPoint,
+      eventId: riskFact.eventId,
+      appId: riskFact.appId,
+      eventBody: riskFact.eventBody,
+      ext: riskFact.ext,
+      requestTime: riskFact.requestTime,
+      requestReceive: riskFact.requestReceive,
+    }
+
+    return data
+  }
+
+  //合并单元格用的函数
+  const cellMergeOpt = (propertyArr, featureArr, type) => {
+    function propOpt() {
+      let property = {}
+      propertyArr.forEach((item, index) => {
+        if (!property[item.categoryName]) {
+          property[item.categoryName] = {
+            index,
+            length: propertyArr.filter((fil) => {
+              return fil.categoryName == item.categoryName
+            }).length,
+          }
+        }
+      })
+      return property
+    }
+    function featureOpt() {
+      let sync = {},
+        async = {}
+      featureArr.sync.forEach((item, index) => {
+        if (!sync[item.categoryName]) {
+          sync[item.categoryName] = {
+            index,
+            length: featureArr.sync.filter((fil) => {
+              return fil.categoryName == item.categoryName
+            }).length,
+          }
+        }
+      })
+      featureArr.async.forEach((item, index) => {
+        if (!async[item.categoryName]) {
+          async[item.categoryName] = {
+            index,
+            length: featureArr.async.filter((fil) => {
+              return fil.categoryName == item.categoryName
+            }).length,
+          }
+        }
+      })
+      return { sync, async }
+    }
+    if (type == 'all') {
+      const prop = propOpt()
+      const { sync, async } = featureOpt()
+      return {
+        ...mergeCell,
+        property: prop,
+        sync,
+        async,
+      }
+    } else if (type == 'property') {
+      const prop = propOpt()
+      return {
+        ...mergeCell,
+        property: prop,
+      }
+    } else if (type == 'feature') {
+      const { sync, async } = featureOpt()
+      return {
+        ...mergeCell,
+        sync,
+        async,
+      }
+    }
+  }
+  const isEmptyChange = (checked) => {
+    const data =
+      details.propertyList?.filter((item) => {
+        const value = item.value + '' //转成字符串
+        if (checked) {
+          return (
+            value != '' &&
+            value != 'null' &&
+            (switchVal['isDefault'] == true ? item.isDefaultValue == false : true)
+          )
+        } else if (checked == false) {
+          return switchVal['isDefault'] == true ? item.isDefaultValue == false : true
+        }
+      }) || []
+    setPropertyList(data)
+    const celldata = cellMergeOpt(data, '', 'property')
+    setMergeCell({ ...celldata })
+    setSwitchVal({
+      ...switchVal,
+      isEmpty: checked,
+    })
+  }
+  const isDefaultChange = (checked) => {
+    const data = details.propertyList?.filter((item) => {
+      const value = item.value + '' //转成字符串
+      if (checked) {
+        if (switchVal['isEmpty']) {
+          return item.isDefaultValue == false && value != '' && value != 'null'
+        } else {
+          return item.isDefaultValue == false
+        }
+      } else if (checked == false) {
+        if (switchVal['isEmpty']) {
+          return value != '' && value != 'null'
+        } else {
+          return true
+        }
+      }
+    })
+    setPropertyList(data)
+    const celldata = cellMergeOpt(data, null, 'property')
+    setMergeCell({ ...celldata })
+    setSwitchVal({
+      ...switchVal,
+      isDefault: checked,
+    })
+  }
+
+  const featureEmptyChange = (checked, type) => {
+    const switchFeature = switchFeatureVal[type]
+    const ftList = (type == 'sync' ? details.featureMap?.[0] : details.featureMap?.[1]) || []
+    const data =
+      ftList.filter((item) => {
+        const value = item.value + '' //转成字符串
+        if (checked) {
+          return (
+            value != '' &&
+            value != 'null' &&
+            (switchFeature['isDefault'] == true ? item.isDefaultValue == false : true)
+          )
+        } else if (checked == false) {
+          return switchFeature['isDefault'] == true ? item.isDefaultValue == false : true
+        }
+      }) || []
+    const fetData={
+      ...featureList,
+      [type]: data,
+    }
+    setFeatureList(fetData)
+    const celldata = cellMergeOpt(null, fetData, 'feature')
+    setMergeCell({ ...celldata })
+    let switchData = deepClone(switchFeatureVal)
+    switchData[type]['isEmpty'] = checked
+    setSwitchFeatureVal(switchData)
+  }
+  const featureDefaultChange = (checked, type) => {
+    const switchFeature = switchFeatureVal[type]
+    const ftList = (type == 'sync' ? details.featureMap?.[0] : details.featureMap?.[1]) || []
+    const data = ftList.filter((item) => {
+      const value = item.value + '' //转成字符串
+      if (checked) {
+        if (switchFeature['isEmpty']) {
+          return item.isDefaultValue == false && value != '' && value != 'null'
+        } else {
+          return item.isDefaultValue == false
+        }
+      } else if (checked == false) {
+        if (switchFeature['isEmpty']) {
+          return value != '' && value != 'null'
+        } else {
+          return true
+        }
+      }
+    })
+    const fetData={
+      ...featureList,
+      [type]: data,
+    }
+    setFeatureList(fetData)
+    const celldata = cellMergeOpt(null, fetData, 'feature')
+    setMergeCell({ ...celldata })
+    let switchData = deepClone(switchFeatureVal)
+    switchData[type]['isDefault'] = checked
+    setSwitchFeatureVal(switchData)
+  }
   const items = [
     {
-      label: '属性列表',
+      label: '接入请求',
       key: '1',
+      children: <ReactJson src={genRequestInfo()} />,
+    },
+    {
+      label: '属性列表',
+      key: '2',
       children: (
-        <Table
-          dataSource={details?.propertyList}
-          rowKey="name"
-          columns={[
-            {
-              title: '属性名称',
-              dataIndex: 'name',
-              copyable: true,
-              width: '20%',
-            },
-            {
-              title: '属性描述',
-              dataIndex: 'desc',
-              valueType: 'select',
-              width: '15%',
-            },
-            {
-              title: '属性值',
-              dataIndex: 'value',
-              width: '40%',
-              render: (text) => text?.toString(),
-            },
-            {
-              title: '是否为默认值',
-              dataIndex: 'isDefaultValue',
-              render: (text) => text.toString(),
-            },
-          ]}
-          pagination={false}
-        />
+        <>
+          <div className="df jcfe">
+            <span className="mr5">不看空值</span>
+            <Switch onChange={isEmptyChange} />
+            <span className="ml20 mr5">不看默认值</span>
+            <Switch onChange={isDefaultChange} />
+          </div>
+          <Table
+            dataSource={propertyList}
+            rowKey="name"
+            bordered
+            columns={[
+              {
+                title: '属性分类',
+                dataIndex: 'categoryName',
+                render(_, row, index) {
+                  if (mergeCell.property?.[row.categoryName].index == index) {
+                    return {
+                      props: {
+                        rowSpan: mergeCell.property[row.categoryName].length,
+                      },
+                      children: <span>{row.categoryName}</span>,
+                    }
+                  } else {
+                    return {
+                      props: {
+                        rowSpan: 0,
+                      },
+                      children: <span>{row.categoryName}</span>,
+                    }
+                  }
+                },
+              },
+              {
+                title: '属性名称',
+                dataIndex: 'name',
+                copyable: true,
+                width: '20%',
+              },
+              {
+                title: '属性描述',
+                dataIndex: 'desc',
+                valueType: 'select',
+                width: '15%',
+              },
+              {
+                title: '属性值',
+                dataIndex: 'value',
+                width: '40%',
+                render: (text) => text?.toString(),
+              },
+              {
+                title: '是否为默认值',
+                dataIndex: 'isDefaultValue',
+                render: (text) => text.toString(),
+              },
+            ]}
+            pagination={false}
+          />
+        </>
       ),
-    }, // 务必填写 key
+    },
     {
       label: '特征列表',
-      key: '2',
+      key: '3',
       children: (
         <>
           <Card
@@ -105,12 +339,42 @@ export default withNavigation(({ query, roles }) => {
             bordered={false}
             style={{
               marginTop: '20px',
-            }}>
+            }}
+            extra={
+              <div className="df jcfe">
+                  <span className="mr5">不看空值</span>
+                  <Switch onChange={(checked) => featureEmptyChange(checked, 'sync')} />
+                  <span className="ml20 mr5">不看默认值</span>
+                  <Switch onChange={(checked) => featureDefaultChange(checked, 'sync')} />
+                </div>
+            }>
             <Table
               dataSource={details?.featureMap?.[0]}
               pagination={false}
               rowKey="name"
+              bordered
               columns={[
+                {
+                  title: '特征分类',
+                  dataIndex: 'categoryName',
+                  render(_, row, index) {
+                    if (mergeCell.sync?.[row.categoryName].index == index) {
+                      return {
+                        props: {
+                          rowSpan: mergeCell.sync[row.categoryName].length,
+                        },
+                        children: <span>{row.categoryName}</span>,
+                      }
+                    } else {
+                      return {
+                        props: {
+                          rowSpan: 0,
+                        },
+                        children: <span>{row.categoryName}</span>,
+                      }
+                    }
+                  },
+                },
                 {
                   title: '特征名称',
                   dataIndex: 'name',
@@ -144,12 +408,43 @@ export default withNavigation(({ query, roles }) => {
             bordered={false}
             style={{
               marginTop: '20px',
-            }}>
+            }}
+            extra={
+              <div className="df jcfe">
+                <span className="mr5">不看空值</span>
+                <Switch onChange={(checked) => featureEmptyChange(checked, 'async')} />
+                <span className="ml20 mr5">不看默认值</span>
+                <Switch onChange={(checked) => featureDefaultChange(checked, 'async')} />
+              </div>
+            }
+           >
             <Table
               dataSource={details?.featureMap?.[1]}
               pagination={false}
               rowKey="name"
+              bordered
               columns={[
+                {
+                  title: '特征分类',
+                  dataIndex: 'categoryName',
+                  render(_, row, index) {
+                    if (mergeCell.async?.[row.categoryName].index == index) {
+                      return {
+                        props: {
+                          rowSpan: mergeCell.async[row.categoryName].length,
+                        },
+                        children: <span>{row.categoryName}</span>,
+                      }
+                    } else {
+                      return {
+                        props: {
+                          rowSpan: 0,
+                        },
+                        children: <span>{row.categoryName}</span>,
+                      }
+                    }
+                  },
+                },
                 {
                   title: '特征名称',
                   dataIndex: 'name',
@@ -180,7 +475,7 @@ export default withNavigation(({ query, roles }) => {
     },
     {
       label: '指标列表',
-      key: '3',
+      key: '4',
       children: (
         <>
           {(details?.decisionFlowIndicators || []).map((item) => {
@@ -230,10 +525,10 @@ export default withNavigation(({ query, roles }) => {
     },
     {
       label: '稽核路径',
-      key: '4',
+      key: '5',
       children: (
         <>
-          {tabKey == 4 && (
+          {tabKey == 5 && (
             <RuleDetail
               tabKey={tabKey}
               dataSource={details}
@@ -246,7 +541,7 @@ export default withNavigation(({ query, roles }) => {
     },
     isCanOption(roles, ['system_tools_d:view']) && {
       label: '稽核路径（开发版）',
-      key: '5',
+      key: '6',
       children: (
         <>
           <EventPath
@@ -281,184 +576,35 @@ export default withNavigation(({ query, roles }) => {
               }}>
               {evenType}
             </span>
-          </div>
-          {/* <Button
-            type="primary"
-            onClick={() => {
-              //
-              if (fatEnv) {
-                window.open(`http://configs.infosec.${fatEnv}.qa.nt.ctripcorp.com/event/${eventId}`)
-              } else {
-                window.open(`http://configs.infosec.ctripcorp.com/event/${eventId}`)
-              }
-            }}>
-            查看旧版
-          </Button> */}
-        </h3>
-        <div className="con-bg event-detail">
-          <Tabs defaultActiveKey="1" onChange={callback} items={items}>
-            {/* <TabPane tab="属性列表" key="1">
-              <Table
-                dataSource={details?.propertyList}
-                columns={[
-                  {
-                    title: '属性名称',
-                    dataIndex: 'name',
-                    copyable: true,
-                    width: '20%',
-                  },
-                  {
-                    title: '属性描述',
-                    dataIndex: 'desc',
-                    valueType: 'select',
-                    width: '15%',
-                  },
-                  {
-                    title: '属性值',
-                    dataIndex: 'value',
-                    width: '40%',
-                    render: (text) => text?.toString(),
-                  },
-                  {
-                    title: '是否为默认值',
-                    dataIndex: 'isDefaultValue',
-                    render: (text) => text.toString(),
-                  },
-                ]}
-                pagination={false}
-              />
-            </TabPane>
-            <TabPane tab="特征列表" key="2">
-              <Card
-                title="正式："
-                bordered={false}
-                style={{
-                  marginTop: '20px',
-                }}>
-                <Table
-                  dataSource={details?.featureMap?.[0]}
-                  pagination={false}
-                  columns={[
-                    {
-                      title: '特征名称',
-                      dataIndex: 'name',
-                      copyable: true,
-                      width: '20%',
-                    },
-                    {
-                      title: '特征描述',
-                      dataIndex: 'desc',
-                      valueType: 'select',
-                      width: '15%',
-                    },
-                    {
-                      title: '特征值',
-                      dataIndex: 'value',
-                      width: '35%',
-                      render: (text) => text?.toString(),
-                    },
-
-                    {
-                      title: '是否为默认值',
-                      dataIndex: 'isDefaultValue',
-                      render: (text) => text.toString(),
-                    },
-                  ]}
-                />
-              </Card>
-
-              <Card
-                title="异步："
-                bordered={false}
-                style={{
-                  marginTop: '20px',
-                }}>
-                <Table
-                  dataSource={details?.featureMap?.[1]}
-                  pagination={false}
-                  columns={[
-                    {
-                      title: '特征名称',
-                      dataIndex: 'name',
-                      width: '20%',
-                    },
-                    {
-                      title: '特征描述',
-                      dataIndex: 'desc',
-                      valueType: 'select',
-                      width: '15%',
-                    },
-                    {
-                      title: '特征值',
-                      dataIndex: 'value',
-                      width: '40%',
-                      render: (text) => text?.toString(),
-                    },
-                    {
-                      title: '是否为默认值',
-                      dataIndex: 'isDefaultValue',
-                      render: (text) => text.toString(),
-                    },
-                  ]}
-                />
-              </Card>
-            </TabPane>
-
-            <TabPane tab="指标列表" key="4">
-              {(details?.decisionFlowIndicators || []).map((item) => {
+            <span style={{ marginLeft: '5px' }}>
+              {details.tags?.map((item, i) => {
                 return (
-                  <Card
-                    title={item.flowId + '(' + (item.async ? '观察' : '正式') + ')'}
-                    key={item.flowId}
-                    bordered={false}
-                    style={{
-                      marginTop: '20px',
-                    }}>
-                    <Table
-                      dataSource={item.indicators}
-                      pagination={false}
-                      columns={[
-                        {
-                          title: '指标名称',
-                          dataIndex: 'name',
-                          copyable: true,
-                          width: '20%',
-                        },
-                        {
-                          title: '指标描述',
-                          dataIndex: 'desc',
-                          valueType: 'select',
-                          width: '15%',
-                        },
-                        {
-                          title: '指标值',
-                          dataIndex: 'value',
-                          width: '35%',
-                          render: (text) => text.toString(),
-                        },
-                        {
-                          title: '是否为默认值',
-                          dataIndex: 'isDefaultValue',
-                          render: (text) => text.toString(),
-                        },
-                      ]}
-                    />
-                  </Card>
+                  <Tag key={i} color={item.colorCode}>
+                    {item.desc}
+                  </Tag>
                 )
               })}
-            </TabPane>
-            <TabPane tab="稽核路径" key="3">
-              {tabKey == 3 && (
-                <RuleDetail
-                  dataSource={details}
-                  sync={0}
-                  oldLink={oldLink}
-                  roles={roles}></RuleDetail>
-              )}
-            </TabPane>
-
-            {authViewIn()} */}
-          </Tabs>
+            </span>
+          </div>
+          {platformEnum.NSE == platform && (
+            <Button
+              type="primary"
+              onClick={() => {
+                const fatEnv = getFatEnv()
+                if (fatEnv) {
+                  window.open(
+                    `http://configs.infosec.${fatEnv}.qa.nt.ctripcorp.com/event/${query.eventId}`
+                  )
+                } else {
+                  window.open(`http://configs.infosec.ctripcorp.com/event/${query.eventId}`)
+                }
+              }}>
+              查看旧版
+            </Button>
+          )}
+        </h3>
+        <div className="con-bg event-detail">
+          <Tabs defaultActiveKey="1" onChange={callback} items={items}></Tabs>
         </div>
       </div>
     </>

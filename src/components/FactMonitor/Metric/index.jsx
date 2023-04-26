@@ -336,7 +336,7 @@ export const Metric = (props) => {
               <Select
                 style={{ width: '100%' }}
                 options={enumData.alertFrequency}
-                defaultValue={frequency}
+                defaultValue={frequency || 'FIVE_MINUTE'}
                 onChange={(value) =>
                   alarmOpt('change', rowIndex, alertIndex, 'frequency', value)
                 }></Select>

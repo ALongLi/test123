@@ -2,3 +2,11 @@
     width: 100%;
     height: 500px;
 }
+
+.of_auto .ant-table-content{
+    overflow: auto;
+}
+.result-w150{
+    width: 150px;
+    display: inline-block;
+}

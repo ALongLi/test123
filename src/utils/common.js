@@ -8,7 +8,7 @@ export function getFatEnv() {
   let fatEnv = ''
   const href = window.location.href
   //const href='window'
-  const fat = href.match(/front\.risk\.(\w+)\.qa\.nt\.ctripcorp\.com/)
+  const fat = href.match(/\w+.(\w+)\.qa\.nt\.ctripcorp\.com/)
   if (fat && fat.length > 1) {
     fatEnv = fat[1]
   }

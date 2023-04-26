@@ -14,7 +14,7 @@ import { v4 as uuidv4 } from 'uuid'
 import { detail } from '@/services/decision-table'
 @MyHocPage
 class Index extends BasePage {
-  static menuRule = ['nse_feature_function:edit'] //菜单权限所用字段
+  static menuRule = ['nse_decision_table:edit'] //菜单权限所用字段
   constructor(props) {
     super(props)
   }
