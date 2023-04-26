@@ -9,6 +9,7 @@ import { convertExpressionToStr, convertStrToExpression } from '@/utils/expressi
 import './details.ctc.css'
 import styles from './details.module.scss'
 import { QuestionCircleOutlined } from '@ant-design/icons'
+import { platform, platformEnum } from '@/utils'
 
 const { warning } = Modal
 
@@ -195,7 +196,11 @@ const Details = (props) => {
                 }}
                 onClick={() => {
                   // TODO 尚城没这个链接
-                  window.open('http://conf.ctripcorp.com/pages/viewpage.action?pageId=1184201397')
+                  if (platform != platformEnum.NSE) {
+                    window.open('/业务监控文档.html')
+                  } else {
+                    window.open('http://conf.ctripcorp.com/pages/viewpage.action?pageId=1184201397')
+                  }
                 }}
               />
             </>
