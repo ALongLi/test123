@@ -28,7 +28,7 @@ import { useSetState } from 'ahooks'
 import { paramsToActions, actionsToParams } from '../../utils'
 import styles from './index.module.scss'
 import './index.ctc.css'
-import { platform } from '@/utils'
+import { platform, platformEnum } from '@/utils'
 const FormItem = Form.Item
 const layout = {
   labelCol: {
@@ -317,7 +317,7 @@ const Details = (props) => {
               treeDefaultExpandAll
             />
           </FormItem>
-          {platform == 'trip' && (
+          {platform == platformEnum.NSE && (
             <FormItem
               label="决策操作:"
               {...formItemLayout2}

@@ -47,7 +47,7 @@ import { cloneDeep } from 'lodash-es'
 
 import { getAllBwListNos, getDimensionsByNo } from '@/services/common'
 import { fuzzyQueryAttribute } from '@/services/cp-manager'
-import { platform } from '@/utils'
+import { platform, platformEnum } from '@/utils'
 import { useAsyncEffect, useSetState } from 'ahooks'
 import './index.ctc.css'
 import './index.scss'
@@ -876,7 +876,7 @@ function Detail(props) {
             </Col>
             {/* TODO nse独有 */}
             {/* 增加CP点和选择器信息 2022-12-12*/}
-            {platform == 'trip' && type == 'edit' && (
+            {platform == platformEnum.NSE && type == 'edit' && (
               <>
                 <Col span={24}>
                   <ProFormSelect
@@ -1138,7 +1138,7 @@ function Detail(props) {
               />
             </Form.Item>
           </Col>
-          {platform == 'trip' && (
+          {platform == platformEnum.NSE && (
             <>
               <Col span={24}>
                 <Form.Item label="决策操作">
