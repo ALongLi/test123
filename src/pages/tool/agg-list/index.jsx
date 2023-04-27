@@ -174,7 +174,7 @@ export default withNavigation(({ query }) => {
               startDate: params?.date?.[0] || undefined,
               endDate: params?.date?.[1] || undefined,
               processCode: params?.processCode,
-              isBypass: params.isBypass,
+              bypass: params.isBypass,
               //   current: undefined,
               //   date: undefined,
               //   pageSize: undefined,
