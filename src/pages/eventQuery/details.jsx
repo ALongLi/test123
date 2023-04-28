@@ -6,7 +6,7 @@ import { Card, Table, Tabs, Button, Tag, Switch } from 'antd'
 import EventPath from './components/EventPath'
 import RuleDetail from './components/RuleDetail'
 import { isCanOption } from '@/utils/member'
-import { platformEnum, platform, getFatEnv,deepClone } from '@/utils'
+import { platformEnum, platform, getFatEnv, deepClone } from '@/utils'
 import ReactJson from 'react-json-view'
 // const { TabPane } = Tabs
 import './index.scss'
@@ -216,10 +216,11 @@ export default withNavigation(({ query, roles }) => {
           return switchFeature['isDefault'] == true ? item.isDefaultValue == false : true
         }
       }) || []
-    const fetData={
+    const fetData = {
       ...featureList,
       [type]: data,
     }
+    debugger
     setFeatureList(fetData)
     const celldata = cellMergeOpt(null, fetData, 'feature')
     setMergeCell({ ...celldata })
@@ -246,7 +247,7 @@ export default withNavigation(({ query, roles }) => {
         }
       }
     })
-    const fetData={
+    const fetData = {
       ...featureList,
       [type]: data,
     }
@@ -342,14 +343,14 @@ export default withNavigation(({ query, roles }) => {
             }}
             extra={
               <div className="df jcfe">
-                  <span className="mr5">不看空值</span>
-                  <Switch onChange={(checked) => featureEmptyChange(checked, 'sync')} />
-                  <span className="ml20 mr5">不看默认值</span>
-                  <Switch onChange={(checked) => featureDefaultChange(checked, 'sync')} />
-                </div>
+                <span className="mr5">不看空值</span>
+                <Switch onChange={(checked) => featureEmptyChange(checked, 'sync')} />
+                <span className="ml20 mr5">不看默认值</span>
+                <Switch onChange={(checked) => featureDefaultChange(checked, 'sync')} />
+              </div>
             }>
             <Table
-              dataSource={details?.featureMap?.[0]}
+              dataSource={featureList.sync}
               pagination={false}
               rowKey="name"
               bordered
@@ -357,23 +358,23 @@ export default withNavigation(({ query, roles }) => {
                 {
                   title: '特征分类',
                   dataIndex: 'categoryName',
-                  render(_, row, index) {
-                    if (mergeCell.sync?.[row.categoryName].index == index) {
-                      return {
-                        props: {
-                          rowSpan: mergeCell.sync[row.categoryName].length,
-                        },
-                        children: <span>{row.categoryName}</span>,
-                      }
-                    } else {
-                      return {
-                        props: {
-                          rowSpan: 0,
-                        },
-                        children: <span>{row.categoryName}</span>,
-                      }
-                    }
-                  },
+                  // render(_, row, index) {
+                  //   if (mergeCell.sync?.[row.categoryName].index == index) {
+                  //     return {
+                  //       props: {
+                  //         rowSpan: mergeCell.sync[row.categoryName].length,
+                  //       },
+                  //       children: <span>{row.categoryName}</span>,
+                  //     }
+                  //   } else {
+                  //     return {
+                  //       props: {
+                  //         rowSpan: 0,
+                  //       },
+                  //       children: <span>{row.categoryName}</span>,
+                  //     }
+                  //   }
+                  // },
                 },
                 {
                   title: '特征名称',
@@ -416,10 +417,9 @@ export default withNavigation(({ query, roles }) => {
                 <span className="ml20 mr5">不看默认值</span>
                 <Switch onChange={(checked) => featureDefaultChange(checked, 'async')} />
               </div>
-            }
-           >
+            }>
             <Table
-              dataSource={details?.featureMap?.[1]}
+              dataSource={featureList.async}
               pagination={false}
               rowKey="name"
               bordered
