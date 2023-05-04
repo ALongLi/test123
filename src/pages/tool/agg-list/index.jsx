@@ -11,7 +11,11 @@ import { getQuery, getPageList, getAggProcesses } from '@/services/agg-list'
 
 import { withNavigation } from '@/components/BasePage'
 
-export default withNavigation(({ query }) => {
+const bypassEnum = {
+  false: '正式',
+  true: '旁路',
+}
+export default withNavigation(({ query, roles }) => {
   const actionRef = useRef()
   const formRef = useRef()
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
@@ -24,6 +28,12 @@ export default withNavigation(({ query }) => {
       show: false,
     },
   })
+  if (!roles.includes('agg_query:view')) {
+    delete bypassEnum.false
+  }
+  if (!roles.includes('agg_query_bypass:view')) {
+    delete bypassEnum.true
+  }
   const staticColumns = [
     {
       title: '接入点',
@@ -81,10 +91,7 @@ export default withNavigation(({ query }) => {
       title: '运行类型',
       dataIndex: 'isBypass',
       hideInTable: true,
-      valueEnum: {
-        false: '正式',
-        true: '旁路',
-      },
+      valueEnum: bypassEnum,
       ellipsis: true,
     },
     {
