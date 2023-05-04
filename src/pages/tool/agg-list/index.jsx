@@ -118,14 +118,13 @@ export default withNavigation(({ query, roles }) => {
       fixed: 'right',
       align: 'left',
       render: (_, record) => [
-        <AuthWrapper key="view" auth={['risk_event:view']}>
-          <a
-            onClick={() => {
-              onView(record)
-            }}>
-            查看详情
-          </a>
-        </AuthWrapper>,
+        <a
+          key="view"
+          onClick={() => {
+            onView(record)
+          }}>
+          查看详情
+        </a>,
       ],
     },
   ]
