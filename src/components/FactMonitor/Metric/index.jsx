@@ -163,7 +163,7 @@ export const Metric = (props) => {
         emails: [],
         mobiles: [],
         tpGroups: [],
-        frequency: '',
+        frequency: 'FIVE_MINUTE',
         timeRange: [],
       })
     } else if (type == 'del') {
