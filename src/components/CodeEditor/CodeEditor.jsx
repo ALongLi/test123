@@ -828,16 +828,15 @@ export default function CodeEditor(props) {
     })
   }
   const handleRowClick = (record, type = 'original') => {
-    debugger
     if (type == 'original') {
       setDiffState({
-        original: record.scriptBody,
-        originalSelectedKey: [record.version],
+        original: record.scriptBody || record[0].scriptBody,
+        originalSelectedKey: [record.version || record[0].version],
       })
     } else {
       setDiffState({
-        modified: record.scriptBody,
-        modifiedSelectedKey: [record.version],
+        modified: record.scriptBody || record[0].scriptBody,
+        modifiedSelectedKey: [record.version || record[0].version],
       })
     }
   }
