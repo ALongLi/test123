@@ -4,7 +4,11 @@ const html = fs.readFileSync(path.resolve(__dirname, '../dist/index.html'), 'utf
 
 module.exports = async function (ctx) {
   console.log('ctx.path', ctx.path)
-  if (/(\/[^\\.]*|\.html)$/.test(ctx.path) && !ctx.path.endsWith('nse-script-help.html')) {
+  if (
+    /(\/[^\\.]*|\.html)$/.test(ctx.path) &&
+    !ctx.path.endsWith('nse-script-help.html') &&
+    !ctx.path.endsWith('业务监控文档.html')
+  ) {
     const { assetsPath } = ctx.assets
     console.log({
       assetsPath: assetsPath,
