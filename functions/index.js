@@ -7,7 +7,7 @@ module.exports = async function (ctx) {
   if (
     /(\/[^\\.]*|\.html)$/.test(ctx.path) &&
     !ctx.path.endsWith('nse-script-help.html') &&
-    !ctx.path.endsWith('业务监控文档.html')
+    !ctx.path.endsWith('fact-monitor-help.html')
   ) {
     const { assetsPath } = ctx.assets
     console.log({
