@@ -57,7 +57,7 @@ export default function Ruledetail(props) {
         width: 200,
       },
       {
-        title:platformEnum.NSE==platform?'eventId':`eventId(${riskFact.ext?.riskDecision == 'SIN' ? 'TRIP环境' : 'CTRIP环境'})`,
+        title:platformEnum.NSE!=platform?'eventId':`eventId(${riskFact.ext?.riskDecision == 'SIN' ? 'TRIP环境' : 'CTRIP环境'})`,
         dataIndex: 'eventId',
         width: 200,
       },
