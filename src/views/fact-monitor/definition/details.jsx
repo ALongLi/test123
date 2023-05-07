@@ -197,7 +197,7 @@ const Details = (props) => {
                 onClick={() => {
                   // TODO 尚城没这个链接
                   if (platform != platformEnum.NSE) {
-                    window.open('/业务监控文档.html')
+                    window.open('/fact-monitor-help.html')
                   } else {
                     window.open('http://conf.ctripcorp.com/pages/viewpage.action?pageId=1184201397')
                   }

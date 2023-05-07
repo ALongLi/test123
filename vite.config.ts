@@ -98,7 +98,7 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
         apply: 'build',
       },
 
-       zipPlugin(),
+      zipPlugin(),
     ],
     esbuild: {
       pure: ['console.log', 'debugger'],

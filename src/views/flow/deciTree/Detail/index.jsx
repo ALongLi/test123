@@ -762,14 +762,15 @@ function Detail(props) {
       let isNotEmpty = true
       const { actions = [] } = param
       actions.forEach((item) => {
-        item.subjectJson.dataMap = item.dataMap
+        if (item.action == 'PUSH_ENGINE_LIST') {
+          item.subjectJson.dataMap = item.dataMap
+        }
         for (let key in item.subjectJson) {
           if (!item.subjectJson[key]) {
             isNotEmpty = false
           }
         }
       })
-      debugger
       if (!isNotEmpty) {
         warning({
           title: `决策操作项不可为空`,

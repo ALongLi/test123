@@ -6,6 +6,7 @@ import DecisionPath from '../DecisionPath'
 import { resultCode } from '@/views/config/dataType'
 import FastRule from '../FastRule'
 import './index.scss'
+import { platform, platformEnum } from '@/utils'
 const syncColumns = [
   {
     title: '执行结果',
@@ -56,7 +57,7 @@ export default function Ruledetail(props) {
         width: 200,
       },
       {
-        title: `eventId(${riskFact.ext?.riskDecision == 'SIN' ? 'TRIP环境' : 'CTRIP环境'})`,
+        title:platformEnum.NSE!=platform?'eventId':`eventId(${riskFact.ext?.riskDecision == 'SIN' ? 'TRIP环境' : 'CTRIP环境'})`,
         dataIndex: 'eventId',
         width: 200,
       },
@@ -74,11 +75,14 @@ export default function Ruledetail(props) {
         dataIndex: 'refere_eventId',
       })
     }
+    if (platformEnum.NSE == platform) {
+      baseColumns.push(
+        {
+          title: '接入方式',
+          dataIndex: 'intent',
+        })
+    }
     baseColumns.push(
-      {
-        title: '接入方式',
-        dataIndex: 'intent',
-      },
       {
         title: '时间戳',
         dataIndex: 'timeList',
