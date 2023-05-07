@@ -1,12 +1,10 @@
 import { Space, Button, Tag, Tooltip } from 'antd'
-import { getEnv } from '@/utils'
+import { getEnv, platformEnum,platform } from '@/utils'
 import { isPublishMenu} from '@/utils/publish'
 // import localeValues from 'antd/lib/locale/zh_CN'
 import './table.ctc.css'
 import './table.less'
-export const publishColumns = (req, anyRule) => {
   const publishTtitle=isPublishMenu()?'发布单':'旁路验证任务'
-  const env = getEnv(req)
   const list = [
     {
       title: `${publishTtitle}编号`,
@@ -142,11 +140,17 @@ export const publishColumns = (req, anyRule) => {
       title: '操作',
       key: 'action',
       render: (text, record) => (
-        <div className="w120">
+        <div className="w140">
           <Space size="middle">
             <Button type="primary" size="small">
               <a className="lookrow">查看</a>
             </Button>
+            {platformEnum.NSE == platform && record.statusDesc == '已发布' && (
+              //nse的发布单要加上验收通过入口
+              <Button type="primary" size="small">
+                <a className="updaterow">验收通过</a>
+              </Button>
+            )}
           </Space>
         </div>
       ),
@@ -342,86 +346,12 @@ export const publishColumns = (req, anyRule) => {
       dataIndex: 'createAt',
     },
   ]
-  const approvelist = [
-    {
-      title: '发布单编号',
-      dataIndex: 'releaseTarNo',
-    },
-    {
-      title: '发布单名称',
-      width: 200,
-      dataIndex: 'releaseTarName',
-      render: (releaseTarName) => {
-        return <span className="wwbw wbba">{releaseTarName}</span>
-      },
-    },
-    {
-      title: '接入点',
-      dataIndex: 'epNos',
-      render: (epNos) => {
-        const text = epNos.length > 0 && epNos.join('\n\r')
-        return <span className="wspre">{text}</span>
-      },
-    },
-    {
-      title: '旁路时长(分钟)',
-      dataIndex: 'time',
-    },
-    {
-      title: '所属平台',
-      dataIndex: 'platform',
-    },
-    {
-      title: '所属团队',
-      dataIndex: 'teamdesc',
-    },
-    {
-      title: '创建人',
-      dataIndex: 'createUserName',
-      width: 120,
-    },
-    {
-      title: '创建时间',
-      dataIndex: 'createAt',
-      width: 120,
-    },
-    {
-      title: '更新人',
-      dataIndex: 'updateUserName',
-      width: 120,
-    },
-    {
-      title: '更新时间',
-      dataIndex: 'updateAt',
-      width: 120,
-    },
-    {
-      title: '发布状态',
-      dataIndex: 'status',
-      width: 120,
-      render: (text) => {
-        return <span className="wspre">{text}</span>
-      },
-    },
-    {
-      title: '操作',
-      key: 'action',
-      render: (text, record) => (
-        <div className="w100">
-          <Space size="middle">
-            <Button type="primary" size="small">
-              <a className="lookrow">查看</a>
-            </Button>
-          </Space>
-        </div>
-      ),
-    },
-  ]
-  return {
-    list,
-    detail,
-    detailForNSE,
-    detailForCart,
-    approvelist,
-  }
+const publishColumns = {
+  list,
+  detail,
+  detailForNSE,
+  detailForCart,
+}
+export {
+  publishColumns
 }

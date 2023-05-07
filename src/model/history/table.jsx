@@ -1,8 +1,5 @@
 import './table.ctc.css'
-// import { getEnv } from '@/utils'
-export const historyColumns = (req) => {
-  // const env = getEnv(req)
-  const list = [
+  const listColumn = [
     {
       title: '规则编号',
       dataIndex: 'ruleNo',
@@ -146,7 +143,7 @@ export const historyColumns = (req) => {
       },
     },
   ]
-  const listForNSE = [
+  const listForNSEColumn = [
     {
       title: '名称',
       dataIndex: 'ruleNo',
@@ -293,8 +290,5 @@ export const historyColumns = (req) => {
       },
     },
   ]
-  return {
-    list,
-    listForNSE,
-  }
-}
+  
+  export {listColumn,listForNSEColumn}

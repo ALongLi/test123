@@ -2,8 +2,8 @@ import axios from 'axios'
 import { message, notification, Spin } from 'antd'
 import ReactDOM from 'react-dom/client'
 
-import { getFetchUrl, isOldEngine } from '@/config/serviceUrl'
-import { getEnv, getAuthDomainKey, excelDownload } from '@/utils'
+import { getFetchUrl, isOldEngine,getFetchUrlOld } from '@/config/serviceUrl'
+import { getEnv, getAuthDomainKey, excelDownload,urlTypeEnum } from '@/utils'
 import { getCookie } from '@ctrip/nfes-util'
 const authDomainKey = getAuthDomainKey() //取风险域的key名
 
@@ -32,7 +32,9 @@ function hideLoading() {
 // 设置拦截器
 service.interceptors.request.use(
   (config) => {
-    const { method, url, data, param, params, loading = false } = config
+    const { method, url, urlType = '', data, param, params, loading = false, } = config
+    //urlType:有部分接口部署在这个域名上,http://configs.background.fat1305.qa.nt.ctripcorp.com，这个域名上的接口不需要加风险域
+    //传值urlType：old即调老接口，不传都走nse的接口
     if (loading) showLoading()
     const env = getEnv()
     if (method === 'post') {
@@ -52,13 +54,13 @@ service.interceptors.request.use(
       config.params = Object.assign(params || {}, param)
     }
 
-    if (!isOldEngine(url)) {
+    if (urlType!=urlTypeEnum.OLD) {
       //新引擎接口，还要加上user-work-domain
       const authDomain = getCookie(authDomainKey)
       const workDomain = authDomain && JSON.parse(decodeURIComponent(authDomain)).code
       config.headers['user-work-domain'] = workDomain
     }
-    config.url = `${getFetchUrl(env, url)}`
+    config.url =urlType==urlTypeEnum.OLD?`${getFetchUrlOld(env, url)}`: `${getFetchUrl(env, url)}`
     return config
   },
   (err) => Promise.reject(err)

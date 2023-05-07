@@ -1,9 +1,7 @@
 import { Space, Button, Tag } from 'antd'
 import './table.ctc.css'
-import { getEnv } from '@/utils'
-export const approveColumns = (req, anyRule) => {
-  const env = getEnv(req)
-  const detail = [
+
+  const detailColumn = [
     {
       title: '规则编号',
       dataIndex: 'ruleNo',
@@ -83,7 +81,7 @@ export const approveColumns = (req, anyRule) => {
       ),
     },
   ]
-  const detailForNSE = [
+  const detailForNSEColumn = [
     {
       title: '名称',
       dataIndex: 'ruleNo',
@@ -163,7 +161,7 @@ export const approveColumns = (req, anyRule) => {
       ),
     },
   ]
-  const approvelist = [
+  const approvelistColumn = [
     {
       title: '发布单编号',
       dataIndex: 'releaseTarNo',
@@ -242,10 +240,8 @@ export const approveColumns = (req, anyRule) => {
       ),
     },
   ]
-
-  return {
-    detail,
-    detailForNSE,
-    approvelist,
-  }
+export {
+  detailColumn,
+  detailForNSEColumn,
+  approvelistColumn,
 }

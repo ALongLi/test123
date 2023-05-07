@@ -1,7 +1,6 @@
 import { Space, Button } from 'antd'
 import './table.ctc.css'
 import { getEnv } from '@/utils'
-//import { getConfigInfosec } from '@/config'
 
 export const reportColumns = (req, isNSETarNO) => {
   const env = getEnv(req)

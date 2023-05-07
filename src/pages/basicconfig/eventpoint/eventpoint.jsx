@@ -8,7 +8,7 @@
 import React from 'react'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import { getEnv } from '@/utils'
-import { getConfigInfosec } from '@/config/serviceUrl'
+export {getConfigInfosec} from '@/config/website'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { Button, message, Select, Modal, Spin } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'

@@ -12,7 +12,7 @@ import {
   WarningView,
   ProTableView,
 } from '@/components/antdView'
-import { getConfigInfosec } from '@/config/serviceUrl'
+export {getConfigInfosec} from '@/config/website'
 import { queryBwListColumns } from '@/model/bwlist/queryBwTable'
 
 import './queryBwList.scss'

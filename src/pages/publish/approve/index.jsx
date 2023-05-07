@@ -2,11 +2,12 @@ import React from 'react'
 
 import { ModalView, ProTableView, SelectView, UploadFile, WarningView } from '@/components/antdView'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
-import { approveColumns } from '@/model/approve/table'
-import { filterRuleGroup, getCommonData } from '@/model/common'
+import {detailColumn,detailForNSEColumn,approvelistColumn, } from '@/model/approve/table'
+import { filterRuleGroup } from '@/model/common'
 import { reportColumns } from '@/model/report/table'
-import { setPublish } from '@/store/stateSlice/publish'
-import { getEnv, platform, platformEnum } from '@/utils'
+import { setPublishEnum } from '@/store/stateSlice/publish'
+import { getEnv, platform as siteType, platformEnum, urlTypeEnum } from '@/utils'
+import {publishTypeOpt } from '@/config/bypass'
 import { isCanOption } from '@/utils/member'
 import { getPublishUrl, getReleaseOrderEvent } from '@/utils/publish'
 import { SearchOutlined } from '@ant-design/icons'
@@ -14,6 +15,7 @@ import { querystring } from '@ctrip/nfes-util'
 import { Button, Input, Spin } from 'antd'
 import ReactDiffViewer from 'react-diff-viewer'
 import { connect } from 'react-redux'
+import {getFetchUrl,getFetchUrlOld} from '@/config/serviceUrl'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 const { TextArea } = Input
 
@@ -50,7 +52,6 @@ class Index extends MyBasePage {
     releaseTar: {},
     searchType: '',
     newRuleGroup: [],
-    isAnyRule: false,
     columnsStateMap: {
       teamdesc: {
         show: false,
@@ -61,45 +62,26 @@ class Index extends MyBasePage {
   constructor(props) {
     super(props)
   }
-  // async getInitialState(ctx) {
-  //   let approve = await this.getQConfig('publish_approve', ctx)
-  //   let qconfigCommon = await this.getQConfig('common', ctx)
-  //   const columns = approveColumns(ctx.req)
-  //   const reptColumns = reportColumns(ctx.req)
-  //   const title = '发布单审核|风控决策引擎'
-  //   return {
-  //     qconfigData: {
-  //       approve,
-  //       common: qconfigCommon,
-  //     },
-  //     title,
-  //     columns,
-  //     reptColumns,
-  //   }
-  // }
   initData() {
     let approve = this.getQConfig('publish', 'publish_approve')
     let qconfigCommon = this.getQConfig('common')
-    const columns = approveColumns()
     const reptColumns = reportColumns()
     return {
       qconfigData: {
         approve,
         common: qconfigCommon,
       },
-      columns,
       reptColumns,
     }
   }
   async getCommEnum() {
     const { dispatch, publishRedux } = this.props
     if (!publishRedux.commonEnum || Object.keys(publishRedux.commonEnum).length === 0) {
-      const enumdata = await getCommonData()
-      await dispatch(setPublish(enumdata))
+      await dispatch(setPublishEnum(publishRedux.publishType))
     }
   }
   getReleaseTarList = async () => {
-    const { eventPoint, publishRedux } = this.props
+    const { eventPoint, publishRedux: { publishType,commEnum} } = this.props
     let param = {}
     const releaseTarNo = querystring('releaseOrderNo', location.href)
     if (releaseTarNo) {
@@ -116,10 +98,11 @@ class Index extends MyBasePage {
     }
    
     let releaseTar = {}
-    if (publishRedux.publishType == '1') {
+    if (publishType == '1') {
       const list = await this.fetchData({
         url: 'configs/rule/release-tar/list',
         param: { ...param, source: 'approve' },
+        urlType:urlTypeEnum.OLD
       })
       releaseTar.body = list.body
     } else {
@@ -139,15 +122,15 @@ class Index extends MyBasePage {
           epNosDesc.push(epnodesc)
         })
         item['epNosDesc'] = epNosDesc
-        item.statusDesc = publishRedux.commEnum.MapObj.releaseStatusMap[item.status]
-        item.teamdesc = item.team ? publishRedux.commEnum.MapObj.ruleGroupMap[item.team] : ''
+        item.statusDesc = commEnum.MapObj.releaseStatusMap[item.status]
+        item.teamdesc = item.team ? commEnum.MapObj.ruleGroupMap[item.team] : ''
       })
     }
     return releaseTar
   }
   componentDidMount = async () => {
-    let { newRuleGroup, isAnyRule } = this.state
-    const { qconfigData, columns, reptColumns } = this.initData()
+    let { newRuleGroup } = this.state
+    const { qconfigData, reptColumns } = this.initData()
     await this.getCommEnum()
 
     // if (!publishRedux.commEnum) {
@@ -160,16 +143,13 @@ class Index extends MyBasePage {
         this.props.publishRedux.commEnum.ruleGroup,
         this.props.userInfo.bizRoles.bizRuleR
       )
-      isAnyRule = isCanOption(this.props.userInfo.roles, qconfigData.approve.anyRule)
     } catch (e) {
       console.log(e)
     }
     this.setState({
       releaseTar,
       newRuleGroup,
-      isAnyRule,
       qconfigData,
-      columns,
       reptColumns,
     })
   }
@@ -190,26 +170,24 @@ class Index extends MyBasePage {
     const { publishRedux } = this.props
     const puhlishEvent = getReleaseOrderEvent(status)
     const that = this
-    //const releaseTarNos = type == 'batch' ? selectedRowKeys : [currentTar.releaseTarNo]
-    // const result = await this.fetchData({
-    //   url: 'configs/rule/release-tar/apply',
-    //   param: { releaseTarNos, status },
-    // })
+ 
     let fileObj = { reportFileId, reportFileName }
     let result = {}
+    const params = {
+      releaseTarNo,
+      releaseVerifyRemark: releaseVerifyRemark,
+      currentStatus: this.state.currentTar.status,
+      event: puhlishEvent,
+      ...fileObj,
+    }
     if (publishRedux.publishType == '1') {
       result = await this.fetchData({
         url: 'configs/rule/release-tar/apply',
-        param: { releaseTarNos: [releaseTarNo], status, ...fileObj },
+        param: params,
+        urlType:urlTypeEnum.OLD
       })
     } else {
-      const params = {
-        releaseTarNo,
-        releaseVerifyRemark: releaseVerifyRemark,
-        currentStatus: this.state.currentTar.status,
-        event: puhlishEvent,
-        ...fileObj,
-      }
+
       result = await this.fetchData({
         url: 'configs/rule/release_order/apply',
         param: params,
@@ -276,11 +254,17 @@ class Index extends MyBasePage {
       return
     }
 
-    let result = {}
+    let result = {},report={}
     if (publishRedux.publishType == '1') {
       const list = await this.fetchData({
         url: 'configs/rule/release-tar/list',
-        param: { releaseTarNo, source: 'approve',status:[status] },
+        param: { releaseTarNo, source: 'approve', status: [status] },
+        urlType:urlTypeEnum.OLD
+      })
+      report = await this.fetchData({
+        url: `configs/bypass/report/query/${releaseTarNo}`,
+        method: 'GET',
+        urlType:urlTypeEnum.OLD
       })
       result.body = list.body
     } else {
@@ -288,17 +272,12 @@ class Index extends MyBasePage {
         url: 'configs/rule/release_order/list',
         param: { releaseTarNo, source: 'approve',status:[status] },
       })
+      report = await this.fetchData({
+        url: `configs/bypass/report/query/${releaseTarNo}`,
+        method: 'GET',
+      })
       result.body = list.body.data
     }
-    // const result = await this.fetchData({
-    //   url: 'configs/rule/release-tar/list',
-    //   param: { releaseTarNo },
-    // })
-    const report = await this.fetchData({
-      url: `configs/bypass/report/query/${releaseTarNo}`,
-      method: 'GET',
-    })
-
     this.setState(
       {
         currentTar: result.body[0],
@@ -415,27 +394,6 @@ class Index extends MyBasePage {
       const ruleCartType = item.historyId.type
       const isLink = urlForLink.includes(ruleCartType)
       const linkUrl = getPublishUrl(ruleRootUrl, { ...item, ruleCartType, epNos }, isLink)
-      //变量的跳链格式较特殊，加的一层cp点
-      // if (ruleCartType == 'VARIABLE') {
-      //   linkUrl = `${ruleRootUrl[ruleCartType]}/${epNos[0]}/${ruleNo}/${ruleVersion}`
-      // } else if (ruleCartType === 'D_FLOW') {
-      //   linkUrl = `${ruleRootUrl[ruleCartType]}/${ruleNo}`
-      // } else if (ruleCartType === 'VAR_SUPPLY_RULE' && item.type === 'METER') {
-      //   // linkUrl = `/variable/variable-supply-rule/detail?ruleNo=${ruleNo}&&ruleVersion=${ruleVersion}&&action=view`
-      //   if (item.type === 'METER') {
-      //     linkUrl = `/variable/variable-supply-rule/detail?ruleNo=${item.ruleNo}&&ruleVersion=${item.ruleVersion}&&action=view`
-      //   } else {
-      //     linkUrl = `${getConfigInfosec(env)}/${ruleRootUrl[ruleCartType]}/${ruleNo}/${ruleVersion}`
-      //   }
-      // } else if (
-      //   ['FUNCTION', 'DATA_VIEW', 'FEATURE', 'CUSTOM_DECISION', 'FAST_RULE'].includes(ruleCartType)
-      // ) {
-      //   linkUrl = `/${ruleRootUrl[ruleCartType]}?ruleNo=${item.ruleNo}&ruleVersion=${item.ruleVersion}`
-      // } else if (ruleCartType === 'SCENE_CONTRACT') {
-      //   linkUrl = `/cp-manager/cp-info/details?sceneCode=${ruleNo}&sceneContractVersion=${ruleVersion}&type=view`
-      // } else {
-      //   linkUrl = `${ruleRootUrl[ruleCartType]}/${ruleNo}/${ruleVersion}`
-      // }
       data.push({
         ...item,
         key: ruleNo,
@@ -490,6 +448,9 @@ class Index extends MyBasePage {
   }
   renderRemark() {
     const { currentTar } = this.state
+    const {
+      publishRedux: { publishType },
+    } = this.props
     return (
       <>
         <div className="df mt10">
@@ -512,7 +473,9 @@ class Index extends MyBasePage {
                   uid: currentTar.reportFileId,
                   name: currentTar.reportFileName,
                   status: 'done',
-                  downloadUrl: `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`,
+                  downloadUrl:publishType == '0'
+                    ?  getFetchUrl(this.env,`configs/rule/release_order/downloadReport/${currentTar.reportFileId}`)
+                    : getFetchUrlOld(this.env,`configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`),
                 },
               ]}
             />
@@ -522,7 +485,7 @@ class Index extends MyBasePage {
     )
   }
   renderModalView = () => {
-    const { modalViewType, columns, currentTar = {}, isAnyRule, reptColumns } = this.state
+    const { modalViewType, currentTar = {}, reptColumns } = this.state
     const { publishRedux } = this.props
     if (modalViewType != 'edit') {
       return
@@ -555,7 +518,7 @@ class Index extends MyBasePage {
         onOk={() => this.onAudit(eventStatus)}
         onClose={() => this.onAudit('REJECTED')}>
         <ProTableView
-          columns={publishRedux.publishType == '0' ? columns?.detailForNSE : columns?.detail}
+          columns={publishRedux.publishType == '0' ?detailForNSEColumn : detailColumn}
           toolBarRender={false}
           dataSource={this.getPublishDetail()}
           pagination={{ hideOnSinglePage: true }}
@@ -653,13 +616,19 @@ class Index extends MyBasePage {
       searchType: 'global',
     })
   }
-
+  onPublishTypChange = async (value) => {
+    const { dispatch } = this.props
+    await dispatch(setPublishEnum(value))
+    let releaseTar = await this.getReleaseTarList()
+    this.setState({
+      releaseTar,
+    })
+  }
   renderDOM() {
     const {
       selectedRowKeys,
       qconfigData,
       title,
-      columns,
       releaseTar,
       globalSearchRelease,
       searchType,
@@ -672,6 +641,20 @@ class Index extends MyBasePage {
     return (
       <>
         <div className="p24 bgcfff search">
+        {platformEnum.NSE == siteType && (
+            <div className="df">
+              <div className="df aic searchItem w30b">
+                <label className="w20b tar">发布类型</label>
+                <div className="w80b pl10 pr10">
+                  <SelectView
+                    option={publishTypeOpt}
+                    defaultValue={publishType}
+                    onChange={(val) => this.onPublishTypChange(val)}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
           <div className="df mt30">
             <div className="df aic searchItem w30b">
               <label className="w20b tar">接入点</label>
@@ -736,7 +719,7 @@ class Index extends MyBasePage {
 
         <div className="content bgcfff mt30">
           <ProTableView
-            columns={columns?.approvelist}
+            columns={approvelistColumn}
             dataSource={releaseTar.body || []}
             columnsState={{
               value: this.state.columnsStateMap,
@@ -756,7 +739,7 @@ class Index extends MyBasePage {
     return (
       <div>
         <Spin spinning={loading}>
-          {Object.keys(publishRedux).length == 0 ? <></> : this.renderDOM()}
+          {this.renderDOM()}
           {this.renderModalView()}
         </Spin>
       </div>

@@ -8,14 +8,14 @@ import { SearchOutlined } from '@ant-design/icons'
 import { SelectView, ProTableView } from '@/components/antdView'
 import { publishTypeOpt } from '@/config/bypass'
 import { filterRuleGroup } from '@/model/common'
-import { historyColumns } from '@/model/history/table'
-import { getCommonData } from '@/model/common'
+import { listColumn,listForNSEColumn } from '@/model/history/table'
 import { getPublishUrl } from '@/utils/publish'
 import { connect } from 'react-redux'
-import { setPublish } from '@/store/stateSlice/publish'
+import { setPublishEnum } from '@/store/stateSlice/publish'
 
 import './history.less'
 import './history.ctc.css'
+import { urlTypeEnum } from '@/utils'
 let qconfigData={}
 @MyHocPage
 class History extends MyBasePage {
@@ -41,31 +41,16 @@ class History extends MyBasePage {
         show: false,
       },
     },
-    columns:{}
   }
   constructor(props) {
     super(props)
   }
-  // async getInitialState(ctx) {
-  //   let common = await this.getQConfig('common', ctx)
-  //   let columns = historyColumns(ctx.req)
-  //   const title = '发布历史|风控决策引擎'
-  //   return {
-  //     qconfigData: {
-  //       common,
-  //     },
-  //     title,
-  //     columns,
-  //   }
-  // }
   initData() {
     let common = this.getQConfig('common')
-    let columns = historyColumns()
     return {
       qconfigData: {
         common,
       },
-      columns,
     }
   }
   //查询历史记录接口
@@ -81,22 +66,6 @@ class History extends MyBasePage {
     const urlForLink = qconfigData.common.urlForLink
     const historyUrl = qconfigData.common.historyPublishUrl
     let param = {}
-    // if (this.selectParam['epNo']) {
-    //   param['epNo'] = this.selectParam['epNo']
-    // }
-    // if (this.selectParam['platform']) {
-    //   param['platform'] = this.selectParam['platform']
-    // }
-    // if (this.selectParam['ruleCartType']) {
-    //   param['ruleType'] = this.selectParam['ruleCartType']
-    // }
-    // if (this.selectParam['ruleNo']) {
-    //   param['ruleNo'] = this.selectParam['ruleNo']
-    // }
-    // if (this.selectParam['team']) {
-    //   param['team'] = this.selectParam['team']
-    // }
-
     //没带则根据条件查，
     Object.keys(this.selectParam).forEach((key) => {
       if (this.selectParam[key]) {
@@ -108,6 +77,7 @@ class History extends MyBasePage {
       const list = await this.fetchData({
         url: 'configs/rule/release-tar/history/query',
         param: param,
+        urlType:urlTypeEnum.OLD
       })
       historyQuery.body = list.body
     } else {
@@ -185,8 +155,7 @@ class History extends MyBasePage {
   async getCommEnum() {
     const { dispatch, publishRedux } = this.props
     if (!publishRedux.commonEnum || Object.keys(publishRedux.commonEnum).length === 0) {
-      const enumdata = await getCommonData()
-      await dispatch(setPublish(enumdata))
+      await dispatch(setPublishEnum(publishRedux.publishType))
     }
   }
   componentDidMount = async () => {
@@ -194,10 +163,6 @@ class History extends MyBasePage {
     const initdata = this.initData()
     qconfigData=initdata.qconfigData
     await this.getCommEnum()
-    // if (!publishRedux.commEnum) {
-    //   await dispatch(setPublishType())
-    // }
-
 
     let historyQuery = await this.historyQuery()
     try {
@@ -211,7 +176,6 @@ class History extends MyBasePage {
     this.setState({
       historyQuery,
       newRuleGroup,
-      columns:initdata.columns
     })
   }
   onEnumChange = (value, type) => {
@@ -246,12 +210,19 @@ class History extends MyBasePage {
       columnsStateMap: val,
     })
   }
+  onPublishTypChange = async (value) => {
+    const { dispatch } = this.props
+    await dispatch(setPublishEnum(value))
+    let historyQuery = await this.historyQuery()
+    this.setState({
+      historyQuery,
+    })
+  }
   renderDOM() {
     const {
       // qconfigData,
       // title,
       historyQuery,
-      columns,
       // searchType,
       // globalHistoryQuery,
       newRuleGroup,
@@ -263,6 +234,18 @@ class History extends MyBasePage {
     return (
       <>
         <div className="p24 bgcfff search">
+        <div className="df">
+            <div className="df aic searchItem w30b">
+              <label className="w20b tar">发布类型</label>
+              <div className="w80b pl10 pr10">
+                <SelectView
+                  option={publishTypeOpt}
+                  defaultValue={publishType}
+                  onChange={(val) => this.onPublishTypChange(val)}
+                />
+              </div>
+            </div>
+          </div>
           <div className="df mt30">
             <div className="df aic searchItem w30b">
               <label className="w20b tar">接入点</label>
@@ -306,7 +289,7 @@ class History extends MyBasePage {
               </div>
             </div>
           </div>
-          {publishType !== '1' && (
+          {publishType == '0' && (
             <div className="df mt30">
               <div className="df aic searchItem w30b">
                 <label className="w20b tar">属性名称</label>
@@ -326,7 +309,7 @@ class History extends MyBasePage {
         <div className="content bgcfff mt30 pb20">
           {
             <ProTableView
-              columns={publishType == '0' ? columns.listForNSE : columns.list}
+              columns={publishType == '0' ? listForNSEColumn : listColumn}
               columnsState={{
                 value: this.state.columnsStateMap,
                 onChange: this.setColumnsStateMap,
@@ -348,8 +331,7 @@ class History extends MyBasePage {
     const { publishRedux } = this.props
     return (
       <div>
-        {/* <span className="c697882 fs22 mb20">发布历史</span> */}
-        {Object.keys(publishRedux).length == 0 ? <></> : this.renderDOM()}
+      {this.renderDOM()}
       </div>
     )
   }

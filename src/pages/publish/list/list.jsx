@@ -1,8 +1,14 @@
 import React from 'react'
 // import Head from '@ctrip/nfes-next/head'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
-import { getEnv, uniqueArr, formatArrToObj } from '@/utils'
-
+import {
+  getEnv,
+  uniqueArr,
+  formatArrToObj,
+  platformEnum,
+  platform as siteType,
+  urlTypeEnum,
+} from '@/utils'
 import { Button, Input, message, Radio, Spin } from 'antd'
 import { querystring } from '@ctrip/nfes-util'
 const { TextArea } = Input
@@ -21,14 +27,15 @@ import { uploadFileWithUrl } from '@/utils/file'
 
 import { byPassConfig, byPassConfigMap, dataSourceSelectArr, publishTypeOpt } from '@/config/bypass'
 import { publishColumns } from '@/model/publish/table'
-import { shoppingList } from '@/model/shoppingCart/table'
-import { getCommonData, filterRuleGroup } from '@/model/common'
+import { publishColumns as shoppingColumns } from '@/model/shoppingCart/table'
+import { filterRuleGroup } from '@/model/common'
 import { isCanOption } from '@/utils/member'
 import { getReleaseOrderEvent, getPublishUrl, getStatusByPage } from '@/utils/publish'
 import ReactDiffViewer from 'react-diff-viewer'
 import { connect } from 'react-redux'
-import { setPublish } from '@/store/stateSlice/publish'
+import { setPublishEnum } from '@/store/stateSlice/publish'
 import AuthWrapper from '@/components/AuthWrapper'
+import {getFetchUrl,getFetchUrlOld} from '@/config/serviceUrl'
 import './list.less'
 import './list.ctc.css'
 
@@ -42,16 +49,6 @@ class List extends MyBasePage {
   pageTitle = '旁路验证任务'
   MyModalRef = React.createRef()
   ProTableRef = React.createRef()
-  // selectParam = {
-  //   epNo: '',
-  //   platform: '',
-  //   releaseTarNam: '',
-  //   releaseTarNo: '',
-  //   team: '',
-  //   status: [],
-  //   onlyCareMine: 'true',
-  //   reportFile: {},
-  // }
   clickIndex = 0
   releaseTarName = ''
   releaseDesc = ''
@@ -68,7 +65,6 @@ class List extends MyBasePage {
     releaseTar: {},
     searchType: '',
     newRuleGroup: [],
-    isAnyRule: false,
     selectedBypDataSource: 'REALTIME_FLOW',
     columnsStateMap: {
       relatedEpNosDesc: {
@@ -98,15 +94,12 @@ class List extends MyBasePage {
     let qconfigList = this.getQConfig('publish', 'publish_list')
     let qconfigCommon = this.getQConfig('common')
     const tarNo = querystring('releaseOrderNo', location.href)
-    const publishColummns = publishColumns()
-    const shoppingColumns = shoppingList()
     return {
       qconfigData: {
         list: qconfigList,
         common: qconfigCommon,
       },
-      publishColummns,
-      shoppingColumns,
+      publishColummns: publishColumns,
       selectParam: {
         ...this.state.selectParam,
         releaseTarNo: tarNo,
@@ -117,25 +110,14 @@ class List extends MyBasePage {
   async getCommEnum() {
     const { dispatch, publishRedux } = this.props
     if (!publishRedux.commonEnum || Object.keys(publishRedux.commonEnum).length === 0) {
-      const enumdata = await getCommonData()
-      await dispatch(setPublish(enumdata))
+      await dispatch(setPublishEnum(publishRedux.publishType))
     }
   }
   componentDidMount = async () => {
-    let { newRuleGroup, isAnyRule } = this.state
-    const { qconfigData, publishColummns, shoppingColumns, selectParam } = this.initData()
+    let { newRuleGroup } = this.state
+    const { qconfigData, publishColummns, selectParam } = this.initData()
     await this.getCommEnum()
 
-    // if (!publishRedux.commEnum) {
-    //   await dispatch(setPublishType())
-    // }
-    // if (!publishRedux.commEnum) {
-    //   if(location.pathname.startsWith("/nse")){
-    //     await dispatch(setPublishType({},'0'))
-    //   }else{
-    //     await dispatch(setPublishType())
-    //   }
-    // }
     const releaseTar = await this.getReleaseTarList(selectParam)
     const statusForSearch = getStatusByPage(
       this.isByPassList ? 'bypassList' : 'bypassTask',
@@ -146,23 +128,23 @@ class List extends MyBasePage {
         this.props.publishRedux.commEnum.ruleGroup,
         this.props.userInfo.bizRoles.bizRuleR
       )
-      isAnyRule = isCanOption(this.props.userInfo.roles, qconfigData.list.anyRule)
     } catch (e) {
       console.log(e)
     }
     this.setState({
       releaseTar,
       newRuleGroup,
-      isAnyRule,
       qconfigData,
       publishColummns,
-      shoppingColumns,
       selectParam,
       statusForSearch,
     })
   }
   getReleaseTarList = async (selectParam) => {
-    const { eventPoint, publishRedux } = this.props
+    const {
+      eventPoint,
+      publishRedux: { publishType, commEnum },
+    } = this.props
     const searchParam = selectParam || this.state.selectParam
 
     let param = {}
@@ -178,10 +160,11 @@ class List extends MyBasePage {
     }
 
     let releaseTar = {}
-    if (publishRedux.publishType == '1') {
+    if (publishType == '1') {
       const list = await this.fetchData({
         url: 'configs/rule/release-tar/list',
         param: { ...param, source: 'list' },
+        urlType: urlTypeEnum.OLD,
       })
       releaseTar.body = list.body
     } else {
@@ -193,7 +176,6 @@ class List extends MyBasePage {
     }
     if (releaseTar.body) {
       releaseTar.body.map((item, index) => {
-        const status = item.status
         item.key = item.releaseTarNo //表格渲染时每行数据都要有个key
         let epNosDesc = [],
           relatedEpNosDesc = []
@@ -207,8 +189,8 @@ class List extends MyBasePage {
         })
         item['epNosDesc'] = epNosDesc
         item['relatedEpNosDesc'] = relatedEpNosDesc
-        item['statusDesc'] = publishRedux.commEnum.MapObj.releaseStatusMap[item.status]
-        item['teamdesc'] = item.team ? publishRedux.commEnum.MapObj.ruleGroupMap[item.team] : ''
+        item['statusDesc'] = commEnum.MapObj.releaseStatusMap[item.status]
+        item['teamdesc'] = item.team ? commEnum.MapObj.ruleGroupMap[item.team] : ''
       })
     }
     return releaseTar
@@ -217,7 +199,6 @@ class List extends MyBasePage {
     const {
       eventPoint,
       publishRedux: { commEnum, publishType },
-      env,
     } = this.props
     const { cartTypeMap, ruleGroupMap } = commEnum.MapObj
     const { qconfigData } = this.state
@@ -229,6 +210,7 @@ class List extends MyBasePage {
       const cart = await this.fetchData({
         url: 'configs/rule/shopping-cart/query',
         param: {},
+        urlType: urlTypeEnum.OLD,
       })
       shoppingCart.body = cart.body
     } else {
@@ -265,15 +247,11 @@ class List extends MyBasePage {
     this.MyModalRef.current.show()
   }
   setColumnFilter = (cartList) => {
-    let { shoppingColumns } = this.state
     const { publishRedux } = this.props
     if (!cartList.body) {
       return shoppingColumns
     }
-    let columns =
-      publishRedux.publishType == '1'
-        ? shoppingColumns.publishColumns.old
-        : shoppingColumns.publishColumns.nse
+    let columns = publishRedux.publishType == '1' ? shoppingColumns.old : shoppingColumns.nse
     let userNameArr = [],
       ruleNoArr = [],
       epNoArr = []
@@ -378,21 +356,6 @@ class List extends MyBasePage {
       return
     }
 
-    // if(selectedBypPass!='5'){
-    //     //5：跳过旁路
-    //     ConfirmView({
-    //         'title':'警告:此接入点正在进行旁路',
-    //         'content':<>
-    //         <div>发布单：AR0088</div>
-    //         <div>操作人：吴好好</div>
-    //          <div>接入点：CP0011001</div>
-    //          <div className="tdu c0057F6 mt10">查看详情</div>
-    //         </>,
-    //         'onOk':()=>{this.savePublish()}
-    //     })
-    // }else{
-    //     this.savePublish()
-    // }
     this.savePublish()
   }
   checkPlatform() {
@@ -458,21 +421,24 @@ class List extends MyBasePage {
     return true
   }
   addFileId = async (reportFile, addModel) => {
-    if (JSON.stringify(reportFile) === '{}') {
-      return true
+    const {
+      publishRedux: { publishType },
+    } = this.props
+    let fileId
+    if (publishType == '0') {
+      fileId = await uploadFileWithUrl('configs/rule/release_order/uploadReport', reportFile, {})
+    } else {
+      fileId = await uploadFileWithUrl('configs/rule/release-tar/uploadReport', reportFile, {
+        urlType: urlTypeEnum.OLD,
+      })
     }
-    try {
-      const fileId = await uploadFileWithUrl('configs/rule/release_order/uploadReport', reportFile)
-      if (!fileId) {
-        return false
-      } else {
-        addModel.reportFileId = fileId
-        addModel.reportFileName = reportFile.name
-      }
-      return true
-    } catch (error) {
+    if (!fileId) {
       return false
+    } else {
+      addModel.reportFileId = fileId
+      addModel.reportFileName = reportFile.name
     }
+    return true
   }
   savePublish = async () => {
     const { selectedRowKeys } = this.ProTableRef.current.state
@@ -491,7 +457,7 @@ class List extends MyBasePage {
       time,
       dataSource: selectedBypDataSource,
     }
-    if (time === 0 && reportFile != {} && !!reportFile) {
+    if (Object.keys(reportFile).length > 0) {
       let success = await this.addFileId(reportFile, addModel)
       if (!success) {
         InfoView('文件上传失败，请重试', 'error')
@@ -509,7 +475,11 @@ class List extends MyBasePage {
         param: addModel,
       })
     } else {
-      result = await this.fetchData({ url: 'configs/rule/release-tar/create', param: addModel })
+      result = await this.fetchData({
+        url: 'configs/rule/release-tar/create',
+        param: addModel,
+        urlType: urlTypeEnum.OLD,
+      })
     }
     this.isCanFetch = true
     //const result={}
@@ -541,21 +511,13 @@ class List extends MyBasePage {
   }
   onRowClick = async (record, event) => {
     const { releaseTarNo, createUserId } = record
-    // const { publishRedux } = this.props
     const {
       userInfo: { account },
     } = this.props
-    // const {
-    //   currentTar: { createUserName },
-    // } = this.state
     const isUserName = account === createUserId
     const { className } = event.target
     let result = await this.getReleaseTarList({ releaseTarNo })
     if (className == 'lookrow') {
-      //   const result = await this.fetchData({
-      //     url: 'configs/rule/release-tar/list',
-      //     param: { releaseTarNo },
-      //   })
       const report = await this.fetchData({
         url: `configs/bypass/report/query/${releaseTarNo}`,
         method: 'GET',
@@ -568,7 +530,6 @@ class List extends MyBasePage {
         },
         () => {
           this.MyModalRef.current && this.MyModalRef.current.show()
-          console.log(this.MyModalRef)
         }
       )
 
@@ -580,13 +541,6 @@ class List extends MyBasePage {
           currentTar: result.body[0],
         },
         () => {
-          // ConfirmView({
-          //   title: '状态更新',
-          //   content: <div>确认验收通过？</div>,
-          //   onOk: () => {
-          //     this.updateReleaseStatus(releaseTarNo)
-          //   },
-          // })
           ConfirmView({
             title: '操作提示',
             content: isUserName ? (
@@ -604,10 +558,6 @@ class List extends MyBasePage {
     }
     // cancelAudit 取消审核
     if (className == 'cancelAudit') {
-      //   const result = await this.fetchData({
-      //     url: 'configs/rule/release-tar/list',
-      //     param: { releaseTarNo },
-      //   })
       this.setState(
         {
           currentTar: result.body[0],
@@ -777,9 +727,7 @@ class List extends MyBasePage {
         <AuthWrapper auth={['release_order_bypass_verify:apply']}>
           <div className="mt20 tar">
             {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
-            <Button
-              type="primary"
-              onClick={() => this.onByPass('VERIFY_FAIL')}>
+            <Button type="primary" onClick={() => this.onByPass('VERIFY_FAIL')}>
               终止{this.pageTitle}
             </Button>
             <Button type="primary" onClick={() => this.onByPass('VERIFIED')} className="ml10">
@@ -791,16 +739,16 @@ class List extends MyBasePage {
     }
     if (currentTar.status == 'VERIFIED') {
       return (
-        <AuthWrapper auth={['release_order_wait_online:add']}>
-          <div className="mt20 tar">
-            <Button type="primary" onClick={() => this.onByPass('BYPASS_STOP')}>
-              终止{this.pageTitle}
-            </Button>
-            <Button type="primary" onClick={() => this.onByPass('PENDING')} className="ml10">
-              申请{this.pageTitle}上线
-            </Button>
-          </div>
-        </AuthWrapper>
+        // <AuthWrapper auth={['release_order_wait_online:add']}>
+        <div className="mt20 tar">
+          <Button type="primary" onClick={() => this.onByPass('BYPASS_STOP')}>
+            终止{this.pageTitle}
+          </Button>
+          <Button type="primary" onClick={() => this.onByPass('PENDING')} className="ml10">
+            申请{this.pageTitle}上线
+          </Button>
+        </div>
+        // </AuthWrapper>
       )
     }
   }
@@ -907,7 +855,9 @@ class List extends MyBasePage {
     })
   }
   updateApply = async (status) => {
-    const { publishRedux } = this.props
+    const {
+      publishRedux: { publishType },
+    } = this.props
     this.setState({
       loading: true,
     })
@@ -917,7 +867,7 @@ class List extends MyBasePage {
     const puhlishEvent = getReleaseOrderEvent(status)
     let result = {}
     let fileObj = { reportFileId, reportFileName }
-    if (reportFile != {} && !!reportFile) {
+    if (Object.keys(reportFile).length > 0) {
       let success = await this.addFileId(reportFile, fileObj)
       if (!success) {
         InfoView('文件上传失败，请重试', 'error')
@@ -931,11 +881,20 @@ class List extends MyBasePage {
       event: puhlishEvent,
       ...fileObj,
     }
-    result = await this.fetchData({
-      url: 'configs/rule/release_order/apply',
-      param: params,
-      loading: true,
-    })
+    if (publishType == '0') {
+      result = await this.fetchData({
+        url: 'configs/rule/release_order/apply',
+        param: params,
+        loading: true,
+      })
+    } else {
+      result = await this.fetchData({
+        url: 'configs/rule/release-tar/apply',
+        param: params,
+        loading: true,
+        urlType: urlTypeEnum.OLD,
+      })
+    }
 
     this.setState({
       loading: false,
@@ -944,7 +903,7 @@ class List extends MyBasePage {
   }
   renderRemark() {
     const { currentTar } = this.state
-    const { publishRedux } = this.props
+    const { publishRedux: { publishType} } = this.props
     const uploadView = (
       <div className="mt10  df">
         <div className="fwb w140 fs15">
@@ -965,7 +924,9 @@ class List extends MyBasePage {
                     uid: currentTar.reportFileId,
                     name: currentTar.reportFileName,
                     status: 'done',
-                    downloadUrl: `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`,
+                    downloadUrl:publishType == '0'
+                    ?  getFetchUrl(this.env,`configs/rule/release_order/downloadReport/${currentTar.reportFileId}`)
+                    : getFetchUrlOld(this.env,`configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`),
                   },
                 ]
               : []
@@ -1004,60 +965,6 @@ class List extends MyBasePage {
         </>
       )
     }
-  }
-  // 发布单旁路验证流程中，【验证通过】【终止发布】【验证失败】【申请上线】【发布】增加二次弹框提示
-  onPublish = async () => {
-    const {
-      userInfo: { account },
-    } = this.props
-    const {
-      currentTar: { createUserId },
-    } = this.state
-    const isUserName = account === createUserId
-    ConfirmView({
-      title: '操作提示',
-      content: isUserName ? (
-        '确定要继续操作吗?'
-      ) : (
-        <>
-          <span className="info-waring">当前操作人和{this.pageTitle}创建人不一致,</span>
-          确定要继续操作吗?
-        </>
-      ),
-      onOk: async () => await this.onPublishOk(),
-    })
-  }
-  onPublishOk = async () => {
-    const { currentTar } = this.state
-    const { publishRedux } = this.props
-    let result = {}
-    if (publishRedux.publishType == '1') {
-      //老的发布单独封了个接口
-      this.setState({
-        loading: true,
-      })
-      result = await this.fetchData({
-        url: `configs/rule/release-tar/publish/${currentTar.releaseTarNo}`,
-        method: 'GET',
-      })
-      this.setState({
-        loading: false,
-      })
-    } else {
-      //NSE中都在APPLY接口中更新状态
-      result = await this.updateApply('PUBLISH')
-    }
-
-    WarningView({
-      title: '旁路验证任务状态变更',
-      content: <div>{result.message}</div>,
-      afterClose: () => {
-        if (result.code == '0') {
-          this.MyModalRef.current.hide()
-          this.destroy()
-        }
-      },
-    })
   }
   // 发布单旁路验证流程中，【验证通过】【终止发布】【验证失败】【申请上线】【发布】增加二次弹框提示
   onReject = async () => {
@@ -1125,12 +1032,10 @@ class List extends MyBasePage {
       publishColummns,
       currentTar,
       report,
-      isAnyRule,
       qconfigData = {},
       selectedBypDataSource,
     } = this.state
     const { publishRedux } = this.props
-    let isButtonShow = false
     let isReportView = false
     let childElem = <></>
     switch (modalViewType) {
@@ -1158,9 +1063,7 @@ class List extends MyBasePage {
             </div>
             <ProTableView
               columns={
-                publishRedux.publishType == '0'
-                  ? shoppingColumns?.publishColumns?.nse
-                  : shoppingColumns?.publishColumns?.old
+                publishRedux.publishType == '0' ? shoppingColumns?.nse : shoppingColumns?.old
               }
               toolBarRender={false}
               dataSource={shoppingCart}
@@ -1282,7 +1185,7 @@ class List extends MyBasePage {
               {this.renderByPassResult()}
               {this.renderRemark()}
 
-              {currentTar.auditRecords.length > 0 && (
+              {currentTar.auditRecords?.length > 0 && (
                 <div className="mt10 df">
                   <span className="fwb fs15 w140 dib">审核日志：</span>
                   <span className="w50b">
@@ -1400,6 +1303,14 @@ class List extends MyBasePage {
       releaseTar,
     })
   }
+  onPublishTypChange = async (value) => {
+    const { dispatch } = this.props
+    await dispatch(setPublishEnum(value))
+    let releaseTar = await this.getReleaseTarList()
+    this.setState({
+      releaseTar,
+    })
+  }
   setColumnShow = (columnState) => {
     this.setState({
       columnsStateMap: columnState,
@@ -1411,16 +1322,33 @@ class List extends MyBasePage {
       title,
       publishColummns,
       releaseTar,
-      isAnyRule,
       newRuleGroup,
       columnsStateMap,
       selectParam: { epNo, platform, releaseTarName, releaseTarNo, team, status, onlyCareMine },
       statusForSearch,
     } = this.state
-    const { eventPoint, publishRedux } = this.props
+    const {
+      eventPoint,
+      publishRedux: { publishType },
+    } = this.props
     return (
       <>
         <div className="p24 bgcfff search">
+          {platformEnum.NSE == siteType && (
+            <div className="df">
+              <div className="df aic searchItem w30b">
+                <label className="w20b tar">发布类型</label>
+                <div className="w80b pl10 pr10">
+                  <SelectView
+                    option={publishTypeOpt}
+                    defaultValue={publishType}
+                    onChange={(val) => this.onPublishTypChange(val)}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
           <div className="df mt30">
             <div className="df aic searchItem w30b">
               <label className="w20b tar">接入点</label>
@@ -1518,14 +1446,12 @@ class List extends MyBasePage {
   }
 
   render() {
-    const { publishRedux } = this.props
     const { loading } = this.state
     return (
       <div>
         <Spin spinning={loading}>
           {/* <span className="c697882 fs22 mb20">发布单</span> */}
-          {Object.keys(publishRedux).length == 0 ? <></> : this.renderDOM()}
-
+          {this.renderDOM()}
           {this.renderModalView()}
         </Spin>
       </div>
