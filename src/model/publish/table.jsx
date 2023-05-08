@@ -145,12 +145,6 @@ import './table.less'
             <Button type="primary" size="small">
               <a className="lookrow">查看</a>
             </Button>
-            {platformEnum.NSE == platform && record.statusDesc == '已发布' && (
-              //nse的发布单要加上验收通过入口
-              <Button type="primary" size="small">
-                <a className="updaterow">验收通过</a>
-              </Button>
-            )}
           </Space>
         </div>
       ),

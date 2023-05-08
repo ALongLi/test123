@@ -1,8 +1,7 @@
 import React from 'react'
 import { BrowserRouter } from 'react-router-dom'
-import { platform, platformEnum } from '@/utils'
-import {RenderRouter as RouterVL } from './routers/vl'
-import {RenderRouter as RouterNSE } from './routers/nse'
+// import { platform, platformEnum } from '@/utils'
+import RenderRouter from './routers'
 Array.prototype.myForEach = async function (callback, thisArg) {
   for (let i = 0; i < this.length; i++) {
     await callback.call(thisArg, this[i], i, this)
@@ -11,7 +10,7 @@ Array.prototype.myForEach = async function (callback, thisArg) {
 const App = () => {
   return (
     <BrowserRouter>
-      {platformEnum.NSE == platform ? <RouterNSE /> : <RouterVL />}
+      <RenderRouter />
     </BrowserRouter>
   )
 }
