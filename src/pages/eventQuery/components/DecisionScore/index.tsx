@@ -9,8 +9,8 @@ const DecisionScore: React.FC<{
   const [inputValue, setInputValue] = useState<number[] | string[]>(
     value?.length > 0 && value?.length == 2 ? value : ['', '']
   )
-  const handleInputChange = (value: number | string | null, index: number) => {
-    inputValue[index] = value!
+  const handleInputChange = (value: number | string, index: number) => {
+    inputValue[index] = value
     setInputValue(inputValue)
     onChange?.(inputValue)
   }
