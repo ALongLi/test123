@@ -1,20 +1,16 @@
 import { getGraphData } from '@/services/fact-monitor/dashboard'
 import { RollbackOutlined } from '@ant-design/icons'
-import { useToggle } from 'ahooks'
 import { Button, Card, DatePicker, Input, Select, Space } from 'antd'
-import { useSelector } from 'react-redux'
 import { chunk } from 'lodash-es'
 import moment from 'moment'
 import { useEffect, useRef, useState } from 'react'
 import LineChart from './LineChart'
-import AuthWrapper from '@/components/AuthWrapper'
 
 function disabledDate(current) {
   return current && current > moment().endOf('day')
 }
 export default function Graph(props) {
   const [graphData, setGraphData] = useState([])
-  const userInfo = useSelector(({ common }) => common?.userInfo)
   const [date, setDate] = useState(moment(Date.now()).format('YYYY-MM-DD'))
   const [type, setType] = useState('basic')
   const bypass = parseInt(props.query?.bypass || 0)
@@ -51,11 +47,10 @@ export default function Graph(props) {
     clearInterval(timer)
     timer = setInterval(() => {
       handleGraphData(bypass)
-    }, 1000 * 60)
+    }, 1000 * 6)
     return () => {
       clearInterval(timer)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [date, bypass])
   return (
     <>
