@@ -1,55 +1,13 @@
-import { Checkbox, Input, Button, Select, Space } from 'antd'
-import {
-  MinusCircleOutlined,
-  PlusOutlined,
-  SafetyCertificateOutlined,
-  PlusCircleOutlined,
-} from '@ant-design/icons'
-import { useEffect, useRef, useState, useImperativeHandle } from 'react'
+import { MinusCircleOutlined, PlusCircleOutlined, PlusOutlined } from '@ant-design/icons'
+import { Button, Checkbox, Input, Select, Space } from 'antd'
+import { useEffect, useImperativeHandle, useState } from 'react'
 //import { Expression } from '@/components/ExpressionNoForm'
 import { Expression } from '@/components/Expression'
+import { deepClone, generateUUID } from '@/utils'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
-import { getMonitorEnums } from '@/services/fact-monitor/definition'
-import { generateUUID, deepClone } from '@/utils'
 import './index.ctc.css'
 import './index.scss'
 
-const { Option } = Select
-
-const options = [
-  {
-    value: 'zhejiang',
-    label: 'Zhejiang',
-    children: [
-      {
-        value: 'hangzhou',
-        label: 'Hangzhou',
-        children: [
-          {
-            value: 'xihu',
-            label: 'West Lake',
-          },
-        ],
-      },
-    ],
-  },
-  {
-    value: 'jiangsu',
-    label: 'Jiangsu',
-    children: [
-      {
-        value: 'nanjing',
-        label: 'Nanjing',
-        children: [
-          {
-            value: 'zhonghuamen',
-            label: 'Zhong Hua Men',
-          },
-        ],
-      },
-    ],
-  },
-]
 let tempMetricData = []
 export const Metric = (props) => {
   const { value = [], metricRef = {}, enumData } = props
@@ -376,7 +334,6 @@ export const Metric = (props) => {
       //const title=
       const { name, visible, condition, cacheKey = [], alertConfigs = [] } = item
       //const formatCondit = condition ?convertStrToExpression(condition):{}
-      debugger
       const formatCondit = convertStrToExpression(condition)
       const listView = (
         <>
