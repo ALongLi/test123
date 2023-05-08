@@ -131,6 +131,7 @@ export const Metric = (props) => {
   }
   const baseChange = (key, index, value) => {
     tempMetricData[index][key] = value
+    setMetricData(deepClone(tempMetricData))
   }
   //去重操作
   const repetOpt = (type, rowIndex, catchIndex, value) => {
@@ -375,6 +376,7 @@ export const Metric = (props) => {
       //const title=
       const { name, visible, condition, cacheKey = [], alertConfigs = [] } = item
       //const formatCondit = condition ?convertStrToExpression(condition):{}
+      debugger
       const formatCondit = convertStrToExpression(condition)
       const listView = (
         <>

@@ -58,14 +58,13 @@ export default function Graph(props) {
         title="业务监控图表"
         extra={
           <Space>
-            <Button
+            {/* <Button
               icon={<RollbackOutlined />}
               onClick={() => {
-                // goto(-1)
                 history.go(-1)
               }}>
               返回
-            </Button>
+            </Button> */}
           </Space>
         }>
         <div
