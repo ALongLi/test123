@@ -20,7 +20,7 @@ import { routeList } from '@/routers'
 import { filterMenuRoutes, getAuthDomainKey, getEnv, platform, platformEnum } from '@/utils'
 import LinkButton from '@/components/LinkButton'
 import { getOpenSite } from '@/config/website'
-import { logOut } from '@/utils/member'
+import { getDefaultImg,logOut } from '@/utils/member'
 import { setCookie } from '@ctrip/nfes-util'
 import './index.ctc.css'
 import './index.less'
@@ -338,7 +338,10 @@ export default function Index() {
               <Dropdown overlay={dropMenu} placement="bottomRight">
                 <div className="fs14 cFFFFFF mr10 flex items-center">
                   {userInfo.userName}
-                  <img className="w39 h39 br50b mr10 ml10 ml-3" src={'/img/default-user.jpg'} />
+                  <img className="w39 h39 br50b mr10 ml10 ml-3"
+                      src={userInfo.userImg}
+                      onError={(event) => getDefaultImg(event)}
+                  />
                 </div>
               </Dropdown>
             </div>
