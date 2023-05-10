@@ -1,3 +1,4 @@
+/* eslint-disable react/no-unknown-property */
 import React from 'react'
 import { Modal, Form, Select, Button } from 'antd'
 import Uploader from '../Uploader'
@@ -21,10 +22,13 @@ const formItemLayout = {
     span: 14,
   },
 }
-const LINK_TITLE = '属性模板'
-
 function Import(props) {
-  const { importVisible, setImportVisible, reload, url, linkUrl } = props
+  const {
+    importVisible,
+    setImportVisible,
+    reload,
+    params: { url, linkUrl, linkTitle: LINK_TITLE },
+  } = props
   const normFile = (e) => {
     if (Array.isArray(e)) {
       return e
@@ -54,7 +58,7 @@ function Import(props) {
 
         <FormItem label="文件上传模板" name="template">
           <Button type="link">
-            <a href={linkUrl} download="文件上传模板">
+            <a href={linkUrl} download={LINK_TITLE}>
               {LINK_TITLE}
             </a>
           </Button>

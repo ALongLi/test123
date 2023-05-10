@@ -273,7 +273,6 @@ function TableList(props) {
    */
   const handleBatchAddRelease = async () => {
     const param = selectedRowKeys.map((item) => {
-      console.log(item)
       return {
         ruleCartType: 'SCENE_CONTRACT',
         ruleNo: item,
@@ -395,15 +394,15 @@ function TableList(props) {
           labelWidth: 100,
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            <Button
-              icon={<PlusOutlined />}
-              key="submit"
-              type="primary"
-              onClick={() => {
-                goto('cp-manager/cp-info/details')
-              }}>
-              新建
-            </Button>,
+            // <Button
+            //   icon={<PlusOutlined />}
+            //   key="submit"
+            //   type="primary"
+            //   onClick={() => {
+            //     goto('cp-manager/cp-info/details')
+            //   }}>
+            //   新建
+            // </Button>,
           ],
         }}
         manualRequest={false}

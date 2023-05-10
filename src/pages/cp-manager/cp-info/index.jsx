@@ -6,15 +6,10 @@
  * @Description: CP管理
  */
 import React, { Component } from 'react'
-import MyBasePage, { MyHocPage } from '@/components/BasePage'
+import { MyHocPage } from '@/components/BasePage'
 import TableList from '@/views/cp-manager/CpInfo/TableList'
 @MyHocPage
-class Index extends MyBasePage {
-  // static title = '场景契约|风控决策引擎'
-  // static menuRule = ['scene_contract:view'] //菜单权限所用字段
-  componentDidMount() {
-    // console.log(this.props)
-  }
+class Index extends Component {
   render() {
     const {
       userInfo: { roles },

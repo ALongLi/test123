@@ -289,7 +289,7 @@ const Details = (props) => {
                 rules={[{ required: true, message: '请输入超时时间' }]}>
                 <InputNumber
                   placeholder="请输入超时时间(单位ms)"
-                  disabled={type === 'view'}
+                  disabled={true}
                   min={0}
                   max={60000}
                   style={{ width: '100%' }}
@@ -303,7 +303,7 @@ const Details = (props) => {
                 rules={[{ required: true, message: '请输入流量比例' }]}>
                 <InputNumber
                   placeholder="请输入流量比例"
-                  disabled={type === 'view'}
+                  disabled={true}
                   min={0}
                   max={100}
                   formatter={(value) => `${value}%`}
@@ -349,7 +349,7 @@ const Details = (props) => {
                 rules={[{ required: true, message: '请输入Trip流量比例' }]}>
                 <InputNumber
                   placeholder="请输入Trip流量比例"
-                  disabled={type === 'view'}
+                  disabled={true}
                   min={0}
                   max={100}
                   formatter={(value) => `${value}%`}

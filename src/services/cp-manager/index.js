@@ -22,6 +22,14 @@ export async function queryAttributeDictPageList(param) {
     total: 0,
   }
 }
+// 属性字典-全量查询
+export function queryAllAttributes(param) {
+  return request({
+    url: 'common/allAttributes',
+    method: 'GET',
+    param,
+  })
+}
 // 属性字典-保存
 export async function saveAttributeDict(param) {
   return request({

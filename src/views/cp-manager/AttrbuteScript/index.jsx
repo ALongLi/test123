@@ -373,8 +373,11 @@ function TableList(props) {
         importVisible={importVisible}
         setImportVisible={setImportVisible}
         reload={reload}
-        url={`standardAttribute/batchImport`}
-        linkUrl={LINK_URL}
+        params={{
+          url: `standardAttribute/batchImport`,
+          linkUrl: LINK_URL,
+          linkTitle: '标准属性模板',
+        }}
       />
       {/* 批量申请上线/下线 */}
       <Apply

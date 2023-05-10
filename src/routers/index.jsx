@@ -17,6 +17,7 @@ import {
   WarningOutlined,
   FileMarkdownOutlined,
   MonitorOutlined,
+  AlignCenterOutlined,
 } from '@ant-design/icons'
 import { Spin } from 'antd'
 import React, { lazy, Suspense } from 'react'
@@ -115,7 +116,7 @@ const routeListVL = [
         ],
       },
       {
-        icon: <MenuOutlined />,
+        icon: <AlignCenterOutlined />,
         label: '场景契约管理',
         path: 'cp-manager',
         role: ['scene_contract:view', 'attribute_dict:view'],
@@ -1016,23 +1017,176 @@ const routeListNSE = [
         ],
       },
       {
-        icon: <MenuOutlined />,
-        label: '场景契约管理',
+        icon: <AlignCenterOutlined />,
+        label: '接入点管理',
         path: 'cp-manager',
-        role: ['scene_contract:view', 'attribute_dict:view'],
+        role: [
+          'scene_contract:view',
+          'attribute_dict:view',
+          'nse_merge_data:view',
+          'contract_attributes:view',
+          'risk_contract:view',
+          'standard_attribute:view',
+          'complex_attribute:view',
+        ],
         children: [
           {
+            path: '',
+            label: '契约管理',
+            role: [
+              'scene_contract:view',
+              'contract_attributes:view',
+              'risk_contract:view',
+              'standard_attribute:view',
+              'complex_attribute:view',
+            ],
+            key: 'contract-manage',
+            children: [
+              {
+                path: '/cp-manager/contract-manage',
+                label: '契约属性概览',
+                role: ['contract_attributes:view'],
+                element: lazyLoad(() => import('@/pages/cp-manager/contract-manage')),
+              },
+              {
+                path: '/cp-manager/contract-manage/detailsView',
+                label: '契约属性概览-查看',
+                role: ['contract_attributes:view'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/cp-manager/contract-manage/detailsView')),
+              },
+              {
+                path: '/cp-manager/contract-manage/details',
+                label: '契约属性概览-详情',
+                role: ['contract_attributes:view'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/cp-manager/contract-manage/details')),
+              },
+              {
+                path: '/cp-manager/scene-manage',
+                label: '场景管理',
+                role: ['scene_contract:view'],
+                element: lazyLoad(() => import('@/pages/cp-manager/scene-manage')),
+              },
+              {
+                path: '/cp-manager/scene-manage/detailsView',
+                label: '场景管理-基础信息',
+                hidden: true,
+                role: ['scene_contract:view'],
+                element: lazyLoad(() => import('@/pages/cp-manager/scene-manage/detailsView')),
+              },
+              {
+                path: '/cp-manager/scene-manage/details',
+                label: '场景管理-基础信息-详情',
+                role: ['scene_contract:view'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/cp-manager/scene-manage/details')),
+              },
+              {
+                path: '/cp-manager/scene-admin/detailsView',
+                label: '场景管理-后台配置',
+                role: ['scene_contract:view'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/cp-manager/scene-admin/detailsView')),
+              },
+              {
+                path: '/cp-manager/scene-admin/details',
+                label: '场景管理-后台配置-详情',
+                role: ['scene_contract:view'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/cp-manager/scene-admin/details')),
+              },
+              {
+                path: '/cp-manager/contract-business',
+                label: '业务契约配置',
+                role: ['risk_contract:view'],
+                element: lazyLoad(() => import('@/pages/cp-manager/contract-business')),
+              },
+              {
+                path: '/cp-manager/contract-business/detailsView',
+                label: '业务契约配置-查看',
+                role: ['risk_contract:view'],
+                element: lazyLoad(() => import('@/pages/cp-manager/contract-business/detailsView')),
+              },
+              {
+                path: '/cp-manager/contract-business/details',
+                label: '业务契约配置-详情',
+                role: ['risk_contract:view'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/cp-manager/contract-business/details')),
+              },
+              {
+                path: '/cp-manager/attrbute-script',
+                label: '标准属性管理',
+                role: ['standard_attribute:view'],
+                element: lazyLoad(() => import('@/pages/cp-manager/attrbute-script')),
+              },
+              {
+                path: '/cp-manager/attrbute-script/detailsView',
+                label: '标准属性管理-查看',
+                role: ['standard_attribute:view'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/cp-manager/attrbute-script/detailsView')),
+              },
+              {
+                path: '/cp-manager/attrbute-script/details',
+                label: '标准属性管理-详情',
+                role: ['standard_attribute:view'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/cp-manager/attrbute-script/details')),
+              },
+              {
+                path: '/cp-manager/attrbute-complex',
+                label: '拼接属性管理',
+                role: ['complex_attribute:view'],
+                element: lazyLoad(() => import('@/pages/cp-manager/attrbute-complex')),
+              },
+              {
+                path: '/cp-manager/attrbute-complex/detailsView',
+                label: '拼接属性管理-查看',
+                role: ['complex_attribute:view'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/cp-manager/attrbute-complex/detailsView')),
+              },
+              {
+                path: '/cp-manager/attrbute-complex/details',
+                label: '拼接属性管理-详情',
+                role: ['complex_attribute:view'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/cp-manager/attrbute-complex/details')),
+              },
+            ],
+          },
+          {
             path: 'cp-info',
-            label: '场景契约',
+            label: '场景管理(旧)',
             role: ['scene_contract:view'],
             element: lazyLoad(() => import('@/pages/cp-manager/cp-info')),
           },
           {
             path: 'cp-info/details',
-            label: '场景契约详情',
+            label: '场景管理-详情(旧)',
             role: ['scene_contract:edit', 'scene_contract:view'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/cp-manager/cp-info/details')),
+          },
+          {
+            path: '/cp-manager/data-merge',
+            label: '数据合并',
+            role: ['nse_merge_data:view'],
+            element: lazyLoad(() => import('@/pages/cp-manager/data-merge')),
+          },
+          {
+            path: '/cp-manager/data-merge/detailsView',
+            label: '数据合并-查看',
+            role: ['nse_merge_data:view'],
+            element: lazyLoad(() => import('@/pages/cp-manager/data-merge/detailsView')),
+          },
+          {
+            path: '/cp-manager/data-merge/details',
+            label: '数据合并-详情',
+            role: ['nse_merge_data:view'],
+            element: lazyLoad(() => import('@/pages/cp-manager/data-merge/details')),
           },
           {
             path: 'attribute',
@@ -1772,11 +1926,9 @@ const routeListNSE = [
   },
 ]
 
-export  default () =>{
-  return useRoutes(platformEnum.NSE==platform?routeListNSE:routeListVL)
+export default () => {
+  return useRoutes(platformEnum.NSE == platform ? routeListNSE : routeListVL)
 }
 
-const routeList=platformEnum.NSE==platform?routeListNSE:routeListVL
-export {
-  routeList
-}
+const routeList = platformEnum.NSE == platform ? routeListNSE : routeListVL
+export { routeList }
