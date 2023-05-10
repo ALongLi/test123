@@ -16,7 +16,7 @@ class Index extends BasePage {
   constructor(props) {
     super(props)
   }
-  async getInitialState(ctx) {
+  async componentDidMount() {
     const title = '业务监控详情|风控决策引擎'
     let details = {}
     const { type = '', id = '' } = this.props.query || {}

@@ -1,0 +1,36 @@
+/*
+ * @Author: zhenwangYang
+ * @Date: 2023-1-9
+ * @LastEditTime: 2023-4-14
+ * @LastEditors: zhenwangYang
+ * @Description: 业务契约管理
+ */
+import React, { Component } from 'react'
+import { MyHocPage } from '@/components/MyBasePage'
+import View from '@/views/cp-manager/ContractBusiness/DetailsView'
+import { getDetail } from '@/services/cp-manager/contract-business'
+@MyHocPage
+class Index extends Component {
+  async componentDidMount() {
+    let details = {}
+    const { ruleNo = '', ruleVersion = '' } = this.props?.query || {}
+    if (ruleNo) {
+      let res = await getDetail({
+        configNo: ruleNo,
+        ruleVersion,
+      })
+      if (res.code === '0') {
+        details = res.body
+      }
+    }
+    this.setState({
+      details,
+    })
+  }
+  render() {
+    const { goto } = this.props
+    const { details } = this.state
+    return <div className="main-con">{details && <View goto={goto} details={details}></View>}</div>
+  }
+}
+export default Index

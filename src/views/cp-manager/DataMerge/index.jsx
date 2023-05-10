@@ -1,0 +1,338 @@
+/*
+ * @Author: zhenwangYang
+ * @Date: 2023-1-9
+ * @LastEditTime: 2023-4-20
+ * @LastEditors: zhenwangYang
+ * @Description: 数据合并
+ */
+import React, { useState, useRef, useEffect, useCallback } from 'react'
+import ProTable from 'csr!@ant-design/pro-table'
+
+import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
+import { Button, message, Modal, Space } from 'antd'
+import { queryPageList, deleteById, applyEnable } from '@/services/cp-manager/data-merge'
+import { batchAddRelease } from '@/services/cp-manager'
+import { getEnumMap } from '@/util'
+import { isCanOption } from '@/util/member'
+import { connect } from 'react-redux'
+import CommonStatus from '@/components/CommonStatus'
+import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
+import CommonShoping from '@/components/CommonShoping'
+import AuthWrapper from '@/components/AuthWrapper'
+import LinkButton from '@/components/LinkButton'
+function TableList(props) {
+  const { goto, eventPointSelect, roles } = props
+  const actionRef = useRef()
+  const formRef = useRef()
+  const eventPointSelectMap = getEnumMap(eventPointSelect)
+  const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  // 批量上下线
+  const [batchVisible, setBatchVisible] = useState(false)
+  const [batchType, setBatchType] = useState('')
+  // 批量上下线 --end
+  const initColumns = [
+    {
+      title: 'CP名称',
+      dataIndex: 'epNo',
+      valueType: 'select',
+      valueEnum: eventPointSelectMap,
+      fieldProps: () => {
+        return {
+          allowClear: true,
+          showSearch: true,
+        }
+      },
+      render: (_, record) => {
+        return eventPointSelectMap?.[record?.epNo]?.text
+      },
+    },
+    {
+      title: '数据合并编码',
+      dataIndex: 'mergeDataNo',
+      hideInSearch: true,
+    },
+    {
+      title: '场景英文名',
+      dataIndex: 'sceneCode',
+      // hideInTable: true,
+      render: (_, record) => {
+        // let str = record?.sceneCodes?.join(',') || '-'
+        // return str
+        return <p>{record?.sceneCodes?.join('\n\r')}</p>
+      },
+    },
+    {
+      title: '关联字段',
+      dataIndex: 'relatedFields',
+      hideInSearch: true,
+      render: (_, record) => {
+        return <p>{record?.relatedFields?.join('\n\r')}</p>
+      },
+    },
+    {
+      title: '状态',
+      dataIndex: 'draftEnable',
+      hideInSearch: true,
+      render: (_, record) => {
+        return <CommonStatus record={record} />
+      },
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'createAt',
+      hideInSearch: true,
+      valueType: 'dateTime',
+      sorter: (a, b) => a.createAt - b.createAt,
+      ellipsis: true,
+    },
+    {
+      title: '创建人',
+      dataIndex: 'createUserName',
+      ellipsis: true,
+    },
+    {
+      title: '更新时间',
+      dataIndex: 'updateAt',
+      hideInSearch: true,
+      valueType: 'dateTime',
+      sorter: (a, b) => a.updateAt - b.updateAt,
+      ellipsis: true,
+    },
+    {
+      title: '更新人',
+      dataIndex: 'updateUserName',
+      ellipsis: true,
+    },
+    {
+      title: '操作',
+      key: 'option',
+      width: 150,
+      valueType: 'option',
+      fixed: 'right',
+      align: 'left',
+      render: (_, record) => {
+        return [
+          <AuthWrapper auth={['nse_merge_data:view']} key="view">
+            <LinkButton
+              key="view"
+              href={`/cp-manager/data-merge/detailsView?ruleNo=${record?.mergeDataNo}`}
+              goto={goto}>
+              查看
+            </LinkButton>
+          </AuthWrapper>,
+          <AuthWrapper auth={['nse_merge_data:edit']} key="shopping">
+            <Space>
+              <LinkButton
+                key="copy"
+                href={`/cp-manager/data-merge/details?ruleNo=${record.configNo}&type=copy`}
+                goto={goto}>
+                复制
+              </LinkButton>
+              <CommonShoping
+                record={record}
+                key="shopping"
+                ruleCartType={'NSE_MERGE_DATA'}
+                reload={reload}
+                ruleNo={record?.mergeDataNo}
+              />
+            </Space>
+          </AuthWrapper>,
+        ]
+      },
+    },
+  ]
+  /**
+   * 删除
+   * @param {*} selectedRowKeys
+   */
+  const onDelete = () => {
+    Modal.confirm({
+      title: '确认删除吗？',
+      icon: <ExclamationCircleOutlined />,
+      content: '',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async () => {
+        let res = await deleteById({
+          nos: selectedRowKeys,
+        })
+        if (res.code === '0') {
+          message.success(res?.message || '删除成功')
+          setSelectedRowKeys([])
+          reload()
+        } else if (res.code === '1') {
+          message.warning(res?.message)
+          setSelectedRowKeys([])
+          reload()
+        } else {
+          close()
+        }
+      },
+      // centered: true,
+    })
+  }
+
+  /**
+   * 批量添加到待发布清单
+   */
+  const handleBatchAddRelease = async () => {
+    const param = selectedRowKeys.map((item) => {
+      return {
+        ruleCartType: 'NSE_MERGE_DATA',
+        ruleNo: item,
+      }
+    })
+    Modal.confirm({
+      title: '确认批量添加到待发布清单吗？',
+      icon: <ExclamationCircleOutlined />,
+      content: '',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async (close) => {
+        let res = await batchAddRelease(param)
+        if (res.code === '0') {
+          message.success(res?.body || '操作成功')
+          reload()
+          setSelectedRowKeys([])
+        } else if (res.code === '1') {
+          message.warning(res?.body)
+          setSelectedRowKeys([])
+          reload()
+        } else {
+          close()
+        }
+      },
+      // centered: true,
+    })
+  }
+
+  /**
+   * 批量申请上线/下线
+   */
+  const handleBatchONOFF = async (val) => {
+    let res = await applyEnable({
+      ...val,
+      enable: batchType === 'online' ? true : false,
+      nos: selectedRowKeys,
+    })
+    if (res.code === '0') {
+      message.success(res.message || '操作成功')
+      setSelectedRowKeys([])
+      reload()
+    } else if (res.code === '1') {
+      message.warning(res?.message)
+      setSelectedRowKeys([])
+      reload()
+    }
+    setBatchVisible(false)
+  }
+
+  const onSelectChange = (selectedRowKeys) => {
+    setSelectedRowKeys(selectedRowKeys)
+  }
+  const handleOnline = useCallback(() => {
+    setBatchType('online')
+    setBatchVisible(true)
+  }, [])
+  const handleOffline = useCallback(() => {
+    setBatchType('offline')
+    setBatchVisible(true)
+  }, [])
+  const reload = useCallback(() => {
+    actionRef.current.reload()
+  }, [])
+
+  return (
+    <>
+      <ProTable
+        headerTitle=""
+        rowKey="mergeDataNo"
+        actionRef={actionRef}
+        formRef={formRef}
+        request={(params, sorter) => {
+          const sorterKey = Object.keys(sorter)[0]
+          const sorterVal = Object.values(sorter)[0]
+          const relParams = {
+            ...params,
+            pageNo: params.current,
+            ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
+            descendBy: sorterVal === 'descend' ? sorterKey : undefined,
+          }
+          delete relParams.current
+          return queryPageList(relParams)
+        }}
+        columns={initColumns}
+        search={{
+          defaultCollapsed: false,
+          // labelWidth: 'auto',
+          labelWidth: 100,
+          optionRender: (searchConfig, formProps, dom) => [
+            ...dom.reverse(),
+            <Button
+              icon={<PlusOutlined />}
+              disabled={!isCanOption(roles, ['nse_merge_data:edit'])}
+              key="submit"
+              type="primary"
+              onClick={() => {
+                goto('cp-manager/data-merge/details')
+              }}>
+              新建
+            </Button>,
+          ],
+        }}
+        manualRequest={false}
+        rowSelection={{
+          selectedRowKeys,
+          onChange: onSelectChange,
+        }}
+        tableAlertRender={({ selectedRowKeys }) => (
+          <Space size={24}>
+            <span>已选 {selectedRowKeys.length} 项</span>
+          </Space>
+        )}
+        pagination={{
+          pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
+        }}
+        scroll={{
+          x: 1600,
+        }}
+        toolBarRender={() => [
+          <AuthWrapper key="handle" auth={['nse_merge_data:edit']}>
+            <Space>
+              <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
+                批量申请上线
+              </Button>
+              <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
+                批量申请下线
+              </Button>
+              <Button
+                key="add"
+                disabled={selectedRowKeys.length === 0}
+                onClick={handleBatchAddRelease}>
+                批量添加到待发布清单
+              </Button>
+            </Space>
+          </AuthWrapper>,
+          <AuthWrapper key="handle2" auth={['nse_merge_data:delete']}>
+            <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
+              批量删除
+            </Button>
+          </AuthWrapper>,
+        ]}></ProTable>
+
+      <Apply
+        batchVisible={batchVisible}
+        batchType={batchType}
+        setBatchVisible={setBatchVisible}
+        handleBatchONOFF={handleBatchONOFF}
+      />
+    </>
+  )
+}
+function mapStateToProps(state) {
+  const {
+    enumList: { eventPointSelect, riskDomainSelect },
+  } = state
+  return { eventPointSelect, riskDomainSelect }
+}
+export default connect(mapStateToProps)(TableList)

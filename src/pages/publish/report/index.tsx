@@ -43,7 +43,7 @@ export default class Index extends MyBasePage {
   constructor(props) {
     super(props)
   }
-  // async getInitialState(ctx) {
+  // async componentDidMount() {
   //   const { releaseTarNo } = ctx.query
   //   const isNSETarNO = /^RO\w+/.test(releaseTarNo) ? true : false //判断是否nse发布单,true为nse发布单
   //   const qconfigData = await this.getQConfig('home', ctx)

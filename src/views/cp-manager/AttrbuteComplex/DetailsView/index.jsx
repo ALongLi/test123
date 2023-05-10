@@ -1,0 +1,207 @@
+/*
+ * @Author: zhenwangYang
+ * @Date: 2023-4-10
+ * @LastEditTime: 2023-4-18
+ * @LastEditors: zhenwangYang
+ * @Description: 属性管理
+ */
+import React, { useRef, useState } from 'react'
+import ProDescriptions from '@ant-design/pro-descriptions'
+import { Button, Space, Card, Modal, message } from 'antd'
+import { querystring } from '@ctrip/nfes/util'
+import { connect } from 'react-redux'
+import { CodeEditor } from '@/components/CodeEditor'
+import CommonHistoryList from '@/components/CommonHistoryList'
+import { ModalTest } from '@/components/ScriptTest/index'
+import { compile, parse } from '@/services/script'
+import { useSetState } from 'ahooks'
+import { isCanOption } from '@/util/member'
+import { getEnumMap } from '@/util'
+const attributeType = 'Complex'
+const DetailsView = (props) => {
+  const { goto, details, roles, attributeDataTypeSelect, attributeCategorySelect } = props
+  const actionRef = useRef()
+  const historyType = attributeType === 'Complex' ? 'COMPLEX_ATTRIBUTE' : 'STANDARD_ATTRIBUTE'
+  const attributeCategoryEnum = getEnumMap(attributeCategorySelect)
+  const attributeDataTypeEnum = getEnumMap(attributeDataTypeSelect)
+  // 脚本测试
+  const [isModalVisible, setIsModalVisible] = useState(false)
+  const [scriptInfo, setScriptInfo] = useSetState({
+    sceneType: 'Attribute',
+    scriptBody: '',
+    scriptNo: '',
+    scriptType: 'JAVA',
+    valueType: details?.dataType || null,
+    ruleNo: querystring('ruleNo', location.href),
+    ruleVersion: querystring('ruleVersion', location.href),
+  })
+  const [inputParams, setInputParams] = useState([])
+  // 脚本测试 --end
+  /**
+   *测试脚本
+   */
+  const onTest = async (value) => {
+    let res = await parse({
+      ...scriptInfo,
+      scriptBody: value,
+    })
+    if (res.code === '0') {
+      let res2 = await compile({
+        ...scriptInfo,
+        scriptBody: value,
+        paramDtoList: res.body.paramDtoList,
+      })
+      if (res2.code === '0') {
+        setInputParams(res?.body?.paramDtoList)
+        setScriptInfo({
+          scriptBody: value,
+        })
+        setIsModalVisible(true)
+      } else {
+        Modal.error({
+          width: '50%',
+          title: '编译失败',
+          content: <pre className="code">{res2.message}</pre>,
+        })
+      }
+    } else {
+      Modal.error({
+        width: '50%',
+        title: '编译失败',
+        content: <pre className="code">{res.message}</pre>,
+      })
+    }
+  }
+  /**
+   * 编译
+   * @param {String} value  编辑器输入得内容
+   */
+  const onCompile = async (value) => {
+    let res = await parse({
+      ...scriptInfo,
+      scriptBody: value,
+    })
+    if (res.code === '0') {
+      let res2 = await compile({
+        ...scriptInfo,
+        scriptBody: value,
+        paramDtoList: res.body.paramDtoList,
+      })
+      if (res2.code === '0') {
+        message.success('编译成功!')
+      } else {
+        Modal.error({
+          width: '50%',
+          title: '编译失败',
+          content: <pre className="code">{res2.message}</pre>,
+        })
+      }
+    } else {
+      Modal.error({
+        width: '50%',
+        title: '编译失败',
+        content: <pre className="code">{res.message}</pre>,
+      })
+    }
+  }
+  return (
+    <div className="con-bg">
+      <Card title="基础信息">
+        <ProDescriptions
+          actionRef={actionRef}
+          labelStyle={{
+            width: '100px',
+            justifyContent: 'flex-end',
+          }}
+          column={1}
+          title=""
+          dataSource={details}
+          columns={[
+            {
+              title: '属性名称',
+              dataIndex: 'code',
+              copyable: true,
+            },
+            {
+              title: '属性描述',
+              dataIndex: 'name',
+              ellipsis: true,
+            },
+            {
+              title: '属性分类',
+              dataIndex: 'categoryCode',
+              valueEnum: attributeCategoryEnum,
+            },
+            {
+              title: '属性数据类型',
+              dataIndex: 'dataType',
+              valueType: 'select',
+              valueEnum: attributeDataTypeEnum,
+            },
+
+            {
+              title: '默认值',
+              dataIndex: 'defaultValue',
+            },
+            {
+              title: '属性异常值',
+              dataIndex: 'illegalValues',
+              render: (item) => {
+                return item?.join(',') || '-'
+              },
+            },
+            {
+              title: '备注信息',
+              dataIndex: 'remark',
+            },
+          ]}></ProDescriptions>
+      </Card>
+      <Card
+        title="脚本信息"
+        style={{
+          marginTop: '20px',
+        }}>
+        <CodeEditor
+          side={false}
+          value={details?.valueScript}
+          onTest={onTest}
+          showFooter={true}
+          onCompile={onCompile}
+          historyType="COMPLEX_ATTRIBUTE"
+          originalScript={details?.valueScript}
+          ruleNo={details?.configKey}
+        />
+      </Card>
+      <CommonHistoryList
+        historyType={historyType}
+        ruleNo={details?.configKey}
+        editAuth={isCanOption(roles, ['complex_attribute:edit'])}
+      />
+
+      <div className="details_footer">
+        <div className="details_footer_left"></div>
+        <Space size={'large'}>
+          <Button
+            type="primary"
+            onClick={() => {
+              goto('cp-manager/attrbute-complex')
+            }}>
+            返回列表页
+          </Button>
+        </Space>
+      </div>
+      <ModalTest
+        visible={isModalVisible}
+        setVisible={setIsModalVisible}
+        scriptInfo={scriptInfo}
+        inputParams={inputParams}></ModalTest>
+    </div>
+  )
+}
+function mapStateToProps(state) {
+  const {
+    enumList: { attributeDataTypeSelect, attributeCategorySelect },
+  } = state
+  return { attributeDataTypeSelect, attributeCategorySelect }
+}
+export default connect(mapStateToProps)(DetailsView)

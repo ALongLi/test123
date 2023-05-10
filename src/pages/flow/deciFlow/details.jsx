@@ -18,9 +18,9 @@ class Index extends MyBasePage {
   constructor(props) {
     super(props)
   }
-  async getInitialState(ctx) {
+  async componentDidMount() {
 
-    const { type = '', ruleNo = '', ruleVersion = '' } = ctx.query || {}
+    const { type = '', ruleNo = '', ruleVersion = '' } = this.props?.query || {}
     let details = { }
     if (ruleNo) {
       let res = await masterFlowDetail({

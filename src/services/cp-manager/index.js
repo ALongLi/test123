@@ -99,7 +99,7 @@ export async function saveSceneContract(param) {
     url: 'sceneContract/save',
     method: 'POST',
     param,
-    loading:true
+    loading: true,
   })
 }
 
@@ -174,4 +174,86 @@ export async function copyToTestEnv(param) {
     method: 'POST',
     param,
   })
+}
+// 契约管理-数据类型枚举值
+export async function getContractDataType(ctx) {
+  return request(
+    {
+      url: 'common/contractDataType',
+      method: 'GET',
+    },
+    ctx
+  )
+}
+
+/**
+ * CP管理-新版场景管理相关数据接口
+ */
+
+// 场景配置（不走发布）详情
+export async function sceneSettingDetail(param) {
+  return request({
+    url: 'sceneContract/sceneSettingDetail',
+    method: 'GET',
+    param,
+    showMsg: 'notification',
+  })
+}
+// 保存场景配置（不走发布）
+export async function saveSceneSetting(param) {
+  return request({
+    url: 'sceneContract/saveSceneSetting',
+    method: 'POST',
+    param,
+    showMsg: 'notification',
+    loading: true,
+  })
+}
+// 保存基本信息
+export async function saveBasicInfo(param) {
+  return request({
+    url: 'sceneContract/saveBasicInfo',
+    method: 'POST',
+    param,
+    showMsg: 'notification',
+    loading: true,
+  })
+}
+// 基本信息详情
+export async function basicInfoDetail(param) {
+  return request({
+    url: 'sceneContract/basicInfoDetail',
+    method: 'GET',
+    param,
+    showMsg: 'notification',
+  })
+}
+// 批量申请上下线
+export async function enableBasicInfo(param) {
+  return request({
+    url: '/sceneContract/enableBasicInfo',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}
+// 查询场景配置（不走发布）历史
+export async function getSceneSettingHistory(param) {
+  let res = await request({
+    url: `sceneContract/sceneSettingHistory/${param?.sceneCode}`,
+    method: 'GET',
+    param,
+  })
+  if (res.code === '0') {
+    return {
+      data: res?.body || [],
+      success: true,
+      total: res?.body?.length || 0,
+    }
+  }
+  return {
+    data: [],
+    success: true,
+    total: 0,
+  }
 }

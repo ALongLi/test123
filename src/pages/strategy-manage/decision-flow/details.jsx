@@ -20,10 +20,10 @@ class Index extends BasePage {
   constructor(props) {
     super(props)
   }
-  async getInitialState(ctx) {
+  async componentDidMount() {
     const title = '决策流查看|风控决策引擎'
 
-    const { type = '', ruleNo = '', ruleVersion = '' } = ctx.query || {}
+    const { type = '', ruleNo = '', ruleVersion = '' } = this.props?.query || {}
     let details = { supportOutputMapping: true }
     if (ruleNo) {
       let res = await detail({

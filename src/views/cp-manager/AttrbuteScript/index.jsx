@@ -1,0 +1,395 @@
+/*
+ * @Author: zhenwangYang
+ * @Date: 2023-4-10
+ * @LastEditTime: 2023-4-20
+ * @LastEditors: zhenwangYang
+ * @Description: 标准属性管理
+ */
+import React, { useState, useRef, useCallback } from 'react'
+import ProTable from 'csr!@ant-design/pro-table'
+import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
+import { Button, message, Modal, Space, Tag } from 'antd'
+import {
+  queryPageList,
+  deleteById,
+  // batchAddRelease,
+  applyEnable,
+} from '@/services/cp-manager/attrbute-script'
+import { batchAddRelease } from '@/services/cp-manager'
+import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
+import { isCanOption } from '@/util/member'
+import { connect } from 'react-redux'
+import CommonShoping from '@/components/CommonShoping'
+import CommonStatus from '@/components/CommonStatus'
+import { getEnumMap } from '@/util'
+import { runtimeStatus } from '@/util/enum'
+import AuthWrapper from '@/components/AuthWrapper'
+import LinkButton from '@/components/LinkButton'
+import Import from '../Components/ModalImportAttrbute'
+// import './index.scss'
+// const LINK_URL =
+//   'https://pages.c-ctrip.com/creditcard/risk/template/standardAttribute.xlsx'
+const LINK_URL = '/static/standardAttribute.xlsx'
+function TableList(props) {
+  const { goto, roles, attributeCategorySelect, eventPointSelect, attributeDataTypeSelect } = props
+  const actionRef = useRef()
+  const formRef = useRef()
+  const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  const [importVisible, setImportVisible] = useState(false)
+  const attributeCategoryEnum = getEnumMap(attributeCategorySelect)
+  const eventPointSelectMap = getEnumMap(eventPointSelect)
+  const attributeDataTypeEnum = getEnumMap(attributeDataTypeSelect)
+  // 批量上下线
+  const [batchVisible, setBatchVisible] = useState(false)
+  const [batchType, setBatchType] = useState('')
+  // 批量上下线 --end
+  const initColumns = [
+    {
+      title: 'CP名称',
+      dataIndex: 'epNo',
+      valueType: 'select',
+      valueEnum: eventPointSelectMap,
+      fieldProps: () => {
+        return {
+          allowClear: true,
+          showSearch: true,
+        }
+      },
+      render: (_, record) => {
+        return (
+          <p>
+            {eventPointSelectMap?.[record?.epNo]?.text}
+            {record?.temporaryTag && (
+              <Tag color="purple" style={{ marginLeft: '4px' }}>
+                暂存
+              </Tag>
+            )}
+          </p>
+        )
+      },
+      width: 200,
+    },
+    {
+      title: '属性名称',
+      dataIndex: 'attributeCode',
+      ellipsis: true,
+    },
+    {
+      title: '属性描述',
+      dataIndex: 'attributeName',
+      ellipsis: true,
+    },
+    {
+      title: '运行状态',
+      dataIndex: 'runtimeStatus',
+      hideInTable: true,
+      valueEnum: runtimeStatus,
+    },
+    {
+      title: '属性类型',
+      dataIndex: 'attributeDataType',
+      valueEnum: attributeDataTypeEnum,
+      hideInSearch: true,
+    },
+    {
+      title: '属性分类',
+      dataIndex: 'attributeCategory',
+      valueType: 'select',
+      valueEnum: attributeCategoryEnum,
+    },
+    {
+      title: '脚本内容',
+      dataIndex: 'valueScript',
+      hideInTable: true,
+    },
+    {
+      title: '状态',
+      dataIndex: 'draftEnable',
+      hideInSearch: true,
+      render: (_, record) => {
+        return <CommonStatus record={record} />
+      },
+    },
+    {
+      title: '创建人',
+      dataIndex: 'createUserName',
+      hideInSearch: true,
+      ellipsis: true,
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'createAt',
+      hideInSearch: true,
+      valueType: 'dateTime',
+      ellipsis: true,
+    },
+    {
+      title: '更新时间',
+      dataIndex: 'updateAt',
+      hideInSearch: true,
+      valueType: 'dateTime',
+      sorter: (a, b) => a.updateAt - b.updateAt,
+      ellipsis: true,
+    },
+    {
+      title: '更新人',
+      dataIndex: 'updateUserName',
+      ellipsis: true,
+    },
+    {
+      title: '操作',
+      key: 'option',
+      width: 150,
+      valueType: 'option',
+      fixed: 'right',
+      align: 'left',
+      render: (_, record) => {
+        let arr = [
+          <AuthWrapper auth={['standard_attribute:view']} key="view">
+            <LinkButton
+              key="view"
+              href={`/cp-manager/attrbute-script/detailsView?ruleNo=${record?.code}`}
+              goto={goto}>
+              查看
+            </LinkButton>
+          </AuthWrapper>,
+          <AuthWrapper auth={['standard_attribute:edit']} key="copy">
+            <Space>
+              <LinkButton
+                key="copy"
+                goto={goto}
+                href={`/cp-manager/attrbute-script/details?ruleNo=${record?.code}&type=copy`}>
+                复制
+              </LinkButton>
+              <CommonShoping
+                record={record}
+                key="shopping"
+                ruleCartType={'STANDARD_ATTRIBUTE'}
+                reload={reload}
+                ruleNo={record?.code}
+              />
+            </Space>
+          </AuthWrapper>,
+        ]
+        return arr
+      },
+    },
+  ]
+
+  /**
+   * 批量添加到待发布清单
+   */
+  const handleBatchAddRelease = async () => {
+    const param = selectedRowKeys.map((item) => {
+      return {
+        ruleCartType: 'STANDARD_ATTRIBUTE',
+        ruleNo: item,
+      }
+    })
+    Modal.confirm({
+      title: '确认批量添加到待发布清单吗？',
+      icon: <ExclamationCircleOutlined />,
+      content: '',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async (close) => {
+        let res = await batchAddRelease(param)
+        if (res.code === '0') {
+          message.success(`${res.body}` || '操作成功')
+          reload()
+          setSelectedRowKeys([])
+        } else if (res.code == 1) {
+          message.warning(res?.body)
+          reload()
+          setSelectedRowKeys([])
+        } else {
+          close()
+        }
+      },
+      // centered: true,
+    })
+  }
+  /**
+   * 批量申请上线/下线
+   */
+  const handleBatchONOFF = async (val) => {
+    let res = await applyEnable({
+      ...val,
+      enable: batchType === 'online' ? true : false,
+      nos: selectedRowKeys,
+    })
+    if (res.code === '0') {
+      message.success(res.message || '操作成功')
+      setSelectedRowKeys([])
+      reload()
+    } else if (res.code == 1) {
+      message.warning(res?.message)
+      setSelectedRowKeys([])
+      reload()
+    }
+    setBatchVisible(false)
+  }
+  /**
+   * 删除
+   */
+  const onDelete = () => {
+    Modal.confirm({
+      title: '确认删除吗？',
+      icon: <ExclamationCircleOutlined />,
+      content: '',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async (close) => {
+        let res = await deleteById({
+          nos: selectedRowKeys,
+        })
+        if (res.code === '0') {
+          message.success(res?.message || '删除成功')
+          setSelectedRowKeys([])
+          reload()
+        } else if (res.code == 1) {
+          message.warning(res?.message)
+          setSelectedRowKeys([])
+          reload()
+        } else {
+          close()
+        }
+      },
+      // centered: true,
+    })
+  }
+
+  const handleOnline = useCallback(() => {
+    setBatchType('online')
+    setBatchVisible(true)
+  }, [])
+  const handleOffline = useCallback(() => {
+    setBatchType('offline')
+    setBatchVisible(true)
+  }, [])
+  const onSelectChange = (selectedRowKeys) => {
+    setSelectedRowKeys(selectedRowKeys)
+  }
+  const reload = useCallback(() => {
+    actionRef?.current?.reload()
+  }, [])
+  return (
+    <>
+      <ProTable
+        headerTitle=""
+        rowKey="code"
+        tableClassName={'myProTable'}
+        actionRef={actionRef}
+        formRef={formRef}
+        request={(params, sorter) => {
+          const sorterKey = Object.keys(sorter)[0]
+          const sorterVal = Object.values(sorter)[0]
+          const relParams = {
+            ...params,
+            pageNo: params.current,
+            ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
+            descendBy: sorterVal === 'descend' ? sorterKey : undefined,
+          }
+          delete relParams.current
+          return queryPageList(relParams)
+        }}
+        columns={initColumns}
+        search={{
+          defaultCollapsed: false,
+          labelWidth: '100',
+          optionRender: (searchConfig, formProps, dom) => [
+            ...dom.reverse(),
+            <Button
+              icon={<PlusOutlined />}
+              key="submit"
+              type="primary"
+              disabled={!isCanOption(roles, ['standard_attribute:edit'])}
+              onClick={() => {
+                goto(`/cp-manager/attrbute-script/details?type=add`)
+              }}>
+              新建
+            </Button>,
+          ],
+        }}
+        manualRequest={false}
+        scroll={{
+          x: 1500,
+        }}
+        rowSelection={{
+          selectedRowKeys,
+          onChange: onSelectChange,
+        }}
+        tableAlertRender={false}
+        toolBarRender={() => {
+          let arr = [
+            <AuthWrapper key="handle" auth={['standard_attribute:delete']}>
+              <Space>
+                <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
+                  批量删除
+                </Button>
+              </Space>
+            </AuthWrapper>,
+            <AuthWrapper key="handle2" auth={['standard_attribute:edit']}>
+              <Space>
+                <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
+                  批量申请上线
+                </Button>
+                <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
+                  批量申请下线
+                </Button>
+                <Button
+                  key="add"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={handleBatchAddRelease}>
+                  批量添加到待发布清单
+                </Button>
+
+                <Button
+                  type="primary"
+                  key="import"
+                  onClick={() => {
+                    setImportVisible(true)
+                  }}>
+                  导入
+                </Button>
+              </Space>
+            </AuthWrapper>,
+          ]
+          return arr
+        }}
+        pagination={{
+          pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
+        }}
+        options={{
+          search: false,
+          show: false,
+          density: false,
+          fullScreen: true,
+          setting: true,
+          reload: false,
+        }}></ProTable>
+      {/* 导入 */}
+      <Import
+        importVisible={importVisible}
+        setImportVisible={setImportVisible}
+        reload={reload}
+        url={`standardAttribute/batchImport`}
+        linkUrl={LINK_URL}
+      />
+      {/* 批量申请上线/下线 */}
+      <Apply
+        batchVisible={batchVisible}
+        batchType={batchType}
+        setBatchVisible={setBatchVisible}
+        handleBatchONOFF={handleBatchONOFF}
+      />
+    </>
+  )
+}
+function mapStateToProps(state) {
+  const {
+    enumList: { attributeDataTypeSelect, attributeCategorySelect, eventPointSelect },
+  } = state
+  return { attributeDataTypeSelect, attributeCategorySelect, eventPointSelect }
+}
+export default connect(mapStateToProps)(TableList)

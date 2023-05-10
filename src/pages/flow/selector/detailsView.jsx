@@ -21,9 +21,9 @@ class Index extends BasePage {
   constructor(props) {
     super(props)
   }
-  // async getInitialState(ctx) {
+  // async componentDidMount() {
     
-  //   const { ruleNo = '', ruleVersion = '' } = ctx.query || {}
+  //   const { ruleNo = '', ruleVersion = '' } = this.props?.query || {}
   //   let details = {}
   //   if (ruleNo) {
   //     let res = await detail({

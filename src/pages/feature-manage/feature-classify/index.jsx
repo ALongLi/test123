@@ -19,7 +19,7 @@ class Index extends BasePage {
     super(props)
   }
   currentDomain = {}
-  async getInitialState(ctx) {
+  async componentDidMount() {
     const title = '特征分类|风控决策引擎'
     return {
       title,
