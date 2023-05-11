@@ -1897,8 +1897,9 @@ const routeListNSE = [
       {
         icon: <BankOutlined />,
         label: '异步风控引擎',
-        path: 'syncrisk',
+        path: '',
         role: [],
+        key: 'syncrisk',
         children: [
           {
             path: 'asyncrisk/executeLog',
@@ -1934,6 +1935,5 @@ const routeListNSE = [
 export default () => {
   return useRoutes(platformEnum.NSE == platform ? routeListNSE : routeListVL)
 }
-
 const routeList = platformEnum.NSE == platform ? routeListNSE : routeListVL
 export { routeList }

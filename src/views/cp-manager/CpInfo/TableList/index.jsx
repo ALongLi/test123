@@ -396,7 +396,7 @@ function TableList(props) {
             ...dom.reverse(),
             // <Button
             //   icon={<PlusOutlined />}
-            //   key="submit"
+            //   key="submit2"
             //   type="primary"
             //   onClick={() => {
             //     goto('cp-manager/cp-info/details')

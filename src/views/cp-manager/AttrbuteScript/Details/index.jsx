@@ -132,7 +132,6 @@ const Details = (props) => {
   const submit = async (values) => {
     let res = await save({
       ...values,
-      // illegalValues: values?.illegalValues?.map((item) => item?.name) || [],
       code: type === 'edit' ? details?.code : undefined,
       id: type === 'edit' ? details?.id : undefined,
     })
@@ -234,7 +233,7 @@ const Details = (props) => {
   }
 
   return (
-    <div className="details">
+    <div className="attr-details">
       <Form
         form={form}
         {...layout}
@@ -242,9 +241,6 @@ const Details = (props) => {
         initialValues={{
           ...details,
           comment: '',
-          // illegalValues: details?.illegalValues?.map((item) => {
-          //   return { name: item }
-          // }) || [{ name: '' }],
         }}>
         <Card title="基础信息">
           <Row gutter={16}>
@@ -350,12 +346,6 @@ const Details = (props) => {
               </FormItem>
             </Col>
             <Col span={24}>
-              {/* <FormItem label="属性异常值" name="illegalValues">
-                <TextArea
-                  placeholder="请输入,多个换行隔开,除空和默认值之外的异常值,不参与counter流量统计和名单库录入"
-                  rows={4}
-                />
-              </FormItem> */}
               <FormItem label="属性异常值" {...layoutillegalValues}>
                 <ProFormList
                   name="illegalValues"

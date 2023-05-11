@@ -284,7 +284,7 @@ function TableList(props) {
               arr.push(
                 <Button
                   icon={<PlusOutlined />}
-                  key="submit"
+                  key="submit2"
                   type="primary"
                   onClick={() => {
                     setDemandFormValues({})

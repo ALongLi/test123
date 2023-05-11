@@ -259,7 +259,7 @@ function TableList(props) {
             <Button
               icon={<PlusOutlined />}
               disabled={!isCanOption(roles, ['risk_contract:edit'])}
-              key="submit"
+              key="submit2"
               type="primary"
               onClick={() => {
                 goto('cp-manager/contract-business/details')

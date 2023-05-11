@@ -212,7 +212,7 @@ const Details = (props) => {
   }
 
   return (
-    <div className="details">
+    <div className="attr-details">
       <Form
         form={form}
         {...layout}
@@ -220,9 +220,6 @@ const Details = (props) => {
         initialValues={{
           ...details,
           comment: '',
-          // illegalValues: details?.illegalValues?.map((item) => {
-          //   return { name: item }
-          // }) || [{ name: '' }],
         }}>
         <Card title="基础信息">
           <Row gutter={16}>

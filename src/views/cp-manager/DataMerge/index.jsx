@@ -270,7 +270,7 @@ function TableList(props) {
             <Button
               icon={<PlusOutlined />}
               disabled={!isCanOption(roles, ['nse_merge_data:edit'])}
-              key="submit"
+              key="submit2"
               type="primary"
               onClick={() => {
                 goto('cp-manager/data-merge/details')
