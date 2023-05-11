@@ -6,7 +6,7 @@
  * @Description: 数据合并
  */
 import React, { Component } from 'react'
-import { MyHocPage } from '@/components/MyBasePage'
+import { MyHocPage } from '@/components/BasePage'
 import TableList from '@/views/cp-manager/DataMerge'
 @MyHocPage
 class Index extends Component {

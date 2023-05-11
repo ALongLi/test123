@@ -2,7 +2,7 @@ import React from 'react'
 import { Modal, Form,  Button } from 'antd'
 import MergeDataUploader from './uploaderIndex'
 import { getNSEFetchUrl } from '@/config'
-import { getEnv } from '@/util'
+import { getEnv } from '@/utils'
 import {  Typography } from 'antd';
 
 const { Text, } = Typography;

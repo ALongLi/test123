@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Card, Form, Select, InputNumber, Col, Row, Button, Modal } from 'antd'
 import GraphView from '@/components/Graph2'
-import { formatAndOrLeft } from '@/util/expression'
+import { formatAndOrLeft } from '@/utils/expression'
 import ModalBathAdd from '../ModalBathAdd'
 import { batchAddCachedFields } from '@/services/cp-manager/data-merge'
 import './index.scss'

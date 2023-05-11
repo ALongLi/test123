@@ -10,7 +10,7 @@ import { Card, Tag } from 'antd'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import EditTableContract from '../../Components/EditTableContractAttr'
 import CommonHistoryList from '@/components/CommonHistoryList'
-import { isCanOption } from '@/util/member'
+import { isCanOption } from '@/utils/member'
 import { connect } from 'react-redux'
 import { getAllScenesInCp } from '@/services/cp-manager/contract-manage'
 import { useAsyncEffect } from 'ahooks'
@@ -126,7 +126,7 @@ function mapStateToProps(state) {
   const {
     enumList: { eventPointSelect, teamRiskDomainSelect },
     userInfo: { roles },
-  } = state
+  } = state.common
   return { eventPointSelect, teamRiskDomainSelect, roles }
 }
 export default connect(mapStateToProps)(Details)

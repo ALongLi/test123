@@ -6,13 +6,13 @@
  * @Description: 契约属性概览
  */
 import React, { Component } from 'react'
-import { MyHocPage } from '@/components/MyBasePage'
+import { MyHocPage } from '@/components/BasePage'
 import TableList from '@/views/cp-manager/ContractManage/DetailsView'
 import { getDetail } from '@/services/cp-manager/contract-manage'
 @MyHocPage
 class Index extends Component {
   state = {
-    details: {},
+    details: null,
   }
   async componentDidMount() {
     let details = {}

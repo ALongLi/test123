@@ -6,13 +6,13 @@
  * @Description: 数据合并
  */
 import React, { Component } from 'react'
-import { MyHocPage } from '@/components/MyBasePage'
+import { MyHocPage } from '@/components/BasePage'
 import View from '@/views/cp-manager/DataMerge/DetailsView'
 import { getDetail } from '@/services/cp-manager/data-merge'
 @MyHocPage
 class Index extends Component {
   state = {
-    details: {},
+    details: null,
   }
   async componentDidMount() {
     let details = {}

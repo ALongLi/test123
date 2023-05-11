@@ -6,11 +6,11 @@
  * @Description: CP管理
  */
 import React, { useState, useRef, useEffect } from 'react'
-import { EditableProTable } from 'csr!@ant-design/pro-table'
+import { EditableProTable } from '@ant-design/pro-table'
 import { Form, Card, Button, Select, Tooltip } from 'antd'
 import { fuzzyQueryAttribute } from '@/services/cp-manager'
 import { PlusOutlined } from '@ant-design/icons'
-import { getEnumMap } from '@/util'
+import { getEnumMap } from '@/utils'
 import { connect } from 'react-redux'
 // import ModalCodeEditor from '../ModalCodeEditor'
 import { ModalCodeEditor } from '@/components/CodeEditor'
@@ -386,7 +386,7 @@ const EditTable = (props) => {
 function mapStateToProps(state) {
   const {
     enumList: { attributeDataTypeSelect },
-  } = state
+  } = state.common
   return { attributeDataTypeSelect }
 }
 export default connect(mapStateToProps)(EditTable)

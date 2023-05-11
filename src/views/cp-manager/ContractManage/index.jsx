@@ -6,12 +6,12 @@
  * @Description: 契约管理-契约属性概览
  */
 import React, { useState, useRef, useCallback } from 'react'
-import ProTable from 'csr!@ant-design/pro-table'
+import ProTable from '@ant-design/pro-table'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, message, Modal, Space, Tag } from 'antd'
 import { queryPageList, deleteById, applyEnable } from '@/services/cp-manager/contract-manage'
 import { batchAddRelease } from '@/services/cp-manager'
-import { getEnumMap } from '@/util'
+import { getEnumMap } from '@/utils'
 import { connect } from 'react-redux'
 import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
 import CommonStatus from '@/components/CommonStatus'
@@ -320,7 +320,7 @@ function TableList(props) {
 function mapStateToProps(state) {
   const {
     enumList: { eventPointSelect, riskDomainSelect },
-  } = state
+  } = state.common
   return { eventPointSelect, riskDomainSelect }
 }
 export default connect(mapStateToProps)(TableList)

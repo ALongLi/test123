@@ -7,17 +7,17 @@
  */
 import React, { useState } from 'react'
 import { Form, Card, Row, Col, Select, Input, Space, Button, message, Modal } from 'antd'
-import { querystring } from '@ctrip/nfes/util'
+import { querystring } from '@ctrip/nfes-util'
 import { connect } from 'react-redux'
-import { getEnumList } from '@/util/common'
+import { getEnumList } from '@/utils/common'
 import { compile, parse } from '@/services/script'
 import { CodeEditor } from '@/components/CodeEditor'
 import { ModalTest } from '@/components/ScriptTest/index'
 import { useSetState } from 'ahooks'
 import { save } from '@/services/cp-manager/attrbute-complex'
 import { fuzzyQueryAttribute } from '@/services/cp-manager'
-import { debounce } from '@/util'
-import { ProFormText, ProFormList } from '@ant-design/pro-form'
+import { debounce } from '@/utils'
+import { ProFormText, ProFormList, ProFormSelect } from '@ant-design/pro-form'
 import './index.scss'
 const FormItem = Form.Item
 const layout = {
@@ -52,6 +52,10 @@ const formItemLayout2 = {
 }
 const { Option } = Select
 const { TextArea } = Input
+export const illegalValuesOptions = [
+  { label: '常规', value: 'common' },
+  { label: '正则', value: 'regex' },
+]
 const attributeType = 'Complex'
 const Details = (props) => {
   const {
@@ -116,7 +120,7 @@ const Details = (props) => {
   const submit = async (values) => {
     let res = await save({
       ...values,
-      illegalValues: values?.illegalValues?.map((item) => item?.name) || [],
+      // illegalValues: values?.illegalValues?.map((item) => item?.name) || [],
       configKey: type === 'edit' ? details?.configKey : undefined,
       id: type === 'edit' ? details?.id : undefined,
     })
@@ -216,9 +220,9 @@ const Details = (props) => {
         initialValues={{
           ...details,
           comment: '',
-          illegalValues: details?.illegalValues?.map((item) => {
-            return { name: item }
-          }) || [{ name: '' }],
+          // illegalValues: details?.illegalValues?.map((item) => {
+          //   return { name: item }
+          // }) || [{ name: '' }],
         }}>
         <Card title="基础信息">
           <Row gutter={16}>
@@ -329,12 +333,6 @@ const Details = (props) => {
               </FormItem>
             </Col>
             <Col span={24}>
-              {/* <FormItem label="属性异常值" name="illegalValues">
-                <TextArea
-                  placeholder="请输入,多个换行隔开,除空和默认值之外的异常值,不参与counter流量统计和名单库录入"
-                  rows={4}
-                />
-              </FormItem> */}
               <FormItem label="属性异常值" {...layoutillegalValues}>
                 <ProFormList
                   name="illegalValues"
@@ -357,17 +355,33 @@ const Details = (props) => {
                       {action}
                     </div>
                   )}>
-                  <ProFormText
-                    allowClear={false}
-                    width="xs"
-                    name={['name']}
-                    rules={[
-                      {
-                        required: true,
-                        message: '请输入',
-                      },
-                    ]}
-                  />
+                  <Input.Group compact>
+                    <ProFormSelect
+                      key="useMode"
+                      initialValue="common"
+                      options={illegalValuesOptions}
+                      width="xs"
+                      name={['illegalValueType']}
+                      allowClear={false}
+                      rules={[
+                        {
+                          required: true,
+                          message: '请选择',
+                        },
+                      ]}
+                    />
+                    <ProFormText
+                      allowClear={false}
+                      width="xs"
+                      name={['value']}
+                      rules={[
+                        {
+                          required: true,
+                          message: '请输入',
+                        },
+                      ]}
+                    />
+                  </Input.Group>
                 </ProFormList>
               </FormItem>
               <FormItem label="备注信息" name="remark">
@@ -433,7 +447,7 @@ const Details = (props) => {
 function mapStateToProps(state) {
   const {
     enumList: { eventPointSelect, attributeDataTypeSelect, attributeCategorySelect },
-  } = state
+  } = state.common
   return { attributeDataTypeSelect, eventPointSelect, attributeCategorySelect }
 }
 export default connect(mapStateToProps)(Details)

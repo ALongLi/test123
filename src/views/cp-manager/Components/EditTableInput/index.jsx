@@ -10,10 +10,10 @@ import { EditableProTable } from '@ant-design/pro-table'
 import { Form, Card, Button, Select, Tag, Switch, Popover, message, Popconfirm } from 'antd'
 import { fuzzyQueryAttribute } from '@/services/cp-manager'
 import { PlusOutlined } from '@ant-design/icons'
-import { getEnumMap } from '@/util'
+import { getEnumMap } from '@/utils'
 import { connect } from 'react-redux'
 import { ModalCodeEditor, CodeEditor } from '@/components/CodeEditor'
-import { checkQualified } from '@/util/common'
+import { checkQualified } from '@/utils/common'
 import { useSetState } from 'ahooks'
 import './index.scss'
 const { Option } = Select
@@ -755,7 +755,7 @@ const EditTable = (props) => {
 function mapStateToProps(state) {
   const {
     enumList: { attributeDataTypeSelect, contractDataType },
-  } = state
+  } = state.common
   return { attributeDataTypeSelect, contractDataType }
 }
 export default connect(mapStateToProps)(EditTable)

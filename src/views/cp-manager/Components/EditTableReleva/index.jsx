@@ -5,7 +5,7 @@ const { warning } = Modal
 import { PlusOutlined } from '@ant-design/icons'
 import { connect } from 'react-redux'
 import GraphView from '@/components/Graph2'
-import { formatAndOrLeft } from '@/util/expression'
+import { formatAndOrLeft } from '@/utils/expression'
 import './index.scss'
 import './index.ctc.css'
 import MergeDataImport from '../MergeDataImport/importIndex'
@@ -346,7 +346,7 @@ const EditTable = (props) => {
 function mapStateToProps(state) {
   const {
     enumList: { attributeDataTypeSelect },
-  } = state
+  } = state.common
   return { attributeDataTypeSelect }
 }
 function isEqual(prevProps, nextProps) {

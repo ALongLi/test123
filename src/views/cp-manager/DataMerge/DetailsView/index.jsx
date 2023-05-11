@@ -12,7 +12,7 @@ import { connect } from 'react-redux'
 import { getSaveSelectOption } from '@/services/cp-manager/data-merge'
 import { useAsyncEffect } from 'ahooks'
 import CommonHistoryList from '@/components/CommonHistoryList'
-import { isCanOption } from '@/util/member'
+import { isCanOption } from '@/utils/member'
 import './index.scss'
 const FormItem = Form.Item
 const layout = {

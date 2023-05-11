@@ -6,13 +6,13 @@
  * @Description: 契约-出参信息
  */
 import React, { useRef, useEffect, useImperativeHandle } from 'react'
-import { EditableProTable } from 'csr!@ant-design/pro-table'
+import { EditableProTable } from '@ant-design/pro-table'
 import { Form, Card, Button } from 'antd'
 // import { fuzzyQueryAttribute } from '@/services/cp-manager'
 import { PlusOutlined } from '@ant-design/icons'
-import { getEnumMap, deepClone } from '@/util'
+import { getEnumMap, deepClone } from '@/utils'
 import { connect } from 'react-redux'
-import { checkQualified } from '@/util/common'
+import { checkQualified } from '@/utils/common'
 // import { useSetState } from 'ahooks'
 
 // 字段英文名/中文名固定枚举选择
@@ -353,7 +353,7 @@ const EditTable = (props) => {
 function mapStateToProps(state) {
   const {
     enumList: { dataTypeSelect, contractDataType },
-  } = state
+  } = state.common
   return { dataTypeSelect, contractDataType }
 }
 export default connect(mapStateToProps)(EditTable)

@@ -7,17 +7,18 @@
  */
 import React, { useState, useEffect } from 'react'
 import { Form, Card, Row, Col, Select, Input, Space, Button, message, Modal } from 'antd'
-import { querystring } from '@ctrip/nfes/util'
+import { querystring } from '@ctrip/nfes-util'
 import { connect } from 'react-redux'
-import { checkQualified, getEnumList } from '@/util/common'
-import { debounce } from '@/util'
+import { getEnumList } from '@/utils/common'
+import { debounce } from '@/utils'
 import { compile, parse } from '@/services/script'
 import { CodeEditor } from '@/components/CodeEditor'
 import { ModalTest } from '@/components/ScriptTest/index'
 import { useSetState } from 'ahooks'
 import { save, getEditorData } from '@/services/cp-manager/attrbute-script'
 import { fuzzyQueryAttribute } from '@/services/cp-manager'
-import { ProFormText, ProFormList } from '@ant-design/pro-form'
+import { ProFormText, ProFormList, ProFormSelect } from '@ant-design/pro-form'
+import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
 import './index.scss'
 const FormItem = Form.Item
 const layout = {
@@ -131,7 +132,7 @@ const Details = (props) => {
   const submit = async (values) => {
     let res = await save({
       ...values,
-      illegalValues: values?.illegalValues?.map((item) => item?.name) || [],
+      // illegalValues: values?.illegalValues?.map((item) => item?.name) || [],
       code: type === 'edit' ? details?.code : undefined,
       id: type === 'edit' ? details?.id : undefined,
     })
@@ -241,9 +242,9 @@ const Details = (props) => {
         initialValues={{
           ...details,
           comment: '',
-          illegalValues: details?.illegalValues?.map((item) => {
-            return { name: item }
-          }) || [{ name: '' }],
+          // illegalValues: details?.illegalValues?.map((item) => {
+          //   return { name: item }
+          // }) || [{ name: '' }],
         }}>
         <Card title="基础信息">
           <Row gutter={16}>
@@ -377,17 +378,33 @@ const Details = (props) => {
                       {action}
                     </div>
                   )}>
-                  <ProFormText
-                    allowClear={false}
-                    width="xs"
-                    name={['name']}
-                    rules={[
-                      {
-                        required: true,
-                        message: '请输入',
-                      },
-                    ]}
-                  />
+                  <Input.Group compact>
+                    <ProFormSelect
+                      key="useMode"
+                      initialValue="common"
+                      options={illegalValuesOptions}
+                      width="xs"
+                      name={['illegalValueType']}
+                      allowClear={false}
+                      rules={[
+                        {
+                          required: true,
+                          message: '请选择',
+                        },
+                      ]}
+                    />
+                    <ProFormText
+                      allowClear={false}
+                      width="xs"
+                      name={['value']}
+                      rules={[
+                        {
+                          required: true,
+                          message: '请输入',
+                        },
+                      ]}
+                    />
+                  </Input.Group>
                 </ProFormList>
               </FormItem>
               <FormItem label="备注信息" name="remark">
@@ -456,7 +473,7 @@ const Details = (props) => {
 function mapStateToProps(state) {
   const {
     enumList: { eventPointSelect, attributeDataTypeSelect, attributeCategorySelect },
-  } = state
+  } = state.common
   return { attributeDataTypeSelect, eventPointSelect, attributeCategorySelect }
 }
 export default connect(mapStateToProps)(Details)

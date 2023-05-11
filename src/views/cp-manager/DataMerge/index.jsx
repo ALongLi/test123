@@ -5,15 +5,14 @@
  * @LastEditors: zhenwangYang
  * @Description: 数据合并
  */
-import React, { useState, useRef, useEffect, useCallback } from 'react'
-import ProTable from 'csr!@ant-design/pro-table'
-
+import React, { useState, useRef, useCallback } from 'react'
+import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, message, Modal, Space } from 'antd'
 import { queryPageList, deleteById, applyEnable } from '@/services/cp-manager/data-merge'
 import { batchAddRelease } from '@/services/cp-manager'
-import { getEnumMap } from '@/util'
-import { isCanOption } from '@/util/member'
+import { getEnumMap } from '@/utils'
+import { isCanOption } from '@/utils/member'
 import { connect } from 'react-redux'
 import CommonStatus from '@/components/CommonStatus'
 import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
@@ -332,7 +331,7 @@ function TableList(props) {
 function mapStateToProps(state) {
   const {
     enumList: { eventPointSelect, riskDomainSelect },
-  } = state
+  } = state.common
   return { eventPointSelect, riskDomainSelect }
 }
 export default connect(mapStateToProps)(TableList)

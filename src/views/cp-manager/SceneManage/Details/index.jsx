@@ -21,9 +21,9 @@ import {
 } from 'antd'
 import { Expression } from '@/components/index'
 import { connect } from 'react-redux'
-import { convertExpressionToStr, convertStrToExpression } from '@/util/expression'
+import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import { saveBasicInfo } from '@/services/cp-manager'
-import { checkQualifiedCp } from '@/util/common'
+import { checkQualifiedCp } from '@/utils/common'
 
 import './index.scss'
 const FormItem = Form.Item
@@ -232,7 +232,7 @@ const Details = (props) => {
 function mapStateToProps(state) {
   const {
     enumList: { eventPointSelect, teamRiskDomainSelect },
-  } = state
+  } = state.common
   return { eventPointSelect, teamRiskDomainSelect }
 }
 export default connect(mapStateToProps)(Details)

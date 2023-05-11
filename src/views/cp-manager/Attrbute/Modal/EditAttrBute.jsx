@@ -367,7 +367,7 @@ function CreateForm(props) {
 function mapStateToProps(state) {
   const {
     enumList: { attributeCategorySelect, attributeDataTypeSelect },
-  } = state
+  } = state.common
   return {
     attributeCategorySelect,
     attributeDataTypeSelect,

@@ -6,12 +6,10 @@
  * @Description: 契约属性概览
  */
 import React, { Component } from 'react'
-import { MyHocPage } from '@/components/MyBasePage'
-
-
+import { MyHocPage } from '@/components/BasePage'
 import TableList from '@/views/cp-manager/ContractManage'
 @MyHocPage
-class Index extends Component  {
+class Index extends Component {
   static menuRule = ['contract_attributes:view'] //菜单权限所用字段
   async getInitialState() {
     const title = '契约属性概览|风控决策引擎'
@@ -22,12 +20,11 @@ class Index extends Component  {
   render() {
     const {
       userInfo: { roles },
+      goto,
     } = this.props
     return (
       <div className="main-con">
-        <NfesContext.Consumer>
-          {({ goto }) => <TableList goto={goto} roles={roles}></TableList>}
-        </NfesContext.Consumer>
+        <TableList goto={goto} roles={roles}></TableList>
       </div>
     )
   }

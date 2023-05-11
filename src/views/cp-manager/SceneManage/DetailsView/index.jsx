@@ -9,10 +9,10 @@ import React from 'react'
 import { Form, Card, Row, Col, Select, Input, Checkbox, InputNumber } from 'antd'
 import { Expression } from '@/components/index'
 import { connect } from 'react-redux'
-import { convertStrToExpression } from '@/util/expression'
-import { checkQualifiedCp } from '@/util/common'
+import { convertStrToExpression } from '@/utils/expression'
+import { checkQualifiedCp } from '@/utils/common'
 import CommonHistoryList from '@/components/CommonHistoryList'
-import { isCanOption } from '@/util/member'
+import { isCanOption } from '@/utils/member'
 import './index.scss'
 const FormItem = Form.Item
 const layout = {
@@ -173,7 +173,7 @@ const Details = (props) => {
 function mapStateToProps(state) {
   const {
     enumList: { eventPointSelect, teamRiskDomainSelect },
-  } = state
+  } = state.common
   return { eventPointSelect, teamRiskDomainSelect }
 }
 export default connect(mapStateToProps)(Details)

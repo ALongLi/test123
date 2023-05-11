@@ -9,10 +9,10 @@ import React from 'react'
 import { Form, Card, Row, Col, Select, Input, Space, Button, message, InputNumber } from 'antd'
 import { connect } from 'react-redux'
 import { saveSceneSetting } from '@/services/cp-manager'
-import { checkQualifiedCp } from '@/util/common'
+import { checkQualifiedCp } from '@/utils/common'
 
 import CommonHistoryList from '@/views/cp-manager/Components/SceneHistoryList'
-import { isCanOption } from '@/util/member'
+import { isCanOption } from '@/utils/member'
 const FormItem = Form.Item
 const layout = {
   labelCol: {
@@ -200,7 +200,7 @@ const Details = (props) => {
 function mapStateToProps(state) {
   const {
     enumList: { eventPointSelect, teamRiskDomainSelect },
-  } = state
+  } = state.common
   return { eventPointSelect, teamRiskDomainSelect }
 }
 export default connect(mapStateToProps)(Details)

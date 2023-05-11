@@ -6,7 +6,7 @@
  * @Description: 业务契约管理
  */
 import React, { Component } from 'react'
-import { MyHocPage } from '@/components/MyBasePage'
+import { MyHocPage } from '@/components/BasePage'
 import TableList from '@/views/cp-manager/ContractBusiness'
 @MyHocPage
 class Index extends Component {

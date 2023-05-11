@@ -8,9 +8,9 @@
 import React from 'react'
 import { Upload, message, Button, Modal } from 'antd'
 import { DownloadOutlined } from '@ant-design/icons'
-import { getCookie } from '@ctrip/nfes/util'
+import { getCookie } from '@ctrip/nfes-util'
 import { getNSEFetchUrl } from '@/config'
-import { getEnv, getAuthDomainKey } from '@/util'
+import { getEnv, getAuthDomainKey } from '@/utils'
 import { UploadOutlined } from '@ant-design/icons'
 import { importDetails } from '@/services/cp-manager/contract-business'
 function Uploader(props) {

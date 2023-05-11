@@ -6,7 +6,7 @@
  * @Description: 新版场景管理
  */
 import React, { useState, useRef, useCallback } from 'react'
-import ProTable from 'csr!@ant-design/pro-table'
+import ProTable from '@ant-design/pro-table'
 
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, message, Modal, Space } from 'antd'
@@ -16,13 +16,13 @@ import {
   batchAddRelease,
   enableBasicInfo,
 } from '@/services/cp-manager'
-import { getEnumMap } from '@/util'
-// import { isCanOption } from '@/util/member'
+import { getEnumMap } from '@/utils'
+// import { isCanOption } from '@/utils/member'
 import { connect } from 'react-redux'
 import CommonStatus from '@/components/CommonStatus'
 import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
 import CommonShoping from '@/components/CommonShoping'
-import { runtimeStatus } from '@/util/enum'
+import { runtimeStatus } from '@/utils/enum'
 import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
 function TableList(props) {
@@ -381,7 +381,7 @@ function TableList(props) {
 function mapStateToProps(state) {
   const {
     enumList: { eventPointSelect, riskDomainSelect },
-  } = state
+  } = state.common
   return { eventPointSelect, riskDomainSelect }
 }
 export default connect(mapStateToProps)(TableList)

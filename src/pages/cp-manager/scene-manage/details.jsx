@@ -6,13 +6,13 @@
  * @Description: 场景管理-基础信息
  */
 import React, { Component } from 'react'
-import { MyHocPage } from '@/components/MyBasePage'
+import { MyHocPage } from '@/components/BasePage'
 import View from '@/views/cp-manager/SceneManage/Details'
 import { basicInfoDetail } from '@/services/cp-manager'
 @MyHocPage
 class Index extends Component {
   state = {
-    details: {},
+    details: null,
   }
   async componentDidMount() {
     let details = { isDefaultScenes: false }

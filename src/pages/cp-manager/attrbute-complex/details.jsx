@@ -6,13 +6,13 @@
  * @Description: 拼接属性管理
  */
 import React, { Component } from 'react'
-import { MyHocPage } from '@/components/MyBasePage'
+import { MyHocPage } from '@/components/BasePage'
 import View from '@/views/cp-manager/AttrbuteComplex/Details'
 import { getDetail } from '@/services/cp-manager/attrbute-complex'
 @MyHocPage
 class Index extends Component {
   state = {
-    details: {},
+    details: null,
   }
   async componentDidMount() {
     const { ruleNo = '', ruleVersion = '' } = this.props?.query || {}

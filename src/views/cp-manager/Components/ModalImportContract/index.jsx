@@ -1,3 +1,4 @@
+/* eslint-disable react/no-unknown-property */
 /*
  * @Author: zhenwangYang
  * @Date: 2023-4-17
@@ -37,7 +38,7 @@ const LINK_URL = '/static/riskContract.xlsx'
 function Import(props) {
   const { importVisible, setImportVisible, reload } = props
   const [form] = Form.useForm()
-  const eventPointSelect = useSelector((state) => state?.enumList?.eventPointSelect)
+  const eventPointSelect = useSelector((state) => state?.common?.enumList?.eventPointSelect)
   const normFile = (e) => {
     if (Array.isArray(e)) {
       return e
@@ -76,7 +77,7 @@ function Import(props) {
         }}>
         <FormItem label="接入点" name="epNo" rules={[{ required: true, message: '请选择' }]}>
           <Select placeholder="请选择" showSearch>
-            {eventPointSelect.map((item) => {
+            {eventPointSelect?.map((item) => {
               return (
                 <Option key={item.key} value={item.key}>
                   {item.value}

@@ -6,7 +6,7 @@
  * @Description: 标准属性管理
  */
 import React, { Component } from 'react'
-import { MyHocPage } from '@/components/MyBasePage'
+import { MyHocPage } from '@/components/BasePage'
 import TableList from '@/views/cp-manager/AttrbuteScript'
 
 @MyHocPage

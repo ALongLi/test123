@@ -10,13 +10,13 @@ import { EditableProTable } from '@ant-design/pro-table'
 import { Card, Button, Modal } from 'antd'
 import { connect } from 'react-redux'
 import GraphView from '@/components/Graph2'
-import { formatAndOrLeft } from '@/util/expression'
+import { formatAndOrLeft } from '@/utils/expression'
 import { batchAddCachedFields } from '@/services/cp-manager/data-merge'
 import { relatedActionList } from '../FormReleva'
 import './index.scss'
 import ModalBathAdd from '../ModalBathAdd'
 import { useSetState } from 'ahooks'
-import { getEnumMap } from '@/util'
+import { getEnumMap } from '@/utils'
 const { warning } = Modal
 const relatedActionEnum = getEnumMap(relatedActionList, 'label', 'value')
 const EditTable = (props) => {
@@ -358,7 +358,7 @@ const EditTable = (props) => {
 function mapStateToProps(state) {
   const {
     enumList: { attributeDataTypeSelect },
-  } = state
+  } = state.common
   return { attributeDataTypeSelect }
 }
 export default connect(mapStateToProps)(EditTable)

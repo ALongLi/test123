@@ -270,7 +270,7 @@ function mapStateToProps(state) {
   const {
     enumList: { eventPointSelect, teamRiskDomainSelect },
     userInfo: { roles },
-  } = state
+  } = state.common
   return { eventPointSelect, teamRiskDomainSelect, roles }
 }
 export default connect(mapStateToProps)(Details)

@@ -13,7 +13,7 @@ import { getDetail } from '@/services/cp-manager'
 @MyHocPage
 class Index extends Component {
   state = {
-    details: {},
+    details: null,
   }
   async componentDidMount() {
     let details = {}

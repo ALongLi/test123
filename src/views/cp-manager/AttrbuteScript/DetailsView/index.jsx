@@ -7,16 +7,17 @@
  */
 import React, { useRef, useState } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
-import { Button, Space, Card, Modal, message } from 'antd'
-import { querystring } from '@ctrip/nfes/util'
+import { Button, Space, Card, Modal, message, Table } from 'antd'
+import { querystring } from '@ctrip/nfes-util'
 import { connect } from 'react-redux'
 import { CodeEditor } from '@/components/CodeEditor'
 import CommonHistoryList from '@/components/CommonHistoryList'
 import { ModalTest } from '@/components/ScriptTest/index'
 import { compile, parse } from '@/services/script'
 import { useSetState } from 'ahooks'
-import { isCanOption } from '@/util/member'
-import { getEnumMap } from '@/util'
+import { isCanOption } from '@/utils/member'
+import { getEnumMap } from '@/utils'
+import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
 const attributeType = 'Single'
 const DetailsView = (props) => {
   const {
@@ -154,7 +155,29 @@ const DetailsView = (props) => {
               title: '属性异常值',
               dataIndex: 'illegalValues',
               render: (item) => {
-                return item?.join(',') || '-'
+                const columns = [
+                  {
+                    title: '异常值类型',
+                    dataIndex: 'illegalValueType',
+                    render: (item) => {
+                      return illegalValuesOptions.filter((ele) => ele.value === item)?.[0]?.[
+                        'label'
+                      ]
+                    },
+                  },
+                  {
+                    title: '异常值',
+                    dataIndex: 'value',
+                  },
+                ]
+                return (
+                  <Table
+                    dataSource={item}
+                    columns={columns}
+                    style={{
+                      width: '50%',
+                    }}></Table>
+                )
               },
             },
             {
@@ -208,7 +231,7 @@ const DetailsView = (props) => {
 function mapStateToProps(state) {
   const {
     enumList: { attributeDataTypeSelect, attributeCategorySelect },
-  } = state
+  } = state.common
   return { attributeDataTypeSelect, attributeCategorySelect }
 }
 export default connect(mapStateToProps)(DetailsView)

@@ -6,7 +6,7 @@
  * @Description: 特征编辑
  */
 import React from 'react'
-import { MyHocPage } from '@/components/MyBasePage'
+import { MyHocPage } from '@/components/BasePage'
 import { BasePage } from '@ctrip/nfes-mvc/lib'
 import { NfesContext } from '@ctrip/nfes'
 import { connect } from 'react-redux'

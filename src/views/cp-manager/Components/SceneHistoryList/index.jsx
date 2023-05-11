@@ -1,6 +1,6 @@
 import React, { useRef, useEffect, useState } from 'react'
-import ProTable from 'csr!@ant-design/pro-table'
-import { querystring } from '@ctrip/nfes/util'
+import ProTable from '@ant-design/pro-table'
+import { querystring } from '@ctrip/nfes-util'
 import { Link } from '@ctrip/nfes'
 import { getSceneSettingHistory } from '@/services/cp-manager'
 const CommonHistoryList = (props) => {

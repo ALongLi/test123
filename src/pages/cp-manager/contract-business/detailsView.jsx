@@ -6,11 +6,14 @@
  * @Description: 业务契约管理
  */
 import React, { Component } from 'react'
-import { MyHocPage } from '@/components/MyBasePage'
+import { MyHocPage } from '@/components/BasePage'
 import View from '@/views/cp-manager/ContractBusiness/DetailsView'
 import { getDetail } from '@/services/cp-manager/contract-business'
 @MyHocPage
 class Index extends Component {
+  state = {
+    details: null,
+  }
   async componentDidMount() {
     let details = {}
     const { ruleNo = '', ruleVersion = '' } = this.props?.query || {}

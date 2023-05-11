@@ -6,13 +6,13 @@
  * @Description: 标准属性管理
  */
 import React, { Component } from 'react'
-import { MyHocPage } from '@/components/MyBasePage'
+import { MyHocPage } from '@/components/BasePage'
 import TableList from '@/views/cp-manager/AttrbuteScript/Details'
 import { getDetail } from '@/services/cp-manager/attrbute-script'
 @MyHocPage
 class Index extends Component {
   state = {
-    details: {},
+    details: null,
   }
   async componentDidMount() {
     const { ruleNo = '', ruleVersion = '' } = this.props?.query || {}

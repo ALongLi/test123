@@ -1,6 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react'
-// import { querystring } from '@ctrip/nfes/util'
-import ProTable from 'csr!@ant-design/pro-table'
+import React, { useState, useRef } from 'react'
+import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, message, Modal } from 'antd'
 import {
@@ -9,8 +8,8 @@ import {
   addCategory,
   deleteById,
 } from '@/services/cp-manager'
-import { getEnumMap } from '@/util'
-import { isCanOption } from '@/util/member'
+import { getEnumMap } from '@/utils'
+import { isCanOption } from '@/utils/member'
 // import { getEnumAction } from '@/redux/actions'
 import { connect } from 'react-redux'
 import EditUser from '../Modal/EditAttrBute'
@@ -329,7 +328,7 @@ function TableList(props) {
 function mapStateToProps(state) {
   const {
     enumList: { attributeDataTypeSelect, attributeCategorySelect },
-  } = state
+  } = state.common
   return { attributeDataTypeSelect, attributeCategorySelect }
 }
 export default connect(mapStateToProps)(TableList)

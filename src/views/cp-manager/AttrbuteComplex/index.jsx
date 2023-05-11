@@ -6,7 +6,7 @@
  * @Description: 拼接属性管理
  */
 import React, { useState, useRef, useCallback } from 'react'
-import ProTable from 'csr!@ant-design/pro-table'
+import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, message, Modal, Space } from 'antd'
 import {
@@ -17,12 +17,12 @@ import {
 } from '@/services/cp-manager/attrbute-complex'
 import { batchAddRelease } from '@/services/cp-manager'
 import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
-import { isCanOption } from '@/util/member'
+import { isCanOption } from '@/utils/member'
 import { connect } from 'react-redux'
 import CommonShoping from '@/components/CommonShoping'
 import CommonStatus from '@/components/CommonStatus'
-import { getEnumMap } from '@/util'
-import { runtimeStatus } from '@/util/enum'
+import { getEnumMap } from '@/utils'
+import { runtimeStatus } from '@/utils/enum'
 import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
 import Import from '../Components/ModalImportAttrbute'
@@ -381,7 +381,7 @@ function TableList(props) {
 function mapStateToProps(state) {
   const {
     enumList: { attributeDataTypeSelect, attributeCategorySelect, eventPointSelect },
-  } = state
+  } = state.common
   return { attributeDataTypeSelect, attributeCategorySelect, eventPointSelect }
 }
 export default connect(mapStateToProps)(TableList)

@@ -65,3 +65,19 @@ export function excelDownload(data, filename) {
     window.URL.revokeObjectURL(blobURL)
   }
 }
+/**
+ *
+ * @param {*} func 需要防抖的函数
+ * @param {*} delayTime 延时时长，单位ms
+ * @returns
+ */
+export function debounce(func, delayTime) {
+  //用闭包路缓存延时器id
+  let timer
+  return function (...args) {
+    if (timer) clearTimeout(timer)
+    timer = setTimeout(() => {
+      func.apply(this, args)
+    }, delayTime)
+  }
+}

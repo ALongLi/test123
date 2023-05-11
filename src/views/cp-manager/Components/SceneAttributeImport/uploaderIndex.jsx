@@ -1,9 +1,9 @@
 import React from 'react'
 import { Upload, message, Button, Modal } from 'antd'
 import { DownloadOutlined } from '@ant-design/icons'
-import { getCookie } from '@ctrip/nfes/util'
+import { getCookie } from '@ctrip/nfes-util'
 import { getNSEFetchUrl } from '@/config'
-import { getSSOKey, getEnv, getAuthDomainKey } from '@/util'
+import { getSSOKey, getEnv, getAuthDomainKey } from '@/utils'
 import { UploadOutlined } from '@ant-design/icons'
 
 function SceneAttributeUploader(props) {

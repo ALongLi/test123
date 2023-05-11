@@ -8,7 +8,7 @@
 import React, { useRef, useEffect, useImperativeHandle } from 'react'
 import { EditableProTable } from '@ant-design/pro-table'
 import { Form, Card, Switch, Checkbox, Button } from 'antd'
-import { getEnumMap } from '@/util'
+import { getEnumMap } from '@/utils'
 import { connect } from 'react-redux'
 // import { useSetState } from 'ahooks'
 import './index.scss'
@@ -206,7 +206,7 @@ const EditTable = (props) => {
 function mapStateToProps(state) {
   const {
     enumList: { attributeDataTypeSelect, contractDataType },
-  } = state
+  } = state.common
   return { attributeDataTypeSelect, contractDataType }
 }
 export default connect(mapStateToProps)(EditTable)

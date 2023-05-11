@@ -11,8 +11,8 @@ import ProDescriptions from '@ant-design/pro-descriptions'
 import EditTableOutput from '../../Components/EditTableOutput'
 import EditTableInput from '../../Components/EditTableContractBus'
 import CommonHistoryList from '@/components/CommonHistoryList'
-import { isCanOption } from '@/util/member'
-// import { deepClone } from '@/util'
+import { isCanOption } from '@/utils/member'
+// import { deepClone } from '@/utils'
 import { connect } from 'react-redux'
 import { getAllScenesInCp } from '@/services/cp-manager/contract-manage'
 import { useAsyncEffect, useSetState } from 'ahooks'
@@ -144,7 +144,7 @@ function mapStateToProps(state) {
   const {
     enumList: { eventPointSelect, teamRiskDomainSelect },
     userInfo: { roles },
-  } = state
+  } = state.common
   return { eventPointSelect, teamRiskDomainSelect, roles }
 }
 export default connect(mapStateToProps)(Details)
