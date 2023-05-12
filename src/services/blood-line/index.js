@@ -5,21 +5,21 @@ import { requestNSE as request } from '@/config/request'
 
 // 血缘节点-枚举值
 export async function getNodeTypeSelectList(ctx) {
-    return request(
-        {
-            url: 'common/getNodeTypeSelectList',
-            method: 'GET',
-        },
-        ctx
-    )
+  return request(
+    {
+      url: 'common/getNodeTypeSelectList',
+      method: 'GET',
+    },
+    ctx
+  )
 }
 
 // 查询血缘详情，nodeType - 节点类型，ruleNo - 节点编号
 export async function getBloodLine(param) {
-    return request({
-        url: `bloodline/query`,
-        method: 'POST',
-        param,
-        showMsg: true,
-    })
+  return request({
+    url: `bloodline/query`,
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
 }

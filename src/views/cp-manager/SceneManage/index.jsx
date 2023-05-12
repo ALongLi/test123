@@ -204,7 +204,7 @@ function TableList(props) {
    * 删除
    * @param {*} id
    */
-  const onDelete = (id) => {
+  const onDelete = () => {
     Modal.confirm({
       title: '确认删除吗？',
       icon: <ExclamationCircleOutlined />,
@@ -213,7 +213,7 @@ function TableList(props) {
       cancelText: '取消',
       onOk: async () => {
         let res = await deleteBySceneId({
-          id,
+          id: selectedRowKeys,
         })
         if (res.code === '0') {
           message.success(res?.message || '删除成功')
@@ -325,7 +325,7 @@ function TableList(props) {
               key="submit2"
               type="primary"
               onClick={() => {
-                goto('cp-manager/scene-manage/details')
+                goto('/cp-manager/scene-manage/details')
               }}>
               新建
             </Button>,

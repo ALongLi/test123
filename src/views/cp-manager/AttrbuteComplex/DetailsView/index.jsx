@@ -207,7 +207,7 @@ const DetailsView = (props) => {
           <Button
             type="primary"
             onClick={() => {
-              goto('cp-manager/attrbute-complex')
+              goto('/cp-manager/attrbute-complex')
             }}>
             返回列表页
           </Button>
@@ -224,7 +224,7 @@ const DetailsView = (props) => {
 function mapStateToProps(state) {
   const {
     enumList: { attributeDataTypeSelect, attributeCategorySelect },
-  } = state
+  } = state.common
   return { attributeDataTypeSelect, attributeCategorySelect }
 }
 export default connect(mapStateToProps)(DetailsView)

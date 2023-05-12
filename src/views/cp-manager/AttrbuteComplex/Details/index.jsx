@@ -17,7 +17,7 @@ import { useSetState } from 'ahooks'
 import { save } from '@/services/cp-manager/attrbute-complex'
 import { fuzzyQueryAttribute } from '@/services/cp-manager'
 import { debounce } from '@/utils'
-import { ProFormText, ProFormList, ProFormSelect } from '@ant-design/pro-form'
+import ProForm, { ProFormText, ProFormList, ProFormSelect } from '@ant-design/pro-form'
 import './index.scss'
 const FormItem = Form.Item
 const layout = {
@@ -213,8 +213,11 @@ const Details = (props) => {
 
   return (
     <div className="attr-details">
-      <Form
+      <ProForm
         form={form}
+        layout="horizontal"
+        labelAlign="right"
+        submitter={false}
         {...layout}
         onFinish={submit}
         initialValues={{
@@ -432,7 +435,7 @@ const Details = (props) => {
             </Button>
           </Space>
         </div>
-      </Form>
+      </ProForm>
       <ModalTest
         visible={isModalVisible}
         setVisible={setIsModalVisible}

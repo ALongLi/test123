@@ -35,6 +35,7 @@ class Index extends Component {
     const {
       userInfo: { roles },
       query: { ruleNo, ruleVersion },
+      goto,
     } = this.props
     const { details } = this.state
     return (
@@ -45,6 +46,7 @@ class Index extends Component {
             ruleNo={ruleNo}
             ruleVersion={ruleVersion}
             roles={roles}
+            goto={goto}
             details={details}></View>
         )}
       </div>

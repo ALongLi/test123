@@ -56,7 +56,7 @@ const transformAttributes = (list) => {
     const asyncSupplyScenes = []
     const reg = /^asyncSupplyScenes-/g
     Object.keys(item).forEach((ele) => {
-      if (ele.indexOf('asyncSupplyScenes-') === 0 && reg.test(ele)) {
+      if (ele.indexOf('asyncSupplyScenes-') === 0 || reg.test(ele)) {
         if (item[ele]) {
           const scene = ele.replace(reg, '')
           asyncSupplyScenes.push(scene)
@@ -135,7 +135,7 @@ const Details = (props) => {
     // Loading.hide()
     if (res.code === '0') {
       message.success('操作成功')
-      goto('cp-manager/contract-manage')
+      goto('/cp-manager/contract-manage')
     }
   }
   useAsyncEffect(async () => {
@@ -260,7 +260,7 @@ const Details = (props) => {
             <Button onClick={holdSubmit}>暂存</Button>
             <Button
               onClick={() => {
-                goto('cp-manager/contract-manage')
+                goto('/cp-manager/contract-manage')
               }}>
               关闭
             </Button>

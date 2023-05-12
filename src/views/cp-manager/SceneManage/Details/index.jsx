@@ -78,7 +78,7 @@ const Details = (props) => {
     // Loading.hide()
     if (res.code === '0') {
       message.success('保存成功')
-      goto('cp-manager/scene-manage')
+      goto('/cp-manager/scene-manage')
     }
   }
   return (
@@ -219,7 +219,7 @@ const Details = (props) => {
             </Button>
             <Button
               onClick={() => {
-                goto('cp-manager/scene-manage')
+                goto('/cp-manager/scene-manage')
               }}>
               关闭
             </Button>

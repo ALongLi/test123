@@ -262,7 +262,7 @@ function TableList(props) {
               key="submit2"
               type="primary"
               onClick={() => {
-                goto('cp-manager/contract-business/details')
+                goto('/cp-manager/contract-business/details')
               }}>
               新建
             </Button>,

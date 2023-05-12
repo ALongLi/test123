@@ -20,14 +20,7 @@ import { getEnumMap } from '@/utils'
 import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
 const attributeType = 'Single'
 const DetailsView = (props) => {
-  const {
-    goto,
-    details,
-    roles,
-    attributeDataTypeSelect,
-    attributeCategorySelect,
-    // attributeType = 'Single',
-  } = props
+  const { goto, details, roles, attributeDataTypeSelect, attributeCategorySelect } = props
   const actionRef = useRef()
   const historyType = attributeType === 'Single' ? 'STANDARD_ATTRIBUTE' : 'COMPLEX_ATTRIBUTE'
   const attributeCategoryEnum = getEnumMap(attributeCategorySelect)
@@ -214,7 +207,7 @@ const DetailsView = (props) => {
           <Button
             type="primary"
             onClick={() => {
-              goto('cp-manager/attrbute-script')
+              goto('/cp-manager/attrbute-script')
             }}>
             返回列表页
           </Button>

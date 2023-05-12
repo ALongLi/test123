@@ -17,7 +17,7 @@ import { ModalTest } from '@/components/ScriptTest/index'
 import { useSetState } from 'ahooks'
 import { save, getEditorData } from '@/services/cp-manager/attrbute-script'
 import { fuzzyQueryAttribute } from '@/services/cp-manager'
-import { ProFormText, ProFormList, ProFormSelect } from '@ant-design/pro-form'
+import ProForm, { ProFormText, ProFormList, ProFormSelect } from '@ant-design/pro-form'
 import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
 import './index.scss'
 const FormItem = Form.Item
@@ -66,7 +66,7 @@ const Details = (props) => {
   } = props
   const attributeDataTypeSelectOptions = getEnumList(attributeDataTypeSelect)
   const gotoUrl =
-    attributeType === 'Single' ? 'cp-manager/attrbute-script' : 'cp-manager/attrbute-complex'
+    attributeType === 'Single' ? '/cp-manager/attrbute-script' : '/cp-manager/attrbute-complex'
   // 辑器所有数据 - 属性、函数、数据视图,属性
   const [dataSource, setDataSource] = useState([[], [], [], []])
   const [form] = Form.useForm()
@@ -234,8 +234,11 @@ const Details = (props) => {
 
   return (
     <div className="attr-details">
-      <Form
+      <ProForm
         form={form}
+        layout="horizontal"
+        labelAlign="right"
+        submitter={false}
         {...layout}
         onFinish={submit}
         initialValues={{
@@ -451,7 +454,7 @@ const Details = (props) => {
             </Button>
           </Space>
         </div>
-      </Form>
+      </ProForm>
       <ModalTest
         visible={isModalVisible}
         setVisible={setIsModalVisible}

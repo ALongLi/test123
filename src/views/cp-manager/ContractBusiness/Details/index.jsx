@@ -143,7 +143,7 @@ const Details = (props) => {
     // Loading.hide()
     if (res.code === '0') {
       message.success('操作成功')
-      goto('cp-manager/contract-business')
+      goto('/cp-manager/contract-business')
     }
   }
   /**
@@ -256,7 +256,7 @@ const Details = (props) => {
             <Button onClick={holdSubmit}>暂存</Button>
             <Button
               onClick={() => {
-                goto('cp-manager/contract-business')
+                goto('/cp-manager/contract-business')
               }}>
               关闭
             </Button>

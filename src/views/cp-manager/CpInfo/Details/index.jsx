@@ -162,7 +162,7 @@ const Details = (props) => {
     // Loading.hide()
     if (res.code === '0') {
       message.success('保存成功')
-      goto('cp-manager/cp-info')
+      goto('/cp-manager/cp-info')
     } else {
       notification['error']({
         message: '保存失败!!!',
@@ -497,7 +497,7 @@ const Details = (props) => {
               </Button>
               <Button
                 onClick={() => {
-                  goto('cp-manager/cp-info')
+                  goto('/cp-manager/cp-info')
                 }}>
                 关闭
               </Button>

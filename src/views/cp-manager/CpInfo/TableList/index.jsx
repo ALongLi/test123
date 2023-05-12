@@ -399,7 +399,7 @@ function TableList(props) {
             //   key="submit2"
             //   type="primary"
             //   onClick={() => {
-            //     goto('cp-manager/cp-info/details')
+            //     goto('/cp-manager/cp-info/details')
             //   }}>
             //   新建
             // </Button>,
