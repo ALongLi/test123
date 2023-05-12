@@ -7,38 +7,17 @@
  */
 import React from 'react'
 import BasePage,{ MyHocPage } from '@/components/BasePage'
-// import { BasePage } from '@ctrip/nfes-mvc/lib'
-// import { NfesContext } from '@ctrip/nfes'
+
+
 import { connect } from 'react-redux'
 import DetailsView from '@/views/flow/selector/DetailsView'
 import { detail } from '@/services/flow'
-import { getFeatureTreeData,getDecisionCode } from '@/store/stateSlice/commonSlice'
+import {getDecisionCode } from '@/store/stateSlice/commonSlice'
 @MyHocPage
 class Index extends BasePage {
   static title = '选择器详情|风控决策引擎'
   static menuRule = ['nse_flow_selector:view'] //菜单权限所用字段
   state={}
-  constructor(props) {
-    super(props)
-  }
-  // async componentDidMount() {
-    
-  //   const { ruleNo = '', ruleVersion = '' } = this.props?.query || {}
-  //   let details = {}
-  //   if (ruleNo) {
-  //     let res = await detail({
-  //       selectorNo:ruleNo,
-  //       ruleVersion,
-  //     })
-  //     if (res.code === '0') {
-  //       details = res.body
-  //     }
-  //   }
-  //   return {
-  //     title,
-  //     details,
-  //   }
-  // }
   async componentDidMount() {
     // console.log(1111)
     const { ruleNo = '', ruleVersion = '' }=this.props.query
