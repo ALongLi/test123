@@ -1060,7 +1060,7 @@ const routeListNSE = [
               {
                 path: 'cp-manager/contract-manage/details',
                 label: '契约属性概览-详情',
-                role: ['contract_attributes:view'],
+                role: ['contract_attributes:edit'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/cp-manager/contract-manage/details')),
               },
@@ -1080,7 +1080,7 @@ const routeListNSE = [
               {
                 path: 'cp-manager/scene-manage/details',
                 label: '场景管理-基础信息-详情',
-                role: ['scene_contract:view'],
+                role: ['scene_contract:edit'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/cp-manager/scene-manage/details')),
               },
@@ -1094,7 +1094,7 @@ const routeListNSE = [
               {
                 path: 'cp-manager/scene-admin/details',
                 label: '场景管理-后台配置-详情',
-                role: ['scene_contract:view'],
+                role: ['scene_contract:edit'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/cp-manager/scene-admin/details')),
               },
@@ -1114,7 +1114,7 @@ const routeListNSE = [
               {
                 path: 'cp-manager/contract-business/details',
                 label: '业务契约配置-详情',
-                role: ['risk_contract:view'],
+                role: ['risk_contract:edit'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/cp-manager/contract-business/details')),
               },
@@ -1134,7 +1134,7 @@ const routeListNSE = [
               {
                 path: 'cp-manager/attrbute-script/details',
                 label: '标准属性管理-详情',
-                role: ['standard_attribute:view'],
+                role: ['standard_attribute:edit'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/cp-manager/attrbute-script/details')),
               },
@@ -1154,7 +1154,7 @@ const routeListNSE = [
               {
                 path: 'cp-manager/attrbute-complex/details',
                 label: '拼接属性管理-详情',
-                role: ['complex_attribute:view'],
+                role: ['complex_attribute:edit'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/cp-manager/attrbute-complex/details')),
               },
@@ -1189,7 +1189,7 @@ const routeListNSE = [
           {
             path: 'data-merge/details',
             label: '数据合并-详情',
-            role: ['nse_merge_data:view'],
+            role: ['nse_merge_data:edit'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/cp-manager/data-merge/details')),
           },
