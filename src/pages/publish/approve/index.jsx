@@ -7,7 +7,7 @@ import { filterRuleGroup } from '@/model/common'
 import { reportColumns } from '@/model/report/table'
 import { setPublishEnum } from '@/store/stateSlice/publish'
 import { getEnv, platform as siteType, platformEnum, urlTypeEnum } from '@/utils'
-import {publishTypeOpt } from '@/config/bypass'
+import { publishTypeOpt, dataSourceSelectArr } from '@/config/bypass'
 import { isCanOption } from '@/utils/member'
 import { getPublishUrl, getReleaseOrderEvent } from '@/utils/publish'
 import { SearchOutlined } from '@ant-design/icons'
@@ -536,7 +536,9 @@ class Index extends MyBasePage {
         )}
         <div className="mb10">
           <span className="fwb fs15 w100 dib">数据来源：</span>
-          {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'}
+          {/* {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'} */}
+          {dataSourceSelectArr.filter((item) => item?.value === currentTar.dataSource)?.[0]
+                ?.desc || '-'}
         </div>
         <div className="mb10">
           <span className="fwb w100 fs15 dib">发布单名称：</span>

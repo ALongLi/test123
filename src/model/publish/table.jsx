@@ -1,7 +1,7 @@
 import { Space, Button, Tag, Tooltip } from 'antd'
-import { getEnv, platformEnum,platform } from '@/utils'
+// import { getEnv, platformEnum,platform } from '@/utils'
 import { isPublishMenu} from '@/utils/publish'
-// import localeValues from 'antd/lib/locale/zh_CN'
+import { dataSourceSelectArr } from '@/config/bypass'
 import './table.ctc.css'
 import './table.less'
   const publishTtitle=isPublishMenu()?'发布单':'旁路验证任务'
@@ -22,7 +22,10 @@ import './table.less'
       title: '数据来源',
       width: 200,
       dataIndex: 'dataSource',
-      render: (dataSource) => (dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'),
+      render: (dataSource) => {
+        // (dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量')
+        return dataSourceSelectArr.filter((item) => item?.value === dataSource)?.[0]?.desc || '-'
+      },
     },
     {
       title: '接入点',

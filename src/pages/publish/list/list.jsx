@@ -86,10 +86,11 @@ class List extends MyBasePage {
       onlyCareMine: 'true',
     },
     reportFile: {},
+    isNoopFlow:false
   }
-  constructor(props) {
-    super(props)
-  }
+  // constructor(props) {
+  //   super(props)
+  // }
   initData() {
     let qconfigList = this.getQConfig('publish', 'publish_list')
     let qconfigCommon = this.getQConfig('common')
@@ -360,7 +361,7 @@ class List extends MyBasePage {
   }
   checkPlatform() {
     const { selectedRowKeys } = this.ProTableRef.current.state
-    const { selectedBypPass, shoppingCart } = this.state
+    const { selectedBypPass, shoppingCart,isNoopFlow } = this.state
     const rowkeys = selectedRowKeys.join(',')
     let isctrip = false,
       isqunar = false,
@@ -403,7 +404,7 @@ class List extends MyBasePage {
         //异步规则必须跳过旁路(计算规则除外)
         title.push('观察规则，请选择跳过旁路')
       }
-      if (isSync == true && selectedBypPass == '5') {
+      if (isSync == true && selectedBypPass == '5' && !isNoopFlow) {
         title.push('正式规则，不可跳过旁路')
       }
       if (haveComputeRule && selectedBypPass == '5') {
@@ -1034,6 +1035,7 @@ class List extends MyBasePage {
       report,
       qconfigData = {},
       selectedBypDataSource,
+      isNoopFlow
     } = this.state
     const { publishRedux } = this.props
     let isReportView = false
@@ -1070,6 +1072,13 @@ class List extends MyBasePage {
               ref={this.ProTableRef}
               pagination={{ pageSize: 4, hideOnSinglePage: true }}
               rowSelection={true}
+              setState={(isNoopFlow) => {
+                this.setState({
+                  isNoopFlow: isNoopFlow,
+                  selectedBypDataSource: isNoopFlow ? 'NOOP_FLOW' : 'REALTIME_FLOW',
+                  selectedBypPass: isNoopFlow ? '5' : '3',
+                })
+              }}
             />
             <div className="df mb10 aic mt20">
               <div className="fwb w120 fs15">数据来源：</div>
@@ -1077,7 +1086,9 @@ class List extends MyBasePage {
                 allowClear={false}
                 options={dataSourceSelectArr}
                 style={{ width: 200 }}
-                defaultValue={selectedBypDataSource}
+                // defaultValue={selectedBypDataSource}
+                value={selectedBypDataSource}
+                disabled={isNoopFlow}
                 onChange={(val) => this.onDataSourceChange(val)}
               />
             </div>
@@ -1087,10 +1098,12 @@ class List extends MyBasePage {
                 <SelectView
                   option={byPassConfig}
                   style={{ width: 200 }}
-                  defaultValue={selectedBypPass}
+                  // defaultValue={selectedBypPass}
+                  value={selectedBypPass}
+                  disabled={isNoopFlow}
                   onChange={(val) => this.onByPassChange(val)}
                 />
-                <span className="ml10 cFF0000">设置时间后会接入生产流量</span>
+                 {!isNoopFlow && <span className="ml10 cFF0000">设置时间后会接入生产流量</span>}
               </div>
             )}
             {selectedBypDataSource === 'AUTONOMOUS_PUSH' && (
@@ -1158,7 +1171,9 @@ class List extends MyBasePage {
               )}
               <div className="df mb10 aic">
                 <span className="fwb fs15 w140 dib">数据来源：</span>
-                {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'}
+                {/* {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'} */}
+                {dataSourceSelectArr.filter((item) => item?.value === currentTar?.dataSource)?.[0]
+                ?.desc || '-'}
               </div>
               <div className="df mb10 aic">
                 <span className="fwb fs15 w140 dib">{this.pageTitle}名称：</span>
@@ -1242,7 +1257,9 @@ class List extends MyBasePage {
                 )}
               <div className="df mb10 aic">
                 <span className="fwb fs15 w140 dib">数据来源：</span>
-                {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'}
+                {/* {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'} */}
+                {dataSourceSelectArr.filter((item) => item?.value === currentTar.dataSource)?.[0]
+                ?.desc || '-'}
               </div>
               <div className="df mb10 aic">
                 <span className="fwb fs15 w140 dib">{this.pageTitle}名称：</span>

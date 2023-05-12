@@ -27,6 +27,7 @@ export const byPassConfigMap = { 1: 10, 2: 30, 3: 60, 4: 24 * 60, 5: 0, 6: 7 * 2
 export const dataSourceSelectArr = [
   { desc: '实时流量', value: 'REALTIME_FLOW', key: 'REALTIME_FLOW' },
   { desc: '手动推送', value: 'AUTONOMOUS_PUSH', key: 'AUTONOMOUS_PUSH' },
+  { desc: '无需流量,仅更新配置', value: 'NOOP_FLOW', key: 'NOOP_FLOW' },
 ]
 
 export const publishTypeOpt = [

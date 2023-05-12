@@ -57,7 +57,8 @@ class Index extends MyBasePage {
         show: false,
       },
     },
-    cartQuery:{}
+    cartQuery:{},
+    isNoopFlow:false
   }
   env = getEnv()
   constructor(props) {
@@ -393,8 +394,15 @@ class Index extends MyBasePage {
       })
       return
     }
+    // 2023-4-18 契约属性异步补齐、业务契约配置在创建发布单时,数据来源默认选：无需流量，仅更新配置（新增枚举），旁路配置默认选
+    let isNoopFlow = newCartList?.every((item) => {
+      return ['RISK_CONTRACT', 'CONTRACT_ATTRIBUTES'].includes(item?.ruleCartType)
+    })
     this.setState({
       shoppingCart: newCartList,
+      isNoopFlow,
+      selectedBypDataSource: isNoopFlow ? 'NOOP_FLOW' : 'REALTIME_FLOW',
+      selectedBypPass: isNoopFlow ? '5' : '3',
     })
     this.MyModalRef.current.show()
   }
@@ -415,7 +423,7 @@ class Index extends MyBasePage {
     return true
   }
   checkPlatform() {
-    const { selectedBypPass, shoppingCart } = this.state
+    const { selectedBypPass, shoppingCart,isNoopFlow } = this.state
     let isctrip = false,
       isqunar = false,
       isSync = false
@@ -445,7 +453,7 @@ class Index extends MyBasePage {
       if (isSync == false && selectedBypPass != '5' && !haveComputeRule) {
         title.push('观察规则，请选择跳过旁路')
       }
-      if (isSync == true && selectedBypPass == '5') {
+      if (isSync == true && selectedBypPass == '5' && !isNoopFlow) {
         title.push('正式规则，不可跳过旁路')
       }
       if (haveComputeRule && selectedBypPass == '5') {
@@ -490,6 +498,7 @@ class Index extends MyBasePage {
       selectedBypPass,
       shoppingCart = [],
       selectedBypDataSource,
+      isNoopFlow
     } = this.state
     const {
       publishRedux: { publishType },
@@ -516,23 +525,21 @@ class Index extends MyBasePage {
           <div className="fwb w16b fs15">旁路验证任务描述：</div>
           <Input style={{ width: '84%' }} onChange={(e) => this.onDescChange(e, 'releaseDesc')} />
         </div>
-          <ProTableView
-            columns={
-              publishType == '0'
-                ?detail.nse
-                :detail.old
-            }
-            toolBarRender={false}
-            dataSource={shoppingCart}
-            pagination={{ pageSize: 4 }}
-          />
+        <ProTableView
+          columns={publishType == '0' ? detail.nse : detail.old}
+          toolBarRender={false}
+          dataSource={shoppingCart}
+          pagination={{ pageSize: 4 }}
+        />
         <div className="df mb10 aic mt20">
           <div className="fwb w120 fs15">数据来源：</div>
           <SelectBox
             allowClear={false}
             options={dataSourceSelectArr}
             style={{ width: 200 }}
-            defaultValue={selectedBypDataSource}
+            // defaultValue={selectedBypDataSource}
+            value={selectedBypDataSource}
+            disabled={isNoopFlow}
             onChange={(val) => this.onDataSourceChange(val)}
           />
         </div>
@@ -542,10 +549,12 @@ class Index extends MyBasePage {
             <SelectView
               option={byPassConfig}
               style={{ width: 200 }}
-              defaultValue={selectedBypPass}
+              // defaultValue={selectedBypPass}
+              value={selectedBypPass}
+              disabled={isNoopFlow}
               onChange={(val) => this.onBypassChange(val)}
             />
-            <span className="ml10 cFF0000">设置时间后会接入生产流量</span>
+            {!isNoopFlow && <span className="ml10 cFF0000">设置时间后会接入生产流量</span>}
           </div>
         )}
         {selectedBypDataSource === 'AUTONOMOUS_PUSH' && (
@@ -555,25 +564,26 @@ class Index extends MyBasePage {
           </div>
         )}
         {selectedBypPass == '5' && (
-           <><div className="mt10 fwb df">
-            <div className="fwb w120 fs15">旁路验证小结：</div>
-            <TextArea
-              style={{ height: 50, width: '90%' }}
-              onChange={(e) => this.onDescChange(e, 'releaseVerifyRemark')}
-            />
-          </div>
-           <div className="mt10 fwb df">
-           <div className="fwb w120 fs15">上线申请报告：</div>
-           <UploadFile
-             accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg"
-             msgList={[
-               '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg（最大可上传10M）',
-               '报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。 ',
-             ]}
-             onUpload={this.onUpload.bind(this)}
-           />
+          <>
+            <div className="mt10 fwb df">
+              <div className="fwb w120 fs15">旁路验证小结：</div>
+              <TextArea
+                style={{ height: 50, width: '90%' }}
+                onChange={(e) => this.onDescChange(e, 'releaseVerifyRemark')}
+              />
             </div>
-            </>
+            <div className="mt10 fwb df">
+              <div className="fwb w120 fs15">上线申请报告：</div>
+              <UploadFile
+                accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg"
+                msgList={[
+                  '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg（最大可上传10M）',
+                  '报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。 ',
+                ]}
+                onUpload={this.onUpload.bind(this)}
+              />
+            </div>
+          </>
         )}
       </ModalView>
     )
