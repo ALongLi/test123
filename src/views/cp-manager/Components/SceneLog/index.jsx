@@ -1,4 +1,3 @@
-
 import React from 'react'
 import { Card } from 'antd'
 import ProTable from '@ant-design/pro-table'
@@ -50,7 +49,7 @@ const SceneLog = (props) => {
             key="link2"
             onClick={() => {
               goto(
-                `cp-manager/cp-info/details?sceneCode=${record?.sceneCode}&sceneContractVersion=${record?.sceneContractVersion}&type=view`
+                `/cp-manager/cp-info/details?sceneCode=${record?.sceneCode}&sceneContractVersion=${record?.sceneContractVersion}&type=view`
               )
             }}>
             查看
@@ -59,7 +58,7 @@ const SceneLog = (props) => {
             key="link"
             onClick={() => {
               goto(
-                `cp-manager/cp-info/details?sceneCode=${record?.sceneCode}&sceneContractVersion=${record?.sceneContractVersion}&type=edit`
+                `/cp-manager/cp-info/details?sceneCode=${record?.sceneCode}&sceneContractVersion=${record?.sceneContractVersion}&type=edit`
               )
             }}>
             编辑

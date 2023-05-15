@@ -116,7 +116,16 @@ function CreateForm(props) {
       ...formatValue,
     })
   }
-
+  // 属性类型切换联动
+  const attributeTypeChange = (val) => {
+    if (val) {
+      demandForm.setFieldsValue({
+        name: '',
+        code: val === 'Complex' ? [] : '',
+        // dataType: '',
+      })
+    }
+  }
   useAsyncEffect(async () => {
     if (createModalVisible) {
       const { body } = await queryAllAttributes({})
@@ -190,6 +199,7 @@ function CreateForm(props) {
               allowClear
               placeholder="请选择属性类型"
               disabled={type === 'view' || type === 'edit'}
+              onChange={attributeTypeChange}
               options={[
                 {
                   label: '单属性',

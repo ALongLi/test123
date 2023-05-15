@@ -147,6 +147,14 @@ export async function deleteBySceneId(param) {
     param,
   })
 }
+// 场景锲约-批量删除
+export async function deleteBySceneIds(param) {
+  return request({
+    url: 'sceneContract/batchDelete',
+    method: 'GET',
+    param,
+  })
+}
 //待发布清单-批量添加到待验证清单
 export async function batchAddRelease(param) {
   return request({

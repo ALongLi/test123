@@ -129,7 +129,7 @@ const routeListVL = [
           'standard_attribute:view',
           'complex_attribute:view',
         ],
-        key: 'cp-manage',
+        key: 'cp-manager',
         children: [
           {
             path: '',
@@ -260,33 +260,33 @@ const routeListVL = [
             ],
           },
           {
-            path: 'cp-info',
+            path: 'cp-manager/cp-info',
             label: '场景管理(旧)',
             role: ['scene_contract:view'],
             element: lazyLoad(() => import('@/pages/cp-manager/cp-info')),
           },
           {
-            path: 'cp-info/details',
+            path: 'cp-manager/cp-info/details',
             label: '场景管理-详情(旧)',
             role: ['scene_contract:edit', 'scene_contract:view'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/cp-manager/cp-info/details')),
           },
           {
-            path: 'data-merge',
+            path: 'cp-manager/data-merge',
             label: '数据合并',
             role: ['nse_merge_data:view'],
             element: lazyLoad(() => import('@/pages/cp-manager/data-merge')),
           },
           {
-            path: 'data-merge/detailsView',
+            path: 'cp-manager/data-merge/detailsView',
             label: '数据合并-查看',
             role: ['nse_merge_data:view'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/cp-manager/data-merge/detailsView')),
           },
           {
-            path: 'data-merge/details',
+            path: 'cp-manager/data-merge/details',
             label: '数据合并-详情',
             role: ['nse_merge_data:edit'],
             hidden: true,
@@ -1187,7 +1187,7 @@ const routeListNSE = [
           'standard_attribute:view',
           'complex_attribute:view',
         ],
-        key: 'cp-manage',
+        key: 'cp-manager',
         children: [
           {
             path: '',
@@ -1318,13 +1318,13 @@ const routeListNSE = [
             ],
           },
           {
-            path: 'cp-info',
+            path: 'cp-manager/cp-info',
             label: '场景管理(旧)',
             role: ['scene_contract:view'],
             element: lazyLoad(() => import('@/pages/cp-manager/cp-info')),
           },
           {
-            path: 'cp-info/details',
+            path: 'cp-manager/cp-info/details',
             label: '场景管理-详情(旧)',
             role: ['scene_contract:edit', 'scene_contract:view'],
             hidden: true,

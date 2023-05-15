@@ -12,7 +12,7 @@ import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, message, Modal, Space } from 'antd'
 import {
   querySceneContractPageList,
-  deleteBySceneId,
+  deleteBySceneIds,
   batchAddRelease,
   enableBasicInfo,
 } from '@/services/cp-manager'
@@ -26,13 +26,13 @@ import { runtimeStatus } from '@/utils/enum'
 import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
 function TableList(props) {
-  const { goto, eventPointSelect, riskDomainSelect, roles } = props
+  const { goto, eventPointSelect, riskDomainSelect } = props
   const actionRef = useRef()
   const formRef = useRef()
   const eventPointSelectMap = getEnumMap(eventPointSelect)
   const riskDomainSelectMap = getEnumMap(riskDomainSelect)
-  //const ruleGroupSelectSelectList = getEnumList(ruleGroupSelect)
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  const [selectedRow, setSelectedRow] = useState([])
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
@@ -212,20 +212,22 @@ function TableList(props) {
       okText: '确认',
       cancelText: '取消',
       onOk: async () => {
-        let res = await deleteBySceneId({
-          id: selectedRowKeys,
+        let res = await deleteBySceneIds({
+          // ids: selectedRowKeys,
+          ids: selectedRow.map((item) => item.id) || [],
         })
         if (res.code === '0') {
           message.success(res?.message || '删除成功')
-          setSelectedRowKeys([])
+
           reload()
         } else if (res.code === '1') {
           message.warning(res?.message)
-          setSelectedRowKeys([])
           reload()
         } else {
           close()
         }
+        setSelectedRowKeys([])
+        setSelectedRow([])
       },
       // centered: true,
     })
@@ -252,14 +254,14 @@ function TableList(props) {
         if (res.code === '0') {
           message.success(`${res.body}` || '操作成功')
           reload()
-          setSelectedRowKeys([])
         } else if (res.code == 1) {
           message.warning(res.body)
           reload()
-          setSelectedRowKeys([])
         } else {
           close()
         }
+        setSelectedRowKeys([])
+        setSelectedRow([])
       },
       // centered: true,
     })
@@ -277,12 +279,14 @@ function TableList(props) {
     if (res.code === '0') {
       message.success(res.message)
       setSelectedRowKeys([])
+      setSelectedRow([])
       reload()
     }
     setBatchVisible(false)
   }
-  const onSelectChange = (selectedRowKeys) => {
+  const onSelectChange = (selectedRowKeys, selectedRow) => {
     setSelectedRowKeys(selectedRowKeys)
+    setSelectedRow(selectedRow)
   }
   const handleOnline = useCallback(() => {
     setBatchType('online')

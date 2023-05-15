@@ -218,7 +218,7 @@ function TableList(props) {
               <a
                 key="copy"
                 onClick={() => {
-                  goto(`cp-manager/cp-info/details?sceneCode=${record.sceneCode}&type=copy`)
+                  goto(`/cp-manager/cp-info/details?sceneCode=${record.sceneCode}&type=copy`)
                 }}>
                 复制
               </a>
