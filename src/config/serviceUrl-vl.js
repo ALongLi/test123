@@ -6,7 +6,6 @@ import { getEnv, platform, platformEnum } from '@/utils'
 const getNseUrl = (env, url) => {
   let domain = {
     dev: `http://rsk.vl.fws.qa.nt.ctripcorp.com:8080`,
-    // dev: `http://nseconfig.backend.fat1022.qa.nt.ctripcorp.com`,
     fat: `http://rsk.vl.fws.qa.nt.ctripcorp.com:8080`,
     uat: 'http://rsk.vl.fws.qa.nt.ctripcorp.com:8080',
     pro: 'http://nse.risk.cfjd.com:8080',
@@ -24,7 +23,7 @@ const getNseUrl = (env, url) => {
     pro_sc: 'http://dms-mgt.sccfc.cc/ws',
   }
 
-  if (platform == platformEnum.SC) {
+  if (platform === platformEnum.SC) {
     const hostname = location.hostname
     let rootUrl = scDomain['dev']
     if (hostname.indexOf('test.sccfc.info') > -1) {

@@ -36,7 +36,6 @@ const lazyLoad = (path) => {
           </div>
         </>
       }>
-      {/* {children} */}
       <ErrorBoundary>
         <Component />
       </ErrorBoundary>
