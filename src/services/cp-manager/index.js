@@ -151,7 +151,7 @@ export async function deleteBySceneId(param) {
 export async function deleteBySceneIds(param) {
   return request({
     url: 'sceneContract/batchDelete',
-    method: 'GET',
+    method: 'POST',
     param,
   })
 }

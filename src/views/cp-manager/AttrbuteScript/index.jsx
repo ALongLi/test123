@@ -199,7 +199,11 @@ function TableList(props) {
           reload()
           setSelectedRowKeys([])
         } else if (res.code == 1) {
-          message.warning(res?.body)
+          // message.warning(res?.body)
+          Modal.warning({
+            title: res?.message,
+            content: '',
+          })
           reload()
           setSelectedRowKeys([])
         } else {
@@ -223,7 +227,11 @@ function TableList(props) {
       setSelectedRowKeys([])
       reload()
     } else if (res.code == 1) {
-      message.warning(res?.message)
+      // message.warning(res?.message)
+      Modal.warning({
+        title: res?.message,
+        content: '',
+      })
       setSelectedRowKeys([])
       reload()
     }
@@ -248,7 +256,11 @@ function TableList(props) {
           setSelectedRowKeys([])
           reload()
         } else if (res.code == 1) {
-          message.warning(res?.message)
+          // message.warning(res?.message)
+          Modal.warning({
+            title: res?.message,
+            content: '',
+          })
           setSelectedRowKeys([])
           reload()
         } else {
