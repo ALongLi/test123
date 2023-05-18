@@ -123,7 +123,7 @@ const EditTable = (props) => {
       dataSource?.forEach((item) => {
         if (item?.children?.length > 0) {
           ids.push(item?.id)
-          recursion(item?.childre)
+          recursion(item?.children)
         }
       })
     }
@@ -186,7 +186,7 @@ const EditTable = (props) => {
    * @param {*} record
    */
   const onAdd = async (action, record) => {
-    const isAdd = Number(record?.level) < 4
+    const isAdd = Number(record?.level) < 3
     if (isAdd) {
       setExpandedRowKeys([...expandedRowKeys, record?.id])
       await handleAdd(action, record)
@@ -406,7 +406,7 @@ const EditTable = (props) => {
           </a>,
           <a
             key="addChildrenItem"
-            disabled={record?.level > 3 || record?.fieldDataType !== 'MAP'}
+            disabled={record?.level > 2 || record?.fieldDataType !== 'MAP'}
             onClick={() => {
               onAdd(action, record)
             }}>
