@@ -980,29 +980,8 @@ export default function Index(props) {
   }
 
   const onClose = (event) => {
-    console.log({ Here: event })
-    if (event.currentTarget.className == 'ant-drawer-close') {
-      setDrawerSyncVisible(false)
-      setDrawerAsyncVisible(false)
-    }
-    if (
-      document.querySelector('.ant-drawer-open .ant-drawer-content-wrapper').contains(event.target)
-    ) {
-      return
-    }
-    if (drawerSyncVisible == true || drawerAsyncVisible == true) {
-      try {
-        if (!event?.target?.className.match('LogButton')) {
-          setDrawerSyncVisible(false)
-          setDrawerAsyncVisible(false)
-        }
-      } catch (error) {
-        setDrawerSyncVisible(false)
-        setDrawerAsyncVisible(false)
-      }
-    }
-    // if (drawerAsyncVisible == true)
-    //   setDrawerAsyncVisible(false);
+    setDrawerSyncVisible(false)
+    setDrawerAsyncVisible(false)
   }
 
   const renderTimeLine = (nodes, domain, execEngine) => {
@@ -1163,7 +1142,7 @@ export default function Index(props) {
         {traceLogTmLnNodes && renderAsyncTraceTree()}
       </div>
       <Spin spinning={loading}>
-        <div onClick={onClose} className="testtest">
+        <div  className="testtest">
           <FastRule {...props} />
           <Card
             title="深度识别"

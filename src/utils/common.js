@@ -170,6 +170,15 @@ export const getEnumMap = (enumMap = [], text = 'value') => {
   })
   return newEnumMap
 }
+export const convertListToMap = (keyName, valueName, list = [])=>{
+  let map = {}
+  list.forEach((item) => {
+    const key = item[keyName]
+    const val=item[valueName]
+    map[key]=val
+  })
+  return map
+}
 /**
  * enumMap 后端返回枚举值
  */
