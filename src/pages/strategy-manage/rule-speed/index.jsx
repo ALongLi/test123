@@ -16,7 +16,7 @@ class Index extends BasePage {
   constructor(props) {
     super(props)
   }
-  async getInitialState(ctx) {
+  async componentDidMount() {
     const title = '快速规则|风控决策引擎'
     return {
       title,

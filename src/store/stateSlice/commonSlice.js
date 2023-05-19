@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import { getUserInfo } from '@/services/user'
-// import { getViConfigSelectList } from '@/services/cp-manager'
+import { getContractDataType } from '@/services/cp-manager'
 import { getEventPoint, getViConfigSelectList } from '@/services/common'
 import { getTreeData } from '@/services/feature-manage'
 import { getDecisionCodeTreeData, getRuleCategoryTreeData } from '@/services/strategy-manage'
@@ -11,7 +11,7 @@ export const exampleInitialState = {
   userInfo: {
     roles: [],
     bizRoles: [],
-    authDomains:[]
+    authDomains: [],
   },
   // 枚举值
   enumList: {
@@ -22,6 +22,7 @@ export const exampleInitialState = {
     attributeValueSourceSelect: [], //取值来源
     eventPointSelect: [], //接入点列表
     //ruleGroupSelect: [], //规则团队
+    contractDataType: [], // 契约管理数据类型
   },
   // 模型
   modelList: {
@@ -315,21 +316,21 @@ export const getInfo = createAsyncThunk('common/getInfo', async () => {
 })
 // 获取枚举值和cp点
 export const getEnumAndEP = createAsyncThunk('common/getEnumAndEP', async () => {
-  // let enumList = {}
-  // const [valueEnumData] = await Promise.all([getViConfigSelectList()])
-  // if (valueEnumData.code === '0') {
-  //   enumList = { ...valueEnumData.body }
-  // }
-  // return enumList
   let enumList = {},
     eventPoint = {
       list: [],
     }
-  const [{ body: valueEnumData }, cpNo] = await Promise.all([
+  const [{ body: valueEnumData }, cpNo, contractDataTypeRes] = await Promise.all([
     getViConfigSelectList(),
     getEventPoint(),
+    getContractDataType(),
   ])
   enumList = { ...valueEnumData }
+  if (contractDataTypeRes.code === '0') {
+    Object.assign(enumList, {
+      contractDataType: contractDataTypeRes.body,
+    })
+  }
   if (cpNo.list.length > 0) {
     eventPoint = { ...cpNo }
   }

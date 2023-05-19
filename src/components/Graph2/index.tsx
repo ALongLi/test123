@@ -3,9 +3,10 @@ import { Button } from 'antd'
 import { WarningView } from '@/components/index'
 import { getOperators, expressionCheck, getAttrFeature } from '@/services/graph'
 import AndOrBus from '@/components/AndOrBus'
+import { filterGraphData, getData } from './util'
 import './index.scss'
 import './index.ctc.css'
-function Index(props) {
+function Index(props: any) {
   const {
     id,
     className = 'graph_default',
@@ -13,41 +14,34 @@ function Index(props) {
     highlightID = [],
     graphRef = {},
     masterFlowNo = '',
-    attrFeature={},
+    attrFeature = {},
     mode = 'edit',
   } = props
   const [operatorVal, setOperator] = useState({ map: {}, list: [] })
   const [attrFeatureVal, setAttrFeature] = useState({ map: {}, list: [] })
   const [graph, setGraph] = useState(null)
-
-  //   const [createModalVisible, setCreateModalVisible] = useState(false)
-  //   const [attrVisible, setAttrVisible] = useState(false)
-  //   const [demandFormValues, setDemandFormValues] = useState({})
-  //   const actionRef = useRef()
-  //   const formRef = useRef()
-
   useEffect(() => {
     ;(async () => {
       const operResult = await getOperators()
-      let attrResult = {map:{},list:[]}
+      let attrResult = { map: {}, list: [] }
       //左值业务逻辑取值，如果传了attrFeature则用传入的，否则调接口拿
       if (attrFeature && Object.keys(attrFeature).length > 0) {
-        attrResult=attrFeature
+        attrResult = attrFeature
       } else {
-        attrResult= await getAttrFeature({ masterDecisionFlowNo: masterFlowNo })
+        attrResult = await getAttrFeature({ masterDecisionFlowNo: masterFlowNo })
       }
-      // 
-      if(graph){
+      if (graph) {
         graph.dispose()
       }
+      //流量统计条件优化 流量的前置统计条件允许为空 对空条件进行过滤
       const graphObj = new AndOrBus({
         containerId: `${id}-container`,
-        data: graphData ? JSON.parse(graphData) : {},
-        //data:mockdata,
+        // data: graphData ? JSON.parse(graphData) : {},
+        data: getData(graphData),
         mode,
-        extend:{masterFlowNo},
-        treeSelectData: attrResult.list,
-        operatorData: operResult.list,
+        extend: { masterFlowNo },
+        treeSelectData: attrResult?.list,
+        operatorData: operResult?.list,
       })
       if (highlightID.length > 0) {
         graphObj.highlight(highlightID, { border: '3px solid #fe941b' })
@@ -56,7 +50,6 @@ function Index(props) {
       setAttrFeature(attrResult)
       setGraph(graphObj)
     })()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [graphData, highlightID?.length, id, masterFlowNo])
 
   useImperativeHandle(graphRef, () => ({
@@ -71,12 +64,14 @@ function Index(props) {
     const { code, message } = await getGraphData()
     WarningView({
       title: '校验结果',
-      content: <div className="wsbs">{code == '0' ? '校验通过' : message.join('\r\n')}</div>,
+      // content: <div className="wsbs">{code === '0' ? '校验通过' : message?.join('\r\n')}</div>,
+      content: <div className="wsbs">{code === '0' ? '校验通过' : message}</div>,
     })
   }
   const getGraphData = async () => {
-    const graphData = graph.getData()
-    const { isNotEmpty, message } = checkNotEmpty()
+    //流量统计条件优化 流量的前置统计条件允许为空 对空条件进行过滤
+    const graphData = filterGraphData(graph.getData())
+    const { isNotEmpty, message } = checkNotEmpty(graphData)
     if (!isNotEmpty) {
       return {
         code: '-1',
@@ -84,8 +79,7 @@ function Index(props) {
         graphJSON: '',
       }
     }
-
-    const { isCheck, valErr } = checkExpressVal()
+    const { isCheck, valErr } = checkExpressVal(graphData)
     if (!isCheck) {
       return {
         code: '-1',
@@ -100,16 +94,17 @@ function Index(props) {
       return { code: '-1', message: result.message, graphJSON: '' }
     }
   }
-  const checkExpressVal = () => {
-    const graphData = graph.getData()
+  const checkExpressVal = (graphData) => {
+    // const graphData = graph.getData()
     let isCheck = true
     const errMsg = []
-    graphData.conditions.forEach((item) => {
-      item.conditions.forEach((childItem) => {
+    graphData?.conditions?.forEach((item) => {
+      item?.conditions?.forEach((childItem) => {
         const { leftValue = '', operator = '', rightValue = '' } = childItem
+        if (!leftValue && !operator && !rightValue) return
         //左值数据类型
-        const dataType = attrFeatureVal.map[leftValue].dataType
-        const rules = operatorVal.map[operator].rules[dataType]
+        const dataType = attrFeatureVal?.map[leftValue].dataType
+        const rules = operatorVal?.map[operator].rules[dataType]
         rules?.forEach((item) => {
           const reg = new RegExp(item)
           if (!reg.test(rightValue)) {
@@ -121,11 +116,11 @@ function Index(props) {
     })
     return { isCheck, valErr: errMsg }
   }
-  const checkNotEmpty = () => {
-    const graphData = graph.getData()
+  const checkNotEmpty = (graphData) => {
+    // const graphData = graph.getData()
     let isNotEmpty = true
     const errMsg = []
-    graphData.conditions.forEach((item) => {
+    graphData?.conditions?.forEach((item) => {
       item.conditions.forEach((childItem) => {
         const { leftValue = '', operator = '', rightValue = '' } = childItem
         if (!leftValue || !operator) isNotEmpty = false
@@ -135,8 +130,9 @@ function Index(props) {
         }
       })
     })
+
     if (!isNotEmpty) {
-      errMsg.push('条件不可为空')
+      errMsg.push('条件不可部分为空')
       return { isNotEmpty, message: errMsg }
     }
     return { isNotEmpty }
@@ -154,14 +150,6 @@ function Index(props) {
     </>
   )
 }
-// function mapStateToProps(state) {
-//   const {
-//     enumList: { attributeDataTypeSelect, attributeCategorySelect },
-//   } = state
-//   return { attributeDataTypeSelect, attributeCategorySelect }
-// }
-// export default connect(mapStateToProps)(Index)
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function isEqual(prevProps: any, nextProps: any) {
   if (
     prevProps.graphData === nextProps.graphData &&

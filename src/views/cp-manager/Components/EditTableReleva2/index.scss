@@ -1,0 +1,24 @@
+.myEditTable {
+  .gategory-row {
+    //  background: #FAFAFA;
+    background: #ddd;
+  }
+
+  .ant-table-tbody > tr.gategory-row:hover > td {
+    background: #ddd;
+  }
+}
+
+.myRelevaModal .ant-modal-body {
+  padding: 0px;
+}
+
+.graphBorder {
+  min-height: 500px;
+  width: 100%;
+}
+
+.wsbs {
+  white-space: break-spaces;
+}
+

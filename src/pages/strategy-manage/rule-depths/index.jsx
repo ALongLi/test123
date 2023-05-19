@@ -7,8 +7,8 @@
  */
 import React from 'react'
 import BasePage,{ MyHocPage } from '@/components/BasePage'
-// import { BasePage } from '@ctrip/nfes-mvc/lib'
-// import { NfesContext } from '@ctrip/nfes'
+
+
 import { connect } from 'react-redux'
 import TableList from '@/views/StrategyManage/RuleDepths/TableList'
 import { getRuleCategory } from '@/store/stateSlice/commonSlice'

@@ -15,13 +15,18 @@
 #### 前置环境
 
 1.  nodejs>=14.16.0
+### 本地host映射
+
+127.0.0.1 test.jd.fat78.qa.nt.ctripcorp.com
+127.0.0.1 test.nse.fat78.qa.nt.ctripcorp.com
+127.0.0.1 test.sc.fat78.qa.nt.ctripcorp.com
 
 #### 安装教程
 
 ```bash
 
 # 进入项目目录
-cd react-vite
+cd cloudweb
 
 # 安装包管理器 pnpm
 npm install -g pnpm

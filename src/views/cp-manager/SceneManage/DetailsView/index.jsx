@@ -1,0 +1,179 @@
+/*
+ * @Author: zhenwangYang
+ * @Date: 2023-4-4
+ * @LastEditTime: 2023-4-20
+ * @LastEditors: zhenwangYang
+ * @Description: 场景管理
+ */
+import React from 'react'
+import { Form, Card, Row, Col, Select, Input, Checkbox, InputNumber } from 'antd'
+import { Expression } from '@/components/index'
+import { connect } from 'react-redux'
+import { convertStrToExpression } from '@/utils/expression'
+import { checkQualifiedCp } from '@/utils/common'
+import CommonHistoryList from '@/components/CommonHistoryList'
+import { isCanOption } from '@/utils/member'
+import './index.scss'
+const FormItem = Form.Item
+const layout = {
+  labelCol: {
+    span: 8,
+  },
+  wrapperCol: {
+    span: 16,
+  },
+}
+const formItemLayout = {
+  labelCol: {
+    xs: { span: 3 },
+    sm: { span: 1 },
+  },
+  wrapperCol: {
+    xs: { span: 21 },
+    sm: { span: 23 },
+  },
+}
+const formItemLayout2 = {
+  labelCol: {
+    xs: { span: 2 },
+    sm: { span: 2 },
+  },
+  wrapperCol: {
+    xs: { span: 22 },
+    sm: { span: 22 },
+  },
+}
+const { Option } = Select
+const { TextArea } = Input
+
+const Details = (props) => {
+  const { details, eventPointSelect, type = 'view', teamRiskDomainSelect, roles } = props
+  const [form] = Form.useForm()
+  return (
+    <div>
+      <Form
+        form={form}
+        {...layout}
+        initialValues={{
+          ...details,
+          riskDomain: details?.riskDomain || [],
+          identifyCondition: convertStrToExpression(details?.identifyCondition),
+        }}>
+        <Card title="基本信息">
+          <Row gutter={16}>
+            <Col span={8}>
+              <FormItem
+                label="CP点:"
+                name="epNo"
+                rules={[{ required: true, message: '请选择CP点' }]}>
+                <Select placeholder="只能搜索不能录入" showSearch disabled={type === 'view'}>
+                  {eventPointSelect.map((item) => {
+                    return (
+                      <Option key={item.key} value={item.key}>
+                        {item.value}
+                      </Option>
+                    )
+                  })}
+                </Select>
+              </FormItem>
+            </Col>
+            <Col span={8}>
+              <FormItem
+                label="场景中文名:"
+                name="sceneName"
+                rules={[{ required: true, message: '请输入场景中文名' }]}>
+                <Input placeholder="请输入场景中文名" disabled={type === 'view'} />
+              </FormItem>
+
+              <FormItem label="场景版本:" name="sceneVersion" hidden>
+                <Input placeholder="场景版本" hidden />
+              </FormItem>
+            </Col>
+            <Col span={8}>
+              <FormItem
+                label="场景英文名:"
+                name="sceneCode"
+                rules={[
+                  { required: true, message: '请输入场景英文名' },
+                  { validator: checkQualifiedCp },
+                ]}>
+                <Input placeholder="请输入场景英文名" disabled={type === 'view'} />
+              </FormItem>
+            </Col>
+            <Col span={8}>
+              <FormItem
+                label="优先级:"
+                name="priority"
+                rules={[{ required: true, message: '请输入优先级' }]}>
+                <InputNumber
+                  placeholder="请输入优先级"
+                  disabled={type === 'view'}
+                  min={1}
+                  max={1000}
+                  precision={0}
+                  style={{ width: '100%' }}
+                  title="数字越小优先级越高，限制范围为1-1000"
+                />
+              </FormItem>
+            </Col>
+            <Col span={24}>
+              <FormItem
+                label="风险域:"
+                name="riskDomain"
+                {...formItemLayout2}
+                rules={[{ required: true, message: '请选择风险域!' }]}>
+                <Checkbox.Group disabled={type === 'view'}>
+                  {teamRiskDomainSelect.map((item, i) => {
+                    return (
+                      <div key={i} className="item_row">
+                        <span className="item_lable">{item.teamName}:</span>
+                        <Row gutter={16}>
+                          {item.riskDomainList.map((item) => {
+                            return (
+                              <Col span={4} key={item.key}>
+                                <Checkbox value={item.key}>{item.value}</Checkbox>
+                              </Col>
+                            )
+                          })}
+                        </Row>
+                      </div>
+                    )
+                  })}
+                </Checkbox.Group>
+              </FormItem>
+            </Col>
+            <Col span={8}>
+              <FormItem label="备注:" name="remark">
+                <TextArea
+                  placeholder="请输入备注"
+                  disabled={type === 'view'}
+                  rows={4}
+                  maxLength={256}
+                />
+              </FormItem>
+            </Col>
+          </Row>
+        </Card>
+        <Card title="场景识别">
+          <FormItem name="identifyCondition" {...formItemLayout}>
+            <Expression title="" name="identifyCondition" type={'view'} />
+          </FormItem>
+        </Card>
+      </Form>
+      <div>
+        <CommonHistoryList
+          historyType="SCENE_CONTRACT"
+          ruleNo={details?.sceneCode}
+          editAuth={isCanOption(roles, ['scene_contract:edit'])}
+        />
+      </div>
+    </div>
+  )
+}
+function mapStateToProps(state) {
+  const {
+    enumList: { eventPointSelect, teamRiskDomainSelect },
+  } = state.common
+  return { eventPointSelect, teamRiskDomainSelect }
+}
+export default connect(mapStateToProps)(Details)

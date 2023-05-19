@@ -7,8 +7,8 @@
  */
 import React,{Component} from 'react'
 import { MyHocPage } from '@/components/BasePage'
-// import { BasePage } from '@ctrip/nfes-mvc/lib'
-// import { NfesContext } from '@ctrip/nfes'
+
+
 // import { connect } from 'react-redux'
 import TableList from '@/views/list-rule/history'
 @MyHocPage

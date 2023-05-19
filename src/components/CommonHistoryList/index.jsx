@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState, useCallback } from 'react'
+import React, { useRef, useEffect, useCallback } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { querystring } from '@ctrip/nfes-util'
 import { Link } from 'react-router-dom'

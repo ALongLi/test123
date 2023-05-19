@@ -7,8 +7,8 @@
  */
 import React from 'react'
 import MyBasePage,{ MyHocPage } from '@/components/BasePage'
-// import { BasePage } from '@ctrip/nfes-mvc/lib'
-// import { NfesContext } from '@ctrip/nfes'
+
+
 import { connect } from 'react-redux'
 import DetailsView from '@/views/flow/recognition/DetailsView'
 import { identiDetail } from '@/services/flow'

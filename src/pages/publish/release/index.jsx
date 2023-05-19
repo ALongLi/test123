@@ -981,7 +981,9 @@ class List extends MyBasePage {
             )}
           <div className="df mb10 aic">
             <span className="fwb fs15 w140 dib">数据来源：</span>
-            {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'}
+            {/* {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'} */}
+            {dataSourceSelectArr.filter((item) => item?.value === currentTar.dataSource)?.[0]
+                ?.desc || '-'}
           </div>
           <div className="df mb10 aic">
             <span className="fwb fs15 w140 dib">{this.pageTitle}名称：</span>
@@ -1040,7 +1042,9 @@ class List extends MyBasePage {
             )}
           <div className="df mb10 aic">
             <span className="fwb fs15 w140 dib">数据来源：</span>
-            {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'}
+            {/* {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'} */}
+            {dataSourceSelectArr.filter((item) => item?.value === currentTar?.dataSource)?.[0]
+                ?.desc || '-'}
           </div>
           <div className="df mb10 aic">
             <span className="fwb fs15 w140 dib">{this.pageTitle}名称：</span>
@@ -1096,7 +1100,9 @@ class List extends MyBasePage {
             )}
           <div className="df mb10 aic">
             <span className="fwb fs15 w140 dib">数据来源：</span>
-            {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'}
+            {/* {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'} */}
+            {dataSourceSelectArr.filter((item) => item?.value === currentTar?.dataSource)?.[0]
+                ?.desc || '-'}
           </div>
           <div className="df mb10 aic">
             <span className="fwb fs15 w140 dib">{this.pageTitle}名称：</span>

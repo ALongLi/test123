@@ -6,9 +6,10 @@ import {
   EyeInvisibleOutlined,
   RightCircleTwoTone,
   SettingFilled,
+  ArrowUpOutlined,
 } from '@ant-design/icons'
 import { ModalForm, ProFormText } from '@ant-design/pro-form'
-import { Dropdown, Layout, Menu, message, Modal, Form, Select } from 'antd'
+import { Dropdown, Layout, Menu, message, Modal, Form, Select, BackTop } from 'antd'
 const { Option } = Select
 import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
@@ -20,13 +21,23 @@ import { routeList } from '@/routers'
 import { filterMenuRoutes, getAuthDomainKey, getEnv, platform, platformEnum } from '@/utils'
 import LinkButton from '@/components/LinkButton'
 import { getOpenSite } from '@/config/website'
-import { getDefaultImg,logOut } from '@/utils/member'
+import { getDefaultImg, logOut } from '@/utils/member'
 import { setCookie } from '@ctrip/nfes-util'
 import './index.ctc.css'
 import './index.less'
 import { modifyPassword } from '@/services/user'
 const { Header, Sider, Content } = Layout
-
+const style = {
+  height: 40,
+  width: 40,
+  lineHeight: '40px',
+  borderRadius: '20px',
+  backgroundColor: '#00000073',
+  color: '#fff',
+  textAlign: 'center',
+  fontSize: 20,
+  fontWeight: 'bold',
+}
 export default function Index() {
   const title =
     platform == platformEnum.NSE ? 'NSE' : platform == platformEnum.SC ? 'DMS-RISK' : 'VL-NSE'
@@ -338,9 +349,10 @@ export default function Index() {
               <Dropdown overlay={dropMenu} placement="bottomRight">
                 <div className="fs14 cFFFFFF mr10 flex items-center">
                   {userInfo.userName}
-                  <img className="w39 h39 br50b mr10 ml10 ml-3"
-                      src={userInfo.userImg}
-                      onError={(event) => getDefaultImg(event)}
+                  <img
+                    className="w39 h39 br50b mr10 ml10 ml-3"
+                    src={userInfo.userImg}
+                    onError={(event) => getDefaultImg(event)}
                   />
                 </div>
               </Dropdown>
@@ -367,11 +379,20 @@ export default function Index() {
                 items={newLabel}></Menu>
             </ScrollBar>
           </Sider>
-
           <Content id="content" className="p-6 relative">
             <Outlet key={location.pathname + location.search} />
           </Content>
         </Layout>
+        <BackTop
+          visibilityHeight={400}
+          target={() => document.getElementById('content')}
+          style={{
+            bottom: '55px',
+          }}>
+          <div style={style}>
+            <ArrowUpOutlined />
+          </div>
+        </BackTop>
       </section>
     </>
   )

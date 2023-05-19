@@ -30,7 +30,7 @@ import styles from './index.module.scss'
 import './index.ctc.css'
 // import CommonHistoryList from '@/components/CommonHistoryList'
 // import { ridUrlParam } from '@/util'
-// import { querystring } from '@ctrip/nfes/util'
+// import { querystring } from '@ctrip/nfes-util'
 const FormItem = Form.Item
 const layout = {
   labelCol: {
