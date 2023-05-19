@@ -242,3 +242,7 @@ body {
 .ant-input-number-disabled {
   background: #fff !important;
 }
+/* 全局样式 */
+.con-bg{
+  background: #fff;
+}

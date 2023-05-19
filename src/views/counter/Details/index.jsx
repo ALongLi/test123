@@ -1,0 +1,386 @@
+import React, { useState, useRef } from 'react'
+import {
+  Form,
+  Card,
+  Row,
+  Col,
+  Select,
+  Input,
+  Space,
+  Button,
+  message,
+  notification,
+  Tooltip,
+} from 'antd'
+import { saveCounter, updateCounter } from '@/services/counter'
+import { fuzzyQueryAttribute } from '@/services/cp-manager'
+import { checkQualified } from '@/utils/common'
+import GraphView from '@/components/Graph2'
+import EditTable from '../Components/EditTable'
+// import { QuestionCircleOutlined } from '@ant-design/icons'
+import './index.scss'
+// import { useSetState } from 'ahooks'
+const FormItem = Form.Item
+const layout = {
+  labelCol: {
+    xs: { span: 8 },
+    sm: { span: 3 },
+  },
+  wrapperCol: {
+    xs: { span: 16 },
+    sm: { span: 10 },
+  },
+}
+const { Option } = Select
+const { TextArea } = Input
+// 获取actionlist
+const getActionList = (list = [], type) => {
+  return list
+    .map((item) => {
+      if (
+        item?.fieldName &&
+        item?.accuracy &&
+        item?.timeWindow &&
+        item?.statisticType &&
+        item?.timeUtil
+      ) {
+        return {
+          fieldName: item?.fieldName,
+          accuracy: item?.accuracy,
+          timeWindow: item?.timeWindow,
+          timeUtil: item?.timeUtil,
+          statisticType: item?.statisticType,
+          removeDuplicateFieldName:
+            item?.statisticType === 'COUNTER_FLOW_DATA'
+              ? item?.fieldName
+              : item?.removeDuplicateFieldName,
+          actionKey: type === 'edit' ? item?.actionKey : undefined,
+        }
+      }
+      return null
+    })
+    .filter(Boolean)
+}
+// 主客体多值拆分推送方式
+export const splitStrategyList = [
+  {
+    label: '不拆-不拆',
+    value: 'NONE',
+  },
+  {
+    label: '拆-不拆',
+    value: 'PRINCIPAL',
+  },
+  {
+    label: '不拆-拆',
+    value: 'ACTION_FIELD',
+  },
+  {
+    label: '拆-拆一一对应',
+    value: 'BOTH_WITH_INDEX',
+  },
+  {
+    label: '拆-拆不区分顺序',
+    value: 'BOTH_CROSS_JOIN',
+  },
+]
+export const siteList = [
+  {
+    label: 'CN-中国',
+    value: 'cn',
+  },
+  {
+    label: 'SG-新加坡',
+    value: 'sg',
+  },
+]
+const Details = (props) => {
+  const {
+    details,
+    goto,
+    type = 'add',
+    eventPoint: { list },
+  } = props
+  const [form] = Form.useForm()
+  const myGraphRef = useRef()
+  //统计项相关props
+  const [dataSource, setDataSource] = useState(() => details?.actionList || [])
+  const [editableKeys, setEditableRowKeys] = useState([])
+  const [proTableForm] = Form.useForm()
+  //统计项相关props ---end
+  const [splitStrategyVal, setSplitStrategyVal] = useState(details?.splitStrategy || 'NONE')
+  /**
+   * 保存
+   * @param {Object} values
+   */
+  const submit = async (values) => {
+    let res = {}
+    if (editableKeys?.length > 0) {
+      message.warning('有未保存的统计项,请保存后重试!!!')
+      return false
+    }
+    const actionList = getActionList(dataSource, type)
+    if (actionList?.length === 0) {
+      message.warning('请填写统计项!!!')
+      return false
+    }
+    const graphData = await myGraphRef.current.getGraphData()
+    if (graphData?.code === '0') {
+      if (type === 'edit') {
+        res = await updateCounter({
+          ...values,
+          dataFlowRule: graphData?.graphJSON,
+          actionList,
+        })
+      } else if (type === 'add' || type === 'copy') {
+        res = await saveCounter({
+          ...values,
+          dataFlowRule: graphData?.graphJSON,
+          actionList,
+        })
+      }
+      if (res.code === '0') {
+        message.success('保存成功')
+        goto('counter')
+      } else {
+        notification['error']({
+          message: '保存失败!!!',
+          description: res.message,
+          duration: 5,
+          key: 'error',
+        })
+      }
+    } else {
+      notification['error']({
+        message: '流量规则信息错误',
+        duration: 30,
+        description: <div className="notices">{graphData?.message.join('\n\r')}</div>,
+      })
+    }
+  }
+
+  const handleSplitStrategyChange = (val) => {
+    setSplitStrategyVal(val)
+  }
+  // 模糊查询属性字典--start
+  const [optionsList, setOptionsList] = useState([])
+  const handleSearch = async (val) => {
+    if (val) {
+      let res = await fuzzyQueryAttribute({
+        queryText: val,
+        queryCategory: false,
+      })
+      if (res.code === '0') {
+        setOptionsList(res.body)
+      } else {
+        setOptionsList([])
+      }
+    }
+  }
+  // 模糊查询属性字典 --end
+  return (
+    <div className="counter-details">
+      <Form
+        form={form}
+        {...layout}
+        onFinish={submit}
+        initialValues={{
+          ...details,
+          comment: '',
+          flowName: type === 'copy' ? `${details.flowName}_copy` : details?.flowName,
+          splitStrategy: splitStrategyVal,
+          platform: Array.isArray(details?.platform) ? details?.platform : [],
+        }}>
+        <Card title="基础信息">
+          <Row gutter={16}>
+            <Col span={24}>
+              <FormItem
+                label="流量名称:"
+                name="flowName"
+                rules={[
+                  { required: true, message: '请输入流量名称' },
+                  { validator: checkQualified },
+                ]}>
+                <Input placeholder="请输入流量英文名(小写)" disabled={type === 'edit'} />
+              </FormItem>
+            </Col>
+            <Col span={24}>
+              <FormItem
+                label="流量描述"
+                name="flowDesc"
+                rules={[{ required: true, message: '请输入流量描述' }]}>
+                <Input placeholder="请输入流量中文名" />
+              </FormItem>
+            </Col>
+            {/* <Col span={24}>
+              <FormItem
+                shouldUpdate={(prevValues, currentValues) =>
+                  prevValues.dataType !== currentValues.dataType
+                }
+                noStyle>
+                {({ getFieldValue }) => {
+                  const dataTypeVal = getFieldValue('dataType')
+                }}
+              </FormItem>
+            </Col> */}
+            <Col span={24}>
+              <FormItem label="备注信息" name="remark">
+                <TextArea placeholder="请输入备注" rows={4} maxLength={256} />
+              </FormItem>
+            </Col>
+          </Row>
+        </Card>
+        <Card title="流量配置" className="mt20">
+          <Row gutter={16}>
+            <Col span={24}>
+              <FormItem
+                label="运行站点"
+                name="platform"
+                rules={[{ required: true, message: '请选择' }]}>
+                <Select
+                  placeholder="请选择"
+                  showSearch
+                  style={{ width: '100%' }}
+                  allowClear
+                  mode="multiple"
+                  // disabled={type === 'edit'}
+                  options={siteList}
+                />
+              </FormItem>
+            </Col>
+            <Col span={24}>
+              <FormItem
+                label="流量来源"
+                name="cp"
+                rules={[{ required: true, message: '请选择cp点' }]}>
+                <Select
+                  placeholder="请选择"
+                  showSearch
+                  style={{ width: '100%' }}
+                  allowClear
+                  mode="multiple"
+                  disabled={type === 'edit'}>
+                  {list.map((v) => {
+                    return (
+                      <Option key={v.key} value={v.code}>
+                        {v.desc}
+                      </Option>
+                    )
+                  })}
+                </Select>
+              </FormItem>
+            </Col>
+            <Col span={24}>
+              <FormItem label="时间标识" name="timeField">
+                <Select
+                  placeholder="请选择"
+                  showSearch
+                  style={{ width: '100%' }}
+                  onSearch={handleSearch}
+                  allowClear
+                  disabled={type === 'edit'}>
+                  {optionsList.map((item) => (
+                    <Option key={item.code}>{`${item.code} | ${item?.name}`}</Option>
+                  ))}
+                </Select>
+              </FormItem>
+            </Col>
+            <Col span={24}>
+              <Form.Item label="主客体多值拆分推送方式">
+                <Space>
+                  <FormItem
+                    noStyle
+                    name="splitStrategy"
+                    rules={[{ required: false, message: '请选择推送方式' }]}>
+                    <Select
+                      placeholder="请选择"
+                      style={{ width: '200px' }}
+                      allowClear
+                      disabled={type === 'edit' && details?.onlineData}
+                      onChange={handleSplitStrategyChange}
+                      options={splitStrategyList}></Select>
+                  </FormItem>
+                  <Tooltip title="主客体多值拆分推送方式细节描述">
+                    <a href="http://conf.ctripcorp.com/x/ZfIgSg" target="_blank" rel="noreferrer">
+                      帮助文档
+                    </a>
+                  </Tooltip>
+                </Space>
+              </Form.Item>
+            </Col>
+            <Col span={24}>
+              <FormItem label="流量规则"></FormItem>
+            </Col>
+            <Col span={24}>
+              <GraphView
+                ref={myGraphRef}
+                graphRef={myGraphRef}
+                id="graph-strategy"
+                graphData={details?.dataFlowRule || ''}
+                highlightID={[]}
+                type={'counter'}
+              />
+            </Col>
+            <Col span={24} className="mt20">
+              <FormItem
+                label="统计主体"
+                name="principal"
+                rules={[{ required: true, message: '请选择' }]}>
+                <Select
+                  placeholder="请选择"
+                  showSearch
+                  style={{ width: '100%' }}
+                  onSearch={handleSearch}
+                  allowClear
+                  disabled={type === 'edit' && details?.onlineData}>
+                  {optionsList.map((item) => (
+                    <Option key={item.code}>{`${item.code} | ${item?.name}`}</Option>
+                  ))}
+                </Select>
+              </FormItem>
+            </Col>
+            <Col span={24}>
+              <EditTable
+                type={type}
+                dataSource={dataSource}
+                setDataSource={setDataSource}
+                flowName={details?.flowName}
+                editableKeys={editableKeys}
+                setEditableRowKeys={setEditableRowKeys}
+                proTableForm={proTableForm}
+                splitStrategy={splitStrategyVal}
+              />
+            </Col>
+          </Row>
+        </Card>
+        {type === 'edit' && (
+          <Row gutter={16} className="mt20">
+            <Col span={24}>
+              <FormItem
+                label="变更描述:"
+                name="editCommon"
+                rules={[{ required: true, message: '请输入变更描述' }]}>
+                <TextArea placeholder="请输入备注" rows={4} maxLength={256} />
+              </FormItem>
+            </Col>
+          </Row>
+        )}
+        <div className="details_footer">
+          <div className="details_footer_left"></div>
+          <Space size={'large'}>
+            <Button type="primary" htmlType="submit">
+              保存
+            </Button>
+            <Button
+              onClick={() => {
+                goto('counter')
+              }}>
+              返回列表页
+            </Button>
+          </Space>
+        </div>
+      </Form>
+    </div>
+  )
+}
+export default Details
