@@ -68,7 +68,7 @@ export default function LineChart({
   // 每当props改变的时候就会实时重新渲染
   useEffect(() => {
     if (graphData?.length > 0) {
-      if (dataRef.current?.length > 0) {
+      if (dataRef.current?.length > 0 && chartInstanceRef.current) {
         let chartInstance = chartInstanceRef.current
 
         if (chartInstance) {
@@ -94,6 +94,7 @@ export default function LineChart({
 
   useEffect(() => {
     chartInstanceRef.current?.clear()
+    chartInstanceRef.current = null
   }, [bypass, date])
   const handleKeyDown = (event) => {
     // ctrl
