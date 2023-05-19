@@ -28,7 +28,7 @@ const Index = (props) => {
           <Button
             type="primary"
             onClick={() => {
-              goto('counter')
+              goto('/counter')
             }}>
             返回列表页
           </Button>

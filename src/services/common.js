@@ -28,7 +28,7 @@ export function formatToEnum(dataArr = []) {
 export async function getEventPoint() {
   const list = []
   const { body: eventPoints } = await get({
-    url: 'common/getEventPoints?a=1111',
+    url: 'common/getEventPoints',
     data: {},
   })
   const [map, selectMap] = formatToEnum(eventPoints)
