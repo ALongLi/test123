@@ -299,7 +299,7 @@ export default function Diffstat(props) {
   ]
   return (
     <>
-      <div className="content p24 bgcfff">
+      <div className="content">
         <div className="mb10  fs16 fwb">差异详情统计</div>
         {/* <ProTable></ProTable>*/}
         <ProTable

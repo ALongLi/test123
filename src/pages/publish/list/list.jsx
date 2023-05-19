@@ -513,15 +513,26 @@ class List extends MyBasePage {
     const { releaseTarNo, createUserId } = record
     const {
       userInfo: { account },
+      publishRedux
     } = this.props
     const isUserName = account === createUserId
     const { className } = event.target
+    let report={}
     let result = await this.getReleaseTarList({ releaseTarNo })
     if (className == 'lookrow') {
-      const report = await this.fetchData({
-        url: `configs/bypass/report/query/${releaseTarNo}`,
-        method: 'GET',
-      })
+      if (publishRedux.publishType == '0') {
+        report = await this.fetchData({
+          url: `configs/bypass/report/query/${releaseTarNo}`,
+          method: 'GET',
+        })
+      } else {
+        report = await this.fetchData({
+          url: `configs/bypass/report/query/${releaseTarNo}`,
+          method: 'GET',
+          urlType:urlTypeEnum.OLD
+        })
+      }
+      
       this.setState(
         {
           currentTar: result.body[0],

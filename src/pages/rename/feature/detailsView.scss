@@ -1,0 +1,31 @@
+.borderCor1{
+    border: 1px solid #e6e6e6;
+}
+.marginleft70b{
+  margin-left: 70%;
+}
+
+.fmDetails_footer {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content:flex-end;
+    width: 100%;
+    padding: 0 24px;
+    line-height: 44px;
+    background: #fff;
+    border-top: 1px solid #f0f0f0;
+  }
+
+  .rename_view{
+    .ant-btn-link[disabled]{
+      color:#0055f4
+    }
+    .ant-segmented-item-selected{
+      background-color:#1890ff;
+      color:white
+    }
+  }

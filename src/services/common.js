@@ -71,3 +71,18 @@ export function getDimensionsByNo(listNo) {
     param: { listNo },
   })
 }
+//  获取所有风险域名(全量)
+export function getAllRiskDomains(data) {
+  return get({
+    url: 'common/getAllRiskDomains',
+    data,
+  })
+}
+
+//获取NSE中所有规则类型
+export function getNodeTypeSelectList(data) {
+  return get({
+    url: 'common/getNodeTypeSelectList',
+    data,
+  })
+}

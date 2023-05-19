@@ -187,7 +187,7 @@ const routeListVL = [
             label: '特征编辑',
             hidden: true,
             element: lazyLoad(() => import('@/pages/feature-manage/feature/details')),
-            role: ['nse_feature:view'],
+            role: ['nse_feature:edit'],
           },
           {
             path: 'feature/detailsView',
@@ -1084,6 +1084,25 @@ const routeListNSE = [
             role: ['nse_feature:view'],
           },
           {
+            path: 'rename',
+            label: '特征重命名列表',
+            role: ['nse_feature:view'],
+            element: lazyLoad(() => import('@/pages/rename/feature')),
+          },
+          {
+            path: 'rename/detailsView',
+            label: '特征重命名查看',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/rename/feature/detailsView')),
+          },
+          {
+            path: 'rename/details',
+            label: '特征重命名任务新增',
+            role: ['nse_feature:edit'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/rename/feature/details')),
+          },
+          {
             path: 'feature/details',
             label: '特征编辑',
             hidden: true,
@@ -1589,7 +1608,8 @@ const routeListNSE = [
           {
             path: 'scenes',
             label: '场景监控',
-            role: [],
+            //role: [],
+            hidden: true,
             element: <>属性字典</>,
           },
         ],

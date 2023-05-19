@@ -2,7 +2,7 @@ import React from 'react'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import { getEnv, uniqueArr } from '@/utils'
 import { querystring } from '@ctrip/nfes-util'
-import { Button, Input } from 'antd'
+import { Radio } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'
 import {
   SelectView,
@@ -13,12 +13,10 @@ import {
 } from '@/components/antdView'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { reportColumns } from '@/model/report/table'
-import { getCommonData } from '@/model/common'
 import { renderGanntView } from '@/components/Chart/Gannt'
 import ReactDiffViewer from 'react-diff-viewer'
 
 import DiffStat from './components'
-import { setPublish } from '@/store/stateSlice/publish'
 
 import './index.less'
 import './index.ctc.css'
@@ -31,14 +29,15 @@ export default class Index extends MyBasePage {
   pageId = '1111'
   MyModalRef = React.createRef()
   MyErrorEventRef = React.createRef()
-  releaseTarNo = ''
+  releaseTarNo = this.props.query.releaseOrderNo
   verifyStartTime = ''
   verifyEndTime = ''
   epNos = []
   associatedReleaseTars = []
-  isRenderEchart=false
+  isRenderEchart = false
   state = {
-    reportList: {},
+    reportList: [],
+    radioValue: 'CTRIP',
   }
   constructor(props) {
     super(props)
@@ -81,7 +80,7 @@ export default class Index extends MyBasePage {
   componentDidUpdate = () => {
     if (!this.isRenderEchart) {
       this.ganntView()
-      this.isRenderEchart=true
+      this.isRenderEchart = true
     }
   }
   associatedList = (associated) => {}
@@ -110,7 +109,7 @@ export default class Index extends MyBasePage {
     //Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
     const result = await this.fetchData({
       url: `configs/diff/riskResultCompare?originEventId=${record.orginEventId}&bypassEventId=${record.bypassEventId}`,
-      loading:true
+      loading: true,
     })
     if (result.code == '0') {
       this.setState({
@@ -300,7 +299,7 @@ export default class Index extends MyBasePage {
   renderAssoDesc = () => {
     const { rpColummns } = this.state
     const { associatedReleaseTars = [] } = this
-  if (associatedReleaseTars.length < 1) return <></>
+    if (associatedReleaseTars.length < 1) return <></>
     associatedReleaseTars.forEach((item, index) => {
       // return <div className="mb10" key={`assodesc_`+index}>
       //             <label  className="mr10">{index==0?'当前发布单':'关联发布单'}：<span className="fwb">{item.releaseTarNo}</span></label>
@@ -324,23 +323,18 @@ export default class Index extends MyBasePage {
       </div>
     )
   }
+  radioChange = (value) => {
+    this.setState({
+      radioValue: value,
+    })
+  }
 
   render() {
-    const { qconfigData, title, rpColummns, reportList } = this.state
+    const { qconfigData, title, rpColummns, reportList = [] } = this.state
     return (
-      <div>
-        {/* <span className="c697882 fs22 mb20">旁路验证报告</span> */}
-        {/* <div className="p24 bgcfff search">
-                    <div className="df mt30">
-                        <div className="df aic searchItem w30b">
-                            <label className="w20b tar">发布单编号</label>
-                            <div className="w80b pl10 pr10"><Input onChange={(e)=>this.onTextChange(e,'releaseTarNo')} /></div>
-                        </div>
-                        <Button type="primary" icon={<SearchOutlined />} onClick={()=>this.search()}>搜索</Button>
-                    </div>
-                </div> */}
-        {reportList && reportList.length > 0 && (
-          <div className="content p24 bgcfff">
+      <div className="bgcffffff p24">
+        {reportList.length > 0 && (
+          <>
             <div className="mb10 fs16 fwb">旁路验证报告</div>
             <div className="mt10 mb20 df">
               <div className="mr100">
@@ -357,18 +351,31 @@ export default class Index extends MyBasePage {
               </div>
             </div>
             {this.renderAssoDesc()}
-              <ProTableView
-                toolBarRender={false}
-                columns={rpColummns?.list}
-                dataSource={this.createNewArr(reportList)}
-                onRowClick={this.onRowClick}
-              />
-          </div>
+          </>
         )}
 
         {this.renderModalView()}
         {this.renderErrorEventModal()}
-        <DiffStat></DiffStat>
+
+        <div className="p10 diffBorder">
+          <div className="mb10">
+            <span className="fs16 mr10 fwb c1890ff">平台:</span>
+            <Radio.Group
+              onChange={this.radioChange}
+              defaultValue={this.state.radioValue}
+              buttonStyle="solid">
+              <Radio.Button value="CTRIP">CTRIP</Radio.Button>
+              <Radio.Button value="TRIP">TRIP</Radio.Button>
+            </Radio.Group>
+          </div>
+          <ProTableView
+            toolBarRender={false}
+            columns={rpColummns?.list}
+            dataSource={reportList.length > 0 ? this.createNewArr(reportList) : reportList}
+            onRowClick={this.onRowClick}
+          />
+          <DiffStat></DiffStat>
+        </div>
       </div>
     )
   }
