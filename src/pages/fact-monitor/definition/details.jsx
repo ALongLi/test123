@@ -31,9 +31,6 @@ class Index extends BasePage {
       details,
     })
   }
-  componentDidMount = async () => {
-    await this.getInitialState()
-  }
   render() {
     const {
       userInfo: { roles },

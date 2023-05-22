@@ -4,9 +4,9 @@
 import { post } from '@/config/request'
 
 //  获取表格列表
-export function getByPassDiff(releaseTarNo) {
+export function getByPassDiff(releaseTarNo,platform) {
   return post({
-    url: `byPass/nseReport/getByPassDiff/${releaseTarNo}`,
+    url: `byPass/nseReport/getByPassDiff/${platform}/${releaseTarNo}`,
     param: {},
   })
 }
