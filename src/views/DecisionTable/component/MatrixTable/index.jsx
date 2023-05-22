@@ -1,9 +1,11 @@
 import { exportExcel } from '@/services/decision-table'
-import {  Space, Select, Row, Button } from 'antd'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
+import {  Space, Select, Row, Button,Tooltip } from 'antd'
 import React, { useEffect, useImperativeHandle, useState } from 'react'
 import { ContextMenu, ContextMenuTrigger, MenuItem } from 'react-contextmenu'
 import { createPortal } from 'react-dom'
 const { Option } = Select
+import Import from '../Import'
 
 import './index.scss'
 
@@ -16,6 +18,8 @@ export default function Index(props) {
   const [rows, setRows] = useState(() => [])
   const [delList, setDelList] = useState(() => [])
   const [checkOutput, setCheckOutput] = useState(fields[0].name)
+  const [isAll, setIsAll] = useState(false)
+  const [importVisible, setImportVisible] = useState(false)
 
   useImperativeHandle(props.onRef, () => {
     // 需要将暴露的接口返回出去
@@ -24,6 +28,7 @@ export default function Index(props) {
         let data = matrix2list(rows)
         return {
           data,
+          isAll,
           delList: delList.filter(Boolean),
         }
       },
@@ -153,7 +158,18 @@ export default function Index(props) {
     return list.filter((item)=>Object.keys(item?.outputs|| {}).length>0)
   }
 
-  useEffect(() => {
+  const handleFileChange = (data) => {
+    const formatExcelData = data?.map((item) => ({
+      ...item,
+      decisionTable$Id: item.dataId,
+      ...Object.assign({}, item.params, item.outputs),
+    }))
+    // setDataSource([...dataSource, ...data])
+    formatData(formatExcelData)
+    setIsAll(true)
+    setImportVisible(false)
+  }
+  const formatData = (dataSource) => {
     const params1 = [
       'placeholder',
       ...Array.from(new Set(dataSource.map((item) => item.params[params[0].name]))),
@@ -187,9 +203,12 @@ export default function Index(props) {
     }
     console.log({ arr, dataSource })
     setRows(arr)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }
+  useEffect(() => {
+    console.log({ dataSource })
+    formatData(dataSource)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-
   const handleOutputChange = (val) => {
     console.log({ val })
     setCheckOutput(val)
@@ -214,6 +233,20 @@ export default function Index(props) {
                 })}
               </Select>
             </span>
+
+            {contentEditable && (
+              <Tooltip placement="top" title="出参只有一个才支持批量录入,并且导入数据将覆盖原数据">
+                <Button
+                  key="import"
+                  icon={<ExclamationCircleOutlined />}
+                  disabled={fields?.length > 1}
+                  onClick={() => {
+                    setImportVisible(true)
+                  }}>
+                  批量录入
+                </Button>
+              </Tooltip>
+            )}
             <Button
               key="import"
               onClick={() => {
@@ -381,6 +414,19 @@ export default function Index(props) {
           </div>
         </Row>
       </Space>
+      <Import
+        importVisible={importVisible}
+        setImportVisible={setImportVisible}
+        ruleNo={ruleNo}
+        type="matrix"
+        params={{
+          decisionName: ruleNo,
+          version: ruleVersion,
+          matrix: true,
+        }}
+        ruleVersion={ruleVersion}
+        onChange={handleFileChange}
+      />
     </>
   )
 }
