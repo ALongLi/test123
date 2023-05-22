@@ -257,6 +257,8 @@ class Index extends MyBasePage {
     this.setState({
       selectedBypDataSource: val,
     })
+    //数据来源切换时清空下旁路验证小结
+    this['releaseVerifyRemark'] = this['desc'] = ''
   }
   destroy = async () => {
     this.releaseTarName = this.releaseDesc = this.releaseVerifyRemark = ''
@@ -448,6 +450,8 @@ class Index extends MyBasePage {
     this.setState({
       selectedBypPass: val,
     })
+    //旁路配置切换时清空下旁路验证小结
+    this['releaseVerifyRemark'] = this['desc'] = ''
   }
   onUpload = (file, fileList) => {
     this.setState({ reportFile: file })

@@ -324,11 +324,15 @@ class List extends MyBasePage {
     this.setState({
       selectedBypPass: val,
     })
+    //旁路配置切换时清空下旁路验证小结
+    this['releaseVerifyRemark'] = this['desc'] = ''
   }
   onDataSourceChange = (val) => {
     this.setState({
       selectedBypDataSource: val,
     })
+    //数据来源切换时清空下旁路验证小结
+    this['releaseVerifyRemark'] = this['desc'] = ''
   }
   onOk = (e) => {
     const { selectedRowKeys } = this.ProTableRef.current.state
@@ -539,6 +543,7 @@ class List extends MyBasePage {
       selectedBypDataSource: 'REALTIME_FLOW',
     })
   }
+
   onRowClick = async (record, event) => {
     const { releaseTarNo, createUserId } = record
     // const { publishRedux } = this.props
@@ -777,9 +782,7 @@ class List extends MyBasePage {
         <AuthWrapper auth={['release_order_bypass_verify:apply']}>
           <div className="mt20 tar">
             {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
-            <Button
-              type="primary"
-              onClick={() => this.onByPass('VERIFY_FAIL')}>
+            <Button type="primary" onClick={() => this.onByPass('VERIFY_FAIL')}>
               终止{this.pageTitle}
             </Button>
             <Button type="primary" onClick={() => this.onByPass('VERIFIED')} className="ml10">
