@@ -1,7 +1,7 @@
 import React from 'react'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
-import { getEnv, uniqueArr } from '@/utils'
-import { querystring } from '@ctrip/nfes-util'
+import ProTable from '@ant-design/pro-table'
+import { getEnv, uniqueArr, urlTypeEnum } from '@/utils'
 import { Radio } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'
 import {
@@ -36,7 +36,7 @@ export default class Index extends MyBasePage {
   associatedReleaseTars = []
   isRenderEchart = false
   state = {
-    reportList: [],
+    reportData: {},
     radioValue: 'CTRIP',
   }
   constructor(props) {
@@ -58,22 +58,20 @@ export default class Index extends MyBasePage {
   //   }
   // }
   initData() {
-    const releaseTarNo = querystring('releaseOrderNo', location.href)
     const rpColummns = reportColumns({}, true)
     return {
-      releaseTarNo,
       rpColummns,
     }
   }
 
   componentDidMount = async () => {
-    const { releaseTarNo, rpColummns } = this.initData()
-    if (!releaseTarNo) {
+    const { rpColummns } = this.initData()
+    if (!this.releaseTarNo) {
       return
     }
-    const reportList = await this.queryReport(releaseTarNo)
+    const reportData = await this.queryReport()
     this.setState({
-      reportList,
+      reportData,
       rpColummns,
     })
   }
@@ -83,8 +81,6 @@ export default class Index extends MyBasePage {
       this.isRenderEchart = true
     }
   }
-  associatedList = (associated) => {}
-
   onRowClick = async (record, event) => {
     if (event.target.className == 'lookrow') {
       this.setState({
@@ -200,92 +196,95 @@ export default class Index extends MyBasePage {
       }, [])
     return newdata
   }
-
-  search = async () => {
-    if (!this['releaseTarNo']) {
-      WarningView({
-        title: '警告:请输入查询条件',
-        content: <div className="mt20">发布单编号不能为空</div>,
+  queryReport = async () => {
+    let result = {}
+    if (/^RO\w+/.test(this.releaseTarNo)) {
+      result = await this.fetchData({
+        url: 'configs/bypass/report/query/' + this.releaseTarNo,
+        method: 'GET',
       })
-      return
+    } else {
+      result = await this.fetchData({
+        url: 'configs/bypass/report/query/' + this.releaseTarNo,
+        method: 'GET',
+        urlType: urlTypeEnum.OLD,
+      })
     }
-    const reportList = await this.queryReport(this['releaseTarNo'])
-    this.setState({
-      reportList,
-    })
-    this.ganntView()
+    if (result.code == '0') {
+      return result.body
+    }
+    return {}
   }
-  queryReport = async (releaseTarNo) => {
+  genTableData = () => {
     const { eventPoint } = this.props
-    const reportList = await this.fetchData({
-      url: 'configs/bypass/report/query/' + releaseTarNo,
-      method: 'GET',
-    })
+    const { radioValue, reportData } = this.state
+    if (!reportData.reportItems) {
+      return []
+    }
     const newReportData = []
-    if (reportList.code == '0' && reportList.body) {
-      this.releaseTarNo = reportList.body.releaseTarNo
-      this.verifyStartTime = reportList.body.verifyStartTime
-      this.verifyEndTime = reportList.body.verifyEndTime
-      this.associatedReleaseTars = reportList.body.associatedReleaseTars || []
-      reportList.body.reportItems.forEach((item, index) => {
-        item.epItems.forEach((epnoItem, epNoIndex) => {
-          const {
-            epNo,
-            totalCount,
-            diffCount,
-            diffItems,
-            expCount,
-            expEventCount,
-            expEventSamples,
-            onlineRejectRate,
-            bypassRejectRate,
-          } = epnoItem
-          diffItems.forEach((diffitem, diffindex) => {
-            diffitem.key = `diff_${diffindex}`
-          })
-          this.epNos.push(epNo)
-          const reportItem = {
-            key: index + '_' + epNo,
-            verifyTime: `${item.startReportTime} <b>至</b> ${item.endReportTime}`,
-            version: item.version,
-            epNo: `${epNo}-${eventPoint.map[epNo]}`,
-            totalCount,
-            diffCount,
-            diffItems,
-            expCount,
-            expEventCount,
-            expEventSamples,
-            onlineRejectRate,
-            bypassRejectRate,
-          }
-          newReportData.push(reportItem)
+    //平台是CTRIP则取reportItems中数据，平台是TRIP取 tripReportItems数据
+    const datalist =
+      radioValue == 'CTRIP' ? reportData.reportItems || [] : reportData.tripReportItems || []
+    datalist.forEach((item, index) => {
+      item.epItems.forEach((epnoItem, epNoIndex) => {
+        const {
+          epNo,
+          totalCount,
+          diffCount,
+          diffItems,
+          expCount,
+          expEventCount,
+          expEventSamples,
+          onlineRejectRate,
+          bypassRejectRate,
+        } = epnoItem
+        diffItems.forEach((diffitem, diffindex) => {
+          diffitem.key = `diff_${diffindex}`
         })
+        this.epNos.push(epNo)
+        const reportItem = {
+          key: index + '_' + epNo,
+          verifyTime: `${item.startReportTime} <b>至</b> ${item.endReportTime}`,
+          version: item.version,
+          epNo: `${epNo}-${eventPoint.map[epNo]}`,
+          totalCount,
+          diffCount,
+          diffItems,
+          expCount,
+          expEventCount,
+          expEventSamples,
+          onlineRejectRate,
+          bypassRejectRate,
+        }
+        newReportData.push(reportItem)
       })
-    }
-
-    if (this.associatedReleaseTars.length > 0) {
-      //把当前发布单存入数组，用于甘特图显示
-      const { verifyStartTime, verifyEndTime, releaseTarNo, epNos } = this
-      this.associatedReleaseTars.unshift({
-        verifyStartTime,
-        verifyEndTime,
-        releaseTarNo,
-        epNos: uniqueArr(epNos),
-      })
-    }
+    })
     return newReportData
-  }
-  onTextChange = (e, type) => {
-    this[type] = e.target.value
   }
   //甘特图显示
   ganntView = () => {
-    const { associatedReleaseTars } = this
+    const {
+      associatedReleaseTars = [],
+      verifyStartTime,
+      verifyEndTime,
+      releaseTarNo,
+    } = this.state.reportData
     if (associatedReleaseTars.length < 1) return
+
+    let epNos = []
+    associatedReleaseTars.forEach((item) => {
+      epNos = epNos.concat(item.epNos)
+    })
+    associatedReleaseTars.unshift({
+      verifyStartTime,
+      verifyEndTime,
+      releaseTarNo,
+      epNos: uniqueArr(epNos),
+    })
     renderGanntView('container', associatedReleaseTars)
   }
   ganntHeight = () => {
-    const { associatedReleaseTars } = this
+    const { associatedReleaseTars } = this.state.reportData
     let height = '0px'
     if (associatedReleaseTars.length > 0 && associatedReleaseTars.length < 3) {
       height = '200px'
@@ -297,23 +296,19 @@ export default class Index extends MyBasePage {
     return height
   }
   renderAssoDesc = () => {
-    const { rpColummns } = this.state
-    const { associatedReleaseTars = [] } = this
+    const {
+      rpColummns,
+      reportData: { associatedReleaseTars = [] },
+    } = this.state
     if (associatedReleaseTars.length < 1) return <></>
-    associatedReleaseTars.forEach((item, index) => {
-      // return <div className="mb10" key={`assodesc_`+index}>
-      //             <label  className="mr10">{index==0?'当前发布单':'关联发布单'}：<span className="fwb">{item.releaseTarNo}</span></label>
-      //             <label className="mr10">旁路验证时间：{item.verifyStartTime}至{item.verifyEndTime}</label>
-      //             <label>CP点：<span className="fwb">{item.epNos.join(',')}</span></label>
-      //     </div>
-      item.key = item.releaseTarNo
-    })
     return (
       <div className="df mb10">
         <div className="w50b" style={{ height: this.ganntHeight() }} id="container"></div>
         <div className="w50b h100b">
           {/* {assodesc} */}
           <ProTableView
+            rowKey={'releaseTarNo'}
+            search={false}
             toolBarRender={false}
             columns={rpColummns?.ganntForDesc}
             dataSource={associatedReleaseTars}
@@ -323,58 +318,60 @@ export default class Index extends MyBasePage {
       </div>
     )
   }
-  radioChange = (value) => {
+  radioChange = async (event) => {
+    const radioValue = event.target.value
     this.setState({
-      radioValue: value,
+      radioValue: radioValue,
     })
   }
 
   render() {
-    const { qconfigData, title, rpColummns, reportList = [] } = this.state
+    const { rpColummns, radioValue } = this.state
+    const reportList = this.genTableData()
+    const isNSE = /^RO\w+/.test(this.releaseTarNo)
     return (
       <div className="bgcffffff p24">
-        {reportList.length > 0 && (
-          <>
-            <div className="mb10 fs16 fwb">旁路验证报告</div>
-            <div className="mt10 mb20 df">
-              <div className="mr100">
-                <span className="fwb">发布单号：</span>
-                <span>{this.releaseTarNo}</span>
-              </div>
-              <div className="mr100">
-                <span className="fwb">验证开始时间：</span>
-                <span>{this.verifyStartTime}</span>
-              </div>
-              <div className="">
-                <span className="fwb">验证结束时间：</span>
-                <span>{this.verifyEndTime}</span>
-              </div>
+        <>
+          <div className="mb10 fs16 fwb">旁路验证报告</div>
+          <div className="mt10 mb20 df">
+            <div className="mr100">
+              <span className="fwb">发布单号：</span>
+              <span>{this.releaseTarNo}</span>
             </div>
-            {this.renderAssoDesc()}
-          </>
-        )}
-
+            <div className="mr100">
+              <span className="fwb">验证开始时间：</span>
+              <span>{this.verifyStartTime}</span>
+            </div>
+            <div className="">
+              <span className="fwb">验证结束时间：</span>
+              <span>{this.verifyEndTime}</span>
+            </div>
+          </div>
+          {this.renderAssoDesc()}
+        </>
         {this.renderModalView()}
         {this.renderErrorEventModal()}
 
         <div className="p10 diffBorder">
-          <div className="mb10">
-            <span className="fs16 mr10 fwb c1890ff">平台:</span>
-            <Radio.Group
-              onChange={this.radioChange}
-              defaultValue={this.state.radioValue}
-              buttonStyle="solid">
-              <Radio.Button value="CTRIP">CTRIP</Radio.Button>
-              <Radio.Button value="TRIP">TRIP</Radio.Button>
-            </Radio.Group>
-          </div>
+          {isNSE && (
+            <div className="mb10">
+              <span className="fs16 mr10 fwb c1890ff">平台:</span>
+              <Radio.Group
+                onChange={this.radioChange}
+                defaultValue={radioValue}
+                buttonStyle="solid">
+                <Radio.Button value="CTRIP">CTRIP</Radio.Button>
+                <Radio.Button value="TRIP">TRIP</Radio.Button>
+              </Radio.Group>
+            </div>
+          )}
           <ProTableView
             toolBarRender={false}
             columns={rpColummns?.list}
             dataSource={reportList.length > 0 ? this.createNewArr(reportList) : reportList}
             onRowClick={this.onRowClick}
           />
-          <DiffStat></DiffStat>
+          {isNSE && <DiffStat platform={radioValue} />}
         </div>
       </div>
     )
