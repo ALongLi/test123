@@ -42,34 +42,36 @@ export default withNavigation(({ query }) => {
     }
     return bypassEnum
   }
+  const eventPointColumn = {
+    title: '接入点',
+    dataIndex: 'eventPoint',
+    fieldProps: {
+      showSearch: true,
+      allowClear: false,
+      onChange: async (value) => {
+        const { body, code, message: msg } = await getCPQuery(value)
+        if (code == -1) {
+          message.error(msg)
+        }
+        setCPQuery(body || [])
+      },
+    },
+    formItemProps: {
+      rules: [
+        {
+          required: true,
+          message: '此项为必选项',
+        },
+      ],
+    },
+
+    valueEnum: eventPointSelectEnum,
+    hideInTable: true,
+  }
+
   // 批量上下线 --end
   const staticColumns = [
-    {
-      title: '接入点',
-      dataIndex: 'eventPoint',
-      fieldProps: {
-        showSearch: true,
-        allowClear: false,
-        onChange: async (value) => {
-          const { body, code, message: msg } = await getCPQuery(value)
-          if (code == -1) {
-            message.error(msg)
-          }
-          setCPQuery(body || [])
-        },
-      },
-      formItemProps: {
-        rules: [
-          {
-            required: true,
-            message: '此项为必选项',
-          },
-        ],
-      },
-
-      valueEnum: eventPointSelectEnum,
-      hideInTable: true,
-    },
+    eventPointColumn,
     {
       title: '规则引擎',
       dataIndex: 'async',
@@ -136,34 +138,7 @@ export default withNavigation(({ query }) => {
 
   // 批量上下线 --end
   const staticColumnsNse = [
-    {
-      title: '接入点',
-      dataIndex: 'eventPoint',
-      fieldProps: {
-        showSearch: true,
-        allowClear: false,
-        onChange: async (value) => {
-          const { body, code } = await getCPQuery(value)
-          if (code == '-1') {
-            setCPQuery([])
-          } else {
-            setCPQuery(body)
-          }
-
-          // console.log(value)
-        },
-      },
-      formItemProps: {
-        rules: [
-          {
-            required: true,
-            message: '此项为必选项',
-          },
-        ],
-      },
-      valueEnum: eventPointSelectEnum,
-      hideInTable: true,
-    },
+    eventPointColumn,
     {
       title: '风险域',
       dataIndex: 'riskDomain',
@@ -335,18 +310,22 @@ export default withNavigation(({ query }) => {
       ],
     },
   ]
-  const queryColumns = cpQuery?.map(({ key, value }) => ({
-    title: value,
-    dataIndex: key,
-    hideInTable: true,
-  }))
+  const queryColumns = cpQuery
+    ?.filter(({ props }) => props.isIndex)
+    ?.map(({ key, value }) => ({
+      title: value,
+      dataIndex: key,
+      hideInTable: true,
+    }))
 
-  const tableColumns = cpQuery?.map(({ key, value, label }) => ({
-    title: label ? `${value} (${label})` : value,
-    dataIndex: key,
-    hideInSearch: true,
-    render: (_, record) => record['dataColumn'][value] || '-',
-  }))
+  const tableColumns = cpQuery
+    ?.filter(({ props }) => props.isDisplay)
+    ?.map(({ key, value, label }) => ({
+      title: label ? `${value} (${label})` : value,
+      dataIndex: key,
+      hideInSearch: true,
+      render: (_, record) => record['dataColumn'][value] || '-',
+    }))
   // const queryColumns=[]
   const initColumns =
     platform == platformEnum.NSE

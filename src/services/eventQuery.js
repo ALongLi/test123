@@ -15,11 +15,12 @@ export function getPageList(data) {
 }
 
 //  获取表格列表
-export function getCPQuery(epNo) {
+export function getCPQuery(eventPoint) {
   return post({
-    url: `eventquery/getCriteriaByEventPoint?eventPoint=${epNo}`,
+    url: `eventquery/getCriteriaByEp`,
     data: {},
     params: {
+      eventPoint,
       newConfig: true,
     },
     showbody: false,
