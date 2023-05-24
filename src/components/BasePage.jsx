@@ -4,6 +4,8 @@ import { useSelector } from 'react-redux'
 import qConfigData from '@/config/qconfig'
 import service from '@/services/request'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import queryString from 'query-string'
+
 class MyBasePage extends Component {
   constructor(props) {
     super(props)
@@ -71,7 +73,8 @@ export const MyHocPage = (Component) => {
       eventPoint={useSelector(({ common }) => common?.eventPoint)}
       roles={useSelector(({ common }) => common?.userInfo.roles)}
       searchParams={useSearchParams()[0]}
-      query={Object.fromEntries(useSearchParams()[0].entries())}
+      // query={Object.fromEntries(useSearchParams()[0].entries())}
+      query={queryString.parse(location.search)}
       type={useSearchParams()[0].get('type')}
     />
   )

@@ -11,7 +11,7 @@ import DecisionScore from './components/DecisionScore'
 import { resultCode, cloudOrigin } from '@/views/config/dataType'
 import { message, Tag } from 'antd'
 import { withNavigation } from '@/components/BasePage'
-import useUrlState from '@ahooksjs/use-url-state'
+// import useUrlState from '@ahooksjs/use-url-state'
 import { platform, platformEnum } from '@/utils'
 
 export default withNavigation(({ query }) => {
@@ -20,8 +20,7 @@ export default withNavigation(({ query }) => {
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const riskDomainSelect = useSelector(({ common }) => common?.enumList?.riskDomainSelect)
   const userInfo = useSelector(({ common }) => common?.userInfo)
-  const [urlState, setUrlState] = useUrlState({})
-  const [riskDomain, setRiskDomain] = useState(urlState?.riskDomain || '')
+  const [riskDomain, setRiskDomain] = useState(query?.riskDomain || '')
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
   const riskDomainSelectEnum = getEnumMap(riskDomainSelect)
   // 批量案件库
@@ -158,18 +157,18 @@ export default withNavigation(({ query }) => {
         ],
       },
       valueEnum: riskDomainSelectEnum,
-      initialValue: urlState?.riskDomain || riskDomain,
+      initialValue: query?.riskDomain || riskDomain,
       hideInTable: true,
     },
     {
       title: riskDomain ? '风险域决策码' : '决策码',
       dataIndex: 'decisionCode',
-      initialValue: urlState?.decisionCode,
+      initialValue: query?.decisionCode,
     },
     {
       title: riskDomain ? '风险域决策分' : '总决策分',
       dataIndex: 'risklevel',
-      initialValue: urlState?.risklevel,
+      initialValue: query?.risklevel,
       renderFormItem: () => {
         return <DecisionScore key="risklevel" />
       },
@@ -177,7 +176,7 @@ export default withNavigation(({ query }) => {
     {
       title: riskDomain ? '风险域场景决策分' : '场景决策分',
       dataIndex: 'sceneRisklevel',
-      initialValue: urlState?.sceneRisklevel,
+      initialValue: query?.sceneRisklevel,
       renderFormItem: () => {
         return <DecisionScore key="sceneRisklevel" />
       },
@@ -193,7 +192,7 @@ export default withNavigation(({ query }) => {
     {
       title: riskDomain ? '风险域规则决策分' : '规则决策分',
       dataIndex: 'ruleRisklevel',
-      initialValue: urlState?.ruleRisklevel,
+      initialValue: query?.ruleRisklevel,
       renderFormItem: () => {
         return <DecisionScore key="ruleRisklevel" />
       },
@@ -209,7 +208,7 @@ export default withNavigation(({ query }) => {
     {
       title: riskDomain ? '风险域决策结果' : '决策结果',
       dataIndex: 'decisionResult',
-      initialValue: urlState?.decisionResult,
+      initialValue: query?.decisionResult,
 
       valueType: 'select',
       fieldProps: {
@@ -222,7 +221,7 @@ export default withNavigation(({ query }) => {
       title: '运行类型',
       dataIndex: 'bypass',
       valueType: 'radioButton',
-      initialValue: urlState?.bypass || '0',
+      initialValue: query?.bypass || '0',
       width: 150,
       hideInTable: true,
       valueEnum: {
@@ -238,7 +237,7 @@ export default withNavigation(({ query }) => {
       // width: 120,
       valueType: 'dateRange',
       hideInTable: true,
-      initialValue: [moment(urlState?.dateRange?.[0]), moment(urlState?.dateRange?.[1])],
+      initialValue: [moment(query?.dateRange?.[0]), moment(query?.dateRange?.[1])],
     },
     {
       title: '决策区域',
@@ -395,7 +394,7 @@ export default withNavigation(({ query }) => {
             delete relParams.risklevel
             relParams.dataColumn = dataColumn
             console.log(relParams, 'relParams')
-            setUrlState(params)
+            // setUrlState(params)
             const { body } = await getPageList(relParams)
             return {
               data: body?.eventQueryList || [],
