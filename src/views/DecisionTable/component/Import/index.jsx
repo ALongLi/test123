@@ -4,7 +4,9 @@ import { Upload } from 'antd'
 import { UploadOutlined } from '@ant-design/icons'
 import importExcel from '@/utils/importExcel'
 import { importDetails } from '@/services/decision-table'
+import { getNSEFetchUrl } from '@/config'
 
+import {  getEnv } from '@/utils'
 const FormItem = Form.Item
 
 const formItemLayout = {
@@ -17,7 +19,9 @@ const formItemLayout = {
 }
 
 function Import(props) {
-  const { importVisible, setImportVisible ,ruleNo,ruleVersion} = props
+  const { importVisible, setImportVisible, ruleNo, ruleVersion, type = 'list', params = {} } = props
+  const env = getEnv()
+  const serviceUrl = getNSEFetchUrl(env, 'decisionTable/data/import')
   const normFile = (e) => {
     console.log('Upload event:', e)
     if (Array.isArray(e)) {
@@ -26,9 +30,23 @@ function Import(props) {
     return e && e.fileList
   }
 
+  const action =
+    type == 'list'
+      ? {}
+      : {
+          action: serviceUrl,
+        }
   const uploadProps = {
     name: 'batchFile',
+    // action: serviceUrl,
+    ...action,
+    withCredentials: true,
+    accept: '.xls,.xlsx',
 
+    // headers: {
+    //   'rsk-sso-token': getCookie(ssokey),
+    //   'user-work-domain': workDomain,
+    // },
     beforeUpload: async (file) => {
       let pattern = /^.*\.(?:xls|xlsx)$/i
       let fileType = pattern.test(file.name)
@@ -43,19 +61,37 @@ function Import(props) {
         })
         return false
       }
-      const excelData = await importExcel(file)
-      props.onChange(excelData)
-    
+      if (type === 'list') {
+        const excelData = await importExcel(file)
+        props.onChange(excelData)
+      }
+
       return fileType && isLt20M ? true : Upload.LIST_IGNORE
     },
-    // async onChange(info) {
-     
-    // },
+    onChange(info) {
+      if (info.file.status === 'done') {
+        const { code, body, message } = info.file.response
+        if(type === 'matrix') {
+          if (code == 0) {
+            props.onChange(body)
+          } else {
+            Modal.warning({
+              title: '导入失败',
+              content: <div>{message}</div>,
+            })
+          }
+        }
+        setImportVisible(false)
+        // reload()
+      } else if (info.file.status === 'error') {
+        message.error(`文件上传失败`)
+      }
+    },
     showUploadList: false,
+    data: params,
   }
 
   const downloadTemplate = () => {
-
     importDetails({
       decisionName: ruleNo,
       version: ruleVersion,
@@ -75,52 +111,19 @@ function Import(props) {
         initialValues={{
           type: 'upload',
         }}>
-        {/* <FormItem
-          shouldUpdate={(prevValues, currentValues) => prevValues.type !== currentValues.type}
-          noStyle>
-          {({ getFieldValue }) => {
-            const levelTypeVal = getFieldValue('type')
-            switch (levelTypeVal) {
-              case 'upload':
-                return (
-                  <>
-                    <FormItem label="文件上传模板" name="template">
-                      <Button type="link">
-                        <a
-                          href="https://pages.c-ctrip.com/creditcard/risk/特征导入模板.xlsx"
-                          download="文件上传模板">
-                          下载
-                        </a>
-                      </Button>
-                    </FormItem>
-                    <Form.Item
-                      name="upload"
-                      label="文件上传"
-                      valuePropName="fileList"
-                      getValueFromEvent={normFile}
-                      extra="">
-                      <Upload {...uploadProps}>
-                        <Button icon={<UploadOutlined />} type="primary">
-                          选择文件
-                        </Button>
-                      </Upload>{' '}
-                    </Form.Item>
-                  </>
-                )
-
-              case 'dict':
-                return null
-            }
-          }}
-        </FormItem> */}
         <FormItem label="批量录入模板" name="template">
           <Button type="link">
-            <a
-              // href="javascript:void(0)"
-              onClick={downloadTemplate}
-             >
-              下载
-            </a>
+            {type === 'list' ? (
+              <a
+                // href="javascript:void(0)"
+                onClick={downloadTemplate}>
+                下载
+              </a>
+            ) : (
+              <a href="/static/矩阵.xlsx" target="_blank" download={ruleNo + '.xlsx'}>
+                下载
+              </a>
+            )}
           </Button>
         </FormItem>
         <Form.Item
@@ -129,7 +132,7 @@ function Import(props) {
           valuePropName="fileList"
           getValueFromEvent={normFile}
           extra="">
-          <Upload {...uploadProps}>
+          <Upload {...uploadProps}  >
             <Button icon={<UploadOutlined />} type="primary">
               选择文件
             </Button>
