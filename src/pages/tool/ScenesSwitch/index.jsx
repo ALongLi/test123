@@ -11,7 +11,7 @@ import { debounce } from 'lodash-es'
 import styles from './index.module.scss'
 
 import './index.scss'
-// import { isCanOption } from '@/util/member'
+// import { isCanOption } from '@/utils/member'
 import { withNavigation } from '@/components/BasePage'
 import { isCanOption } from '@/components/AuthWrapper'
 const FormItem = Form.Item
@@ -306,7 +306,7 @@ export default withNavigation(({ roles }) => {
                 wrapperCol={{
                   span: 22,
                 }}>
-             
+
               </FormItem> */}
 
               <ProFormSwitch

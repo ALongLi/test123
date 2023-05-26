@@ -29,7 +29,7 @@ export function getDefaultImg(event) {
 
 //判断是否有页面按钮操作权限
 export function isCanOption(userRoles, pageRole) {
-  const pagerole = pageRole.length > 0 ? pageRole.join(',') : ''
+  const pagerole = pageRole?.length > 0 ? pageRole.join(',') : ''
   const roles = userRoles?.filter((item) => {
     return pagerole.indexOf(item) > -1
   })

@@ -691,12 +691,12 @@ const routeListVL = [
         label: '名单库管理',
         path: '',
         key: 'bwlist',
-        hidden: getEnv() == 'pro',
         role: ['bwlist_detail:view', 'list_library:view'],
         children: [
           {
             path: 'bwlist/queryBwList',
             label: '名单查询',
+            role: ['bwlist_detail:view'],
             element: lazyLoad(() => import('@/pages/bwlist/queryBwList')),
           },
           {
@@ -1763,63 +1763,7 @@ const routeListNSE = [
           },
         ],
       },
-      {
-        icon: <FileMarkdownOutlined />,
-        label: '名单库管理',
-        path: '',
-        key: 'bwlist',
-        hidden: getEnv() == 'pro',
-        role: ['bwlist_detail:view', 'list_library:view'],
-        children: [
-          {
-            path: 'bwlist/queryBwList',
-            label: '名单查询',
-            element: lazyLoad(() => import('@/pages/bwlist/queryBwList')),
-          },
-          {
-            path: 'bwlist/bwlist',
-            label: '名单库定义',
-            element: lazyLoad(() => import('@/pages/bwlist/bwList')),
-          },
-          {
-            path: 'bwlist/queryScenes',
-            label: '服务场景配置',
-            element: lazyLoad(() => import('@/pages/bwlist/queryScenes')),
-          },
-          {
-            path: 'bwlist/queryLog',
-            label: '名单库日志查询',
-            element: lazyLoad(() => import('@/pages/bwlist/queryLog')),
-          },
-          {
-            path: 'list-rule',
-            label: '名单库规则配置',
-            element: lazyLoad(() => import('@/pages/list-rule')),
-          },
-          {
-            path: 'list-rule/detailsView',
-            label: '名单库规则查看',
-            hidden: true,
-            element: lazyLoad(() => import('@/pages/list-rule/detailsView')),
-          },
-          {
-            path: 'list-rule/details',
-            label: '名单库规则编辑',
-            hidden: true,
-            element: lazyLoad(() => import('@/pages/list-rule/details')),
-          },
-          {
-            path: 'list-rule/history',
-            label: '名单规则发布历史',
-            element: lazyLoad(() => import('@/pages/list-rule/history')),
-          },
-          {
-            path: 'bwlist/log',
-            label: '名单更新日志',
-            element: lazyLoad(() => import('@/pages/bwlist/log')),
-          },
-        ],
-      },
+
       {
         icon: <CheckSquareOutlined />,
         label: '旁路验证',
@@ -1996,6 +1940,40 @@ const routeListNSE = [
             role: ['counter_data_flow:view'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/counter/verify')),
+          },
+          {
+            label: '名单库管理',
+            path: '',
+            key: 'bwlist',
+            role: ['bwlist_detail:view', 'list_library:view'],
+            children: [
+              {
+                path: 'bwlist/queryBwList',
+                label: '名单查询',
+                element: lazyLoad(() => import('@/pages/nse/bwlist/queryBwList')),
+              },
+              {
+                path: 'bwlist/bwlist',
+                label: '名单库定义',
+                element: lazyLoad(() => import('@/pages/nse/bwlist/bwList')),
+              },
+              {
+                path: 'bwlist/bwlist/edit',
+                label: '名单库编辑',
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/nse/bwlist/bwList/edit')),
+              },
+              {
+                path: 'bwlist/queryScenes',
+                label: '服务场景配置',
+                element: lazyLoad(() => import('@/pages/nse/bwlist/queryScenes')),
+              },
+              {
+                path: 'bwlist/queryLog',
+                label: '名单库日志查询',
+                element: lazyLoad(() => import('@/pages/nse/bwlist/queryLog')),
+              },
+            ],
           },
         ],
       },

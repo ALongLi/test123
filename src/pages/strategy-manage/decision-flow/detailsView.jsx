@@ -8,7 +8,6 @@
 import React from 'react'
 import { MyHocPage } from '@/components/BasePage'
 import { BasePage } from '@ctrip/nfes-mvc/lib'
-import { NfesContext } from '@ctrip/nfes'
 import { connect } from 'react-redux'
 import DetailsView from '@/views/decisionFlow/DetailsView'
 import { detail } from '@/services/decisionFlow'

@@ -1,0 +1,601 @@
+import { Button, Card, Col, Form, message, Row, Space, Tag, Modal } from 'antd'
+import React, { useRef, useState } from 'react'
+
+import ProForm, {
+  ProFormDependency,
+  ProFormSelect,
+  ProFormSwitch,
+  ProFormText,
+} from '@ant-design/pro-form'
+
+// import './index.scss'
+
+import { useAsyncEffect, useSetState } from 'ahooks'
+import { corpEnum, enctyType } from './Enum'
+import {
+  addBWList,
+  editBWList,
+  getLocalField2,
+  getOriginNameList,
+  getQuery2Local,
+  getQueryDimension,
+} from '@/services/bwlist'
+import { EditableProTable } from '@ant-design/pro-table'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
+// import { useSearchParams } from 'react-router-dom'
+
+const FormItem = Form.Item
+const layout = {
+  labelCol: {
+    // span: 2,
+    flex: '125px',
+  },
+  wrapperCol: {
+    span: 10,
+  },
+}
+
+const customLayout = {
+  labelCol: {
+    flex: '125px',
+  },
+  wrapperCol: {
+    span: 16,
+  },
+}
+
+function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
+  const [form] = Form.useForm()
+  const formRef = useRef()
+  const query2LocalRef = useRef()
+  const bwLibTypeRef = useRef('local')
+
+  const [details, setDetails] = useSetState({
+    originNameList: [],
+    dimensionList: [],
+    // source: '1',
+    enType: 'sd',
+    enabled: true,
+    listName: '',
+    listNo: '',
+    // rwProxy: 0,
+    corp: '0',
+    ...listItem,
+    rwProxy: Number(listItem.rwProxy || 0),
+    source: type ? '' + listItem.sourceId : '',
+    originListNo: type ? listItem.originName : '',
+    riskScene: listItem?.riskScene ,
+  })
+  const [localDimension, setLocalDimension] = useState(() => [])
+  const [baseDimension, setBaseDimension] = useState(() => [])
+  const [extDimension, setExtDimension] = useState(() => [
+    {
+      code: 'orderId',
+      label: 'orderId(订单号)',
+      value: listItem['orderId'],
+    },
+    {
+      code: 'eventId',
+      label: 'eventId(事件来源)',
+
+      value: listItem['eventId'],
+    },
+    {
+      code: 'riskLevel',
+      label: 'riskLevel(风险等级)',
+
+      value: listItem['riskLevel'],
+    },
+    // {
+    //   code: 'riskScene',
+    //   label: 'riskScene(风险场景)',
+    //   value: listItem['riskScene'],
+    // },
+    {
+      code: 'bizLine',
+      label: 'bizLine(业务线)',
+      value: listItem['bizLine'],
+    },
+    {
+      code: 'riskLabel',
+      label: 'riskLabel(风险标签)',
+      value: listItem['riskLabel'],
+    },
+    // {
+    //   code: 'defineFrom',
+    //   label: 'defineFrom(定性来源)',
+    //   value: listItem['defineFrom'],
+    // },
+  ])
+  const [editableKeys, setEditableRowKeys] = useState(() => [])
+  const [extEditableKeys, setExtEditableKeys] = useState(() =>
+    extDimension.map((item) => item.code)
+  )
+
+  // scenesFileds
+  useAsyncEffect(async () => {
+    const { body } = await getLocalField2()
+    for (const key in body) {
+      if (Object.hasOwnProperty.call(body, key)) {
+        const element = body[key]
+        body[key] = `${key}(${element})`
+      }
+    }
+    setLocalDimension(body)
+    const res=await getQuery2Local()
+    query2LocalRef.current = res.body || {}
+    if (type) {
+      const { sourceId, originName, dimensionNew } = listItem
+      getDataBySource(sourceId, originName, dimensionNew)
+    }
+    // }
+  }, [])
+
+  const getDataBySource = async (sourceId, originName = '', dimensionNew = []) => {
+    Promise.all([getOriginNameList(sourceId), getQueryDimension(sourceId, originName)]).then(
+      ([originRes, dimensionRes]) => {
+        const { body, code } = originRes
+        const { body: dimensionBody } = dimensionRes
+        bwLibTypeRef.current = ""+sourceId
+        // if (code == -1) {
+        //   bwLibTypeRef.current = 'local'
+        //   // message.error('获取原始名单库失败') 本地名单库
+        // } else {
+        //   bwLibTypeRef.current = 'origin'
+        // }
+
+        const dimensionList = dimensionMap2List(dimensionBody, dimensionNew)
+        for (const key in body || {}) {
+          if (Object.hasOwnProperty.call(body, key)) {
+            const element = body[key]
+            body[key] = `${key}(${element})`
+          }
+        }
+        setDetails({
+          originNameList: body || [],
+          dimensionList: dimensionList || [],
+        })
+        setBaseDimension(dimensionList || [])
+        form.setFieldsValue({
+          propertyOptions: dimensionList,
+        })
+        setEditableRowKeys(dimensionList.map((item) => item.value))
+      }
+    )
+  }
+  // const RiskFormSelect = ({ value, onChange,flag }) => {
+  //   return (
+  //     <Row align="middle">
+  //       <Col span={20}>
+  //       <ProFormSelect
+  //         // name="createOriginListNo"
+  //         disabled
+  //         value={value}
+  //         onChange={onChange}
+  //         rules={[{ required: true, message: '请选择' }]}
+  //         fieldProps={{
+  //           options: baseDimension,
+  //         }}
+  //       />
+  //       </Col>
+  //       <Col span={4}>
+  //       {
+  //         flag&&   <Tag color="#3b5999">
+  //         固定值
+  //       </Tag>
+  //       }
+  //       </Col>
+  //     </Row>
+  //   )
+  // }
+  const propertyCols = [
+    {
+      title: ['5', '6', '8'].includes(bwLibTypeRef.current) ? '原始维度' : '本地维度',
+      dataIndex: 'label',
+      editable: false,
+      render: (text, { flag }) => (flag ? <Tag color="#3b5999">{text}</Tag> : text),
+    },
+    ['5', '6', '8'].includes(bwLibTypeRef.current)
+      ? {
+          title: '本地维度',
+          dataIndex: 'localCode',
+          renderFormItem: ({ entry }) => {
+            let { flag,localCode } = entry
+            debugger
+            return localDimension[localCode]
+            // return (
+            //   <ProFormSelect
+            //     rules={[{ required: true, message: '请选择' }]}
+            //     valueEnum={localDimension}
+            //     value={localCode}
+            //     defaultValue={localCode}
+            //     fieldProps={{
+            //       showSearch:true
+            //     }}
+
+            //     disabled={flag}
+            //   />
+            // )
+          },
+        }
+      : null,
+    {
+      title: '查询维度',
+      dataIndex: 'newCode',
+      renderFormItem: ({ entry }) => {
+        let { flag } = entry
+        if (flag == '') {
+          flag = 'default'
+        }
+        return (
+          <ProFormSelect
+            rules={[{ required: true, message: '请选择' }]}
+            valueEnum={scenesFileds[flag]}
+            fieldProps={{
+              showSearch:true
+            }}
+          />
+        )
+      },
+    },
+  ].filter(Boolean)
+
+  const extDimensionCols = [
+    {
+      title: '数据字段',
+      dataIndex: 'label',
+      editable: false,
+    },
+    {
+      title: '默认值',
+      dataIndex: 'value',
+      renderFormItem: ({ entry }, { defaultRender }) => {
+        const { code } = entry
+        if (code == 'riskScene' || code == 'bizLine' || code == 'riskLabel') {
+          return (
+            <ProFormSelect
+              placeholder={'请选择'}
+              fieldProps={{
+                options: bwEnumObj[code],
+              }}
+            />
+          )
+        } else {
+          return defaultRender()
+        }
+      },
+    },
+  ]
+
+  const dimensionMap2List = (dimensionBody, dimensionNew = []) => {
+    return Object.keys(dimensionBody || {})
+      .map((sourceFiledKey) => {
+        const flag = dimensionBody[sourceFiledKey].flag || ''
+        const matchItem = dimensionNew.find((item) => item.originCode === sourceFiledKey)
+        const item = {
+          value: sourceFiledKey,
+          flag,
+          originCode: sourceFiledKey,
+          newCode: matchItem?.newCode || '',
+          localCode: matchItem?.localCode || '',
+
+          // dataField: sourceFiledKey,
+          label: `${sourceFiledKey}(${dimensionBody[sourceFiledKey].desc})`,
+          // dataFidleName: dimensionBody[sourceFiledKey].desc,
+        }
+        return item
+      })
+      .sort((a, b) => b.newCode.localeCompare(a.newCode))
+  }
+  /**
+   * 保存
+   * @param {Object} values
+   */
+  const submit = async (values) => {
+    console.log(values)
+    const { propertyOptions, extDimension, rwProxy, ...rest } = values
+    const queryDimension = propertyOptions.filter((item) => item.newCode)
+    const extDimensionMap = Object.fromEntries(extDimension.map(({ code, value }) => [code, value]))
+    const params = {
+      ...rest,
+      id: listItem?.id || '',
+      queryDimension,
+      ...extDimensionMap,
+      rwProxy: Number(rwProxy),
+    }
+    if (type === 'edit') {
+      const { code, message: msg } = await editBWList(params)
+      if (code == -2) {
+        // 更改了敏感类型如加密方式，二次确认更改
+        Modal.confirm({
+          title: '确定更改吗',
+          icon: <ExclamationCircleOutlined />,
+          content: msg,
+          okText: '确认',
+          cancelText: '取消',
+          onOk: async (close) => {
+            const { code } = await editBWList({
+              ...params,
+              ensured: true,
+            })
+            if (code === '0') {
+              message.success('保存成功')
+              goto('/bwlist/bwlist')
+            }
+            close()
+          },
+        })
+      }
+      if (code === '0') {
+        message.success('保存成功')
+        goto('/bwlist/bwlist')
+      }
+    } else {
+      const { code } = await addBWList(params)
+      if (code === '0') {
+        message.success('保存成功')
+        goto('/bwlist/bwlist')
+      }
+    }
+  }
+
+  return (
+    <div>
+      <ProForm
+        form={form}
+        formRef={formRef}
+        {...layout}
+        layout="horizontal"
+        labelAlign="right"
+        submitter={false}
+        onFinish={submit}
+        initialValues={{
+          enabled: true,
+          ...details,
+          extDimension,
+        }}>
+        <Card title="名单库数据信息">
+          <Row>
+            <Col span={24}>
+              <ProFormSelect
+                name="source"
+                label="来源"
+                disabled={type}
+                rules={[{ required: true, message: '请选择' }]}
+                onChange={(source) => {
+                  getDataBySource(source)
+                }}
+                fieldProps={{
+                  options: sourceList,
+                }}
+              />
+            </Col>
+            <ProFormDependency name={['source']}>
+              {({ source }) => {
+                // getOriginNameList(source)
+                // getQueryDimension(source)
+
+                if (['6', '8','12'].includes(source)) {
+                  return (
+                    <Col span={24}>
+                      <ProFormSelect
+                        name="originListNo"
+                        label="原始名单库"
+                        onChange={async (originName) => {
+                          const res = await getQueryDimension(source, originName)
+                          const dimensionList = dimensionMap2List(res.body)
+                          setBaseDimension(dimensionList || [])
+                          form.setFieldsValue({
+                            propertyOptions: dimensionList,
+                          })
+                          setEditableRowKeys(dimensionList.map((item) => item.value))
+                        }}
+                        rules={[{ required: true, message: '请选择' }]}
+                        valueEnum={details.originNameList}
+                        fieldProps={{
+                          showSearch:true
+                        }}
+                      />
+                    </Col>
+                  )
+                } else {
+                  return null
+                }
+              }}
+            </ProFormDependency>
+            <Col span={24}>
+              <ProFormSelect
+                name="corp"
+                label="站点"
+                disabled={type}
+                rules={[{ required: true, message: '请选择' }]}
+                valueEnum={corpEnum}
+              />
+            </Col>{' '}
+            <Col span={24}>
+              <ProFormSwitch
+                name="rwProxy"
+                layout="vertical"
+                label="代理读写"
+                rules={[{ required: true, message: '请选择' }]}
+                fieldProps={{
+                  checkedChildren: '是',
+                  unCheckedChildren: '否',
+                }}
+              />
+              {/* <ProFormSelect
+                name="source"
+                label="数据是否上云"
+                showSearch
+                valueEnum={{}}
+              /> */}
+            </Col>
+            <Col span={24}>
+              <ProFormSelect
+                name="libraryType"
+                label="名单库性质"
+                rules={[{ required: true, message: '请选择' }]}
+                valueEnum={{
+                  1: '黑名单',
+                  2: '白名单',
+                }}
+              />
+            </Col>
+            <ProFormDependency name={['source']}>
+              {({ source }) => {
+                // getOriginNameList(source)
+                // getQueryDimension(source)
+
+                if (['8'].includes(source)) {
+                  return (
+                    <Col span={24}>
+                      <ProFormSelect
+                        name="originLibraryType"
+                        label="原始名单库性质"
+                        valueEnum={{
+                          1: '灰名单',
+                          2: '黑名单',
+                          3: '白名单',
+                          4: '超黑名单',
+                        }}
+                        onChange={async (originName) => {
+                          //  TODO
+                        }}
+                        rules={[{ required: true, message: '请选择' }]}
+                        // fieldProps={{
+                        //   options: sourceList,
+                        // }}
+                      />
+                    </Col>
+                  )
+                } else {
+                  return null
+                }
+              }}
+            </ProFormDependency>
+            <Col span={24}>
+              <ProFormSelect
+                name="enType"
+                label="加密方式"
+                rules={[{ required: true, message: '请选择' }]}
+                fieldProps={{
+                  options: enctyType,
+                }}
+              />
+            </Col>
+          </Row>
+        </Card>
+        <Card title="名单库定义信息">
+          <Row>
+            <Col span={24}>
+              <ProFormText
+                name="listName"
+                label="名单库名称"
+                placeholder="请输入"
+                rules={[{ required: true, message: '请输入' }]}
+                // disabled={type === 'edit'}
+              />
+            </Col>
+            <Col span={24}>
+              <ProFormText
+                name="listNo"
+                label="名单库编号"
+                tooltip="非必填，为空则系统自动生成"
+                placeholder="非必填，为空则系统自动生成"
+                disabled={type == 'edit'}
+              />
+            </Col>
+            <Col span={24}>
+              <ProFormSelect name="riskScene" label="风险场景" valueEnum={bwEnumObj.body?.['1']} />
+            </Col>
+
+            <Col span={24} className="ext-dimension dimension">
+              <FormItem label="基础维度:" {...customLayout} name="propertyOptions">
+                <EditableProTable
+                  rowKey="value"
+                  // controlled={true}
+                  columns={propertyCols}
+                  value={baseDimension}
+                  onChange={setBaseDimension}
+                  recordCreatorProps={false}
+                  //  name="table"
+                  size="small"
+                  scroll={{ y: 300 }}
+                  editable={{
+                    type: 'multiple',
+                    editableKeys,
+
+                    onChange: setEditableRowKeys,
+                    onValuesChange: (record, recordList) => {
+                       recordList.forEach((item) => {
+                         item.localCode = item.flag?  "":query2LocalRef.current[item.newCode]
+                       })
+                      setBaseDimension(recordList)
+                      form.setFieldsValue({
+                        propertyOptions: recordList,
+                      })
+                    },
+                    actionRender: (row, config, defaultDoms) => {
+                      return [defaultDoms.delete]
+                      // 实时保存
+                      // return [defaultDom.save, defaultDom.delete, defaultDom.cancel]
+                      // return [defaultDom.save, defaultDom.delete]
+                    },
+                  }}
+                />
+              </FormItem>
+            </Col>
+            <Col span={24} className="ext-dimension dimension">
+              <FormItem label="扩展维度:" {...customLayout} name="extDimension">
+                <EditableProTable
+                  rowKey="code"
+                  // controlled={true}
+                  columns={extDimensionCols}
+                  value={extDimension}
+                  onChange={setExtDimension}
+                  recordCreatorProps={false}
+                  //  name="table"
+                  editable={{
+                    type: 'multiple',
+                    editableKeys: extEditableKeys,
+
+                    onChange: setExtEditableKeys,
+                    onValuesChange: (record, recordList) => {
+                      setExtDimension(recordList)
+                      form.setFieldsValue({
+                        extDimension: recordList,
+                      })
+                    },
+                    actionRender: (row, config, defaultDoms) => {
+                      return [defaultDoms.delete]
+                      // 实时保存
+                      // return [defaultDom.save, defaultDom.delete, defaultDom.cancel]
+                      // return [defaultDom.save, defaultDom.delete]
+                    },
+                  }}
+                />
+              </FormItem>
+            </Col>
+          </Row>
+        </Card>
+        <div className="details_footer">
+          <Space size={'large'}>
+            {type != 'view' && (
+              <Button type="primary" htmlType="submit">
+                保存
+              </Button>
+            )}
+            <Button
+              onClick={() => {
+                history.go(-1)
+              }}>
+              返回
+            </Button>
+          </Space>
+        </div>
+      </ProForm>
+    </div>
+  )
+}
+
+export default Edit

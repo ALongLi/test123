@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 import ProForm, { ProFormTextArea } from '@ant-design/pro-form'
-import { Card, Form, message, Select, Input, Button,Space,Modal,Segmented } from 'antd'
+import { Card, Form, message, Select, Input, Button, Space, Modal, Segmented } from 'antd'
 import { MinusCircleOutlined } from '@ant-design/icons'
 
 import { getDetail, save } from '@/services/rename'
@@ -10,13 +10,13 @@ import { useSelector } from 'react-redux'
 import { useAsyncEffect } from 'ahooks'
 import './details.scss'
 import './details.ctc.css'
-// import { isCanOption } from '@/util/member'
-import { withNavigation,MyHocPage } from '@/components/BasePage'
+// import { isCanOption } from '@/utils/member'
+import { withNavigation, MyHocPage } from '@/components/BasePage'
 import Loading, { showLoading, hideLoading } from '@/components/SpinLoading'
 import AuthWrapper from '@/components/AuthWrapper'
 import ProTable from '@ant-design/pro-table'
 import cloneDeep from 'lodash/cloneDeep'
-import { getEnumMap,convertListToMap } from '@/utils/common'
+import { getEnumMap, convertListToMap } from '@/utils/common'
 
 const renameType = [
   {
@@ -28,7 +28,7 @@ const renameType = [
     label: '属性',
   },
 ]
-function Details({ roles, query,goto }){
+function Details({ roles, query, goto }) {
   const [details, setDetails] = useState({})
   const [renameList, setrenameList] = useState([])
   const [depFeatIndex, setDepFeatIndex] = useState(0)
@@ -39,7 +39,7 @@ function Details({ roles, query,goto }){
   const riskDomainSelect = useSelector(({ common }) => common?.enumList?.riskDomainSelect)
   const riskDomainSelectEnum = getEnumMap(riskDomainSelect)
 
-  const  ids=decodeURIComponent(query.ids)
+  const ids = decodeURIComponent(query.ids)
 
   const newRuleColumn = [
     {
@@ -52,7 +52,7 @@ function Details({ roles, query,goto }){
       dataIndex: 'nodeTypeCode',
       render: (value) => {
         return <span>{cartType[value]}</span>
-      }
+      },
     },
     {
       title: '规则描述',
@@ -75,7 +75,7 @@ function Details({ roles, query,goto }){
       dataIndex: 'nodeTypeCode',
       render: (value) => {
         return <span>{cartType[value]}</span>
-      }
+      },
     },
     {
       title: '规则描述',
@@ -102,17 +102,17 @@ function Details({ roles, query,goto }){
         nodeTypeCode: 'feature',
         oldName: item,
         newName: '',
-        key:item
+        key: item,
       }
     })
     setrenameList(renameItems)
     const { body, code } = await getDetail({
       singeRenameItemDtos: renameItems,
-     // taskNo: 'RENAME_TASK022',
+      // taskNo: 'RENAME_TASK022',
     })
     let result = await getNodeTypeSelectList()
     if (result.code == '0') {
-      const cartType = convertListToMap('key', 'label', result.body) 
+      const cartType = convertListToMap('key', 'label', result.body)
       setCartType(cartType)
     }
     if (code == '0') {
@@ -131,11 +131,11 @@ function Details({ roles, query,goto }){
       nodeTypeCode: 'feature',
       oldName: '',
       newName: '',
-      key:new Date().getTime()
+      key: new Date().getTime(),
     })
     setrenameList(newData)
   }
-  const change = (value, type,rowIndex) => {
+  const change = (value, type, rowIndex) => {
     let newData = cloneDeep(renameList)
     newData[rowIndex][type] = value
     setrenameList(newData)
@@ -144,7 +144,7 @@ function Details({ roles, query,goto }){
     if (renameList.length == 0) {
       return <span className="fs20 mb10">没有需要重命名的特征，请检查特征列表</span>
     }
-    const list = renameList.map((item,index) => {
+    const list = renameList.map((item, index) => {
       return (
         <div className="w100b mb10 df aic" key={item.key}>
           <span>
@@ -153,21 +153,31 @@ function Details({ roles, query,goto }){
           </span>
           <div className="df w30b aic ml20">
             <span className="w12b">旧名字：</span>
-            <Input placeholder="Basic usage" className="w88b" defaultValue={item.oldName} onChange={(e)=>change(e.target.value,'oldName',index)} />
+            <Input
+              placeholder="Basic usage"
+              className="w88b"
+              defaultValue={item.oldName}
+              onChange={(e) => change(e.target.value, 'oldName', index)}
+            />
           </div>
           <div className="df w30b aic ml20">
             <span className="w12b">新名字：</span>
-            <Input placeholder="Basic usage" className="w88b" defaultValue={item.newName} onChange={(e)=>change(e.target.value,'newName',index)} />
+            <Input
+              placeholder="Basic usage"
+              className="w88b"
+              defaultValue={item.newName}
+              onChange={(e) => change(e.target.value, 'newName', index)}
+            />
           </div>
-          <MinusCircleOutlined className="fs18 ml20 cff0000" onClick={()=>delFeature(index)} />
+          <MinusCircleOutlined className="fs18 ml20 cff0000" onClick={() => delFeature(index)} />
         </div>
       )
     })
     return (
       <>
         {list}
-        <div className='marginleft70b mb10'>
-          <Button type="primary" onClick={()=>addFeature()}>
+        <div className="marginleft70b mb10">
+          <Button type="primary" onClick={() => addFeature()}>
             新增一行
           </Button>
         </div>
@@ -176,13 +186,13 @@ function Details({ roles, query,goto }){
   }
   const depFeatures = () => {
     /* 依赖特征展示逻辑 */
-    let segList=[]
+    let segList = []
     const { dependentFeatures = [] } = details
     if (dependentFeatures.length == 0) {
       return <></>
     }
-    dependentFeatures.forEach((item,index) => {
-      segList.push({label:riskDomainSelectEnum[item.riskDomainCode].text,value:index})
+    dependentFeatures.forEach((item, index) => {
+      segList.push({ label: riskDomainSelectEnum[item.riskDomainCode].text, value: index })
     })
     return (
       <div className="borderCor1 mt10 p10">
@@ -201,13 +211,13 @@ function Details({ roles, query,goto }){
   }
   const depRules = () => {
     /* 依赖规则展示逻辑 */
-    let segList=[]
+    let segList = []
     const { dependentRules = [] } = details
     if (dependentRules.length == 0) {
       return <></>
     }
-    dependentRules.forEach((item,index) => {
-      segList.push({label:riskDomainSelectEnum[item.riskDomainCode].text,value:index})
+    dependentRules.forEach((item, index) => {
+      segList.push({ label: riskDomainSelectEnum[item.riskDomainCode].text, value: index })
     })
     return (
       <div className="borderCor1 mt10 p10">
@@ -226,13 +236,13 @@ function Details({ roles, query,goto }){
   }
   const offlineRules = () => {
     /* 依赖规则展示逻辑 */
-    let segList=[]
+    let segList = []
     const { offlineRules = [] } = details
     if (offlineRules.length == 0) {
       return <></>
     }
-    offlineRules.forEach((item,index) => {
-      segList.push({label:riskDomainSelectEnum[item.riskDomainCode].text,value:index})
+    offlineRules.forEach((item, index) => {
+      segList.push({ label: riskDomainSelectEnum[item.riskDomainCode].text, value: index })
     })
     return (
       <div className="borderCor1 mt10 p10">
@@ -249,30 +259,30 @@ function Details({ roles, query,goto }){
       </div>
     )
   }
-  const newRulesView= () => {
+  const newRulesView = () => {
     /* 新特征展示逻辑 */
-    let segList=[]
-      const { newRules = [] } = details
-      if (newRules.length == 0) {
-        return <></>
+    let segList = []
+    const { newRules = [] } = details
+    if (newRules.length == 0) {
+      return <></>
     }
-    newRules.forEach((item,index) => {
-      segList.push({label:riskDomainSelectEnum[item.riskDomainCode].text,value:index})
+    newRules.forEach((item, index) => {
+      segList.push({ label: riskDomainSelectEnum[item.riskDomainCode].text, value: index })
     })
-      return (
-        <div className="borderCor1 mt10 p10">
-          <div className="fs16 fwb c0055f4 mb10">新建特征信息</div>
-          <Segmented options={segList} onChange={(value) => setNewRuleIndex(value)} />
-          <ProTable
-            className="mt10"
-            columns={newRuleColumn}
-            dataSource={newRules[newRuleIndex].singleRuleRenameTaskVos || []}
-            search={false}
-            toolBarRender={false}
-            bordered
-          />
-        </div>
-      )
+    return (
+      <div className="borderCor1 mt10 p10">
+        <div className="fs16 fwb c0055f4 mb10">新建特征信息</div>
+        <Segmented options={segList} onChange={(value) => setNewRuleIndex(value)} />
+        <ProTable
+          className="mt10"
+          columns={newRuleColumn}
+          dataSource={newRules[newRuleIndex].singleRuleRenameTaskVos || []}
+          search={false}
+          toolBarRender={false}
+          bordered
+        />
+      </div>
+    )
   }
 
   const analyseDep = async () => {
@@ -284,36 +294,39 @@ function Details({ roles, query,goto }){
       setDetails(body)
     }
     hideLoading()
-  
   }
   const onSave = async () => {
     showLoading()
-    const { body, code,message } = await save({
+    const { body, code, message } = await save({
       renameItemDtos: renameList,
     })
     hideLoading()
     if (code == '0') {
       Modal.success({
-        title:message,
-        content: <div>任务编号:{ body}</div>,
+        title: message,
+        content: <div>任务编号:{body}</div>,
         afterClose: () => {
           goto('/rename/feature')
-        }
-      });
+        },
+      })
     } else {
       let errInfo = []
       body.rules?.forEach((item) => {
-        errInfo.push(`特征名${item.ruleNo}，${item.message}，${riskDomainSelectEnum[item.riskDomainCode].text}(${item.riskDomainCode})`)
+        errInfo.push(
+          `特征名${item.ruleNo}，${item.message}，${
+            riskDomainSelectEnum[item.riskDomainCode].text
+          }(${item.riskDomainCode})`
+        )
       })
       Modal.error({
-        width:'600px',
-        title:message,
-        content: <div className='wsbs'>{ errInfo.join('\n\r')}</div> ,
-      });
+        width: '600px',
+        title: message,
+        content: <div className="wsbs">{errInfo.join('\n\r')}</div>,
+      })
     }
   }
   return (
-    <div className='rename_view'>
+    <div className="rename_view">
       <Card title="新建重命名任务" headStyle={{ fontWeight: 'bold' }}>
         <div className="borderCor1 pl10 pr10 pt10">{renderRenameItem()}</div>
         {newRulesView()}
@@ -322,24 +335,24 @@ function Details({ roles, query,goto }){
         {offlineRules()}
       </Card>
       <div className={'fmDetails_footer'}>
-          <div className={'fmDetails_footer_left'}></div>
-          <Space>
-            <Button type="primary" onClick={()=>analyseDep()} >
-              分析依赖
+        <div className={'fmDetails_footer_left'}></div>
+        <Space>
+          <Button type="primary" onClick={() => analyseDep()}>
+            分析依赖
           </Button>
           <AuthWrapper auth={['nse_feature:edit']}>
-            <Button type="primary" htmlType="submit" onClick={()=>onSave()}>
+            <Button type="primary" htmlType="submit" onClick={() => onSave()}>
               任务创建
             </Button>
           </AuthWrapper>
-            <Button
-              onClick={() => {
-                goto('/feature-manage/rename')
-              }}>
-              返回列表页
-            </Button>
-          </Space>
-        </div>
+          <Button
+            onClick={() => {
+              goto('/feature-manage/rename')
+            }}>
+            返回列表页
+          </Button>
+        </Space>
+      </div>
     </div>
   )
 }

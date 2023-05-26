@@ -2,14 +2,17 @@
  * 自定义决策相关接口
  */
 import { get, post } from './request'
-/**
- * 自定义决策相关接口
- */
+
+import { platform, platformEnum } from '@/utils'
 
 //  获取表格列表
 export function getPageList(data) {
+  let url = 'eventquery/getList'
+  if (platformEnum.NSE == platform) {
+    url = 'eventquery/getNseList'
+  }
   return post({
-    url: 'eventquery/getList',
+    url,
     data,
   })
 }
