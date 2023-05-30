@@ -1,7 +1,7 @@
 /**
  * 自定义决策相关接口
  */
-import { get, post } from './request'
+import { post } from './request'
 /**
  * 自定义决策相关接口
  */
