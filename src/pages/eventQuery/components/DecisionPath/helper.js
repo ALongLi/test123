@@ -129,7 +129,7 @@ export const generateTree = (data, result = [], routeList = []) => {
             })
             // newItem.children[0].parent = newItem.key
             newItem.children.forEach((item) => {
-              item.parent = newItem.key
+              item.parent = newItem.id
             })
           }
           if (element.ruleSetResults && typeCode != 'DT') {
