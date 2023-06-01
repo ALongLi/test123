@@ -64,7 +64,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
     rwProxy: Number(listItem.rwProxy || 0),
     source: type ? '' + listItem.sourceId : '',
     originListNo: type ? listItem.originName : '',
-    riskScene: listItem?.riskScene ,
+    riskScene: listItem?.riskScene,
   })
   const [localDimension, setLocalDimension] = useState(() => [])
   const [baseDimension, setBaseDimension] = useState(() => [])
@@ -122,7 +122,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
       }
     }
     setLocalDimension(body)
-    const res=await getQuery2Local()
+    const res = await getQuery2Local()
     query2LocalRef.current = res.body || {}
     if (type) {
       const { sourceId, originName, dimensionNew } = listItem
@@ -136,7 +136,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
       ([originRes, dimensionRes]) => {
         const { body, code } = originRes
         const { body: dimensionBody } = dimensionRes
-        bwLibTypeRef.current = ""+sourceId
+        bwLibTypeRef.current = '' + sourceId
         // if (code == -1) {
         //   bwLibTypeRef.current = 'local'
         //   // message.error('获取原始名单库失败') 本地名单库
@@ -200,8 +200,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
           title: '本地维度',
           dataIndex: 'localCode',
           renderFormItem: ({ entry }) => {
-            let { flag,localCode } = entry
-            debugger
+            let { flag, localCode } = entry
             return localDimension[localCode]
             // return (
             //   <ProFormSelect
@@ -232,7 +231,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
             rules={[{ required: true, message: '请选择' }]}
             valueEnum={scenesFileds[flag]}
             fieldProps={{
-              showSearch:true
+              showSearch: true,
             }}
           />
         )
@@ -296,12 +295,17 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
     const { propertyOptions, extDimension, rwProxy, ...rest } = values
     const queryDimension = propertyOptions.filter((item) => item.newCode)
     const extDimensionMap = Object.fromEntries(extDimension.map(({ code, value }) => [code, value]))
+    const flagItem = queryDimension?.filter(({ flag }) => flag)?.[0]
+    const flag = flagItem?.flag ? flagItem?.newCode : ''
     const params = {
       ...rest,
       id: listItem?.id || '',
       queryDimension,
       ...extDimensionMap,
       rwProxy: Number(rwProxy),
+    }
+    if (flag) {
+      params.expression = flag
     }
     if (type === 'edit') {
       const { code, message: msg } = await editBWList(params)
@@ -375,7 +379,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
                 // getOriginNameList(source)
                 // getQueryDimension(source)
 
-                if (['6', '8','12'].includes(source)) {
+                if (['6', '8', '12'].includes(source)) {
                   return (
                     <Col span={24}>
                       <ProFormSelect
@@ -393,7 +397,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
                         rules={[{ required: true, message: '请选择' }]}
                         valueEnum={details.originNameList}
                         fieldProps={{
-                          showSearch:true
+                          showSearch: true,
                         }}
                       />
                     </Col>
@@ -527,9 +531,9 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
 
                     onChange: setEditableRowKeys,
                     onValuesChange: (record, recordList) => {
-                       recordList.forEach((item) => {
-                         item.localCode = item.flag?  "":query2LocalRef.current[item.newCode]
-                       })
+                      recordList.forEach((item) => {
+                        item.localCode = item.flag ? '' : query2LocalRef.current[item.newCode]
+                      })
                       setBaseDimension(recordList)
                       form.setFieldsValue({
                         propertyOptions: recordList,
