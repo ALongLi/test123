@@ -11,8 +11,9 @@ import BasePage,{ MyHocPage } from '@/components/BasePage'
 
 import { connect } from 'react-redux'
 import DetailsView from '@/views/flow/selector/DetailsView'
-import { detail } from '@/services/flow'
-import {getDecisionCode } from '@/store/stateSlice/commonSlice'
+import { getDecisionCode } from '@/store/stateSlice/commonSlice'
+import { detail, flowNodeDetail } from '@/services/flow'
+import { FlowNodeType } from '@/views/config/dataType'
 @MyHocPage
 class Index extends BasePage {
   static title = '选择器详情|风控决策引擎'
@@ -22,18 +23,20 @@ class Index extends BasePage {
     // console.log(1111)
     const { ruleNo = '', ruleVersion = '' }=this.props.query
     const { dispatch, decisionCodeList } = this.props
-    let details = {}
+    let details = {},nodeDetail={list:[],map:{}}
     if (ruleNo) {
       let res = await detail({
         selectorNo:ruleNo,
         ruleVersion,
       })
+      nodeDetail=await flowNodeDetail({ruleNo,ruleVersion,type:FlowNodeType.SELECTOR})
       if (res.code === '0') {
         details = res.body
       }
     }
     this.setState({
-      details
+      details,
+      nodeDetail
     })
     if (decisionCodeList?.treeData?.length === 0) {
       await dispatch(getDecisionCode())
@@ -43,13 +46,13 @@ class Index extends BasePage {
     const {
       userInfo: { roles },
     } = this.props
-    const { details } = this.state
+    const { details,nodeDetail } = this.state
     return (
       <div className="main-con">
         {/* <NfesContext.Consumer>
           {({ goto }) => <DetailsView goto={goto} roles={roles} details={details}></DetailsView>}
         </NfesContext.Consumer> */}
-        {details && <DetailsView goto={this.props.goto} roles={roles} details={details} />}
+        {details && <DetailsView {...this.props} details={details} nodeDetail={nodeDetail} />}
       </div>
     )
   }

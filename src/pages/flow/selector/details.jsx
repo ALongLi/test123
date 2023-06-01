@@ -10,7 +10,8 @@ import MyBasePage,{ MyHocPage } from '@/components/BasePage'
 import { connect } from 'react-redux'
 import { getFeatureTreeData,getDecisionCode } from '@/store/stateSlice/commonSlice'
 import FlowView from '@/views/flow/selector/Detail'
-import { detail } from '@/services/flow'
+import { detail, flowNodeDetail } from '@/services/flow'
+import { FlowNodeType } from '@/views/config/dataType'
 @MyHocPage
 class Index extends MyBasePage {
   static menuRule = ['nse_flow_selector:edit'] //菜单权限所用字段
@@ -39,19 +40,21 @@ class Index extends MyBasePage {
   async componentDidMount() {
     const { dispatch, decisionCodeList } = this.props
     const { type = '', ruleNo = '', ruleVersion = '' } =this.props.query
-    let details = { }
+    let details = { },nodeDetail={list:[],map:{}}
     if (ruleNo) {
       let res = await detail({
         selectorNo:ruleNo,
         ruleVersion,
       })
+      nodeDetail=await flowNodeDetail({ruleNo,ruleVersion,type:FlowNodeType.SELECTOR})
       if (res.code === '0') {
         details = res.body
       }
     }
     this.setState({
       details,
-      type
+      type,
+      nodeDetail
     })
     if (decisionCodeList?.treeData?.length === 0) {
       await dispatch(getDecisionCode())
@@ -61,14 +64,14 @@ class Index extends MyBasePage {
     const {
       userInfo: { roles },
     } = this.props
-    const { type, details } = this.state
+    const { type, details,nodeDetail } = this.state
     return (
       <div className="main-con">
         {/* <NfesContext.Consumer>
           {({ goto }) => <FlowView goto={goto} type={type} roles={roles} details={details} />}
         </NfesContext.Consumer> */}
 
-        {details &&  <FlowView goto={this.props.goto} type={type} roles={roles} details={details} />}
+        {details && <FlowView {...this.props} details={details} nodeDetail={nodeDetail} />}
       </div>
     )
   }

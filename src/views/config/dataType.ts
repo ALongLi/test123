@@ -107,3 +107,7 @@ export const layoutLong = {
     span: 20,
   },
 }
+
+export enum FlowNodeType{
+  SELECTOR='FLOW_SELECTOR'
+}
