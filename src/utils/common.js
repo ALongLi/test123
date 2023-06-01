@@ -170,12 +170,12 @@ export const getEnumMap = (enumMap = [], text = 'value') => {
   })
   return newEnumMap
 }
-export const convertListToMap = (keyName, valueName, list = [])=>{
+export const convertListToMap = (keyName, valueName, list = []) => {
   let map = {}
   list.forEach((item) => {
     const key = item[keyName]
-    const val=item[valueName]
-    map[key]=val
+    const val = item[valueName]
+    map[key] = val
   })
   return map
 }
@@ -405,4 +405,12 @@ export function generateUUID() {
     return (c == 'x' ? r : (r & 0x3) | 0x8).toString(16)
   })
   return uuid
+}
+
+export function msgTip(status = 0, msg) {
+  if (status != 0) {
+    message.error(msg)
+  } else {
+    message.success(msg)
+  }
 }

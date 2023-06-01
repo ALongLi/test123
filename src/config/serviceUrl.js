@@ -17,7 +17,7 @@ export { getFetchUrl, isOldEngine }
 export const getFetchUrlOld = (env, url) => {
   const href = window.location.href
   const fatMatch = href.match(/[a-z]+\.(\w+)\.qa\.nt\.ctripcorp\.com/)
-  let fatEnv = fatMatch?.[1] || 'fat4058'
+  let fatEnv = fatMatch?.[1] || 'fat1305'
   let domain = {
     dev: `http://configs.background.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com`,
     // dev: `http://configs.background.fat1305.qa.nt.ctripcorp.com`, //sso

@@ -4,16 +4,16 @@ import { Button, Space, Card, Modal, message } from 'antd'
 import { CodeEditor } from '@/components/CodeEditor'
 import HistoryList from '../Component/History'
 import { ModalTest } from '@/components/ScriptTest/index'
-import {validUnitList} from '@/config/bwconfig'
+import { validUnitList } from '@/config/bwconfig'
 // import { parseScript } from '@/services/feature-manage'
 import { compile, parse } from '@/services/script'
 import { querystring } from '@ctrip/nfes-util'
 import styles from './index.module.scss'
-// import { codeToVal } from '@/util'
+// import { codeToVal } from '@/utils'
 import { useSetState } from 'ahooks'
 import { isCanOption } from '@/utils/member'
 const DetailsView = (props) => {
-  const {  goto, details, roles } = props
+  const { goto, details, roles } = props
   const actionRef = useRef()
   // 脚本测试
   const [isModalVisible, setIsModalVisible] = useState(false)
@@ -24,7 +24,7 @@ const DetailsView = (props) => {
     scriptType: 'JAVA',
     valueType: details?.dataType || null,
     ruleNo: querystring('ruleNo', location.href),
-    ruleVersion:querystring('ruleVersion', location.href)
+    ruleVersion: querystring('ruleVersion', location.href),
   })
   const [inputParams, setInputParams] = useState([])
   // 脚本测试 --end
@@ -121,10 +121,10 @@ const DetailsView = (props) => {
               dataIndex: 'valid',
               render: (val, record) => {
                 const unit = validUnitList.filter((item) => {
-                  return item.value==record.validUnit
+                  return item.value == record.validUnit
                 })
-                return <span>{ `${val}${unit[0]?.label}`}</span>
-              }
+                return <span>{`${val}${unit[0]?.label}`}</span>
+              },
             },
             {
               title: '版本号',

@@ -1,6 +1,6 @@
 import React from 'react'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
-// import { getEnv } from '@/util'
+// import { getEnv } from '@/utils'
 
 import { Button, Input } from 'antd'
 // const { TextArea } = Input
@@ -8,7 +8,7 @@ import { SearchOutlined } from '@ant-design/icons'
 import { SelectView, ProTableView } from '@/components/antdView'
 import { publishTypeOpt } from '@/config/bypass'
 import { filterRuleGroup } from '@/model/common'
-import { listColumn,listForNSEColumn } from '@/model/history/table'
+import { listColumn, listForNSEColumn } from '@/model/history/table'
 import { getPublishUrl } from '@/utils/publish'
 import { connect } from 'react-redux'
 import { setPublishEnum } from '@/store/stateSlice/publish'
@@ -16,7 +16,7 @@ import { setPublishEnum } from '@/store/stateSlice/publish'
 import './history.less'
 import './history.ctc.css'
 import { urlTypeEnum } from '@/utils'
-let qconfigData={}
+let qconfigData = {}
 @MyHocPage
 class History extends MyBasePage {
   // Initial Page
@@ -77,7 +77,7 @@ class History extends MyBasePage {
       const list = await this.fetchData({
         url: 'configs/rule/release-tar/history/query',
         param: param,
-        urlType:urlTypeEnum.OLD
+        urlType: urlTypeEnum.OLD,
       })
       historyQuery.body = list.body
     } else {
@@ -110,12 +110,12 @@ class History extends MyBasePage {
             { ...rule, epNos, ruleCartType: ruleType, ruleVersion: version },
             isLink
           )
-          const childrens=children?.map((item,i)=>{
+          const childrens = children?.map((item, i) => {
             return {
               ruleTypeDesc: item?.changeType,
               ruleNo: item?.code,
               ruleDesc: item?.desc,
-              key:`${item?.code}-${i}`
+              key: `${item?.code}-${i}`,
             }
           })
           const data = {
@@ -161,7 +161,7 @@ class History extends MyBasePage {
   componentDidMount = async () => {
     let { newRuleGroup } = this.state
     const initdata = this.initData()
-    qconfigData=initdata.qconfigData
+    qconfigData = initdata.qconfigData
     await this.getCommEnum()
 
     let historyQuery = await this.historyQuery()
@@ -234,7 +234,7 @@ class History extends MyBasePage {
     return (
       <>
         <div className="p24 bgcfff search">
-        <div className="df">
+          <div className="df">
             <div className="df aic searchItem w30b">
               <label className="w20b tar">发布类型</label>
               <div className="w80b pl10 pr10">
@@ -329,11 +329,7 @@ class History extends MyBasePage {
   }
   render() {
     const { publishRedux } = this.props
-    return (
-      <div>
-      {this.renderDOM()}
-      </div>
-    )
+    return <div>{this.renderDOM()}</div>
   }
 }
 function mapStateToProps(state) {

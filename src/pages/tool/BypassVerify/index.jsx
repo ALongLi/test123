@@ -4,7 +4,7 @@ import ProForm, { ProFormTextArea } from '@ant-design/pro-form'
 import { Card, Form, message } from 'antd'
 
 import './index.scss'
-// import { isCanOption } from '@/util/member'
+// import { isCanOption } from '@/utils/member'
 import { withNavigation } from '@/components/BasePage'
 import { riskVerify } from '@/services/bypass'
 
