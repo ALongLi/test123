@@ -175,7 +175,7 @@ const Details = (props) => {
               <FormItem
                 label="描述:"
                 name="desc"
-                rules={[{ required: true, message: '请输入备注' }]}>
+                rules={[{ message: '请输入备注' }]}>
                 <Input placeholder="请输入备注" />
               </FormItem>
             </Col>

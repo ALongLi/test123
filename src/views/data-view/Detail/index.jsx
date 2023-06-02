@@ -394,25 +394,21 @@ export default function Detail(props) {
     {
       title: '描述',
       dataIndex: 'paramDesc',
-      hideInSearch: true,
-      render: !publishStatus
-        ? (value, record, rowIndex) => {
-            return (
-              <Input
-                id={'paramDesc_' + rowIndex}
-                defaultValue={record.paramDesc}
-                onChange={(e) =>
-                  fieldChange({
-                    fieldType: 'paramDesc',
-                    value: e.target.value,
-                    rowIndex,
-                    paramType: 'input',
-                  })
-                }
-              />
-            )
-          }
-        : '',
+      render: (value, record, rowIndex) => {
+        return (
+          <Input
+            defaultValue={record.paramDesc}
+            onChange={(e) =>
+              fieldChange({
+                fieldType: 'paramDesc',
+                value: e.target.value,
+                rowIndex,
+                paramType: 'input',
+              })
+            }
+          />
+        )
+      },
     },
   ]
   !publishStatus &&
@@ -533,8 +529,10 @@ export default function Detail(props) {
       const cloneparams = cloneDeep(inputParam)
       setInputParam(cloneparams)
 
-      //改了入参，清空视图预览，需重新生成
-      formRef.current.setFieldsValue({ dvPreview: '' })
+      //改了入参，清空视图预览，需重新生成, (描述改了不需要清空)
+      if (fieldType != 'paramDesc') {
+        formRef.current.setFieldsValue({ dvPreview: '' })
+      }
     } else if (paramType == 'output') {
       outputParam[rowIndex][fieldType] = value
     }
@@ -893,7 +891,7 @@ export default function Detail(props) {
               </FormItem>
             </Col>
             <Col span={24}>
-              <FormItem label="视图查询预览:">
+              <FormItem label="视图查询预览:"  {...customLayout}>
                 <ProFormTextArea
                   wrapperCol={{ span: 16 }}
                   disabled
@@ -901,7 +899,6 @@ export default function Detail(props) {
                   rows={4}
                   placeholder="请点击生成预览"
                 />
-
                 {!publishStatus && (
                   <Button type="primary" onClick={onViewPreview} id="btnPreView">
                     生成预览
