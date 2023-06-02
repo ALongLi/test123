@@ -280,10 +280,10 @@ export default withNavigation(({ query, roles }) => {
       children:<>
         <ReactJson src={genRequestInfo()} />
         <div className="df mt10">
-              <Paragraph className="mr10 fs14 fwb c0909e1" copyable={{ text: JSON.stringify(genRequestInfo()) }}>
+              <Paragraph className="mr10 fs14 fwb" style={{color:'#0909e1'}} copyable={{ text: JSON.stringify(genRequestInfo()) }}>
                 复制报文
               </Paragraph>
-              <Paragraph className="mr10  fs14 fwb c0909e1" copyable={{ text: JSON.stringify(genRequestAndProp()) }}>
+              <Paragraph className="mr10  fs14 fwb" style={{color:'#0909e1'}} copyable={{ text: JSON.stringify(genRequestAndProp()) }}>
                 复制报文(含属性和特征)
               </Paragraph>
             </div>
