@@ -18,6 +18,7 @@ import ProTable from '@ant-design/pro-table'
 import cloneDeep from 'lodash/cloneDeep'
 import { getEnumMap, convertListToMap } from '@/utils/common'
 
+
 const renameType = [
   {
     value: 'feature',
@@ -295,7 +296,23 @@ function Details({ roles, query, goto }) {
     }
     hideLoading()
   }
+  const checkParam = () => {
+    let isCheck=true
+    renameList.forEach((item) => {
+      if (!item.oldName || !item.newName) {
+        isCheck=false
+      } 
+    })
+    return isCheck
+  }
   const onSave = async () => {
+    if (!checkParam()) {
+      Modal.warning({
+        title: '请检查特征名称',
+        content: '特征旧名称，新名称不可为空',
+      });
+      return 
+    }
     showLoading()
     const { body, code, message } = await save({
       renameItemDtos: renameList,
