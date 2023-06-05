@@ -1955,13 +1955,13 @@ const routeListNSE = [
               {
                 path: 'bwlist/bwlist',
                 label: '名单库定义',
-                element: lazyLoad(() => import('@/pages/nse/bwlist/bwList')),
+                element: lazyLoad(() => import('@/pages/nse/bwlist/bwlist')),
               },
               {
                 path: 'bwlist/bwlist/edit',
                 label: '名单库编辑',
                 hidden: true,
-                element: lazyLoad(() => import('@/pages/nse/bwlist/bwList/edit')),
+                element: lazyLoad(() => import('@/pages/nse/bwlist/bwlist/edit')),
               },
               {
                 path: 'bwlist/queryScenes',
