@@ -11,8 +11,9 @@ import MyBasePage,{ MyHocPage } from '@/components/BasePage'
 
 import { connect } from 'react-redux'
 import DetailsView from '@/views/flow/recognition/DetailsView'
-import { identiDetail } from '@/services/flow'
-import { getFeatureTreeData,getDecisionCode } from '@/store/stateSlice/commonSlice'
+import { identiDetail,flowNodeDetail } from '@/services/flow'
+import { getFeatureTreeData, getDecisionCode } from '@/store/stateSlice/commonSlice'
+import { FlowNodeType } from '@/views/config/dataType'
 @MyHocPage
 class Index extends MyBasePage {
   static menuRule = ['nse_identification_tree:view'] //菜单权限所用字段
@@ -23,12 +24,13 @@ class Index extends MyBasePage {
     // console.log(1111)
     const { dispatch, decisionCodeList } = this.props
     const { ruleNo = '', ruleVersion = '' } = this.props.query || {}
-    let details = {}
+    let details = {},nodeDetail={list:[],map:{}}
     if (ruleNo) {
       let res = await identiDetail({
         treeNo:ruleNo,
         ruleVersion,
       })
+      nodeDetail=await flowNodeDetail({ruleNo,ruleVersion,type:FlowNodeType.IDENTIFICATION_TREE})
       if (res.code === '0') {
         details = res.body
       }
@@ -36,7 +38,8 @@ class Index extends MyBasePage {
     this.setState({
       details,
       ruleVersion,
-      ruleNo
+      ruleNo,
+      nodeDetail
     })
     if (decisionCodeList?.treeData?.length === 0) {
       await dispatch(getDecisionCode())
@@ -46,13 +49,13 @@ class Index extends MyBasePage {
     const {
       userInfo: { roles },
     } = this.props
-    const { details,ruleVersion,ruleNo } = this.state
+    const { details,ruleVersion,ruleNo,nodeDetail } = this.state
     return (
       <div className="main-con">
         {/* <NfesContext.Consumer>
           {({ goto }) => <DetailsView goto={goto} roles={roles} ruleVersion={ruleVersion} details={details}></DetailsView>}
         </NfesContext.Consumer> */}
-        {details && <DetailsView goto={this.props.goto} roles={roles} ruleNo={ruleNo} ruleVersion={ruleVersion} details={details} />}
+        {details && <DetailsView {...this.props} details={details} nodeDetail={nodeDetail} />}
       </div>
     )
   }

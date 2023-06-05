@@ -43,7 +43,7 @@ const fieldsColumns = [
   },
 ]
 function DetailsView(props) {
-  const { details, goto, roles } = props
+  const { details, goto, roles, nodeDetail } = props
   const actionRef = useRef()
 
   const drawFormRef = useRef()
@@ -64,16 +64,21 @@ function DetailsView(props) {
       title: '识别子流编号',
       dataIndex: 'treeNo',
       render: (val, record) => {
-        const id= record.treeNo
-    
-        return <a onClick={async() => {
-          const res = await identiDetail({
-            treeNo:id,
-            ruleVersion: '',
-          })
-          setChildFlowData({type:FLOW_TYPE.RECOGNITION_TREE,id,details:res.body})
-        }}>{ id}</a>
-      }
+        const id = record.treeNo
+
+        return (
+          <a
+            onClick={async () => {
+              const res = await identiDetail({
+                treeNo: id,
+                ruleVersion: '',
+              })
+              setChildFlowData({ type: FLOW_TYPE.RECOGNITION_TREE, id, details: res.body })
+            }}>
+            {id}
+          </a>
+        )
+      },
     },
     {
       title: '识别子流描述',
@@ -172,6 +177,15 @@ function DetailsView(props) {
       },
     })
     setFlow(flow)
+    //初始下busiData中的值，把接口返回的塞入节点中
+    let flowData = flow.getGraphData()
+    flowData.nodes.forEach((item) => {
+      const {
+        data: { busiData, nodeData },
+      } = item
+      const newBusiData = nodeDetail.map[busiData.name] || {}
+      flow.updateNodeData(item.id, newBusiData)
+    })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -268,7 +282,7 @@ function DetailsView(props) {
             treeNo: data.busiData.treeNo,
             ruleVersion: '',
           })
-  
+
           if (res.code == '0') {
             setChildFlowData({
               type: FLOW_TYPE.DECISION_TREE,
@@ -280,7 +294,7 @@ function DetailsView(props) {
           setChildFlowData({
             type: FLOW_TYPE.DECISION_TREE,
             id: '',
-            details:{},
+            details: {},
           })
         }
 
@@ -518,14 +532,14 @@ function DetailsView(props) {
               bordered
               rowClassName={(record, index) => {
                 if (record.treeNo == childFlowData.id) {
-                  return  styles.rowClass1
+                  return styles.rowClass1
                 }
                 return styles.rowClass2
               }}
               dataSource={currentNode.data.busiData?.recogniList}
               search={false}></ProTable>
           </Col>
-          <ChildFlowView childFlowData={childFlowData} className="mt20"  isShow={recogniVisible} />
+          <ChildFlowView childFlowData={childFlowData} className="mt20" isShow={recogniVisible} />
           {/* <div className="jcfe mt10 df pa b10 r10 pb10">
             <Button className="mr10" onClick={onClose}>
               取消

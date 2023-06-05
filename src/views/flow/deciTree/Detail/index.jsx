@@ -72,7 +72,8 @@ const riskLevelContent = (
 )
 
 function Detail(props) {
-  const { details, goto, type, eventPoint, treeData } = props
+  const { details, goto, nodeDetail, eventPoint, treeData } = props
+  const { type } = props.query
   const [form] = Form.useForm()
   const myGraphRef = useRef()
   const formRef = useRef()
@@ -133,6 +134,16 @@ function Detail(props) {
       },
     })
     setFlow(flow)
+
+    //初始下busiData中的值，把接口返回的塞入节点中
+    let flowData = flow.getGraphData()
+    flowData.nodes.forEach((item) => {
+      const {
+        data: { busiData, nodeData },
+      } = item
+      const newBusiData = nodeDetail.map[busiData.name] || {}
+      flow.updateNodeData(item.id, newBusiData)
+    })
   }, [])
 
   const nodeDbClick = async (nodeId, data, flow) => {
@@ -451,7 +462,6 @@ function Detail(props) {
           newdata.data.busiData.actions[rowIndex].subjectJson['ttl'] = formatTime(ttlVal) + itemVal
         }
       }
-      newdata.data.busiData.actions[rowIndex].isEqualBegin = /^=/.test(itemVal)
     }
 
     setCurrentNode(newdata)
@@ -461,7 +471,6 @@ function Detail(props) {
     let newdata = Object.assign({}, currentNode)
     if (type == 'change') {
       newdata.data.busiData.actions[rowIndex].dataMap[dataMapIndex][key] = itemVal
-      newdata.data.busiData.actions[rowIndex].isEqualBegin = /^=/.test(itemVal)
     }
     if (type == 'changeDataMap') {
       // 维度添加一条
@@ -503,7 +512,7 @@ function Detail(props) {
                   <TextArea
                     rows={2}
                     defaultValue={item.subjectJson.body}
-                    style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
+                    style={{ border:/^=/.test(item.subjectJson.body)? '3px solid #003dbb' : null }}
                     onChange={(e) => actionOpt('change', index, 'body', e.target.value)}
                   />
                 </div>
@@ -543,7 +552,7 @@ function Detail(props) {
                   <TextArea
                     rows={2}
                     defaultValue={item.subjectJson.content}
-                    style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
+                    style={{ border: /^=/.test(item.subjectJson.content) ? '3px solid #003dbb' : null }}
                     onChange={(e) => actionOpt('change', index, 'content', e.target.value)}
                   />
                 </div>
@@ -676,7 +685,7 @@ function Detail(props) {
                   <span className="ant-input-group-addon w121 pt5">录入描述</span>
                   <TextArea
                     rows={2}
-                    style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
+                    style={{ border: /^=/.test(item.subjectJson.listHitDetail) ? '3px solid #003dbb' : null }}
                     defaultValue={item.subjectJson.listHitDetail}
                     onChange={(e) => actionOpt('change', index, 'listHitDetail', e.target.value)}
                   />

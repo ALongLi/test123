@@ -32,7 +32,7 @@ import './index.ctc.css'
 import './index.scss'
 
 function Detail(props) {
-  const { details, goto, type, eventPoint } = props
+  const { details, goto, type, eventPoint,nodeDetail } = props
   const [form] = Form.useForm()
   const formRef = useRef()
   const drawFormRef = useRef()
@@ -86,6 +86,17 @@ function Detail(props) {
       },
     })
     setFlow(flow)
+
+    //初始下busiData中的值，把接口返回的塞入节点中
+    let flowData = flow.getGraphData()
+    flowData.nodes.forEach((item) => {
+      const {
+        data: { busiData, nodeData },
+      } = item
+      const newBusiData = nodeDetail.map[busiData.name] || {}
+      flow.updateNodeData(item.id, newBusiData)
+    })
+
   }, [])
 
   const nodeDbClick = async (nodeId, data, flow) => {

@@ -233,7 +233,7 @@ export async function flowNodeDetail(param) {
   if (result.code == '0') {
     //detail.list = result.body.nodes
     result.body.nodes.forEach((item) => {
-      detail.map[item.nodeId]=item
+      detail.map[item.name]=item
     })
   }
   return detail

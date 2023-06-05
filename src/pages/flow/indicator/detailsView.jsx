@@ -9,9 +9,9 @@ import React from 'react'
 import MyBasePage,{ MyHocPage } from '@/components/BasePage'
 import { connect } from 'react-redux'
 import DetailsView from '@/views/flow/indicator/DetailsView'
-import { identiDetail } from '@/services/flow'
+import { identiDetail,flowNodeDetail } from '@/services/flow'
 import { getDecisionCode } from '@/store/stateSlice/commonSlice'
-
+import { FlowNodeType } from '@/views/config/dataType'
 @MyHocPage
 class Index extends MyBasePage {
   static menuRule = ['nse_identification_tree:view'] //菜单权限所用字段
@@ -20,12 +20,13 @@ class Index extends MyBasePage {
   }
   async getInitialState() {
     const { ruleNo = '', ruleVersion = '', nodeCode = '',indicatorRuleNo } = this.props.query || {}
-    let details = {}
+    let details = {},nodeDetail={list:[],map:{}}
     if (ruleNo) {
       let res = await identiDetail({
         treeNo: ruleNo,
         ruleVersion,
       })
+      nodeDetail=await flowNodeDetail({nodeId:nodeCode,ruleName:indicatorRuleNo,ruleNo,ruleVersion,type:FlowNodeType.IDENTIFICATION_TREE})
       if (res.code === '0') {
         details = res.body
       }
@@ -33,7 +34,8 @@ class Index extends MyBasePage {
     this.setState({
       details,
       nodeCode,
-      indicatorRuleNo
+      indicatorRuleNo,
+      nodeDetail
     })
   }
   async componentDidMount() {
@@ -48,16 +50,11 @@ class Index extends MyBasePage {
     const {
       userInfo: { roles },
     } = this.props
-    const { details, nodeCode, indicatorRuleNo } = this.state
+    const { details, nodeCode, indicatorRuleNo,nodeDetail } = this.state
     return (
       <div className="main-con">
         {
-          details && <DetailsView
-          goto={this.props.goto}
-          roles={roles}
-          nodeCode={nodeCode}
-          indicatorRuleNo={indicatorRuleNo}
-          details={details}></DetailsView>
+          details && <DetailsView {...this.props} details={details} nodeDetail={ nodeDetail} />
         }
       </div>
     )

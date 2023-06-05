@@ -109,5 +109,8 @@ export const layoutLong = {
 }
 
 export enum FlowNodeType{
-  SELECTOR='FLOW_SELECTOR'
+  SELECTOR = 'FLOW_SELECTOR',  //选择器
+  MASTER_DECISION='MASTER_DECISION_FLOW',  //主决策流
+  IDENTIFICATION_TREE = 'IDENTIFICATION_TREE', //识别子流
+  DECISION_TREE = 'DECISION_TREE'   //决策子流
 }
