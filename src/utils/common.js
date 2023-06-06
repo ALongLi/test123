@@ -2,6 +2,7 @@ import { message } from 'antd'
 import cloneDeep from 'lodash/cloneDeep'
 // import moment from 'moment'
 import { getEnv } from './env'
+import {FlowNodeType} from '@/config/ruleTypeEnum'
 
 //获取fat环境 fat78,fat254等
 export function getFatEnv() {
@@ -419,11 +420,30 @@ export function msgTip(status = 0, msg) {
 export function getLinkForRename(type, ruleNo, ruleVersion) {
   let url = ''
   switch (type) {
-    case 'FEATURE':
+    case FlowNodeType.FEATURE:
       url=`/feature-manage/feature/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
       break
-    //case ''
-    
+    case FlowNodeType.FAST_RULE:
+      url=`/strategy-manage/rule-speed/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+      break;
+    case FlowNodeType.FLOW_SELECTOR:
+      url=`/flow/selector/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+      break;
+    case FlowNodeType.IDENTIFICATION_TREE:
+      url=`/flow/recognition/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+      break;
+    case FlowNodeType.DEEP_RULE:
+      url=`/strategy-manage/rule-depth/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+      break;
+    case FlowNodeType.DECISION_TREE:
+      url=`/flow/deciTree/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+      break;
+    case FlowNodeType.CUSTOM_DECISION:
+      url=`/strategy-manage/custom-decision/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+      break;
+    case FlowNodeType.MODEL:
+      url=`/model-platform/model/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+      break;
   }
   return url
 }

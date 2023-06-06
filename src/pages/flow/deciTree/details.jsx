@@ -11,7 +11,7 @@ import { connect } from 'react-redux'
 import FlowView from '@/views/flow/deciTree/Detail'
 import { deciTreeDetail,flowNodeDetail } from '@/services/flow'
 import { getDecisionCode } from '@/store/stateSlice/commonSlice'
-import { FlowNodeType } from '@/views/config/dataType'
+import {FlowNodeType} from '@/config/ruleTypeEnum'
 @MyHocPage
 class Index extends BasePage {
   static menuRule = ['nse_decision_tree:edit'] //菜单权限所用字段

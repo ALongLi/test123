@@ -13,7 +13,7 @@ import { connect } from 'react-redux'
 import DetailsView from '@/views/flow/selector/DetailsView'
 import { getDecisionCode } from '@/store/stateSlice/commonSlice'
 import { detail, flowNodeDetail } from '@/services/flow'
-import { FlowNodeType } from '@/views/config/dataType'
+import {FlowNodeType} from '@/config/ruleTypeEnum'
 @MyHocPage
 class Index extends BasePage {
   static title = '选择器详情|风控决策引擎'
@@ -29,7 +29,7 @@ class Index extends BasePage {
         selectorNo:ruleNo,
         ruleVersion,
       })
-      nodeDetail=await flowNodeDetail({ruleNo,ruleVersion,type:FlowNodeType.SELECTOR})
+      nodeDetail=await flowNodeDetail({ruleNo,ruleVersion,type:FlowNodeType.FLOW_SELECTOR})
       if (res.code === '0') {
         details = res.body
       }

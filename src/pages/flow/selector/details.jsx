@@ -11,7 +11,7 @@ import { connect } from 'react-redux'
 import { getFeatureTreeData,getDecisionCode } from '@/store/stateSlice/commonSlice'
 import FlowView from '@/views/flow/selector/Detail'
 import { detail, flowNodeDetail } from '@/services/flow'
-import { FlowNodeType } from '@/views/config/dataType'
+import {FlowNodeType} from '@/config/ruleTypeEnum'
 @MyHocPage
 class Index extends MyBasePage {
   static menuRule = ['nse_flow_selector:edit'] //菜单权限所用字段
@@ -46,7 +46,7 @@ class Index extends MyBasePage {
         selectorNo:ruleNo,
         ruleVersion,
       })
-      nodeDetail=await flowNodeDetail({ruleNo,ruleVersion,type:FlowNodeType.SELECTOR})
+      nodeDetail=await flowNodeDetail({ruleNo,ruleVersion,type:FlowNodeType.FLOW_SELECTOR})
       if (res.code === '0') {
         details = res.body
       }

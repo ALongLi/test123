@@ -12,7 +12,7 @@ import { connect } from 'react-redux'
 import FlowView from '@/views/flow/indicator/Detail'
 import { identiDetail, flowNodeDetail } from '@/services/flow'
 import { getDecisionCode } from '@/store/stateSlice/commonSlice'
-import { FlowNodeType } from '@/views/config/dataType'
+import {FlowNodeType} from '@/config/ruleTypeEnum'
 @MyHocPage
 class Index extends MyBasePage {
   static menuRule = ['nse_identification_tree:edit'] //菜单权限所用字段

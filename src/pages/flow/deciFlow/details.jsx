@@ -12,7 +12,7 @@ import { connect } from 'react-redux'
 import FlowView from '@/views/flow/deciFlow/Detail'
 import { masterFlowDetail,flowNodeDetail } from '@/services/flow'
 import { getFeatureTreeData, getDecisionCode } from '@/store/stateSlice/commonSlice'
-import { FlowNodeType } from '@/views/config/dataType'
+import {FlowNodeType} from '@/config/ruleTypeEnum'
 @MyHocPage
 class Index extends MyBasePage {
   static menuRule = ['nse_master_flow:edit'] //菜单权限所用字段
@@ -28,7 +28,7 @@ class Index extends MyBasePage {
         flowNo:ruleNo,
         ruleVersion,
       })
-      nodeDetail=await flowNodeDetail({ruleNo,ruleVersion,type:FlowNodeType.MASTER_DECISION})
+      nodeDetail=await flowNodeDetail({ruleNo,ruleVersion,type:FlowNodeType.MASTER_DECISION_FLOW})
       if (res.code === '0') {
         details = res.body
       }

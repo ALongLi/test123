@@ -11,7 +11,7 @@ import { connect } from 'react-redux'
 import { getFeatureTreeData,getDecisionCode } from '@/store/stateSlice/commonSlice'
 import DetailsView from '@/views/flow/deciFlow/DetailsView'
 import { masterFlowDetail, flowNodeDetail } from '@/services/flow'
-import { FlowNodeType } from '@/views/config/dataType'
+import {FlowNodeType} from '@/config/ruleTypeEnum'
 @MyHocPage
 class Index extends MyBasePage {
   constructor(props) {
@@ -44,7 +44,7 @@ class Index extends MyBasePage {
         flowNo:ruleNo,
         ruleVersion,
       })
-      nodeDetail=await flowNodeDetail({ruleNo,ruleVersion,type:FlowNodeType.MASTER_DECISION})
+      nodeDetail=await flowNodeDetail({ruleNo,ruleVersion,type:FlowNodeType.MASTER_DECISION_FLOW})
       if (res.code === '0') {
         details = res.body
       }
