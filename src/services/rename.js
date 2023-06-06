@@ -50,3 +50,9 @@ export function ruleCompare(data) {
     data,
   })
 }
+export function batchCancel(data) {
+  return post({
+    url: '/rename/field/batchCancel',
+    data
+  })
+}

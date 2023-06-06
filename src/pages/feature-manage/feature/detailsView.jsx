@@ -31,14 +31,12 @@ class Index extends BasePage {
       }
     }
     this.setState({ ...this.state, details })
-  }
-  async componentDidMount() {
-    await this.getInitialState()
     const { dispatch, featureList } = this.props
     if (featureList?.treeData?.length === 0) {
       await dispatch(getFeatureTreeData())
     }
   }
+
 
   render() {
     const { details } = this.state

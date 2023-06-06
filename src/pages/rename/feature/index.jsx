@@ -5,17 +5,20 @@ const { confirm } = Modal;
 import React, { useRef, useState, useCallback } from 'react'
 import { useAsyncEffect } from 'ahooks'
 import { useSelector } from 'react-redux'
-import { getFieldStatus,getFieldEvents,fieldList } from '@/services/rename'
+import { getFieldStatus, getFieldEvents, fieldList,batchCancel } from '@/services/rename'
+import { isCanOption } from '@/utils/member'
 import { convertListToMap } from '@/utils/common'
 import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
 import { MyHocPage } from '@/components/BasePage'
 import './index.ctc.css'
 
-function TableList({ goto }) {
+function TableList(props) {
+  const {goto,roles}=props
   const actionRef = useRef()
   const formRef = useRef()
   const eventPoint = useSelector(({ common }) => common?.eventPoint)
+  const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [fieldStatus,setFieldStatus]=useState({})
   
 
@@ -113,11 +116,36 @@ function TableList({ goto }) {
     }
  
   }, [])
+  const onCancel = () => {
+    Modal.confirm({
+      title: '确认取消吗',
+      icon: <ExclamationCircleOutlined />,
+      content: '确认取消重命名任务吗',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async() => {
+        const res = await batchCancel({taskNos:selectedRowKeys })
+        if (res.code == '0') {
+          message.success(res.message)
+          setSelectedRowKeys([])
+          reload()
+        } else {
+          message.warning(res?.message)
+        }
+      }
+    });
+  }
+  const onSelectChange = (selectedRowKeys) => {
+    setSelectedRowKeys(selectedRowKeys)
+  }
+  const reload = useCallback(() => {
+    actionRef.current.reload()
+  }, [])
   return (
     <>
       <ProTable
         headerTitle=""
-        rowKey="id"
+        rowKey="taskNo"
         actionRef={actionRef}
         formRef={formRef}
         form={{
@@ -139,6 +167,18 @@ function TableList({ goto }) {
           }
         }}
         columns={initColumns}
+        tableAlertRender={false}
+        toolBarRender={() => {
+          let arr = []
+          if (isCanOption(roles, ['nse_feature:delete'])) {
+            arr.push(
+              <Button key="del" id="btnBatchDel" disabled={selectedRowKeys.length === 0} onClick={onCancel}>
+                批量取消
+              </Button>
+            )
+          }
+          return arr
+        }}
         pagination={{
           pageSize: 10,
         }}
@@ -153,7 +193,10 @@ function TableList({ goto }) {
         scroll={{
           x: 1500,
         }}
-        tableAlertRender={false}
+        rowSelection={{
+          selectedRowKeys,
+          onChange: onSelectChange,
+        }}
         options={{
           search: false,
           show: false,

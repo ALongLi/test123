@@ -414,3 +414,16 @@ export function msgTip(status = 0, msg) {
     message.success(msg)
   }
 }
+
+//特征重命名页面需要用到的详情地址
+export function getLinkForRename(type, ruleNo, ruleVersion) {
+  let url = ''
+  switch (type) {
+    case 'FEATURE':
+      url=`/feature-manage/feature/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+      break
+    //case ''
+    
+  }
+  return url
+}

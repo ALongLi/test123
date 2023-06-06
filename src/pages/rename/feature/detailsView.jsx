@@ -14,7 +14,7 @@ import ReactDiffViewer from 'react-diff-viewer'
 import { withNavigation, MyHocPage } from '@/components/BasePage'
 import Loading, { showLoading, hideLoading } from '@/components/SpinLoading'
 import ProTable from '@ant-design/pro-table'
-import { getEnumMap, convertListToMap } from '@/utils/common'
+import { getEnumMap, convertListToMap,getLinkForRename } from '@/utils/common'
 import { common } from '@/config/qconfig/common'
 import { Model } from 'echarts'
 
@@ -118,9 +118,35 @@ function Details({ roles, query, goto }) {
       dataIndex: 'ruleDesc',
       width: 300,
     },
+
     {
-      title: '版本号',
+      title: '旧版本号',
       dataIndex: 'oldVersion',
+      render: (_, record) => {
+        const { historyType, ruleNo, oldVersion }=record
+        const url=getLinkForRename(historyType,ruleNo,oldVersion)
+        return <a href={url} target="_blank">{ _}</a>
+      }
+    },
+    {
+      title: '新版本号',
+      dataIndex: 'newVersion',
+      render: (_, record) => {
+        const { historyType, ruleNo, oldVersion }=record
+        const url=getLinkForRename(historyType,ruleNo,oldVersion)
+        return <a href={url} target="_blank">{ _}</a>
+      }
+    },
+    {
+      title: '警告信息',
+      dataIndex: 'message',
+    },
+    {
+      title: '发布单号',
+      dataIndex: 'releaseOrderNo',
+      render: (_, record) => {
+        return <a href={`/bypass/list?releaseOrderNo=${_}`} target="_blank">{ _}</a>
+      }
     },
     {
       title: '操作',
@@ -155,8 +181,29 @@ function Details({ roles, query, goto }) {
       width: 300,
     },
     {
-      title: '版本号',
+      title: '旧版本号',
       dataIndex: 'oldVersion',
+      render: (_, record) => {
+        const { historyType, ruleNo, oldVersion }=record
+        const url=getLinkForRename(historyType,ruleNo,oldVersion)
+        return <a href={url} target="_blank">{ _}</a>
+      }
+    },
+    {
+      title: '新版本号',
+      dataIndex: 'newVersion',
+      render: (_, record) => {
+        const { historyType, ruleNo, oldVersion }=record
+        const url=getLinkForRename(historyType,ruleNo,oldVersion)
+        return <a href={url} target="_blank">{ _}</a>
+      }
+    },
+    {
+      title: '发布单号',
+      dataIndex: 'releaseOrderNo',
+      render: (_, record) => {
+        return <a href={`/bypass/list?releaseOrderNo=${_}`} target="_blank">{ _}</a>
+      }
     },
     {
       title: '警告信息',
@@ -327,6 +374,7 @@ function Details({ roles, query, goto }) {
           </Button>
         )}
         <div className="borderCor1 p10 mb10">
+        <div className="fs16 fwb c0055f4 mb10">关联特征</div>
           <Segmented options={segList} onChange={(value) => setDepFeatIndex(value)} />
           <ProTable
             className="mt10"
@@ -380,6 +428,7 @@ function Details({ roles, query, goto }) {
           </Button>
         )}
         <div className="borderCor1 p10 mb10">
+        <div className="fs16 fwb c0055f4 mb10">关联规则</div>
           <Segmented options={segList} onChange={(value) => setDepRuleIndex(value)} />
           <ProTable
             className="mt10"
@@ -431,6 +480,7 @@ function Details({ roles, query, goto }) {
           </Button>
         )}
         <div className="borderCor1 p10 mb10">
+        <div className="fs16 fwb c0055f4 mb10">旧特征名</div>
           <Segmented options={segList} onChange={(value) => setOfflineIndex(value)} />
           <ProTable
             className="mt10"
@@ -508,7 +558,7 @@ function Details({ roles, query, goto }) {
         break
       case 'DEPENDENT_RULES_PUBLISHED':
         //第四步：下线旧特征用的状态
-        event = 'OLD_RULES_OFFLINE_CRELEASE_ORDER'
+        event = 'CREATE_OFFLINE_RULES_RELEASE_ORDER'
         title = '确认下线旧特征吗'
         break
     }
