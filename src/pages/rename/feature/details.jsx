@@ -323,7 +323,7 @@ function Details({ roles, query, goto }) {
         title: message,
         content: <div>任务编号:{body}</div>,
         afterClose: () => {
-          goto('/rename/feature')
+          goto('/feature-manage/rename')
         },
       })
     } else {
