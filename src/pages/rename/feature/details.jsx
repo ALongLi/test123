@@ -141,9 +141,6 @@ function Details({ roles, query, goto }) {
     setrenameList(newData)
   }
   const renderRenameItem = () => {
-    if (renameList.length == 0) {
-      return <span className="fs20 mb10">没有需要重命名的特征，请检查特征列表</span>
-    }
     const list = renameList.map((item, index) => {
       return (
         <div className="w100b mb10 df aic" key={item.key}>
@@ -175,7 +172,11 @@ function Details({ roles, query, goto }) {
     })
     return (
       <>
-        {list}
+        {list.length == 0 ? (
+          <span className="fs18 mb10">没有需要重命名的特征，请检查特征列表</span>
+        ) : (
+          list
+        )}
         <div className="marginleft70b mb10">
           <Button type="primary" onClick={() => addFeature()}>
             新增一行
