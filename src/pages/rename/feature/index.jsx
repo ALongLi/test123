@@ -70,6 +70,10 @@ function TableList(props) {
       dataIndex: 'status',
       valueType: 'select',
       valueEnum: fieldStatus.map,
+      fieldProps: {
+        showSearch: true,
+        mode:"multiple"
+      },
       render: (_,record) => {
         return <span>{fieldStatus.map[record.status] }</span>
       }

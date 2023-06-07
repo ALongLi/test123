@@ -306,6 +306,13 @@ function Details({ roles, query, goto }) {
     return isCheck
   }
   const onSave = async () => {
+    if (renameList.length == 0) {
+      Modal.warning({
+        title: '请检查特征名称',
+        content: '至少需要有一条重命名的特征',
+      });
+      return 
+    }
     if (!checkParam()) {
       Modal.warning({
         title: '请检查特征名称',
@@ -329,11 +336,18 @@ function Details({ roles, query, goto }) {
     } else {
       let errInfo = []
       body.rules?.forEach((item) => {
-        errInfo.push(
-          `特征名${item.ruleNo}，${item.message}，${
-            riskDomainSelectEnum[item.riskDomainCode].text
-          }(${item.riskDomainCode})`
-        )
+        if (item.riskDomainCode) {
+          errInfo.push(
+            `特征名${item.ruleNo}，${item.message}，${
+              riskDomainSelectEnum[item.riskDomainCode].text
+            }(${item.riskDomainCode})`
+          )
+        } else {
+          errInfo.push(
+            `特征名${item.ruleNo}，${item.message}`
+          )
+        } 
+
       })
       Modal.error({
         width: '600px',

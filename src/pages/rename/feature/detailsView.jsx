@@ -132,14 +132,15 @@ function Details({ roles, query, goto }) {
       title: '新版本号',
       dataIndex: 'newVersion',
       render: (_, record) => {
-        const { historyType, ruleNo, oldVersion }=record
-        const url=getLinkForRename(historyType,ruleNo,oldVersion)
+        const { historyType, ruleNo, newVersion }=record
+        const url=getLinkForRename(historyType,ruleNo,newVersion)
         return <a href={url} target="_blank">{ _}</a>
       }
     },
     {
       title: '警告信息',
       dataIndex: 'message',
+      width:'150px',
     },
     {
       title: '发布单号',
@@ -193,8 +194,8 @@ function Details({ roles, query, goto }) {
       title: '新版本号',
       dataIndex: 'newVersion',
       render: (_, record) => {
-        const { historyType, ruleNo, oldVersion }=record
-        const url=getLinkForRename(historyType,ruleNo,oldVersion)
+        const { historyType, ruleNo, newVersion }=record
+        const url=getLinkForRename(historyType,ruleNo,newVersion)
         return <a href={url} target="_blank">{ _}</a>
       }
     },
@@ -208,6 +209,7 @@ function Details({ roles, query, goto }) {
     {
       title: '警告信息',
       dataIndex: 'message',
+      width:'150px',
     },
     {
       title: '操作',
@@ -296,7 +298,7 @@ function Details({ roles, query, goto }) {
               type="link"
               className="fs18 c0055f4 fwb mt20 mb5 db"
               disabled={nextTaskEnum == 'NEW_RULES' ? false : true}
-              onClick={() => updateTask()}>
+              onClick={() => updateTask('RENAME_TASK_CREATION')}>
               第一步：发布新特征
               {nextTaskEnum != 'NEW_RULES' && <span className="cb5b3b3">(当前状态不可操作)</span>}
             </Button>
@@ -314,7 +316,7 @@ function Details({ roles, query, goto }) {
             type="link"
             className="fs18 c0055f4 fwb mt20 mb5 db"
             disabled={nextTaskEnum == 'NEW_RULES' ? false : true}
-            onClick={() => updateTask()}>
+            onClick={() => updateTask('RENAME_TASK_CREATION')}>
             第一步：发布新特征
             {nextTaskEnum != 'NEW_RULES' && <span className="cb5b3b3">(当前状态不可操作)</span>}
           </Button>
@@ -346,7 +348,7 @@ function Details({ roles, query, goto }) {
               type="link"
               className="fs18 c0055f4 fwb mt20 db"
               disabled={nextTaskEnum == 'DEPENDENT_FEATURES' ? false : true}
-              onClick={() => updateTask()}>
+              onClick={() => updateTask('NEW_RULES_PUBLISHED')}>
               第二步：发布关联特征
               {nextTaskEnum != 'DEPENDENT_FEATURES' && (
                 <span className="cb5b3b3">(当前状态不可操作)</span>
@@ -366,7 +368,7 @@ function Details({ roles, query, goto }) {
             type="link"
             className="fs18 c0055f4 fwb mt20 db"
             disabled={nextTaskEnum == 'DEPENDENT_FEATURES' ? false : true}
-            onClick={() => updateTask()}>
+            onClick={() => updateTask('NEW_RULES_PUBLISHED')}>
             第二步：发布关联特征
             {nextTaskEnum != 'DEPENDENT_FEATURES' && (
               <span className="cb5b3b3">(当前状态不可操作)</span>
@@ -400,7 +402,7 @@ function Details({ roles, query, goto }) {
               type="link"
               className="fs18 c0055f4 fwb mt20 mb5 db"
               disabled={nextTaskEnum == 'DEPENDENT_RULES' ? false : true}
-              onClick={() => updateTask()}>
+              onClick={() => updateTask('DEPENDENT_FEATURES_PUBLISHED')}>
               第三步：发布关联规则
               {nextTaskEnum != 'DEPENDENT_RULES' && (
                 <span className="cb5b3b3">(当前状态不可操作)</span>
@@ -420,7 +422,7 @@ function Details({ roles, query, goto }) {
             type="link"
             className="fs18 c0055f4 fwb mt20 mb5 db"
             disabled={nextTaskEnum == 'DEPENDENT_RULES' ? false : true}
-            onClick={() => updateTask()}>
+            onClick={() => updateTask('DEPENDENT_FEATURES_PUBLISHED')}>
             第三步：发布关联规则
             {nextTaskEnum != 'DEPENDENT_RULES' && (
               <span className="cb5b3b3">(当前状态不可操作)</span>
@@ -454,7 +456,7 @@ function Details({ roles, query, goto }) {
               type="link"
               className="fs18 c0055f4 fwb mt20 mb5 db"
               disabled={nextTaskEnum == 'OFFLINE_RULES' ? false : true}
-              onClick={() => updateTask()}>
+              onClick={() => updateTask('DEPENDENT_RULES_PUBLISHED')}>
               第四步：下线旧特征名
               {nextTaskEnum != 'OFFLINE_RULES' && (
                 <span className="cb5b3b3">(当前状态不可操作)</span>
@@ -474,7 +476,7 @@ function Details({ roles, query, goto }) {
             type="link"
             className="fs18 c0055f4 fwb mt20 mb5 db"
             disabled={nextTaskEnum == 'OFFLINE_RULES' ? false : true}
-            onClick={() => updateTask()}>
+            onClick={() => updateTask('DEPENDENT_RULES_PUBLISHED')}>
             第四步：下线旧特征名
             {nextTaskEnum != 'OFFLINE_RULES' && <span className="cb5b3b3">(当前状态不可操作)</span>}
           </Button>
@@ -495,8 +497,7 @@ function Details({ roles, query, goto }) {
     )
   }
 
-  const updateTask = () => {
-    const { status } = details
+  const updateTask = (status) => {
     const { event, title } = getEventByStatus(status)
     Modal.confirm({
       title: title,

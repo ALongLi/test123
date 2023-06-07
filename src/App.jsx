@@ -6,6 +6,9 @@ Array.prototype.myForEach = async function (callback, thisArg) {
     await callback.call(thisArg, this[i], i, this)
   }
 }
+Array.prototype.insert = function (index, item) {
+  this.splice(index, 0, item);
+};
 const App = () => {
   return (
     <BrowserRouter>
