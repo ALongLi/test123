@@ -18,7 +18,6 @@ import ProTable from '@ant-design/pro-table'
 import cloneDeep from 'lodash/cloneDeep'
 import { getEnumMap, convertListToMap } from '@/utils/common'
 
-
 const renameType = [
   {
     value: 'feature',
@@ -153,7 +152,7 @@ function Details({ roles, query, goto }) {
             <Select defaultValue="feature" style={{ width: 120 }} disabled options={renameType} />
           </span>
           <div className="df w30b aic ml20">
-            <span className="w12b">旧名字：</span>
+            <span className="w14b">旧名字：</span>
             <Input
               placeholder="Basic usage"
               className="w88b"
@@ -162,7 +161,7 @@ function Details({ roles, query, goto }) {
             />
           </div>
           <div className="df w30b aic ml20">
-            <span className="w12b">新名字：</span>
+            <span className="w14b">新名字：</span>
             <Input
               placeholder="Basic usage"
               className="w88b"
@@ -297,11 +296,11 @@ function Details({ roles, query, goto }) {
     hideLoading()
   }
   const checkParam = () => {
-    let isCheck=true
+    let isCheck = true
     renameList.forEach((item) => {
       if (!item.oldName || !item.newName) {
-        isCheck=false
-      } 
+        isCheck = false
+      }
     })
     return isCheck
   }
@@ -310,15 +309,15 @@ function Details({ roles, query, goto }) {
       Modal.warning({
         title: '请检查特征名称',
         content: '至少需要有一条重命名的特征',
-      });
-      return 
+      })
+      return
     }
     if (!checkParam()) {
       Modal.warning({
         title: '请检查特征名称',
         content: '特征旧名称，新名称不可为空',
-      });
-      return 
+      })
+      return
     }
     showLoading()
     const { body, code, message } = await save({
@@ -333,7 +332,7 @@ function Details({ roles, query, goto }) {
           goto('/feature-manage/rename')
         },
       })
-    } else {
+    } else if (code == '1') {
       let errInfo = []
       body.rules?.forEach((item) => {
         if (item.riskDomainCode) {
@@ -343,16 +342,19 @@ function Details({ roles, query, goto }) {
             }(${item.riskDomainCode})`
           )
         } else {
-          errInfo.push(
-            `特征名${item.ruleNo}，${item.message}`
-          )
-        } 
-
+          errInfo.push(`特征名${item.ruleNo}，${item.message}`)
+        }
       })
       Modal.error({
         width: '600px',
         title: message,
         content: <div className="wsbs">{errInfo.join('\n\r')}</div>,
+      })
+    } else {
+      Modal.error({
+        width: '600px',
+        title: '出错信息',
+        content: <div className="wsbs">{message}</div>,
       })
     }
   }

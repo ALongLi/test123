@@ -14,7 +14,7 @@ import ReactDiffViewer from 'react-diff-viewer'
 import { withNavigation, MyHocPage } from '@/components/BasePage'
 import Loading, { showLoading, hideLoading } from '@/components/SpinLoading'
 import ProTable from '@ant-design/pro-table'
-import { getEnumMap, convertListToMap,getLinkForRename } from '@/utils/common'
+import { getEnumMap, convertListToMap, getLinkForRename } from '@/utils/common'
 import { common } from '@/config/qconfig/common'
 import { Model } from 'echarts'
 
@@ -46,11 +46,12 @@ function Details({ roles, query, goto }) {
   const onRuleDiff = async (record) => {
     let diffList = []
     const diffDesc = common.diffDesc
-    const { ruleNo, newVersion, historyType } = record
+    const { ruleNo, oldVersion, newVersion, historyType } = record
     const param = {
       ruleNo,
       ruleVersion: newVersion,
       type: historyType,
+      comparedVersio: oldVersion,
     }
 
     showLoading()
@@ -123,31 +124,43 @@ function Details({ roles, query, goto }) {
       title: '旧版本号',
       dataIndex: 'oldVersion',
       render: (_, record) => {
-        const { historyType, ruleNo, oldVersion }=record
-        const url=getLinkForRename(historyType,ruleNo,oldVersion)
-        return <a href={url} target="_blank">{ _}</a>
-      }
+        const { historyType, ruleNo, oldVersion } = record
+        const url = getLinkForRename(historyType, ruleNo, oldVersion)
+        return (
+          <a href={url} target="_blank">
+            {_}
+          </a>
+        )
+      },
     },
     {
       title: '新版本号',
       dataIndex: 'newVersion',
       render: (_, record) => {
-        const { historyType, ruleNo, newVersion }=record
-        const url=getLinkForRename(historyType,ruleNo,newVersion)
-        return <a href={url} target="_blank">{ _}</a>
-      }
+        const { historyType, ruleNo, newVersion } = record
+        const url = getLinkForRename(historyType, ruleNo, newVersion)
+        return (
+          <a href={url} target="_blank">
+            {_}
+          </a>
+        )
+      },
     },
     {
       title: '警告信息',
       dataIndex: 'message',
-      width:'150px',
+      width: '150px',
     },
     {
       title: '发布单号',
       dataIndex: 'releaseOrderNo',
       render: (_, record) => {
-        return <a href={`/bypass/list?releaseOrderNo=${_}`} target="_blank">{ _}</a>
-      }
+        return (
+          <a href={`/bypass/list?releaseOrderNo=${_}`} target="_blank">
+            {_}
+          </a>
+        )
+      },
     },
     {
       title: '操作',
@@ -185,31 +198,43 @@ function Details({ roles, query, goto }) {
       title: '旧版本号',
       dataIndex: 'oldVersion',
       render: (_, record) => {
-        const { historyType, ruleNo, oldVersion }=record
-        const url=getLinkForRename(historyType,ruleNo,oldVersion)
-        return <a href={url} target="_blank">{ _}</a>
-      }
+        const { historyType, ruleNo, oldVersion } = record
+        const url = getLinkForRename(historyType, ruleNo, oldVersion)
+        return (
+          <a href={url} target="_blank">
+            {_}
+          </a>
+        )
+      },
     },
     {
       title: '新版本号',
       dataIndex: 'newVersion',
       render: (_, record) => {
-        const { historyType, ruleNo, newVersion }=record
-        const url=getLinkForRename(historyType,ruleNo,newVersion)
-        return <a href={url} target="_blank">{ _}</a>
-      }
+        const { historyType, ruleNo, newVersion } = record
+        const url = getLinkForRename(historyType, ruleNo, newVersion)
+        return (
+          <a href={url} target="_blank">
+            {_}
+          </a>
+        )
+      },
     },
     {
       title: '发布单号',
       dataIndex: 'releaseOrderNo',
       render: (_, record) => {
-        return <a href={`/bypass/list?releaseOrderNo=${_}`} target="_blank">{ _}</a>
-      }
+        return (
+          <a href={`/bypass/list?releaseOrderNo=${_}`} target="_blank">
+            {_}
+          </a>
+        )
+      },
     },
     {
       title: '警告信息',
       dataIndex: 'message',
-      width:'150px',
+      width: '150px',
     },
     {
       title: '操作',
@@ -265,7 +290,7 @@ function Details({ roles, query, goto }) {
             <Select defaultValue="feature" style={{ width: 120 }} disabled options={renameType} />
           </span>
           <div className="df w30b aic ml20">
-            <span className="w12b">旧名字：</span>
+            <span className="w14b">旧名字：</span>
             <Input
               placeholder="Basic usage"
               disabled
@@ -274,7 +299,7 @@ function Details({ roles, query, goto }) {
             />
           </div>
           <div className="df w30b aic ml20">
-            <span className="w12b">新名字：</span>
+            <span className="w14b">新名字：</span>
             <Input
               placeholder="Basic usage"
               disabled
@@ -296,11 +321,13 @@ function Details({ roles, query, goto }) {
           {type == 'edit' && (
             <Button
               type="link"
-              className="fs18 c0055f4 fwb mt20 mb5 db"
+              style={{display:"block"}}
               disabled={nextTaskEnum == 'NEW_RULES' ? false : true}
               onClick={() => updateTask('RENAME_TASK_CREATION')}>
-              第一步：发布新特征
-              {nextTaskEnum != 'NEW_RULES' && <span className="cb5b3b3">(当前状态不可操作)</span>}
+              <div className="fs18 c0055f4 fwb">
+                <span>第一步：发布新特征</span>
+                {nextTaskEnum != 'NEW_RULES' && <span className="cb5b3b3">(当前状态不可操作)</span>}
+              </div>
             </Button>
           )}
         </>
@@ -314,11 +341,13 @@ function Details({ roles, query, goto }) {
         {type == 'edit' && (
           <Button
             type="link"
-            className="fs18 c0055f4 fwb mt20 mb5 db"
+            style={{display:"block"}}
             disabled={nextTaskEnum == 'NEW_RULES' ? false : true}
             onClick={() => updateTask('RENAME_TASK_CREATION')}>
-            第一步：发布新特征
-            {nextTaskEnum != 'NEW_RULES' && <span className="cb5b3b3">(当前状态不可操作)</span>}
+            <div className="fs18 c0055f4 fwb">
+              <span>第一步：发布新特征</span>
+              {nextTaskEnum != 'NEW_RULES' && <span className="cb5b3b3">(当前状态不可操作)</span>}
+            </div>
           </Button>
         )}
         <div className="borderCor1 p10 mb10">
@@ -346,13 +375,15 @@ function Details({ roles, query, goto }) {
           {type == 'edit' && (
             <Button
               type="link"
-              className="fs18 c0055f4 fwb mt20 db"
+              style={{display:"block"}}
               disabled={nextTaskEnum == 'DEPENDENT_FEATURES' ? false : true}
               onClick={() => updateTask('NEW_RULES_PUBLISHED')}>
-              第二步：发布关联特征
-              {nextTaskEnum != 'DEPENDENT_FEATURES' && (
-                <span className="cb5b3b3">(当前状态不可操作)</span>
-              )}
+              <div className="fs18 c0055f4 fwb">
+                <span>第二步：发布关联特征</span>
+                {nextTaskEnum != 'DEPENDENT_FEATURES' && (
+                  <span className="cb5b3b3">(当前状态不可操作)</span>
+                )}
+              </div>
             </Button>
           )}
         </>
@@ -366,17 +397,19 @@ function Details({ roles, query, goto }) {
         {type == 'edit' && (
           <Button
             type="link"
-            className="fs18 c0055f4 fwb mt20 db"
+            style={{display:"block"}}
             disabled={nextTaskEnum == 'DEPENDENT_FEATURES' ? false : true}
             onClick={() => updateTask('NEW_RULES_PUBLISHED')}>
-            第二步：发布关联特征
-            {nextTaskEnum != 'DEPENDENT_FEATURES' && (
-              <span className="cb5b3b3">(当前状态不可操作)</span>
-            )}
+            <div className="fs18 c0055f4 fwb">
+              <span>第二步：发布关联特征</span>
+              {nextTaskEnum != 'DEPENDENT_FEATURES' && (
+                <span className="cb5b3b3">(当前状态不可操作)</span>
+              )}
+            </div>
           </Button>
         )}
         <div className="borderCor1 p10 mb10">
-        <div className="fs16 fwb c0055f4 mb10">关联特征</div>
+          <div className="fs16 fwb c0055f4 mb10">关联特征</div>
           <Segmented options={segList} onChange={(value) => setDepFeatIndex(value)} />
           <ProTable
             className="mt10"
@@ -400,13 +433,15 @@ function Details({ roles, query, goto }) {
           {type == 'edit' && (
             <Button
               type="link"
-              className="fs18 c0055f4 fwb mt20 mb5 db"
+              style={{display:"block"}}
               disabled={nextTaskEnum == 'DEPENDENT_RULES' ? false : true}
               onClick={() => updateTask('DEPENDENT_FEATURES_PUBLISHED')}>
-              第三步：发布关联规则
-              {nextTaskEnum != 'DEPENDENT_RULES' && (
-                <span className="cb5b3b3">(当前状态不可操作)</span>
-              )}
+              <div className="fs18 c0055f4 fwb">
+                <span>第三步：发布关联规则</span>
+                {nextTaskEnum != 'DEPENDENT_RULES' && (
+                  <span className="cb5b3b3">(当前状态不可操作)</span>
+                )}
+              </div>
             </Button>
           )}
         </>
@@ -420,17 +455,19 @@ function Details({ roles, query, goto }) {
         {type == 'edit' && (
           <Button
             type="link"
-            className="fs18 c0055f4 fwb mt20 mb5 db"
+            style={{display:"block"}}
             disabled={nextTaskEnum == 'DEPENDENT_RULES' ? false : true}
             onClick={() => updateTask('DEPENDENT_FEATURES_PUBLISHED')}>
-            第三步：发布关联规则
-            {nextTaskEnum != 'DEPENDENT_RULES' && (
-              <span className="cb5b3b3">(当前状态不可操作)</span>
-            )}
+            <div className="fs18 c0055f4 fwb">
+              <span>第三步：发布关联规则</span>
+              {nextTaskEnum != 'DEPENDENT_RULES' && (
+                <span className="cb5b3b3">(当前状态不可操作)</span>
+              )}
+            </div>
           </Button>
         )}
         <div className="borderCor1 p10 mb10">
-        <div className="fs16 fwb c0055f4 mb10">关联规则</div>
+          <div className="fs16 fwb c0055f4 mb10">关联规则</div>
           <Segmented options={segList} onChange={(value) => setDepRuleIndex(value)} />
           <ProTable
             className="mt10"
@@ -454,13 +491,15 @@ function Details({ roles, query, goto }) {
           {type == 'edit' && (
             <Button
               type="link"
-              className="fs18 c0055f4 fwb mt20 mb5 db"
+              style={{display:"block"}}
               disabled={nextTaskEnum == 'OFFLINE_RULES' ? false : true}
               onClick={() => updateTask('DEPENDENT_RULES_PUBLISHED')}>
-              第四步：下线旧特征名
-              {nextTaskEnum != 'OFFLINE_RULES' && (
-                <span className="cb5b3b3">(当前状态不可操作)</span>
-              )}
+              <div className="fs18 c0055f4 fwb">
+                <span>第四步：下线旧特征名</span>
+                {nextTaskEnum != 'OFFLINE_RULES' && (
+                  <span className="cb5b3b3">(当前状态不可操作)</span>
+                )}
+              </div>
             </Button>
           )}
         </>
@@ -474,15 +513,19 @@ function Details({ roles, query, goto }) {
         {type == 'edit' && (
           <Button
             type="link"
-            className="fs18 c0055f4 fwb mt20 mb5 db"
+            style={{display:"block"}}
             disabled={nextTaskEnum == 'OFFLINE_RULES' ? false : true}
             onClick={() => updateTask('DEPENDENT_RULES_PUBLISHED')}>
-            第四步：下线旧特征名
-            {nextTaskEnum != 'OFFLINE_RULES' && <span className="cb5b3b3">(当前状态不可操作)</span>}
+            <div className="fs18 c0055f4 fwb">
+              <span>第四步：下线旧特征名</span>
+              {nextTaskEnum != 'OFFLINE_RULES' && (
+                <span className="cb5b3b3">(当前状态不可操作)</span>
+              )}
+            </div>
           </Button>
         )}
         <div className="borderCor1 p10 mb10">
-        <div className="fs16 fwb c0055f4 mb10">旧特征名</div>
+          <div className="fs16 fwb c0055f4 mb10">旧特征名</div>
           <Segmented options={segList} onChange={(value) => setOfflineIndex(value)} />
           <ProTable
             className="mt10"
@@ -499,12 +542,13 @@ function Details({ roles, query, goto }) {
 
   const updateTask = (status) => {
     const { event, title } = getEventByStatus(status)
+    const currentStatus = details.status //当前状态
     Modal.confirm({
       title: title,
       icon: <ExclamationCircleOutlined />,
       //content: 'Some descriptions',
       onOk: async () => {
-        const { body, code, message } = await asyncUpdate({ status, event, taskNo })
+        const { body, code, message } = await asyncUpdate({ status: currentStatus, event, taskNo })
         if (code == '0') {
           Modal.success({
             title: message,
@@ -517,19 +561,29 @@ function Details({ roles, query, goto }) {
               }
             },
           })
-        } else {
+        } else if (code == '1') {
           let errInfo = []
-          body.rules?.forEach((item) => {
-            errInfo.push(
-              `ruleNo:${item.ruleNo}，${item.message}，${
-                riskDomainSelectEnum[item.riskDomainCode].text
-              }(${item.riskDomainCode})`
-            )
+          body?.rules?.forEach((item) => {
+            if (item.riskDomainCode) {
+              errInfo.push(
+                `ruleNo:${item.ruleNo}，${item.message}，${
+                  riskDomainSelectEnum[item.riskDomainCode].text
+                }(${item.riskDomainCode})`
+              )
+            } else {
+              errInfo.push(`ruleNo:${item.ruleNo}，${item.message}`)
+            }
           })
           Modal.error({
             width: '600px',
             title: message,
             content: <div className="wsbs">{errInfo.join('\n\r')}</div>,
+          })
+        } else {
+          Modal.error({
+            width: '600px',
+            title: '出错信息',
+            content: <div className="wsbs">{message}</div>,
           })
         }
       },
