@@ -336,15 +336,15 @@ function Details({ roles, query, goto }) {
     } else if (code == '1') {
       let errInfo = []
       body.rules?.forEach((item) => {
-        if (item.riskDomainCode) {
-          errInfo.push(
-            `特征名${item.ruleNo}，${item.message}，${
-              riskDomainSelectEnum[item.riskDomainCode].text
-            }(${item.riskDomainCode})`
-          )
-        } else {
-          errInfo.push(`特征名${item.ruleNo}，${item.message}`)
+        const {ruleNo,nodeTypeCode,message,riskDomainCode}=item
+        let title = `ruleNo:${ruleNo},错误信息:${message}`
+        if (nodeTypeCode) {
+          title+=`,规则类型:${cartType[nodeTypeCode]}`
         }
+        if (riskDomainCode) {
+          title=title+`,${riskDomainSelectEnum[riskDomainCode].text}(${riskDomainCode})`
+        }
+        errInfo.push(title)
       })
       Modal.error({
         width: '600px',

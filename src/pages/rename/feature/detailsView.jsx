@@ -51,7 +51,7 @@ function Details({ roles, query, goto }) {
       ruleNo,
       ruleVersion: newVersion,
       type: historyType,
-      comparedVersio: oldVersion,
+      comparedVersion: oldVersion,
     }
 
     showLoading()
@@ -564,15 +564,15 @@ function Details({ roles, query, goto }) {
         } else if (code == '1') {
           let errInfo = []
           body?.rules?.forEach((item) => {
-            if (item.riskDomainCode) {
-              errInfo.push(
-                `ruleNo:${item.ruleNo}，${item.message}，${
-                  riskDomainSelectEnum[item.riskDomainCode].text
-                }(${item.riskDomainCode})`
-              )
-            } else {
-              errInfo.push(`ruleNo:${item.ruleNo}，${item.message}`)
+            const {ruleNo,nodeTypeCode,message,riskDomainCode}=item
+            let title = `ruleNo:${ruleNo},错误信息:${message}`
+            if (nodeTypeCode) {
+              title+=`,规则类型:${cartType[nodeTypeCode]}`
             }
+            if (riskDomainCode) {
+              title=title+`,${riskDomainSelectEnum[riskDomainCode].text}(${riskDomainCode})`
+            }
+            errInfo.push(title)
           })
           Modal.error({
             width: '600px',
@@ -625,6 +625,7 @@ function Details({ roles, query, goto }) {
       {Object.keys(details).length > 0 && (
         <>
           <Card title="重命名任务详情" headStyle={{ fontWeight: 'bold' }}>
+            <div className='fs18 mb10 fwb c008000'>任务编号:{ taskNo}</div>
             <div className="fs18 mb10 fwb c008000">
               当前任务状态:{details.status && fieldStatus.map?.[details.status]}
             </div>
