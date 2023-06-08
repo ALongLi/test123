@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 import * as echarts from 'echarts'
-import { List, Modal, Table, Typography } from 'antd'
+import { List, Modal, Table, Typography, message } from 'antd'
 // import { getFatEnv } from '@/utils/common'
 
 export default function LineChart({
@@ -243,23 +243,34 @@ export default function LineChart({
         if (chartInstance.containPixel('grid', pointInPixel)) {
           var pointInGrid = chartInstance.convertFromPixel({ seriesIndex: 0 }, pointInPixel)
           var xIndex = pointInGrid[0]
-          var op = chartInstance.getOption()
-          const legendData = op.legend[0].data
-          const legendSelectMap = op.legend[0].selected
-          let legendSelected
-          for (var i = 0; i < legendData.length; i++) {
-            if (legendSelectMap[legendData[i]] == true) {
-              //获取当前选中的图例的数据
-              legendSelected = legendData[i]
-              break
-            }
+          let seriesIndex
+          if (params.topTarget.type === 'ec-polyline') {
+            seriesIndex = params.topTarget.parent.parent.__ecComponentInfo.index
           }
-          //获得图表中我们想要的数据
-          var xName = op.xAxis[0].data[xIndex]
-          const selectedItem = graphData.filter((item) => item.name == legendSelected)
-          const selectedSampl = selectedItem[0].samplObj[xName] || []
-          setSamplData(selectedSampl)
-          showModal()
+          //点击拐点
+          else if (params.topTarget.type === 'Line') {
+            seriesIndex = params?.target?.parent?.parent?.__ecComponentInfo?.index
+          }
+
+          var op = chartInstance.getOption()
+          // const legendData = op.legend[0].data
+          // const legendSelectMap = op.legend[0].selected
+          // let legendSelected
+          // for (var i = 0; i < legendData.length; i++) {
+          //   if (legendSelectMap[legendData[i]] == true) {
+          //     //获取当前选中的图例的数据
+          //     legendSelected = legendData[i]
+          //     break
+          //   }
+          // }
+          if (seriesIndex) {
+            //获得图表中我们想要的数据
+            var xName = op.xAxis[0].data[xIndex]
+            const selectedItem = graphData[seriesIndex]
+            const selectedSampl = selectedItem.samplObj[xName] || []
+            setSamplData(selectedSampl)
+            showModal()
+          }
         }
       })
     }
