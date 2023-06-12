@@ -30,10 +30,20 @@ function TableList(props) {
     {
       title: '原特征名',
       dataIndex: 'oldName',
+      width: 200,
+      render: (val, record) => {
+        const name = val.replaceAll(',','\r\n')
+        return <span className='wsbs'>{ name}</span>
+      }
     },
     {
       title: '新特征名',
       dataIndex: 'newName',
+      width: 200,
+      render: (val, record) => {
+        const name = val.replaceAll(',','\r\n')
+        return <span className='wsbs'>{ name}</span>
+      }
     },
     {
       title: '规则描述',
@@ -48,7 +58,6 @@ function TableList(props) {
     {
       title: '创建人',
       dataIndex: 'createUserName',
-      hideInSearch:true
     },
     {
       title: '创建时间',
@@ -58,7 +67,6 @@ function TableList(props) {
     {
       title: '更新人',
       dataIndex: 'updateUserName',
-      hideInSearch:true
     },
     {
       title: '更新时间',

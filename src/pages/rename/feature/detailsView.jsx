@@ -561,29 +561,15 @@ function Details({ roles, query, goto }) {
               }
             },
           })
-        } else if (code == '1') {
+        } else {
           let errInfo = []
-          body?.rules?.forEach((item) => {
-            const {ruleNo,nodeTypeCode,message,riskDomainCode}=item
-            let title = `ruleNo:${ruleNo},错误信息:${message}`
-            if (nodeTypeCode) {
-              title+=`,规则类型:${cartType[nodeTypeCode]}`
-            }
-            if (riskDomainCode) {
-              title=title+`,${riskDomainSelectEnum[riskDomainCode].text}(${riskDomainCode})`
-            }
-            errInfo.push(title)
+          body?.forEach((item) => {
+            errInfo.push(item)
           })
           Modal.error({
             width: '600px',
             title: message,
             content: <div className="wsbs">{errInfo.join('\n\r')}</div>,
-          })
-        } else {
-          Modal.error({
-            width: '600px',
-            title: '出错信息',
-            content: <div className="wsbs">{message}</div>,
           })
         }
       },
