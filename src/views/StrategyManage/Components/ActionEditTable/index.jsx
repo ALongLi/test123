@@ -1,7 +1,8 @@
 import { getAllBwListNos, getDimensionsByNo } from '@/services/common'
 import { EditableProTable } from '@ant-design/pro-table'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
-import { Tag } from 'antd'
+import { Tag,Popover,Space } from 'antd'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { useRef } from 'react'
 import DimensionInput from './DimensionInput'
 import TimeInput from './TimeInput'
@@ -21,9 +22,9 @@ const Index = (props) => {
   const editorFormRefQmq = useRef()
   const editorFormRefEmail = useRef()
   const editorFormRefCounter = useRef()
-  const { dataSourceEngine } = dataSource
-  const [state, setState] = useSetState({
-    bwList: [],
+  const {dataSourceEngine } = dataSource
+  const  [state,setState] = useSetState({
+    bwList:[]
   })
   const columnsQmq = [
     {
@@ -44,7 +45,7 @@ const Index = (props) => {
           rules: [{ required: true, message: '此项为必填项' }],
         }
       },
-      fieldProps: (from, { rowKey, rowIndex }) => {
+      fieldProps: (from, { rowKey }) => {
         const value = from.getFieldValue([rowKey]) || {}
         const isEqualsBegin = /^=/.test(value.body)
         return {
@@ -53,6 +54,12 @@ const Index = (props) => {
           },
         }
       },
+      ellipsis: true,
+      valueType: 'textarea',
+    },
+    {
+      title: 'payloadKey',
+      dataIndex: 'payloadKey',
       ellipsis: true,
       valueType: 'textarea',
     },
@@ -89,6 +96,9 @@ const Index = (props) => {
           rules: [{ required: true, message: '此项为必填项' }],
         }
       },
+      fieldProps:{
+        placeholder:'请输入域账号，如：chenql,xinlin'
+      },
       ellipsis: true,
     },
     {
@@ -109,7 +119,7 @@ const Index = (props) => {
           rules: [{ required: true, message: '此项为必填项' }],
         }
       },
-      fieldProps: (from, { rowKey, rowIndex }) => {
+      fieldProps: (from, { rowKey }) => {
         const value = from.getFieldValue([rowKey]) || {}
         const isEqualsBegin = /^=/.test(value.content)
         return {
@@ -153,7 +163,7 @@ const Index = (props) => {
           rules: [{ required: true, message: '此项为必填项' }],
         }
       },
-      width: 200,
+      width: 140,
       // valueEnum: state.bwList,
       valueType: 'select',
       fieldProps: (from, { rowKey, rowIndex }) => {
@@ -162,34 +172,33 @@ const Index = (props) => {
           allowClear: false,
           options: state.bwList,
           onChange: async (value) => {
-            const vals = from.getFieldsValue()
-            const { body, code } = await getDimensionsByNo(value)
+            // const vals =  from.getFieldsValue()
+            const { body,code } = await getDimensionsByNo( value)
             if (code == '-1') {
               setState({
-                [value]: [],
+                [value]:[]
               })
             } else {
               setState({
-                [value]: body || [],
+                [value]:body ||[]
               })
             }
             const { dataSourceEngine } = dataSource
-            dataSourceEngine[rowIndex].dataMap = [{ key: undefined, value: undefined }]
-            dataSourceEngine[rowIndex].listNo = value
+            dataSourceEngine[rowIndex].dataMap=[{  key:undefined,value:undefined}]
+            dataSourceEngine[rowIndex].listNo=value
 
-            from.setFieldsValue({
-              [rowKey]: {
-                dataMap: [
-                  {
-                    key: undefined,
-                    value: undefined,
-                  },
-                ],
+             from.setFieldsValue({
+              [rowKey]:{
+                dataMap:[{
+                  key:undefined,value:undefined
+                }],
+
               },
-            })
+             })
+
 
             setDataSource({
-              dataSourceEngine: dataSourceEngine,
+              dataSourceEngine:dataSourceEngine
             })
             // console.log(value)
           },
@@ -203,7 +212,7 @@ const Index = (props) => {
       title: '维度',
       dataIndex: 'dataMap',
       width: 600,
-      fieldProps: (from, { rowKey, rowIndex }) => {
+      fieldProps: (from, { rowKey }) => {
         const value = from.getFieldValue([rowKey]) || {}
         const isEqualsBegin = /^=/.test(value.prop)
         return {
@@ -212,28 +221,17 @@ const Index = (props) => {
           },
         }
       },
-      formItemProps: () => {
-        return {
-          rules: [{ required: true, message: '此项为必填项' }],
-        }
+
+      renderFormItem: (_,{record}) => {
+        const { dataSourceEngine } = dataSource
+        return <DimensionInput formEngine={formEngine} setDataSource={setDataSource} dataSourceEngine={dataSourceEngine} key={record?.id} name={record?.id} dimensions={state[record?.listNo]} />
       },
-      renderFormItem: (_, { record, ...rest }) => {
-        // debugger
-        return (
-          <DimensionInput key={record?.id} name={record?.id} dimensions={state[record?.listNo]} />
-        )
-      },
-      render(_, { dataMap }) {
-        console.log('record', dataMap)
-        return dataMap.map(({ key, value }) => {
-          return (
-            <>
-              <Tag>
-                {key.replace('dataMap.', '')} : {value}{' '}
-              </Tag>{' '}
-              <br />
-            </>
-          )
+      render(_,{dataMap}) {
+        console.log("record",dataMap)
+        return dataMap.map(({key,value})=>{
+          return <>
+           <Tag>{key?.replace('dataMap.','')} : {value?.replace('$','')}  </Tag> <br />
+          </>
         })
       },
       ellipsis: true,
@@ -241,7 +239,7 @@ const Index = (props) => {
     {
       title: '录入描述',
       dataIndex: 'listHitDetail',
-      fieldProps: (from, { rowKey, rowIndex }) => {
+      fieldProps: (from, { rowKey }) => {
         const value = from.getFieldValue([rowKey]) || {}
         const isEqualsBegin = /^=/.test(value.prop)
         return {
@@ -261,16 +259,28 @@ const Index = (props) => {
     {
       title: '有效期',
       dataIndex: 'ttl',
+      width:140,
       formItemProps: () => {
         return {
-          rules: [{ required: true, message: '此项为必填项' }],
+          rules: [  { validator: async (
+            _,
+            val,
+            callback,
+            msg = '此项为必填项'
+          ) => {
+            if (val?.slice(0,-1)) {
+              return Promise.resolve()
+            } else {
+              return Promise.reject(new Error(msg))
+            }
+          } },],
         }
       },
       renderFormItem: () => {
-        return <TimeInput />
+        return <TimeInput  />
       },
-      render(_, record) {
-        return <TimeInput value={record.ttl} />
+      render(_,record) {
+        return <TimeInput disabled={true}  value={record.ttl} />
       },
       valueType: 'digit',
       ellipsis: true,
@@ -278,7 +288,7 @@ const Index = (props) => {
     {
       title: '操作',
       valueType: 'option',
-      width: 80,
+      width:80,
       render: (text, record, _, action) => [
         <a
           key="editable"
@@ -313,23 +323,24 @@ const Index = (props) => {
     })
   }, [actionsType])
 
+
   useAsyncEffect(async () => {
     const { body } = await getAllBwListNos()
     setState({
-      bwList: body.map((value) => ({
-        label: value,
+      bwList:body.map((value)=>({
+        label:value,
         value,
-      })),
+      }))
     })
-    await dataSourceEngine.myForEach(async ({ listNo }) => {
-      const { body, code } = await getDimensionsByNo(listNo)
+    await dataSourceEngine.myForEach(async ({listNo}) => {
+      const { body,code } = await getDimensionsByNo( listNo)
       if (code == '-1') {
         setState({
-          [listNo]: [],
+          [listNo]:[]
         })
       } else {
         setState({
-          [listNo]: body || [],
+          [listNo]:body ||[]
         })
       }
     })
@@ -446,11 +457,33 @@ const Index = (props) => {
               dataSourceEngine: val,
             })
           }}
-          headerTitle="推送引擎名单库"
+          headerTitle={
+            <Space>
+              推送引擎名单库
+              <Popover
+                content={
+                  <>
+                    <div>
+                      决策操作设置名单永久有效期(代表截止时间为2099-12-31
+                      23:59:59)，
+                      <br /> 若对应为counter名单库，在counter名单库下线之前，同步到counter名单库时永久对应有效期为50年(适配现counter名单库支持的最大时间)
+                    </div>
+                  </>
+                }
+                title="说明">
+                <ExclamationCircleOutlined />
+              </Popover>
+            </Space>
+          }
           recordCreatorProps={{
             position: 'end',
-            record: () => ({ id: `0${Date.now()}`, action: 'PUSH_ENGINE_LIST', listNo: undefined }),
-            creatorButtonText: '新增加入引擎名单库',
+            record: () => ({
+              id: `0${Date.now()}`,
+              action: 'PUSH_ENGINE_LIST',
+              listNo: undefined,
+              dataMap: [{ key: undefined, value: undefined }],
+            }),
+            creatorButtonText: '新增推送引擎名单库',
             newRecordType: 'dataSource',
           }}
           columns={columnsEngine}
@@ -467,6 +500,7 @@ const Index = (props) => {
               return [defaultDom.delete || defaultDom.cancel]
             },
             // onValuesChange: (record, recordList) => {
+            //   debugger
             //   setDataSource({
             //     dataSourceEngine: recordList,
             //   })

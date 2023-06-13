@@ -4,7 +4,7 @@ import { Col, Row, Select, Tooltip } from 'antd'
 import { DeleteOutlined } from '@ant-design/icons'
 import React, { useRef, useState, useEffect } from 'react'
 import './index.scss'
-import cloneDeep from 'lodash-es/cloneDeep'
+import { deepClone } from '@/utils'
 import unionBy from 'lodash-es/unionBy'
 
 const { Option } = Select
@@ -24,19 +24,18 @@ const DimensionInput: React.FC<{
   dataSourceEngine: any
 }> = ({ value, onChange, dimensions, name, formEngine, setDataSource, dataSourceEngine }) => {
   const [optionsList, setOptionsList] = useState(
-    value
-      ?.map(({ value }) => {
-        if (value) {
-          return {
-            code: value?.slice(1),
-            name: value?.slice(1),
-          }
+    value?.map(({ value }) => {
+      if(value){
+        return {
+          code: value?.slice(1),
+          name: value?.slice(1),
         }
-      })
-      .filter(Boolean) || []
+      }
+
+    }).filter(Boolean) || []
   )
   const actionRef = useRef()
-  const [inputValue, setInputValue] = useState<IDimensionParam[]>(cloneDeep(value) || [])
+  const [inputValue, setInputValue] = useState<IDimensionParam[]>(deepClone(value) || [])
   console.log('inputValue', inputValue)
   const handleSearch = async (val) => {
     if (val) {
@@ -132,9 +131,9 @@ const DimensionInput: React.FC<{
                     // allowClear
                   >
                     {optionsList.map((item) => (
-                      <Option key={item.code} value={'$' + item.code}>{`${item.code || ''} | ${
-                        item?.name || ''
-                      }`}</Option>
+                      <Option
+                        key={item.code}
+                        value={'$' + item.code}>{`${item.code || ''} | ${item?.name ||''}`}</Option>
                     ))}
                   </Select>
                 </ProForm.Item>
