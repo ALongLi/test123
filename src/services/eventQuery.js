@@ -10,7 +10,7 @@ import { post } from './request'
 //  获取表格列表
 export function getPageList(data) {
   return post({
-    url: 'eventquery/getEventList',
+    url: 'eventquery/getList',
     data,
   })
 }
@@ -22,6 +22,7 @@ export function getCPQuery(eventPoint) {
     data: {},
     params: {
       eventPoint,
+      newConfig: true,
     },
     showbody: false,
   })
