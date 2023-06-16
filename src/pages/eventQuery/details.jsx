@@ -355,7 +355,7 @@ export default withNavigation(({ query, roles }) => {
         </>
       ),
     },
-    {
+    isCanOption(roles, ['risk_event_feature:view']) && {
       label: '特征列表',
       key: '3',
       children: (
@@ -383,23 +383,6 @@ export default withNavigation(({ query, roles }) => {
                 {
                   title: '特征分类',
                   dataIndex: 'categoryName',
-                  // render(_, row, index) {
-                  //   if (mergeCell.sync?.[row.categoryName].index == index) {
-                  //     return {
-                  //       props: {
-                  //         rowSpan: mergeCell.sync[row.categoryName].length,
-                  //       },
-                  //       children: <span>{row.categoryName}</span>,
-                  //     }
-                  //   } else {
-                  //     return {
-                  //       props: {
-                  //         rowSpan: 0,
-                  //       },
-                  //       children: <span>{row.categoryName}</span>,
-                  //     }
-                  //   }
-                  // },
                 },
                 {
                   title: '特征名称',
