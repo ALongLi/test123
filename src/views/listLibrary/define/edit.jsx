@@ -114,6 +114,22 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
 
   // scenesFileds
   useAsyncEffect(async () => {
+    form.setFieldsValue({
+      originNameList: [],
+      dimensionList: [],
+      // source: '1',
+      enType: 'sd',
+      enabled: true,
+      listName: '',
+      listNo: '',
+      // rwProxy: 0,
+      corp: '0',
+      ...listItem,
+      rwProxy: Number(listItem.rwProxy || 0),
+      source: type ? '' + listItem.sourceId : '',
+      originListNo: type ? listItem.originName : '',
+      riskScene: listItem?.riskScene,
+    })
     const { body } = await getLocalField2()
     for (const key in body) {
       if (Object.hasOwnProperty.call(body, key)) {
@@ -126,10 +142,11 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
     query2LocalRef.current = res.body || {}
     if (type) {
       const { sourceId, originName, dimensionNew } = listItem
+
       getDataBySource(sourceId, originName, dimensionNew)
     }
     // }
-  }, [])
+  }, [listItem.sourceId])
 
   const getDataBySource = async (sourceId, originName = '', dimensionNew = []) => {
     Promise.all([getOriginNameList(sourceId), getQueryDimension(sourceId, originName)]).then(
@@ -364,7 +381,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
               <ProFormSelect
                 name="source"
                 label="来源"
-                disabled={type}
+                // disabled={type}
                 rules={[{ required: true, message: '请选择' }]}
                 onChange={(source) => {
                   getDataBySource(source)

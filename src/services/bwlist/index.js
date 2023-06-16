@@ -9,7 +9,6 @@ export async function getBWEnum() {
   let businsee = [],
     riskLabel = [],
     riskScene = []
-  debugger
   //枚举类型（0业务线，1风险场景，2风险标签）
   for (let key in body['0']) {
     businsee.push({
@@ -84,6 +83,7 @@ export function operate(param) {
 }
 
 export function getOriginNameList(sourceNo) {
+  debugger
   if (!sourceNo) return
   let opts = {
     url: 'bw/getOriginNameList?source=' + sourceNo,
@@ -92,6 +92,7 @@ export function getOriginNameList(sourceNo) {
 
     param: {},
   }
+  debugger
   return request(opts)
 }
 export function getQueryDimension(sourceNo, createOriginListNo = '') {
