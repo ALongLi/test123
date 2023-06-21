@@ -271,6 +271,7 @@ export default function LineChart({
             setSamplData(selectedSampl)
             showModal()
           }
+        }
       })
     }
     chartInstance.dispatchAction({
