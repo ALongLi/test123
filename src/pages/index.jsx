@@ -15,7 +15,7 @@ export default class Index extends Component {
         <Result
           // status="success"
           icon={<SmileOutlined />}
-          title={'欢迎来到风控决策引擎'}
+          title={'欢迎来到行智辅助管理平台'}
         />
       </div>
     )

@@ -294,9 +294,9 @@ export default function Index() {
           }}>
           <div className="pl20 pr20 df h100b aic ml-4">
             <div className="cFFFFFF mr10 fs20 fwb" style={{ fontStyle: 'italic' }}>
-              {platform == platformEnum.SC ? 'DMS-RISK' : 'VL-NSE'}
+              {platform == platformEnum.SC ? 'dms-copilot' : 'VL-NSE'}
             </div>
-            <div className="cFFFFFF mr10 fs14 mr20 pt3">决策引擎</div>
+            <div className="cFFFFFF mr10 fs14 mr20 pt3">行智辅助管理平台</div>
             <img className="w20 h14" src={'/img/sidebar-toggle-light.png'} onClick={toggle} />
             <div className="df w48 h30 bgcf36a5a aic jcc cFFF ml20">{env.toUpperCase()}</div>
             <div className="pa df r50 aic jcc">
