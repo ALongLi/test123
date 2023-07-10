@@ -203,7 +203,7 @@ export const historyColumns = (req) => {
       render(_, row) {
         return {
           children: (
-            <a href={`/publish/list?releaseOrderNo=${row.releaseTarNo}`} target="blank">
+            <a href={`/bypass/list?releaseOrderNo=${row.releaseTarNo}`} target="blank">
               {row.releaseTarNo}
             </a>
           ),
