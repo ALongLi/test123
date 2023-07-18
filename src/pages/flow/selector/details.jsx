@@ -59,7 +59,7 @@ class Index extends MyBasePage {
   }
   render() {
     const {
-      userInfo: { roles },
+      userInfo: { roles,currentDomain },
     } = this.props
     const { type, details } = this.state
     return (
@@ -68,7 +68,7 @@ class Index extends MyBasePage {
           {({ goto }) => <FlowView goto={goto} type={type} roles={roles} details={details} />}
         </NfesContext.Consumer> */}
 
-        {details &&  <FlowView goto={this.props.goto} type={type} roles={roles} details={details} />}
+        {details &&  <FlowView goto={this.props.goto} type={type} roles={roles} details={details} currentDomain={currentDomain} />}
       </div>
     )
   }
