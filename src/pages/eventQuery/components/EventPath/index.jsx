@@ -88,8 +88,10 @@ export default function Index(props) {
               style={{ marginTop: '5px', paddingTop: '3px' }}>
               <span>{item.data.logPrefix + '[' + item.data.ip + ']'}</span>
               <div>
-                <span className={ item.usage>=1000?'time-consum-err':'time-consum'}>耗时:{ item.usage}</span>
-                <span>{item.data.createdAt + ' - ' + item.data.committedAt }</span>
+                <span className={item.usage >= 1000 ? 'time-consum-err' : 'time-consum'}>
+                  耗时:{item.usage}
+                </span>
+                <span>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
               </div>
               {item.data.traceLoggerData &&
                 renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
@@ -986,7 +988,7 @@ export default function Index(props) {
       setDrawerAsyncVisible(false)
     }
     if (
-      document.querySelector('.ant-drawer-open .ant-drawer-content-wrapper').contains(event.target)
+      document.querySelector('.ant-drawer-open .ant-drawer-content-wrapper')?.contains(event.target)
     ) {
       return
     }
@@ -1006,7 +1008,6 @@ export default function Index(props) {
   }
 
   const renderTimeLine = (nodes, domain, execEngine) => {
-    console.log({ ABC: 1 })
     const dom = nodes.map((item, index) => {
       var Str = item.data.logPrefix
       var pos1 = Str.lastIndexOf('[')
@@ -1029,9 +1030,11 @@ export default function Index(props) {
               {item.data.logPrefix + '[' + item.data.ip + ']'}
             </span>
             <div>
-                <span className={ item.usage>=1000?'time-consum-err':'time-consum'}>耗时:{ item.usage}</span>
-                <span>{item.data.createdAt + ' - ' + item.data.committedAt }</span>
-              </div>
+              <span className={item.usage >= 1000 ? 'time-consum-err' : 'time-consum'}>
+                耗时:{item.usage}
+              </span>
+              <span>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
+            </div>
 
             {item.data.traceLoggerData &&
               renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
@@ -1048,9 +1051,11 @@ export default function Index(props) {
               {item.data.logPrefix + '[' + item.data.ip + ']'}
             </span>
             <div>
-                <span className={ item.usage>=1000?'time-consum-err':'time-consum'}>耗时:{ item.usage}</span>
-                <span>{item.data.createdAt + ' - ' + item.data.committedAt }</span>
-              </div>
+              <span className={item.usage >= 1000 ? 'time-consum-err' : 'time-consum'}>
+                耗时:{item.usage}
+              </span>
+              <span>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
+            </div>
             {item.data.traceLoggerData &&
               renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
             {item.nodes && renderTimeLine(item.nodes, domain, execEngine)}
@@ -1130,9 +1135,11 @@ export default function Index(props) {
             style={{ marginTop: '5px', paddingTop: '3px' }}>
             <span>{item.data.logPrefix + '[' + item.data.ip + ']'}</span>
             <div>
-                <span className={ item.usage>=1000?'time-consum-err':'time-consum'}>耗时:{ item.usage}</span>
-                <span>{item.data.createdAt + ' - ' + item.data.committedAt }</span>
-              </div>
+              <span className={item.usage >= 1000 ? 'time-consum-err' : 'time-consum'}>
+                耗时:{item.usage}
+              </span>
+              <span>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
+            </div>
             {item.data.traceLoggerData &&
               renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
             {item.nodes && renderTimeLine(item.nodes, anChorStr, 'async')}

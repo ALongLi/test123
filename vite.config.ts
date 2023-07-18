@@ -129,7 +129,7 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
       },
     },
     server: {
-      port: 8080, // 你需要定义的端口号
+      // port: 8080, // 你需要定义的端口号
       // https: true,
       // proxy: {
       //   '/user/': {
