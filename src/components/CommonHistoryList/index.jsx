@@ -47,7 +47,7 @@ const CommonHistoryList = (props) => {
     {
       title: '变更描述',
       dataIndex: 'comment',
-      width: 120,
+      width: '40%',
       ellipsis: true,
     },
     {
