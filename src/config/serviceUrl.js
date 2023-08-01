@@ -6,10 +6,10 @@ import { getEnv, platform, platformEnum } from '@/utils'
 const getNseUrl = (env, url) => {
   // console.log(platform)
   let domain = {
-    dev: `http://rsk.vl.fws.qa.nt.ctripcorp.com:8080`,
+    dev: `http://vl.nseconfig.risk.fat78.qa.nt.ctripcorp.com`,
     // dev: `http://nseconfig.backend.fat1022.qa.nt.ctripcorp.com`,
-    fat: `http://rsk.vl.fws.qa.nt.ctripcorp.com:8080`,
-    uat: 'http://rsk.vl.fws.qa.nt.ctripcorp.com:8080',
+    fat: `http://vl.nseconfig.risk.fat78.qa.nt.ctripcorp.com`,
+    uat: 'http://vl.nseconfig.risk.fat78.qa.nt.ctripcorp.com',
     pro: 'http://nse.risk.cfjd.com:8080',
   }
   const href = window.location.href
