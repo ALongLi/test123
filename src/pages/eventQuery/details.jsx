@@ -2,7 +2,8 @@ import { withNavigation } from '@/components/BasePage'
 import React, { useState } from 'react'
 import { view } from '@/services/event-query'
 import { useAsyncEffect } from 'ahooks'
-import { Card, Table, Tabs, Button, Tag, Switch } from 'antd'
+import { Card, Table, Tabs, Button, Tag, Switch,Typography } from 'antd'
+const { Paragraph } = Typography
 import EventPath from './components/EventPath'
 import RuleDetail from './components/RuleDetail'
 import { isCanOption } from '@/utils/member'
@@ -152,6 +153,21 @@ export default withNavigation(({ query, roles }) => {
       }
     }
   }
+  const genRequestAndProp = () => {
+    const {riskFact={}}=details
+    const data = {
+      eventPoint: riskFact.eventPoint,
+      eventId: riskFact.eventId,
+      appId: riskFact.appId,
+      eventBody: riskFact.eventBody,
+      ext: riskFact.ext,
+      requestTime: riskFact.requestTime,
+      requestReceive: riskFact.requestReceive,
+      properties: riskFact.properties,
+    }
+
+    return data
+  }
   const isEmptyChange = (checked) => {
     const data =
       details.propertyList?.filter((item) => {
@@ -262,7 +278,17 @@ export default withNavigation(({ query, roles }) => {
     {
       label: '接入请求',
       key: '1',
-      children: <ReactJson src={genRequestInfo()} />,
+      children:<>
+        <ReactJson src={genRequestInfo()} />
+        <div className="df mt10">
+              <Paragraph className="mr10 fs14 fwb" style={{color:'#0909e1'}} copyable={{ text: JSON.stringify(genRequestInfo()) }}>
+                复制报文
+              </Paragraph>
+              <Paragraph className="mr10  fs14 fwb" style={{color:'#0909e1'}} copyable={{ text: JSON.stringify(genRequestAndProp()) }}>
+                复制报文(含属性和特征)
+              </Paragraph>
+            </div>
+      </> 
     },
     {
       label: '属性列表',
@@ -330,7 +356,7 @@ export default withNavigation(({ query, roles }) => {
         </>
       ),
     },
-    {
+    isCanOption(roles, ['risk_event_feature:view']) && {
       label: '特征列表',
       key: '3',
       children: (
@@ -358,23 +384,6 @@ export default withNavigation(({ query, roles }) => {
                 {
                   title: '特征分类',
                   dataIndex: 'categoryName',
-                  // render(_, row, index) {
-                  //   if (mergeCell.sync?.[row.categoryName].index == index) {
-                  //     return {
-                  //       props: {
-                  //         rowSpan: mergeCell.sync[row.categoryName].length,
-                  //       },
-                  //       children: <span>{row.categoryName}</span>,
-                  //     }
-                  //   } else {
-                  //     return {
-                  //       props: {
-                  //         rowSpan: 0,
-                  //       },
-                  //       children: <span>{row.categoryName}</span>,
-                  //     }
-                  //   }
-                  // },
                 },
                 {
                   title: '特征名称',

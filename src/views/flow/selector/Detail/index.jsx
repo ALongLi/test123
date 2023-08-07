@@ -31,8 +31,14 @@ import { compareNodeData } from '@/utils/flow'
 import './index.ctc.css'
 import './index.scss'
 
+//路由节点最多可经过的层级
+const limitForPathConfig = {
+  consumerLoanFraud: 6,
+  consumerLoanCredit:6
+}
+
 function Detail(props) {
-  const { details, goto, type, eventPoint,nodeDetail } = props
+  const { details, goto, type, eventPoint,currentDomain,nodeDetail } = props
   const [form] = Form.useForm()
   const formRef = useRef()
   const drawFormRef = useRef()
@@ -66,7 +72,7 @@ function Detail(props) {
       graphData: (details.flowGraphJson && JSON.parse(details.flowGraphJson)) || {},
       nodesRule: {
         [NODE_TYPE.ROUTE]: {
-          maxLimitForPath: 3,
+          maxLimitForPath: limitForPathConfig[currentDomain.code]?limitForPathConfig[currentDomain.code]:3,
         },
       },
       //graphData: mock,
