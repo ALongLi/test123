@@ -9,7 +9,6 @@ class Index extends BasePage {
   }
   async componentDidMount() {
     const title = '管理仪表盘|风控决策引擎'
-    console.log('ctx------', ctx)
     return {
       title,
     }

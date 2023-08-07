@@ -17,6 +17,7 @@ import {
   Timeline,
 } from 'antd'
 import React, { useEffect, useState } from 'react'
+import { isCanOption } from '@/utils/member'
 import FastRule from '../FastRule'
 import './index.ctc.css'
 import './index.scss'
@@ -953,7 +954,8 @@ export default function Index(props) {
     const dom = items.map((item, index) => {
       return <div key={index + logPrefix}>{item}</div>
     })
-    return <div className="traceLoggerBorder">{dom}</div>
+    const isshow=isCanOption(props.roles, ['risk_event_feature:view'])
+    return <div className={`${isshow?'':'traceLoggerBorder'}` }>{dom}</div>
   }
 
   const getPanelColor = (item) => {
