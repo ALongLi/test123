@@ -11,28 +11,20 @@ if ([platformEnum.JD, platformEnum.SC].includes(platform)) {
   isOldEngine = nse.isOldEngine
 }
 
-// const CTRIP_SC_DEV = 'http://nseconfig.backend.fat1305.qa.nt.ctripcorp.com' //sc 环境没数据，用nse数据测试下
-const getNseUrl = (env, url) => {
+export { getFetchUrl, isOldEngine }
 
+//获取接口请求地址：用于老的configs上的接口
+export const getFetchUrlOld = (env, url) => {
   const href = window.location.href
-  //const href='window'
   const fatMatch = href.match(/[a-z]+\.(\w+)\.qa\.nt\.ctripcorp\.com/)
-  let fatEnv = fatMatch?.[1] || 'fat78';
+  let fatEnv = fatMatch?.[1] || 'fat1305'
   let domain = {
-    dev: `http://vl.nseconfig.risk.${fatEnv}.qa.nt.ctripcorp.com`,
-    // dev: `http://nseconfig.backend.fat1022.qa.nt.ctripcorp.com`,
-    fat: `http://vl.nseconfig.risk.${fatEnv}.qa.nt.ctripcorp.com`,
-    uat: `http://vl.nseconfig.risk.${fatEnv}.qa.nt.ctripcorp.com`,
-    pro: 'http://nse.risk.cfjd.com:8080',
-  }
-
-  let CTRIP_SC_DEV = `http://sc.nseconfig.risk.${fatEnv}.qa.nt.ctripcorp.com`
-  let scDomain = {
-    dev: CTRIP_SC_DEV,
-    fat_ctrip: CTRIP_SC_DEV,
-    fat_sc: 'http://dms-test.sccfc.info/ws',
-    pro_ctrip: 'http://sc.nseconfig.risk.ctripcorp.com',
-    pro_sc: 'http://dms-mgt.sccfc.cc/ws',
+    dev: `http://configs.background.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com`,
+    // dev: `http://configs.background.fat1305.qa.nt.ctripcorp.com`, //sso
+    fat: `http://configs.background.${fatEnv || 'fat254'}.qa.nt.ctripcorp.com`,
+    // fat: `http://configs.background.fat1305.qa.nt.ctripcorp.com`, //sso
+    uat: 'http://configs.background.uat.qa.nt.ctripcorp.com',
+    pro: 'http://configs.background.risk.ctripcorp.com',
   }
   return `${domain[env]}/${url}`
 }

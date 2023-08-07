@@ -56,18 +56,18 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
             plugins: ['decorators-legacy', 'classProperties'],
           },
           plugins: [
-            // [
-            //   '@ctrip/babel-plugin-class-to-css',
-            //   {
-            //     rules: [
-            //       // 文本
-            //       { reg: '^toe($|_.*)', to: 'text-overflow:ellipsis' },
-            //       { reg: /^blc([0-9a-fA-F]{3,8})($|_.*)/, to: 'border-left-color:#$1' },
-            //     ],
-            //     imgUrl: '//images3.c-ctrip.com/creditcard/xcode-shop/image',
-            //     units: { '/pages/two12/': 'rem' },
-            //   },
-            // ],
+            [
+              '@ctrip/babel-plugin-class-to-css',
+              {
+                rules: [
+                  // 文本
+                  { reg: '^toe($|_.*)', to: 'text-overflow:ellipsis' },
+                  { reg: /^blc([0-9a-fA-F]{3,8})($|_.*)/, to: 'border-left-color:#$1' },
+                ],
+                imgUrl: '//images3.c-ctrip.com/creditcard/xcode-shop/image',
+                units: { '/pages/two12/': 'rem' },
+              },
+            ],
           ],
         },
       }),

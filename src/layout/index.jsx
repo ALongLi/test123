@@ -39,8 +39,8 @@ const style = {
   fontWeight: 'bold',
 }
 export default function Index() {
-  const title =
-    platform == platformEnum.NSE ? 'NSE' : platform == platformEnum.SC ? 'DMS-RISK' : 'VL-NSE'
+  const title = platform == platformEnum.NSE ? 'NSE' : platform == platformEnum.SC ? 'dms-copilot' : 'VL-NSE'
+  const subTitle=platform == platformEnum.NSE ? '新版决策引擎' : platform == platformEnum.SC ? '行智辅助管理平台' : '围栏决策引擎'
   const [form] = Form.useForm()
   const [collapsed, setCollapsed] = useState(false)
   const userInfo = useSelector(({ common }) => common?.userInfo)
@@ -310,9 +310,11 @@ export default function Index() {
           }}>
           <div className="pl20 pr20 df h100b aic ml-4">
             <div className="cFFFFFF mr10 fs20 fwb" style={{ fontStyle: 'italic' }}>
-              {platform == platformEnum.SC ? 'dms-copilot' : 'VL-NSE'}
+              {title}
             </div>
-            <div className="cFFFFFF mr10 fs14 mr20 pt3">行智辅助管理平台</div>
+            <div className="cFFFFFF mr10 fs14 mr20 pt3">
+              {subTitle}
+            </div>
             <img className="w20 h14" src={'/img/sidebar-toggle-light.png'} onClick={toggle} />
             <div className="df w48 h30 bgcf36a5a aic jcc cFFF ml20">{env.toUpperCase()}</div>
             {platformEnum.NSE == platform && (

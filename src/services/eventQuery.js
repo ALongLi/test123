@@ -8,10 +8,7 @@ import { platform, platformEnum } from '@/utils'
 
 //  获取表格列表
 export function getPageList(data) {
-  let url = 'eventquery/getList'
-  if (platformEnum.NSE == platform) {
-    url = 'eventquery/getNseList'
-  }
+  let url = 'eventquery/getEventList '
   return post({
     url,
     data,

@@ -982,27 +982,17 @@ export default function Index(props) {
   }
 
   const onClose = (event) => {
-    setDrawerSyncVisible(false)
-    setDrawerAsyncVisible(false)
-  }
-    if (
-      document.querySelector('.ant-drawer-open .ant-drawer-content-wrapper')?.contains(event.target)
-    ) {
-      return
+    if(event.currentTarget.className == 'ant-drawer-close'){
+      setDrawerSyncVisible(false)
+      setDrawerAsyncVisible(false)
     }
+    if(document.querySelector('.ant-drawer-open .ant-drawer-content-wrapper').contains(event.target)) return;
     if (drawerSyncVisible == true || drawerAsyncVisible == true) {
-      try {
-        if (!event?.target?.className.match('LogButton')) {
-          setDrawerSyncVisible(false)
-          setDrawerAsyncVisible(false)
-        }
-      } catch (error) {
+      if (!event?.target?.className.match('LogButton')) {
         setDrawerSyncVisible(false)
         setDrawerAsyncVisible(false)
       }
     }
-    // if (drawerAsyncVisible == true)
-    //   setDrawerAsyncVisible(false);
   }
 
   const renderTimeLine = (nodes, domain, execEngine) => {

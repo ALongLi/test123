@@ -4,16 +4,17 @@ import { getEnv, platform, platformEnum } from '@/utils'
 
 // const CTRIP_SC_DEV = 'http://nseconfig.backend.fat1305.qa.nt.ctripcorp.com' //sc 环境没数据，用nse数据测试下
 const getNseUrl = (env, url) => {
-  let domain = {
-    dev: `http://rsk.vl.fws.qa.nt.ctripcorp.com:8080`,
-    fat: `http://rsk.vl.fws.qa.nt.ctripcorp.com:8080`,
-    uat: 'http://rsk.vl.fws.qa.nt.ctripcorp.com:8080',
-    pro: 'http://nse.risk.cfjd.com:8080',
-  }
   const href = window.location.href
   const fatMatch = href.match(/[a-z]+\.(\w+)\.qa\.nt\.ctripcorp\.com/)
   let fatEnv = fatMatch?.[1] || 'fat4058'
+  let domain = {
+    dev: `http://vl.nseconfig.risk.${fatEnv}.qa.nt.ctripcorp.com`,
+    // dev: `http://nseconfig.backend.fat1022.qa.nt.ctripcorp.com`,
+    fat: `http://vl.nseconfig.risk.${fatEnv}.qa.nt.ctripcorp.com`,
+    uat: `http://vl.nseconfig.risk.${fatEnv}.qa.nt.ctripcorp.com`,
+    pro: 'http://nse.risk.cfjd.com:8080',
 
+  }
   let CTRIP_SC_DEV = `http://sc.nseconfig.risk.${fatEnv}.qa.nt.ctripcorp.com`
   let scDomain = {
     dev: CTRIP_SC_DEV,
