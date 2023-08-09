@@ -6,7 +6,7 @@ import { get, post,requestNSE } from '@/config/request'
 //  获取表格列表
 export function getPageList(param) {
   return post({
-    url: 'eventquery/getList',
+    url: 'eventquery/getEventList ',
     param,
   })
 }

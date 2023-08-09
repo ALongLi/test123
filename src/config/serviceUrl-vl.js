@@ -12,7 +12,7 @@ const getNseUrl = (env, url) => {
     // dev: `http://nseconfig.backend.fat1022.qa.nt.ctripcorp.com`,
     fat: `http://vl.nseconfig.risk.${fatEnv}.qa.nt.ctripcorp.com`,
     uat: `http://vl.nseconfig.risk.${fatEnv}.qa.nt.ctripcorp.com`,
-    pro: 'http://nse.risk.cfjd.com:8080',
+    pro: 'http://vl.nseconfig.backend.risk.ctripcorp.com',
 
   }
   let CTRIP_SC_DEV = `http://sc.nseconfig.risk.${fatEnv}.qa.nt.ctripcorp.com`

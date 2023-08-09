@@ -1,128 +1,68 @@
+import React, { useState, useRef, useCallback } from 'react'
+import { Tag } from 'antd'
 import ProTable from '@ant-design/pro-table'
-import React, { useRef, useState } from 'react'
-
-import { getEnumMap } from '@/utils/common'
-import { useAsyncEffect, useLocalStorageState } from 'ahooks'
+import Apply from './components/Apply'
 import { useSelector } from 'react-redux'
+import { getEnumMap, platform, platformEnum } from '@/utils'
+import { useLocalStorageState } from 'ahooks'
 import moment from 'moment'
-import { getCPQuery, getPageList } from '@/services/eventQuery'
 import DecisionScore from './components/DecisionScore'
-// import { resultCode } from '@/views/config/dataType'
-import { resultCode, cloudOrigin } from '@/views/config/dataType'
-import { message, Tag } from 'antd'
+import AuthWrapper from '@/components/AuthWrapper'
+import { getCPQuery, getPageList } from '@/services/event-query'
+import { resultCode, cloudOrigin } from '@/components/flow/config'
+// import { getPageList } from '@/services/custom-decision'
+import useUrlState from '@/hooks/useUrlState'
+// import useUrlState from '@ahooksjs/use-url-state';
+import './index.scss'
+import { useEffect } from 'react'
 import { withNavigation } from '@/components/BasePage'
-// import useUrlState from '@ahooksjs/use-url-state'
-import { platform, platformEnum } from '@/utils'
 
-export default withNavigation(({ query }) => {
+function Index() {
   const actionRef = useRef()
   const formRef = useRef()
-  const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
+  const tableRef = useRef()
+  // const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  const eventPointSelect = useSelector(({ common }) => {
+    return common?.enumList?.eventPointSelect
+  })
   const riskDomainSelect = useSelector(({ common }) => common?.enumList?.riskDomainSelect)
-  const userInfo = useSelector(({ common }) => common?.userInfo)
-  const [riskDomain, setRiskDomain] = useState(query?.riskDomain || '')
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
   const riskDomainSelectEnum = getEnumMap(riskDomainSelect)
   // 批量案件库
+  const [batchVisible, setBatchVisible] = useState(false)
+  const [batchType, setBatchType] = useState('')
   const [cpQuery, setCPQuery] = useState([])
-
+  const [byPass, setBypass] = useState(0)
+  const [urlState, setUrlState] = useUrlState({})
+  const [riskDomain, setRiskDomain] = useState(urlState?.riskDomain || '')
   const [columnsStateMap, setColumnsStateMap] = useLocalStorageState('customDecisionColumnsState', {
     name: {
       show: false,
     },
   })
-  const getByPassType = () => {
-    let bypassEnum = {}
-    if (userInfo.roles.includes('risk_event:view')) {
-      bypassEnum[0] = '正式'
-    }
-    if (userInfo.roles.includes('risk_event_bypass:view')) {
-      bypassEnum[1] = '旁路'
-    }
-    return bypassEnum
-  }
-  const eventPointColumn = {
-    title: '接入点',
-    dataIndex: 'eventPoint',
-    fieldProps: {
-      showSearch: true,
-      allowClear: false,
-      onChange: async (value) => {
-        const { body, code, message: msg } = await getCPQuery(value)
-        if (code == -1) {
-          message.error(msg)
-        }
-        setCPQuery(body || [])
-      },
-    },
-    formItemProps: {
-      rules: [
-        {
-          required: true,
-          message: '此项为必选项',
-        },
-      ],
-    },
-
-    valueEnum: eventPointSelectEnum,
-    hideInTable: true,
-  }
-
   // 批量上下线 --end
   const staticColumns = [
-    eventPointColumn,
     {
-      title: '规则引擎',
-      dataIndex: 'async',
+      title: '接入点',
+      dataIndex: 'eventPoint',
       fieldProps: {
         showSearch: true,
-        onChange: (value) => {
-          console.log(value)
+        allowClear: false,
+        onChange: async (value) => {
+          formRef?.current?.resetFields()
+          formRef?.current?.setFieldsValue({
+            eventPoint: value,
+          })
+          const { body, code } = await getCPQuery(value)
+          if (code == '-1') {
+            setCPQuery([])
+          } else {
+            setCPQuery(body)
+          }
+
+          // console.log(value)
         },
       },
-      valueEnum: {
-        0: '正式',
-        1: '观察',
-      },
-      hideInTable: true,
-    },
-    {
-      title: '决策结果',
-      dataIndex: 'decisionResult',
-
-      valueType: 'select',
-      fieldProps: {
-        options: resultCode,
-      },
-      // valueEnum: resultCode
-    },
-    {
-      title: '决策分',
-      dataIndex: 'risklevel',
-
-      renderFormItem: () => {
-        return <DecisionScore />
-      },
-    },
-    {
-      title: '决策码',
-      dataIndex: 'decisionCode',
-    },
-    {
-      title: '运行类型',
-      dataIndex: 'bypass',
-      valueType: 'radioButton',
-      initialValue: userInfo.roles.includes('risk_event:view') ? '0' : '1',
-      width: 150,
-      hideInTable: true,
-      valueEnum: getByPassType(),
-    },
-    {
-      title: '时间',
-      dataIndex: 'dateRange',
-      // width: 120,
-      valueType: 'dateRange',
-      initialValue: [moment().add(-1, 'days'), moment()],
       formItemProps: {
         rules: [
           {
@@ -131,13 +71,10 @@ export default withNavigation(({ query }) => {
           },
         ],
       },
+      initialValue: urlState?.eventPoint,
+      valueEnum: eventPointSelectEnum,
       hideInTable: true,
     },
-  ]
-
-  // 批量上下线 --end
-  const staticColumnsNse = [
-    eventPointColumn,
     {
       title: '风险域',
       dataIndex: 'riskDomain',
@@ -157,18 +94,34 @@ export default withNavigation(({ query }) => {
         ],
       },
       valueEnum: riskDomainSelectEnum,
-      initialValue: query?.riskDomain || riskDomain,
+      initialValue: urlState?.riskDomain || riskDomain,
       hideInTable: true,
     },
+    // {
+    //   title: '规则引擎',
+    //   dataIndex: 'async',
+    //   fieldProps: {
+    //     showSearch: true,
+    //     onChange: (value) => {
+    //       console.log(value)
+    //     },
+    //   },
+    //   valueEnum: {
+    //     0: '正式',
+    //     1: '观察',
+    //   },
+    //   initialValue: urlState?.async,
+    //   hideInTable: true,
+    // },
     {
       title: riskDomain ? '风险域决策码' : '决策码',
       dataIndex: 'decisionCode',
-      initialValue: query?.decisionCode,
+      initialValue: urlState?.decisionCode,
     },
     {
       title: riskDomain ? '风险域决策分' : '总决策分',
       dataIndex: 'risklevel',
-      initialValue: query?.risklevel,
+      initialValue: urlState?.risklevel,
       renderFormItem: () => {
         return <DecisionScore key="risklevel" />
       },
@@ -176,13 +129,13 @@ export default withNavigation(({ query }) => {
     {
       title: riskDomain ? '风险域场景决策分' : '场景决策分',
       dataIndex: 'sceneRisklevel',
-      initialValue: query?.sceneRisklevel,
+      initialValue: urlState?.sceneRisklevel,
       renderFormItem: () => {
         return <DecisionScore key="sceneRisklevel" />
       },
       render: (_, record) => {
         const arr = record?.sceneRisklevel?.split(',')
-        return arr?.map((item, i) => (
+        return arr.map((item, i) => (
           <p key={i} style={{ margin: 0 }}>
             {item}
           </p>
@@ -190,15 +143,20 @@ export default withNavigation(({ query }) => {
       },
     },
     {
+      title: '规则编号',
+      dataIndex: 'ruleName',
+      hideInTable: true,
+    },
+    {
       title: riskDomain ? '风险域规则决策分' : '规则决策分',
       dataIndex: 'ruleRisklevel',
-      initialValue: query?.ruleRisklevel,
+      initialValue: urlState?.ruleRisklevel,
       renderFormItem: () => {
         return <DecisionScore key="ruleRisklevel" />
       },
       render: (_, record) => {
         const arr = record?.ruleRisklevel?.split(',')
-        return arr?.map((item, i) => (
+        return arr.map((item, i) => (
           <p key={i} style={{ margin: 0 }}>
             {item}
           </p>
@@ -208,7 +166,7 @@ export default withNavigation(({ query }) => {
     {
       title: riskDomain ? '风险域决策结果' : '决策结果',
       dataIndex: 'decisionResult',
-      initialValue: query?.decisionResult,
+      initialValue: urlState?.decisionResult,
 
       valueType: 'select',
       fieldProps: {
@@ -221,15 +179,20 @@ export default withNavigation(({ query }) => {
       title: '运行类型',
       dataIndex: 'bypass',
       valueType: 'radioButton',
-      initialValue: query?.bypass || '0',
+      initialValue: urlState?.bypass || '0',
       width: 150,
       hideInTable: true,
-      valueEnum: {
-        // all: { text: '全部', status: 'Default' },
-        0: '正式',
-        1: '旁路',
-        2: '场景迁移',
-      },
+      valueEnum:
+        platform == platformEnum.nse
+          ? {
+              0: '正式',
+              1: '旁路',
+              2: '场景迁移',
+            }
+          : {
+              0: '正式',
+              1: '旁路',
+            },
     },
     {
       title: '时间',
@@ -237,55 +200,87 @@ export default withNavigation(({ query }) => {
       // width: 120,
       valueType: 'dateRange',
       hideInTable: true,
-      initialValue: [moment(query?.dateRange?.[0]), moment(query?.dateRange?.[1])],
-    },
-    {
-      title: '决策区域',
-      dataIndex: 'riskDecision',
-      // width: 120,
-      valueType: 'select',
-      hideInTable: true,
-      fieldProps: {
-        options: cloudOrigin,
-      },
-    },
-    {
-      title: '请求渠道',
-      dataIndex: 'sourceChannel',
-      // width: 120,
-      valueType: 'select',
-      hideInTable: true,
-      fieldProps: {
-        options: cloudOrigin,
-      },
-    },
-    {
-      title: '事件来源',
-      dataIndex: 'natureSource',
-      // width: 120,
-      valueType: 'select',
-      hideInTable: true,
-      fieldProps: {
-        options: cloudOrigin,
-      },
-    },
-    {
-      title: 'tags',
-      dataIndex: 'tags',
-      width: 200,
-      hideInSearch: true,
-      render: (_, record) => {
-        const arr = record?.tags || []
-        return arr.map((item, i) => (
-          <Tag key={i} color="blue" style={{ marginBottom: '5px' }}>
-            {item.desc}
-          </Tag>
-        ))
-      },
+
+      // formItemProps: {
+      //   rules: [
+      //     {
+      //       required: true,
+      //       message: '此项为必填项',
+      //     },
+      //   ],
+      // },
+
+      initialValue: [moment(urlState?.dateRange?.[0]), moment(urlState?.dateRange?.[1])],
     },
   ]
+  if (platform == platformEnum.NSE) {
+    staticColumns.push(
+      ...[
+        {
+          title: '决策区域',
+          dataIndex: 'riskDecision',
+          // width: 120,
+          valueType: 'select',
+          hideInTable: true,
+          fieldProps: {
+            options: cloudOrigin,
+          },
+        },
+        {
+          title: '请求渠道',
+          dataIndex: 'sourceChannel',
+          // width: 120,
+          valueType: 'select',
+          hideInTable: true,
+          fieldProps: {
+            options: cloudOrigin,
+          },
+        },
+        {
+          title: '事件来源',
+          dataIndex: 'natureSource',
+          // width: 120,
+          valueType: 'select',
+          hideInTable: true,
+          fieldProps: {
+            options: cloudOrigin,
+          },
+        },
+        {
+          title: 'tags',
+          dataIndex: 'tags',
+          width: 200,
+          hideInSearch: true,
+          render: (_, record) => {
+            const arr = record?.tags || []
+            return arr.map((item, i) => (
+              <Tag key={i} color="blue" style={{ marginBottom: '5px' }}>
+                {item.desc}
+              </Tag>
+            ))
+          },
+        },
+      ]
+    )
+  }
 
   const lastColumns = [
+    // {
+    //   title: '案件标记',
+    //   dataIndex: '案件标记',
+    //   hideInSearch: true,
+    // },
+    // {
+    //   title: '案件分类',
+    //   dataIndex: '案件分类',
+    //   hideInSearch: true,
+    // },
+
+    // {
+    //   title: '案件来源',
+    //   dataIndex: '案件来源',
+    //   hideInSearch: true,
+    // },
     {
       title: '请求时间',
       dataIndex: 'requestReceive',
@@ -299,47 +294,74 @@ export default withNavigation(({ query }) => {
       fixed: 'right',
       align: 'left',
       render: (_, record) => [
-        <a
-          key={'look'}
-          onClick={() => {
-            onView(record)
-          }}>
-          查看详情
-        </a>,
+        <AuthWrapper key="view" auth={['risk_event:view']}>
+          <a
+            onClick={() => {
+              onView(record)
+            }}>
+            查看详情
+          </a>
+        </AuthWrapper>,
+        //   <AuthWrapper key="view" auth={['risk_event:view']}>
+        //   <a
+        //     onClick={() => {
+        //       onTotalViewPath(record)
+        //     }}>
+        //     事件快照
+        //   </a>
+        // </AuthWrapper>,
+        // <AuthWrapper key="view" auth={['risk_event:view']}>
+        //   <a
+        //     onClick={() => {
+        //       onViewPath(record)
+        //     }}>
+        //     稽核路径
+        //   </a>
+        // </AuthWrapper>,
       ],
     },
   ]
-  const queryColumns = cpQuery
-    ?.filter(({ props }) => props.isIndex)
-    ?.map(({ key, value }) => ({
-      title: value,
-      dataIndex: key,
-      hideInTable: true,
-    }))
+  const queryColumns = cpQuery?.map(({ key, value, label }) => ({
+    title: value,
+    dataIndex: key,
+    initialValue: urlState?.[key],
+    hideInTable: true,
+  }))
 
-  const tableColumns = cpQuery
-    ?.filter(({ props }) => props.isDisplay)
-    ?.map(({ key, value, label }) => ({
-      title: label ? `${value} (${label})` : value,
-      dataIndex: key,
-      hideInSearch: true,
-      render: (_, record) => record['dataColumn'][value] || '-',
-    }))
-  // const queryColumns=[]
-  const initColumns =
-    platform == platformEnum.NSE
-      ? [...staticColumnsNse, ...queryColumns, ...tableColumns, ...lastColumns]
-      : [...staticColumns, ...queryColumns, ...tableColumns, ...lastColumns]
+  const tableColumns = cpQuery?.map(({ key, value, label }) => ({
+    title: label ? `${value} (${label})` : value,
+    dataIndex: key,
+    initialValue: urlState?.[key],
+    hideInSearch: true,
+    render: (_, record) => record['dataColumn'][value] || '-',
+  }))
+  const initColumns = [...staticColumns, ...queryColumns, ...tableColumns, ...lastColumns]
 
-  useAsyncEffect(async () => {
-    if (query?.eventPoint) {
-      const { body, code, message: msg } = await getCPQuery(query?.eventPoint)
-      if (code == -1) {
-        message.error(msg)
+  useEffect(() => {
+    ;(async () => {
+      if (urlState?.eventPoint) {
+        const { body } = await getCPQuery(urlState?.eventPoint)
+        setCPQuery(body)
       }
-      setCPQuery(body || [])
-    }
+    })()
   }, [])
+
+  // useEffect(()=>{
+  //   const handleScroll = () => {
+  //     const elementRef=document.querySelector('.ant-pro-table-list-toolbar');
+  //     const offtop = elementRef.offsetTop;
+
+  //     if (offtop==100) {
+  //       console.log('元素到达顶部');
+  //     }
+  //   };
+  //   window.addEventListener('scroll', handleScroll);
+
+  //   return () => {
+  //     window.removeEventListener('scroll', handleScroll);
+  //   };
+
+  // })
 
   /**
    * 查看
@@ -349,92 +371,169 @@ export default withNavigation(({ query }) => {
     window.open(`event-query/detailsView?eventId=${record.eventId}`)
   }
 
-  // const reload = useCallback(() => {
-  //   actionRef.current?.reload()
-  // }, [])
+  /**
+   * 查看
+   * @param {object} record
+   */
+  // const onViewPath = (record) => {
+  //   window.open(`event-query/decisionDetails?eventId=${record.eventId}`)
+  // }
+
+  // const onTotalViewPath = (record) => {
+  //   window.open(`event-query/decisionEventDetails?eventId=${record.eventId}`)
+  // }
+  /**
+   * 批量案件标记
+   */
+  const handleBatchONOFF = async (val) => {
+    // let res = await enableDecision({
+    //   ...val,
+    //   enable: batchType === 'online' ? true : false,
+    //   nos: selectedRowKeys,
+    // })
+    // if (res.code === '0') {
+    //   message.success(res.message || '操作成功')
+    //   setSelectedRowKeys([])
+    //   setBatchVisible(false)
+    //   reload()
+    // } else if (res.code == 1) {
+    //   message.warning(res?.message)
+    //   setSelectedRowKeys([])
+    //   setBatchVisible(false)
+    //   reload()
+    // }
+  }
+  /**
+   * 删除
+   * @param {string} id
+   */
+  // const onMark = () => {
+  //   setBatchType('online')
+  //   setBatchVisible(true)
+  // }
+  // const onSelectChange = (selectedRowKeys) => {
+  //   setSelectedRowKeys(selectedRowKeys)
+  // }
+  const reload = useCallback(() => {
+    actionRef.current.reload()
+  }, [])
 
   return (
     <>
-      <ProTable
-        headerTitle=""
-        rowKey="code"
-        actionRef={actionRef}
-        formRef={formRef}
-        form={{
-          ignoreRules: false,
-          syncToUrl: true,
-          isKeyPressSubmit: true,
-        }}
-        request={async (params) => {
-          if (params.eventPoint) {
-            const relParams = {
-              ...params,
-              pageReq: {
-                pageNo: params.current,
-                pageSize: params.pageSize,
-              },
-              bypass: params.bypass == '1' ? true : false,
-              minLevel: params?.risklevel?.[0],
-              maxLevel: params?.risklevel?.[1] || '',
-              startDate: params?.dateRange?.[0],
-              endDate: params?.dateRange?.[1],
-              newConfig: true,
-            }
-            if (params.bypass == '2') {
-              //选了场景切流多传个字段
-              relParams.switchTest = true
-            }
+      <div className="tableWrapperSticky">
+        <ProTable
+          ref={tableRef}
+          headerTitle=""
+          rowKey="code"
+          actionRef={actionRef}
+          formRef={formRef}
+          form={{
+            ignoreRules: false,
+          }}
+          request={async (params, sorter) => {
+            if (params.eventPoint) {
+              const relParams = {
+                ...params,
+                pageReq: {
+                  pageNo: params.current,
+                  pageSize: params.pageSize,
+                },
+                bypass: params.bypass == '1' ? true : false,
+                minLevel: params?.risklevel?.[0] || '',
+                maxLevel: params?.risklevel?.[1] || '',
+                ruleMinLevel: params?.ruleRisklevel?.[0],
+                ruleMaxLevel: params?.ruleRisklevel?.[1] || '',
+                sceneMinLevel: params?.sceneRisklevel?.[0] || '',
+                sceneMaxLevel: params?.sceneRisklevel?.[1] || '',
+                startDate: params?.dateRange?.[0],
+                endDate: params?.dateRange?.[1],
+                ruleRisklevel: undefined,
+                sceneRisklevel: undefined,
+              }
+              if (params.bypass == '2') {
+                //选了场景切流多传个字段
+                relParams.switchTest = true
+              }
 
-            const dataColumn = cpQuery.reduce((pre, next) => {
-              pre[next.key] = params?.[next.key] || ''
-              return pre
-            }, {})
-            delete relParams.current
-            delete relParams.dateRange
-            delete relParams.risklevel
-            relParams.dataColumn = dataColumn
-            console.log(relParams, 'relParams')
-            // setUrlState(params)
-            const { body } = await getPageList(relParams)
-            return {
-              data: body?.eventQueryList || [],
-              success: true,
-              total: body?.totalCount || 0,
+              const dataColumn = cpQuery.reduce((pre, next) => {
+                pre[next.key] = params?.[next.key] || ''
+                return pre
+              }, {})
+              delete relParams.current
+              delete relParams.dateRange
+              delete relParams.risklevel
+              relParams.dataColumn = dataColumn
+              setBypass(params.bypass)
+              console.log(relParams, 'relParams')
+              const { body, code, message: msg } = await getPageList(relParams)
+              // setParams(params)
+              // globalParam = params
+              setUrlState(params)
+              // setRiskDomain(params?.riskDomain || '')
+              // const newurl= location.origin + location.pathname + '?' +stringify({ ...params });
+              // history.pushState(null, '', newurl)
+              // setCount(count + 1)
+              return {
+                data: body?.eventQueryList || [],
+                success: true,
+                total: body?.totalCount || 0,
+              }
+            } else {
+              setCPQuery([])
+              return {
+                data: [],
+                success: true,
+                total: 0,
+              }
             }
-          } else {
-            setCPQuery([])
-            return {
-              data: [],
-              success: true,
-              total: 0,
-            }
-          }
-        }}
-        columns={initColumns}
-        search={{
-          defaultCollapsed: false,
-          labelWidth: '120',
-          // labelWidth: 'auto',
-          collapseRender: false,
-          optionRender: (searchConfig, formProps, dom) => [...dom.reverse()],
-        }}
-        columnsState={{
-          value: columnsStateMap,
-          onChange: setColumnsStateMap,
-        }}
-        manualRequest={false}
-        scroll={{
-          x: 1500,
-        }}
-        tableAlertRender={false}
-        options={{
-          search: false,
-          show: false,
-          density: false,
-          fullScreen: true,
-          setting: true,
-          reload: false,
-        }}></ProTable>
+          }}
+          columns={initColumns}
+          search={{
+            defaultCollapsed: false,
+            labelWidth: '120',
+            // labelWidth: 'auto',
+            collapseRender: false,
+            optionRender: (searchConfig, formProps, dom) => [...dom.reverse()],
+          }}
+          columnsState={{
+            value: columnsStateMap,
+            onChange: setColumnsStateMap,
+          }}
+          manualRequest={true}
+          scroll={{
+            x: 2000,
+            y: 1000,
+          }}
+          // rowSelection={{
+          //   selectedRowKeys,
+          //   onChange: onSelectChange,
+          // }}
+          tableAlertRender={false}
+          // toolBarRender={() => [
+          //   <AuthWrapper key="del" auth={['custom_decision:del']}>
+          //     <Button disabled={selectedRowKeys.length === 0} onClick={onMark}>
+          //       案件标记
+          //     </Button>
+          //   </AuthWrapper>,
+          // ]}
+          options={{
+            search: false,
+            show: false,
+            density: false,
+            fullScreen: true,
+            setting: true,
+            reload: false,
+          }}
+        />
+      </div>
+      {/* 批量案件标记 */}
+      <Apply
+        batchVisible={batchVisible}
+        batchType={batchType}
+        setBatchVisible={setBatchVisible}
+        handleBatchONOFF={handleBatchONOFF}
+      />
     </>
   )
-})
+}
+export default withNavigation(Index)
