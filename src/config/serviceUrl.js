@@ -26,5 +26,10 @@ export const getFetchUrlOld = (env, url) => {
     uat: 'http://configs.background.uat.qa.nt.ctripcorp.com',
     pro: 'http://configs.background.risk.ctripcorp.com',
   }
-  return `${domain[env]}/${url}`
+  if (url) {
+    return `${domain[env]}/${url}`
+  } else {
+    return  `${domain[env]}`
+  }
+  
 }

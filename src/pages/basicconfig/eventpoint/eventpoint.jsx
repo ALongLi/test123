@@ -16,6 +16,7 @@ import { SelectBox, ConfirmView, ProTableView } from '@/components/index'
 
 import { eventPointListColumns } from '@/model/basicconfig/eventPointTable'
 import { isCanOption } from '@/utils/member'
+import {getFetchUrlOld} from '@/config/serviceUrl'
 
 import './eventpoint.scss'
 import './eventpoint.ctc.css'
@@ -64,7 +65,7 @@ class EventPoint extends MyBasePage {
   componentDidMount = async () => {
     await this.getInitialState()
     const env = getEnv()
-    const oldUrl = getConfigInfosec(env)
+    const oldUrl = getFetchUrlOld(env)
     let { basicConfig } = await this.getQConfig('basicConfig')
     // let bizSelect = await this.getBizSelect()
     // let engineRouteSelect = await this.getEngineRouteSelect()
