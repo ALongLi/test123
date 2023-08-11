@@ -1,12 +1,19 @@
 import { getAllBwListNos, getDimensionsByNo } from '@/services/common'
+import { getAllVariable, getMerchantAction } from '@/services/strategy-manage/action'
+import { getAttrFeature } from '@/services/graph'
 import { EditableProTable } from '@ant-design/pro-table'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
-import { Tag,Popover,Space } from 'antd'
+import { Tag, Popover, Space } from 'antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
+import {Input} from 'antd'
 import { useRef } from 'react'
 import DimensionInput from './DimensionInput'
 import TimeInput from './TimeInput'
+import VarInput from './VarInput'
+import MerchatInput from './MerchatInput'
+import {WorksheetTypeEnum} from '@/config/strategyManager'
 import './index.scss'
+import { deepClone } from '@/utils/common'
 
 const Index = (props) => {
   const {
@@ -18,14 +25,226 @@ const Index = (props) => {
     formQmq,
     formEmail,
     formEngine,
+    formPushVar,
+    formMerchat,
+    formWorkOrder
   } = props
   const editorFormRefQmq = useRef()
   const editorFormRefEmail = useRef()
   const editorFormRefCounter = useRef()
-  const {dataSourceEngine } = dataSource
-  const  [state,setState] = useSetState({
-    bwList:[]
+  const { dataSourceEngine,dataSourceVARIABLE,dataSourceMerchant,dataSourceWorkOrder } = dataSource
+  const [state, setState] = useSetState({
+    bwList: [],
+    varList: [],
+    merchantList: [],
   })
+
+  //新建商户时初始的输入项
+  const createMarchatColumns = () => {
+    let columns = []
+    state.merchantList.forEach((item) => {
+      columns.push({columnName:item.value,columnValue:'',columnValueType:''})
+    })
+    return columns
+  }
+
+  const columnsWorkOrder  = [
+    {
+      title: '工单类型',
+      dataIndex: 'worksheetType',
+      ellipsis: true,
+      valueType: 'select',
+      valueEnum: WorksheetTypeEnum
+    },
+    {
+      title: '操作',
+      valueType: 'option',
+      render: (text, record, _, action) => [
+        <a
+          key="editable"
+          onClick={() => {
+            action?.startEditable?.(record.id)
+          }}>
+          编辑
+        </a>,
+        <a
+          key="delete"
+          onClick={() => {
+            const { dataSourceWorkOrder } = dataSource
+            setDataSource({
+              dataSourceWorkOrder: dataSourceWorkOrder.filter((item) => item.id !== record.id),
+            })
+          }}>
+          删除
+        </a>,
+      ],
+    },
+  ]
+  const columnsMerchat = [
+    {
+      title: '服务名称',
+      dataIndex: 'title',
+      ellipsis: true,
+      readonly: true,
+      editable: (text, record, index) => {
+        return false;
+      },
+      render: () => {
+        return <span>商户综合处理服务</span>
+      }
+    },
+    {
+      title: '列数据',
+      dataIndex: 'columns',
+      width:600,
+      renderFormItem: (_, { record, recordKey, ...rest }) => {
+        return (
+         <MerchatInput attrFeature={state.attrFeature} recordKey={recordKey} param={state.merchantList} />
+        )
+      },
+      ellipsis: true,
+      render(_, { columns,action }){
+        return columns?.map(({ columnName, columnValue }) => {
+          return (
+            <>
+              <Tag  style={{marginBottom:"5px"}}>
+                <span>列名：{columnName}</span>
+                <span>值：{ columnValue}</span>
+              </Tag>
+              <br />
+            </>
+          )
+        })
+      },
+    },
+    {
+      title: '操作',
+      valueType: 'option',
+      render: (text, record, _, action) => [
+        <a
+          key="editable"
+          onClick={() => {
+            action?.startEditable?.(record.id)
+          }}>
+          编辑
+        </a>,
+        <a
+          key="delete"
+          onClick={() => {
+            const { dataSourceMerchant } = dataSource
+            setDataSource({
+              dataSourceMerchant: dataSourceMerchant.filter((item) => item.id !== record.id),
+            })
+          }}>
+          删除
+        </a>,
+      ],
+    },
+  ]
+  const columnsVariable = [
+    {
+      title: '变量表名',
+      dataIndex: 'tableName',
+      valueType: 'select',
+      fieldProps: (from, { rowKey, rowIndex }) => {
+        return {
+          showSearch: true,
+          allowClear: false,
+          options: state.varList,
+          onChange: async (value) => {
+            let newData=deepClone(dataSourceVARIABLE)
+            const beginTime=new Date().getTime()
+            const table= state.varList.filter((item) => {
+              return item.value==value
+            })[0]
+
+            let tmpCol=[]
+            table?.columns?.forEach((item, index) => {
+              tmpCol.push({columnName:item.name,columnValue:'',columnValueType:''})
+            })
+            newData[rowIndex].columns = tmpCol
+            newData[rowIndex].tableName=value
+
+            console.log("formPushVar",formPushVar.getFieldsValue())
+            console.log("rowKey,rowIndex",rowKey, rowIndex )
+            const endTime = new Date().getTime()
+            console.log('subtract---',endTime-beginTime)
+
+            setTimeout(() => {
+              setDataSource({
+                dataSourceVARIABLE: [...newData],
+              })
+            }, 100)
+            // formPushVar.setFieldsValue({
+            //   ['01691672974818']: {
+            //     columns:tmpCol,
+            //   },
+            // })
+          },
+        }
+      },
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+      ellipsis: true,
+    },
+    {
+      title: '列数据',
+      dataIndex: 'columns',
+      width:600,
+      renderFormItem: (_, { record, recordKey, ...rest }) => {
+        let table={}
+        if (record?.tableName) {
+          table= state.varList.filter((item) => {
+            return item.value==record.tableName
+          })[0]
+        }
+        return (
+         <VarInput attrFeature={state.attrFeature} recordKey={recordKey} tableObj={table|| {}} />
+        )
+      },
+      ellipsis: true,
+      render(_, { columns,action }){
+        return columns?.map(({ columnName, columnValue }) => {
+          return (
+            <>
+              <Tag  style={{marginBottom:"5px"}}>
+                <span>列名：{columnName}</span>
+                <span>值：{ columnValue}</span>
+              </Tag>
+              <br />
+            </>
+          )
+        })
+      },
+    },
+    {
+      title: '操作',
+      valueType: 'option',
+      render: (text, record, _, action) => [
+        <a
+          key="editable"
+          onClick={() => {
+            action?.startEditable?.(record.id)
+          }}>
+          编辑
+        </a>,
+        <a
+          key="delete"
+          onClick={() => {
+            const { dataSourceVARIABLE } = dataSource
+            setDataSource({
+              dataSourceVARIABLE: dataSourceVARIABLE.filter((item) => item.id !== record.id),
+            })
+          }}>
+          删除
+        </a>,
+      ],
+    },
+  ]
+
   const columnsQmq = [
     {
       title: 'QMQ主题',
@@ -96,8 +315,8 @@ const Index = (props) => {
           rules: [{ required: true, message: '此项为必填项' }],
         }
       },
-      fieldProps:{
-        placeholder:'请输入域账号，如：chenql,xinlin'
+      fieldProps: {
+        placeholder: '请输入域账号，如：chenql,xinlin',
       },
       ellipsis: true,
     },
@@ -173,32 +392,33 @@ const Index = (props) => {
           options: state.bwList,
           onChange: async (value) => {
             // const vals =  from.getFieldsValue()
-            const { body,code } = await getDimensionsByNo( value)
+            const { body, code } = await getDimensionsByNo(value)
             if (code == '-1') {
               setState({
-                [value]:[]
+                [value]: [],
               })
             } else {
               setState({
-                [value]:body ||[]
+                [value]: body || [],
               })
             }
             const { dataSourceEngine } = dataSource
-            dataSourceEngine[rowIndex].dataMap=[{  key:undefined,value:undefined}]
-            dataSourceEngine[rowIndex].listNo=value
+            dataSourceEngine[rowIndex].dataMap = [{ key: undefined, value: undefined }]
+            dataSourceEngine[rowIndex].listNo = value
 
-             from.setFieldsValue({
-              [rowKey]:{
-                dataMap:[{
-                  key:undefined,value:undefined
-                }],
-
+            from.setFieldsValue({
+              [rowKey]: {
+                dataMap: [
+                  {
+                    key: undefined,
+                    value: undefined,
+                  },
+                ],
               },
-             })
-
+            })
 
             setDataSource({
-              dataSourceEngine:dataSourceEngine
+              dataSourceEngine: dataSourceEngine,
             })
             // console.log(value)
           },
@@ -222,16 +442,30 @@ const Index = (props) => {
         }
       },
 
-      renderFormItem: (_,{record}) => {
+      renderFormItem: (_, { record }) => {
         const { dataSourceEngine } = dataSource
-        return <DimensionInput formEngine={formEngine} setDataSource={setDataSource} dataSourceEngine={dataSourceEngine} key={record?.id} name={record?.id} dimensions={state[record?.listNo]} />
+        return (
+          <DimensionInput
+            formEngine={formEngine}
+            setDataSource={setDataSource}
+            dataSourceEngine={dataSourceEngine}
+            key={record?.id}
+            name={record?.id}
+            dimensions={state[record?.listNo]}
+          />
+        )
       },
-      render(_,{dataMap}) {
-        console.log("record",dataMap)
-        return dataMap.map(({key,value})=>{
-          return <>
-           <Tag>{key?.replace('dataMap.','')} : {value?.replace('$','')}  </Tag> <br />
-          </>
+      render(_, { dataMap }) {
+        console.log('record', dataMap)
+        return dataMap.map(({ key, value }) => {
+          return (
+            <>
+              <Tag>
+                {key.replace('dataMap.', '')} : {value.replace('$', '')}{' '}
+              </Tag>{' '}
+              <br />
+            </>
+          )
         })
       },
       ellipsis: true,
@@ -259,28 +493,27 @@ const Index = (props) => {
     {
       title: '有效期',
       dataIndex: 'ttl',
-      width:140,
+      width: 140,
       formItemProps: () => {
         return {
-          rules: [  { validator: async (
-            _,
-            val,
-            callback,
-            msg = '此项为必填项'
-          ) => {
-            if (val?.slice(0,-1)) {
-              return Promise.resolve()
-            } else {
-              return Promise.reject(new Error(msg))
-            }
-          } },],
+          rules: [
+            {
+              validator: async (_, val, callback, msg = '此项为必填项') => {
+                if (val?.slice(0, -1)) {
+                  return Promise.resolve()
+                } else {
+                  return Promise.reject(new Error(msg))
+                }
+              },
+            },
+          ],
         }
       },
       renderFormItem: () => {
-        return <TimeInput  />
+        return <TimeInput columns />
       },
-      render(_,record) {
-        return <TimeInput disabled={true}  value={record.ttl} />
+      render(_, record) {
+        return <TimeInput disabled={true} value={record.ttl} />
       },
       valueType: 'digit',
       ellipsis: true,
@@ -288,7 +521,7 @@ const Index = (props) => {
     {
       title: '操作',
       valueType: 'option',
-      width:80,
+      width: 80,
       render: (text, record, _, action) => [
         <a
           key="editable"
@@ -311,7 +544,7 @@ const Index = (props) => {
     },
   ]
   useUpdateEffect(() => {
-    const { dataSourceQmq, dataSourceEmail, dataSourceEngine } = dataSource
+    const { dataSourceQmq, dataSourceEmail, dataSourceEngine, } = dataSource
     setEditableRowKeys({
       editableKeysQmq: dataSourceQmq.map((item) => item.id),
     })
@@ -321,29 +554,61 @@ const Index = (props) => {
     setEditableRowKeys({
       editableKeysCounter: dataSourceEngine?.map((item) => item.id),
     })
+    setEditableRowKeys({
+      editableKeysVARIABLE: dataSourceVARIABLE?.map((item) => item.id),
+    })
+    setEditableRowKeys({
+      editableKeysMerchant: dataSourceMerchant?.map((item) => item.id),
+    })
+    setEditableRowKeys({
+      editableKeysWorkOrder: dataSourceWorkOrder?.map((item) => item.id),
+    })
   }, [actionsType])
 
-
   useAsyncEffect(async () => {
+    //所有名单库
     const { body } = await getAllBwListNos()
+    const bwList = body.map((value) => ({
+      label: value,
+      value,
+    }))
+
+    //所有变量
+    const { body: allVar } = await getAllVariable()
+    const varList = allVar.map((item) => ({
+      label: item.name,
+      value: item.name,
+      columns: item.columns,
+    }))
+
+    //所有商户类型
+    const { body: merchant } = await getMerchantAction()
+    const merchantList = merchant.map((item) => ({
+      label: `${item.value}(${item.label})`,
+      value: item.value,
+    }))
+
+    //变量表用到的指标特征数据
+    const attrFeature = await getAttrFeature({ masterDecisionFlowNo: '' })
     setState({
-      bwList:body.map((value)=>({
-        label:value,
-        value,
-      }))
+      bwList,
+      varList,
+      merchantList,
+      attrFeature
     })
-    await dataSourceEngine.myForEach(async ({listNo}) => {
-      const { body,code } = await getDimensionsByNo( listNo)
+    await dataSourceEngine.myForEach(async ({ listNo }) => {
+      const { body, code } = await getDimensionsByNo(listNo)
       if (code == '-1') {
         setState({
-          [listNo]:[]
+          [listNo]: [],
         })
       } else {
         setState({
-          [listNo]:body ||[]
+          [listNo]: body || [],
         })
       }
     })
+
     // const res = await queryAttributeDictPageList({
     //   pageNo:1,
     //   pageSize:1000
@@ -464,9 +729,9 @@ const Index = (props) => {
                 content={
                   <>
                     <div>
-                      决策操作设置名单永久有效期(代表截止时间为2099-12-31
-                      23:59:59)，
-                      <br /> 若对应为counter名单库，在counter名单库下线之前，同步到counter名单库时永久对应有效期为50年(适配现counter名单库支持的最大时间)
+                      决策操作设置名单永久有效期(代表截止时间为2099-12-31 23:59:59)，
+                      <br />{' '}
+                      若对应为counter名单库，在counter名单库下线之前，同步到counter名单库时永久对应有效期为50年(适配现counter名单库支持的最大时间)
                     </div>
                   </>
                 }
@@ -508,6 +773,124 @@ const Index = (props) => {
           }}
           bordered
           controlled={true}
+        />
+      )}
+
+      {/* 推送实时变量 */}
+      {actionsType.includes('PUSH_VARIABLE') && (
+        <EditableProTable
+          rowKey="id"
+          //  editableFormRef={editorFormRefQmq}
+          value={dataSourceVARIABLE}
+          onChange={(val) => {
+            setDataSource({
+              dataSourceVARIABLE: val,
+            })
+          }}
+          headerTitle="推送实时变量"
+          recordCreatorProps={{
+            position: 'bottom',
+            record: () => ({ id: `0${Date.now()}`, action: 'PUSH_VARIABLE',columns:[] }),
+            // newRecordType: 'dataSource',
+            creatorButtonText: '推送实时变量',
+            newRecordType: 'dataSource',
+          }}
+          toolBarRender={() => []}
+          columns={columnsVariable}
+          editable={{
+            type: 'multiple',
+           form: formPushVar,
+            editableKeys: editableKeys?.editableKeysVARIABLE,
+            onChange: (val) => {
+              setEditableRowKeys({
+                editableKeysVARIABLE: val,
+              })
+            },
+            actionRender: (row, config, defaultDom) => {
+              return [defaultDom.delete || defaultDom.cancel]
+            },
+          }}
+          controlled={true}
+          bordered
+        />
+      )}
+
+        {/* 商户综合处理服务 */}
+        {actionsType.includes('MERCHANT_DISPOSAL') && (
+        <EditableProTable
+          rowKey="id"
+          //  editableFormRef={editorFormRefQmq}
+          value={dataSourceMerchant}
+          onChange={(val) => {
+            setDataSource({
+              dataSourceMerchant: val,
+            })
+          }}
+          headerTitle="商户综合处理服务"
+          recordCreatorProps={{
+            position: 'bottom',
+            record: () => ({ id: `0${Date.now()}`,title:'商户综合处理服务', action: 'MERCHANT_DISPOSAL',columns:createMarchatColumns() }),
+            // newRecordType: 'dataSource',
+            creatorButtonText: '商户综合处理服务',
+            newRecordType: 'dataSource',
+          }}
+          toolBarRender={() => []}
+          columns={columnsMerchat}
+          editable={{
+            type: 'multiple',
+           form: formMerchat,
+            editableKeys: editableKeys?.editableKeysMerchant,
+            onChange: (val) => {
+              setEditableRowKeys({
+                editableKeysMerchant: val,
+              })
+            },
+            actionRender: (row, config, defaultDom) => {
+              return [defaultDom.delete || defaultDom.cancel]
+            },
+          }}
+          controlled={true}
+          bordered
+        />
+      )}
+
+
+        {/* 推送工单 */}
+        {actionsType.includes('CREATE_WORKSHEET') && (
+        <EditableProTable
+          rowKey="id"
+          //  editableFormRef={editorFormRefQmq}
+          value={dataSourceWorkOrder}
+          onChange={(val) => {
+            setDataSource({
+              dataSourceWorkOrder: val,
+            })
+          }}
+          headerTitle="创建工单"
+          recordCreatorProps={{
+            position: 'bottom',
+            record: () => ({ id: `0${Date.now()}`, action: 'CREATE_WORKSHEET'}),
+            // newRecordType: 'dataSource',
+            creatorButtonText: '推送工单',
+            newRecordType: 'dataSource',
+          }}
+          toolBarRender={() => []}
+          columns={columnsWorkOrder}
+          editable={{
+            type: 'multiple',
+           form: formWorkOrder,
+            editableKeys: editableKeys?.editableKeysWorkOrder,
+            onChange: (val) => {
+              setEditableRowKeys({
+                editableKeysWorkOrder: val,
+              })
+            },
+            actionRender: (row, config, defaultDom) => {
+              return [defaultDom.delete || defaultDom.cancel]
+            },
+          }}
+          controlled={true}
+          bordered
         />
       )}
     </div>

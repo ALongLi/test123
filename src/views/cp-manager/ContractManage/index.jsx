@@ -110,7 +110,7 @@ function TableList(props) {
     {
       title: '操作',
       key: 'option',
-      width: 120,
+      width: 220,
       valueType: 'option',
       fixed: 'right',
       align: 'left',
@@ -122,7 +122,17 @@ function TableList(props) {
                 key="view"
                 href={`/cp-manager/contract-manage/detailsView?ruleNo=${record?.code}`}
                 goto={goto}>
-                查看
+                查看属性
+              </LinkButton>
+            </Space>
+          </AuthWrapper>,
+          <AuthWrapper auth={['contract_attributes:view']} key="view">
+            <Space>
+              <LinkButton
+                key="view"
+                href={`/cp-manager/contract-feature/detailsView?ruleNo=${record?.code}`}
+                goto={goto}>
+                查看特征
               </LinkButton>
             </Space>
           </AuthWrapper>,

@@ -12,11 +12,11 @@ import { getEnumMap } from '@/utils'
 import { connect } from 'react-redux'
 // import { useSetState } from 'ahooks'
 import './index.scss'
+import './index.ctc.css'
 
 const EditTable = (props) => {
   const {
     title,
-    attributeDataTypeSelect,
     dataSource = [],
     setDataSource,
     type,
@@ -27,60 +27,47 @@ const EditTable = (props) => {
   } = props
   const isView = type === 'view'
   const dataSourceCopy = useRef([])
-  const attributeDataTypeSelectMap = getEnumMap(attributeDataTypeSelect)
   const actionRef = useRef()
   const formRef = useRef()
   const [tableForm] = Form.useForm()
 
-  const columns = [
+  const columns2 = [
     {
-      title: '契约属性',
-      children: [
-        {
-          title: <span className="item-required">属性英文名</span>,
-          dataIndex: 'attributeCode',
-          // width: 200,
-          ellipsis: true,
-          fixed: 'left',
-          readonly: true,
-          editable: false,
-          render: (_, row) => {
-            const val = row?.attributeConfigNo
-            const urlPrefix =
-              row?.attributeType === 'Single'
-                ? '/cp-manager/attrbute-script/detailsView'
-                : '/cp-manager/attrbute-complex/detailsView'
-            return (
-              <Button type="link" href={`${urlPrefix}?ruleNo=${val}`} target="_blank">
-                {row?.attributeCode}
-              </Button>
-            )
-          },
-        },
-        {
-          title: <span className="item-required">属性中文名</span>,
-          dataIndex: 'attributeName',
-          ellipsis: true,
-          fixed: 'left',
-          // width: 200,
-          readonly: true,
-          editable: false,
-        },
-        {
-          title: <span className="item-required">数据类型</span>,
-          dataIndex: 'attributeDataType',
-          valueEnum: attributeDataTypeSelectMap,
-          width: 120,
-          readonly: true,
-          editable: false,
-        },
-      ],
+      title:'属性英文名',
+      dataIndex: 'attributeCode',
+      width: 200,
+      fixed: 'left',
+      ellipsis: true,
+      readonly: true,
+      editable: false,
+      render: (_, row) => {
+        const val = row?.attributeConfigNo
+        const urlPrefix =
+          row?.attributeType === 'Single'
+            ? '/cp-manager/attrbute-script/detailsView'
+            : '/cp-manager/attrbute-complex/detailsView'
+        return (
+          <Button type="link" href={`${urlPrefix}?ruleNo=${val}`} target="_blank">
+            {`${row?.attributeCode}(${row?.attributeName})(${row?.attributeDataTypeDesc})`}
+          </Button>
+        )
+      },
     },
-    {
-      title: '异步补齐',
-      align: 'left',
-      children: [],
-    },
+    // {
+    //   title: '属性中文名',
+    //   dataIndex: 'attributeName',
+    //   ellipsis: true,
+    //    width: 100,
+    //   readonly: true,
+    //   editable: false,
+    // },
+    // {
+    //   title: '数据类型',
+    //   dataIndex: 'attributeDataTypeDesc',
+    //   width:50,
+    //   readonly: true,
+    //   editable: false,
+    // },
   ]
   const scenesListEnumList = Object.keys(scenesListEnum)
   const scenesChildrenColumns = scenesListEnumList?.map((item) => {
@@ -103,14 +90,35 @@ const EditTable = (props) => {
       title: title,
       dataIndex: dataIndex,
       render: (_, row) => {
-        return <Switch disabled={true} checked={row?.[dataIndex]}></Switch>
+        return row[dataIndex] == true ? <span className='fwb'>true</span> : <span>false</span>
       },
+      // render: (_, row) => {
+      //   return <Switch disabled={true} checked={row?.[dataIndex]} key={dataIndex}></Switch>
+      // },
       valueType: 'switch',
       width: 100,
       align: 'center',
     }
   })
-  columns[1].children = scenesChildrenColumns
+  columns2.push(...scenesChildrenColumns)
+  if (type != 'view') {
+    columns2.push({
+      title: '操作',
+      width: 150,
+      valueType: 'option',
+      render: (text, record, _, action) => {
+        return [
+          <a
+            key="editable"
+            onClick={() => {
+              action?.startEditable?.(record.id)
+            }}>
+            编辑
+          </a>,
+        ]
+      }
+    })
+  }
   //全选
   const checkAll = (e, dataIndex) => {
     const newdataSource = dataSource.map((item) => {
@@ -128,10 +136,10 @@ const EditTable = (props) => {
 
     setDataSource(newdataSource)
   }
-  useEffect(() => {
-    dataSourceCopy.current = dataSource
-    !isView && setEditableRowKeys(dataSource?.map((item) => item.id) || [])
-  }, [])
+  // useEffect(() => {
+  //   dataSourceCopy.current = dataSource
+  //   !isView && setEditableRowKeys(dataSource?.map((item) => item.id) || [])
+  // }, [])
 
   useImperativeHandle(tableRef, () => ({
     checkForm: async () => {
@@ -151,10 +159,6 @@ const EditTable = (props) => {
     <div className="editTableInput">
       <Card title={title}>
         <EditableProTable
-          expandable={{
-            defaultExpandAllRows: true,
-            indentSize: 10,
-          }}
           scroll={{
             x: 1200 + Object.keys(scenesListEnum)?.length * 100,
           }}
@@ -165,26 +169,22 @@ const EditTable = (props) => {
           onChange={setDataSource}
           rowKey="id"
           headerTitle=""
-          maxLength={5}
           recordCreatorProps={false}
-          columns={columns}
+          columns={columns2}
           toolBarRender={() => []}
-          editable={
-            isView
-              ? false
-              : {
-                  type: 'multiple',
-                  editableKeys,
-                  form: tableForm,
-                  onChange: setEditableRowKeys,
-                  // 实时保存
-                  onValuesChange: (record, recordList) => {
-                    setDataSource(recordList)
-                  },
-                  actionRender: () => {
-                    return []
-                  },
-                }
+          editable={{
+            type: 'multiple',
+            editableKeys,
+            form: tableForm,
+            onChange: setEditableRowKeys,
+            // 实时保存
+            onValuesChange: (record, recordList) => {
+              setDataSource(recordList)
+            },
+            actionRender: (row, config, defaultDom) => {
+              return [defaultDom.cancel]
+            },
+          } 
           }
           rowClassName={(record) => {
             if (record.nodeType === 'CATEGORY') {
@@ -193,11 +193,8 @@ const EditTable = (props) => {
               return ''
             }
           }}
-          // pagination={{
-          //   pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
-          // }}
           pagination={false}
-          toolbar={false}
+          
         />
       </Card>
     </div>

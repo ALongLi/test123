@@ -9,6 +9,9 @@ export const paramsToActions = (actions) => {
     dataSourceEmail: [],
     dataSourceCounter: [],
     dataSourceEngine: [],
+    dataSourceVARIABLE: [],
+    dataSourceMerchant: [],
+    dataSourceWorkOrder: [],
   }
   if (actions?.length > 0) {
     actions.forEach((item, i) => {
@@ -28,13 +31,13 @@ export const paramsToActions = (actions) => {
             ...subjectJson,
           })
           break
-        // case 'PUSH_COUNTER_LIST':
-        //   newActions.dataSourceCounter.push({
-        //     action: item.action,
-        //     id: `00${i}`,
-        //     ...subjectJson,
-        //   })
-        //   break
+        case 'PUSH_COUNTER_LIST':
+          newActions.dataSourceCounter.push({
+            action: item.action,
+            id: `00${i}`,
+            ...subjectJson,
+          })
+          break
         case 'PUSH_ENGINE_LIST': {
           const formatJson = {
             ...subjectJson,
@@ -60,6 +63,27 @@ export const paramsToActions = (actions) => {
           })
           break
         }
+        case 'PUSH_VARIABLE':
+          newActions.dataSourceVARIABLE.push({
+            action: item.action,
+            id: `00${i}`,
+            ...subjectJson,
+          })
+          break
+        case 'MERCHANT_DISPOSAL':
+          newActions.dataSourceMerchant.push({
+            action: item.action,
+            id: `00${i}`,
+            ...subjectJson,
+          })
+          break
+        case 'CREATE_WORKSHEET':
+          newActions.dataSourceWorkOrder.push({
+            action: item.action,
+            id: `00${i}`,
+            ...subjectJson,
+          })
+          break
         default:
           break
       }
@@ -73,8 +97,23 @@ export const paramsToActions = (actions) => {
  * action配置数据转化成参数
  */
 export const actionsToParams = (
-  { dataSourceQmq = [], dataSourceEmail = [], dataSourceEngine = [] },
-  actionsType = ['SEND_QMQ', 'SEND_EMAIL', 'PUSH_ENGINE_LIST']
+  {
+    dataSourceQmq = [],
+    dataSourceEmail = [],
+    dataSourceCounter = [],
+    dataSourceEngine = [],
+    dataSourceVARIABLE = [],
+    dataSourceMerchant = [],
+    dataSourceWorkOrder = [],
+  },
+  actionsType = [
+    'SEND_QMQ',
+    'SEND_EMAIL',
+    'PUSH_ENGINE_LIST',
+    'PUSH_VARIABLE',
+    'MERCHANT_DISPOSAL',
+    'CREATE_WORKSHEET',
+  ]
 ) => {
   let actions = []
   actionsType.includes('SEND_QMQ') &&
@@ -82,6 +121,7 @@ export const actionsToParams = (
       const subjectJson = {
         topic: item?.topic,
         body: item?.body,
+        payloadKey: item?.payloadKey,
       }
       actions.push({
         action: item.action,
@@ -115,6 +155,31 @@ export const actionsToParams = (
         return previous
       }, {})
       const subjectJson = { listNo, ...formatDataMap, ttl, listHitDetail }
+      actions.push({
+        action,
+        subjectJson: JSON.stringify(subjectJson),
+      })
+    })
+
+  actionsType.includes('PUSH_VARIABLE') &&
+    dataSourceVARIABLE?.forEach(({ tableName, columns, action }) => {
+      const subjectJson = { tableName, columns }
+      actions.push({
+        action,
+        subjectJson: JSON.stringify(subjectJson),
+      })
+    })
+  actionsType.includes('MERCHANT_DISPOSAL') &&
+    dataSourceMerchant?.forEach(({ columns, action }) => {
+      const subjectJson = { columns }
+      actions.push({
+        action,
+        subjectJson: JSON.stringify(subjectJson),
+      })
+    })
+  actionsType.includes('CREATE_WORKSHEET') &&
+  dataSourceWorkOrder?.forEach(({ worksheetType, action }) => {
+      const subjectJson = { worksheetType }
       actions.push({
         action,
         subjectJson: JSON.stringify(subjectJson),

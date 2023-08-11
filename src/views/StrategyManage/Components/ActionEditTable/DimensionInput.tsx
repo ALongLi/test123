@@ -157,7 +157,7 @@ const DimensionInput: React.FC<{
                       const findItem = dataSourceEngine.find((item) => item.id == name)
                       findItem.dataMap.splice(index, 1)
                       //  debugger
-
+                      onChange(findItem.dataMap)
                       setTimeout(() => {
                         setDataSource({
                           dataSourceEngine,

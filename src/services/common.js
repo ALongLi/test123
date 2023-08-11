@@ -1,7 +1,7 @@
 /**
  * 自定义决策相关接口
  */
-import { get, post } from './request'
+import { get, post,requestNSEBlob as requestBlob } from './request'
 
 // 属性字典-枚举值
 export function getViConfigSelectList(data) {
@@ -86,3 +86,12 @@ export function getNodeTypeSelectList(data) {
     data,
   })
 }
+
+  //通用下载接口，取了个挫名都挂在了feature下面
+  export async function DownDetails(param) {
+    return requestBlob({
+      url: `feature/importDetails/${param?.fileId}`,
+      method: 'get',
+      showMsg: true,
+    })
+  }

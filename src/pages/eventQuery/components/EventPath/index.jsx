@@ -90,7 +90,7 @@ export default function Index(props) {
               <span>{item.data.logPrefix + '[' + item.data.ip + ']'}</span>
               <div>
                 <span className={item.usage >= 1000 ? 'time-consum-err' : 'time-consum'}>
-                  耗时:{item.usage}
+                  耗时:{item.usage}ms
                 </span>
                 <span>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
               </div>
@@ -123,7 +123,7 @@ export default function Index(props) {
       <div>
         <p>名称 : {item.flowId}</p>
         <p>类型 : {item.flowType}</p>
-        <p>耗时 : {item.timeUsage}</p>
+        <p>耗时 : {item.timeUsage}ms</p>
       </div>
     )
   }
@@ -299,7 +299,7 @@ export default function Index(props) {
             耗时 :
           </Col>
           <Col className="gutter-row" span={8}>
-            {item.timeUsage}
+            {item.timeUsage}ms
           </Col>
         </Row>
         <Divider orientation="left">决策指标</Divider>
@@ -1021,7 +1021,7 @@ export default function Index(props) {
             </span>
             <div>
               <span className={item.usage >= 1000 ? 'time-consum-err' : 'time-consum'}>
-                耗时:{item.usage}
+                耗时:{item.usage}ms
               </span>
               <span>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
               </div>
@@ -1042,7 +1042,7 @@ export default function Index(props) {
             </span>
             <div>
               <span className={item.usage >= 1000 ? 'time-consum-err' : 'time-consum'}>
-                耗时:{item.usage}
+                耗时:{item.usage}ms
               </span>
               <span>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
               </div>
@@ -1126,7 +1126,7 @@ export default function Index(props) {
             <span>{item.data.logPrefix + '[' + item.data.ip + ']'}</span>
             <div>
               <span className={item.usage >= 1000 ? 'time-consum-err' : 'time-consum'}>
-                耗时:{item.usage}
+                耗时:{item.usage}ms
               </span>
               <span>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
               </div>

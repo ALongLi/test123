@@ -11,12 +11,6 @@ import TableList from '@/views/cp-manager/ContractManage'
 @MyHocPage
 class Index extends Component {
   static menuRule = ['contract_attributes:view'] //菜单权限所用字段
-  async getInitialState() {
-    const title = '契约属性概览|风控决策引擎'
-    return {
-      title,
-    }
-  }
   render() {
     const {
       userInfo: { roles },

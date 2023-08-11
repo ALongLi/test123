@@ -47,6 +47,7 @@ function TableList(props) {
       valueEnum: {
         Single: '单属性',
         Complex: '拼接属性',
+        System: '系统属性',
       },
     },
     {

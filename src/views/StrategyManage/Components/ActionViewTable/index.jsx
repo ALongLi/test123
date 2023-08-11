@@ -1,11 +1,74 @@
 import { Tag } from 'antd'
 import ProTable from '@ant-design/pro-table'
+import {WorksheetTypeEnum} from '@/config/strategyManager'
 // import { Button } from 'antd'
 import '../ActionEditTable/index.scss'
 import './index.ctc.css'
 import './index.scss'
 const Index = (props) => {
   const { dataSource } = props
+
+  const columnsWorkOrder = [
+    {
+      title: '工单类型',
+      dataIndex: 'worksheetType',
+      ellipsis: true,
+      valueEnum: WorksheetTypeEnum
+    },
+  ]
+  const columnsMerchant = [
+    {
+      title: '服务名称',
+      dataIndex: '',
+      ellipsis: true,
+      render: () => {
+        return <span>商户综合处置服务</span>
+      }
+    },
+    {
+      title: '列数据',
+      dataIndex: 'columns',
+      ellipsis: true,
+      render(_, { columns }) {
+        return columns?.map(({ columnName, columnValue }) => {
+          return (
+            <>
+              <Tag style={{ marginBottom: '5px' }}>
+                <span>列名：{columnName} </span>
+                <span>值：{columnValue}</span>
+              </Tag>
+              <br />
+            </>
+          )
+        })
+      },
+    },
+  ]
+  const columnsVariable = [
+    {
+      title: '变量表名',
+      dataIndex: 'tableName',
+      ellipsis: true,
+    },
+    {
+      title: '列数据',
+      dataIndex: 'columns',
+      ellipsis: true,
+      render(_, { columns }) {
+        return columns?.map(({ columnName, columnValue }) => {
+          return (
+            <>
+              <Tag style={{ marginBottom: '5px' }}>
+                <span>列名：{columnName} </span>
+                <span>值：{columnValue}</span>
+              </Tag>
+              <br />
+            </>
+          )
+        })
+      },
+    },
+  ]
   const columnsQmq = [
     {
       title: 'QMQ主题',
@@ -15,6 +78,12 @@ const Index = (props) => {
     {
       title: '消息内容',
       dataIndex: 'body',
+      ellipsis: true,
+      valueType: 'textarea',
+    },
+    {
+      title: 'payloadKey',
+      dataIndex: 'payloadKey',
       ellipsis: true,
       valueType: 'textarea',
     },
@@ -53,7 +122,7 @@ const Index = (props) => {
           return (
             <>
               <Tag>
-                {key.replace('dataMap.', '')} : {value}{' '}
+                {key.replace('dataMap.', '')} : {value.replace('$', '')}{' '}
               </Tag>{' '}
               <br />
             </>
@@ -65,6 +134,20 @@ const Index = (props) => {
       title: '有效期',
       dataIndex: 'ttl',
       ellipsis: true,
+      render(_, { ttl }) {
+        const unitMap = {
+          d: '天',
+          m: '月',
+          y: '年',
+        }
+        let unit = ttl?.slice(-1) || 'd'
+        let realVal = ttl?.slice(0, -1) || ''
+        if (ttl == '-1d') {
+          return '永久'
+        } else {
+          return realVal + unitMap[unit]
+        }
+      },
     },
     {
       title: '描述',
@@ -104,6 +187,43 @@ const Index = (props) => {
           dataSource={dataSource?.dataSourceEngine || []}
           columns={columnsCounter}
           headerTitle="推送引擎名单库"
+          search={false}
+          options={false}
+          pagination={false}
+          bordered
+        />
+      )}
+
+      {dataSource?.dataSourceVARIABLE?.length > 0 && (
+        <ProTable
+          rowKey="id"
+          columns={columnsVariable}
+          headerTitle="推送实时变量"
+          dataSource={dataSource?.dataSourceVARIABLE}
+          search={false}
+          options={false}
+          pagination={false}
+          bordered
+        />
+      )}
+      {dataSource?.dataSourceMerchant?.length > 0 && (
+        <ProTable
+          rowKey="id"
+          columns={columnsMerchant}
+          headerTitle="商户综合处置服务"
+          dataSource={dataSource?.dataSourceMerchant}
+          search={false}
+          options={false}
+          pagination={false}
+          bordered
+        />
+      )}
+      {dataSource?.dataSourceWorkOrder?.length > 0 && (
+        <ProTable
+          rowKey="id"
+          columns={columnsWorkOrder}
+          headerTitle="创建工单"
+          dataSource={dataSource?.dataSourceWorkOrder}
           search={false}
           options={false}
           pagination={false}

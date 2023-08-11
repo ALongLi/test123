@@ -69,3 +69,28 @@ export async function getAllScenesInCp(param) {
     showMsg: true,
   })
 }
+// 详情
+export async function getDetailFeatureMakeUp(param) {
+  return request({
+    url: 'contractAttributes/featureMakeUpDetail',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}
+
+export async function getFuzzyFeature(param) {
+  return request({
+    url: 'common/fuzzyFeatures',
+    method: 'GET',
+    param,
+    showMsg: true,
+  })
+}
+export async function saveFeatureMakeUp(param) {
+  return request({
+    url: 'contractAttributes/saveFeatureMakeUp',
+    method: 'post',
+    param,
+  })
+}
