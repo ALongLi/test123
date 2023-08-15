@@ -1,56 +1,74 @@
-import { DeleteTwoTone, ExclamationCircleOutlined, PlusCircleTwoTone } from '@ant-design/icons'
-import ProForm, { ProFormSelect, ProFormText, ProFormTextArea } from '@ant-design/pro-form'
+import React, { useState, useEffect, useRef } from 'react'
 import {
-  Button,
-  Card,
-  Col,
-  Drawer,
   Form,
-  Input,
-  Modal,
-  Popover,
-  Radio,
+  Card,
   Row,
-  Select,
+  Col,
   Space,
-  Tooltip,
+  Button,
+  Modal,
+  Drawer,
+  Input,
+  // DatePicker,
+  Select,
+  Radio,
+  Popover,
   TreeSelect,
+  Tooltip,
+  // Tooltip,
+  // Typography
 } from 'antd'
-import React, { useEffect, useRef, useState } from 'react'
-import { connect } from 'react-redux'
+import {
+  PlusOutlined,
+  ExclamationCircleOutlined,
+  DeleteTwoTone,
+  PlusCircleTwoTone,
+} from '@ant-design/icons'
 
 const { Option } = Select
 const { TextArea } = Input
 const { warning } = Modal
+import ProForm, {
+  ProFormText,
+  ProFormSelect,
+  ProFormTextArea,
+  // ProFormCheckbox,
+} from '@ant-design/pro-form'
+// import ProTable, { EditableProTable } from '@ant-design/pro-table'
+import { connect } from 'react-redux'
 
+// import { querystring } from '@ctrip/nfes/util'
+// import { existRepeatingElement } from '@/util/common'
 // import SceneLog from '../../Components/SceneLog'
-import { deciTreeSave, getEnableFlowList, getSelectorList } from '@/services/flow'
+import { getEnableFlowList, deciTreeSave, getSelectorList } from '@/services/flow'
+import { getAllVariable, getMerchantAction } from '@/services/strategy-manage/action'
+import { getAttrFeature } from '@/services/graph'
 import { checkQualified } from '@/utils/common'
 
 import FlowChart from '@/components/FlowChart'
-import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
-import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import GraphView from '@/components/Graph2'
 import { ActionContent } from '@/components/TipsDesc/flow'
-//import Loading from '@ctrip/nfes-ui/lib/components/Loading'
-import { compareNodeData } from '@/utils/flow'
+import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
+import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
+import {showLoading, hideLoading} from '@/components/SpinLoading'
 import {
+  resultCode,
+  actions,
   ACTIONS_TYPE,
   NODE_NAME_TYPE,
-  RESULTCODE_TYPE,
-  actions,
   layout2,
-  resultCode,
+  RESULTCODE_TYPE,
 } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
+import { compareNodeData } from '@/utils/flow'
 import { cloneDeep } from 'lodash-es'
-
-import { getAllBwListNos, getDimensionsByNo } from '@/services/common'
-import { fuzzyQueryAttribute } from '@/services/cp-manager'
-import { platform, platformEnum } from '@/utils'
-import { useAsyncEffect, useSetState } from 'ahooks'
 import './index.ctc.css'
 import './index.scss'
+import { useAsyncEffect, useSetState } from 'ahooks'
+import { getAllBwListNos, getDimensionsByNo } from '@/services/common'
+import { fuzzyQueryAttribute } from '@/services/cp-manager'
+import LeftInput from '@/components/LeftInput'
+import { WorksheetTypeEnum, WorksheetTypeList } from '@/config/strategyManager'
 
 //
 const customLayout = {
@@ -72,8 +90,7 @@ const riskLevelContent = (
 )
 
 function Detail(props) {
-  const { details, goto, nodeDetail, eventPoint, treeData } = props
-  const { type } = props.query
+  const { details, goto, type, eventPoint, treeData } = props
   const [form] = Form.useForm()
   const myGraphRef = useRef()
   const formRef = useRef()
@@ -86,12 +103,16 @@ function Detail(props) {
   const [selectorMap, setSelectMap] = useState({}) // 选择器
   const [optionsList, setOptionsList] = useState([])
 
+  // const [defaultId, setDefaultId] = useState(0)
   const [currentNode, setCurrentNode] = useState({
     nodeId: '',
     data: { busiData: { name: '', desc: '', recogniList: [], actions: [] } },
   })
   const [state, setState] = useSetState({
     bwList: [],
+    varList: [],
+    merchantList: [],
+    attrFeature: {},
   })
   useEffect(() => {
     ;(async () => {
@@ -111,6 +132,35 @@ function Detail(props) {
         })
         setEnableFlow(masterFlow.body)
       }
+
+      //所有变量
+      const { body: allVar } = await getAllVariable()
+      const varList = allVar.map((item) => ({
+        label:item.name,
+        value: item.name,
+        columns: item.columns.map((colItem) => {
+          return {
+            ...colItem,
+            label: colItem.name == 'data_key' ? `${colItem.comment || colItem.name}(主键)` : colItem.comment || colItem.name,
+            value:colItem.name
+          }
+        }),
+      }))
+
+      //所有商户类型
+      const { body: merchant } = await getMerchantAction()
+      const merchantList = merchant.map((item) => ({
+        label: `${item.value}(${item.label})`,
+        value: item.value,
+      }))
+
+      //变量表用到的指标特征数据
+      const attrFeature = await getAttrFeature({ masterDecisionFlowNo: '' })
+      setState({
+        varList,
+        merchantList,
+        attrFeature,
+      })
     })()
 
     const flow = new FlowChart({
@@ -134,16 +184,6 @@ function Detail(props) {
       },
     })
     setFlow(flow)
-
-    //初始下busiData中的值，把接口返回的塞入节点中
-    let flowData = flow.getGraphData()
-    flowData.nodes.forEach((item) => {
-      const {
-        data: { busiData, nodeData },
-      } = item
-      const newBusiData = nodeDetail.map[busiData.name] || {}
-      flow.updateNodeData(item.id, newBusiData)
-    })
   }, [])
 
   const nodeDbClick = async (nodeId, data, flow) => {
@@ -327,7 +367,7 @@ function Detail(props) {
       param.id = details.id
     }
     try {
-      //  Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
+      showLoading()
       let result = await deciTreeSave(param)
       warning({
         title: `决策子流变更`,
@@ -338,9 +378,9 @@ function Detail(props) {
           }
         },
       })
-      // Loading.hide()
+      hideLoading()
     } catch (e) {
-      // Loading.hide()
+      hideLoading()
     }
   }
   const getFlowData = () => {
@@ -408,21 +448,32 @@ function Detail(props) {
       })
       return
     }
+    let columns = []
     switch (action) {
       case ACTIONS_TYPE.SEND_QMQ:
-        subjectJson = { topic: '', body: '' }
+        subjectJson = { topic: '', body: '', payloadKey: '' }
         break
       case ACTIONS_TYPE.SEND_EMAIL:
         subjectJson = { receivers: '', subject: '', content: '' }
         break
-      case ACTIONS_TYPE.CREATE_WORKER_ORDER:
+      case ACTIONS_TYPE.CREATE_WORKSHEET:
         subjectJson = { order_type: '' }
         break
       case ACTIONS_TYPE.PUSH_ENGINE_LIST:
         subjectJson = { listNo: '', listHitDetail: '', ttl: '', dataMap: '' }
         break
+      case ACTIONS_TYPE.MERCHANT_DISPOSAL:
+        columns = state.merchantList.map((item) => {
+          return { columnName: item.value, columnValue: '', columnValueType: '' }
+        })
+        subjectJson = { columns: columns }
+        break
+      case ACTIONS_TYPE.PUSH_VARIABLE:
+        subjectJson = { tableName: '', columns: [] }
+        break
     }
     newdata.data.busiData.actions.push({ action, subjectJson })
+    drawFormRef.current.setFieldsValue({ actions:newdata.data.busiData.actions})
     setCurrentNode(newdata)
   }
   const formatTime = (ttl) => {
@@ -462,15 +513,43 @@ function Detail(props) {
           newdata.data.busiData.actions[rowIndex].subjectJson['ttl'] = formatTime(ttlVal) + itemVal
         }
       }
+      newdata.data.busiData.actions[rowIndex].isEqualBegin = /^=/.test(itemVal)
     }
 
     setCurrentNode(newdata)
   }
-
+  const actionOptColumns = (type, rowIndex, columnsIndex, key, itemVal) => {
+    //商户处理action中subjectJson数据结构为:{columns:[{columnName:'',columnValue:'',columnValueType:''}]}
+    //推送实时变量action中subjectJson数据结构为:{tableName:'',columns:[{columnName:'',columnValue:'',columnValueType:''}]}
+    let newdata = Object.assign({}, currentNode)
+    if (type == 'change') {
+      if (key == 'tableName') {
+        const child = state.varList.filter((item) => {
+          return item.value == itemVal
+        })[0]
+        const columns = child.columns.map((item) => {
+          return { columnName: item.name, columnValue: '', columnValueType: '' }
+        })
+        newdata.data.busiData.actions[rowIndex].subjectJson[key] = itemVal
+        newdata.data.busiData.actions[rowIndex].subjectJson['columns'] = columns
+      } else if (key == 'columnValue') {
+        newdata.data.busiData.actions[rowIndex].subjectJson.columns[columnsIndex]['columnValue'] =
+          itemVal.value
+        newdata.data.busiData.actions[rowIndex].subjectJson.columns[columnsIndex][
+          'columnValueType'
+        ] = itemVal.ruleType
+      }
+    }
+    if (type == 'del') {
+      newdata.data.busiData.actions.splice(rowIndex, 1)
+    }
+    setCurrentNode(newdata)
+  }
   const actionDataMapOpt = (type, rowIndex, dataMapIndex, key, itemVal) => {
     let newdata = Object.assign({}, currentNode)
     if (type == 'change') {
       newdata.data.busiData.actions[rowIndex].dataMap[dataMapIndex][key] = itemVal
+      newdata.data.busiData.actions[rowIndex].isEqualBegin = /^=/.test(itemVal)
     }
     if (type == 'changeDataMap') {
       // 维度添加一条
@@ -483,7 +562,6 @@ function Detail(props) {
       // 维度删除
       newdata.data.busiData.actions[rowIndex].dataMap.splice(dataMapIndex, 1)
     }
-    debugger
 
     setCurrentNode(newdata)
   }
@@ -512,14 +590,22 @@ function Detail(props) {
                   <TextArea
                     rows={2}
                     defaultValue={item.subjectJson.body}
-                    style={{ border:/^=/.test(item.subjectJson.body)? '3px solid #003dbb' : null }}
+                    style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
                     onChange={(e) => actionOpt('change', index, 'body', e.target.value)}
+                  />
+                </div>
+                <div className="df mb5">
+                  <span className="ant-input-group-addon w121 pt5">payloadKey</span>
+                  <TextArea
+                    rows={2}
+                    defaultValue={item.subjectJson.payloadKey}
+                    onChange={(e) => actionOpt('change', index, 'payloadKey', e.target.value)}
                   />
                 </div>
               </div>
               <DeleteTwoTone
                 twoToneColor="#F90000"
-                className="ml20 fs18"
+                className="ml20 fs18 h30"
                 onClick={() => actionOpt('del', index)}
               />
             </div>
@@ -534,6 +620,7 @@ function Detail(props) {
                 <Input
                   className="mb5"
                   addonBefore="收件人"
+                  placeholder="请输入域账号，如：chenql,xinlin"
                   defaultValue={item.subjectJson.receivers}
                   onChange={(e) => actionOpt('change', index, 'receivers', e.target.value)}
                 />
@@ -552,35 +639,40 @@ function Detail(props) {
                   <TextArea
                     rows={2}
                     defaultValue={item.subjectJson.content}
-                    style={{ border: /^=/.test(item.subjectJson.content) ? '3px solid #003dbb' : null }}
+                    style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
                     onChange={(e) => actionOpt('change', index, 'content', e.target.value)}
                   />
                 </div>
               </div>
               <DeleteTwoTone
                 twoToneColor="#F90000"
-                className="ml20 fs18"
+                className="ml20 fs18 h30"
                 onClick={() => actionOpt('del', index)}
               />
             </div>
           )
           break
-        case ACTIONS_TYPE.CREATE_WORKER_ORDER:
+        case ACTIONS_TYPE.CREATE_WORKSHEET:
           dom = (
-            <div className="df mb20" key={`${ACTIONS_TYPE.CREATE_WORKER_ORDER}_${index}`}>
+            <div className="df mb20" key={`${ACTIONS_TYPE.CREATE_WORKSHEET}_${index}`}>
               <div className="w17b pr10 tar">操作{index + 1}:</div>
               <div className="customerInput w70b">
                 <Input className="mb5" addonBefore="类型" defaultValue={'生成工单'} disabled />
-                <Input
-                  className="mb5"
-                  addonBefore="工单类型"
-                  defaultValue={item.subjectJson.order_type}
-                  onChange={(e) => actionOpt('change', index, 'order_type', e.target.value)}
-                />
+                <div className="df mb5">
+                  <span className="ant-input-group-addon w121 pt5">工单类型</span>
+                  <Select
+                    placeholder="请选择"
+                    showSearch
+                    defaultValue={WorksheetTypeEnum[item.subjectJson.worksheetType]}
+                    style={{ width: '100%' }}
+                    onChange={(e) => actionOpt('change', index, 'worksheetType', e)}
+                    options={WorksheetTypeList}
+                  />
+                </div>
               </div>
               <DeleteTwoTone
                 twoToneColor="#F90000"
-                className="ml20 fs18"
+                className="ml20 fs18 h30"
                 onClick={() => actionOpt('del', index)}
               />
             </div>
@@ -673,7 +765,7 @@ function Detail(props) {
                           />
                           <DeleteTwoTone
                             twoToneColor="#F90000"
-                            className="ml20 fs18"
+                            className="ml20 fs18 h30"
                             onClick={() => actionDataMapOpt('delDataMap', index, dataMapIndex)}
                           />
                         </div>
@@ -685,7 +777,7 @@ function Detail(props) {
                   <span className="ant-input-group-addon w121 pt5">录入描述</span>
                   <TextArea
                     rows={2}
-                    style={{ border: /^=/.test(item.subjectJson.listHitDetail) ? '3px solid #003dbb' : null }}
+                    style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
                     defaultValue={item.subjectJson.listHitDetail}
                     onChange={(e) => actionOpt('change', index, 'listHitDetail', e.target.value)}
                   />
@@ -732,13 +824,121 @@ function Detail(props) {
               </div>
               <DeleteTwoTone
                 twoToneColor="#F90000"
-                className="ml20 fs18"
+                className="ml20 fs18 h30"
                 onClick={() => actionOpt('del', index)}
               />
             </div>
           )
           break
         }
+        case ACTIONS_TYPE.PUSH_VARIABLE:
+          dom = (
+            <div className="df mb20" key={`${ACTIONS_TYPE.PUSH_VARIABLE}_${index}`}>
+              <div className="w17b pr10 tar">操作{index + 1}:</div>
+              <div className="customerInput w70b">
+                <Input className="mb5" addonBefore="类型" defaultValue={'推送实时变量'} disabled />
+                <div className="df mb5">
+                  <span className="ant-input-group-addon w121 pt5">表名</span>
+                  <Select
+                    placeholder="请选择"
+                    showSearch
+                    defaultValue={item.subjectJson.tableName}
+                    style={{ width: '100%' }}
+                    onChange={(e) => actionOptColumns('change', index, 0, 'tableName', e)}
+                    options={state.varList}
+                  />
+                </div>
+
+                <div className="df mb5">
+                  <span className="ant-input-group-addon w121 pt5">列数据</span>
+                  <div className="w100b infoBorderColor p5">
+                    {item.subjectJson['columns']?.map((columnsItem, columnIndex) => {
+                      const childData = state.varList.filter((varItem) => {
+                        return varItem.value==item.subjectJson.tableName
+                      })
+                      return (
+                        <div
+                          key={`${item.subjectJson.tableName}-${columnsItem.columnName}-${index}`}
+                          className="df">
+                          <Select
+                            placeholder="请选择"
+                            showSearch
+                           // disabled
+                            style={{ width: '250px' }}
+                            defaultValue={columnsItem.columnName}
+                            options={childData[0]?.columns}></Select>
+                          <div className="w250 ml3">
+                            <LeftInput
+                              style={{ width: '100%' }}
+                              value={columnsItem.columnValue}
+                              attrFeature={state.attrFeature}
+                              onChange={(val) =>
+                                actionOptColumns('change', index, columnIndex, 'columnValue', val)
+                              }
+                            />
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              </div>
+              <DeleteTwoTone
+                twoToneColor="#F90000"
+                className="ml20 fs18 h30"
+                onClick={() => actionOpt('del', index)}
+              />
+            </div>
+          )
+          break
+        case ACTIONS_TYPE.MERCHANT_DISPOSAL:
+          dom = (
+            <div className="df mb20" key={`${ACTIONS_TYPE.MERCHANT_DISPOSAL}_${index}`}>
+              <div className="w17b pr10 tar">操作{index + 1}:</div>
+              <div className="customerInput w70b">
+                <Input
+                  className="mb5"
+                  addonBefore="类型"
+                  defaultValue={'商户综合处置服务'}
+                  disabled
+                />
+                <div className="df mb5">
+                  <span className="ant-input-group-addon w121 pt5">列数据</span>
+                  <div className="w100b infoBorderColor p5">
+                    {item.subjectJson['columns']?.map((columnsItem, columnIndex) => {
+                      return (
+                        <div key={`${columnsItem.columnName}-${index}`} className="df">
+                          <Select
+                            placeholder="请选择"
+                            showSearch
+                            disabled
+                            style={{ width: '250px' }}
+                            defaultValue={columnsItem.columnName}
+                            options={state.merchantList}></Select>
+                          <div className="w250 ml3">
+                            <LeftInput
+                              style={{ width: '100%' }}
+                              value={columnsItem.columnValue}
+                              attrFeature={state.attrFeature}
+                              onChange={(val) =>
+                                actionOptColumns('change', index, columnIndex, 'columnValue', val)
+                              }
+                            />
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              </div>
+              <DeleteTwoTone
+                twoToneColor="#F90000"
+                className="ml20 fs18 h30"
+                onClick={() => actionOpt('del', index)}
+              />
+            </div>
+          )
+          break
         default:
           dom = ''
           break
@@ -755,6 +955,7 @@ function Detail(props) {
     } = currentNode
     //路由节点的处理
     let result = {}
+
     const param = drawFormRef.current.getFieldValue()
     //保存前先检查下参数
     if ([NODE_TYPE.ROUTE_DEFAULT, NODE_TYPE.ROUTE].includes(nodeData.type)) {
@@ -769,21 +970,45 @@ function Detail(props) {
     } else if (NODE_TYPE.DECISION == nodeData.type) {
       //决策节点的处理
       let isNotEmpty = true
-      const { actions = [] } = param
-      actions.forEach((item) => {
+      let isDataKeyEmpty = true
+      const { actions = [] } = busiData.actions
+      actions.forEach((item, index) => {
         if (item.action == 'PUSH_ENGINE_LIST') {
           item.subjectJson.dataMap = item.dataMap
         }
+
         for (let key in item.subjectJson) {
           if (!item.subjectJson[key]) {
             isNotEmpty = false
           }
         }
+        if (item.action == 'PUSH_VARIABLE') {
+          const dataKeyCol = item.subjectJson.columns.filter((item) => {
+            return item.columnName == 'data_key'
+          })
+          if (dataKeyCol[0] && !dataKeyCol[0].columnValue) {
+            isDataKeyEmpty = false
+            isNotEmpty = false
+          }
+        }
+        if (item.action == 'MERCHANT_DISPOSAL') {
+          item.subjectJson.columns.forEach((item) => {
+            if (!item.columnValue) {
+              isNotEmpty = false
+            }
+          })
+        }
       })
       if (!isNotEmpty) {
         warning({
-          title: `决策操作项不可为空`,
-          content: `决策操作项不可为空，请检查决策配置`,
+          title: `决策操作项参数错误`,
+          content: (
+            <>
+              <div>决策操作项不可为空</div>
+              {isDataKeyEmpty == false && <div>推送实时变量data_key不可为空</div>}
+              <div>请检查决策配置</div>
+            </>
+          ),
         })
         return
       }
@@ -805,9 +1030,13 @@ function Detail(props) {
       })
     } else if (NODE_TYPE.DECISION == nodeData.type) {
       //决策节点的处理
-      let isNotEmpty = true
-      const { desc, result, riskLevel, codes, actions = [] } = param
-
+      const { desc, result, riskLevel, codes} = param
+      // 测试引擎名单库，后续删掉
+      // actions.push({
+      //   action: "PUSH_ENGINE_LIST",
+      //   isEqualBegin:false,
+      //   subjectJson:{listNo: 'huatest123','dataMap.customer_account': '$risk_message', ttl: '2d', listHitDetail: '4'}
+      // })
       flowChart.updateNodeData(nodeId, {
         name: param.name ? param.name : `${NODE_NAME_TYPE.DECISION}_${Date.now()}`,
         desc,
@@ -859,7 +1088,7 @@ function Detail(props) {
           ...details,
           comment: '',
         }}>
-        <Card title="基础信息(决策子流)">
+        <Card title="基础信息">
           <Row>
             <Col span={24}>
               <ProFormText
@@ -884,9 +1113,8 @@ function Detail(props) {
                 rules={[{ required: true, message: '请输入决策子流描述' }]}
               />
             </Col>
-            {/* TODO nse独有 */}
             {/* 增加CP点和选择器信息 2022-12-12*/}
-            {platform == platformEnum.NSE && type == 'edit' && (
+            {type == 'edit' && (
               <>
                 <Col span={24}>
                   <ProFormSelect
@@ -1024,7 +1252,7 @@ function Detail(props) {
               id="graph-strategy"
               graphData={currentNode.data.busiData.expressionJson}
               highlightID={[]}
-              className={'mih500 graphBorder w100b'}
+              className={`mih500 graphBorder w100b`}
             />
           </Col>
           <div className="jcfe mt10 df">
@@ -1040,7 +1268,7 @@ function Detail(props) {
 
       <Drawer
         title={<b>决策节点详情</b>}
-        width={'40%'}
+        width={'50%'}
         destroyOnClose={true}
         onClose={onClose}
         visible={deciVisible}>
@@ -1148,30 +1376,29 @@ function Detail(props) {
               />
             </Form.Item>
           </Col>
-          {platform == platformEnum.NSE && (
-            <>
-              <Col span={24}>
-                <Form.Item label="决策操作">
-                  <Space>
-                    <Form.Item name="action" style={{ marginBottom: '0px', width: '250px' }}>
-                      <Select
-                        placeholder="请选择决策操作"
-                        options={actions}
-                        style={{ width: '100%' }}
-                      />
-                    </Form.Item>
-                    <Button type="primary" onClick={actionAdd}>
-                      新增决策
-                    </Button>
-                    <Popover content={<ActionContent />} title="QMQ消息内容及邮件内容输入说明:">
-                      <ExclamationCircleOutlined />
-                    </Popover>
-                  </Space>
+          <Col span={24}>
+            <Form.Item
+              label="决策操作"
+              // labelCol={{ span: 4 }} wrapperCol={{ span: 15 }}
+            >
+              <Space>
+                <Form.Item name="action" style={{ marginBottom: '0px', width: '250px' }}>
+                  <Select
+                    placeholder="请选择决策操作"
+                    options={actions}
+                    style={{ width: '100%' }}
+                  />
                 </Form.Item>
-              </Col>
-              <Col span={24}>{renderActions(currentNode.data.busiData.actions)}</Col>
-            </>
-          )}
+                <Button type="primary" onClick={actionAdd}>
+                  新增决策
+                </Button>
+                <Popover content={<ActionContent />} title="QMQ消息内容及邮件内容输入说明:">
+                  <ExclamationCircleOutlined />
+                </Popover>
+              </Space>
+            </Form.Item>
+          </Col>
+          <Col span={24}>{renderActions(currentNode.data.busiData.actions)}</Col>
 
           <div className="jcfe mt10 df pa b0 r10">
             <Button className="mr10" onClick={onClose}>

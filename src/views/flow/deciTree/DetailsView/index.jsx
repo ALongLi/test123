@@ -25,14 +25,17 @@ import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import GraphView from '@/components/Graph2'
 import { ActionContent } from '@/components/TipsDesc/flow'
+import { getAllVariable, getMerchantAction } from '@/services/strategy-manage/action'
+import { getAttrFeature } from '@/services/graph'
 import { isCanOption } from '@/utils/member'
 import { ACTIONS_TYPE, resultCode } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 import FlowChart from '@/components/FlowChart'
 import './index.ctc.css'
 import styles from './index.module.scss'
-import { platform } from '@/utils'
-//import './index.scss'
+import './index.scss'
+import { useSetState } from 'ahooks'
+import { WorksheetTypeEnum } from '@/config/strategyManager'
 
 const customLayout = {
   labelCol: {
@@ -52,7 +55,7 @@ const riskLevelContent = (
 )
 
 function DetailsView(props) {
-  const { details, goto, roles, treeData,nodeDetail } = props
+  const { details, goto, roles, treeData } = props
   const actionRef = useRef()
 
   const drawFormRef = useRef()
@@ -65,6 +68,47 @@ function DetailsView(props) {
     nodeId: '',
     data: { busiData: { name: '', desc: '', expressionJson: '' } },
   })
+  const [state, setState] = useSetState({
+    bwList: [],
+    varList: [],
+    merchantList: [],
+    attrFeature: {},
+  })
+  useEffect(() => {
+    ;(async () => {
+      //所有变量
+      const { body: allVar } = await getAllVariable()
+      const varList = allVar.map((item) => ({
+        label: item.name,
+        value: item.name,
+        columns: item.columns.map((colItem) => {
+          return {
+            ...colItem,
+            label:
+              colItem.name == 'data_key'
+                ? `${colItem.comment || colItem.name}(主键)`
+                : colItem.comment || colItem.name,
+            value: colItem.name,
+          }
+        }),
+      }))
+
+      //所有商户类型
+      const { body: merchant } = await getMerchantAction()
+      const merchantList = merchant.map((item) => ({
+        label: `${item.value}(${item.label})`,
+        value: item.value,
+      }))
+
+      //变量表用到的指标特征数据
+      const attrFeature = await getAttrFeature({ masterDecisionFlowNo: '' })
+      setState({
+        varList,
+        merchantList,
+        attrFeature,
+      })
+    })()
+  }, [])
   useEffect(() => {
     const flow = new FlowChart({
       containerId: 'flow-strategy',
@@ -87,15 +131,6 @@ function DetailsView(props) {
       },
     })
     setFlow(flow)
-     //初始下busiData中的值，把接口返回的塞入节点中
-     let flowData = flow.getGraphData()
-     flowData.nodes.forEach((item) => {
-       const {
-         data: { busiData, nodeData },
-       } = item
-       const newBusiData = nodeDetail.map[busiData.name] || {}
-       flow.updateNodeData(item.id, newBusiData)
-     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -147,6 +182,11 @@ function DetailsView(props) {
                   addonBefore="消息内容"
                   defaultValue={item.subjectJson.body}
                 />
+                <Input
+                  className="mb5"
+                  addonBefore="payloadKey"
+                  defaultValue={item.subjectJson.payloadKey}
+                />
               </div>
             </div>
           )
@@ -164,13 +204,16 @@ function DetailsView(props) {
             </div>
           )
           break
-        case ACTIONS_TYPE.CREATE_WORKER_ORDER:
+        case ACTIONS_TYPE.CREATE_WORKSHEET:
           dom = (
             <div className="df mb20">
               <div className="w17b pr10 tar">决策操作{index + 1}:</div>
               <div className="customerInput w83b">
                 <Input className="mb5" addonBefore="类型" defaultValue={'生成工单'} disabled />
-                <Input addonBefore="工单类型" defaultValue={item.subjectJson.order_type} />
+                <Input
+                  addonBefore="工单类型"
+                  defaultValue={WorksheetTypeEnum[item.subjectJson.worksheetType]}
+                />
               </div>
             </div>
           )
@@ -299,6 +342,93 @@ function DetailsView(props) {
           )
           break
         }
+        case ACTIONS_TYPE.PUSH_VARIABLE:
+          dom = (
+            <div className="df mb20" key={`${ACTIONS_TYPE.PUSH_VARIABLE}_${index}`}>
+              <div className="w17b pr10 tar">操作{index + 1}:</div>
+              <div className="customerInput w83b">
+                <Input className="mb5" addonBefore="类型" defaultValue={'推送实时变量'} disabled />
+                <div className="df mb5">
+                  <span className="ant-input-group-addon w121 pt5">表名</span>
+                  <Select
+                    placeholder="请选择"
+                    showSearch
+                    disabled
+                    defaultValue={item.subjectJson.tableName}
+                    style={{ width: '100%' }}
+                  />
+                </div>
+
+                <div className="df mb5">
+                  <span className="ant-input-group-addon w121 pt5">列数据</span>
+                  <div className="w100b infoBorderColor p5">
+                    {item.subjectJson['columns']?.map((columnsItem, columnIndex) => {
+                      const childData = state.varList.filter((varItem) => {
+                        return varItem.value == item.subjectJson.tableName
+                      })
+                      return (
+                        <div
+                          key={`${item.subjectJson.tableName}-${columnsItem.columnName}-${index}`}
+                          className="df">
+                          <Select
+                            placeholder="请选择"
+                            showSearch
+                            disabled
+                            style={{ width: '250px' }}
+                            options={childData[0]?.columns}
+                            defaultValue={columnsItem.columnName}></Select>
+                          <Select
+                            disabled
+                            style={{ width: '50%', marginLeft: '3px' }}
+                            defaultValue={columnsItem.columnValue}></Select>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )
+          break
+        case ACTIONS_TYPE.MERCHANT_DISPOSAL:
+          dom = (
+            <div className="df mb20" key={`${ACTIONS_TYPE.MERCHANT_DISPOSAL}_${index}`}>
+              <div className="w17b pr10 tar">操作{index + 1}:</div>
+              <div className="customerInput w83b">
+                <Input
+                  className="mb5"
+                  addonBefore="类型"
+                  defaultValue={'商户综合处置服务'}
+                  disabled
+                />
+                <div className="df mb5">
+                  <span className="ant-input-group-addon w121 pt5">列数据</span>
+                  <div className="w100b infoBorderColor p5">
+                    {item.subjectJson['columns']?.map((columnsItem, columnIndex) => {
+                      return (
+                        <div key={`${columnsItem.columnName}-${index}`} className="df">
+                          <Select
+                            placeholder="请选择"
+                            showSearch
+                            disabled
+                            style={{ width: '250px' }}
+                            defaultValue={columnsItem.columnName}
+                            options={state.merchantList}></Select>
+                         
+                            <Select
+                              disabled
+                            style={{ width: '200px',marginLeft:"3px" }}
+                              defaultValue={columnsItem.columnValue}></Select>
+                         
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )
+          break
         default:
           dom = ''
           break
@@ -369,7 +499,7 @@ function DetailsView(props) {
   }
   return (
     <div className={styles.fmDetails}>
-      <Card title="基本信息(决策子流)" bordered={false}>
+      <Card title="基本信息" bordered={false}>
         <ProDescriptions
           actionRef={actionRef}
           dataSource={details}
@@ -383,14 +513,14 @@ function DetailsView(props) {
               title: '决策子流描述',
               dataIndex: 'treeDesc',
             },
-            platform=="trip"?{
+            {
               title: '接入点',
               dataIndex: 'epNos',
-            }:null,
-            platform=="trip"?{
+            },
+            {
               title: '选择器名称',
               dataIndex: 'selectorNo',
-            }:null,
+            },
             {
               title: '所属主决策流',
               dataIndex: 'masterDecisionFlowNo',
@@ -399,7 +529,7 @@ function DetailsView(props) {
               title: '备注信息',
               dataIndex: 'remark',
             },
-          ].filter(Boolean)}></ProDescriptions>
+          ]}></ProDescriptions>
       </Card>
       <Card title="配置信息" extra={<FlowDescView type={FLOW_TYPE.DECISION_TREE} />}>
         <Row>
@@ -458,7 +588,7 @@ function DetailsView(props) {
               masterFlowNo={details.masterDecisionFlowNo}
               graphData={currentNode.data.busiData.expressionJson}
               highlightID={[]}
-              className="mih500  w100b"
+              className={`mih500  w100b`}
             />
           </Col>
           <div className="jcfe mt10 df">
@@ -540,14 +670,14 @@ function DetailsView(props) {
               />
             </Form.Item>
           </Col>
-          {platform=="trip"&&(<Col span={24}>
+          <Col span={24}>
             <div className="desc">
               <Popover content={<ActionContent />} title="输入说明">
                 脚本说明
               </Popover>
             </div>
             {renderActions(currentNode.data.busiData.actions)}
-          </Col> )}
+          </Col>
 
           <div className="jcfe mt10 df pa b0 r10">
             <Button className="mr10" onClick={onClose}>
@@ -570,7 +700,7 @@ function DetailsView(props) {
         <Space size={'large'}>
           <Button
             onClick={() => {
-              goto('/flow/deciTree')
+              goto('flow/deciTree')
             }}>
             返回列表页
           </Button>
