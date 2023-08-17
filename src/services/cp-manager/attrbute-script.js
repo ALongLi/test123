@@ -68,3 +68,13 @@ export async function getEditorData(param) {
     param,
   })
 }
+
+//确认下线前的血缘检查
+export async function confirmDisable(param) {
+  return request({
+    url: 'standardAttribute/confirmDisable',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}

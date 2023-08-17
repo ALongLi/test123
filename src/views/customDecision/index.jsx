@@ -40,15 +40,6 @@ export default function Index(props) {
   // 批量上下线 --end
   const initColumns = [
     {
-      title: '自定义决策结果编号',
-      dataIndex: 'code',
-    },
-    {
-      title: '自定义决策结果名称',
-      dataIndex: 'name',
-      hideInSearch: true,
-    },
-    {
       title: '接入点',
       dataIndex: 'epNo',
       fieldProps: {
@@ -58,6 +49,15 @@ export default function Index(props) {
         return epNo + '-' + epName
       },
       valueEnum: eventPointSelectEnum,
+    },
+    {
+      title: '自定义决策结果编号',
+      dataIndex: 'code',
+    },
+    {
+      title: '自定义决策结果名称',
+      dataIndex: 'name',
+      hideInSearch: true,
     },
     {
       title: '运行状态',
@@ -113,12 +113,13 @@ export default function Index(props) {
       align: 'left',
       render: (_, record) => [
         <AuthWrapper key="view" auth={['custom_decision:view']}>
-          <LinkButton
+          <a
             className="view"
-            goto={goto}
+            target='_blank'
+            rel="noreferrer"
             href={`/strategy-manage/custom-decision/detailsView?ruleNo=${record.code}`}>
             查看
-          </LinkButton>
+          </a>
         </AuthWrapper>,
         <AuthWrapper key="edit" auth={['custom_decision:edit']}>
           <LinkButton

@@ -14,6 +14,7 @@ import {
   deleteById,
   // batchAddRelease,
   applyEnable,
+  confirmDisable
 } from '@/services/cp-manager/attrbute-complex'
 import { batchAddRelease } from '@/services/cp-manager'
 import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
@@ -41,6 +42,7 @@ function TableList(props) {
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
+  const [bloodCheck,setBloodCheck] = useState([])
   // 批量上下线 --end
   const initColumns = [
     {
@@ -265,10 +267,20 @@ function TableList(props) {
     setBatchType('online')
     setBatchVisible(true)
   }, [])
-  const handleOffline = useCallback(() => {
+
+  const handleOffline = async() => {
     setBatchType('offline')
-    setBatchVisible(true)
-  }, [])
+    let {body,code,message:msg} = await confirmDisable(selectedRowKeys)
+    if(code=='0'){
+      const checkinfo=[]
+      body.map(item => checkinfo.push({ key: item.ruleNo, ruleNo: item.extra.attributeCode, msg: item.msg, nodeType: item.extra.nodeType }))
+      setBloodCheck(checkinfo)
+      setBatchVisible(true)
+    }else{
+      message.error('血缘检查失败',msg)
+    }
+  }
+
   const onSelectChange = (selectedRowKeys) => {
     setSelectedRowKeys(selectedRowKeys)
   }
@@ -384,8 +396,10 @@ function TableList(props) {
       <Apply
         batchVisible={batchVisible}
         batchType={batchType}
+        bloodTest={true}
         setBatchVisible={setBatchVisible}
         handleBatchONOFF={handleBatchONOFF}
+        bloodCheck={bloodCheck}
       />
     </>
   )

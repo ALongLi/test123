@@ -112,12 +112,13 @@ function Index(props) {
         return [
           <>
             <AuthWrapper auth={['nse_decision_tree:view']}>
-              <LinkButton
+              <a
                 key="edit"
-                goto={goto}
+                target='_blank'
+                rel="noreferrer"
                 href={`/flow/deciTree/detailsView?ruleNo=${record.treeNo}`}>
                 查看
-              </LinkButton>
+              </a>
             </AuthWrapper>
             <AuthWrapper auth={['nse_decision_tree:edit']}>
               <LinkButton

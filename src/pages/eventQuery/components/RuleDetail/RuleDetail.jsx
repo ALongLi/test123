@@ -1,24 +1,13 @@
 import React, { useState, useEffect } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
-import { Card } from 'antd'
+import { Card,Table } from 'antd'
 import DecisionPath from '../DecisionPath'
 
 import { resultCode } from '@/views/config/dataType'
 import FastRule from '../FastRule'
 import './index.scss'
 import { platform, platformEnum } from '@/utils'
-const syncColumns = [
-  {
-    title: '执行结果',
-    dataIndex: 'finalResult',
-    valueType: 'jsonCode',
-  },
-  {
-    title: '执行结果(场景)',
-    dataIndex: 'finalResultGroupByScene',
-    valueType: 'jsonCode',
-  },
-]
+
 
 const asyncColumns = [
   {
@@ -39,11 +28,78 @@ const asyncColumns = [
  */
 export default function Ruledetail(props) {
   const { dataSource, sync, tabKey } = props
+  const syncColumns = [
+    {
+      title: '执行结果',
+      dataIndex: 'finalResult',
+      valueType: 'jsonCode',
+      width:200,
+    },
+    {
+      title: '执行结果(场景)',
+      dataIndex: 'finalResultGroupByScene',
+      valueType: 'jsonCode',
+    },
+    {
+      title: '执行结果(风险域)',
+      dataIndex: 'finalResultByRiskDomain',
+      render: () => (
+        <Table
+          showHeader={false}
+          columns={[{
+            title: '风险域',
+            dataIndex: 'risk',
+            valueType: 'indexBorder',
+            width: '30%'
+          },
+          {
+            title: '执行结果',
+            dataIndex: 'riskContent',
+            render: (text) =>
+              <ProDescriptions column={1} bordered={false} className='showWithoutLabel'>
+                <ProDescriptions.Item label={null} valueType="jsonCode">{text}</ProDescriptions.Item>
+              </ProDescriptions>,
+          }]}
+          dataSource={RiskDomainDataSource}
+          pagination={false}
+        />
+      ),
+    },
+    {
+      title: '执行结果(风险域场景)',
+      dataIndex: 'finalResultByRiskDomainScene',
+      render: () => (
+        <Table
+          showHeader={false}
+          columns={[{
+            title: '风险域场景',
+            dataIndex: 'riskScene',
+            valueType: 'indexBorder',
+            width: '30%'
+          },
+          {
+            title: '执行结果',
+            dataIndex: 'riskSceneContent',
+            render: (text) =>
+              <ProDescriptions column={1} bordered={false} className='showWithoutLabel'>
+                <ProDescriptions.Item label={null} valueType="jsonCode">{text}</ProDescriptions.Item>
+              </ProDescriptions>,
+          }]}
+          dataSource={RiskDomainSceneDataSource}
+          pagination={false}
+        />
+      ),
+    },
+  ]
 
   const riskFact = dataSource?.riskFact || {}
   const decisionFlowResults = riskFact?.decisionFlowResults || {}
   const [baseData, setBaseData] = useState({ columns: [], data: {} })
 
+  const RiskDomainDataSource = []
+  Object.keys(riskFact.finalResultByRiskDomain).map(item => RiskDomainDataSource.push({ key: item, risk: item, riskContent: JSON.stringify(riskFact.finalResultByRiskDomain[item]) }))
+  const RiskDomainSceneDataSource = []
+  Object.keys(riskFact.judgementResults).map(item => RiskDomainSceneDataSource.push({ key: item, riskScene: riskFact.judgementResults[item].riskDomain, riskSceneContent: JSON.stringify(riskFact.judgementResults[item].resultsByScene) }))
   let columns = syncColumns
   if (sync) {
     columns = asyncColumns

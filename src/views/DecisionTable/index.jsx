@@ -87,11 +87,12 @@ export default function Index(props) {
         let arr = []
         if (isCanOption(roles, ['nse_decision_table:view'])) {
           arr.push(
-            <LinkButton
+            <a
               href={`/decision-table/detailsView?ruleNo=${record.decisionName}`}
-              goto={goto}>
+              target="_blank" 
+              rel="noreferrer">
               查看配置
-            </LinkButton>,
+            </a>,
             <LinkButton
               key="data"
               href={`/decision-table/data-config?ruleNo=${record.decisionName}`}
