@@ -5,6 +5,8 @@
  * @param keyField 自定义 key 字段
  * @param node 找到的node 可以不传
  */
+import { generateUUID } from '@/utils'
+
 export function findTreeNode(tree, curKey, keyField, node = null) {
   tree.forEach((item) => {
     if (item[keyField] === curKey) {
@@ -23,7 +25,7 @@ let typeEnum = {
   SELECT: '选择器',
   DF: '主决策流',
   DT: '决策子流',
-  IS: '识别子流',
+  IS: '识别流节点',
   RL: '深度规则集',
   DR: '深度规则',
 }
@@ -36,18 +38,42 @@ let typeEnum = {
 
 export const generateTree = (data, result = [], routeList = []) => {
   if (Array.isArray(data)) {
-    data.forEach(({ name, version, riskResult, conditionResult }) => {
-      result.push({
-        title: `深度规则（${name}）`,
-        type: '深度规则',
-        key: name + '丨DR',
-        id: name,
-        version,
-        typeCode: 'DR',
-        hilightNodes: Object.keys(conditionResult.conditionResults),
-        riskResult,
-      })
-    })
+    data.forEach(
+      ({ name, version, riskResult, conditionResult, realFlowType, flowId, nodeResults }) => {
+        if (realFlowType == 'identificationTree') {
+          // 识别树
+          const newItem = {
+            title: `识别子流（${flowId}）`,
+            type: '识别子流',
+            key: flowId + '丨SF',
+            // key:generateUUID(),
+            id: flowId,
+            version,
+            typeCode: 'SF',
+            hilightNodes: Object.keys(nodeResults),
+            riskResult,
+            children: [],
+          }
+          result.push(newItem)
+
+          if (nodeResults) {
+            generateTree(nodeResults, newItem.children, routeList)
+          }
+        } else {
+          result.push({
+            title: `深度规则（${name}）`,
+            type: '深度规则',
+            //key: name + '丨DR',
+            key: generateUUID(),
+            id: name,
+            version,
+            typeCode: 'DR',
+            hilightNodes: Object.keys(conditionResult.conditionResults),
+            riskResult,
+          })
+        }
+      }
+    )
   } else {
     for (const key in data) {
       if (Object.hasOwnProperty.call(data, key)) {
@@ -97,6 +123,10 @@ export const generateTree = (data, result = [], routeList = []) => {
             id = element.ruleSetResults?.[0]?.name
             version = element.ruleSetResults?.[0]?.version
           }
+          if (typeCode == 'IS') {
+            id = element.nodeId
+            version = element.flowResults?.[0]?.flowVersion
+          }
           title = execEngine
             ? `${typeEnum[typeCode]}(${id})(${execEngine || ''})`
             : `${typeEnum[typeCode]}(${id})`
@@ -124,13 +154,16 @@ export const generateTree = (data, result = [], routeList = []) => {
             generateTree(element.nodeResults, newItem.children, routeList)
           }
           if (element.flowResults && typeCode != 'DT') {
-            element.flowResults.forEach((flow) => {
-              generateTree(flow.nodeResults, newItem.children, routeList, newItem)
-            })
-            // newItem.children[0].parent = newItem.key
-            newItem.children.forEach((item) => {
-              item.parent = newItem.id
-            })
+            if (typeCode == 'IS') {
+              generateTree(element.flowResults, newItem.children, routeList, newItem)
+            } else {
+              element.flowResults.forEach((flow) => {
+                generateTree(flow.nodeResults, newItem.children, routeList, newItem)
+              })
+              newItem.children.forEach((item) => {
+                item.parent = newItem.id
+              })
+            }
           }
           if (element.ruleSetResults && typeCode != 'DT') {
             // console.log(element.ruleSetResults[0].ruleResults)

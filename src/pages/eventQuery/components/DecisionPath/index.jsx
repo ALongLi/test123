@@ -52,7 +52,7 @@ const DF = {
     })
   },
 }
-const IS = {
+const SF = {
   desc: '识别树',
   flowType: FLOW_TYPE.RECOGNITION_TREE,
   descKey: 'treeDesc',
@@ -103,7 +103,7 @@ const DR = {
 const treeNodeType = {
   SELECT,
   DF,
-  IS,
+  SF,
   DT,
   RL,
   DR,
@@ -322,7 +322,54 @@ export default function Index(props) {
                   }
                   break
                 case NODE_TYPE.DECISION_FLOW:
-                  window.open(`/flow/deciFlow/detailsView?ruleNo=${data?.busiData?.flowNo}`)
+                  Modal.info({
+                    width: 1000,
+                    icon: null,
+                    title: data.nodeData.name,
+                    content: (
+                      <Table
+                        dataSource={[data.busiData]}
+                        pagination={false}
+                        columns={[
+                          {
+                            title: '决策流名称	',
+                            dataIndex: 'flowNo',
+                          },
+                          {
+                            title: '描述',
+                            dataIndex: 'desc',
+                          },
+                          {
+                            title: '操作',
+                            dataIndex: 'codes',
+                            render: (_, record) => {
+                              return [
+                                <>
+                                  <LinkButton
+                                    key="edit"
+                                    href={`/flow/deciFlow/detailsView?ruleNo=${record.flowNo}`}
+                                    onClick={() => {
+                                      window.open(
+                                        `/flow/deciFlow/detailsView?ruleNo=${record.flowNo}`
+                                      )
+                                    }}>
+                                    查看
+                                  </LinkButton>
+                                </>,
+                              ]
+                            },
+                          },
+                        ]}
+                      />
+                    ),
+                  })
+                  break
+                case NODE_TYPE.RULE_SET:
+                  Modal.info({
+                    icon: null,
+                    title: data.busiData.desc,
+                    content: data.busiData.ruleSetNo,
+                  })
                   break
                 case NODE_TYPE.RECOGNITION_SET:
                   setGraphNodeObj({
@@ -334,7 +381,47 @@ export default function Index(props) {
                   // )
                   break
                 case NODE_TYPE.DECISION_TREE:
-                  window.open(`/flow/deciTree/detailsView?ruleNo=${data?.busiData?.treeNo}`)
+                  Modal.info({
+                    width: 1000,
+                    icon: null,
+                    title: data.nodeData.name,
+                    content: (
+                      <Table
+                        dataSource={[data.busiData]}
+                        pagination={false}
+                        columns={[
+                          {
+                            title: '决策子流名称	',
+                            dataIndex: 'treeNo',
+                          },
+                          {
+                            title: '描述',
+                            dataIndex: 'desc',
+                          },
+                          {
+                            title: '操作',
+                            dataIndex: 'codes',
+                            render: (_, record) => {
+                              return [
+                                <>
+                                  <LinkButton
+                                    key="edit"
+                                    href={`/flow/deciTree/detailsView?ruleNo=${record.treeNo}`}
+                                    onClick={() => {
+                                      window.open(
+                                        `/flow/deciTree/detailsView?ruleNo=${record.treeNo}`
+                                      )
+                                    }}>
+                                    查看
+                                  </LinkButton>
+                                </>,
+                              ]
+                            },
+                          },
+                        ]}
+                      />
+                    ),
+                  })
                   break
                 case NODE_TYPE.DECISION:
                   setGraphNodeObj({
