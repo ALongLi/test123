@@ -144,7 +144,7 @@ export async function deleteById(param) {
 export async function getTreeData(param, ctx) {
   return request(
     {
-      url: `feature-category/treeData`,
+      url: `feature-category/featureTreeData`,
       method: 'GET',
       showMsg: true,
       param,

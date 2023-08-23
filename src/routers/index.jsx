@@ -1796,7 +1796,6 @@ const routeListNSE = [
                 path: 'post-routing',
                 label: '后置路由规则',
                 role: ['post_route:view'],
-                hidden: platform !== platformEnum.SC,
                 element: lazyLoad(() => import('@/pages/post-routing')),
               },
               {
