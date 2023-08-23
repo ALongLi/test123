@@ -33,6 +33,22 @@ function Index(props) {
 
   const initColumns = [
     {
+      title: '接入点',
+      dataIndex: 'epNos',
+      valueType: 'select',
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+      },
+      valueEnum: eventPoint.selectMap,
+      render: (_, record) => {
+        return record?.epNos?.map((item) => {
+          return <p key={item}>{item}</p>
+        })
+      },
+      
+    },
+    {
       title: '主决策流名称',
       dataIndex: 'flowNo',
       render: (_, record) => {
@@ -68,22 +84,6 @@ function Index(props) {
         allowClear: true,
       },
       valueEnum: selectorMap,
-    },
-    {
-      title: '接入点',
-      dataIndex: 'epNos',
-      valueType: 'select',
-      fieldProps: {
-        showSearch: true,
-        allowClear: true,
-      },
-      valueEnum: eventPoint.selectMap,
-      render: (_, record) => {
-        return record?.epNos?.map((item) => {
-          return <p key={item}>{item}</p>
-        })
-      },
-      
     },
     {
       title: '状态',
@@ -133,12 +133,13 @@ function Index(props) {
         return [
           <>
             <AuthWrapper auth={['nse_master_flow:view']}>
-              <LinkButton
+              <a
                 key="edit"
-                href={`/flow/deciFlow/detailsView?ruleNo=${record.flowNo}`}
-                goto={goto}>
+                onClick={()=>{
+                  window.open(`/flow/deciFlow/detailsView?ruleNo=${record.flowNo}`)
+                }}>
                 查看
-              </LinkButton>
+              </a>
             </AuthWrapper>
             {/* <AuthWrapper auth={['nse_master_flow:edit']}>
               <a

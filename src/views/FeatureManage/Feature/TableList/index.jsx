@@ -166,12 +166,14 @@ function TableList(props) {
         let arr = []
         if (isCanOption(roles, ['nse_feature:view'])) {
           arr.push(
-            <LinkButton
+            <a
               key="view"
               href={`/feature-manage/feature/detailsView?ruleNo=${record.fname}`}
-              goto={goto} id="btnFeatureDetail">
+              target='_blank'
+              rel="noreferrer"
+              id="btnFeatureDetail">
               查看
-            </LinkButton>
+            </a>
           )
         }
         if (isCanOption(roles, ['nse_feature:edit'])) {

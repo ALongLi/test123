@@ -59,3 +59,15 @@ export async function deleteById(param) {
     showMsg: 'notification',
   })
 }
+
+/**
+ * 下线前的血缘检查
+ */
+export async function confirmDisable(param) {
+  return request({
+    url: 'complexAttribute/confirmDisable',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}

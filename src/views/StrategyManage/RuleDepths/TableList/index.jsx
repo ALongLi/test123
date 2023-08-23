@@ -120,12 +120,13 @@ function TableList(props) {
         let arr = []
         if (isCanOption(roles, ['nse_deep_rule_set:view'])) {
           arr.push(
-            <LinkButton
+            <a
               key="view"
-              goto={goto}
+              target='_blank'
+              rel="noreferrer"
               href={`/strategy-manage/rule-depths/detailsView?ruleNo=${record.ruleSetNo}`}>
               查看
-            </LinkButton>
+            </a>
           )
         }
         if (isCanOption(roles, ['nse_deep_rule_set:edit'])) {

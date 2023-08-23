@@ -5,8 +5,8 @@
  * @Last Modified time: 2022-03-19 17:15:00
  */
 import React from 'react'
-import { TreeSelect, Select, Input, Button, Tooltip } from 'antd'
-import { DeleteOutlined, CopyOutlined, EyeOutlined } from '@ant-design/icons'
+import { TreeSelect, Select, Input, Button, Tooltip, message } from 'antd'
+import { DeleteOutlined, CopyOutlined, EyeOutlined,FileTextOutlined } from '@ant-design/icons'
 import { LeftType } from '@/components/AndOr/config/nodes'
 import { TreeNode } from 'antd/lib/tree-select'
 import { getAttrFeature } from '@/services/graph'
@@ -172,6 +172,26 @@ class Calculate extends React.Component<IProp, IState> {
     }
   }
 
+  handleCopyInfo=(leftValue)=>{
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(leftValue) //https下才能用
+      .then(() => {
+        message.success('复制成功');
+      })
+      .catch((error) => {
+        message.error('复制失败', error);
+      });
+    }else{
+      const textarea = document.createElement('textarea');
+      textarea.value = leftValue;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      message.success('复制成功');
+    }   
+  }
+
   render(): React.ReactNode {
     const { data = {}, node, mode = 'edit' } = this.props
     const { treeData } = this.state
@@ -197,6 +217,11 @@ class Calculate extends React.Component<IProp, IState> {
               <Button
                 icon={<EyeOutlined className="calculate__con_leftselect-btn-icon" />}
                 onClick={this.toDetailForType}></Button>
+            </Tooltip>
+            <Tooltip placement="top" title="复制信息">
+              <Button
+                icon={<FileTextOutlined  className="calculate__con_leftselect-btn-icon" />}
+                onClick={()=>{this.handleCopyInfo(leftValue)}}></Button>
             </Tooltip>
           </div>
 

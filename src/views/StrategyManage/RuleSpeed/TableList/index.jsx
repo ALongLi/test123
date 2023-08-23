@@ -151,12 +151,13 @@ function TableList(props) {
         let arr = []
         if (isCanOption(roles, ['nse_fast_rule:view'])) {
           arr.push(
-            <LinkButton
+            <a
               key="view"
-              goto={goto}
-              href={`/strategy-manage/rule-speed/detailsView?ruleNo=${record.ruleNo}`}>
+              onClick={()=>{
+                window.open(`/strategy-manage/rule-speed/detailsView?ruleNo=${record.ruleNo}`)
+              }}>
               查看
-            </LinkButton>
+            </a>
           )
         }
         if (isCanOption(roles, ['nse_fast_rule:edit'])) {

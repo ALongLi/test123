@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react'
 // import { applyEnable } from '@/services/feature-manage'
 import { ModalForm, ProFormTextArea } from '@ant-design/pro-form'
-// import { message } from 'antd'
+import { Table } from 'antd'
 const layout = {
   labelCol: {
     span: 4,
@@ -19,6 +19,8 @@ function Index(props) {
     // selectedRowKeys,
     // setSelectedRowKeys,
     handleBatchONOFF,
+    bloodCheck, 
+    bloodTest
   } = props
   const formRef = useRef()
   useEffect(() => {
@@ -37,17 +39,34 @@ function Index(props) {
     <ModalForm
       title={batchType === 'online' ? '确认提交上线?' : '确认提交下线?'}
       formRef={formRef}
-      width="500px"
+      width="700px"
       visible={batchVisible}
       onFinish={async (val) => {
         await handleBatchONOFF(val)
       }}
-
-      
       onVisibleChange={handleChange}
       {...layout}
       layout="horizontal"
       labelAlign="left">
+        {batchType == 'offline'&& bloodTest==true ? 
+          <>
+            <Table
+              columns={[
+              {
+                title: '检验结果',
+                dataIndex: 'msg',
+              },{
+                title: '操作',
+                key: 'action',
+                render: (_, record) => (
+                  <a href={`/feature-manage/blood-line/list?ruleNo=${record.ruleNo}&nodeType=${record.nodeType}`}>详情</a>
+                ),
+              },]}
+              dataSource={bloodCheck}
+              pagination={false}
+            />
+            <div style={{margin:'20px 10px'}}>请仔细核查无误再操作下线!</div>
+          </>:null}
       <ProFormTextArea
         width="xl"
         label="变更日志"

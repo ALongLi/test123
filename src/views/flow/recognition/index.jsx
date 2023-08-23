@@ -108,12 +108,13 @@ function Index(props) {
         return [
           <>
             <AuthWrapper auth={['nse_identification_tree:view']}>
-              <LinkButton
+              <a
                 key="edit"
-                goto={goto}
-                href={`/flow/recognition/detailsView?ruleNo=${record.treeNo}`}>
+                onClick={()=>{
+                  window.open(`/flow/recognition/detailsView?ruleNo=${record.treeNo}`)
+                }}>
                 查看
-              </LinkButton>
+              </a>
             </AuthWrapper>
             <AuthWrapper auth={['nse_identification_tree:edit']}>
               <LinkButton
