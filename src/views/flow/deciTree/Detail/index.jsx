@@ -53,7 +53,7 @@ import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import {showLoading, hideLoading} from '@/components/SpinLoading'
 import {
   resultCode,
-  actions,
+  actions as actionsList,
   ACTIONS_TYPE,
   NODE_NAME_TYPE,
   layout2,
@@ -457,7 +457,7 @@ function Detail(props) {
         subjectJson = { receivers: '', subject: '', content: '' }
         break
       case ACTIONS_TYPE.CREATE_WORKSHEET:
-        subjectJson = { order_type: '' }
+        subjectJson = { worksheetType: '' }
         break
       case ACTIONS_TYPE.PUSH_ENGINE_LIST:
         subjectJson = { listNo: '', listHitDetail: '', ttl: '', dataMap: '' }
@@ -971,7 +971,7 @@ function Detail(props) {
       //决策节点的处理
       let isNotEmpty = true
       let isDataKeyEmpty = true
-      const { actions = [] } = busiData.actions
+      const actions = busiData.actions
       actions.forEach((item, index) => {
         if (item.action == 'PUSH_ENGINE_LIST') {
           item.subjectJson.dataMap = item.dataMap
@@ -1030,7 +1030,8 @@ function Detail(props) {
       })
     } else if (NODE_TYPE.DECISION == nodeData.type) {
       //决策节点的处理
-      const { desc, result, riskLevel, codes} = param
+      const { desc, result, riskLevel, codes } = param
+      const actions = busiData.actions
       // 测试引擎名单库，后续删掉
       // actions.push({
       //   action: "PUSH_ENGINE_LIST",
@@ -1385,7 +1386,7 @@ function Detail(props) {
                 <Form.Item name="action" style={{ marginBottom: '0px', width: '250px' }}>
                   <Select
                     placeholder="请选择决策操作"
-                    options={actions}
+                    options={actionsList}
                     style={{ width: '100%' }}
                   />
                 </Form.Item>
