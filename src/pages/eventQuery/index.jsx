@@ -321,20 +321,28 @@ function Index() {
       ],
     },
   ]
-  const queryColumns = cpQuery?.map(({ key, value, label }) => ({
-    title: value,
-    dataIndex: key,
-    initialValue: urlState?.[key],
-    hideInTable: true,
-  }))
+  const queryColumns = cpQuery?.map(({ key, value, label, props }) => {
+    if (props.isIndex) {
+      return {
+        title: value,
+        dataIndex: key,
+        initialValue: urlState?.[key],
+        hideInTable: true,
+      }
+    }
+  })
 
-  const tableColumns = cpQuery?.map(({ key, value, label }) => ({
-    title: label ? `${value} (${label})` : value,
-    dataIndex: key,
-    initialValue: urlState?.[key],
-    hideInSearch: true,
-    render: (_, record) => record['dataColumn'][value] || '-',
-  }))
+  const tableColumns = cpQuery?.map(({ key, value, label, props }) => {
+    if (props.isDisplay) {
+      return {
+        title: label ? `${value} (${label})` : value,
+        dataIndex: key,
+        initialValue: urlState?.[key],
+        hideInSearch: true,
+        render: (_, record) => record['dataColumn'][value] || '-',
+      }
+    }
+  })
   const initColumns = [...staticColumns, ...queryColumns, ...tableColumns, ...lastColumns]
 
   useEffect(() => {
