@@ -343,7 +343,9 @@ function Index() {
       }
     }
   })
-  const initColumns = [...staticColumns, ...queryColumns, ...tableColumns, ...lastColumns]
+  const initColumns = [...staticColumns, ...queryColumns, ...tableColumns, ...lastColumns].filter(
+    Boolean
+  )
 
   useEffect(() => {
     ;(async () => {
