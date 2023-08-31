@@ -287,7 +287,7 @@ const EditTable = (props) => {
               location.reload()
             } else {
               goto(
-                `cp-manager/data-merge/details?ruleNo=${mergeDataNo}&ruleVersion=${latestVersion}&type=edit`
+                `/cp-manager/data-merge/details?ruleNo=${mergeDataNo}&ruleVersion=${latestVersion}&type=edit`
               )
             }
           }

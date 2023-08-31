@@ -1,14 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import {
-  Card,
-  Row,
-  Space,
-  Col,
-  Button,
-  Modal,
-  Cascader,
-  notification
-} from 'antd'
+import { Card, Row, Space, Col, Button, Modal, Cascader, notification } from 'antd'
 import styles from './index.module.scss'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import ProForm, {
@@ -77,182 +68,205 @@ const DetailsView = (props) => {
 
   return (
     <div className="con-bg">
-    <ProForm {...layout} formRef={formRef} layout="horizontal" submitter={false} initialValues={details}>
-      <Card title="基础信息">
-        <ProDescriptions
-          labelStyle={{
-            width: '100px',
-            justifyContent: 'flex-end',
-          }}
-          column={1}
-          title=""
-          dataSource={details}
-          columns={[
-            {
-              title: '模型名称',
-              dataIndex: 'modelName',
-              copyable: true,
-            },
-            {
-              title: '模型描述',
-              dataIndex: 'desc',
-              ellipsis: true,
-            },
-            {
-              title: '模型备注',
-              dataIndex: 'remark',
-            },
-          ]}></ProDescriptions>
-      </Card>
-      <Card
-        title="文件信息"
-        style={{
-          marginTop: '20px',
-        }}>
-        <ProFormSelect
-          options={[
-            {
-              value: true,
-              label: '是',
-            },
-            {
-              value: false,
-              label: '否',
-            },
-          ]}
-          width="md"
-          name="iteration"
-          label="是否自动迭代"
-          disabled={true}
-        />
-        <ProFormUploadButton {...uploadProps} />
-      </Card>
-      <Card
-        title="配置信息"
-        style={{
-          marginTop: '20px',
-        }}
-        extra={
-          <Button type="primary" onClick={() => setTestModalVisible(true)}>
-            模型测试
-          </Button>
-        }>
-        <Row>
-          <Col span={24}>
-            <ProFormList
-              label="入参配置"
-              name="inputs"
-              alwaysShowItemLabel
-              copyIconProps={false}
-              deleteIconProps={false}
-              creatorButtonProps={false}>
-              <ProForm.Group key="intputGroup">
-                <Row>
-                  <Col span={6}>
-                    <ProFormText
-                      disabled={true}
-                      name="key"
-                      width="md"
-                      label="模型入参名称"
-                      {...paramLayout}
-                    />
-                  </Col>
-                  <Col span={6}>
-                    <ProForm.Item width="md" name="valueSelect" label="引擎参数名称"  {...paramLayout}>
-                      <Cascader options={modelInputValueMap || []} allowClear={false} disabled={true} className={styles.antCascaderPickerDisabled} />
-                    </ProForm.Item>
-                  </Col>
-                  <Col span={6}>
-                    <ProFormText width="md" disabled={true} name="desc" label="参数描述" {...paramLayout} />
-                  </Col>
-                  <Col span={6}>
-                    <ProFormSelect
-                      disabled={true}
-                      options={dataTypeSelect}
-                      width="md"
-                      name="dataType"
-                      label="数据类型"
-                      {...paramLayout}
-                    />
-                  </Col>
-                </Row>
-              </ProForm.Group>
-            </ProFormList>
-          </Col>
-        </Row>
-        <Row>
-          <Col span={24}>
-            <ProFormList
-              label="出参配置"
-              name="outputs"
-              alwaysShowItemLabel
-              copyIconProps={false}
-              deleteIconProps={false}
-              creatorButtonProps={false}>
-              <ProForm.Group key="outputsGroup">
-                <Row>
-                  <Col span={8}>
-                    <ProFormText
-                      disabled={true}
-                      width="md"
-                      name="key"
-                      label="参数名称"
-                      {...paramLayout}
-                    />
-                  </Col>
-                  <Col span={8}>
-                    <ProFormText
-                      disabled={true}
-                      width="md"
-                      name="desc"
-                      label="参数描述"
-                      {...paramLayout}
-                    />
-                  </Col>
-                  <Col span={8}>
-                    <ProFormSelect
-                      disabled={true}
-                      options={dataTypeSelect}
-                      width="md"
-                      name="dataType"
-                      label="数据类型"
-                      {...paramLayout}
-                    />
-                  </Col>
-                </Row>
-              </ProForm.Group>
-            </ProFormList>
-          </Col>
-        </Row>
-      </Card>
-      {!!ruleVersion && (
+      <ProForm
+        {...layout}
+        formRef={formRef}
+        layout="horizontal"
+        submitter={false}
+        initialValues={details}>
+        <Card title="基础信息">
+          <ProDescriptions
+            labelStyle={{
+              width: '100px',
+              justifyContent: 'flex-end',
+            }}
+            column={1}
+            title=""
+            dataSource={details}
+            columns={[
+              {
+                title: '模型名称',
+                dataIndex: 'modelName',
+                copyable: true,
+              },
+              {
+                title: '模型描述',
+                dataIndex: 'desc',
+                ellipsis: true,
+              },
+              {
+                title: '模型备注',
+                dataIndex: 'remark',
+              },
+            ]}></ProDescriptions>
+        </Card>
         <Card
+          title="文件信息"
           style={{
             marginTop: '20px',
           }}>
-          <ProFormTextArea disabled={true} width="xl" name="comment" label="变更描述" />
+          <ProFormSelect
+            options={[
+              {
+                value: true,
+                label: '是',
+              },
+              {
+                value: false,
+                label: '否',
+              },
+            ]}
+            width="md"
+            name="iteration"
+            label="是否自动迭代"
+            disabled={true}
+          />
+          <ProFormUploadButton {...uploadProps} />
         </Card>
-      )}
-      <CommonHistoryList
-        historyType="MODEL"
-        ruleNo={details?.modelName}
-        editAuth={isCanOption(roles, ['nse_model:edit'])}
-      />
-    </ProForm>
-    <div className={styles.fmDetails_footer}>
-      <div className={styles.fmDetails_footer_left}></div>
-      <Space size={'large'}>
-        <Button
-          type="primary"
-          onClick={() => {
-            goto('model-platform/model')
-          }}>
-          返回列表页
-        </Button>
-      </Space>
+        <Card
+          title="配置信息"
+          style={{
+            marginTop: '20px',
+          }}
+          extra={
+            <Button type="primary" onClick={() => setTestModalVisible(true)}>
+              模型测试
+            </Button>
+          }>
+          <Row>
+            <Col span={24}>
+              <ProFormList
+                label="入参配置"
+                name="inputs"
+                alwaysShowItemLabel
+                copyIconProps={false}
+                deleteIconProps={false}
+                creatorButtonProps={false}>
+                <ProForm.Group key="intputGroup">
+                  <Row>
+                    <Col span={6}>
+                      <ProFormText
+                        disabled={true}
+                        name="key"
+                        width="md"
+                        label="模型入参名称"
+                        {...paramLayout}
+                      />
+                    </Col>
+                    <Col span={6}>
+                      <ProForm.Item
+                        width="md"
+                        name="valueSelect"
+                        label="引擎参数名称"
+                        {...paramLayout}>
+                        <Cascader
+                          options={modelInputValueMap || []}
+                          allowClear={false}
+                          disabled={true}
+                          className={styles.antCascaderPickerDisabled}
+                        />
+                      </ProForm.Item>
+                    </Col>
+                    <Col span={6}>
+                      <ProFormText
+                        width="md"
+                        disabled={true}
+                        name="desc"
+                        label="参数描述"
+                        {...paramLayout}
+                      />
+                    </Col>
+                    <Col span={6}>
+                      <ProFormSelect
+                        disabled={true}
+                        options={dataTypeSelect}
+                        width="md"
+                        name="dataType"
+                        label="数据类型"
+                        {...paramLayout}
+                      />
+                    </Col>
+                  </Row>
+                </ProForm.Group>
+              </ProFormList>
+            </Col>
+          </Row>
+          <Row>
+            <Col span={24}>
+              <ProFormList
+                label="出参配置"
+                name="outputs"
+                alwaysShowItemLabel
+                copyIconProps={false}
+                deleteIconProps={false}
+                creatorButtonProps={false}>
+                <ProForm.Group key="outputsGroup">
+                  <Row>
+                    <Col span={8}>
+                      <ProFormText
+                        disabled={true}
+                        width="md"
+                        name="key"
+                        label="参数名称"
+                        {...paramLayout}
+                      />
+                    </Col>
+                    <Col span={8}>
+                      <ProFormText
+                        disabled={true}
+                        width="md"
+                        name="desc"
+                        label="参数描述"
+                        {...paramLayout}
+                      />
+                    </Col>
+                    <Col span={8}>
+                      <ProFormSelect
+                        disabled={true}
+                        options={dataTypeSelect}
+                        width="md"
+                        name="dataType"
+                        label="数据类型"
+                        {...paramLayout}
+                      />
+                    </Col>
+                  </Row>
+                </ProForm.Group>
+              </ProFormList>
+            </Col>
+          </Row>
+        </Card>
+        {!!ruleVersion && (
+          <Card
+            style={{
+              marginTop: '20px',
+            }}>
+            <ProFormTextArea disabled={true} width="xl" name="comment" label="变更描述" />
+          </Card>
+        )}
+        <CommonHistoryList
+          historyType="MODEL"
+          ruleNo={details?.modelName}
+          editAuth={isCanOption(roles, ['nse_model:edit'])}
+        />
+      </ProForm>
+      <div className={styles.fmDetails_footer}>
+        <div className={styles.fmDetails_footer_left}></div>
+        <Space size={'large'}>
+          <Button
+            type="primary"
+            onClick={() => {
+              goto('/model-platform/model')
+            }}>
+            返回列表页
+          </Button>
+        </Space>
+      </div>
+      <TestModal
+        form={formRef}
+        testModalVisible={testModalVisible}
+        setTestModalVisible={setTestModalVisible}></TestModal>
     </div>
-    <TestModal form={formRef} testModalVisible={testModalVisible} setTestModalVisible={setTestModalVisible}></TestModal>
-  </div>
   )
 }
 function mapStateToProps(state) {
