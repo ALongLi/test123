@@ -13,7 +13,7 @@ import { isCanOption } from '@/utils/member'
 import { getCookie, querystring } from '@ctrip/nfes-util'
 import { getAuthDomainKey } from '@/utils'
 import { compile } from '@/services/script'
-import { valueTypeEnum } from '../operate'
+import { runModeEnum, valueTypeEnum } from '../operate'
 const DetailsView = (props) => {
   const { featureEnum, goto, details, roles } = props
 
@@ -125,6 +125,13 @@ const DetailsView = (props) => {
             {
               title: '视图类型',
               dataIndex: 'dvTypeDesc',
+            },
+            {
+              title: '有成本收费',
+              dataIndex: 'runMode',
+              render: (val) => {
+                return runModeEnum?.filter((item) => item?.value === val)?.[0]?.['label']
+              },
             },
             {
               title: '视图备注',

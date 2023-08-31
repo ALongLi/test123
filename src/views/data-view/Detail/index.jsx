@@ -19,6 +19,7 @@ import ProForm, {
   ProFormSelect,
   ProFormTextArea,
   ProFormCheckbox,
+  ProFormDependency,
 } from '@ant-design/pro-form'
 import ProTable from '@ant-design/pro-table'
 // import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons'
@@ -69,7 +70,7 @@ const scriptLayout = {
 
 let allDvType = {}
 
-import { valueTypeEnum } from '../operate'
+import { runModeEnum, valueTypeEnum } from '../operate'
 
 export default function Detail(props) {
   const { details, goto, type } = props
@@ -780,15 +781,25 @@ export default function Detail(props) {
               />
             </Col>
 
-            {/* <Col span={24}>
+            <Col span={24}>
               <ProFormSelect
-                valueEnum={dvDataSource}
-                name="returnType"
-                label="数据源名称"
-                placeholder="请选择数据源名称"
+                // onChange={paidQueryChange}
+                options={runModeEnum}
+                name="runMode"
+                label="有成本收费"
+                placeholder="请选择"
                 rules={[{ required: true, message: '不能为空' }]}
               />
-            </Col> */}
+              <ProFormDependency name={['runMode']}>
+                {({ runMode }) => {
+                  return runMode ? (
+                    <div className="mb24 cff0000 fwb">
+                      配制收费视图请注意，需在视图脚本中对视图运行状态进行判断，保证同步引擎直接查征信，异步引擎查缓存或不查！！！
+                    </div>
+                  ) : null
+                }}
+              </ProFormDependency>
+            </Col>
             <Col span={24}>
               <ProFormTextArea
                 label="视图备注:"
@@ -891,7 +902,7 @@ export default function Detail(props) {
               </FormItem>
             </Col>
             <Col span={24}>
-              <FormItem label="视图查询预览:"  {...customLayout}>
+              <FormItem label="视图查询预览:" {...customLayout}>
                 <ProFormTextArea
                   wrapperCol={{ span: 16 }}
                   disabled

@@ -68,7 +68,7 @@ const Details = (props) => {
   } = props
   const attributeDataTypeSelectOptions = getEnumList(attributeDataTypeSelect)
   const gotoUrl =
-    attributeType === 'Complex' ? 'cp-manager/attrbute-complex' : 'cp-manager/attrbute-script'
+    attributeType === 'Complex' ? '/cp-manager/attrbute-complex' : '/cp-manager/attrbute-script'
   const [form] = Form.useForm()
   // 脚本测试
   const [isModalVisible, setIsModalVisible] = useState(false)

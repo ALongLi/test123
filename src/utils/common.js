@@ -207,7 +207,7 @@ export function isQualifiedCp(str) {
   if (!str) {
     return false
   }
-  let regu = /^[a-z0-9_]*$/
+  let regu = /^[a-z]+[a-z0-9_]+$/
   return regu.test(str)
 }
 export const checkQualified = async (

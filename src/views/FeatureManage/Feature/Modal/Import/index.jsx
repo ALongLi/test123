@@ -1,6 +1,8 @@
 import React from 'react'
 import { Modal, Form, Select, Button } from 'antd'
 import Uploader from '@/views/FeatureManage/Components/Uploader'
+import { platform, platformEnum } from '@/utils'
+
 const FormItem = Form.Item
 const typeOptions = [
   // {
@@ -95,7 +97,19 @@ function Import(props) {
                   label="特征类型:"
                   name="featureType"
                   rules={[{ required: true, message: '请选择特征类型' }]}>
-                  <Select placeholder="请选择特征类型" options={typeFeatureType} />
+                  <Select
+                    placeholder="请选择特征类型"
+                    options={
+                      platform == platformEnum.JD
+                        ? [
+                            {
+                              label: '通用特征模板',
+                              value: 'common',
+                            },
+                          ]
+                        : typeFeatureType
+                    }
+                  />
                 </FormItem>
                 {linkUrl && (
                   <>
@@ -114,7 +128,7 @@ function Import(props) {
                       extra="">
                       <Uploader
                         url={`feature/batchImport`}
-                        params={{type:featureType}}
+                        params={{ type: featureType }}
                         reload={reload}
                         setImportVisible={setImportVisible}
                       />

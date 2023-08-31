@@ -6,14 +6,13 @@ import { getEnv, platform, platformEnum } from '@/utils'
 const getNseUrl = (env, url) => {
   const href = window.location.href
   const fatMatch = href.match(/[a-z]+\.(\w+)\.qa\.nt\.ctripcorp\.com/)
-  let fatEnv = fatMatch?.[1] || 'fat4058'
+  let fatEnv = fatMatch?.[1] || 'fat78'
   let domain = {
     dev: `http://vl.nseconfig.risk.${fatEnv}.qa.nt.ctripcorp.com`,
     // dev: `http://nseconfig.backend.fat1022.qa.nt.ctripcorp.com`,
     fat: `http://vl.nseconfig.risk.${fatEnv}.qa.nt.ctripcorp.com`,
     uat: `http://vl.nseconfig.risk.${fatEnv}.qa.nt.ctripcorp.com`,
     pro: 'http://vl.nseconfig.backend.risk.ctripcorp.com',
-
   }
   let CTRIP_SC_DEV = `http://sc.nseconfig.risk.${fatEnv}.qa.nt.ctripcorp.com`
   let scDomain = {
