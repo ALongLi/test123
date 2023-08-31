@@ -128,6 +128,25 @@ function CreateForm(props) {
       })
     }
   }
+  // 属性名称切换联动
+  const codeChange = (val) => {
+    debugger
+
+    if (val) {
+      const formparams = demandForm.getFieldsValue()
+      if (val && formparams.attributeType == 'Complex' && type == 'add') {
+        let formatName = val
+          .sort((a, b) => a.localeCompare(b))
+          .reduce((previous, current) => {
+            previous += attribuMap[current].split('丨')[1].trim() + '_'
+            return previous
+          }, '')
+        formatName = formatName.substring(0, formatName.length - 1)
+        demandForm.setFieldsValue({ name: formatName })
+      }
+    }
+  }
+
   useAsyncEffect(async () => {
     if (createModalVisible) {
       const { body } = await queryAllAttributes({})
@@ -232,6 +251,7 @@ function CreateForm(props) {
                     <Select
                       allowClear
                       // showSearch
+                      onChange={codeChange}
                       placeholder="请输入属性名称搜索选择！"
                       disabled={type === 'view' || type === 'edit'}
                       options={attributList}
@@ -257,16 +277,16 @@ function CreateForm(props) {
 
           <ProFormDependency name={['attributeType', 'code']}>
             {({ attributeType, code }) => {
-              if (code && attributeType == 'Complex' && type == 'add') {
-                let formatName = code
-                  .sort((a, b) => a.localeCompare(b))
-                  .reduce((previous, current) => {
-                    previous += attribuMap[current].split('丨')[1].trim() + '_'
-                    return previous
-                  }, '')
-                formatName = formatName.substring(0, formatName.length - 1)
-                demandForm.setFieldsValue({ name: formatName })
-              }
+              // if (code && attributeType == 'Complex' && type == 'add') {
+              //   let formatName = code
+              //     .sort((a, b) => a.localeCompare(b))
+              //     .reduce((previous, current) => {
+              //       previous += attribuMap[current].split('丨')[1].trim() + '_'
+              //       return previous
+              //     }, '')
+              //   formatName = formatName.substring(0, formatName.length - 1)
+              //   demandForm.setFieldsValue({ name: formatName })
+              // }
 
               return (
                 <FormItem
