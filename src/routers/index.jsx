@@ -42,6 +42,10 @@ const lazyLoad = (path) => {
     </Suspense>
   )
 }
+
+const hideInMenu = (hidePlatform = []) => {
+  return hidePlatform.includes(platform)
+}
 const routeListVL = [
   {
     path: '',

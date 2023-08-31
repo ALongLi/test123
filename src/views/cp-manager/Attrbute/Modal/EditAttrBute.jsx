@@ -118,10 +118,12 @@ function CreateForm(props) {
   }
   // 属性类型切换联动
   const attributeTypeChange = (val) => {
+    debugger
+    console.log('属性类型切换联动')
     if (val) {
       demandForm.setFieldsValue({
         name: '',
-        code: val === 'Complex' ? [] : '',
+        code: undefined,
         // dataType: '',
       })
     }
