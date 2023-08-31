@@ -118,12 +118,12 @@ function CreateForm(props) {
   }
   // 属性类型切换联动
   const attributeTypeChange = (val) => {
-    debugger
     console.log('属性类型切换联动')
     if (val) {
       demandForm.setFieldsValue({
         name: '',
         code: undefined,
+        dataType: val === 'Complex' ? 'STRING' : '',
         // dataType: '',
       })
     }
@@ -283,7 +283,7 @@ function CreateForm(props) {
           <ProFormDependency name={['attributeType']}>
             {({ attributeType }) => {
               if (attributeType === 'Complex') {
-                demandForm.setFieldsValue({ dataType: 'STRING' })
+                // demandForm.setFieldsValue({ dataType: 'STRING' })
               }
               return (
                 <FormItem
