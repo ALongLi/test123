@@ -28,14 +28,14 @@ export const testModalShow = (values) => {
 
 const testModalOk = async (expression, data) => {
   let params = {
-    url: 'simple/test',
+    url: 'configs/expression/mock',
     param: {
-      expr: expression,
+      expression,
       data,
     },
   }
   let res = await request(params)
-  InfoView('测试结果为：' + res.body?.finalResult, res.code)
+  InfoView(res.message, res.code)
 }
 
 export const getDefaultLayout = (layout) => {
@@ -102,9 +102,9 @@ export const initValue = (value, defaultValue) => {
       expr: '',
       conditions: [],
     }
-  } else if (!value?.expr) {
+  } else if (!value.expr) {
     value.expr = ''
-  } else if (!value?.conditions) {
+  } else if (!value.conditions) {
     value.conditions = []
   }
   return value
