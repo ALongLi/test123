@@ -35,6 +35,7 @@ const { Option } = Select
 
 const Details = (props) => {
   const { details, eventPointSelect, type, goto, roles } = props
+  debugger
   const isView = type === 'view'
   const [form] = Form.useForm()
   /**

@@ -41,7 +41,9 @@ class Index extends Component {
     } = this.props
     return (
       <div className="main-con">
-        {details && <View goto={goto} details={details} type={type} roles={roles}></View>}
+        {details && (
+          <View goto={goto} details={details} type={type} roles={roles} {...this.props}></View>
+        )}
       </div>
     )
   }

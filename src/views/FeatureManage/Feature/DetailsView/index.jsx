@@ -14,7 +14,7 @@ import { useSetState } from 'ahooks'
 import { isCanOption } from '@/utils/member'
 import { querystring } from '@ctrip/nfes-util'
 const DetailsView = (props) => {
-  const { featureEnum, goto, details, roles } = props
+  const { featureEnum, goto, details, roles, query } = props
   const actionRef = useRef()
   const featureEnumMap = getEnumMap(featureEnum)
   // 脚本测试
@@ -166,7 +166,19 @@ const DetailsView = (props) => {
           onCompile={onCompile}
         />
       </Card>
-
+      <Card
+        title="血缘关系 "
+        style={{
+          marginTop: '20px',
+          marginBottom: '20px',
+        }}>
+        <a
+          href={`/feature-manage/blood-line/list?nodeType=feature&ruleNo=${query.ruleNo}`}
+          target="_blank"
+          rel="noreferrer">
+          特征血缘关系查询
+        </a>
+      </Card>
       <CommonHistoryList
         historyType="FEATURE"
         ruleNo={details?.fname}

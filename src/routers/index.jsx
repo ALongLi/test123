@@ -43,8 +43,8 @@ const lazyLoad = (path) => {
   )
 }
 
-const hideInMenu = (hidePlatform = []) => {
-  return hidePlatform.includes(platform)
+const hideByPlatform = (platforms = []) => {
+  return platforms.includes(platform)
 }
 const routeListVL = [
   {
@@ -330,7 +330,7 @@ const routeListVL = [
             element: lazyLoad(() => import('@/pages/cp-manager/data-merge/details')),
           },
           {
-            path: 'attribute',
+            path: 'cp-manager/attribute',
             label: '属性字典',
             role: ['attribute_dict:view'],
             element: lazyLoad(() => import('@/pages/cp-manager/attribute')),
@@ -1427,7 +1427,7 @@ const routeListNSE = [
             element: lazyLoad(() => import('@/pages/cp-manager/data-merge/details')),
           },
           {
-            path: 'attribute',
+            path: 'cp-manager/attribute',
             label: '属性字典',
             role: ['attribute_dict:view'],
             element: lazyLoad(() => import('@/pages/cp-manager/attribute')),
