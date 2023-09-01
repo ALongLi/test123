@@ -22,7 +22,7 @@ export const testModalShow = (values) => {
     okText: '测试',
     width: '35%',
     content: <TextArea ref={textAreaRef} rows={8} placeholder="请输入JSON格式的测试数据" />,
-    onOk: () => testModalOk(expression, textAreaRef.current.resizableTextArea.props.value),
+    onOk: () => testModalOk(expression, textAreaRef.current.resizableTextArea.textArea.value),
   })
 }
 
