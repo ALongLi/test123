@@ -1,3 +1,5 @@
+import { platform, platformEnum } from '@/utils'
+
 //旁路时间下拉框配置
 export const byPassConfig = [
   { desc: '10分钟', value: '1', key: 'byPassConfig_1' },
@@ -30,7 +32,8 @@ export const dataSourceSelectArr = [
   { desc: '无需流量,仅更新配置', value: 'NOOP_FLOW', key: 'NOOP_FLOW' },
 ]
 
-export const publishTypeOpt = [
-  { desc: '新决策引擎(NSE)', value: '0', key: 'publishType_0' },
-  { desc: '决策引擎', value: '1', key: 'publishType_1' },
-]
+let publishTypeOpt = [{ desc: '新决策引擎(NSE)', value: '0', key: 'publishType_0' }]
+if (platform == platformEnum.nse) {
+  publishTypeOpt.push({ desc: '决策引擎', value: '1', key: 'publishType_1' })
+}
+export { publishTypeOpt }
