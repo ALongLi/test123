@@ -12,7 +12,7 @@ function Index(props) {
    */
   const handleAddRelease = () => {
     Modal.confirm({
-      title: '确认添加到待发布清单吗？',
+      title: '确认添加到待验证清单吗？',
       icon: <ExclamationCircleOutlined />,
       content: '',
       okText: '确认',
