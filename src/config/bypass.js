@@ -33,7 +33,7 @@ export const dataSourceSelectArr = [
 ]
 
 let publishTypeOpt = [{ desc: '新决策引擎(NSE)', value: '0', key: 'publishType_0' }]
-if (platform == platformEnum.nse) {
+if (platform == platformEnum.NSE) {
   publishTypeOpt.push({ desc: '决策引擎', value: '1', key: 'publishType_1' })
 }
 export { publishTypeOpt }
