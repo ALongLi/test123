@@ -903,12 +903,14 @@ class List extends MyBasePage {
         url: 'configs/rule/release_order/apply',
         param: params,
         loading: true,
+        showMsg:false,
       })
     } else {
       result = await this.fetchData({
         url: 'configs/rule/release-tar/apply',
         param: params,
         loading: true,
+        showMsg:false,
         urlType: urlTypeEnum.OLD,
       })
     }
