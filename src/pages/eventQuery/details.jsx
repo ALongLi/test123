@@ -279,7 +279,7 @@ export default withNavigation(({ query, roles }) => {
       label: '接入请求',
       key: '1',
       children:<>
-        <ReactJson src={genRequestInfo()} />
+        <ReactJson src={genRequestInfo()} style={{wordBreak:"break-all"}} />
         <div className="df mt10">
               <Paragraph className="mr10 fs14 fwb" style={{color:'#0909e1'}} copyable={{ text: JSON.stringify(genRequestInfo()) }}>
                 复制报文

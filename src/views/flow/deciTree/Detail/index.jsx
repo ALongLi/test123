@@ -1253,7 +1253,7 @@ function Detail(props) {
               id="graph-strategy"
               graphData={currentNode.data.busiData.expressionJson}
               highlightID={[]}
-              className={`mih500 graphBorder w100b`}
+              className="mih500 graphBorder w100b"
             />
           </Col>
           <div className="jcfe mt10 df">

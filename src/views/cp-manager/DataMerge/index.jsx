@@ -123,7 +123,7 @@ function TableList(props) {
             <Space>
               <LinkButton
                 key="copy"
-                href={`/cp-manager/data-merge/details?ruleNo=${record.configNo}&type=copy`}
+                href={`/cp-manager/data-merge/details?ruleNo=${record.mergeDataNo}&type=copy`}
                 goto={goto}>
                 复制
               </LinkButton>
