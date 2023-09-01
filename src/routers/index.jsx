@@ -18,6 +18,7 @@ import {
   WarningOutlined,
   FileMarkdownOutlined,
   MonitorOutlined,
+  BankOutlined
 } from '@ant-design/icons'
 import { Spin } from 'antd'
 import React, { lazy, Suspense } from 'react'
@@ -870,6 +871,46 @@ const routeList = [
             label: '挂起任务查询',
             role: ['async_risk_handle_up:view'],
             element: lazyLoad(() => import('@/pages/asyncrisk/hangupTask')),
+          },
+        ],
+      },
+      {
+        icon: <BankOutlined />,
+        label: '熔断配置',
+        path: 'circuit-break',
+        role: [],
+        children: [
+          {
+            path: 'config',
+            label: '策略熔断配置',
+            role: ['async_risk_task:view'],
+            element: lazyLoad(() => import('@/pages/circuit-break/config')),
+          },
+          {
+            path: 'config/details',
+            label: '策略熔断配置详情',
+            hidden:true,
+            role: ['async_risk_task:view'],
+            element: lazyLoad(() => import('@/pages/circuit-break/config/details')),
+          },
+          {
+            path: 'config/sample',
+            label: '策略熔断采样',
+            hidden:true,
+            role: ['async_risk_task:view'],
+            element: lazyLoad(() => import('@/pages/circuit-break/config/sample')),
+          },
+          {
+            path: 'unbind',
+            label: '策略熔断解除操作',
+            role: ['async_risk_task:view'],
+            element: lazyLoad(() => import('@/pages/circuit-break/unbind')),
+          },
+          {
+            path: 'log',
+            label: '策略熔断日志',
+            role: ['async_risk_task:view'],
+            element: lazyLoad(() => import('@/pages/circuit-break/log')),
           },
         ],
       },
