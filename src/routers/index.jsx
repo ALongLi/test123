@@ -64,13 +64,6 @@ const routeListVL = [
         element: lazyLoad(() => import('@/pages/eventQuery')),
       },
       {
-        path: 'testaaa',
-        label: 'testaaa',
-        role: ['risk_event:view'],
-        icon: <MacCommandOutlined />,
-        element: lazyLoad(() => import('@/pages/testaaa')),
-      },
-      {
         path: 'event-query/detailsView',
         label: '事件查询详情',
         role: ['risk_event:view', 'risk_event_bypass:view'],
