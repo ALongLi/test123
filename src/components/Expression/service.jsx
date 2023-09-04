@@ -26,11 +26,11 @@ export const testModalShow = (values) => {
   })
 }
 
-const testModalOk = async (expression, data) => {
+const testModalOk = async (expr, data) => {
   let params = {
-    url: 'configs/expression/mock',
+    url: 'expression​/complex​/test',
     param: {
-      expression,
+      expr,
       data,
     },
   }
