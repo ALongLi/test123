@@ -15,7 +15,7 @@ module.exports = async function (ctx) {
     })
     ctx.type = 'html'
     // return html
-    const reg = /<link rel="stylesheet" href="\/assets\/css\/antd-[a-z1-9.">]+/ //antd css 重新调整位置
+    const reg = /<link rel="stylesheet" href="\/assets\/css\/antd-[a-z0-9.">]+/ //antd css 重新调整位置
     const antdLink = html.match(reg)?.[0]
     return html
       .replace('SERVERLESS_INJECT_PUBLIC_PATH', `SERVERLESS_INJECT_PUBLIC_PATH = '${assetsPath}'`)
