@@ -142,7 +142,6 @@ function Sample(props) {
         }else{
           setData(data)
         }
-        setData([{configId:'123'}])
       }
     })()
   }, [configId])
