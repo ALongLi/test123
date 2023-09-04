@@ -184,13 +184,14 @@ class Index extends MyBasePage {
       result = await this.fetchData({
         url: 'configs/rule/release-tar/apply',
         param: params,
-        urlType:urlTypeEnum.OLD
+        urlType: urlTypeEnum.OLD,
+        showMsg:false,
       })
     } else {
-
       result = await this.fetchData({
         url: 'configs/rule/release_order/apply',
         param: params,
+        showMsg:false,
       })
     }
 

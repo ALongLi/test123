@@ -745,17 +745,12 @@ class List extends MyBasePage {
       event: puhlishEvent,
       ...fileObj,
     }
-    result = await this.fetchData({
-      url: 'configs/rule/release_order/apply',
-      param: params,
-      loading: true,
-    })
-
     if (publishType == '0') {
       result = await this.fetchData({
         url: 'configs/rule/release_order/apply',
         param: params,
         loading: true,
+        showMsg:false,
       })
     } else {
       //params['releaseTarNo']=[releaseTarNo]  //老的发布单接口，接收的是一个数组
@@ -764,6 +759,7 @@ class List extends MyBasePage {
         param: params,
         loading: true,
         urlType: urlTypeEnum.OLD,
+        showMsg:false,
       })
     }
 

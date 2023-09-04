@@ -50,7 +50,7 @@ import GraphView from '@/components/Graph2'
 import { ActionContent } from '@/components/TipsDesc/flow'
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
-import {showLoading, hideLoading} from '@/components/SpinLoading'
+import { showLoading, hideLoading } from '@/components/SpinLoading'
 import {
   resultCode,
   actions as actionsList,
@@ -69,6 +69,7 @@ import { getAllBwListNos, getDimensionsByNo } from '@/services/common'
 import { fuzzyQueryAttribute } from '@/services/cp-manager'
 import LeftInput from '@/components/LeftInput'
 import { WorksheetTypeEnum, WorksheetTypeList } from '@/config/strategyManager'
+import { platformEnum, platform } from '@/utils'
 
 //
 const customLayout = {
@@ -136,13 +137,16 @@ function Detail(props) {
       //所有变量
       const { body: allVar } = await getAllVariable()
       const varList = allVar.map((item) => ({
-        label:item.name,
+        label: item.name,
         value: item.name,
         columns: item.columns.map((colItem) => {
           return {
             ...colItem,
-            label: colItem.name == 'data_key' ? `${colItem.comment || colItem.name}(主键)` : colItem.comment || colItem.name,
-            value:colItem.name
+            label:
+              colItem.name == 'data_key'
+                ? `${colItem.comment || colItem.name}(主键)`
+                : colItem.comment || colItem.name,
+            value: colItem.name,
           }
         }),
       }))
@@ -473,7 +477,7 @@ function Detail(props) {
         break
     }
     newdata.data.busiData.actions.push({ action, subjectJson })
-    drawFormRef.current.setFieldsValue({ actions:newdata.data.busiData.actions})
+    drawFormRef.current.setFieldsValue({ actions: newdata.data.busiData.actions })
     setCurrentNode(newdata)
   }
   const formatTime = (ttl) => {
@@ -854,7 +858,7 @@ function Detail(props) {
                   <div className="w100b infoBorderColor p5">
                     {item.subjectJson['columns']?.map((columnsItem, columnIndex) => {
                       const childData = state.varList.filter((varItem) => {
-                        return varItem.value==item.subjectJson.tableName
+                        return varItem.value == item.subjectJson.tableName
                       })
                       return (
                         <div
@@ -863,7 +867,7 @@ function Detail(props) {
                           <Select
                             placeholder="请选择"
                             showSearch
-                           // disabled
+                            // disabled
                             style={{ width: '250px' }}
                             defaultValue={columnsItem.columnName}
                             options={childData[0]?.columns}></Select>
@@ -1377,28 +1381,31 @@ function Detail(props) {
               />
             </Form.Item>
           </Col>
-          <Col span={24}>
-            <Form.Item
-              label="决策操作"
-              // labelCol={{ span: 4 }} wrapperCol={{ span: 15 }}
-            >
-              <Space>
-                <Form.Item name="action" style={{ marginBottom: '0px', width: '250px' }}>
-                  <Select
-                    placeholder="请选择决策操作"
-                    options={actionsList}
-                    style={{ width: '100%' }}
-                  />
-                </Form.Item>
-                <Button type="primary" onClick={actionAdd}>
-                  新增决策
-                </Button>
-                <Popover content={<ActionContent />} title="QMQ消息内容及邮件内容输入说明:">
-                  <ExclamationCircleOutlined />
-                </Popover>
-              </Space>
-            </Form.Item>
-          </Col>
+          {platform != platformEnum.JD && (
+            <Col span={24}>
+              <Form.Item
+                label="决策操作"
+                // labelCol={{ span: 4 }} wrapperCol={{ span: 15 }}
+              >
+                <Space>
+                  <Form.Item name="action" style={{ marginBottom: '0px', width: '250px' }}>
+                    <Select
+                      placeholder="请选择决策操作"
+                      options={actionsList}
+                      style={{ width: '100%' }}
+                    />
+                  </Form.Item>
+                  <Button type="primary" onClick={actionAdd}>
+                    新增决策
+                  </Button>
+                  <Popover content={<ActionContent />} title="QMQ消息内容及邮件内容输入说明:">
+                    <ExclamationCircleOutlined />
+                  </Popover>
+                </Space>
+              </Form.Item>
+            </Col>
+          )}
+
           <Col span={24}>{renderActions(currentNode.data.busiData.actions)}</Col>
 
           <div className="jcfe mt10 df pa b0 r10">

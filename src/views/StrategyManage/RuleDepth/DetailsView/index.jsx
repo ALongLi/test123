@@ -7,6 +7,7 @@ import { isCanOption } from '@/utils/member'
 import ActionViewTable from '../../Components/ActionViewTable'
 import { actionsMap } from '@/views/config/dataType'
 import { paramsToActions } from '../../utils'
+import { platformEnum,platform } from '@/utils'
 const DetailsView = (props) => {
   const { goto, details, roles } = props
   const myGraphRef = useRef()
@@ -109,18 +110,18 @@ const DetailsView = (props) => {
                 })
               },
             },
-            // {
-            //   title: '决策操作',
-            //   dataIndex: 'actions',
-            //   render: (item) => {
-            //     const dataSource = paramsToActions(item)
-            //     return (
-            //       <div>
-            //         <ActionViewTable dataSource={dataSource}></ActionViewTable>
-            //       </div>
-            //     )
-            //   },
-            // },
+            platform!=platformEnum.JD && {
+              title: '决策操作',
+              dataIndex: 'actions',
+              render: (item) => {
+                const dataSource = paramsToActions(item)
+                return (
+                  <div>
+                    <ActionViewTable dataSource={dataSource}></ActionViewTable>
+                  </div>
+                )
+              },
+            },
           ]}></ProDescriptions>
       </Card>
       <CommonHistoryList

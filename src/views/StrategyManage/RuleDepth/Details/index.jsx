@@ -26,8 +26,10 @@ import ActionEditTable from '../../Components/ActionEditTable'
 import ActionPop from '../../Components/ActionPopover'
 import { actions } from '@/views/config/dataType'
 import { useSetState } from 'ahooks'
+import { platformEnum,platform } from '@/utils'
 import styles from './index.module.scss'
 import './index.ctc.css'
+
 // import CommonHistoryList from '@/components/CommonHistoryList'
 // import { ridUrlParam } from '@/utils'
 // import { querystring } from '@ctrip/nfes-util'
@@ -287,30 +289,32 @@ const Details = (props) => {
               treeDefaultExpandAll
             />
           </FormItem>
-          {/* <FormItem
-            label="决策操作:"
-            {...formItemLayout2}
-            rules={[{ required: false, message: '请选择' }]}>
-            <Select
-              placeholder="请选择"
-              options={actions}
-              style={{ width: '55.5%' }}
-              mode="multiple"
-              defaultValue={actionsType}
-              onChange={handleChange}
-            />
-            <ActionPop />
-            <ActionEditTable
-              dataSource={dataSource}
-              setDataSource={setDataSource}
-              editableKeys={editableKeys}
-              setEditableRowKeys={setEditableRowKeys}
-              actionsType={actionsType}
-              formQmq={formQmq}
-              formEmail={formEmail}
-              formCounter={formCounter}
-            />
-          </FormItem> */}
+          {platform != platformEnum.JD && (
+            <FormItem
+              label="决策操作:"
+              {...formItemLayout2}
+              rules={[{ required: false, message: '请选择' }]}>
+              <Select
+                placeholder="请选择"
+                options={actions}
+                style={{ width: '55.5%' }}
+                mode="multiple"
+                defaultValue={actionsType}
+                onChange={handleChange}
+              />
+              <ActionPop />
+              <ActionEditTable
+                dataSource={dataSource}
+                setDataSource={setDataSource}
+                editableKeys={editableKeys}
+                setEditableRowKeys={setEditableRowKeys}
+                actionsType={actionsType}
+                formQmq={formQmq}
+                formEmail={formEmail}
+                formCounter={formCounter}
+              />
+            </FormItem>
+          )}
         </Card>
         {type === 'edit' && (
           <Card>
