@@ -16,13 +16,13 @@ import TableList from '@/views/CircuitBreak/Unbind'
 class Index extends Component {
   render() {
     const {
-      userInfo: { roles, authDomains },
+      userInfo: { roles, authDomainTree },
       goto,
       eventPoint
     } = this.props
     return (
       <div className="main-con">
-        <TableList roles={roles} goto={goto} eventPoint={eventPoint} authDomains={authDomains}></TableList>
+        <TableList roles={roles} goto={goto} eventPoint={eventPoint} authDomains={authDomainTree}></TableList>
       </div>
     )
   }

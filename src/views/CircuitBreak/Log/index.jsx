@@ -3,16 +3,18 @@ import ProTable from '@ant-design/pro-table'
 import { Button, Modal } from 'antd'
 import { isCanOption } from '@/utils/member'
 import { getAllScenes } from '@/services/scenes'
-import { getAllScenesInCp } from '@/services/cp-manager/contract-manage'
-import {queryConfigList} from '@/services/circuit-break/config'
+import { queryLogConfigList } from '@/services/circuit-break'
 
 const { confirm } = Modal
 function TableList(props) {
   const { goto, roles, eventPoint, authDomains } = props
+  const newAuthDomains = {}
+  authDomains.map(item => {
+    newAuthDomains[item.code] = item.code + '-' + item.title
+  })
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const [sceneCodeEnum, setSceneCodeEnum] = useState([])
   const initColumns = [
     {
       title: '接入点',
@@ -28,20 +30,25 @@ function TableList(props) {
     {
       title: '风险域',
       dataIndex: 'riskDomain',
-      valueEnum: authDomains,
+      valueEnum: newAuthDomains,
       ellipsis: true,
     },
     {
       title: '熔断日期',
       dataIndex: 'dateRange',
       hideInTable: true,
-      valueType: 'dateRange',
+      valueType: 'dateTimeRange',
       search: {
         transform: (value) => ({
           startDate: value[0],
           endDate: value[1],
         }),
       },
+    },
+    {
+      title: 'action',
+      dataIndex: 'action',
+      hideInTable:true
     },
     {
       title: 'id',
@@ -85,29 +92,21 @@ function TableList(props) {
       hideInSearch: true,
     },
     {
+      title: '当前命中',   //不清楚
+      dataIndex: 'ruleType',
+      hideInSearch: true,
+    },
+    {
       title: '当前总数',   //不清楚
       dataIndex: 'ruleType',
       hideInSearch: true,
     },
     {
-      title: '规则更新人', //不清楚
-      dataIndex: 'ruleType',
+      title: '规则更新人', 
+      dataIndex: 'updateUserName',
       hideInSearch: true,
-    },    
+    },
   ]
-
-  useEffect(() => {
-    (async () => {
-      const { code, body, message: msg } = await getAllScenes()
-      if (code == '0') {
-        let newObj = {}
-        body.forEach((item) => {
-          newObj[item?.key] = { text: item?.value }
-        })
-        setSceneCodeEnum(newObj)
-      }
-    })()
-  }, [])
 
 
   return (
@@ -119,11 +118,12 @@ function TableList(props) {
         actionRef={actionRef}
         formRef={formRef}
         request={async (params, sorter) => {
-          console.log(params)
-          // const res=await queryConfigList({params})
+          delete params.current
+          delete params.pageSize
+          const { data, total } = await queryLogConfigList(params)
           return {
-            data: [],
-            total: 1,
+            data,
+            total,
             success: true,
           }
         }}

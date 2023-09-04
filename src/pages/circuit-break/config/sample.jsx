@@ -17,14 +17,14 @@ class Details extends BasePage {
   }
 
   render() {
-    const {  configId } = this.props.query || {}
+    const {  configId,eventPoint,desc } = this.props.query || {}
     const {
       userInfo: { roles },
       goto,
     } = this.props
     return (
       <div className="main-con">
-        <Sample configId={configId} goto={goto} roles={roles}></Sample>
+        <Sample configId={configId} goto={goto}  eventPoint={eventPoint} desc={desc}></Sample>
       </div>
     )
   }

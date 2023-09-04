@@ -19,12 +19,14 @@ class Details extends BasePage {
   render() {
     const { type, id } = this.props.query || {}
     const {
-      userInfo: { roles },
+      userInfo: { roles,authDomainTree },
       goto,
+      eventPoint
     } = this.props
+    
     return (
       <div className="main-con">
-        <Detail type={type} id={id} goto={goto} roles={roles}></Detail>
+        <Detail type={type} id={id} goto={goto} roles={roles} eventPoint={eventPoint} authDomains={authDomainTree}></Detail>
       </div>
     )
   }

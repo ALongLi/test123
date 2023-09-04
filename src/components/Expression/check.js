@@ -2,6 +2,10 @@ import { bracketsIsMatch } from '@/utils/common'
 
 // 校验一个条件
 export const checkOneCondition = (rule, val, callback, values, index) => {
+  console.log('rule',rule)
+  console.log('val',val)
+  console.log('values',values)
+  console.log('index',index)
   let msg = ''
   // 校验表达式是否完整
   msg += conditionCommonCheck(val)
@@ -15,8 +19,8 @@ export const checkOneCondition = (rule, val, callback, values, index) => {
 }
 
 export const checkExpr = (rule, val, callback, values) => {
-  let logical = values.expr ? values.expr : ''
-  let ids = values.conditions ? values.conditions.map((condition) => condition.id) : []
+  let logical = values?.expr ? values?.expr : ''
+  let ids = values?.conditions ? values.conditions.map((condition) => condition.id) : []
   let msg = exprCommonCheck(ids, logical)
   if (msg) {
     return Promise.reject(msg)

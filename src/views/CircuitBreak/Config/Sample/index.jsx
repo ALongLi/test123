@@ -1,9 +1,8 @@
-import { Form, Select, Input, Card, Space, Button, Row, Col, Tag, Table, Modal,message } from 'antd'
-import React, { useRef, useState } from 'react'
+import { Form, Select, Input, Card, Space, Button, Row, Col, Tag, Table, Modal, message } from 'antd'
+import React, { useEffect, useRef, useState } from 'react'
 import ProForm, { ProFormText, ProFormTextArea, ProFormSelect } from '@ant-design/pro-form'
-import ProTable from '@ant-design/pro-table'
-import { isCanOption } from '@/utils/member'
-const { Option } = Select
+import { getSampleList } from '@/services/circuit-break'
+
 const layout = {
   labelCol: {
     xs: { span: 8 },
@@ -19,18 +18,19 @@ function Sample(props) {
   const {
     goto,
     configId,
-    roles,
+    eventPoint,
+    desc
   } = props
   const [form] = Form.useForm();
   const formRef = useRef()
-  const [data, setData] = useState([{ configId: 'test1' }])
+  const [data, setData] = useState([{}])
   const [detailData, setDetailData] = useState([])
 
   const columns = [
     {
       title: '熔断配置id',
-      dataIndex: 'configId',
-      key: 'configId',
+      dataIndex: 'id',
+      key: 'id',
       render: (text) => <Tag color='cyan'>{text}</Tag>,
     },
     {
@@ -40,28 +40,28 @@ function Sample(props) {
     },
     {
       title: '事件id',
-      dataIndex: 'id',
-      key: 'id',
+      dataIndex: 'eventId',
+      key: 'eventId',
     },
     {
       title: '当前命中',  //待定
+      key: 'moleculeMaxCount',
+      dataIndex: 'moleculeMaxCount',
+    },
+    {
+      title: '当前总数',  //待定
       key: 'tags',
       dataIndex: 'tags',
     },
     {
-      title: '熔断阈值',
-      dataIndex: 'threshold',
-      key: 'threshold',
-    },
-    {
       title: '规则编号', //待定
-      dataIndex: 'address',
-      key: 'action',
+      dataIndex: 'maxCountRuleNo',
+      key: 'maxCountRuleNo',
     },
     {
       title: '阈值类型',
       dataIndex: 'thresholdType',
-      key: 'action',
+      key: 'thresholdType',
     },
     {
       title: '阈值/窗口', //待定
@@ -78,14 +78,14 @@ function Sample(props) {
             Modal.info({
               title: '命中详情',
               okText: '返回',
-              width:600,
+              width: 600,
               content: (
-                <Card title='分子条件'>
+                <>
                   {/* <h3>分子条件</h3> */}
                   <p>逻辑操作：</p>
                   <p>规则编号：</p>
-                  <Table  dataSource={detailData} columns={detailColumns} style={{width:'600px'}}/>
-                </Card>
+                  <Table dataSource={detailData} columns={detailColumns} style={{ width: '600px' }} />
+                </>
               ),
             })
             // message.info(
@@ -100,7 +100,7 @@ function Sample(props) {
     },
   ];
 
-  const detailColumns=[
+  const detailColumns = [
     {
       title: '条件编号',
       dataIndex: 'configId',
@@ -132,12 +132,33 @@ function Sample(props) {
       render: (text) => <Tag color='cyan'>{text}</Tag>,
     },
   ]
+
+  useEffect(() => {
+    (async () => {
+      if (configId) { 
+        const { code, msg, data } = await getSampleList({configId,timeRange:'oneHour'})
+        if(code != '0'){
+          message.error(msg)
+        }else{
+          setData(data)
+        }
+        setData([{configId:'123'}])
+      }
+    })()
+  }, [configId])
+
   /**
    * 搜索
    * @param {Object} values
    */
   const submit = async (values) => {
     console.log(values)
+    const { code, msg, data } = await getSampleList(values)
+    if(code != '0'){
+      message.error(msg)
+    }else{
+      setData(data)
+    }
   }
 
   return (
@@ -171,6 +192,7 @@ function Sample(props) {
             <Col span={24}>
               <ProFormText
                 name="configId"
+                value={configId ? configId : ''}
                 label="熔断配置id"
                 placeholder="请输入熔断配置id"
                 disabled={true}
@@ -181,6 +203,7 @@ function Sample(props) {
                 name="eventPoint"
                 label="接入点编号"
                 placeholder="请输入接入点编号"
+                value={eventPoint ? eventPoint : ''}
                 disabled={true}
               />
             </Col>
@@ -191,6 +214,7 @@ function Sample(props) {
                 label="熔断描述"
                 placeholder="请输入熔断描述"
                 disabled={true}
+                value={desc? desc : ''}
               />
             </Col>
           </Row>
@@ -204,7 +228,7 @@ function Sample(props) {
         </Card>
 
         <Card title="查询结果">
-          <Table columns={columns} dataSource={data}/>
+          <Table columns={columns} dataSource={data} />
         </Card>
 
 

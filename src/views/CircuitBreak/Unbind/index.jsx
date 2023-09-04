@@ -1,14 +1,17 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react'
 import ProTable from '@ant-design/pro-table'
-import { Button, Modal } from 'antd'
+import { Button, Modal, message, Tag } from 'antd'
 import { isCanOption } from '@/utils/member'
 import { getAllScenes } from '@/services/scenes'
-import { getAllScenesInCp } from '@/services/circuit-break'
-import {queryConfigList} from '@/services/circuit-break/config'
+import { getAllScenesInCp,queryFusedConfigList,bacthRefuse } from '@/services/circuit-break'
 
 const { confirm } = Modal
 function TableList(props) {
   const { goto, roles, eventPoint, authDomains } = props
+  const newAuthDomains = {}
+  authDomains.map(item => {
+    newAuthDomains[item.code] = item.code + '-' + item.title
+  })
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
@@ -16,8 +19,7 @@ function TableList(props) {
   const initColumns = [
     {
       title: '接入点',
-      dataIndex: 'eventPoints',
-      hideInTable: true,
+      dataIndex: 'eventPoint',
       valueEnum: eventPoint.selectMap,
       ellipsis: true,
       fieldProps: {
@@ -32,80 +34,43 @@ function TableList(props) {
     {
       title: '场景',
       dataIndex: 'sceneCode',
-      hideInTable: true,
       valueEnum: sceneCodeEnum,
       ellipsis: true,
     },
     {
       title: '风险域',
       dataIndex: 'riskDomain',
-      hideInTable: true,
-      valueEnum: authDomains,
+      valueEnum: newAuthDomains,
       ellipsis: true,
     },
     {
       title: '熔断配置编号',
       dataIndex: 'configId',
+      render: (_, { configId }) => (
+        <Tag color={'cyan'}>{configId}</Tag>
+      ),
     },
 
     {
-      title: '熔断配置类型',
-      dataIndex: 'desc',
+      title: '规则编号',
+      dataIndex: 'ruleNo',
       hideInSearch: true,
     },
     {
-      title: '熔断描述',
-      dataIndex: 'dataType',
-      hideInSearch: true,
-    },
-    // {
-    //   title: '特征分类',
-    //   dataIndex: 'fcno',
-    //   hideInTable: true,
-    //   renderFormItem: (_, { defaultRender, type }) => {
-    //     if (type !== 'form') {
-    //       return (
-    //         <TreeSelect
-    //           showSearch
-    //           treeNodeFilterProp="title"
-    //           notFoundContent={null}
-    //           treeData={treeData}
-    //           allowClear></TreeSelect>
-    //       )
-    //     }
-    //     return defaultRender(_)
-    //   },
-    // },
-    {
-      title: '接入点编号',
-      dataIndex: 'categoryPath',
+      title: '规则类型',
+      dataIndex: 'ruleType',
       hideInSearch: true,
     },
     {
-      title: '最后更新人',
+      title: '规则最后更新人',
       dataIndex: 'updateUserName',
       hideInSearch: true,
     },
     {
-      title: '最后更新时间',
-      dataIndex: 'updateUserName',
+      title: '规则最后操作时间',
+      dataIndex: 'updatedAt',
       hideInSearch: true,
-    },
-    {
-      title: '状态',
-      dataIndex: 'updateUserName',
-      hideInSearch: true,
-    },
-    {
-      title: '阈值类型',
-      dataIndex: 'updateUserName',
-      hideInSearch: true,
-    },
-    {
-      title: '阈值/窗口',
-      dataIndex: 'updateUserName',
-      hideInSearch: true,
-    },
+    }, 
     {
       title: '操作',
       key: 'option',
@@ -119,18 +84,25 @@ function TableList(props) {
           arr.push(
             <Button
               type='primary'
-              style={{backgroundColor:'orange',border:'none'}}
-              onClick={(record)=>{
+              style={{ backgroundColor: '#108ee9', border: 'none' }}
+              onClick={() => {
                 confirm({
                   title: '解除熔断',
                   content: `确认解除熔断吗？`,
                   okText: '确认',
                   cancelText: '取消',
-                  onOk: () => {
-                    console.log('解除熔断')
-                    //发送请求-todo
+                  onOk: async() => {
+                    const param = {
+                      ruleNos: [record.configId],
+                    }
+                    const { code, message: msg } = await bacthRefuse(param)
+                    if (code == '0') {
+                      message.success('成功解除熔断')
+                      reload()
+                    } else {
+                      message.error(msg)
+                    }
                   }
-            
                 })
               }}>
               解除熔断
@@ -141,6 +113,10 @@ function TableList(props) {
       },
     },
   ]
+
+  const reload = () => {
+    actionRef.current.reload()
+  }
 
   useEffect(() => {
     (async () => {
@@ -171,16 +147,24 @@ function TableList(props) {
     setSelectedRowKeys(selectedRowKeys)
   }
 
-   // 批量解除熔断
-   const onEnable = () => {
+  // 批量解除熔断
+  const onEnable = () => {
     confirm({
       title: '批量解除熔断',
       content: `确认处理${selectedRowKeys.length}条数据吗？`,
       okText: '确认',
       cancelText: '取消',
-      onOk: () => {
-        console.log('批量解除熔断')
-        //发送请求-todo
+      onOk: async() => {
+        const param = {
+          ruleNos: selectedRowKeys,
+        }
+        const { code, message: msg } = await bacthRefuse(param)
+        if (code == '0') {
+          message.success('批量熔断成功')
+          reload()
+        } else {
+          message.error(msg)
+        }
       }
 
     })
@@ -190,16 +174,17 @@ function TableList(props) {
     <>
       <ProTable
         headerTitle=""
-        rowKey="id"
+        rowKey="configId"
         tableClassName={'myProTable'}
         actionRef={actionRef}
         formRef={formRef}
         request={async (params, sorter) => {
-          console.log(params)
-          // const res=await queryConfigList({params})
+          delete params.current
+          delete params.pageSize
+          const { data, total } = await queryFusedConfigList(params)
           return {
-            data: [],
-            total: 1,
+            data,
+            total,
             success: true,
           }
         }}
@@ -212,12 +197,16 @@ function TableList(props) {
           selectedRowKeys,
           onChange: onSelectChange,
         }}
+        search={{
+          defaultCollapsed: false,
+          labelWidth: '100',
+        }}
         toolBarRender={() => {
           let arr = []
           if (isCanOption(roles, ['nse_feature:delete'])) {
             arr.push(
               ...[
-                <Button key="enable" type='primary' disabled={selectedRowKeys.length === 0} onClick={onEnable}>
+                <Button key="enable" type='danger' disabled={selectedRowKeys.length === 0} onClick={onEnable}>
                   批量解除熔断
                 </Button>]
             )

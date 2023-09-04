@@ -1,12 +1,13 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react'
 import ProTable from '@ant-design/pro-table'
-import { TreeSelect, Button, Modal } from 'antd'
+import { TreeSelect, Button, Modal, Tag, message } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import { isCanOption } from '@/utils/member'
 import { getAllScenes } from '@/services/scenes'
-import { getAllScenesInCp } from '@/services/circuit-break'
-import {queryConfigList} from '@/services/circuit-break'
-import { async } from '@antv/x6/lib/registry/marker/async'
+import { getAllScenesInCp, getbyId } from '@/services/circuit-break'
+import { queryConfigList, bacthEnable } from '@/services/circuit-break'
+import { computeTypeEnum, thresholdTypeEnum } from "@/config/circiutbreak"
+
 const { confirm } = Modal
 function TableList(props) {
   const { goto, roles, eventPoint, authDomains } = props
@@ -31,91 +32,77 @@ function TableList(props) {
       },
     },
     {
-      title: '场景',
+      title: '场景编码',
       dataIndex: 'sceneCode',
-      hideInTable: true,
       valueEnum: sceneCodeEnum,
       ellipsis: true,
     },
     {
       title: '风险域',
       dataIndex: 'riskDomain',
-      hideInTable: true,
       valueEnum: authDomains,
       ellipsis: true,
     },
     {
       title: '熔断配置编号',
       dataIndex: 'configId',
-      hideInTable:true
+      hideInTable: true
     },
 
     {
       title: '熔断配置编号',
       dataIndex: 'id',
-      hideInSearch:true
+      hideInSearch: true
     },
     {
       title: '熔断配置类型',
-      dataIndex: 'desc',
+      dataIndex: 'computeType',
       hideInSearch: true,
+      valueEnum: computeTypeEnum,
+      render: (_, { computeType }) => (
+        <Tag color={computeTypeEnum?.[computeType]?.color}>{computeTypeEnum?.[computeType]?.text}</Tag>
+      ),
     },
     {
       title: '熔断描述',
-      dataIndex: 'dataType',
+      dataIndex: 'dataType', //后端暂无此字段，后面再看
       hideInSearch: true,
     },
-    // {
-    //   title: '特征分类',
-    //   dataIndex: 'fcno',
-    //   hideInTable: true,
-    //   renderFormItem: (_, { defaultRender, type }) => {
-    //     if (type !== 'form') {
-    //       return (
-    //         <TreeSelect
-    //           showSearch
-    //           treeNodeFilterProp="title"
-    //           notFoundContent={null}
-    //           treeData={treeData}
-    //           allowClear></TreeSelect>
-    //       )
-    //     }
-    //     return defaultRender(_)
-    //   },
-    // },
     {
-      title: '接入点',
+      title: '接入点编号',
       dataIndex: 'epNo',
       hideInSearch: true,
     },
     {
-      title: '更新人',
+      title: '最后更新人',
       dataIndex: 'updateUserName',
       hideInSearch: true,
     },
     {
-      title: '更新时间',
+      title: '最后更新时间',
       dataIndex: 'updateAt',
       hideInSearch: true,
     },
     {
-      title: '是否启用',
-      dataIndex: 'circuitBreakEnabled',
+      title: '状态',//是否启用
+      dataIndex: 'circuitBreakEnabled',  
       hideInSearch: true,
+      render: (_, { circuitBreakEnabled }) => (
+        <Tag color={circuitBreakEnabled == true ? 'cyan' : 'red'}>{circuitBreakEnabled == true ? '启用' : '禁用'}</Tag>
+      ),
     },
     {
       title: '阈值类型',
-      dataIndex: 'thresholdType',  //两种，用颜色区分
+      dataIndex: 'thresholdType',  
       hideInSearch: true,
+      valueEnum: thresholdTypeEnum,
+      render: (_, { thresholdType }) => (
+        <Tag color={thresholdTypeEnum?.[thresholdType]?.color}>{thresholdTypeEnum?.[thresholdType]?.text}</Tag>
+      ),
     },
     {
-      title: '熔断阈值（百分比）',
-      dataIndex: 'threshold',
-      hideInSearch: true,
-    },
-    {
-      title: '熔断阈值（绝对值）',
-      dataIndex: 'absoluteThreshold',
+      title: '熔断阈值/窗口',
+      dataIndex: 'perThreshold',
       hideInSearch: true,
     },
     {
@@ -155,7 +142,7 @@ function TableList(props) {
           arr.push(
             <a
               key="sample"
-              href={`/circuit-break/config/sample?configId=${record.configId}`}
+              href={`/circuit-break/config/sample?configId=${record.id}&eventPoint=${record.epNo}&desc=${record.desc}`}
               target='_blank'
               rel="noreferrer"
               id="btnFeatureDetail">
@@ -167,6 +154,7 @@ function TableList(props) {
       },
     },
   ]
+
 
   useEffect(() => {
     (async () => {
@@ -198,15 +186,24 @@ function TableList(props) {
   }
 
   //批量启用/禁用
-  const batchHandle=(enable)=>{
+  const batchHandle = (enable) => {
     confirm({
-      title: enable==true?'批量禁用':'批量禁用',
+      title: enable == true ? '批量启用' : '批量禁用',
       content: `确认处理${selectedRowKeys.length}条数据吗？`,
       okText: '确认',
       cancelText: '取消',
-      onOk: () => {
-        console.log('批量禁用')
-        //发送请求-todo
+      onOk: async () => {
+        const param = {
+          configIds: selectedRowKeys,
+          enableSwitch: enable
+        }
+        const { code, message: msg } = await bacthEnable(param)
+        if (code == '0') {
+          message.success(enable == true ? '启用成功' : '禁用成功')
+          reload()
+        } else {
+          message.error(msg)
+        }
       }
     })
   }
@@ -226,11 +223,15 @@ function TableList(props) {
         request={async (params, sorter) => {
           delete params.current
           delete params.pageSize
-          const res=await queryConfigList(params)
-          // return getFeatureList(relParams)
+          const { data, total } = await queryConfigList(params)
+          data.map(item => {
+            item.thresholdType == 'absolute' ?
+              item.perThreshold = item.absoluteThreshold + '笔/' + item.statTimeRange + '分钟' : 
+              item.perThreshold = item.threshold + '%/' + item.statTimeRange + '分钟'
+          })
           return {
-            data: [{ id: 'test', desc: 'test2' }],
-            total: 1,
+            data,
+            total,
             success: true,
           }
         }}
@@ -270,10 +271,10 @@ function TableList(props) {
           if (isCanOption(roles, ['nse_feature:delete'])) {
             arr.push(
               ...[
-                <Button key="enable" type='primary' disabled={selectedRowKeys.length === 0} onClick={()=>batchHandle(true)}>
+                <Button key="enable" type='primary' disabled={selectedRowKeys.length === 0} onClick={() => batchHandle(true)}>
                   批量启用
                 </Button>,
-                <Button key="disable" type='danger' disabled={selectedRowKeys.length === 0} onClick={()=>batchHandle(false)}>
+                <Button key="disable" type='danger' disabled={selectedRowKeys.length === 0} onClick={() => batchHandle(false)}>
                   批量禁用
                 </Button>]
             )
@@ -291,7 +292,7 @@ function TableList(props) {
           setting: true,
           reload: false,
         }}></ProTable>
-        
+
     </>
   )
 }
