@@ -83,7 +83,11 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
       'IDENTIFICATION_TREE',
       'DECISION_TREE',
       'DECISION_TABLE',
-      'MODEL'
+      'MODEL',
+      'RISK_CONTRACT',
+      'SYSTEM_ATTRIBUTE',
+      'COMPLEX_ATTRIBUTE',
+      'STANDARD_ATTRIBUTE'
     ].includes(ruleCartType)
   ) {
     linkUrl = `${urlConfig[ruleCartType]}?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`

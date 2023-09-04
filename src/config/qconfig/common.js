@@ -22,6 +22,7 @@ export const common = {
     'STANDARD_ATTRIBUTE',
     'CONTRACT_ATTRIBUTES',
     'COMPLEX_ATTRIBUTE',
+    'SYSTEM_ATTRIBUTE'
   ],
   //#购物车中用到的类型
   ruleRootUrl: {
@@ -57,6 +58,7 @@ export const common = {
     CONTRACT_ATTRIBUTES: 'cp-manager/contract-manage/detailsView',
     COMPLEX_ATTRIBUTE: 'cp-manager/attrbute-complex/detailsView',
     SCENE_CONTRACT: 'cp-manager/scene-manage/detailsView',
+    SYSTEM_ATTRIBUTE:'cp-manager/attrbute-system/detailsView'
   },
   //#发布单中用到的类型
   ruleRootPublishUrl: {
@@ -95,6 +97,7 @@ export const common = {
     CONTRACT_ATTRIBUTES: 'cp-manager/contract-manage/detailsView',
     COMPLEX_ATTRIBUTE: 'cp-manager/attrbute-complex/detailsView',
     SCENE_CONTRACT: 'cp-manager/scene-manage/detailsView',
+    SYSTEM_ATTRIBUTE:'cp-manager/attrbute-system/detailsView'
   },
   historyPublishUrl: { D_FLOW: 'configs/rule/release/view' },
   //#diff时类型对应的名称=
