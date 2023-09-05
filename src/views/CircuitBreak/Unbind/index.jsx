@@ -80,7 +80,7 @@ function TableList(props) {
       align: 'center',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_feature:view'])) {
+        if (isCanOption(roles, ['rule_circuit_break:release'])) {
           arr.push(
             <Button
               type='primary'

@@ -23,15 +23,14 @@ function Sample(props) {
   } = props
   const [form] = Form.useForm();
   const formRef = useRef()
-  const [data, setData] = useState([{}])
-  const [detailData, setDetailData] = useState([])
+  const [data, setData] = useState([])
+  // const [detailData, setDetailData] = useState([])
 
   const columns = [
     {
-      title: '熔断配置id',
-      dataIndex: 'id',
-      key: 'id',
-      render: (text) => <Tag color='cyan'>{text}</Tag>,
+      title: '熔断配置ID',
+      dataIndex: 'configId',
+      key: 'configId',
     },
     {
       title: '抽样时间',
@@ -64,9 +63,9 @@ function Sample(props) {
       key: 'thresholdType',
     },
     {
-      title: '阈值/窗口', //待定
-      dataIndex: 'statTimeRange',
-      key: 'statTimeRange',
+      title: '阈值/窗口',
+      dataIndex: 'perThreshold',
+      key: 'perThreshold',
     },
     {
       title: '操作',
@@ -78,23 +77,18 @@ function Sample(props) {
             Modal.info({
               title: '命中详情',
               okText: '返回',
-              width: 600,
+              width: 800,
               content: (
                 <>
-                  {/* <h3>分子条件</h3> */}
                   <p>逻辑操作：</p>
-                  <p>规则编号：</p>
-                  <Table dataSource={detailData} columns={detailColumns} style={{ width: '600px' }} />
+                  <p>规则编号：{record.maxCountRuleNo}</p>
+                  <h3>分子条件</h3>
+                  <Table dataSource={record.molecule} columns={detailColumns} style={{ width: '700px' }} scroll={{y: 300}}/>
+                  <h3>分母条件</h3>
+                  <Table dataSource={record.denominator} columns={detailColumns} style={{ width: '700px' }} scroll={{y: 300}}/>
                 </>
               ),
             })
-            // message.info(
-            //   <Card  title="命中详情">
-            //     <p >逻辑操作:</p>
-            //     <p >规则编号：</p>
-            //     <button onClick={() => message.destroy()} style={{ position: 'absolute', right: 0, top: 0, border: 'none', backgroundColor: 'white' }}>x</button>
-            //     <Table dataSource={detailData} columns={detailColumns} scroll={{ x: true, y: 500 }} pagination={false} style={{ width: '750px' }} />
-            //   </Card>, 0)
           }}>详情</a>
       ),
     },
@@ -103,43 +97,44 @@ function Sample(props) {
   const detailColumns = [
     {
       title: '条件编号',
-      dataIndex: 'configId',
-      key: 'configId',
+      dataIndex: 'code',
+      key: 'code',
       render: (text) => <Tag color='cyan'>{text}</Tag>,
     },
     {
       title: '条件取值路径',
-      dataIndex: 'configId',
-      key: 'configId',
-      render: (text) => <Tag color='cyan'>{text}</Tag>,
+      dataIndex: 'path',
+      key: 'path',
     },
     {
       title: '当笔结果',
-      dataIndex: 'configId',
-      key: 'configId',
-      render: (text) => <Tag color='cyan'>{text}</Tag>,
+      dataIndex: 'value',
+      key: 'value',
     },
     {
       title: '条件逻辑',
-      dataIndex: 'configId',
-      key: 'configId',
-      render: (text) => <Tag color='cyan'>{text}</Tag>,
+      dataIndex: 'logic',
+      key: 'logic',
     },
     {
       title: '条件阈值',
-      dataIndex: 'configId',
-      key: 'configId',
-      render: (text) => <Tag color='cyan'>{text}</Tag>,
+      dataIndex: 'threshold',
+      key: 'threshold',
     },
   ]
 
   useEffect(() => {
     (async () => {
-      if (configId) { 
-        const { code, msg, data } = await getSampleList({configId,timeRange:'oneHour'})
-        if(code != '0'){
+      if (configId) {
+        const { code, msg, data } = await getSampleList({ configId, timeRange: 'oneHour' })
+        if (code != '0') {
           message.error(msg)
-        }else{
+        } else {
+          data.map(item => {
+            item.thresholdType == 'absolute' ?
+              item.perThreshold = item.absoluteThreshold + '笔/' + item.statTimeRange + '分钟' :
+              item.perThreshold = item.threshold + '%/' + item.statTimeRange + '分钟'
+          })
           setData(data)
         }
       }
@@ -151,13 +146,15 @@ function Sample(props) {
    * @param {Object} values
    */
   const submit = async (values) => {
-    console.log(values)
+    values.configId = configId
     const { code, msg, data } = await getSampleList(values)
-    if(code != '0'){
+    if (code != '0') {
       message.error(msg)
-    }else{
+    } else {
       setData(data)
     }
+    //自己测试数据
+    // setData([{configId:'102456',molecule:[{code:0,logic:1,path:2},{code:1,logic:2,path:3}]}])
   }
 
   return (
@@ -213,7 +210,7 @@ function Sample(props) {
                 label="熔断描述"
                 placeholder="请输入熔断描述"
                 disabled={true}
-                value={desc? desc : ''}
+                value={desc ? desc : ''}
               />
             </Col>
           </Row>

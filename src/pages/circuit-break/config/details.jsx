@@ -11,7 +11,7 @@ import Detail from  '@/views/CircuitBreak/Config/Detail'
 
 @MyHocPage
 class Details extends BasePage {
-  // static menuRule = ['async_risk_task:view'] //菜单权限所用字段
+  static menuRule = ['rule_circuit_break:view','rule_circuit_break:edit'] //菜单权限所用字段
   constructor(props) {
     super(props)
   }

@@ -7,14 +7,13 @@ import { queryLogConfigList } from '@/services/circuit-break'
 
 const { confirm } = Modal
 function TableList(props) {
-  const { goto, roles, eventPoint, authDomains } = props
+  const {  roles, eventPoint, authDomains } = props
   const newAuthDomains = {}
   authDomains.map(item => {
     newAuthDomains[item.code] = item.code + '-' + item.title
   })
   const actionRef = useRef()
   const formRef = useRef()
-  const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const initColumns = [
     {
       title: '接入点',
@@ -48,7 +47,7 @@ function TableList(props) {
     {
       title: 'action',
       dataIndex: 'action',
-      hideInTable:true
+      hideInSearch:true
     },
     {
       title: 'id',

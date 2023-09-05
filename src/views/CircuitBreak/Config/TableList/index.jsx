@@ -11,6 +11,10 @@ import { computeTypeEnum, thresholdTypeEnum } from "@/config/circiutbreak"
 const { confirm } = Modal
 function TableList(props) {
   const { goto, roles, eventPoint, authDomains } = props
+  const newAuthDomains = {}
+  authDomains.map(item => {
+    newAuthDomains[item.code] = item.code + '-' + item.title
+  })
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
@@ -40,7 +44,7 @@ function TableList(props) {
     {
       title: '风险域',
       dataIndex: 'riskDomain',
-      valueEnum: authDomains,
+      valueEnum: newAuthDomains,
       ellipsis: true,
     },
     {
@@ -114,7 +118,7 @@ function TableList(props) {
       align: 'center',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_feature:view'])) {
+        if (isCanOption(roles, ['rule_circuit_break:view'])) {
           arr.push(
             <a
               key="view"
@@ -126,7 +130,7 @@ function TableList(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['nse_feature:edit'])) {
+        if (isCanOption(roles, ['rule_circuit_break:edit'])) {
           arr.push(
             <a
               key="edit"
@@ -138,7 +142,7 @@ function TableList(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['nse_feature:edit'])) {
+        if (isCanOption(roles, ['rule_circuit_break:view'])) {
           arr.push(
             <a
               key="sample"

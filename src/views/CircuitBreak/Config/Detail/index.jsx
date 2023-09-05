@@ -1,8 +1,6 @@
 import { Button, Card, Col, Form, Modal, message, Switch, Row, Space, Input, Select, Checkbox } from 'antd'
 import React, { useRef, useState, useEffect } from 'react'
-import ProForm, { ProFormText, ProFormTextArea } from '@ant-design/pro-form'
 import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
-import LoadingButton from '@/components/LoadingButton'
 import { Expression } from '@/components/index'
 import { getAllScenes } from '@/services/scenes'
 import { getAllScenesInCp, saveCircuit, getDetailById } from '@/services/circuit-break'
@@ -41,8 +39,7 @@ function Detail(props) {
     authDomains
   } = props
   const [form] = Form.useForm()
-  const [enumData, setEnumData] = useState({})
-  const [ruleEnable, setRuleEnable] = useState(type == 'add' ? false : details?.enabled)
+  const [ruleEnable, setRuleEnable] = useState(false)
   const [sceneCodeEnum, setSceneCodeEnum] = useState([])
   const [thresholdType, setThresholdType] = useState('absolute')
   const [cacheKeyData, setcacheKeyData] = useState([])
@@ -73,6 +70,7 @@ function Detail(props) {
           ...JSON.parse(data.monitorCondition),
         })
         setcacheKeyData(data.cacheKey)
+        setRuleEnable(data.circuitBreakEnabled)
       }
     })()
   }, [id])
