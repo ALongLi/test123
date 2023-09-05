@@ -17,7 +17,8 @@ const getNseUrl = (env, url) => {
     pro: 'http://nse.risk.cfjd.com:8080',
   }
 
-  let CTRIP_SC_DEV = `http://sc.nseconfig.risk.${fatEnv}.qa.nt.ctripcorp.com`
+  // let CTRIP_SC_DEV = `http://sc.nseconfig.risk.${fatEnv}.qa.nt.ctripcorp.com`
+  let CTRIP_SC_DEV = `http://sc.nseconfig.risk.fat78.qa.nt.ctripcorp.com`
   let scDomain = {
     dev: CTRIP_SC_DEV,
     fat_ctrip: CTRIP_SC_DEV,

@@ -1,6 +1,6 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react'
 import ProTable from '@ant-design/pro-table'
-import { Button, Modal, message, Tag } from 'antd'
+import { Button, Modal, message, Tag, List } from 'antd'
 import { isCanOption } from '@/utils/member'
 import { getAllScenes } from '@/services/scenes'
 import { getAllScenesInCp,queryFusedConfigList,bacthRefuse } from '@/services/circuit-break'
@@ -158,12 +158,27 @@ function TableList(props) {
         const param = {
           ruleNos: selectedRowKeys,
         }
-        const { code, message: msg } = await bacthRefuse(param)
+        const { code, message: msg, data } = await bacthRefuse(param)
         if (code == '0') {
           message.success('批量熔断成功')
           reload()
         } else {
           message.error(msg)
+          Modal.info({
+            title: '部分解除熔断失败',
+            okText: '返回',
+            width: 800,
+            content: (
+              <>
+                <List
+                  size="small"
+                  bordered
+                  dataSource={data}
+                  renderItem={(item) => <List.Item>{item}</List.Item>}
+                />
+              </>
+            ),
+          })
         }
       }
 
