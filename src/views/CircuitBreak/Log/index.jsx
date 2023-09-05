@@ -16,6 +16,22 @@ function TableList(props) {
   const formRef = useRef()
   const initColumns = [
     {
+      title: '动作',
+      dataIndex: 'action',
+      hideInSearch: true,
+      render: (_, { action }) => (
+        <Tag color={action == 'handle' ? 'cyan' : 'red'}>{action == 'handle' ? '解除熔断' : '触发熔断'}</Tag>
+      ),
+    },
+    {
+      title: '接入点',
+      dataIndex: 'epNo',
+      hideInSearch: true,
+      render: (_, { epNo }) => (
+        <Tag color='geekblue'>{epNo}</Tag>
+      ),
+    },
+    {
       title: '接入点',
       dataIndex: 'eventPoint',
       hideInTable: true,
@@ -45,23 +61,10 @@ function TableList(props) {
       },
     },
     {
-      title: '动作',
-      dataIndex: 'action',
-      hideInSearch: true
-    },
-    {
       title: 'id',
       dataIndex: '日志id',
       hideInTable: true,
       hideInSearch: true,
-    },
-    {
-      title: '接入点',
-      dataIndex: 'epNo',
-      hideInSearch: true,
-      render: (_, { epNo }) => (
-        <Tag color='cyan'>{epNo}</Tag>
-      ),
     },
     {
       title: '场景',
@@ -100,7 +103,7 @@ function TableList(props) {
     // },
     // {
     {
-      title: '熔断阈值/窗口',
+      title: '熔断阈值',
       dataIndex: 'perThreshold',
       hideInSearch: true,
     },
@@ -127,8 +130,8 @@ function TableList(props) {
           data.map(item => {
             item.ruleNo = item.ruleNo + '_' + item.ruleType
             item.thresholdType == 'absolute' ?
-              item.perThreshold = item.nseRuleCircuitBreakConfig.absoluteThreshold + '笔/' + item.nseRuleCircuitBreakConfig.statTimeRange + '分钟' :
-              item.perThreshold = item.nseRuleCircuitBreakConfig.threshold + '%/' + item.nseRuleCircuitBreakConfig.statTimeRange + '分钟'
+              item.perThreshold = item.nseRuleCircuitBreakConfig.absoluteThreshold  :
+              item.perThreshold = item.nseRuleCircuitBreakConfig.threshold 
           })
           return {
             data,
