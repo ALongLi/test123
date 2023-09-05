@@ -89,6 +89,7 @@ function Sample(props) {
                       <Table dataSource={record.molecule[record.maxCountRuleNo]} columns={detailColumns} style={{ width: '700px' }} scroll={{ y: 300 }} />
                     </>
                   }
+                  
                   {record.denominator &&
                     <>
                       <h3>分母条件</h3>
