@@ -91,13 +91,13 @@ function TableList(props) {
       hideInSearch: true,
     },
     {
-      title: '当前命中',   //不清楚
-      dataIndex: 'ruleType',
+      title: '当前命中',   //不清楚--分子
+      dataIndex: 'molecule',
       hideInSearch: true,
     },
     {
-      title: '当前总数',   //不清楚
-      dataIndex: 'ruleType',
+      title: '当前总数',   //不清楚 --分母
+      dataIndex: 'denominator',
       hideInSearch: true,
     },
     {

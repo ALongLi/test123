@@ -43,17 +43,17 @@ function Sample(props) {
       key: 'eventId',
     },
     {
-      title: '当前命中',  //待定
+      title: '当前命中',  
       key: 'moleculeMaxCount',
       dataIndex: 'moleculeMaxCount',
     },
     {
-      title: '当前总数',  //待定
-      key: 'tags',
-      dataIndex: 'tags',
+      title: '当前总数',  
+      key: 'denominatorMaxCount',
+      dataIndex: 'denominatorMaxCount',
     },
     {
-      title: '规则编号', //待定
+      title: '规则编号', 
       dataIndex: 'maxCountRuleNo',
       key: 'maxCountRuleNo',
     },
@@ -80,11 +80,12 @@ function Sample(props) {
               width: 800,
               content: (
                 <>
-                  <p>逻辑操作：</p>
                   <p>规则编号：{record.maxCountRuleNo}</p>
                   <h3>分子条件</h3>
+                  <p>逻辑操作：{record.moleculeLogic}</p>
                   <Table dataSource={record.molecule} columns={detailColumns} style={{ width: '700px' }} scroll={{y: 300}}/>
                   <h3>分母条件</h3>
+                  <p>逻辑操作：{record.denominatorLogic}</p>
                   <Table dataSource={record.denominator} columns={detailColumns} style={{ width: '700px' }} scroll={{y: 300}}/>
                 </>
               ),
