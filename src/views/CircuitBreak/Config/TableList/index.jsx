@@ -214,6 +214,7 @@ function TableList(props) {
         const { code, message: msg } = await bacthEnable(param)
         if (code == '0') {
           message.success(enable == true ? '启用成功' : '禁用成功')
+          setSelectedRowKeys([])
           reload()
         } else {
           message.error(msg)

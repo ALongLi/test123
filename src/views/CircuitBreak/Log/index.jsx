@@ -45,7 +45,7 @@ function TableList(props) {
       },
     },
     {
-      title: 'action',
+      title: '动作',
       dataIndex: 'action',
       hideInSearch:true
     },
