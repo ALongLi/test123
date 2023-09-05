@@ -7,7 +7,7 @@ import { queryLogConfigList } from '@/services/circuit-break'
 
 const { confirm } = Modal
 function TableList(props) {
-  const {  roles, eventPoint, authDomains } = props
+  const { roles, eventPoint, authDomains } = props
   const newAuthDomains = {}
   authDomains.map(item => {
     newAuthDomains[item.code] = item.code + '-' + item.title
@@ -47,7 +47,7 @@ function TableList(props) {
     {
       title: '动作',
       dataIndex: 'action',
-      hideInSearch:true
+      hideInSearch: true
     },
     {
       title: 'id',
@@ -101,7 +101,7 @@ function TableList(props) {
       hideInSearch: true,
     },
     {
-      title: '规则更新人', 
+      title: '规则更新人',
       dataIndex: 'updateUserName',
       hideInSearch: true,
     },
@@ -120,6 +120,9 @@ function TableList(props) {
           delete params.current
           delete params.pageSize
           const { data, total } = await queryLogConfigList(params)
+          data.map(item => {
+            item.ruleNo = item.ruleNo + '_' + item.ruleType
+          })
           return {
             data,
             total,

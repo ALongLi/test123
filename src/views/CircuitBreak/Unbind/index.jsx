@@ -216,7 +216,12 @@ function TableList(props) {
           delete params.pageSize
           const { data, total } = await queryFusedConfigList(params)
          const newdata=data.map(item=>{
-            return {...item,...item.nseCircuitBreakConfig,sceneCodeIntable:item.nseCircuitBreakConfig.sceneCode}
+            return {
+              ...item,
+              ...item.nseCircuitBreakConfig,
+              sceneCodeIntable:item.nseCircuitBreakConfig.sceneCode,
+              ruleNo:item.ruleNo + '_' + item.ruleType
+            }
           })
           return {
             data:newdata,
