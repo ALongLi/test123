@@ -275,7 +275,7 @@ function TableList(props) {
         columns={initColumns}
         manualRequest={false}
         scroll={{
-          x: 1500,
+          y: 800,
         }}
         tableAlertRender={false}
         rowSelection={{

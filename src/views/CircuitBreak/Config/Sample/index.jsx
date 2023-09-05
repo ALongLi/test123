@@ -43,17 +43,17 @@ function Sample(props) {
       key: 'eventId',
     },
     {
-      title: '当前命中',  
+      title: '当前命中',
       key: 'moleculeMaxCount',
       dataIndex: 'moleculeMaxCount',
     },
     {
-      title: '当前总数',  
+      title: '当前总数',
       key: 'denominatorMaxCount',
       dataIndex: 'denominatorMaxCount',
     },
     {
-      title: '规则编号', 
+      title: '规则编号',
       dataIndex: 'maxCountRuleNo',
       key: 'maxCountRuleNo',
     },
@@ -73,6 +73,7 @@ function Sample(props) {
       render: (_, record) => (
         <a
           onClick={() => {
+            console.log('hh', record.molecule, record.denominator)
             // setDetailData()  待改
             Modal.info({
               title: '命中详情',
@@ -81,12 +82,20 @@ function Sample(props) {
               content: (
                 <>
                   <p>规则编号：{record.maxCountRuleNo}</p>
-                  <h3>分子条件</h3>
-                  <p>逻辑操作：{record.moleculeLogic}</p>
-                  <Table dataSource={record.molecule} columns={detailColumns} style={{ width: '700px' }} scroll={{y: 300}}/>
-                  <h3>分母条件</h3>
-                  <p>逻辑操作：{record.denominatorLogic}</p>
-                  <Table dataSource={record.denominator} columns={detailColumns} style={{ width: '700px' }} scroll={{y: 300}}/>
+                  {record.moleculeLogic &&
+                    <>
+                      <h3>分子条件</h3>
+                      <p>逻辑操作：{record.moleculeLogic}</p>
+                      <Table dataSource={record.molecule[record.maxCountRuleNo]} columns={detailColumns} style={{ width: '700px' }} scroll={{ y: 300 }} />
+                    </>
+                  }
+                  {record.denominator &&
+                    <>
+                      <h3>分母条件</h3>
+                      <p>逻辑操作：{record.denominatorLogic}</p>
+                      <Table dataSource={record.denominator[record.maxCountRuleNo]} columns={detailColumns} style={{ width: '700px' }} scroll={{ y: 300 }} />
+                    </>
+                  }
                 </>
               ),
             })
@@ -209,7 +218,7 @@ function Sample(props) {
               <ProFormText
                 name="desc"
                 label="熔断描述"
-                placeholder="请输入熔断描述"
+                placeholder=" "
                 disabled={true}
                 value={desc ? desc : ''}
               />

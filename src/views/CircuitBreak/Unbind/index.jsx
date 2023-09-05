@@ -36,6 +36,9 @@ function TableList(props) {
       title: '接入点',
       dataIndex: 'epNo',
       hideInSearch:true,
+      render: (_, { epNo }) => (
+        <Tag color='cyan'>{epNo}</Tag>
+      ),
     },
     {
       title: '场景',
@@ -179,6 +182,7 @@ function TableList(props) {
         const { code, message: msg, data } = await bacthRefuse(param)
         if (code == '0') {
           message.success('批量熔断成功')
+          setSelectedRowKeys([])
           reload()
         } else {
           message.error(msg)
@@ -232,7 +236,7 @@ function TableList(props) {
         columns={initColumns}
         manualRequest={false}
         scroll={{
-          x: 1500,
+          y: 800,
         }}
         rowSelection={{
           selectedRowKeys,
