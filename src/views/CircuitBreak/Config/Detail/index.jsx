@@ -173,7 +173,7 @@ function Detail(props) {
                   {Object.keys(sceneCodeEnum)?.map((v) => {
                     return (
                       <Option key={v} value={v}>
-                        {sceneCodeEnum[v].text}
+                        {v}-{sceneCodeEnum[v].text}
                       </Option>
                     )
                   })}

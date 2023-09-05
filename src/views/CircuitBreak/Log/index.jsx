@@ -1,6 +1,6 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react'
 import ProTable from '@ant-design/pro-table'
-import { Button, Modal } from 'antd'
+import { Button, Modal, Tag } from 'antd'
 import { isCanOption } from '@/utils/member'
 import { getAllScenes } from '@/services/scenes'
 import { queryLogConfigList } from '@/services/circuit-break'
@@ -59,6 +59,9 @@ function TableList(props) {
       title: '接入点',
       dataIndex: 'epNo',
       hideInSearch: true,
+      render: (_, { epNo }) => (
+        <Tag color='cyan'>{epNo}</Tag>
+      ),
     },
     {
       title: '场景',
@@ -85,19 +88,20 @@ function TableList(props) {
       dataIndex: 'handleUserName',
       hideInSearch: true,
     },
-    // {
-    //   title: '当前熔断配置',
-    //   dataIndex: 'nseRuleCircuitBreakConfig',
-    //   hideInSearch: true,
-    // },
     {
       title: '当前命中',   //分子
       dataIndex: 'molecule',
       hideInSearch: true,
     },
+    // {
+    //   title: '当前总数',   //分母
+    //   dataIndex: 'denominator',
+    //   hideInSearch: true,
+    // },
+    // {
     {
-      title: '当前总数',   //分母
-      dataIndex: 'denominator',
+      title: '熔断阈值/窗口',
+      dataIndex: 'perThreshold',
       hideInSearch: true,
     },
     {
@@ -122,6 +126,9 @@ function TableList(props) {
           const { data, total } = await queryLogConfigList(params)
           data.map(item => {
             item.ruleNo = item.ruleNo + '_' + item.ruleType
+            item.thresholdType == 'absolute' ?
+              item.perThreshold = item.nseRuleCircuitBreakConfig.absoluteThreshold + '笔/' + item.nseRuleCircuitBreakConfig.statTimeRange + '分钟' :
+              item.perThreshold = item.nseRuleCircuitBreakConfig.threshold + '%/' + item.nseRuleCircuitBreakConfig.statTimeRange + '分钟'
           })
           return {
             data,
