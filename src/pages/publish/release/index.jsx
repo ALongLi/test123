@@ -425,19 +425,15 @@ class List extends MyBasePage {
     }
     let result = await this.getReleaseTarList({ releaseTarNo })
     if (className == 'lookrow') {
-      //   const result = await this.fetchData({
-      //     url: 'configs/rule/release-tar/list',
-      //     param: { releaseTarNo },
-      //   })
       const report = await this.fetchData({
-        url: `configs/bypass/report/query/${releaseTarNo}`,
+        url: `bypass_monitor/vl/configs/bypass/report/report_exist/${releaseTarNo}`,
         method: 'GET',
       })
       this.setState(
         {
           currentTar: result.body[0],
           modalViewType: 'edit',
-          report: report.body || {},
+          report: report.body,
         },
         () => {
           this.MyModalRef.current && this.MyModalRef.current.show()
@@ -916,7 +912,7 @@ class List extends MyBasePage {
   }
   renderReport() {
     const { report, currentTar } = this.state
-    if (report.releaseTarNo) {
+    if (report==true) {
       return (
         <a href={`/publish/report?releaseOrderNo=${currentTar.releaseTarNo}`} target="blank">
           <span className="fwb">查看报告</span>

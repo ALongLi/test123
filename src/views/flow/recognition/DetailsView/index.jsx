@@ -73,7 +73,7 @@ const initColumns = [
 
 function DetailsView(props) {
   const { details, goto, roles, nodeDetail } = props
-  const { ruleNo, ruleVersion='', type } = props.query
+  const { ruleNo, ruleVersion = '', type } = props.query
   const actionRef = useRef()
 
   const formRef = useRef()
@@ -228,7 +228,6 @@ function DetailsView(props) {
         },
       })
 
-      if (type == 'edit') {
         const nodes = JSON.parse(details.flowGraphJson).nodes
         nodes.forEach((item) => {
           const {
@@ -249,7 +248,7 @@ function DetailsView(props) {
             decisionIndicatorRules: decisionIndicator[0]?.decisionIndicatorRules || [],
           })
         })
-      }
+      
       setFlow(flow)
 
       //初始下busiData中的值，把接口返回的塞入节点中
@@ -276,6 +275,8 @@ function DetailsView(props) {
     let indicatorNodes = [],
       indiDetail = {},
       rulesSetDetail = {}
+    let ruleNoList = [],
+      rules = []
     //去掉高亮
     flow.unHighlight()
     switch (data.nodeData.type) {
@@ -297,11 +298,25 @@ function DetailsView(props) {
         setVisible(true)
         break
       case NODE_TYPE.DECISION_METRICS:
+        //重新取接口中的指标信息，塞到节点中
+        indicatorNodes =
+          details.decisionIndicatorNodes?.filter((item) => {
+            return item.name == data.busiData?.name
+          }) || []
+        data.busiData.decisionIndicatorRules.forEach((item) => {
+          ruleNoList.push(item.indicatorRuleNo)
+        })
+        rules = indicatorNodes[0]?.decisionIndicatorRules.filter((item) => {
+          return ruleNoList.includes(item.indicatorRuleNo)
+        })
+        data.busiData.rules = rules || []
+
         setCurrentNode({ nodeId, data })
+
         if (nodeItemId) {
           //决策指标节点，点击了某个具体指标，则把对应数据筛出来
           const indiDetail =
-            data.busiData.decisionIndicatorRules?.filter((item) => {
+            data.busiData.rules?.filter((item) => {
               return item.indicatorRuleNo == nodeItemId
             })[0] || {}
           setChildFlowData({

@@ -35,7 +35,7 @@ import ReactDiffViewer from 'react-diff-viewer'
 import { connect } from 'react-redux'
 import { setPublishEnum } from '@/store/stateSlice/publish'
 import AuthWrapper from '@/components/AuthWrapper'
-import {getFetchUrl,getFetchUrlOld} from '@/config/serviceUrl'
+import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
 import './list.less'
 import './list.ctc.css'
 
@@ -86,7 +86,7 @@ class List extends MyBasePage {
       onlyCareMine: 'true',
     },
     reportFile: {},
-    isNoopFlow:false
+    isNoopFlow: false,
   }
   // constructor(props) {
   //   super(props)
@@ -365,7 +365,7 @@ class List extends MyBasePage {
   }
   checkPlatform() {
     const { selectedRowKeys } = this.ProTableRef.current.state
-    const { selectedBypPass, shoppingCart,isNoopFlow } = this.state
+    const { selectedBypPass, shoppingCart, isNoopFlow } = this.state
     const rowkeys = selectedRowKeys.join(',')
     let isctrip = false,
       isqunar = false,
@@ -519,31 +519,23 @@ class List extends MyBasePage {
     const { releaseTarNo, createUserId } = record
     const {
       userInfo: { account },
-      publishRedux
+      publishRedux,
     } = this.props
     const isUserName = account === createUserId
     const { className } = event.target
-    let report={}
+
     let result = await this.getReleaseTarList({ releaseTarNo })
     if (className == 'lookrow') {
-      if (publishRedux.publishType == '0') {
-        report = await this.fetchData({
-          url: `configs/bypass/report/query/${releaseTarNo}`,
-          method: 'GET',
-        })
-      } else {
-        report = await this.fetchData({
-          url: `configs/bypass/report/query/${releaseTarNo}`,
-          method: 'GET',
-          urlType:urlTypeEnum.OLD
-        })
-      }
-      
+      let report = await this.fetchData({
+        url: `bypass_monitor/vl/configs/bypass/report/report_exist/${releaseTarNo}`,
+        method: 'GET',
+      })
+
       this.setState(
         {
           currentTar: result.body[0],
           modalViewType: 'edit',
-          report: report.body || {},
+          report: report.body,
         },
         () => {
           this.MyModalRef.current && this.MyModalRef.current.show()
@@ -903,14 +895,14 @@ class List extends MyBasePage {
         url: 'configs/rule/release_order/apply',
         param: params,
         loading: true,
-        showMsg:false,
+        showMsg: false,
       })
     } else {
       result = await this.fetchData({
         url: 'configs/rule/release-tar/apply',
         param: params,
         loading: true,
-        showMsg:false,
+        showMsg: false,
         urlType: urlTypeEnum.OLD,
       })
     }
@@ -922,7 +914,9 @@ class List extends MyBasePage {
   }
   renderRemark() {
     const { currentTar } = this.state
-    const { publishRedux: { publishType} } = this.props
+    const {
+      publishRedux: { publishType },
+    } = this.props
     const uploadView = (
       <div className="mt10  df">
         <div className="fwb w140 fs15">
@@ -943,9 +937,16 @@ class List extends MyBasePage {
                     uid: currentTar.reportFileId,
                     name: currentTar.reportFileName,
                     status: 'done',
-                    downloadUrl:publishType == '0'
-                    ?  getFetchUrl(this.env,`configs/rule/release_order/downloadReport/${currentTar.reportFileId}`)
-                    : getFetchUrlOld(this.env,`configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`),
+                    downloadUrl:
+                      publishType == '0'
+                        ? getFetchUrl(
+                            this.env,
+                            `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
+                          )
+                        : getFetchUrlOld(
+                            this.env,
+                            `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`
+                          ),
                   },
                 ]
               : []
@@ -1030,7 +1031,7 @@ class List extends MyBasePage {
   }
   renderReport() {
     const { report, currentTar } = this.state
-    if (report.releaseTarNo) {
+    if (report == true) {
       return (
         <a href={`/publish/report?releaseOrderNo=${currentTar.releaseTarNo}`} target="blank">
           <span className="fwb">查看报告</span>
@@ -1053,7 +1054,7 @@ class List extends MyBasePage {
       report,
       qconfigData = {},
       selectedBypDataSource,
-      isNoopFlow
+      isNoopFlow,
     } = this.state
     const { publishRedux } = this.props
     let isReportView = false
@@ -1121,7 +1122,7 @@ class List extends MyBasePage {
                   disabled={isNoopFlow}
                   onChange={(val) => this.onByPassChange(val)}
                 />
-                 {!isNoopFlow && <span className="ml10 cFF0000">设置时间后会接入生产流量</span>}
+                {!isNoopFlow && <span className="ml10 cFF0000">设置时间后会接入生产流量</span>}
               </div>
             )}
             {selectedBypDataSource === 'AUTONOMOUS_PUSH' && (
@@ -1191,7 +1192,7 @@ class List extends MyBasePage {
                 <span className="fwb fs15 w140 dib">数据来源：</span>
                 {/* {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'} */}
                 {dataSourceSelectArr.filter((item) => item?.value === currentTar?.dataSource)?.[0]
-                ?.desc || '-'}
+                  ?.desc || '-'}
               </div>
               <div className="df mb10 aic">
                 <span className="fwb fs15 w140 dib">{this.pageTitle}名称：</span>
@@ -1277,7 +1278,7 @@ class List extends MyBasePage {
                 <span className="fwb fs15 w140 dib">数据来源：</span>
                 {/* {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'} */}
                 {dataSourceSelectArr.filter((item) => item?.value === currentTar.dataSource)?.[0]
-                ?.desc || '-'}
+                  ?.desc || '-'}
               </div>
               <div className="df mb10 aic">
                 <span className="fwb fs15 w140 dib">{this.pageTitle}名称：</span>

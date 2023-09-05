@@ -477,11 +477,15 @@ function Detail(props) {
             })
           }
           //第三步，组合报文
-          flowParam['decisionIndicatorNodes'].push({
-            name: busiData.name,
-            desc: busiData.desc,
-            decisionIndicatorRules,
-          })
+          if (busiData.name) {
+            //指标节点有名字才存下来，不然会存个null
+            flowParam['decisionIndicatorNodes'].push({
+              name: busiData.name,
+              desc: busiData.desc,
+              decisionIndicatorRules,
+            })
+          }
+ 
           break
       }
     })

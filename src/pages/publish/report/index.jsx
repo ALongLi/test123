@@ -200,12 +200,12 @@ export default class Index extends MyBasePage {
     let result = {}
     if (/^RO\w+/.test(this.releaseTarNo)) {
       result = await this.fetchData({
-        url: 'configs/bypass/report/query/' + this.releaseTarNo,
+        url: 'bypass_monitor/vl/configs/bypass/report/query/' + this.releaseTarNo,
         method: 'GET',
       })
     } else {
       result = await this.fetchData({
-        url: 'configs/bypass/report/query/' + this.releaseTarNo,
+        url: 'bypass_monitor/vl/configs/bypass/report/query/' + this.releaseTarNo,
         method: 'GET',
         urlType: urlTypeEnum.OLD,
       })
