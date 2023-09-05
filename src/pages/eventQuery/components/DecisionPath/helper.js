@@ -136,7 +136,6 @@ export const generateTree = (data, result = [], routeList = []) => {
             id = element.nodeId
             version = element.flowResults?.[0]?.flowVersion
           }
-          debugger
           title = execEngine
             ? `${typeEnum[typeCode]}(${id})(${execEngine || ''})`
             : `${typeEnum[typeCode]}(${id})`
