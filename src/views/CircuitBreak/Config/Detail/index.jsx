@@ -297,7 +297,7 @@ function Detail(props) {
                         label='值表达式'
                       >
                         <Space align="baseline">
-                          <Input disabled={type == 'view' ? true : false} defaultValue={cacheKeyData?cacheKeyData[field.name]:''}/>
+                          <Input disabled={type == 'view' ? true : false} defaultValue={cacheKeyData ? cacheKeyData[field.name] : ''} />
                           <MinusCircleOutlined style={{ marginLeft: '15px' }} onClick={() => remove(field.name)} disabled={type == 'view' ? true : false} />
                         </Space>
                       </Form.Item>

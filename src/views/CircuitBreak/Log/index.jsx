@@ -85,18 +85,18 @@ function TableList(props) {
       dataIndex: 'handleUserName',
       hideInSearch: true,
     },
+    // {
+    //   title: '当前熔断配置',
+    //   dataIndex: 'nseRuleCircuitBreakConfig',
+    //   hideInSearch: true,
+    // },
     {
-      title: '当前熔断配置',
-      dataIndex: 'nseRuleCircuitBreakConfig',
-      hideInSearch: true,
-    },
-    {
-      title: '当前命中',   //不清楚--分子
+      title: '当前命中',   //分子
       dataIndex: 'molecule',
       hideInSearch: true,
     },
     {
-      title: '当前总数',   //不清楚 --分母
+      title: '当前总数',   //分母
       dataIndex: 'denominator',
       hideInSearch: true,
     },

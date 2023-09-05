@@ -39,7 +39,17 @@ function TableList(props) {
       title: '场景编码',
       dataIndex: 'sceneCode',
       valueEnum: sceneCodeEnum,
+      hideInTable: true,
       ellipsis: true,
+    },
+    {
+      title: '场景编码',
+      dataIndex: 'sceneCodeTable',
+      hideInSearch: true,
+      width:150,
+      // render:(_, { sceneCodeTable }) => (
+      //   <Tag color='cyan'>{sceneCodeTable}</Tag>
+      // ),
     },
     {
       title: '风险域',
@@ -69,7 +79,7 @@ function TableList(props) {
     },
     {
       title: '熔断描述',
-      dataIndex: 'dataType', //后端暂无此字段，后面再看
+      dataIndex: 'desc', 
       hideInSearch: true,
     },
     {
@@ -89,7 +99,7 @@ function TableList(props) {
     },
     {
       title: '状态',//是否启用
-      dataIndex: 'circuitBreakEnabled',  
+      dataIndex: 'circuitBreakEnabled',
       hideInSearch: true,
       render: (_, { circuitBreakEnabled }) => (
         <Tag color={circuitBreakEnabled == true ? 'cyan' : 'red'}>{circuitBreakEnabled == true ? '启用' : '禁用'}</Tag>
@@ -97,7 +107,7 @@ function TableList(props) {
     },
     {
       title: '阈值类型',
-      dataIndex: 'thresholdType',  
+      dataIndex: 'thresholdType',
       hideInSearch: true,
       valueEnum: thresholdTypeEnum,
       render: (_, { thresholdType }) => (
@@ -229,8 +239,9 @@ function TableList(props) {
           delete params.pageSize
           const { data, total } = await queryConfigList(params)
           data.map(item => {
+            item.sceneCodeTable = item.sceneCode
             item.thresholdType == 'absolute' ?
-              item.perThreshold = item.absoluteThreshold + '笔/' + item.statTimeRange + '分钟' : 
+              item.perThreshold = item.absoluteThreshold + '笔/' + item.statTimeRange + '分钟' :
               item.perThreshold = item.threshold + '%/' + item.statTimeRange + '分钟'
           })
           return {

@@ -22,6 +22,7 @@ function TableList(props) {
       dataIndex: 'eventPoint',
       valueEnum: eventPoint.selectMap,
       ellipsis: true,
+      hideInTable:true,
       fieldProps: {
         showSearch: true,
         allowClear: false,
@@ -32,10 +33,21 @@ function TableList(props) {
       },
     },
     {
+      title: '接入点',
+      dataIndex: 'epNo',
+      hideInSearch:true,
+    },
+    {
       title: '场景',
       dataIndex: 'sceneCode',
       valueEnum: sceneCodeEnum,
+      hideInTable:true,
       ellipsis: true,
+    },
+    {
+      title: '场景',
+      dataIndex: 'sceneCodeIntable',
+      hideInSearch:true,
     },
     {
       title: '风险域',
@@ -46,9 +58,15 @@ function TableList(props) {
     {
       title: '熔断配置编号',
       dataIndex: 'configId',
+      hideInTable:true,
       render: (_, { configId }) => (
         <Tag color={'cyan'}>{configId}</Tag>
       ),
+    },
+    {
+      title: '熔断配置编号',
+      dataIndex: 'id',
+      hideInSearch: true,
     },
 
     {
@@ -68,7 +86,7 @@ function TableList(props) {
     },
     {
       title: '规则最后操作时间',
-      dataIndex: 'updatedAt',
+      dataIndex: 'updateAt',
       hideInSearch: true,
     }, 
     {
@@ -197,8 +215,11 @@ function TableList(props) {
           delete params.current
           delete params.pageSize
           const { data, total } = await queryFusedConfigList(params)
+         const newdata=data.map(item=>{
+            return {...item,...item.nseCircuitBreakConfig,sceneCodeIntable:item.nseCircuitBreakConfig.sceneCode}
+          })
           return {
-            data,
+            data:newdata,
             total,
             success: true,
           }
