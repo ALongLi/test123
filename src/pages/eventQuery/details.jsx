@@ -2,7 +2,7 @@ import { withNavigation } from '@/components/BasePage'
 import React, { useState } from 'react'
 import { view } from '@/services/event-query'
 import { useAsyncEffect } from 'ahooks'
-import { Card, Table, Tabs, Button, Tag, Switch,Typography } from 'antd'
+import { Card, Table, Tabs, Button, Tag, Switch, Typography } from 'antd'
 const { Paragraph } = Typography
 import EventPath from './components/EventPath'
 import RuleDetail from './components/RuleDetail'
@@ -154,7 +154,7 @@ export default withNavigation(({ query, roles }) => {
     }
   }
   const genRequestAndProp = () => {
-    const {riskFact={}}=details
+    const { riskFact = {} } = details
     const data = {
       eventPoint: riskFact.eventPoint,
       eventId: riskFact.eventId,
@@ -278,17 +278,25 @@ export default withNavigation(({ query, roles }) => {
     {
       label: '接入请求',
       key: '1',
-      children:<>
-        <ReactJson src={genRequestInfo()} style={{wordBreak:"break-all"}} />
-        <div className="df mt10">
-              <Paragraph className="mr10 fs14 fwb" style={{color:'#0909e1'}} copyable={{ text: JSON.stringify(genRequestInfo()) }}>
-                复制报文
-              </Paragraph>
-              <Paragraph className="mr10  fs14 fwb" style={{color:'#0909e1'}} copyable={{ text: JSON.stringify(genRequestAndProp()) }}>
-                复制报文(含属性和特征)
-              </Paragraph>
-            </div>
-      </> 
+      children: (
+        <>
+          <ReactJson src={genRequestInfo()} style={{ wordBreak: 'break-all' }} />
+          <div className="df mt10">
+            <Paragraph
+              className="mr10 fs14 fwb"
+              style={{ color: '#0909e1' }}
+              copyable={{ text: JSON.stringify(genRequestInfo()) }}>
+              复制报文
+            </Paragraph>
+            <Paragraph
+              className="mr10  fs14 fwb"
+              style={{ color: '#0909e1' }}
+              copyable={{ text: JSON.stringify(genRequestAndProp()) }}>
+              复制报文(含属性和特征)
+            </Paragraph>
+          </div>
+        </>
+      ),
     },
     {
       label: '属性列表',

@@ -39,7 +39,16 @@ let typeEnum = {
 export const generateTree = (data, result = [], routeList = []) => {
   if (Array.isArray(data)) {
     data.forEach(
-      ({ name, version, riskResult, conditionResult, realFlowType, flowId, nodeResults }) => {
+      ({
+        name,
+        flowVersion,
+        version,
+        riskResult,
+        conditionResult,
+        realFlowType,
+        flowId,
+        nodeResults,
+      }) => {
         if (realFlowType == 'identificationTree') {
           // 识别树
           const newItem = {
@@ -48,7 +57,7 @@ export const generateTree = (data, result = [], routeList = []) => {
             key: flowId + '丨SF',
             // key:generateUUID(),
             id: flowId,
-            version,
+            version: flowVersion || version,
             typeCode: 'SF',
             hilightNodes: Object.keys(nodeResults),
             riskResult,
