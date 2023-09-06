@@ -145,7 +145,7 @@ function TableList(props) {
       if (code == '0') {
         let newObj = {}
         body.forEach((item) => {
-          newObj[item?.key] = { text: item?.value }
+          newObj[item?.key] = { text: item?.key + '-' +item?.value }
         })
         setSceneCodeEnum(newObj)
       }

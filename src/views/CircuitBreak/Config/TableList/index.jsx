@@ -36,17 +36,17 @@ function TableList(props) {
       },
     },
     {
-      title: '场景编码',
+      title: '场景',
       dataIndex: 'sceneCode',
       valueEnum: sceneCodeEnum,
       hideInTable: true,
       ellipsis: true,
     },
     {
-      title: '场景编码',
+      title: '场景',
       dataIndex: 'sceneCodeTable',
       hideInSearch: true,
-      width:150,
+      width: 150,
       // render:(_, { sceneCodeTable }) => (
       //   <Tag color='cyan'>{sceneCodeTable}</Tag>
       // ),
@@ -79,7 +79,7 @@ function TableList(props) {
     },
     {
       title: '熔断描述',
-      dataIndex: 'desc', 
+      dataIndex: 'desc',
       hideInSearch: true,
     },
     {
@@ -176,7 +176,7 @@ function TableList(props) {
       if (code == '0') {
         let newObj = {}
         body.forEach((item) => {
-          newObj[item?.key] = { text: item?.value }
+          newObj[item?.key] = { text: item?.key + '-' + item?.value }
         })
         setSceneCodeEnum(newObj)
       }
