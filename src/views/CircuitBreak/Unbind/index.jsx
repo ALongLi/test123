@@ -114,7 +114,7 @@ function TableList(props) {
                   cancelText: '取消',
                   onOk: async() => {
                     const param = {
-                      ruleNos: [record.configId],
+                      ruleNos: [record.ruleNo],
                     }
                     const { code, message: msg } = await bacthRefuse(param)
                     if (code == '0') {
@@ -211,7 +211,7 @@ function TableList(props) {
     <>
       <ProTable
         headerTitle=""
-        rowKey="configId"
+        rowKey="ruleNo"
         tableClassName={'myProTable'}
         actionRef={actionRef}
         formRef={formRef}
