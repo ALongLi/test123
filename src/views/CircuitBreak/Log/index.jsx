@@ -82,8 +82,8 @@ function TableList(props) {
       hideInSearch: true,
     },
     {
-      title: '触发熔断时间',
-      dataIndex: 'occuredTime',
+      title: '发生时间',
+      dataIndex: 'createTime',
       hideInSearch: true,
     },
     {
