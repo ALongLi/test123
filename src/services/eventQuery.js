@@ -10,7 +10,8 @@ import { post } from './request'
 //  获取表格列表
 export function getPageList(data) {
   return post({
-    url: 'eventquery/getList',
+    // url: 'eventquery/getList',  //暂时改掉，发布时一定要记得改回来
+    url: 'eventquery/getEventList', //用于熔断测试
     data,
   })
 }
