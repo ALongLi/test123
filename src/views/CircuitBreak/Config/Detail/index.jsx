@@ -69,6 +69,8 @@ function Detail(props) {
           ...JSON.parse(data.hitCondition),
           ...JSON.parse(data.monitorCondition),
         })
+        // thresholdType
+        data.thresholdType != 'absolute' ? setThresholdType('percentage') : null
         setcacheKeyData(data.cacheKey)
         setRuleEnable(data.circuitBreakEnabled)
       }
