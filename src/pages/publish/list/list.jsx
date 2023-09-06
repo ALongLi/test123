@@ -478,12 +478,14 @@ class List extends MyBasePage {
       result = await this.fetchData({
         url: 'configs/rule/release_order/create',
         param: addModel,
+        showMsg:false,
       })
     } else {
       result = await this.fetchData({
         url: 'configs/rule/release-tar/create',
         param: addModel,
         urlType: urlTypeEnum.OLD,
+        showMsg:false,
       })
     }
     this.isCanFetch = true

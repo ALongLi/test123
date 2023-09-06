@@ -351,6 +351,7 @@ const Details = (props) => {
             <Col span={24}>
               <FormItem label="属性异常值" {...layoutillegalValues}>
                 <ProFormList
+                  className="propError"
                   name="illegalValues"
                   creatorButtonProps={{
                     creatorButtonText: '新建',
