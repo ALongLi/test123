@@ -527,7 +527,7 @@ class List extends MyBasePage {
     let result = await this.getReleaseTarList({ releaseTarNo })
     if (className == 'lookrow') {
       let report = await this.fetchData({
-        url: `bypass_monitor/vl/configs/bypass/report/report_exist/${releaseTarNo}`,
+        url: `bypass_monitor/configs/bypass/report/report_exist/${releaseTarNo}`,
         method: 'GET',
       })
 
