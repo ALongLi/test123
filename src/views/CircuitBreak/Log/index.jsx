@@ -96,12 +96,6 @@ function TableList(props) {
       dataIndex: 'molecule',
       hideInSearch: true,
     },
-    // {
-    //   title: '当前总数',   //分母
-    //   dataIndex: 'denominator',
-    //   hideInSearch: true,
-    // },
-    // {
     {
       title: '熔断阈值',
       dataIndex: 'perThreshold',
@@ -129,7 +123,7 @@ function TableList(props) {
           const { data, total } = await queryLogConfigList(params)
           data.map(item => {
             item.ruleNo = item.ruleNo + '_' + item.ruleType
-            item.thresholdType == 'absolute' ?
+            item.nseRuleCircuitBreakConfig.thresholdType == 'absolute' ?
               item.perThreshold = item.nseRuleCircuitBreakConfig.absoluteThreshold  :
               item.perThreshold = item.nseRuleCircuitBreakConfig.threshold 
           })

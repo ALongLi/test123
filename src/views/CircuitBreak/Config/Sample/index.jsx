@@ -2,6 +2,7 @@ import { Form, Select, Input, Card, Space, Button, Row, Col, Tag, Table, Modal, 
 import React, { useEffect, useRef, useState } from 'react'
 import ProForm, { ProFormText, ProFormTextArea, ProFormSelect } from '@ant-design/pro-form'
 import { getSampleList } from '@/services/circuit-break'
+import { thresholdTypeEnum } from "@/config/circiutbreak"
 
 const layout = {
   labelCol: {
@@ -19,12 +20,13 @@ function Sample(props) {
     goto,
     configId,
     eventPoint,
-    desc
+    desc,
+    thresholdType
   } = props
   const [form] = Form.useForm();
   const formRef = useRef()
   const [data, setData] = useState([])
-  // const [detailData, setDetailData] = useState([])
+  const [newCols, setNewCols] = useState([])
 
   const columns = [
     {
@@ -48,11 +50,6 @@ function Sample(props) {
       dataIndex: 'moleculeMaxCount',
     },
     {
-      title: '当前总数',
-      key: 'denominatorMaxCount',
-      dataIndex: 'denominatorMaxCount',
-    },
-    {
       title: '规则编号',
       dataIndex: 'maxCountRuleNo',
       key: 'maxCountRuleNo',
@@ -61,6 +58,10 @@ function Sample(props) {
       title: '阈值类型',
       dataIndex: 'thresholdType',
       key: 'thresholdType',
+      valueEnum: thresholdTypeEnum,
+      render: (_, { thresholdType }) => (
+        <Tag color={thresholdTypeEnum?.[thresholdType]?.color}>{thresholdTypeEnum?.[thresholdType]?.text}</Tag>
+      ),
     },
     {
       title: '阈值/窗口',
@@ -89,7 +90,7 @@ function Sample(props) {
                       <Table dataSource={record.molecule[record.maxCountRuleNo]} columns={detailColumns} style={{ width: '700px' }} scroll={{ y: 300 }} />
                     </>
                   }
-                  
+
                   {record.denominator &&
                     <>
                       <h3>分母条件</h3>
@@ -135,6 +136,18 @@ function Sample(props) {
   ]
 
   useEffect(() => {
+    console.log(desc === 'null')
+    setNewCols([...columns])
+    if (thresholdType != 'absolute') {
+      const newcol = columns
+      newcol.splice(4, 0, {
+        title: '当前总数',
+        key: 'denominatorMaxCount',
+        dataIndex: 'denominatorMaxCount',
+      })
+      setNewCols([...newcol])
+    }
+
     (async () => {
       if (configId) {
         const { code, msg, data } = await getSampleList({ configId, timeRange: 'oneHour' })
@@ -143,7 +156,7 @@ function Sample(props) {
         } else {
           data.map(item => {
             item.thresholdType == 'absolute' ?
-              item.perThreshold = item.absoluteThreshold + '笔/' + item.statTimeRange + '分钟' :
+              item.perThreshold = item.threshold + '笔/' + item.statTimeRange + '分钟' :
               item.perThreshold = item.threshold + '%/' + item.statTimeRange + '分钟'
           })
           setData(data)
@@ -151,6 +164,7 @@ function Sample(props) {
       }
     })()
   }, [configId])
+
 
   /**
    * 搜索
@@ -164,8 +178,6 @@ function Sample(props) {
     } else {
       setData(data)
     }
-    //自己测试数据
-    // setData([{configId:'102456',molecule:[{code:0,logic:1,path:2},{code:1,logic:2,path:3}]}])
   }
 
   return (
@@ -221,7 +233,7 @@ function Sample(props) {
                 label="熔断描述"
                 placeholder=" "
                 disabled={true}
-                value={desc ? desc : ''}
+                value={(desc === 'null' || !desc) ? ' ' : desc}
               />
             </Col>
           </Row>
@@ -235,7 +247,7 @@ function Sample(props) {
         </Card>
 
         <Card title="查询结果">
-          <Table columns={columns} dataSource={data} />
+          <Table columns={newCols} dataSource={data} />
         </Card>
 
 

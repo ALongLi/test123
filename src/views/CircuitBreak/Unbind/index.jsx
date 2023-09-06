@@ -219,7 +219,7 @@ function TableList(props) {
           delete params.current
           delete params.pageSize
           const { data, total } = await queryFusedConfigList(params)
-         const newdata=data.map(item=>{
+          const newdata=data.map(item=>{
             return {
               ...item,
               ...item.nseCircuitBreakConfig,
@@ -248,7 +248,7 @@ function TableList(props) {
         }}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_feature:delete'])) {
+          if (isCanOption(roles, ['rule_circuit_break:release'])) {
             arr.push(
               ...[
                 <Button key="enable" type='danger' disabled={selectedRowKeys.length === 0} onClick={onEnable}>

@@ -126,13 +126,13 @@ function TableList(props) {
       valueType: 'option',
       fixed: 'right',
       align: 'center',
-      render: (_, record) => {
+      render: (_, {id,epNo,thresholdType,desc}) => {
         let arr = []
         if (isCanOption(roles, ['rule_circuit_break:view'])) {
           arr.push(
             <a
               key="view"
-              href={`/circuit-break/config/details?id=${record.id}&type=view`}
+              href={`/circuit-break/config/details?id=${id}&type=view`}
               target='_blank'
               rel="noreferrer"
               id="btnFeatureDetail">
@@ -144,7 +144,7 @@ function TableList(props) {
           arr.push(
             <a
               key="edit"
-              href={`/circuit-break/config/details?id=${record.id}&type=edit`}
+              href={`/circuit-break/config/details?id=${id}&type=edit`}
               target='_blank'
               rel="noreferrer"
               id="btnFeatureDetail">
@@ -156,7 +156,7 @@ function TableList(props) {
           arr.push(
             <a
               key="sample"
-              href={`/circuit-break/config/sample?configId=${record.id}&eventPoint=${record.epNo}&desc=${record.desc}`}
+              href={`/circuit-break/config/sample?configId=${id}&eventPoint=${epNo}&thresholdType=${thresholdType}&desc=${desc}`}
               target='_blank'
               rel="noreferrer"
               id="btnFeatureDetail">
@@ -256,7 +256,7 @@ function TableList(props) {
           labelWidth: 'auto',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = [...dom.reverse()]
-            if (isCanOption(roles, ['attribute_dict:edit', 'attribute_dict_complex:edit'])) {
+            if (isCanOption(roles, ['rule_circuit_break:edit'])) {
               arr.push(
                 <Button
                   icon={<PlusOutlined />}
@@ -284,7 +284,7 @@ function TableList(props) {
         }}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_feature:delete'])) {
+          if (isCanOption(roles, ['rule_circuit_break:edit'])) {
             arr.push(
               ...[
                 <Button key="enable" type='primary' disabled={selectedRowKeys.length === 0} onClick={() => batchHandle(true)}>
