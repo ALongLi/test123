@@ -28,11 +28,11 @@ export const testModalShow = (values) => {
 
 const testModalOk = async (expr, data) => {
   let params = {
-    url: 'expression​/complex​/test',
+    url:'expression/complex/test',
     param: {
-      expr,
-      data,
-    },
+        expr,
+        data
+    }
   }
   let res = await request(params)
   InfoView(res.message, res.code)

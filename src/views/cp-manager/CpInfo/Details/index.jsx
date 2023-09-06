@@ -178,7 +178,7 @@ const Details = (props) => {
   const checkoutScript = () => {
     const epNo = form.getFieldValue('epNo') || details.epNo
     if (epNo) {
-      window.open(`${url}/editNormalizeRule/${epNo}?target=CTRIP`)
+      window.open(`/basicconfig/editNormalizeRule?epNo=${epNo}&target=CTRIP`)
     } else {
       message.warning('请选择CP点')
     }
