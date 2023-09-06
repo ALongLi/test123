@@ -42,21 +42,6 @@ export default class Index extends MyBasePage {
   constructor(props) {
     super(props)
   }
-  // async componentDidMount() {
-  //   const { releaseTarNo } = ctx.query
-  //   const isNSETarNO = /^RO\w+/.test(releaseTarNo) ? true : false //判断是否nse发布单,true为nse发布单
-  //   const qconfigData = await this.getQConfig('home', ctx)
-  //   const initData = await getCommonData(ctx.req)
-  //   const rpColummns = reportColumns(ctx.req, isNSETarNO)
-
-  //   return {
-  //     qconfigData,
-  //     title,
-  //     initData,
-  //     rpColummns,
-  //     isNSETarNO,
-  //   }
-  // }
   initData() {
     const rpColummns = reportColumns({}, true)
     return {
@@ -70,6 +55,21 @@ export default class Index extends MyBasePage {
       return
     }
     const reportData = await this.queryReport()
+    if (reportData.associatedReleaseTars?.length > 0) {
+      //这段逻辑是甘特图显示的数据，除了关联发布单，还要把当前发布单信息也加到数组里
+      let epNos = []
+      const { associatedReleaseTars,verifyStartTime,verifyEndTime,releaseTarNo } =reportData
+      associatedReleaseTars.forEach((item) => {
+        epNos = epNos.concat(item.epNos)
+      })
+      associatedReleaseTars.unshift({
+        verifyStartTime,
+        verifyEndTime,
+        releaseTarNo,
+        epNos: uniqueArr(epNos),
+      })
+      reportData.associatedReleaseTars=associatedReleaseTars
+    }
     this.setState({
       reportData,
       rpColummns,
@@ -326,7 +326,7 @@ export default class Index extends MyBasePage {
   }
 
   render() {
-    const { rpColummns, radioValue } = this.state
+    const { rpColummns, radioValue,reportData } = this.state
     const reportList = this.genTableData()
     const isNSE = /^RO\w+/.test(this.releaseTarNo)
     return (
@@ -336,15 +336,15 @@ export default class Index extends MyBasePage {
           <div className="mt10 mb20 df">
             <div className="mr100">
               <span className="fwb">发布单号：</span>
-              <span>{this.releaseTarNo}</span>
+              <span>{reportData.releaseTarNo}</span>
             </div>
             <div className="mr100">
               <span className="fwb">验证开始时间：</span>
-              <span>{this.verifyStartTime}</span>
+              <span>{reportData.verifyStartTime}</span>
             </div>
             <div className="">
               <span className="fwb">验证结束时间：</span>
-              <span>{this.verifyEndTime}</span>
+              <span>{reportData.verifyEndTime}</span>
             </div>
           </div>
           {this.renderAssoDesc()}

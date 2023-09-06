@@ -13,6 +13,7 @@ import { checkQualifiedCp } from '@/utils/common'
 
 import CommonHistoryList from '@/views/cp-manager/Components/SceneHistoryList'
 import { isCanOption } from '@/utils/member'
+import { platformEnum,platform } from '@/utils'
 const FormItem = Form.Item
 const layout = {
   labelCol: {
@@ -35,7 +36,6 @@ const { Option } = Select
 
 const Details = (props) => {
   const { details, eventPointSelect, type, goto, roles } = props
-  debugger
   const isView = type === 'view'
   const [form] = Form.useForm()
   /**
@@ -139,22 +139,25 @@ const Details = (props) => {
                 />
               </FormItem>
             </Col>
-            <Col span={8}>
-              <FormItem
-                label="Trip流量比例"
-                name="tripFlowRatio"
-                rules={[{ required: true, message: '请输入Trip流量比例' }]}>
-                <InputNumber
-                  placeholder="请输入Trip流量比例"
-                  min={0}
-                  max={100}
-                  formatter={(value) => `${value}%`}
-                  parser={(value) => value.replace('%', '')}
-                  style={{ width: '100%' }}
-                  disabled={isView}
-                />
-              </FormItem>
-            </Col>
+            {platform == platformEnum.NSE && (
+              <Col span={8}>
+                <FormItem
+                  label="Trip流量比例"
+                  name="tripFlowRatio"
+                  rules={[{ required: true, message: '请输入Trip流量比例' }]}>
+                  <InputNumber
+                    placeholder="请输入Trip流量比例"
+                    min={0}
+                    max={100}
+                    formatter={(value) => `${value}%`}
+                    parser={(value) => value.replace('%', '')}
+                    style={{ width: '100%' }}
+                    disabled={isView}
+                  />
+                </FormItem>
+              </Col>
+            )}
+
             {type === 'edit' && (
               <Col span={16}>
                 <FormItem

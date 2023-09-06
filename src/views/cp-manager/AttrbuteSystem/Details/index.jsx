@@ -442,7 +442,6 @@ const Details = (props) => {
             <Button type="primary" htmlType="submit">
               保存
             </Button>
-            <Button onClick={holdSubmit}>暂存</Button>
             <Button
               onClick={() => {
                 goto(gotoUrl)

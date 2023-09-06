@@ -29,7 +29,7 @@ import EditTableReleva from '../../Components/EditTableReleva'
 import SceneLog from '../../Components/SceneLog'
 import { Expression } from '@/components/index'
 import { connect } from 'react-redux'
-import { getEnv } from '@/utils'
+import { getEnv, platformEnum,platform } from '@/utils'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import { getConfigInfosec } from '@/config'
 import { saveSceneContract } from '@/services/cp-manager'
@@ -343,20 +343,22 @@ const Details = (props) => {
                   )
                 }}
               </ProFormDependency>
-              <FormItem
-                label="Trip流量比例:"
-                name="tripFlowRatio"
-                rules={[{ required: true, message: '请输入Trip流量比例' }]}>
-                <InputNumber
-                  placeholder="请输入Trip流量比例"
-                  disabled={true}
-                  min={0}
-                  max={100}
-                  formatter={(value) => `${value}%`}
-                  parser={(value) => value.replace('%', '')}
-                  style={{ width: '100%' }}
-                />
-              </FormItem>
+              {platform == platformEnum.NSE && (
+                <FormItem
+                  label="Trip流量比例:"
+                  name="tripFlowRatio"
+                  rules={[{ required: true, message: '请输入Trip流量比例' }]}>
+                  <InputNumber
+                    placeholder="请输入Trip流量比例"
+                    disabled={true}
+                    min={0}
+                    max={100}
+                    formatter={(value) => `${value}%`}
+                    parser={(value) => value.replace('%', '')}
+                    style={{ width: '100%' }}
+                  />
+                </FormItem>
+              )}
             </Col>
             {/* <Col span={8}>
               <FormItem
