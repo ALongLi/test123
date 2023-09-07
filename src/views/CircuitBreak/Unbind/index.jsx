@@ -3,7 +3,7 @@ import ProTable from '@ant-design/pro-table'
 import { Button, Modal, message, Tag, List } from 'antd'
 import { isCanOption } from '@/utils/member'
 import { getAllScenes } from '@/services/scenes'
-import { getAllScenesInCp,queryFusedConfigList,bacthRefuse } from '@/services/circuit-break'
+import { getAllScenesInCp, queryFusedConfigList, bacthRefuse } from '@/services/circuit-break'
 
 const { confirm } = Modal
 function TableList(props) {
@@ -16,13 +16,14 @@ function TableList(props) {
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [sceneCodeEnum, setSceneCodeEnum] = useState([])
+  const [allSceneCodeEnum, setAllSceneCodeEnum] = useState([])
   const initColumns = [
     {
       title: '接入点',
       dataIndex: 'eventPoint',
       valueEnum: eventPoint.selectMap,
       ellipsis: true,
-      hideInTable:true,
+      hideInTable: true,
       fieldProps: {
         showSearch: true,
         allowClear: false,
@@ -35,7 +36,7 @@ function TableList(props) {
     {
       title: '接入点',
       dataIndex: 'epNo',
-      hideInSearch:true,
+      hideInSearch: true,
       render: (_, { epNo }) => (
         <Tag color='cyan'>{epNo}</Tag>
       ),
@@ -44,13 +45,13 @@ function TableList(props) {
       title: '场景',
       dataIndex: 'sceneCode',
       valueEnum: sceneCodeEnum,
-      hideInTable:true,
+      hideInTable: true,
       ellipsis: true,
     },
     {
       title: '场景',
       dataIndex: 'sceneCodeIntable',
-      hideInSearch:true,
+      hideInSearch: true,
     },
     {
       title: '风险域',
@@ -61,7 +62,7 @@ function TableList(props) {
     {
       title: '熔断配置编号',
       dataIndex: 'configId',
-      hideInTable:true,
+      hideInTable: true,
       render: (_, { configId }) => (
         <Tag color={'cyan'}>{configId}</Tag>
       ),
@@ -91,7 +92,7 @@ function TableList(props) {
       title: '规则最后操作时间',
       dataIndex: 'updateAt',
       hideInSearch: true,
-    }, 
+    },
     {
       title: '操作',
       key: 'option',
@@ -112,7 +113,7 @@ function TableList(props) {
                   content: `确认解除熔断吗？`,
                   okText: '确认',
                   cancelText: '取消',
-                  onOk: async() => {
+                  onOk: async () => {
                     const param = {
                       ruleNos: [record.ruleNo],
                     }
@@ -145,9 +146,10 @@ function TableList(props) {
       if (code == '0') {
         let newObj = {}
         body.forEach((item) => {
-          newObj[item?.key] = { text: item?.key + '-' +item?.value }
+          newObj[item?.key] = { text: item?.key + '-' + item?.value }
         })
         setSceneCodeEnum(newObj)
+        setAllSceneCodeEnum(newObj)
       }
     })()
   }, [])
@@ -158,7 +160,7 @@ function TableList(props) {
     if (res.code == '0') {
       let newObj = {}
       res.body.forEach((item) => {
-        newObj[item?.key] = { text: item?.value }
+        newObj[item?.key] = { text: item?.key + '-' + item?.value }
       })
       setSceneCodeEnum(newObj)
     }
@@ -175,7 +177,7 @@ function TableList(props) {
       content: `确认处理${selectedRowKeys.length}条数据吗？`,
       okText: '确认',
       cancelText: '取消',
-      onOk: async() => {
+      onOk: async () => {
         const param = {
           ruleNos: selectedRowKeys,
         }
@@ -219,19 +221,22 @@ function TableList(props) {
           delete params.current
           delete params.pageSize
           const { data, total } = await queryFusedConfigList(params)
-          const newdata=data.map(item=>{
+          const newdata = data.map(item => {
             return {
               ...item,
               ...item.nseCircuitBreakConfig,
-              sceneCodeIntable:item.nseCircuitBreakConfig.sceneCode,
-              ruleNo:item.ruleNo + '_' + item.ruleType
+              sceneCodeIntable: item.nseCircuitBreakConfig.sceneCode,
+              ruleNo: item.ruleNo + '_' + item.ruleType
             }
           })
           return {
-            data:newdata,
+            data: newdata,
             total,
             success: true,
           }
+        }}
+        onReset={() => {
+          setSceneCodeEnum(allSceneCodeEnum)
         }}
         columns={initColumns}
         manualRequest={false}

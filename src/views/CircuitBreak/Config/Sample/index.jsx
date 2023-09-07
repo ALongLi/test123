@@ -136,7 +136,6 @@ function Sample(props) {
   ]
 
   useEffect(() => {
-    console.log(desc === 'null')
     setNewCols([...columns])
     if (thresholdType != 'absolute') {
       const newcol = columns
@@ -156,7 +155,7 @@ function Sample(props) {
         } else {
           data.map(item => {
             item.thresholdType == 'absolute' ?
-              item.perThreshold = item.threshold + '笔/' + item.statTimeRange + '分钟' :
+              item.perThreshold = item.absoluteThreshold + '笔/' + item.statTimeRange + '分钟' :
               item.perThreshold = item.threshold + '%/' + item.statTimeRange + '分钟'
           })
           setData(data)

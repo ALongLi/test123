@@ -154,8 +154,7 @@ function Detail(props) {
                   disabled={type == 'view' ? true : false}
                   onChange={(value) => {
                     fetchSelect(value)
-                  }}
-                  allowClear >
+                  }}>
                   {eventPoint.list.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
@@ -171,7 +170,7 @@ function Detail(props) {
                 label="场景:"
                 name="sceneCode"
                 rules={[{ required: true, message: '请选择团队' }]}>
-                <Select placeholder="请选择场景" showSearch style={{ width: '100%' }} allowClear disabled={type == 'view' ? true : false} >
+                <Select placeholder="请选择场景" showSearch style={{ width: '100%' }} disabled={type == 'view' ? true : false} >
                   {Object.keys(sceneCodeEnum)?.map((v) => {
                     return (
                       <Option key={v} value={v}>
@@ -187,7 +186,7 @@ function Detail(props) {
                 label="风险域:"
                 name="riskDomain"
                 rules={[{ required: true, message: '请选择风险域' }]}>
-                <Select placeholder="请选择风险域" showSearch style={{ width: '100%' }} allowClear disabled={type == 'view' ? true : false} >
+                <Select placeholder="请选择风险域" showSearch style={{ width: '100%' }} disabled={type == 'view' ? true : false} >
                   {authDomains?.map((v) => {
                     return (
                       <Option key={v.code} value={v.code}>

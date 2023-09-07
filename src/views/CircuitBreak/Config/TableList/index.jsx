@@ -19,6 +19,7 @@ function TableList(props) {
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [sceneCodeEnum, setSceneCodeEnum] = useState([])
+  const [allSceneCodeEnum, setAllSceneCodeEnum] = useState([])
   const initColumns = [
     {
       title: '接入点',
@@ -126,7 +127,7 @@ function TableList(props) {
       valueType: 'option',
       fixed: 'right',
       align: 'center',
-      render: (_, {id,epNo,thresholdType,desc}) => {
+      render: (_, { id, epNo, thresholdType, desc }) => {
         let arr = []
         if (isCanOption(roles, ['rule_circuit_break:view'])) {
           arr.push(
@@ -178,6 +179,7 @@ function TableList(props) {
         body.forEach((item) => {
           newObj[item?.key] = { text: item?.key + '-' + item?.value }
         })
+        setAllSceneCodeEnum(newObj)
         setSceneCodeEnum(newObj)
       }
     })()
@@ -189,7 +191,7 @@ function TableList(props) {
     if (res.code == '0') {
       let newObj = {}
       res.body.forEach((item) => {
-        newObj[item?.key] = { text: item?.value }
+        newObj[item?.key] = { text: item?.key + '-' + item?.value }
       })
       setSceneCodeEnum(newObj)
     }
@@ -235,6 +237,9 @@ function TableList(props) {
         tableClassName={'myProTable'}
         actionRef={actionRef}
         formRef={formRef}
+        onReset={() => {
+          setSceneCodeEnum(allSceneCodeEnum)
+        }}
         request={async (params, sorter) => {
           delete params.current
           delete params.pageSize
