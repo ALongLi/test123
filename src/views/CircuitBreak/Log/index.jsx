@@ -87,18 +87,20 @@ function TableList(props) {
       hideInSearch: true,
     },
     {
-      title: '处理人',
-      dataIndex: 'handleUserName',
-      hideInSearch: true,
-    },
-    {
       title: '当前命中',   //分子
       dataIndex: 'molecule',
       hideInSearch: true,
+      width:100,
     },
     {
       title: '熔断阈值',
       dataIndex: 'perThreshold',
+      hideInSearch: true,
+      width:100,
+    },
+    {
+      title: '处理人',
+      dataIndex: 'handleUserName',
       hideInSearch: true,
     },
     {
@@ -135,13 +137,10 @@ function TableList(props) {
         }}
         columns={initColumns}
         manualRequest={false}
-        scroll={{
-          y: 800,
-        }}
         tableAlertRender={false}
-        pagination={{
-          pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
-        }}
+        // pagination={{
+        //   pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
+        // }}
         options={{
           search: false,
           show: false,

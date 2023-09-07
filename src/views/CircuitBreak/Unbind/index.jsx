@@ -240,9 +240,6 @@ function TableList(props) {
         }}
         columns={initColumns}
         manualRequest={false}
-        scroll={{
-          y: 800,
-        }}
         rowSelection={{
           selectedRowKeys,
           onChange: onSelectChange,
