@@ -23,7 +23,7 @@ import { Expression } from '@/components/index'
 import { connect } from 'react-redux'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import { saveBasicInfo } from '@/services/cp-manager'
-import { checkQualifiedCp } from '@/utils/common'
+import { checkQualified, checkQualifiedCp } from '@/utils/common'
 
 import './index.scss'
 const FormItem = Form.Item
@@ -131,7 +131,7 @@ const Details = (props) => {
                 name="sceneCode"
                 rules={[
                   { required: true, message: '请输入场景英文名' },
-                  { validator: checkQualifiedCp },
+                  { validator: checkQualified },
                 ]}>
                 <Input
                   placeholder="请输入场景英文名"
