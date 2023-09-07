@@ -4,6 +4,7 @@ import { Button, Modal, message, Tag, List } from 'antd'
 import { isCanOption } from '@/utils/member'
 import { getAllScenes } from '@/services/scenes'
 import { getAllScenesInCp, queryFusedConfigList, bacthRefuse } from '@/services/circuit-break'
+import { ruleTypeEnum } from "@/config/circiutbreak"
 
 const { confirm } = Modal
 function TableList(props) {
@@ -82,6 +83,10 @@ function TableList(props) {
       title: '规则类型',
       dataIndex: 'ruleType',
       hideInSearch: true,
+      valueEnum: ruleTypeEnum,
+      render: (_, { ruleType }) => (
+        <Tag color={ruleTypeEnum?.[ruleType]?.color}>{ruleTypeEnum?.[ruleType]?.text}</Tag>
+      ),
     },
     {
       title: '规则最后更新人',

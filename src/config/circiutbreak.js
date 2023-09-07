@@ -19,3 +19,14 @@ export const thresholdTypeEnum={
     color:'blue'
   }
 }
+
+export const ruleTypeEnum={
+  fast:{
+    text:'快速规则',
+    color:'blue'
+  },
+  deep:{
+    text:'深度规则',
+    color:'green'
+  }
+}

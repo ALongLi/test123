@@ -1,13 +1,11 @@
-import React, { useState, useRef, useCallback, useEffect } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { Button, Modal, Tag } from 'antd'
-import { isCanOption } from '@/utils/member'
-import { getAllScenes } from '@/services/scenes'
 import { queryLogConfigList } from '@/services/circuit-break'
+import { ruleTypeEnum } from "@/config/circiutbreak"
 
-const { confirm } = Modal
 function TableList(props) {
-  const { roles, eventPoint, authDomains } = props
+  const { eventPoint, authDomains } = props
   const newAuthDomains = {}
   authDomains.map(item => {
     newAuthDomains[item.code] = item.code + '-' + item.title
@@ -16,19 +14,19 @@ function TableList(props) {
   const formRef = useRef()
   const initColumns = [
     {
-      title: '动作',
-      dataIndex: 'action',
-      hideInSearch: true,
-      render: (_, { action }) => (
-        <Tag color={action == 'handle' ? 'cyan' : 'red'}>{action == 'handle' ? '解除熔断' : '触发熔断'}</Tag>
-      ),
-    },
-    {
       title: '接入点',
       dataIndex: 'epNo',
       hideInSearch: true,
       render: (_, { epNo }) => (
-        <Tag color='geekblue'>{epNo}</Tag>
+        <Tag color='cyan'>{epNo}</Tag>
+      ),
+    },
+    {
+      title: '动作',
+      dataIndex: 'action',
+      hideInSearch: true,
+      render: (_, { action }) => (
+        <Tag color={action == 'handle' ? 'blue' : 'red'}>{action == 'handle' ? '解除熔断' : '触发熔断'}</Tag>
       ),
     },
     {
@@ -79,7 +77,12 @@ function TableList(props) {
     {
       title: '规则类型',
       dataIndex: 'ruleType',
-      hideInSearch: true,
+      hideInSearch: true, 
+      valueEnum: ruleTypeEnum,
+      render: (_, { ruleType }) => (
+        <Tag color={ruleTypeEnum?.[ruleType]?.color}>{ruleTypeEnum?.[ruleType]?.text}</Tag>
+      ),
+
     },
     {
       title: '发生时间',

@@ -212,7 +212,7 @@ function Detail(props) {
                 <Input addonAfter="分钟" disabled={type == 'view' ? true : false} />
               </FormItem>
             </Col>
-            <Col span={24}>
+            {/* <Col span={24}>
               <FormItem label="规则类型:" name="computeType">
                 <Select
                   style={{ width: '100%' }}
@@ -230,7 +230,7 @@ function Detail(props) {
                   ]}
                 />
               </FormItem>
-            </Col>
+            </Col> */}
             <Col span={24}>
               <FormItem label="阈值类型:" name="thresholdType">
                 {/* <Input disabled={type == 'view' ? true : false} /> */}

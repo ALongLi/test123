@@ -44,6 +44,14 @@ function TableList(props) {
       ellipsis: true,
     },
     {
+      title: '接入点',
+      dataIndex: 'epNo',
+      hideInSearch: true,
+      render:(_, { epNo }) => (
+        <Tag color='cyan'>{epNo}</Tag>
+      ),
+    },
+    {
       title: '场景',
       dataIndex: 'sceneCodeTable',
       hideInSearch: true,
@@ -73,6 +81,7 @@ function TableList(props) {
       title: '熔断配置类型',
       dataIndex: 'computeType',
       hideInSearch: true,
+      hideInTable:true, //nse熔断目前全是同步，目前用不到，先隐藏
       valueEnum: computeTypeEnum,
       render: (_, { computeType }) => (
         <Tag color={computeTypeEnum?.[computeType]?.color}>{computeTypeEnum?.[computeType]?.text}</Tag>
@@ -81,11 +90,6 @@ function TableList(props) {
     {
       title: '熔断描述',
       dataIndex: 'desc',
-      hideInSearch: true,
-    },
-    {
-      title: '接入点编号',
-      dataIndex: 'epNo',
       hideInSearch: true,
     },
     {
