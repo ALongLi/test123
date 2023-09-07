@@ -6,7 +6,7 @@
  * @Description: 迁移到京东云部署
  */
 import React from 'react'
-import { Input } from 'antd'
+import { Input, Modal, Table } from 'antd'
 import ModalView from '@/components/Modal'
 import { InfoView } from '@/components/Confirm'
 import { convertExpressionToStr } from '@/utils/expression'
@@ -28,14 +28,24 @@ export const testModalShow = (values) => {
 
 const testModalOk = async (expr, data) => {
   let params = {
-    url:'expression/complex/test',
+    url: 'expression/complex/test',
     param: {
-        expr,
-        data
-    }
+      expr,
+      data,
+    },
+    showMsg: true,
   }
-  let res = await request(params)
-  InfoView(res.message, res.code)
+  let { body } = await request(params)
+  Modal.info({
+    // width: 1000,
+    icon: null,
+    title: '测试结果： ' + String(body?.finalResult),
+    content: (
+      <pre>
+        <code>{JSON.stringify(body?.conditionResults, null, 2)}</code>
+      </pre>
+    ),
+  })
 }
 
 export const getDefaultLayout = (layout) => {
