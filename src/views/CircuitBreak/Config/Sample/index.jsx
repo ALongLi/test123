@@ -175,6 +175,11 @@ function Sample(props) {
     if (code != '0') {
       message.error(msg)
     } else {
+      data.map(item => {
+        item.thresholdType == 'absolute' ?
+          item.perThreshold = item.absoluteThreshold + '笔/' + item.statTimeRange + '分钟' :
+          item.perThreshold = item.threshold + '%/' + item.statTimeRange + '分钟'
+      })
       setData(data)
     }
   }
