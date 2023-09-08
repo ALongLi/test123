@@ -242,6 +242,10 @@ function Detail(props) {
                   style={{ width: '100%' }}
                   allowClear
                   disabled={type == 'view' ? true : false}
+                  onChange={(value) => {
+                    form.setFieldsValue({"absoluteThreshold":"","threshold":""}) //切换的时候清空下值
+                     setThresholdType(value)
+                  }}
                   options={[
                     {
                       value: 'absolute',

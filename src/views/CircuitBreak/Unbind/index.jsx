@@ -231,7 +231,6 @@ function TableList(props) {
               ...item,
               ...item.nseCircuitBreakConfig,
               sceneCodeIntable: item.nseCircuitBreakConfig.sceneCode,
-              ruleNo: item.ruleNo + '_' + item.ruleType
             }
           })
           return {

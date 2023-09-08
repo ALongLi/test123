@@ -22,10 +22,11 @@ class Details extends BasePage {
     if (type == 'view' || type == 'edit') {
       const res = await getDetailById(id)
       details = res.data || {}
+      this.setState({
+        details,
+      })
     }
-    this.setState({
-      details,
-    })
+  
   }
   componentDidMount = async () => {
     await this.getInitialState()
