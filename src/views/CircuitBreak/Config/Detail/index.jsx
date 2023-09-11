@@ -46,7 +46,8 @@ function Detail(props) {
   const [cacheKeyData, setcacheKeyData] = useState([])
 
   useEffect(() => {
-    (async () => {
+    id ? setThresholdType(details?.thresholdType) : null
+    ; (async () => {
       const { code, body, message: msg } = await getAllScenes()
       if (code == '0') {
         let newObj = {}
@@ -97,7 +98,7 @@ function Detail(props) {
   const submit = async (values) => {
     console.log(values)
     const hitCondition = convertExpressionToStr(values.hitCondition)
-    const monitorCondition=convertExpressionToStr(values.monitorCondition)
+    const monitorCondition = convertExpressionToStr(values.monitorCondition)
     const params = {
       ...values,
       hitCondition,
@@ -132,7 +133,7 @@ function Detail(props) {
         initialValues={{
           ...details,
           hitCondition: convertStrToExpression(details?.hitCondition),
-          monitorCondition:convertStrToExpression(details?.monitorCondition)
+          monitorCondition: convertStrToExpression(details?.monitorCondition)
           // indicator:[]
         }}
       >
@@ -243,8 +244,8 @@ function Detail(props) {
                   allowClear
                   disabled={type == 'view' ? true : false}
                   onChange={(value) => {
-                    form.setFieldsValue({"absoluteThreshold":"","threshold":""}) //切换的时候清空下值
-                     setThresholdType(value)
+                    form.setFieldsValue({ "absoluteThreshold": "", "threshold": "" }) //切换的时候清空下值
+                    setThresholdType(value)
                   }}
                   options={[
                     {
