@@ -73,7 +73,6 @@ function TableList(props) {
       dataIndex: 'id',
       hideInSearch: true,
     },
-
     {
       title: '规则编号',
       dataIndex: 'ruleNo',
@@ -87,6 +86,12 @@ function TableList(props) {
       render: (_, { ruleType }) => (
         <Tag color={ruleTypeEnum?.[ruleType]?.color}>{ruleTypeEnum?.[ruleType]?.text}</Tag>
       ),
+    },
+    {
+      title: '规则编号_类型', //用于熔断，熔断必须这样配置，但是又不能显示
+      dataIndex: 'ruleNoType',
+      hideInSearch: true,
+      hideInTable: true,
     },
     {
       title: '规则最后更新人',
@@ -120,7 +125,7 @@ function TableList(props) {
                   cancelText: '取消',
                   onOk: async () => {
                     const param = {
-                      ruleNos: [record.ruleNo],
+                      ruleNos: [record.ruleNoType],
                     }
                     const { code, message: msg } = await bacthRefuse(param)
                     if (code == '0') {
@@ -177,6 +182,7 @@ function TableList(props) {
 
   // 批量解除熔断
   const onEnable = () => {
+    console.log(selectedRowKeys)
     confirm({
       title: '批量解除熔断',
       content: `确认处理${selectedRowKeys.length}条数据吗？`,
@@ -218,7 +224,7 @@ function TableList(props) {
     <>
       <ProTable
         headerTitle=""
-        rowKey="ruleNo"
+        rowKey="ruleNoType"
         tableClassName={'myProTable'}
         actionRef={actionRef}
         formRef={formRef}
@@ -231,6 +237,7 @@ function TableList(props) {
               ...item,
               ...item.nseCircuitBreakConfig,
               sceneCodeIntable: item.nseCircuitBreakConfig.sceneCode,
+              ruleNoType: item.ruleNo + '_' + item.ruleType
             }
           })
           return {
