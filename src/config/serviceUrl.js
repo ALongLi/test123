@@ -1,5 +1,5 @@
 import { getEnv, platform, platformEnum } from '@/utils'
-import {prefixDomain} from '@/config/prefixDomainEnum'
+import {prefixDomain,firstPathConfig} from '@/config/prefixDomainEnum'
 
 //获取新版决策引擎的接口地址-NSE
 
@@ -27,21 +27,32 @@ const getNseUrl = (env, url) => {
     pro_ctrip: 'http://sc.nseconfig.risk.ctripcorp.com',
     pro_sc: 'http://dms-mgt.sccfc.cc',
   }
-
+  const vdir=getPrefixDomain(url)
   if (platform == platformEnum.SC) {
     const hostname = location.hostname
     let rootUrl = scDomain['dev']
     if (hostname.indexOf('test.sccfc.info') > -1) {
       //尚诚测试环境
-      rootUrl = `${scDomain['fat_sc']}/${getPrefixDomain(url)}`
+      if (vdir) {
+        rootUrl = `${scDomain['fat_sc']}/${vdir}`
+      } else {
+        rootUrl = `${scDomain['fat_sc']}`
+      }
+      
     }
     if (hostname.indexOf('dms-mgt.sccfc.cc') > -1) {
       //尚诚生产环境
-      rootUrl = `${scDomain['pro_sc']}/${getPrefixDomain(url)}`
+      if (vdir) {
+        rootUrl = `${scDomain['pro_sc']}/${vdir}`
+      } else {
+        rootUrl = `${scDomain['pro_sc']}`
+      }
+      
     }
     if (hostname.indexOf('fat') > -1) {
       //携程测试环境
       rootUrl = scDomain['fat_ctrip']
+      
     }
     return `${rootUrl}/${url}`
   }
@@ -72,8 +83,8 @@ export const getFetchUrl = (env = getEnv(), url) => {
 }
 const getPrefixDomain = (queryUrl) => {
   const firstPath = queryUrl.split('/')[0]
-  if (prefixDomain[firstPath]) {
-    return prefixDomain[firstPath]
+  if (firstPathConfig.includes(firstPath)) {
+    return ''
   }
   return prefixDomain['other']
 }
