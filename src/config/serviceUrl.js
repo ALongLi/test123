@@ -33,11 +33,11 @@ const getNseUrl = (env, url) => {
     let rootUrl = scDomain['dev']
     if (hostname.indexOf('test.sccfc.info') > -1) {
       //尚诚测试环境
-      rootUrl = `${scDomain['fat_sc']}/${getPrefixDomain()}`
+      rootUrl = `${scDomain['fat_sc']}/${getPrefixDomain(url)}`
     }
     if (hostname.indexOf('dms-mgt.sccfc.cc') > -1) {
       //尚诚生产环境
-      rootUrl = `${scDomain['pro_sc']}/${getPrefixDomain()}`
+      rootUrl = `${scDomain['pro_sc']}/${getPrefixDomain(url)}`
     }
     if (hostname.indexOf('fat') > -1) {
       //携程测试环境
