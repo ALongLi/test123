@@ -33,7 +33,7 @@ import { getEnv, platformEnum,platform } from '@/utils'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import { getConfigInfosec } from '@/config'
 import { saveSceneContract } from '@/services/cp-manager'
-import { checkQualifiedCp } from '@/utils/common'
+import { checkQualifiedCp,checkQualified } from '@/utils/common'
 import styles from './index.module.scss'
 
 import { useSetState } from 'ahooks'
@@ -146,7 +146,6 @@ const Details = (props) => {
       sceneVersion: values?.sceneVersion,
       epNo: values?.epNo,
       remark: values?.remark,
-      flowRatio: values?.flowRatio,
       tripFlowRatio: values?.tripFlowRatio,
       priority: values?.priority,
       sceneCode: values?.sceneCode,
@@ -274,7 +273,7 @@ const Details = (props) => {
                 name="sceneCode"
                 rules={[
                   { required: true, message: '请输入场景英文名' },
-                  { validator: checkQualifiedCp },
+                  { validator: checkQualified },
                 ]}>
                 <Input
                   placeholder="请输入场景英文名"
@@ -292,22 +291,6 @@ const Details = (props) => {
                   disabled={true}
                   min={0}
                   max={60000}
-                  style={{ width: '100%' }}
-                />
-              </FormItem>
-            </Col>
-            <Col span={8}>
-              <FormItem
-                label="流量比例:"
-                name="flowRatio"
-                rules={[{ required: true, message: '请输入流量比例' }]}>
-                <InputNumber
-                  placeholder="请输入流量比例"
-                  disabled={true}
-                  min={0}
-                  max={100}
-                  formatter={(value) => `${value}%`}
-                  parser={(value) => value.replace('%', '')}
                   style={{ width: '100%' }}
                 />
               </FormItem>

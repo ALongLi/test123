@@ -238,9 +238,9 @@ class Index extends MyBasePage {
     this.isCanFetch = false
     let result = {}
     if (publishType == '0') {
-      result = await this.fetchData({ url: 'configs/rule/release_order/create', param: addModel })
+      result = await this.fetchData({ url: 'configs/rule/release_order/create', param: addModel, showMsg:false, })
     } else {
-      result = await this.fetchData({ url: 'configs/rule/release-tar/create', param: addModel,urlType:urlTypeEnum.OLD})
+      result = await this.fetchData({ url: 'configs/rule/release-tar/create', param: addModel,urlType:urlTypeEnum.OLD, showMsg:false,})
     }
    
 

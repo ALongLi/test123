@@ -88,13 +88,12 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
       'SYSTEM_ATTRIBUTE',
       'COMPLEX_ATTRIBUTE',
       'STANDARD_ATTRIBUTE',
-      'CONTRACT_ATTRIBUTES'
+      'CONTRACT_ATTRIBUTES',
+      'SCENE_CONTRACT'
     ].includes(ruleCartType)
   ) {
     linkUrl = `${urlConfig[ruleCartType]}?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
-  } else if (ruleCartType === 'SCENE_CONTRACT') {
-    linkUrl = `cp-manager/cp-info/details?sceneCode=${ruleNo}&sceneContractVersion=${ruleVersion}&type=view`
-  } else {
+  }else {
     linkUrl = `${urlConfig[ruleCartType]}/${ruleNo}/${ruleVersion}`
   }
   linkUrl = isLink ? `/${linkUrl}` :`${getConfigInfosec(env)}/${linkUrl}`

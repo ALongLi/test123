@@ -213,8 +213,8 @@ export default function ModalTest(props) {
       editable: false,
       width: '100px',
       render: (_, row) => {
-        // console.log('row', row)
-        if (!row.expectResult && row?.result) {
+        console.log('row', row)
+        if (!row.expectedResult && row?.result) {
           return <>符合</>
         }
         if (!row?.result) return _
@@ -222,7 +222,9 @@ export default function ModalTest(props) {
         // 比对预期结果于结果的值
         return (
           <>
-            {row?.result && row.expectResult && row.expectResult == row?.result ? '符合' : '不符合'}
+            {row?.result && row.expectedResult && row.expectedResult == row?.result
+              ? '符合'
+              : '不符合'}
           </>
         )
       },
@@ -332,8 +334,8 @@ export default function ModalTest(props) {
       dataIndex: 'meetExpectation',
       width: '80px',
       ellipsis: true,
-      render: (val) => {
-        if (val == true) {
+      render: (_,{meetExpectation}) => {
+        if (meetExpectation ) {
           return <span>符合</span>
         }
         return <span>不符合</span>
