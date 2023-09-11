@@ -127,7 +127,6 @@ function TableList(props) {
           delete params.pageSize
           const { data, total } = await queryLogConfigList(params)
           data.map(item => {
-            item.ruleNo = item.ruleNo + '_' + item.ruleType
             item.nseRuleCircuitBreakConfig.thresholdType == 'absolute' ?
               item.perThreshold = item.nseRuleCircuitBreakConfig.absoluteThreshold  :
               item.perThreshold = item.nseRuleCircuitBreakConfig.threshold 

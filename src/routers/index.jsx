@@ -857,17 +857,17 @@ const routeList = [
       {
         icon: <DotChartOutlined />,
         label: '异步风控引擎',
-        path: '',
+        path: 'asyncrisk',
         role: [],
         children: [
           {
-            path: 'asyncrisk/executeLog',
+            path: 'executeLog',
             label: '执行日志查询',
             role: ['async_risk_task:view'],
             element: lazyLoad(() => import('@/pages/asyncrisk/executeLog')),
           },
           {
-            path: 'asyncrisk/hangupTask',
+            path: 'hangupTask',
             label: '挂起任务查询',
             role: ['async_risk_handle_up:view'],
             element: lazyLoad(() => import('@/pages/asyncrisk/hangupTask')),

@@ -4,6 +4,7 @@ import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { Expression } from '@/components/index'
 import { getAllScenes } from '@/services/scenes'
 import { getAllScenesInCp, saveCircuit, getDetailById } from '@/services/circuit-break'
+import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 const { warning } = Modal
 const { Option } = Select
 const FormItem = Form.Item
@@ -57,25 +58,25 @@ function Detail(props) {
     })()
   }, [])
 
-  useEffect(() => {
-    (async () => {
-      if (id) { //设置初始值
-        const { code, msg, data } = await getDetailById(id)
-        if (code != '0') {
-          message.error(msg)
-        }
-        form.setFieldsValue({
-          ...data,
-          ...JSON.parse(data.hitCondition),
-          ...JSON.parse(data.monitorCondition),
-        })
-        // thresholdType
-        data.thresholdType != 'absolute' ? setThresholdType('percentage') : null
-        setcacheKeyData(data.cacheKey)
-        setRuleEnable(data.circuitBreakEnabled)
-      }
-    })()
-  }, [id])
+  // useEffect(() => {
+  //   (async () => {
+  //     if (id) { //设置初始值
+  //       const { code, msg, data } = await getDetailById(id)
+  //       if (code != '0') {
+  //         message.error(msg)
+  //       }
+  //       form.setFieldsValue({
+  //         ...data,
+  //         ...JSON.parse(data.hitCondition),
+  //         ...JSON.parse(data.monitorCondition),
+  //       })
+  //       // thresholdType
+  //       // data.thresholdType != 'absolute' ? setThresholdType('percentage') : null
+  //       setcacheKeyData(data.cacheKey)
+  //       //setRuleEnable(data.circuitBreakEnabled)
+  //     }
+  //   })()
+  // }, [id])
 
   //根据cp点切换场景
   async function fetchSelect(value) {
@@ -95,25 +96,22 @@ function Detail(props) {
    */
   const submit = async (values) => {
     console.log(values)
-    values.hitCondition = {
-      hitCondition_condition: values.hitCondition_condition,
-      hitCondition_expr: values.hitCondition_expr
+    const hitCondition = convertExpressionToStr(values.hitCondition)
+    const monitorCondition=convertExpressionToStr(values.monitorCondition)
+    const params = {
+      ...values,
+      hitCondition,
+      monitorCondition
     }
-    values.monitorCondition = {
-      monitorCondition_condition: values.monitorCondition_condition,
-      monitorCondition_expr: values.monitorCondition_expr
-    }
-    delete values.monitorCondition_condition
-    delete values.monitorCondition_expr
-    delete values.hitCondition_condition
-    delete values.hitCondition_expr
-    values.hitCondition = JSON.stringify(values.hitCondition)
-    values.monitorCondition = JSON.stringify(values.monitorCondition)
-
     if (type == 'edit') {
-      values.id = id
+      params.id = id
     }
-    const { code, message: msg } = await saveCircuit(values)
+    delete params.monitorCondition_condition
+    delete params.monitorCondition_expr
+    delete params.hitCondition_condition
+    delete params.hitCondition_expr
+
+    const { code, message: msg } = await saveCircuit(params)
     if (code == '0') {
       message.success('保存成功')
       goto('/circuit-break/config')
@@ -131,6 +129,12 @@ function Detail(props) {
         form={form}
         {...layout}
         onFinish={submit}
+        initialValues={{
+          ...details,
+          hitCondition: convertStrToExpression(details?.hitCondition),
+          monitorCondition:convertStrToExpression(details?.monitorCondition)
+          // indicator:[]
+        }}
       >
         <Card title="基础信息">
           <Row gutter={16}>
@@ -198,8 +202,8 @@ function Detail(props) {
               </FormItem>
             </Col>
             <Col span={24}>
-              <FormItem label="开启熔断:" name="circuitBreakEnabled">
-                <Switch checked={ruleEnable} onChange={() => setRuleEnable(!ruleEnable)} disabled={type == 'view' ? true : false} />
+              <FormItem label="开启熔断:" name="circuitBreakEnabled" valuePropName="checked">
+                <Switch disabled={type == 'view' ? true : false} />
               </FormItem>
             </Col>
             <Col span={24}>
@@ -233,14 +237,14 @@ function Detail(props) {
             </Col> */}
             <Col span={24}>
               <FormItem label="阈值类型:" name="thresholdType">
-                {/* <Input disabled={type == 'view' ? true : false} /> */}
                 <Select
                   defaultValue={'absolute'}
                   style={{ width: '100%' }}
                   allowClear
                   disabled={type == 'view' ? true : false}
                   onChange={(value) => {
-                    value == 'absolute' ? setThresholdType('absolute') : setThresholdType('percentage')
+                    form.setFieldsValue({"absoluteThreshold":"","threshold":""}) //切换的时候清空下值
+                     setThresholdType(value)
                   }}
                   options={[
                     {
@@ -292,17 +296,15 @@ function Detail(props) {
               {(fields, { add, remove }) => (
                 <>
                   {fields.map((field) => (
-                    <Row key={field.key} align="baseline">
+                    <Space key={field.key} style={{ display: 'flex', marginBottom: 8 }} align="baseline">
                       <Form.Item
                         {...field}
                         label='值表达式'
                       >
-                        <Space align="baseline">
-                          <Input disabled={type == 'view' ? true : false} defaultValue={cacheKeyData ? cacheKeyData[field.name] : ''} />
-                          <MinusCircleOutlined style={{ marginLeft: '15px' }} onClick={() => remove(field.name)} disabled={type == 'view' ? true : false} />
-                        </Space>
+                        <Input disabled={type == 'view' ? true : false} />
                       </Form.Item>
-                    </Row>
+                      <MinusCircleOutlined style={{ marginLeft: '15px' }} onClick={() => remove(field.name)} disabled={type == 'view' ? true : false} />
+                    </Space>
                   ))}
 
                   <Form.Item>

@@ -46,7 +46,7 @@ export async function saveCircuit(param) {
 export async function getDetailById(id) {
   return  request({
     url: `circuit-breaker/nse/circuit-break/getById/${id}`,
-    method: 'get',
+    method: 'GET',
     showMsg: false,
   })
 }
