@@ -71,7 +71,7 @@ export const getFetchUrl = (env = getEnv(), url) => {
   return getNseUrl(env, url)
 }
 const getPrefixDomain = (queryUrl) => {
-  const firstPath = queryUrl.split('/')
+  const firstPath = queryUrl.split('/')[0]
   if (prefixDomain[firstPath]) {
     return prefixDomain[firstPath]
   }
