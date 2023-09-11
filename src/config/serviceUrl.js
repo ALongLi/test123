@@ -24,8 +24,10 @@ const getNseUrl = (env, url) => {
     dev: CTRIP_SC_DEV,
     fat_ctrip: CTRIP_SC_DEV,
     fat_sc: 'http://dms-test.sccfc.info',
+    fat_sc_circuit: 'http://dms-test.sccfc.info',
     pro_ctrip: 'http://sc.nseconfig.risk.ctripcorp.com',
     pro_sc: 'http://dms-mgt.sccfc.cc',
+    pro_sc_circuit: 'http://dms-mgt.sccfc.cc'
   }
 
   if (platform == platformEnum.SC) {
@@ -35,9 +37,11 @@ const getNseUrl = (env, url) => {
       //尚诚测试环境
       rootUrl = `${scDomain['fat_sc']}/${getPrefixDomain(url)}`
     }
+    }
     if (hostname.indexOf('dms-mgt.sccfc.cc') > -1) {
       //尚诚生产环境
       rootUrl = `${scDomain['pro_sc']}/${getPrefixDomain(url)}`
+    }
     }
     if (hostname.indexOf('fat') > -1) {
       //携程测试环境
