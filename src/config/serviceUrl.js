@@ -23,10 +23,10 @@ const getNseUrl = (env, url) => {
     dev: CTRIP_SC_DEV,
     fat_ctrip: CTRIP_SC_DEV,
     fat_sc: 'http://dms-test.sccfc.info/ws',
-    fat_sc_circuit:'http://dms-test.sccfc.info',
+    fat_sc_circuit: 'http://dms-test.sccfc.info',
     pro_ctrip: 'http://sc.nseconfig.risk.ctripcorp.com',
     pro_sc: 'http://dms-mgt.sccfc.cc/ws',
-    pro_sc_circuit:'http://dms-mgt.sccfc.cc'
+    pro_sc_circuit: 'http://dms-mgt.sccfc.cc'
   }
 
   if (platform == platformEnum.SC) {
@@ -34,17 +34,17 @@ const getNseUrl = (env, url) => {
     let rootUrl = scDomain['dev']
     if (hostname.indexOf('test.sccfc.info') > -1) {
       //尚诚测试环境
-      if(window.location.href.indexOf('circuit-break')>-1){
-        rootUrl=scDomain['fat_sc_circuit']
-      }else{
+      if (window.location.href.indexOf('circuit-break') > -1) {
+        rootUrl = scDomain['fat_sc_circuit']
+      } else {
         rootUrl = scDomain['fat_sc']
       }
     }
     if (hostname.indexOf('dms-mgt.sccfc.cc') > -1) {
       //尚诚生产环境
-      if(window.location.href.indexOf('circuit-break')>-1){
-        rootUrl=scDomain['pro_sc_circuit']
-      }else{
+      if (window.location.href.indexOf('circuit-break') > -1) {
+        rootUrl = scDomain['pro_sc_circuit']
+      } else {
         rootUrl = scDomain['pro_sc']
       }
     }
