@@ -40,9 +40,9 @@ function Detail(props) {
     authDomains
   } = props
   const newAuthDomains={}
-  authDomains.map(item => {
+  authDomains?.map(item => {
     item?.children?.map(inItem=>{
-      newAuthDomains[inItem.code]=inItem.code + '-' + inItem.title
+      newAuthDomains[inItem?.code]=inItem?.code + '-' + inItem?.title
     })
   })
   const [form] = Form.useForm()
@@ -102,7 +102,7 @@ function Detail(props) {
    * @param {Object} values
    */
   const submit = async (values) => {
-    console.log(values)
+    // console.log(values)
     const hitCondition = convertExpressionToStr(values.hitCondition)
     const monitorCondition = convertExpressionToStr(values.monitorCondition)
     const params = {

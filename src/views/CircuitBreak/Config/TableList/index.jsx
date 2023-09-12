@@ -15,9 +15,9 @@ function TableList(props) {
   // authDomains.map(item => {
   //   newAuthDomains[item.code] = item.code + '-' + item.title
   // })
-  authDomains.map(item => {
+  authDomains?.map(item => {
     item?.children?.map(inItem=>{
-      newAuthDomains[inItem.code]=inItem.code + '-' + inItem.title
+      newAuthDomains[inItem?.code]=inItem?.code + '-' + inItem?.title
     })
   })
   const actionRef = useRef()
