@@ -39,6 +39,12 @@ function Detail(props) {
     eventPoint,
     authDomains
   } = props
+  const newAuthDomains={}
+  authDomains.map(item => {
+    item?.children?.map(inItem=>{
+      newAuthDomains[inItem.code]=inItem.code + '-' + inItem.title
+    })
+  })
   const [form] = Form.useForm()
   const [ruleEnable, setRuleEnable] = useState(false)
   const [sceneCodeEnum, setSceneCodeEnum] = useState([])
@@ -192,10 +198,10 @@ function Detail(props) {
                 name="riskDomain"
                 rules={[{ required: true, message: '请选择风险域' }]}>
                 <Select placeholder="请选择风险域" showSearch style={{ width: '100%' }} disabled={type == 'view' ? true : false} >
-                  {authDomains?.map((v) => {
+                  {Object.keys(newAuthDomains)?.map((k) => {
                     return (
-                      <Option key={v.code} value={v.code}>
-                        {v.code}-{v.title}
+                      <Option key={k} value={k}>
+                        {newAuthDomains[k]}
                       </Option>
                     )
                   })}

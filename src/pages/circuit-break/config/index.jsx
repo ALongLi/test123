@@ -18,7 +18,6 @@ class Index extends Component {
       goto,
       eventPoint
     } = this.props
-    console.log(this.props)
     return (
       <div className="main-con">
         <TableList roles={roles} goto={goto} eventPoint={eventPoint} authDomains={authDomainTree}></TableList>
