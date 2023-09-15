@@ -1,4 +1,5 @@
 import { getEnv, platform, platformEnum } from '@/utils'
+import {prefixDomain,firstPathConfig} from '@/config/prefixDomainEnum'
 
 //获取新版决策引擎的接口地址-NSE
 
@@ -18,29 +19,47 @@ const getNseUrl = (env, url) => {
   let scDomain = {
     dev: CTRIP_SC_DEV,
     fat_ctrip: CTRIP_SC_DEV,
-    fat_sc: 'http://dms-test.sccfc.info/ws',
+    fat_sc: 'http://dms-test.sccfc.info',
     pro_ctrip: 'http://sc.nseconfig.risk.ctripcorp.com',
-    pro_sc: 'http://dms-mgt.sccfc.cc/ws',
+    pro_sc: 'http://dms-mgt.sccfc.cc',
   }
-
+  const vdir=getPrefixDomain(url)
   if (platform === platformEnum.SC) {
     const hostname = location.hostname
     let rootUrl = scDomain['dev']
     if (hostname.indexOf('test.sccfc.info') > -1) {
       //尚诚测试环境
-      rootUrl = scDomain['fat_sc']
+      if (vdir) {
+        rootUrl = `${scDomain['fat_sc']}/${vdir}`
+      } else {
+        rootUrl = `${scDomain['fat_sc']}`
+      }
+
     }
     if (hostname.indexOf('dms-mgt.sccfc.cc') > -1) {
-      //尚诚生产环境
-      rootUrl = scDomain['pro_sc']
+       //尚诚生产环境
+       if (vdir) {
+        rootUrl = `${scDomain['pro_sc']}/${vdir}`
+      } else {
+        rootUrl = `${scDomain['pro_sc']}`
+      }
+
     }
     if (hostname.indexOf('fat') > -1) {
       //携程测试环境
-      rootUrl = scDomain['fat_ctrip']
+      if (vdir) {
+        rootUrl = `${scDomain['fat_ctrip']}/${vdir}`
+      } else {
+        rootUrl = `${scDomain['fat_ctrip']}`
+      }
     }
     return `${rootUrl}/${url}`
+  } else if (platform === platformEnum.JD) {
+    const tmpDomain= vdir!=''?`${domain[env]}/${vdir}/${url}`:`${domain[env]}/${url}`
+    return tmpDomain
   }
-  return `${domain[env]}/${url}`
+
+  
 }
 
 // 判断是否是emp接口
@@ -55,4 +74,19 @@ export const isOldEngine = (url) => {
 
 export const getFetchUrl = (env = getEnv(), url) => {
   return getNseUrl(env, url)
+}
+const getPrefixDomain = (queryUrl) => {
+  const hostname = location.hostname
+  const firstPath = queryUrl.split('/')[0]
+  if (firstPathConfig.includes(firstPath)) {
+    return ''
+  } else if (prefixDomain[firstPath]) {
+    return prefixDomain[firstPath]
+  }
+  if (['dms-mgt.sccfc.cc', 'test.sccfc.info'].includes(hostname)) {
+    //尚诚的环境需要补上前缀:ws
+    return prefixDomain['other']
+  }
+  return ''
+  
 }

@@ -52,15 +52,15 @@ export const getDefaultLayout = (layout) => {
   const formItemLayout = layout
     ? layout
     : {
-        labelCol: {
-          xs: { span: 3 },
-          sm: { span: 1 },
-        },
-        wrapperCol: {
-          xs: { span: 21 },
-          sm: { span: 23 },
-        },
-      }
+      labelCol: {
+        xs: { span: 3 },
+        sm: { span: 1 },
+      },
+      wrapperCol: {
+        xs: { span: 21 },
+        sm: { span: 23 },
+      },
+    }
   return formItemLayout
 }
 
@@ -126,6 +126,8 @@ export const onConditionChange = (val, index, value, onChange) => {
 }
 
 export const onExprChange = (val, value, onChange) => {
-  value.expr = val
+  if(val&&value){
+    value.expr = val
+  }
   onChange(value)
 }

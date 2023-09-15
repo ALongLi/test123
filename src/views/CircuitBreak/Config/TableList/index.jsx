@@ -1,0 +1,327 @@
+import React, { useState, useRef, useCallback, useEffect } from 'react'
+import ProTable from '@ant-design/pro-table'
+import { TreeSelect, Button, Modal, Tag, message } from 'antd'
+import { PlusOutlined } from '@ant-design/icons'
+import { isCanOption } from '@/utils/member'
+import { getAllScenes } from '@/services/scenes'
+import { getAllScenesInCp, getbyId } from '@/services/circuit-break'
+import { queryConfigList, bacthEnable } from '@/services/circuit-break'
+import { computeTypeEnum, thresholdTypeEnum } from "@/config/circiutbreak"
+
+const { confirm } = Modal
+function TableList(props) {
+  const { goto, roles, eventPoint, authDomains } = props
+  const newAuthDomains = {}
+  // authDomains.map(item => {
+  //   newAuthDomains[item.code] = item.code + '-' + item.title
+  // })
+  authDomains?.map(item => {
+    item?.children?.map(inItem=>{
+      newAuthDomains[inItem?.code]=inItem?.code + '-' + inItem?.title
+    })
+  })
+  const actionRef = useRef()
+  const formRef = useRef()
+  const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  const [sceneCodeEnum, setSceneCodeEnum] = useState([])
+  const [allSceneCodeEnum, setAllSceneCodeEnum] = useState([])
+  const initColumns = [
+    {
+      title: '接入点',
+      dataIndex: 'eventPoint',
+      hideInTable: true,
+      valueEnum: eventPoint.selectMap,
+      ellipsis: true,
+      fieldProps: {
+        showSearch: true,
+        allowClear: false,
+        onChange: async (value) => {
+          fetchSelect(value)
+          formRef?.current?.resetFields(['sceneCode'])
+        },
+      },
+    },
+    {
+      title: '场景',
+      dataIndex: 'sceneCode',
+      valueEnum: sceneCodeEnum,
+      hideInTable: true,
+      ellipsis: true,
+    },
+    {
+      title: '接入点',
+      dataIndex: 'epNo',
+      hideInSearch: true,
+      render:(_, { epNo }) => (
+        <Tag color='cyan'>{epNo}</Tag>
+      ),
+    },
+    {
+      title: '场景',
+      dataIndex: 'sceneCodeTable',
+      hideInSearch: true,
+      width: 150,
+      // render:(_, { sceneCodeTable }) => (
+      //   <Tag color='cyan'>{sceneCodeTable}</Tag>
+      // ),
+    },
+    {
+      title: '风险域',
+      dataIndex: 'riskDomain',
+      valueEnum: newAuthDomains,
+      ellipsis: true,
+    },
+    {
+      title: '熔断配置编号',
+      dataIndex: 'configId',
+      hideInTable: true
+    },
+
+    {
+      title: '熔断配置编号',
+      dataIndex: 'id',
+      hideInSearch: true
+    },
+    {
+      title: '熔断配置类型',
+      dataIndex: 'computeType',
+      hideInSearch: true,
+      hideInTable:true, //nse熔断目前全是同步，目前用不到，先隐藏
+      valueEnum: computeTypeEnum,
+      render: (_, { computeType }) => (
+        <Tag color={computeTypeEnum?.[computeType]?.color}>{computeTypeEnum?.[computeType]?.text}</Tag>
+      ),
+    },
+    {
+      title: '熔断描述',
+      dataIndex: 'desc',
+      hideInSearch: true,
+    },
+    {
+      title: '最后更新人',
+      dataIndex: 'updateUserName',
+      hideInSearch: true,
+    },
+    {
+      title: '最后更新时间',
+      dataIndex: 'updateAt',
+      hideInSearch: true,
+    },
+    {
+      title: '状态',//是否启用
+      dataIndex: 'circuitBreakEnabled',
+      hideInSearch: true,
+      render: (_, { circuitBreakEnabled }) => (
+        <Tag color={circuitBreakEnabled == true ? 'cyan' : 'red'}>{circuitBreakEnabled == true ? '启用' : '禁用'}</Tag>
+      ),
+    },
+    {
+      title: '阈值类型',
+      dataIndex: 'thresholdType',
+      hideInSearch: true,
+      valueEnum: thresholdTypeEnum,
+      render: (_, { thresholdType }) => (
+        <Tag color={thresholdTypeEnum?.[thresholdType]?.color}>{thresholdTypeEnum?.[thresholdType]?.text}</Tag>
+      ),
+    },
+    {
+      title: '熔断阈值/窗口',
+      dataIndex: 'perThreshold',
+      hideInSearch: true,
+    },
+    {
+      title: '操作',
+      key: 'option',
+      width: 150,
+      valueType: 'option',
+      fixed: 'right',
+      align: 'center',
+      render: (_, { id, epNo, thresholdType, desc }) => {
+        let arr = []
+        if (isCanOption(roles, ['rule_circuit_break:view'])) {
+          arr.push(
+            <a
+              key="view"
+              href={`/circuit-break/config/details?id=${id}&type=view`}
+              target='_blank'
+              rel="noreferrer"
+              id="btnFeatureDetail">
+              查看
+            </a>
+          )
+        }
+        if (isCanOption(roles, ['rule_circuit_break:edit'])) {
+          arr.push(
+            <a
+              key="edit"
+              href={`/circuit-break/config/details?id=${id}&type=edit`}
+              target='_blank'
+              rel="noreferrer"
+              id="btnFeatureDetail">
+              修改
+            </a>
+          )
+        }
+        if (isCanOption(roles, ['rule_circuit_break:view'])) {
+          arr.push(
+            <a
+              key="sample"
+              href={`/circuit-break/config/sample?configId=${id}&eventPoint=${epNo}&thresholdType=${thresholdType}&desc=${desc}`}
+              target='_blank'
+              rel="noreferrer"
+              id="btnFeatureDetail">
+              抽样
+            </a>
+          )
+        }
+        return arr
+      },
+    },
+  ]
+
+
+  useEffect(() => {
+    (async () => {
+      const { code, body, message: msg } = await getAllScenes()
+      if (code == '0') {
+        let newObj = {}
+        body.forEach((item) => {
+          newObj[item?.key] = { text: item?.key + '-' + item?.value }
+        })
+        setAllSceneCodeEnum(newObj)
+        setSceneCodeEnum(newObj)
+      }
+    })()
+  }, [])
+
+  //根据cp点切换场景
+  async function fetchSelect(value) {
+    const res = await getAllScenesInCp({ epNo: value })
+    if (res.code == '0') {
+      let newObj = {}
+      res.body.forEach((item) => {
+        newObj[item?.key] = { text: item?.key + '-' + item?.value }
+      })
+      setSceneCodeEnum(newObj)
+    }
+  }
+
+  const onSelectChange = (selectedRowKeys) => {
+    setSelectedRowKeys(selectedRowKeys)
+  }
+
+  //批量启用/禁用
+  const batchHandle = (enable) => {
+    confirm({
+      title: enable == true ? '批量启用' : '批量禁用',
+      content: `确认处理${selectedRowKeys.length}条数据吗？`,
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async () => {
+        const param = {
+          configIds: selectedRowKeys,
+          enableSwitch: enable
+        }
+        const { code, message: msg } = await bacthEnable(param)
+        if (code == '0') {
+          message.success(enable == true ? '启用成功' : '禁用成功')
+          setSelectedRowKeys([])
+          reload()
+        } else {
+          message.error(msg)
+        }
+      }
+    })
+  }
+
+  const reload = () => {
+    actionRef.current.reload()
+  }
+
+  return (
+    <>
+      <ProTable
+        headerTitle=""
+        rowKey="id"
+        tableClassName={'myProTable'}
+        actionRef={actionRef}
+        formRef={formRef}
+        onReset={() => {
+          setSceneCodeEnum(allSceneCodeEnum)
+        }}
+        request={async (params, sorter) => {
+          delete params.current
+          delete params.pageSize
+          const { data, total } = await queryConfigList(params)
+          data.map(item => {
+            item.sceneCodeTable = item.sceneCode
+            item.thresholdType == 'absolute' ?
+              item.perThreshold = item.absoluteThreshold + '笔/' + item.statTimeRange + '分钟' :
+              item.perThreshold = item.threshold + '%/' + item.statTimeRange + '分钟'
+          })
+          return {
+            data,
+            total,
+            success: true,
+          }
+        }}
+        search={{
+          defaultCollapsed: false,
+          labelWidth: 'auto',
+          optionRender: (searchConfig, formProps, dom) => {
+            let arr = [...dom.reverse()]
+            if (isCanOption(roles, ['rule_circuit_break:edit'])) {
+              arr.push(
+                <Button
+                  icon={<PlusOutlined />}
+                  key="submit2"
+                  type="primary"
+                  onClick={() => {
+                    goto(`details?type=add`)
+                  }}>
+                  新建
+                </Button>
+              )
+            }
+            return arr
+          },
+        }}
+        columns={initColumns}
+        manualRequest={false}
+        tableAlertRender={false}
+        rowSelection={{
+          selectedRowKeys,
+          onChange: onSelectChange,
+        }}
+        toolBarRender={() => {
+          let arr = []
+          if (isCanOption(roles, ['rule_circuit_break:edit'])) {
+            arr.push(
+              ...[
+                <Button key="enable" type='primary' disabled={selectedRowKeys.length === 0} onClick={() => batchHandle(true)}>
+                  批量启用
+                </Button>,
+                <Button key="disable" type='danger' disabled={selectedRowKeys.length === 0} onClick={() => batchHandle(false)}>
+                  批量禁用
+                </Button>]
+            )
+          }
+          return arr
+        }}
+        pagination={{
+          pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
+        }}
+        options={{
+          search: false,
+          show: false,
+          density: false,
+          fullScreen: true,
+          setting: true,
+          reload: false,
+        }}></ProTable>
+
+    </>
+  )
+}
+export default TableList
+

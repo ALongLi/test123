@@ -1,0 +1,71 @@
+/*
+ * @Author: yunli5
+ * @Date: 2023-8-25
+ * @LastEditTime: 2023-8-25
+ * @LastEditors: yunli5
+ * @Description: 策略熔断配置详情
+ */
+import React from 'react'
+import BasePage, { MyHocPage } from '@/components/BasePage'
+import Detail from '@/views/CircuitBreak/Config/Detail'
+import { getDetailById } from '@/services/circuit-break'
+
+@MyHocPage
+class Details extends BasePage {
+  static menuRule = ['rule_circuit_break:view', 'rule_circuit_break:edit'] //菜单权限所用字段
+  constructor(props) {
+    super(props)
+  }
+  async getInitialState(ctx) {
+    let details = {}
+    const { type = '', id = '' } = this.props.query || {}
+    if (type == 'view' || type == 'edit') {
+      const res = await getDetailById(id)
+      details = res.data || {}
+      this.setState({
+        details,
+      })
+    }
+  
+  }
+  componentDidMount = async () => {
+    await this.getInitialState()
+  }
+  renderView = () => {
+    const { type, id } = this.props.query || {}
+    const {
+      userInfo: { roles, authDomainTree },
+      goto,
+      eventPoint,
+    } = this.props
+    const { details } = this.state
+    if (['view', 'edit'].includes(type) && details) {
+      return (
+        <Detail
+          type={type}
+          id={id}
+          goto={goto}
+          roles={roles}
+          eventPoint={eventPoint}
+          authDomains={authDomainTree}
+          details={details}></Detail>
+      )
+    } else if (type == 'add') {
+      return (
+        <Detail
+          type={type}
+          id={id}
+          goto={goto}
+          roles={roles}
+          eventPoint={eventPoint}
+          authDomains={authDomainTree}
+          details={details}></Detail>
+      )
+    }
+  }
+
+  render() {
+    return <div className="main-con">{this.renderView()}</div>
+  }
+}
+export default Details

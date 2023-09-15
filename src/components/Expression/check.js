@@ -15,8 +15,8 @@ export const checkOneCondition = (rule, val, callback, values, index) => {
 }
 
 export const checkExpr = (rule, val, callback, values) => {
-  let logical = values.expr ? values.expr : ''
-  let ids = values.conditions ? values.conditions.map((condition) => condition.id) : []
+  let logical = values?.expr ? values?.expr : ''
+  let ids = values?.conditions ? values.conditions.map((condition) => condition.id) : []
   let msg = exprCommonCheck(ids, logical)
   if (msg) {
     return Promise.reject(msg)
