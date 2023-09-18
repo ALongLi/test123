@@ -13,7 +13,6 @@ import VarInput from './VarInput'
 import MerchatInput from './MerchatInput'
 import {WorksheetTypeEnum} from '@/config/strategyManager'
 import './index.scss'
-import { deepClone } from '@/utils/common'
 
 const Index = (props) => {
   const {
@@ -152,7 +151,6 @@ const Index = (props) => {
           allowClear: false,
           options: state.varList,
           onChange: async (value) => {
-            let newData=deepClone(dataSourceVARIABLE)
             const beginTime=new Date().getTime()
             const table= state.varList.filter((item) => {
               return item.value==value
@@ -162,24 +160,21 @@ const Index = (props) => {
             table?.columns?.forEach((item, index) => {
               tmpCol.push({columnName:item.name,columnValue:'',columnValueType:''})
             })
-            newData[rowIndex].columns = tmpCol
-            newData[rowIndex].tableName=value
+            dataSourceVARIABLE[rowIndex].columns = tmpCol
+            dataSourceVARIABLE[rowIndex].tableName=value
 
             console.log("formPushVar",formPushVar.getFieldsValue())
             console.log("rowKey,rowIndex",rowKey, rowIndex )
+            setDataSource({
+              dataSourceVARIABLE: [...dataSourceVARIABLE],
+            })
             const endTime = new Date().getTime()
-            console.log('subtract---',endTime-beginTime)
-
             setTimeout(() => {
               setDataSource({
-                dataSourceVARIABLE: [...newData],
+                dataSourceVARIABLE: [...dataSourceVARIABLE],
               })
             }, 100)
-            // formPushVar.setFieldsValue({
-            //   ['01691672974818']: {
-            //     columns:tmpCol,
-            //   },
-            // })
+           
           },
         }
       },
@@ -790,7 +785,7 @@ const Index = (props) => {
           headerTitle="推送实时变量"
           recordCreatorProps={{
             position: 'bottom',
-            record: () => ({ id: `0${Date.now()}`, action: 'PUSH_VARIABLE',columns:[] }),
+            record: () => ({ id: `0${Date.now()}`, action: 'PUSH_VARIABLE' }),
             // newRecordType: 'dataSource',
             creatorButtonText: '推送实时变量',
             newRecordType: 'dataSource',
