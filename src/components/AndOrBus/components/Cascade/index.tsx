@@ -5,11 +5,13 @@
  * @Last Modified time: 2022-03-19 17:15:00
  */
 import React from 'react'
-import { TreeSelect, Select, Input, Button, Tooltip, message } from 'antd'
-import { DeleteOutlined, CopyOutlined, EyeOutlined,FileTextOutlined } from '@ant-design/icons'
+import { TreeSelect, Select, Input, Button, Tooltip,message } from 'antd'
+import { DeleteOutlined, CopyOutlined, EyeOutlined, FileTextOutlined } from '@ant-design/icons'
 import { LeftType } from '@/components/AndOr/config/nodes'
 import { TreeNode } from 'antd/lib/tree-select'
 import { getAttrFeature } from '@/services/graph'
+import { getCookie } from '@ctrip/nfes-util'
+import { getAuthDomainKey } from '@/utils'
 import './index.scss'
 
 interface IProp {
@@ -30,6 +32,164 @@ interface IState {
 
 const NOTSHOWRIGHTLIST = ['empty', 'notEmpty']
 
+/**
+ * 规则组件优化：支持使用中文搜索
+ * 规则组件优 名称、描述、数据类型展示在一行，且不同颜色区分
+ * @param param
+ * @returns
+ */
+const COLOR_ARR: React.CSSProperties[] = [
+  {
+    color: '#000000',
+    // fontWeight: '900',
+  },
+  {
+    color: '#8c8c8c',
+    // fontWeight: '700',
+  },
+  {
+    color: '#8c8c8c',
+  },
+]
+function renderNode(param: string) {
+  const arr = param?.replace(/\)/g, '')?.split('(')
+  const node = Array.isArray(arr)
+    ? arr?.map((item, i) => (
+        <span key={i} style={COLOR_ARR[i]}>
+          {i > 0 ? `(${item})` : item}
+        </span>
+      ))
+    : param
+  return (
+    <p key={param} style={{ margin: '0' }}>
+      {node}
+    </p>
+  )
+}
+function filterTreeNode(inputValue: string, treeNode: any): boolean {
+  // console.log(inputValue, treeNode)
+  if (
+    treeNode?.title?.props?.children?.indexOf(inputValue) > -1 ||
+    treeNode?.key?.indexOf(inputValue) > -1 ||
+    treeNode?.title?.key?.indexOf(inputValue) > -1
+  ) {
+    return true
+  }
+  if (treeNode?.children?.length > 0) {
+    for (let i = 0; i < treeNode.children.length; i++) {
+      return treeNode.children[i]?.title?.key?.indexOf(inputValue) > -1
+    }
+  }
+}
+function renderFeature(param: any) {
+  return param.children.map((item: any) => {
+    if (item.type === 'root') {
+      //是一个根节点，还要再循环下chileren
+      return (
+        <TreeNode
+          key={item.code}
+          selectable={false}
+          value={item.code}
+          title={<b style={{ color: '#003DD8' }}>{item.title}</b>}>
+          {item.children.map((childItem: any) => {
+            if (childItem.type == 'root') {
+              return (
+                <TreeNode
+                  key={childItem.code}
+                  selectable={false}
+                  value={childItem.code}
+                  title={<b style={{ color: '#003DD8' }}>{childItem.title}</b>}>
+                  {childItem.children.map((threeItem: any) => {
+                    if (threeItem.type == 'root') {
+                      return (
+                        <TreeNode
+                          key={threeItem.code}
+                          selectable={false}
+                          value={threeItem.code}
+                          title={<b style={{ color: '#003DD8' }}>{threeItem.title}</b>}>
+                          {threeItem.children.map((last: any) => {
+                            return (
+                              <TreeNode
+                                key={last.code}
+                                value={last.code}
+                                title={renderNode(last.title)}
+                              />
+                            )
+                          })}
+                        </TreeNode>
+                      )
+                    } else if (threeItem.type == 'node') {
+                      return (
+                        <TreeNode
+                          key={threeItem.code}
+                          value={threeItem.code}
+                          title={renderNode(threeItem.title)}
+                        />
+                      )
+                    }
+                  })}
+                </TreeNode>
+              )
+            } else if (childItem.type == 'node') {
+              return (
+                <TreeNode
+                  key={childItem.code}
+                  value={childItem.code}
+                  title={renderNode(childItem.title)}
+                />
+              )
+            }
+          })}
+        </TreeNode>
+      )
+    } else if (item.type == 'node') {
+      //是一个元素节点
+      return <TreeNode key={item.code} value={item.code} title={renderNode(item.title)} />
+    }
+  })
+}
+function renderAttr(param: any) {
+  return param.children.map((item: any) => {
+    return <TreeNode key={item.code} value={item.code} title={renderNode(item.title)} />
+  })
+}
+export function renderTreeNode(attrFeature: Array<any>) {
+  return attrFeature.map((item) => {
+    return (
+      <TreeNode
+        key={item.code}
+        selectable={false}
+        value={item.code}
+        title={
+          <b style={{ color: '#003DD8' }}>{`${item.title}${
+            item.shared == true ? '(共享)' : ''
+          }`}</b>
+        }>
+        {item.name === 'prop' ? renderAttr(item) : renderFeature(item)}
+      </TreeNode>
+    )
+  })
+}
+
+export function findItem(code: string, data: any): Record<string, any> {
+  let res = null
+  ;(function recursion(data) {
+    for (const item of data) {
+      if (!res) {
+        const { code: itemCode, children } = item
+        if (String(code) === String(itemCode)) {
+          if (!res) {
+            res = item
+          }
+        } else {
+          recursion(children)
+        }
+      }
+    }
+  })(data)
+  return res
+}
+
 let timeid = null
 class Calculate extends React.Component<IProp, IState> {
   constructor(prop: IProp) {
@@ -42,10 +202,30 @@ class Calculate extends React.Component<IProp, IState> {
       ),
       showRight: this.showRight(operator),
       title: (this.findItem(leftValue, treeSelectData) || {})['title'],
-      treeData: treeSelectData,
+      treeData: this.initTreeData(treeSelectData),
     }
   }
-
+  initTreeData = (treeSelectData) => {
+    //初始填充时取公共和当前风险域中各十条记录， 不然全量数据填充到下拉框页面都卡住了
+    try {
+      const authDomainKey = getAuthDomainKey({})
+      const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey))).code
+      const data = treeSelectData
+        .filter((item) => {
+          return ['common', workDomain].includes(item.code)
+        })
+        .map((item) => {
+          return {
+            ...item,
+            children: item.children.slice(0, 10),
+          }
+        })
+      return data
+    } catch (e) {
+      console.log('and|or初始左值特征时出错', e)
+      return treeSelectData
+    }
+  }
   findItem = (code: string, data: any): Record<string, any> => {
     let res = null
     ;(function recursion(data) {
@@ -79,7 +259,7 @@ class Calculate extends React.Component<IProp, IState> {
   }
 
   handleSelectLeftBlur = () => {
-    const { data = {}, treeSelectData } = this.props
+    const { data = {} } = this.props
     const { getNodeData, id } = data
     const { treeData } = this.state
     const { leftValue } = getNodeData(id) || {}
@@ -92,35 +272,35 @@ class Calculate extends React.Component<IProp, IState> {
     const { changeNodeData, id } = data as any
     const { treeData } = this.state
     const { dataType, ruleType } = this.findItem(v, treeData) || {}
-    changeNodeData(id, { leftValue: v, leftType: ruleType, operator: null, rightValue: '' })
+    // const lval=v.indexOf('-')>-1?v.split('-')[1]:v
+    changeNodeData(id, { leftValue:v, leftType: ruleType, operator: null, rightValue: '' })
     this.setState({ operatorList: this.filterOperator(dataType), showRight: true })
   }
-
   handleSearch = async (v: string) => {
     const { extend } = this.props
-      if (v.length >= 3) {
-        const attrResult = await getAttrFeature({
-          masterDecisionFlowNo: extend.masterFlowNo,
-          queryText: v,
-        })
-        this.setState({
-          treeData: attrResult?.list || [],
-        })
-      } else if (v == '') {
-        //删除完搜索内容后，用初始值填充
-        this.setState({
-          treeData:this.props.treeSelectData
-        })
+    if (v.length >= 3) {
+      const attrResult = await getAttrFeature({
+        masterDecisionFlowNo: extend.masterFlowNo,
+        queryText: v,
+      })
+      this.setState({
+        treeData: attrResult?.list || [],
+      })
+    } else if (v == '') {
+      //删除完搜索内容后，用初始值填充
+      this.setState({
+        treeData: this.props.treeSelectData,
+      })
     }
   }
-  debounce =(func,wait,param) => {
+  debounce = (func, wait, param) => {
     return function () {
       if (timeid) {
         clearTimeout(timeid)
       }
-      timeid = setTimeout(function () { 
-        func(param);
-      },wait)
+      timeid = setTimeout(function () {
+        func(param)
+      }, wait)
     }
   }
 
@@ -151,20 +331,21 @@ class Calculate extends React.Component<IProp, IState> {
   handleHandleCopy = () => {
     const { data = {} } = this.props
     const { addNode, getNodeData, id } = data as any
-    const { leftValue, leftType} = getNodeData(id) || {}
-    addNode(id, { leftValue ,leftType})
+    const { leftValue, leftType } = getNodeData(id) || {}
+    addNode(id, { leftValue, leftType })
   }
   toDetailForType = () => {
     const { data = {}, extend } = this.props
     const { getNodeData, id } = data as any
-    const { leftValue,leftType } = getNodeData(id) || {}
+    const { leftValue='', leftType } = getNodeData(id) || {}
+    const newLVal=leftValue.indexOf('-')>-1?leftValue.split('-')[1]:leftValue
     // const { ruleType } = this.findItem(leftValue, treeSelectData) || {}
     switch (leftType) {
       case LeftType.FEATURE:
-        window.open(`/feature-manage/feature/detailsView?ruleNo=${leftValue}`)
+        window.open(`/feature-manage/feature/detailsView?ruleNo=${newLVal}`)
         break
       case LeftType.ATTRIBUTE:
-        window.open(`/cp-manager/attribute?ruleNo=${leftValue}`)
+        window.open(`/cp-manager/attribute?ruleNo=${newLVal}`)
         break
       case LeftType.DI:
         window.open(`/flow/deciFlow/detailsView?ruleNo=${extend.masterFlowNo}`)
@@ -191,7 +372,6 @@ class Calculate extends React.Component<IProp, IState> {
       message.success('复制成功');
     }   
   }
-
   render(): React.ReactNode {
     const { data = {}, node, mode = 'edit' } = this.props
     const { treeData } = this.state
@@ -231,7 +411,7 @@ class Calculate extends React.Component<IProp, IState> {
               onBlur={this.handleSelectLeftBlur}
               onFocus={this.handleSelectLeftFocus}
               onChange={this.handleSelectLeft}
-              onSearch={(value) => { 
+              onSearch={(value) => {
                 const run = this.debounce(this.handleSearch, 1000, value)
                 run()
               }}
@@ -240,6 +420,8 @@ class Calculate extends React.Component<IProp, IState> {
               dropdownStyle={{ maxHeight: 600, overflow: 'auto' }}
               allowClear
               disabled={mode != 'edit'}
+              // treeNodeFilterProp="title"
+              filterTreeNode={filterTreeNode}
               treeDefaultExpandAll>
               {renderTreeNode(treeData)}
             </TreeSelect>
@@ -249,6 +431,7 @@ class Calculate extends React.Component<IProp, IState> {
           <Select
             placeholder="运算符"
             onChange={this.handleSelectOperator}
+            allowClear
             value={operator}
             disabled={mode != 'edit'}
             options={operatorList}></Select>
@@ -280,101 +463,3 @@ class Calculate extends React.Component<IProp, IState> {
   }
 }
 export default Calculate
-
-export function renderTreeNode(attrFeature: Array<any>) {
-  return attrFeature.map((item) => {
-    return (
-      <TreeNode
-        key={item.code}
-        selectable={false}
-        value={item.code}
-        title={
-          <b style={{ color: '#003DD8' }}>{`${item.title}${
-            item.shared == true ? '(共享)' : ''
-          }`}</b>
-        }>
-        {item.name == 'prop' ? renderAttr(item) : renderFeature(item)}
-      </TreeNode>
-    )
-  })
-}
-function renderFeature(param: any) {
-  return param.children.map((item: any) => {
-    if (item.type === 'root') {
-      //是一个根节点，还要再循环下chileren
-      return (
-        <TreeNode
-          key={item.code}
-          selectable={false}
-          value={item.code}
-          title={<b style={{ color: '#003DD8' }}>{item.title}</b>}>
-          {item.children.map((childItem: any) => {
-            if (childItem.type == 'root') {
-              return (
-                <TreeNode
-                  key={childItem.code}
-                  selectable={false}
-                  value={childItem.code}
-                  title={<b style={{ color: '#003DD8' }}>{childItem.title}</b>}>
-                  {childItem.children.map((threeItem: any) => {
-                    if (threeItem.type == 'root') {
-                      return (
-                        <TreeNode
-                          key={threeItem.code}
-                          selectable={false}
-                          value={threeItem.code}
-                          title={<b style={{ color: '#003DD8' }}>{threeItem.title}</b>}>
-                          {threeItem.children.map((last: any) => {
-                            return <TreeNode key={last.code} value={last.code} title={last.title} />
-                          })}
-                        </TreeNode>
-                      )
-                    } else if (threeItem.type == 'node') {
-                      return (
-                        <TreeNode
-                          key={threeItem.code}
-                          value={threeItem.code}
-                          title={threeItem.title}
-                        />
-                      )
-                    }
-                  })}
-                </TreeNode>
-              )
-            } else if (childItem.type == 'node') {
-              return (
-                <TreeNode key={childItem.code} value={childItem.code} title={childItem.title} />
-              )
-            }
-          })}
-        </TreeNode>
-      )
-    } else if (item.type == 'node') {
-      //是一个元素节点
-      return <TreeNode key={item.code} value={item.code} title={item.title} />
-    }
-  })
-}
-function renderAttr(param: any) {
-  return param.children.map((item: any) => {
-    return <TreeNode key={item.code} value={item.code} title={item.title} />
-  })
-}
-export function findItem(code: string, data: any): Record<string, any>  {
-    let res = null;
-    (function recursion(data) {
-        for (const item of data) {
-            if (!res) {
-                const { code: itemCode, children } = item;
-                if (String(code) === String(itemCode)) {
-                    if (!res) {
-                        res = item;
-                    }
-                } else {
-                    recursion(children);
-                }
-            }
-        }
-    })(data);
-    return res;
-}

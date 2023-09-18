@@ -3,10 +3,10 @@ import { Button } from 'antd'
 import { WarningView } from '@/components/index'
 import { getOperators, expressionCheck, getAttrFeature } from '@/services/graph'
 import AndOrBus from '@/components/AndOrBus'
-import { filterGraphData, getData } from './util'
+import { filterGraphData, getData,subtrfixGraphData } from './util'
 import './index.scss'
 import './index.ctc.css'
-function Index(props: any) {
+function Index(props) {
   const {
     id,
     className = 'graph_default',
@@ -50,6 +50,7 @@ function Index(props: any) {
       setAttrFeature(attrResult)
       setGraph(graphObj)
     })()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [graphData, highlightID?.length, id, masterFlowNo])
 
   useImperativeHandle(graphRef, () => ({
@@ -88,8 +89,9 @@ function Index(props: any) {
       }
     }
     const result = await expressionCheck({ ...graphData })
+    const submitGraphData=subtrfixGraphData(graphData)
     if (result.code == '0') {
-      return { code: '0', message: result.message, graphJSON: JSON.stringify(graphData) }
+      return { code: '0', message: result.message, graphJSON: JSON.stringify(submitGraphData) }
     } else {
       return { code: '-1', message: result.message, graphJSON: '' }
     }
@@ -100,7 +102,7 @@ function Index(props: any) {
     const errMsg = []
     graphData?.conditions?.forEach((item) => {
       item?.conditions?.forEach((childItem) => {
-        const { leftValue = '', operator = '', rightValue = '' } = childItem
+        const { leftValue = '', operator = '', rightValue = '',leftType='' } = childItem
         if (!leftValue && !operator && !rightValue) return
         //左值数据类型
         const dataType = attrFeatureVal?.map[leftValue].dataType
@@ -150,6 +152,14 @@ function Index(props: any) {
     </>
   )
 }
+// function mapStateToProps(state) {
+//   const {
+//     enumList: { attributeDataTypeSelect, attributeCategorySelect },
+//   } = state
+//   return { attributeDataTypeSelect, attributeCategorySelect }
+// }
+// export default connect(mapStateToProps)(Index)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function isEqual(prevProps: any, nextProps: any) {
   if (
     prevProps.graphData === nextProps.graphData &&

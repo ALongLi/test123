@@ -146,6 +146,27 @@ function TableList(props) {
               删除
             </a>,
           ])
+        }else if (
+          attributeType == 'System' &&
+          isCanOption(roles, ['attribute_dict_complex:edit'])
+        ) {
+          // 拼接属性
+          menu = menu.concat([
+            <a
+              key="edit"
+              onClick={() => {
+                onEdit(record)
+              }}>
+              修改
+            </a>,
+            <a
+              key="delete"
+              onClick={() => {
+                onDelete(record.id)
+              }}>
+              删除
+            </a>,
+          ])
         }
         return menu
       },
