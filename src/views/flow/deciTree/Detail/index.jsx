@@ -583,7 +583,7 @@ function Detail(props) {
                 <Input className="mb5" addonBefore="类型" defaultValue={'发送QMQ消息'} disabled />
 
                 <div className="df mb5">
-                  <span className="ant-input-group-addon w121 pt5">QMQ主题</span>
+                  <span className="leftTitle">QMQ主题</span>
                   <TextArea
                     rows={2}
                     defaultValue={item.subjectJson.topic}
@@ -592,7 +592,7 @@ function Detail(props) {
                 </div>
 
                 <div className="df mb5">
-                  <span className="ant-input-group-addon w121 pt5">消息内容</span>
+                  <span className="leftTitle">消息内容</span>
                   <TextArea
                     rows={2}
                     defaultValue={item.subjectJson.body}
@@ -601,7 +601,7 @@ function Detail(props) {
                   />
                 </div>
                 <div className="df mb5">
-                  <span className="ant-input-group-addon w121 pt5">payloadKey</span>
+                  <span className="leftTitle">payloadKey</span>
                   <TextArea
                     rows={2}
                     defaultValue={item.subjectJson.payloadKey}
@@ -632,7 +632,7 @@ function Detail(props) {
                 />
 
                 <div className="df mb5">
-                  <span className="ant-input-group-addon w121 pt5">邮件主题</span>
+                  <span className="leftTitle">邮件主题</span>
                   <TextArea
                     rows={2}
                     defaultValue={item.subjectJson.subject}
@@ -641,7 +641,7 @@ function Detail(props) {
                 </div>
 
                 <div className="df mb5">
-                  <span className="ant-input-group-addon w121 pt5">邮件内容</span>
+                  <span className="leftTitle">邮件内容</span>
                   <TextArea
                     rows={2}
                     defaultValue={item.subjectJson.content}
@@ -665,7 +665,7 @@ function Detail(props) {
               <div className="customerInput w70b">
                 <Input className="mb5" addonBefore="类型" defaultValue={'生成工单'} disabled />
                 <div className="df mb5">
-                  <span className="ant-input-group-addon w121 pt5">工单类型</span>
+                  <span className="leftTitle">工单类型</span>
                   <Select
                     placeholder="请选择"
                     showSearch
@@ -714,7 +714,7 @@ function Detail(props) {
                 />
 
                 <div className="df mb5">
-                  <span className="ant-input-group-addon w121 pt5">名单库编号</span>
+                  <span className="leftTitle">名单库编号</span>
                   <Select
                     style={{
                       width: '100%',
@@ -726,7 +726,7 @@ function Detail(props) {
                   />
                 </div>
                 <div className="df mb5">
-                  <div className="ant-input-group-addon w121 pt5">维度</div>
+                  <div className="leftTitle">维度</div>
                   <div
                     style={{
                       width: '100%',
@@ -780,7 +780,7 @@ function Detail(props) {
                   </div>
                 </div>
                 <div className="df mb5">
-                  <span className="ant-input-group-addon w121 pt5">录入描述</span>
+                  <span className="leftTitle">录入描述</span>
                   <TextArea
                     rows={2}
                     style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
@@ -790,6 +790,7 @@ function Detail(props) {
                 </div>
                 {/* {item.subjectJson.ttl} */}
                 <Input
+                  className='youxianqi'
                   addonBefore="有效期"
                   value={
                     item.subjectJson.ttl
@@ -844,7 +845,7 @@ function Detail(props) {
               <div className="customerInput w70b">
                 <Input className="mb5" addonBefore="类型" defaultValue={'推送实时变量'} disabled />
                 <div className="df mb5">
-                  <span className="ant-input-group-addon w121 pt5">表名</span>
+                  <span className="leftTitle">表名</span>
                   <Select
                     placeholder="请选择"
                     showSearch
@@ -856,7 +857,7 @@ function Detail(props) {
                 </div>
 
                 <div className="df mb5">
-                  <span className="ant-input-group-addon w121 pt5">列数据</span>
+                  <span className="leftTitle">列数据</span>
                   <div className="w100b infoBorderColor p5">
                     {item.subjectJson['columns']?.map((columnsItem, columnIndex) => {
                       const childData = state.varList.filter((varItem) => {
@@ -909,7 +910,7 @@ function Detail(props) {
                   disabled
                 />
                 <div className="df mb5">
-                  <span className="ant-input-group-addon w121 pt5">列数据</span>
+                  <span className="leftTitle">列数据</span>
                   <div className="w100b infoBorderColor p5">
                     {item.subjectJson['columns']?.map((columnsItem, columnIndex) => {
                       return (
