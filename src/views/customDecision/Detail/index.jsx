@@ -100,7 +100,7 @@ export default function Detail(props) {
         })
         setDetailId(body?.id)
 
-        if (type == 'edit') {
+        if (['edit','copy'].includes(type)) {
           let dvScopeTypes = []
           let res = await getEditorData({
             dvScopeTypes,

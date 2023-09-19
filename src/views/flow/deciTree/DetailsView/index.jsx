@@ -588,7 +588,7 @@ function DetailsView(props) {
               masterFlowNo={details.masterDecisionFlowNo}
               graphData={currentNode.data.busiData.expressionJson}
               highlightID={[]}
-              className={`mih500  w100b`}
+              className={"mih500  w100b"}
             />
           </Col>
           <div className="jcfe mt10 df">
@@ -700,7 +700,7 @@ function DetailsView(props) {
         <Space size={'large'}>
           <Button
             onClick={() => {
-              goto('flow/deciTree')
+              goto('/flow/deciTree')
             }}>
             返回列表页
           </Button>

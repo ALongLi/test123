@@ -427,7 +427,9 @@ function Detail(props) {
         okText: '确认',
         cancelText: '取消',
         onOk: async () => {
-          onOK('confirm')
+          //onOK('confirm')
+          //直接执行submit，相比调onOK, submit多了些form表单的校验
+          drawFormRef.current.submit()
         },
         onCancel: () => {
           setVisible(false)
