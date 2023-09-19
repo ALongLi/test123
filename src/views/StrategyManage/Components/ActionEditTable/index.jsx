@@ -456,7 +456,7 @@ const Index = (props) => {
           return (
             <>
               <Tag>
-                {key.replace('dataMap.', '')} : {value.replace('$', '')}{' '}
+                {key?.replace('dataMap.', '')} : {value?.replace('$', '')}{' '}
               </Tag>{' '}
               <br />
             </>
