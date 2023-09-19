@@ -5,7 +5,7 @@ import { getRequest, get, requestNSE as request, requestNSEBlob } from '@/config
 
 //获取名单库枚举接口
 export async function getBWEnum() {
-  const body = await getRequest('bw/getBWEnum', 'old')
+  const body = await getRequest('bw/getBWEnum')
   let businsee = [],
     riskLabel = [],
     riskScene = []
