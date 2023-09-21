@@ -1059,7 +1059,6 @@ class List extends MyBasePage {
       isNoopFlow,
     } = this.state
     const { publishRedux } = this.props
-    let isReportView = false
     let childElem = <></>
     switch (modalViewType) {
       case 'add':
@@ -1268,8 +1267,7 @@ class List extends MyBasePage {
                 onRowClick={this.onRuleDiff}
               />
               <div className="mt20"></div>
-              {isReportView &&
-                currentTar.verifyStartTime &&
+              {currentTar.verifyStartTime &&
                 currentTar.dataSource != 'AUTONOMOUS_PUSH' && (
                   <div className="df mb10 aic mt20">
                     <span className="fwb fs15 w140 dib">验证报告：</span>
