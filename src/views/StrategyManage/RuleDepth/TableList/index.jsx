@@ -49,13 +49,13 @@ function TableList(props) {
     {
       title: '深度规则名称',
       dataIndex: 'ruleNo',
-      ellipsis: true,
-      width: 150,
+     // ellipsis: true,
+     
     },
     {
       title: '描述',
       dataIndex: 'ruleDesc',
-      ellipsis: true,
+    //  ellipsis: true,
       width: 150,
     },
     {
@@ -94,26 +94,28 @@ function TableList(props) {
       title: '规则分类',
       dataIndex: 'categoryPath',
       hideInSearch: true,
-      ellipsis: true,
-      width: 150,
+     // ellipsis: true,
+     // width: 150,
     },
     {
       title: '关联深度规则集',
       dataIndex: 'relationData',
       hideInSearch: true,
-      width: 150,
-      ellipsis: true,
+    //  width: 150,
+    //  ellipsis: true,
     },
     {
       title: '风险域',
       dataIndex: 'riskDomainCn',
       hideInSearch: true,
-      ellipsis: true,
+     // ellipsis: true,
+      width: 50,
     },
     {
       title: '创建人',
       dataIndex: 'createUserName',
       hideInSearch: true,
+      width:50,
       // hideInTable: true,
     },
     {
@@ -127,6 +129,7 @@ function TableList(props) {
       title: '更新人',
       dataIndex: 'updateUserName',
       // hideInSearch: true,
+      width:50
     },
     {
       title: '更新时间',
