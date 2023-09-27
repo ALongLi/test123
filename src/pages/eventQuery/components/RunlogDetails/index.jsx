@@ -6,13 +6,11 @@ import {
 const { Sider,Content } = Layout;
 
 import './index.scss'
-import './index.ctc.css'
 import { deepClone } from '@/utils'
 import { queryTraceLog } from '@/services/event-query'
 import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 
 export default function Index({  dataSource }) {
-  // const { oldLink, dataSource, sync , roles} = props || {}
   const [loading , setLoading] = useState(true) // 页面loading
   const [logDetailDom , setLogDetailDom] = useState() // 日志dom结构
   const [traceLogTmLnNodes, setTraceLogTmLnNodes] = useState(null) // 日志数据
