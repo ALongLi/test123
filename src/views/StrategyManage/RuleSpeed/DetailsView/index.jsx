@@ -113,7 +113,7 @@ const DetailsView = (props) => {
                 })
               },
             },
-            platform!=platformEnum.JD && {
+            platform==platformEnum.NSE && {
               title: '决策操作',
               dataIndex: 'actions',
               render: (item = []) => {

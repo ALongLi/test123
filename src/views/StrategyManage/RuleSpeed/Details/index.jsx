@@ -29,6 +29,7 @@ import { paramsToActions, actionsToParams } from '../../utils'
 import styles from './index.module.scss'
 import './index.ctc.css'
 import LoadingButton from '@/components/LoadingButton'
+import {platform, platformEnum } from '@/utils'
 const FormItem = Form.Item
 const { warning } = Modal
 const layout = {
@@ -97,7 +98,14 @@ const Details = (props) => {
   })
   const [actionsType, setActionsType] = useState(() => {
     let arr = []
-    const { dataSourceQmq, dataSourceEmail,dataSourceEngine,dataSourceVARIABLE=[], dataSourceMerchant,dataSourceWorkOrder } = dataSource
+    const {
+      dataSourceQmq,
+      dataSourceEmail,
+      dataSourceEngine,
+      dataSourceVARIABLE = [],
+      dataSourceMerchant,
+      dataSourceWorkOrder,
+    } = dataSource
     if (dataSourceQmq.length > 0) {
       arr.push('SEND_QMQ')
     }
@@ -119,7 +127,7 @@ const Details = (props) => {
     }
     return arr
   })
-  const [saveLoading,setSaveLoading] = useState(false)
+  const [saveLoading, setSaveLoading] = useState(false)
   const handleChange = (vals) => {
     setActionsType(vals)
   }
@@ -174,7 +182,7 @@ const Details = (props) => {
         const column = item.columns.filter((colItem) => {
           return !!colItem.columnValue
         })
-        if (column.length< 2) {
+        if (column.length < 2) {
           errTitle.push(`表名:${item.tableName}，至少2列需有值`)
         }
       })
@@ -182,16 +190,16 @@ const Details = (props) => {
         //推送实时变量时至少需要2列有值
         Modal.warning({
           title: '缺少列数据',
-          width:'500px',
-          content: <span className='wsbs'>{ errTitle.join('\n\r')}</span>,
-        });
+          width: '500px',
+          content: <span className="wsbs">{errTitle.join('\n\r')}</span>,
+        })
         return
       }
     }
     if (actionsType.includes('MERCHANT_DISPOSAL')) {
       await formMerchat.validateFields()
     }
-      
+
     await handleSubmit(values)
   }
 
@@ -209,12 +217,12 @@ const Details = (props) => {
       if (res.code === '0') {
         message.success('保存成功')
         goto('/strategy-manage/rule-speed')
-      } 
+      }
       return res
     } else {
       warning({
         title: '配置信息错误',
-        content:  <div className={styles.notices}>{graphData?.message.join('\n\r')}</div>,
+        content: <div className={styles.notices}>{graphData?.message.join('\n\r')}</div>,
       })
     }
   }
@@ -244,8 +252,7 @@ const Details = (props) => {
                   style={{ width: '100%' }}
                   allowClear
                   mode="multiple"
-                  disabled={type === 'edit'}
-                >
+                  disabled={type === 'edit'}>
                   {list.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
@@ -354,10 +361,11 @@ const Details = (props) => {
               treeDefaultExpandAll
             />
           </FormItem>
-          <FormItem
-            label="决策操作:"
-            {...formItemLayout2}
-            rules={[{ required: false, message: '请选择' }]}>
+          {platform == platformEnum.NSE && (
+            <FormItem
+              label="决策操作:"
+              {...formItemLayout2}
+              rules={[{ required: false, message: '请选择' }]}>
               <Select
                 placeholder="请选择"
                 options={actions}
@@ -366,45 +374,46 @@ const Details = (props) => {
                 defaultValue={actionsType}
                 onChange={handleChange}
               />
-            <ActionPop />
-            <ActionEditTable
-              dataSource={dataSource}
-              setDataSource={setDataSource}
-              editableKeys={editableKeys}
-              setEditableRowKeys={setEditableRowKeys}
-              actionsType={actionsType}
-              formQmq={formQmq}
-              formEmail={formEmail}
-              formEngine={formEngine}
-              formPushVar={formPushVar}
-              formMerchat={formMerchat}
-              formWorkOrder={formWorkOrder}
-            />
-          </FormItem>
+              <ActionPop />
+              <ActionEditTable
+                dataSource={dataSource}
+                setDataSource={setDataSource}
+                editableKeys={editableKeys}
+                setEditableRowKeys={setEditableRowKeys}
+                actionsType={actionsType}
+                formQmq={formQmq}
+                formEmail={formEmail}
+                formEngine={formEngine}
+                formPushVar={formPushVar}
+                formMerchat={formMerchat}
+                formWorkOrder={formWorkOrder}
+              />
+            </FormItem>
+          )}
         </Card>
         {type === 'edit' && (
           <Card>
-          <Row gutter={16}>
-            <Col span={24}>
-              <FormItem
-                label="变更描述:"
-                name="comment"
-                rules={[{ required: true, message: '请输入变更描述' }]}>
-                <TextArea placeholder="请输入备注" rows={4} maxLength={256} />
-              </FormItem>
-            </Col>
+            <Row gutter={16}>
+              <Col span={24}>
+                <FormItem
+                  label="变更描述:"
+                  name="comment"
+                  rules={[{ required: true, message: '请输入变更描述' }]}>
+                  <TextArea placeholder="请输入备注" rows={4} maxLength={256} />
+                </FormItem>
+              </Col>
             </Row>
-            </Card>
+          </Card>
         )}
         <div className="details_footer">
           <div className="details_footer_left"></div>
           <Space size={'large'}>
             <LoadingButton
-              type='primary'
+              type="primary"
               onClick={() => {
                 submit()
-              }}
-              >保存
+              }}>
+              保存
             </LoadingButton>
             <Button
               onClick={() => {

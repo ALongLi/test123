@@ -6,7 +6,7 @@ import { post } from '@/config/request'
 //  获取表格列表
 export function getByPassDiff(releaseTarNo,platform) {
   return post({
-    url: `byPass/nseReport/getByPassDiff/${platform}/${releaseTarNo}`,
+    url: `bypass_monitor/byPass/nseReport/getByPassDiff/${platform}/${releaseTarNo}`,
     param: {},
   })
 }
@@ -18,7 +18,7 @@ export function getByPassDiff(releaseTarNo,platform) {
  */
 export function byPassSample(param) {
   return post({
-    url: 'byPass/nseReport/nseByPassSample',
+    url: 'bypass_monitor/byPass/nseReport/nseByPassSample',
     param,
   })
 }

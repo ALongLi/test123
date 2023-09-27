@@ -29,6 +29,7 @@ import { useSetState } from 'ahooks'
 import styles from './index.module.scss'
 import './index.ctc.css'
 import LoadingButton from '@/components/LoadingButton'
+import { platform, platformEnum } from '@/utils'
 // import CommonHistoryList from '@/components/CommonHistoryList'
 // import { ridUrlParam } from '@/util'
 // import { querystring } from '@ctrip/nfes/util'
@@ -83,7 +84,14 @@ const Details = (props) => {
   })
   const [actionsType, setActionsType] = useState(() => {
     let arr = []
-    const { dataSourceQmq, dataSourceEmail, dataSourceEngine,dataSourceVARIABLE, dataSourceMerchant,dataSourceWorkOrder } = dataSource
+    const {
+      dataSourceQmq,
+      dataSourceEmail,
+      dataSourceEngine,
+      dataSourceVARIABLE,
+      dataSourceMerchant,
+      dataSourceWorkOrder,
+    } = dataSource
     if (dataSourceQmq.length > 0) {
       arr.push('SEND_QMQ')
     }
@@ -143,7 +151,7 @@ const Details = (props) => {
       await formEmail.validateFields()
     }
     if (actionsType.includes('PUSH_ENGINE_LIST')) {
-      await  formEngine.validateFields()
+      await formEngine.validateFields()
     }
     if (actionsType.includes('PUSH_VARIABLE')) {
       await formPushVar.validateFields()
@@ -152,7 +160,7 @@ const Details = (props) => {
         const column = item.columns.filter((colItem) => {
           return !!colItem.columnValue
         })
-        if (column.length< 2) {
+        if (column.length < 2) {
           errTitle.push(`表名:${item.tableName}，至少2列需有值`)
         }
       })
@@ -160,9 +168,9 @@ const Details = (props) => {
         //推送实时变量时至少需要2列有值
         Modal.warning({
           title: '缺少列数据',
-          width:'500px',
-          content: <span className='wsbs'>{ errTitle.join('\n\r')}</span>,
-        });
+          width: '500px',
+          content: <span className="wsbs">{errTitle.join('\n\r')}</span>,
+        })
         return
       }
     }
@@ -170,7 +178,7 @@ const Details = (props) => {
       await formMerchat.validateFields()
     }
     if (actionsType.includes('CREATE_WORKSHEET')) {
-      await  formWorkOrder.validateFields()
+      await formWorkOrder.validateFields()
     }
     await handleSubmit(values)
   }
@@ -209,7 +217,7 @@ const Details = (props) => {
       if (res.code === '0') {
         message.success('保存成功')
         goto('/strategy-manage/rule-depth')
-      } 
+      }
     } else {
       notification['error']({
         message: '配置信息错误',
@@ -323,33 +331,35 @@ const Details = (props) => {
               treeDefaultExpandAll
             />
           </FormItem>
-          <FormItem
-            label="决策操作:"
-            {...formItemLayout2}
-            rules={[{ required: false, message: '请选择' }]}>
-            <Select
-              placeholder="请选择"
-              options={actions}
-              style={{ width: '55.5%' }}
-              mode="multiple"
-              defaultValue={actionsType}
-              onChange={handleChange}
-            />
-            <ActionPop />
-            <ActionEditTable
-              dataSource={dataSource}
-              setDataSource={setDataSource}
-              editableKeys={editableKeys}
-              setEditableRowKeys={setEditableRowKeys}
-              actionsType={actionsType}
-              formQmq={formQmq}
-              formEmail={formEmail}
-              formEngine={formEngine}
-              formPushVar={formPushVar}
-              formMerchat={formMerchat}
-              formWorkOrder={formWorkOrder}
-            />
-          </FormItem>
+          {platform == platformEnum.NSE && (
+            <FormItem
+              label="决策操作:"
+              {...formItemLayout2}
+              rules={[{ required: false, message: '请选择' }]}>
+              <Select
+                placeholder="请选择"
+                options={actions}
+                style={{ width: '55.5%' }}
+                mode="multiple"
+                defaultValue={actionsType}
+                onChange={handleChange}
+              />
+              <ActionPop />
+              <ActionEditTable
+                dataSource={dataSource}
+                setDataSource={setDataSource}
+                editableKeys={editableKeys}
+                setEditableRowKeys={setEditableRowKeys}
+                actionsType={actionsType}
+                formQmq={formQmq}
+                formEmail={formEmail}
+                formEngine={formEngine}
+                formPushVar={formPushVar}
+                formMerchat={formMerchat}
+                formWorkOrder={formWorkOrder}
+              />
+            </FormItem>
+          )}
         </Card>
         {type === 'edit' && (
           <Card>
@@ -373,11 +383,11 @@ const Details = (props) => {
           <div className="details_footer_left"></div>
           <Space size={'large'}>
             <LoadingButton
-              type='primary'
+              type="primary"
               onClick={() => {
                 submit()
-              }}
-              >保存
+              }}>
+              保存
             </LoadingButton>
             <Button
               onClick={() => {

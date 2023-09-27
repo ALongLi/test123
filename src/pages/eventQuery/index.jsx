@@ -1,5 +1,6 @@
 import React, { useState, useRef, useCallback } from 'react'
-import { Tag } from 'antd'
+import { Tooltip, Tag } from 'antd'
+import { QuestionCircleTwoTone } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import Apply from './components/Apply'
 import { useSelector } from 'react-redux'
@@ -335,7 +336,20 @@ function Index() {
   const tableColumns = cpQuery?.map(({ key, value, label, props }) => {
     if (props.isDisplay) {
       return {
-        title: label ? `${value} (${label})` : value,
+        title: label ? (
+          <span>
+            {value} ({label})
+            {props.isSensitive ? (
+              <Tooltip className='ml5' title="敏感字段不显示">
+                <QuestionCircleTwoTone />
+              </Tooltip>
+            ) : (
+              ''
+            )}
+          </span>
+        ) : (
+          value
+        ),
         dataIndex: key,
         initialValue: urlState?.[key],
         hideInSearch: true,

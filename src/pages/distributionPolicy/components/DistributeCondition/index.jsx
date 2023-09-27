@@ -70,6 +70,11 @@ function Index(props) {
       width: '30%',
     },
     {
+      title: '是否敏感字段',
+      dataIndex: 'sensitive',
+      valueType: 'switch',
+    },
+    {
       title: '索引',
       dataIndex: 'index',
       valueType: 'switch',
