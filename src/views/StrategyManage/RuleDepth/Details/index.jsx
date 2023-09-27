@@ -70,6 +70,7 @@ const Details = (props) => {
   const [form] = Form.useForm()
   const myGraphRef = useRef()
   // action决策配置
+  const [formTP] = Form.useForm()
   const [formQmq] = Form.useForm()
   const [formEmail] = Form.useForm()
   const [formEngine] = Form.useForm()
@@ -78,6 +79,7 @@ const Details = (props) => {
   const [formWorkOrder] = Form.useForm()
   const [dataSource, setDataSource] = useSetState(paramsToActions(details?.actions || []))
   const [editableKeys, setEditableRowKeys] = useSetState({
+    editableKeysTP: [],
     editableKeysQmq: [],
     editableKeysEmail: [],
     editableKeysCounter: [],
@@ -85,6 +87,7 @@ const Details = (props) => {
   const [actionsType, setActionsType] = useState(() => {
     let arr = []
     const {
+      dataSourceTP,
       dataSourceQmq,
       dataSourceEmail,
       dataSourceEngine,
@@ -92,6 +95,9 @@ const Details = (props) => {
       dataSourceMerchant,
       dataSourceWorkOrder,
     } = dataSource
+    if (dataSourceTP.length > 0) {
+      arr.push('SEND_TRIPPAL')
+    }
     if (dataSourceQmq.length > 0) {
       arr.push('SEND_QMQ')
     }
@@ -124,26 +130,9 @@ const Details = (props) => {
    */
   const submit = async () => {
     const values = await form.validateFields()
-    // const { editableKeysQmq, editableKeysEmail, editableKeysCounter } = editableKeys
-    // const isAction =
-    //   (actionsType.includes('SEND_QMQ') && editableKeysQmq.length > 0) ||
-    //   (actionsType.includes('SEND_EMAIL') && editableKeysEmail.length > 0) ||
-    //   (actionsType.includes('PUSH_COUNTER_LIST') && editableKeysCounter.length > 0)
-    // if (isAction) {
-    //   Modal.confirm({
-    //     title: '确认提交吗？',
-    //     icon: <ExclamationCircleOutlined />,
-    //     content: '有未保存的决策操作!!!',
-    //     okText: '确认',
-    //     cancelText: '取消',
-    //     onOk: async (close) => {
-    //       await handleSubmit(values)
-    //       close()
-    //     },
-    //   })
-    // } else {
-    //   await handleSubmit(values)
-    // }
+    if (actionsType.includes('SEND_TRIPPAL')) {
+      await formTP.validateFields()
+    }
     if (actionsType.includes('SEND_QMQ')) {
       await formQmq.validateFields()
     }
@@ -351,6 +340,7 @@ const Details = (props) => {
                 editableKeys={editableKeys}
                 setEditableRowKeys={setEditableRowKeys}
                 actionsType={actionsType}
+                formTP={formTP}
                 formQmq={formQmq}
                 formEmail={formEmail}
                 formEngine={formEngine}

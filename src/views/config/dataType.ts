@@ -25,6 +25,7 @@ export enum RESULTCODE_TYPE {
   AUTHENTIC = 'authentic',
 }
 export const actions = [
+  { key: 'SEND_TRIPPAL', value: 'SEND_TRIPPAL', label: '发送TP通知' },
   { key: 'SEND_QMQ', value: 'SEND_QMQ', label: '发送QMQ消息' },
   { key: 'SEND_EMAIL', value: 'SEND_EMAIL', label: '发送邮件' },
   { key: 'PUSH_ENGINE_LIST', value: 'PUSH_ENGINE_LIST', label: '推送引擎名单库' },

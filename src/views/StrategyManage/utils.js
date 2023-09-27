@@ -5,6 +5,7 @@
  */
 export const paramsToActions = (actions) => {
   let newActions = {
+    dataSourceTP:[],
     dataSourceQmq: [],
     dataSourceEmail: [],
     dataSourceCounter: [],
@@ -17,6 +18,13 @@ export const paramsToActions = (actions) => {
     actions.forEach((item, i) => {
       const subjectJson = JSON.parse(item?.subjectJson)
       switch (item.action) {
+        case 'SEND_TRIPPAL':
+          newActions.dataSourceTP.push({
+            action: item.action,
+            id: `00${i}`,
+            ...subjectJson,
+          })
+          break
         case 'SEND_QMQ':
           newActions.dataSourceQmq.push({
             action: item.action,
@@ -38,6 +46,7 @@ export const paramsToActions = (actions) => {
             ...subjectJson,
           })
           break
+          // 推送引擎名单库
         case 'PUSH_ENGINE_LIST': {
           const formatJson = {
             ...subjectJson,
@@ -98,6 +107,7 @@ export const paramsToActions = (actions) => {
  */
 export const actionsToParams = (
   {
+    dataSourceTP = [],
     dataSourceQmq = [],
     dataSourceEmail = [],
     dataSourceCounter = [],
@@ -107,6 +117,7 @@ export const actionsToParams = (
     dataSourceWorkOrder = [],
   },
   actionsType = [
+    'SEND_TRIPPAL',
     'SEND_QMQ',
     'SEND_EMAIL',
     'PUSH_ENGINE_LIST',
@@ -116,6 +127,18 @@ export const actionsToParams = (
   ]
 ) => {
   let actions = []
+// 发送TP消息
+  actionsType.includes('SEND_TRIPPAL') &&
+   dataSourceTP?.forEach((item) => {
+      const subjectJson = {
+        receivers: item?.receivers,
+        content: item?.content,
+      }
+      actions.push({
+        action: item.action,
+        subjectJson: JSON.stringify(subjectJson),
+      })
+    })
   actionsType.includes('SEND_QMQ') &&
     dataSourceQmq?.forEach((item) => {
       const subjectJson = {
@@ -149,12 +172,12 @@ export const actionsToParams = (
   //     })
   //   })
   actionsType.includes('PUSH_ENGINE_LIST') &&
-    dataSourceEngine?.forEach(({ listNo, listHitDetail, dataMap, ttl, action }) => {
+    dataSourceEngine?.forEach(({ listNo, listHitDetail, dataMap, ttl, action,relationId,extDataMap }) => {
       const formatDataMap = dataMap.reduce((previous, current) => {
         previous[current.key] = current.value
         return previous
       }, {})
-      const subjectJson = { listNo, ...formatDataMap, ttl, listHitDetail }
+      const subjectJson = { listNo, ...formatDataMap, ttl, listHitDetail,relationId,extDataMap }
       actions.push({
         action,
         subjectJson: JSON.stringify(subjectJson),
