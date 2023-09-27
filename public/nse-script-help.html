@@ -388,6 +388,108 @@ multiEmit(&quot;PAYMENT-CONF-CC&quot;, 295, new String[]{&quot;CCARD&quot;}, &qu
 </ul>
 </blockquote>
 
+<h2 id="toc_7">函数调用方式</h2>
+<h4 id="toc_8">JSON相关函数</h4>
+<div>
+  <ul>
+    <li><strong>序列化</strong><pre><code class="language-none">// 如果是集合或Map类型，建议使用asString方法
+String json = JsonFuncs.json(object);</code></pre>
+    </li>
+    <li><strong>反序列化到指定类型</strong><pre><code class="language-none">// 如果是集合类型，建议使用asList或asSet方法
+// 如果是Map类型，建议使用asMap方法
+Map&lt;String, Object&gt; map = JsonFuncs.parse(json, Map.class);</code></pre>
+    </li>
+    <li><strong>深度解析对象</strong><pre><code class="language-none">// 深度解析对象中的文本内容，支持多层嵌套的JSON文本
+Object value = JsonFuncs.deepParse(object);</code></pre>
+    </li>
+
+  </ul>
+</div>
+
+<h4 id="toc_9">日期相关函数</h4>
+<div>
+  <ul>
+    <li><strong>格式化日期</strong><pre><code class="language-none">String s = DateFuncs.format(date, "yyyy-MM-dd");</code></pre></li>
+    <li><strong>解析日期字符串</strong><pre><code class="language-none">// 如果是默认格式，建议使用 asDate 方法
+Date d = DateFuncs.parse("2011-10-01 22:00", "yyyy-MM-dd", "yyyy-MM-dd HH:mm");</code></pre>
+    </li>
+    <li><strong>比较两个日期相差天数</strong><pre><code class="language-none">// 使用函数date_diff，可以返回正负值
+long days = ##date_diff(startDate, endDate, "dd");
+
+// 使用函数datediff，只会返回绝对值
+long days = ##datediff(date1, date2, defaultValue);</code></pre>
+    </li>
+  </ul>
+</div>
+
+<h4 id="toc_10">取大字段eventbody路径函数</h4>
+<div><pre><code class="language-none">//取路径的函数
+##get_path_value("eventBody.cRHOrderInfos")
+</code></pre></div>
+
+<h4 id="toc_11">Map取值函数</h4>
+<div><pre><code class="language-none">// 取bool值
+boolean r = valueAsBoolean(map, "path");
+boolean r = valueAsBoolean(map, "path", false);
+// 取日期值
+Date r = valueAsDate(map, "path");
+Date r = valueAsDate(map, "path", date);
+// 取double值
+double r = valueAsDouble(map, "path");
+double r = valueAsDouble(map, "path", 1.0);
+// 取int值
+int r = valueAsInt(map, "path");
+int r = valueAsInt(map, "path", 1);
+// 取List值
+List r = valueAsList(map, "path");
+List r = valueAsList(map, "path", list);
+// 取long值
+long r = valueAsLong(map, "path");
+long r = valueAsLong(map, "path", 1);
+// 取map值
+Map r = valueAsMap(map, "path");
+Map r = valueAsMap(map, "path", map);
+// 取set值
+Set r = valueAsSet(map, "path");
+Set r = valueAsSet(map, "path", set);
+// 取String值
+String r = valueAsString(map, "path");
+String r = valueAsString(map, "path", "default");
+</code></pre></div>
+
+<h4 id="toc_12">类型转换函数</h4>
+<div><pre><code class="language-none">boolean r = asBoolean(src, false);
+// 支持"yyyyMMddHHmmssSSS","yyyyMMddHHmmss","yyyyMMddHHmm","yyyyMMdd","yyyy-MM-dd HH:mm:ss.SSS","yyyy-MM-dd HH:mm:ss","yyyy-MM-dd HH:mm","yyyy-MM-dd","yyyy/MM/dd HH:mm:ss.SSS","yyyy/MM/dd HH:mm:ss","yyyy/MM/dd HH:mm","yyyy/MM/dd"格式
+Date r = asDate(src, date);
+double r = asDouble(src, 0.0);
+int r = asInt(src, 1);
+List r = asList(src, list);
+long r = asLong(src, 1);
+Map r = asMap(src, map);
+Set r = asSet(src, set);
+String r = asString(src, "default");
+</code></pre></div>
+
+<h4 id="toc_13">判断函数</h4>
+<div><pre><code class="language-none">// 判断对象是否为空(支持数值，字符串，布尔，数组，集合，Map等所有类型)
+boolean isEmpty = PredicateFuncs.isEmpty(value);
+</code></pre></div>
+
+<h4 id="toc_14">根据上下文获取接入点，场景，事件号</h4>
+<div><pre><code class="language-none">// 获取当前场景
+return EngineRuntime.getEventRuntime().getEventScene();
+// 获取当前接入点
+return EngineRuntime.getEventRuntime().getEventPoint();
+// 获取请求事件号
+return EngineRuntime.getEventRuntime().getEventId();
+</code></pre></div>
+
+<h4 id="toc_15">正则</h4>
+<div><pre><code class="language-none">ava.util.regex.Pattern.compile(pat); 例子：
+java.util.regex.Pattern pattern = java.util.regex.Pattern.compile("^TRIP.+?");
+java.util.regex.Matcher matcher = pattern.matcher(serverfrom);
+</code></pre></div>
+
 
 
 
