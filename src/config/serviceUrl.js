@@ -6,7 +6,7 @@ let getFetchUrl, isOldEngine
 if ([platformEnum.JD, platformEnum.SC].includes(platform)) {
   isOldEngine = vl.isOldEngine
   getFetchUrl = vl.getFetchUrl
-} else {
+} else { 
   getFetchUrl = nse.getFetchUrl
   isOldEngine = nse.isOldEngine
 }
