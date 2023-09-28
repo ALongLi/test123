@@ -1,15 +1,10 @@
 import React, { useState, useEffect,useRef,useMemo  } from 'react'
-import { Button, Card, Layout, Menu,Timeline,Collapse,Spin,Tree } from 'antd'
-import {
-  PlusCircleTwoTone
-} from '@ant-design/icons';
-const { Sider,Content } = Layout;
-
+import { Button, Layout,Timeline,Tree } from 'antd'
+const { Content } = Layout;
 import './index.scss'
 import { deepClone } from '@/utils'
 import { queryTraceLog } from '@/services/event-query'
 import Loading from '@ctrip/nfes-ui/lib/components/Loading'
-
 export default function Index({  dataSource }) {
   const [loading , setLoading] = useState(true) // 页面loading
   const [logDetailDom , setLogDetailDom] = useState() // 日志dom结构
@@ -19,7 +14,6 @@ export default function Index({  dataSource }) {
   const [selectedKeys, setSelectedKeys] = useState([]); // 初始选择的菜单项，默认选中第一个
   const [pageEventId,setPageEventId] = useState(""); //存储当前页面事件详情的id
   const [btnSync,setBtnSync] = useState(true) // 按钮状态 同步 true 异步 false
-  
   const targetElementRef = useRef(null);
   const marginElementRef = useRef(null);
   const { requestReceive  } = dataSource.riskFact || {} ;// 当前事件的接收时间
@@ -175,7 +169,6 @@ export default function Index({  dataSource }) {
       var pos1 = Str.lastIndexOf('[')
       var pos2 = Str.lastIndexOf(']')
       var delayTime = (new Date(item.data.committedAt).getTime() - new Date(item.data.createdAt).getTime()) || 0
-      // const  charactersToRemove = /[\[\ \]]/g;
       if(pos1 > 1 && Str[pos1-1] == '[') { // 决策子流中存在节点描述为‘[200,300)’ 这种情况会导致原来的超链接方式失效
         pos1 = pos1 - 1
       }
@@ -192,27 +185,6 @@ export default function Index({  dataSource }) {
       }
     })
     return treeChildNode
-  }
-  //节点颜色设置
-  const getPanelColor = (item) => {
-    if(item.match("选择器")) {
-      return '#108ee9'
-    }
-    else if (item.match("识别树")) {
-      return '#935BE7'
-    }
-    else if (item.match("决策树")) {
-      return '#08979C'
-    }
-    else if (item.match("规则集节点")) {
-      return '#FA5C14'
-    }
-    else if (item.match("路由节点")) {
-      return '#46D024'
-    }
-    else  {
-      return 'black'
-    }
   }
   // 耗时的背景色设置
   const getTimeBack = (itemVal) => {
@@ -240,7 +212,6 @@ export default function Index({  dataSource }) {
       return '#000'
     }
   }
-  
   // DEBUG 数据展示
   const renderTraceLoggerDataList = (items , logPrefix) => {
     const dom = items.map((item,index) => {
@@ -257,7 +228,6 @@ export default function Index({  dataSource }) {
       document.getElementById(selectedKey).scrollIntoView({ behavior: 'smooth' });
     }
   };
-
   // 点击同步日志按钮
   const  getSyncLog = async () => {
     const {body : deepSnapshot } = await queryTraceLog({eventId:pageEventId,eventReceiveTime:requestReceive,isSync:true})
@@ -286,11 +256,10 @@ export default function Index({  dataSource }) {
     }
   };
 
-//   // 使用 useMemo 计算宽度值，并将宽度值设置为 margin
+  // 使用 useMemo 计算宽度值，并将宽度值设置为 margin
   useEffect(() => {
     const targetElement = targetElementRef.current;
     const marginElement = marginElementRef.current;
-
     if (targetElement && marginElement) {
       const resizeObserver = new ResizeObserver((entries) => {
         for (const entry of entries) {
@@ -300,10 +269,8 @@ export default function Index({  dataSource }) {
           }
         }
       });
-
       // 开始监听目标元素的大小变化
       resizeObserver.observe(targetElement);
-
       // 返回一个清除函数，在组件卸载时停止监听
       return () => {
         resizeObserver.unobserve(targetElement);

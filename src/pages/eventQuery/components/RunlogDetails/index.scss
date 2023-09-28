@@ -1,16 +1,16 @@
 .runlog-detail .ant-table-tbody > tr > td {
   word-break: break-all !important;
 }
-.ant-tree .ant-tree-treenode {
-  width: 100%;
-}
-.ant-tree .ant-tree-node-content-wrapper {
-  width: 100%;
-  // margin-bottom:10px
-}
-
 .runlog-detail {
   padding: 0;
+  .ant-tree .ant-tree-node-content-wrapper {
+    width: 100%;
+    // margin-bottom:10px
+  }
+  .ant-tree .ant-tree-treenode {
+    width: 100%;
+  }
+ 
   .btnCon {
     margin-bottom: 20px;
     .checked {
