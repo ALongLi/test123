@@ -51,12 +51,14 @@ function Index(props) {
     {
       title: '主决策流名称',
       dataIndex: 'flowNo',
+      width: 260,
       render: (_, record) => {
         return (
           <Tooltip title={record.flowNo}>
             {record.temporaryTag && <Tag color="purple">暂存</Tag>}
             <span>
-              {record.flowNo.length > 20 ? `${record.flowNo.substr(0, 20)}...` : record.flowNo}
+              {record.flowNo}
+              {/* {record.flowNo.length > 20 ? `${record.flowNo.substr(0, 20)}...` : record.flowNo} */}
             </span>
           </Tooltip>
         )
@@ -64,8 +66,8 @@ function Index(props) {
     },
     {
       title: '描述',
-      ellipsis: true,
-      width: 200,
+     // ellipsis: true,
+    //  width: 200,
       dataIndex: 'flowDesc',
     },
     {
@@ -78,7 +80,7 @@ function Index(props) {
       title: '选择器',
       dataIndex: 'selectorNo',
       valueType: 'select',
-      ellipsis: true,
+     // ellipsis: true,
       fieldProps: {
         showSearch: true,
         allowClear: true,

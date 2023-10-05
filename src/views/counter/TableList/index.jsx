@@ -56,7 +56,7 @@ function TableList(props) {
     {
       title: '流量描述',
       dataIndex: 'flowDesc',
-      ellipsis: true,
+     // ellipsis: true,
     },
     {
       title: 'CP点',
@@ -79,7 +79,7 @@ function TableList(props) {
     {
       title: '统计主体',
       dataIndex: 'principal',
-      ellipsis: true,
+    //  ellipsis: true,
     },
     {
       title: '状态',

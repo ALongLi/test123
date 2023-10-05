@@ -42,15 +42,16 @@ function Index(props) {
     {
       title: '选择器名称',
       dataIndex: 'selectorNo',
-      width: 200,
+      width: 260,
       render: (_, record) => {
         return (
           <Tooltip title={record.selectorNo}>
             {record.temporaryTag && <Tag color="purple">暂存</Tag>}
             <span>
-              {record.selectorNo.length > 20
+              {record.selectorNo}
+              {/* {record.selectorNo.length > 20
                 ? `${record.selectorNo.substr(0, 20)}...`
-                : record.selectorNo}
+                : record.selectorNo} */}
             </span>
           </Tooltip>
         )

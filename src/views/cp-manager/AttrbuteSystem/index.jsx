@@ -45,12 +45,12 @@ function TableList(props) {
     {
       title: '属性名称',
       dataIndex: 'attributeCode',
-      ellipsis: true,
+      // ellipsis: true,
     },
     {
       title: '属性描述',
       dataIndex: 'attributeName',
-      ellipsis: true,
+     // ellipsis: true,
     },
     {
       title: '运行状态',
@@ -88,7 +88,7 @@ function TableList(props) {
       dataIndex: 'createAt',
       hideInSearch: true,
       valueType: 'dateTime',
-      ellipsis: true,
+     // ellipsis: true,
     },
     {
       title: '更新时间',
@@ -96,7 +96,7 @@ function TableList(props) {
       hideInSearch: true,
       valueType: 'dateTime',
       sorter: (a, b) => a.updateAt - b.updateAt,
-      ellipsis: true,
+     // ellipsis: true,
     },
     {
       title: '更新人',

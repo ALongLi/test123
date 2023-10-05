@@ -92,7 +92,7 @@ function TableList(props) {
       title: '场景中文名',
       dataIndex: 'sceneName',
       hideInSearch: true,
-      ellipsis: true,
+     // ellipsis: true,
     },
     {
       title: '运行状态',
@@ -104,7 +104,7 @@ function TableList(props) {
       title: '场景英文名',
       dataIndex: 'sceneCode',
       // hideInSearch: true,
-      ellipsis: true,
+      //ellipsis: true,
     },
     {
       title: '优先级',
@@ -164,7 +164,7 @@ function TableList(props) {
       hideInSearch: true,
       valueType: 'dateTime',
       sorter: (a, b) => a.createAt - b.createAt,
-      ellipsis: true,
+     // ellipsis: true,
     },
     {
       title: '创建人',
@@ -177,7 +177,7 @@ function TableList(props) {
       hideInSearch: true,
       valueType: 'dateTime',
       sorter: (a, b) => a.updateAt - b.updateAt,
-      ellipsis: true,
+    //  ellipsis: true,
     },
     {
       title: '修改人',

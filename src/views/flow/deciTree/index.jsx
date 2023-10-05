@@ -33,12 +33,14 @@ function Index(props) {
     {
       title: '决策子流名称',
       dataIndex: 'treeNo',
+      width:260,
       render: (_, record) => {
         return (
           <Tooltip title={record.treeNo}>
             {record.temporaryTag && <Tag color="purple">暂存</Tag>}
             <span>
-              {record.treeNo.length > 20 ? `${record.treeNo.substr(0, 20)}...` : record.treeNo}
+              {record.treeNo}
+              {/* {record.treeNo.length > 20 ? `${record.treeNo.substr(0, 20)}...` : record.treeNo} */}
             </span>
           </Tooltip>
         )
@@ -74,6 +76,7 @@ function Index(props) {
     {
       title: '创建人',
       dataIndex: 'createUserName',
+      width:50,
     },
     {
       title: '创建时间',
@@ -89,6 +92,7 @@ function Index(props) {
     {
       title: '更新人',
       dataIndex: 'updateUserName',
+      width:50,
     },
     {
       title: '更新时间',

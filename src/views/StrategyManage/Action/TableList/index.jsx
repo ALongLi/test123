@@ -16,17 +16,17 @@ const expandedRowRender = (record) => {
     {
       title: '参数名称',
       dataIndex: 'paramName',
-      ellipsis: true,
+     // ellipsis: true,
     },
     {
       title: '描述',
       dataIndex: 'desc',
-      ellipsis: true,
+     // ellipsis: true,
     },
     {
       title: '备注',
       dataIndex: 'remark',
-      ellipsis: true,
+     // ellipsis: true,
     },
   ]
   const data = record?.params || []
