@@ -8,6 +8,8 @@ import CommonShoping from '@/components/CommonShoping'
 import { isCanOption } from '@/utils/member'
 import Apply from '../Modal/Apply'
 import CommonStatus from '@/components/CommonStatus'
+import AuthWrapper from '@/components/AuthWrapper'
+import LinkButton from '@/components/LinkButton'
 import './index.scss'
 import { runtimeStatus } from '@/utils/enum'
 export const getEnumMap = (enumMap = []) => {
@@ -47,6 +49,17 @@ function TableList(props) {
   const eventPointMap = getEnumMap(list)
   const initColumns = [
     {
+      title: 'CP点',
+      dataIndex: 'cp',
+      valueEnum: eventPointMap,
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+      },
+      ellipsis: true,
+      hideInTable: true,
+    },
+    {
       title: '流量名称',
       dataIndex: 'flowName',
       // ellipsis: true,
@@ -57,17 +70,6 @@ function TableList(props) {
       title: '流量描述',
       dataIndex: 'flowDesc',
       ellipsis: true,
-    },
-    {
-      title: 'CP点',
-      dataIndex: 'cp',
-      valueEnum: eventPointMap,
-      fieldProps: {
-        showSearch: true,
-        allowClear: true,
-      },
-      ellipsis: true,
-      hideInTable: true,
     },
     {
       title: '运行状态',
@@ -166,56 +168,50 @@ function TableList(props) {
       fixed: 'right',
       align: 'left',
       render: (_, record) => {
-        let arr = []
-        if (isCanOption(roles, ['counter_data_flow:view'])) {
-          arr.push(
-            ...[
-              <a
-                key="view"
-                onClick={() => {
-                  onView(record)
-                }}>
-                查看
-              </a>,
-              <a
-                key="query"
-                disabled={record?.onlineEnable === null}
-                onClick={() => {
-                  goto(`/counter/query?ruleNo=${record.flowName}`)
-                }}>
-                实时查询
-              </a>,
-              <a
-                key="verify"
-                disabled={!(record?.draftEnable === true)}
-                onClick={() => {
-                  goto(`/counter/verify?ruleNo=${record.flowName}`)
-                }}>
-                验证
-              </a>,
-            ]
-          )
-        }
-        if (isCanOption(roles, ['counter_data_flow:edit'])) {
-          arr.push(
-            ...[
-              <a
-                key="copy"
-                onClick={() => {
-                  goto(`/counter/details?type=copy&ruleNo=${record.flowName}`)
-                }}>
-                复制
-              </a>,
-              <CommonShoping
-                record={record}
-                key="shopping"
-                ruleCartType={'COUNTER_FLOW_DATA'}
-                reload={reload}
-                ruleNo={record?.flowName}
-              />,
-            ]
-          )
-        }
+        let arr = [
+          <AuthWrapper auth={['counter_data_flow:view']} key="view">
+            <LinkButton
+              key="view"
+              href={`/counter/detailsView?ruleNo=${record.flowName}`}
+              goto={goto}>
+              查看
+            </LinkButton>
+          </AuthWrapper>,
+          <AuthWrapper auth={['counter_data_flow:view']} key="query">
+            <LinkButton
+              key="query"
+              href={`/counter/query?ruleNo=${record.flowName}`}
+              disabled={record?.onlineEnable === null}
+              goto={goto}>
+              实时查询
+            </LinkButton>
+          </AuthWrapper>,
+          <AuthWrapper auth={['counter_data_flow:view']} key="verify">
+            <LinkButton
+              key="verify"
+              href={`/counter/verify?ruleNo=${record.flowName}`}
+              disabled={!(record?.draftEnable === true)}
+              goto={goto}>
+              验证
+            </LinkButton>
+          </AuthWrapper>,
+          <AuthWrapper auth={['counter_data_flow:edit']} key="copy">
+            <LinkButton
+              key="copy"
+              href={`/counter/details?type=copy&ruleNo=${record.flowName}`}
+              disabled={!(record?.draftEnable === true)}
+              goto={goto}>
+              复制
+            </LinkButton>
+          </AuthWrapper>,
+          <CommonShoping
+            record={record}
+            key="shopping"
+            ruleCartType={'COUNTER_FLOW_DATA'}
+            reload={reload}
+            ruleNo={record?.flowName}
+          />,
+        ]
         return arr
       },
     },

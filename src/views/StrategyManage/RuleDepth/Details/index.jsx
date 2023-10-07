@@ -160,8 +160,11 @@ const Details = (props) => {
         const column = item.columns.filter((colItem) => {
           return !!colItem.columnValue
         })
-        if (column.length < 2) {
-          errTitle.push(`表名:${item.tableName}，至少2列需有值`)
+        if (item.columns.length > 1) {
+          //如果一个表下面列有多个，则至少要配置两列有值， 如果只有一列只需选个主键即可
+          if (column.length < 2) {
+            errTitle.push(`表名:${item.tableName}，至少2列需有值`)
+          }
         }
       })
       if (errTitle.length > 0) {

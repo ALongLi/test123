@@ -53,7 +53,12 @@ const Index = (props) => {
       dataIndex: 'worksheetType',
       ellipsis: true,
       valueType: 'select',
-      valueEnum: WorksheetTypeEnum
+      valueEnum: WorksheetTypeEnum,
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        };
+      },
     },
     {
       title: '操作',

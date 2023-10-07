@@ -269,7 +269,6 @@ const DetailsView = (props) => {
             {
               title: '主客体多值拆分推送方式',
               dataIndex: 'splitStrategy',
-              ellipsis: true,
               valueEnum: splitStrategyListEnum,
             },
             {

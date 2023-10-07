@@ -978,6 +978,7 @@ function Detail(props) {
       //决策节点的处理
       let isNotEmpty = true
       let isDataKeyEmpty = true
+      let errTitle=[]
       const actions = busiData.actions
       actions.forEach((item, index) => {
         if (item.action == 'PUSH_ENGINE_LIST') {
@@ -997,6 +998,15 @@ function Detail(props) {
             isDataKeyEmpty = false
             isNotEmpty = false
           }
+          if (item.subjectJson.columns.length > 1) {
+             //如果一个表下面列有多个，则至少要配置两列有值， 如果只有一列只需选个主键即可
+            const tmpcolumn = item.subjectJson.columns.filter((colItem) => {
+              return !!colItem.columnValue
+            })
+            if (tmpcolumn.length < 2) {
+              errTitle.push(`表名:${item.subjectJson.tableName}，至少2列需有值`)
+            }
+          }
         }
         if (item.action == 'MERCHANT_DISPOSAL') {
           item.subjectJson.columns.forEach((item) => {
@@ -1013,9 +1023,19 @@ function Detail(props) {
             <>
               <div>决策操作项不可为空</div>
               {isDataKeyEmpty == false && <div>推送实时变量data_key不可为空</div>}
+              {errTitle.legnth>0 && <div className="wsbs">{errTitle.join('\n\r')}</div>}
               <div>请检查决策配置</div>
             </>
           ),
+        })
+        return
+      }
+      if (errTitle.length > 0) {
+        //推送实时变量时至少需要2列有值
+        Modal.warning({
+          title: '缺少列数据',
+          width: '500px',
+          content: <span className="wsbs">{errTitle.join('\n\r')}</span>,
         })
         return
       }

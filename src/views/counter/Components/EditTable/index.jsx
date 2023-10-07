@@ -328,7 +328,7 @@ const EditTable = (props) => {
                 }
                 if (dataTypeVal === 'STRING' && values.includes(value)) {
                   return Promise.reject(
-                    new Error('最大值、最小值、清单统计方式下，统计客体只能是数值格式')
+                    new Error('最大值、最小值、求和统计方式下，统计客体只能是数值格式')
                   )
                 }
                 return Promise.resolve()

@@ -252,3 +252,9 @@ body {
 .con-bg {
   background: #fff;
 }
+/*a标签如果禁用状态，禁卡触发点击事件pointer-events: none*/
+a[disabled] {
+  color: rgba(0,0,0,.25);
+  cursor: not-allowed;
+  pointer-events: none; 
+}

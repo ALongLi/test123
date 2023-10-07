@@ -7,6 +7,7 @@ type LinkButtonProps = {
   actionButton?: false
   children?: React.ReactNode
   goto?: (href: string) => void
+  disabled?: boolean;
 }
 // import { useNavigate } from 'react-router-dom'
 
@@ -16,11 +17,13 @@ const LinkButton: React.FC<LinkButtonProps> = ({
   addonBefore = '',
   goto,
   children,
+  disabled=false
 }) => {
   // const navigate = useNavigate()
   return (
     <>
       <a
+        disabled={disabled}
         key="edit"
         href={addonBefore + href}
         onClick={(event) => {
