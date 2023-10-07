@@ -95,8 +95,6 @@ export function getNodeTypeSelectList(data) {
       showMsg: true,
     })
   }
-  
-// 获取推送引擎名单库 扩展维度 list 
 
 // 获取推送引擎名单库 扩展维度 list 
 

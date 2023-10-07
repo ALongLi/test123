@@ -10,10 +10,11 @@ import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
 import { Tag, Popover, Space,Checkbox,Input ,Form } from 'antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { useRef } from 'react'
-import DimensionInput from './DimensionInput'
 import TimeInput from './TimeInput'
 import VarInput from './VarInput'
 import MerchatInput from './MerchatInput'
+import DimensionInput from './DimensionInput'
+import MutiInput from './MutiInput'
 import {WorksheetTypeEnum} from '@/config/strategyManager'
 import './index.scss'
 
@@ -62,8 +63,42 @@ const Index = (props) => {
       span: 14,
     },
   }
-  const onExtFinish = (values) => {
-    console.log('提交的表单数据2222:', values);
+  // 扩展维度
+  const handleValuesChange = (changedValues, allValues) => {
+    // 在这里获取输入框的值并作为表单项提交
+    console.log('Input values changed:', changedValues);
+    console.log('All values:', allValues);
+    const { dataSourceEngine } = dataSource
+    console.log("dataSourceEngine输入框输入---", dataSourceEngine)
+    // dataSourceEngine[rowIndex].dataMap = [{ key: undefined, value: undefined }]
+    // dataSourceEngine[rowIndex].listNo = value
+
+    // from.setFieldsValue({
+    //   [rowKey]: {
+    //     dataMap: [
+    //       {
+    //         key: undefined,
+    //         value: undefined,
+    //       },
+    //     ],
+    //   },
+    // })
+
+    // setDataSource({
+    //   dataSourceEngine: dataSourceEngine,
+    // })
+    // 提交数据的逻辑可以在这里执行
+  };
+  const onInputFinish  = (values) => {
+    // 获取整个表单的值
+    const formValues = extForm.getFieldsValue();
+    console.log('整个表单的值:', formValues);
+
+    // 获取 Form.List 表单的值
+    const customFormValues = formValues.customForm;
+    console.log('Form.List 表单的值:', customFormValues);
+
+    // 根据需要进一步处理 customFormValues
   };
   const handInputChange = (val, index, type) => {
     console.log("val输入框输入的值变化---",val, index, type)
@@ -132,6 +167,7 @@ const Index = (props) => {
       dataIndex: 'columns',
       width:600,
       renderFormItem: (_, { record, recordKey, ...rest }) => {
+         console.log("state.attrFeature---",state.attrFeature,recordKey,state.merchantList)
         return (
          <MerchatInput attrFeature={state.attrFeature} recordKey={recordKey} param={state.merchantList} />
         )
@@ -641,45 +677,60 @@ const columnsTP = [
           },
         }
       },
-      //  renderFormItem: (_, { record }) => {
-      //   const { dataSourceEngine } = dataSource
-      //   console.log("record引擎---",record,state.dimensionList)
-      //   console.log("dataSourceEngine引擎---", dataSourceEngine)
-      //   return (
-      //     <Form   >
-      //         {state.dimensionList.map((item,index) => {
-      //           return (
-      //             <Form.Item
-      //               {...paramLayout}
-      //               key={item.key}
-      //               name={['extDataMap', item.key]}
-      //               label={item.desc}
-      //             >  
-      //                 <Input   
-      //                  // onChange={(val) => handInputChange(val, index, 'key')}
-      //                 />
-      //             </Form.Item>
-
-      //           )
-      //         })}
-      //     </Form>
-      //   )
-      // },
-      // renderFormItem: (_, { record }) => {
-      //   const { dataSourceEngine } = dataSource
-      //   console.log("record引擎---",record)
-      //   console.log("dataSourceEngine引擎---", dataSourceEngine)
-      //   return (
-      //     <MutiInput
-      //       formEngine={formEngine}
-      //       setDataSource={setDataSource}
-      //       dataSourceEngine={dataSourceEngine}
-
-      //       key={record?.id}
-      //       name={record?.id}
-      //     />
-      //   )
-      // },
+      renderFormItem: (_, { record, recordKey, ...rest }) => {
+        const { dataSourceEngine } = dataSource
+          //console.log("record引擎---",value,state.dimensionList)
+          console.log("dataSourceEngine引擎---", dataSourceEngine)
+          const enumData  = state.dimensionList
+        return (
+          <MutiInput enumData={enumData} recordKey={recordKey} />
+        )
+      },
+     
+    //   renderFormItem: (_, { value, onChange }) => {
+    //     const { dataSourceEngine } = dataSource
+    //     console.log("record引擎---",value,state.dimensionList)
+    //     console.log("dataSourceEngine引擎---", dataSourceEngine)
+    //     const enumData  = state.dimensionList
+    //     const handleInputChange = (e) => {
+    //       const newValue = e.target.value;
+    //       onChange(newValue);
+    //     };
+    //     return (
+    //       <>
+          
+    //        <Form.List
+    //           initialValue={Array.from({ length: 5 }, () => ({ value: '' }))}
+    //           name="extDataMap"
+    //         >
+    //           {(fields, { add }) => (
+    //             <>
+    //               {fields.map(({ key, name, fieldKey }) => (
+    //                 <div key={key}>
+    //                   <Form.Item
+    //                     {...name}
+    //                     fieldKey={fieldKey}
+    //                     label={enumData[key]?.label}
+    //                   >
+    //                     <Input
+    //                       placeholder={`请输入${enumData[key]?.desc}`}
+    //                       onChange={handleInputChange}
+    //                       // onChange={(e) => {
+    //                       //   // 在输入框值发生变化时更新表单数据
+    //                       //   const newValue = { ...value };
+    //                       //   newValue[key] = e.target.value;
+    //                       //   onChange(newValue);
+    //                       // }}
+    //                     />
+    //                   </Form.Item>
+    //                 </div>
+    //               ))}
+    //             </>
+    //           )}
+    //         </Form.List>
+    //       </>
+    //     )
+    // },
     },
 
     {

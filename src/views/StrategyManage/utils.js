@@ -1,3 +1,4 @@
+/* eslint-disable no-prototype-builtins */
 /**
  *
  * @param {*} actions
@@ -173,11 +174,30 @@ export const actionsToParams = (
   //   })
   actionsType.includes('PUSH_ENGINE_LIST') &&
     dataSourceEngine?.forEach(({ listNo, listHitDetail, dataMap, ttl, action,relationId,extDataMap }) => {
+      console.log("extDataMap---",extDataMap)
       const formatDataMap = dataMap.reduce((previous, current) => {
         previous[current.key] = current.value
         return previous
       }, {})
-      const subjectJson = { listNo, ...formatDataMap, ttl, listHitDetail,relationId,extDataMap }
+      // const extDataMapList = Object.entries(extDataMap);
+      // const extMapkeys = Object.keys(extDataMap);
+      // const extMapVals = Object.values(extDataMap);
+      // console.log("keys",extMapkeys)
+      // console.log("vass",extMapVals)
+      // console.log("extDataMapList---",extDataMapList)
+      // const formatDataExtDataMap = extMapkeys.map((key,index)=>{
+      //     extDataMap[key] = extMapVals[index]
+          
+      // })
+     // console.log("formatDataExtDataMap--",formatDataExtDataMap)
+     const formatExtData = {};
+
+      for (const key in extDataMap) {
+          if (extDataMap.hasOwnProperty(key)) {
+            formatExtData[`extDataMap.${key}`] = extDataMap[key];
+          }
+      }
+      const subjectJson = { listNo, ...formatDataMap, ttl, listHitDetail,relationId,...formatExtData }
       actions.push({
         action,
         subjectJson: JSON.stringify(subjectJson),
