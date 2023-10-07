@@ -65,11 +65,6 @@ const Details = (props) => {
           }))
         )
       }
-      console.log("下拉框options--", res.body.map((item) => ({
-        ...item,
-        label: item.ruleNo + '--' + item.ruleDesc,
-        value: item.ruleNo,
-      })))
       if (type !== 'add') {
         setDataSource(details?.deepRules)
         form.setFieldsValue({
@@ -133,6 +128,7 @@ const Details = (props) => {
    * @param {Object} values
    */
   const submit = async (values) => {
+    console.log("values提交的values---",values)
     let res = await saveFastRule({
       ...values,
       id: type === 'edit' ? details?.id : null,
@@ -200,13 +196,10 @@ const Details = (props) => {
       console.log(selectedList,soureList, 'selectedList')
       
       setDataSource(soureList)
-      form.setFieldsValue({
-        deepRuleNos:soureList
-      });
-    //  handleChange([...selectedRules, ...validRuleNos])
       
-      // setSelectedRules([...selectedRules, ...validRuleNos]);
-
+      form.setFieldsValue({
+        deepRuleNos:soureList?.map((item) => item.ruleNo)
+      });
       setVisible(false);
     }
   };
