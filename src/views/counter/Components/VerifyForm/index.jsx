@@ -224,7 +224,7 @@ const Index = (props) => {
           {
             title: '流量描述',
             dataIndex: 'flowDesc',
-            ellipsis: true,
+            //ellipsis: true,
           },
           {
             title: '备注信息',

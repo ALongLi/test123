@@ -39,3 +39,11 @@ export function viewEvent(eventId ) {
     param:{},
   })
 }
+
+// 查看日志详情
+export function queryTraceLog(param) {
+  return get({
+    url: 'traceLog/query',
+    param,
+  })
+}

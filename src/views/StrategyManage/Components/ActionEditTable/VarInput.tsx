@@ -1,11 +1,11 @@
 import React, { useRef, useState, useEffect } from 'react'
-import { Col, Row, Select, Tooltip, Input, Form } from 'antd'
-import ProForm, { ProFormText, ProFormSelect } from '@ant-design/pro-form'
-import { DeleteOutlined } from '@ant-design/icons'
-import { deepClone } from '@/util'
+import { Col, Row, Select, Checkbox,Form } from 'antd'
+// import ProForm, { ProFormText, ProFormSelect } from '@ant-design/pro-form'
+// import { DeleteOutlined } from '@ant-design/icons'
+// import { deepClone } from '@/util'
 import LeftInput from '@/components/LeftInput'
-import { getAttrFeature } from '@/services/graph'
 import './VarInput.ctc.css'
+import { CheckboxChangeEvent } from 'antd/lib/checkbox'
 
 const { Option } = Select
 
@@ -13,24 +13,35 @@ interface IVarParam {
   columnName?: string
   columnValue?: string
   columnValueType?: string
+  splitKey?: boolean
 }
 
 const VariableInput: React.FC<{
   value?: IVarParam[]
   onChange?: (value: IVarParam[]) => void
   tableObj: any
-    recordKey: string
-    attrFeature:any
+  recordKey: string
+  attrFeature:any
 }> = ({ value, onChange, tableObj, recordKey,attrFeature }) => {
-  const handSelectVal = (obj, index) => {
+  const handSelectVal = (obj: { value: string; ruleType: string }, index: number) => {
     value[index].columnValue = obj.value
     value[index].columnValueType = obj.ruleType
     onChange(value)
   }
-  const handSelectName = (val, index) => {
+  const handSelectName = (val: string, index: number) => {
     value[index].columnName = val
     onChange(value)
   }
+const checkBoxChange = (val: CheckboxChangeEvent, index: number) =>{
+
+     console.log("value---",val,index)
+    const { target } = val || {};
+    const { checked } = target || {};
+    console.log("checked---",checked)
+    value[index].splitKey = checked
+    onChange(value)
+   
+ }
   const tableView = () => {
     const { columns = [] } = tableObj
     return (
@@ -40,7 +51,7 @@ const VariableInput: React.FC<{
             <>
               {fields?.map((field, index) => (
                 <Row key={field.key}>
-                  <Col span={11} className="mr5">
+                  <Col span={10} className="mr5">
                     <Form.Item
                       {...field}
                       name={[field.name, 'columnName']}
@@ -50,7 +61,7 @@ const VariableInput: React.FC<{
                         showSearch
                         disabled
                         onChange={(val) => handSelectName(val, index)}>
-                        {columns?.map((colItem) => (
+                        {columns?.map((colItem: { name: React.Key; comment: any }) => (
                           <Option key={colItem.name} value={colItem.name}>
                             {colItem.comment || colItem.name}
                             {value[index].columnName == 'data_key'?'(主键)':''}
@@ -79,9 +90,22 @@ const VariableInput: React.FC<{
                       ]}>
                       <LeftInput
                         attrFeature={attrFeature}
-                        onChange={(val) => handSelectVal(val, index)}
+                        onChange={(val: any) => handSelectVal(val, index)}
                       />
                     </Form.Item>
+                  </Col>
+                 <Col>
+                  <Form.Item
+                      {...field}
+                      name={[field.name, 'splitKey']}>
+                    <Checkbox 
+                      style={{marginLeft:'10px',marginTop:"2px",verticalAlign:'middle'}}
+                      onChange={(val) => checkBoxChange(val, index)}></Checkbox>
+                      
+                    </Form.Item>
+                  </Col>
+                  <Col  >
+                     <div style={{marginLeft:'2px',marginTop:"10px",verticalAlign:'middle'}}>拆</div>
                   </Col>
                 </Row>
               ))}

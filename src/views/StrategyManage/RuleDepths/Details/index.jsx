@@ -11,6 +11,7 @@ import {
   message,
   notification,
   Table,
+  Modal
 } from 'antd'
 import { connect } from 'react-redux'
 // import { MinusCircleOutlined, PlusCircleOutlined } from '@ant-design/icons'
@@ -46,7 +47,10 @@ const Details = (props) => {
   const [dataSource, setDataSource] = useState([])
   const [options, setOptions] = useState([])
   const [form] = Form.useForm()
-
+  const [visible, setVisible] = useState(false);
+  const [inputValue, setInputValue] = useState('');
+  const [errorText, setErrorText] = useState('');
+  const [selectedRules, setSelectedRules] = useState([]);
   useEffect(() => {
     ;(async () => {
       let res = await queryEnableDeepRuleByDomain()
@@ -61,6 +65,11 @@ const Details = (props) => {
           }))
         )
       }
+      console.log("下拉框options--", res.body.map((item) => ({
+        ...item,
+        label: item.ruleNo + '--' + item.ruleDesc,
+        value: item.ruleNo,
+      })))
       if (type !== 'add') {
         setDataSource(details?.deepRules)
         form.setFieldsValue({
@@ -143,15 +152,67 @@ const Details = (props) => {
 
   // 规则被选中时
   const handleChange = (val) => {
-    console.log(val)
+    console.log("规则选中时的val----",val)
 
     const selectedList = options.filter((item) => val.includes(item.value))
     console.log(selectedList, 'selectedList')
 
     setDataSource(selectedList)
+    
   }
+
+
+  const handleImportClick = () => {
+    setInputValue("")
+    setVisible(true);
+
+  };
+
+
+  const handleModalOk = () => {
+    // const ruleNos = inputValue.split('\n').filter((line) => line.trim() !== '');
+    const ruleNos = inputValue
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line !== '');
+    // Remove duplicates
+    const uniqueRuleNos = [...new Set(ruleNos)];
+    // Validate and filter the ruleNos
+    const validRuleNos = uniqueRuleNos.filter((ruleNo) =>
+      options.some((option) => option.ruleNo === ruleNo) &&
+      !selectedRules.includes(ruleNo)
+    );
+
+    const invalidRuleNos = uniqueRuleNos.filter((ruleNo) =>
+      !options.some((option) => option.ruleNo === ruleNo) ||
+      selectedRules.includes(ruleNo)
+    );
+    console.log("selectedRules---",validRuleNos,invalidRuleNos)
+    if (invalidRuleNos.length > 0) {
+      setErrorText(`以下规则编号不存在: ${invalidRuleNos.join(', ')}`);
+    } else {
+      setErrorText('');
+      const val = [...selectedRules, ...validRuleNos]
+      const selectedList = options.filter((item) => val.includes(item.value))
+     
+      const soureListAll = [...dataSource,...selectedList]
+      const soureList = [...new Set(soureListAll)]
+      console.log(selectedList,soureList, 'selectedList')
+      
+      setDataSource(soureList)
+      form.setFieldsValue({
+        deepRuleNos:soureList
+      });
+    //  handleChange([...selectedRules, ...validRuleNos])
+      
+      // setSelectedRules([...selectedRules, ...validRuleNos]);
+
+      setVisible(false);
+    }
+  };
   return (
     <div className={styles.fmDetails}>
+      <>
       <Form
         form={form}
         {...layout}
@@ -190,27 +251,35 @@ const Details = (props) => {
         </Card>
         <Card title="配置信息">
           <Col span={24}>
-            <FormItem
-              label="深度规则选择:"
-              name="deepRuleNos"
-              // labelAlign={'left'}
-              // labelCol={{}}
-              rules={[{ required: true, message: '请选择规则' }]}>
-              <Select
-                mode="multiple"
-                showArrow
-                placeholder="请选择规则"
-                optionFilterProp="label"
-                options={options}
-                onChange={handleChange}
-                allowClear></Select>
-            </FormItem>
+              <FormItem
+                label="深度规则选择:"
+                name="deepRuleNos"
+                // labelAlign={'left'}
+                // labelCol={{}}
+                rules={[{ required: true, message: '请选择规则' }]}>
+                <Select
+                  mode="multiple"
+                  showArrow
+                  placeholder="请选择规则"
+                  optionFilterProp="label"
+                  options={options}
+                  value={selectedRules}
+                  // onChange={(value) => setSelectedRules(value)}
+                  onChange={handleChange}
+                  allowClear></Select>
+              </FormItem>
+          </Col>
+          <Col span={12}>
+            <Button onClick={handleImportClick}
+              style={{marginLeft:200,marginBottom:20}}
+            >批量导入</Button>
           </Col>
           <Col span={24}>
             <FormItem label="已选列表:" {...formItemLayout}>
               <Table dataSource={dataSource} columns={columns}></Table>
             </FormItem>
           </Col>
+         
         </Card>
         {type === 'edit' && (
           <Card>
@@ -239,6 +308,20 @@ const Details = (props) => {
           </Space>
         </div>
       </Form>
+      <Modal
+            visible={visible}
+            title="批量导入规则"
+            onCancel={() => setVisible(false)}
+            onOk={handleModalOk}>
+            <TextArea
+              placeholder="请输入规则编号，多个编号换行分隔"
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              rows={6}
+            />
+            <div style={{ color: 'red' }}>{errorText}</div>
+          </Modal>
+      </>
     </div>
   )
 }

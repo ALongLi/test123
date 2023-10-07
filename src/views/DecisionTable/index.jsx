@@ -30,13 +30,13 @@ export default function Index(props) {
       title: '决策表名称',
       dataIndex: 'decisionName',
       width: 200,
-      ellipsis:true
+     // ellipsis:true
     },
     {
       title: '入参',
       dataIndex: 'param',
       hideInSearch: true,
-      width: 200,
+      width: 150,
       ellipsis:true
     },
     {
@@ -49,7 +49,7 @@ export default function Index(props) {
       dataIndex: 'output',
       hideInSearch: true,
       width: 200,
-      ellipsis:true
+      //ellipsis:true
     },
     {
       title: '出参',
@@ -68,6 +68,7 @@ export default function Index(props) {
     {
       title: '更新人',
       dataIndex: 'updateUserName',
+      width:50
     },
     {
       title: '更新时间',

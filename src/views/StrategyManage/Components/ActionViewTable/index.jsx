@@ -1,4 +1,9 @@
-import { Tag } from 'antd'
+/**
+ * 查看决策详情页
+ * 
+ */
+
+import { Checkbox, Tag } from 'antd'
 import ProTable from '@ant-design/pro-table'
 import {WorksheetTypeEnum} from '@/config/strategyManager'
 // import { Button } from 'antd'
@@ -44,6 +49,7 @@ const Index = (props) => {
       },
     },
   ]
+// 推送实时变量
   const columnsVariable = [
     {
       title: '变量表名',
@@ -55,12 +61,14 @@ const Index = (props) => {
       dataIndex: 'columns',
       ellipsis: true,
       render(_, { columns }) {
-        return columns?.map(({ columnName, columnValue }) => {
+        return columns?.map(({ columnName, columnValue,splitKey}) => {
           return (
             <>
               <Tag style={{ marginBottom: '5px' }}>
                 <span>列名：{columnName} </span>
                 <span>值：{columnValue}</span>
+                <Checkbox checked={splitKey} style={{marginLeft:'5px',marginRight:'5px'}}/>
+                <span>拆</span>
               </Tag>
               <br />
             </>
@@ -68,6 +76,19 @@ const Index = (props) => {
         })
       },
     },
+  ]
+const columnsTP = [
+    {
+      title: 'TP账号',
+      dataIndex: 'receivers',
+      ellipsis: true,
+    },
+    {
+      title: '通知内容',
+      dataIndex: 'content',
+      ellipsis: true,
+      valueType: 'textarea',
+    }
   ]
   const columnsQmq = [
     {
@@ -154,9 +175,46 @@ const Index = (props) => {
       dataIndex: 'listHitDetail',
       ellipsis: true,
     },
+{
+      title: '关联名单id',
+      dataIndex: 'relationId',
+      ellipsis: true,
+    },
+    // 详情展示扩展维度
+    // {
+    //   title: '扩展维度',
+    //   dataIndex: 'extDataMap',
+    //   ellipsis: true,
+    //   render(_, { extDataMap }) {
+    //     console.log('record', extDataMap)
+    //     return extDataMap.map(({ key, value }) => {
+    //       return (
+    //         <>
+    //           <Tag>
+    //             {key.replace('extDataMap.', '')} : {value.replace('$', '')}{' '}
+    //           </Tag>{' '}
+    //           <br />
+    //         </>
+    //       )
+    //     })
+    //   },
+    // },
   ]
   return (
     <div className="action-table mt10">
+
+      {dataSource?.dataSourceTP?.length > 0 && (
+        <ProTable
+          rowKey="id"
+          columns={columnsTP}
+          headerTitle="发送TP通知"
+          dataSource={dataSource?.dataSourceTP}
+          search={false}
+          options={false}
+          pagination={false}
+          bordered
+        />
+      )}
       {dataSource?.dataSourceQmq?.length > 0 && (
         <ProTable
           rowKey="id"

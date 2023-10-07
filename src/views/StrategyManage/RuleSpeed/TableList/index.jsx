@@ -67,7 +67,7 @@ function TableList(props) {
     {
       title: '规则描述',
       dataIndex: 'ruleDesc',
-      ellipsis: true,
+      //ellipsis: true,
       width: 200,
     },
     {
@@ -106,19 +106,21 @@ function TableList(props) {
       title: '规则分类',
       dataIndex: 'categoryPath',
       hideInSearch: true,
-      ellipsis: true,
+     // ellipsis: true,
     },
 
     {
       title: '规则风险域',
       dataIndex: 'riskDomain',
       hideInSearch: true,
-      ellipsis: true,
+      width: 50,
+      //ellipsis: true,
     },
     {
       title: '创建人',
       dataIndex: 'createUserName',
       hideInSearch: true,
+      width: 50,
       // hideInTable: true,
     },
     {
@@ -131,6 +133,7 @@ function TableList(props) {
     {
       title: '更新人',
       dataIndex: 'updateUserName',
+      width: 50,
       // hideInSearch: true,
     },
     {

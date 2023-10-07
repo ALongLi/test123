@@ -38,7 +38,7 @@ function TableList(props) {
     {
       title: '模型描述',
       dataIndex: 'desc',
-      ellipsis: true,
+     // ellipsis: true,
     },
     {
       title: '运行状态',

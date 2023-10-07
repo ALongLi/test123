@@ -6,6 +6,7 @@ import { Card, Table, Tabs, Button, Tag, Switch, Typography } from 'antd'
 const { Paragraph } = Typography
 import EventPath from './components/EventPath'
 import RuleDetail from './components/RuleDetail'
+import RunlogDetails from './components/RunlogDetails'
 import { isCanOption } from '@/utils/member'
 import { platformEnum, platform, getFatEnv, deepClone } from '@/utils'
 import ReactJson from 'react-json-view'
@@ -568,6 +569,23 @@ export default withNavigation(({ query, roles }) => {
             sync={0}
             roles={roles}
           />
+        </>
+      ),
+    },
+    {
+      label: '日志详情',
+      key: '7',
+      children: (
+        <>
+          {tabKey == 7 && (
+           <RunlogDetails
+              oldLink={oldLink} 
+              dataSource={details} 
+              sync={0}
+              roles={roles} 
+            
+            ></RunlogDetails>
+          )}
         </>
       ),
     },

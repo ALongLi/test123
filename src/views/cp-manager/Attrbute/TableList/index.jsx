@@ -59,7 +59,7 @@ function TableList(props) {
     {
       title: '属性描述',
       dataIndex: 'name',
-      ellipsis: true,
+     // ellipsis: true,
     },
     {
       title: '数据类型',
