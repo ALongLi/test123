@@ -8,7 +8,6 @@ const getNseUrl = (env, url) => {
   const href = window.location.href
   const fatMatch = href.match(/[a-z]+\.(\w+)\.qa\.nt\.ctripcorp\.com/)
   let fatEnv = fatMatch?.[1] || 'fat78'
-  fatEnv='fat16'
   let domain = {
     //dev:'http://vl.nseconfig.backend.risk.ctripcorp.com',
     dev: `http://vl.nseconfig.risk.${fatEnv}.qa.nt.ctripcorp.com`,
