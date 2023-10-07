@@ -163,7 +163,9 @@ const Details = (props) => {
 
 
   const handleImportClick = () => {
+    setInputValue("")
     setVisible(true);
+
   };
 
 
@@ -185,10 +187,12 @@ const Details = (props) => {
       setErrorText('');
       const val = [...selectedRules, ...validRuleNos]
       const selectedList = options.filter((item) => val.includes(item.value))
-      console.log(selectedList, 'selectedList')
-      setDataSource(selectedList)
+     
+      const soureList = [...dataSource,...selectedList]
+      console.log(selectedList,soureList, 'selectedList')
+      setDataSource(soureList)
       form.setFieldsValue({
-        deepRuleNos:selectedList
+        deepRuleNos:soureList
       });
     //  handleChange([...selectedRules, ...validRuleNos])
       
