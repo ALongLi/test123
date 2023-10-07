@@ -19,6 +19,7 @@ import {WorksheetTypeEnum} from '@/config/strategyManager'
 import './index.scss'
 
 const Index = (props) => {
+  console.log("props---",props)
   const {
     dataSource,
     setDataSource,
@@ -63,60 +64,7 @@ const Index = (props) => {
       span: 14,
     },
   }
-  // 扩展维度
-  const handleValuesChange = (changedValues, allValues) => {
-    // 在这里获取输入框的值并作为表单项提交
-    console.log('Input values changed:', changedValues);
-    console.log('All values:', allValues);
-    const { dataSourceEngine } = dataSource
-    console.log("dataSourceEngine输入框输入---", dataSourceEngine)
-    // dataSourceEngine[rowIndex].dataMap = [{ key: undefined, value: undefined }]
-    // dataSourceEngine[rowIndex].listNo = value
 
-    // from.setFieldsValue({
-    //   [rowKey]: {
-    //     dataMap: [
-    //       {
-    //         key: undefined,
-    //         value: undefined,
-    //       },
-    //     ],
-    //   },
-    // })
-
-    // setDataSource({
-    //   dataSourceEngine: dataSourceEngine,
-    // })
-    // 提交数据的逻辑可以在这里执行
-  };
-  const onInputFinish  = (values) => {
-    // 获取整个表单的值
-    const formValues = extForm.getFieldsValue();
-    console.log('整个表单的值:', formValues);
-
-    // 获取 Form.List 表单的值
-    const customFormValues = formValues.customForm;
-    console.log('Form.List 表单的值:', customFormValues);
-
-    // 根据需要进一步处理 customFormValues
-  };
-  const handInputChange = (val, index, type) => {
-    console.log("val输入框输入的值变化---",val, index, type)
-    const dimensionVal = val?.target?.value;
-    // console.log("val输入框输入的值变化2222---",dimensionVal,inputValue)
-    //    inputValue.push({
-    //     [type]: dimensionVal,
-    //   })
-    //   console.log("33333333---",inputValue)
-    // if (inputValue[index]) {
-    // //  inputValue[index][type] = dimensionVal
-    // } else {
-    //   inputValue.push({
-    //     [type]: dimensionVal,
-    //   })
-   // }
-
-}
   const columnsWorkOrder  = [
     {
       title: '工单类型',
@@ -683,7 +631,12 @@ const columnsTP = [
           console.log("dataSourceEngine引擎---", dataSourceEngine)
           const enumData  = state.dimensionList
         return (
-          <MutiInput enumData={enumData} recordKey={recordKey} />
+          <MutiInput
+              formEngine={formEngine}
+              setDataSource={setDataSource}
+              dataSourceEngine={dataSourceEngine}
+             enumData={enumData}
+             recordKey={recordKey} />
         )
       },
      
