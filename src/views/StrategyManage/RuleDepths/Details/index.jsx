@@ -170,15 +170,22 @@ const Details = (props) => {
 
 
   const handleModalOk = () => {
-    const ruleNos = inputValue.split('\n').filter((line) => line.trim() !== '');
-
+    // const ruleNos = inputValue.split('\n').filter((line) => line.trim() !== '');
+    const ruleNos = inputValue
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line !== '');
+    // Remove duplicates
+    const uniqueRuleNos = [...new Set(ruleNos)];
     // Validate and filter the ruleNos
-    const validRuleNos = ruleNos.filter((ruleNo) =>
-      options.some((option) => option.ruleNo === ruleNo)
+    const validRuleNos = uniqueRuleNos.filter((ruleNo) =>
+      options.some((option) => option.ruleNo === ruleNo) &&
+      !selectedRules.includes(ruleNo)
     );
 
-    const invalidRuleNos = ruleNos.filter((ruleNo) =>
-      !options.some((option) => option.ruleNo === ruleNo)
+    const invalidRuleNos = uniqueRuleNos.filter((ruleNo) =>
+      !options.some((option) => option.ruleNo === ruleNo) ||
+      selectedRules.includes(ruleNo)
     );
     console.log("selectedRules---",validRuleNos,invalidRuleNos)
     if (invalidRuleNos.length > 0) {
@@ -188,8 +195,10 @@ const Details = (props) => {
       const val = [...selectedRules, ...validRuleNos]
       const selectedList = options.filter((item) => val.includes(item.value))
      
-      const soureList = [...dataSource,...selectedList]
+      const soureListAll = [...dataSource,...selectedList]
+      const soureList = [...new Set(soureListAll)]
       console.log(selectedList,soureList, 'selectedList')
+      
       setDataSource(soureList)
       form.setFieldsValue({
         deepRuleNos:soureList
