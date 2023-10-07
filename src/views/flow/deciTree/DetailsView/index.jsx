@@ -19,8 +19,9 @@ import {
 } from 'antd'
 import React, { useEffect, useRef, useState } from 'react'
 import { connect } from 'react-redux'
-const { warning } = Modal
 const { Option } = Select
+const { TextArea } = Input
+const { warning } = Modal
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import GraphView from '@/components/Graph2'
@@ -170,23 +171,24 @@ function DetailsView(props) {
           dom = (
             <div className="df mb20">
               <div className="w17b pr10 tar">决策操作{index + 1}:</div>
-              <div className={`customerInput w83b`}>
+              <div className={`customerInput w70b`}>
                 <Input className="mb5" addonBefore="类型" defaultValue={'发送QMQ消息'} disabled />
-                <Input
-                  className="mb5"
-                  addonBefore="QMQ主题"
-                  defaultValue={item.subjectJson.topic}
-                />
-                <Input
-                  className="mb5"
-                  addonBefore="消息内容"
-                  defaultValue={item.subjectJson.body}
-                />
-                <Input
-                  className="mb5"
-                  addonBefore="payloadKey"
-                  defaultValue={item.subjectJson.payloadKey}
-                />
+                <div className="df mb5">
+                  <span className="leftTitle">QMQ主题</span>
+                  <TextArea rows={2} defaultValue={item.subjectJson.topic} />
+                </div>
+                <div className="df mb5">
+                  <span className="leftTitle">消息内容</span>
+                  <TextArea
+                    rows={2}
+                    defaultValue={item.subjectJson.body}
+                    style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
+                  />
+                </div>
+                <div className="df mb5">
+                  <span className="leftTitle">payloadKey</span>
+                  <TextArea rows={2} defaultValue={item.subjectJson.payloadKey} />
+                </div>
               </div>
             </div>
           )
@@ -195,11 +197,26 @@ function DetailsView(props) {
           dom = (
             <div className="df mb20">
               <div className="w17b pr10 tar">决策操作{index + 1}:</div>
-              <div className="customerInput w83b">
+              <div className="customerInput w70b">
                 <Input className="mb5" addonBefore="类型" defaultValue={'发送邮件'} disabled />
-                <Input addonBefore="收件人" defaultValue={item.subjectJson.receivers} />
-                <Input addonBefore="邮件主题" defaultValue={item.subjectJson.subject} />
-                <Input addonBefore="邮件内容" defaultValue={item.subjectJson.content} />
+                <Input
+                  className="mb5"
+                  addonBefore="收件人"
+                  placeholder="请输入域账号，如：chenql,xinlin"
+                  defaultValue={item.subjectJson.receivers}
+                />
+                <div className="df mb5">
+                  <span className="leftTitle">邮件主题</span>
+                  <TextArea rows={2} defaultValue={item.subjectJson.subject} />
+                </div>
+                <div className="df mb5">
+                  <span className="leftTitle">邮件内容</span>
+                  <TextArea
+                    rows={2}
+                    defaultValue={item.subjectJson.content}
+                    style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
+                  />
+                </div>
               </div>
             </div>
           )
@@ -208,12 +225,14 @@ function DetailsView(props) {
           dom = (
             <div className="df mb20">
               <div className="w17b pr10 tar">决策操作{index + 1}:</div>
-              <div className="customerInput w83b">
+              <div className="customerInput w70b">
                 <Input className="mb5" addonBefore="类型" defaultValue={'生成工单'} disabled />
-                <Input
-                  addonBefore="工单类型"
-                  defaultValue={WorksheetTypeEnum[item.subjectJson.worksheetType]}
-                />
+                <div className="df mb5">
+                  <span className="leftTitle">工单类型</span>
+                  <Input
+                    defaultValue={WorksheetTypeEnum[item.subjectJson.worksheetType]}
+                  />
+                </div>
               </div>
             </div>
           )
@@ -248,7 +267,7 @@ function DetailsView(props) {
                 />
 
                 <div className="df mb5">
-                  <span className="ant-input-group-addon w121 pt5">名单库编号</span>
+                <span className="leftTitle">名单库编号</span>
                   <Input
                     style={{
                       width: '100%',
@@ -257,7 +276,7 @@ function DetailsView(props) {
                   />
                 </div>
                 <div className="df mb5">
-                  <div className="ant-input-group-addon w121 pt5">维度</div>
+                <div className="leftTitle">维度</div>
                   <div
                     style={{
                       width: '100%',
@@ -295,7 +314,7 @@ function DetailsView(props) {
                   </div>
                 </div>
                 <div className="df mb5">
-                  <span className="ant-input-group-addon w121 pt5">录入描述</span>
+                <span className="leftTitle">录入描述</span>
                   <Input
                     rows={2}
                     style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
@@ -346,10 +365,10 @@ function DetailsView(props) {
           dom = (
             <div className="df mb20" key={`${ACTIONS_TYPE.PUSH_VARIABLE}_${index}`}>
               <div className="w17b pr10 tar">操作{index + 1}:</div>
-              <div className="customerInput w83b">
+              <div className="customerInput w70b">
                 <Input className="mb5" addonBefore="类型" defaultValue={'推送实时变量'} disabled />
                 <div className="df mb5">
-                  <span className="ant-input-group-addon w121 pt5">表名</span>
+                <span className="leftTitle">表名</span>
                   <Select
                     placeholder="请选择"
                     showSearch
@@ -360,7 +379,7 @@ function DetailsView(props) {
                 </div>
 
                 <div className="df mb5">
-                  <span className="ant-input-group-addon w121 pt5">列数据</span>
+                <span className="leftTitle">列数据</span>
                   <div className="w100b infoBorderColor p5">
                     {item.subjectJson['columns']?.map((columnsItem, columnIndex) => {
                       const childData = state.varList.filter((varItem) => {
@@ -394,7 +413,7 @@ function DetailsView(props) {
           dom = (
             <div className="df mb20" key={`${ACTIONS_TYPE.MERCHANT_DISPOSAL}_${index}`}>
               <div className="w17b pr10 tar">操作{index + 1}:</div>
-              <div className="customerInput w83b">
+              <div className="customerInput w70b">
                 <Input
                   className="mb5"
                   addonBefore="类型"
@@ -402,7 +421,7 @@ function DetailsView(props) {
                   disabled
                 />
                 <div className="df mb5">
-                  <span className="ant-input-group-addon w121 pt5">列数据</span>
+                <span className="leftTitle">列数据</span>
                   <div className="w100b infoBorderColor p5">
                     {item.subjectJson['columns']?.map((columnsItem, columnIndex) => {
                       return (
@@ -414,12 +433,12 @@ function DetailsView(props) {
                             style={{ width: '250px' }}
                             defaultValue={columnsItem.columnName}
                             options={state.merchantList}></Select>
-                         
-                            <Select
-                              disabled
-                            style={{ width: '200px',marginLeft:"3px" }}
+                         <div className="w250 ml3">
+                          <Select
+                            disabled
+                            style={{ width: '100%' }}
                               defaultValue={columnsItem.columnValue}></Select>
-                         
+                            </div>
                         </div>
                       )
                     })}
@@ -588,7 +607,7 @@ function DetailsView(props) {
               masterFlowNo={details.masterDecisionFlowNo}
               graphData={currentNode.data.busiData.expressionJson}
               highlightID={[]}
-              className={"mih500  w100b"}
+              className={'mih500  w100b'}
             />
           </Col>
           <div className="jcfe mt10 df">
@@ -604,7 +623,7 @@ function DetailsView(props) {
 
       <Drawer
         title={<b>决策节点详情</b>}
-        width={'40%'}
+        width={'50%'}
         destroyOnClose={true}
         onClose={onClose}
         visible={deciVisible}>

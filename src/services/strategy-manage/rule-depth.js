@@ -68,6 +68,7 @@ export async function saveFastRule(param) {
     url: 'deepRule/save',
     method: 'POST',
     param,
+    showMsg: true,
   })
 }
 // 深度规则-详情
