@@ -651,7 +651,7 @@ const columnsTP = [
       render(_, { extDataMap }) {
         console.log('dataMaprecord---维度展示', extDataMap)
          const enumData  = state.dimensionList
-        return extDataMap.map(({ key, value }) => {
+        return extDataMap?.map(({ key, value }) => {
           return (
             <>
               
