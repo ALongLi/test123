@@ -121,8 +121,8 @@ export function operate(param) {
   return request(opts)
 }
 
+// 名单库定义  编辑
 export function getOriginNameList(sourceNo) {
-  debugger
   if (!sourceNo) return
   let opts = {
     url: 'bw/getOriginNameList?source=' + sourceNo,
@@ -131,7 +131,6 @@ export function getOriginNameList(sourceNo) {
 
     param: {},
   }
-  debugger
   return request(opts)
 }
 export function getQueryDimension(sourceNo, createOriginListNo = '') {
