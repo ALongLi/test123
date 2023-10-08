@@ -2058,6 +2058,7 @@ const routeListNSE = [
             hidden: true,
             element: lazyLoad(() => import('@/pages/counter/verify')),
           },
+          // nse名单库
           {
             label: '名单库管理',
             path: '',
@@ -2089,7 +2090,7 @@ const routeListNSE = [
                 path: 'bwlist/queryLog',
                 label: '名单库日志查询',
                 element: lazyLoad(() => import('@/pages/nse/bwlist/queryLog')),
-              },
+              }
             ],
           },
         ],

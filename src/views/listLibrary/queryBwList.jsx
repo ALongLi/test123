@@ -11,7 +11,7 @@ import {
   queryBwList,
 } from '@/services/bwlist'
 import { getEnv } from '@/utils'
-import { msgTip } from '@/utils/common'
+import { msgTip,convertObjToQuery } from '@/utils/common'
 import {
   ExclamationCircleFilled,
   MenuUnfoldOutlined,
@@ -34,7 +34,13 @@ function TableList(props) {
   const [dataSource, setDataSource] = useState([])
   const [searchType, setSearchType] = useState('0')
   const [importVisible, setImportVisible] = useState(false)
-
+  const [columnsState, setColumnsState] = useState({
+    orderId: { show: false },
+    eventId: { show: false },
+    riskLevel: { show: false },
+    bizLine: { show: false },
+    riskLabel: { show: false },
+  })
   const localSearchList = [
     {
       title: '姓名',
@@ -198,13 +204,51 @@ function TableList(props) {
       sorter: (a, b) => new Date(a.endTime).getTime() - new Date(b.endTime).getTime(),
     },
     {
+      title: '订单号',
+      width: 120,
+      hideInSearch: true,
+      dataIndex: 'orderId',
+      sorter: (a, b) => a.orderId - b.orderId,
+    },
+    {
+      title: '时间来源',
+      width: 120,
+      hideInSearch: true,
+      dataIndex: 'eventId',
+      sorter: (a, b) => a.eventId - b.eventId,
+    },
+    {
+      title: '风险等级',
+      width: 120,
+      hideInSearch: true,
+      dataIndex: 'riskLevel',
+      sorter: (a, b) => a.riskLevel - b.riskLevel,
+    },
+    {
+      title: '业务线',
+      width: 120,
+      hideInSearch: true,
+      dataIndex: 'bizLine',
+      sorter: (a, b) => a.bizLine - b.bizLine,
+    },
+    {
+      title: '风险标签',
+      width: 120,
+      hideInSearch: true,
+      dataIndex: 'riskLabel',
+      sorter: (a, b) => a.riskLabel - b.riskLabel,
+    },
+    {
       title: '操作',
       key: 'action',
       fixed: 'right',
       align: 'left',
-      width: 140,
+      width: 200,
       hideInSearch: true,
-      render: (record) => (
+      render: (record) => {
+        const { id, status, type, bwNo, value, relationId } = record
+        const params = formRef.current.getFieldsValue()
+        return (
         <div className="w40">
           <Space size="middle">
             {bwScenesQueryRule && record.status == '0' && (
@@ -241,9 +285,23 @@ function TableList(props) {
                 查看
               </a>
             </Button>
+              {relationId && (
+                <Button type="primary" size="small">
+                  <a
+                    target="_blank"
+                    href={`/bwgraph?id=${id}&listNo=${bwNo}&type=${encodeURIComponent(
+                      type
+                    )}&value=${encodeURIComponent(value)}&disable=${status}&corp=${
+                      params.corp || 0
+                    }`}>
+                    名单图谱
+                  </a>
+                </Button>
+              )}
           </Space>
         </div>
-      ),
+        )
+      },
     },
   ]
 
@@ -282,7 +340,7 @@ function TableList(props) {
     },
     {
       title: '类型',
-      valueEnum: scenesFileds.default,
+      valueEnum: scenesFileds.queryList,
       dataIndex: 'dataType',
       hideInTable: true,
       fieldProps: {
@@ -513,6 +571,8 @@ function TableList(props) {
         // }}
         dataSource={dataSource}
         columns={initColumns}
+        // 列显示隐藏的默认设置
+        columnsState={{ value: columnsState, onChange: setColumnsState }}
         search={{
           defaultCollapsed: false,
           labelWidth: 120,

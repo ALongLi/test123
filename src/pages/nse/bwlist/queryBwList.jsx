@@ -42,9 +42,9 @@ export default class Dimension extends BasePage {
     return scenesFileds
   }
   async getInitialState(ctx) {
-    let bwListconfig = await this.getQConfig('bwList', ctx)
+        let bwListconfig = await this.getQConfig('bwList', ctx)
     const sourceList = this.getSourceList(bwListconfig)
-    // const queryDimensionForm = queryDimensionColumns(ctx.req, this)
+        // const queryDimensionForm = queryDimensionColumns(ctx.req, this)
     const result = await this.fetchData({
       url: 'bw/getBWEnum',
       urlType: 'old',
@@ -53,6 +53,7 @@ export default class Dimension extends BasePage {
     const bwEnumObj = await getBWNSEEnum(result)
     const scenesFileds = await this.getScenesFileds()
 
+    const title = '名单库查询|风控决策引擎'
     this.setState({
       bwListconfig,
       sourceList,
