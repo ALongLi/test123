@@ -2,9 +2,10 @@
  * 查看决策详情页
  * 
  */
-
+import {getExtDimensions } from '@/services/common'
 import { Checkbox, Tag } from 'antd'
 import ProTable from '@ant-design/pro-table'
+import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
 import {WorksheetTypeEnum} from '@/config/strategyManager'
 // import { Button } from 'antd'
 import '../ActionEditTable/index.scss'
@@ -12,6 +13,17 @@ import './index.ctc.css'
 import './index.scss'
 const Index = (props) => {
   const { dataSource } = props
+  const [state, setState] = useSetState({
+    dimensionList:[], // 扩展维度的枚举
+  })
+  useAsyncEffect(async () => {
+     // 推送引擎名单 扩展维度枚举值
+     const { body:allExtDimensions } = await getExtDimensions()
+     const dimensionList = allExtDimensions
+     setState({
+      dimensionList
+    })
+  },[])
 
   const columnsWorkOrder = [
     {
@@ -181,24 +193,29 @@ const columnsTP = [
       ellipsis: true,
     },
     // 详情展示扩展维度
-    // {
-    //   title: '扩展维度',
-    //   dataIndex: 'extDataMap',
-    //   ellipsis: true,
-    //   render(_, { extDataMap }) {
-    //     console.log('record', extDataMap)
-    //     return extDataMap.map(({ key, value }) => {
-    //       return (
-    //         <>
-    //           <Tag>
-    //             {key.replace('extDataMap.', '')} : {value.replace('$', '')}{' '}
-    //           </Tag>{' '}
-    //           <br />
-    //         </>
-    //       )
-    //     })
-    //   },
-    // },
+    {
+      title: '扩展维度',
+      dataIndex: 'extDataMap',
+      ellipsis: true,
+      render(_, { extDataMap }) {
+        console.log('dataMaprecord---维度展示', extDataMap)
+         const enumData  = state.dimensionList
+         const enumObject = enumData.reduce((result, item) => {
+          result[item.key] = item.label;
+          return result;
+        }, {});
+        return extDataMap?.map(({ key, value }) => {
+          return (
+            <>
+              <Tag>
+                {enumObject[key?.replace('extDataMap.', '')]} : {value?.replace('$', '')}{' '}
+              </Tag>{' '}
+              <br />
+            </>
+          )
+        })
+      },
+    },
   ]
   return (
     <div className="action-table mt10">
