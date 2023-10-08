@@ -1,10 +1,11 @@
 import React from 'react'
-import MyBasePage, { MyHocPage } from '@/components/BasePage'
+import MyBasePage, { MyHocPage } from '@/components/MyBasePage'
 
+import { NfesContext } from '@ctrip/nfes'
 import TableList from '@/views/listLibrary/queryScenes'
 // import { queryDimensionColumns } from '@/model/bwlist/queryDimensionTable'
 import { getBWEnum } from '@/services/bwlist'
-import { isCanOption } from '@/utils/member'
+import { isCanOption } from '@/util/member'
 
 @MyHocPage
 export default class Dimension extends MyBasePage {
@@ -26,37 +27,39 @@ export default class Dimension extends MyBasePage {
     super(props)
   }
   getSourceList = (qconfigData) => {
-    return qconfigData.sourceList
-    // return JSON.parse(sourceStr)
+    let sourceStr = qconfigData.sourceList
+    return JSON.parse(sourceStr)
   }
   /**
    *
    * @returns Dimension Map : Every BwList has many data fields and every data field has a public Dimension Map
    */
   getScenesFileds = async () => {
-    let scenesResult = await this.fetchData({ url: 'bw/getScenesFiled', urlType: 'old' })
+    const param = {}
+    let scenesResult = await this.fetchData({ url: 'bw/getScenesFiled', param })
     let scenesFileds = scenesResult.body
     return scenesFileds
   }
   async getInitialState(ctx) {
+    let qconfigData = await this.getQConfig('home', ctx)
     let bwListconfig = await this.getQConfig('bwList', ctx)
-    const sourceList = this.getSourceList(bwListconfig)
     // const queryDimensionForm = queryDimensionColumns(ctx.req, this)
     const bwEnumObj = await getBWEnum()
     const scenesFileds = await this.getScenesFileds()
 
-    this.setState({
+    const title = '名单库查询|风控决策引擎'
+    return {
+      qconfigData,
       bwListconfig,
-      sourceList,
+      title,
+      // queryDimensionForm,
       bwEnumObj,
       scenesFileds,
-      listNo: this.props.query?.listNo || '',
+      listNo: ctx.query?.listNo || '',
       bwScenesQueryRule: false,
-    })
+    }
   }
-  async componentDidMount() {
-    await this.getInitialState()
-  }
+  // componentDidMount = async () => {}
 
   render() {
     let {
@@ -70,25 +73,29 @@ export default class Dimension extends MyBasePage {
 
     bwScenesConfigEdit = isCanOption(
       this.props.userInfo.roles,
-      bwListconfig?.bwScenesConfigEdit || ''
+      JSON.parse(bwListconfig.bwScenesConfigEdit)
     )
-    // bwScenesConfigDisable = isCanOption(
-    //   this.props.userInfo.roles,
-    //   bwListconfig?.bwScenesConfigDisable || ''
-    // )
-    bwScenesQueryRule = isCanOption(
+    bwScenesConfigDisable = isCanOption(
       this.props.userInfo.roles,
-      bwListconfig?.bwScenesQueryRule || ''
+      JSON.parse(bwListconfig.bwScenesConfigDisable)
+    )
+     bwScenesQueryRule = isCanOption(
+      this.props.userInfo.roles,
+      JSON.parse(bwListconfig.bwScenesQueryRule)
     )
     return (
       <div>
         {/* <span className="content_title">名单库定义</span> */}
-
-        <TableList
-          {...this.props}
-          bwEnumObj={bwEnumObj}
-          bwScenesConfigEdit={bwScenesConfigEdit}
-          bwScenesQueryRule={bwScenesQueryRule}></TableList>
+        <NfesContext.Consumer>
+          {({ goto }) => (
+            <TableList
+              goto={goto}
+              bwEnumObj={bwEnumObj}
+              bwScenesConfigEdit={bwScenesConfigEdit}
+              bwScenesQueryRule={bwScenesQueryRule}
+             ></TableList>
+          )}
+        </NfesContext.Consumer>
       </div>
     )
   }

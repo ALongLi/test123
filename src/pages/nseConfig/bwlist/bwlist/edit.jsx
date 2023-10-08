@@ -1,10 +1,11 @@
 import React from 'react'
-import MyBasePage, { MyHocPage } from '@/components/BasePage'
+import MyBasePage, { MyHocPage } from '@/components/MyBasePage'
 
+import { NfesContext } from '@ctrip/nfes'
 import TableList from '@/views/listLibrary/define/edit'
 // import { queryDimensionColumns } from '@/model/bwlist/queryDimensionTable'
 import { getBWEnum } from '@/services/bwlist'
-import { isCanOption } from '@/utils/member'
+import { isCanOption } from '@/util/member'
 
 @MyHocPage
 export default class Dimension extends MyBasePage {
@@ -29,19 +30,21 @@ export default class Dimension extends MyBasePage {
     super(props)
   }
   getSourceList = (qconfigData) => {
-    return qconfigData.sourceList
-    // return JSON.parse(sourceStr)
+    let sourceStr = qconfigData.sourceList
+    return JSON.parse(sourceStr)
   }
   /**
    *
    * @returns Dimension Map : Every BwList has many data fields and every data field has a public Dimension Map
    */
   getScenesFileds = async () => {
-    let scenesResult = await this.fetchData({ url: 'bw/getScenesFiled', urlType: 'old' })
+    const param = {}
+    let scenesResult = await this.fetchData({ url: 'bw/getScenesFiled', param })
     let scenesFileds = scenesResult.body
     return scenesFileds
   }
   async getInitialState(ctx) {
+    let qconfigData = await this.getQConfig('home', ctx)
     let bwListconfig = await this.getQConfig('bwList', ctx)
     const sourceList = this.getSourceList(bwListconfig)
     // const queryDimensionForm = queryDimensionColumns(ctx.req, this)
@@ -49,52 +52,59 @@ export default class Dimension extends MyBasePage {
     const scenesFileds = await this.getScenesFileds()
 
     const title = '名单库定义|风控决策引擎'
-    this.setState({
+    return {
+      qconfigData,
       bwListconfig,
       title,
       sourceList,
       // queryDimensionForm,
       bwEnumObj,
       scenesFileds,
-      listNo: this.props.query?.listNo || '',
-      type: this.props.query?.type || '',
-    })
+      listNo: ctx.query?.listNo || '',
+      type: ctx.query?.type || '',
+    }
   }
-  async componentDidMount() {
-    await this.getInitialState()
-  }
+  // componentDidMount = async () => {}
 
   render() {
-    let { bwListconfig, bwScenesConfigEdit, bwScenesConfigDisable, scenesFileds, type } = this.state
+    let { bwListconfig, bwScenesConfigEdit, bwScenesConfigDisable,scenesFileds,type} =
+      this.state
 
-    bwScenesConfigEdit = isCanOption(this.props.userInfo.roles, bwListconfig?.bwScenesConfigEdit)
-    // bwScenesConfigDisable = isCanOption(
-    //   this.props.userInfo.roles,
-    //   JSON.parse(bwListconfig.bwScenesConfigDisable)
-    // )
+    bwScenesConfigEdit = isCanOption(
+      this.props.userInfo.roles,
+      JSON.parse(bwListconfig.bwScenesConfigEdit)
+    )
+    bwScenesConfigDisable = isCanOption(
+      this.props.userInfo.roles,
+      JSON.parse(bwListconfig.bwScenesConfigDisable)
+    )
 
     Object.keys(scenesFileds).forEach((item) => {
-      const scenesFiledsItem = scenesFileds[item]
+      const scenesFiledsItem = scenesFileds[item];
       for (const key in scenesFiledsItem) {
         if (Object.hasOwnProperty.call(scenesFiledsItem, key)) {
-          const element = scenesFiledsItem[key]
-          scenesFiledsItem[key] = `${key}(${element})`
+          const element = scenesFiledsItem[key];
+          scenesFiledsItem[key] =`${key}(${element})`
         }
       }
-    })
-    let listItem = {}
-    if (type) {
-      listItem = JSON.parse(sessionStorage.getItem('listItem'))
-    }
+    });
+   let listItem = {}
+   if(type){
+    listItem = JSON.parse (sessionStorage.getItem("listItem"))
+   }
     return (
       <div>
         <span className="content_title">名单库编辑</span>
-
-        <TableList
-          {...this.props}
-          {...this.state}
-          listItem={listItem}
-          bwScenesConfigEdit={bwScenesConfigEdit}></TableList>
+        <NfesContext.Consumer>
+          {({ goto }) => (
+            <TableList
+              goto={goto}
+              {...this.state}
+              listItem={listItem}
+              bwScenesConfigEdit={bwScenesConfigEdit}
+             ></TableList>
+          )}
+        </NfesContext.Consumer>
       </div>
     )
   }

@@ -302,7 +302,7 @@ const Details = (props) => {
         </div>
       </Form>
       <Modal
-            visible={visible}
+            open={visible}
             title="批量导入规则"
             onCancel={() => setVisible(false)}
             onOk={handleModalOk}>

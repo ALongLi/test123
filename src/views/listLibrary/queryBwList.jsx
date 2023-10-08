@@ -211,7 +211,7 @@ function TableList(props) {
       sorter: (a, b) => a.orderId - b.orderId,
     },
     {
-      title: '时间来源',
+      title: '事件来源',
       width: 120,
       hideInSearch: true,
       dataIndex: 'eventId',

@@ -1,17 +1,20 @@
 import React from 'react'
-import MyBasePage, { MyHocPage } from '@/components/BasePage'
+import Head from '@ctrip/nfes-next/head'
+import MyBasePage, { MyHocPage } from '@/components/MyBasePage'
+import { getEnv, getStroage, setStroage } from '@/util'
 
-import { ProTableView, SelectView, WarningView } from '@/components/index'
-import { SearchOutlined } from '@ant-design/icons'
-import { Button, DatePicker, Input } from 'antd'
+import { Button, Input, message, Checkbox, Spin, DatePicker } from 'antd'
 const { RangePicker } = DatePicker
+import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 const { TextArea } = Input
-
-import { logType } from '@/config/bwconfig'
+import { SearchOutlined } from '@ant-design/icons'
+import { SelectView, ModalView, ConfirmView, WarningView, ProTableView } from '@/components/index'
+import ProTable from 'csr!@ant-design/pro-table'
+import { logType, optType } from '@/config/bwconfig'
 import { bwLog } from '@/model/bwlist/queryLog'
 
-import './queryLog.ctc.css'
 import './queryLog.scss'
+import './queryLog.ctc.css'
 
 @MyHocPage
 export default class QueryLog extends MyBasePage {
@@ -23,22 +26,14 @@ export default class QueryLog extends MyBasePage {
   selectParam = {}
   constructor(props) {
     super(props)
-    const bwListconfig = this.getQConfig('bwList')
-    const title = '名单库操作日志|风控决策引擎'
-    const logColumn = bwLog()
-    this.state = {
-      bwListconfig,
-      logColumn,
-    }
   }
   async getInitialState(ctx) {
     const bwListconfig = await this.getQConfig('bwList', ctx)
     const title = '名单库操作日志|风控决策引擎'
-    const logColumn = bwLog()
+   
     return {
       title,
       bwListconfig,
-      logColumn,
     }
   }
   componentDidMount = async () => {}
@@ -60,7 +55,6 @@ export default class QueryLog extends MyBasePage {
     }
   }
   search = async () => {
-    const { logColumn } = this.state
     const param = {}
     if (!this.selectParam['logType']) {
       WarningView({
@@ -69,17 +63,14 @@ export default class QueryLog extends MyBasePage {
       })
       return
     }
-    const result = await this.fetchData({
-      url: 'bw/queryLog',
-      param: this.selectParam,
-      urlType: 'old',
-    })
+    const result = await this.fetchData({ url: 'bw/queryLog', param: this.selectParam })
     if (result.code == '0' && result.body) {
       result.body.forEach((item) => {
         item.key = item.id
       })
+      const logColumn = bwLog(this.selectParam['logType'])
       this.setState({
-        columns: this.selectParam['logType'] == '0' ? logColumn.bwListLog : logColumn.scenesLog,
+        columns:logColumn,
         logData: result.body,
       })
     }
@@ -91,7 +82,6 @@ export default class QueryLog extends MyBasePage {
 
   render() {
     const { columns, logData } = this.state
-    debugger
     return (
       <div>
         {/* <span className="c697882 fs22 mb20">日志查询</span> */}
@@ -135,10 +125,12 @@ export default class QueryLog extends MyBasePage {
         </div>
         <div className="content bgcfff mt30">
           {columns && logData && (
-            <ProTableView
+            <ProTable
               scroll={{
                 x: 1500,
               }}
+              search={false}
+              rowKey="id"
               columns={columns}
               ref={this.ProTableRef}
               dataSource={logData}

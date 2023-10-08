@@ -1,13 +1,14 @@
 import React from 'react'
-import BasePage, { MyHocPage } from '@/components/BasePage'
+import MyBasePage, { MyHocPage } from '@/components/MyBasePage'
 
+import { NfesContext } from '@ctrip/nfes'
 import TableList from '@/views/listLibrary/queryBwList'
 // import { queryDimensionColumns } from '@/model/bwlist/queryDimensionTable'
 import { getBWEnum } from '@/services/bwlist'
-import { isCanOption } from '@/utils/member'
+import { isCanOption } from '@/util/member'
 
 @MyHocPage
-export default class Dimension extends BasePage {
+export default class Dimension extends MyBasePage {
   MyModalRef = React.createRef()
   state = {
     searchType: '',
@@ -29,37 +30,42 @@ export default class Dimension extends BasePage {
     super(props)
   }
   getSourceList = (qconfigData) => {
-    return qconfigData.sourceList
-    // return JSON.parse(sourceStr)
+    let sourceStr = qconfigData.sourceList
+    return JSON.parse(sourceStr)
   }
   /**
    *
    * @returns Dimension Map : Every BwList has many data fields and every data field has a public Dimension Map
    */
   getScenesFileds = async () => {
-    let scenesResult = await this.fetchData({ url: 'bw/getScenesFiled', urlType: 'old' })
+    const param = {}
+    let scenesResult = await this.fetchData({ url: 'bw/getScenesFiled', param })
     let scenesFileds = scenesResult.body
     return scenesFileds
   }
   async getInitialState(ctx) {
+    let qconfigData = await this.getQConfig('home', ctx)
     let bwListconfig = await this.getQConfig('bwList', ctx)
     const sourceList = this.getSourceList(bwListconfig)
     // const queryDimensionForm = queryDimensionColumns(ctx.req, this)
     const bwEnumObj = await getBWEnum()
     const scenesFileds = await this.getScenesFileds()
 
-    this.setState({
+    const title = '名单库查询|风控决策引擎'
+    return {
+      qconfigData,
       bwListconfig,
+      title,
       sourceList,
+      // queryDimensionForm,
       bwEnumObj,
       scenesFileds,
-      listNo: this.props.query?.listNo || '',
+      listNo: ctx.query?.listNo || '',
       bwScenesQueryRule: false,
-    })
+    }
   }
-  async componentDidMount() {
-    await this.getInitialState()
-  }
+  // componentDidMount = async () => {}
+
   render() {
     let {
       bwListconfig,
@@ -74,38 +80,39 @@ export default class Dimension extends BasePage {
 
     bwScenesConfigEdit = isCanOption(
       this.props.userInfo.roles,
-      bwListconfig?.bwScenesConfigEdit || ''
+      JSON.parse(bwListconfig.bwScenesConfigEdit)
     )
     bwScenesConfigDisable = isCanOption(
       this.props.userInfo.roles,
-      bwListconfig?.bwScenesConfigDisable || ''
+      JSON.parse(bwListconfig.bwScenesConfigDisable)
     )
-    bwScenesQueryRule = isCanOption(
+     bwScenesQueryRule = isCanOption(
       this.props.userInfo.roles,
-      bwListconfig?.bwScenesQueryRule || ''
+      JSON.parse(bwListconfig.bwScenesQueryRule)
     )
     Object.keys(scenesFileds).forEach((item) => {
-      const scenesFiledsItem = scenesFileds[item]
+      const scenesFiledsItem = scenesFileds[item];
       for (const key in scenesFiledsItem) {
         if (Object.hasOwnProperty.call(scenesFiledsItem, key)) {
-          const element = scenesFiledsItem[key]
-          scenesFiledsItem[key] = `${key}(${element})`
+          const element = scenesFiledsItem[key];
+          scenesFiledsItem[key] =`${key}(${element})`
         }
       }
-    })
-
+    });
     return (
       <div>
         {/* <span className="content_title">名单查询</span> */}
-        {bwListconfig && (
-          <TableList
-            {...this.props}
-            bwEnumObj={bwEnumObj}
-            scenesFileds={scenesFileds}
-            bwScenesConfigEdit={bwScenesConfigEdit}
-            bwScenesQueryRule={bwScenesQueryRule}
-            sourceList={sourceList}></TableList>
-        )}
+        <NfesContext.Consumer>
+          {({ goto }) => (
+            <TableList
+              goto={goto}
+              bwEnumObj={bwEnumObj}
+              scenesFileds={scenesFileds}
+              bwScenesConfigEdit={bwScenesConfigEdit}
+              bwScenesQueryRule={bwScenesQueryRule}
+              sourceList={sourceList}></TableList>
+          )}
+        </NfesContext.Consumer>
       </div>
     )
   }

@@ -1,10 +1,11 @@
 import React from 'react'
-import MyBasePage, { MyHocPage } from '@/components/BasePage'
+import MyBasePage, { MyHocPage } from '@/components/MyBasePage'
 
+import { NfesContext } from '@ctrip/nfes'
 import TableList from '@/views/listLibrary/define/detail'
 // import { queryDimensionColumns } from '@/model/bwlist/queryDimensionTable'
 import { getBWEnum } from '@/services/bwlist'
-import { isCanOption } from '@/utils/member'
+import { isCanOption } from '@/util/member'
 
 @MyHocPage
 export default class Dimension extends MyBasePage {
@@ -65,7 +66,7 @@ export default class Dimension extends MyBasePage {
   // componentDidMount = async () => {}
 
   render() {
-    let { bwListconfig, bwScenesConfigEdit, bwScenesConfigDisable, listNo, sourceList } = this.state
+    let { bwListconfig, bwScenesConfigEdit, bwScenesConfigDisable, listNo,sourceList } = this.state
 
     bwScenesConfigEdit = isCanOption(
       this.props.userInfo.roles,
@@ -81,10 +82,7 @@ export default class Dimension extends MyBasePage {
         <span className="content_title">名单库详情</span>
         <NfesContext.Consumer>
           {({ goto }) => (
-            <TableList
-              goto={goto}
-              bwScenesConfigEdit={bwScenesConfigEdit}
-              sourceList={sourceList}></TableList>
+            <TableList goto={goto} bwScenesConfigEdit={bwScenesConfigEdit} sourceList={sourceList}></TableList>
           )}
         </NfesContext.Consumer>
       </div>
