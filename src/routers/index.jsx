@@ -723,6 +723,7 @@ const routeListVL = [
           },
         ],
       },
+      // JD和SC的名单库管理
       {
         icon: <FileMarkdownOutlined />,
         label: '名单库管理',

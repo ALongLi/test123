@@ -91,7 +91,6 @@ export default class QueryLog extends MyBasePage {
 
   render() {
     const { columns, logData } = this.state
-    debugger
     return (
       <div>
         {/* <span className="c697882 fs22 mb20">日志查询</span> */}

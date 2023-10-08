@@ -73,6 +73,7 @@ class BwList extends MyBasePage {
     const sourceList=bwListconfig.sourceList
     const queryDimensionForm = queryDimensionColumns({}, this)
     const bwEnumObj = await getBWEnum()
+    console.log("bwEnumObj----",bwEnumObj)
     return {
       bwListconfig,
       sourceList,
