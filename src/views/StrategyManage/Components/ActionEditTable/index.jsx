@@ -7,7 +7,7 @@ import { getAllVariable, getMerchantAction } from '@/services/strategy-manage/ac
 import { getAttrFeature } from '@/services/graph'
 import { EditableProTable } from '@ant-design/pro-table'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
-import { Tag, Popover, Space,Checkbox,Input ,Form } from 'antd'
+import { Tag, Popover, Space,Checkbox,Input ,Form,Descriptions } from 'antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { useRef } from 'react'
 import TimeInput from './TimeInput'
@@ -17,6 +17,7 @@ import DimensionInput from './DimensionInput'
 import MutiInput from './MutiInput'
 import {WorksheetTypeEnum} from '@/config/strategyManager'
 import './index.scss'
+import Description from '@/components/AndOrBus/components/Description'
 
 const Index = (props) => {
   console.log("props---",props)
@@ -538,7 +539,7 @@ const columnsTP = [
         )
       },
       render(_, { dataMap }) {
-        console.log('record', dataMap)
+        console.log('dataMaprecord---维度展示', dataMap)
         return dataMap.map(({ key, value }) => {
           return (
             <>
@@ -612,11 +613,11 @@ const columnsTP = [
           },
         }
       },
-      formItemProps: () => {
-        return {
-          rules: [{ required: true, message: '此项为必填项' }],
-        }
-      },
+      // formItemProps: () => {
+      //   return {
+      //     rules: [{ required: true, message: '此项为必填项' }],
+      //   }
+      // },
     //  ellipsis: true,
       valueType: 'textarea',
     },
@@ -647,7 +648,32 @@ const columnsTP = [
              recordKey={recordKey} />
         )
       },
-     
+      render(_, { extDataMap }) {
+        console.log('dataMaprecord---维度展示', extDataMap)
+         const enumData  = state.dimensionList
+        return extDataMap.map(({ key, value }) => {
+          return (
+            <>
+              
+              <Tag>
+                {key?.replace('extDataMap.', '')} : {value?.replace('$', '')}{' '}
+              </Tag>{' '}
+              <br />
+            </>
+          )
+        })
+      },
+      // render(_, record) {
+      //   console.log("record---展示的",record)
+      //   return (
+      //     <>
+      //       <Descriptions >
+      //         <Descriptions.Item label="列1">数据1</Descriptions.Item>
+      //         {/* 添加更多的列和数据项 */}
+      //       </Descriptions>
+      //     </>
+      //   )
+      // },
     //   renderFormItem: (_, { value, onChange }) => {
     //     const { dataSourceEngine } = dataSource
     //     console.log("record引擎---",value,state.dimensionList)

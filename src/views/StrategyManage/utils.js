@@ -53,7 +53,9 @@ export const paramsToActions = (actions) => {
             ...subjectJson,
             // dataMap:JSON.parse(subjectJson?.dataMap)
           }
+          console.log("展示的数据---",subjectJson)
           const dataMap = []
+          const extDataMap = []
           for (const key in subjectJson) {
             if (Object.hasOwnProperty.call(subjectJson, key)) {
               const element = subjectJson[key]
@@ -65,11 +67,24 @@ export const paramsToActions = (actions) => {
               }
             }
           }
+          for (const key in subjectJson) {
+            if (Object.hasOwnProperty.call(subjectJson, key)) {
+              const element = subjectJson[key]
+              if (key.startsWith('extDataMap') && !key.endsWith('[script]')) {
+                extDataMap.push({
+                  key: key,
+                  value: element,
+                })
+              }
+            }
+          }
+          console.log("展示的extDataMap---",extDataMap)
           newActions.dataSourceEngine.push({
             action: item.action,
             id: `00${i}`,
             ...formatJson,
             dataMap,
+            extDataMap
           })
           break
         }
