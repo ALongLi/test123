@@ -44,6 +44,7 @@ const checkBoxChange = (val: CheckboxChangeEvent, index: number) =>{
  }
   const tableView = () => {
     const { columns = [] } = tableObj
+    console.log("columns展示实时变量--",columns)
     return (
       <Form.List name={[recordKey, 'columns']}>
         {(fields, { add, remove }, { errors }) => {

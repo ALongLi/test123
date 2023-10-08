@@ -198,7 +198,6 @@ const columnsTP = [
       dataIndex: 'extDataMap',
       ellipsis: true,
       render(_, { extDataMap }) {
-        console.log('dataMaprecord---维度展示', extDataMap)
          const enumData  = state.dimensionList
          const enumObject = enumData.reduce((result, item) => {
           result[item.key] = item.label;

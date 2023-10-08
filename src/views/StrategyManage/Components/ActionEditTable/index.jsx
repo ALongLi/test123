@@ -539,7 +539,6 @@ const columnsTP = [
         )
       },
       render(_, { dataMap }) {
-        console.log('dataMaprecord---维度展示', dataMap)
         return dataMap.map(({ key, value }) => {
           return (
             <>
@@ -637,7 +636,6 @@ const columnsTP = [
       renderFormItem: (_, { record, recordKey, ...rest }) => {
         const { dataSourceEngine } = dataSource
           //console.log("record引擎---",value,state.dimensionList)
-          console.log("dataSourceEngine引擎---", dataSourceEngine)
           const enumData  = state.dimensionList
         return (
           <MutiInput
@@ -649,7 +647,6 @@ const columnsTP = [
         )
       },
       render(_, { extDataMap }) {
-        console.log('dataMaprecord---维度展示', extDataMap)
          const enumData  = state.dimensionList
          const enumObject = enumData.reduce((result, item) => {
           result[item.key] = item.label;
@@ -801,7 +798,6 @@ const columnsTP = [
 
     // 推送引擎名单 扩展维度枚举值
     const { body:allExtDimensions } = await getExtDimensions()
-    console.log("data扩展维度----", body )
     const dimensionList = allExtDimensions
     setState({
       bwList,

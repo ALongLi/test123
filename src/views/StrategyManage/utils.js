@@ -53,7 +53,6 @@ export const paramsToActions = (actions) => {
             ...subjectJson,
             // dataMap:JSON.parse(subjectJson?.dataMap)
           }
-          console.log("展示的数据---",subjectJson)
           const dataMap = []
           const extDataMap = []
           for (const key in subjectJson) {
@@ -78,7 +77,6 @@ export const paramsToActions = (actions) => {
               }
             }
           }
-          console.log("展示的extDataMap---",extDataMap)
           newActions.dataSourceEngine.push({
             action: item.action,
             id: `00${i}`,
