@@ -275,6 +275,9 @@ const columnsTP = [
           rules: [{ required: true, message: '此项为必填项;多个英文逗号隔开，传群ID或者工号' }],
         }
       },
+      fieldProps: {
+        placeholder: '请输入群ID或者工号，多个账号英文逗号隔开',
+      },
       ellipsis: true,
     },
     {
