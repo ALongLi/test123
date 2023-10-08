@@ -2090,6 +2090,12 @@ const routeListNSE = [
                 path: 'bwlist/queryLog',
                 label: '名单库日志查询',
                 element: lazyLoad(() => import('@/pages/nse/bwlist/queryLog')),
+              },
+              {
+                path: 'bwgraph',
+                label: '名单图谱',
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/bwgraph')),
               }
             ],
           },

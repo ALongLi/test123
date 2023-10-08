@@ -1,0 +1,21 @@
+.d_contain{
+    display: flex;
+    
+}
+.d100{
+    width: 100px;
+    height: 30px;
+    border: 1px solid #a9a9a9;
+    padding: 5px;
+    display: flex;
+    align-items: center;
+    background: #f8f8f8;
+    margin-right: 5px;
+}
+.container{
+   border:1px solid #cecece;
+}
+.tips_content{
+    font-size: 14px;
+    word-break: break-all;
+}

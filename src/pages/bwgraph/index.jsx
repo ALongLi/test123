@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import MyBasePage, { MyHocPage } from '@/components/MyBasePage'
+import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import GraphView from '@/views/bwgraph'
 import { bwAtlas } from '@/config/bwconfig'
 import {queryGraph} from '@/services/bwlist/graph'
@@ -13,6 +13,7 @@ export default class Index extends MyBasePage {
   async getInitialState(ctx) {
     let { id,corp, listNo, type, value,disable } = ctx.query
     const result = await queryGraph({ ids:[id], corp, step: 3 })
+    console.log("result---",result)
     const {nodes=[],types=[]}=result.body[id] || {}
     type = decodeURIComponent(type)
     value = decodeURIComponent(value)
@@ -37,7 +38,8 @@ export default class Index extends MyBasePage {
 
   }
   renderSearch=()=>{
-    const { id,listNo,type,value,disable,corp} = this.state.query
+    console.log("this.state----",this)
+    const { id,listNo,type,value,disable,corp} = this.props.query
     return <>
       <span className='dib mr20'>{`id：${id}`}</span>
       <span className='dib mr20'>{`站点：${corp=='0'?'CN':'SG'}`}</span>
@@ -48,7 +50,7 @@ export default class Index extends MyBasePage {
       </>
   }
   render() {
-    const {query,detail}=this.state
+    const {query,detail}=this.props
     return (
       <div
         style={{
@@ -57,7 +59,7 @@ export default class Index extends MyBasePage {
         }}>
         <div className='fwb'>查询条件</div>
         <div className='mb10'>{this.renderSearch()}</div>
-        <GraphView query={query} detail={detail} />
+        {/* <GraphView query={query} detail={detail} /> */}
       </div>
     )
   }
