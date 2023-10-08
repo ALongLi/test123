@@ -651,12 +651,15 @@ const columnsTP = [
       render(_, { extDataMap }) {
         console.log('dataMaprecord---维度展示', extDataMap)
          const enumData  = state.dimensionList
+         const enumObject = enumData.reduce((result, item) => {
+          result[item.key] = item.label;
+          return result;
+        }, {});
         return extDataMap?.map(({ key, value }) => {
           return (
             <>
-              
               <Tag>
-                {key?.replace('extDataMap.', '')} : {value?.replace('$', '')}{' '}
+                {enumObject[key?.replace('extDataMap.', '')]} : {value?.replace('$', '')}{' '}
               </Tag>{' '}
               <br />
             </>
