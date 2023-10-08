@@ -113,14 +113,14 @@ function TableList(props) {
       title: '规则风险域',
       dataIndex: 'riskDomain',
       hideInSearch: true,
-      width: 50,
+      width:100
       //ellipsis: true,
     },
     {
       title: '创建人',
       dataIndex: 'createUserName',
       hideInSearch: true,
-      width: 50,
+      width:80
       // hideInTable: true,
     },
     {
@@ -133,7 +133,7 @@ function TableList(props) {
     {
       title: '更新人',
       dataIndex: 'updateUserName',
-      width: 50,
+      width:80
       // hideInSearch: true,
     },
     {

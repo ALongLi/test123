@@ -68,7 +68,6 @@ export default function Index(props) {
     {
       title: '更新人',
       dataIndex: 'updateUserName',
-      width:50
     },
     {
       title: '更新时间',

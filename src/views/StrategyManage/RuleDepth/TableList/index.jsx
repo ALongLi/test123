@@ -115,8 +115,8 @@ function TableList(props) {
       title: '创建人',
       dataIndex: 'createUserName',
       hideInSearch: true,
-      width:50,
       // hideInTable: true,
+      width:80
     },
     {
       title: '创建时间',
@@ -129,7 +129,7 @@ function TableList(props) {
       title: '更新人',
       dataIndex: 'updateUserName',
       // hideInSearch: true,
-      width:50
+      width:80
     },
     {
       title: '更新时间',

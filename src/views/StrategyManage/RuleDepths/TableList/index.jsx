@@ -58,7 +58,6 @@ function TableList(props) {
     {
       title: '关联深度规则个数',
       dataIndex: 'deepRuleNumber',
-      width:50,
       hideInSearch: true
     },
     {
@@ -85,7 +84,6 @@ function TableList(props) {
       title: '创建人',
       dataIndex: 'createUserName',
       hideInSearch: true,
-      width:50,
       // hideInTable: true,
     },
     {
@@ -98,7 +96,6 @@ function TableList(props) {
     {
       title: '更新人',
       dataIndex: 'updateUserName',
-      width:50,
       // hideInSearch: true,
     },
     {

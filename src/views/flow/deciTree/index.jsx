@@ -76,7 +76,6 @@ function Index(props) {
     {
       title: '创建人',
       dataIndex: 'createUserName',
-      width:50,
     },
     {
       title: '创建时间',
@@ -92,7 +91,6 @@ function Index(props) {
     {
       title: '更新人',
       dataIndex: 'updateUserName',
-      width:50,
     },
     {
       title: '更新时间',
