@@ -95,19 +95,24 @@ const checkBoxChange = (val: CheckboxChangeEvent, index: number) =>{
                       />
                     </Form.Item>
                   </Col>
-                 <Col>
-                  <Form.Item
-                      {...field}
-                      name={[field.name, 'splitKey']}>
-                    <Checkbox 
-                      style={{marginLeft:'10px',marginTop:"2px",verticalAlign:'middle'}}
-                      onChange={(val) => checkBoxChange(val, index)}></Checkbox>
-                      
-                    </Form.Item>
-                  </Col>
-                  <Col  >
-                     <div style={{marginLeft:'2px',marginTop:"10px",verticalAlign:'middle'}}>拆</div>
-                  </Col>
+                  {value[index].columnName == 'data_key' && (
+                    <>
+                     <Col>
+                      <Form.Item
+                          {...field}
+                          name={[field.name, 'splitKey']}>
+                        <Checkbox 
+                          style={{marginLeft:'10px',marginTop:"2px",verticalAlign:'middle'}}
+                          onChange={(val) => checkBoxChange(val, index)}></Checkbox>
+                          
+                        </Form.Item>
+                      </Col>
+                      <Col  >
+                        <div style={{marginLeft:'2px',marginTop:"10px",verticalAlign:'middle'}}>拆</div>
+                      </Col>
+                    </>
+                  )}
+                
                 </Row>
               ))}
             </>
