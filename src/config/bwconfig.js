@@ -5,16 +5,14 @@ export const scenesStatus = [
 export const logType = [
   { value: '0', desc: '名单库定义日志', key: 'logType_0' },
   { value: '1', desc: '场景定义日志', key: 'logType_1' },
+  { value: '2', desc: '场景数据批量导入日志', key: 'logType_2' },
+  { value: '3', desc: '名单图谱日志', key: 'logType_3' },
+   
 ]
 export const optType = [
   { value: '0', desc: '新增', key: 'optType_0' },
   { value: '1', desc: '修改', key: 'optType_1' },
   { value: '2', desc: '下线', key: 'optType_2' },
-]
-export const enctyType = [
-  { key: 'encrypt_1', value: 'sd', desc: '神盾加密' },
-  // { key: 'encrypt_2', value: 'tc', desc: 'TC加密' },
-  // { key: 'encrypt_3', value: 'plain', desc: '明文' },
 ]
 export const validUnitList = [
   { label: '天', value: '1' },
@@ -28,6 +26,18 @@ export const logTypeMap = {
   2: '场景数据批量导入日志',
   3: '名单图谱日志',
 }
+export const opTypeMap = {
+  0: '新增',
+  1: '修改',
+  2: '禁用',
+  3: '查询',
+  4: '删除',
+}
+export const enctyType = [
+  { key: 'encrypt_1', value: 'sd', desc: '神盾加密' },
+  { key: 'encrypt_2', value: 'tc', desc: 'TC加密' },
+  { key: 'encrypt_3', value: 'plain', desc: '明文' },
+]
 export const bwAtlas = {
   id: 'id',
   queryType: '查询类型',
