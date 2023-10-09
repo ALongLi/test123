@@ -328,7 +328,7 @@ function Detail(props) {
             // TODO 引擎名单库还要单独处理下
             const { action, subjectJson, dataMap } = item
             if (action == 'PUSH_ENGINE_LIST') {
-              const { ttl, listHitDetail, listNo } = subjectJson
+              const { ttl, listHitDetail,relationId, listNo } = subjectJson
               const formatDataMap = dataMap.reduce((previous, current) => {
                 previous[current.key] = current.value
                 return previous
@@ -338,6 +338,7 @@ function Detail(props) {
                 subjectJson: JSON.stringify({
                   ttl,
                   listHitDetail,
+                  relationId,
                   listNo,
                   ...formatDataMap,
                 }),
@@ -476,7 +477,7 @@ function Detail(props) {
         break
       //推送引擎名单库action入参
       case ACTIONS_TYPE.PUSH_ENGINE_LIST:
-        subjectJson = { listNo: '', listHitDetail: '', ttl: '', dataMap: '' }
+        subjectJson = { listNo: '', listHitDetail: '', relationId:'', ttl: '', dataMap: '' }
         break
       case ACTIONS_TYPE.MERCHANT_DISPOSAL:
         columns = state.merchantList.map((item) => {
@@ -536,6 +537,7 @@ function Detail(props) {
     }
 
     setCurrentNode(newdata)
+    console.log("推送引擎名单库处理--",newdata)
   }
   // 推送实时变量 下拉框与change框处理
   const actionOptColumns = (type, rowIndex, columnsIndex, key, itemVal) => {
@@ -732,7 +734,7 @@ function Detail(props) {
             </div>
           )
           break
-        // 推送引擎名单回显
+        // 推送引擎名单dom处理
         case ACTIONS_TYPE.PUSH_ENGINE_LIST: {
           const { subjectJson, dataMap = [] } = item
           if (dataMap?.length) {
@@ -877,6 +879,16 @@ function Detail(props) {
                   }
                   onChange={(e) => actionOpt('change', index, 'ttl', e.target.value)}
                 />
+                <div className="df mb5">
+                  <span className="leftTitle">关联名单id</span>
+                  <TextArea
+                    rows={2}
+                    style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
+                    defaultValue={item.subjectJson.relationId}
+                    // 关联名单id change事件
+                    onChange={(e) => actionOpt('change', index, 'relationId', e.target.value)}
+                  />
+                </div>
               </div>
               <DeleteTwoTone
                 twoToneColor="#F90000"
