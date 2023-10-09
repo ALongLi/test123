@@ -456,6 +456,9 @@ function Detail(props) {
     }
     let columns = []
     switch (action) {
+      case ACTIONS_TYPE.SEND_TRIPPAL:
+        subjectJson = { receivers: '', content: '' }
+        break
       case ACTIONS_TYPE.SEND_QMQ:
         subjectJson = { topic: '', body: '', payloadKey: '' }
         break
@@ -575,6 +578,37 @@ function Detail(props) {
     const actionDom = actions.map((item, index) => {
       let dom = <></>
       switch (item.action) {
+        case ACTIONS_TYPE.SEND_TRIPPAL:
+          dom = (
+            <div className="df mb20" key={`${ACTIONS_TYPE.SEND_TRIPPAL}_${index}`}>
+              <div className="w17b pr10 tar">操作{index + 1}:</div>
+              <div className="customerInput w70b">
+                <Input className="mb5" addonBefore="类型" defaultValue={'发送TP通知'} disabled />
+                <Input
+                  className="mb5"
+                  addonBefore="TP账号"
+                  placeholder="请输入群ID或者工号，多个账号英文逗号隔开"
+                  defaultValue={item.subjectJson.receivers}
+                  onChange={(e) => actionOpt('change', index, 'receivers', e.target.value)}
+                />
+                <div className="df mb5">
+                  <span className="leftTitle">通知内容</span>
+                  <TextArea
+                    rows={2}
+                    defaultValue={item.subjectJson.content}
+                    style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
+                    onChange={(e) => actionOpt('change', index, 'content', e.target.value)}
+                  />
+                </div>
+              </div>
+              <DeleteTwoTone
+                twoToneColor="#F90000"
+                className="ml20 fs18 h30"
+                onClick={() => actionOpt('del', index)}
+              />
+            </div>
+          )
+          break
         case ACTIONS_TYPE.SEND_QMQ:
           dom = (
             <div className="df mb20" key={`${ACTIONS_TYPE.SEND_QMQ}_${index}`}>
