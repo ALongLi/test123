@@ -7,7 +7,6 @@ import {
   GoldTwoTone,
   ExclamationCircleOutlined,
 } from '@ant-design/icons'
-import graphData from './data'
 import { Button, Modal, Space } from 'antd'
 import G6 from '@antv/g6'
 import { createPlugins } from './plugins'
@@ -15,7 +14,6 @@ import { queryGraph, removeGraph, disableGraph } from '@/services/bwlist/graph'
 import { nodeColorConfig } from '@/config/bwconfig'
 import { uniqueArr } from '@/utils/common'
 import { defaultLabelCfg, defaultStyle } from './config'
-import defaultData from './data'
 import './index.ctc.css'
 import './index.scss'
 function Index(props) {

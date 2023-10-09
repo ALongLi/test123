@@ -94,12 +94,14 @@ export default class Dimension extends MyBasePage {
     return (
       <div>
         <span className="content_title">名单库编辑</span>
-
-        <TableList
-          {...this.props}
-          {...this.state}
-          listItem={listItem}
-          bwScenesConfigEdit={bwScenesConfigEdit}></TableList>
+        {/* 有值了再渲染proForm */}
+        {Object.keys(scenesFileds).length>0 && (
+          <TableList
+            {...this.props}
+            {...this.state}
+            listItem={listItem}
+            bwScenesConfigEdit={bwScenesConfigEdit}></TableList>
+        )}
       </div>
     )
   }
