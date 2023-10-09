@@ -43,7 +43,8 @@ export async function getBWEnum() {
   }
 }
 //获取NSE名单库枚举接口 需要用config
-export async function getBWNSEEnum(body) {
+export async function getBWNSEEnum(result) {
+ const body = result?.body
  // const body = await getEmun()
   let businsee = [],
     riskLabel = [],

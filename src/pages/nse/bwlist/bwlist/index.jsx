@@ -52,7 +52,7 @@ export default class Dimension extends MyBasePage {
     })
     const bwEnumObj = await getBWNSEEnum(result)
     const scenesFileds = await this.getScenesFileds()
-
+    console.log("新版bwEnumObj---",bwEnumObj)
     const title = '名单库定义|风控决策引擎'
     this.setState({
       bwListconfig,

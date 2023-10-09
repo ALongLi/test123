@@ -597,7 +597,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
               />
             </Col>
             <Col span={24}>
-              <ProFormSelect name="riskScene" label="风险场景" valueEnum={bwEnumObj.body?.body?.['1']} />
+              <ProFormSelect name="riskScene" label="风险场景" valueEnum={bwEnumObj.body?.['1']} />
             </Col>
 
             <Col span={24} className="">
