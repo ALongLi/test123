@@ -22,7 +22,8 @@ const VariableInput: React.FC<{
   tableObj: any
   recordKey: string
   attrFeature:any
-}> = ({ value, onChange, tableObj, recordKey,attrFeature }) => {
+  columnsData: any
+}> = ({ value, onChange, tableObj, recordKey,attrFeature ,columnsData}) => {
   const handSelectVal = (obj: { value: string; ruleType: string }, index: number) => {
     value[index].columnValue = obj.value
     value[index].columnValueType = obj.ruleType
@@ -43,8 +44,10 @@ const checkBoxChange = (val: CheckboxChangeEvent, index: number) =>{
    
  }
   const tableView = () => {
+    console.log("tableObj---",tableObj)
+    console.log("columnsData--",columnsData)
     const { columns = [] } = tableObj
-    console.log("columns展示实时变量--",columns)
+    console.log("columns编辑时实时变量--",columns)
     return (
       <Form.List name={[recordKey, 'columns']}>
         {(fields, { add, remove }, { errors }) => {
@@ -102,9 +105,9 @@ const checkBoxChange = (val: CheckboxChangeEvent, index: number) =>{
                           {...field}
                           name={[field.name, 'splitKey']}>
                         <Checkbox 
+                          defaultChecked={columnsData[index].splitKey}
                           style={{marginLeft:'10px',marginTop:"2px",verticalAlign:'middle'}}
                           onChange={(val) => checkBoxChange(val, index)}></Checkbox>
-                          
                         </Form.Item>
                       </Col>
                       <Col  >

@@ -217,18 +217,21 @@ const Index = (props) => {
       width:600,
       renderFormItem: (_, { record, recordKey, ...rest }) => {
         let table={}
+        console.log("编辑时的列数据",record)
         if (record?.tableName) {
           table= state.varList.filter((item) => {
             return item.value==record.tableName
           })[0]
         }
         return (
-         <VarInput attrFeature={state.attrFeature} recordKey={recordKey} tableObj={table|| {}} />
+         <VarInput 
+            attrFeature={state.attrFeature} recordKey={recordKey} tableObj={table|| {}}  
+            columnsData = {record?.columns}
+            />
         )
       },
       ellipsis: true,
       render(_, { columns,action }){
-        console.log("columns---",columns)
         return columns?.map(({ columnName, columnValue,splitKey }) => {
           return (
             <>
