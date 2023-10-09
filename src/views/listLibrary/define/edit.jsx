@@ -46,6 +46,8 @@ const customLayout = {
 }
 
 function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
+  console.log("bwEnumObj---",bwEnumObj)
+  console.log("bwEnumObj2222---",bwEnumObj["riskScene"])
   const [form] = Form.useForm()
   const formRef = useRef()
   const multiRef = useRef()
@@ -595,7 +597,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
               />
             </Col>
             <Col span={24}>
-              <ProFormSelect name="riskScene" label="风险场景" valueEnum={bwEnumObj.body?.['1']} />
+              <ProFormSelect name="riskScene" label="风险场景" valueEnum={bwEnumObj.body?.body?.['1']} />
             </Col>
 
             <Col span={24} className="">
