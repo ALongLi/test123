@@ -1,6 +1,6 @@
-import { Button, Card, Col, Form, message, Row, Space, Tag, Modal } from 'antd'
+import { Button, Card, Col, Form, message, Row, Space, Tag, Modal, Radio,Tooltip } from 'antd'
 import React, { useRef, useState } from 'react'
-
+import {QuestionCircleOutlined} from  '@ant-design/icons';
 import ProForm, {
   ProFormDependency,
   ProFormSelect,
@@ -22,6 +22,7 @@ import {
 } from '@/services/bwlist'
 import { EditableProTable } from '@ant-design/pro-table'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
+// import MultiDemension from '../component/MultiDimension'
 // import { useSearchParams } from 'react-router-dom'
 
 const FormItem = Form.Item
@@ -47,6 +48,7 @@ const customLayout = {
 function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
   const [form] = Form.useForm()
   const formRef = useRef()
+  const multiRef = useRef()
   const query2LocalRef = useRef()
   const bwLibTypeRef = useRef('local')
 
@@ -61,10 +63,14 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
     // rwProxy: 0,
     corp: '0',
     ...listItem,
+    multi: listItem.multi == true ? 'multi' : 'single',
     rwProxy: Number(listItem.rwProxy || 0),
     source: type ? '' + listItem.sourceId : '',
     originListNo: type ? listItem.originName : '',
     riskScene: listItem?.riskScene,
+  })
+  const [dimenType, setDimenType] = useState(() => {
+    return listItem.multi == true ? 'multi' : 'single'
   })
   const [localDimension, setLocalDimension] = useState(() => [])
   const [baseDimension, setBaseDimension] = useState(() => [])
@@ -114,22 +120,6 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
 
   // scenesFileds
   useAsyncEffect(async () => {
-    form.setFieldsValue({
-      originNameList: [],
-      dimensionList: [],
-      // source: '1',
-      enType: 'sd',
-      enabled: true,
-      listName: '',
-      listNo: '',
-      // rwProxy: 0,
-      corp: '0',
-      ...listItem,
-      rwProxy: Number(listItem.rwProxy || 0),
-      source: type ? '' + listItem.sourceId : '',
-      originListNo: type ? listItem.originName : '',
-      riskScene: listItem?.riskScene,
-    })
     const { body } = await getLocalField2()
     for (const key in body) {
       if (Object.hasOwnProperty.call(body, key)) {
@@ -142,11 +132,10 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
     query2LocalRef.current = res.body || {}
     if (type) {
       const { sourceId, originName, dimensionNew } = listItem
-
       getDataBySource(sourceId, originName, dimensionNew)
     }
     // }
-  }, [listItem.sourceId])
+  }, [])
 
   const getDataBySource = async (sourceId, originName = '', dimensionNew = []) => {
     Promise.all([getOriginNameList(sourceId), getQueryDimension(sourceId, originName)]).then(
@@ -303,27 +292,102 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
       })
       .sort((a, b) => b.newCode.localeCompare(a.newCode))
   }
+  const onChange = (e) => {
+    const value = e.target.value
+    setDimenType(value)
+  }
+  const renderDimen = () => {
+    if (dimenType == 'single') {
+      return (
+        <FormItem label="单纬度:" {...customLayout} name="propertyOptions">
+          <EditableProTable
+            rowKey="value"
+            // controlled={true}
+            columns={propertyCols}
+            value={baseDimension}
+            onChange={setBaseDimension}
+            recordCreatorProps={false}
+            //  name="table"
+            size="small"
+            scroll={{ y: 300 }}
+            editable={{
+              type: 'multiple',
+              editableKeys,
+
+              onChange: setEditableRowKeys,
+              onValuesChange: (record, recordList) => {
+                recordList.forEach((item) => {
+                  item.localCode = item.flag ? '' : query2LocalRef.current[item.newCode]
+                })
+                setBaseDimension(recordList)
+                form.setFieldsValue({
+                  propertyOptions: recordList,
+                })
+              },
+              actionRender: (row, config, defaultDoms) => {
+                return [defaultDoms.delete]
+                // 实时保存
+                // return [defaultDom.save, defaultDom.delete, defaultDom.cancel]
+                // return [defaultDom.save, defaultDom.delete]
+              },
+            }}
+          />
+        </FormItem>
+      )
+    } 
+    // else if (dimenType == 'multi') {
+    //   const dimensionList = []
+    //   for (var item in scenesFileds['default']) {
+    //     dimensionList.push({ label: scenesFileds['default'][item], value: item })
+    //   }
+    //   return (
+    //     <FormItem label="复合维度" {...customLayout}>
+    //       <MultiDemension
+    //         dimensionList={{ map: scenesFileds['default'], list: dimensionList }}
+    //         multiRef={multiRef}
+    //         dimensionNew={listItem.dimensionNew}
+    //         query2Local={query2LocalRef.current}
+    //         localDimension={localDimension}
+    //       />
+    //     </FormItem>
+    //   )
+    // }
+  }
   /**
    * 保存
    * @param {Object} values
    */
   const submit = async (values) => {
     console.log(values)
-    const { propertyOptions, extDimension, rwProxy, ...rest } = values
-    const queryDimension = propertyOptions.filter((item) => item.newCode)
+    const { propertyOptions, extDimension, rwProxy, multi, ...rest } = values
     const extDimensionMap = Object.fromEntries(extDimension.map(({ code, value }) => [code, value]))
-    const flagItem = queryDimension?.filter(({ flag }) => flag)?.[0]
-    const flag = flagItem?.flag ? flagItem?.newCode : ''
-    const params = {
+    let params = {
       ...rest,
       id: listItem?.id || '',
-      queryDimension,
       ...extDimensionMap,
       rwProxy: Number(rwProxy),
     }
-    if (flag) {
-      params.expression = flag
+    if (multi == 'single') {
+      const queryDimension = propertyOptions.filter((item) => item.newCode)
+      const flagItem = queryDimension?.filter(({ flag }) => flag)?.[0]
+      const flag = flagItem?.flag ? flagItem?.newCode : ''
+      if (flag) {
+        params.expression = flag
+      }
+      params['queryDimension'] = queryDimension
+    } else {
+      const res = multiRef.current.getData()
+      if (res.code == '-1') {
+        Modal.error({
+          title: `验证错误`,
+          content:`${res.message}`,
+        });
+        return
+      }
+      params['queryDimension'] = res.data
+      params['multi'] = true
     }
+
     if (type === 'edit') {
       const { code, message: msg } = await editBWList(params)
       if (code == -2) {
@@ -381,7 +445,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
               <ProFormSelect
                 name="source"
                 label="来源"
-                // disabled={type}
+                disabled={type}
                 rules={[{ required: true, message: '请选择' }]}
                 onChange={(source) => {
                   getDataBySource(source)
@@ -501,7 +565,11 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
                 rules={[{ required: true, message: '请选择' }]}
                 fieldProps={{
                   options: enctyType,
+              
                 }}
+                addonAfter={   <Tooltip title="加密类型仅针对身份证维度和手机号维度，邮箱和护照维度系统只支持神盾加密">
+               <QuestionCircleOutlined />
+              </Tooltip> }
               />
             </Col>
           </Row>
@@ -530,41 +598,20 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
               <ProFormSelect name="riskScene" label="风险场景" valueEnum={bwEnumObj.body?.['1']} />
             </Col>
 
-            <Col span={24} className="ext-dimension dimension">
-              <FormItem label="基础维度:" {...customLayout} name="propertyOptions">
-                <EditableProTable
-                  rowKey="value"
-                  // controlled={true}
-                  columns={propertyCols}
-                  value={baseDimension}
-                  onChange={setBaseDimension}
-                  recordCreatorProps={false}
-                  //  name="table"
-                  size="small"
-                  scroll={{ y: 300 }}
-                  editable={{
-                    type: 'multiple',
-                    editableKeys,
-
-                    onChange: setEditableRowKeys,
-                    onValuesChange: (record, recordList) => {
-                      recordList.forEach((item) => {
-                        item.localCode = item.flag ? '' : query2LocalRef.current[item.newCode]
-                      })
-                      setBaseDimension(recordList)
-                      form.setFieldsValue({
-                        propertyOptions: recordList,
-                      })
-                    },
-                    actionRender: (row, config, defaultDoms) => {
-                      return [defaultDoms.delete]
-                      // 实时保存
-                      // return [defaultDom.save, defaultDom.delete, defaultDom.cancel]
-                      // return [defaultDom.save, defaultDom.delete]
-                    },
-                  }}
-                />
+            <Col span={24} className="">
+              <FormItem label="基础维度:" {...customLayout} name="multi">
+                <Radio.Group onChange={onChange} disabled={type=='edit'}>
+                  <Radio value={'single'}>单维度</Radio>
+                  {
+                    //只有来源是通用来显示复合纬度
+                    form.getFieldsValue().source == '13' && <Radio value={'multi'}>复合维度</Radio>
+                  }
+                  {/* <Radio value={'multi'}>复合维度</Radio> */}
+                </Radio.Group>
               </FormItem>
+            </Col>
+            <Col span={24} className="ext-dimension dimension">
+              {renderDimen()}
             </Col>
             <Col span={24} className="ext-dimension dimension">
               <FormItem label="扩展维度:" {...customLayout} name="extDimension">
