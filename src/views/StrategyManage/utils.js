@@ -86,6 +86,7 @@ export const paramsToActions = (actions) => {
           })
           break
         }
+        // 推送变量
         case 'PUSH_VARIABLE':
           newActions.dataSourceVARIABLE.push({
             action: item.action,

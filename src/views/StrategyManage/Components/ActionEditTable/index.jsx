@@ -217,13 +217,17 @@ const Index = (props) => {
       width:600,
       renderFormItem: (_, { record, recordKey, ...rest }) => {
         let table={}
+        console.log("编辑时的列数据",record)
         if (record?.tableName) {
           table= state.varList.filter((item) => {
             return item.value==record.tableName
           })[0]
         }
         return (
-         <VarInput attrFeature={state.attrFeature} recordKey={recordKey} tableObj={table|| {}} />
+         <VarInput 
+            attrFeature={state.attrFeature} recordKey={recordKey} tableObj={table|| {}}  
+            columnsData = {record?.columns}
+            />
         )
       },
       ellipsis: true,
@@ -234,8 +238,13 @@ const Index = (props) => {
               <Tag  style={{marginBottom:"5px"}}>
                 <span>列名：{columnName}</span>
                 <span>值：{ columnValue}</span>
-                <Checkbox checked={splitKey} style={{marginLeft:'5px',marginRight:'5px'}}/>
-                <span>拆</span>
+                {columnName === 'data_key' && 
+                <>
+                  <Checkbox checked={splitKey} style={{marginLeft:'5px',marginRight:'5px'}}/>
+                  <span>拆</span>
+                </>
+                }
+                
               </Tag>
               <br />
             </>
