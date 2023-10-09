@@ -642,8 +642,8 @@ const columnsTP = [
               formEngine={formEngine}
               setDataSource={setDataSource}
               dataSourceEngine={dataSourceEngine}
-             enumData={enumData}
-             recordKey={recordKey} />
+              enumData={enumData}
+              recordKey={recordKey} />
         )
       },
       render(_, { extDataMap }) {
@@ -663,61 +663,7 @@ const columnsTP = [
           )
         })
       },
-      // render(_, record) {
-      //   console.log("record---展示的",record)
-      //   return (
-      //     <>
-      //       <Descriptions >
-      //         <Descriptions.Item label="列1">数据1</Descriptions.Item>
-      //         {/* 添加更多的列和数据项 */}
-      //       </Descriptions>
-      //     </>
-      //   )
-      // },
-    //   renderFormItem: (_, { value, onChange }) => {
-    //     const { dataSourceEngine } = dataSource
-    //     console.log("record引擎---",value,state.dimensionList)
-    //     console.log("dataSourceEngine引擎---", dataSourceEngine)
-    //     const enumData  = state.dimensionList
-    //     const handleInputChange = (e) => {
-    //       const newValue = e.target.value;
-    //       onChange(newValue);
-    //     };
-    //     return (
-    //       <>
-          
-    //        <Form.List
-    //           initialValue={Array.from({ length: 5 }, () => ({ value: '' }))}
-    //           name="extDataMap"
-    //         >
-    //           {(fields, { add }) => (
-    //             <>
-    //               {fields.map(({ key, name, fieldKey }) => (
-    //                 <div key={key}>
-    //                   <Form.Item
-    //                     {...name}
-    //                     fieldKey={fieldKey}
-    //                     label={enumData[key]?.label}
-    //                   >
-    //                     <Input
-    //                       placeholder={`请输入${enumData[key]?.desc}`}
-    //                       onChange={handleInputChange}
-    //                       // onChange={(e) => {
-    //                       //   // 在输入框值发生变化时更新表单数据
-    //                       //   const newValue = { ...value };
-    //                       //   newValue[key] = e.target.value;
-    //                       //   onChange(newValue);
-    //                       // }}
-    //                     />
-    //                   </Form.Item>
-    //                 </div>
-    //               ))}
-    //             </>
-    //           )}
-    //         </Form.List>
-    //       </>
-    //     )
-    // },
+    
     },
 
     {

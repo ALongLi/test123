@@ -185,32 +185,42 @@ export const actionsToParams = (
   //       subjectJson: JSON.stringify(subjectJson),
   //     })
   //   })
+ //提交接口时传入参extDataMap
   actionsType.includes('PUSH_ENGINE_LIST') &&
     dataSourceEngine?.forEach(({ listNo, listHitDetail, dataMap, ttl, action,relationId,extDataMap }) => {
-      console.log("extDataMap---",extDataMap)
+      console.log("extDataMap提交---",extDataMap)
+      console.log("dataMap---",dataMap)
       const formatDataMap = dataMap.reduce((previous, current) => {
         previous[current.key] = current.value
         return previous
       }, {})
-      // const extDataMapList = Object.entries(extDataMap);
-      // const extMapkeys = Object.keys(extDataMap);
-      // const extMapVals = Object.values(extDataMap);
-      // console.log("keys",extMapkeys)
-      // console.log("vass",extMapVals)
-      // console.log("extDataMapList---",extDataMapList)
-      // const formatDataExtDataMap = extMapkeys.map((key,index)=>{
-      //     extDataMap[key] = extMapVals[index]
-          
-      // })
-     // console.log("formatDataExtDataMap--",formatDataExtDataMap)
-     const formatExtData = {};
 
-      for (const key in extDataMap) {
-          if (extDataMap.hasOwnProperty(key)) {
+     const formatExtData = {};
+      
+     //扩展维度提交
+    
+      // for (const key in extDataMap) {
+      //     if (extDataMap.hasOwnProperty(key)) {
+      //       formatExtData[`extDataMap.${key}`] = extDataMap[key];
+      //     }
+      // }
+      
+        for (const key in extDataMap) {
+          if (extDataMap.hasOwnProperty(key) && !extDataMap[key].key) {
+            // const newKey = extDataMap[key].key.replace("extDataMap.", "");
+            // formatExtData[newKey] = extDataMap[key].value;
             formatExtData[`extDataMap.${key}`] = extDataMap[key];
+          
+          }else if (extDataMap.hasOwnProperty(key) &&  extDataMap[key] &&  extDataMap[key].key && extDataMap[key].key.startsWith("extDataMap.")) {
+            const newKey = extDataMap[key].key
+            console.log("newKey--",newKey)
+            formatExtData[newKey] = extDataMap[key].value;
           }
-      }
+        }
+
+      console.log("formatExtData--",formatExtData)
       const subjectJson = { listNo, ...formatDataMap, ttl, listHitDetail,relationId,...formatExtData }
+      console.log("提交的subjectJson",subjectJson)
       actions.push({
         action,
         subjectJson: JSON.stringify(subjectJson),

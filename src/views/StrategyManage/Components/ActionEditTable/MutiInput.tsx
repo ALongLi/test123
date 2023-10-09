@@ -24,7 +24,12 @@ const MutiInput: React.FC<{
     enumData:any
 }> = ({ value, onChange, params, recordKey,enumData }) => {
  
-
+const InputValue = (e,key,value,name) =>{
+     // 在输入框值发生变化时更新表单数据
+     const newValue = { ...value };
+     newValue[enumData[key]?.value] = e.target.value;
+     onChange(newValue);
+}
 
   const tableView = () => {
     return (
@@ -41,16 +46,14 @@ const MutiInput: React.FC<{
                         fieldKey={fieldKey}
                         label={enumData[key]?.label}
                       >
+                        {/* <ProFormText
+                          placeholder={`请输入${enumData[key]?.desc}`}
+                          onChange={(e) =>InputValue(e,key,value,name)}
+                          // onValuesChange={(e) =>InputValue(e,key,value,name)}
+                        /> */}
                         <Input
                           placeholder={`请输入${enumData[key]?.desc}`}
-                           onChange={(e) => {
-                            // 在输入框值发生变化时更新表单数据
-                            const newValue = { ...value };
-                            newValue[enumData[key]?.value] = e.target.value;
-                            console.log("newVal",newValue)
-                            onChange(newValue);
-                          }}
-                          // onChange={(val) => handSelectName(val, name, key)}
+                           onChange={(e) =>InputValue(e,key,value,name)}
                         />
                       </Form.Item>
                     </div>
