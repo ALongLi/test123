@@ -11,6 +11,7 @@ import './index.scss'
   localDimension左侧值对应key-value格式
 */
 function Index(props) {
+  console.log("props--",props)
   const { dimensionList, dimensionNew = [], localDimension={}, query2Local, multiRef = {} } = props
   const [dimenList, setDimenList] = useState([])
   const addRow = () => {

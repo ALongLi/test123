@@ -22,7 +22,7 @@ import {
 } from '@/services/bwlist'
 import { EditableProTable } from '@ant-design/pro-table'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
-// import MultiDemension from '../component/MultiDimension'
+import MultiDemension from '../component/MultiDimension'
 // import { useSearchParams } from 'react-router-dom'
 
 const FormItem = Form.Item
@@ -335,23 +335,23 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
         </FormItem>
       )
     } 
-    // else if (dimenType == 'multi') {
-    //   const dimensionList = []
-    //   for (var item in scenesFileds['default']) {
-    //     dimensionList.push({ label: scenesFileds['default'][item], value: item })
-    //   }
-    //   return (
-    //     <FormItem label="复合维度" {...customLayout}>
-    //       <MultiDemension
-    //         dimensionList={{ map: scenesFileds['default'], list: dimensionList }}
-    //         multiRef={multiRef}
-    //         dimensionNew={listItem.dimensionNew}
-    //         query2Local={query2LocalRef.current}
-    //         localDimension={localDimension}
-    //       />
-    //     </FormItem>
-    //   )
-    // }
+    else if (dimenType == 'multi') {
+      const dimensionList = []
+      for (var item in scenesFileds['default']) {
+        dimensionList.push({ label: scenesFileds['default'][item], value: item })
+      }
+      return (
+        <FormItem label="复合维度" {...customLayout}>
+          <MultiDemension
+            dimensionList={{ map: scenesFileds['default'], list: dimensionList }}
+            multiRef={multiRef}
+            dimensionNew={listItem.dimensionNew}
+            query2Local={query2LocalRef.current}
+            localDimension={localDimension}
+          />
+        </FormItem>
+      )
+    }
   }
   /**
    * 保存
