@@ -195,7 +195,7 @@ function TableList(props) {
                   name="edit"
                   onClick={() => {
                     sessionStorage.setItem('listItem', JSON.stringify(record))
-                    goto('/bwlist/bwlist/edit?type=edit')
+                    window.open('/bwlist/bwlist/edit?type=edit')
                   }}>
                   编辑
                 </a>
