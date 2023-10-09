@@ -15,6 +15,7 @@ import {
   Popover,
   TreeSelect,
   Tooltip,
+  Checkbox,
   // Tooltip,
   // Typography
 } from 'antd'
@@ -293,14 +294,16 @@ function Detail(props) {
       }
     }
     flowData = flowChart.getGraphData()
+    // 决策子流保存配置信息
     let flowParam = {
       startNode: {},
       routeNodes: [],
       defaultNodes: [],
-      decisionNodes: [],
+      decisionNodes: [],// 弹窗中保存的信息
       flowEdges: [],
     }
     flowData.nodes.forEach((item) => {
+      console.log("item保存的配置信息--",item)
       const {
         data: { busiData, nodeData },
       } = item
@@ -362,6 +365,7 @@ function Detail(props) {
         target: targetData.busiData.name,
       })
     })
+    //决策信息保存入参 配置信息是decisionNodes
     const param = {
       ...values,
       ...flowParam,
@@ -372,6 +376,7 @@ function Detail(props) {
     }
     try {
       showLoading()
+      // 决策子流详情 决策信息编辑保存
       let result = await deciTreeSave(param)
       warning({
         title: `决策子流变更`,
@@ -455,6 +460,7 @@ function Detail(props) {
       return
     }
     let columns = []
+    // 新增决策操作
     switch (action) {
       case ACTIONS_TYPE.SEND_TRIPPAL:
         subjectJson = { receivers: '', content: '' }
@@ -468,6 +474,7 @@ function Detail(props) {
       case ACTIONS_TYPE.CREATE_WORKSHEET:
         subjectJson = { worksheetType: '' }
         break
+      //推送引擎名单库action入参
       case ACTIONS_TYPE.PUSH_ENGINE_LIST:
         subjectJson = { listNo: '', listHitDetail: '', ttl: '', dataMap: '' }
         break
@@ -477,10 +484,12 @@ function Detail(props) {
         })
         subjectJson = { columns: columns }
         break
+      // 推送实时变量action入参
       case ACTIONS_TYPE.PUSH_VARIABLE:
         subjectJson = { tableName: '', columns: [] }
         break
     }
+    
     newdata.data.busiData.actions.push({ action, subjectJson })
     drawFormRef.current.setFieldsValue({ actions: newdata.data.busiData.actions })
     setCurrentNode(newdata)
@@ -488,6 +497,7 @@ function Detail(props) {
   const formatTime = (ttl) => {
     return isNaN(parseFloat(ttl)) ? '' : parseFloat(ttl)
   }
+  // 输入框change事件
   const actionOpt = async (type, rowIndex, itemName, itemVal) => {
     let newdata = Object.assign({}, currentNode)
     if (type == 'del') {
@@ -527,6 +537,7 @@ function Detail(props) {
 
     setCurrentNode(newdata)
   }
+  // 推送实时变量 下拉框与change框处理
   const actionOptColumns = (type, rowIndex, columnsIndex, key, itemVal) => {
     //商户处理action中subjectJson数据结构为:{columns:[{columnName:'',columnValue:'',columnValueType:''}]}
     //推送实时变量action中subjectJson数据结构为:{tableName:'',columns:[{columnName:'',columnValue:'',columnValueType:''}]}
@@ -547,6 +558,9 @@ function Detail(props) {
         newdata.data.busiData.actions[rowIndex].subjectJson.columns[columnsIndex][
           'columnValueType'
         ] = itemVal.ruleType
+      }else if(key == 'splitKey'){
+        newdata.data.busiData.actions[rowIndex].subjectJson.columns[columnsIndex]['splitKey'] = itemVal?.target?.checked
+        
       }
     }
     if (type == 'del') {
@@ -718,6 +732,7 @@ function Detail(props) {
             </div>
           )
           break
+        // 推送引擎名单回显
         case ACTIONS_TYPE.PUSH_ENGINE_LIST: {
           const { subjectJson, dataMap = [] } = item
           if (dataMap?.length) {
@@ -872,6 +887,7 @@ function Detail(props) {
           )
           break
         }
+        // 推送实时变量
         case ACTIONS_TYPE.PUSH_VARIABLE:
           dom = (
             <div className="df mb20" key={`${ACTIONS_TYPE.PUSH_VARIABLE}_${index}`}>
@@ -901,13 +917,15 @@ function Detail(props) {
                         <div
                           key={`${item.subjectJson.tableName}-${columnsItem.columnName}-${index}`}
                           className="df">
+                          
                           <Select
                             placeholder="请选择"
                             showSearch
                             // disabled
                             style={{ width: '250px' }}
                             defaultValue={columnsItem.columnName}
-                            options={childData[0]?.columns}></Select>
+                            options={childData[0]?.columns}
+                            />
                           <div className="w250 ml3">
                             <LeftInput
                               style={{ width: '100%' }}
@@ -918,6 +936,15 @@ function Detail(props) {
                               }
                             />
                           </div>
+                          {columnsItem?.columnName === 'data_key' && (
+                             <Checkbox 
+                             defaultChecked={columnsItem.splitKey}
+                             style={{marginLeft:'10px',marginTop:"2px",verticalAlign:'middle'}}
+                             onChange={(val) => actionOptColumns('change', index, columnIndex, 'splitKey', val)}
+                             >拆</Checkbox>
+                          )}
+                         
+                          
                         </div>
                       )
                     })}
@@ -988,6 +1015,7 @@ function Detail(props) {
     })
     return actionDom
   }
+  // 点击抽屉弹窗的保存按钮
   const onOK = async () => {
     //验证form表单中项
     const {
@@ -1108,7 +1136,7 @@ function Detail(props) {
         actions,
       })
     }
-    onCloseForOK()
+   onCloseForOK()
   }
 
   useAsyncEffect(async () => {
@@ -1327,7 +1355,7 @@ function Detail(props) {
           </div>
         </Form>
       </Drawer>
-
+      {/* 决策节点详情编辑弹窗 */}
       <Drawer
         title={<b>决策节点详情</b>}
         width={'50%'}
