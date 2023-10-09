@@ -313,14 +313,17 @@ const EditTable = (props) => {
       title: <span className="item-required">统计方式</span>,
       dataIndex: 'statisticType',
       valueEnum: counterTypeEnumMap,
-      formItemProps: (_) => {
+      formItemProps: (_,{rowKey,entity}) => {
         return {
           rules: [
             { required: 'true', message: '此项为必填项' },
             ({ getFieldValue }) => ({
               validator(_, value) {
                 const recordKey = editableKeys?.[0]
-                const dataTypeVal = getFieldValue([recordKey || '', 'dataType'])
+                let dataTypeVal = getFieldValue([recordKey || '', 'dataType'])
+                if (!dataTypeVal) {
+                  dataTypeVal=entity.fieldDataType
+                }
                 const values = ['MAX', 'MIN', 'SUM']
                 const splitStrategys = ['ACTION_FIELD', 'BOTH_WITH_INDEX', 'BOTH_CROSS_JOIN']
                 if (splitStrategys.includes(splitStrategy)) {

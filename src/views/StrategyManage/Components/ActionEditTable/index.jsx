@@ -191,9 +191,9 @@ const Index = (props) => {
 
             console.log("formPushVar",formPushVar.getFieldsValue())
             console.log("rowKey,rowIndex",rowKey, rowIndex )
-            setDataSource({
-              dataSourceVARIABLE: [...dataSourceVARIABLE],
-            })
+            // setDataSource({
+            //   dataSourceVARIABLE: [...dataSourceVARIABLE],
+            // })
             const endTime = new Date().getTime()
             setTimeout(() => {
               setDataSource({
