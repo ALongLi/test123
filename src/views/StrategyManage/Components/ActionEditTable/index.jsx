@@ -228,14 +228,20 @@ const Index = (props) => {
       },
       ellipsis: true,
       render(_, { columns,action }){
+        console.log("columns---",columns)
         return columns?.map(({ columnName, columnValue,splitKey }) => {
           return (
             <>
               <Tag  style={{marginBottom:"5px"}}>
                 <span>列名：{columnName}</span>
                 <span>值：{ columnValue}</span>
-                <Checkbox checked={splitKey} style={{marginLeft:'5px',marginRight:'5px'}}/>
-                <span>拆</span>
+                {columnName === 'data_key' && 
+                <>
+                  <Checkbox checked={splitKey} style={{marginLeft:'5px',marginRight:'5px'}}/>
+                  <span>拆</span>
+                </>
+                }
+                
               </Tag>
               <br />
             </>
