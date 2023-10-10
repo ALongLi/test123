@@ -78,7 +78,8 @@ service.interceptors.response.use(
     if (responseType === 'blob') {
       // excel下载
       const contentDisposition = res.headers['content-disposition']
-      const filename = contentDisposition.split(';')[1].split('=')[1].replace(/"/g, '')
+      let filename = contentDisposition.split(';')[1].split('=')[1].replace(/"/g, '')
+      filename = decodeURIComponent(filename)
       excelDownload(data, filename)
       return Promise.resolve(data)
     }
