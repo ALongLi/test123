@@ -925,7 +925,7 @@ function Detail(props) {
                   }
                   onChange={(e) => actionOpt('change', index, 'ttl', e.target.value)}
                 />
-                <div className="df mb5">
+                <div className="df mb5" style={{margin:"10px 0"}}>
                   <span className="leftTitle">关联名单id</span>
                   <TextArea
                     rows={2}
