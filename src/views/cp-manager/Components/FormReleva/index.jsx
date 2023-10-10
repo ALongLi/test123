@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
-import { Card, Form, Select, InputNumber, Col, Row, Button, Modal } from 'antd'
+import { Card, Form, Select, InputNumber, Col, Row, Button, Modal,message,Space } from 'antd'
 import GraphView from '@/components/Graph2'
-import { formatAndOrLeft } from '@/utils/expression'
+import { formatAndOrLeft,handleCopyInfo } from '@/utils/expression'
 import ModalBathAdd from '../ModalBathAdd'
 import { batchAddCachedFields } from '@/services/cp-manager/data-merge'
 import './index.scss'
@@ -38,11 +38,15 @@ function Index(props) {
   // 批量添加缓存字段
   const [addModalVisible, setAddModalVisible] = useState(false)
   const [leftSource, setLeftSource] = useState({})
-
+const [relatedActionChecked,setRelatedActionChecked] = useState("")
   useEffect(() => {
     let relevaData = formatAndOrLeft(fields)
     setLeftSource(relevaData)
   }, [fields])
+    useEffect(()=>{
+    const { relatedAction } = props.details
+    setRelatedActionChecked(relatedAction)
+  }, [props.details])
   /**
    * 批量添加缓存字段
    * @param {*} vals
@@ -81,6 +85,24 @@ function Index(props) {
         },
       })
     }
+  }
+const relatedActionSelect = (value)=>{
+   // const { label } = option  || {}
+    setRelatedActionChecked(value)
+  }
+  // 清空下拉选择时的回调
+  const relatedActionClear = () =>{
+    setRelatedActionChecked("")
+  }
+  // 复制关联行为选中的字段
+  const copyRelatedAction = () =>{
+    if(relatedActionChecked && relatedActionChecked != ""){
+      handleCopyInfo(relatedActionChecked)
+    }else{
+      message.destroy()
+      message.warning("请选择关联行为")
+    }
+    
   }
   return (
     <Card title={title}>
@@ -122,22 +144,29 @@ function Index(props) {
           </FormItem>
         </Col>
         <Col span={24}>
+        <FormItem label="关联行为">
           <FormItem
-            label="关联行为"
             name="relatedAction"
             rules={[
               {
                 required: true,
-                message: '请选择',
+                message: '请选择关联行为',
               },
             ]}>
             <Select
               disabled={isView || type === 'edit'}
+              style={{width:400}}
               allowClear
-              style={{ width: 200 }}
-              placeholder="请选择"
-              showSearch
-              options={relatedActions}></Select>
+                placeholder="请选择关联行为"
+                showSearch
+                optionFilterProp ="label"
+                options={relatedActions}
+                onSelect={relatedActionSelect}
+                onClear={relatedActionClear}
+              >
+             </Select>
+            </FormItem>
+            <Button type='primary'  onClick={copyRelatedAction}>复制</Button>
           </FormItem>
         </Col>
         <Col span={24}>
@@ -149,7 +178,7 @@ function Index(props) {
               rules={[
                 {
                   required: true,
-                  message: '请选择',
+                  message: '请选择缓存字段',
                 },
               ]}>
               <Select

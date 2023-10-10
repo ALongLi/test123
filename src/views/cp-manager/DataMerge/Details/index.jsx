@@ -115,10 +115,17 @@ const Details = (props) => {
             value: item?.key,
           }
         }) || []
+      const relatedActions =
+        res?.body?.relatedActions?.map((item) => {
+          return {
+            label: `${item?.key}-${item?.label}`,
+            value: item?.key,
+          }
+        }) || []
       setInputDataSource({
         fields,
         scenes,
-        relatedActions: res?.body?.relatedActions || [],
+        relatedActions,
       })
     }
   }

@@ -34,20 +34,14 @@ const VariableInput: React.FC<{
     onChange(value)
   }
 const checkBoxChange = (val: CheckboxChangeEvent, index: number) =>{
-
-     console.log("value---",val,index)
     const { target } = val || {};
     const { checked } = target || {};
-    console.log("checked---",checked)
     value[index].splitKey = checked
     onChange(value)
    
  }
   const tableView = () => {
-    console.log("tableObj---",tableObj)
-    console.log("columnsData--",columnsData)
     const { columns = [] } = tableObj
-    console.log("columns编辑时实时变量--",columns)
     return (
       <Form.List name={[recordKey, 'columns']}>
         {(fields, { add, remove }, { errors }) => {
