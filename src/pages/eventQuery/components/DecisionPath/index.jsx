@@ -237,6 +237,7 @@ export default function Index(props) {
         name: curNode.id,
         executeType: body?.executeType,
         desc: body?.[treeNodeHelp.descKey],
+        remark:body?.remark
       })
       if (curNode.typeCode == 'RL') {
         setDeepRules(body?.deepRules)
@@ -588,6 +589,10 @@ export default function Index(props) {
                           title: '描述',
                           dataIndex: 'desc',
                         },
+                        {
+                          title: '备注',
+                          dataIndex: 'remark',
+                        },
                       ]
                     : [
                         {
@@ -601,6 +606,10 @@ export default function Index(props) {
                         {
                           title: '描述',
                           dataIndex: 'desc',
+                        },
+                        {
+                          title: '备注',
+                          dataIndex: 'remark',
                         },
                       ]
                 }
