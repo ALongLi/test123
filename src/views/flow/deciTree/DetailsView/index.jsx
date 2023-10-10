@@ -471,11 +471,11 @@ function DetailsView(props) {
                             disabled
                             style={{ width: '50%', marginLeft: '3px' }}
                             defaultValue={columnsItem.columnValue}></Select>
-                          {columnsItem?.columnName === 'data_key' && (
+                            {columnsItem?.columnName === 'data_key' && (
                              <Checkbox 
                              defaultChecked={columnsItem.splitKey}
                              style={{marginLeft:'10px',marginTop:"2px",verticalAlign:'middle'}}
-                            
+                             disabled={true}
                              >拆</Checkbox>
                           )}
                         </div>
