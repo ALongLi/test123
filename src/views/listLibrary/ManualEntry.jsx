@@ -85,8 +85,8 @@ export default ({ inputListNo, resetDataSource, bwEnumObj }) => {
       title="人工录入"
       form={form}
       {...layout}
-      // width="750px"
       layout="horizontal"
+      labelWrap
       labelAlign="left"
       trigger={<Button  type="primary">人工录入</Button>}
       autoFocusFirstInput
@@ -143,9 +143,11 @@ export default ({ inputListNo, resetDataSource, bwEnumObj }) => {
                   <Row>
                     {state.baseDimension.map((item) => {
                       return (
-                        <Col key={item.code} span={12}>
+                        <Col key={item.code} span={24}>
                           <ProFormText
-                            {...paramLayout}
+                            labelCol={
+                              { span: 8 }
+                            }
                             key={item.code}
                             name={['dimension', item.code]}
                             label={item.desc}

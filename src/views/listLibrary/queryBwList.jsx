@@ -583,9 +583,6 @@ function TableList(props) {
               <Button key="sreach" type="primary" onClick={requestDataSource}>
                 查询
               </Button>,
-              <Button key="reset" onClick={resetDataSource}>
-                重置
-              </Button>,
             ]
             if (searchType == 0) {
               arr.push(
