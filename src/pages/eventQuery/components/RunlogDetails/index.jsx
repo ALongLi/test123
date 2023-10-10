@@ -5,6 +5,7 @@ import './index.scss'
 import { deepClone } from '@/utils'
 import { queryTraceLog } from '@/services/event-query'
 import Loading from '@ctrip/nfes-ui/lib/components/Loading'
+import { useAsyncEffect,useSetState } from 'ahooks';
 export default function Index({  dataSource }) {
   const [loading , setLoading] = useState(true) // 页面loading
   const [logDetailDom , setLogDetailDom] = useState() // 日志dom结构
@@ -17,6 +18,50 @@ export default function Index({  dataSource }) {
   const targetElementRef = useRef(null);
   const marginElementRef = useRef(null);
   const { requestReceive  } = dataSource.riskFact || {} ;// 当前事件的接收时间
+  const [state, setState] = useSetState({
+    syncLoglist:[],// 同步日志
+    asyncLoglist:[],// 异步日志列表
+  })
+  
+  // loading
+  useEffect(()=>{
+    setTimeout(() => {
+      setLoading(false)
+    }, 1000);
+})
+ // 进入当前tab 调用接口
+  useEffect(() => {
+    ; (async () => {
+      const searchParams = new URL(location.href).searchParams
+      const eventId = searchParams.get('eventId') || ''
+      // 进入页面时 默认加载的是同步日志
+      setPageEventId(eventId);
+    })()
+  }, [])
+  useAsyncEffect(async () => {
+    const searchParams = new URL(location.href).searchParams
+    const eventId = searchParams.get('eventId') || ''
+    const {body : syncLog } = await queryTraceLog({eventId,eventReceiveTime:requestReceive,isSync:true});
+     
+    const {body : asyncLog } = await queryTraceLog({eventId,eventReceiveTime:requestReceive,isSync:false});
+    setBtnSync(true);     
+    setState({
+      syncLoglist:syncLog,// 同步日志
+      asyncLoglist:asyncLog,// 异步日志列表
+    })
+    setTraceLogTmLnNodes(syncLog || {})
+  }, []);
+  // 点击同步日志按钮
+  const  getSyncLog = async () => {
+    setBtnSync(true);
+    setTraceLogTmLnNodes(state.syncLoglist || {})
+  };
+
+  // 点击异步步日志按钮
+  const  getAsyncLog = async () => {
+    setBtnSync(false);
+    setTraceLogTmLnNodes(state.asyncLoglist || {})
+  }
 
   // 加载一级树节点
   const renderTreeNode = (title) => {
@@ -36,25 +81,6 @@ export default function Index({  dataSource }) {
          <div className='titleTimes' style={{background:getTimeBack(title?.logTime),color:getTimeColor(title?.logTime)}}>{title?.logTime}</div>
       </div>;
   };
-  
- // 进入当前tab 调用接口
-  useEffect(() => {
-    ; (async () => {
-      const searchParams = new URL(location.href).searchParams
-      const eventId = searchParams.get('eventId') || ''
-      // 进入页面时 默认加载的是同步日志
-      const {body : deepSnapshot } = await queryTraceLog({eventId,eventReceiveTime:requestReceive,isSync:true});
-      setBtnSync(true);
-      setPageEventId(eventId);
-      setTraceLogTmLnNodes(deepSnapshot || {})
-    })()
-  }, [])
-// loading
-  useEffect(()=>{
-      setTimeout(() => {
-        setLoading(false)
-      }, 1000);
-  })
   // 页面数据和结构渲染
   useEffect(() => {
     requestIdleCallback(
@@ -199,7 +225,7 @@ export default function Index({  dataSource }) {
       return '#f6ff00'
     }
   }
-   // 耗时的背景色设置
+   // 耗时的字体颜色设置
    const getTimeColor = (itemVal) => {
     const item = parseFloat(itemVal)
     if(item < 100) {
@@ -228,19 +254,7 @@ export default function Index({  dataSource }) {
       document.getElementById(selectedKey).scrollIntoView({ behavior: 'smooth' });
     }
   };
-  // 点击同步日志按钮
-  const  getSyncLog = async () => {
-    const {body : deepSnapshot } = await queryTraceLog({eventId:pageEventId,eventReceiveTime:requestReceive,isSync:true})
-    setBtnSync(true);
-    setTraceLogTmLnNodes(deepSnapshot || {})
-  };
-
-  // 点击异步步日志按钮
-  const  getAsyncLog = async () => {
-    const {body : deepSnapshot } = await queryTraceLog({eventId:pageEventId,eventReceiveTime:requestReceive,isSync:false})
-    setBtnSync(false);
-    setTraceLogTmLnNodes(deepSnapshot || {})
-  }
+  
   // 处理节点展开事件
   const handleExpand = async (expandedKeys, { expanded, node }) => {
     if (expanded) {
