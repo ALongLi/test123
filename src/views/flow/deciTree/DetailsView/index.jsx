@@ -165,8 +165,34 @@ function DetailsView(props) {
   }
   const renderActions = (actions = []) => {
     const actionDom = actions.map((item, index) => {
+      console.log("item--回显item",item)
       let dom = React.createElement()
       switch (item.action) {
+        case ACTIONS_TYPE.SEND_TRIPPAL:
+          dom = (
+            <div className="df mb20">
+              <div className="w17b pr10 tar">决策操作{index + 1}:</div>
+              <div className="customerInput w70b">
+                <Input className="mb5" addonBefore="类型" defaultValue={'发送TP通知'} disabled />
+                <Input
+                  className="mb5"
+                  addonBefore="TP账号"
+                  placeholder="请输入群ID或者工号，多个账号英文逗号隔开"
+                  defaultValue={item.subjectJson.receivers}
+                />
+               
+                <div className="df mb5">
+                  <span className="leftTitle">通知内容</span>
+                  <TextArea
+                    rows={2}
+                    defaultValue={item.subjectJson.content}
+                    style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
+                  />
+                </div>
+              </div>
+            </div>
+          )
+          break
         case ACTIONS_TYPE.SEND_QMQ:
           dom = (
             <div className="df mb20">
