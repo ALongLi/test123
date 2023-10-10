@@ -1,3 +1,4 @@
+/* eslint-disable no-prototype-builtins */
 import React, { useState, useEffect, useRef } from 'react'
 import {
   Form,
@@ -25,7 +26,6 @@ import {
   DeleteTwoTone,
   PlusCircleTwoTone,
 } from '@ant-design/icons'
-
 const { Option } = Select
 const { TextArea } = Input
 const { warning } = Modal
@@ -66,7 +66,7 @@ import { cloneDeep } from 'lodash-es'
 import './index.ctc.css'
 import './index.scss'
 import { useAsyncEffect, useSetState } from 'ahooks'
-import { getAllBwListNos, getDimensionsByNo } from '@/services/common'
+import { getAllBwListNos, getDimensionsByNo,getExtDimensions } from '@/services/common'
 import { fuzzyQueryAttribute } from '@/services/cp-manager'
 import LeftInput from '@/components/LeftInput'
 import { WorksheetTypeEnum, WorksheetTypeList } from '@/config/strategyManager'
@@ -115,6 +115,7 @@ function Detail(props) {
     varList: [],
     merchantList: [],
     attrFeature: {},
+    dimensionList:[], // 扩展维度的枚举
   })
   useEffect(() => {
     ;(async () => {
@@ -326,21 +327,43 @@ function Detail(props) {
           newActions = []
           busiData.actions?.forEach((item) => {
             // TODO 引擎名单库还要单独处理下
+            // 提交的格式为
+            // "{\"ttl\":\"10d\",\"listHitDetail\":\"录入2\",\"relationId\":\"关联id9\",
+           //  \"listNo\":\"BLC108_4\",\"dataMap.uid\":\"$user_id\"}"
             const { action, subjectJson, dataMap } = item
             if (action == 'PUSH_ENGINE_LIST') {
-              const { ttl, listHitDetail, listNo } = subjectJson
+              // 引擎名单库单独处理
+              const { ttl, listHitDetail,relationId, listNo,extDataMap } = subjectJson
               const formatDataMap = dataMap.reduce((previous, current) => {
                 previous[current.key] = current.value
                 return previous
               }, {})
+              const formatExtData = {};
+              for (const key in extDataMap) {
+                if (extDataMap.hasOwnProperty(key)) {
+                  formatExtData[`extDataMap.${key}`] = extDataMap[key];
+                
+                }
+              }
+              console.log("formatExtData扩展维度提交--",formatExtData)
               newActions.push({
                 action: item.action,
                 subjectJson: JSON.stringify({
                   ttl,
                   listHitDetail,
+                  relationId,
                   listNo,
                   ...formatDataMap,
+                  ...formatExtData
                 }),
+              })
+              console.log("111newActions",{
+                ttl,
+                listHitDetail,
+                relationId,
+                listNo,
+                ...formatDataMap,
+                ...formatExtData
               })
             } else {
               newActions.push({
@@ -476,7 +499,16 @@ function Detail(props) {
         break
       //推送引擎名单库action入参
       case ACTIONS_TYPE.PUSH_ENGINE_LIST:
-        subjectJson = { listNo: '', listHitDetail: '', ttl: '', dataMap: '' }
+      subjectJson = { listNo: '',
+         listHitDetail: '', relationId:'', ttl: '', 
+         dataMap: '', 
+         extDataMap:{
+          "order_id": "",
+         "event_id": "",
+         "risk_label": "",
+         "biz_line":"",
+         "risk_level":""
+        } }
         break
       case ACTIONS_TYPE.MERCHANT_DISPOSAL:
         columns = state.merchantList.map((item) => {
@@ -517,6 +549,7 @@ function Detail(props) {
             [itemVal]: body || [],
           })
         }
+        // 维度处理 更改名单库 维度初始值为空
         newdata.data.busiData.actions[rowIndex].dataMap = [{ key: '', value: '' }]
       }
       let ttlVal = newdata.data.busiData.actions[rowIndex].subjectJson['ttl']
@@ -536,6 +569,7 @@ function Detail(props) {
     }
 
     setCurrentNode(newdata)
+    console.log("推送引擎名单库处理--",newdata)
   }
   // 推送实时变量 下拉框与change框处理
   const actionOptColumns = (type, rowIndex, columnsIndex, key, itemVal) => {
@@ -568,6 +602,7 @@ function Detail(props) {
     }
     setCurrentNode(newdata)
   }
+  // 维度处理
   const actionDataMapOpt = (type, rowIndex, dataMapIndex, key, itemVal) => {
     let newdata = Object.assign({}, currentNode)
     if (type == 'change') {
@@ -580,11 +615,26 @@ function Detail(props) {
         key: '',
         value: '',
       })
+      
     }
     if (type == 'delDataMap') {
       // 维度删除
       newdata.data.busiData.actions[rowIndex].dataMap.splice(dataMapIndex, 1)
     }
+    console.log("newData",newdata)
+    setCurrentNode(newdata)
+  }
+  // 扩展维度处理
+  const actionExtDataMapOpt = (type, rowIndex, dataMapIndex, key, itemVal) => {
+    let newdata = Object.assign({}, currentNode)
+    if (type == 'change') {
+      console.log("type, rowIndex, dataMapIndex, key, itemVal--",type, rowIndex, dataMapIndex, key, itemVal)
+      console.log("newdata.data.busiData.actions[rowIndex]--",newdata.data.busiData.actions[rowIndex])
+     newdata.data.busiData.actions[rowIndex].subjectJson.extDataMap[key] = itemVal
+      // newdata.data.busiData.actions[rowIndex].isEqualBegin = /^=/.test(itemVal)
+    }
+    console.log("newData扩展维度",newdata)
+   
 
     setCurrentNode(newdata)
   }
@@ -732,9 +782,10 @@ function Detail(props) {
             </div>
           )
           break
-        // 推送引擎名单回显
+        // 推送引擎名单dom处理
         case ACTIONS_TYPE.PUSH_ENGINE_LIST: {
-          const { subjectJson, dataMap = [] } = item
+          console.log("item引擎item",item)
+          const { subjectJson, dataMap = [], extDataMap =[] } = item
           if (dataMap?.length) {
             // 存在
           } else {
@@ -774,6 +825,7 @@ function Detail(props) {
                     onChange={(val) => actionOpt('change', index, 'listNo', val)}
                   />
                 </div>
+                {/* 维度展示 */}
                 <div className="df mb5">
                   <div className="leftTitle">维度</div>
                   <div
@@ -877,7 +929,46 @@ function Detail(props) {
                   }
                   onChange={(e) => actionOpt('change', index, 'ttl', e.target.value)}
                 />
+                <div className="df mb5">
+                  <span className="leftTitle">关联名单id</span>
+                  <TextArea
+                    rows={2}
+                    style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
+                    defaultValue={item.subjectJson.relationId}
+                    // 关联名单id change事件
+                    onChange={(e) => actionOpt('change', index, 'relationId', e.target.value)}
+                  />
+                </div>
+                {/* 扩展维度dom */}
+                <div className="df mb5">
+                    <div className="leftTitle">扩展维度</div>
+                    <div
+                    style={{
+                      width: '100%',
+                    }}>
+                      {state?.dimensionList?.map((dataMapItem, dataMapIndex) => { 
+                          return (
+                            <div style={{display:"flex",justifyContent:"space-between",marginBottom:5,padding:5}} key = {dataMapIndex}>
+                               <div style={{width:100}}>{dataMapItem?.label}</div>
+                                <Input
+                                  placeholder={`请输入${dataMapItem?.desc}`}
+                                  defaultValue={item?.subjectJson?.extDataMap[dataMapItem?.key]} 
+                                 
+                                  onChange={(e) =>
+                                    actionExtDataMapOpt('change', index, dataMapIndex, dataMapItem.key,  e.target.value)
+                                  }
+                                />
+                            </div>
+                          )
+
+                      })}
+
+                       
+                  </div>
+                </div>
               </div>
+
+              {/* 删除表格按钮 */}
               <DeleteTwoTone
                 twoToneColor="#F90000"
                 className="ml20 fs18 h30"
@@ -1139,13 +1230,17 @@ function Detail(props) {
    onCloseForOK()
   }
 
+  // 进入页面获取枚举值
   useAsyncEffect(async () => {
     const { body } = await getAllBwListNos()
+    const { body:allExtDimensions } = await getExtDimensions()
+    console.log("allExtDimensions--",allExtDimensions)
     setState({
       bwList: body.map((value) => ({
         label: value,
         value,
       })),
+      dimensionList:allExtDimensions
     })
     // await dataSourceEngine.myForEach(async ({listNo}) => {
     //   const { body,code } = await getDimensionsByNo( listNo)
