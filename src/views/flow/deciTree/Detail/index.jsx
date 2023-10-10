@@ -621,10 +621,12 @@ function Detail(props) {
   const actionExtDataMapOpt = (type, rowIndex, dataMapIndex, key, itemVal) => {
     let newdata = Object.assign({}, currentNode)
     if (type == 'change') {
-     
       // newdata.data.busiData.actions[rowIndex].subjectJson[`extDataMap.${key}`] = itemVal
       
-      newdata.data.busiData.actions[rowIndex].subjectJson.extDataMap[key] = itemVal
+      newdata.data.busiData.actions[rowIndex].subjectJson.extDataMap ={
+        ...newdata.data.busiData.actions[rowIndex].subjectJson.extDataMap,
+        ...{[key]:itemVal}
+    }
     // newdata.data.busiData.actions[rowIndex].isEqualBegin = /^=/.test(itemVal)
     }
     console.log("newData扩展维度",newdata)
