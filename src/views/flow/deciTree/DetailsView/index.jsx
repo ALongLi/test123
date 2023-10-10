@@ -16,6 +16,7 @@ import {
   TreeSelect,
   Select,
   Tooltip,
+  Checkbox
 } from 'antd'
 import React, { useEffect, useRef, useState } from 'react'
 import { connect } from 'react-redux'
@@ -35,8 +36,9 @@ import FlowChart from '@/components/FlowChart'
 import './index.ctc.css'
 import styles from './index.module.scss'
 import './index.scss'
-import { useSetState } from 'ahooks'
+import { useAsyncEffect,useSetState } from 'ahooks'
 import { WorksheetTypeEnum } from '@/config/strategyManager'
+import { getExtDimensions } from '@/services/common'
 
 const customLayout = {
   labelCol: {
@@ -73,8 +75,15 @@ function DetailsView(props) {
     bwList: [],
     varList: [],
     merchantList: [],
+    dimensionList:[], // 扩展维度的枚举
     attrFeature: {},
   })
+  useAsyncEffect(async () => {
+    const { body:allExtDimensions } = await getExtDimensions()
+    setState({
+      dimensionList:allExtDimensions
+    })
+  }, [])
   useEffect(() => {
     ;(async () => {
       //所有变量
@@ -165,8 +174,34 @@ function DetailsView(props) {
   }
   const renderActions = (actions = []) => {
     const actionDom = actions.map((item, index) => {
+      console.log("item--回显item",item)
       let dom = React.createElement()
       switch (item.action) {
+        case ACTIONS_TYPE.SEND_TRIPPAL:
+          dom = (
+            <div className="df mb20">
+              <div className="w17b pr10 tar">决策操作{index + 1}:</div>
+              <div className="customerInput w70b">
+                <Input className="mb5" addonBefore="类型" defaultValue={'发送TP通知'} disabled />
+                <Input
+                  className="mb5"
+                  addonBefore="TP账号"
+                  placeholder="请输入群ID或者工号，多个账号英文逗号隔开"
+                  defaultValue={item.subjectJson.receivers}
+                />
+               
+                <div className="df mb5">
+                  <span className="leftTitle">通知内容</span>
+                  <TextArea
+                    rows={2}
+                    defaultValue={item.subjectJson.content}
+                    style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
+                  />
+                </div>
+              </div>
+            </div>
+          )
+          break
         case ACTIONS_TYPE.SEND_QMQ:
           dom = (
             <div className="df mb20">
@@ -356,6 +391,42 @@ function DetailsView(props) {
                     </Tooltip>
                   }
                 />
+                {/* 关联名单id */}
+                <div className="df mb5" style={{margin:"10px 0"}}>
+                  <span className="leftTitle">关联名单id</span>
+                  <TextArea
+                    rows={2}
+                    style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
+                    defaultValue={item.subjectJson.relationId}
+                    // 关联名单id change事件
+                   
+                  />
+                </div>
+               
+                 {/* 扩展维度dom */}
+                 <div className="df mb5">
+                    <div className="leftTitle">扩展维度</div>
+                    <div
+                    style={{
+                      width: '100%',
+                    }}>
+                      {state?.dimensionList?.map((dataMapItem, dataMapIndex) => { 
+                          return (
+                            <div style={{display:"flex",justifyContent:"space-between",marginBottom:5,padding:5}} key = {dataMapIndex}>
+                               <div style={{width:100}}>{dataMapItem?.label}</div>
+                                <Input
+                                  placeholder={`请输入${dataMapItem?.desc}`}
+                                  defaultValue={item?.subjectJson?.extDataMap ? item?.subjectJson?.extDataMap[dataMapItem?.key] : ''} 
+                                 
+                                />
+                            </div>
+                          )
+
+                      })}
+
+                       
+                  </div>
+                </div>
               </div>
             </div>
           )
@@ -400,6 +471,13 @@ function DetailsView(props) {
                             disabled
                             style={{ width: '50%', marginLeft: '3px' }}
                             defaultValue={columnsItem.columnValue}></Select>
+                            {columnsItem?.columnName === 'data_key' && (
+                             <Checkbox 
+                             defaultChecked={columnsItem.splitKey}
+                             style={{marginLeft:'10px',marginTop:"2px",verticalAlign:'middle'}}
+                             disabled={true}
+                             >拆</Checkbox>
+                          )}
                         </div>
                       )
                     })}
