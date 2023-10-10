@@ -22,7 +22,7 @@ const waitTime = (time = 100) => {
 }
 const layout = {
   labelCol: {
-    span: 3,
+    span: 4,
   },
   wrapperCol: {
     span: 16,
