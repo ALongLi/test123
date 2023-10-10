@@ -23,6 +23,7 @@ import {
 import { EditableProTable } from '@ant-design/pro-table'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import MultiDemension from '../component/MultiDimension'
+import './edit.scss'
 // import { useSearchParams } from 'react-router-dom'
 
 const FormItem = Form.Item
