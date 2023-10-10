@@ -109,7 +109,7 @@ function TableList(props) {
       dataIndex: 'riskDomainCn',
       hideInSearch: true,
      // ellipsis: true,
-      width: 50,
+      width: 80,
     },
     {
       title: '创建人',
