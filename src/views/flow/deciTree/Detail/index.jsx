@@ -624,7 +624,7 @@ function Detail(props) {
     console.log("newData",newdata)
     setCurrentNode(newdata)
   }
-  // 扩展维度处理
+  // 扩展维度change处理
   const actionExtDataMapOpt = (type, rowIndex, dataMapIndex, key, itemVal) => {
     let newdata = Object.assign({}, currentNode)
     if (type == 'change') {
@@ -947,12 +947,13 @@ function Detail(props) {
                       width: '100%',
                     }}>
                       {state?.dimensionList?.map((dataMapItem, dataMapIndex) => { 
+                         {console.log("item?.subjectJson?.extDataMap--",item?.subjectJson)}
                           return (
                             <div style={{display:"flex",justifyContent:"space-between",marginBottom:5,padding:5}} key = {dataMapIndex}>
                                <div style={{width:100}}>{dataMapItem?.label}</div>
                                 <Input
                                   placeholder={`请输入${dataMapItem?.desc}`}
-                                  defaultValue={item?.subjectJson?.extDataMap[dataMapItem?.key]} 
+                                  defaultValue={item?.subjectJson?.extDataMap ? item?.subjectJson?.extDataMap[dataMapItem?.key] : ''} 
                                  
                                   onChange={(e) =>
                                     actionExtDataMapOpt('change', index, dataMapIndex, dataMapItem.key,  e.target.value)

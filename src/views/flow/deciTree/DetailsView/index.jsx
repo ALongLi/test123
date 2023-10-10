@@ -402,7 +402,7 @@ function DetailsView(props) {
                    
                   />
                 </div>
-                {/* 扩展维度 */}
+               
                  {/* 扩展维度dom */}
                  <div className="df mb5">
                     <div className="leftTitle">扩展维度</div>
@@ -416,7 +416,7 @@ function DetailsView(props) {
                                <div style={{width:100}}>{dataMapItem?.label}</div>
                                 <Input
                                   placeholder={`请输入${dataMapItem?.desc}`}
-                                  defaultValue={item?.subjectJson?.extDataMap[dataMapItem?.key]} 
+                                  defaultValue={item?.subjectJson?.extDataMap ? item?.subjectJson?.extDataMap[dataMapItem?.key] : ''} 
                                  
                                 />
                             </div>
