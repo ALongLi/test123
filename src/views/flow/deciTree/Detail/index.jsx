@@ -349,7 +349,7 @@ function Detail(props) {
               newActions.push({
                 action: item.action,
                 subjectJson: JSON.stringify({
-                  ttl,
+                    ttl,
                   listHitDetail,
                   relationId,
                   listNo,
@@ -357,14 +357,7 @@ function Detail(props) {
                   ...formatExtData
                 }),
               })
-              console.log("111newActions",{
-                ttl,
-                listHitDetail,
-                relationId,
-                listNo,
-                ...formatDataMap,
-                ...formatExtData
-              })
+              console.log("提交的",newActions)
             } else {
               newActions.push({
                 action: item.action,
@@ -628,10 +621,13 @@ function Detail(props) {
   const actionExtDataMapOpt = (type, rowIndex, dataMapIndex, key, itemVal) => {
     let newdata = Object.assign({}, currentNode)
     if (type == 'change') {
-      console.log("type, rowIndex, dataMapIndex, key, itemVal--",type, rowIndex, dataMapIndex, key, itemVal)
-      console.log("newdata.data.busiData.actions[rowIndex]--",newdata.data.busiData.actions[rowIndex])
-     newdata.data.busiData.actions[rowIndex].subjectJson.extDataMap[key] = itemVal
-      // newdata.data.busiData.actions[rowIndex].isEqualBegin = /^=/.test(itemVal)
+      // newdata.data.busiData.actions[rowIndex].subjectJson[`extDataMap.${key}`] = itemVal
+      
+      newdata.data.busiData.actions[rowIndex].subjectJson.extDataMap ={
+        ...newdata.data.busiData.actions[rowIndex].subjectJson.extDataMap,
+        ...{[key]:itemVal}
+    }
+    // newdata.data.busiData.actions[rowIndex].isEqualBegin = /^=/.test(itemVal)
     }
     console.log("newData扩展维度",newdata)
    
@@ -929,7 +925,7 @@ function Detail(props) {
                   }
                   onChange={(e) => actionOpt('change', index, 'ttl', e.target.value)}
                 />
-                <div className="df mb5">
+                <div className="df mb5" style={{margin:"10px 0"}}>
                   <span className="leftTitle">关联名单id</span>
                   <TextArea
                     rows={2}
@@ -947,7 +943,6 @@ function Detail(props) {
                       width: '100%',
                     }}>
                       {state?.dimensionList?.map((dataMapItem, dataMapIndex) => { 
-                         {console.log("item?.subjectJson?.extDataMap--",item?.subjectJson)}
                           return (
                             <div style={{display:"flex",justifyContent:"space-between",marginBottom:5,padding:5}} key = {dataMapIndex}>
                                <div style={{width:100}}>{dataMapItem?.label}</div>
@@ -1005,7 +1000,7 @@ function Detail(props) {
                       const childData = state.varList.filter((varItem) => {
                         return varItem.value == item.subjectJson.tableName
                       })
-                      return (
+                                            return (
                         <div
                           key={`${item.subjectJson.tableName}-${columnsItem.columnName}-${index}`}
                           className="df">
@@ -1017,7 +1012,7 @@ function Detail(props) {
                             style={{ width: '250px' }}
                             defaultValue={columnsItem.columnName}
                             options={childData[0]?.columns}
-                            />
+                                                        />
                           <div className="w250 ml3">
                             <LeftInput
                               style={{ width: '100%' }}
@@ -1140,7 +1135,8 @@ function Detail(props) {
         }
 
         for (let key in item.subjectJson) {
-          if (!item.subjectJson[key]) {
+          console.log("item.subjectJson-",key)
+          if (!item.subjectJson[key] && key!=="relationId" && !key.startsWith('extDataMap')) {
             isNotEmpty = false
           }
         }
