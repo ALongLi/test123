@@ -147,6 +147,7 @@ const columnsTP = [
     {
       title: '名单库编号',
       dataIndex: 'listNo',
+      width:120,
       ellipsis: true,
     },
     {
@@ -171,6 +172,7 @@ const columnsTP = [
       title: '有效期',
       dataIndex: 'ttl',
       ellipsis: true,
+      width:100,
       render(_, { ttl }) {
         const unitMap = {
           d: '天',
@@ -188,13 +190,13 @@ const columnsTP = [
     },
     {
       title: '描述',
+      width:120,
       dataIndex: 'listHitDetail',
-      ellipsis: true,
     },
 {
       title: '关联名单id',
+      width:120,
       dataIndex: 'relationId',
-      ellipsis: true,
     },
     // 详情展示扩展维度
     {

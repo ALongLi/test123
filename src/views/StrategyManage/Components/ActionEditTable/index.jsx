@@ -520,7 +520,7 @@ const Index = (props) => {
     {
       title: '维度',
       dataIndex: 'dataMap',
-      width: 280,
+      width: 300,
       fieldProps: (from, { rowKey }) => {
         const value = from.getFieldValue([rowKey]) || {}
         const isEqualsBegin = /^=/.test(value.prop)
@@ -582,7 +582,7 @@ const Index = (props) => {
     {
       title: '有效期',
       dataIndex: 'ttl',
-      width: 120,
+      width: 140,
       formItemProps: () => {
         return {
           rules: [
