@@ -273,7 +273,7 @@ const Index = (props) => {
       ],
     },
   ]
-const columnsTP = [
+  const columnsTP = [
     {
       title: 'TP账号',
       dataIndex: 'receivers',
@@ -470,7 +470,7 @@ const columnsTP = [
           rules: [{ required: true, message: '此项为必填项' }],
         }
       },
-      width: 140,
+      width: 120,
       // valueEnum: state.bwList,
       valueType: 'select',
       // 配置表格列中编辑字段（field）的属性 于设置输入框的特定属性、事件处理程序等
@@ -520,7 +520,7 @@ const columnsTP = [
     {
       title: '维度',
       dataIndex: 'dataMap',
-      width: 350,
+      width: 280,
       fieldProps: (from, { rowKey }) => {
         const value = from.getFieldValue([rowKey]) || {}
         const isEqualsBegin = /^=/.test(value.prop)
@@ -560,6 +560,7 @@ const columnsTP = [
     },
     {
       title: '录入描述',
+      width: 100,
       dataIndex: 'listHitDetail',
       fieldProps: (from, { rowKey }) => {
         const value = from.getFieldValue([rowKey]) || {}
@@ -581,7 +582,7 @@ const columnsTP = [
     {
       title: '有效期',
       dataIndex: 'ttl',
-      width: 140,
+      width: 120,
       formItemProps: () => {
         return {
           rules: [
@@ -608,6 +609,7 @@ const columnsTP = [
     },
 {
       title: '关联名单id',
+      width: 120,
       dataIndex: 'relationId',
       fieldProps: (from, { rowKey }) => {
         const value = from.getFieldValue([rowKey]) || {}

@@ -189,8 +189,6 @@ export const actionsToParams = (
  //提交接口时传入参extDataMap
   actionsType.includes('PUSH_ENGINE_LIST') &&
     dataSourceEngine?.forEach(({ listNo, listHitDetail, dataMap, ttl, action,relationId,extDataMap }) => {
-      console.log("extDataMap提交---",extDataMap)
-      console.log("dataMap---",dataMap)
       const formatDataMap = dataMap.reduce((previous, current) => {
         previous[current.key] = current.value
         return previous
@@ -214,14 +212,10 @@ export const actionsToParams = (
           
           }else if (extDataMap.hasOwnProperty(key) &&  extDataMap[key] &&  extDataMap[key].key && extDataMap[key].key.startsWith("extDataMap.")) {
             const newKey = extDataMap[key].key
-            console.log("newKey--",newKey)
             formatExtData[newKey] = extDataMap[key].value;
           }
         }
-
-      console.log("formatExtData--",formatExtData)
       const subjectJson = { listNo, ...formatDataMap, ttl, listHitDetail,relationId,...formatExtData }
-      console.log("提交的subjectJson",subjectJson)
       actions.push({
         action,
         subjectJson: JSON.stringify(subjectJson),

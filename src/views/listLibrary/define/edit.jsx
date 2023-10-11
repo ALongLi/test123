@@ -47,9 +47,6 @@ const customLayout = {
 }
 
 function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
-  console.log("bwEnumObj---",bwEnumObj)
-  console.log("bwEnumObj2222---",bwEnumObj["riskScene"])
-  console.log("sourceList--",sourceList)
   const [form] = Form.useForm()
   const formRef = useRef()
   const multiRef = useRef()

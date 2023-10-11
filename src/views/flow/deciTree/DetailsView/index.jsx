@@ -174,7 +174,6 @@ function DetailsView(props) {
   }
   const renderActions = (actions = []) => {
     const actionDom = actions.map((item, index) => {
-      console.log("item--回显item",item)
       let dom = React.createElement()
       switch (item.action) {
         case ACTIONS_TYPE.SEND_TRIPPAL:

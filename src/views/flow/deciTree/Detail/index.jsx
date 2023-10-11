@@ -345,7 +345,6 @@ function Detail(props) {
                 
                 }
               }
-              console.log("formatExtData扩展维度提交--",formatExtData)
               newActions.push({
                 action: item.action,
                 subjectJson: JSON.stringify({
@@ -357,7 +356,7 @@ function Detail(props) {
                   ...formatExtData
                 }),
               })
-              console.log("提交的",newActions)
+            
             } else {
               newActions.push({
                 action: item.action,
@@ -537,7 +536,6 @@ function Detail(props) {
             [itemVal]: [],
           })
         } else {
-          console.log('ahdadasdad', body)
           setState({
             [itemVal]: body || [],
           })
@@ -562,7 +560,6 @@ function Detail(props) {
     }
 
     setCurrentNode(newdata)
-    console.log("推送引擎名单库处理--",newdata)
   }
   // 推送实时变量 下拉框与change框处理
   const actionOptColumns = (type, rowIndex, columnsIndex, key, itemVal) => {
@@ -629,9 +626,6 @@ function Detail(props) {
     }
     // newdata.data.busiData.actions[rowIndex].isEqualBegin = /^=/.test(itemVal)
     }
-    console.log("newData扩展维度",newdata)
-   
-
     setCurrentNode(newdata)
   }
   const renderActions = (actions = []) => {
@@ -1231,7 +1225,6 @@ function Detail(props) {
   useAsyncEffect(async () => {
     const { body } = await getAllBwListNos()
     const { body:allExtDimensions } = await getExtDimensions()
-    console.log("allExtDimensions--",allExtDimensions)
     setState({
       bwList: body.map((value) => ({
         label: value,
