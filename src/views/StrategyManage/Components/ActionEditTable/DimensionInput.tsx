@@ -36,7 +36,6 @@ const DimensionInput: React.FC<{
   )
   const actionRef = useRef()
   const [inputValue, setInputValue] = useState<IDimensionParam[]>(deepClone(value) || [])
-  console.log('inputValue', inputValue)
   const handleSearch = async (val) => {
     if (val) {
       const res = await fuzzyQueryAttribute({

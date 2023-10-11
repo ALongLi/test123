@@ -70,7 +70,6 @@ function TableList(props) {
     const res = await getActions()
     if (res.code === '0') {
       const list = getEnumList(res?.body || {})
-      console.log(list)
       setActionsList(list)
     }
   }

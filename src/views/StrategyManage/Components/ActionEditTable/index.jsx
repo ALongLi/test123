@@ -20,7 +20,6 @@ import './index.scss'
 import Description from '@/components/AndOrBus/components/Description'
 
 const Index = (props) => {
-  console.log("props---",props)
   const {
     dataSource,
     setDataSource,
@@ -121,7 +120,6 @@ const Index = (props) => {
       dataIndex: 'columns',
       width:600,
       renderFormItem: (_, { record, recordKey, ...rest }) => {
-         console.log("state.attrFeature---",state.attrFeature,recordKey,state.merchantList)
         return (
          <MerchatInput attrFeature={state.attrFeature} recordKey={recordKey} param={state.merchantList} />
         )
@@ -217,7 +215,6 @@ const Index = (props) => {
       width:600,
       renderFormItem: (_, { record, recordKey, ...rest }) => {
         let table={}
-        console.log("编辑时的列数据",record)
         if (record?.tableName) {
           table= state.varList.filter((item) => {
             return item.value==record.tableName
@@ -644,12 +641,12 @@ const columnsTP = [
       },
       renderFormItem: (_, { record, recordKey, ...rest }) => {
         const { dataSourceEngine } = dataSource
-          //console.log("record引擎---",value,state.dimensionList)
+          const { extDataMap = []} = record
           const enumData  = state.dimensionList
         return (
           <MutiInput
               formEngine={formEngine}
-              setDataSource={setDataSource}
+              newExtDataMap={extDataMap}
               dataSourceEngine={dataSourceEngine}
               enumData={enumData}
               recordKey={recordKey} />

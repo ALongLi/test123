@@ -128,7 +128,6 @@ const Details = (props) => {
    * @param {Object} values
    */
   const submit = async (values) => {
-    console.log("values提交的values---",values)
     let res = await saveFastRule({
       ...values,
       id: type === 'edit' ? details?.id : null,
@@ -148,11 +147,7 @@ const Details = (props) => {
 
   // 规则被选中时
   const handleChange = (val) => {
-    console.log("规则选中时的val----",val)
-
     const selectedList = options.filter((item) => val.includes(item.value))
-    console.log(selectedList, 'selectedList')
-
     setDataSource(selectedList)
     
   }
@@ -183,7 +178,6 @@ const Details = (props) => {
       !options.some((option) => option.ruleNo === ruleNo) ||
       selectedRules.includes(ruleNo)
     );
-    console.log("selectedRules---",validRuleNos,invalidRuleNos)
     if (invalidRuleNos.length > 0) {
       setErrorText(`以下规则编号不存在: ${invalidRuleNos.join(', ')}`);
     } else {
@@ -193,8 +187,6 @@ const Details = (props) => {
      
       const soureListAll = [...dataSource,...selectedList]
       const soureList = [...new Set(soureListAll)]
-      console.log(selectedList,soureList, 'selectedList')
-      
       setDataSource(soureList)
       
       form.setFieldsValue({
