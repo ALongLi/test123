@@ -155,6 +155,7 @@ const Details = (props) => {
 
   const handleImportClick = () => {
     setInputValue("")
+    setErrorText('');
     setVisible(true);
 
   };
@@ -236,8 +237,9 @@ const Details = (props) => {
         </Card>
         <Card title="配置信息">
           <Col span={24}>
+            <FormItem   label="深度规则选择:">
               <FormItem
-                label="深度规则选择:"
+              
                 name="deepRuleNos"
                 // labelAlign={'left'}
                 // labelCol={{}}
@@ -253,11 +255,11 @@ const Details = (props) => {
                   onChange={handleChange}
                   allowClear></Select>
               </FormItem>
+              <Button onClick={handleImportClick} type="primary" >批量导入</Button>
+             </FormItem>
           </Col>
           <Col span={12}>
-            <Button onClick={handleImportClick}
-              style={{marginLeft:200,marginBottom:20}}
-            >批量导入</Button>
+            
           </Col>
           <Col span={24}>
             <FormItem label="已选列表:" {...formItemLayout}>
