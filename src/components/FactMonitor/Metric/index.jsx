@@ -350,7 +350,7 @@ export const Metric = (props) => {
             <div className="w70 tac">设置：</div>
             <div className="w95b">
               <Checkbox
-                checked={visible}
+                defaultChecked={visible}
                 onChange={(e) => baseChange('visible', index, e.target.checked)}>
                 默认展示
               </Checkbox>
