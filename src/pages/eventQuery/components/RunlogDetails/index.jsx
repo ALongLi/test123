@@ -4,7 +4,6 @@ const { Content } = Layout;
 import './index.scss'
 import { deepClone } from '@/utils'
 import { queryTraceLog } from '@/services/event-query'
-// import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { useAsyncEffect,useSetState } from 'ahooks';
 export default function Index({  dataSource }) {
   const [loading , setLoading] = useState(true) // 页面loading
