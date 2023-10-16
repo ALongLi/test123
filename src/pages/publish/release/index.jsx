@@ -501,7 +501,13 @@ class List extends MyBasePage {
     this.setState({
       loading: true,
     })
-    let result = await this.fetchData({ url: `configs/diff/ruleVersionCompare`, param })
+    let result = {}
+    if (publishRedux.publishType == '0') {
+      result = await this.fetchData({ url: `configs/diff/ruleVersionCompare`, param })
+    } else {
+      result = await this.fetchData({ url: `configs/diff/ruleVersionCompare`, param, urlType:urlTypeEnum.OLD })
+    }
+    
 
     this.setState({
       loading: false,
