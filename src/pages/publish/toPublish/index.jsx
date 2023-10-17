@@ -753,7 +753,6 @@ class Index extends MyBasePage {
                   : shoppingCartColumns.old
               }
               pagination={{
-                   pageSizeOptions: [ '20', '50', '100','500','1000'], // 可选的每页显示数量
                   showSizeChanger: true, // 启用页大小选择器
                 }
               }
