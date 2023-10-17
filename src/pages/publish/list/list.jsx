@@ -1477,6 +1477,10 @@ class List extends MyBasePage {
             columns={publishColummns?.list}
             dataSource={releaseTar.body || []}
             onRowClick={this.onRowClick}
+              pagination={{
+              showSizeChanger: true, // 启用页大小选择器
+            }
+           }
             columnsState={{
               value: columnsStateMap,
               onChange: this.setColumnShow,
