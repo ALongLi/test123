@@ -109,13 +109,14 @@ function Index(props) {
         return [
           <>
             <AuthWrapper auth={['nse_data_view:view']}>
-              <LinkButton
-              id="linkDetail"
+              <a
+                id="linkDetail"
+                target='_blank'
+                rel="noreferrer"
                 key="edit"
-                href={`/feature-manage/data-view/detailsView?ruleNo=${record.dvName}`}
-                goto={goto}>
+                href={`/feature-manage/data-view/detailsView?ruleNo=${record.dvName}`}>
                 查看
-              </LinkButton>
+              </a>
             </AuthWrapper>
             <AuthWrapper auth={['nse_data_view:edit']} workDomainAuth={workDomain == 'common'}>
               <LinkButton

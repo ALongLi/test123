@@ -7,7 +7,8 @@ import { isCanOption } from '@/utils/member'
 import ActionViewTable from '../../Components/ActionViewTable'
 import { actionsMap } from '@/views/config/dataType'
 import { paramsToActions } from '../../utils'
-// import { codeToVal } from '@/util'
+import { platformEnum,platform } from '@/utils'
+// import { codeToVal } from '@/utils'
 // import { connect } from 'react-redux'
 // import styles from './index.module.scss'
 // import { useSetState } from 'ahooks'
@@ -112,18 +113,18 @@ const DetailsView = (props) => {
                 })
               },
             },
-            // {
-            //   title: '决策操作',
-            //   dataIndex: 'actions',
-            //   render: (item = []) => {
-            //     const dataSource = paramsToActions(item)
-            //     return (
-            //       <div>
-            //         <ActionViewTable dataSource={dataSource}></ActionViewTable>
-            //       </div>
-            //     )
-            //   },
-            // },
+            platform==platformEnum.NSE && {
+              title: '决策操作',
+              dataIndex: 'actions',
+              render: (item = []) => {
+                const dataSource = paramsToActions(item)
+                return (
+                  <div>
+                    <ActionViewTable dataSource={dataSource}></ActionViewTable>
+                  </div>
+                )
+              },
+            },
           ]}></ProDescriptions>
       </Card>
       <CommonHistoryList

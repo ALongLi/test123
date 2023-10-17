@@ -1,8 +1,8 @@
 /*
  发布单相关的工具方法
 */
-import { getConfigInfosec } from '@/config/serviceUrl'
-import { getEnv } from '@/utils'
+import {getConfigInfosec} from '@/config/website'
+import { getEnv,platformEnum,platform } from '@/utils'
 //发布单状态变更时，需要传入事件ID，朝君说她用有
 export const getReleaseOrderEvent = (status) => {
   let publishEvent = ''
@@ -83,16 +83,20 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
       'IDENTIFICATION_TREE',
       'DECISION_TREE',
       'DECISION_TABLE',
-      'MODEL'
+      'MODEL',
+      'RISK_CONTRACT',
+      'SYSTEM_ATTRIBUTE',
+      'COMPLEX_ATTRIBUTE',
+      'STANDARD_ATTRIBUTE',
+      'CONTRACT_ATTRIBUTES',
+      'SCENE_CONTRACT'
     ].includes(ruleCartType)
   ) {
     linkUrl = `${urlConfig[ruleCartType]}?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
-  } else if (ruleCartType === 'SCENE_CONTRACT') {
-    linkUrl = `cp-manager/cp-info/details?sceneCode=${ruleNo}&sceneContractVersion=${ruleVersion}&type=view`
-  } else {
+  }else {
     linkUrl = `${urlConfig[ruleCartType]}/${ruleNo}/${ruleVersion}`
   }
-  linkUrl = isLink ? `/${linkUrl}` : `${location.host}/${linkUrl}`
+  linkUrl = isLink ? `/${linkUrl}` :`${getConfigInfosec(env)}/${linkUrl}`
   return linkUrl
 }
 

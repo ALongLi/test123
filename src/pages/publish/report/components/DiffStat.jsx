@@ -47,6 +47,7 @@ function mergeCells(dataSource, type) {
   return arrResult
 }
 export default function Diffstat(props) {
+  const {platform}=props
   const [dataSource, setDataSource] = useState([])
   const [sampleDataSource, setSampleDataSource] = useState([])
   const [modalVisible, setModalVisible] = useState(false)
@@ -59,7 +60,7 @@ export default function Diffstat(props) {
     const releaseTarNo = querystring('releaseOrderNo', location.href)
     console.log({ releaseTarNo })
     ;(async () => {
-      const { body } = await getByPassDiff(releaseTarNo)
+      const { body } = await getByPassDiff(releaseTarNo,platform)
       let formatBody = body.map((e) => e.details).flat()
       const arr = []
       formatBody.forEach((item) => {
@@ -77,7 +78,7 @@ export default function Diffstat(props) {
 
       setDataSource(arr)
     })()
-  }, [])
+  }, [platform])
 
   const columns = [
     {
@@ -299,8 +300,8 @@ export default function Diffstat(props) {
   ]
   return (
     <>
-      <div className="content p24 bgcfff">
-        <div className="mb10  fs16 fwb">差异详情统计</div>
+      <div className="content">
+        <div className="mb10  fs16 fwb mt20">差异详情统计</div>
         {/* <ProTable></ProTable>*/}
         <ProTable
           dataSource={dataSource}

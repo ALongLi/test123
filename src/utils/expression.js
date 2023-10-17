@@ -1,3 +1,4 @@
+import { message } from 'antd';
 export function convertExpressionToStr(value) {
   if (!value) {
     return `{"expr":"","conditions":[]}`
@@ -144,4 +145,26 @@ export const formatAndOrLeft = (data = []) => {
     list,
     map,
   }
+}
+// 复制方法
+export  const  handleCopyInfo = (text) => {
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text) //https下才能用
+    .then(() => {
+      message.destroy()
+      message.success('复制成功');
+    })
+    .catch((error) => {
+      message.error('复制失败', error);
+    });
+  }else{
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand('copy');
+    document.body.removeChild(textarea);
+    message.destroy()
+    message.success('复制成功');
+  }   
 }

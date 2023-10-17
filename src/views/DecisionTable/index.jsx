@@ -30,13 +30,13 @@ export default function Index(props) {
       title: '决策表名称',
       dataIndex: 'decisionName',
       width: 200,
-      ellipsis:true
+     // ellipsis:true
     },
     {
       title: '入参',
       dataIndex: 'param',
       hideInSearch: true,
-      width: 200,
+      width: 150,
       ellipsis:true
     },
     {
@@ -49,7 +49,7 @@ export default function Index(props) {
       dataIndex: 'output',
       hideInSearch: true,
       width: 200,
-      ellipsis:true
+      //ellipsis:true
     },
     {
       title: '出参',
@@ -87,11 +87,12 @@ export default function Index(props) {
         let arr = []
         if (isCanOption(roles, ['nse_decision_table:view'])) {
           arr.push(
-            <LinkButton
+            <a
               href={`/decision-table/detailsView?ruleNo=${record.decisionName}`}
-              goto={goto}>
+              target="_blank" 
+              rel="noreferrer">
               查看配置
-            </LinkButton>,
+            </a>,
             <LinkButton
               key="data"
               href={`/decision-table/data-config?ruleNo=${record.decisionName}`}

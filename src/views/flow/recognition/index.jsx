@@ -28,13 +28,14 @@ function Index(props) {
     {
       title: '识别子流名称',
       dataIndex: 'treeNo',
-      width: 200,
+      width: 260,
       render: (_, record) => {
         return (
           <Tooltip title={record.treeNo}>
             {record.temporaryTag && <Tag color="purple">暂存</Tag>}
             <span>
-              {record.treeNo.length > 20 ? `${record.treeNo.substr(0, 20)}...` : record.treeNo}
+              {record.treeNo}
+              {/* {record.treeNo.length > 20 ? `${record.treeNo.substr(0, 20)}...` : record.treeNo} */}
             </span>
           </Tooltip>
         )
@@ -108,12 +109,13 @@ function Index(props) {
         return [
           <>
             <AuthWrapper auth={['nse_identification_tree:view']}>
-              <LinkButton
+              <a
                 key="edit"
-                goto={goto}
-                href={`/flow/recognition/detailsView?ruleNo=${record.treeNo}`}>
+                onClick={()=>{
+                  window.open(`/flow/recognition/detailsView?ruleNo=${record.treeNo}`)
+                }}>
                 查看
-              </LinkButton>
+              </a>
             </AuthWrapper>
             <AuthWrapper auth={['nse_identification_tree:edit']}>
               <LinkButton

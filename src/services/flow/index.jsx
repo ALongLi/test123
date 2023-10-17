@@ -221,3 +221,20 @@ export function deciTreeBatchDelete(param) {
     showMsg: false,
   })
 }
+
+export async function flowNodeDetail(param) {
+  let detail={list:[],map:{}}
+  const result=await get({
+    url: 'flow/detail',
+    param,
+    showMsg: false,
+  })
+
+  if (result.code == '0') {
+    //detail.list = result.body.nodes
+    result.body.nodes.forEach((item) => {
+      detail.map[item.name]=item
+    })
+  }
+  return detail
+}

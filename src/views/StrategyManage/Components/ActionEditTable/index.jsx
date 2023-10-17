@@ -1,11 +1,23 @@
-import { getAllBwListNos, getDimensionsByNo } from '@/services/common'
+/**
+ * 决策操作下拉选择项 下 table表单
+ * 
+ */
+import { getAllBwListNos, getDimensionsByNo,getExtDimensions } from '@/services/common'
+import { getAllVariable, getMerchantAction } from '@/services/strategy-manage/action'
+import { getAttrFeature } from '@/services/graph'
 import { EditableProTable } from '@ant-design/pro-table'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
-import { Tag } from 'antd'
+import { Tag, Popover, Space,Checkbox,Input ,Form,Descriptions } from 'antd'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { useRef } from 'react'
-import DimensionInput from './DimensionInput'
 import TimeInput from './TimeInput'
+import VarInput from './VarInput'
+import MerchatInput from './MerchatInput'
+import DimensionInput from './DimensionInput'
+import MutiInput from './MutiInput'
+import {WorksheetTypeEnum} from '@/config/strategyManager'
 import './index.scss'
+import Description from '@/components/AndOrBus/components/Description'
 
 const Index = (props) => {
   const {
@@ -14,17 +26,311 @@ const Index = (props) => {
     editableKeys,
     setEditableRowKeys,
     actionsType,
+    formTP,
     formQmq,
     formEmail,
     formEngine,
+    formPushVar,
+    formMerchat,
+    formWorkOrder
   } = props
+  const [extForm] = Form.useForm();
+  const editorFormRefTP = useRef()
   const editorFormRefQmq = useRef()
   const editorFormRefEmail = useRef()
   const editorFormRefCounter = useRef()
-  const { dataSourceEngine } = dataSource
+  const { dataSourceEngine,dataSourceVARIABLE,dataSourceMerchant,dataSourceWorkOrder } = dataSource
   const [state, setState] = useSetState({
     bwList: [],
+    varList: [],
+    merchantList: [],
+    dimensionList:[], // 扩展维度的枚举
   })
+
+  //新建商户时初始的输入项
+  const createMarchatColumns = () => {
+    let columns = []
+    state.merchantList.forEach((item) => {
+      columns.push({columnName:item.value,columnValue:'',columnValueType:''})
+    })
+    return columns
+  }
+   //新增
+   const paramLayout = {
+    labelCol: {
+      span: 6,
+    },
+    wrapperCol: {
+      span: 14,
+    },
+  }
+
+  const columnsWorkOrder  = [
+    {
+      title: '工单类型',
+      dataIndex: 'worksheetType',
+      ellipsis: true,
+      valueType: 'select',
+      valueEnum: WorksheetTypeEnum,
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        };
+      },
+    },
+    {
+      title: '操作',
+      valueType: 'option',
+      render: (text, record, _, action) => [
+        <a
+          key="editable"
+          onClick={() => {
+            action?.startEditable?.(record.id)
+          }}>
+          编辑
+        </a>,
+        <a
+          key="delete"
+          onClick={() => {
+            const { dataSourceWorkOrder } = dataSource
+            setDataSource({
+              dataSourceWorkOrder: dataSourceWorkOrder.filter((item) => item.id !== record.id),
+            })
+          }}>
+          删除
+        </a>,
+      ],
+    },
+  ]
+  const columnsMerchat = [
+    {
+      title: '服务名称',
+      dataIndex: 'title',
+      ellipsis: true,
+      readonly: true,
+      editable: (text, record, index) => {
+        return false;
+      },
+      render: () => {
+        return <span>商户综合处理服务</span>
+      }
+    },
+    {
+      title: '列数据',
+      dataIndex: 'columns',
+      width:600,
+      renderFormItem: (_, { record, recordKey, ...rest }) => {
+        return (
+         <MerchatInput attrFeature={state.attrFeature} recordKey={recordKey} param={state.merchantList} />
+        )
+      },
+      ellipsis: true,
+      render(_, { columns,action }){
+        return columns?.map(({ columnName, columnValue }) => {
+          return (
+            <>
+              <Tag  style={{marginBottom:"5px"}}>
+                <span>列名：{columnName}</span>
+                <span>值：{ columnValue}</span>
+              </Tag>
+              <br />
+            </>
+          )
+        })
+      },
+    },
+    {
+      title: '操作',
+      valueType: 'option',
+      render: (text, record, _, action) => [
+        <a
+          key="editable"
+          onClick={() => {
+            action?.startEditable?.(record.id)
+          }}>
+          编辑
+        </a>,
+        <a
+          key="delete"
+          onClick={() => {
+            const { dataSourceMerchant } = dataSource
+            setDataSource({
+              dataSourceMerchant: dataSourceMerchant.filter((item) => item.id !== record.id),
+            })
+          }}>
+          删除
+        </a>,
+      ],
+    },
+  ]
+// 推送实时变量
+  const columnsVariable = [
+    {
+      title: '变量表名',
+      dataIndex: 'tableName',
+      valueType: 'select',
+      fieldProps: (from, { rowKey, rowIndex }) => {
+        return {
+          showSearch: true,
+          allowClear: false,
+          options: state.varList,
+          onChange: async (value) => {
+            const beginTime=new Date().getTime()
+            const table= state.varList.filter((item) => {
+              return item.value==value
+            })[0]
+
+            let tmpCol=[]
+            table?.columns?.forEach((item, index) => {
+              tmpCol.push({columnName:item.name,columnValue:'',columnValueType:''})
+            })
+            dataSourceVARIABLE[rowIndex].columns = tmpCol
+            dataSourceVARIABLE[rowIndex].tableName=value
+
+            console.log("formPushVar",formPushVar.getFieldsValue())
+            console.log("rowKey,rowIndex",rowKey, rowIndex )
+            // setDataSource({
+            //   dataSourceVARIABLE: [...dataSourceVARIABLE],
+            // })
+            const endTime = new Date().getTime()
+            setTimeout(() => {
+              setDataSource({
+                dataSourceVARIABLE: [...dataSourceVARIABLE],
+              })
+            }, 100)
+           
+          },
+        }
+      },
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+      ellipsis: true,
+    },
+    {
+      title: '列数据',
+      dataIndex: 'columns',
+      width:600,
+      renderFormItem: (_, { record, recordKey, ...rest }) => {
+        let table={}
+        if (record?.tableName) {
+          table= state.varList.filter((item) => {
+            return item.value==record.tableName
+          })[0]
+        }
+        return (
+         <VarInput 
+            attrFeature={state.attrFeature} recordKey={recordKey} tableObj={table|| {}}  
+            columnsData = {record?.columns}
+            />
+        )
+      },
+      ellipsis: true,
+      render(_, { columns,action }){
+        return columns?.map(({ columnName, columnValue,splitKey }) => {
+          return (
+            <>
+              <Tag  style={{marginBottom:"5px"}}>
+                <span>列名：{columnName}</span>
+                <span>值：{ columnValue}</span>
+                {columnName === 'data_key' && 
+                <>
+                  <Checkbox checked={splitKey} style={{marginLeft:'5px',marginRight:'5px'}}/>
+                  <span>拆</span>
+                </>
+                }
+                
+              </Tag>
+              <br />
+            </>
+          )
+        })
+      },
+    },
+    {
+      title: '操作',
+      valueType: 'option',
+      render: (text, record, _, action) => [
+        <a
+          key="editable"
+          onClick={() => {
+            action?.startEditable?.(record.id)
+          }}>
+          编辑
+        </a>,
+        <a
+          key="delete"
+          onClick={() => {
+            const { dataSourceVARIABLE } = dataSource
+            setDataSource({
+              dataSourceVARIABLE: dataSourceVARIABLE.filter((item) => item.id !== record.id),
+            })
+          }}>
+          删除
+        </a>,
+      ],
+    },
+  ]
+  const columnsTP = [
+    {
+      title: 'TP账号',
+      dataIndex: 'receivers',
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项;请输入群ID或者工号，多个账号英文逗号隔开' }],
+        }
+      },
+      fieldProps: {
+        placeholder: '请输入群ID或者工号，多个账号英文逗号隔开',
+      },
+      ellipsis: true,
+    },
+    {
+      title: '通知内容',
+      dataIndex: 'content',
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+      fieldProps: (from, { rowKey }) => {
+        const value = from.getFieldValue([rowKey]) || {}
+        const isEqualsBegin = /^=/.test(value.body)
+        return {
+          style: {
+            border: isEqualsBegin ? '3px solid #003dbb' : '',
+          },
+        }
+      },
+      ellipsis: true,
+      valueType: 'textarea',
+    },
+    {
+      title: '操作',
+      valueType: 'option',
+      render: (text, record, _, action) => [
+        <a
+          key="editable"
+          onClick={() => {
+            action?.startEditable?.(record.id)
+          }}>
+          编辑
+        </a>,
+        <a
+          key="delete"
+          onClick={() => {
+            const { dataSourceTP } = dataSource
+            setDataSource({
+              dataSourceTP: dataSourceTP.filter((item) => item.id !== record.id),
+            })
+          }}>
+          删除
+        </a>,
+      ],
+    },
+  ]
   const columnsQmq = [
     {
       title: 'QMQ主题',
@@ -44,7 +350,7 @@ const Index = (props) => {
           rules: [{ required: true, message: '此项为必填项' }],
         }
       },
-      fieldProps: (from, { rowKey, rowIndex }) => {
+      fieldProps: (from, { rowKey }) => {
         const value = from.getFieldValue([rowKey]) || {}
         const isEqualsBegin = /^=/.test(value.body)
         return {
@@ -53,6 +359,12 @@ const Index = (props) => {
           },
         }
       },
+      ellipsis: true,
+      valueType: 'textarea',
+    },
+    {
+      title: 'payloadKey',
+      dataIndex: 'payloadKey',
       ellipsis: true,
       valueType: 'textarea',
     },
@@ -89,6 +401,9 @@ const Index = (props) => {
           rules: [{ required: true, message: '此项为必填项' }],
         }
       },
+      fieldProps: {
+        placeholder: '请输入域账号，如：chenql,xinlin',
+      },
       ellipsis: true,
     },
     {
@@ -109,7 +424,7 @@ const Index = (props) => {
           rules: [{ required: true, message: '此项为必填项' }],
         }
       },
-      fieldProps: (from, { rowKey, rowIndex }) => {
+      fieldProps: (from, { rowKey }) => {
         const value = from.getFieldValue([rowKey]) || {}
         const isEqualsBegin = /^=/.test(value.content)
         return {
@@ -145,24 +460,27 @@ const Index = (props) => {
       ],
     },
   ]
+  // 推送引擎名单库
   const columnsEngine = [
     {
       title: '名单库编号',
+      // 配置表单项（FormItem）的属性 包含了表单项的验证规则和其他属性
       formItemProps: () => {
         return {
           rules: [{ required: true, message: '此项为必填项' }],
         }
       },
-      width: 200,
+      width: 120,
       // valueEnum: state.bwList,
       valueType: 'select',
+      // 配置表格列中编辑字段（field）的属性 于设置输入框的特定属性、事件处理程序等
       fieldProps: (from, { rowKey, rowIndex }) => {
         return {
           showSearch: true,
           allowClear: false,
           options: state.bwList,
           onChange: async (value) => {
-            const vals = from.getFieldsValue()
+            // const vals =  from.getFieldsValue()
             const { body, code } = await getDimensionsByNo(value)
             if (code == '-1') {
               setState({
@@ -202,8 +520,8 @@ const Index = (props) => {
     {
       title: '维度',
       dataIndex: 'dataMap',
-      width: 600,
-      fieldProps: (from, { rowKey, rowIndex }) => {
+      width: 300,
+      fieldProps: (from, { rowKey }) => {
         const value = from.getFieldValue([rowKey]) || {}
         const isEqualsBegin = /^=/.test(value.prop)
         return {
@@ -212,24 +530,26 @@ const Index = (props) => {
           },
         }
       },
-      formItemProps: () => {
-        return {
-          rules: [{ required: true, message: '此项为必填项' }],
-        }
-      },
-      renderFormItem: (_, { record, ...rest }) => {
-        // debugger
+      // 渲染表单项的回调 会在用户点击编辑按钮进入编辑模式时触发
+      renderFormItem: (_, { record }) => {
+        const { dataSourceEngine } = dataSource
         return (
-          <DimensionInput key={record?.id} name={record?.id} dimensions={state[record?.listNo]} />
+          <DimensionInput
+            formEngine={formEngine}
+            setDataSource={setDataSource}
+            dataSourceEngine={dataSourceEngine}
+            key={record?.id}
+            name={record?.id}
+            dimensions={state[record?.listNo]}
+          />
         )
       },
       render(_, { dataMap }) {
-        console.log('record', dataMap)
         return dataMap.map(({ key, value }) => {
           return (
             <>
               <Tag>
-                {key.replace('dataMap.', '')} : {value}{' '}
+                {key?.replace('dataMap.', '')} : {value?.replace('$', '')}{' '}
               </Tag>{' '}
               <br />
             </>
@@ -240,8 +560,9 @@ const Index = (props) => {
     },
     {
       title: '录入描述',
+      width: 100,
       dataIndex: 'listHitDetail',
-      fieldProps: (from, { rowKey, rowIndex }) => {
+      fieldProps: (from, { rowKey }) => {
         const value = from.getFieldValue([rowKey]) || {}
         const isEqualsBegin = /^=/.test(value.prop)
         return {
@@ -255,26 +576,104 @@ const Index = (props) => {
           rules: [{ required: true, message: '此项为必填项' }],
         }
       },
-      ellipsis: true,
+      // ellipsis: true,
       valueType: 'textarea',
     },
     {
       title: '有效期',
       dataIndex: 'ttl',
+      width: 140,
       formItemProps: () => {
         return {
-          rules: [{ required: true, message: '此项为必填项' }],
+          rules: [
+            {
+              validator: async (_, val, callback, msg = '此项为必填项') => {
+                if (val?.slice(0, -1)) {
+                  return Promise.resolve()
+                } else {
+                  return Promise.reject(new Error(msg))
+                }
+              },
+            },
+          ],
         }
       },
       renderFormItem: () => {
-        return <TimeInput />
+        return <TimeInput columns />
       },
       render(_, record) {
-        return <TimeInput value={record.ttl} />
+        return <TimeInput disabled={true} value={record.ttl} />
       },
       valueType: 'digit',
       ellipsis: true,
     },
+{
+      title: '关联名单id',
+      width: 120,
+      dataIndex: 'relationId',
+      fieldProps: (from, { rowKey }) => {
+        const value = from.getFieldValue([rowKey]) || {}
+        const isEqualsBegin = /^=/.test(value.prop)
+        return {
+          style: {
+            border: isEqualsBegin ? '3px solid #003dbb' : '',
+          },
+        }
+      },
+      // formItemProps: () => {
+      //   return {
+      //     rules: [{ required: true, message: '此项为必填项' }],
+      //   }
+      // },
+    //  ellipsis: true,
+      valueType: 'textarea',
+    },
+    {
+      title: '扩展维度',
+      width: 260,
+      dataIndex: 'extDataMap',
+      fieldProps: (from, { rowKey }) => {
+        const value = from.getFieldValue([rowKey]) || {}
+        const isEqualsBegin = /^=/.test(value.prop)
+        return {
+          style: {
+            border: isEqualsBegin ? '3px solid #003dbb' : '',
+          },
+        }
+      },
+      renderFormItem: (_, { record, recordKey, ...rest }) => {
+        const { dataSourceEngine } = dataSource
+          const { extDataMap = []} = record
+          const enumData  = state.dimensionList
+        return (
+          <MutiInput
+              formEngine={formEngine}
+              newExtDataMap={extDataMap}
+              dataSourceEngine={dataSourceEngine}
+              enumData={enumData}
+              recordKey={recordKey} />
+        )
+      },
+      render(_, { extDataMap }) {
+         const enumData  = state.dimensionList
+         const enumObject = enumData.reduce((result, item) => {
+          result[item.key] = item.label;
+          return result;
+        }, {});
+        return extDataMap?.map(({ key, value }) => {
+          return (
+            <>
+              <Tag>
+                {enumObject[key?.replace('extDataMap.', '')]} : {value?.replace('$', '')}{' '}
+              </Tag>{' '}
+              <br />
+            </>
+          )
+        })
+      },
+    
+    },
+
     {
       title: '操作',
       valueType: 'option',
@@ -301,7 +700,10 @@ const Index = (props) => {
     },
   ]
   useUpdateEffect(() => {
-    const { dataSourceQmq, dataSourceEmail, dataSourceEngine } = dataSource
+    const {dataSourceTP, dataSourceQmq, dataSourceEmail, dataSourceEngine, } = dataSource
+    setEditableRowKeys({
+      editableKeysTP: dataSourceTP.map((item) => item.id),
+    })
     setEditableRowKeys({
       editableKeysQmq: dataSourceQmq.map((item) => item.id),
     })
@@ -311,15 +713,52 @@ const Index = (props) => {
     setEditableRowKeys({
       editableKeysCounter: dataSourceEngine?.map((item) => item.id),
     })
+    setEditableRowKeys({
+      editableKeysVARIABLE: dataSourceVARIABLE?.map((item) => item.id),
+    })
+    setEditableRowKeys({
+      editableKeysMerchant: dataSourceMerchant?.map((item) => item.id),
+    })
+    setEditableRowKeys({
+      editableKeysWorkOrder: dataSourceWorkOrder?.map((item) => item.id),
+    })
   }, [actionsType])
 
   useAsyncEffect(async () => {
+    //所有名单库
     const { body } = await getAllBwListNos()
+    const bwList = body.map((value) => ({
+      label: value,
+      value,
+    }))
+
+    //所有变量
+    const { body: allVar } = await getAllVariable()
+    const varList = allVar.map((item) => ({
+      label: item.name,
+      value: item.name,
+      columns: item.columns,
+    }))
+
+    //所有商户类型
+    const { body: merchant } = await getMerchantAction()
+    const merchantList = merchant.map((item) => ({
+      label: `${item.value}(${item.label})`,
+      value: item.value,
+    }))
+
+    //变量表用到的指标特征数据
+    const attrFeature = await getAttrFeature({ masterDecisionFlowNo: '' })
+
+    // 推送引擎名单 扩展维度枚举值
+    const { body:allExtDimensions } = await getExtDimensions()
+    const dimensionList = allExtDimensions
     setState({
-      bwList: body.map((value) => ({
-        label: value,
-        value,
-      })),
+      bwList,
+      varList,
+      merchantList,
+      attrFeature,
+      dimensionList
     })
     await dataSourceEngine.myForEach(async ({ listNo }) => {
       const { body, code } = await getDimensionsByNo(listNo)
@@ -333,6 +772,7 @@ const Index = (props) => {
         })
       }
     })
+
     // const res = await queryAttributeDictPageList({
     //   pageNo:1,
     //   pageSize:1000
@@ -340,6 +780,44 @@ const Index = (props) => {
   }, [])
   return (
     <div className="action-table mt10">
+      {actionsType.includes('SEND_TRIPPAL') && (
+        <EditableProTable
+          rowKey="id"
+          editableFormRef={editorFormRefTP}
+          value={dataSource?.dataSourceTP}
+          onChange={(val) => {
+            setDataSource({
+              dataSourceTP: val,
+            })
+          }}
+          headerTitle="发送TP通知"
+          recordCreatorProps={{
+            position: 'bottom',
+            record: () => ({ id: `0${Date.now()}`, action: 'SEND_TRIPPAL' }),
+            creatorButtonText: '新增发送TP通知',
+            newRecordType: 'dataSource',
+          }}
+          toolBarRender={() => [
+         
+          ]}
+          columns={columnsTP}
+          editable={{
+            type: 'multiple',
+            form: formTP,
+            editableKeys: editableKeys?.editableKeysTP,
+            onChange: (val) => {
+              setEditableRowKeys({
+                editableKeysTP: val,
+              })
+            },
+            actionRender: (row, config, defaultDom) => {
+              return [defaultDom.delete || defaultDom.cancel]
+            },
+          }}
+          controlled={true}
+          bordered
+        />
+      )}
       {actionsType.includes('SEND_QMQ') && (
         <EditableProTable
           rowKey="id"
@@ -382,15 +860,6 @@ const Index = (props) => {
             actionRender: (row, config, defaultDom) => {
               return [defaultDom.delete || defaultDom.cancel]
             },
-            // onValuesChange: (record, recordList) => {
-            //   setDataSource({
-            //     dataSourceQmq: recordList,
-            //   })
-            // },
-            // onCancel: (rowKey) => {
-            //   // 只重置当前行  reset only the current row
-            //   formQmq.resetFields([rowKey])
-            // },
           }}
           controlled={true}
           bordered
@@ -436,6 +905,7 @@ const Index = (props) => {
           controlled={true}
         />
       )}
+      {/* 推送引擎名单库 */}
       {actionsType.includes('PUSH_ENGINE_LIST') && (
         <EditableProTable
           rowKey="id"
@@ -446,11 +916,33 @@ const Index = (props) => {
               dataSourceEngine: val,
             })
           }}
-          headerTitle="推送引擎名单库"
+          headerTitle={
+            <Space>
+              推送引擎名单库
+              <Popover
+                content={
+                  <>
+                    <div>
+                      决策操作设置名单永久有效期(代表截止时间为2099-12-31 23:59:59)，
+                      <br />{' '}
+                      若对应为counter名单库，在counter名单库下线之前，同步到counter名单库时永久对应有效期为50年(适配现counter名单库支持的最大时间)
+                    </div>
+                  </>
+                }
+                title="说明">
+                <ExclamationCircleOutlined />
+              </Popover>
+            </Space>
+          }
           recordCreatorProps={{
             position: 'end',
-            record: () => ({ id: `0${Date.now()}`, action: 'PUSH_ENGINE_LIST', listNo: undefined }),
-            creatorButtonText: '新增加入引擎名单库',
+            record: () => ({
+              id: `0${Date.now()}`,
+              action: 'PUSH_ENGINE_LIST',
+              listNo: undefined,
+              dataMap: [{ key: undefined, value: undefined }],
+            }),
+            creatorButtonText: '新增推送引擎名单库',
             newRecordType: 'dataSource',
           }}
           columns={columnsEngine}
@@ -467,6 +959,7 @@ const Index = (props) => {
               return [defaultDom.delete || defaultDom.cancel]
             },
             // onValuesChange: (record, recordList) => {
+            //   debugger
             //   setDataSource({
             //     dataSourceEngine: recordList,
             //   })
@@ -474,6 +967,124 @@ const Index = (props) => {
           }}
           bordered
           controlled={true}
+        />
+      )}
+
+      {/* 推送实时变量 */}
+      {actionsType.includes('PUSH_VARIABLE') && (
+        <EditableProTable
+          rowKey="id"
+          //  editableFormRef={editorFormRefQmq}
+          value={dataSourceVARIABLE}
+          onChange={(val) => {
+            setDataSource({
+              dataSourceVARIABLE: val,
+            })
+          }}
+          headerTitle="推送实时变量"
+          recordCreatorProps={{
+            position: 'bottom',
+            record: () => ({ id: `0${Date.now()}`, action: 'PUSH_VARIABLE' }),
+            // newRecordType: 'dataSource',
+            creatorButtonText: '推送实时变量',
+            newRecordType: 'dataSource',
+          }}
+          toolBarRender={() => []}
+          columns={columnsVariable}
+          editable={{
+            type: 'multiple',
+           form: formPushVar,
+            editableKeys: editableKeys?.editableKeysVARIABLE,
+            onChange: (val) => {
+              setEditableRowKeys({
+                editableKeysVARIABLE: val,
+              })
+            },
+            actionRender: (row, config, defaultDom) => {
+              return [defaultDom.delete || defaultDom.cancel]
+            },
+          }}
+          controlled={true}
+          bordered
+        />
+      )}
+
+        {/* 商户综合处理服务 */}
+        {actionsType.includes('MERCHANT_DISPOSAL') && (
+        <EditableProTable
+          rowKey="id"
+          //  editableFormRef={editorFormRefQmq}
+          value={dataSourceMerchant}
+          onChange={(val) => {
+            setDataSource({
+              dataSourceMerchant: val,
+            })
+          }}
+          headerTitle="商户综合处理服务"
+          recordCreatorProps={{
+            position: 'bottom',
+            record: () => ({ id: `0${Date.now()}`,title:'商户综合处理服务', action: 'MERCHANT_DISPOSAL',columns:createMarchatColumns() }),
+            // newRecordType: 'dataSource',
+            creatorButtonText: '商户综合处理服务',
+            newRecordType: 'dataSource',
+          }}
+          toolBarRender={() => []}
+          columns={columnsMerchat}
+          editable={{
+            type: 'multiple',
+           form: formMerchat,
+            editableKeys: editableKeys?.editableKeysMerchant,
+            onChange: (val) => {
+              setEditableRowKeys({
+                editableKeysMerchant: val,
+              })
+            },
+            actionRender: (row, config, defaultDom) => {
+              return [defaultDom.delete || defaultDom.cancel]
+            },
+          }}
+          controlled={true}
+          bordered
+        />
+      )}
+
+
+        {/* 推送工单 */}
+        {actionsType.includes('CREATE_WORKSHEET') && (
+        <EditableProTable
+          rowKey="id"
+          //  editableFormRef={editorFormRefQmq}
+          value={dataSourceWorkOrder}
+          onChange={(val) => {
+            setDataSource({
+              dataSourceWorkOrder: val,
+            })
+          }}
+          headerTitle="创建工单"
+          recordCreatorProps={{
+            position: 'bottom',
+            record: () => ({ id: `0${Date.now()}`, action: 'CREATE_WORKSHEET'}),
+            // newRecordType: 'dataSource',
+            creatorButtonText: '推送工单',
+            newRecordType: 'dataSource',
+          }}
+          toolBarRender={() => []}
+          columns={columnsWorkOrder}
+          editable={{
+            type: 'multiple',
+           form: formWorkOrder,
+            editableKeys: editableKeys?.editableKeysWorkOrder,
+            onChange: (val) => {
+              setEditableRowKeys({
+                editableKeysWorkOrder: val,
+              })
+            },
+            actionRender: (row, config, defaultDom) => {
+              return [defaultDom.delete || defaultDom.cancel]
+            },
+          }}
+          controlled={true}
+          bordered
         />
       )}
     </div>

@@ -42,7 +42,8 @@ import './index.ctc.css'
 import styles from './index.module.scss'
 
 function DetailsView(props) {
-  const { details, goto, nodeCode,indicatorRuleNo } = props
+  const { details, goto,nodeDetail } = props
+  const { nodeCode, indicatorRuleNo } = props.query
   const actionRef = useRef()
 
   const drawFormRef = useRef()
@@ -90,10 +91,11 @@ function DetailsView(props) {
     const decisionIndicator = details.decisionIndicatorNodes.filter((item) => {
       return item.name == nodeCode
     })
-   // const rule = decisionIndicator[0]?.decisionIndicatorRules[ruleIndex]
-    const rule = decisionIndicator[0]?.decisionIndicatorRules.filter((item) => {
-      return item.indicatorRuleNo==indicatorRuleNo
-   })[0] || {}
+    // const rule = decisionIndicator[0]?.decisionIndicatorRules[ruleIndex]
+    const rule =
+      decisionIndicator[0]?.decisionIndicatorRules.filter((item) => {
+        return item.indicatorRuleNo == indicatorRuleNo
+      })[0] || {}
     graphData = rule.flowGraphJson
     graphData = graphData && JSON.parse(graphData)
     setIndicRule({
@@ -122,6 +124,15 @@ function DetailsView(props) {
       },
     })
     setFlow(flow)
+    //初始下busiData中的值，把接口返回的塞入节点中
+    // let flowData = flow.getGraphData()
+    // flowData.nodes.forEach((item) => {
+    //   const {
+    //     data: { busiData, nodeData },
+    //   } = item
+    //   const newBusiData = nodeDetail.map[busiData.name] || {}
+    //   flow.updateNodeData(item.id, newBusiData)
+    // })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const handleSearch = async (value) => {

@@ -1,28 +1,23 @@
 /*
  * @Author: zhenwangYang
  * @Date: 2021-10-22
- * @LastEditTime: 2021-10-12
+ * @LastEditTime: 2023-5-10
  * @LastEditors: zhenwangYang
  * @Description: CP管理
  */
 import React, { Component } from 'react'
 import { MyHocPage } from '@/components/BasePage'
-// import { connect } from 'react-redux'
-import TableList from '@/components/CpManager/CpInfo/Details'
+import TableList from '@/views/cp-manager/CpInfo/Details'
 import { getDetail } from '@/services/cp-manager'
-// import { querystring } from '@ctrip/nfes-util'
+
 @MyHocPage
 class Index extends Component {
   state = {
+    details: null,
   }
   async componentDidMount() {
     let details = {}
-    const {
-      epNo = '',
-      sceneCode = '',
-      type = '',
-      sceneContractVersion = '',
-    } = this.props?.query || {}
+    const { epNo = '', sceneCode = '', sceneContractVersion = '' } = this.props?.query || {}
 
     if (sceneCode) {
       let res = await getDetail({
@@ -35,7 +30,6 @@ class Index extends Component {
       }
     }
     this.setState({
-      type,
       details,
     })
   }
@@ -44,12 +38,6 @@ class Index extends Component {
     const { type = '' } = this.props?.query || {}
     return (
       <div className="main-con">
-        {/* {type && (
-          <h3 className="main-title">{type === 'view' ? '场景契约查看' : '场景契约编辑'}</h3>
-        )} */}
-        {/* <NfesContext.Consumer>
-          {({ goto }) => <TableList goto={goto} details={details} type={type}></TableList>}
-        </NfesContext.Consumer> */}
         {details && <TableList goto={this.props.goto} details={details} type={type} />}
       </div>
     )

@@ -7,12 +7,9 @@
  */
 import { Space, Button, Tag, Popover } from 'antd'
 import './eventPointTable.ctc.css'
-// import { getConfigInfosec } from '@/config/serviceUrl'
 import { getThousandNum } from '@/utils'
 import { Link } from 'react-router-dom'
 export const eventPointListColumns = (env, basicConfigEditRule) => {
-  // const url = getConfigInfosec(env) + '/eventPoint'
-
   const epColumns = [
     // {
     //   title: '业务线',
@@ -307,11 +304,13 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
                   更多
                 </Button>
               </Link>
-              <Button type="danger" size="small">
-                <a className="lookrow" name="delete">
-                  禁用
-                </a>
-              </Button>
+              {record.enabled == true && (
+                <Button type="danger" size="small">
+                  <a className="lookrow" name="delete">
+                    禁用
+                  </a>
+                </Button>
+              )}
             </Space>
           )}
         </div>

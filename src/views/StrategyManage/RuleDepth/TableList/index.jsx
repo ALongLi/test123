@@ -49,13 +49,13 @@ function TableList(props) {
     {
       title: '深度规则名称',
       dataIndex: 'ruleNo',
-      ellipsis: true,
-      width: 150,
+     // ellipsis: true,
+     
     },
     {
       title: '描述',
       dataIndex: 'ruleDesc',
-      ellipsis: true,
+    //  ellipsis: true,
       width: 150,
     },
     {
@@ -94,27 +94,29 @@ function TableList(props) {
       title: '规则分类',
       dataIndex: 'categoryPath',
       hideInSearch: true,
-      ellipsis: true,
-      width: 150,
+     // ellipsis: true,
+     // width: 150,
     },
     {
       title: '关联深度规则集',
       dataIndex: 'relationData',
       hideInSearch: true,
-      width: 150,
-      ellipsis: true,
+    //  width: 150,
+    //  ellipsis: true,
     },
     {
       title: '风险域',
       dataIndex: 'riskDomainCn',
       hideInSearch: true,
-      ellipsis: true,
+     // ellipsis: true,
+      width: 80,
     },
     {
       title: '创建人',
       dataIndex: 'createUserName',
       hideInSearch: true,
       // hideInTable: true,
+      width:80
     },
     {
       title: '创建时间',
@@ -127,6 +129,7 @@ function TableList(props) {
       title: '更新人',
       dataIndex: 'updateUserName',
       // hideInSearch: true,
+      width:80
     },
     {
       title: '更新时间',
@@ -146,12 +149,13 @@ function TableList(props) {
         let arr = []
         if (isCanOption(roles, ['nse_deep_rule:view'])) {
           arr.push(
-            <LinkButton
+            <a
               key="view"
-              goto={goto}
-              href={`/strategy-manage/rule-depth/detailsView?ruleNo=${record.ruleNo}`}>
+              href={`/strategy-manage/rule-depth/detailsView?ruleNo=${record.ruleNo}`}
+              target='_blank'
+              rel="noreferrer">
               查看
-            </LinkButton>
+            </a>
           )
         }
         if (isCanOption(roles, ['nse_deep_rule:edit'])) {

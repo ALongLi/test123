@@ -1,0 +1,666 @@
+import ProTable from '@ant-design/pro-table'
+import { Button, message, Modal, Space, Tooltip } from 'antd'
+import { useEffect, useRef, useState } from 'react'
+
+import { getConfigInfosec } from '@/config'
+import {
+  disableBwList,
+  getAlreadyConfigScenesNo,
+  getInputListNo,
+  getLocalField,
+  queryBwList,
+} from '@/services/bwlist'
+import { getEnv } from '@/utils'
+import { msgTip,convertObjToQuery } from '@/utils/common'
+import {
+  ExclamationCircleFilled,
+  MenuUnfoldOutlined,
+  QuestionCircleOutlined,
+} from '@ant-design/icons'
+import { useAsyncEffect, useSetState } from 'ahooks'
+import ManualEntry from './ManualEntry'
+import Import from './component/Import'
+const { confirm } = Modal
+
+function TableList(props) {
+  const { goto, bwScenesQueryRule, bwEnumObj, scenesFileds } = props
+  const actionRef = useRef()
+  const globalData = useRef()
+  const formRef = useRef()
+  const bwListRef = useRef()
+  const corpRef = useRef('0')
+
+  const [state, setState] = useSetState({})
+  const [dataSource, setDataSource] = useState([])
+  const [searchType, setSearchType] = useState('0')
+  const [importVisible, setImportVisible] = useState(false)
+  const [columnsState, setColumnsState] = useState({
+    orderId: { show: false },
+    eventId: { show: false },
+    riskLevel: { show: false },
+    bizLine: { show: false },
+    riskLabel: { show: false },
+  })
+  const localSearchList = [
+    {
+      title: '姓名',
+      width: 80,
+      dataIndex: 'name',
+      hideInSearch: true,
+      sorter: (a, b) => {
+        const aName = a.name || ''
+        const bName = b.name || ''
+        return aName.localeCompare(bName, 'zh-CN')
+      },
+    },
+    {
+      title: '名单库编号',
+      width: 300,
+      valueEnum: state.inputListNo,
+      // valueEnum: bwListRef.current[corpRef.current]  ,
+      dataIndex: 'bwNo',
+      hideInSearch: true,
+      sorter: (a, b) => a.bwNo.localeCompare(b.bwNo, 'zh-CN'),
+    },
+    {
+      title: '名单库编号',
+      valueEnum: state.inputListNo,
+      // valueEnum: bwListRef.current[corpRef.current]  ,
+      fieldProps: {
+        showSearch: true,
+      },
+      dataIndex: 'listNo',
+      hideInTable: true,
+      sorter: (a, b) => a.bwNo.localeCompare(b.bwNo, 'zh-CN'),
+    },
+    {
+      title: '类型',
+      width: 120,
+      dataIndex: 'type',
+      valueEnum: state.localField,
+      fieldProps: {
+        showSearch: true,
+      },
+      sorter: (a, b) => a.type.localeCompare(b.type, 'zh-CN'),
+    },
+    {
+      title: '值',
+      dataIndex: 'value',
+      width: 280,
+      fieldProps: {
+        placeholder: '如果加解密失败，按原值查询',
+      },
+      render: (value) => <span className="wbba wsbs">{value}</span>,
+    },
+
+    {
+      title: '名单库名称',
+      dataIndex: 'bwName',
+      width: 200,
+      hideInSearch: true,
+      hideInTable: true,
+      render: (bwName) => <span className="wbba wsbs">{bwName}</span>,
+      sorter: (a, b) => a.bwName?.localeCompare(b.bwName, 'zh-CN'),
+    },
+    {
+      title: '配置编号',
+      width: 100,
+      dataIndex: 'role',
+      hideInSearch: true,
+
+      sorter: (a, b) => a.role - b.role,
+    },
+    {
+      title: '版本号',
+      width: 90,
+      hideInSearch: true,
+
+      dataIndex: 'version',
+      sorter: (a, b) => a.version - b.version,
+    },
+    {
+      title: '记录描述',
+      dataIndex: 'desc',
+      width: 280,
+      hideInSearch: true,
+
+      sorter: (a, b) => {
+        const aDesc = a.desc || ''
+        const bDesc = b.desc || ''
+        return aDesc.localeCompare(bDesc, 'zh-CN')
+      },
+      render: (record) => <span className="wbba wsbs maw200">{record}</span>,
+    },
+    {
+      title: '数据来源',
+      dataIndex: 'source',
+      width: 100,
+      valueEnum: {
+        1: '实时',
+        2: '离线',
+        3: '人工',
+        4: '海外',
+      },
+      sorter: (a, b) => a.source.localeCompare(b.source, 'zh-CN'),
+    },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      hideInSearch: true,
+      width: 80,
+      // valueEnum: {
+      //   0: '有效',
+      //   1: '无效',
+      //   2: '有效(待更新)',
+      // },
+      sorter: (a, b) => a.status.localeCompare(b.status, 'zh-CN'),
+      render: (status) => (
+        <span className="">
+          {status == '1' ? (
+            '无效'
+          ) : status == '2' ? (
+            <>
+              有效
+              <Tooltip title="已过期,状态待更新,每天凌晨0点刷新一次">
+                <QuestionCircleOutlined
+                  style={{
+                    marginLeft: '5px',
+                  }}
+                />
+              </Tooltip>
+            </>
+          ) : (
+            '有效'
+          )}
+        </span>
+      ),
+    },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      tooltip: '状态待更新,每天凌晨0点刷新一次',
+      width: 80,
+      hideInTable: true,
+      valueEnum: {
+        0: '有效',
+        1: '无效',
+      },
+      sorter: (a, b) => a.status.localeCompare(b.status, 'zh-CN'),
+    },
+    {
+      title: '开始时间',
+      dataIndex: 'startTime',
+      hideInSearch: true,
+
+      width: 180,
+      sorter: (a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime(),
+    },
+    {
+      title: '结束时间',
+      dataIndex: 'endTime',
+      width: 180,
+      hideInSearch: true,
+
+      sorter: (a, b) => new Date(a.endTime).getTime() - new Date(b.endTime).getTime(),
+    },
+    {
+      title: '订单号',
+      width: 120,
+      hideInSearch: true,
+      dataIndex: 'orderId',
+      sorter: (a, b) => a.orderId - b.orderId,
+    },
+    {
+      title: '事件来源',
+      width: 120,
+      hideInSearch: true,
+      dataIndex: 'eventId',
+      sorter: (a, b) => a.eventId - b.eventId,
+    },
+    {
+      title: '风险等级',
+      width: 120,
+      hideInSearch: true,
+      dataIndex: 'riskLevel',
+      sorter: (a, b) => a.riskLevel - b.riskLevel,
+    },
+    {
+      title: '业务线',
+      width: 120,
+      hideInSearch: true,
+      dataIndex: 'bizLine',
+      sorter: (a, b) => a.bizLine - b.bizLine,
+    },
+    {
+      title: '风险标签',
+      width: 120,
+      hideInSearch: true,
+      dataIndex: 'riskLabel',
+      sorter: (a, b) => a.riskLabel - b.riskLabel,
+    },
+    {
+      title: '操作',
+      key: 'action',
+      fixed: 'right',
+      align: 'left',
+      width: 200,
+      hideInSearch: true,
+      render: (record) => {
+        const { id, status, type, bwNo, value, relationId } = record
+        const params = formRef.current.getFieldsValue()
+        return (
+        <div className="w40">
+          <Space size="middle">
+            {bwScenesQueryRule && record.status == '0' && (
+              <Button
+                type="danger"
+                size="small"
+                onClick={() => {
+                  confirm({
+                    title: '确认禁用当前记录',
+                    icon: <ExclamationCircleFilled />,
+                    async onOk() {
+                      try {
+                        const { code, message: msg } = await disableBwList(record)
+                        msgTip(code, msg)
+                        requestDataSource()
+                      } catch (error) {
+                        console.log(error)
+                      }
+                    },
+                    onCancel() {
+                      console.log('Cancel')
+                    },
+                  })
+                }}>
+                <a className="delete">禁用</a>
+              </Button>
+            )}
+            <Button type="primary" size="small">
+              <a
+                target="blank"
+                href={`${getConfigInfosec(getEnv())}/bwlist/${record['id']}/log?bwNo=${
+                  record['bwNo']
+                }`}>
+                查看
+              </a>
+            </Button>
+              {relationId && (
+                <Button type="primary" size="small">
+                  <a
+                    target="_blank"
+                    href={`/bwgraph?id=${id}&listNo=${bwNo}&type=${encodeURIComponent(
+                      type
+                    )}&value=${encodeURIComponent(value)}&disable=${status}&corp=${
+                      params.corp || 0
+                    }`}>
+                    名单图谱
+                  </a>
+                </Button>
+              )}
+          </Space>
+        </div>
+        )
+      },
+    },
+  ]
+
+  const sceneSearchList = [
+    {
+      title: '场景编号',
+      dataIndex: 'scenesNo',
+      hideInTable: true,
+      valueEnum: state.alreadyConfigScenesNo,
+      formItemProps: {
+        rules: [
+          {
+            required: true,
+            message: '此项为必选项',
+          },
+        ],
+      },
+      fieldProps: {
+        showSearch: true,
+      },
+      sorter: (a, b) => a.scenesId - b.scenesId,
+    },
+    {
+      title: '场景编号',
+      dataIndex: 'scenesId',
+      hideInSearch: true,
+
+      sorter: (a, b) => a.scenesId - b.scenesId,
+    },
+    {
+      title: '场景名称',
+      dataIndex: 'scenesName',
+      hideInSearch: true,
+
+      sorter: (a, b) => a.scenesName.localeCompare(b.scenesName, 'zh-CN'),
+    },
+    {
+      title: '类型',
+      valueEnum: scenesFileds.queryList,
+      dataIndex: 'dataType',
+      hideInTable: true,
+      fieldProps: {
+        showSearch: true,
+      },
+      formItemProps: {
+        rules: [
+          {
+            required: true,
+            message: '此项为必选项',
+          },
+        ],
+      },
+      sorter: (a, b) => a.scenesId - b.scenesId,
+    },
+
+    {
+      title: '值',
+      dataIndex: 'dataValue',
+      formItemProps: {
+        rules: [
+          {
+            required: true,
+            message: '此项为必选项',
+          },
+        ],
+      },
+      sorter: (a, b) => a.scenesId - b.scenesId,
+    },
+    {
+      title: '名单库编号',
+      hideInSearch: true,
+
+      dataIndex: 'listNo',
+      sorter: (a, b) => a.scenesId - b.scenesId,
+    },
+    {
+      title: '名单库名称',
+      hideInSearch: true,
+
+      dataIndex: 'listName',
+      sorter: (a, b) => a.listName.localeCompare(b.listName, 'zh-CN'),
+    },
+    {
+      title: '记录描述',
+      hideInSearch: true,
+
+      dataIndex: 'hitDetail',
+    },
+    {
+      title: '扩展字段',
+      hideInSearch: true,
+
+      dataIndex: 'exContext',
+    },
+    {
+      title: '有效开始日期',
+      hideInSearch: true,
+
+      dataIndex: 'dataStartTime',
+      sorter: (a, b) => new Date(a.dataStartTime).getTime() - new Date(b.dataStartTime).getTime(),
+    },
+    {
+      title: '有效截止日期',
+      hideInSearch: true,
+
+      dataIndex: 'dataEndTime',
+      sorter: (a, b) => new Date(a.dataEndTime).getTime() - new Date(b.dataEndTime).getTime(),
+    },
+  ]
+  const initColumns = [
+    {
+      title: '查询类型',
+      dataIndex: 'queryType',
+      hideInTable: true,
+      valueEnum: {
+        0: { text: '本地查询' },
+        1: { text: '场景查询' },
+      },
+      initialValue: '0',
+      fieldProps: {
+        showSearch: true,
+        allowClear: false,
+        onChange: (val) => {
+          if (val == 1) {
+            // 场景查询
+            setDataSource([])
+          } else {
+            setDataSource(globalData.current)
+          }
+          setSearchType(val)
+        },
+      },
+    },
+    {
+      title: '站点',
+      dataIndex: 'corp',
+      hideInTable: true,
+      valueEnum: {
+        0: { text: 'CN' },
+        1: { text: 'SG' },
+      },
+      initialValue: '0',
+      fieldProps: {
+        onChange: (val) => {
+          corpRef.current = val
+          queryInputListNo(val)
+          // TODO 选择站点后，需要重新请求场景编号
+          // if (val == 1) {
+          //   // 场景查询
+          //   setDataSource([])
+          // } else {
+          //   setDataSource(globalData.current)
+          // }
+          // setSearchType(val)
+        },
+      },
+    },
+  ]
+  if (searchType == 0) {
+    initColumns.push(...localSearchList)
+  } else {
+    initColumns.push(...sceneSearchList)
+  }
+
+  const requestDataSource = async () => {
+    const params = formRef.current.getFieldsValue()
+    const {
+      body,
+      code,
+      message: msg,
+    } = await queryBwList({
+      ...params,
+      pageNo: 1,
+      pageSize: 1000,
+      cfQueryDto: {
+        ...params,
+      },
+      scQueryDto: {
+        ...params,
+        type: params.dataType ? params.dataType : '',
+        value: params.dataValue ? params.dataValue : '',
+      },
+    })
+    if (code != 0) {
+      message.error(msg)
+    }
+    globalData.current = body.lists
+    setDataSource(body.lists)
+  }
+  const resetDataSource = async () => {
+    actionRef.current.reset()
+    const {
+      body,
+      code,
+      message: msg,
+    } = await queryBwList({
+      cfQueryDto: {},
+      pageNo: 1,
+      pageSize: 1000,
+      queryType: '0',
+      scQueryDto: {},
+    })
+    if (code != 0) {
+      message.error(msg)
+    }
+    globalData.current = body.lists
+    setDataSource(body.lists)
+  }
+
+  const queryInputListNo = async (corp = '0') => {
+    if (bwListRef?.current?.[corp]) {
+      setState({ inputListNo: bwListRef.current[corp] })
+      return
+    }
+    const { body } = await getInputListNo(corp)
+    for (const key in body) {
+      if (Object.hasOwnProperty.call(body, key)) {
+        const element = body[key]
+        body[key] = `${key}(${element})`
+      }
+    }
+    bwListRef.current = {
+      [corp]: body,
+    }
+    setState({ inputListNo: body })
+  }
+  useAsyncEffect(async () => {
+    // const { body } = await getInputListNo()
+    const { body: localBody } = await getLocalField()
+    const { body: scenesNoBody } = await getAlreadyConfigScenesNo()
+
+    // for (const key in body) {
+    //   if (Object.hasOwnProperty.call(body, key)) {
+    //     const element = body[key]
+    //     body[key] = `${key}(${element})`
+    //   }
+    // }
+    for (const key in scenesNoBody) {
+      if (Object.hasOwnProperty.call(scenesNoBody, key)) {
+        const element = scenesNoBody[key]
+        scenesNoBody[key] = `${key}(${element})`
+      }
+    }
+    await queryInputListNo()
+    setState({ localField: localBody, alreadyConfigScenesNo: scenesNoBody })
+  }, [])
+  // getInputListNo
+  useEffect(() => {
+    // requestDataSource()
+  }, [])
+  return (
+    <>
+      <ProTable
+        rowKey="id"
+        actionRef={actionRef}
+        formRef={formRef}
+        form={{
+          ignoreRules: false,
+        }}
+        // rowSelection={{
+        //   selectedRowKeys,
+        //   // onChange: onSelectChange,
+        //   onChange: (selectedRowKeys) => {
+        //     console.log('selectedRowKeys changed: ', selectedRowKeys)
+        //     setSelectedRowKeys(selectedRowKeys)
+        //   },
+        // }}
+        dataSource={dataSource}
+        columns={initColumns}
+        // 列显示隐藏的默认设置
+        columnsState={{ value: columnsState, onChange: setColumnsState }}
+        search={{
+          defaultCollapsed: false,
+          labelWidth: 120,
+          span: 8,
+          optionRender: (searchConfig, formProps, dom) => {
+            let arr = [
+              // ...dom.reverse(),
+              <Button key="sreach" type="primary" onClick={requestDataSource}>
+                查询
+              </Button>,
+            ]
+            if (searchType == 0) {
+              arr.push(
+                <ManualEntry
+                  inputListNo={state.inputListNo}
+                  bwEnumObj={bwEnumObj}
+                  resetDataSource={resetDataSource}
+                  key="add"
+                />
+              )
+
+              arr.push(
+                <Button
+                  key="batch"
+                  onClick={() => {
+                    setImportVisible(true)
+                  }}>
+                  批量录入
+                </Button>
+              )
+            }
+            return arr
+          },
+        }}
+        scroll={{ x: 2000 }}
+        headerTitle={
+          <>
+            <MenuUnfoldOutlined className="mr5" />
+            <span className="dib fs16 fwb mr5">查询结果</span>
+            <span className="fs13 c9eacb4">最多显示1000条数据</span>
+          </>
+        }
+        options={{
+          show: false,
+          density: false,
+          fullScreen: false,
+          setting: true,
+          reload: false,
+          search: {
+            onSearch: (value) => {
+              if (!value) {
+                setDataSource(globalData.current)
+              } else {
+                let globalCartQuery = dataSource.filter((item, index) => {
+                  let isCheck = false
+                  for (let key in item) {
+                    if (String(item[key]).indexOf(value) > -1) {
+                      isCheck = true
+                    }
+                  }
+                  return isCheck
+                })
+
+                setDataSource(globalCartQuery)
+              }
+
+              // this.globalSearch(value)
+            },
+          },
+        }}
+        manualRequest={false}
+        toolBarRender={() => [
+          //   <Button type="primary" key="primary" onClick={() => batchOperation(1)}>
+          //     启用
+          //   </Button>,
+          //   <Button type="primary" key="danger" danger onClick={() => batchOperation(0)}>
+          //     禁用
+          //   </Button>,
+        ]}
+      />
+
+      <Import
+        reload={resetDataSource}
+        importVisible={importVisible}
+        setImportVisible={setImportVisible}
+      />
+    </>
+  )
+}
+
+export default TableList

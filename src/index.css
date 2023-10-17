@@ -8,6 +8,15 @@
 /* .ant-pro-card-body {
   padding: 24px !important;
 } */
+
+button,
+[type='button'],
+[type='reset'],
+[type='submit'] {
+  -webkit-appearance: button !important;
+  background-color: none !important;
+  background-image: none !important;
+}
 body {
   .ant-message .anticon {
     top: -3px;
@@ -227,9 +236,6 @@ body {
   pointer-events: none;
 }
 
-
-
-
 /*  antd disabled 全局样式修改 disabled设为白色底 */
 .ant-input[disabled],
 .ant-input-number-disabled,
@@ -241,4 +247,14 @@ body {
 .ant-input-affix-wrapper-disabled,
 .ant-input-number-disabled {
   background: #fff !important;
+}
+/* 全局样式 */
+.con-bg {
+  background: #fff;
+}
+/*a标签如果禁用状态，禁卡触发点击事件pointer-events: none*/
+a[disabled] {
+  color: rgba(0,0,0,.25);
+  cursor: not-allowed;
+  pointer-events: none; 
 }

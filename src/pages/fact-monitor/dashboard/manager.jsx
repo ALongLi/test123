@@ -7,9 +7,8 @@ class Index extends BasePage {
   constructor(props) {
     super(props)
   }
-  async getInitialState(ctx) {
+  async componentDidMount() {
     const title = '管理仪表盘|风控决策引擎'
-    console.log('ctx------', ctx)
     return {
       title,
     }

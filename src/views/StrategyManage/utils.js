@@ -1,3 +1,4 @@
+/* eslint-disable no-prototype-builtins */
 /**
  *
  * @param {*} actions
@@ -5,15 +6,26 @@
  */
 export const paramsToActions = (actions) => {
   let newActions = {
+    dataSourceTP:[],
     dataSourceQmq: [],
     dataSourceEmail: [],
     dataSourceCounter: [],
     dataSourceEngine: [],
+    dataSourceVARIABLE: [],
+    dataSourceMerchant: [],
+    dataSourceWorkOrder: [],
   }
   if (actions?.length > 0) {
     actions.forEach((item, i) => {
       const subjectJson = JSON.parse(item?.subjectJson)
       switch (item.action) {
+        case 'SEND_TRIPPAL':
+          newActions.dataSourceTP.push({
+            action: item.action,
+            id: `00${i}`,
+            ...subjectJson,
+          })
+          break
         case 'SEND_QMQ':
           newActions.dataSourceQmq.push({
             action: item.action,
@@ -28,19 +40,21 @@ export const paramsToActions = (actions) => {
             ...subjectJson,
           })
           break
-        // case 'PUSH_COUNTER_LIST':
-        //   newActions.dataSourceCounter.push({
-        //     action: item.action,
-        //     id: `00${i}`,
-        //     ...subjectJson,
-        //   })
-        //   break
+        case 'PUSH_COUNTER_LIST':
+          newActions.dataSourceCounter.push({
+            action: item.action,
+            id: `00${i}`,
+            ...subjectJson,
+          })
+          break
+          // 推送引擎名单库
         case 'PUSH_ENGINE_LIST': {
           const formatJson = {
             ...subjectJson,
             // dataMap:JSON.parse(subjectJson?.dataMap)
           }
           const dataMap = []
+          const extDataMap = []
           for (const key in subjectJson) {
             if (Object.hasOwnProperty.call(subjectJson, key)) {
               const element = subjectJson[key]
@@ -52,14 +66,48 @@ export const paramsToActions = (actions) => {
               }
             }
           }
+          for (const key in subjectJson) {
+            if (Object.hasOwnProperty.call(subjectJson, key)) {
+              const element = subjectJson[key]
+              if (key.startsWith('extDataMap') && !key.endsWith('[script]')) {
+                extDataMap.push({
+                  key: key,
+                  value: element,
+                })
+              }
+            }
+          }
           newActions.dataSourceEngine.push({
             action: item.action,
             id: `00${i}`,
             ...formatJson,
             dataMap,
+            extDataMap
           })
           break
         }
+        // 推送变量
+        case 'PUSH_VARIABLE':
+          newActions.dataSourceVARIABLE.push({
+            action: item.action,
+            id: `00${i}`,
+            ...subjectJson,
+          })
+          break
+        case 'MERCHANT_DISPOSAL':
+          newActions.dataSourceMerchant.push({
+            action: item.action,
+            id: `00${i}`,
+            ...subjectJson,
+          })
+          break
+        case 'CREATE_WORKSHEET':
+          newActions.dataSourceWorkOrder.push({
+            action: item.action,
+            id: `00${i}`,
+            ...subjectJson,
+          })
+          break
         default:
           break
       }
@@ -73,15 +121,45 @@ export const paramsToActions = (actions) => {
  * action配置数据转化成参数
  */
 export const actionsToParams = (
-  { dataSourceQmq = [], dataSourceEmail = [], dataSourceEngine = [] },
-  actionsType = ['SEND_QMQ', 'SEND_EMAIL', 'PUSH_ENGINE_LIST']
+  {
+    dataSourceTP = [],
+    dataSourceQmq = [],
+    dataSourceEmail = [],
+    dataSourceCounter = [],
+    dataSourceEngine = [],
+    dataSourceVARIABLE = [],
+    dataSourceMerchant = [],
+    dataSourceWorkOrder = [],
+  },
+  actionsType = [
+    'SEND_TRIPPAL',
+    'SEND_QMQ',
+    'SEND_EMAIL',
+    'PUSH_ENGINE_LIST',
+    'PUSH_VARIABLE',
+    'MERCHANT_DISPOSAL',
+    'CREATE_WORKSHEET',
+  ]
 ) => {
   let actions = []
+// 发送TP消息
+  actionsType.includes('SEND_TRIPPAL') &&
+   dataSourceTP?.forEach((item) => {
+      const subjectJson = {
+        receivers: item?.receivers,
+        content: item?.content,
+      }
+      actions.push({
+        action: item.action,
+        subjectJson: JSON.stringify(subjectJson),
+      })
+    })
   actionsType.includes('SEND_QMQ') &&
     dataSourceQmq?.forEach((item) => {
       const subjectJson = {
         topic: item?.topic,
         body: item?.body,
+        payloadKey: item?.payloadKey,
       }
       actions.push({
         action: item.action,
@@ -108,13 +186,61 @@ export const actionsToParams = (
   //       subjectJson: JSON.stringify(subjectJson),
   //     })
   //   })
+ //提交接口时传入参extDataMap
   actionsType.includes('PUSH_ENGINE_LIST') &&
-    dataSourceEngine?.forEach(({ listNo, listHitDetail, dataMap, ttl, action }) => {
+    dataSourceEngine?.forEach(({ listNo, listHitDetail, dataMap, ttl, action,relationId,extDataMap }) => {
       const formatDataMap = dataMap.reduce((previous, current) => {
         previous[current.key] = current.value
         return previous
       }, {})
-      const subjectJson = { listNo, ...formatDataMap, ttl, listHitDetail }
+
+     const formatExtData = {};
+      
+     //扩展维度提交
+    
+      // for (const key in extDataMap) {
+      //     if (extDataMap.hasOwnProperty(key)) {
+      //       formatExtData[`extDataMap.${key}`] = extDataMap[key];
+      //     }
+      // }
+      
+        for (const key in extDataMap) {
+          if (extDataMap.hasOwnProperty(key) && !extDataMap[key].key) {
+            // const newKey = extDataMap[key].key.replace("extDataMap.", "");
+            // formatExtData[newKey] = extDataMap[key].value;
+            formatExtData[`extDataMap.${key}`] = extDataMap[key];
+          
+          }else if (extDataMap.hasOwnProperty(key) &&  extDataMap[key] &&  extDataMap[key].key && extDataMap[key].key.startsWith("extDataMap.")) {
+            const newKey = extDataMap[key].key
+            formatExtData[newKey] = extDataMap[key].value;
+          }
+        }
+      const subjectJson = { listNo, ...formatDataMap, ttl, listHitDetail,relationId,...formatExtData }
+      actions.push({
+        action,
+        subjectJson: JSON.stringify(subjectJson),
+      })
+    })
+
+  actionsType.includes('PUSH_VARIABLE') &&
+    dataSourceVARIABLE?.forEach(({ tableName, columns, action }) => {
+      const subjectJson = { tableName, columns }
+      actions.push({
+        action,
+        subjectJson: JSON.stringify(subjectJson),
+      })
+    })
+  actionsType.includes('MERCHANT_DISPOSAL') &&
+    dataSourceMerchant?.forEach(({ columns, action }) => {
+      const subjectJson = { columns }
+      actions.push({
+        action,
+        subjectJson: JSON.stringify(subjectJson),
+      })
+    })
+  actionsType.includes('CREATE_WORKSHEET') &&
+  dataSourceWorkOrder?.forEach(({ worksheetType, action }) => {
+      const subjectJson = { worksheetType }
       actions.push({
         action,
         subjectJson: JSON.stringify(subjectJson),

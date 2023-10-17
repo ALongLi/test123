@@ -1,0 +1,365 @@
+import ProTable from '@ant-design/pro-table'
+import { Button, message, Modal, Space, Tag } from 'antd'
+import { useEffect, useRef, useState } from 'react'
+
+import { operate, queryList } from '@/services/bwlist'
+import { msgTip } from '@/utils/common'
+import { ExclamationCircleFilled, MenuUnfoldOutlined } from '@ant-design/icons'
+import { corpEnum } from './Enum'
+import { useLocalStorageState } from 'ahooks'
+const { confirm } = Modal
+
+function TableList(props) {
+  const { bwScenesConfigEdit, sourceList, goto, scenesFileds, bwEnumObj } = props
+  const actionRef = useRef()
+  const globalData = useRef()
+  const formRef = useRef()
+  const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  const [columnsStateMap, setColumnsStateMap] = useState({
+    ruleNo: {
+      show: false,
+    },
+  })
+  const [dataSource, setDataSource] = useState([])
+
+  const initColumns = [
+    {
+      title: '名单库编号',
+      dataIndex: 'listNo',
+      width: 140,
+      sorter: (a, b) => a.listNo.localeCompare(b.listNo, 'zh-CN'),
+    },
+    {
+      title: '名单库名称',
+      dataIndex: 'listName',
+      width: 200,
+      sorter: (a, b) => a.listName.localeCompare(b.listName, 'zh-CN'),
+    },
+    {
+      title: '来源',
+      dataIndex: 'source',
+      width: 200,
+      valueType: 'select',
+
+      fieldProps: {
+        allowClear: true,
+        // mode: 'multiple',
+        showSearch: true,
+        options: sourceList,
+      },
+      sorter: (a, b) => a.source.localeCompare(b.source, 'zh-CN'),
+    },
+    {
+      title: '站点',
+      dataIndex: 'corp',
+      width: 80,
+
+      // hideInSearch: true,
+      valueEnum: corpEnum,
+      render: (_, { corp }) => <Tag color={corpEnum?.[corp]?.color}>{corpEnum?.[corp]?.text}</Tag>,
+      // initialValue: '0',
+    },
+    {
+      title: '维度',
+      dataIndex: 'dimension',
+      width: 200,
+      valueType: 'select',
+      valueEnum: scenesFileds['default'],
+      fieldProps: {
+        allowClear: true,
+        // mode: 'multiple',
+        showSearch: true,
+        // options: sourceList,
+      },
+      render: (text, { dimensionNew }) => {
+        return (
+          <>
+            {dimensionNew?.map(({ newCode }) => (
+              <>
+                <span key={newCode}>{newCode}</span>
+                <br />
+              </>
+            ))}
+          </>
+        )
+      },
+    },
+
+    {
+      title: '规则配置编号',
+      dataIndex: 'ruleNo',
+      width: 100,
+      hideInSearch: true,
+      sorter: (a, b) => a.ruleNo - b.ruleNo,
+    },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      // hideInSearch: true,
+      sorter: (a, b) => a.status.localeCompare(b.status, 'zh-CN'),
+      valueEnum: {
+        0: '禁用',
+        1: '启用',
+      },
+      width: 80,
+    },
+    {
+      title: '代理写',
+      dataIndex: 'rwProxy',
+      hideInSearch: true,
+      valueEnum: {
+        0: '关闭',
+        1: '开启',
+      },
+      width: 80,
+    },
+    // {
+    //   title: '业务线',
+    //   dataIndex: 'bizLineDesc',
+    //   hideInSearch: true,
+    //   width: 100,
+    // },
+
+    {
+      title: '风险场景',
+      dataIndex: 'riskScene',
+      hideInSearch: true,
+      valueEnum: bwEnumObj.body?.['1'],
+      width: 100,
+    },
+    // {
+    //   title: '风险标签',
+    //   dataIndex: 'riskLabelDesc',
+    //   hideInSearch: true,
+
+    //   width: 100,
+    // },
+    {
+      title: '加密方式',
+      dataIndex: 'enType',
+      hideInSearch: true,
+      valueEnum: {
+        sd: '神盾加密',
+        tc: 'TC加密',
+        plain: '明文',
+      },
+
+      width: 100,
+    },
+    {
+      title: '创建人',
+      dataIndex: 'dataCreatedName',
+      width: 120,
+      sorter: (a, b) => a.dataCreatedName.localeCompare(b.dataCreatedName, 'zh-CN'),
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'dataCreatedTime',
+      width: 200,
+      hideInSearch: true,
+
+      sorter: (a, b) =>
+        new Date(a.dataCreatedTime).getTime() - new Date(b.dataCreatedTime).getTime(),
+    },
+    {
+      title: '更新人',
+      dataIndex: 'dataUpdateName',
+      width: 120,
+      hideInSearch: true,
+
+      sorter: (a, b) => a.dataUpdateName.localeCompare(b.dataUpdateName, 'zh-CN'),
+    },
+    {
+      title: '更新时间',
+      dataIndex: 'datachangeLasttime',
+      width: 200,
+      hideInSearch: true,
+
+      sorter: (a, b) =>
+        new Date(a.datachangeLasttime).getTime() - new Date(b.datachangeLasttime).getTime(),
+    },
+    {
+      title: '操作',
+      key: 'action',
+      width: 140,
+      hideInSearch: true,
+      fixed: 'right',
+      align: 'left',
+      render: (text, record) => (
+        <div className="w40">
+          <Space size="middle">
+            {bwScenesConfigEdit && (
+              <Button type="primary" size="small" className="bgcF1C40F bdcF1C40F">
+                <a
+                  className="lookrow"
+                  name="edit"
+                  onClick={() => {
+                    sessionStorage.setItem('listItem', JSON.stringify(record))
+                    window.open('/bwlist/bwlist/edit?type=edit')
+                  }}>
+                  编辑
+                </a>
+              </Button>
+            )}
+            <Button type="primary" size="small">
+              <a
+                className="lookrow"
+                name="check"
+                onClick={() => {
+                  sessionStorage.setItem('listItem', JSON.stringify(record))
+
+                  goto('/bwlist/bwlist/edit?type=view')
+                }}>
+                查看
+              </a>
+            </Button>
+          </Space>
+        </div>
+      ),
+    },
+  ]
+
+  /**
+   *
+   * @param {*} status 1: enable, 0: disable
+   * @returns
+   */
+  const batchOperation = async (status) => {
+    if (selectedRowKeys.length < 1) {
+      message.error('请选择')
+      return
+    }
+    confirm({
+      title: '确认这样操作吗',
+      icon: <ExclamationCircleFilled />,
+      async onOk() {
+        try {
+          const { code, message: msg } = await operate({
+            status,
+            invokeScenes: 1,
+            listNos: selectedRowKeys,
+          })
+          msgTip(code, msg)
+          requestDataSource()
+        } catch (error) {
+          console.log(error)
+        }
+      },
+      onCancel() {
+        console.log('Cancel')
+      },
+    })
+  }
+
+  const requestDataSource = async () => {
+    const params = formRef.current.getFieldsValue()
+    const { body, code, message: msg } = await queryList(params)
+    if (code != 0) {
+      message.error(msg)
+    }
+    globalData.current = body.list
+    setDataSource(body.list)
+  }
+  const resetDataSource = async () => {
+    actionRef.current.reset()
+    const { body, code, message: msg } = await queryList({})
+    if (code != 0) {
+      message.error(msg)
+    }
+    globalData.current = body.list
+    setDataSource(body.list)
+  }
+
+  useEffect(() => {
+    requestDataSource()
+  }, [])
+  return (
+    <>
+      <ProTable
+        rowKey="listNo"
+        actionRef={actionRef}
+        formRef={formRef}
+        rowSelection={{
+          selectedRowKeys,
+          // onChange: onSelectChange,
+          onChange: (selectedRowKeys) => {
+            console.log('selectedRowKeys changed: ', selectedRowKeys)
+            setSelectedRowKeys(selectedRowKeys)
+          },
+        }}
+        dataSource={dataSource}
+        columns={initColumns}
+        search={{
+          defaultCollapsed: false,
+          labelWidth: 120,
+          optionRender: (searchConfig, formProps, dom) => [
+            // ...dom.reverse(),
+            <Button key="sreach" type="primary" onClick={requestDataSource}>
+              查询
+            </Button>,
+            <Button key="reset" onClick={resetDataSource}>
+              重置
+            </Button>,
+            <Button
+              key="submit"
+              type="primary"
+              onClick={() => {
+                goto('/bwlist/bwlist/edit')
+              }}>
+              新增
+            </Button>,
+          ],
+        }}
+        scroll={{ x: 1500 }}
+        headerTitle={
+          <>
+            <MenuUnfoldOutlined className="mr5" />
+            <span className="dib fs16 fwb mr5">查询结果</span>
+            <span className="fs13 c9eacb4">最多显示1000条数据</span>
+          </>
+        }
+        options={{
+          show: false,
+          density: false,
+          fullScreen: false,
+          setting: true,
+          reload: false,
+          search: {
+            onSearch: (value) => {
+              if (!value) {
+                setDataSource(globalData.current)
+              } else {
+                let globalCartQuery = dataSource.filter((item, index) => {
+                  let isCheck = false
+                  for (let key in item) {
+                    if (String(item[key]).indexOf(value) > -1) {
+                      isCheck = true
+                    }
+                  }
+                  return isCheck
+                })
+
+                setDataSource(globalCartQuery)
+              }
+            },
+          },
+        }}
+        columnsState={{
+          value: columnsStateMap,
+          onChange: setColumnsStateMap,
+        }}
+        manualRequest={false}
+        toolBarRender={() => [
+          <Button type="primary" key="primary" onClick={() => batchOperation(1)}>
+            启用
+          </Button>,
+          <Button type="primary" key="danger" danger onClick={() => batchOperation(0)}>
+            禁用
+          </Button>,
+        ]}
+      />
+    </>
+  )
+}
+
+export default TableList

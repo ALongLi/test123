@@ -80,7 +80,7 @@ export default class More extends MyBasePage {
             <Form
               name="advanced_search"
               className="mr15 ml15"
-              onFinish={(values) => onFinish(epNo, values)}
+              onFinish={(values) => onFinish(epNo, values, this.props?.goto)}
               initialValues={initialValues}
               layout={formItemLayout}
               ref={this.formRef}>

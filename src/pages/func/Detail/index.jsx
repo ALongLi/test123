@@ -16,7 +16,7 @@ import styles from './index.module.scss'
 import { CodeEditor } from '@/components/CodeEditor'
 import { useSelector } from 'react-redux'
 // import { query } from '@/services/tagManager'
-import { useAsyncEffect, useSetState } from 'ahooks'
+import { useAsyncEffect, useSetState, useLockFn } from 'ahooks'
 import { getDetail } from '@/services/feature-manage'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { withNavigation } from '@/components/BasePage'
@@ -93,7 +93,7 @@ function Detail(props) {
    * 保存
    * @param {Object} values
    */
-  const submit = async (values) => {
+  const submit = useLockFn(async (values) => {
     const type = querystring('type', location.href)
     values.inputs = values.inputs || []
     let res
@@ -117,7 +117,7 @@ function Detail(props) {
         key: 'error',
       })
     }
-  }
+  })
 
   /**
    *

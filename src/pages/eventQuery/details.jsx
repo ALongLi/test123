@@ -2,10 +2,11 @@ import { withNavigation } from '@/components/BasePage'
 import React, { useState } from 'react'
 import { view } from '@/services/event-query'
 import { useAsyncEffect } from 'ahooks'
-import { Card, Table, Tabs, Button, Tag, Switch,Typography } from 'antd'
+import { Card, Table, Tabs, Button, Tag, Switch, Typography } from 'antd'
 const { Paragraph } = Typography
 import EventPath from './components/EventPath'
 import RuleDetail from './components/RuleDetail'
+import RunlogDetails from './components/RunlogDetails'
 import { isCanOption } from '@/utils/member'
 import { platformEnum, platform, getFatEnv, deepClone } from '@/utils'
 import ReactJson from 'react-json-view'
@@ -154,7 +155,7 @@ export default withNavigation(({ query, roles }) => {
     }
   }
   const genRequestAndProp = () => {
-    const {riskFact={}}=details
+    const { riskFact = {} } = details
     const data = {
       eventPoint: riskFact.eventPoint,
       eventId: riskFact.eventId,
@@ -236,6 +237,7 @@ export default withNavigation(({ query, roles }) => {
       ...featureList,
       [type]: data,
     }
+    // debugger
     setFeatureList(fetData)
     const celldata = cellMergeOpt(null, fetData, 'feature')
     setMergeCell({ ...celldata })
@@ -277,17 +279,25 @@ export default withNavigation(({ query, roles }) => {
     {
       label: '接入请求',
       key: '1',
-      children:<>
-        <ReactJson src={genRequestInfo()} />
-        <div className="df mt10">
-              <Paragraph className="mr10 fs14 fwb" style={{color:'#0909e1'}} copyable={{ text: JSON.stringify(genRequestInfo()) }}>
-                复制报文
-              </Paragraph>
-              <Paragraph className="mr10  fs14 fwb" style={{color:'#0909e1'}} copyable={{ text: JSON.stringify(genRequestAndProp()) }}>
-                复制报文(含属性和特征)
-              </Paragraph>
-            </div>
-      </> 
+      children: (
+        <>
+          <ReactJson src={genRequestInfo()} style={{ wordBreak: 'break-all' }} />
+          <div className="df mt10">
+            <Paragraph
+              className="mr10 fs14 fwb"
+              style={{ color: '#0909e1' }}
+              copyable={{ text: JSON.stringify(genRequestInfo()) }}>
+              复制报文
+            </Paragraph>
+            <Paragraph
+              className="mr10  fs14 fwb"
+              style={{ color: '#0909e1' }}
+              copyable={{ text: JSON.stringify(genRequestAndProp()) }}>
+              复制报文(含属性和特征)
+            </Paragraph>
+          </div>
+        </>
+      ),
     },
     {
       label: '属性列表',
@@ -559,6 +569,23 @@ export default withNavigation(({ query, roles }) => {
             sync={0}
             roles={roles}
           />
+        </>
+      ),
+    },
+    {
+      label: '日志详情',
+      key: '7',
+      children: (
+        <>
+          {tabKey == 7 && (
+           <RunlogDetails
+              oldLink={oldLink} 
+              dataSource={details} 
+              sync={0}
+              roles={roles} 
+            
+            ></RunlogDetails>
+          )}
         </>
       ),
     },

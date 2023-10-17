@@ -1,15 +1,7 @@
-/**
- * 自定义决策相关接口
- */
+
  import { get, post,requestNSE } from '@/config/request'
 
- //  获取表格列表
- export function getPageList(param) {
-   return post({
-     url: 'eventquery/getList',
-     param,
-   })
- }
+
 
  //  获取
  export function getAlertLogList(param) {

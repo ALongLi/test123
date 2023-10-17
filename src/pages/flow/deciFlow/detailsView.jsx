@@ -10,14 +10,15 @@ import MyBasePage,{ MyHocPage } from '@/components/BasePage'
 import { connect } from 'react-redux'
 import { getFeatureTreeData,getDecisionCode } from '@/store/stateSlice/commonSlice'
 import DetailsView from '@/views/flow/deciFlow/DetailsView'
-import { masterFlowDetail } from '@/services/flow'
+import { masterFlowDetail, flowNodeDetail } from '@/services/flow'
+import {FlowNodeType} from '@/config/ruleTypeEnum'
 @MyHocPage
 class Index extends MyBasePage {
   constructor(props) {
     super(props)
   }
-  // async getInitialState(ctx) {
-  //   const { ruleNo = '', ruleVersion = '' } = ctx.query || {}
+  // async componentDidMount() {
+  //   const { ruleNo = '', ruleVersion = '' } = this.props?.query || {}
   //   let details = {}
   //   if (ruleNo) {
   //     let res = await masterFlowDetail({
@@ -37,18 +38,20 @@ class Index extends MyBasePage {
     // console.log(1111)
     const { dispatch, decisionCodeList } = this.props
     const { ruleNo = '', ruleVersion = '' } = this.props.query || {}
-    let details = {}
+    let details = {},nodeDetail={list:[],map:{}}
     if (ruleNo) {
       let res = await masterFlowDetail({
         flowNo:ruleNo,
         ruleVersion,
       })
+      nodeDetail=await flowNodeDetail({ruleNo,ruleVersion,type:FlowNodeType.MASTER_DECISION_FLOW})
       if (res.code === '0') {
         details = res.body
       }
     }
     this.setState({
-      details
+      details,
+      nodeDetail
     })
     if (decisionCodeList?.treeData?.length === 0) {
       await dispatch(getDecisionCode())
@@ -58,14 +61,14 @@ class Index extends MyBasePage {
     const {
       userInfo: { roles },
     } = this.props
-    const { details } = this.state
+    const { details,nodeDetail } = this.state
     return (
       <div className="main-con">
         {/* <NfesContext.Consumer>
           {({ goto }) => <DetailsView goto={goto} roles={roles} details={details}></DetailsView>}
         </NfesContext.Consumer> */}
 
-        {details &&  <DetailsView goto={this.props.goto} roles={roles} details={details} />}
+        {details && <DetailsView {...this.props} details={details} nodeDetail={nodeDetail} />}
       </div>
     )
   }

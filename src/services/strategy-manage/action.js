@@ -1,7 +1,7 @@
 /**
  * action相关接口
  */
-import { requestNSE as request } from '@/config/request'
+import { requestNSE as request,get,post } from '@/config/request'
 //  列表
 export async function queryActionPageList(param) {
   let res = await request({
@@ -53,6 +53,20 @@ export async function getActions() {
   return request({
     url: `/action/getActions`,
     method: 'GET',
+    showMsg: true,
+  })
+}
+//获取所有实时变量
+export async function getAllVariable() {
+  return get({
+    url: `/common/getAllRealtimeVariables`,
+    showMsg: true,
+  })
+}
+//获取所有实时变量
+export async function getMerchantAction() {
+  return get({
+    url: `/common/getMerchantDisposalActionFields`,
     showMsg: true,
   })
 }

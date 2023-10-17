@@ -1,6 +1,8 @@
 import React from 'react'
 import { Modal, Form, Select, Button } from 'antd'
 import Uploader from '@/views/FeatureManage/Components/Uploader'
+import { platform, platformEnum } from '@/utils'
+
 const FormItem = Form.Item
 const typeOptions = [
   // {
@@ -10,6 +12,24 @@ const typeOptions = [
   {
     label: '文件上传',
     value: 'upload',
+  },
+]
+const typeFeatureType = [
+  {
+    label: '通用特征模板',
+    value: 'common',
+  },
+  {
+    label: 'counter名单库特征',
+    value: 'counter_list_repo',
+  },
+  {
+    label: '决策表特征',
+    value: 'decision_table',
+  },
+  {
+    label: '宽表特征',
+    value: 'maxx',
   },
 ]
 const formItemLayout = {
@@ -50,22 +70,53 @@ function Import(props) {
           <Select placeholder="请选择导入类型" options={typeOptions} />
         </FormItem>
         <FormItem
-          shouldUpdate={(prevValues, currentValues) => prevValues.type !== currentValues.type}
+          shouldUpdate={(prevValues, currentValues) =>
+            prevValues.featureType !== currentValues.featureType
+          }
           noStyle>
           {({ getFieldValue }) => {
-            const levelTypeVal = getFieldValue('type')
-            switch (levelTypeVal) {
-              case 'upload':
-                return (
+            const featureType = getFieldValue('featureType')
+            let linkUrl = '',
+              linkTitle = ''
+            if (featureType == 'counter_list_repo') {
+              linkUrl = '/static/名单库特征导入模板.xlsx'
+              linkTitle = '名单库特征模板'
+            } else if (featureType == 'decision_table') {
+              linkUrl = '/static/决策表特征导入模板.xlsx'
+              linkTitle = '决策表特征模板'
+            } else if (featureType == 'maxx') {
+              linkUrl = '/static/宽表特征导入模板.xlsx'
+              linkTitle = '宽表特征模板'
+            } else if (featureType == 'common') {
+              linkUrl = '/static/特征导入模板1213.xlsx'
+              linkTitle = '特征模板'
+            }
+            return (
+              <>
+                <FormItem
+                  label="特征类型:"
+                  name="featureType"
+                  rules={[{ required: true, message: '请选择特征类型' }]}>
+                  <Select
+                    placeholder="请选择特征类型"
+                    options={
+                      platform == platformEnum.JD
+                        ? [
+                            {
+                              label: '通用特征模板',
+                              value: 'common',
+                            },
+                          ]
+                        : typeFeatureType
+                    }
+                  />
+                </FormItem>
+                {linkUrl && (
                   <>
                     <FormItem label="文件上传模板" name="template">
                       <Button type="link">
-                        <a
-                         // href="https://pages.c-ctrip.com/creditcard/risk/特征导入模板.xlsx"
-                          href={'/static/特征导入模板.xlsx'}
-                          // eslint-disable-next-line react/no-unknown-property
-                          download="文件上传模板">
-                          下载
+                        <a href={linkUrl} download="文件上传模板">
+                          {linkTitle}
                         </a>
                       </Button>
                     </FormItem>
@@ -76,14 +127,27 @@ function Import(props) {
                       getValueFromEvent={normFile}
                       extra="">
                       <Uploader
-                        url="feature/batchImport"
-                        params={{type:'common'}}
+                        url={`feature/batchImport`}
+                        params={{ type: featureType }}
                         reload={reload}
                         setImportVisible={setImportVisible}
                       />
                     </Form.Item>
                   </>
-                )
+                )}
+              </>
+            )
+          }}
+        </FormItem>
+        <FormItem
+          shouldUpdate={(prevValues, currentValues) => prevValues.type !== currentValues.type}
+          noStyle>
+          {({ getFieldValue }) => {
+            const levelTypeVal = getFieldValue('type')
+            const featureType = getFieldValue('featureType')
+            switch (levelTypeVal) {
+              case 'upload':
+                return <></>
 
               case 'dict':
                 return null

@@ -33,43 +33,6 @@ function Index(props) {
 
   const initColumns = [
     {
-      title: '主决策流名称',
-      dataIndex: 'flowNo',
-      render: (_, record) => {
-        return (
-          <Tooltip title={record.flowNo}>
-            {record.temporaryTag && <Tag color="purple">暂存</Tag>}
-            <span>
-              {record.flowNo.length > 20 ? `${record.flowNo.substr(0, 20)}...` : record.flowNo}
-            </span>
-          </Tooltip>
-        )
-      },
-    },
-    {
-      title: '描述',
-      ellipsis: true,
-      width: 200,
-      dataIndex: 'flowDesc',
-    },
-    {
-      title: '运行状态',
-      dataIndex: 'runtimeStatus',
-      hideInTable: true,
-      valueEnum: runtimeStatus,
-    },
-    {
-      title: '选择器',
-      dataIndex: 'selectorNo',
-      valueType: 'select',
-      ellipsis: true,
-      fieldProps: {
-        showSearch: true,
-        allowClear: true,
-      },
-      valueEnum: selectorMap,
-    },
-    {
       title: '接入点',
       dataIndex: 'epNos',
       valueType: 'select',
@@ -84,6 +47,45 @@ function Index(props) {
         })
       },
       
+    },
+    {
+      title: '主决策流名称',
+      dataIndex: 'flowNo',
+      width: 260,
+      render: (_, record) => {
+        return (
+          <Tooltip title={record.flowNo}>
+            {record.temporaryTag && <Tag color="purple">暂存</Tag>}
+            <span>
+              {record.flowNo}
+              {/* {record.flowNo.length > 20 ? `${record.flowNo.substr(0, 20)}...` : record.flowNo} */}
+            </span>
+          </Tooltip>
+        )
+      },
+    },
+    {
+      title: '描述',
+     // ellipsis: true,
+    //  width: 200,
+      dataIndex: 'flowDesc',
+    },
+    {
+      title: '运行状态',
+      dataIndex: 'runtimeStatus',
+      hideInTable: true,
+      valueEnum: runtimeStatus,
+    },
+    {
+      title: '选择器',
+      dataIndex: 'selectorNo',
+      valueType: 'select',
+     // ellipsis: true,
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+      },
+      valueEnum: selectorMap,
     },
     {
       title: '状态',
@@ -133,12 +135,13 @@ function Index(props) {
         return [
           <>
             <AuthWrapper auth={['nse_master_flow:view']}>
-              <LinkButton
+              <a
                 key="edit"
-                href={`/flow/deciFlow/detailsView?ruleNo=${record.flowNo}`}
-                goto={goto}>
+                onClick={()=>{
+                  window.open(`/flow/deciFlow/detailsView?ruleNo=${record.flowNo}`)
+                }}>
                 查看
-              </LinkButton>
+              </a>
             </AuthWrapper>
             {/* <AuthWrapper auth={['nse_master_flow:edit']}>
               <a

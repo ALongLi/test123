@@ -50,7 +50,6 @@ class BwList extends MyBasePage {
     modalViewType: 'add',
     bwList: { body: { list: [] } },
     sourceList: [],
-    originNameList: [],
     queryDimension: [],
     //createQueryDimension: {},
     originNameSelect: '',
@@ -74,6 +73,7 @@ class BwList extends MyBasePage {
     const sourceList=bwListconfig.sourceList
     const queryDimensionForm = queryDimensionColumns({}, this)
     const bwEnumObj = await getBWEnum()
+    console.log("bwEnumObj----",bwEnumObj)
     return {
       bwListconfig,
       sourceList,
@@ -176,7 +176,6 @@ class BwList extends MyBasePage {
     this.setState({
       bwList,
       originNameSelect: '',
-      originNameList: [],
       queryDimension: [],
     })
   }
@@ -366,29 +365,18 @@ class BwList extends MyBasePage {
       if (!value) {
         this.setState({
           originNameSelect: '',
-          originNameList: [],
           queryDimension: [],
         })
         return
       }
-      let originNameList = await this.getOriginNameList(value)
       let queryDimension = await this.getQueryDimension(value)
-      // let originNameList = originNameResult.originNameList
-      // let showAll = originNameResult.showAll
-
       this.createListParam.createOriginListNo = ''
-      //createParamsState.originNameSelect = ''
-      // createParamsState.originNameList=originNameList
-      // createParamsState.queryDimension = queryDimension
       createParamsState = {
         originNameSelect: '',
-        originNameList,
         ...queryDimension,
       }
       this.createQueryDimension = {}
       this.setState(createParamsState)
-      // createParamsState.showAll = showAll
-      // createParamsState.originNameList = originNameList
     }
 
     if (type == 'createOriginListNo') {
@@ -473,31 +461,7 @@ class BwList extends MyBasePage {
     }
     return list
   }
-  getOriginNameList = async (sourceNo) => {
-    let originNameList = []
-
-    //if (sourceNo != '5') {
-    const param = {}
-    let result = await this.fetchData({ url: 'bw/getOriginNameList/?source=' + sourceNo, param })
-    if (result.code === '0') {
-      Object.keys(result.body).forEach((key) => {
-        originNameList.push({
-          desc: (sourceNo == 6 || sourceNo == 8 || sourceNo == 12) ? `${key}(${result.body[key]})` : result.body[key],
-          value: key,
-          key,
-        })
-      })
-    }
-    //}
-    // showAll : true - display the origin list , false - do not display
-    //let showAll = originNameList.length > 1 ? true : false
-    return originNameList
-    // return {
-    //     originNameList,
-    //     showAll
-    // }
-  }
-
+ 
   onCreate = () => {
     const { createQueryDimension } = this
     const { createListName, createListNo, createOriginListNo, createSource,enType } = this.createListParam
@@ -755,7 +719,6 @@ class BwList extends MyBasePage {
       sourceList,
       bwListForm,
       bwList,
-      originNameList,
       queryDimensionForm,
       queryDimension,
       currentBwList,
@@ -788,20 +751,6 @@ class BwList extends MyBasePage {
                 onChange={(val) => this.onCreateListPramChange(val, 'createSource')}
               />
             </div>
-            {originNameList.length > 0 && (
-              <>
-                <div className="fwb w12b fs15" style={{ marginLeft: '6%' }}>
-                <Required/>原始名单库：
-                </div>
-                <div className="w35b">
-                  <SelectBox
-                    value={originNameSelect}
-                    options={originNameList || []}
-                    onChange={(val) => this.onCreateListPramChange(val, 'createOriginListNo')}
-                  />
-                </div>
-              </>
-            )}
           </div>
           <div className="df mb10 aic">
             <div className="fwb w12b fs15"><Required/>名单库名称：</div>
@@ -846,7 +795,6 @@ class BwList extends MyBasePage {
             <div className="fwb w12b fs15"><Required/>加密方式：</div>
             <div   className='w35b'>
               <SelectBox
-                disabled
                 options={enctyType}
                 defaultValue={'sd'}
                     onChange={(val) => this.onCreateListPramChange(val, 'enType')}

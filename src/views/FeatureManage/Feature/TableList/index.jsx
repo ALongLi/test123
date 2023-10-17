@@ -166,12 +166,14 @@ function TableList(props) {
         let arr = []
         if (isCanOption(roles, ['nse_feature:view'])) {
           arr.push(
-            <LinkButton
+            <a
               key="view"
               href={`/feature-manage/feature/detailsView?ruleNo=${record.fname}`}
-              goto={goto} id="btnFeatureDetail">
+              target='_blank'
+              rel="noreferrer"
+              id="btnFeatureDetail">
               查看
-            </LinkButton>
+            </a>
           )
         }
         if (isCanOption(roles, ['nse_feature:edit'])) {
@@ -380,6 +382,13 @@ function TableList(props) {
           if (isCanOption(roles, ['nse_feature:edit'])) {
             arr.push(
               ...[
+              //   <Button key="show" id="btnRenameFeature" disabled={selectedRowKeys.length === 0} onClick={() => {
+              //     const ids=selectedRowKeys instanceof Array?encodeURIComponent(selectedRowKeys.join(',')):selectedRowKeys
+              //      goto(`/feature-manage/rename/details?ids=${ids}`)
+              //    }}
+              //   >
+              //   特征批量重命名
+              // </Button>,
                 <Button key="show" id="btnBatchOnline" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
                   批量申请上线
                 </Button>,

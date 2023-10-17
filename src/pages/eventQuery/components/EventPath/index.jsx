@@ -17,6 +17,7 @@ import {
   Timeline,
 } from 'antd'
 import React, { useEffect, useState } from 'react'
+import { isCanOption } from '@/utils/member'
 import FastRule from '../FastRule'
 import './index.ctc.css'
 import './index.scss'
@@ -89,7 +90,7 @@ export default function Index(props) {
               <span>{item.data.logPrefix + '[' + item.data.ip + ']'}</span>
               <div>
                 <span className={item.usage >= 1000 ? 'time-consum-err' : 'time-consum'}>
-                  耗时:{item.usage}
+                  耗时:{item.usage}ms
                 </span>
                 <span>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
               </div>
@@ -122,7 +123,7 @@ export default function Index(props) {
       <div>
         <p>名称 : {item.flowId}</p>
         <p>类型 : {item.flowType}</p>
-        <p>耗时 : {item.timeUsage}</p>
+        <p>耗时 : {item.timeUsage}ms</p>
       </div>
     )
   }
@@ -298,7 +299,7 @@ export default function Index(props) {
             耗时 :
           </Col>
           <Col className="gutter-row" span={8}>
-            {item.timeUsage}
+            {item.timeUsage}ms
           </Col>
         </Row>
         <Divider orientation="left">决策指标</Divider>
@@ -953,7 +954,8 @@ export default function Index(props) {
     const dom = items.map((item, index) => {
       return <div key={index + logPrefix}>{item}</div>
     })
-    return <div className="traceLoggerBorder">{dom}</div>
+    const isshow=isCanOption(props.roles, ['risk_event_feature:view'])
+    return <div className="traceLoggerBorder" style={{display: isshow?'block':'none'}}>{dom}</div>
   }
 
   const getPanelColor = (item) => {
@@ -982,29 +984,17 @@ export default function Index(props) {
   }
 
   const onClose = (event) => {
-    console.log({ Here: event })
-    if (event.currentTarget.className == 'ant-drawer-close') {
+    if(event.currentTarget.className == 'ant-drawer-close'){
       setDrawerSyncVisible(false)
       setDrawerAsyncVisible(false)
     }
-    if (
-      document.querySelector('.ant-drawer-open .ant-drawer-content-wrapper')?.contains(event.target)
-    ) {
-      return
-    }
+    if(document.querySelector('.ant-drawer-open .ant-drawer-content-wrapper').contains(event.target)) return;
     if (drawerSyncVisible == true || drawerAsyncVisible == true) {
-      try {
-        if (!event?.target?.className.match('LogButton')) {
-          setDrawerSyncVisible(false)
-          setDrawerAsyncVisible(false)
-        }
-      } catch (error) {
+      if (!event?.target?.className.match('LogButton')) {
         setDrawerSyncVisible(false)
         setDrawerAsyncVisible(false)
       }
     }
-    // if (drawerAsyncVisible == true)
-    //   setDrawerAsyncVisible(false);
   }
 
   const renderTimeLine = (nodes, domain, execEngine) => {
@@ -1031,10 +1021,10 @@ export default function Index(props) {
             </span>
             <div>
               <span className={item.usage >= 1000 ? 'time-consum-err' : 'time-consum'}>
-                耗时:{item.usage}
+                耗时:{item.usage}ms
               </span>
               <span>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
-            </div>
+              </div>
 
             {item.data.traceLoggerData &&
               renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
@@ -1052,10 +1042,10 @@ export default function Index(props) {
             </span>
             <div>
               <span className={item.usage >= 1000 ? 'time-consum-err' : 'time-consum'}>
-                耗时:{item.usage}
+                耗时:{item.usage}ms
               </span>
               <span>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
-            </div>
+              </div>
             {item.data.traceLoggerData &&
               renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
             {item.nodes && renderTimeLine(item.nodes, domain, execEngine)}
@@ -1136,10 +1126,10 @@ export default function Index(props) {
             <span>{item.data.logPrefix + '[' + item.data.ip + ']'}</span>
             <div>
               <span className={item.usage >= 1000 ? 'time-consum-err' : 'time-consum'}>
-                耗时:{item.usage}
+                耗时:{item.usage}ms
               </span>
               <span>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
-            </div>
+              </div>
             {item.data.traceLoggerData &&
               renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
             {item.nodes && renderTimeLine(item.nodes, anChorStr, 'async')}
@@ -1170,7 +1160,7 @@ export default function Index(props) {
         {traceLogTmLnNodes && renderAsyncTraceTree()}
       </div>
       <Spin spinning={loading}>
-        <div onClick={onClose} className="testtest">
+        <div  className="testtest">
           <FastRule {...props} />
           <Card
             title="深度识别"

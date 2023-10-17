@@ -1,7 +1,7 @@
 /**
  * 自定义决策相关接口
  */
-import { get, post } from './request'
+import { get, post,requestNSEBlob as requestBlob } from './request'
 
 // 属性字典-枚举值
 export function getViConfigSelectList(data) {
@@ -28,7 +28,7 @@ export function formatToEnum(dataArr = []) {
 export async function getEventPoint() {
   const list = []
   const { body: eventPoints } = await get({
-    url: 'common/getEventPoints?a=1111',
+    url: 'common/getEventPoints',
     data: {},
   })
   const [map, selectMap] = formatToEnum(eventPoints)
@@ -69,5 +69,37 @@ export function getDimensionsByNo(listNo) {
   return get({
     url: 'common/getDimensionsByNo',
     param: { listNo },
+  })
+}
+//  获取所有风险域名(全量)
+export function getAllRiskDomains(data) {
+  return get({
+    url: 'common/getAllRiskDomains',
+    data,
+  })
+}
+
+//获取NSE中所有规则类型
+export function getNodeTypeSelectList(data) {
+  return get({
+    url: 'common/getNodeTypeSelectList',
+    data,
+  })
+}
+
+  //通用下载接口，取了个挫名都挂在了feature下面
+  export async function DownDetails(param) {
+    return requestBlob({
+      url: `feature/importDetails/${param?.fileId}`,
+      method: 'get',
+      showMsg: true,
+    })
+  }
+
+// 获取推送引擎名单库 扩展维度 list 
+
+export function getExtDimensions() {
+  return get({
+    url: 'common/getExtDimensions',
   })
 }

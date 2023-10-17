@@ -9,8 +9,9 @@ import React from 'react'
 import BasePage,{ MyHocPage } from '@/components/BasePage'
 import { connect } from 'react-redux'
 import FlowView from '@/views/flow/deciTree/Detail'
-import { deciTreeDetail } from '@/services/flow'
-import {getDecisionCode} from '@/store/stateSlice/commonSlice'
+import { deciTreeDetail,flowNodeDetail } from '@/services/flow'
+import { getDecisionCode } from '@/store/stateSlice/commonSlice'
+import {FlowNodeType} from '@/config/ruleTypeEnum'
 @MyHocPage
 class Index extends BasePage {
   static menuRule = ['nse_decision_tree:edit'] //菜单权限所用字段
@@ -20,19 +21,21 @@ class Index extends BasePage {
   async componentDidMount() {
     const { dispatch, decisionCodeList } = this.props
     const { type = '', ruleNo = '', ruleVersion = '' } = this.props.query || {}
-    let details = { }
+    let details = { },nodeDetail={list:[],map:{}}
     if (ruleNo) {
       let res = await deciTreeDetail({
         treeNo:ruleNo,
         ruleVersion,
       })
+      nodeDetail=await flowNodeDetail({ruleNo,ruleVersion,type:FlowNodeType.DECISION_TREE})
       if (res.code === '0') {
         details = res.body
       }
     }
     this.setState({
       type,
-      details
+      details,
+      nodeDetail
     })
     if (decisionCodeList?.treeData?.length === 0) {
       await dispatch(getDecisionCode())
@@ -42,10 +45,10 @@ class Index extends BasePage {
     const {
       userInfo: { roles },
     } = this.props
-    const { type, details } = this.state
+    const { type, details,nodeDetail } = this.state
     return (
       <div className="main-con">
-        {details && <FlowView goto={this.props.goto} type={type} roles={roles} details={details} />}
+        {details && <FlowView {...this.props} details={details} nodeDetail={nodeDetail} />}
       </div>
     )
   }

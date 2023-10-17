@@ -1,5 +1,5 @@
 export const prefixDomain = {
-    "circuit-breaker": '',
+    "bw": 'bwlistmanage',
     'other':"ws"
 }
 export const firstPathConfig=['circuit-breaker']

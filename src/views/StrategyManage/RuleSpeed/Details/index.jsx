@@ -1,3 +1,8 @@
+/***
+ * 快速识别--快速规则--快速规则编辑
+ * strategy-manage/rule-speed/details?type= 
+ */
+
 import React, { useState, useRef } from 'react'
 import {
   Form,
@@ -14,7 +19,7 @@ import {
   Radio,
   Popover,
   InputNumber,
-  // Modal,
+  Modal,
 } from 'antd'
 import { connect } from 'react-redux'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
@@ -28,8 +33,10 @@ import { useSetState } from 'ahooks'
 import { paramsToActions, actionsToParams } from '../../utils'
 import styles from './index.module.scss'
 import './index.ctc.css'
-import { platform, platformEnum } from '@/utils'
+import LoadingButton from '@/components/LoadingButton'
+import {platform, platformEnum } from '@/utils'
 const FormItem = Form.Item
+const { warning } = Modal
 const layout = {
   labelCol: {
     xs: { span: 8 },
@@ -82,29 +89,57 @@ const Details = (props) => {
   const [form] = Form.useForm()
   const myGraphRef = useRef()
   // action决策配置
+  const [formTP] = Form.useForm()
   const [formQmq] = Form.useForm()
   const [formEmail] = Form.useForm()
   const [formEngine] = Form.useForm()
+  const [formPushVar] = Form.useForm()
+  const [formMerchat] = Form.useForm()
+  const [formWorkOrder] = Form.useForm()
   const [dataSource, setDataSource] = useSetState(paramsToActions(details?.actions || []))
   const [editableKeys, setEditableRowKeys] = useSetState({
+    editableKeysTP: [],
     editableKeysQmq: [],
     editableKeysEmail: [],
     editableKeysCounter: [],
   })
   const [actionsType, setActionsType] = useState(() => {
     let arr = []
-    const { dataSourceQmq, dataSourceEmail, dataSourceEngine } = dataSource
+    const {
+      dataSourceTP,
+      dataSourceQmq,
+      dataSourceEmail,
+      dataSourceEngine,
+      dataSourceVARIABLE = [],
+      dataSourceMerchant,
+      dataSourceWorkOrder,
+    } = dataSource
+    if (dataSourceTP.length > 0) {
+      arr.push('SEND_TRIPPAL')
+    }
     if (dataSourceQmq.length > 0) {
       arr.push('SEND_QMQ')
     }
     if (dataSourceEmail.length > 0) {
       arr.push('SEND_EMAIL')
     }
+    // 推送引擎名单库
     if (dataSourceEngine.length > 0) {
       arr.push('PUSH_ENGINE_LIST')
     }
+    if (dataSourceVARIABLE.length > 0) {
+      arr.push('PUSH_VARIABLE')
+    }
+    if (dataSourceWorkOrder.length > 0) {
+      arr.push('CREATE_WORKSHEET')
+    }
+    if (dataSourceMerchant.length > 0) {
+      arr.push('MERCHANT_DISPOSAL')
+    }
     return arr
   })
+  const [saveLoading,setSaveLoading] = useState(false)
+// 决策信息--决策操作下拉框选择
   const handleChange = (vals) => {
     setActionsType(vals)
   }
@@ -115,33 +150,11 @@ const Details = (props) => {
    * 取消每行数据表单需要点击保存 优化用户体验
    * @param {Object} values
    */
-  const submit = async (values) => {
-    // const { editableKeysQmq, editableKeysEmail, editableKeysCounter } = editableKeys
-    // const isAction =
-    //   (actionsType.includes('SEND_QMQ') && editableKeysQmq.length > 0) ||
-    //   (actionsType.includes('SEND_EMAIL') && editableKeysEmail.length > 0) ||
-    //   (actionsType.includes('PUSH_ENGINE_LIST') && editableKeysCounter.length > 0)
-    // if (isAction) {
-    //   Modal.confirm({
-    //     title: '确认提交吗？',
-    //     icon: <ExclamationCircleOutlined />,
-    //     content: '有未保存的决策操作!!!',
-    //     okText: '确认',
-    //     cancelText: '取消',
-    //     onOk: async (close) => {
-    //       await handleSubmit(values)
-    //       close()
-    //     },
-    //   })
-    // } else {
-    //   await handleSubmit(values)
-    // }
-
-    // let newActions = {
-    //   dataSourceQmq: [],
-    //   dataSourceEmail: [],
-    //   dataSourceEngine: [],
-    // }
+  const submit = async () => {
+    const values = await form.validateFields()
+    if (actionsType.includes('SEND_TRIPPAL')) {
+      await formTP.validateFields()
+    }
     if (actionsType.includes('SEND_QMQ')) {
       await formQmq.validateFields()
     }
@@ -151,8 +164,40 @@ const Details = (props) => {
     if (actionsType.includes('PUSH_ENGINE_LIST')) {
       await formEngine.validateFields()
     }
+    if (actionsType.includes('PUSH_VARIABLE')) {
+      await formPushVar.validateFields()
+      const errTitle = []
+      dataSource.dataSourceVARIABLE?.forEach((item) => {
+        const column = item.columns.filter((colItem) => {
+          return !!colItem.columnValue
+        })
+        if (item.columns.length > 1) {
+          //如果一个表下面列有多个，则至少要配置两列有值， 如果只有一列只需选个主键即可
+          if (column.length < 2) {
+            errTitle.push(`表名:${item.tableName}，至少2列需有值`)
+          }
+        }
+      })
+      if (errTitle.length > 0) {
+        //推送实时变量时至少需要2列有值
+        Modal.warning({
+          title: '缺少列数据',
+          width: '500px',
+          content: <span className="wsbs">{errTitle.join('\n\r')}</span>,
+        })
+        return
+      }
+    }
+    if (actionsType.includes('MERCHANT_DISPOSAL')) {
+      await formMerchat.validateFields()
+    }
+    if (actionsType.includes('CREATE_WORKSHEET')) {
+      await  formWorkOrder.validateFields()
+    }
+
     await handleSubmit(values)
   }
+
   const handleSubmit = async (values) => {
     const graphData = await myGraphRef.current.getGraphData()
     if (graphData?.code === '0') {
@@ -167,22 +212,16 @@ const Details = (props) => {
       if (res.code === '0') {
         message.success('保存成功')
         goto('/strategy-manage/rule-speed')
-      } else {
-        notification['error']({
-          message: '保存失败!!!',
-          description: res.message,
-          duration: 5,
-          key: 'error',
-        })
       }
+      return res
     } else {
-      notification['error']({
-        message: '配置信息错误',
-        duration: 30,
-        description: <div className={styles.notices}>{graphData?.message.join('\n\r')}</div>,
+      warning({
+        title: '配置信息错误',
+        content: <div className={styles.notices}>{graphData?.message.join('\n\r')}</div>,
       })
     }
   }
+
   return (
     <div className={styles.fmDetails}>
       <Form
@@ -337,9 +376,13 @@ const Details = (props) => {
                 editableKeys={editableKeys}
                 setEditableRowKeys={setEditableRowKeys}
                 actionsType={actionsType}
+                formTP={formTP}
                 formQmq={formQmq}
                 formEmail={formEmail}
                 formEngine={formEngine}
+                formPushVar={formPushVar}
+                formMerchat={formMerchat}
+                formWorkOrder={formWorkOrder}
               />
             </FormItem>
           )}
@@ -359,10 +402,15 @@ const Details = (props) => {
           </Card>
         )}
         <div className="details_footer">
+          <div className="details_footer_left"></div>
           <Space size={'large'}>
-            <Button type="primary" htmlType="submit">
+            <LoadingButton
+              type="primary"
+              onClick={() => {
+                submit()
+              }}>
               保存
-            </Button>
+            </LoadingButton>
             <Button
               onClick={() => {
                 goto('/strategy-manage/rule-speed')

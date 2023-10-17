@@ -21,8 +21,28 @@ export const platformEnum = {
   JD: 'jd',
   NSE:'nse'
 }
-export const platform = import.meta.env.VITE_APP_PLATFORM
+export const urlTypeEnum = {
+  OLD: 'old',
+  NSE:'nse'
+}
+export const platform =getPlatform()
 
+function getPlatform() {
+  const hostname=location.host
+  if (hostname.indexOf('sc') > -1 || hostname.indexOf('sccfc') > -1) {
+    //尚诚测试：http://test.sccfc.info/， 
+    //尚诚生产：http://dms-mgt.sccfc.cc
+    //尚诚测试C侧：http://sc.fat1305.qa.nt.ctripcorp.com/
+    return platformEnum.SC
+  }
+  if (hostname.indexOf('jd') > -1 || hostname.indexOf('rsk.front.fws') > -1 || hostname.indexOf('cfjd') > -1) {
+    //围栏测试：http://rsk.front.fws.qa.nt.ctripcorp.com， 
+    //围栏生产：http://nse.risk.cfjd.com
+    //围栏测试C侧：http://jd.fat78.qa.nt.ctripcorp.com/
+    return platformEnum.JD
+  }
+  return platformEnum.NSE
+}
 export function excelDownload(data, filename) {
   const blob = new Blob([data], { type: 'application/octet-stream' })
   if (typeof window.navigator.msSaveBlob !== 'undefined') {
@@ -43,5 +63,21 @@ export function excelDownload(data, filename) {
     eleLink.click()
     document.body.removeChild(eleLink)
     window.URL.revokeObjectURL(blobURL)
+  }
+}
+/**
+ *
+ * @param {*} func 需要防抖的函数
+ * @param {*} delayTime 延时时长，单位ms
+ * @returns
+ */
+export function debounce(func, delayTime) {
+  //用闭包路缓存延时器id
+  let timer
+  return function (...args) {
+    if (timer) clearTimeout(timer)
+    timer = setTimeout(() => {
+      func.apply(this, args)
+    }, delayTime)
   }
 }

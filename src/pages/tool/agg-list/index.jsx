@@ -92,7 +92,11 @@ export default withNavigation(({ query, roles }) => {
       dataIndex: 'isBypass',
       hideInTable: true,
       valueEnum: bypassEnum,
+      initialValue: 'false',
       ellipsis: true,
+      fieldProps: {
+        allowClear: false,
+      },
     },
     {
       title: '内容',

@@ -68,6 +68,7 @@ export async function saveFastRule(param) {
     url: 'fastRule/save',
     method: 'POST',
     param,
+    showMsg: true,
   })
 }
 // 快速规则-详情

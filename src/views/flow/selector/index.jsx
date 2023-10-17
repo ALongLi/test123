@@ -25,17 +25,33 @@ function Index(props) {
 
   const initColumns = [
     {
+      title: '接入点',
+      dataIndex: 'epNos',
+      valueType: 'select',
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+      },
+      valueEnum: eventPoint.selectMap,
+      render: (_, record) => {
+        return record.epNos.map((item) => {
+          return <div key={item}>{item}</div>
+        })
+      },
+    },
+    {
       title: '选择器名称',
       dataIndex: 'selectorNo',
-      width: 200,
+      width: 260,
       render: (_, record) => {
         return (
           <Tooltip title={record.selectorNo}>
             {record.temporaryTag && <Tag color="purple">暂存</Tag>}
             <span>
-              {record.selectorNo.length > 20
+              {record.selectorNo}
+              {/* {record.selectorNo.length > 20
                 ? `${record.selectorNo.substr(0, 20)}...`
-                : record.selectorNo}
+                : record.selectorNo} */}
             </span>
           </Tooltip>
         )
@@ -50,21 +66,6 @@ function Index(props) {
       dataIndex: 'runtimeStatus',
       hideInTable: true,
       valueEnum: runtimeStatus,
-    },
-    {
-      title: '接入点',
-      dataIndex: 'epNos',
-      valueType: 'select',
-      fieldProps: {
-        showSearch: true,
-        allowClear: true,
-      },
-      valueEnum: eventPoint.selectMap,
-      render: (_, record) => {
-        return record.epNos.map((item) => {
-          return <div key={item}>{item}</div>
-        })
-      },
     },
     {
       title: '执行方式',
@@ -120,12 +121,13 @@ function Index(props) {
         return [
           <>
             <AuthWrapper auth={['nse_flow_selector:view']}>
-              <LinkButton
+              <a
                 key="edit"
-                goto={goto}
-                href={`/flow/selector/detailsView?ruleNo=${record.selectorNo}`}>
+                onClick={()=>{
+                  window.open(`/flow/selector/detailsView?ruleNo=${record.selectorNo}`)
+                }}>
                 查看
-              </LinkButton>
+              </a>
             </AuthWrapper>
             {/* <AuthWrapper auth={['nse_data_view:edit']}>
               <a

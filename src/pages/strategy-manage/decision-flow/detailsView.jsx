@@ -6,9 +6,8 @@
  * @Description: 特征编辑
  */
 import React from 'react'
-import { MyHocPage } from '@/components/MyBasePage'
+import { MyHocPage } from '@/components/BasePage'
 import { BasePage } from '@ctrip/nfes-mvc/lib'
-import { NfesContext } from '@ctrip/nfes'
 import { connect } from 'react-redux'
 import DetailsView from '@/views/decisionFlow/DetailsView'
 import { detail } from '@/services/decisionFlow'
@@ -19,9 +18,9 @@ class Index extends BasePage {
   constructor(props) {
     super(props)
   }
-  async getInitialState(ctx) {
+  async componentDidMount() {
     const title = '决策流详情|风控决策引擎'
-    const { ruleNo = '', ruleVersion = '' } = ctx.query || {}
+    const { ruleNo = '', ruleVersion = '' } = this.props?.query || {}
     let details = {}
     if (ruleNo) {
       let res = await detail({

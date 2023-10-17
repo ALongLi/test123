@@ -1,5 +1,5 @@
 import CommonHistoryList from '@/components/CommonHistoryList'
-import { getEnableFlowList,masterFlowDetail } from '@/services/flow'
+import { getEnableFlowList, masterFlowDetail } from '@/services/flow'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space } from 'antd'
 import { useEffect, useRef, useState } from 'react'
@@ -20,7 +20,7 @@ import './index.module.scss'
 import styles from './index.module.scss'
 
 function DetailsView(props) {
-  const { details, goto, roles } = props
+  const { details, goto, roles, nodeDetail } = props
   const actionRef = useRef()
 
   const drawFormRef = useRef()
@@ -29,7 +29,7 @@ function DetailsView(props) {
   const [visible, setVisible] = useState(false) //路由节点显示的状态标识
   const [flowVisible, setFlowVisible] = useState(false) //决策流节点显示的状态标识
   const [masterFlow, setMasterFlow] = useState([])
-  const [childFlowData,setChildFlowData]=useState({type:'',id:'',details:{}})
+  const [childFlowData, setChildFlowData] = useState({ type: '', id: '', details: {} })
   const [currentNode, setCurrentNode] = useState({
     nodeId: '',
     data: { busiData: { name: '', desc: '', expressionJson: '' } },
@@ -73,11 +73,20 @@ function DetailsView(props) {
       },
     })
     setFlow(flow)
+    //初始下busiData中的值，把接口返回的塞入节点中
+    // let flowData = flow.getGraphData()
+    // flowData.nodes.forEach((item) => {
+    //   const {
+    //     data: { busiData, nodeData },
+    //   } = item
+    //   const newBusiData = nodeDetail.map[busiData.name] || {}
+    //   flow.updateNodeData(item.id, newBusiData)
+    // })
   }, [])
 
-  const nodeDbClick =async (nodeId, data, flow) => {
+  const nodeDbClick = async (nodeId, data, flow) => {
     setCurrentNode({ nodeId, data: { ...data } })
-    let res={}
+    let res = {}
     //去掉高亮
     flow.unHighlight()
     switch (data.nodeData.type) {
@@ -101,7 +110,7 @@ function DetailsView(props) {
             details: {},
           })
         }
-        setFlowVisible(true);
+        setFlowVisible(true)
         break
       case NODE_TYPE.ROUTE:
       case NODE_TYPE.ROUTE_DEFAULT:
@@ -305,7 +314,11 @@ function DetailsView(props) {
                   name="flowNo"
                   style={{ width: '85%' }}
                   rules={[{ required: true, message: '请选择主决策流' }]}>
-                  <Select placeholder="请选择主决策流" showSearch options={masterFlow} disabled></Select>
+                  <Select
+                    placeholder="请选择主决策流"
+                    showSearch
+                    options={masterFlow}
+                    disabled></Select>
                 </Form.Item>
                 <span className="ml10 mb24">
                   <a className="mr5" onClick={onView}>

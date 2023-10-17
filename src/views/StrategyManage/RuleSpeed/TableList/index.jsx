@@ -67,7 +67,7 @@ function TableList(props) {
     {
       title: '规则描述',
       dataIndex: 'ruleDesc',
-      ellipsis: true,
+      //ellipsis: true,
       width: 200,
     },
     {
@@ -106,19 +106,21 @@ function TableList(props) {
       title: '规则分类',
       dataIndex: 'categoryPath',
       hideInSearch: true,
-      ellipsis: true,
+     // ellipsis: true,
     },
 
     {
       title: '规则风险域',
       dataIndex: 'riskDomain',
       hideInSearch: true,
-      ellipsis: true,
+      width:100
+      //ellipsis: true,
     },
     {
       title: '创建人',
       dataIndex: 'createUserName',
       hideInSearch: true,
+      width:80
       // hideInTable: true,
     },
     {
@@ -131,6 +133,7 @@ function TableList(props) {
     {
       title: '更新人',
       dataIndex: 'updateUserName',
+      width:80
       // hideInSearch: true,
     },
     {
@@ -151,12 +154,13 @@ function TableList(props) {
         let arr = []
         if (isCanOption(roles, ['nse_fast_rule:view'])) {
           arr.push(
-            <LinkButton
+            <a
               key="view"
-              goto={goto}
-              href={`/strategy-manage/rule-speed/detailsView?ruleNo=${record.ruleNo}`}>
+              onClick={()=>{
+                window.open(`/strategy-manage/rule-speed/detailsView?ruleNo=${record.ruleNo}`)
+              }}>
               查看
-            </LinkButton>
+            </a>
           )
         }
         if (isCanOption(roles, ['nse_fast_rule:edit'])) {

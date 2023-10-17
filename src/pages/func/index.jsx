@@ -89,12 +89,13 @@ function Index(props) {
         let arr = []
         if (isCanOption(roles, ['nse_feature_function:view'])) {
           arr.push(
-            <LinkButton
+            <a
               id="btnDetail"
               href={`/feature-manage/func/detailsView?ruleNo=${record.funcName}`}
-              goto={goto}>
+              target='_blank'
+              rel="noreferrer">
               查看
-            </LinkButton>
+            </a>
           )
         }
         if (isCanOption(roles, ['nse_feature_function:edit'])) {

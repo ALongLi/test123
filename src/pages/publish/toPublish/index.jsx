@@ -1,6 +1,6 @@
 import React from 'react'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
-import { getEnv, uniqueArr } from '@/utils'
+import { getEnv, platformEnum, platform as siteType, uniqueArr,urlTypeEnum } from '@/utils'
 
 import { Button, Input, Radio, Select } from 'antd'
 const { TextArea } = Input
@@ -15,14 +15,13 @@ import {
 } from '@/components/antdView'
 import { UploadFile } from '@/components/index'
 import { SearchOutlined } from '@ant-design/icons'
-import { byPassConfig, byPassConfigMap, dataSourceSelectArr } from '@/config/bypass'
+import { byPassConfig, byPassConfigMap, dataSourceSelectArr, publishTypeOpt } from '@/config/bypass'
 import { getPublishUrl } from '@/utils/publish'
 import { filterRuleGroup } from '@/model/common'
-import { shoppingList } from '@/model/shoppingCart/table'
+import { detail, shoppingCartColumns  } from '@/model/shoppingCart/table'
 import { isCanOption } from '@/utils/member'
 import { connect } from 'react-redux'
-import { getCommonData } from '@/model/common'
-import { setPublish } from '@/store/stateSlice/publish'
+import { setPublishEnum } from '@/store/stateSlice/publish'
 // import { setPublishType } from '@/redux/actions'
 // import { requestNSE } from '@/config/request'
 import { uploadFileWithUrl } from '@/utils/file'
@@ -48,18 +47,18 @@ class Index extends MyBasePage {
   MyModalRef = React.createRef()
   ProTableRef = React.createRef()
   isCanFetch = true //防抖功能用
-  currentDomain = {}
   state = {
     reportFile: {},
     selectedBypPass: '3',
     newRuleGroup: [],
-    isAnyRule: {},
     selectedBypDataSource: 'REALTIME_FLOW',
     columnsStateMap: {
       teamdesc: {
         show: false,
       },
     },
+    cartQuery:{},
+    isNoopFlow:false
   }
   env = getEnv()
   constructor(props) {
@@ -76,43 +75,35 @@ class Index extends MyBasePage {
   async getCommEnum() {
     const { dispatch, publishRedux } = this.props
     if (!publishRedux.commonEnum || Object.keys(publishRedux.commonEnum).length === 0) {
-      const enumdata = await getCommonData()
-      await dispatch(setPublish(enumdata))
+      //const enumdata = await getCommonData(publishRedux.publishType)
+      await dispatch(setPublishEnum(publishRedux.publishType))
     }
   }
   componentDidMount = async () => {
     await this.getCommEnum()
     qconfigData = this.initData()
 
-    let { newRuleGroup, isAnyRule } = this.state
+    let { newRuleGroup } = this.state
     let cartQuery = await this.cartQuery()
-    let shoppingColumns = {}
     try {
-      this.currentDomain = this.props.userInfo.currentDomain
       newRuleGroup = filterRuleGroup(
         this.props.publishRedux.commEnum.ruleGroup,
         this.props.userInfo.bizRoles.bizRuleR
       )
-      isAnyRule = {
-        ruleEdit: isCanOption(this.props.userInfo.roles, qconfigData.publish.anyRuleEdit),
-        ruleDelete: isCanOption(this.props.userInfo.roles, qconfigData.publish.anyRuleDelete),
-      }
-
-      shoppingColumns = shoppingList({}, isAnyRule)
     } catch (e) {
       console.log(e)
     }
     this.setState({
       cartQuery,
       newRuleGroup,
-      shoppingColumns,
-      isAnyRule,
-      currentDomain: this.props.userInfo.currentDomain,
     })
   }
   cartQuery = async () => {
     const { ruleRootUrl, urlForLink } = qconfigData.common
-    const { eventPoint, publishRedux } = this.props
+    const {
+      eventPoint,
+      publishRedux: { publishType, commEnum },
+    } = this.props
     let param = {}
     for (let key in this.selectParam) {
       if (this.selectParam[key]) {
@@ -120,11 +111,20 @@ class Index extends MyBasePage {
       }
     }
     let shoppingCart = {}
-    const cart = await this.fetchData({
-      url: 'configs/rule/shopping-cart/query',
-      param: { ...param, pageNo: 1, pageSize: 1000 },
-    })
-    shoppingCart.body = cart.body.data
+    if (publishType == '1') {
+      const cart = await this.fetchData({
+        url: 'configs/rule/shopping-cart/query',
+        param: { ...param, pageNo: 1, pageSize: 1000 },
+        urlType:urlTypeEnum.OLD,
+      })
+      shoppingCart.body = cart.body
+    } else {
+      const cart = await this.fetchData({
+        url: 'configs/rule/shopping-cart/query',
+        param: { ...param, pageNo: 1, pageSize: 1000 },
+      })
+      shoppingCart.body = cart.body.data
+    }
 
     if (shoppingCart.body) {
       shoppingCart.body.map((item, index) => {
@@ -136,14 +136,12 @@ class Index extends MyBasePage {
           epNosDesc.push(epnodesc)
         })
         item['epNosDesc'] = epNosDesc
-        item['ruleCartTypeDesc'] = `${publishRedux.commEnum.MapObj.cartTypeMap[ruleCartType]}`
+        item['ruleCartTypeDesc'] = `${commEnum.MapObj.cartTypeMap[ruleCartType]}`
         item['importType'] = item.type
 
         const isLink = urlForLink.includes(ruleCartType)
         item['linkUrl'] = getPublishUrl(ruleRootUrl, item, isLink)
-        item['teamdesc'] = `${
-          item.team ? publishRedux.commEnum.MapObj.ruleGroupMap[item.team] : ''
-        }`
+        item['teamdesc'] = `${item.team ? commEnum.MapObj.ruleGroupMap[item.team] : ''}`
       })
     }
     return shoppingCart
@@ -157,11 +155,15 @@ class Index extends MyBasePage {
   }
 
   addFileId = async (reportFile, addModel) => {
-    if (JSON.stringify(reportFile) === '{}') {
-      return true
+    const {
+      publishRedux: { publishType },
+    } = this.props
+    let fileId
+    if (publishType == '0') {
+      fileId = await uploadFileWithUrl('configs/rule/release_order/uploadReport', reportFile, {})
+    } else {
+      fileId = await uploadFileWithUrl('configs/rule/release-tar/uploadReport', reportFile, {urlType:urlTypeEnum.OLD})
     }
-    const loadUrl = 'configs/rule/release_order/uploadReport'
-    const fileId = await uploadFileWithUrl(loadUrl, reportFile)
     if (!fileId) {
       return false
     } else {
@@ -171,7 +173,7 @@ class Index extends MyBasePage {
     return true
   }
   onOk = async () => {
-    const { publishRedux } = this.props
+    const { publishRedux: { publishType} } = this.props
     const { selectedRowKeys } = this.ProTableRef.current.state
     const { selectedBypPass, selectedBypDataSource, reportFile } = this.state
     const { releaseTarName, releaseDesc, releaseVerifyRemark, isCanFetch } = this
@@ -223,7 +225,7 @@ class Index extends MyBasePage {
       time,
       dataSource: selectedBypDataSource,
     }
-    if (reportFile != {} && !!reportFile) {
+    if (Object.keys(reportFile).length>0) {
       let success = await this.addFileId(reportFile, addModel)
       if (!success) {
         InfoView('文件上传失败，请重试', 'error')
@@ -235,7 +237,12 @@ class Index extends MyBasePage {
     }
     this.isCanFetch = false
     let result = {}
-    result = await this.fetchData({ url: 'configs/rule/release_order/create', param: addModel })
+    if (publishType == '0') {
+      result = await this.fetchData({ url: 'configs/rule/release_order/create', param: addModel, showMsg:false, })
+    } else {
+      result = await this.fetchData({ url: 'configs/rule/release-tar/create', param: addModel,urlType:urlTypeEnum.OLD, showMsg:false,})
+    }
+   
 
     this.isCanFetch = true
     WarningView({
@@ -298,11 +305,21 @@ class Index extends MyBasePage {
     })
   }
   delShoppingCart = async (rowKeys) => {
-    const { publishRedux } = this.props
-    let result = await this.fetchData({
-      url: `configs/rule/shopping-cart/delete`,
-      param: { ids: rowKeys },
-    })
+    const { publishRedux: { publishType} } = this.props
+    let result = {}
+    if (publishType == '0') {
+      result= await this.fetchData({
+        url: `configs/rule/shopping-cart/delete`,
+        param: { ids: rowKeys },
+      })
+    } else {
+      result= await this.fetchData({
+        url: `configs/rule/shopping-cart/delete`,
+        param: { ids: rowKeys },
+        urlType:urlTypeEnum.OLD
+      })
+    } 
+
 
     WarningView({
       title: '删除',
@@ -313,10 +330,7 @@ class Index extends MyBasePage {
       ),
     })
     if (result.code == '0') {
-      let cartQuery = await this.cartQuery()
-      this.setState({
-        cartQuery,
-      })
+      this.destroy()
     }
   }
   onRowClick = (record, event) => {
@@ -326,6 +340,14 @@ class Index extends MyBasePage {
   }
   onEnumChange = (value, type) => {
     this.selectParam[type] = value
+  }
+  onPublishTypChange = async (value) => {
+    const { dispatch } = this.props
+    await dispatch(setPublishEnum(value))
+    let cartQuery = await this.cartQuery()
+    this.setState({
+      cartQuery,
+    })
   }
   onCreate = () => {
     const { selectedRowKeys } = this.ProTableRef.current.state
@@ -374,8 +396,15 @@ class Index extends MyBasePage {
       })
       return
     }
+    // 2023-4-18 契约属性异步补齐、业务契约配置在创建发布单时,数据来源默认选：无需流量，仅更新配置（新增枚举），旁路配置默认选
+    let isNoopFlow = newCartList?.every((item) => {
+      return ['RISK_CONTRACT', 'CONTRACT_ATTRIBUTES'].includes(item?.ruleCartType)
+    })
     this.setState({
       shoppingCart: newCartList,
+      isNoopFlow,
+      selectedBypDataSource: isNoopFlow ? 'NOOP_FLOW' : 'REALTIME_FLOW',
+      selectedBypPass: isNoopFlow ? '5' : '3',
     })
     this.MyModalRef.current.show()
   }
@@ -396,7 +425,7 @@ class Index extends MyBasePage {
     return true
   }
   checkPlatform() {
-    const { selectedBypPass, shoppingCart } = this.state
+    const { selectedBypPass, shoppingCart,isNoopFlow } = this.state
     let isctrip = false,
       isqunar = false,
       isSync = false
@@ -426,7 +455,7 @@ class Index extends MyBasePage {
       if (isSync == false && selectedBypPass != '5' && !haveComputeRule) {
         title.push('观察规则，请选择跳过旁路')
       }
-      if (isSync == true && selectedBypPass == '5') {
+      if (isSync == true && selectedBypPass == '5' && !isNoopFlow) {
         title.push('正式规则，不可跳过旁路')
       }
       if (haveComputeRule && selectedBypPass == '5') {
@@ -470,12 +499,14 @@ class Index extends MyBasePage {
   }
   renderModalView = () => {
     const {
-      shoppingColumns,
       selectedBypPass,
       shoppingCart = [],
       selectedBypDataSource,
+      isNoopFlow
     } = this.state
-    const { publishRedux } = this.props
+    const {
+      publishRedux: { publishType },
+    } = this.props
     return (
       <ModalView
         title={'创建旁路验证任务'}
@@ -498,22 +529,21 @@ class Index extends MyBasePage {
           <div className="fwb w16b fs15">旁路验证任务描述：</div>
           <Input style={{ width: '84%' }} onChange={(e) => this.onDescChange(e, 'releaseDesc')} />
         </div>
-        {shoppingColumns && (
-          <ProTableView
-            columns={shoppingColumns.detail.nes}
-            toolBarRender={false}
-            dataSource={shoppingCart}
-            pagination={{ pageSize: 4 }}
-          />
-        )}
-
+        <ProTableView
+          columns={publishType == '0' ? detail.nse : detail.old}
+          toolBarRender={false}
+          dataSource={shoppingCart}
+          pagination={{ pageSize: 4 }}
+        />
         <div className="df mb10 aic mt20">
           <div className="fwb w120 fs15">数据来源：</div>
           <SelectBox
             allowClear={false}
             options={dataSourceSelectArr}
             style={{ width: 200 }}
-            defaultValue={selectedBypDataSource}
+            // defaultValue={selectedBypDataSource}
+            value={selectedBypDataSource}
+            disabled={isNoopFlow}
             onChange={(val) => this.onDataSourceChange(val)}
           />
         </div>
@@ -523,10 +553,12 @@ class Index extends MyBasePage {
             <SelectView
               option={byPassConfig}
               style={{ width: 200 }}
-              defaultValue={selectedBypPass}
+              // defaultValue={selectedBypPass}
+              value={selectedBypPass}
+              disabled={isNoopFlow}
               onChange={(val) => this.onBypassChange(val)}
             />
-            <span className="ml10 cFF0000">设置时间后会接入生产流量</span>
+            {!isNoopFlow && <span className="ml10 cFF0000">设置时间后会接入生产流量</span>}
           </div>
         )}
         {selectedBypDataSource === 'AUTONOMOUS_PUSH' && (
@@ -536,88 +568,177 @@ class Index extends MyBasePage {
           </div>
         )}
         {selectedBypPass == '5' && (
-          <div className="mt10 fwb df">
-            <div className="fwb w120 fs15">旁路验证小结：</div>
-            <TextArea
-              style={{ height: 50, width: '90%' }}
-              onChange={(e) => this.onDescChange(e, 'releaseVerifyRemark')}
-            />
-          </div>
-        )}
-        {selectedBypPass == '5' && (
-          <div className="mt10 fwb df">
-            <div className="fwb w120 fs15">上线申请报告：</div>
-            <UploadFile
-              accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg"
-              msgList={[
-                '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg（最大可上传10M）',
-                '报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。 ',
-              ]}
-              onUpload={this.onUpload.bind(this)}
-            />
-          </div>
+          <>
+            <div className="mt10 fwb df">
+              <div className="fwb w120 fs15">旁路验证小结：</div>
+              <TextArea
+                style={{ height: 50, width: '90%' }}
+                onChange={(e) => this.onDescChange(e, 'releaseVerifyRemark')}
+              />
+            </div>
+            <div className="mt10 fwb df">
+              <div className="fwb w120 fs15">上线申请报告：</div>
+              <UploadFile
+                accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg"
+                msgList={[
+                  '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg（最大可上传10M）',
+                  '报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。 ',
+                ]}
+                onUpload={this.onUpload.bind(this)}
+              />
+            </div>
+          </>
         )}
       </ModalView>
     )
   }
   renderNSEDom = () => {
-    const { cartQuery, shoppingColumns, isAnyRule } = this.state
-    const { eventPoint, publishRedux } = this.props
+    const { cartQuery, newRuleGroup } = this.state
+    const {
+      eventPoint,
+      publishRedux: { publishType, commEnum = {} },
+    } = this.props
     return (
       <>
         <div className="p24 bgcfff search">
-          <div className="df mt30">
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">接入点</label>
-              <div className="w80b pl10 pr10">
-                <SelectView
-                  option={eventPoint.list}
-                  onChange={(val) => this.onEnumChange(val, 'epNo')}
-                />
+          {platformEnum.NSE == siteType && (
+            <div className="df">
+              <div className="df aic searchItem w30b">
+                <label className="w20b tar">发布类型</label>
+                <div className="w80b pl10 pr10">
+                  <SelectView
+                    option={publishTypeOpt}
+                    defaultValue={publishType}
+                    onChange={(val) => this.onPublishTypChange(val)}
+                  />
+                </div>
               </div>
             </div>
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">规则类型 </label>
-              <div className="w80b pl10 pr10">
-                <SelectView
-                  option={publishRedux.commEnum?.cartType || []}
-                  onChange={(val) => this.onEnumChange(val, 'ruleCartType')}
-                />
+          )}
+          {publishType == '0' && (
+            <>
+              <div className="df mt30">
+                <div className="df aic searchItem w30b">
+                  <label className="w20b tar">接入点</label>
+                  <div className="w80b pl10 pr10">
+                    <SelectView
+                      option={eventPoint.list}
+                      onChange={(val) => this.onEnumChange(val, 'epNo')}
+                    />
+                  </div>
+                </div>
+                <div className="df aic searchItem w30b">
+                  <label className="w20b tar">规则类型 </label>
+                  <div className="w80b pl10 pr10">
+                    <SelectView
+                      option={commEnum?.cartType || []}
+                      onChange={(val) => this.onEnumChange(val, 'ruleCartType')}
+                    />
+                  </div>
+                </div>
+                <div className="df aic searchItem w30b">
+                  <label className="w20b tar">名称 </label>
+                  <div className="w80b pl10 pr10">
+                    <Input onChange={(e) => this.onEnumChange(e.target.value, 'ruleNo')} />
+                  </div>
+                </div>
               </div>
-            </div>
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">名称 </label>
-              <div className="w80b pl10 pr10">
-                <Input onChange={(e) => this.onEnumChange(e.target.value, 'ruleNo')} />
+              <div className="df mt30">
+                <div className="df aic searchItem w30b">
+                  <label className="w20b tar">查看范围</label>
+                  <div className="w80b pl10 pr10">
+                    <Radio.Group
+                      onChange={(e) => this.onEnumChange(e.target.value, 'onlyCareMine')}
+                      defaultValue={this?.selectParam?.onlyCareMine}>
+                      <Radio value={'true'}>仅看自己</Radio>
+                      <Radio value={'false'}>全部</Radio>
+                    </Radio.Group>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-          <div className="df mt30">
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">查看范围</label>
-              <div className="w80b pl10 pr10">
-                <Radio.Group
-                  onChange={(e) => this.onEnumChange(e.target.value, 'onlyCareMine')}
-                  defaultValue={this?.selectParam?.onlyCareMine}>
-                  <Radio value={'true'}>仅看自己</Radio>
-                  <Radio value={'false'}>全部</Radio>
-                </Radio.Group>
+              <div className="mt30 tac borderTSearch">
+                <Button type="primary" icon={<SearchOutlined />} onClick={this.search}>
+                  搜索
+                </Button>
               </div>
-            </div>
-          </div>
-          <div className="mt30 tac borderTSearch">
-            <Button type="primary" icon={<SearchOutlined />} onClick={this.search}>
-              搜索
-            </Button>
-          </div>
-        </div>
+            </>
+          )}
 
+          {publishType == '1' && (
+            <>
+              <div className="df mt30">
+                <div className="df aic searchItem w30b">
+                  <label className="w20b tar">接入点</label>
+                  <div className="w80b pl10 pr10">
+                    <SelectView
+                      option={eventPoint.list}
+                      onChange={(val) => this.onEnumChange(val, 'epNo')}
+                    />
+                  </div>
+                </div>
+                <div className="df aic searchItem w30b">
+                  <label className="w20b tar">所属平台 </label>
+                  <div className="w80b pl10 pr10">
+                    <SelectView
+                      option={commEnum.platForm || []}
+                      onChange={(val) => this.onEnumChange(val, 'platform')}
+                    />
+                  </div>
+                </div>
+                <div className="df aic searchItem w30b">
+                  <label className="w20b tar">规则类型 </label>
+                  <div className="w80b pl10 pr10">
+                    <SelectView
+                      option={commEnum.cartType || []}
+                      onChange={(val) => this.onEnumChange(val, 'ruleCartType')}
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className="df mt20">
+                <div className="df aic searchItem w30b">
+                  <label className="w20b tar">规则编号 </label>
+                  <div className="w80b pl10 pr10">
+                    <Input onChange={(e) => this.onEnumChange(e.target.value, 'ruleNo')} />
+                  </div>
+                </div>
+                <div className="df aic searchItem w30b">
+                  <label className="w20b tar">所属团队 </label>
+                  <div className="w80b pl10 pr10">
+                    <SelectView
+                      option={newRuleGroup}
+                      onChange={(val) => this.onEnumChange(val, 'team')}
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className="df mt30">
+                <div className="df aic searchItem w30b">
+                  <label className="w20b tar">查看范围</label>
+                  <div className="w80b pl10 pr10">
+                    <Radio.Group
+                      onChange={(e) => this.onEnumChange(e.target.value, 'onlyCareMine')}
+                      defaultValue={this?.selectParam?.onlyCareMine}>
+                      <Radio value={'true'}>仅看自己</Radio>
+                      <Radio value={'false'}>全部</Radio>
+                    </Radio.Group>
+                  </div>
+                </div>
+              </div>
+              <div className="mt30 tac borderTSearch">
+                <Button type="primary" icon={<SearchOutlined />} onClick={this.search}>
+                  搜索
+                </Button>
+              </div>
+            </>
+          )}
+        </div>
         <div className="content bgcfff mt30">
           <div className="tar pr20 pt10">
             <AuthWrapper auth={['release_order_bypass_verify:create']}>
-              <Button type="primary" className="mr10" onClick={() => this.onCreate()}>
-                创建旁路验证任务单
-              </Button>
+            <Button type="primary" className="mr10" onClick={() => this.onCreate()}>
+              创建旁路验证任务单
+            </Button>
             </AuthWrapper>
             <AuthWrapper auth={['shopping_cart:delete']}>
               <Button type="primary" danger onClick={() => this.onDel()}>
@@ -625,16 +746,17 @@ class Index extends MyBasePage {
               </Button>
             </AuthWrapper>
           </div>
-
-          {shoppingColumns?.shoppingCartColumns?.nse && (
             <ProTableView
-              columns={shoppingColumns.shoppingCartColumns.nse}
+              columns={
+                publishType == '0'
+                  ? shoppingCartColumns.nse
+                  : shoppingCartColumns.old
+              }
               ref={this.ProTableRef}
               onRowClick={this.onRowClick}
               dataSource={cartQuery.body || []}
               rowSelection={true}
             />
-          )}
         </div>
       </>
     )

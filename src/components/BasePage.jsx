@@ -19,6 +19,7 @@ class MyBasePage extends Component {
     try {
       const defaultOptions = {
         method: 'POST',
+        showMsg:true
       }
       const options = Object.assign({}, defaultOptions, params)
       const response = await service(options)

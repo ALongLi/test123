@@ -1,0 +1,379 @@
+import React from 'react'
+import MyBasePage, { MyHocPage } from '@/components/BasePage'
+import ProTable from '@ant-design/pro-table'
+import { getEnv, uniqueArr, urlTypeEnum } from '@/utils'
+import { Radio } from 'antd'
+import { SearchOutlined } from '@ant-design/icons'
+import {
+  SelectView,
+  ModalView,
+  ConfirmView,
+  WarningView,
+  ProTableView,
+} from '@/components/antdView'
+//import Loading from '@ctrip/nfes-ui/lib/components/Loading'
+import { reportColumns } from '@/model/report/table'
+import { renderGanntView } from '@/components/Chart/Gannt'
+import ReactDiffViewer from 'react-diff-viewer'
+
+import DiffStat from './components'
+
+import './index.less'
+import './index.ctc.css'
+
+@MyHocPage
+export default class Index extends MyBasePage {
+  // Initial Page
+  static title = '发布单|风控决策引擎'
+  pageName = 'publish-list'
+  pageId = '1111'
+  MyModalRef = React.createRef()
+  MyErrorEventRef = React.createRef()
+  releaseTarNo = this.props.query.releaseOrderNo
+  verifyStartTime = ''
+  verifyEndTime = ''
+  epNos = []
+  associatedReleaseTars = []
+  isRenderEchart = false
+  state = {
+    reportData: {},
+    radioValue: 'CTRIP',
+  }
+  constructor(props) {
+    super(props)
+  }
+  initData() {
+    const rpColummns = reportColumns({}, true)
+    return {
+      rpColummns,
+    }
+  }
+
+  componentDidMount = async () => {
+    const { rpColummns } = this.initData()
+    if (!this.releaseTarNo) {
+      return
+    }
+    const reportData = await this.queryReport()
+    if (reportData.associatedReleaseTars?.length > 0) {
+      //这段逻辑是甘特图显示的数据，除了关联发布单，还要把当前发布单信息也加到数组里
+      let epNos = []
+      const { associatedReleaseTars,verifyStartTime,verifyEndTime,releaseTarNo } =reportData
+      associatedReleaseTars.forEach((item) => {
+        epNos = epNos.concat(item.epNos)
+      })
+      associatedReleaseTars.unshift({
+        verifyStartTime,
+        verifyEndTime,
+        releaseTarNo,
+        epNos: uniqueArr(epNos),
+      })
+      reportData.associatedReleaseTars=associatedReleaseTars
+    }
+    this.setState({
+      reportData,
+      rpColummns,
+    })
+  }
+  componentDidUpdate = () => {
+    if (!this.isRenderEchart) {
+      this.ganntView()
+      this.isRenderEchart = true
+    }
+  }
+  onRowClick = async (record, event) => {
+    if (event.target.className == 'lookrow') {
+      this.setState({
+        diffItems: record.diffItems,
+      })
+      this.MyModalRef.current.show()
+    } else if (event.target.className == 'errorEvent') {
+      this.setState({
+        expEventSamples: record.expEventSamples,
+      })
+      this.MyErrorEventRef.current.show()
+    }
+  }
+  onRowLikeDiff = async (record, event) => {
+    if (event.target.className != 'lookrow') {
+      return
+    }
+    const param = {
+      originEventId: record.orginEventId,
+      bypassEventId: record.bypassEventId,
+    }
+    //Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
+    const result = await this.fetchData({
+      url: `configs/diff/riskResultCompare?originEventId=${record.orginEventId}&bypassEventId=${record.bypassEventId}`,
+      loading: true,
+    })
+    if (result.code == '0') {
+      this.setState({
+        leftDiff: result.body.leftValue,
+        rightDiff: result.body.rightValue,
+      })
+    }
+    //Loading.hide()
+  }
+
+  renderModalView = () => {
+    const { leftDiff, rightDiff } = this.state
+    const { rpColummns, diffItems = [] } = this.state
+    return (
+      <ModalView
+        title={'差异详情'}
+        width={'60%'}
+        isButtonShow={false}
+        ref={this.MyModalRef}
+        onModalClose={this.onModalClose}>
+        <ProTableView
+          columns={rpColummns?.detail}
+          toolBarRender={false}
+          dataSource={diffItems}
+          pagination={{ pageSize: 5 }}
+          onRowClick={this.onRowLikeDiff}
+        />
+        {leftDiff && rightDiff && (
+          <div className="mt20 diffBorder ofa mah600">
+            <ReactDiffViewer
+              showDiffOnly={false}
+              leftTitle={'生产版本'}
+              rightTitle={'旁路版本'}
+              oldValue={JSON.stringify(leftDiff, null, 4)}
+              newValue={JSON.stringify(rightDiff, null, 4)}
+            />
+          </div>
+        )}
+      </ModalView>
+    )
+  }
+
+  renderErrorEventModal = () => {
+    const { rpColummns, diffItems = [], expEventSamples = [] } = this.state
+    return (
+      <ModalView
+        title={'异常事件详情'}
+        width={'40%'}
+        isButtonShow={false}
+        ref={this.MyErrorEventRef}
+        onModalClose={() => this.MyErrorEventRef.current.hide()}>
+        <ProTableView
+          columns={rpColummns?.eventErrDetail}
+          toolBarRender={false}
+          dataSource={expEventSamples}
+          pagination={{ pageSize: 10 }}
+        />
+      </ModalView>
+    )
+  }
+  onModalClose = () => {
+    this.setState({
+      leftDiff: '',
+      rightDiff: '',
+    })
+    this.MyModalRef.current.hide()
+  }
+  //合并数组单元格
+  createNewArr = (data) => {
+    const newdata = data
+      .reduce((result, item) => {
+        //首先将name字段作为新数组result取出
+        if (result.indexOf(item.version) < 0) {
+          result.push(item.version)
+        }
+        return result
+      }, [])
+      .reduce((result, version) => {
+        //将name相同的数据作为新数组取出，并在其内部添加新字段**rowSpan**
+        const children = data.filter((item) => item.version === version)
+        result = result.concat(
+          children.map((item, index) => ({
+            ...item,
+            rowSpan: index === 0 ? children.length : 0, //将第一行数据添加rowSpan字段
+          }))
+        )
+        return result
+      }, [])
+    return newdata
+  }
+  queryReport = async () => {
+    let result = {}
+    if (/^RO\w+/.test(this.releaseTarNo)) {
+      result = await this.fetchData({
+        url: 'bypass_monitor/configs/bypass/report/query/' + this.releaseTarNo,
+        method: 'GET',
+      })
+    } else {
+      result = await this.fetchData({
+        url: 'configs/bypass/report/query/' + this.releaseTarNo,
+        method: 'GET',
+        urlType: urlTypeEnum.OLD,
+      })
+    }
+    if (result.code == '0') {
+      return result.body
+    }
+    return {}
+  }
+  genTableData = () => {
+    const { eventPoint } = this.props
+    const { radioValue, reportData } = this.state
+    if (!reportData.reportItems) {
+      return []
+    }
+    const newReportData = []
+    //平台是CTRIP则取reportItems中数据，平台是TRIP取 tripReportItems数据
+    const datalist =
+      radioValue == 'CTRIP' ? reportData.reportItems || [] : reportData.tripReportItems || []
+    datalist.forEach((item, index) => {
+      item.epItems.forEach((epnoItem, epNoIndex) => {
+        const {
+          epNo,
+          totalCount,
+          diffCount,
+          diffItems,
+          expCount,
+          expEventCount,
+          expEventSamples,
+          onlineRejectRate,
+          bypassRejectRate,
+        } = epnoItem
+        diffItems.forEach((diffitem, diffindex) => {
+          diffitem.key = `diff_${diffindex}`
+        })
+        this.epNos.push(epNo)
+        const reportItem = {
+          key: index + '_' + epNo,
+          verifyTime: `${item.startReportTime} <b>至</b> ${item.endReportTime}`,
+          version: item.version,
+          epNo: `${epNo}-${eventPoint.map[epNo]}`,
+          totalCount,
+          diffCount,
+          diffItems,
+          expCount,
+          expEventCount,
+          expEventSamples,
+          onlineRejectRate,
+          bypassRejectRate,
+        }
+        newReportData.push(reportItem)
+      })
+    })
+    return newReportData
+  }
+  //甘特图显示
+  ganntView = () => {
+    const {
+      associatedReleaseTars = [],
+      verifyStartTime,
+      verifyEndTime,
+      releaseTarNo,
+    } = this.state.reportData
+    if (associatedReleaseTars.length < 1) return
+
+    let epNos = []
+    associatedReleaseTars.forEach((item) => {
+      epNos = epNos.concat(item.epNos)
+    })
+    associatedReleaseTars.unshift({
+      verifyStartTime,
+      verifyEndTime,
+      releaseTarNo,
+      epNos: uniqueArr(epNos),
+    })
+    renderGanntView('container', associatedReleaseTars)
+  }
+  ganntHeight = () => {
+    const { associatedReleaseTars } = this.state.reportData
+    let height = '0px'
+    if (associatedReleaseTars.length > 0 && associatedReleaseTars.length < 3) {
+      height = '200px'
+    } else if (associatedReleaseTars.length >= 3) {
+      height = '300px'
+    } else {
+      height = '200px'
+    }
+    return height
+  }
+  renderAssoDesc = () => {
+    const {
+      rpColummns,
+      reportData: { associatedReleaseTars = [] },
+    } = this.state
+    if (associatedReleaseTars.length < 1) return <></>
+    return (
+      <div className="df mb10">
+        <div className="w50b" style={{ height: this.ganntHeight() }} id="container"></div>
+        <div className="w50b h100b">
+          {/* {assodesc} */}
+          <ProTableView
+            rowKey={'releaseTarNo'}
+            search={false}
+            toolBarRender={false}
+            columns={rpColummns?.ganntForDesc}
+            dataSource={associatedReleaseTars}
+            pagination={{ pageSize: 4 }}
+          />
+        </div>
+      </div>
+    )
+  }
+  radioChange = async (event) => {
+    const radioValue = event.target.value
+    this.setState({
+      radioValue: radioValue,
+    })
+  }
+
+  render() {
+    const { rpColummns, radioValue,reportData } = this.state
+    const reportList = this.genTableData()
+    const isNSE = /^RO\w+/.test(this.releaseTarNo)
+    return (
+      <div className="bgcffffff p24">
+        <>
+          <div className="mb10 fs16 fwb">旁路验证报告</div>
+          <div className="mt10 mb20 df">
+            <div className="mr100">
+              <span className="fwb">发布单号：</span>
+              <span>{reportData.releaseTarNo}</span>
+            </div>
+            <div className="mr100">
+              <span className="fwb">验证开始时间：</span>
+              <span>{reportData.verifyStartTime}</span>
+            </div>
+            <div className="">
+              <span className="fwb">验证结束时间：</span>
+              <span>{reportData.verifyEndTime}</span>
+            </div>
+          </div>
+          {this.renderAssoDesc()}
+        </>
+        {this.renderModalView()}
+        {this.renderErrorEventModal()}
+
+        <div className="p10 diffBorder">
+          {isNSE && (
+            <div className="mb10">
+              <span className="fs16 mr10 fwb c1890ff">平台:</span>
+              <Radio.Group
+                onChange={this.radioChange}
+                defaultValue={radioValue}
+                buttonStyle="solid">
+                <Radio.Button value="CTRIP">CTRIP</Radio.Button>
+                <Radio.Button value="TRIP">TRIP</Radio.Button>
+              </Radio.Group>
+            </div>
+          )}
+          <ProTableView
+            toolBarRender={false}
+            columns={rpColummns?.list}
+            dataSource={reportList.length > 0 ? this.createNewArr(reportList) : reportList}
+            onRowClick={this.onRowClick}
+          />
+          {isNSE && <DiffStat platform={radioValue} />}
+        </div>
+      </div>
+    )
+  }
+}

@@ -6,7 +6,7 @@
  * @Description: 迁移到京东云部署
  */
 import React from 'react'
-import { Input } from 'antd'
+import { Input, Modal, Table } from 'antd'
 import ModalView from '@/components/Modal'
 import { InfoView } from '@/components/Confirm'
 import { convertExpressionToStr } from '@/utils/expression'
@@ -22,20 +22,30 @@ export const testModalShow = (values) => {
     okText: '测试',
     width: '35%',
     content: <TextArea ref={textAreaRef} rows={8} placeholder="请输入JSON格式的测试数据" />,
-    onOk: () => testModalOk(expression, textAreaRef.current.resizableTextArea.props.value),
+    onOk: () => testModalOk(expression, textAreaRef.current.resizableTextArea.textArea.value),
   })
 }
 
-const testModalOk = async (expression, data) => {
+const testModalOk = async (expr, data) => {
   let params = {
-    url: 'simple/test',
+    url: 'expression/complex/test',
     param: {
-      expr: expression,
+      expr,
       data,
     },
+    showMsg: true,
   }
-  let res = await request(params)
-  InfoView('测试结果为：' + res.body?.finalResult, res.code)
+  let { body } = await request(params)
+  Modal.info({
+    // width: 1000,
+    icon: null,
+    title: '测试结果： ' + String(body?.finalResult),
+    content: (
+      <pre>
+        <code>{JSON.stringify(body?.conditionResults, null, 2)}</code>
+      </pre>
+    ),
+  })
 }
 
 export const getDefaultLayout = (layout) => {
@@ -102,9 +112,9 @@ export const initValue = (value, defaultValue) => {
       expr: '',
       conditions: [],
     }
-  } else if (!value?.expr) {
+  } else if (!value.expr) {
     value.expr = ''
-  } else if (!value?.conditions) {
+  } else if (!value.conditions) {
     value.conditions = []
   }
   return value

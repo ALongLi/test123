@@ -1,0 +1,356 @@
+import React, { useState, useRef } from 'react'
+import ProTable from '@ant-design/pro-table'
+import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
+import { Button, message, Modal } from 'antd'
+import {
+  queryAttributeDictPageList,
+  saveAttributeDict,
+  addCategory,
+  deleteById,
+} from '@/services/cp-manager'
+import { getEnumMap } from '@/utils'
+import { isCanOption } from '@/utils/member'
+// import { getEnumAction } from '@/redux/actions'
+import { connect } from 'react-redux'
+import EditUser from '../Modal/EditAttrBute'
+import AddUser from '../Modal/AddAttrBute'
+function TableList(props) {
+  const {
+    attributeDataTypeSelect,
+    attributeCategorySelect,
+    // attributeTypeSelect,
+    ruleNo,
+    dispatch,
+    roles,
+  } = props
+  const [createModalVisible, setCreateModalVisible] = useState(false)
+  const [attrVisible, setAttrVisible] = useState(false)
+  const [demandFormValues, setDemandFormValues] = useState({})
+  const [type, setType] = useState('edit')
+  const actionRef = useRef()
+  const formRef = useRef()
+  const attributeDataTypeEnum = getEnumMap(attributeDataTypeSelect)
+  const attributeCategoryEnum = getEnumMap(attributeCategorySelect)
+  // const attributeTypeSelectEnum = getEnumMap(attributeTypeSelect)
+  const initColumns = [
+    {
+      title: '属性分类',
+      dataIndex: 'categoryCode',
+      valueType: 'select',
+      valueEnum: attributeCategoryEnum,
+    },
+    {
+      title: '属性类型',
+      dataIndex: 'attributeType',
+      valueType: 'select',
+      hideInSearch: true,
+      valueEnum: {
+        Single: '单属性',
+        Complex: '拼接属性',
+        System: '系统属性',
+      },
+    },
+    {
+      title: '属性名称',
+      dataIndex: 'code',
+      initialValue: ruleNo,
+      // hideInSearch: true,
+    },
+    {
+      title: '属性描述',
+      dataIndex: 'name',
+     // ellipsis: true,
+    },
+    {
+      title: '数据类型',
+      dataIndex: 'dataType',
+      hideInSearch: true,
+      valueEnum: attributeDataTypeEnum,
+    },
+    {
+      title: '属性备注',
+      dataIndex: 'remark',
+      hideInSearch: true,
+      ellipsis: true,
+    },
+    // {
+    //   title: '方法体',
+    //   dataIndex: 'valueMethod',
+    //   hideInSearch: true,
+    // },
+    {
+      title: '创建时间',
+      dataIndex: 'createAt',
+      hideInSearch: true,
+      valueType: 'dateTime',
+    },
+    {
+      title: '创建人',
+      dataIndex: 'createUserName',
+      hideInSearch: true,
+    },
+    {
+      title: '操作',
+      key: 'option',
+      width: 140,
+      valueType: 'option',
+      fixed: 'right',
+      align: 'left',
+      render: (_, record) => {
+        const { attributeType } = record
+        let menu = [
+          <a
+            key="view"
+            onClick={() => {
+              onView(record)
+            }}>
+            查看
+          </a>,
+        ]
+        if (attributeType == 'Single' && isCanOption(roles, ['attribute_dict:edit'])) {
+          // 单属性
+          menu = menu.concat([
+            <a
+              key="edit"
+              onClick={() => {
+                onEdit(record)
+              }}>
+              修改
+            </a>,
+            <a
+              key="delete"
+              onClick={() => {
+                onDelete(record.id)
+              }}>
+              删除
+            </a>,
+          ])
+        } else if (
+          attributeType == 'Complex' &&
+          isCanOption(roles, ['attribute_dict_complex:edit'])
+        ) {
+          // 拼接属性
+          menu = menu.concat([
+            <a
+              key="edit"
+              onClick={() => {
+                onEdit(record)
+              }}>
+              修改
+            </a>,
+            <a
+              key="delete"
+              onClick={() => {
+                onDelete(record.id)
+              }}>
+              删除
+            </a>,
+          ])
+        }else if (
+          attributeType == 'System' &&
+          isCanOption(roles, ['attribute_dict_complex:edit'])
+        ) {
+          // 拼接属性
+          menu = menu.concat([
+            <a
+              key="edit"
+              onClick={() => {
+                onEdit(record)
+              }}>
+              修改
+            </a>,
+            <a
+              key="delete"
+              onClick={() => {
+                onDelete(record.id)
+              }}>
+              删除
+            </a>,
+          ])
+        }
+        return menu
+      },
+    },
+  ]
+  /**
+   * 编辑
+   * @param {*} record
+   */
+  const onEdit = async (record) => {
+    setCreateModalVisible(true)
+    setType('edit')
+    if (record.attributeType == 'Complex') {
+      setDemandFormValues({
+        ...record,
+        code: record.complexAttrs,
+      })
+    } else {
+      setDemandFormValues(record)
+    }
+    // setDemandFormValues(record)
+    // const res = await findById({
+    //   id: record.id,
+    // })
+    // if (res.code === '0') {
+    //   setCreateModalVisible(true)
+    //   setDemandFormValues(res.body)
+    // }
+  }
+  /**
+   * 查看
+   * @param {} record
+   */
+  const onView = async (record) => {
+    setCreateModalVisible(true)
+    setType('view')
+    if (record.attributeType == 'Complex') {
+      setDemandFormValues({
+        ...record,
+        code: record.complexAttrs,
+      })
+    } else {
+      setDemandFormValues(record)
+    }
+
+    // const res = await findById({
+    //   id: record.id,
+    // })
+    // if (res.code === '0') {
+    //   setCreateModalVisible(true)
+    //   setDemandFormValues(res.body)
+    // }
+  }
+  const onDelete = (id) => {
+    Modal.confirm({
+      title: '确认删除吗？',
+      icon: <ExclamationCircleOutlined />,
+      content: '',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async () => {
+        let res = await deleteById({
+          id,
+        })
+        if (res.code === '0') {
+          message.success('删除成功')
+          actionRef.current.reload()
+        } else {
+          message.error(res.message || '删除失败,请重试!!!')
+        }
+      },
+      // centered: true,
+    })
+  }
+  /**
+   * 修改保存
+   */
+  const onSubmit = async (values) => {
+    const res = await saveAttributeDict(values)
+    if (res.code === '0') {
+      setCreateModalVisible(false)
+      actionRef.current.reload()
+      message.success('保存成功')
+    } else {
+      message.error(res.message)
+    }
+  }
+  /**
+   * 添加属性
+   */
+  const handleAdd = async (values) => {
+    const res = await addCategory(values)
+    if (res.code === '0') {
+      setAttrVisible(false)
+      // await dispatch(getEnumAction())
+      dispatch({
+        type: 'SET_ATTR',
+        attributeCategorySelect: {
+          key: values?.categoryCode,
+          value: values?.categoryName,
+        },
+      })
+      message.success('添加成功')
+    } else {
+      message.error(res.message)
+    }
+  }
+  // useEffect(() => {
+  //   if (querystring('ticket', location.href)) {
+  //     const newurl = ridUrlParam(location.href, ['ticket'])
+  //     history.replaceState(null, '', newurl)
+  //   }
+  // }, [])
+
+  return (
+    <>
+      <ProTable
+        headerTitle=""
+        rowKey="id"
+        actionRef={actionRef}
+        formRef={formRef}
+        request={(params) => {
+          const relParams = {
+            ...params,
+            pageNo: params.current,
+          }
+          delete relParams.current
+          return queryAttributeDictPageList(relParams)
+        }}
+        columns={initColumns}
+        search={{
+          defaultCollapsed: false,
+          labelWidth: 'auto',
+          optionRender: (searchConfig, formProps, dom) => {
+            let arr = [...dom.reverse()]
+            if (isCanOption(roles, ['attribute_dict:edit', 'attribute_dict_complex:edit'])) {
+              arr.push(
+                <Button
+                  icon={<PlusOutlined />}
+                  key="submit2"
+                  type="primary"
+                  onClick={() => {
+                    setDemandFormValues({})
+                    setType('add')
+                    setCreateModalVisible(true)
+                  }}>
+                  新建
+                </Button>
+              )
+            }
+            return arr
+          },
+        }}
+        manualRequest={false}
+        // scroll={{
+        //   x: 1300,
+        // }}
+      ></ProTable>
+      <EditUser
+        type={type}
+        roles={roles}
+        createModalVisible={createModalVisible}
+        setAttrVisible={setAttrVisible}
+        demandFormValues={demandFormValues}
+        setCreateModalVisible={setCreateModalVisible}
+        onSubmit={onSubmit}
+        onCancel={() => {
+          setCreateModalVisible(false)
+          setDemandFormValues({})
+        }}></EditUser>
+      <AddUser
+        attrVisible={attrVisible}
+        setAttrVisible={setAttrVisible}
+        onSubmit={handleAdd}
+        onCancel={() => {
+          setAttrVisible(false)
+        }}></AddUser>
+    </>
+  )
+}
+function mapStateToProps(state) {
+  const {
+    enumList: { attributeDataTypeSelect, attributeCategorySelect },
+  } = state.common
+  return { attributeDataTypeSelect, attributeCategorySelect }
+}
+export default connect(mapStateToProps)(TableList)

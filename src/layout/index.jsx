@@ -6,9 +6,11 @@ import {
   EyeInvisibleOutlined,
   RightCircleTwoTone,
   SettingFilled,
+  ArrowUpOutlined,
 } from '@ant-design/icons'
 import { ModalForm, ProFormText } from '@ant-design/pro-form'
-import { Dropdown, Layout, Menu, message, Modal, Form } from 'antd'
+import { Dropdown, Layout, Menu, message, Modal, Form, Select, BackTop } from 'antd'
+const { Option } = Select
 import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link, matchRoutes, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom'
@@ -18,15 +20,27 @@ import ScrollBar from '@/components/ScrollBar'
 import { routeList } from '@/routers'
 import { filterMenuRoutes, getAuthDomainKey, getEnv, platform, platformEnum } from '@/utils'
 import LinkButton from '@/components/LinkButton'
-
-import { logOut } from '@/utils/member'
+import { getOpenSite } from '@/config/website'
+import { getDefaultImg, logOut } from '@/utils/member'
 import { setCookie } from '@ctrip/nfes-util'
 import './index.ctc.css'
 import './index.less'
 import { modifyPassword } from '@/services/user'
 const { Header, Sider, Content } = Layout
-
+const style = {
+  height: 40,
+  width: 40,
+  lineHeight: '40px',
+  borderRadius: '20px',
+  backgroundColor: '#00000073',
+  color: '#fff',
+  textAlign: 'center',
+  fontSize: 20,
+  fontWeight: 'bold',
+}
 export default function Index() {
+  const title = platform == platformEnum.NSE ? 'NSE' : platform == platformEnum.SC ? 'dms-copilot' : 'VL-NSE'
+  const subTitle=platform == platformEnum.NSE ? '新版决策引擎' : platform == platformEnum.SC ? '行智辅助管理平台' : '围栏决策引擎'
   const [form] = Form.useForm()
   const [collapsed, setCollapsed] = useState(false)
   const userInfo = useSelector(({ common }) => common?.userInfo)
@@ -35,7 +49,7 @@ export default function Index() {
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const env = getEnv()
-  const match = useMatch(uselocation.pathname)
+  // const match = useMatch(uselocation.pathname)
   const [defaultSelectedKeys, setDefaultSelectedKeys] = useState(uselocation.pathname)
   const routes = matchRoutes(routeList, uselocation.pathname) // 返回匹配到的路由数组对象，每一个对象都是一个路由对象
   const lastRoute = routes[routes.length - 1]
@@ -60,9 +74,9 @@ export default function Index() {
   const filetRouteList = filterMenuRoutes(roles, routeList)
   const navOrLink = (sideMenuList) => {
     sideMenuList.forEach((item) => {
-      item.label = <span className='fwb'>{item.label}</span>
+      item.label = <span className="fwb">{item.label}</span>
       const labTitle = item.label
-      if (item.key.indexOf('event-query')>-1) {
+      if (item.key.indexOf('event-query') > -1) {
         //事件查询没有子菜单就一级，给它加个LinkButton, 其它一级目录不加
         item.label = (
           <LinkButton
@@ -71,12 +85,12 @@ export default function Index() {
             onClick={() => {
               navigate(item.key)
             }}>
-           {labTitle}
+            {labTitle}
           </LinkButton>
         )
       }
       item.children?.forEach((childItem) => {
-        childItem.label = <span className='fwb'>{childItem.label}</span>
+        childItem.label = <span className="fwb">{childItem.label}</span>
         const labTitle = childItem.label
         if (childItem.children) {
           childItem.children.forEach((threeItem) => {
@@ -87,11 +101,10 @@ export default function Index() {
                 onClick={() => {
                   navigate(threeItem.key)
                 }}>
-                <span className='fwb'>{threeItem.label}</span>
+                <span className="fwb">{threeItem.label}</span>
               </LinkButton>
             )
           })
-
         } else {
           childItem.label = (
             <LinkButton
@@ -104,7 +117,6 @@ export default function Index() {
             </LinkButton>
           )
         }
-
       })
     })
     return sideMenuList
@@ -125,6 +137,10 @@ export default function Index() {
     setDefaultSelectedKeys(uselocation.pathname)
   }, [location.href])
 
+  const handleChange = (value) => {
+    const url = getOpenSite(value, env)
+    window.open(url)
+  }
   const authDomainsChange = ({ key }) => {
     const authDomainKey = getAuthDomainKey()
     console.log('this---', this)
@@ -294,11 +310,26 @@ export default function Index() {
           }}>
           <div className="pl20 pr20 df h100b aic ml-4">
             <div className="cFFFFFF mr10 fs20 fwb" style={{ fontStyle: 'italic' }}>
-              {platform == platformEnum.SC ? 'dms-copilot' : 'VL-NSE'}
+              {title}
             </div>
-            <div className="cFFFFFF mr10 fs14 mr20 pt3">行智辅助管理平台</div>
+            <div className="cFFFFFF mr10 fs14 mr20 pt3">
+              {subTitle}
+            </div>
             <img className="w20 h14" src={'/img/sidebar-toggle-light.png'} onClick={toggle} />
             <div className="df w48 h30 bgcf36a5a aic jcc cFFF ml20">{env.toUpperCase()}</div>
+            {platformEnum.NSE == platform && (
+              <div className="w200 ml20">
+                <Select
+                  placeholder={'决策引擎版本切换'}
+                  style={{ width: '100%' }}
+                  onSelect={(val) => handleChange(val)}>
+                  <Option value="infosec">反欺诈平台</Option>
+                  <Option value="nse">新版决策引擎(NSE)</Option>
+                  <Option value="base">决策引擎管理平台</Option>
+                </Select>
+              </div>
+            )}
+
             <div className="pa df r50 aic jcc">
               {userInfo.currentDomain?.title ? (
                 <Dropdown overlay={renderRiskDomain()} placement="bottomRight">
@@ -320,7 +351,11 @@ export default function Index() {
               <Dropdown overlay={dropMenu} placement="bottomRight">
                 <div className="fs14 cFFFFFF mr10 flex items-center">
                   {userInfo.userName}
-                  <img className="w39 h39 br50b mr10 ml10 ml-3" src={'/img/default-user.jpg'} />
+                  <img
+                    className="w39 h39 br50b mr10 ml10 ml-3"
+                    src={userInfo.userImg}
+                    onError={(event) => getDefaultImg(event)}
+                  />
                 </div>
               </Dropdown>
             </div>
@@ -343,15 +378,23 @@ export default function Index() {
                 defaultSelectedKeys={defaultSelectedKeys}
                 selectedKeys={defaultSelectedKeys}
                 defaultOpenKeys={defaultOpenKeys}
-                items={newLabel}
-              ></Menu>
+                items={newLabel}></Menu>
             </ScrollBar>
           </Sider>
-
           <Content id="content" className="p-6 relative">
             <Outlet key={location.pathname + location.search} />
           </Content>
         </Layout>
+        <BackTop
+          visibilityHeight={400}
+          target={() => document.getElementById('content')}
+          style={{
+            bottom: '55px',
+          }}>
+          <div style={style}>
+            <ArrowUpOutlined />
+          </div>
+        </BackTop>
       </section>
     </>
   )

@@ -6,7 +6,7 @@ import { get, post,requestNSE } from '@/config/request'
 //  获取表格列表
 export function getPageList(param) {
   return post({
-    url: 'eventquery/getList',
+    url: 'eventquery/getEventList ',
     param,
   })
 }
@@ -37,5 +37,13 @@ export function viewEvent(eventId ) {
   return post({
     url: `eventquery/getFlowDetail?eventId=${eventId }`,
     param:{},
+  })
+}
+
+// 查看日志详情
+export function queryTraceLog(param) {
+  return get({
+    url: 'traceLog/query',
+    param,
   })
 }

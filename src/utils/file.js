@@ -5,7 +5,7 @@ import service from '@/services/request'
 
 const env = getEnv()
 
-export const uploadFileWithUrl = async (url, file) => {
+export const uploadFileWithUrl = async (url, file,opts) => {
   if (!file || !url) {
     return
   }
@@ -31,7 +31,8 @@ export const uploadFileWithUrl = async (url, file) => {
       data: params,
       url
     }
-    res = await service(defaultOptions)
+    const options = Object.assign({}, defaultOptions, opts)
+    res = await service(options)
   } catch (e) {
     return ''
   } finally {
@@ -79,9 +80,8 @@ export const downloadFileWithUrl = async (url, file) => {
   if (!url) {
     return
   }
-  const serviceUrl = getFetchUrl(env, url)
   var xhr = new XMLHttpRequest()
-  xhr.open('POST', serviceUrl, true)
+  xhr.open('POST', url, true)
   xhr.responseType = 'blob'
   xhr.withCredentials = true
   xhr.onload = function () {

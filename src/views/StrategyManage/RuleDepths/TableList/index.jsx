@@ -42,15 +42,13 @@ function TableList(props) {
     {
       title: '深度规则集名称',
       dataIndex: 'ruleSetNo',
-      ellipsis: true,
-      width: 150,
-    },
+      // ellipsis: true,
+          },
     {
       title: '描述',
       dataIndex: 'ruleSetDesc',
-      ellipsis: true,
-      width: 150,
-    },
+      // ellipsis: true,
+          },
     {
       title: '运行状态',
       dataIndex: 'runtimeStatus',
@@ -60,15 +58,13 @@ function TableList(props) {
     {
       title: '关联深度规则个数',
       dataIndex: 'deepRuleNumber',
-      width: 150,
-      hideInSearch: true,
+      hideInSearch: true
     },
     {
       title: '关联主决策流',
       dataIndex: 'relationFlow',
       hideInSearch: true,
-      width: 100,
-      ellipsis: true,
+      // ellipsis: true,
     },
     {
       title: '状态',
@@ -82,7 +78,7 @@ function TableList(props) {
       title: '风险域',
       dataIndex: 'riskDomainCn',
       hideInSearch: true,
-      ellipsis: true,
+      // ellipsis: true,
     },
     {
       title: '创建人',
@@ -120,12 +116,13 @@ function TableList(props) {
         let arr = []
         if (isCanOption(roles, ['nse_deep_rule_set:view'])) {
           arr.push(
-            <LinkButton
+            <a
               key="view"
-              goto={goto}
+              target='_blank'
+              rel="noreferrer"
               href={`/strategy-manage/rule-depths/detailsView?ruleNo=${record.ruleSetNo}`}>
               查看
-            </LinkButton>
+            </a>
           )
         }
         if (isCanOption(roles, ['nse_deep_rule_set:edit'])) {

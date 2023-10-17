@@ -2,6 +2,7 @@ import { message } from 'antd'
 import cloneDeep from 'lodash/cloneDeep'
 // import moment from 'moment'
 import { getEnv } from './env'
+import { FlowNodeType } from '@/config/ruleTypeEnum'
 
 //获取fat环境 fat78,fat254等
 export function getFatEnv() {
@@ -170,6 +171,15 @@ export const getEnumMap = (enumMap = [], text = 'value') => {
   })
   return newEnumMap
 }
+export const convertListToMap = (keyName, valueName, list = []) => {
+  let map = {}
+  list.forEach((item) => {
+    const key = item[keyName]
+    const val = item[valueName]
+    map[key] = val
+  })
+  return map
+}
 /**
  * enumMap 后端返回枚举值
  */
@@ -197,7 +207,7 @@ export function isQualifiedCp(str) {
   if (!str) {
     return false
   }
-  let regu = /^[a-z0-9_]*$/
+  let regu = /^[a-z]+[a-z0-9_]+$/
   return regu.test(str)
 }
 export const checkQualified = async (
@@ -228,10 +238,38 @@ export const checkQualifiedCp = async (
     return Promise.reject(new Error(msg))
   }
 }
+
+// Attribute("attribute", "属性"), //属性
+// Scene("scene","场景"),
+// Feature("feature", "特征"),  //特征
+// Model("model", "模型"),  //模型
+// View("view", "视图"),  //视图
+// Function("function", "函数"),  //函数
+// FastRule("fastRule", "快速规则"),  //快速规则
+// DeepRule("deepRule", "深度规则"),  //深度规则
+// RuleSet("ruleSet", "规则集"),  //规则集
+// DecisionFlow("decisionFlow", "决策流"),  //决策流
+// CUSTOM_DECISION("custom_decision", "自定义决策结果"), //自定义决策结果
+// COUNTER_FLOW_DATA("counter_flow_data", "counter流量配置"),
+// MasterDecisionFlow("masterDecisionFlow", "主决策流"),//主决策流
+// FlowSelector("flowSelector", "选择器"),
+// IdentificationTree("identificationTree", "识别子流"),
+// DecisionIndicator("decisionIndicator", "决策指标"),
+// DecisionTree("decisionTree", "决策子流"),
+// Action("action", "决策动作"),
+// DECISION_TABLE("decision_table", "决策表"),
+// RiskContract("risk_contract", "业务契约"),
+// NseMergeData("nseMergeData","数据合并"),
+// StandardAttribute("standardAttribute","标准属性"),
+// ContractAttributes("contractAttributes","契约属性概览"),
+// ComplexAttribute("complexAttribute","拼接属性"),
+// SystemAttribute("systemAttribute","系统属性")
 export const ruleTypeEnum = {
   attribute: { text: '属性', link: '/cp-manager/attribute' },
   scene: { text: '场景', link: '/cp-manager/cp-info' },
   feature: { text: '特征', link: '/feature-manage/feature' },
+  model: { text: '模型', link: '/model-platform/model' },
+
   view: { text: '视图', link: '/feature-manage/data-view' },
   function: { text: '函数', link: '/feature-manage/func' },
   fastRule: { text: '快速规则', link: '/strategy-manage/rule-speed' },
@@ -249,6 +287,12 @@ export const ruleTypeEnum = {
   decisionTree: { text: '决策树', link: '/flow/deciTree' },
   action: { text: '决策动作', link: '' },
   decision_table: { text: '决策表', link: '/decision-table' },
+  risk_contract: { text: '业务契约', link: '/cp-manager/contract-business' },
+  nseMergeData: { text: '数据合并', link: '/cp-manager/data-merge' },
+  standardAttribute: { text: '标准属性', link: '/cp-manager/attrbute-script' },
+  contractAttributes: { text: '契约属性概览', link: '/cp-manager/contract-manage' },
+  complexAttribute: { text: '拼接属性', link: '/cp-manager/attrbute-complex' },
+  systemAttribute: { text: '系统属性', link: '/cp-manager/attrbute-system' },
   counter: { text: 'counter流量统计', link: '/counter' },
 }
 
@@ -396,4 +440,55 @@ export function generateUUID() {
     return (c == 'x' ? r : (r & 0x3) | 0x8).toString(16)
   })
   return uuid
+}
+
+export function msgTip(status = 0, msg) {
+  if (status != 0) {
+    message.error(msg)
+  } else {
+    message.success(msg)
+  }
+}
+
+//特征重命名页面需要用到的详情地址
+export function getLinkForRename(type, ruleNo, ruleVersion) {
+  let url = ''
+  switch (type) {
+    case FlowNodeType.FEATURE:
+      url = `/feature-manage/feature/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+      break
+    case FlowNodeType.FAST_RULE:
+      url = `/strategy-manage/rule-speed/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+      break
+    case FlowNodeType.FLOW_SELECTOR:
+      url = `/flow/selector/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+      break
+    case FlowNodeType.IDENTIFICATION_TREE:
+      url = `/flow/recognition/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+      break
+    case FlowNodeType.DEEP_RULE:
+      url = `/strategy-manage/rule-depth/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+      break
+    case FlowNodeType.DECISION_TREE:
+      url = `/flow/deciTree/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+      break
+    case FlowNodeType.CUSTOM_DECISION:
+      url = `/strategy-manage/custom-decision/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+      break
+    case FlowNodeType.MODEL:
+      url = `/model-platform/model/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+      break
+  }
+  return url
+}
+
+export function convertObjToQuery(obj) {
+  let str=''
+  for (var item in obj) {
+    if (obj[item]!=undefined) {
+      str+=`${item}=${obj[item]}&`
+    }
+
+  }
+  return str
 }

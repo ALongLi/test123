@@ -7,54 +7,36 @@
  */
 import React from 'react'
 import BasePage,{ MyHocPage } from '@/components/BasePage'
-// import { BasePage } from '@ctrip/nfes-mvc/lib'
-// import { NfesContext } from '@ctrip/nfes'
+
+
 import { connect } from 'react-redux'
 import DetailsView from '@/views/flow/selector/DetailsView'
-import { detail } from '@/services/flow'
-import { getFeatureTreeData,getDecisionCode } from '@/store/stateSlice/commonSlice'
+import { getDecisionCode } from '@/store/stateSlice/commonSlice'
+import { detail, flowNodeDetail } from '@/services/flow'
+import {FlowNodeType} from '@/config/ruleTypeEnum'
 @MyHocPage
 class Index extends BasePage {
   static title = '选择器详情|风控决策引擎'
   static menuRule = ['nse_flow_selector:view'] //菜单权限所用字段
   state={}
-  constructor(props) {
-    super(props)
-  }
-  // async getInitialState(ctx) {
-    
-  //   const { ruleNo = '', ruleVersion = '' } = ctx.query || {}
-  //   let details = {}
-  //   if (ruleNo) {
-  //     let res = await detail({
-  //       selectorNo:ruleNo,
-  //       ruleVersion,
-  //     })
-  //     if (res.code === '0') {
-  //       details = res.body
-  //     }
-  //   }
-  //   return {
-  //     title,
-  //     details,
-  //   }
-  // }
   async componentDidMount() {
     // console.log(1111)
     const { ruleNo = '', ruleVersion = '' }=this.props.query
     const { dispatch, decisionCodeList } = this.props
-    let details = {}
+    let details = {},nodeDetail={list:[],map:{}}
     if (ruleNo) {
       let res = await detail({
         selectorNo:ruleNo,
         ruleVersion,
       })
+      nodeDetail=await flowNodeDetail({ruleNo,ruleVersion,type:FlowNodeType.FLOW_SELECTOR})
       if (res.code === '0') {
         details = res.body
       }
     }
     this.setState({
-      details
+      details,
+      nodeDetail
     })
     if (decisionCodeList?.treeData?.length === 0) {
       await dispatch(getDecisionCode())
@@ -64,13 +46,13 @@ class Index extends BasePage {
     const {
       userInfo: { roles },
     } = this.props
-    const { details } = this.state
+    const { details,nodeDetail } = this.state
     return (
       <div className="main-con">
         {/* <NfesContext.Consumer>
           {({ goto }) => <DetailsView goto={goto} roles={roles} details={details}></DetailsView>}
         </NfesContext.Consumer> */}
-        {details && <DetailsView goto={this.props.goto} roles={roles} details={details} />}
+        {details && <DetailsView {...this.props} details={details} nodeDetail={nodeDetail} />}
       </div>
     )
   }

@@ -1,38 +1,39 @@
 import React from 'react'
-
+import { logTypeMap, opTypeMap } from '@/config/bwconfig'
+import './queryLog.ctc.css'
 /**
  * @description queryLog
  * @author hhwu
  * @since 2021/06/08
  */
-export const bwLog = () => {
+export const bwLog = (logType) => {
+  let logColumn=[]
   const bwListLog = [
     {
       title: '名单库编号',
-      width: 200,
+      width: 100,
       dataIndex: 'relationId',
     },
     {
       title: '日志类型',
-      width: 200,
+      width: 150,
       dataIndex: 'logType',
       render: (val) => {
-        const logTypeDesc = val == '0' ? '名单库定义日志' : '场景定义日志'
+        const logTypeDesc =logTypeMap[val]
         return <span>{logTypeDesc}</span>
       },
     },
     {
       title: '操作类型',
-      width: 200,
+      width: 100,
       dataIndex: 'opType',
       render: (val) => {
-        let optTypeDesc = val == '0' ? '新增' : val == '1' ? '修改' : '下线'
-        return <span>{optTypeDesc}</span>
+        return <span>{opTypeMap[val]}</span>
       },
     },
     {
       title: '操作时间',
-      width: 200,
+      width: 150,
       dataIndex: 'opTime',
     },
     {
@@ -43,36 +44,37 @@ export const bwLog = () => {
     {
       title: '操作内容',
       dataIndex: 'context',
-      width: 500,
+      render: (val) => {
+        return <span className='wbba'>{ val}</span>
+      }
     },
   ]
   const scenesLog = [
     {
       title: '场景编号',
-      width: 200,
+      width: 100,
       dataIndex: 'relationId',
     },
     {
       title: '日志类型',
-      width: 200,
+      width: 150,
       dataIndex: 'logType',
       render: (val) => {
-        const logTypeDesc = val == '0' ? '名单库定义日志' : '场景定义日志'
+        const logTypeDesc =logTypeMap[val]
         return <span>{logTypeDesc}</span>
       },
     },
     {
       title: '操作类型',
-      width: 200,
+      width: 100,
       dataIndex: 'opType',
       render: (val) => {
-        let optTypeDesc = val == '0' ? '新增' : val == '1' ? '修改' : '下线'
-        return <span>{optTypeDesc}</span>
+        return <span>{opTypeMap[val]}</span>
       },
     },
     {
       title: '操作时间',
-      width: 200,
+      width: 150,
       dataIndex: 'opTime',
     },
     {
@@ -83,11 +85,102 @@ export const bwLog = () => {
     {
       title: '操作内容',
       dataIndex: 'context',
-      width: 500,
+      render: (val) => {
+        return <span className='wbba'>{ val}</span>
+      }
     },
   ]
-  return {
-    bwListLog,
-    scenesLog,
+  const batchInputLog = [
+    {
+      title: '导入文件id',
+      width: 100,
+      dataIndex: 'relationId',
+    },
+    {
+      title: '日志类型',
+      width: 150,
+      dataIndex: 'logType',
+      render: (val) => {
+        const logTypeDesc =logTypeMap[val]
+        return <span>{logTypeDesc}</span>
+      },
+    },
+    {
+      title: '操作类型',
+      width: 100,
+      dataIndex: 'opType',
+      render: (val) => {
+        return <span>{opTypeMap[val]}</span>
+      },
+    },
+    {
+      title: '操作时间',
+      width: 150,
+      dataIndex: 'opTime',
+    },
+    {
+      title: '操作人',
+      width: 120,
+      dataIndex: 'opUser',
+    },
+    {
+      title: '操作内容',
+      dataIndex: 'context',
+      render: (val) => {
+        return <span className='wbba'>{ val}</span>
+      }
+    },
+  ]
+  const atlasLog = [
+    {
+      title: '操作节点id',
+      width: 100,
+      dataIndex: 'relationId',
+    },
+    {
+      title: '日志类型',
+      width: 150,
+      dataIndex: 'logType',
+      render: (val) => {
+        const logTypeDesc =logTypeMap[val]
+        return <span>{logTypeDesc}</span>
+      },
+    },
+    {
+      title: '操作类型',
+      width: 100,
+      dataIndex: 'opType',
+      render: (val) => {
+        return <span>{opTypeMap[val]}</span>
+      },
+    },
+    {
+      title: '操作时间',
+      width: 150,
+      dataIndex: 'opTime',
+    },
+    {
+      title: '操作人',
+      width: 120,
+      dataIndex: 'opUser',
+    },
+    {
+      title: '操作内容',
+      dataIndex: 'context',
+      render: (val) => {
+        return <span className='wbba'>{ val}</span>
+      }
+    },
+  ]
+  
+  if (logType == "0") {
+    logColumn=bwListLog
+  } else if (logType == '1') {
+    logColumn=scenesLog
+  } else if (logType == '2') {
+    logColumn=batchInputLog
+  } else if (logType == '3') {
+    logColumn=atlasLog
   }
+  return logColumn
 }

@@ -1,0 +1,307 @@
+import React, { useRef, useState, useEffect } from 'react'
+import { Form, Button, Select, DatePicker, message, Space, Input, Tag } from 'antd'
+import ProDescriptions from '@ant-design/pro-descriptions'
+import ProTable from '@ant-design/pro-table'
+import ModalTable from '../../Modal/VerityTable'
+import { mark, valid, getVerifyActionKeyOptions, getValidList } from '@/services/counter'
+import { siteList } from '../../Details'
+import { siteEnum } from '../../TableList'
+import moment from 'moment'
+import { useSetState } from 'ahooks'
+import './index.scss'
+const formItemLayout = {
+  labelCol: {
+    span: 2,
+  },
+  wrapperCol: {
+    span: 6,
+  },
+}
+const buttonItemLayout = {
+  wrapperCol: {
+    span: 6,
+    offset: 2,
+  },
+}
+const { Option } = Select
+
+function disabledDate(current) {
+  // Can not select days after today and today
+  return current && current > moment().endOf('day')
+}
+const Index = (props) => {
+  const { details, ruleVersion } = props
+  const actionRef = useRef()
+  const [form] = Form.useForm()
+  const [table, setTable] = useSetState({
+    actionKeyOptions: [],
+    loading: false,
+    data: [],
+  })
+  const [list, setList] = useState({ columns: [], dataSource: [] })
+  const [isModalVisible, setIsModalVisible] = useState(false)
+  useEffect(() => {
+    ;(async () => {
+      let res = await getVerifyActionKeyOptions({
+        flowName: details?.flowName,
+      })
+      if (res.code === '0') {
+        setTable({
+          actionKeyOptions: res.body,
+        })
+      }
+    })()
+    
+  }, [details?.flowName])
+  useEffect(() => {
+    queryValidList()
+    
+  }, [])
+  const columns = [
+    {
+      dataIndex: 'actionKey',
+      title: '统计项',
+      ellipsis: true,
+    },
+    {
+      dataIndex: 'requestTime',
+      title: '请求时间',
+      ellipsis: true,
+    },
+    {
+      dataIndex: 'platform',
+      title: '运行站点',
+      ellipsis: true,
+      valueEnum: siteEnum,
+    },
+    {
+      dataIndex: 'operator',
+      title: '操作人',
+      ellipsis: true,
+    },
+    {
+      dataIndex: 'principal',
+      title: '统计主体',
+      ellipsis: true,
+    },
+    {
+      dataIndex: 'timeEnd',
+      title: '统计截止时间',
+      ellipsis: true,
+      // render: (_, row) => {
+      //   return `${row?.timeStart}-${row?.timeEnd}`
+      // },
+    },
+    {
+      dataIndex: 'rowCount',
+      title: '数据条数',
+      ellipsis: true,
+    },
+    {
+      dataIndex: 'processStatus',
+      title: '状态',
+      valueEnum: {
+        ING: { text: '处理中', status: 'processing' },
+        FAIL: {
+          text: '失败',
+          status: 'Error',
+        },
+        FINISH: {
+          text: '完成',
+          status: 'Success',
+        },
+      },
+    },
+    {
+      title: '操作',
+      key: 'operation',
+      fixed: 'right',
+      width: 200,
+      render: (_, record) => {
+        return (
+          <Space size="middle">
+            <a
+              key="details"
+              disabled={record.processStatus !== 'FINISH'}
+              onClick={() => {
+                detailsView(record?.titles, record?.data)
+              }}>
+              查看明细
+            </a>
+            <a
+              key="pass"
+              disabled={record.processStatus !== 'FINISH' || record.validStatus !== 'INIT'}
+              onClick={() => {
+                onPass(record)
+              }}>
+              验证通过
+            </a>
+          </Space>
+        )
+      },
+    },
+  ]
+  //查看明细
+  const detailsView = (titles = [], data) => {
+    const dataSource = data ? JSON.parse(data) : []
+    const columns = titles?.map((item) => {
+      return {
+        dataIndex: item,
+        title: item,
+      }
+    })
+    setIsModalVisible(true)
+    setList({
+      columns,
+      dataSource,
+    })
+  }
+  // 验证通过
+  const onPass = async (record) => {
+    const hide = message.loading('正在验证')
+    let res = await mark({
+      serialNo: record?.serialNo,
+      markStatus: 0,
+    })
+    hide()
+    if (res.code === '0') {
+      message.success('验证成功')
+      await queryValidList()
+    }
+  }
+  // 查询
+  const onFinish = async (values) => {
+    const hide = message.loading('正在查询')
+    let res = await valid({
+      ...values,
+      endTime: values?.endTime ? moment(values?.endTime).format('YYYY-MM-DD HH:mm:ss') : '',
+      flowName: details?.flowName,
+      flowDesc: details?.flowDesc,
+    })
+    hide()
+    if (res.code === '0') {
+      await queryValidList()
+    }
+  }
+  //流量验证历史列表
+  const queryValidList = async () => {
+    setTable({
+      loading: true,
+    })
+    let res = await getValidList({
+      flowName: details?.flowName,
+      ruleVersion,
+    })
+    if (res.code === '0') {
+      setTable({
+        data: res?.body || [],
+        loading: false,
+      })
+    } else {
+      setTable({
+        data: [],
+        loading: false,
+      })
+    }
+  }
+  return (
+    <div className="con-bg">
+      <ProDescriptions
+        actionRef={actionRef}
+        labelStyle={{
+          width: '100px',
+          justifyContent: 'flex-end',
+        }}
+        column={1}
+        title=""
+        dataSource={details}
+        columns={[
+          {
+            title: '流量名称',
+            dataIndex: 'flowName',
+            copyable: true,
+          },
+          {
+            title: '流量描述',
+            dataIndex: 'flowDesc',
+            //ellipsis: true,
+          },
+          {
+            title: '备注信息',
+            dataIndex: 'remark',
+          },
+        ]}></ProDescriptions>
+      <Form form={form} layout="horizontal" {...formItemLayout} onFinish={onFinish}>
+        <Form.Item label="运行站点" name="platform" rules={[{ required: true, message: '请选择' }]}>
+          <Select
+            placeholder="请选择"
+            showSearch
+            style={{ width: '100%' }}
+            allowClear
+            options={siteList.filter((item) => details?.platform?.includes(item.value))}
+          />
+        </Form.Item>
+        <Form.Item label="统计项" name="actionKey" rules={[{ required: true, message: '请选择' }]}>
+          <Select
+            allowClear
+            style={{ width: '100%' }}
+            // optionFilterProp={'label'}
+            showSearch>
+            {table?.actionKeyOptions?.map((item) => (
+              <Option key={item}>{item}</Option>
+            ))}
+          </Select>
+        </Form.Item>
+        <Form.Item
+          label="统计主体"
+          name="principal"
+          rules={[{ required: false, message: '请输入' }]}>
+          <Input placeholder="多个用逗号隔开,为空查询最近200条" />
+        </Form.Item>
+        <Form.Item
+          label="统计截止时间"
+          name="endTime"
+          rules={[{ required: false, message: '请选择' }]}>
+          <DatePicker
+            showTime={{ format: 'HH:mm:ss' }}
+            format="YYYY-MM-DD HH:mm:ss"
+            disabledDate={disabledDate}
+            style={{
+              width: '100%',
+            }}
+          />
+        </Form.Item>
+        <Form.Item {...buttonItemLayout}>
+          <Space size={'large'}>
+            <Button type="primary" htmlType="submit">
+              查询
+            </Button>
+            {/* <Button htmlType="button" onClick={onPass}>
+              验证通过
+            </Button> */}
+          </Space>
+        </Form.Item>
+      </Form>
+      <div>
+        <ProTable
+          bordered
+          dataSource={table.data}
+          columns={columns}
+          search={false}
+          toolBarRender={false}
+          loading={table.loading}
+          // pagination={false}
+          options={false}
+          rowKey={(_, i) => i}
+        />
+        <ModalTable
+          isModalVisible={isModalVisible}
+          setIsModalVisible={setIsModalVisible}
+          data={list}
+        />
+      </div>
+    </div>
+  )
+}
+
+export default Index

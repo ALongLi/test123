@@ -11,7 +11,7 @@ export class ProTableView extends Component {
     globalCartQuery: [],
     selectedRows: [],
   }
-    componentDidMount() {}
+    // componentDidMount() {}
   selectRow = (record) => {
     let selectedRowKeys = [...this.state.selectedRowKeys]
     let { selectedRows } = this.state
@@ -94,7 +94,12 @@ export class ProTableView extends Component {
     const rowSelection = {
       selectedRowKeys: selectedRowKeys,
       onChange: (selectedRowKeys, rows) => {
-        this.setState({ selectedRowKeys, selectedRows: rows })
+         // 2023-4-18 契约属性异步补齐、业务契约配置在创建发布单时,数据来源默认选：无需流量，仅更新配置（新增枚举），旁路配置默认选
+         let isNoopFlowNew = rows?.every((item) => {
+          return ['RISK_CONTRACT', 'CONTRACT_ATTRIBUTES'].includes(item?.ruleCartType)
+        })
+        this.props?.setState?.(isNoopFlowNew)
+        this.setState({ selectedRowKeys, selectedRows: rows})
       },
     }
     return (

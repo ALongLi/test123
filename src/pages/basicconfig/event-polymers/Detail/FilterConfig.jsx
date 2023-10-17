@@ -63,27 +63,6 @@ export default function FilterConfig({ initialProcessConditions }) {
   }
   return (
     <>
-      {/* <Button
-        type="primary"
-        onClick={() => {
-          console.log('actionRef.current', actionRef.current)
-          actionRef.current?.add({
-            keyWord: '',
-            keyConfigs: [
-              {
-                epNo: '',
-                fieldName: '',
-                filterConditions: [
-                  {
-                    op: '=',
-                  },
-                ],
-              },
-            ],
-          })
-        }}>
-        增加一行
-      </Button> */}
       <ProFormList
         name="processConditions"
         initialValue={[]}

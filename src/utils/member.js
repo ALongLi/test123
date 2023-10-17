@@ -1,6 +1,7 @@
 import { getFetchUrl } from '@/config/serviceUrl'
-// import md5 from 'js-md5'
+import md5 from 'js-md5'
 import { getEnv } from './env'
+import { platformEnum, platform } from '@/utils'
 
 export function logOut() {
   // const logoutUrl =
@@ -12,19 +13,23 @@ export function logOut() {
 }
 
 export function getUserImg(accountId) {
-  // let val = md5('CTRIP888_' + accountId.toUpperCase())
-  return `https://download2.ctrip.com/ChengguanjiaRes/avatar/${accountId}`
+  if (platformEnum.NSE == platform) {
+    let val = md5('CTRIP888_' + accountId.toUpperCase())
+    return `https://download2.ctrip.com/ChengguanjiaRes/avatar/${val}`
+  } else {
+    return '/img/default-user.jpg'
+  }
 }
 
 export function getDefaultImg(event) {
   var img = event.currentTarget
-  img.src = 'https://images3.c-ctrip.com/creditcard/risk/default-user.jpg'
+  img.src = '/img/default-user.jpg'
   img.onerror = null
 }
 
 //判断是否有页面按钮操作权限
 export function isCanOption(userRoles, pageRole) {
-  const pagerole = pageRole.length > 0 ? pageRole.join(',') : ''
+  const pagerole = pageRole?.length > 0 ? pageRole.join(',') : ''
   const roles = userRoles?.filter((item) => {
     return pagerole.indexOf(item) > -1
   })

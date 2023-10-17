@@ -18,17 +18,6 @@ export const resultCode = [
     value: 'authentic',
   },
 ]
-export const cloudOrigin = [
-  {
-    label: '海外',
-    value: 'SIN',
-  },
-  {
-    label: '国内',
-    value: 'CHN',
-  },
-]
-
 export enum RESULTCODE_TYPE {
   PASS = 'pass',
   REFUSE = 'refuse',
@@ -36,22 +25,29 @@ export enum RESULTCODE_TYPE {
   AUTHENTIC = 'authentic',
 }
 export const actions = [
+  { key: 'SEND_TRIPPAL', value: 'SEND_TRIPPAL', label: '发送TP通知' },
   { key: 'SEND_QMQ', value: 'SEND_QMQ', label: '发送QMQ消息' },
   { key: 'SEND_EMAIL', value: 'SEND_EMAIL', label: '发送邮件' },
   { key: 'PUSH_ENGINE_LIST', value: 'PUSH_ENGINE_LIST', label: '推送引擎名单库' },
-  // { key: 'CREATE_WORKER_ORDER', value: 'CREATE_WORKER_ORDER', label: '创建工单' }
+  { key: 'MERCHANT_DISPOSAL', value: 'MERCHANT_DISPOSAL', label: '商户综合处置服务' },
+  { key: 'PUSH_VARIABLE', value: 'PUSH_VARIABLE', label: '推送实时变量' },
+  { key: 'CREATE_WORKSHEET', value: 'CREATE_WORKSHEET', label: '创建工单' },
 ]
 export const actionsMap = {
   PUSH_ENGINE_LIST: '推送引擎名单库',
   SEND_QMQ: '发送QMQ消息',
   SEND_EMAIL: '发送邮件',
+  SEND_TRIPPAL:'发送TP通知'
 }
 
 export enum ACTIONS_TYPE {
   PUSH_ENGINE_LIST = 'PUSH_ENGINE_LIST',
   SEND_QMQ = 'SEND_QMQ',
   SEND_EMAIL = 'SEND_EMAIL',
-  CREATE_WORKER_ORDER = 'CREATE_WORKER_ORDER',
+  SEND_TRIPPAL = 'SEND_TRIPPAL',
+  CREATE_WORKSHEET = 'CREATE_WORKSHEET',
+  PUSH_VARIABLE = 'PUSH_VARIABLE',
+  MERCHANT_DISPOSAL = 'MERCHANT_DISPOSAL',
 }
 export enum NODE_NAME_TYPE {
   // 开始

@@ -8,7 +8,7 @@ export const getEnv = (req = {}) => {
 
   let env = 'pro'
   if (!hostname) return env
-  if (hostname.indexOf('test') > -1 || hostname.indexOf('localhost') > -1) {
+  if (hostname.indexOf('test') > -1 || hostname.indexOf('local') > -1) {
     env = 'dev'
   } else if (hostname.indexOf('fat') > -1 || hostname.indexOf('fws') > -1) {
     env = 'fat'

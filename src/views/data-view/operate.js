@@ -38,3 +38,18 @@ export const valueTypeEnum = {
   CONSTANT: '常量',
   MAP: 'MAP',
 }
+
+export const runModeEnum = [
+  {
+    value: 0,
+    label: '正常执行',
+  },
+  {
+    value: 1,
+    label: '收费信源-异步跳过执行',
+  },
+  {
+    value: 2,
+    label: '收费信源-异步自定义执行',
+  },
+]

@@ -1,3 +1,5 @@
+import { platform, platformEnum } from '@/utils'
+
 //旁路时间下拉框配置
 export const byPassConfig = [
   { desc: '10分钟', value: '1', key: 'byPassConfig_1' },
@@ -27,9 +29,11 @@ export const byPassConfigMap = { 1: 10, 2: 30, 3: 60, 4: 24 * 60, 5: 0, 6: 7 * 2
 export const dataSourceSelectArr = [
   { desc: '实时流量', value: 'REALTIME_FLOW', key: 'REALTIME_FLOW' },
   { desc: '手动推送', value: 'AUTONOMOUS_PUSH', key: 'AUTONOMOUS_PUSH' },
+  { desc: '无需流量,仅更新配置', value: 'NOOP_FLOW', key: 'NOOP_FLOW' },
 ]
 
-export const publishTypeOpt = [
-  { desc: '新决策引擎(NSE)', value: '0', key: 'publishType_0' },
-  { desc: '决策引擎', value: '1', key: 'publishType_1' },
-]
+let publishTypeOpt = [{ desc: '新决策引擎(NSE)', value: '0', key: 'publishType_0' }]
+if (platform == platformEnum.NSE) {
+  publishTypeOpt.push({ desc: '决策引擎', value: '1', key: 'publishType_1' })
+}
+export { publishTypeOpt }

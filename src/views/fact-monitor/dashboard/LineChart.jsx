@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 import * as echarts from 'echarts'
-import { List, Modal, Table, Typography } from 'antd'
+import { List, Modal, Table, Typography, message } from 'antd'
 // import { getFatEnv } from '@/utils/common'
 
 export default function LineChart({
