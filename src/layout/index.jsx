@@ -389,7 +389,8 @@ export default function Index() {
           visibilityHeight={400}
           target={() => document.getElementById('content')}
           style={{
-            bottom: '55px',
+            bottom: '20px',
+            right:'20px'
           }}>
           <div style={style}>
             <ArrowUpOutlined />
