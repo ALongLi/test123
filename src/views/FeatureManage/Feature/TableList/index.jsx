@@ -387,7 +387,7 @@ function TableList(props) {
                    goto(`/feature-manage/rename/details?ids=${ids}`)
                  }}
                 >
-                特征批量重命名
+                特征批量替换
               </Button>,
                 <Button key="show" id="btnBatchOnline" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
                   批量申请上线

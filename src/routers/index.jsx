@@ -1518,19 +1518,19 @@ const routeListNSE = [
           },
           {
             path: 'rename',
-            label: '特征重命名列表',
+            label: '特征批量替换列表',
             role: ['nse_feature:view'],
             element: lazyLoad(() => import('@/pages/rename/feature')),
           },
           {
             path: 'rename/detailsView',
-            label: '特征重命名查看',
+            label: '特征批量替换查看',
             hidden: true,
             element: lazyLoad(() => import('@/pages/rename/feature/detailsView')),
           },
           {
             path: 'rename/details',
-            label: '特征重命名任务新增',
+            label: '特征批量替换新增',
             role: ['nse_feature:edit'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/rename/feature/details')),

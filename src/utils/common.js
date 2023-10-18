@@ -450,7 +450,7 @@ export function msgTip(status = 0, msg) {
   }
 }
 
-//特征重命名页面需要用到的详情地址
+//特征批量替换需要用到的详情地址
 export function getLinkForRename(type, ruleNo, ruleVersion) {
   let url = ''
   switch (type) {

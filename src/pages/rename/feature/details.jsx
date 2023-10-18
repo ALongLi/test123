@@ -16,7 +16,8 @@ import AuthWrapper from '@/components/AuthWrapper'
 import ProTable from '@ant-design/pro-table'
 import cloneDeep from 'lodash/cloneDeep'
 import { convertListToMap } from '@/utils/common'
-import { withNavigation, MyHocPage } from '@/components/BasePage'
+import { getFuzzyFeature } from '@/services/cp-manager/contract-manage'
+import { MyHocPage } from '@/components/BasePage'
 
 const renameType = [
   {
@@ -28,6 +29,7 @@ const renameType = [
     label: '属性',
   },
 ]
+let timeid = null
 function Details({ roles, query, goto }) {
   const [details, setDetails] = useState({})
   const [renameList, setrenameList] = useState([])
@@ -133,20 +135,30 @@ function Details({ roles, query, goto }) {
     newData[rowIndex][type] = value
     if (/[ ]+/.test(value)) {
       if (type == 'oldName') {
-        newData[rowIndex]['oldError']=true
+        newData[rowIndex]['oldError'] = true
       }
-      if(type=='newName'){
-        newData[rowIndex]['newError']=true
+      if (type == 'newName') {
+        newData[rowIndex]['newError'] = true
       }
     } else {
       if (type == 'oldName') {
-        newData[rowIndex]['oldError']=false
+        newData[rowIndex]['oldError'] = false
       }
-      if(type=='newName'){
-        newData[rowIndex]['newError']=false
+      if (type == 'newName') {
+        newData[rowIndex]['newError'] = false
       }
     }
     setrenameList(newData)
+  }
+  const debounce = (func, wait, param) => {
+    return function () {
+      if (timeid) {
+        clearTimeout(timeid)
+      }
+      timeid = setTimeout(function () {
+        func(param)
+      }, wait)
+    }
   }
   const renderRenameItem = () => {
     const list = renameList.map((item, index) => {
@@ -158,12 +170,46 @@ function Details({ roles, query, goto }) {
           </span>
           <div className="df w30b aic ml20">
             <span className="w14b">旧特征：</span>
-            <Input
+            {/* <Input
               placeholder="Basic usage"
               className="w88b"
               defaultValue={item.oldName}
               style={{border:item.oldError?'1px solid red':null}}
               onChange={(e) => change(e.target.value, 'oldName', index)}
+            /> */}
+
+            <Select
+              showSearch
+              style={{width:"80%"}}
+              defaultValue={item.oldName}
+              defaultActiveFirstOption={false}
+              suffixIcon={null}
+              filterOption={false}
+              options={item.options || []}
+              onSearch={(value) => {
+                const run = debounce(
+                  async () => {
+                    const result = await getFuzzyFeature({
+                      text: value,
+                    })
+                    if (result.code == '0') {
+                      const options = result.body.map((item) => {
+                        return {
+                          label: `${item.fName}(${item.dataType})(${item.desc})`,
+                          value: item.fName,
+                        }
+                      })
+                      let newData = cloneDeep(renameList)
+                      newData[index]['options'] = options
+                      setrenameList(newData)
+                    }
+                  },
+                  1000,
+                  value
+                )
+                run()
+              }}
+              onChange={(value) => change(value, 'oldName', index)}
             />
           </div>
           <div className="df w30b aic ml20">
@@ -172,7 +218,7 @@ function Details({ roles, query, goto }) {
               placeholder="Basic usage"
               className="w88b"
               defaultValue={item.newName}
-              style={{border:item.newError?'1px solid red':null}}
+              style={{ border: item.newError ? '1px solid red' : null }}
               onChange={(e) => change(e.target.value, 'newName', index)}
             />
           </div>
@@ -193,26 +239,6 @@ function Details({ roles, query, goto }) {
           </Button>
         </div>
       </>
-    )
-  }
-  const depFeatures = () => {
-    /* 依赖特征展示逻辑 */
-    const { dependentFeatures = [] } = details
-    if (dependentFeatures.length == 0) {
-      return <></>
-    }
-    return (
-      <div className="borderCor1 mt10 p10">
-        <div className="fs16 fwb c0055f4 mb10">依赖特征</div>
-        <ProTable
-          className="mt10"
-          columns={depFeatureColumn}
-          dataSource={dependentFeatures[0].singleRuleRenameTaskVos || []}
-          search={false}
-          toolBarRender={false}
-          bordered
-        />
-      </div>
     )
   }
   const depRules = () => {
@@ -290,24 +316,24 @@ function Details({ roles, query, goto }) {
     let isCheck = true
     let oldNotBlank = true
     let newNotBlank = true
-    const newData=cloneDeep(renameList)
+    const newData = cloneDeep(renameList)
     newData.forEach((item) => {
-      const {oldName='',newName=''}=item
+      const { oldName = '', newName = '' } = item
       if (!oldName) {
         isCheck = false
-        item.oldError=true
+        item.oldError = true
       }
       if (!newName) {
         isCheck = false
-        item.newError=true
+        item.newError = true
       }
       if (/[ ]+/.test(oldName)) {
         item.oldError = true
-        oldNotBlank=false
+        oldNotBlank = false
       }
       if (/[ ]+/.test(newName)) {
         item.newError = true
-        newNotBlank=false
+        newNotBlank = false
       }
     })
     if (isCheck == false) {
@@ -352,7 +378,7 @@ function Details({ roles, query, goto }) {
           goto('/feature-manage/rename')
         },
       })
-    } else{
+    } else {
       let errInfo = []
       body?.forEach((item) => {
         errInfo.push(item)
