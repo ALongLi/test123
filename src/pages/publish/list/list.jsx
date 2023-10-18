@@ -1065,6 +1065,7 @@ class List extends MyBasePage {
       isNoopFlow,
     } = this.state
     const { publishRedux } = this.props
+    console.log("this.props---",this.props,publishColummns)
     let childElem = <></>
     switch (modalViewType) {
       case 'add':
@@ -1172,6 +1173,7 @@ class List extends MyBasePage {
       case 'edit':
         if (this.isByPassList) {
           //旁路验证记录页面进入的
+          // 旁路验证任务详情 查看弹窗
           childElem = (
             <ModalView
               title={`${this.pageTitle}详情`}
@@ -1477,10 +1479,6 @@ class List extends MyBasePage {
             columns={publishColummns?.list}
             dataSource={releaseTar.body || []}
             onRowClick={this.onRowClick}
-              pagination={{
-              showSizeChanger: true, // 启用页大小选择器
-            }
-           }
             columnsState={{
               value: columnsStateMap,
               onChange: this.setColumnShow,

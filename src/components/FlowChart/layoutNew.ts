@@ -362,8 +362,8 @@ export default class Layout {
   formatLayout() {
     if (this.isFormating) return
     this.isFormating = true
-    console.log('isFormating-start')
     let graphData = this.flowRef.getGraphData()
+    console.log('isFormating-start',graphData)
     graphData.edges = this.initEdge(graphData?.edges)
     graphData = this.getFormatPositionYData(this.flowRef.rootNodeId, graphData)
     graphData = this.getFormatLayoutXData(this.flowRef.rootNodeId, graphData)

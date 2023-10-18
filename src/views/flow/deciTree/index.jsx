@@ -8,6 +8,7 @@ import {
   deciTreeEnable,
   deciTreeBatchDelete,
   getEnableFlowList,
+  getSelectorList
 } from '@/services/flow'
 import CommonStatus from '@/components/CommonStatus'
 import CommonShoping from '@/components/CommonShoping'
@@ -19,17 +20,33 @@ import LinkButton from '@/components/LinkButton'
 import { runtimeStatus } from '@/utils/enum'
 
 function Index(props) {
-  const { goto, roles, userInfo } = props
+  const { goto, roles, userInfo,eventPoint } = props
   const actionRef = useRef()
   const formRef = useRef()
   const [list, setList] = useState([])
   const [masterFlow, setMasterFlow] = useState({})
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  const [selectorMap, setSelectorMap] = useState({})
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
 
   const initColumns = [
+    {
+      title: '接入点',
+      dataIndex: 'epNos',
+      valueType: 'select',
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+      },
+      valueEnum: eventPoint?.selectMap,
+      render: (_, record) => {
+        return record?.epNos?.map((item, i) => {
+          return <p key={i}>{item}</p>
+        })
+      },
+    },
     {
       title: '决策子流名称',
       dataIndex: 'treeNo',
@@ -49,6 +66,17 @@ function Index(props) {
     {
       title: '描述',
       dataIndex: 'treeDesc',
+    },
+    {
+      title: '选择器',
+      dataIndex: 'selectorNo',
+      valueType: 'select',
+      ellipsis: true,
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+      },
+      valueEnum: selectorMap,
     },
     {
       title: '运行状态',
@@ -144,6 +172,18 @@ function Index(props) {
       },
     },
   ]
+  useEffect(() => {
+    ;(async () => {
+      let selectMap = {}
+      const result = await getSelectorList()
+      if (result.code == '0') {
+        result.body.forEach((item) => {
+          selectMap[item.selectorNo] = `${item.selectorNo}`
+        })
+        setSelectorMap(selectMap)
+      }
+    })()
+  }, [])
   /**
    * 编辑
    * @param {object} record
@@ -174,6 +214,7 @@ function Index(props) {
       ...values,
       pageNo: 1,
       pageSize: 1000,
+      epNos: values?.epNos ? [values.epNos] : [],
     }
     const { body = [], code, message } = await deciTreeList(relParams)
 
