@@ -1516,12 +1516,12 @@ const routeListNSE = [
             element: lazyLoad(() => import('@/pages/feature-manage/feature')),
             role: ['nse_feature:view'],
           },
-          // {
-          //   path: 'rename',
-          //   label: '特征重命名列表',
-          //   role: ['nse_feature:view'],
-          //   element: lazyLoad(() => import('@/pages/rename/feature')),
-          // },
+          {
+            path: 'rename',
+            label: '特征重命名列表',
+            role: ['nse_feature:view'],
+            element: lazyLoad(() => import('@/pages/rename/feature')),
+          },
           {
             path: 'rename/detailsView',
             label: '特征重命名查看',

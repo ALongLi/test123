@@ -32,6 +32,7 @@ import { NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 import FlowChart from '@/components/FlowChart'
 import { detail, getList } from '@/services/decision-table'
+import {updateBusiData } from '@/utils/flow'
 
 Array.prototype.myForEach = async function (callback, thisArg) {
   for (let i = 0; i < this.length; i++) {
@@ -124,16 +125,7 @@ function DetailsView(props) {
       },
     })
     setFlow(flow)
-    //初始下busiData中的值，把接口返回的塞入节点中
-    // let flowData = flow.getGraphData()
-    // flowData.nodes.forEach((item) => {
-    //   const {
-    //     data: { busiData, nodeData },
-    //   } = item
-    //   const newBusiData = nodeDetail.map[busiData.name] || {}
-    //   flow.updateNodeData(item.id, newBusiData)
-    // })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    updateBusiData(flow,nodeDetail)
   }, [])
   const handleSearch = async (value) => {
     if (value) {

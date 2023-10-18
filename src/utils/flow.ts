@@ -1,5 +1,8 @@
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
-import {NODE_NAME_TYPE} from '@/views/config/dataType'
+import { NODE_NAME_TYPE } from '@/views/config/dataType'
+import { flowNodeDetail, NodeDetail } from '@/services/flow'
+import { FlowNodeType } from '@/config/ruleTypeEnum'
+import { querystring } from '@ctrip/nfes-util'
 interface CompareFlow {
   ruleSetNodes: Array<{ name: string; desc: string; ruleSetNo: string }>
   flowEdges: Array<{ name: string; desc: string; source: string; target: string; instruct: string }>
@@ -95,14 +98,17 @@ export function compareFlow(currentFlow: any, originalFlow: any) {
 export function compareNodeData(newNodeData: any, originalNodeData: any) {
   const type = originalNodeData.data.nodeData.type
   const originData = originalNodeData.data.busiData
-  
+
   newNodeData.desc = newNodeData.desc || ''
-  originData.desc= originData.desc || ''
-  let isChange = true;//标识是否内容改变，true改变，false未变化
+  originData.desc = originData.desc || ''
+  let isChange = true //标识是否内容改变，true改变，false未变化
   switch (type) {
     case NODE_TYPE.ROUTE:
       //路由节点比较
-      if (newNodeData.desc == originData.desc && newNodeData.expressionJson == (originData.expressionJson || '')) {
+      if (
+        newNodeData.desc == originData.desc &&
+        newNodeData.expressionJson == (originData.expressionJson || '')
+      ) {
         isChange = false
       }
       break
@@ -114,23 +120,29 @@ export function compareNodeData(newNodeData: any, originalNodeData: any) {
       break
     case NODE_TYPE.RECOGNITION_SET:
       //识别集节点比较
-      if (newNodeData.desc == originData.desc &&
-        newNodeData.recogniList.length == (originalNodeData.data.busiData.identificationTreeNos || [''])?.length &&
-        JSON.stringify(newNodeData.recogniList) == JSON.stringify(originalNodeData.data.busiData.identificationTreeNos || [''])
+      if (
+        newNodeData.desc == originData.desc &&
+        newNodeData.recogniList.length ==
+          (originalNodeData.data.busiData.identificationTreeNos || [''])?.length &&
+        JSON.stringify(newNodeData.recogniList) ==
+          JSON.stringify(originalNodeData.data.busiData.identificationTreeNos || [''])
       ) {
         isChange = false
       }
-  
-      break;
+
+      break
     case NODE_TYPE.DECISION_TREE:
       //决策子流节点
       if (newNodeData.desc == originData.desc && newNodeData.treeNo == originData.treeNo) {
         isChange = false
       }
-      break;
+      break
     case NODE_TYPE.DECISION_METRICS:
       //决策指标节点,仅判断节点描述和拥有的规则数量即可， 因为指标规则新建和编辑时会跳出页面
-      if (newNodeData.desc == originData.desc && newNodeData.rules.length == (originData.decisionIndicatorRules || []).length) {
+      if (
+        newNodeData.desc == originData.desc &&
+        newNodeData.rules.length == (originData.decisionIndicatorRules || []).length
+      ) {
         isChange = false
       }
       break
@@ -140,55 +152,188 @@ export function compareNodeData(newNodeData: any, originalNodeData: any) {
       }
       break
     case NODE_TYPE.DECISION:
-      if (newNodeData.desc == originData.desc &&
-        newNodeData.result == originData.result && 
-        newNodeData.riskLevel == originData.riskLevel && 
-        JSON.stringify(newNodeData.codes)==JSON.stringify(originData.codes)) {
-        isChange=false
+      if (
+        newNodeData.desc == originData.desc &&
+        newNodeData.result == originData.result &&
+        newNodeData.riskLevel == originData.riskLevel &&
+        JSON.stringify(newNodeData.codes) == JSON.stringify(originData.codes)
+      ) {
+        isChange = false
       }
       break
     case NODE_TYPE.ASSIGN:
-      if (newNodeData.desc == originData.desc &&
-          JSON.stringify(newNodeData.assignList)==(originData.expression || '{"assignmentStatements":[]}')){
-        isChange=false
+      if (
+        newNodeData.desc == originData.desc &&
+        JSON.stringify(newNodeData.assignList) ==
+          (originData.expression || '{"assignmentStatements":[]}')
+      ) {
+        isChange = false
       }
       break
-    
   }
   return isChange
 }
 
 export function genBusiDataName(type: string) {
-  let name=''
+  let name = ''
   switch (type) {
     case NODE_TYPE.ROUTE:
-      name=NODE_NAME_TYPE.ROUTE+`_${Date.now()}`
-      break;
+      name = NODE_NAME_TYPE.ROUTE + `_${Date.now()}`
+      break
     case NODE_TYPE.ROUTE_DEFAULT:
-      name=NODE_NAME_TYPE.ROUTE_DEFAULT+`_${Date.now()}`
+      name = NODE_NAME_TYPE.ROUTE_DEFAULT + `_${Date.now()}`
       break
     case NODE_TYPE.DECISION_FLOW:
-      name=NODE_NAME_TYPE.DECISION_FLOW+`_${Date.now()}`
-      break;
+      name = NODE_NAME_TYPE.DECISION_FLOW + `_${Date.now()}`
+      break
     case NODE_TYPE.RECOGNITION_SET:
-      name=NODE_NAME_TYPE.RECOGNITION_SET+`_${Date.now()}`
-      break;
+      name = NODE_NAME_TYPE.RECOGNITION_SET + `_${Date.now()}`
+      break
     case NODE_TYPE.DECISION_TREE:
-      name=NODE_NAME_TYPE.DECISION_TREE+`_${Date.now()}`
-      break;
+      name = NODE_NAME_TYPE.DECISION_TREE + `_${Date.now()}`
+      break
     case NODE_TYPE.RULE_SET:
-      name=NODE_NAME_TYPE.RULE_SET+`_${Date.now()}`
-      break;
+      name = NODE_NAME_TYPE.RULE_SET + `_${Date.now()}`
+      break
     case NODE_TYPE.DECISION_METRICS:
-      name=NODE_NAME_TYPE.DECISION_METRICS+`_${Date.now()}`
-      break;
+      name = NODE_NAME_TYPE.DECISION_METRICS + `_${Date.now()}`
+      break
     case NODE_TYPE.ASSIGN:
-      name=NODE_NAME_TYPE.ASSIGN+`_${Date.now()}`
-      break;
+      name = NODE_NAME_TYPE.ASSIGN + `_${Date.now()}`
+      break
     case NODE_TYPE.DECISION:
-      name=NODE_NAME_TYPE.DECISION+`_${Date.now()}`
-      break; 
-  } 
+      name = NODE_NAME_TYPE.DECISION + `_${Date.now()}`
+      break
+  }
   return name
-  
+}
+
+/*
+用接口里的数据，填充到node节点中
+需求背景是：原来节点双击打开时，弹出层中数据从节点中取，节点是保存在流中的，导致后续数据更新维护困难,改成从接口中取，然后初始到节点中
+flowRef：流组件的实例 
+nodeDetail:接口返回的数据
+ */
+export async function updateBusiData(flowRef, nodeDetail) {
+  const ruleNo = querystring('ruleNo', location.href)
+  const ruleVersion = querystring('ruleVersion', location.href) || ''
+  const flowData = flowRef.getGraphData()
+  flowData.nodes.forEach(async (item) => {
+    const {
+      data: { busiData, nodeData },
+    } = item
+    let newBusiData = {}
+    const serviceData = nodeDetail.map[busiData.name] //接口中返回的节点详细数据
+    switch (nodeData.type) {
+      case NODE_TYPE.ROUTE:
+        newBusiData = {
+          ...serviceData,
+          expressionJson: serviceData.expression,
+        }
+        break
+      case NODE_TYPE.ROUTE_DEFAULT:
+        newBusiData = {
+          ...serviceData,
+          expressionJson: '',
+        }
+        break
+      case NODE_TYPE.DECISION_FLOW:
+        newBusiData = {
+          ...serviceData,
+          flowNo: serviceData.subFlowIds[0] || '',
+        }
+        break
+      case NODE_TYPE.RECOGNITION_SET: {
+        const res = await NodeDetail({
+          nodeId: busiData.name,
+          ruleNo,
+          ruleVersion,
+          type: 'identificationNode',
+        })
+        newBusiData = {
+          ...serviceData,
+          identificationTreeNos: serviceData.subFlowIds,
+          recogniList: res.recogniList || [],
+        }
+        break
+      }
+      case NODE_TYPE.DECISION_TREE:
+        newBusiData = {
+          ...serviceData,
+          treeNo: serviceData.subFlowIds[0] || '',
+        }
+        break
+      case NODE_TYPE.RULE_SET:
+        newBusiData = {
+          ...serviceData,
+        }
+        break
+      case NODE_TYPE.DECISION_METRICS:
+        newBusiData = {
+          name: serviceData.name,
+          desc: serviceData.desc,
+          nodeType: serviceData.nodeType,
+          decisionIndicatorRules: serviceData.subFlows.map((item) => {
+            return {
+              indicatorRuleNo: item.treeNo,
+              indicatorRuleDesc: item.flowName,
+            }
+          }),
+        }
+        break
+      case NODE_TYPE.ASSIGN: {
+        newBusiData = {
+          ...serviceData,
+        }
+        break
+      }
+      case NODE_TYPE.DECISION: {
+      /*引擎名单库服务端需要的是如下格式， 而前端扩展维度用的是 extDataMap:{order_id:"111",event_id:"222"},需要做一次转换
+      //   {
+      //     "action": "PUSH_ENGINE_LIST",
+      //     "subjectJson": {
+      //         "ttl": "9d",
+      //         "listHitDetail": "测试录入描述$test_strin_18",
+      //         "relationId": "111",
+      //         "listNo": "BLC108_4",
+      //         "dataMap.uid": "$hotel_id",
+      //         "extDataMap.order_id": "11",
+      //         "extDataMap.event_id": "22",
+      //         "extDataMap.risk_level": "33",
+      //         "extDataMap.biz_line": "44",
+      //         "extDataMap.risk_label": "66"
+      //     },
+      //     "dataMap": [
+      //         {
+      //             "key": "dataMap.uid",
+      //             "value": "$hotel_id"
+      //         }
+      //     ]
+      // }
+      */
+       
+        const actions = serviceData.actions?.map((item) => {
+          if (item.action != 'PUSH_ENGINE_LIST') {
+            return item
+          }
+          const extDataMap = {}
+          for (const key in item.subjectJson) {
+            if (key.startsWith('extDataMap')) {
+              const prop = key.split('.')[1]
+              extDataMap[prop] = item.subjectJson[key]
+            }
+          }
+          item.subjectJson['extDataMap'] = extDataMap
+          return item
+        })
+     
+        newBusiData = {
+          ...serviceData,
+          actions,
+        }
+        break
+      }
+    }
+    flowRef.updateNodeData(item.id, newBusiData)
+  })
 }

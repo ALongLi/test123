@@ -3,7 +3,7 @@ import { get, post } from './request'
 // 获取重命名详情
 export function getDetail(data) {
   return post({
-    url: 'rename/field/getDetail',
+    url: 'rename/field/detail',
     data,
   })
 }

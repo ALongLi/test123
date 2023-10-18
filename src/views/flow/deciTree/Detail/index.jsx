@@ -61,7 +61,7 @@ import {
   RESULTCODE_TYPE,
 } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
-import { compareNodeData } from '@/utils/flow'
+import { compareNodeData,updateBusiData } from '@/utils/flow'
 import { cloneDeep } from 'lodash-es'
 import './index.ctc.css'
 import './index.scss'
@@ -92,7 +92,7 @@ const riskLevelContent = (
 )
 
 function Detail(props) {
-  const { details, goto, type, eventPoint, treeData } = props
+  const { details, goto, type, eventPoint, treeData,nodeDetail } = props
   const [form] = Form.useForm()
   const myGraphRef = useRef()
   const formRef = useRef()
@@ -190,6 +190,7 @@ function Detail(props) {
       },
     })
     setFlow(flow)
+    updateBusiData(flow,nodeDetail)
   }, [])
 
   const nodeDbClick = async (nodeId, data, flow) => {

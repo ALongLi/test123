@@ -103,15 +103,6 @@ function TableList(props) {
                 href={`/feature-manage/rename/detailsView?taskNo=${record.taskNo}&type=view`}>
                 查看
               </LinkButton>
-            {/* </AuthWrapper> */}
-            <AuthWrapper auth={['nse_feature:edit']}>
-              <LinkButton
-                key="edit"
-                goto={goto}
-                href={`/feature-manage/rename/detailsView?taskNo=${record.taskNo}&type=edit`}>
-                发布
-              </LinkButton>
-            </AuthWrapper>
           </>,
         ]
       },
