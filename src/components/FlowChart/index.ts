@@ -198,7 +198,8 @@ export default class FlowChart {
   updateGraphData = (graphData: GraphData, options?: IUpdateOption) => {
     const { isFormatLayout = true } = options || {}
     this._graphRef.fromJSON(graphData)
-    isFormatLayout && this.layout.formatLayout()
+    // 暂时注释，下个版本对这个方法进行优化。主要针对重新布局这块
+    // isFormatLayout && this.layout.formatLayout()
     // 填充数据后 将画布做个自适应居中
     // formatLayout 里做过居中了 所以这里加个判断
     !isFormatLayout && this.layout.adaptive()
