@@ -18,14 +18,15 @@ class Index extends BasePage {
   }
   async componentDidMount() {
     const title = '快速规则|风控决策引擎'
-    return {
-      title,
-    }
-  }
-  async componentDidMount() {
     const { dispatch, ruleCategoryList } = this.props
     if (ruleCategoryList?.treeData?.length === 0) {
       await dispatch(getRuleCategory())
+    }
+    this.setState({
+      title
+    })
+    return {
+      title,
     }
   }
   render() {
