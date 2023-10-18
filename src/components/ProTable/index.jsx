@@ -82,12 +82,13 @@ setPageStatus = (curPage,size) =>{
     const config = { bordered: true, size: 'middle' }
     const pagination = {
       // simple: true,
-      defaultCurrent: 1,
+      //  defaultCurrent: 1,
+//  current: this.state.currentPage,
+    // hideOnSinglePage: true,
       total: this.props.dataSource.length,
-      pageSize: 20,
-      // hideOnSinglePage: true,
-      current: this.state.currentPage,
-     pageSizeOptions: ['10', '20', '50', '100','500','1000'],
+      pageSize: this.state.pageSize,
+     
+     pageSizeOptions:['10', '20', '50', '100'],
      onChange: (current, pageSize) => {
         console.log("current--",current,pageSize)
         this.setPageStatus(current,pageSize)

@@ -752,10 +752,6 @@ class Index extends MyBasePage {
                   ? shoppingCartColumns.nse
                   : shoppingCartColumns.old
               }
-              pagination={{
-                  showSizeChanger: true, // 启用页大小选择器
-                }
-              }
               ref={this.ProTableRef}
               onRowClick={this.onRowClick}
               dataSource={cartQuery.body || []}
