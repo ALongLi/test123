@@ -88,7 +88,7 @@ setPageStatus = (curPage,size) =>{
       total: this.props.dataSource.length,
       pageSize: this.state.pageSize,
      
-     pageSizeOptions:['10', '20', '50', '100'],
+     pageSizeOptions:['10', '20', '50', '100','500','1000'],
      onChange: (current, pageSize) => {
         console.log("current--",current,pageSize)
         this.setPageStatus(current,pageSize)

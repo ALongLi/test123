@@ -752,6 +752,10 @@ class Index extends MyBasePage {
                   ? shoppingCartColumns.nse
                   : shoppingCartColumns.old
               }
+              pagination={{
+                showSizeChanger:true
+      
+              }}
               ref={this.ProTableRef}
               onRowClick={this.onRowClick}
               dataSource={cartQuery.body || []}
