@@ -1,3 +1,7 @@
+/**
+ * 血缘关系 列表页
+ * 
+ */
 // import { SelectView } from '@/components/index'
 import { getBloodLine } from '@/services/blood-line'
 import { getEnumMap } from '@/utils'
@@ -14,8 +18,8 @@ export default function Index(props) {
   const [outVos, setOutVos] = useState([])
   let typeEnum = getEnumMap(nodeTypeSelect, 'desc')
   console.log({ nodeTypeSelect })
-  const [currentInVos, setCurrentInVos] = useState(inVos)
-  const [currentOutVos, setCurrentOutVos] = useState(inVos)
+  const [currentInVos, setCurrentInVos] = useState(inVos)// 依赖 表格数据
+  const [currentOutVos, setCurrentOutVos] = useState(inVos) // 被依赖 表格数据
   const [searchParams, setSearchParams] = useState(query)
 
   useEffect(() => {

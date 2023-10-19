@@ -46,6 +46,7 @@ const lazyLoad = (path) => {
 const hideByPlatform = (platforms = []) => {
   return platforms.includes(platform)
 }
+// JD SC菜单页
 const routeListVL = [
   {
     path: '',
@@ -1183,7 +1184,7 @@ const routeListVL = [
     ],
   },
 ]
-
+// NSE菜单页
 const routeListNSE = [
   {
     path: '',
@@ -1228,7 +1229,6 @@ const routeListNSE = [
             element: lazyLoad(() => import('@/pages/fact-monitor/definition')),
             role: ['biz_monitor:view', 'biz_monitor_bypass:view'],
           },
-
           {
             path: 'fact-monitor/dashboard/graph',
             label: '业务监控-图表',
@@ -1242,6 +1242,12 @@ const routeListNSE = [
             element: lazyLoad(() => import('@/pages/fact-monitor/definition/details')),
             hidden: true,
             role: ['biz_monitor:edit'],
+          },
+          {
+            path: 'fact-monitor/attribute',
+            label: '属性监控',
+            element: lazyLoad(() => import('@/pages/fact-monitor/attribute')),
+            role: ['biz_monitor:view', 'biz_monitor_bypass:view'],
           },
           {
             path: 'fact-monitor/dashboard/manager',
