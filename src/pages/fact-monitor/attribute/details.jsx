@@ -1,9 +1,9 @@
 /*
- * @Author: zhenwangYang
- * @Date: 2022-1-6
- * @LastEditTime: 2022-1-17
- * @LastEditors: zhenwangYang
- * @Description: 特征
+ * @Author: binbinYu
+ * @Date: 2023-10-20
+ * @LastEditTime: 2022-10-20
+ * @LastEditors: binbinYu
+ * @Description: 属性监控详情页
  */
 import React from 'react'
 import BasePage, { MyHocPage } from '@/components/BasePage'
@@ -17,7 +17,7 @@ class Index extends BasePage {
     super(props)
   }
   async componentDidMount() {
-    const title = '业务监控详情|风控决策引擎'
+    const title = '属性监控详情监控详情|风控决策引擎'
     let details = {}
     const { type = '', id = '' } = this.props.query || {}
     if (type == 'copy' || type == 'edit') {

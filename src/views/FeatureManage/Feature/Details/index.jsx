@@ -91,6 +91,12 @@ const Details = (props) => {
 
   // 脚本测试 --end
 
+  const  beforeunload = (e) => {
+    let confirmationMessage = '你确定离开此页面吗?';
+    e.preventDefault();
+    (e || window.event).returnValue = confirmationMessage;
+    return confirmationMessage; //为了在大多数现代浏览器上触发提示
+}
   useEffect(() => {
     ;(async () => {
       form.setFieldsValue({
@@ -117,6 +123,16 @@ const Details = (props) => {
       }
     })()
   }, [details?.fname])
+
+useEffect(()=>{
+  // 拦截判断是否离开当前页面 
+  window.addEventListener('beforeunload', beforeunload);
+
+  // 组件卸载时移除监听器 防止内存泄露
+  return ()=>{
+    window.removeEventListener("beforeunload", beforeunload) 
+}
+},[])
 
   /**
    * 保存
