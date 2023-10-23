@@ -25,6 +25,7 @@ class Index extends BasePage {
       userInfo: { roles },
       eventPoint,
     } = this.props
+    console.log(" this.props--", this.props)
     return (
       <div className="main-con">
         {/* <h3 className="main-title">特征</h3> */}

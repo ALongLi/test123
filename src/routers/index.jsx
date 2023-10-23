@@ -1250,6 +1250,20 @@ const routeListNSE = [
             role: ['biz_monitor:view', 'biz_monitor_bypass:view'],
           },
           {
+            path: 'fact-monitor/dashboard/graph',
+            label: '属性监控-图表',
+            element: lazyLoad(() => import('@/pages/fact-monitor/dashboard/graph')),
+            hidden: true,
+            role: ['biz_monitor:view', 'biz_monitor_bypass:view'],
+          },
+          {
+            path: 'fact-monitor/attribute/details',
+            label: '属性监控-详情',
+            element: lazyLoad(() => import('@/pages/fact-monitor/attribute/details')),
+            hidden: true,
+            role: ['biz_monitor:edit'],
+          },
+          {
             path: 'fact-monitor/dashboard/manager',
             element: lazyLoad(() => import('@/pages/fact-monitor/dashboard/manager')),
             label: '管理仪表盘',
