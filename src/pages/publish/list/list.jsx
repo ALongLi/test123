@@ -1078,11 +1078,11 @@ class List extends MyBasePage {
             onCancel={this.destroy}>
             <div className="df mb10 aic w80b">
               <div className="fwb w16b fs15 tar">{this.pageTitle}编号：</div>
-              <Input className="w31b" defaultValue="系统自动生成" disabled={true} />
+              <Input  defaultValue="系统自动生成" disabled={true} style={{ width: '31%' }} />
               <div className="fwb w16b fs15 tar" style={{ marginLeft: '6%' }}>
                 {this.pageTitle}名称：
               </div>
-              <Input className="w31b" onChange={(e) => this.onDescChange(e, 'releaseTarName')} />
+              <Input  onChange={(e) => this.onDescChange(e, 'releaseTarName')} style={{ width: '31%' }} />
               <span className="ml5 cFF0000">*</span>
             </div>
             <div className="df mb10 aic w80b">

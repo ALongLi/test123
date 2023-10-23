@@ -1,7 +1,7 @@
 import React from 'react'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import ProTable from '@ant-design/pro-table'
-import { getEnv, uniqueArr, urlTypeEnum } from '@/utils'
+import { getEnv, uniqueArr, urlTypeEnum,platform,platformEnum } from '@/utils'
 import { Radio } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'
 import {
@@ -328,7 +328,7 @@ export default class Index extends MyBasePage {
   render() {
     const { rpColummns, radioValue,reportData } = this.state
     const reportList = this.genTableData()
-    const isNSE = /^RO\w+/.test(this.releaseTarNo)
+    const isNSE = /^RO\w+/.test(this.releaseTarNo)   //是否是新引擎的发布单 
     return (
       <div className="bgcffffff p24">
         <>
@@ -353,7 +353,8 @@ export default class Index extends MyBasePage {
         {this.renderErrorEventModal()}
 
         <div className="p10 diffBorder">
-          {isNSE && (
+          {platformEnum.NSE == platform && isNSE && (
+            //nse站点且是新引擎发布单才有切换按钮
             <div className="mb10">
               <span className="fs16 mr10 fwb c1890ff">平台:</span>
               <Radio.Group
