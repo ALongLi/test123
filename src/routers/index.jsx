@@ -2234,6 +2234,46 @@ const routeListNSE = [
         ],
       },
       {
+        icon: <BankOutlined />,
+        label: '熔断配置',
+        path: 'circuit-break',
+        role: [],
+        children: [
+          {
+            path: 'config',
+            label: '策略熔断配置',
+            role: ['rule_circuit_break:view'],
+            element: lazyLoad(() => import('@/pages/circuit-break/config')),
+          },
+          {
+            path: 'config/details',
+            label: '策略熔断配置详情',
+            hidden:true,
+            role: ['rule_circuit_break:view'],
+            element: lazyLoad(() => import('@/pages/circuit-break/config/details')),
+          },
+          {
+            path: 'config/sample',
+            label: '策略熔断采样',
+            hidden:true,
+            role: ['rule_circuit_break:edit'],
+            element: lazyLoad(() => import('@/pages/circuit-break/config/sample')),
+          },
+          {
+            path: 'unbind',
+            label: '策略熔断解除操作',
+            role: ['rule_circuit_break:edit'],
+            element: lazyLoad(() => import('@/pages/circuit-break/unbind')),
+          },
+          {
+            path: 'log',
+            label: '策略熔断日志',
+            role: ['rule_circuit_break:view'],
+            element: lazyLoad(() => import('@/pages/circuit-break/log')),
+          },
+        ],
+      },
+      {
         path: '',
         key: 'permission-manage',
         role: 'nse_auth_mnt:user_mnt',
