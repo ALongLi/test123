@@ -22,13 +22,12 @@ function Index(props) {
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const [enumData, setEnumData] = useState({})
-  useEffect(() => {
-    ;(async () => {
-      const monitorEnum = await getMonitorEnums()
-      setEnumData(monitorEnum.body || {})
-    })()
-  }, [])
+  // useEffect(() => {
+  //   ;(async () => {
+  //     const monitorEnum = await getMonitorEnums()
+  //     setEnumData(monitorEnum.body || {})
+  //   })()
+  // }, [])
 
   const initColumns = [
     {
@@ -120,10 +119,11 @@ function Index(props) {
     },
   ]
 
-
+  // 多选框勾选
   const onSelectChange = (selectedRowKeys) => {
     setSelectedRowKeys(selectedRowKeys)
   }
+  // 刷新表格
   const reload = useCallback(() => {
     actionRef.current.reload()
     setSelectedRowKeys([])
@@ -158,7 +158,7 @@ function Index(props) {
       // centered: true,
     })
   }
-
+   // 批量启用与批量禁用
   const handleEnable = (isEnabled) => {
     Modal.confirm({
       title: `确认${isEnabled == true ? '启用' : '禁用'}吗？`,
@@ -169,10 +169,12 @@ function Index(props) {
       onOk: async () => {
         let res = {}
         if (isEnabled) {
+          // 启动接口
           res = await enable({
             ids: selectedRowKeys,
           })
         } else {
+          // 禁用接口
           res = await disabled({
             ids: selectedRowKeys,
           })
@@ -221,6 +223,7 @@ function Index(props) {
         // dataSource={list}
         columns={initColumns}
         pagination={{
+          showSizeChanger:true,
           pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
         }}
         search={{
@@ -229,6 +232,7 @@ function Index(props) {
           optionRender: (searchConfig, formProps, dom) => {
             let arr = []
             if (isCanOption(roles, ['biz_monitor:edit'])) {
+              // 跳转新建页面
               arr.push(
                 ...[
                   ...dom.reverse(),
@@ -298,6 +302,7 @@ function mapStateToProps(state) {
     userInfo,
     eventPoint,
   } = state.common
+  console.log(" state.common--属性监控--", state,treeData)
   return { treeData, userInfo, eventPoint }
 }
 export default connect(mapStateToProps)(Index)
