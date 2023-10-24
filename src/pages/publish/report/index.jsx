@@ -2,7 +2,7 @@ import React from 'react'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import ProTable from '@ant-design/pro-table'
 import { getEnv, uniqueArr, urlTypeEnum,platform,platformEnum } from '@/utils'
-import { Radio } from 'antd'
+import { Radio,Table } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'
 import {
   SelectView,
@@ -226,6 +226,7 @@ export default class Index extends MyBasePage {
     const datalist =
       radioValue == 'CTRIP' ? reportData.reportItems || [] : reportData.tripReportItems || []
     datalist.forEach((item, index) => {
+
       item.epItems.forEach((epnoItem, epNoIndex) => {
         const {
           epNo,
@@ -245,6 +246,13 @@ export default class Index extends MyBasePage {
         const reportItem = {
           key: index + '_' + epNo,
           verifyTime: `${item.startReportTime} <b>至</b> ${item.endReportTime}`,
+          startReportTime:item.startReportTime,
+          endReportTime: item.endReportTime,
+           //这个对像是用来标记，是否需要合并单元格， 表格中旁路验证时间段会有多个请求，要把时间段合并
+          mergeFirstObj: {
+            list: item.epItems.length,
+            index:epNoIndex
+          },
           version: item.version,
           epNo: `${epNo}-${eventPoint.map[epNo]}`,
           totalCount,
@@ -368,8 +376,10 @@ export default class Index extends MyBasePage {
           )}
           <ProTableView
             toolBarRender={false}
+            bordered 
             columns={rpColummns?.list}
-            dataSource={reportList.length > 0 ? this.createNewArr(reportList) : reportList}
+           // dataSource={reportList.length > 0 ? this.createNewArr(reportList) : reportList}
+           dataSource={ reportList}
             onRowClick={this.onRowClick}
           />
           {isNSE && <DiffStat platform={radioValue} />}

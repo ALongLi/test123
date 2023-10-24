@@ -9,14 +9,32 @@ export const reportColumns = (req, isNSETarNO) => {
       title: '旁路验证时间',
       dataIndex: 'verifyTime',
       width: 200,
-      render(_, row) {
-        return {
-          children: <span dangerouslySetInnerHTML={{ __html: row.verifyTime }}></span>,
-          props: {
-            rowSpan: row.rowSpan,
-          },
-        }
+      render: (_, record) => {
+        return <span>{record.startReportTime}<b>至</b>{ record.endReportTime}</span>
       },
+      onCell: (val, index) => {
+        const { mergeFirstObj } = val
+        let rowSpanVal = 0
+        if (mergeFirstObj.index == 0) {
+          //这一行是首行，需要合并余下的行
+          rowSpanVal=mergeFirstObj.list > 0 ? mergeFirstObj.list : 0
+        }
+        if (index == 0 && mergeFirstObj.index!=0) {
+          //当遇到分页，因为前一页合了一部分，需要把剩余的合并了
+          rowSpanVal=mergeFirstObj.list-mergeFirstObj.index
+        }
+        return {
+          rowSpan:rowSpanVal
+        }
+      }
+      // render(_, row) {
+      //   return {
+      //     children: <span dangerouslySetInnerHTML={{ __html: row.verifyTime }}></span>,
+      //     props: {
+      //       rowSpan: row.rowSpan,
+      //     },
+      //   }
+      // },
       //return <span className="wspre">{text}</span>
       // return <span dangerouslySetInnerHTML={{__html:text}}></span>
     },
