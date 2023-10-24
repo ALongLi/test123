@@ -7,14 +7,13 @@ import {
   enable,
   getList,
   getMonitorEnums,
-} from '@/services/fact-monitor/definition'
+} from '@/services/fact-monitor/attribute'
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal } from 'antd'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { connect } from 'react-redux'
-import Apply from './Modal/Apply'
 
 import './index.ctc.css'
 
@@ -24,7 +23,6 @@ function Index(props) {
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [enumData, setEnumData] = useState({})
-  const [isVisible, setIsVisible] = useState(false)
   useEffect(() => {
     ;(async () => {
       const monitorEnum = await getMonitorEnums()
@@ -34,7 +32,7 @@ function Index(props) {
 
   const initColumns = [
     {
-      title: '接入点',
+      title: 'CP名称',
       dataIndex: 'epNos',
       width: 200,
       render: (_, record) => {
@@ -51,14 +49,6 @@ function Index(props) {
       ellipsis: true,
     },
     {
-      title: '名称',
-      dataIndex: 'name',
-    },
-    {
-      title: '描述',
-      dataIndex: 'desc',
-    },
-    {
       title: '状态',
       dataIndex: 'enabled',
       valueEnum: { true: '已启用', false: '未启用' },
@@ -71,33 +61,25 @@ function Index(props) {
       },
     },
     {
-      title: '所属团队',
-      dataIndex: 'ruleGroup',
-      valueEnum: enumData.ruleGroupMap,
-      render: (_, record) => {
-        return <span>{enumData.ruleGroupMap?.[record.ruleGroup]}</span>
-      },
-    },
-    {
-      title: '创建人',
-      dataIndex: 'createUserName',
-      hideInSearch: true,
-    },
-    {
       title: '创建时间',
       dataIndex: 'createdAt',
       hideInSearch: true,
     },
     {
-      title: '修改人',
-      dataIndex: 'updateUserName',
-      hideInSearch: true,
+      title: '创建人',
+      dataIndex: 'createUserName',
     },
     {
-      title: '修改时间',
+      title: '更新时间',
       dataIndex: 'updatedAt',
       hideInSearch: true,
     },
+   
+    {
+      title: '更新人',
+      dataIndex: 'updateUserName',
+    },
+   
     {
       title: '操作',
       key: 'option',
@@ -112,46 +94,24 @@ function Index(props) {
               <LinkButton
                 key="look"
                 goto={goto}
-                href={`/fact-monitor/dashboard/graph?id=${record.id}&bypass=0&label=${record.name}`}>
-                图表(正式)
+                href={`/fact-monitor/dashboard/attrGraph?id=${record.id}&bypass=0&label=${record.name}`}>
+                图表
               </LinkButton>
             </AuthWrapper>
-            <AuthWrapper auth={['biz_monitor_bypass:view']}>
+            <AuthWrapper auth={['biz_monitor:view']}>
               <LinkButton
                 key="look"
                 goto={goto}
-                href={`/fact-monitor/dashboard/graph?id=${record.id}&bypass=1&label=${record.name}`}>
-                图表(旁路)
+                href={`/fact-monitor/attribute/details?type=view&id=${record.id}`}>
+                查看
               </LinkButton>
             </AuthWrapper>
-            {/* <AuthWrapper auth={['nse_data_view:edit']}>
-              <a
-                key="copy"
-                onClick={() => {
-                  goto(`/flow/selector/details?type=copy&ruleNo=${record.selectorNo}`)
-                }}>
-                复制
-              </a>
-            </AuthWrapper> */}
             <AuthWrapper auth={['biz_monitor:edit']}>
-              <LinkButton
-                key="copy"
-                goto={goto}
-                href={`/fact-monitor/definition/details?type=copy&id=${record.id}`}>
-                <span className="mr10">拷贝</span>
-              </LinkButton>
               <LinkButton
                 key="edit"
                 goto={goto}
-                href={`/fact-monitor/definition/details?type=edit&id=${record.id}`}>
+                href={`/fact-monitor/attribute/details?type=edit&id=${record.id}`}>
                 修改
-              </LinkButton>
-            </AuthWrapper>
-            <AuthWrapper auth={['biz_monitor:delete']}>
-              <LinkButton key="del">
-                <span className="cFF005A" onClick={() => onDelete('single', record.id)}>
-                  删除
-                </span>
               </LinkButton>
             </AuthWrapper>
           </>,
@@ -159,35 +119,7 @@ function Index(props) {
       },
     },
   ]
-  // /**
-  //  * 编辑
-  //  * @param {object} record
-  //  */
-  // const onEdit = async (record) => {
-  //   console.log(record)
-  //   goto(`feature-manage/data-view/detail?type=edit`)
-  // }
 
-  const handleAdd = () => {
-    setIsVisible(true)
-  }
-  const handleSubmit = async (values) => {
-    const res = await add({
-      ids: values.ids,
-      widgets: selectedRowKeys,
-    })
-    if (res.code === '0') {
-      message.success('添加成功')
-      reload()
-      setIsVisible(false)
-    } else if (res.code == 1) {
-      message.warning(res?.message)
-      reload()
-      setIsVisible(false)
-    } else {
-      message.error(res.message || '更新失败,请重试!!!')
-    }
-  }
 
   const onSelectChange = (selectedRowKeys) => {
     setSelectedRowKeys(selectedRowKeys)
@@ -258,39 +190,7 @@ function Index(props) {
       },
     })
   }
-  /**
-   * 批量添加到待验证清单
-   */
-  // const handleAdd = async () => {
-  //   const param = selectedRowKeys.map((item) => {
-  //     return {
-  //       ruleCartType: 'FLOW_SELECTOR',
-  //       ruleNo: item,
-  //     }
-  //   })
-  //   Modal.confirm({
-  //     title: '确认添加到仪表盘吗',
-  //     icon: <ExclamationCircleOutlined />,
-  //     content: '',
-  //     okText: '确认',
-  //     cancelText: '取消',
-  //     onOk: async (close) => {
-  //       let res = await add(param)
-  //       if (res.code === '0') {
-  //         message.success(`批量添加到待验证清单成功${res.body}`)
-  //         setSelectedRowKeys([])
-  //         reload()
-  //       } else if (res.code == 1) {
-  //         message.warning(res?.message)
-  //         actionRef.current.reload()
-  //         setSelectedRowKeys([])
-  //       } else {
-  //         close()
-  //       }
-  //     },
-  //     // centered: true,
-  //   })
-  // }
+ 
   return (
     <>
       <ProTable
@@ -337,7 +237,7 @@ function Index(props) {
                     key="submit"
                     type="primary"
                     onClick={() => {
-                      goto(`/fact-monitor/definition/details?type=add`)
+                      goto(`/fact-monitor/attribute/details?type=add`)
                     }}>
                     新建
                   </Button>,
@@ -361,13 +261,6 @@ function Index(props) {
           if (isCanOption(roles, ['biz_monitor:edit'])) {
             arr.push(
               ...[
-                <Button
-                  type="primary"
-                  key="add"
-                  disabled={selectedRowKeys.length === 0}
-                  onClick={handleAdd}>
-                  添加到仪表盘
-                </Button>,
                 <Button
                   key="show"
                   disabled={selectedRowKeys.length === 0}
@@ -396,7 +289,6 @@ function Index(props) {
           }
           return arr
         }}></ProTable>
-      <Apply batchVisible={isVisible} setBatchVisible={setIsVisible} handle={handleSubmit} />
     </>
   )
 }

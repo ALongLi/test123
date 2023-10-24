@@ -8,8 +8,8 @@
 import React from 'react'
 import BasePage, { MyHocPage } from '@/components/BasePage'
 
-import Details from '@/views/fact-monitor/definition/details'
-import { getDetail } from '@/services/fact-monitor/definition'
+import Details from '@/views/fact-monitor/attribute/details'
+import { getDetail } from '@/services/fact-monitor/attribute'
 @MyHocPage
 class Index extends BasePage {
   static menuRule = ['rule_biz:edit'] //菜单权限所用字段
@@ -39,7 +39,6 @@ class Index extends BasePage {
     const { type, id, details } = this.state
     return (
       <div className="main-con">
-        {/* <h3 className="main-title">特征</h3> */}
 
         {details && (
           <Details
