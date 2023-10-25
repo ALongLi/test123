@@ -3,9 +3,8 @@ import React, { useEffect, useRef, useState } from 'react'
 
 import { Metric } from '@/components/FactMonitor/Metric'
 import { Expression } from '@/components/index'
-import { getMonitorEnums, saveDefinition } from '@/services/fact-monitor/definition'
+import { getMonitorEnums, saveDefinition } from '@/services/fact-monitor/attribute'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
-// import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import './details.ctc.css'
 import styles from './details.module.scss'
 import { QuestionCircleOutlined } from '@ant-design/icons'
@@ -14,6 +13,7 @@ import { platform, platformEnum } from '@/utils'
 const { warning } = Modal
 
 const FormItem = Form.Item
+// 表单布局样式
 const layout = {
   labelCol: {
     xs: { span: 8 },
@@ -59,24 +59,8 @@ const Details = (props) => {
    * @param {Object} values
    */
   const submit = async (values) => {
-    const { epNos, enabled, desc, name, ruleGroup } = values
+    const { epNos, enabled, desc, name } = values
     let condition = convertExpressionToStr(values.identifyCondition)
-    //{ expr: values.condition.expr, conditions: [] }
-    // values.condition.conditions.forEach((item, index) => {
-    //   const {field_type,field_value,predicate,values_type,values_value}=item
-    //   condition.conditions.push({
-    //     id: item.id,
-    //     field: {
-    //       type: field_type,
-    //       value:field_value,
-    //     },
-    //     predicate:predicate,
-    //     values: [{
-    //       type: values_type,
-    //       value:values_value
-    //     }]
-    //   })
-    // })
     const items = metricRef.current.getData()
     const param = {
       condition,
@@ -84,7 +68,6 @@ const Details = (props) => {
       enabled: ruleEnable,
       desc,
       name,
-      ruleGroup,
       items,
     }
     if (type == 'edit') {
@@ -97,7 +80,7 @@ const Details = (props) => {
       content: <>{result.code == '0' ? '操作成功' : result.message}</>,
       afterClose: () => {
         if (result.code == '0') {
-          goto(`/fact-monitor/definition`)
+          goto(`/fact-monitor/attribute`)
         }
       },
     })
@@ -112,7 +95,7 @@ const Details = (props) => {
         onFinish={submit}
         initialValues={{
           ...details,
-          enabled: true, //enabled这字段也不知道干啥用的，世硕说要传
+          enabled: true, // 状态？
           // newCondition:['copy','edit'].includes(type)?JSON.parse(details.condition):{}
           identifyCondition: convertStrToExpression(details?.condition),
           // indicator:[]
@@ -142,28 +125,13 @@ const Details = (props) => {
             </Col>
             <Col span={24}>
               <FormItem
-                label="业务监控名称:"
+                label="监控名称:"
                 name="name"
-                rules={[{ required: true, message: '请输入业务监控名称' }]}>
-                <Input placeholder="请输入业务监控名称" />
+                rules={[{ required: true, message: '请输入监控名称' }]}>
+                <Input placeholder="请输入监控名称" />
               </FormItem>
             </Col>
-            <Col span={24}>
-              <FormItem
-                label="所属团队:"
-                name="ruleGroup"
-                rules={[{ required: true, message: '请选择团队' }]}>
-                <Select placeholder="请选择团队" showSearch style={{ width: '100%' }} allowClear>
-                  {enumData.allRuleGroup?.map((v) => {
-                    return (
-                      <Option key={v.key} value={v.value}>
-                        {v.label}
-                      </Option>
-                    )
-                  })}
-                </Select>
-              </FormItem>
-            </Col>
+           
             <Col span={24}>
               <FormItem label="状态:" name="enabled">
                 <Checkbox checked={ruleEnable} onChange={() => setRuleEnable(!ruleEnable)}>
@@ -171,17 +139,20 @@ const Details = (props) => {
                 </Checkbox>
               </FormItem>
             </Col>
-            <Col span={24}>
-              <FormItem
-                label="描述:"
-                name="desc"
-                rules={[{ message: '请输入备注' }]}>
-                <Input placeholder="请输入备注" />
-              </FormItem>
-            </Col>
           </Row>
         </Card>
+        <Card title="属性监控配置">
+          {/* 监控条件组件 */}
+          <FormItem name="identifyCondition" {...formItemLayout}>
+            <Expression title="" name="condit" type={type} />
+          </FormItem>
+        </Card>
+
+
+        
+
         <Card title="监控条件">
+          {/* 监控条件组件 */}
           <FormItem name="identifyCondition" {...formItemLayout}>
             <Expression title="" name="condit" type={type} />
           </FormItem>
@@ -205,6 +176,7 @@ const Details = (props) => {
               />
             </>
           }>
+            {/* 统计指标组件 */}
           <Metric
             value={details?.items ? details.items : []}
             enumData={enumData}
@@ -225,6 +197,8 @@ const Details = (props) => {
                 </FormItem>
           </FormItem> */}
         </Card>
+
+        {/* 底部按钮区域 */}
         <div className="details_footer">
           <div className="details_footer_left"></div>
           <Space size={'large'}>
@@ -233,7 +207,7 @@ const Details = (props) => {
             </Button>
             <Button
               onClick={() => {
-                goto('/fact-monitor/definition')
+                goto('/fact-monitor/attribute')
               }}>
               返回列表页
             </Button>
