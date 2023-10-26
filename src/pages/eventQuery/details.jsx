@@ -306,6 +306,21 @@ export default withNavigation(({ query, roles }) => {
   const featureDefaultChange = (checked, type) => {
     const switchFeature = switchFeatureVal[type]
     const ftList = (type == 'sync' ? details.featureMap?.[0] : details.featureMap?.[1]) || []
+    if(ftList.length === 0){
+      console.log(11111,checked)
+      let switchData = deepClone(switchFeatureVal)
+      if (checked) {
+        switchData[type]['isDefault'] = checked
+         switchData[type]['onlyDefault'] = false
+      setSwitchFeatureVal(switchData)
+      }else if (checked == false){
+        let switchData = deepClone(switchFeatureVal)
+        switchData[type]['isDefault'] = checked
+        setSwitchFeatureVal(switchData)
+      }
+      
+   
+    }
     const data = ftList.filter((item) => {
       const value = item.value + '' //转成字符串
       if (checked) {
@@ -344,10 +359,24 @@ export default withNavigation(({ query, roles }) => {
   const featureOnlyDefault = (checked, type) => {
     const switchFeature = switchFeatureVal[type]
     const ftList = (type == 'sync' ? details.featureMap?.[0] : details.featureMap?.[1]) || []
+    if(ftList.length === 0){
+      console.log(11111,checked)
+      let switchData = deepClone(switchFeatureVal)
+      if (checked) {
+        switchData[type]['onlyDefault'] = checked
+         switchData[type]['isDefault'] = false
+      setSwitchFeatureVal(switchData)
+      }else if (checked == false){
+        let switchData = deepClone(switchFeatureVal)
+        switchData[type]['onlyDefault'] = checked
+        setSwitchFeatureVal(switchData)
+      }
+      
+   
+    }
     const data = ftList.filter((item) => {
       const value = item.value + '' //转成字符串
       if (checked) {
-      
        let switchData = deepClone(switchFeatureVal)
         switchData[type]['onlyDefault'] = checked
         switchData[type]['isDefault'] = false
@@ -369,6 +398,7 @@ export default withNavigation(({ query, roles }) => {
         }
       }
     })
+   
     const fetData = {
       ...featureList,
       [type]: data,
