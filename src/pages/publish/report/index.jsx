@@ -199,8 +199,9 @@ export default class Index extends MyBasePage {
   queryReport = async () => {
     let result = {}
     if (/^RO\w+/.test(this.releaseTarNo)) {
+      const url=platformEnum.SC == platform? 'configs/bypass/report/query/' + this.releaseTarNo: 'bypass_monitor/configs/bypass/report/query/' + this.releaseTarNo,
       result = await this.fetchData({
-        url: 'bypass_monitor/configs/bypass/report/query/' + this.releaseTarNo,
+        url:url,
         method: 'GET',
       })
     } else {

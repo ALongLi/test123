@@ -528,8 +528,9 @@ class List extends MyBasePage {
 
     let result = await this.getReleaseTarList({ releaseTarNo })
     if (className == 'lookrow') {
+      const url=platformEnum.SC == siteType? `configs/bypass/report/report_exist/${releaseTarNo}`: `bypass_monitor/configs/bypass/report/report_exist/${releaseTarNo}`
       let report = await this.fetchData({
-        url: `bypass_monitor/configs/bypass/report/report_exist/${releaseTarNo}`,
+        url: url,
         method: 'GET',
       })
 

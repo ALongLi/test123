@@ -1,7 +1,7 @@
 import React from 'react'
 // import Head from '@ctrip/nfes-next/head'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
-import { getEnv, uniqueArr, formatArrToObj, urlTypeEnum } from '@/utils'
+import { getEnv, uniqueArr, formatArrToObj, urlTypeEnum,  platformEnum,platform as siteType, } from '@/utils'
 
 import { Button, Input, message, Radio, Spin } from 'antd'
 import { querystring } from '@ctrip/nfes-util'
@@ -425,8 +425,9 @@ class List extends MyBasePage {
     }
     let result = await this.getReleaseTarList({ releaseTarNo })
     if (className == 'lookrow') {
+      const url=platformEnum.SC == siteType? `configs/bypass/report/report_exist/${releaseTarNo}`: `bypass_monitor/configs/bypass/report/report_exist/${releaseTarNo}`
       const report = await this.fetchData({
-        url: `bypass_monitor/configs/bypass/report/report_exist/${releaseTarNo}`,
+        url: url,
         method: 'GET',
       })
       this.setState(
