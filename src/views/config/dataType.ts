@@ -32,7 +32,9 @@ export const actions = [
   { key: 'MERCHANT_DISPOSAL', value: 'MERCHANT_DISPOSAL', label: '商户综合处置服务' },
   { key: 'PUSH_VARIABLE', value: 'PUSH_VARIABLE', label: '推送实时变量' },
   { key: 'CREATE_WORKSHEET', value: 'CREATE_WORKSHEET', label: '创建工单' },
+  { key: 'PUSH_BLACK', value: 'PUSH_BLACK', label: '自动定性且录黑服务' },
 ]
+// 好像没有被引用
 export const actionsMap = {
   PUSH_ENGINE_LIST: '推送引擎名单库',
   SEND_QMQ: '发送QMQ消息',
@@ -48,6 +50,7 @@ export enum ACTIONS_TYPE {
   CREATE_WORKSHEET = 'CREATE_WORKSHEET',
   PUSH_VARIABLE = 'PUSH_VARIABLE',
   MERCHANT_DISPOSAL = 'MERCHANT_DISPOSAL',
+  PUSH_BLACK = 'PUSH_BLACK'
 }
 export enum NODE_NAME_TYPE {
   // 开始
