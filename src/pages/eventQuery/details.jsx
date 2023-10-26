@@ -307,7 +307,6 @@ export default withNavigation(({ query, roles }) => {
     const switchFeature = switchFeatureVal[type]
     const ftList = (type == 'sync' ? details.featureMap?.[0] : details.featureMap?.[1]) || []
     if(ftList.length === 0){
-      console.log(11111,checked)
       let switchData = deepClone(switchFeatureVal)
       if (checked) {
         switchData[type]['isDefault'] = checked
@@ -437,7 +436,7 @@ export default withNavigation(({ query, roles }) => {
       key: '2',
       children: (
         <>
-          <div className="df jcfe">
+          <div className="df jcfe" style={{marginBottom:'10px'}}>
             <span className="ml20 mr5">只看默认值</span>
             <Switch checked={switchVal['onlyDefault']} onChange={(checked) => isDefaultChange(checked, 'onlyDefault')}   />
             <span className="ml20 mr5">不看空值</span>
