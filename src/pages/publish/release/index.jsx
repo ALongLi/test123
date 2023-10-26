@@ -74,7 +74,7 @@ class List extends MyBasePage {
       releaseTarNo: '',
       team: '',
       status: [],
-      onlyCareMine: 'true',
+      onlyCareMine: 'false',
     },
     reportFile: {},
   }
@@ -93,7 +93,6 @@ class List extends MyBasePage {
       selectParam: {
         ...this.state.selectParam,
         releaseTarNo: tarNo,
-        onlyCareMine: tarNo ? 'false' : 'true', //url上带了releaseTarNo则查所有
       },
     }
   }

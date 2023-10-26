@@ -83,7 +83,7 @@ class List extends MyBasePage {
       releaseTarNo: '',
       team: '',
       status: [],
-      onlyCareMine: 'true',
+      onlyCareMine: 'false',
     },
     reportFile: {},
     isNoopFlow: false,
