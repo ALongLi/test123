@@ -220,7 +220,7 @@ export const getModelInputValueTreeData = createAsyncThunk(
 // //获取决策码
 export const getDecisionCode = createAsyncThunk('common/getDecisionCode', async () => {
   let decisionCodeList = {}
-  const res = await getDecisionCodeTreeData()
+  const res = await getDecisionCodeTreeData()// 获取决策码管理的table数据
   if (res.code === '0') {
     let levelOneList = []
     let levelTwoList = []
