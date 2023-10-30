@@ -184,7 +184,7 @@ function Index() {
       width: 150,
       hideInTable: true,
       valueEnum:
-        platform == platformEnum.nse
+        platform == platformEnum.NSE
           ? {
               0: '正式',
               1: '旁路',
