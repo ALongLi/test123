@@ -37,10 +37,10 @@ const typeFeatureTypeSC = [
     label: '通用特征模板',
     value: 'common',
   },
-  {
-    label: '决策表特征',
-    value: 'decision_table',
-  },
+  // {
+  //   label: '决策表特征',
+  //   value: 'decision_table',
+  // },
 ]
 const formItemLayout = {
   labelCol: {
