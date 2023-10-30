@@ -1,9 +1,9 @@
 /*
- * @Author: hyhua
- * @Date: 2022-1-24
- * @LastEditTime: 2022-1-24
- * @LastEditors: hyhua
- * @Description: 决策码管理
+ * @Author: binbinyu
+ * @Date: 2023-10-27
+ * @LastEditTime: 2023-10-27
+ * @LastEditors: binbinyu
+ * @Description: 决策分管理 列表页
  */
 import {
   decisionCodeSave,

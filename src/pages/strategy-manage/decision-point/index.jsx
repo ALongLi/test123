@@ -8,7 +8,7 @@
 import React from 'react'
 import BasePage,{ MyHocPage } from '@/components/BasePage'
 import { connect } from 'react-redux'
-import TableList from '@/views/StrategyManage/DecisionCode/TableList'
+import TableList from '@/views/StrategyManage/DesionPoint/TableList'
 import { getDecisionCode } from '@/store/stateSlice/commonSlice'
 @MyHocPage
 class Index extends BasePage {
