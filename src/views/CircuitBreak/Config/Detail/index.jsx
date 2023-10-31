@@ -149,7 +149,7 @@ function Detail(props) {
               <FormItem
                 label="配置编号:"
                 name="id"
-                rules={[{ required: true, message: '请输入配置编号' }]}>
+                rules={[{ required: true, message: '配置编号' }]}>
                 <Input placeholder="请输入配置编号" disabled={type == 'add' ? false : true} />
               </FormItem>
             </Col>
