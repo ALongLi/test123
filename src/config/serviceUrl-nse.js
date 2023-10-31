@@ -13,6 +13,7 @@ export const getFetchUrl = (env, url) => {
   return `${nseDomain[env]}/${url}`
 }
 
+
 // 判断是否是老接口，挂在configs下面的
 export const isOldEngine = (url) => {
   // const oldUrlList = [/common\/getEventPoints/, /configs\/bypass/, /^(ep|biz)/]
@@ -22,3 +23,4 @@ export const isOldEngine = (url) => {
   })
   return isCheck
 }
+

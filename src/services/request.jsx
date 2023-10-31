@@ -2,7 +2,7 @@ import axios from 'axios'
 import { message, notification, Spin } from 'antd'
 import ReactDOM from 'react-dom/client'
 
-import { getFetchUrl, isOldEngine, getFetchUrlOld } from '@/config/serviceUrl'
+import { getFetchUrl, isOldEngine, getFetchUrlOld,getCircuitFetchUrl } from '@/config/serviceUrl'
 import { getEnv, getAuthDomainKey, excelDownload, urlTypeEnum } from '@/utils'
 import { getCookie } from '@ctrip/nfes-util'
 const authDomainKey = getAuthDomainKey() //取风险域的key名
@@ -60,8 +60,20 @@ service.interceptors.request.use(
       const workDomain = authDomain && JSON.parse(decodeURIComponent(authDomain)).code
       config.headers['user-work-domain'] = workDomain
     }
-    config.url =
-      urlType == urlTypeEnum.OLD ? `${getFetchUrlOld(env, url)}` : `${getFetchUrl(env, url)}`
+    console.log("url---",url)
+    if(urlType == urlTypeEnum.OLD ){
+      config.url = `${getFetchUrlOld(env, url)}`
+      
+    }else{
+       if(url.indexOf('circuit-break') !='-1'){
+        config.url = `${getCircuitFetchUrl(env, url)}`
+       }else{
+        config.url = `${getFetchUrl(env, url)}`
+       }
+    }
+    // config.url =
+    //   urlType == urlTypeEnum.OLD ? `${getFetchUrlOld(env, url)}` : `${getFetchUrl(env, url)}`
+     console.log(" config.url", config)
     return config
   },
   (err) => Promise.reject(err)
@@ -179,6 +191,7 @@ export const requestNSE = (opts) => {
     params: {},
   }
   const options = Object.assign({}, defaultOptions, opts)
+  console.log("options---",options)
   return service(options)
 }
 

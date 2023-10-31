@@ -33,3 +33,17 @@ export const getFetchUrlOld = (env, url) => {
   }
   
 }
+//获取熔断域下接口域名
+export const getCircuitFetchUrl = (env, url) => {
+  const href = window.location.href
+  const fatMatch = href.match(/[a-z]+\.(\w+)\.qa\.nt\.ctripcorp\.com/)
+  let fatEnv = fatMatch?.[1] || 'fat78'
+  let nseDomain = {
+    dev: `http://circuit.break.${fatEnv}.qa.nt.ctripcorp.com`,
+    fat: `http://circuit.break.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com`,
+    uat: 'http://circuit.break.uat.qa.nt.ctripcorp.com',
+    pro: 'http://circuit.break.risk.ctripcorp.com',
+  }
+
+  return `${nseDomain[env]}/${url}`
+}
