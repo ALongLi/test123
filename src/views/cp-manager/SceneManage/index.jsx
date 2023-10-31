@@ -154,11 +154,6 @@ function TableList(props) {
       ellipsis: true,
     },
     {
-      title: '脚本内容',
-      dataIndex: 'propertyScript',
-      hideInTable: true,
-    },
-    {
       title: '操作',
       key: 'option',
       width: 210,

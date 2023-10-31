@@ -150,7 +150,7 @@ function Detail(props) {
               <FormItem
                 label="配置编号:"
                 name="id"
-                rules={[{ required: true, message: '请选择团队' }]}>
+                rules={[{ required: true, message: '配置编号' }]}>
                 <Input placeholder="请输入配置编号" disabled={type == 'add' ? false : true} />
               </FormItem>
             </Col>
@@ -181,7 +181,7 @@ function Detail(props) {
               <FormItem
                 label="场景:"
                 name="sceneCode"
-                rules={[{ required: true, message: '请选择团队' }]}>
+                rules={[{ required: true, message: '请选择场景' }]}>
                 <Select placeholder="请选择场景" showSearch style={{ width: '100%' }} disabled={type == 'view' ? true : false} >
                   {Object.keys(sceneCodeEnum)?.map((v) => {
                     return (

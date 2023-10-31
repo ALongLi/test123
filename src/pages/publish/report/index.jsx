@@ -1,8 +1,8 @@
 import React from 'react'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import ProTable from '@ant-design/pro-table'
-import { getEnv, uniqueArr, urlTypeEnum } from '@/utils'
-import { Radio } from 'antd'
+import { getEnv, uniqueArr, urlTypeEnum,platform,platformEnum } from '@/utils'
+import { Radio,Table } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'
 import {
   SelectView,
@@ -199,8 +199,9 @@ export default class Index extends MyBasePage {
   queryReport = async () => {
     let result = {}
     if (/^RO\w+/.test(this.releaseTarNo)) {
+      const url = platformEnum.SC == platform ? 'configs/bypass/report/query/' + this.releaseTarNo : 'bypass_monitor/configs/bypass/report/query/' + this.releaseTarNo;
       result = await this.fetchData({
-        url: 'bypass_monitor/configs/bypass/report/query/' + this.releaseTarNo,
+        url:url,
         method: 'GET',
       })
     } else {
@@ -226,6 +227,7 @@ export default class Index extends MyBasePage {
     const datalist =
       radioValue == 'CTRIP' ? reportData.reportItems || [] : reportData.tripReportItems || []
     datalist.forEach((item, index) => {
+
       item.epItems.forEach((epnoItem, epNoIndex) => {
         const {
           epNo,
@@ -245,6 +247,13 @@ export default class Index extends MyBasePage {
         const reportItem = {
           key: index + '_' + epNo,
           verifyTime: `${item.startReportTime} <b>至</b> ${item.endReportTime}`,
+          startReportTime:item.startReportTime,
+          endReportTime: item.endReportTime,
+           //这个对像是用来标记，是否需要合并单元格， 表格中旁路验证时间段会有多个请求，要把时间段合并
+          mergeFirstObj: {
+            list: item.epItems.length,
+            index:epNoIndex
+          },
           version: item.version,
           epNo: `${epNo}-${eventPoint.map[epNo]}`,
           totalCount,
@@ -328,7 +337,7 @@ export default class Index extends MyBasePage {
   render() {
     const { rpColummns, radioValue,reportData } = this.state
     const reportList = this.genTableData()
-    const isNSE = /^RO\w+/.test(this.releaseTarNo)
+    const isNSE = /^RO\w+/.test(this.releaseTarNo)   //是否是新引擎的发布单 
     return (
       <div className="bgcffffff p24">
         <>
@@ -353,7 +362,8 @@ export default class Index extends MyBasePage {
         {this.renderErrorEventModal()}
 
         <div className="p10 diffBorder">
-          {isNSE && (
+          {platformEnum.NSE == platform && isNSE && (
+            //nse站点且是新引擎发布单才有切换按钮
             <div className="mb10">
               <span className="fs16 mr10 fwb c1890ff">平台:</span>
               <Radio.Group
@@ -367,8 +377,10 @@ export default class Index extends MyBasePage {
           )}
           <ProTableView
             toolBarRender={false}
+            bordered 
             columns={rpColummns?.list}
-            dataSource={reportList.length > 0 ? this.createNewArr(reportList) : reportList}
+           // dataSource={reportList.length > 0 ? this.createNewArr(reportList) : reportList}
+           dataSource={ reportList}
             onRowClick={this.onRowClick}
           />
           {isNSE && <DiffStat platform={radioValue} />}
