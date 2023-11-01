@@ -226,7 +226,6 @@ export function deciTreeBatchDelete(param) {
 //取流中所有节点数据
 export async function flowNodeDetail(param) {
   let detail = { list: [], map: {} }
-  return detail
   //sc上还没有，先不调
   const result=await get({
     url: 'front/flow/flowDetail',
