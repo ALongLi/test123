@@ -32,6 +32,16 @@ const typeFeatureType = [
     value: 'maxx',
   },
 ]
+const typeFeatureTypeSC = [
+  {
+    label: '通用特征模板',
+    value: 'common',
+  },
+  // {
+  //   label: '决策表特征',
+  //   value: 'decision_table',
+  // },
+]
 const formItemLayout = {
   labelCol: {
     span: 6,
@@ -49,6 +59,13 @@ function Import(props) {
     }
     return e && e.fileList
   }
+  let featureTypeOption = [{ label: '通用特征模板', value: 'common' }]
+  if (platformEnum.NSE == platform) {
+    featureTypeOption = typeFeatureType
+  } else if (platformEnum.SC == platform) {
+    featureTypeOption = typeFeatureTypeSC
+  }
+
   return (
     <Modal
       title="导入特征"
@@ -97,19 +114,7 @@ function Import(props) {
                   label="特征类型:"
                   name="featureType"
                   rules={[{ required: true, message: '请选择特征类型' }]}>
-                  <Select
-                    placeholder="请选择特征类型"
-                    options={
-                      platform == platformEnum.JD
-                        ? [
-                            {
-                              label: '通用特征模板',
-                              value: 'common',
-                            },
-                          ]
-                        : typeFeatureType
-                    }
-                  />
+                  <Select placeholder="请选择特征类型" options={featureTypeOption} />
                 </FormItem>
                 {linkUrl && (
                   <>
