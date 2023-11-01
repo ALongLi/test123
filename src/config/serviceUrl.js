@@ -2,16 +2,17 @@ import * as nse from './serviceUrl-nse'
 import * as vl from './serviceUrl-vl'
 import { platform, platformEnum } from '@/utils'
 
-let getFetchUrl, isOldEngine
+let getFetchUrl, isOldEngine,getCircuitFetchUrl
 if ([platformEnum.JD, platformEnum.SC].includes(platform)) {
   isOldEngine = vl.isOldEngine
   getFetchUrl = vl.getFetchUrl
 } else { 
   getFetchUrl = nse.getFetchUrl
   isOldEngine = nse.isOldEngine
+  getCircuitFetchUrl = nse.getCircuitFetchUrl
 }
 
-export { getFetchUrl, isOldEngine }
+export { getFetchUrl, isOldEngine,getCircuitFetchUrl }
 
 //获取接口请求地址：用于老的configs上的接口
 export const getFetchUrlOld = (env, url) => {
@@ -32,18 +33,4 @@ export const getFetchUrlOld = (env, url) => {
     return  `${domain[env]}`
   }
   
-}
-//获取熔断域下接口域名
-export const getCircuitFetchUrl = (env, url) => {
-  const href = window.location.href
-  const fatMatch = href.match(/[a-z]+\.(\w+)\.qa\.nt\.ctripcorp\.com/)
-  let fatEnv = fatMatch?.[1] || 'fat78'
-  let nseDomain = {
-    dev: `http://circuit.break.${fatEnv}.qa.nt.ctripcorp.com`,
-    fat: `http://circuit.break.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com`,
-    uat: 'http://circuit.break.uat.qa.nt.ctripcorp.com',
-    pro: 'http://circuit.break.risk.ctripcorp.com',
-  }
-
-  return `${nseDomain[env]}/${url}`
 }
