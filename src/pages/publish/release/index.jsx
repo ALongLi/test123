@@ -420,7 +420,7 @@ class List extends MyBasePage {
     // } = this.state
     const isUserName = account === createUserId
     const { className } = event.target
-    if (!['lookrow', 'updaterow'].includes(className)) {
+    if (!['lookrow', 'updaterow','cancelAudit'].includes(className)) {
       return
     }
     let result = await this.getReleaseTarList({ releaseTarNo })
@@ -476,7 +476,7 @@ class List extends MyBasePage {
         },
         () => {
           ConfirmView({
-            title: '确定取消审核吗',
+            title: '确定取消发布吗',
             onOk: () => this.onByPass('CANCELED'),
           })
         }

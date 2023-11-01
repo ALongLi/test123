@@ -7,6 +7,15 @@ import { getEnv,platformEnum,platform } from '@/utils'
 export const getReleaseOrderEvent = (status) => {
   let publishEvent = ''
   switch (status) {
+    case 'OFFLINE_SUCCESS':
+      publishEvent = 'CLICK_OFFLINE_VERIFICATION_COMPELETED' //离线验证完成
+      break
+    case 'OFFLINE_FAIL':
+      publishEvent='ClICK_OFFLINE_VERIFICATION_TO_FAIL'  //离线验证终止
+      break
+    case 'START_BYPASS':
+      publishEvent = 'START_BYPASS_VERIFICATION'  //开始旁路验证
+      break
     case 'VERIFIED':
       publishEvent = 'CLICK_BYPASS_VERIFICATION_TO_PASS' //旁路验证通过
       break
@@ -132,7 +141,7 @@ export function getStatusByPage(type, allStatus) {
       flag=['READY_TO_PUBLISH','CANCELED','PENDING','SECOND_PENDING','REJECTED','DISCARDED','PASSED','PUBLISHED','CHECK_PASSED']
       break;
     case 'bypassTask':
-      flag = ['VERIFYING', 'VERIFIED', 'VERIFY_CANCEL']
+      flag = ['VERIFYING', 'VERIFIED', 'VERIFY_CANCEL','OFFLINE_VERIFYING','OFFLINE_VERIFIED']
       break;
   }
   const respon=allStatus.filter((item) => {

@@ -1,6 +1,6 @@
 import React from 'react'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
-import { getEnv, platformEnum, platform as siteType, uniqueArr,urlTypeEnum } from '@/utils'
+import { getEnv, platformEnum, platform as siteType, uniqueArr, urlTypeEnum } from '@/utils'
 
 import { Button, Input, Radio, Select } from 'antd'
 const { TextArea } = Input
@@ -15,10 +15,16 @@ import {
 } from '@/components/antdView'
 import { UploadFile } from '@/components/index'
 import { SearchOutlined } from '@ant-design/icons'
-import { byPassConfig, byPassConfigMap, dataSourceSelectArr, publishTypeOpt } from '@/config/bypass'
+import {
+  byPassConfig,
+  byPassConfigMap,
+  dataSourceSelectArr,
+  publishTypeOpt,
+  dataOfflineType,
+} from '@/config/bypass'
 import { getPublishUrl } from '@/utils/publish'
 import { filterRuleGroup } from '@/model/common'
-import { detail, shoppingCartColumns  } from '@/model/shoppingCart/table'
+import { detail, shoppingCartColumns } from '@/model/shoppingCart/table'
 import { isCanOption } from '@/utils/member'
 import { connect } from 'react-redux'
 import { setPublishEnum } from '@/store/stateSlice/publish'
@@ -57,8 +63,9 @@ class Index extends MyBasePage {
         show: false,
       },
     },
-    cartQuery:{},
-    isNoopFlow:false
+    offlineBypass: '0',
+    cartQuery: {},
+    isNoopFlow: false,
   }
   env = getEnv()
   constructor(props) {
@@ -115,7 +122,7 @@ class Index extends MyBasePage {
       const cart = await this.fetchData({
         url: 'configs/rule/shopping-cart/query',
         param: { ...param, pageNo: 1, pageSize: 1000 },
-        urlType:urlTypeEnum.OLD,
+        urlType: urlTypeEnum.OLD,
       })
       shoppingCart.body = cart.body
     } else {
@@ -162,7 +169,9 @@ class Index extends MyBasePage {
     if (publishType == '0') {
       fileId = await uploadFileWithUrl('configs/rule/release_order/uploadReport', reportFile, {})
     } else {
-      fileId = await uploadFileWithUrl('configs/rule/release-tar/uploadReport', reportFile, {urlType:urlTypeEnum.OLD})
+      fileId = await uploadFileWithUrl('configs/rule/release-tar/uploadReport', reportFile, {
+        urlType: urlTypeEnum.OLD,
+      })
     }
     if (!fileId) {
       return false
@@ -173,9 +182,11 @@ class Index extends MyBasePage {
     return true
   }
   onOk = async () => {
-    const { publishRedux: { publishType} } = this.props
+    const {
+      publishRedux: { publishType },
+    } = this.props
     const { selectedRowKeys } = this.ProTableRef.current.state
-    const { selectedBypPass, selectedBypDataSource, reportFile } = this.state
+    const { selectedBypPass, selectedBypDataSource, reportFile,offlineBypass } = this.state
     const { releaseTarName, releaseDesc, releaseVerifyRemark, isCanFetch } = this
     let errTitle = []
     if (this.checkPlatform() == false) {
@@ -217,15 +228,23 @@ class Index extends MyBasePage {
     if (selectedBypDataSource != 'AUTONOMOUS_PUSH') {
       time = byPassConfigMap[selectedBypPass]
     }
-    const addModel = {
+    let addModel = {
       releaseTarName,
       releaseDesc,
       releaseVerifyRemark,
       ids: selectedRowKeys,
-      time,
       dataSource: selectedBypDataSource,
     }
-    if (Object.keys(reportFile).length>0) {
+    if (offlineBypass == '0') {
+      //跳过离线验证
+      addModel['time'] = time
+      addModel['offlineBypass'] = false
+    } else {
+      //选了离线验证
+      addModel['time'] = time
+      addModel['offlineBypass'] = true
+    }
+    if (Object.keys(reportFile).length > 0) {
       let success = await this.addFileId(reportFile, addModel)
       if (!success) {
         InfoView('文件上传失败，请重试', 'error')
@@ -238,11 +257,19 @@ class Index extends MyBasePage {
     this.isCanFetch = false
     let result = {}
     if (publishType == '0') {
-      result = await this.fetchData({ url: 'configs/rule/release_order/create', param: addModel, showMsg:false, })
+      result = await this.fetchData({
+        url: 'configs/rule/release_order/create',
+        param: addModel,
+        showMsg: false,
+      })
     } else {
-      result = await this.fetchData({ url: 'configs/rule/release-tar/create', param: addModel,urlType:urlTypeEnum.OLD, showMsg:false,})
+      result = await this.fetchData({
+        url: 'configs/rule/release-tar/create',
+        param: addModel,
+        urlType: urlTypeEnum.OLD,
+        showMsg: false,
+      })
     }
-   
 
     this.isCanFetch = true
     WarningView({
@@ -265,12 +292,22 @@ class Index extends MyBasePage {
       selectedBypDataSource: val,
     })
     //数据来源切换时清空下旁路验证小结
-    this['releaseVerifyRemark'] = this['desc'] = ''
+    this['releaseVerifyRemark']  = ''
+  }
+  onOfflineTypeChange = (val) => {
+    this.setState({
+      offlineBypass: val,
+      selectedBypPass: '3',
+      selectedBypDataSource: 'REALTIME_FLOW',
+    })
+    //
+    this['releaseVerifyRemark'] = ''
   }
   destroy = async () => {
     this.releaseTarName = this.releaseDesc = this.releaseVerifyRemark = ''
     const cartQuery = await this.cartQuery()
     this.setState({
+      offlineType:'0',
       selectedBypPass: '3',
       cartQuery,
       selectedBypDataSource: 'REALTIME_FLOW',
@@ -305,21 +342,22 @@ class Index extends MyBasePage {
     })
   }
   delShoppingCart = async (rowKeys) => {
-    const { publishRedux: { publishType} } = this.props
+    const {
+      publishRedux: { publishType },
+    } = this.props
     let result = {}
     if (publishType == '0') {
-      result= await this.fetchData({
+      result = await this.fetchData({
         url: `configs/rule/shopping-cart/delete`,
         param: { ids: rowKeys },
       })
     } else {
-      result= await this.fetchData({
+      result = await this.fetchData({
         url: `configs/rule/shopping-cart/delete`,
         param: { ids: rowKeys },
-        urlType:urlTypeEnum.OLD
+        urlType: urlTypeEnum.OLD,
       })
-    } 
-
+    }
 
     WarningView({
       title: '删除',
@@ -425,7 +463,7 @@ class Index extends MyBasePage {
     return true
   }
   checkPlatform() {
-    const { selectedBypPass, shoppingCart,isNoopFlow } = this.state
+    const { selectedBypPass, shoppingCart, isNoopFlow } = this.state
     let isctrip = false,
       isqunar = false,
       isSync = false
@@ -497,44 +535,12 @@ class Index extends MyBasePage {
       columnsStateMap: val,
     })
   }
-  renderModalView = () => {
-    const {
-      selectedBypPass,
-      shoppingCart = [],
-      selectedBypDataSource,
-      isNoopFlow
-    } = this.state
-    const {
-      publishRedux: { publishType },
-    } = this.props
+  renderPublishParam = () => {
+    const { offlineBypass, selectedBypDataSource, isNoopFlow, selectedBypPass } = this.state
+    //选了离线验证，隐藏其它参数
+    if (offlineBypass == '1') return <></>
     return (
-      <ModalView
-        title={'创建旁路验证任务'}
-        width={'60%'}
-        ref={this.MyModalRef}
-        onOk={this.onOk}
-        onCancel={this.destroy}>
-        <div className="df mb10 aic w80b">
-          <div className="fwb w16b fs15">旁路验证任务编号：</div>
-          <Input defaultValue="系统自动生成" disabled={true} style={{ width: '31%' }} />
-          <div className="fwb w16b fs15" style={{ marginLeft: '6%' }}>
-            旁路验证任务名称：
-          </div>
-          <Input
-            style={{ width: '31%' }}
-            onChange={(e) => this.onDescChange(e, 'releaseTarName')}
-          />
-        </div>
-        <div className="df mb10 aic w80b">
-          <div className="fwb w16b fs15">旁路验证任务描述：</div>
-          <Input style={{ width: '84%' }} onChange={(e) => this.onDescChange(e, 'releaseDesc')} />
-        </div>
-        <ProTableView
-          columns={publishType == '0' ? detail.nse : detail.old}
-          toolBarRender={false}
-          dataSource={shoppingCart}
-          pagination={{ pageSize: 4 }}
-        />
+      <>
         <div className="df mb10 aic mt20">
           <div className="fwb w120 fs15">数据来源：</div>
           <SelectBox
@@ -589,6 +595,60 @@ class Index extends MyBasePage {
             </div>
           </>
         )}
+      </>
+    )
+  }
+  renderModalView = () => {
+    const {
+      selectedBypPass,
+      shoppingCart = [],
+      selectedBypDataSource,
+      isNoopFlow,
+      offlineBypass,
+    } = this.state
+    const {
+      publishRedux: { publishType },
+    } = this.props
+    return (
+      <ModalView
+        title={'创建旁路验证任务'}
+        width={'60%'}
+        ref={this.MyModalRef}
+        onOk={this.onOk}
+        onCancel={this.destroy}>
+        <div className="df mb10 aic w80b">
+          <div className="fwb w16b fs15">旁路验证任务编号：</div>
+          <Input defaultValue="系统自动生成" disabled={true} style={{ width: '31%' }} />
+          <div className="fwb w16b fs15" style={{ marginLeft: '6%' }}>
+            旁路验证任务名称：
+          </div>
+          <Input
+            style={{ width: '31%' }}
+            onChange={(e) => this.onDescChange(e, 'releaseTarName')}
+          />
+        </div>
+        <div className="df mb10 aic w80b">
+          <div className="fwb w16b fs15">旁路验证任务描述：</div>
+          <Input style={{ width: '84%' }} onChange={(e) => this.onDescChange(e, 'releaseDesc')} />
+        </div>
+        <ProTableView
+          columns={publishType == '0' ? detail.nse : detail.old}
+          toolBarRender={false}
+          dataSource={shoppingCart}
+          pagination={{ pageSize: 4 }}
+        />
+        {publishType == '0' && (
+          <div className="df mb10 aic mt20">
+            <div className="fwb w120 fs15">离线验证：</div>
+            <Radio.Group
+              onChange={(e) => this.onOfflineTypeChange(e.target.value)}
+              value={offlineBypass}>
+              <Radio value={'0'}>跳过离线验证</Radio>
+              <Radio value={'1'}>离线验证</Radio>
+            </Radio.Group>
+          </div>
+        )}
+        {this.renderPublishParam()}
       </ModalView>
     )
   }
@@ -736,9 +796,9 @@ class Index extends MyBasePage {
         <div className="content bgcfff mt30">
           <div className="tar pr20 pt10">
             <AuthWrapper auth={['release_order_bypass_verify:create']}>
-            <Button type="primary" className="mr10" onClick={() => this.onCreate()}>
-              创建旁路验证任务单
-            </Button>
+              <Button type="primary" className="mr10" onClick={() => this.onCreate()}>
+                创建旁路验证任务单
+              </Button>
             </AuthWrapper>
             <AuthWrapper auth={['shopping_cart:delete']}>
               <Button type="primary" danger onClick={() => this.onDel()}>
@@ -746,21 +806,16 @@ class Index extends MyBasePage {
               </Button>
             </AuthWrapper>
           </div>
-            <ProTableView
-              columns={
-                publishType == '0'
-                  ? shoppingCartColumns.nse
-                  : shoppingCartColumns.old
-              }
-              pagination={{
-                showSizeChanger:true
-      
-              }}
-              ref={this.ProTableRef}
-              onRowClick={this.onRowClick}
-              dataSource={cartQuery.body || []}
-              rowSelection={true}
-            />
+          <ProTableView
+            columns={publishType == '0' ? shoppingCartColumns.nse : shoppingCartColumns.old}
+            pagination={{
+              showSizeChanger: true,
+            }}
+            ref={this.ProTableRef}
+            onRowClick={this.onRowClick}
+            dataSource={cartQuery.body || []}
+            rowSelection={true}
+          />
         </div>
       </>
     )
