@@ -295,7 +295,7 @@ function Index() {
       fixed: 'right',
       align: 'left',
       render: (_, record) => [
-        <AuthWrapper key="view" auth={['risk_event:view']}>
+        <AuthWrapper key="view" auth={['risk_event:view','risk_event_bypass:view']}>
           <a
             onClick={() => {
               onView(record)
