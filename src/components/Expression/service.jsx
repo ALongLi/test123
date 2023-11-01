@@ -126,8 +126,6 @@ export const onConditionChange = (val, index, value, onChange) => {
 }
 
 export const onExprChange = (val, value, onChange) => {
-  if(val&&value){
-    value.expr = val
-  }
+  value.expr = val
   onChange(value)
 }
