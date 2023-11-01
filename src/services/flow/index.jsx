@@ -25,6 +25,7 @@ export function detail(param) {
     return post({
       url: 'selector/detail',
       param,
+      loading:true
     })
 }
 //选择器删除
@@ -224,7 +225,9 @@ export function deciTreeBatchDelete(param) {
 
 //取流中所有节点数据
 export async function flowNodeDetail(param) {
-  let detail={list:[],map:{}}
+  let detail = { list: [], map: {} }
+  return detail
+  //sc上还没有，先不调
   const result=await get({
     url: 'front/flow/flowDetail',
     param,

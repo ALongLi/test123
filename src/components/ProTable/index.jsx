@@ -10,6 +10,8 @@ export class ProTableView extends Component {
     selectedRowKeys: [],
     globalCartQuery: [],
     selectedRows: [],
+    currentPage:1,
+    pageSize:20,
   }
     // componentDidMount() {}
   selectRow = (record) => {
@@ -66,17 +68,35 @@ export class ProTableView extends Component {
       selectedRowKeys: [],
     })
   }
+setPageStatus = (curPage,size) =>{
+   
+    this.setState({
+      pageSize :size,
+      currentPage : curPage
+  })
+    
+  }
   render() {
     const { selectedRowKeys, globalCartQuery } = this.state
     const { expandable = undefined } = this.props
     const config = { bordered: true, size: 'middle' }
     const pagination = {
       // simple: true,
-      defaultCurrent: 1,
+      //  defaultCurrent: 1,
+//  current: this.state.currentPage,
+    // hideOnSinglePage: true,
       total: this.props.dataSource.length,
-      pageSize: 20,
-      // hideOnSinglePage: true,
-     pageSizeOptions: ['10', '20', '50', '100','500','1000']
+      pageSize: this.state.pageSize,
+     
+     pageSizeOptions:['10', '20', '50', '100','500','1000'],
+     onChange: (current, pageSize) => {
+        console.log("current--",current,pageSize)
+        this.setPageStatus(current,pageSize)
+      },
+      onShowSizeChange: (current, size) => {
+        console.log("current每页查询数量切换--",current,size)
+        this.setPageStatus(current,size)
+      },
 
     }
     const options = {

@@ -161,15 +161,44 @@ export function compareNodeData(newNodeData: any, originalNodeData: any) {
         isChange = false
       }
       break
-    case NODE_TYPE.ASSIGN:
-      if (
-        newNodeData.desc == originData.desc &&
-        JSON.stringify(newNodeData.assignList) ==
-          (originData.expression || '{"assignmentStatements":[]}')
-      ) {
-        isChange = false
+    case NODE_TYPE.ASSIGN: {
+      try {
+        
+      
+      const origiExpre = JSON.parse(originData.expression)
+      if (newNodeData.desc != originData.desc) {
+        isChange = true
+        return isChange
+      }
+      if (newNodeData.assignList?.assignmentStatements?.length != origiExpre.assignmentStatements?.length) {
+        isChange = true
+        return isChange
+      }
+      for (let i = 0; i < newNodeData.assignList.assignmentStatements.length; i++){
+        const tarObj = newNodeData.assignList.assignmentStatements[i]  //当前值
+        const origiObj = origiExpre.assignmentStatements[i] //源节点中存的值
+        if (tarObj['leftValue'] != origiObj['leftValue']) {
+          isChange=true
+        }else if (tarObj['rightType'] != origiObj['rightType']) {
+          isChange=true
+        }else if (tarObj['rightType'] == 'script' && tarObj['rightValue'] != origiObj['rightValue']) {
+          isChange=true
+        } else if (tarObj['rightType'] == 'decision_table' && tarObj['rightValue'].tableNo != JSON.parse(origiObj['rightValue']).tableNo) {
+          isChange=true
+        }else {
+          //走到这里，说明所有条件都一样，标识为false(即没有变化)
+          isChange = false
+        }
+        if (isChange == true) {
+          //有一个条件变化了，跳出循环
+          break 
+        }
+        }
+      } catch (e) {
+        isChange = true
       }
       break
+  }
   }
   return isChange
 }

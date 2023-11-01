@@ -80,12 +80,14 @@ const getPrefixDomain = (queryUrl) => {
   const hostname = location.hostname
   const firstPath = queryUrl.split('/')[0]
   if (firstPathConfig.includes(firstPath)) {
+    //不加前缀的
     return ''
   } else if (prefixDomain[firstPath]) {
+    //需要加前缀的
     return prefixDomain[firstPath]
   }
-  if (['dms-mgt.sccfc.cc', 'test.sccfc.info'].includes(hostname)) {
-    //尚诚的环境需要补上前缀:ws
+  if (['dms-mgt.sccfc.cc', 'dms-test.sccfc.info'].includes(hostname)) {
+    //其它尚诚的环境需要补上前缀:ws
     return prefixDomain['other']
   }
   return ''

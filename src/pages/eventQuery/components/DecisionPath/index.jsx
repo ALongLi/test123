@@ -718,6 +718,7 @@ export default function Index(props) {
             graphData={graphNodeObj?.conditionExpression}
             highlightID={graphNodeObj?.highlightID}
             mode="view"
+            masterFlowNo={graphNodeObj?.curNode?.parent}
             className="mih500 graphBorder w100b graph-strategy-event-container"
           />
         </Modal>

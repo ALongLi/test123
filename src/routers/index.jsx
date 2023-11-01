@@ -821,13 +821,6 @@ const routeListVL = [
             role: ['nse_tool_bypass_verify:view'],
             element: lazyLoad(() => import('@/pages/tool/BypassVerify')),
           },
-          {
-            path: 'report',
-            label: '旁路报告',
-            role: ['release_bypass_report:view'],
-            hidden: true,
-            element: lazyLoad(() => import('@/pages/publish/report')),
-          },
         ],
       },
       {
@@ -1914,13 +1907,6 @@ const routeListNSE = [
             label: '旁路验证',
             role: ['nse_tool_bypass_verify:view'],
             element: lazyLoad(() => import('@/pages/tool/BypassVerify')),
-          },
-          {
-            path: 'report',
-            label: '旁路报告',
-            role: ['release_bypass_report:view'],
-            hidden: true,
-            element: lazyLoad(() => import('@/pages/publish/report')),
           },
         ],
       },

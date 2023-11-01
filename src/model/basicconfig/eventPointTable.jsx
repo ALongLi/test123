@@ -7,10 +7,10 @@
  */
 import { Space, Button, Tag, Popover } from 'antd'
 import './eventPointTable.ctc.css'
-import { getThousandNum } from '@/utils'
+import { getThousandNum,platformEnum,platform } from '@/utils'
 import { Link } from 'react-router-dom'
 export const eventPointListColumns = (env, basicConfigEditRule) => {
-  const epColumns = [
+  const baseColumns = [
     // {
     //   title: '业务线',
     //   dataIndex: 'biz',
@@ -104,8 +104,9 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
           </>
         )
       },
-    },
-    {
+    }]
+  if (platformEnum.NSE == platform) {
+    baseColumns.push({
       title: '标准化（Q端）',
       dataIndex: 'normalizeQRule',
       width: 80,
@@ -122,8 +123,8 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
                 className="mb5"
                 size="small"
                 block
-                // target="_blank"
-                // href={`/eventpoint/editNormalizeRule?epNo=${record.epNo}&target=QUNAR`}
+              // target="_blank"
+              // href={`/eventpoint/editNormalizeRule?epNo=${record.epNo}&target=QUNAR`}
               >
                 标准化
               </Button>
@@ -134,17 +135,19 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
                 type={postConfig}
                 size="small"
                 block
-                // target="_blank"
-                // href={`${url}/editNormalizeRule/${record.epNo}?target=QUNAR&type=POST`}
+              // target="_blank"
+              // href={`${url}/editNormalizeRule/${record.epNo}?target=QUNAR&type=POST`}
               >
                 后处理
               </Button>
             </Link>
           </>
         )
-      },
-    },
-    {
+      }
+    })
+    }
+
+   const extCol=[{
       title: '状态',
       dataIndex: 'enabled',
       width: 40,
@@ -317,6 +320,8 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
       ),
     },
   ]
+
+  const epColumns=[...baseColumns,...extCol]
 
   const functionDisableTable = [
     {

@@ -89,7 +89,8 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
       'COMPLEX_ATTRIBUTE',
       'STANDARD_ATTRIBUTE',
       'CONTRACT_ATTRIBUTES',
-      'SCENE_CONTRACT'
+      'SCENE_CONTRACT',
+      'NSE_MERGE_DATA',
     ].includes(ruleCartType)
   ) {
     linkUrl = `${urlConfig[ruleCartType]}?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`

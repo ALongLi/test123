@@ -166,8 +166,8 @@ function Detail(props) {
             <a
               className="ml10"
               onClick={() => {
+                const treeNo = form.getFieldValue('treeNo')
                 if (type == 'edit') {
-                  const treeNo = form.getFieldValue('treeNo')
                   assignmentOpt(
                     'edit',
                     `flow/indicator/details?ruleNo=${treeNo}&nodeCode=${nodeCode}&indicatorRuleNo=${indicatorRuleNo}&type=edit`
@@ -175,7 +175,7 @@ function Detail(props) {
                 } else {
                   assignmentOpt(
                     'edit',
-                    `flow/indicator/details?ruleNo=${details.treeNo}&nodeCode=${nodeCode}&indicatorRuleNo=${indicatorRuleNo}&type=edit`
+                    `flow/indicator/details?ruleNo=${treeNo}&nodeCode=${nodeCode}&indicatorRuleNo=${indicatorRuleNo}&type=edit`
                   )
                 }
               }}>

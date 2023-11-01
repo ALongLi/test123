@@ -39,7 +39,7 @@ class Index extends MyBasePage {
     ruleCartType: '',
     ruleNo: '',
     team: '',
-    onlyCareMine: 'true',
+    onlyCareMine: 'false',
   }
   releaseTarName = ''
   releaseDesc = ''
@@ -753,9 +753,9 @@ class Index extends MyBasePage {
                   : shoppingCartColumns.old
               }
               pagination={{
-                  showSizeChanger: true, // 启用页大小选择器
-                }
-              }
+                showSizeChanger:true
+      
+              }}
               ref={this.ProTableRef}
               onRowClick={this.onRowClick}
               dataSource={cartQuery.body || []}

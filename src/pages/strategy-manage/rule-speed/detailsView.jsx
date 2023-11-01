@@ -17,25 +17,26 @@ class Index extends BasePage {
   constructor(props) {
     super(props)
   }
+  // async componentDidMount() {
+  //   const title = '快速规则详情|风控决策引擎'
+  //   const { ruleNo = '', ruleVersion = '' } = this.props?.query || {}
+  //   let details = {}
+  //   if (ruleNo) {
+  //     let res = await getDetail({
+  //       ruleNo,
+  //       ruleVersion,
+  //     })
+  //     if (res.code === '0') {
+  //       details = res.body
+  //     }
+  //   }
+  //   return {
+  //     title,
+  //     details,
+  //   }
+  // }
   async componentDidMount() {
     const title = '快速规则详情|风控决策引擎'
-    const { ruleNo = '', ruleVersion = '' } = this.props?.query || {}
-    let details = {}
-    if (ruleNo) {
-      let res = await getDetail({
-        ruleNo,
-        ruleVersion,
-      })
-      if (res.code === '0') {
-        details = res.body
-      }
-    }
-    return {
-      title,
-      details,
-    }
-  }
-  async componentDidMount() {
     const { dispatch, ruleCategoryList, decisionCodeList } = this.props
     const { ruleNo = '', ruleVersion = '' } = this.props.query || {}
     let details = {}
@@ -49,13 +50,18 @@ class Index extends BasePage {
       }
     }
     this.setState({
-      details
+      details,
+      title
     })
     if (ruleCategoryList?.treeData?.length === 0) {
       await dispatch(getRuleCategory())
     }
     if (decisionCodeList?.treeData?.length === 0) {
       await dispatch(getDecisionCode())
+    }
+    return {
+      title,
+      details,
     }
   }
   render() {
