@@ -24,7 +24,7 @@ export const isOldEngine = (url) => {
   return isCheck
 }
 
-//获取熔断域下接口域名
+//获取熔断域下接口域名（临时处理 后面需用映射表处理）
 export const getCircuitFetchUrl = (env, url) => {
   const href = window.location.href
   const fatMatch = href.match(/[a-z]+\.(\w+)\.qa\.nt\.ctripcorp\.com/)
@@ -35,6 +35,7 @@ export const getCircuitFetchUrl = (env, url) => {
     uat: 'http://circuit.break.uat.qa.nt.ctripcorp.com',
     pro: 'http://circuit.break.risk.ctripcorp.com',
   }
-
+  console.log("env---",env,url)
+ url = url.replace("circuit-breaker/",'')
   return `${nseDomain[env]}/${url}`
 }

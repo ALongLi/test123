@@ -6,10 +6,11 @@ let getFetchUrl, isOldEngine,getCircuitFetchUrl
 if ([platformEnum.JD, platformEnum.SC].includes(platform)) {
   isOldEngine = vl.isOldEngine
   getFetchUrl = vl.getFetchUrl
+  getCircuitFetchUrl = vl.getFetchUrl //sc环境下 调用的域名不对
 } else { 
   getFetchUrl = nse.getFetchUrl
   isOldEngine = nse.isOldEngine
-  getCircuitFetchUrl = nse.getCircuitFetchUrl
+  getCircuitFetchUrl = nse.getCircuitFetchUrl // 携程应用中 域名要单独配置
 }
 
 export { getFetchUrl, isOldEngine,getCircuitFetchUrl }

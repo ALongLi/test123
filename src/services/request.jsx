@@ -5,6 +5,7 @@ import ReactDOM from 'react-dom/client'
 import { getFetchUrl, isOldEngine, getFetchUrlOld,getCircuitFetchUrl } from '@/config/serviceUrl'
 import { getEnv, getAuthDomainKey, excelDownload, urlTypeEnum } from '@/utils'
 import { getCookie } from '@ctrip/nfes-util'
+
 const authDomainKey = getAuthDomainKey() //取风险域的key名
 
 //创建一个axios示例
@@ -53,6 +54,7 @@ service.interceptors.request.use(
     } else if (method === 'get') {
       config.params = Object.assign(params || {}, param)
     }
+
 
     if (urlType != urlTypeEnum.OLD) {
       //新引擎接口，还要加上user-work-domain

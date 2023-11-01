@@ -2,7 +2,7 @@ import { requestNSE as request } from '@/config/request'
 // 熔断策略配置-列表查询
 export async function queryConfigList(param) {
   let res = await request({
-    url: 'nse/circuit-break/queryList',
+    url: 'circuit-breaker/nse/circuit-break/queryList',
     method: 'POST',
     param,
     showMsg: true,
