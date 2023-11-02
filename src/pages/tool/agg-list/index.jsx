@@ -28,8 +28,7 @@ export default withNavigation(({ query, roles }) => {
   if (roles.includes('agg_query:view')) {
     bypassEnum[false]='正式'
   }
-  if (!roles.includes('agg_query_bypass:view')) {
-    delete bypassEnum.true
+  if (roles.includes('agg_query_bypass:view')) {
     bypassEnum[true]='旁路'
   }
   const staticColumns = [
