@@ -96,6 +96,7 @@ const Details = (props) => {
   const [formPushVar] = Form.useForm()
   const [formMerchat] = Form.useForm()
   const [formWorkOrder] = Form.useForm()
+  const [formAutoMatic] = Form.useForm() // 自动定性且录黑服务
   const [dataSource, setDataSource] = useSetState(paramsToActions(details?.actions || []))
   const [editableKeys, setEditableRowKeys] = useSetState({
     editableKeysTP: [],
@@ -113,6 +114,7 @@ const Details = (props) => {
       dataSourceVARIABLE = [],
       dataSourceMerchant,
       dataSourceWorkOrder,
+      
     } = dataSource
     if (dataSourceTP.length > 0) {
       arr.push('SEND_TRIPPAL')
