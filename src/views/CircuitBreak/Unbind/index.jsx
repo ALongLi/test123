@@ -182,6 +182,7 @@ function TableList(props) {
   }
 
   const onSelectChange = (selectedRowKeys) => {
+    console.log("selectedRowKeys---",selectedRowKeys)
     setSelectedRowKeys(selectedRowKeys)
   }
 
@@ -194,8 +195,16 @@ function TableList(props) {
       okText: '确认',
       cancelText: '取消',
       onOk: async () => {
+        const modifiedArr = selectedRowKeys?.map(item => {
+          const parts = item.split('_'); // 使用 "_" 分割字符串
+          if (parts.length >= 2) {
+            return parts.slice(0, 2).join('_'); // 提取前两个部分并用 "_" 连接
+          } else {
+            return item; // 如果格式不正确，返回原始字符串
+          }
+        });
         const param = {
-          ruleNos: selectedRowKeys,
+          ruleNos: modifiedArr,
         }
         const { code, message: msg, data } = await bacthRefuse(param)
         if (code == '0') {
@@ -242,7 +251,7 @@ function TableList(props) {
               ...item,
               ...item.nseCircuitBreakConfig,
               sceneCodeIntable: item.nseCircuitBreakConfig.sceneCode,
-              ruleNoType: item.ruleNo + '_' + item.ruleType
+              ruleNoType: item.ruleNo + '_' + item.ruleType + '_' + item.nseCircuitBreakConfig.id,
             }
           })
           return {
