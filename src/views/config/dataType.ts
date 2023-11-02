@@ -42,6 +42,7 @@ export const actionsMap = {
   SEND_TRIPPAL:'发送TP通知'
 }
 
+// 决策操作下拉框的决策类型
 export enum ACTIONS_TYPE {
   PUSH_ENGINE_LIST = 'PUSH_ENGINE_LIST',
   SEND_QMQ = 'SEND_QMQ',

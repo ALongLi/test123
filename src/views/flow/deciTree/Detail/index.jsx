@@ -1,4 +1,9 @@
 /* eslint-disable no-prototype-builtins */
+/**
+ * 决策子流详情--决策节点详情弹窗
+ * 
+ * 
+ */
 import React, { useState, useEffect, useRef } from 'react'
 import {
   Form,
@@ -1058,6 +1063,7 @@ function Detail(props) {
             </div>
           )
           break
+       // 商户综合处理服务
         case ACTIONS_TYPE.MERCHANT_DISPOSAL:
           dom = (
             <div className="df mb20" key={`${ACTIONS_TYPE.MERCHANT_DISPOSAL}_${index}`}>
@@ -1106,6 +1112,7 @@ function Detail(props) {
             </div>
           )
           break
+      
         default:
           dom = ''
           break
@@ -1250,22 +1257,6 @@ function Detail(props) {
       })),
       dimensionList: allExtDimensions,
     })
-    // await dataSourceEngine.myForEach(async ({listNo}) => {
-    //   const { body,code } = await getDimensionsByNo( listNo)
-    //   if (code == '-1') {
-    //     setState({
-    //       [listNo]:[]
-    //     })
-    //   } else {
-    //     setState({
-    //       [listNo]:body ||[]
-    //     })
-    //   }
-    // })
-    // const res = await queryAttributeDictPageList({
-    //   pageNo:1,
-    //   pageSize:1000
-    // })
   }, [])
   return (
     <div className={'fmDetails'}>
