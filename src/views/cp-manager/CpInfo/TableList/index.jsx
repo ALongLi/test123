@@ -52,16 +52,6 @@ function TableList(props) {
             </a>
           </Menu.Item>
         )}
-        <Menu.Item key="issue">
-          <a
-            key="issue"
-            onClick={() => {
-              // onPublish(record)
-              copyToTest(record)
-            }}>
-            复制到测试环境
-          </a>
-        </Menu.Item>
       </Menu>
     )
     return menu
