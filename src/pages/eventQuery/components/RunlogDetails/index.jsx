@@ -4,8 +4,9 @@ const { Content } = Layout;
 import './index.scss'
 import { deepClone } from '@/utils'
 import { queryTraceLog } from '@/services/event-query'
-import { useAsyncEffect,useSetState } from 'ahooks';
-export default function Index({  dataSource }) {
+import { useAsyncEffect, useSetState } from 'ahooks';
+import { isCanOption } from '@/utils/member'
+export default function Index({  dataSource,roles }) {
   const [loading , setLoading] = useState(true) // 页面loading
   const [logDetailDom , setLogDetailDom] = useState() // 日志dom结构
   const [traceLogTmLnNodes, setTraceLogTmLnNodes] = useState(null) // 日志数据
@@ -27,7 +28,8 @@ export default function Index({  dataSource }) {
     setTimeout(() => {
       setLoading(false)
     }, 1000);
-})
+  })
+  
  // 进入当前tab 调用接口
   useEffect(() => {
     ; (async () => {
@@ -242,7 +244,9 @@ export default function Index({  dataSource }) {
     const dom = items.map((item,index) => {
       return <div key={index+logPrefix} style={{wordBreak:'break-all'}}>{item}</div>
     })
-    return <div className='traceLoggerBorder'>{dom}</div>
+
+    const isshow=isCanOption(roles, ['risk_event_feature:view'])
+    return <div className='traceLoggerBorder'  style={{display: isshow?'block':null}}>{dom}</div>
   }
   // 树节点点击锚点
   const onSelect = (selectedKeys, info) => {

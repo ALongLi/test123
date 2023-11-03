@@ -11,10 +11,7 @@ import { getQuery, getPageList, getAggProcesses } from '@/services/agg-list'
 
 import { withNavigation } from '@/components/BasePage'
 
-const bypassEnum = {
-  false: '正式',
-  true: '旁路',
-}
+let bypassEnum = {}
 export default withNavigation(({ query, roles }) => {
   const actionRef = useRef()
   const formRef = useRef()
@@ -28,11 +25,11 @@ export default withNavigation(({ query, roles }) => {
       show: false,
     },
   })
-  if (!roles.includes('agg_query:view')) {
-    delete bypassEnum.false
+  if (roles.includes('agg_query:view')) {
+    bypassEnum[false]='正式'
   }
-  if (!roles.includes('agg_query_bypass:view')) {
-    delete bypassEnum.true
+  if (roles.includes('agg_query_bypass:view')) {
+    bypassEnum[true]='旁路'
   }
   const staticColumns = [
     {
@@ -92,7 +89,6 @@ export default withNavigation(({ query, roles }) => {
       dataIndex: 'isBypass',
       hideInTable: true,
       valueEnum: bypassEnum,
-      initialValue: 'false',
       ellipsis: true,
       fieldProps: {
         allowClear: false,
