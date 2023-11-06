@@ -15,7 +15,7 @@ import Loading, { showLoading, hideLoading } from '@/components/SpinLoading'
 import AuthWrapper from '@/components/AuthWrapper'
 import ProTable from '@ant-design/pro-table'
 import cloneDeep from 'lodash/cloneDeep'
-import { convertListToMap } from '@/utils/common'
+import { convertListToMap,getLinkForRename } from '@/utils/common'
 import { getFuzzyFeature } from '@/services/cp-manager/contract-manage'
 import { MyHocPage } from '@/components/BasePage'
 
@@ -80,6 +80,15 @@ function Details({ roles, query, goto }) {
     {
       title: '版本号',
       dataIndex: 'oldVersion',
+      render:(_,record)=>{
+        const { historyType, ruleNo, oldVersion } = record
+        const url = getLinkForRename(historyType, ruleNo, oldVersion)
+        return (
+          <a href={url} target="_blank">
+            {_}
+          </a>
+        )
+      }
     },
     {
       title: '警告信息',
@@ -164,20 +173,15 @@ function Details({ roles, query, goto }) {
     const list = renameList.map((item, index) => {
       return (
         <div className="w100b mb10 df aic" key={item.key}>
+          <div className="df w30b aic ml20">
           <span>
             规则类型：
-            <Select defaultValue="feature" style={{ width: 120 }} disabled options={renameType} />
-          </span>
-          <div className="df w30b aic ml20">
-            <span className="w14b">旧特征：</span>
-            {/* <Input
-              placeholder="Basic usage"
-              className="w88b"
-              defaultValue={item.oldName}
-              style={{border:item.oldError?'1px solid red':null}}
-              onChange={(e) => change(e.target.value, 'oldName', index)}
-            /> */}
+            </span>
+            <Select defaultValue="feature"    style={{width:"75%"}} disabled options={renameType} />
+          </div>
 
+          <div className="df w30b aic ml20">
+            <span className="">旧特征：</span>
             <Select
               showSearch
               style={{width:"80%"}}
@@ -185,7 +189,7 @@ function Details({ roles, query, goto }) {
               defaultActiveFirstOption={false}
               suffixIcon={null}
               filterOption={false}
-              options={item.options || []}
+              options={item.oldOptions || []}
               onSearch={(value) => {
                 const run = debounce(
                   async () => {
@@ -200,7 +204,7 @@ function Details({ roles, query, goto }) {
                         }
                       })
                       let newData = cloneDeep(renameList)
-                      newData[index]['options'] = options
+                      newData[index]['oldOptions'] = options
                       setrenameList(newData)
                     }
                   },
@@ -212,17 +216,52 @@ function Details({ roles, query, goto }) {
               onChange={(value) => change(value, 'oldName', index)}
             />
           </div>
+
           <div className="df w30b aic ml20">
-            <span className="w14b">新特征：</span>
-            <Input
+            <span className="">新特征：</span>
+            {/* <Input
               placeholder="Basic usage"
               className="w88b"
+              defaultValue={item.oldName}
+              style={{border:item.oldError?'1px solid red':null}}
+              onChange={(e) => change(e.target.value, 'oldName', index)}
+            /> */}
+
+            <Select
+              showSearch
+              style={{width:"80%"}}
               defaultValue={item.newName}
-              style={{ border: item.newError ? '1px solid red' : null }}
-              onChange={(e) => change(e.target.value, 'newName', index)}
+              defaultActiveFirstOption={false}
+              suffixIcon={null}
+              filterOption={false}
+              options={item.newOptions || []}
+              onSearch={(value) => {
+                const run = debounce(
+                  async () => {
+                    const result = await getFuzzyFeature({
+                      text: value,
+                    })
+                    if (result.code == '0') {
+                      const options = result.body.map((item) => {
+                        return {
+                          label: `${item.fName}(${item.dataType})(${item.desc})`,
+                          value: item.fName,
+                        }
+                      })
+                      let newData = cloneDeep(renameList)
+                      newData[index]['newOptions'] = options
+                      setrenameList(newData)
+                    }
+                  },
+                  1000,
+                  value
+                )
+                run()
+              }}
+              onChange={(value) => change(value, 'newName', index)}
             />
           </div>
-          <MinusCircleOutlined className="fs18 ml20 cff0000" onClick={() => delFeature(index)} />
+          <MinusCircleOutlined className="fs18  cff0000" onClick={() => delFeature(index)} />
         </div>
       )
     })
