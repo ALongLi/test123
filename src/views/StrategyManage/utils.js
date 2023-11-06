@@ -3,6 +3,7 @@
  *
  * @param {*} actions
  * 参数转化成actions配置数据
+ * 配置决策操作的action数据
  */
 export const paramsToActions = (actions) => {
   let newActions = {
@@ -14,6 +15,7 @@ export const paramsToActions = (actions) => {
     dataSourceVARIABLE: [],
     dataSourceMerchant: [],
     dataSourceWorkOrder: [],
+    dataSourceAutoMatic:[], // 自动定性且录黑服务
   }
   if (actions?.length > 0) {
     actions.forEach((item, i) => {
@@ -108,6 +110,14 @@ export const paramsToActions = (actions) => {
             ...subjectJson,
           })
           break
+        // 自动录黑
+        case 'PUSH_BLACK':
+          newActions.dataSourceAutoMatic.push({
+            action: item.action,
+            id: `00${i}`,
+            ...subjectJson,
+          })
+        break
         default:
           break
       }
@@ -130,6 +140,7 @@ export const actionsToParams = (
     dataSourceVARIABLE = [],
     dataSourceMerchant = [],
     dataSourceWorkOrder = [],
+    dataSourceAutoMatic = [] ,// 自动定性且录黑服务
   },
   actionsType = [
     'SEND_TRIPPAL',
@@ -139,6 +150,7 @@ export const actionsToParams = (
     'PUSH_VARIABLE',
     'MERCHANT_DISPOSAL',
     'CREATE_WORKSHEET',
+    'PUSH_BLACK' // 自动定性且录黑服务
   ]
 ) => {
   let actions = []
@@ -186,7 +198,7 @@ export const actionsToParams = (
   //       subjectJson: JSON.stringify(subjectJson),
   //     })
   //   })
- //提交接口时传入参extDataMap
+ //提交接口时传入参extDataMap 推送引擎名单库
   actionsType.includes('PUSH_ENGINE_LIST') &&
     dataSourceEngine?.forEach(({ listNo, listHitDetail, dataMap, ttl, action,relationId,extDataMap }) => {
       const formatDataMap = dataMap.reduce((previous, current) => {
@@ -195,33 +207,24 @@ export const actionsToParams = (
       }, {})
 
      const formatExtData = {};
+    for (const key in extDataMap) {
+      if (extDataMap.hasOwnProperty(key) && !extDataMap[key].key) {
+        // const newKey = extDataMap[key].key.replace("extDataMap.", "");
+        // formatExtData[newKey] = extDataMap[key].value;
+        formatExtData[`extDataMap.${key}`] = extDataMap[key];
       
-     //扩展维度提交
-    
-      // for (const key in extDataMap) {
-      //     if (extDataMap.hasOwnProperty(key)) {
-      //       formatExtData[`extDataMap.${key}`] = extDataMap[key];
-      //     }
-      // }
-      
-        for (const key in extDataMap) {
-          if (extDataMap.hasOwnProperty(key) && !extDataMap[key].key) {
-            // const newKey = extDataMap[key].key.replace("extDataMap.", "");
-            // formatExtData[newKey] = extDataMap[key].value;
-            formatExtData[`extDataMap.${key}`] = extDataMap[key];
-          
-          }else if (extDataMap.hasOwnProperty(key) &&  extDataMap[key] &&  extDataMap[key].key && extDataMap[key].key.startsWith("extDataMap.")) {
-            const newKey = extDataMap[key].key
-            formatExtData[newKey] = extDataMap[key].value;
-          }
-        }
+      }else if (extDataMap.hasOwnProperty(key) &&  extDataMap[key] &&  extDataMap[key].key && extDataMap[key].key.startsWith("extDataMap.")) {
+        const newKey = extDataMap[key].key
+        formatExtData[newKey] = extDataMap[key].value;
+      }
+      }
       const subjectJson = { listNo, ...formatDataMap, ttl, listHitDetail,relationId,...formatExtData }
       actions.push({
         action,
         subjectJson: JSON.stringify(subjectJson),
       })
     })
-
+  // 推送实时变量
   actionsType.includes('PUSH_VARIABLE') &&
     dataSourceVARIABLE?.forEach(({ tableName, columns, action }) => {
       const subjectJson = { tableName, columns }
@@ -230,6 +233,15 @@ export const actionsToParams = (
         subjectJson: JSON.stringify(subjectJson),
       })
     })
+  // 自动定性且录黑服务 接口提交
+  actionsType.includes('PUSH_BLACK') &&
+    dataSourceAutoMatic?.forEach(({ tableName, columns, action }) => {
+      const subjectJson = { tableName, columns }
+      actions.push({
+        action,
+        subjectJson: JSON.stringify(subjectJson),
+      })
+  })
   actionsType.includes('MERCHANT_DISPOSAL') &&
     dataSourceMerchant?.forEach(({ columns, action }) => {
       const subjectJson = { columns }

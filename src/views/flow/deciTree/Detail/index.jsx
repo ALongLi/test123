@@ -519,6 +519,7 @@ function Detail(props) {
       case ACTIONS_TYPE.PUSH_VARIABLE:
         subjectJson = { tableName: '', columns: [] }
         break
+      // 需要新增自动录黑
     }
 
     newdata.data.busiData.actions.push({ action, subjectJson })
