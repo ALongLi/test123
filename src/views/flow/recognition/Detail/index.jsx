@@ -295,16 +295,16 @@ function Detail(props) {
           const decisionIndicator = details.decisionIndicatorNodes.filter((item) => {
             return item.name == name
           })
-          let indicatorRuleNoList = []
-          decisionIndicator[0]?.decisionIndicatorRules.forEach((item) => {
-            const { indicatorRuleDesc, indicatorRuleNo } = item
-            indicatorRuleNoList.push({ indicatorRuleDesc, indicatorRuleNo })
-          })
-          flow.updateNodeData(id, {
-            name,
-            desc,
-            decisionIndicatorRules: indicatorRuleNoList,
-          })
+          // let indicatorRuleNoList = []
+          // decisionIndicator[0]?.decisionIndicatorRules.forEach((item) => {
+          //   const { indicatorRuleDesc, indicatorRuleNo } = item
+          //   indicatorRuleNoList.push({ indicatorRuleDesc, indicatorRuleNo })
+          // })
+          // flow.updateNodeData(id, {
+          //   name,
+          //   desc,
+          //   decisionIndicatorRules: indicatorRuleNoList,
+          // })
         })
       }
       setFlow(flow)
@@ -765,16 +765,17 @@ function Detail(props) {
       })
     } else if (NODE_TYPE.DECISION_METRICS == nodeData.type) {
       //决策指标节点处理
-      let indicatorRuleNoList = []
-      currentNode.data.busiData?.rules.forEach((item) => {
-        const { indicatorRuleDesc, indicatorRuleNo } = item
-        indicatorRuleNoList.push({ indicatorRuleDesc, indicatorRuleNo })
-      })
+      //let indicatorRuleNoList = []
+      // currentNode.data.busiData?.decisionIndicatorRules?.forEach((item) => {
+      //   const { indicatorRuleDesc, indicatorRuleNo } = item
+      //   indicatorRuleNoList.push({ indicatorRuleDesc, indicatorRuleNo })
+      // })
       flowChart.updateNodeData(nodeId, {
+        ...currentNode.data.busiData,
         name: param.name ? param.name : `${NODE_NAME_TYPE.DECISION_METRICS}_${Date.now()}`,
         desc: param.desc,
         // decisionIndicatorRules: currentNode.data.busiData?.decisionIndicatorRules || [],
-        decisionIndicatorRules: indicatorRuleNoList, //最初是把整个指标规则节点所有数据塞进去，发现数据结构太复杂引起图形更新时错乱，改成只存指标规则编号
+        //decisionIndicatorRules: indicatorRuleNoList, //最初是把整个指标规则节点所有数据塞进去，发现数据结构太复杂引起图形更新时错乱，改成只存指标规则编号
       })
     }
     onCloseForOK()

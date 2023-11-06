@@ -482,6 +482,7 @@ export function getLinkForRename(type, ruleNo, ruleVersion) {
   return url
 }
 
+
 export function convertObjToQuery(obj) {
   let str=''
   for (var item in obj) {

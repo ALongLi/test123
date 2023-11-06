@@ -15,6 +15,7 @@ import Loading, { showLoading, hideLoading } from '@/components/SpinLoading'
 import ProTable from '@ant-design/pro-table'
 import { convertListToMap, getLinkForRename } from '@/utils/common'
 import { common } from '@/config/qconfig/common'
+import {gotoPublishUrl} from '@/utils/publish'
 import { withNavigation, MyHocPage } from '@/components/BasePage'
 
 const renameType = [
@@ -217,8 +218,9 @@ function Details({ roles, query, goto }) {
       title: '发布单号',
       dataIndex: 'releaseOrderNo',
       render: (_, record) => {
+        const publistUrl=gotoPublishUrl(record.status,record.releaseOrderNo)
         return (
-            <a href={`/bypass/list?releaseOrderNo=${_}`} target="_blank">
+            <a href={publistUrl} target="_blank">
             {_}
           </a>
         )

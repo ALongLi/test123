@@ -547,6 +547,10 @@ function Detail(props) {
       currentNode.data.busiData.assignList.forEach((item) => {
         const { rightType, rightValue } = item
         if (rightType == 'decision_table') {
+          if(!rightValue.inputs){
+            isCheck = false
+            return
+          }
           const paramsValue = rightValue.inputs.filter((item) => item.valueCode)
           // 决策表
           if (!rightValue.output || paramsValue.length != rightValue.inputs.length) {

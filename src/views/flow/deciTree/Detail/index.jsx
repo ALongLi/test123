@@ -561,7 +561,7 @@ function Detail(props) {
       }
       newdata.data.busiData.actions[rowIndex].isEqualBegin = /^=/.test(itemVal)
     }
-
+    drawFormRef.current.setFieldsValue({ actions: newdata.data.busiData.actions })
     setCurrentNode(newdata)
   }
   // 推送实时变量 下拉框与change框处理

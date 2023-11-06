@@ -107,8 +107,9 @@ export function compareNodeData(newNodeData: any, originalNodeData: any) {
       //路由节点比较
       if (
         newNodeData.desc == originData.desc &&
-        newNodeData.expressionJson == (originData.expressionJson || '')
+        newNodeData.expressionJson == (originData.expressionJson || '{"conditions":[],"logical":"AND","type":"DESCRIPTION"}')
       ) {
+        //getGraphData默认取出的格式是，'{"conditions":[],"logical":"AND","type":"DESCRIPTION"}'
         isChange = false
       }
       break
@@ -141,7 +142,7 @@ export function compareNodeData(newNodeData: any, originalNodeData: any) {
       //决策指标节点,仅判断节点描述和拥有的规则数量即可， 因为指标规则新建和编辑时会跳出页面
       if (
         newNodeData.desc == originData.desc &&
-        newNodeData.rules.length == (originData.decisionIndicatorRules || []).length
+        (newNodeData.entities || []).length == (originData.decisionIndicatorRules || []).length
       ) {
         isChange = false
       }
@@ -156,22 +157,26 @@ export function compareNodeData(newNodeData: any, originalNodeData: any) {
         newNodeData.desc == originData.desc &&
         newNodeData.result == originData.result &&
         newNodeData.riskLevel == originData.riskLevel &&
-        JSON.stringify(newNodeData.codes) == JSON.stringify(originData.codes)
+        JSON.stringify(newNodeData.codes) == JSON.stringify(originData.codes) &&
+        newNodeData.actions.length==(originData.actions || []).length
       ) {
         isChange = false
       }
       break
     case NODE_TYPE.ASSIGN: {
       try {
-        
-      
-      const origiExpre = JSON.parse(originData.expression)
+      const origiExpre = JSON.parse(originData.expression || '{}')
       if (newNodeData.desc != originData.desc) {
         isChange = true
         return isChange
       }
-      if (newNodeData.assignList?.assignmentStatements?.length != origiExpre.assignmentStatements?.length) {
+      if (newNodeData.assignList?.assignmentStatements?.length != (origiExpre.assignmentStatements ||[]).length) {
         isChange = true
+        return isChange
+      }
+      if(newNodeData.assignList.assignmentStatements.length==0){
+        //还没数据时，不检查
+        isChange = false
         return isChange
       }
       for (let i = 0; i < newNodeData.assignList.assignmentStatements.length; i++){
@@ -252,7 +257,7 @@ export async function updateBusiData(flowRef, nodeDetail) {
       data: { busiData, nodeData },
     } = item
     let newBusiData = {}
-    const serviceData = nodeDetail.map[busiData.name] //接口中返回的节点详细数据
+    const serviceData = nodeDetail.map[busiData.name] || {} //接口中返回的节点详细数据,有可能只配了节点没数据，用一个空对像
     switch (nodeData.type) {
       case NODE_TYPE.ROUTE:
         newBusiData = {
@@ -302,12 +307,12 @@ export async function updateBusiData(flowRef, nodeDetail) {
           name: serviceData.name,
           desc: serviceData.desc,
           nodeType: serviceData.nodeType,
-          decisionIndicatorRules: serviceData.subFlows.map((item) => {
+          decisionIndicatorRules: serviceData.subFlows?.map((item) => {
             return {
               indicatorRuleNo: item.treeNo,
               indicatorRuleDesc: item.flowName,
             }
-          }),
+          }) || [],
         }
         break
       case NODE_TYPE.ASSIGN: {
