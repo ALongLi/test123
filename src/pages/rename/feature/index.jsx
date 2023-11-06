@@ -12,6 +12,7 @@ import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
 import { MyHocPage } from '@/components/BasePage'
 import './index.ctc.css'
+import './index.scss'
 
 function TableList(props) {
   const {goto,roles}=props
