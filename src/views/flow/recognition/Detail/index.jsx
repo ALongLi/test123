@@ -79,7 +79,8 @@ const initColumns = [
 
 function Detail(props) {
   const { details, goto, nodeDetail } = props
-  const { type, ruleNo, ruleVersion } = props.query
+  const { type, ruleNo } = props.query
+  const ruleVersion=props.query.ruleVersion || details.treeVersion //url上带了ruleversion则取之，没有的话用details中的，觪决从主流进来没有version
   const [form] = Form.useForm()
   const formRef = useRef()
   const drawFormRef = useRef()
@@ -275,7 +276,7 @@ function Detail(props) {
         },
       })
 
-      if (type == 'edit') {
+      if (['edit','copy'].includes(type)) {
         const nodes = JSON.parse(details.flowGraphJson).nodes
         nodes.forEach((item) => {
           const {

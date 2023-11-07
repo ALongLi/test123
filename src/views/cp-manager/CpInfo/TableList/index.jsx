@@ -17,7 +17,7 @@ import {
   prepareCopyData,
   applyEnable,
 } from '@/services/cp-manager'
-import { getEnumMap } from '@/utils'
+import { getEnumMap, platformEnum, platform } from '@/utils'
 import { isCanOption } from '@/utils/member'
 import { connect } from 'react-redux'
 import CommonStatus from '@/components/CommonStatus'
@@ -25,6 +25,7 @@ import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
 import CommonShoping from '@/components/CommonShoping'
 import { runtimeStatus } from '@/utils/enum'
 import AuthWrapper from '@/components/AuthWrapper'
+
 function TableList(props) {
   const { goto, eventPointSelect, riskDomainSelect, roles } = props
   const actionRef = useRef()
@@ -82,7 +83,7 @@ function TableList(props) {
       title: '场景中文名',
       dataIndex: 'sceneName',
       hideInSearch: true,
-     // ellipsis: true,
+      // ellipsis: true,
     },
     {
       title: '运行状态',
@@ -154,7 +155,7 @@ function TableList(props) {
       hideInSearch: true,
       valueType: 'dateTime',
       sorter: (a, b) => a.createAt - b.createAt,
-     // ellipsis: true,
+      // ellipsis: true,
     },
     {
       title: '创建人',
@@ -167,7 +168,7 @@ function TableList(props) {
       hideInSearch: true,
       valueType: 'dateTime',
       sorter: (a, b) => a.updateAt - b.updateAt,
-    //  ellipsis: true,
+      //  ellipsis: true,
     },
     {
       title: '修改人',
@@ -382,18 +383,23 @@ function TableList(props) {
         search={{
           defaultCollapsed: false,
           labelWidth: 100,
-          optionRender: (searchConfig, formProps, dom) => [
-            ...dom.reverse(),
-            // <Button
-            //   icon={<PlusOutlined />}
-            //   key="submit2"
-            //   type="primary"
-            //   onClick={() => {
-            //     goto('/cp-manager/cp-info/details')
-            //   }}>
-            //   新建
-            // </Button>,
-          ],
+          optionRender: (searchConfig, formProps, dom) => {
+            let arr = [...dom.reverse()]
+            if (platform == platformEnum.SC) {
+              arr.push(
+                <Button
+                  icon={<PlusOutlined />}
+                  key="submit2"
+                  type="primary"
+                  onClick={() => {
+                    goto('/cp-manager/cp-info/details')
+                  }}>
+                  新建
+                </Button>
+              )
+            }
+            return arr
+          },
         }}
         manualRequest={false}
         rowSelection={{
