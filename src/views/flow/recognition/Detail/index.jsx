@@ -79,7 +79,8 @@ const initColumns = [
 
 function Detail(props) {
   const { details, goto, nodeDetail } = props
-  const {type, ruleNo, ruleVersion }=props.query
+  const { type, ruleNo } = props.query
+  const ruleVersion=props.query.ruleVersion || details.treeVersion //url上带了ruleversion则取之，没有的话用details中的，觪决从主流进来没有version
   const [form] = Form.useForm()
   const formRef = useRef()
   const drawFormRef = useRef()
@@ -280,33 +281,6 @@ function Detail(props) {
           }
         },
       })
-      if (['edit', 'copy'].includes(type)) {
-        const nodes = JSON.parse(details.flowGraphJson).nodes
-        nodes.forEach((item) => {
-          const {
-            data: {
-              busiData: { name, desc },
-              nodeData,
-            },
-            id,
-          } = item
-          if (nodeData.type != NODE_TYPE.DECISION_METRICS) return
-          //识别树和决策指标规则是多个页面操作，需要把服务端数据回填到识别树中的决策节点
-          const decisionIndicator = details.decisionIndicatorNodes.filter((item) => {
-            return item.name == name
-          })
-          // let indicatorRuleNoList = []
-          // decisionIndicator[0]?.decisionIndicatorRules.forEach((item) => {
-          //   const { indicatorRuleDesc, indicatorRuleNo } = item
-          //   indicatorRuleNoList.push({ indicatorRuleDesc, indicatorRuleNo })
-          // })
-          // flow.updateNodeData(id, {
-          //   name,
-          //   desc,
-          //   decisionIndicatorRules: indicatorRuleNoList,
-          // })
-        })
-      }
       setFlow(flow)
       updateBusiData(flow, nodeDetail)
     })()
