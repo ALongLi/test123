@@ -28,7 +28,8 @@ export default function Index({  dataSource,roles }) {
     setTimeout(() => {
       setLoading(false)
     }, 1000);
-})
+  })
+  
  // 进入当前tab 调用接口
   useEffect(() => {
     ; (async () => {
@@ -245,7 +246,7 @@ export default function Index({  dataSource,roles }) {
     })
 
     const isshow=isCanOption(roles, ['risk_event_feature:view'])
-    return <div className='traceLoggerBorder'  style={{display: isshow?'block':'none'}}>{dom}</div>
+    return <div className='traceLoggerBorder'  style={{display: isshow?'block':null}}>{dom}</div>
   }
   // 树节点点击锚点
   const onSelect = (selectedKeys, info) => {

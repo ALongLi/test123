@@ -18,7 +18,7 @@ import './index.scss'
 import { useEffect } from 'react'
 import { withNavigation } from '@/components/BasePage'
 
-function Index() {
+function Index(props) {
   const actionRef = useRef()
   const formRef = useRef()
   const tableRef = useRef()
@@ -41,6 +41,38 @@ function Index() {
       show: false,
     },
   })
+  let bypassInitValue=urlState?.bypass
+  const getByPassType = () => {
+    if (platform == platformEnum.NSE) {
+      bypassInitValue=bypassInitValue || '0'  //nse默认0
+      return  {
+          '0': '正式',
+          '1': '旁路',
+          '2': '场景迁移',
+        }
+      
+    } else if (platform == platformEnum.JD) {
+      bypassInitValue=bypassInitValue || '0'  //VL默认0
+      return   {
+          '0': '正式',
+          '1': '旁路',
+        }
+    } else if (platform == platformEnum.SC) {
+      //sc, bypassInitValue默认值还要分权限
+      const obj={}
+      if (props.roles.includes('risk_event:view')) {
+        bypassInitValue=bypassInitValue || '0'  
+        obj['0']='正式'
+      }
+      if (props.roles.includes('risk_event_bypass:view')) {
+        bypassInitValue=bypassInitValue || '1'
+        obj['1']='旁路'
+      }
+      return obj
+    }
+  }
+  const byPassType=getByPassType()
+  
   // 批量上下线 --end
   const staticColumns = [
     {
@@ -180,20 +212,10 @@ function Index() {
       title: '运行类型',
       dataIndex: 'bypass',
       valueType: 'radioButton',
-      initialValue: urlState?.bypass || '0',
+      initialValue:bypassInitValue,
       width: 150,
       hideInTable: true,
-      valueEnum:
-        platform == platformEnum.NSE
-          ? {
-              0: '正式',
-              1: '旁路',
-              2: '场景迁移',
-            }
-          : {
-              0: '正式',
-              1: '旁路',
-            },
+      valueEnum:byPassType
     },
     {
       title: '时间',
