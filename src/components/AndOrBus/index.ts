@@ -36,6 +36,7 @@ export default class AndOrBus {
             data: this.initData(props?.data),
             mode: props.mode,
             nodes: {
+                // 条件描述
                 [NodeTypes.DESCRIPTION]: {
                     width: 140,
                     height: 50,
