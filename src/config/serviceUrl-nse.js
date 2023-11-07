@@ -2,8 +2,7 @@
 export const getFetchUrl = (env, url) => {
   const href = window.location.href
   const fatMatch = href.match(/[a-z]+\.(\w+)\.qa\.nt\.ctripcorp\.com/)
-  //let fatEnv = fatMatch?.[1] || 'fat254'
-  let fatEnv='fat4058'
+  let fatEnv = fatMatch?.[1] || 'fat254'
   let nseDomain = {
     dev: `http://nseconfig.backend.${fatEnv}.qa.nt.ctripcorp.com`,
     fat: `http://nseconfig.backend.${fatEnv || 'fat254'}.qa.nt.ctripcorp.com`,
