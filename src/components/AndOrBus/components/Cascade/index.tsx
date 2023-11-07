@@ -28,6 +28,7 @@ interface IState {
   showRight: boolean
   title: string
   treeData: Array<any>
+  flagStatus:string
 }
 
 const NOTSHOWRIGHTLIST = ['empty', 'notEmpty']
@@ -203,6 +204,7 @@ class Calculate extends React.Component<IProp, IState> {
       showRight: this.showRight(operator),
       title: (this.findItem(leftValue, treeSelectData) || {})['title'],
       treeData: this.initTreeData(treeSelectData),
+      flagStatus: 'gray', // 初始状态值
     }
   }
   initTreeData = (treeSelectData) => {
@@ -372,12 +374,21 @@ class Calculate extends React.Component<IProp, IState> {
       message.success('复制成功');
     }   
   }
+  
+  handleFlagClick = () =>{
+    console.log("1111点击旗子")
+    // 切换状态值
+    this.setState((prevState) => ({
+      flagStatus: prevState.flagStatus === 'gray' ? 'light' : 'gray',
+    }));
+  }
   render(): React.ReactNode {
     const { data = {}, node, mode = 'edit' } = this.props
-    const { treeData } = this.state
+    const { treeData,flagStatus } = this.state
     const style = node.prop('style')
     const { width, height, getNodeData, id } = data as any
     const { leftValue, operator, rightValue, runtimeValue } = getNodeData(id) || {}
+    const flagSrc = flagStatus === 'light' ? '/static/greenFlag.svg' :  '/static/grayFlag.svg';
     // console.log(runtimeValue)
     const { operatorList, showRight, title } = this.state
     return (
@@ -453,8 +464,9 @@ class Calculate extends React.Component<IProp, IState> {
             <DeleteOutlined className="calculate__con_delicon-icon" />
           </div>
         )}
-        <svg t="1699274980888" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="2672" width="200" height="200"><path d="M299.1 79.8v863.7" fill="#e6e6e6" p-id="2673"></path><path d="M299.1 959.5c-8.8 0-16-7.2-16-16V79.9c0-8.8 7.2-16 16-16s16 7.2 16 16v863.6c0 8.8-7.2 16-16 16z" fill="#e6e6e6" p-id="2674"></path><path d="M726 326.3L299.1 572.8v-493z" fill="#e6e6e6" p-id="2675"></path><path d="M299.1 588.8c-2.8 0-5.5-0.7-8-2.1-5-2.9-8-8.1-8-13.9v-493c0-5.7 3-11 8-13.9 4.9-2.8 11.1-2.8 16 0L734 312.5c5 2.9 8 8.1 8 13.9s-3 11-8 13.9L307.1 586.7c-2.5 1.4-5.3 2.1-8 2.1z m16-481.2v437.6l379-218.8-379-218.8z" fill="#e6e6e6" p-id="2676"></path></svg>
-        <Button>标记位</Button>
+        <div className="flagSvg" onClick = {this.handleFlagClick}>
+          <img  src={flagSrc}  />
+        </div>
         {mode == 'view' && runtimeValue != null && (
           <div className="calculate__con_rightvalue">
             <Input placeholder="运行值" readOnly={true} value={runtimeValue}></Input>
