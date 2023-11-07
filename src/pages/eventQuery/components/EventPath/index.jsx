@@ -955,7 +955,7 @@ export default function Index(props) {
       return <div key={index + logPrefix}>{item}</div>
     })
     const isshow=isCanOption(props.roles, ['risk_event_feature:view'])
-    return <div className="traceLoggerBorder" style={{display: isshow?'block':'none'}}>{dom}</div>
+    return <div className="traceLoggerBorder" style={{display: isshow?'block':null}}>{dom}</div>
   }
 
   const getPanelColor = (item) => {
