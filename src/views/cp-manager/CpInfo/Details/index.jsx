@@ -288,7 +288,6 @@ const Details = (props) => {
                 rules={[{ required: true, message: '请输入超时时间' }]}>
                 <InputNumber
                   placeholder="请输入超时时间(单位ms)"
-                  disabled={true}
                   min={0}
                   max={60000}
                   style={{ width: '100%' }}
