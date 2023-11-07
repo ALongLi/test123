@@ -73,7 +73,8 @@ const initColumns = [
 
 function DetailsView(props) {
   const { details, goto, roles, nodeDetail } = props
-  const { ruleNo, ruleVersion,type}=props.query
+  const { ruleNo,type}=props.query
+  const ruleVersion=props.query.ruleVersion || details.treeVersion //url上带了ruleversion则取之，没有的话用details中的，觪决从主流进来没有version
   const actionRef = useRef()
 
   const formRef = useRef()
