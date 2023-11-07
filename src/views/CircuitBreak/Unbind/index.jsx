@@ -129,9 +129,16 @@ function TableList(props) {
                   okText: '确认',
                   cancelText: '取消',
                   onOk: async () => {
+                    let  ruleNoParams = record?.ruleNoType
+                    const startIndex = record?.ruleNoType?.indexOf('#');
+                    if (startIndex !== -1) {
+                      ruleNoParams = record?.ruleNoType?.substring(0, startIndex);
+                     
+                    } 
                     const param = {
-                      ruleNos: [record.ruleNoType],
+                      ruleNos: [ruleNoParams],
                     }
+                    console.log("paramr--",param,ruleNoParams,record?.ruleNoType)
                     const { code, message: msg } = await bacthRefuse(param)
                     if (code == '0') {
                       message.success('成功解除熔断')
@@ -196,16 +203,17 @@ function TableList(props) {
       cancelText: '取消',
       onOk: async () => {
         const modifiedArr = selectedRowKeys?.map(item => {
-          const parts = item.split('_'); // 使用 "_" 分割字符串
-          if (parts.length >= 2) {
-            return parts.slice(0, 2).join('_'); // 提取前两个部分并用 "_" 连接
-          } else {
-            return item; // 如果格式不正确，返回原始字符串
+
+           // 使用正则表达式匹配字符串中的部分
+          const  match =item.match(/(.*?)(?:#|$)/);
+          if (match && match[1]) {
+            return match[1]
           }
-        });
+        }).filter(item => item !== undefined);
         const param = {
           ruleNos: modifiedArr,
         }
+        console.log("modifiedArr---",selectedRowKeys,modifiedArr)
         const { code, message: msg, data } = await bacthRefuse(param)
         if (code == '0') {
           message.success('批量熔断成功')
@@ -251,7 +259,7 @@ function TableList(props) {
               ...item,
               ...item.nseCircuitBreakConfig,
               sceneCodeIntable: item.nseCircuitBreakConfig.sceneCode,
-              ruleNoType: item.ruleNo + '_' + item.ruleType + '_' + item.nseCircuitBreakConfig.id,
+              ruleNoType: item.ruleNo + '_' + item.ruleType + '#' + item.nseCircuitBreakConfig.id,
             }
           })
           return {
