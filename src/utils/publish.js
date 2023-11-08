@@ -157,7 +157,7 @@ export function gotoPublishUrl(status,releaseOrderNo){
     url=`/publish/release?releaseOrderNo=${releaseOrderNo}`
   }else {
     //其它状态都发布历史
-    url=`/bypass/releaseHis?releaseOrderNo=${releaseOrderNo}`
+    url=`/publish/releaseHis?releaseOrderNo=${releaseOrderNo}`
   }
   return url
 }
