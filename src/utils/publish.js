@@ -143,7 +143,7 @@ export function getStatusByPage(type, allStatus) {
 //根据状态跳不同链接
 export function gotoPublishUrl(status,releaseOrderNo){
   let url=''
-  if(["VERIFYING", "VERIFIED", "VERIFY_CANCEL"]){
+  if(["VERIFYING", "VERIFIED", "VERIFY_CANCEL"].includes(status)){
     //旁路验证任务
     url=`/bypass/task?releaseOrderNo=${releaseOrderNo}`
   }else if(["READY_TO_PUBLISH"].includes(status)){

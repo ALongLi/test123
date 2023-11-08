@@ -6,6 +6,7 @@ import { ExclamationCircleOutlined } from '@ant-design/icons'
 
 import { getDetail, asyncUpdate, getFieldStatus, ruleCompare } from '@/services/rename'
 import { getNodeTypeSelectList } from '@/services/common'
+import {getReleaseStatus} from '@/services/publish/enum'
 import { useSelector } from 'react-redux'
 import { useAsyncEffect } from 'ahooks'
 import './detailsView.scss'
@@ -33,6 +34,7 @@ function Details({ roles, query, goto }) {
   const [renameList, setrenameList] = useState([])
   const [fieldStatus, setFieldStatus] = useState({})
   const [cartType, setCartType] = useState({})
+  const [statusType, setStatusType] = useState({})
   const [isOpen, setIsOpen] = useState(false)
   const [modalContent, setContent] = useState(null)
 
@@ -227,6 +229,13 @@ function Details({ roles, query, goto }) {
       },
     },
     {
+      title: '发布状态',
+      dataIndex: 'status',
+      render:(val)=>{
+        return <span>{statusType[val]}</span>
+      }
+    },
+    {
       title: '警告信息',
       dataIndex: 'message',
       width: '150px',
@@ -250,7 +259,11 @@ function Details({ roles, query, goto }) {
       //没有传递特征名，
       return
     }
-
+    const releaseStatus=await getReleaseStatus()
+    if(releaseStatus.code=='0'){
+      const statusType = convertListToMap('name', 'desc', releaseStatus.body)
+      setStatusType(statusType)
+    }
     const { body, code } = await getDetail({
       taskNo,
     })
@@ -306,25 +319,6 @@ function Details({ roles, query, goto }) {
       )
     })
   }
-  const newRulesView = () => {
-    /* 新特征展示逻辑 */
-    const { newRules = [] } = details
-    return (
-      <>
-        <div className="borderCor1 p10 mb10">
-          <div className="fs16 fwb c0055f4 mb10">新建特征信息</div>
-          <ProTable
-            className="mt10"
-            columns={newRuleColumn}
-            dataSource={newRules[0].singleRuleRenameTaskVos || []}
-            search={false}
-            toolBarRender={false}
-            bordered
-          />
-        </div>
-      </>
-    )
-  }
   const depFeatures = () => {
     /* 依赖特征展示逻辑 */
     const { dependentFeatures = [] } = details
@@ -363,25 +357,6 @@ function Details({ roles, query, goto }) {
       </>
     )
   }
-  const offlineRules = () => {
-    /* 依赖规则展示逻辑 */
-    const { offlineRules = [] } = details
-    return (
-      <>
-        <div className="borderCor1 p10 mb10">
-          <div className="fs16 fwb c0055f4 mb10">旧特征名</div>
-          <ProTable
-            className="mt10"
-            columns={depFeatureColumn}
-            dataSource={offlineRules[0].singleRuleRenameTaskVos || []}
-            search={false}
-            toolBarRender={false}
-            bordered
-          />
-        </div>
-      </>
-    )
-  }
 
   return (
     <div className="rename_view">
@@ -393,10 +368,7 @@ function Details({ roles, query, goto }) {
               当前任务状态:{details.status && fieldStatus.map?.[details.status]}
             </div>
             <div className="borderCor1 pl10 pr10 pt10 mb10">{renderRenameItem()}</div>
-            {/* {newRulesView()} */}
-            {/* {depFeatures()} */}
             {depRules()}
-            {/* {offlineRules()} */}
           </Card>
           <div className={'fmDetails_footer'}>
             <div className={'fmDetails_footer_left'}></div>
