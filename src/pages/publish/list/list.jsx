@@ -36,6 +36,7 @@ import { connect } from 'react-redux'
 import { setPublishEnum } from '@/store/stateSlice/publish'
 import AuthWrapper from '@/components/AuthWrapper'
 import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
+import DiffEditor  from '@/components/CodeEditor/DiffEditor'
 import './list.less'
 import './list.ctc.css'
 
@@ -478,14 +479,14 @@ class List extends MyBasePage {
       result = await this.fetchData({
         url: 'configs/rule/release_order/create',
         param: addModel,
-        showMsg:false,
+        showMsg: false,
       })
     } else {
       result = await this.fetchData({
         url: 'configs/rule/release-tar/create',
         param: addModel,
         urlType: urlTypeEnum.OLD,
-        showMsg:false,
+        showMsg: false,
       })
     }
     this.isCanFetch = true
@@ -528,7 +529,10 @@ class List extends MyBasePage {
 
     let result = await this.getReleaseTarList({ releaseTarNo })
     if (className == 'lookrow') {
-      const url=platformEnum.SC == siteType? `configs/bypass/report/report_exist/${releaseTarNo}`: `bypass_monitor/configs/bypass/report/report_exist/${releaseTarNo}`
+      const url =
+        platformEnum.SC == siteType
+          ? `configs/bypass/report/report_exist/${releaseTarNo}`
+          : `bypass_monitor/configs/bypass/report/report_exist/${releaseTarNo}`
       let report = await this.fetchData({
         url: url,
         method: 'GET',
@@ -601,13 +605,16 @@ class List extends MyBasePage {
     this.setState({
       loading: true,
     })
-    let result={}
+    let result = {}
     if (publishRedux.publishType == '0') {
       result = await this.fetchData({ url: `configs/diff/ruleVersionCompare`, param })
     } else {
-      result = await this.fetchData({ url: `configs/diff/ruleVersionCompare`, param,urlType:urlTypeEnum.OLD })
+      result = await this.fetchData({
+        url: `configs/diff/ruleVersionCompare`,
+        param,
+        urlType: urlTypeEnum.OLD,
+      })
     }
-   
 
     this.setState({
       loading: false,
@@ -616,6 +623,13 @@ class List extends MyBasePage {
       let { rightValue, leftValue } = result.body
       leftValue = leftValue || {}
       for (let key in rightValue) {
+        if (key == 'scriptBody') {
+          //scriptBody要走codeEdit组件
+          diffList.push(
+              <DiffEditor original={leftValue[key]} modified={rightValue[key]}></DiffEditor>
+          )
+          break
+        }
         let past = ''
         let current =
           typeof rightValue[key] == 'object'
@@ -628,12 +642,9 @@ class List extends MyBasePage {
         }
         //current='A:eventBody.outBillNo等于<b>XC0049c7</b>\r\nB:<b>eventBody.platform</b>等于<b>android</b>\r\n逻辑：A||B'
         //past='A:eventBody.outBillNo等于<b>XC0049c7</b>\r\nB:<b>eventBody.platform</b>等于<b>android</b>\r\n逻辑：A||B'
-
-        const showDiffOnly = key == 'scriptBody' ? true : false
         diffList.push(
           <div className="mb20 diffBorder ofa mah500">
             <ReactDiffViewer
-              showDiffOnly={showDiffOnly}
               leftTitle={`${diffDesc[key] || key}(线上)`}
               rightTitle={`${diffDesc[key] || key}(旁路)`}
               oldValue={past}
@@ -1066,7 +1077,7 @@ class List extends MyBasePage {
       isNoopFlow,
     } = this.state
     const { publishRedux } = this.props
-    console.log("this.props---",this.props,publishColummns)
+    console.log('this.props---', this.props, publishColummns)
     let childElem = <></>
     switch (modalViewType) {
       case 'add':
@@ -1079,11 +1090,14 @@ class List extends MyBasePage {
             onCancel={this.destroy}>
             <div className="df mb10 aic w80b">
               <div className="fwb w16b fs15 tar">{this.pageTitle}编号：</div>
-              <Input  defaultValue="系统自动生成" disabled={true} style={{ width: '31%' }} />
+              <Input defaultValue="系统自动生成" disabled={true} style={{ width: '31%' }} />
               <div className="fwb w16b fs15 tar" style={{ marginLeft: '6%' }}>
                 {this.pageTitle}名称：
               </div>
-              <Input  onChange={(e) => this.onDescChange(e, 'releaseTarName')} style={{ width: '31%' }} />
+              <Input
+                onChange={(e) => this.onDescChange(e, 'releaseTarName')}
+                style={{ width: '31%' }}
+              />
               <span className="ml5 cFF0000">*</span>
             </div>
             <div className="df mb10 aic w80b">
@@ -1276,13 +1290,12 @@ class List extends MyBasePage {
                 onRowClick={this.onRuleDiff}
               />
               <div className="mt20"></div>
-              {currentTar.verifyStartTime &&
-                currentTar.dataSource != 'AUTONOMOUS_PUSH' && (
-                  <div className="df mb10 aic mt20">
-                    <span className="fwb fs15 w140 dib">验证报告：</span>
-                    {this.renderReport()}
-                  </div>
-                )}
+              {currentTar.verifyStartTime && currentTar.dataSource != 'AUTONOMOUS_PUSH' && (
+                <div className="df mb10 aic mt20">
+                  <span className="fwb fs15 w140 dib">验证报告：</span>
+                  {this.renderReport()}
+                </div>
+              )}
               <div className="df mb10 aic">
                 <span className="fwb fs15 w140 dib">数据来源：</span>
                 {/* {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'} */}
