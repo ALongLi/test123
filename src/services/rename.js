@@ -52,7 +52,7 @@ export function ruleCompare(data) {
 }
 export function batchCancel(data) {
   return post({
-    url: '/rename/field/batchCancel',
+    url: 'rename/field/batchCancel',
     data
   })
 }

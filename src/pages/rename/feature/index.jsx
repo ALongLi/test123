@@ -172,17 +172,6 @@ function TableList(props) {
         }}
         columns={initColumns}
         tableAlertRender={false}
-        toolBarRender={() => {
-          let arr = []
-          if (isCanOption(roles, ['nse_feature:delete'])) {
-            arr.push(
-              <Button key="del" id="btnBatchDel" disabled={selectedRowKeys.length === 0} onClick={onCancel}>
-                批量取消
-              </Button>
-            )
-          }
-          return arr
-        }}
         pagination={{
           pageSize: 10,
         }}
@@ -196,10 +185,6 @@ function TableList(props) {
         manualRequest={false}
         scroll={{
           x: 1500,
-        }}
-        rowSelection={{
-          selectedRowKeys,
-          onChange: onSelectChange,
         }}
         options={{
           search: false,
