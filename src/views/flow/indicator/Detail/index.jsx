@@ -642,14 +642,20 @@ function Detail(props) {
       title: 'value',
       dataIndex: 'valueCode',
       render: (value, record, rowIndex) => {
-        const type=record['valueType']
-        const valueCode=`${treePrefixEnum[type]}-${record.valueCode}` //返显时要补上前缀，因为下拉框里是有前缀的
+        const {valueType,valueCode}=record
+        let val=''
+        if(valueCode.indexOf('-')>-1){
+          val=valueCode //前缀已在，就不用再重复拼前缀了
+        }else{
+          val=`${treePrefixEnum[valueType]}-${record.valueCode}` //返显时要补上前缀，因为下拉框里是有前缀的
+        }
+       
         return (
           <div className="table-select">
             <TreeSelect
               placeholder="请选择(特征、属性、指标)"
               onChange={(val) => handleSelectLeft(val, rowIndex, record)}
-              value={valueCode}
+              value={val}
               showSearch
               style={{ width: '100%', marginBottom: 0 }}
               dropdownStyle={{ maxHeight: 600, overflow: 'auto' }}
