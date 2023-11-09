@@ -105,13 +105,36 @@ export function compareNodeData(newNodeData: any, originalNodeData: any) {
   switch (type) {
     case NODE_TYPE.ROUTE:
       //路由节点比较
-      if (
-        newNodeData.desc == originData.desc &&
-        newNodeData.expressionJson == (originData.expressionJson || '{"conditions":[],"logical":"AND","type":"DESCRIPTION"}')
-      ) {
-        //getGraphData默认取出的格式是，'{"conditions":[],"logical":"AND","type":"DESCRIPTION"}'
-        isChange = false
+      const newJson=JSON.parse(newNodeData.expressionJson)  //新取的数据
+      const origJson=originData.expressionJson?JSON.parse(originData.expressionJson):{"conditions":[]} //原始数据
+      if (newNodeData.desc != originData.desc || newJson.conditions.length!=origJson.conditions.length) {
+        //描述不一样，或第一层数组长度不一样，条件肯定有变化，直接退出
+        isChange=true
+        return isChange
       }
+      for(let i=0;i<newJson.conditions.length;i++){
+        const {alias='',conditions}=newJson.conditions[i]
+          const origItem=origJson['conditions'][i] || {}
+          const {alias:origAlias ='',conditions:origCondit=[]}=origItem
+          if(alias!=origAlias || conditions.length!=origCondit.length){
+           //描述不一样，或第二层数组长度不一样，条件也是有变化了，直接退出
+           isChange=true
+            return isChange
+          }
+          for(let y=0;y<conditions.length;y++){
+            const childItem=conditions[y]
+            const {leftType,leftValue,operator,rightValue}=childItem
+            const childOrigCondit=origCondit[y]
+            if(leftType!=childOrigCondit['leftType'] || leftValue!=childOrigCondit['leftValue'] 
+            || operator!=childOrigCondit['operator'] || rightValue!=childOrigCondit['rightValue']){
+              isChange=true
+              return isChange
+            }
+          }
+      }
+   
+      //前面都比对完，没有发现差异，则返回false，即没有变化
+      isChange=false
       break
     case NODE_TYPE.DECISION_FLOW:
       //决策流节点比较

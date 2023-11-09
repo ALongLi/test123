@@ -37,7 +37,8 @@ import { layout, NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import FlowChart from '@/components/FlowChart'
-import { compareNodeData } from '@/utils/flow'
+import { compareNodeData,updateBusiData } from '@/utils/flow'
+import {treePrefixEnum} from '@/config/common'
 import './index.ctc.css'
 import './index.scss'
 Array.prototype.myForEach = async function (callback, thisArg) {
@@ -134,15 +135,7 @@ function Detail(props) {
       },
     })
     setFlow(flow)
-    //初始下busiData中的值，把接口返回的塞入节点中
-    // let flowData = flow.getGraphData()
-    // flowData.nodes.forEach((item) => {
-    //   const {
-    //     data: { busiData, nodeData },
-    //   } = item
-    //   const newBusiData = nodeDetail.map[busiData.name] || {}
-    //   flow.updateNodeData(item.id, newBusiData)
-    // })
+    updateBusiData(flow,nodeDetail)
   }, [])
 
   //添加识别树
@@ -649,12 +642,14 @@ function Detail(props) {
       title: 'value',
       dataIndex: 'valueCode',
       render: (value, record, rowIndex) => {
+        const type=record['valueType']
+        const valueCode=`${treePrefixEnum[type]}-${record.valueCode}` //返显时要补上前缀，因为下拉框里是有前缀的
         return (
           <div className="table-select">
             <TreeSelect
               placeholder="请选择(特征、属性、指标)"
               onChange={(val) => handleSelectLeft(val, rowIndex, record)}
-              value={record.valueCode}
+              value={valueCode}
               showSearch
               style={{ width: '100%', marginBottom: 0 }}
               dropdownStyle={{ maxHeight: 600, overflow: 'auto' }}
