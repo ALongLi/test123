@@ -263,7 +263,7 @@ function DetailsView(props) {
               // showSearch
               style={{ width: '100%', marginBottom: 0 }}
               dropdownStyle={{ maxHeight: 600, overflow: 'auto' }}
-              open={false}
+              //open={false}
               treeDefaultExpandAll>
               {renderTreeNode(attrList)}
             </TreeSelect>
