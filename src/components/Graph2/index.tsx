@@ -3,7 +3,7 @@ import { Button } from 'antd'
 import { WarningView } from '@/components/index'
 import { getOperators, expressionCheck, getAttrFeature } from '@/services/graph'
 import AndOrBus from '@/components/AndOrBus'
-import { filterGraphData, getData,subtrfixGraphData } from './util'
+import { filterGraphData, getData,subtrfixGraphData,extractLightOfflineObjs } from './util'
 import './index.scss'
 import './index.ctc.css'
 function Index(props) {
@@ -69,6 +69,8 @@ function Index(props) {
       content: <div className="wsbs">{code === '0' ? '校验通过' : message}</div>,
     })
   }
+  
+  // 配置信息 条件表达式的数据
   const getGraphData = async () => {
     //流量统计条件优化 流量的前置统计条件允许为空 对空条件进行过滤
     const graphData = filterGraphData(graph.getData())
@@ -90,8 +92,10 @@ function Index(props) {
     }
     const result = await expressionCheck({ ...graphData })
     const submitGraphData=subtrfixGraphData(graphData)
+    const offlineKeyRules = extractLightOfflineObjs(graphData)
+    console.log("offlineKeyRules---",offlineKeyRules)
     if (result.code == '0') {
-      return { code: '0', message: result.message, graphJSON: JSON.stringify(submitGraphData) }
+      return { code: '0', message: result.message, graphJSON: JSON.stringify(submitGraphData),offlineKeyRules:offlineKeyRules }
     } else {
       return { code: '-1', message: result.message, graphJSON: '' }
     }

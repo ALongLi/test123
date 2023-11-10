@@ -490,7 +490,7 @@ class BwList extends MyBasePage {
       errTitle.push(<div>请至少选择一个查询维度</div>)
     }
     if (parseInt(createSource) >0 && parseInt(createSource) <4) {
-      if (!createQueryDimension['mobile'] && !createQueryDimension['identityCode']) {
+      if (!createQueryDimension['mobile'] && !createQueryDimension['identity_code']) {
         errTitle.push(<div>身份证号、手机号二者不可同时为空</div>)
       }
     }

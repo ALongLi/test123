@@ -56,8 +56,9 @@ export const prefixGraphData = function (graphData) {
   }
   return res
 }
-//提交时处理 
+//提交时处理 配置信息 条件表达式提交
 export const subtrfixGraphData = function (graphData) {
+  console.log("提交时的graphData----",graphData)
   let newConditions = graphData?.conditions?.map((item) => {
     return {
       ...item,
@@ -77,5 +78,31 @@ export const subtrfixGraphData = function (graphData) {
     ...graphData,
     conditions: newConditions.filter((item) => item?.conditions?.length > 0) || [],
   }
+  console.log("提交时的res----",res)
   return res
+}
+
+// 提交条件信息时  处理高亮配置的信息
+
+export const extractLightOfflineObjs = function(graphData){
+    const resultArray = [];
+
+    // 遍历conditions数组
+    graphData.conditions.forEach(condition => {
+        // 遍历每个condition中的子条件数组
+        condition.conditions.forEach(subCondition => {
+            // 检查flagStatus是否等于'light'
+            if (subCondition?.flagStatus === 'light') {
+                // 提取offlineObj并放入结果数组
+                const newObj = {
+                  "ruleType": subCondition.leftType,
+                  "ruleNo": subCondition.leftValue.indexOf('-')>-1?subCondition.leftValue.split('-')[1]:subCondition.leftValue
+                };
+                resultArray.push(newObj);
+            }
+        });
+    });
+ // 使用 Set 进行数组去重
+ const uniqueResultArray = Array.from(new Set(resultArray.map(JSON.stringify)), JSON.parse);
+ return uniqueResultArray;
 }

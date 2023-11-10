@@ -228,16 +228,18 @@ const Details = (props) => {
 
     await handleSubmit(values)
   }
-
+  // 快速规则保存
   const handleSubmit = async (values) => {
     const graphData = await myGraphRef.current.getGraphData()
+    console.log("graphData---",graphData)
     if (graphData?.code === '0') {
       let res = await saveFastRule({
         ...values,
         id: type === 'edit' ? details?.id : null,
         epNos: values?.epNos?.join(),
         decisionCodes: values?.decisionCodes?.join(),
-        conditionExpression: graphData?.graphJSON,
+        conditionExpression: graphData?.graphJSON,// 配置信息条件配置提交
+        offlineKeyRules:graphData?.offlineKeyRules,
         actions: actionsToParams(dataSource, actionsType),
       })
       if (res.code === '0') {

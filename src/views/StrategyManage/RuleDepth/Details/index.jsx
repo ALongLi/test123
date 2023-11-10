@@ -18,7 +18,7 @@ import {
 
 import { connect } from 'react-redux'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
-import { saveFastRule, getDeepRuleRelationData } from '@/services/strategy-manage/rule-depth'
+import { saveDeepRule, getDeepRuleRelationData } from '@/services/strategy-manage/rule-depth'
 import { checkQualified } from '@/utils/common'
 import GraphView from '@/components/Graph2'
 import { paramsToActions, actionsToParams } from '../../utils'
@@ -196,14 +196,16 @@ const Details = (props) => {
     }
     return res
   }
+  // 深度规则保存
   const onOk = async (values) => {
     const graphData = await myGraphRef.current.getGraphData()
     if (graphData?.code === '0') {
-      let res = await saveFastRule({
+      let res = await saveDeepRule({
         ...values,
         id: type === 'edit' ? details?.id : null,
         epNos: values?.epNos?.join(),
         conditionExpression: graphData?.graphJSON,
+        offlineKeyRules:graphData?.offlineKeyRules,
         actions: actionsToParams(dataSource, actionsType),
       })
       if (res.code === '0') {

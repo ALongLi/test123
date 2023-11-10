@@ -28,7 +28,6 @@ interface IState {
   showRight: boolean
   title: string
   treeData: Array<any>
-  flagStatus:string
 }
 
 const NOTSHOWRIGHTLIST = ['empty', 'notEmpty']
@@ -204,7 +203,6 @@ class Calculate extends React.Component<IProp, IState> {
       showRight: this.showRight(operator),
       title: (this.findItem(leftValue, treeSelectData) || {})['title'],
       treeData: this.initTreeData(treeSelectData),
-      flagStatus: 'gray', // 初始状态值
     }
   }
   initTreeData = (treeSelectData) => {
@@ -268,15 +266,42 @@ class Calculate extends React.Component<IProp, IState> {
     const { title } = this.findItem(leftValue, treeData) || {}
     this.setState({ title })
   }
-
+   // 左边值变化的方法
   handleSelectLeft = (v: string) => {
     const { data = {} } = this.props
     const { changeNodeData, id } = data as any
     const { treeData } = this.state
     const { dataType, ruleType } = this.findItem(v, treeData) || {}
+    const newLVal=v.indexOf('-')>-1?v.split('-')[1]:v
     // const lval=v.indexOf('-')>-1?v.split('-')[1]:v
-    changeNodeData(id, { leftValue:v, leftType: ruleType, operator: null, rightValue: '' })
+    changeNodeData(id, { leftValue:v, leftType: ruleType, operator: null, rightValue: '' ,
+                  offlineObj:{ "ruleType":ruleType,"ruleNo":newLVal}})
     this.setState({ operatorList: this.filterOperator(dataType), showRight: true })
+  }
+  // 旗子图表点击
+  handleFlagClick = (leftVal: any,flag: string) =>{
+    console.log("1111点击旗子",leftVal,flag)
+    flag = flag ? flag : 'gray' 
+    // 切换状态值
+    const { data = {} } = this.props
+    const { changeNodeData, id,getNodeData } = data as any
+   
+    console.log("changeNodeData",id,data)
+    console.log("operatorList--",getNodeData(id) )
+    const { leftValue, leftType } = getNodeData(id) || {}
+    const newLVal=leftValue?.indexOf('-')>-1?leftValue?.split('-')[1]:leftValue
+
+
+    changeNodeData(id, {flagStatus:flag && flag === 'gray' ? 'light' : 'gray',
+              offlineObj:{ "ruleType":leftType,"ruleNo":newLVal}})
+    console.log("this.state.flagStatus",getNodeData(id),this.state,leftValue,leftType)
+  }
+  // 删除按钮点击
+  handleClickDel = () => {
+    const { data } = this.props
+    //const { delNode, id } = data as any
+    console.log("delNode--",data)
+   // delNode(id)
   }
   handleSearch = async (v: string) => {
     const { extend } = this.props
@@ -324,11 +349,7 @@ class Calculate extends React.Component<IProp, IState> {
     changeNodeData(id, { rightValue: value })
   }
 
-  handleClickDel = () => {
-    const { data } = this.props
-    const { delNode, id } = data as any
-    delNode(id)
-  }
+ 
 
   handleHandleCopy = () => {
     const { data = {} } = this.props
@@ -375,25 +396,22 @@ class Calculate extends React.Component<IProp, IState> {
     }   
   }
   
-  handleFlagClick = () =>{
-    console.log("1111点击旗子")
-    // 切换状态值
-    this.setState((prevState) => ({
-      flagStatus: prevState.flagStatus === 'gray' ? 'light' : 'gray',
-    }));
-  }
+  
   render(): React.ReactNode {
     const { data = {}, node, mode = 'edit' } = this.props
-    const { treeData,flagStatus } = this.state
+    const { treeData } = this.state
     const style = node.prop('style')
     const { width, height, getNodeData, id } = data as any
-    const { leftValue, operator, rightValue, runtimeValue } = getNodeData(id) || {}
+    console.log(" getNodeData(id)---", getNodeData(id))
+    const { leftValue, operator, rightValue, runtimeValue,flagStatus } = getNodeData(id) || {}
     const flagSrc = flagStatus === 'light' ? '/static/greenFlag.svg' :  '/static/grayFlag.svg';
     // console.log(runtimeValue)
     const { operatorList, showRight, title } = this.state
     return (
       <div className="calculate__con" style={{ height, width }}>
         <div className="calculate__con_leftselect" style={style}>
+          {/* 左值输入的提示框有三个按钮 */}
+          {/* 复制一个节点到下面 */}
           {mode == 'edit' && (
             <div className="calculate__con_leftselect-btn">
               <Tooltip placement="top" title="复制">
@@ -403,12 +421,14 @@ class Calculate extends React.Component<IProp, IState> {
               </Tooltip>
             </div>
           )}
+          {/* 跳转前往详情页 */}
           <div className="calculate__con_leftLink-btn">
             <Tooltip placement="top" title="查看">
               <Button
                 icon={<EyeOutlined className="calculate__con_leftselect-btn-icon" />}
                 onClick={this.toDetailForType}></Button>
             </Tooltip>
+            {/* 复制输入框的信息 */}
             <Tooltip placement="top" title="复制信息">
               <Button
                 icon={<FileTextOutlined  className="calculate__con_leftselect-btn-icon" />}
@@ -464,8 +484,11 @@ class Calculate extends React.Component<IProp, IState> {
             <DeleteOutlined className="calculate__con_delicon-icon" />
           </div>
         )}
-        <div className="flagSvg" onClick = {this.handleFlagClick}>
-          <img  src={flagSrc}  />
+        <div className="flagSvg" onClick = {()=>{this.handleFlagClick(leftValue,flagStatus)}}>
+           <img  
+            src={flagSrc} 
+           
+            />
         </div>
         {mode == 'view' && runtimeValue != null && (
           <div className="calculate__con_rightvalue">
