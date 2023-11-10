@@ -171,7 +171,7 @@ function DetailsView(props) {
               }))
               item.rightValue = valObj
               list.filter((item) => item.value == tableNo).length == 0
-                ? list.push({ value: tableNo, label: tableDesc ? tableDesc : tableNo })
+              ? list.push({ value: tableNo, label:`${tableNo}(${tableDesc ||''})`})
                 : null
             }
           })

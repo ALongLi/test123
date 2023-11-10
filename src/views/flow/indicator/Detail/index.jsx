@@ -287,7 +287,7 @@ function Detail(props) {
               }))
               item.rightValue = valObj
               list.filter((item) => item.value == tableNo).length == 0
-                ? list.push({ value: tableNo, label: tableDesc ? tableDesc : tableNo })
+                ? list.push({ value: tableNo, label:`${tableNo}(${tableDesc ||''})`})
                 : null
             }
           })
@@ -644,11 +644,14 @@ function Detail(props) {
       render: (value, record, rowIndex) => {
         const {valueType,valueCode}=record
         let val=''
-        if(valueCode.indexOf('-')>-1){
-          val=valueCode //前缀已在，就不用再重复拼前缀了
-        }else{
-          val=`${treePrefixEnum[valueType]}-${record.valueCode}` //返显时要补上前缀，因为下拉框里是有前缀的
+        if(valueCode){
+          if(valueCode.indexOf('-')>-1){
+            val=valueCode //前缀已在，就不用再重复拼前缀了
+          }else{
+            val=`${treePrefixEnum[valueType]}-${record.valueCode}` //返显时要补上前缀，因为下拉框里是有前缀的
+          }
         }
+
        
         return (
           <div className="table-select">
