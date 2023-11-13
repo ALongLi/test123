@@ -105,7 +105,7 @@ export function compareNodeData(newNodeData: any, originalNodeData: any) {
   switch (type) {
     case NODE_TYPE.ROUTE:
       //路由节点比较
-      const newJson=JSON.parse(newNodeData.expressionJson)  //新取的数据
+      const newJson=newNodeData.expressionJson?JSON.parse(newNodeData.expressionJson): {"conditions":[]}  //新取的数据
       const origJson=originData.expressionJson?JSON.parse(originData.expressionJson):{"conditions":[]} //原始数据
       if (newNodeData.desc != originData.desc || newJson.conditions.length!=origJson.conditions.length) {
         //描述不一样，或第一层数组长度不一样，条件肯定有变化，直接退出

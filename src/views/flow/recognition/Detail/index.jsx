@@ -237,9 +237,9 @@ function Detail(props) {
             maxLimitForPath: resultDomain.body == false ? 0 : Infinity,
           },
         },
-        onNodeDbClick: (nodeId, data) => nodeDbClick(nodeId, data),
+        onNodeDbClick: (nodeId, data) => nodeDbClick(nodeId, data,'',flow),
         onNodeEdit: (nodeId, data) => {
-          nodeDbClick(nodeId, data)
+          nodeDbClick(nodeId, data,'',flow)
         },
         renderNodeContent: (nodeId, data) => {
           if (NODE_TYPE.ROUTE == data.nodeData.type) {
@@ -268,7 +268,7 @@ function Detail(props) {
                         key={`indicatorList_${index}`}
                         // onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}
                         onClick={() => {
-                          nodeDbClick(nodeId, data, item.indicatorRuleNo)
+                          nodeDbClick(nodeId, data, item.indicatorRuleNo,flow)
                         }}>
                         {`${item.indicatorRuleNo}`}
                       </a>
@@ -294,7 +294,7 @@ function Detail(props) {
       setCurrentNode(nodedata)
     }
   }
-  const nodeDbClick = async (nodeId, data, nodeItemId) => {
+  const nodeDbClick = async (nodeId, data, nodeItemId,flow) => {
     let rulesSetDetail = {}
     //去掉高亮
     flow.unHighlight && flow.unHighlight()
@@ -324,14 +324,19 @@ function Detail(props) {
         break
       case NODE_TYPE.DECISION_METRICS: {
         //重新取接口中的指标信息，塞到节点中
-        const res = await NodeDetail({
-          nodeId: data.busiData.name,
-          ruleNo,
-          ruleVersion,
-          type: 'indicatorRule',
-        })
+        if(data.busiData.decisionIndicatorRules?.length>0){
+          const res = await NodeDetail({
+            nodeId: data.busiData.name,
+            ruleNo,
+            ruleVersion,
+            type: 'indicatorRule',
+          })
+  
+          data.busiData.entities = res.entities
+        }else{
+          data.busiData.entities =[]
+        }
 
-        data.busiData.entities = res.entities
         setCurrentNode({ nodeId, data })
         if (nodeItemId) {
           //决策指标节点，点击了某个具体指标，则把对应数据筛出来
@@ -527,11 +532,12 @@ function Detail(props) {
   const delAssignment = async (indicatorRuleNo) => {
     const newCurrent = cloneDeep(currentNode)
     let rowIndex = undefined
-    newCurrent.data.busiData?.rules.forEach((item, index) => {
+    newCurrent.data.busiData?.decisionIndicatorRules?.forEach((item, index) => {
       if (item.indicatorRuleNo == indicatorRuleNo) {
         rowIndex = index
       }
     })
+    newCurrent.data.busiData?.decisionIndicatorRules.splice(rowIndex,1)
     newCurrent.data.busiData.entities.splice(rowIndex, 1)
     setCurrentNode(newCurrent)
   }
