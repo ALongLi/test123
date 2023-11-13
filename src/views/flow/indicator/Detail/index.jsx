@@ -467,6 +467,19 @@ function Detail(props) {
         expressionJson: result.graphJSON,
       }
       originalNodeData = currentNode
+      if(result.code=='-1'){
+        Modal.confirm({
+          title: '条件校验不通过',
+          content: <span className='wsbs'>{result.message.join('\r\n')}</span>,
+          okText: '检查一遍',
+          cancelText: '放弃修改',
+          onCancel: () => {
+            setVisible(false)
+            setAssignVisible(false)
+          },
+        })
+        return
+      }
     } else if (NODE_TYPE.ASSIGN == nodeDataType) {
       /*赋值节点示例数据结构：
       {"assignmentStatements":[{"id":1669019254613,"leftValue":"uid","rightValue":"=aa","rightType":"script","isEqualBegin":true},

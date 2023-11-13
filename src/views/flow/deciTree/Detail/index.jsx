@@ -429,6 +429,19 @@ function Detail(props) {
         desc: param.desc,
         expressionJson: result.graphJSON,
       }
+      if(result.code=='-1'){
+        Modal.confirm({
+          title: '条件校验不通过',
+          content: <span className='wsbs'>{result.message.join('\r\n')}</span>,
+          okText: '检查一遍',
+          cancelText: '放弃修改',
+          onCancel: () => {
+            setVisible(false)
+            setDeciVisible(false)
+          },
+        })
+        return
+      }
     } else if (NODE_TYPE.DECISION == nodeDataType) {
       //决策节点比较特殊，修改配置信息时数据临时放在了currentNode中，此时的currentNode不是真实的上次保存节点数据
       //需要重新再取下

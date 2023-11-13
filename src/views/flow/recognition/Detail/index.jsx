@@ -660,6 +660,20 @@ function Detail(props) {
         expressionJson: result.graphJSON,
       }
       originalNodeData = currentNode
+      if(result.code=='-1'){
+        Modal.confirm({
+          title: '条件校验不通过',
+          content: <span className='wsbs'>{result.message.join('\r\n')}</span>,
+          okText: '检查一遍',
+          cancelText: '放弃修改',
+          onCancel: () => {
+            setVisible(false)
+            setRuleSetVisible(false)
+            setMetricSetVisible(false)
+          },
+        })
+        return
+      }
     } else if (NODE_TYPE.RULE_SET == nodeDataType) {
       data = {
         desc: param.desc,

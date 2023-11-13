@@ -283,6 +283,19 @@ function Detail(props) {
         desc: param.desc,
         expressionJson: result.graphJSON,
       }
+      if(result.code=='-1'){
+        Modal.confirm({
+          title: '条件校验不通过',
+          content: <span className='wsbs'>{result.message.join('\r\n')}</span>,
+          okText: '检查一遍',
+          cancelText: '放弃修改',
+          onCancel: () => {
+            setVisible(false)
+            setFlowVisible(false)
+          },
+        })
+        return
+      }
     } else if (NODE_TYPE.DECISION_FLOW == currentNode.data.nodeData.type) {
       data = {
         desc: param.desc,
