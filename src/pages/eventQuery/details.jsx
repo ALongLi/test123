@@ -18,12 +18,12 @@ export default withNavigation(({ query, roles }) => {
   function callback(key) {
     setTabKey(key)
   }
+  const actionKey=query.actionKey || '1'
   const oldLink = `http://configs.infosec.ctripcorp.com/event/${query.eventId}`
 
   const [tabKey, setTabKey] = useState(1)
   const [details, setDetails] = useState({})
   const [evenType, setEvenType] = useState('')
-
   const [propertyList, setPropertyList] = useState([])
   const [mergeCell, setMergeCell] = useState({})
   const [featureList, setFeatureList] = useState({
@@ -74,6 +74,10 @@ export default withNavigation(({ query, roles }) => {
     setFeatureList(feature)
     const celldata = cellMergeOpt(propertyList, feature, 'all')
     setMergeCell({ ...celldata })
+    if(actionKey!='1'){
+      //如果跳过来是其它选项卡，手动触发下切换事件
+      callback(actionKey)
+    }
   }, [])
 
   const genRequestInfo = () => {
@@ -778,7 +782,7 @@ export default withNavigation(({ query, roles }) => {
           )}
         </h3>
         <div className="con-bg event-detail">
-          <Tabs defaultActiveKey="1" onChange={callback} items={items}></Tabs>
+          <Tabs defaultActiveKey={actionKey} onChange={callback} items={items}></Tabs>
         </div>
       </div>
     </>

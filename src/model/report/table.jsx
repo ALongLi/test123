@@ -127,7 +127,7 @@ export const reportColumns = (req, isNSETarNO) => {
       width: 150,
       render: (text) => {
         return (
-          <a href={`/event-query/detailsView?eventId=${text}`} target="_blank" rel="noreferrer">
+          <a href={`/event-query/detailsView?eventId=${text}&actionKey=5`} target="_blank" rel="noreferrer">
             {text}
           </a>
         )
@@ -140,7 +140,7 @@ export const reportColumns = (req, isNSETarNO) => {
       width: 150,
       render: (text) => {
         return (
-          <a href={`/event-query/detailsView?eventId=${text}`} target="_blank" rel="noreferrer">
+          <a href={`/event-query/detailsView?eventId=${text}&actionKey=5`} target="_blank" rel="noreferrer">
             {text}
           </a>
         )
