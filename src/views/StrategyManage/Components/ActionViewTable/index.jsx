@@ -12,17 +12,40 @@ import '../ActionEditTable/index.scss'
 import './index.ctc.css'
 import './index.scss'
 const Index = (props) => {
+  console.log("props--",props)
   const { dataSource } = props
   const [state, setState] = useSetState({
     dimensionList:[], // 扩展维度的枚举
+    dataSourceAutoMatic:[]
   })
+  
   useAsyncEffect(async () => {
      // 推送引擎名单 扩展维度枚举值
      const { body:allExtDimensions } = await getExtDimensions()
      const dimensionList = allExtDimensions
+     const dataSourceAutoMaticModified = dataSource?.dataSourceAutoMatic?.map(item => {
+          const filteredColumnsA = item.columns.filter(column => column.columnName === "judgeType" && column.columnValue === "A");
+          const filteredColumnsM = item.columns.filter(column => column.columnName === "judgeType" && column.columnValue === "M");
+
+          if (filteredColumnsA.length > 0) {
+              // Remove objects with columnName === "judgeType" and columnValue === "A"
+              const newColumns = item.columns.filter(column => !(column.columnName === "judgeType" && column.columnValue === "A"));
+              // Add new property judgeType = 'judgeA'
+              return { ...item, columns: newColumns, judgeType: '自动定性' };
+          } else if (filteredColumnsM.length > 0) {
+              // Remove objects with columnName === "judgeType" and columnValue === "M"
+              const newColumns = item.columns.filter(column => !(column.columnName === "judgeType" && column.columnValue === "M"));
+              // Add new property judgeType = 'judgeB'
+              return { ...item, columns: newColumns, judgeType: '生成工单' };
+          } else {
+              return item;
+          }
+      });
      setState({
-      dimensionList
+      dimensionList,
+      dataSourceAutoMatic: dataSourceAutoMaticModified,
     })
+    
   },[])
 
   const columnsWorkOrder = [
@@ -87,6 +110,33 @@ const Index = (props) => {
                 }
               </Tag>
               <br />
+            </>
+          )
+        })
+      },
+    },
+  ]
+  // 自动定性且录黑
+  const columnsAutoMatic = [
+    {
+      title: '服务名称',
+      dataIndex: 'judgeType',
+      ellipsis: true,
+    },
+    {
+      title: '列数据',
+      dataIndex: 'columns',
+      ellipsis: true,
+      render(_, { columns }) {
+        return columns?.map(({ columnName, columnValue}) => {
+          return (
+            <>
+             <Tag  style={{marginBottom:"5px"}}>
+                <span>列名：{columnName}</span>
+                <span>值：{ columnValue}</span>        
+              </Tag>
+              <br />
+             
             </>
           )
         })
@@ -280,6 +330,18 @@ const columnsTP = [
           columns={columnsVariable}
           headerTitle="推送实时变量"
           dataSource={dataSource?.dataSourceVARIABLE}
+          search={false}
+          options={false}
+          pagination={false}
+          bordered
+        />
+      )}
+       {state?.dataSourceAutoMatic?.length > 0 && (
+        <ProTable
+          rowKey="id"
+          columns={columnsAutoMatic}
+          headerTitle="自动定性且录黑服务"
+          dataSource={state?.dataSourceAutoMatic}
           search={false}
           options={false}
           pagination={false}

@@ -94,6 +94,7 @@ const Details = (props) => {
       dataSourceVARIABLE,
       dataSourceMerchant,
       dataSourceWorkOrder,
+      dataSourceAutoMatic,
     } = dataSource
     if (dataSourceTP.length > 0) {
       arr.push('SEND_TRIPPAL')
@@ -110,12 +111,16 @@ const Details = (props) => {
     if (dataSourceVARIABLE.length > 0) {
       arr.push('PUSH_VARIABLE')
     }
-    if (dataSourceWorkOrder.length > 0) {
-      arr.push('CREATE_WORKSHEET')
+    if (dataSourceMerchant.length > 0) {
+      arr.push('MERCHANT_DISPOSAL')
+    }
+    if (dataSourceAutoMatic.length > 0) {
+      arr.push('OFFLINE_AUTO_WORKSHEET')
     }
     if (dataSourceMerchant.length > 0) {
       arr.push('MERCHANT_DISPOSAL')
     }
+    
     return arr
   })
   const handleChange = (vals) => {
@@ -143,6 +148,31 @@ const Details = (props) => {
       await formEngine.validateFields()
     }
     if (actionsType.includes('PUSH_VARIABLE')) {
+      await formPushVar.validateFields()
+      const errTitle = []
+      dataSource.dataSourceVARIABLE?.forEach((item) => {
+        const column = item.columns.filter((colItem) => {
+          return !!colItem.columnValue
+        })
+        if (item.columns.length > 1) {
+          //如果一个表下面列有多个，则至少要配置两列有值， 如果只有一列只需选个主键即可
+          if (column.length < 2) {
+            errTitle.push(`表名:${item.tableName}，至少2列需有值`)
+          }
+        }
+      })
+      if (errTitle.length > 0) {
+        //推送实时变量时至少需要2列有值
+        Modal.warning({
+          title: '缺少列数据',
+          width: '500px',
+          content: <span className="wsbs">{errTitle.join('\n\r')}</span>,
+        })
+        return
+      }
+    }
+    // 自动定性且录黑 保存提交
+    if (actionsType.includes('OFFLINE_AUTO_WORKSHEET')) {
       await formPushVar.validateFields()
       const errTitle = []
       dataSource.dataSourceVARIABLE?.forEach((item) => {

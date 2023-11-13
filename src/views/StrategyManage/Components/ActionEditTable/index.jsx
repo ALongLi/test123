@@ -2,16 +2,17 @@
  * 决策操作下拉选择项 下 table表单
  * 
  */
-import { getAllBwListNos, getDimensionsByNo,getExtDimensions } from '@/services/common'
+import { getAllBwListNos, getDimensionsByNo,getExtDimensions,getOfflineAutoWorksheetActionFields } from '@/services/common'
 import { getAllVariable, getMerchantAction } from '@/services/strategy-manage/action'
 import { getAttrFeature } from '@/services/graph'
 import { EditableProTable } from '@ant-design/pro-table'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
 import { Tag, Popover, Space,Checkbox,Input ,Form,Descriptions } from 'antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import TimeInput from './TimeInput'
 import VarInput from './VarInput'
+import AutoMatic from './AutoMatic'
 import MerchatInput from './MerchatInput'
 import DimensionInput from './DimensionInput'
 import MutiInput from './MutiInput'
@@ -31,20 +32,40 @@ const Index = (props) => {
     formEmail,
     formEngine,
     formPushVar,
+    formAutoMatic,//自动定性且录黑 表单
     formMerchat,
-    formWorkOrder
+    formWorkOrder,
   } = props
   const [extForm] = Form.useForm();
   const editorFormRefTP = useRef()
   const editorFormRefQmq = useRef()
   const editorFormRefEmail = useRef()
   const editorFormRefCounter = useRef()
-  const { dataSourceEngine,dataSourceVARIABLE,dataSourceMerchant,dataSourceWorkOrder } = dataSource
+  const { dataSourceEngine,
+      dataSourceVARIABLE,
+      dataSourceAutoMatic,//自动定性且录黑
+      dataSourceMerchant,
+      dataSourceWorkOrder } = dataSource
+  console.log("dataSourceAutoMatic---",dataSourceAutoMatic)
   const [state, setState] = useSetState({
     bwList: [],
     varList: [],
     merchantList: [],
     dimensionList:[], // 扩展维度的枚举
+    judgeTypeList:[{
+      key:'judgeA',
+      value:'judgeA',
+      label:'自动定性' 
+    },{
+      key:'judgeB',
+      value:'judgeB',
+      label:'生成工单' 
+    }],
+    autoRequiredList:[],// 自动定性必填枚举值
+    autoNotRequiredList:[],// 自动定性可选枚举值
+    generateRequiredList:[],// 生成工单必填枚举值
+    generateNotRequiredList:[],//生成工单可选枚举值
+    dataSourceAutoMaticModified:[],//  自动定性且录黑 新数组
   })
 
   //新建商户时初始的输入项
@@ -55,6 +76,7 @@ const Index = (props) => {
     })
     return columns
   }
+
    //新增
    const paramLayout = {
     labelCol: {
@@ -120,6 +142,7 @@ const Index = (props) => {
       dataIndex: 'columns',
       width:600,
       renderFormItem: (_, { record, recordKey, ...rest }) => {
+       console.log("record商户处理---",record)
         return (
          <MerchatInput attrFeature={state.attrFeature} recordKey={recordKey} param={state.merchantList} />
         )
@@ -176,6 +199,7 @@ const Index = (props) => {
           options: state.varList,
           onChange: async (value) => {
             const beginTime=new Date().getTime()
+            // 通过表名的value值 筛选出第二列所映射展示的数据
             const table= state.varList.filter((item) => {
               return item.value==value
             })[0]
@@ -242,6 +266,132 @@ const Index = (props) => {
                 </>
                 }
                 
+              </Tag>
+              <br />
+            </>
+          )
+        })
+      },
+    },
+    {
+      title: '操作',
+      valueType: 'option',
+      render: (text, record, _, action) => [
+        <a
+          key="editable"
+          onClick={() => {
+            action?.startEditable?.(record.id)
+          }}>
+          编辑
+        </a>,
+        <a
+          key="delete"
+          onClick={() => {
+            const { dataSourceVARIABLE } = dataSource
+            setDataSource({
+              dataSourceVARIABLE: dataSourceVARIABLE.filter((item) => item.id !== record.id),
+            })
+          }}>
+          删除
+        </a>,
+      ],
+    },
+  ]
+  // 自动定性且录黑
+  const columnsAutoMatic = [
+    {
+      title: '服务名称',
+      dataIndex: 'judgeType',
+      valueType: 'select',
+      fieldProps: (from, { rowKey, rowIndex }) => {
+        return {
+          showSearch: true,
+          allowClear: false,
+          options: state.judgeTypeList,
+          onChange: async (value) => {
+            console.log("values录黑---",value)
+         
+            let tmpCol=[]
+          
+            if(value === "judgeB"){
+              dataSourceAutoMatic[rowIndex].dataList = state.generateRequiredList
+              state.generateRequiredList?.forEach((item, index) => {
+                tmpCol.push({columnName:item.value,columnValue:'',columnValueType:''})
+              })
+            }else{
+              dataSourceAutoMatic[rowIndex].dataList = state.autoRequiredList
+              state.autoRequiredList?.forEach((item, index) => {
+                tmpCol.push({columnName:item.value,columnValue:'',columnValueType:''})
+              })
+            }
+            dataSourceAutoMatic[rowIndex].judgeType=value
+            dataSourceAutoMatic[rowIndex].columns = tmpCol
+            setTimeout(() => {
+              setDataSource({
+                dataSourceAutoMatic: [...dataSourceAutoMatic],
+              })
+            }, 100)
+         
+            
+            // dataSourceAutoMatic[rowIndex].columns = tmpCol
+            // dataSourceAutoMatic[rowIndex].judgeType=value
+
+            // console.log("formPushVar",formPushVar.getFieldsValue())
+            // console.log("rowKey,rowIndex",rowKey, rowIndex )
+            
+            // setTimeout(() => {
+            //   setDataSource({
+            //     dataSourceAutoMatic: [...dataSourceAutoMatic],
+            //   })
+            // }, 100)
+           
+          },
+        }
+      },
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+      ellipsis: true,
+      // render: (_, {columns,action }) => {
+      //   console.log("record服务名称",columns)
+      //   const result = columns?.find(obj => obj.columnName === "judgeType" && obj.columnValue === "M");
+      //   if (result) {
+      //     return <span>生成工单</span>
+      // } else {
+      //     const resultA = columns?.find(obj => obj.columnName === "judgeType" && obj.columnValue === "A");
+      //     if (resultA) {
+      //       return <span>自动定性</span>
+      //     }
+      // }
+      // }
+    },
+    {
+      title: '列数据',
+      dataIndex: 'columns',
+      width:600,
+      renderFormItem: (_, { record, recordKey, ...rest }) => {
+        console.log("record列数据",record)
+       
+        return (
+         <AutoMatic 
+            attrFeature={state.attrFeature} //特征属性指标下拉框
+            recordKey={recordKey} 
+            tableList={record?.dataList|| []}  
+            columnsData = {record?.columns}
+            judgeType= {record?.judgeType}
+            />
+        )
+      },
+      ellipsis: true,
+      render(_, { columns,action }){
+        return columns?.map(({ columnName, columnValue }) => {
+          return (
+            <>
+              <Tag  style={{marginBottom:"5px"}}>
+                <span>列名：{columnName}</span>
+                <span>值：{ columnValue}</span>        
               </Tag>
               <br />
             </>
@@ -700,7 +850,7 @@ const Index = (props) => {
     },
   ]
   useUpdateEffect(() => {
-    const {dataSourceTP, dataSourceQmq, dataSourceEmail, dataSourceEngine, } = dataSource
+    const {dataSourceTP, dataSourceQmq, dataSourceEmail, dataSourceEngine,dataSourceAutoMatic } = dataSource
     setEditableRowKeys({
       editableKeysTP: dataSourceTP.map((item) => item.id),
     })
@@ -715,6 +865,10 @@ const Index = (props) => {
     })
     setEditableRowKeys({
       editableKeysVARIABLE: dataSourceVARIABLE?.map((item) => item.id),
+    })
+    //自动定性 且录黑
+    setEditableRowKeys({
+      editableKeysAutoMatic: dataSourceAutoMatic?.map((item) => item.id),
     })
     setEditableRowKeys({
       editableKeysMerchant: dataSourceMerchant?.map((item) => item.id),
@@ -747,19 +901,29 @@ const Index = (props) => {
       value: item.value,
     }))
 
-    //变量表用到的指标特征数据
+    //变量表用到的指标特征数据 特征、属性、指标 下拉框
     const attrFeature = await getAttrFeature({ masterDecisionFlowNo: '' })
 
     // 推送引擎名单 扩展维度枚举值
     const { body:allExtDimensions } = await getExtDimensions()
     const dimensionList = allExtDimensions
+    const { body:allAutoWork} = await getOfflineAutoWorksheetActionFields()
+  
+   
     setState({
       bwList,
       varList,
       merchantList,
       attrFeature,
-      dimensionList
+      dimensionList,
+      autoRequiredList:allAutoWork?.autoRequired,// 自动定性必填枚举值
+      autoNotRequiredList:allAutoWork?.autoNotRequired,// 自动定性可选枚举值
+      generateRequiredList:allAutoWork?.generateRequired,// 生成工单必填枚举值
+      generateNotRequiredList:allAutoWork?.generateNotRequired,//生成工单可选枚举值
+      
+
     })
+    
     await dataSourceEngine.myForEach(async ({ listNo }) => {
       const { body, code } = await getDimensionsByNo(listNo)
       if (code == '-1') {
@@ -772,11 +936,31 @@ const Index = (props) => {
         })
       }
     })
-
+    
+    
     // const res = await queryAttributeDictPageList({
     //   pageNo:1,
     //   pageSize:1000
     // })
+  }, [])
+  useEffect(() => {
+      const dataSourceAutoMaticModified = dataSourceAutoMatic.map(item => {
+        const filteredColumnsA = item.columns.filter(column => column.columnName === "judgeType" && column.columnValue === "A");
+        const filteredColumnsM = item.columns.filter(column => column.columnName === "judgeType" && column.columnValue === "M");
+
+        if (filteredColumnsA.length > 0) {
+            const newColumns = item.columns.filter(column => !(column.columnName === "judgeType" && column.columnValue === "A"));
+            return { ...item, columns: newColumns, judgeType: 'judgeA' };
+        } else if (filteredColumnsM.length > 0) {
+            const newColumns = item.columns.filter(column => !(column.columnName === "judgeType" && column.columnValue === "M"));
+            return { ...item, columns: newColumns, judgeType: 'judgeB' };
+        } else {
+            return item;
+        }
+    });
+    setDataSource({
+      dataSourceAutoMatic: dataSourceAutoMaticModified,
+    })
   }, [])
   return (
     <div className="action-table mt10">
@@ -1008,9 +1192,57 @@ const Index = (props) => {
           bordered
         />
       )}
-
+      {/* 自动定性且录黑 表格dom处理*/}
+      {actionsType.includes('OFFLINE_AUTO_WORKSHEET') && (
+              <EditableProTable
+                rowKey="id"
+                //  editableFormRef={editorFormRefQmq}
+                value={dataSourceAutoMatic}
+                onChange={(val) => {
+                  setDataSource({
+                    dataSourceAutoMatic: val,
+                  })
+                }}
+                headerTitle="自动定性且录黑服务"
+                recordCreatorProps={{
+                  position: 'bottom',
+                  record: () => ({ 
+                      id: `0${Date.now()}`, 
+                      action: 'OFFLINE_AUTO_WORKSHEET',
+                      judgeType: undefined,
+                      dataList: [
+                        { key: undefined, value: undefined,
+                          desc: undefined, label: undefined,
+                          children: null
+                        }
+                     ],
+                    // columns:createMarchatColumns()
+                  }),
+                  // newRecordType: 'dataSource',
+                  creatorButtonText: '自动定性且录黑',
+                  newRecordType: 'dataSource',
+                }}
+                toolBarRender={() => []}
+                columns={columnsAutoMatic}
+                editable={{
+                  type: 'multiple',
+                  form: formAutoMatic,
+                  editableKeys: editableKeys?.editableKeysAutoMatic,
+                  onChange: (val) => {
+                    setEditableRowKeys({
+                      editableKeysAutoMatic: val,
+                    })
+                  },
+                  actionRender: (row, config, defaultDom) => {
+                    return [defaultDom.delete || defaultDom.cancel]
+                  },
+                }}
+                controlled={true}
+                bordered
+              />
+      )}
         {/* 商户综合处理服务 */}
-        {actionsType.includes('MERCHANT_DISPOSAL') && (
+      {actionsType.includes('MERCHANT_DISPOSAL') && (
         <EditableProTable
           rowKey="id"
           //  editableFormRef={editorFormRefQmq}
@@ -1050,7 +1282,7 @@ const Index = (props) => {
 
 
         {/* 推送工单 */}
-        {actionsType.includes('CREATE_WORKSHEET') && (
+      {actionsType.includes('CREATE_WORKSHEET') && (
         <EditableProTable
           rowKey="id"
           //  editableFormRef={editorFormRefQmq}

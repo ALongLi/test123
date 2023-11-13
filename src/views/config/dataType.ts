@@ -32,7 +32,7 @@ export const actions = [
   { key: 'MERCHANT_DISPOSAL', value: 'MERCHANT_DISPOSAL', label: '商户综合处置服务' },
   { key: 'PUSH_VARIABLE', value: 'PUSH_VARIABLE', label: '推送实时变量' },
   { key: 'CREATE_WORKSHEET', value: 'CREATE_WORKSHEET', label: '创建工单' },
-  { key: 'PUSH_BLACK', value: 'PUSH_BLACK', label: '自动定性且录黑服务' },
+  { key: 'OFFLINE_AUTO_WORKSHEET', value: 'OFFLINE_AUTO_WORKSHEET', label: '自动定性且录黑服务' },
 ]
 // 好像没有被引用
 export const actionsMap = {
@@ -51,7 +51,7 @@ export enum ACTIONS_TYPE {
   CREATE_WORKSHEET = 'CREATE_WORKSHEET',
   PUSH_VARIABLE = 'PUSH_VARIABLE',
   MERCHANT_DISPOSAL = 'MERCHANT_DISPOSAL',
-  PUSH_BLACK = 'PUSH_BLACK' // 自动定性且录黑
+  OFFLINE_AUTO_WORKSHEET = 'OFFLINE_AUTO_WORKSHEET' // 自动定性且录黑
 }
 export enum NODE_NAME_TYPE {
   // 开始

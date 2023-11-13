@@ -96,6 +96,14 @@ export const paramsToActions = (actions) => {
             ...subjectJson,
           })
           break
+        // 自动定性且录黑 回显数据处理
+        case 'OFFLINE_AUTO_WORKSHEET':
+          newActions.dataSourceAutoMatic.push({
+            action: item.action,
+            id: `00${i}`,
+            ...subjectJson,
+          })
+        break
         case 'MERCHANT_DISPOSAL':
           newActions.dataSourceMerchant.push({
             action: item.action,
@@ -110,14 +118,7 @@ export const paramsToActions = (actions) => {
             ...subjectJson,
           })
           break
-        // 自动录黑
-        case 'PUSH_BLACK':
-          newActions.dataSourceAutoMatic.push({
-            action: item.action,
-            id: `00${i}`,
-            ...subjectJson,
-          })
-        break
+     
         default:
           break
       }
@@ -150,7 +151,7 @@ export const actionsToParams = (
     'PUSH_VARIABLE',
     'MERCHANT_DISPOSAL',
     'CREATE_WORKSHEET',
-    'PUSH_BLACK' // 自动定性且录黑服务
+    'OFFLINE_AUTO_WORKSHEET' // 自动定性且录黑服务
   ]
 ) => {
   let actions = []
@@ -233,10 +234,41 @@ export const actionsToParams = (
         subjectJson: JSON.stringify(subjectJson),
       })
     })
-  // 自动定性且录黑服务 接口提交
-  actionsType.includes('PUSH_BLACK') &&
-    dataSourceAutoMatic?.forEach(({ tableName, columns, action }) => {
-      const subjectJson = { tableName, columns }
+  // 自动定性且录黑服务 快速规则深度规则提交
+  actionsType.includes('OFFLINE_AUTO_WORKSHEET') &&
+    dataSourceAutoMatic?.forEach(({ judgeType, columns, action }) => {
+      const subjectJson = {columns }
+      const addObject = (obj) =>{
+        // 检查是否已存在相同对象
+          const existingIndex = columns.findIndex(item => {
+            // 对象的唯一属性相同
+            return item.columnValue === obj.columnValue;
+          });
+
+          // 如果找不到相同对象，则将新对象添加到数组中
+          if (existingIndex === -1) {
+            columns.push(obj);
+            console.log('对象已成功添加到数组中');
+          } else {
+            console.log('对象已存在，无需重复添加');
+          }
+      }
+      if(judgeType === 'judgeB'){ 
+        addObject( {
+          "columnName":"judgeType",
+          "columnValue":"M",
+          "columnValueType":"RAW"
+        })
+      }else if(judgeType === 'judgeA'){
+        
+        addObject({
+            "columnName":"judgeType",
+            "columnValue":"A",
+            "columnValueType":"RAW"
+        })
+      }
+      console.log("subjectJson自动",subjectJson)
+
       actions.push({
         action,
         subjectJson: JSON.stringify(subjectJson),

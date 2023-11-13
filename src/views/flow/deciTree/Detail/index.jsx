@@ -519,7 +519,11 @@ function Detail(props) {
       case ACTIONS_TYPE.PUSH_VARIABLE:
         subjectJson = { tableName: '', columns: [] }
         break
-      // 需要新增自动录黑
+       // 自动定性且录黑
+      case ACTIONS_TYPE.OFFLINE_AUTO_WORKSHEET:
+        subjectJson = { tableName: '', columns: [] }
+        break
+      
     }
 
     newdata.data.busiData.actions.push({ action, subjectJson })
@@ -1064,6 +1068,82 @@ function Detail(props) {
             </div>
           )
           break
+        // 自动定性且录黑决策子流详情
+        case ACTIONS_TYPE.OFFLINE_AUTO_WORKSHEET:
+          dom = (
+            <div className="df mb20" key={`${ACTIONS_TYPE.OFFLINE_AUTO_WORKSHEET}_${index}`}>
+              <div className="w17b pr10 tar">操作{index + 1}:</div>
+              <div className="customerInput w70b">
+                <Input className="mb5" addonBefore="类型" defaultValue={'推送实时变量'} disabled />
+                <div className="df mb5">
+                  <span className="leftTitle">表名</span>
+                  <Select
+                    placeholder="请选择"
+                    showSearch
+                    defaultValue={item.subjectJson.tableName}
+                    style={{ width: '100%' }}
+                    onChange={(e) => actionOptColumns('change', index, 0, 'tableName', e)}
+                    options={state.varList}
+                  />
+                </div>
+
+                <div className="df mb5">
+                  <span className="leftTitle">列数据</span>
+                  <div className="w100b infoBorderColor p5">
+                    {item.subjectJson['columns']?.map((columnsItem, columnIndex) => {
+                      const childData = state.varList.filter((varItem) => {
+                        return varItem.value == item.subjectJson.tableName
+                      })
+                      return (
+                        <div
+                          key={`${item.subjectJson.tableName}-${columnsItem.columnName}-${index}`}
+                          className="df">
+                          <Select
+                            placeholder="请选择"
+                            showSearch
+                            // disabled
+                            style={{ width: '250px' }}
+                            defaultValue={columnsItem.columnName}
+                            options={childData[0]?.columns}
+                          />
+                          <div className="w250 ml3">
+                            <LeftInput
+                              style={{ width: '100%' }}
+                              value={columnsItem.columnValue}
+                              attrFeature={state.attrFeature}
+                              onChange={(val) =>
+                                actionOptColumns('change', index, columnIndex, 'columnValue', val)
+                              }
+                            />
+                          </div>
+                          {columnsItem?.columnName === 'data_key' && (
+                            <Checkbox
+                              defaultChecked={columnsItem.splitKey}
+                              style={{
+                                marginLeft: '10px',
+                                marginTop: '2px',
+                                verticalAlign: 'middle',
+                              }}
+                              onChange={(val) =>
+                                actionOptColumns('change', index, columnIndex, 'splitKey', val)
+                              }>
+                              拆
+                            </Checkbox>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              </div>
+              <DeleteTwoTone
+                twoToneColor="#F90000"
+                className="ml20 fs18 h30"
+                onClick={() => actionOpt('del', index)}
+              />
+            </div>
+          )
+          break
        // 商户综合处理服务
         case ACTIONS_TYPE.MERCHANT_DISPOSAL:
           dom = (
@@ -1161,6 +1241,25 @@ function Detail(props) {
           }
         }
         if (item.action == 'PUSH_VARIABLE') {
+          const dataKeyCol = item.subjectJson.columns.filter((item) => {
+            return item.columnName == 'data_key'
+          })
+          if (dataKeyCol[0] && !dataKeyCol[0].columnValue) {
+            isDataKeyEmpty = false
+            isNotEmpty = false
+          }
+          if (item.subjectJson.columns.length > 1) {
+            //如果一个表下面列有多个，则至少要配置两列有值， 如果只有一列只需选个主键即可
+            const tmpcolumn = item.subjectJson.columns.filter((colItem) => {
+              return !!colItem.columnValue
+            })
+            if (tmpcolumn.length < 2) {
+              errTitle.push(`表名:${item.subjectJson.tableName}，至少2列需有值`)
+            }
+          }
+        }
+        // 自动定性且录黑 提交参数处理
+        if (item.action == 'OFFLINE_AUTO_WORKSHEET') {
           const dataKeyCol = item.subjectJson.columns.filter((item) => {
             return item.columnName == 'data_key'
           })

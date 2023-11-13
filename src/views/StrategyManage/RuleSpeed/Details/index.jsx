@@ -133,14 +133,15 @@ const Details = (props) => {
     if (dataSourceVARIABLE.length > 0) {
       arr.push('PUSH_VARIABLE')
     }
+    // 自动定性且录黑 回显
+    if (dataSourceAutoMatic.length > 0) {
+      arr.push('OFFLINE_AUTO_WORKSHEET')
+    }
     if (dataSourceWorkOrder.length > 0) {
       arr.push('CREATE_WORKSHEET')
     }
     if (dataSourceMerchant.length > 0) {
       arr.push('MERCHANT_DISPOSAL')
-    }
-    if (dataSourceAutoMatic.length > 0) {
-      arr.push('PUSH_BLACK')
     }
     return arr
   })
@@ -200,8 +201,8 @@ const Details = (props) => {
     if (actionsType.includes('CREATE_WORKSHEET')) {
       await  formWorkOrder.validateFields()
     }
-    // 录黑服务
-    if (actionsType.includes('PUSH_BLACK')) {
+    // 自动定性且录黑服务
+    if (actionsType.includes('OFFLINE_AUTO_WORKSHEET')) {
       await formAutoMatic.validateFields()
      //  const errTitle = []
       // dataSource.dataSourceVARIABLE?.forEach((item) => {
@@ -414,6 +415,7 @@ const Details = (props) => {
                 formEmail={formEmail}
                 formEngine={formEngine}
                 formPushVar={formPushVar}
+                formAutoMatic={formAutoMatic}
                 formMerchat={formMerchat}
                 formWorkOrder={formWorkOrder}
               />

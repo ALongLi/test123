@@ -436,9 +436,71 @@ function DetailsView(props) {
           )
           break
         }
+        // 推送实时变量
         case ACTIONS_TYPE.PUSH_VARIABLE:
           dom = (
             <div className="df mb20" key={`${ACTIONS_TYPE.PUSH_VARIABLE}_${index}`}>
+              <div className="w17b pr10 tar">操作{index + 1}:</div>
+              <div className="customerInput w70b">
+                <Input className="mb5" addonBefore="类型" defaultValue={'推送实时变量'} disabled />
+                <div className="df mb5">
+                  <span className="leftTitle">表名</span>
+                  <Select
+                    placeholder="请选择"
+                    showSearch
+                    disabled
+                    defaultValue={item.subjectJson.tableName}
+                    style={{ width: '100%' }}
+                  />
+                </div>
+
+                <div className="df mb5">
+                  <span className="leftTitle">列数据</span>
+                  <div className="w100b infoBorderColor p5">
+                    {item.subjectJson['columns']?.map((columnsItem, columnIndex) => {
+                      const childData = state.varList.filter((varItem) => {
+                        return varItem.value == item.subjectJson.tableName
+                      })
+                      return (
+                        <div
+                          key={`${item.subjectJson.tableName}-${columnsItem.columnName}-${index}`}
+                          className="df">
+                          <Select
+                            placeholder="请选择"
+                            showSearch
+                            disabled
+                            style={{ width: '250px' }}
+                            options={childData[0]?.columns}
+                            defaultValue={columnsItem.columnName}></Select>
+                          <Select
+                            disabled
+                            style={{ width: '50%', marginLeft: '3px' }}
+                            defaultValue={columnsItem.columnValue}></Select>
+                          {columnsItem?.columnName === 'data_key' && (
+                            <Checkbox
+                              defaultChecked={columnsItem.splitKey}
+                              style={{
+                                marginLeft: '10px',
+                                marginTop: '2px',
+                                verticalAlign: 'middle',
+                              }}
+                              disabled={true}>
+                              拆
+                            </Checkbox>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )
+          break
+          // 自动定性且录黑 决策子流dom处理
+          case ACTIONS_TYPE.OFFLINE_AUTO_WORKSHEET:
+          dom = (
+            <div className="df mb20" key={`${ACTIONS_TYPE.OFFLINE_AUTO_WORKSHEET}_${index}`}>
               <div className="w17b pr10 tar">操作{index + 1}:</div>
               <div className="customerInput w70b">
                 <Input className="mb5" addonBefore="类型" defaultValue={'推送实时变量'} disabled />
