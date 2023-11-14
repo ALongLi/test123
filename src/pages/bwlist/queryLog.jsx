@@ -24,10 +24,8 @@ class QueryLog extends MyBasePage {
   }
   async getInitialState() {
     let bwListconfig = await this.getQConfig('bwList')
-    const logColumn = bwLog()
     this.setState({
       bwListconfig,
-      logColumn,
     })
   }
   componentDidMount = async () => {
@@ -51,7 +49,6 @@ class QueryLog extends MyBasePage {
     }
   }
   search = async () => {
-    const { logColumn } = this.state
     let param = {}
     if (!this.selectParam['logType']) {
       WarningView({
@@ -61,12 +58,13 @@ class QueryLog extends MyBasePage {
       return
     }
     let result = await this.fetchData({ url: 'bw/queryLog', param: this.selectParam })
+    const logColumn =bwLog(this.selectParam['logType'])
     if (result.code == '0' && result.body) {
       result.body.forEach((item) => {
         item.key = item.id
       })
       this.setState({
-        columns: this.selectParam['logType'] == '0' ? logColumn.bwListLog : logColumn.scenesLog,
+        columns:logColumn,
         logData: result.body,
       })
     }

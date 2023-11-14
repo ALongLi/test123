@@ -12,6 +12,7 @@ import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
 import { MyHocPage } from '@/components/BasePage'
 import './index.ctc.css'
+import './index.scss'
 
 function TableList(props) {
   const {goto,roles}=props
@@ -103,15 +104,6 @@ function TableList(props) {
                 href={`/feature-manage/rename/detailsView?taskNo=${record.taskNo}&type=view`}>
                 查看
               </LinkButton>
-            {/* </AuthWrapper> */}
-            <AuthWrapper auth={['nse_feature:edit']}>
-              <LinkButton
-                key="edit"
-                goto={goto}
-                href={`/feature-manage/rename/detailsView?taskNo=${record.taskNo}&type=edit`}>
-                发布
-              </LinkButton>
-            </AuthWrapper>
           </>,
         ]
       },
@@ -180,17 +172,6 @@ function TableList(props) {
         }}
         columns={initColumns}
         tableAlertRender={false}
-        toolBarRender={() => {
-          let arr = []
-          if (isCanOption(roles, ['nse_feature:delete'])) {
-            arr.push(
-              <Button key="del" id="btnBatchDel" disabled={selectedRowKeys.length === 0} onClick={onCancel}>
-                批量取消
-              </Button>
-            )
-          }
-          return arr
-        }}
         pagination={{
           pageSize: 10,
         }}
@@ -204,10 +185,6 @@ function TableList(props) {
         manualRequest={false}
         scroll={{
           x: 1500,
-        }}
-        rowSelection={{
-          selectedRowKeys,
-          onChange: onSelectChange,
         }}
         options={{
           search: false,

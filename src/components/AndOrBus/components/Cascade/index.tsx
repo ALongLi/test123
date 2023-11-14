@@ -61,7 +61,7 @@ function renderNode(param: string) {
       ))
     : param
   return (
-    <p key={param} style={{ margin: '0' }}>
+    <p key={param} style={{ margin: '0',wordBreak:"break-all",wordWrap:"break-word" }}>
       {node}
     </p>
   )

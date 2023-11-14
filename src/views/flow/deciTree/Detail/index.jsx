@@ -66,7 +66,7 @@ import {
   RESULTCODE_TYPE,
 } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
-import { compareNodeData } from '@/utils/flow'
+import { compareNodeData,updateBusiData } from '@/utils/flow'
 import { cloneDeep } from 'lodash-es'
 import './index.ctc.css'
 import './index.scss'
@@ -97,7 +97,7 @@ const riskLevelContent = (
 )
 
 function Detail(props) {
-  const { details, goto, type, eventPoint, treeData } = props
+  const { details, goto, type, eventPoint, treeData,nodeDetail } = props
   const [form] = Form.useForm()
   const myGraphRef = useRef()
   const formRef = useRef()
@@ -195,6 +195,7 @@ function Detail(props) {
       },
     })
     setFlow(flow)
+    updateBusiData(flow,nodeDetail)
   }, [])
 
   const nodeDbClick = async (nodeId, data, flow) => {
@@ -433,6 +434,19 @@ function Detail(props) {
         desc: param.desc,
         expressionJson: result.graphJSON,
       }
+      if(result.code=='-1'){
+        Modal.confirm({
+          title: '条件校验不通过',
+          content: <span className='wsbs'>{result.message.join('\r\n')}</span>,
+          okText: '检查一遍',
+          cancelText: '放弃修改',
+          onCancel: () => {
+            setVisible(false)
+            setDeciVisible(false)
+          },
+        })
+        return
+      }
     } else if (NODE_TYPE.DECISION == nodeDataType) {
       //决策节点比较特殊，修改配置信息时数据临时放在了currentNode中，此时的currentNode不是真实的上次保存节点数据
       //需要重新再取下
@@ -570,7 +584,7 @@ function Detail(props) {
       }
       newdata.data.busiData.actions[rowIndex].isEqualBegin = /^=/.test(itemVal)
     }
-
+    drawFormRef.current.setFieldsValue({ actions: newdata.data.busiData.actions })
     setCurrentNode(newdata)
   }
   // 推送实时变量 下拉框与change框处理
