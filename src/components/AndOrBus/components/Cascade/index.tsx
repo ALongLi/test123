@@ -299,9 +299,9 @@ class Calculate extends React.Component<IProp, IState> {
   // 删除按钮点击
   handleClickDel = () => {
     const { data } = this.props
-    //const { delNode, id } = data as any
+    const { delNode, id } = data as any
     console.log("delNode--",data)
-   // delNode(id)
+    delNode(id)
   }
   handleSearch = async (v: string) => {
     const { extend } = this.props
