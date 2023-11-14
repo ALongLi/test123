@@ -2461,19 +2461,20 @@ const routeListNSE = [
           {
             path: 'rename',
             label: '特征批量替换列表',
-            role: ['nse_feature:view'],
+            role: ['nse_rename_task:view'],
             element: lazyLoad(() => import('@/pages/rename/feature')),
           },
           {
             path: 'rename/detailsView',
             label: '特征批量替换查看',
+            role:['nse_rename_task:view'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/rename/feature/detailsView')),
           },
           {
             path: 'rename/details',
             label: '特征批量替换新增',
-            role: ['nse_feature:edit'],
+            role: ['nse_rename_task:edit'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/rename/feature/details')),
           },
