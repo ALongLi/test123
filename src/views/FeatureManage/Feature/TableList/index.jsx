@@ -379,7 +379,7 @@ function TableList(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_rename_task:edit'])) {
+          if (isCanOption(roles, ['nse_rename_task:view'])) { 
             arr.push(
                 <Button key="show" id="btnRenameFeature" disabled={selectedRowKeys.length === 0} onClick={() => {
                   const ids=selectedRowKeys instanceof Array?encodeURIComponent(selectedRowKeys.join(',')):selectedRowKeys

@@ -444,7 +444,7 @@ function Details({ roles, query, goto }) {
           <Button type="primary" onClick={() => analyseDep()}>
             分析依赖
           </Button>
-          <AuthWrapper auth={['nse_feature:edit']}>
+          <AuthWrapper auth={['nse_rename_task:edit']}>
             <Button type="primary" htmlType="submit" onClick={() => onSave()}>
               任务创建
             </Button>

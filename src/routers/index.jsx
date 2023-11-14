@@ -2656,7 +2656,7 @@ const routeListNSE = [
           {
             path: 'rename/details',
             label: '特征批量替换新增',
-            role: ['nse_rename_task:edit'],
+            role: ['nse_rename_task:view'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/rename/feature/details')),
           },
