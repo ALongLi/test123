@@ -1,11 +1,11 @@
 import React, { useRef, useState, useEffect } from 'react'
-import { Col, Row, Select, Checkbox,Form, Input } from 'antd'
+import { Col, Row, Select,Form, Input } from 'antd'
 // import ProForm, { ProFormText, ProFormSelect } from '@ant-design/pro-form'
 // import { DeleteOutlined } from '@ant-design/icons'
 // import { deepClone } from '@/util'
 import LeftInput from '@/components/LeftInput'
 import './VarInput.ctc.css'
-import { CheckboxChangeEvent } from 'antd/lib/checkbox'
+
 
 const { Option } = Select
 
@@ -54,8 +54,8 @@ const AutoMatic: React.FC<{
                       name={[field.name, 'columnName']}
                       rules={[{ required: true, message: '此项为必填项' }]}>
                       <Select
-                        placeholder="请选择"
-                        showSearch
+                       
+                        
                         disabled
                         onChange={(val) => handSelectName(val, index)}>
                         {tableList?.map((colItem: {key:React.Key; value: any; label: any }) => (
@@ -99,11 +99,7 @@ const AutoMatic: React.FC<{
                       />
                     </Form.Item>
                     )}
-
-                    
                   </Col>
-                 
-                
                 </Row>
               ))}
             </>

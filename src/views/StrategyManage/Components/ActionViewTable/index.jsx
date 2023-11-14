@@ -124,11 +124,11 @@ const Index = (props) => {
       ellipsis: true,
     },
     {
-      title: '列数据',
+      title: '列数据(必填项)',
       dataIndex: 'columns',
       ellipsis: true,
       render(_, { columns }) {
-        return columns?.map(({ columnName, columnValue}) => {
+        return columns.filter(item => !item.columnName.includes("blackListData"))?.map(({ columnName, columnValue}) => {
           return (
             <>
              <Tag  style={{marginBottom:"5px"}}>
@@ -140,6 +140,32 @@ const Index = (props) => {
             </>
           )
         })
+      },
+    },
+    {
+      title: '列数据2',
+      dataIndex: 'columns',
+      ellipsis: true,
+      // hideInTable: true,
+      render(_, { columns }) {
+        const blackColumns = columns?.filter(item => item.columnName.includes("blackListData"))
+       
+        if(blackColumns && blackColumns.length > 0 ){
+          return blackColumns?.map(({ columnName, columnValue }) => {
+            return (
+  
+              <>
+                <Tag style={{ marginBottom: '5px' }}>
+                  <span>列名：{columnName} </span>
+                  <span>值：{columnValue}</span>
+                </Tag>
+                <br />
+              </>
+            )
+          })
+        }else{
+          return ''
+        }
       },
     },
   ]

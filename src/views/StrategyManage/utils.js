@@ -236,18 +236,21 @@ export const actionsToParams = (
     })
   // 自动定性且录黑服务 快速规则深度规则提交
   actionsType.includes('OFFLINE_AUTO_WORKSHEET') &&
-    dataSourceAutoMatic?.forEach(({ judgeType, columns, action }) => {
-      const subjectJson = {columns }
+    dataSourceAutoMatic?.forEach(({ judgeType, columns, action, blackColumns}) => {
+      console.log("dataSourceAutoMatic提交时候",judgeType,dataSourceAutoMatic)
+      const subjectJson = {columns:columns.concat(blackColumns) }
+      console.log("subjectJson---提交的action",subjectJson)
+      // 往数组中添加对象
       const addObject = (obj) =>{
         // 检查是否已存在相同对象
-          const existingIndex = columns.findIndex(item => {
+          const existingIndex =subjectJson?.columns.findIndex(item => {
             // 对象的唯一属性相同
             return item.columnValue === obj.columnValue;
           });
 
           // 如果找不到相同对象，则将新对象添加到数组中
           if (existingIndex === -1) {
-            columns.push(obj);
+            subjectJson?.columns.push(obj);
             console.log('对象已成功添加到数组中');
           } else {
             console.log('对象已存在，无需重复添加');
@@ -268,11 +271,11 @@ export const actionsToParams = (
         })
       }
       console.log("subjectJson自动",subjectJson)
-
       actions.push({
         action,
         subjectJson: JSON.stringify(subjectJson),
       })
+     
   })
   actionsType.includes('MERCHANT_DISPOSAL') &&
     dataSourceMerchant?.forEach(({ columns, action }) => {

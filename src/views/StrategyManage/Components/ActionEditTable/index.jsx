@@ -13,6 +13,7 @@ import { useEffect, useRef } from 'react'
 import TimeInput from './TimeInput'
 import VarInput from './VarInput'
 import AutoMatic from './AutoMatic'
+import BlackList from './BlackList'
 import MerchatInput from './MerchatInput'
 import DimensionInput from './DimensionInput'
 import MutiInput from './MutiInput'
@@ -303,6 +304,7 @@ const Index = (props) => {
       title: '服务名称',
       dataIndex: 'judgeType',
       valueType: 'select',
+      width: 140,
       fieldProps: (from, { rowKey, rowIndex }) => {
         return {
           showSearch: true,
@@ -312,39 +314,38 @@ const Index = (props) => {
             console.log("values录黑---",value)
          
             let tmpCol=[]
-          
+            let blackCol = [];
             if(value === "judgeB"){
-              dataSourceAutoMatic[rowIndex].dataList = state.generateRequiredList
+              // dataSourceAutoMatic[rowIndex].dataList = state.generateRequiredList
+              dataSourceAutoMatic[rowIndex].blackList = state.generateNotRequiredList
               state.generateRequiredList?.forEach((item, index) => {
                 tmpCol.push({columnName:item.value,columnValue:'',columnValueType:''})
               })
+              // state.generateNotRequiredList?.forEach((item, index) => {
+              //   blackCol.push({columnName:item.value,columnValue:'',columnValueType:''})
+              // })
             }else{
-              dataSourceAutoMatic[rowIndex].dataList = state.autoRequiredList
+              // dataSourceAutoMatic[rowIndex].dataList = state.autoRequiredList
+              dataSourceAutoMatic[rowIndex].blackList = state.autoNotRequiredList
               state.autoRequiredList?.forEach((item, index) => {
                 tmpCol.push({columnName:item.value,columnValue:'',columnValueType:''})
               })
+              // state.autoNotRequiredList?.forEach((item, index) => {
+              //   blackCol.push({columnName:item.value,columnValue:'',columnValueType:''})
+              // })
+               
+
             }
             dataSourceAutoMatic[rowIndex].judgeType=value
             dataSourceAutoMatic[rowIndex].columns = tmpCol
+
+            dataSourceAutoMatic[rowIndex].blackColumns = [{ columnName: undefined, columnValue: undefined }]
             setTimeout(() => {
               setDataSource({
                 dataSourceAutoMatic: [...dataSourceAutoMatic],
               })
             }, 100)
          
-            
-            // dataSourceAutoMatic[rowIndex].columns = tmpCol
-            // dataSourceAutoMatic[rowIndex].judgeType=value
-
-            // console.log("formPushVar",formPushVar.getFieldsValue())
-            // console.log("rowKey,rowIndex",rowKey, rowIndex )
-            
-            // setTimeout(() => {
-            //   setDataSource({
-            //     dataSourceAutoMatic: [...dataSourceAutoMatic],
-            //   })
-            // }, 100)
-           
           },
         }
       },
@@ -368,25 +369,65 @@ const Index = (props) => {
       // }
     },
     {
-      title: '列数据',
+      title: '列数据(必填项)',
       dataIndex: 'columns',
-      width:600,
+      width:400,
       renderFormItem: (_, { record, recordKey, ...rest }) => {
-        console.log("record列数据",record)
+        console.log("record列数据11",record)
        
         return (
          <AutoMatic 
             attrFeature={state.attrFeature} //特征属性指标下拉框
             recordKey={recordKey} 
             tableList={record?.dataList|| []}  
-            columnsData = {record?.columns}
+            columnsData = {record?.column}
             judgeType= {record?.judgeType}
             />
         )
       },
+      
       ellipsis: true,
       render(_, { columns,action }){
         return columns?.map(({ columnName, columnValue }) => {
+          
+          return (
+            <>
+              <Tag  style={{marginBottom:"5px"}}>
+                <span>列名：{columnName}</span>
+                <span>值：{ columnValue}</span>        
+              </Tag>
+              <br />
+            </>
+          )
+        })
+      },
+    },
+    {
+      title: '列数据2',
+      dataIndex: 'blackColumns',
+      width:500,
+      renderFormItem: (_, { record, recordKey, ...rest }) => {
+        console.log("record列数据222",record)
+        if(record?.judgeType === "judgeA"){
+          return (
+            <BlackList 
+              attrFeature={state.attrFeature} //特征属性指标下拉框
+              recordKey={recordKey} 
+              tableList={state?.autoNotRequiredList|| []}  
+              columnsData = {record?.blackCol}
+              judgeType= {record?.judgeType}
+              />
+          )
+         
+        }else{
+          return null
+        }
+      },
+      
+      ellipsis: true,
+      render(_, { columns,action,blackColumns}){
+        console.log("columns展示---",columns,action,blackColumns)
+        return blackColumns?.map(({ columnName, columnValue }) => {
           return (
             <>
               <Tag  style={{marginBottom:"5px"}}>
@@ -757,7 +798,7 @@ const Index = (props) => {
       valueType: 'digit',
       ellipsis: true,
     },
-{
+    {
       title: '关联名单id',
       width: 120,
       dataIndex: 'relationId',
@@ -878,6 +919,15 @@ const Index = (props) => {
     })
   }, [actionsType])
 
+  // // 处理回显值
+  // const   processColumns =(data) =>{
+  //   const blackColumnsList = data[0].columns.filter(item => item.columnName.includes("blackListData"));
+  //   const newColumns = data[0].columns.filter(item => !item.columnName.includes("blackListData"));
+  //   // 在原对象上进行修改，提取出来的 blackColumnsList 放入新数组 blackColumns，并添加到 columns 同级的原对象中
+  //   data[0].blackColumns = blackColumnsList;
+  //   data[0].columns = newColumns;
+  //   return data;
+  // }
   useAsyncEffect(async () => {
     //所有名单库
     const { body } = await getAllBwListNos()
@@ -900,6 +950,7 @@ const Index = (props) => {
       label: `${item.value}(${item.label})`,
       value: item.value,
     }))
+
 
     //变量表用到的指标特征数据 特征、属性、指标 下拉框
     const attrFeature = await getAttrFeature({ masterDecisionFlowNo: '' })
@@ -944,22 +995,25 @@ const Index = (props) => {
     // })
   }, [])
   useEffect(() => {
-      const dataSourceAutoMaticModified = dataSourceAutoMatic.map(item => {
-        const filteredColumnsA = item.columns.filter(column => column.columnName === "judgeType" && column.columnValue === "A");
-        const filteredColumnsM = item.columns.filter(column => column.columnName === "judgeType" && column.columnValue === "M");
-
+    // dataSourceAutoMatic[rowIndex].blackList = state.generateNotRequiredList
+      const dataSourceAutoMaticModified = dataSourceAutoMatic?.map(item => {
+        const filteredColumnsA = item?.columns?.filter(column => column.columnName === "judgeType" && column.columnValue === "A");
+        const filteredColumnsM = item?.columns?.filter(column => column.columnName === "judgeType" && column.columnValue === "M");
+        const filteredBlackColums = item?.columns?.filter(column =>  column.columnName.includes("blackListData"));
         if (filteredColumnsA.length > 0) {
-            const newColumns = item.columns.filter(column => !(column.columnName === "judgeType" && column.columnValue === "A"));
-            return { ...item, columns: newColumns, judgeType: 'judgeA' };
+            const newColumns = item?.columns?.filter(column => !(column.columnName === "judgeType" && column.columnValue === "A") && !(column.columnName.includes("blackListData")));
+            const newBlackColums = item?.columns?.filter(column => !(column.columnName === "judgeType" && column.columnValue === "A") && column.columnName.includes("blackListData"));
+            return { ...item, columns: newColumns,blackColumns:newBlackColums, judgeType: 'judgeA'};
         } else if (filteredColumnsM.length > 0) {
-            const newColumns = item.columns.filter(column => !(column.columnName === "judgeType" && column.columnValue === "M"));
-            return { ...item, columns: newColumns, judgeType: 'judgeB' };
+            const newColumns = item.columns.filter(column => !(column.columnName === "judgeType" && column.columnValue === "M") && !(column.columnName.includes("blackListData")));
+            const newBlackColums = item?.columns?.filter(column => !(column.columnName === "judgeType" && column.columnValue === "M") && column.columnName.includes("blackListData"));
+            return { ...item, columns: newColumns,blackColumns:newBlackColums, judgeType: 'judgeB' };
         } else {
             return item;
         }
     });
     setDataSource({
-      dataSourceAutoMatic: dataSourceAutoMaticModified,
+      dataSourceAutoMatic:dataSourceAutoMaticModified,
     })
   }, [])
   return (
@@ -1204,19 +1258,22 @@ const Index = (props) => {
                   })
                 }}
                 headerTitle="自动定性且录黑服务"
+              //  recordCreatorProps={false}
                 recordCreatorProps={{
                   position: 'bottom',
-                  record: () => ({ 
+                  record: () => ({
+
                       id: `0${Date.now()}`, 
                       action: 'OFFLINE_AUTO_WORKSHEET',
                       judgeType: undefined,
-                      dataList: [
-                        { key: undefined, value: undefined,
-                          desc: undefined, label: undefined,
-                          children: null
-                        }
+                      
+                     blackList:[
+                      { key: undefined, value: undefined,
+                        desc: undefined, label: undefined,
+                        children: null
+                      }
                      ],
-                    // columns:createMarchatColumns()
+                    // blackColumns:[{ key: undefined, value: undefined,desc: undefined, label: undefined, }]
                   }),
                   // newRecordType: 'dataSource',
                   creatorButtonText: '自动定性且录黑',
@@ -1237,6 +1294,7 @@ const Index = (props) => {
                     return [defaultDom.delete || defaultDom.cancel]
                   },
                 }}
+                
                 controlled={true}
                 bordered
               />
