@@ -21,12 +21,14 @@ export const exampleInitialState = {
     riskDomainSelect: [], //风险类型（规则组）
     attributeValueSourceSelect: [], //取值来源
     eventPointSelect: [], //接入点列表
+    dataTypeSelect: [], // 数据类型列表
     //ruleGroupSelect: [], //规则团队
     contractDataType: [], // 契约管理数据类型
   },
   // 模型
   modelList: {
     modelInputValueMap: [],
+    inputTypeMap:{}
   },
   // 特征
   featureList: {
