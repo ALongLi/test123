@@ -26,7 +26,7 @@ import { isCanOption } from '@/utils/member'
 import { getReleaseOrderEvent, getPublishUrl, getStatusByPage } from '@/utils/publish'
 import ReactDiffViewer from 'react-diff-viewer'
 import { connect } from 'react-redux'
-import { setPublishEnum } from '@/store/stateSlice/publish'
+import { setPublishEnum,setPublishType } from '@/store/stateSlice/publish'
 import {getFetchUrl,getFetchUrlOld} from '@/config/serviceUrl'
 import './index.less'
 import './index.ctc.css'
@@ -97,9 +97,19 @@ class List extends MyBasePage {
     }
   }
   async getCommEnum() {
+    const releaseOrderNo = querystring('releaseOrderNo', location.href)
     const { dispatch, publishRedux } = this.props
     if (!publishRedux.commonEnum || Object.keys(publishRedux.commonEnum).length === 0) {
       await dispatch(setPublishEnum(publishRedux.publishType))
+    }
+    if (releaseOrderNo) {
+      if (/^RT\d+/.test(releaseOrderNo)) {
+        //带了参数，RT发布单，类型改为决策引擎
+        await dispatch(setPublishType('1'))
+      } else {
+        //带了参数，RO发布单，类型改为新决策引擎(nse)
+        await dispatch(setPublishType('0'))
+      }
     }
   }
   componentDidMount = async () => {
