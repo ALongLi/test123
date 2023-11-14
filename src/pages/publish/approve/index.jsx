@@ -84,14 +84,14 @@ class Index extends MyBasePage {
     const { eventPoint, publishRedux: { publishType,commEnum} } = this.props
     let param = {}
     const releaseTarNo = querystring('releaseOrderNo', location.href)
-    if (releaseTarNo) {
-      param = { releaseTarNo }
-    } else {
       Object.keys(this.selectParam).forEach((key) => {
         if (this.selectParam[key]) {
           param[key] = this.selectParam[key]
         }
       })
+    
+    if (releaseTarNo) {
+      param['releaseTarNo'] = releaseTarNo
     }
     if (param.status.length == 0) {
       param.status =['PENDING','SECOND_PENDING']
