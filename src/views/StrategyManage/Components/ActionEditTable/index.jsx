@@ -431,7 +431,7 @@ const Index = (props) => {
           return (
             <>
               <Tag  style={{marginBottom:"5px"}}>
-                <span>列名：{columnName}</span>
+              <span>列名：{columnName?.split('.')?.length >1 ? columnName?.split('.')[1] :  columnName} </span>
                 <span>值：{ columnValue}</span>        
               </Tag>
               <br />

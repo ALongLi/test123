@@ -71,7 +71,7 @@ import { cloneDeep } from 'lodash-es'
 import './index.ctc.css'
 import './index.scss'
 import { useAsyncEffect, useSetState } from 'ahooks'
-import { getAllBwListNos, getDimensionsByNo, getExtDimensions } from '@/services/common'
+import { getAllBwListNos, getDimensionsByNo, getExtDimensions,getOfflineAutoWorksheetActionFields } from '@/services/common'
 import { fuzzyQueryAttribute } from '@/services/cp-manager'
 import LeftInput from '@/components/LeftInput'
 import { WorksheetTypeEnum, WorksheetTypeList } from '@/config/strategyManager'
@@ -121,6 +121,21 @@ function Detail(props) {
     merchantList: [],
     attrFeature: {},
     dimensionList: [], // 扩展维度的枚举
+    judgeTypeList:[{
+      key:'judgeA',
+      value:'judgeA',
+      label:'自动定性' 
+    },{
+      key:'judgeB',
+      value:'judgeB',
+      label:'生成工单' 
+    }],
+    autoRequiredList:[],// 自动定性必填枚举值
+    autoNotRequiredList:[],// 自动定性可选枚举值
+    generateRequiredList:[],// 生成工单必填枚举值
+    generateNotRequiredList:[],//生成工单可选枚举值
+    dataSourceAutoMaticModified:[],//  自动定性且录黑 新数组
+    blackColumnsList:[],
   })
   useEffect(() => {
     ;(async () => {
@@ -618,6 +633,57 @@ function Detail(props) {
     }
     setCurrentNode(newdata)
   }
+  // 自动定性且录黑 下拉框与change事件处理
+  const actionAutoMactic = (type, rowIndex, columnsIndex, key, itemVal) => {
+    //商户处理action中subjectJson数据结构为:{columns:[{columnName:'',columnValue:'',columnValueType:''}]}
+    //推送实时变量action中subjectJson数据结构为:{tableName:'',columns:[{columnName:'',columnValue:'',columnValueType:''}]}
+    let newdata = Object.assign({}, currentNode)
+    if (type == 'change') {
+      // 第一行服务名称
+      if (key == 'judgeType') {
+        console.log("itemVal--",itemVal)
+        let tmpCol=[]
+        let blackCol = [];
+         if(itemVal === "judgeB"){
+           state.generateRequiredList?.forEach((item, index) => {
+            tmpCol.push({columnName:item.value,columnValue:'',columnValueType:''})
+          })
+          state.generateNotRequiredList?.forEach((item, index) => {
+            blackCol.push({columnName:item.value,columnValue:'',columnValueType:''})
+          })
+        }else {
+            
+          state.autoRequiredList?.forEach((item, index) => {
+            tmpCol.push({columnName:item.value,columnValue:'',columnValueType:''})
+          })
+        
+        }
+
+
+        
+        // const child = state.varList.filter((item) => {
+        //   return item.value == itemVal
+        // })[0]
+        // const columns = child.columns.map((item) => {
+        //   return { columnName: item.name, columnValue: '', columnValueType: '' }
+        // })
+        newdata.data.busiData.actions[rowIndex].subjectJson[key] = itemVal
+        newdata.data.busiData.actions[rowIndex].subjectJson['columns'] = tmpCol
+
+        
+      } else if (key == 'columnValue') {
+        newdata.data.busiData.actions[rowIndex].subjectJson.columns[columnsIndex]['columnValue'] =
+          itemVal.value
+        newdata.data.busiData.actions[rowIndex].subjectJson.columns[columnsIndex][
+          'columnValueType'
+        ] = itemVal.ruleType
+      } 
+    }
+    if (type == 'del') {
+      newdata.data.busiData.actions.splice(rowIndex, 1)
+    }
+    setCurrentNode(newdata)
+  }
   // 维度处理
   const actionDataMapOpt = (type, rowIndex, dataMapIndex, key, itemVal) => {
     let newdata = Object.assign({}, currentNode)
@@ -1088,21 +1154,21 @@ function Detail(props) {
             <div className="df mb20" key={`${ACTIONS_TYPE.OFFLINE_AUTO_WORKSHEET}_${index}`}>
               <div className="w17b pr10 tar">操作{index + 1}:</div>
               <div className="customerInput w70b">
-                <Input className="mb5" addonBefore="类型" defaultValue={'推送实时变量'} disabled />
+                <Input className="mb5" addonBefore="类型" defaultValue={'自动定性且录黑服务'} disabled />
                 <div className="df mb5">
-                  <span className="leftTitle">表名</span>
+                  <span className="leftTitle">服务名称</span>
                   <Select
                     placeholder="请选择"
                     showSearch
-                    defaultValue={item.subjectJson.tableName}
+                    defaultValue={item.subjectJson.judgeType}
                     style={{ width: '100%' }}
-                    onChange={(e) => actionOptColumns('change', index, 0, 'tableName', e)}
-                    options={state.varList}
+                    onChange={(e) => actionAutoMactic('change', index, 0, 'judgeType', e)}
+                    options={state.judgeTypeList}
                   />
                 </div>
-
+                {/* 第一列数据 */}
                 <div className="df mb5">
-                  <span className="leftTitle">列数据</span>
+                  <span className="leftTitle">列数据(必填项)</span>
                   <div className="w100b infoBorderColor p5">
                     {item.subjectJson['columns']?.map((columnsItem, columnIndex) => {
                       const childData = state.varList.filter((varItem) => {
@@ -1114,11 +1180,11 @@ function Detail(props) {
                           className="df">
                           <Select
                             placeholder="请选择"
-                            showSearch
-                            // disabled
+                          
+                            disabled
                             style={{ width: '250px' }}
                             defaultValue={columnsItem.columnName}
-                            options={childData[0]?.columns}
+                            // options={childData[0]?.columns}
                           />
                           <div className="w250 ml3">
                             <LeftInput
@@ -1126,27 +1192,69 @@ function Detail(props) {
                               value={columnsItem.columnValue}
                               attrFeature={state.attrFeature}
                               onChange={(val) =>
-                                actionOptColumns('change', index, columnIndex, 'columnValue', val)
+                                actionAutoMactic('change', index, columnIndex, 'columnValue', val)
                               }
                             />
                           </div>
-                          {columnsItem?.columnName === 'data_key' && (
-                            <Checkbox
-                              defaultChecked={columnsItem.splitKey}
-                              style={{
-                                marginLeft: '10px',
-                                marginTop: '2px',
-                                verticalAlign: 'middle',
-                              }}
-                              onChange={(val) =>
-                                actionOptColumns('change', index, columnIndex, 'splitKey', val)
-                              }>
-                              拆
-                            </Checkbox>
-                          )}
                         </div>
                       )
                     })}
+                  </div>
+                </div>
+
+                 {/* 列数据2 */}
+                <div className="df mb5">
+                  <div className="leftTitle">列数据2</div>
+                  <div
+                    style={{
+                      width: '100%',
+                    }}>
+                    {/* {dataMap?.map((dataMapItem, dataMapIndex) => {
+                      return (
+                        <div key={dataMapItem.key}>
+                          <Select
+                            style={{
+                              width: '40%',
+                            }}
+                            // options={state.bwList}
+                            defaultValue={dataMapItem.key}
+                            onChange={(val) =>
+                              actionDataMapOpt('change', index, dataMapIndex, 'key', val)
+                            }>
+                            {state[item.subjectJson.listNo]?.map((item) => (
+                              <Option key={item} value={'dataMap.' + item}>
+                                {item}
+                              </Option>
+                            ))}
+                          </Select>
+                          <Select
+                            style={{
+                              width: '40%',
+                            }}
+                            showSearch
+                            onSearch={handleSearch}
+                            defaultValue={dataMapItem.value}
+                            onChange={(val) =>
+                              actionDataMapOpt('change', index, dataMapIndex, 'value', val)
+                            }>
+                            {optionsList.map((item) => (
+                              <Option
+                                key={item.code}
+                                value={'$' + item.code}>{`${item.code} | ${item?.name}`}</Option>
+                            ))}
+                          </Select>
+                          <PlusCircleTwoTone
+                            className="ml20 fs18"
+                            onClick={() => actionDataMapOpt('changeDataMap', index, dataMapIndex)}
+                          />
+                          <DeleteTwoTone
+                            twoToneColor="#F90000"
+                            className="ml20 fs18 h30"
+                            onClick={() => actionDataMapOpt('delDataMap', index, dataMapIndex)}
+                          />
+                        </div>
+                      )
+                    })} */}
                   </div>
                 </div>
               </div>
@@ -1364,12 +1472,18 @@ function Detail(props) {
   useAsyncEffect(async () => {
     const { body } = await getAllBwListNos()
     const { body: allExtDimensions } = await getExtDimensions()
+    const { body:allAutoWork} = await getOfflineAutoWorksheetActionFields()
+  
     setState({
       bwList: body.map((value) => ({
         label: value,
         value,
       })),
       dimensionList: allExtDimensions,
+      autoRequiredList:allAutoWork?.autoRequired,// 自动定性必填枚举值
+      autoNotRequiredList:allAutoWork?.autoNotRequired,// 自动定性可选枚举值
+      generateRequiredList:allAutoWork?.generateRequired,// 生成工单必填枚举值
+      generateNotRequiredList:allAutoWork?.generateNotRequired,//生成工单可选枚举值
     })
   }, [])
   return (
