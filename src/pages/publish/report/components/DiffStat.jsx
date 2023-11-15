@@ -12,6 +12,7 @@ const ruleTypeEnum = {
   feature: '特征',
   scenes: '场景契约',
   attribute: '属性',
+  standardAttribute: '标准属性',
 }
 //得到公用的合并单元格
 function mergeCells(dataSource, type) {
@@ -47,8 +48,8 @@ function mergeCells(dataSource, type) {
   return arrResult
 }
 export default function Diffstat(props) {
-  const {platform}=props
-  const [dataSource, setDataSource] = useState([])
+  const { platform } = props
+  const [dataSource, setDataSource] = useState({})
   const [sampleDataSource, setSampleDataSource] = useState([])
   const [modalVisible, setModalVisible] = useState(false)
   // const [, setRowData] = useState({})
@@ -60,38 +61,43 @@ export default function Diffstat(props) {
     const releaseTarNo = querystring('releaseOrderNo', location.href)
     console.log({ releaseTarNo })
     ;(async () => {
-      const { body } = await getByPassDiff(releaseTarNo,platform)
-      let formatBody = body.map((e) => e.details).flat()
-      const arr = []
-      formatBody.forEach((item) => {
-        arr.push(item)
-        if (item.details) {
-          item.details.forEach((e) => {
-            arr.push({
-              ...e,
-              parentType: item.ruleType,
-              scenesNo: item.ruleName,
+      const { body } = await getByPassDiff(releaseTarNo, platform)
+      //const body = servicedata.body
+      const datasource = {}
+      for (let key in body) {
+        let formatBody = body[key].map((e) => e.details).flat()
+        const data = []
+        formatBody.forEach((item) => {
+          data.push(item)
+          if (item.details) {
+            item.details.forEach((e) => {
+              data.push({
+                ...e,
+                parentType: item.ruleType,
+                scenesNo: item.ruleName,
+              })
             })
-          })
-        }
-      })
-
-      setDataSource(arr)
+          }
+        })
+        datasource[key] = formatBody
+      }
+      setDataSource(datasource)
     })()
   }, [platform])
-
-  const columns = [
+  const columnsFeatAttr = [
     {
       title: '接入点',
       dataIndex: 'epNo',
       key: 'epNo',
+      width: 150,
       render: (value, row, index) => {
         //在render中所有的合并都仅仅相对所有的 epNo 这一列来说，index从O开始计算
         const obj = {
           children: value,
           props: {},
         }
-        const arrResult = mergeCells(dataSource, 'epNo')
+        const { ruleType } = row
+        const arrResult = mergeCells(dataSource[ruleType], 'epNo')
         for (let i = 0; i < arrResult[0].length; i++) {
           if (index == arrResult[1][i]) {
             obj.props.rowSpan = arrResult[0][i]
@@ -106,6 +112,7 @@ export default function Diffstat(props) {
     {
       title: '操作类型',
       dataIndex: 'operateType',
+      width: 100,
       render: (value, row, index) => {
         console.log({ value, row, index })
         if (row.parentType) {
@@ -119,6 +126,7 @@ export default function Diffstat(props) {
       title: '变更项类型',
       dataIndex: 'ruleType',
       valueEnum: ruleTypeEnum,
+      width: 150,
       render: (value, row, index) => {
         console.log({ value, row, index })
         if (row.parentType) {
@@ -131,66 +139,164 @@ export default function Diffstat(props) {
     {
       title: '变更项名称',
       dataIndex: 'ruleName',
+      width: 200,
     },
     {
-      title: '旁路计算值1',
-      dataIndex: 'byPassValue1',
-      render: (value, row) => {
-        if (row.ruleType === 'scenes') {
-          const obj = {
-            children: '请求量：' + row.byPassRequestCount,
-            props: { colSpan: 2 },
+      title: '生产',
+      children: [
+        {
+          title: '有执行结果',
+          dataIndex: 'onlineValue1',
+          width: 150,
+        },
+        {
+          title: 'default',
+          dataIndex: 'onlineValue2',
+          width: 150,
+        },
+      ],
+    },
+    {
+      title: '旁路',
+      children: [
+        {
+          title: '有执行结果',
+          dataIndex: 'byPassValue1',
+          width: 150,
+        },
+        {
+          title: 'default',
+          dataIndex: 'byPassValue2',
+          width: 150,
+        },
+      ],
+    },
+    {
+      title: '差异量',
+      dataIndex: 'diffCount',
+    },
+    {
+      title: '操作',
+      render: (text, row) =>
+        row.ruleType != 'scenes' && (
+          <a
+            onClick={async () => {
+              const { epNo, ruleName, ruleType, scenesNo = '' } = row
+              const releaseTarNo = querystring('releaseOrderNo', location.href)
+
+              const { body } = await byPassSample({
+                epNo,
+                releaseTarNo,
+                ruleNo: ruleName,
+                // ruleNo:"lxy_rule",
+                ruleType,
+                scenesNo,
+              })
+              setSampleDataSource(body)
+              // setRowData(row)
+              ruleTypeEnum[ruleType]
+              setState({
+                title: `(${ruleName}) ${ruleTypeEnum[ruleType]}抽样`,
+                subTitle: `${ruleTypeEnum[ruleType]}结果`,
+              })
+              setModalVisible(true)
+            }}>
+            抽样
+          </a>
+        ),
+    },
+  ]
+  const columnsRule = [
+    {
+      title: '接入点',
+      dataIndex: 'epNo',
+      key: 'epNo',
+      width: 150,
+      render: (value, row, index) => {
+        //在render中所有的合并都仅仅相对所有的 epNo 这一列来说，index从O开始计算
+        const obj = {
+          children: value,
+          props: {},
+        }
+        const { ruleType } = row
+        const arrResult = mergeCells(dataSource[ruleType], 'epNo')
+        for (let i = 0; i < arrResult[0].length; i++) {
+          if (index == arrResult[1][i]) {
+            obj.props.rowSpan = arrResult[0][i]
           }
-          return obj
+          if (index > arrResult[1][i] && index < arrResult[1][i + 1]) {
+            obj.props.rowSpan = 0
+          }
+        }
+        return obj
+      },
+    },
+    {
+      title: '操作类型',
+      dataIndex: 'operateType',
+      width: 100,
+      render: (value, row, index) => {
+        console.log({ value, row, index })
+        if (row.parentType) {
+          return <div style={{ textIndent: '2em' }}>{value}</div>
         } else {
           return value
         }
       },
     },
     {
-      title: '旁路计算值2',
-      dataIndex: 'byPassValue2',
-      render: (value, row) => {
-        if (row.ruleType === 'scenes') {
-          const obj = {
-            children: '',
-            props: { colSpan: 0 },
-          }
-          return obj
+      title: '变更项类型',
+      dataIndex: 'ruleType',
+      width: 150,
+      valueEnum: ruleTypeEnum,
+      render: (value, row, index) => {
+        console.log({ value, row, index })
+        if (row.parentType) {
+          return <div style={{ textIndent: '2em' }}>{value}</div>
         } else {
           return value
         }
       },
     },
     {
-      title: '生产计算值1',
-      dataIndex: 'onlineValue1',
-      render: (value, row) => {
-        if (row.ruleType === 'scenes') {
-          const obj = {
-            children: '请求量：' + row.onlineRequestCount,
-            props: { colSpan: 2 },
-          }
-          return obj
-        } else {
-          return value
-        }
-      },
+      title: '变更项名称',
+      dataIndex: 'ruleName',
+      width: 200,
+    },
+
+    {
+      title: '生产',
+      children: [
+        {
+          title: '未命中',
+          dataIndex: 'onlineValue1',
+          width: 150,
+        },
+        {
+          title: '命中',
+          dataIndex: 'onlineValue2',
+          width: 150,
+        },
+      ],
     },
     {
-      title: '生产计算值2',
-      dataIndex: 'onlineValue2',
-      render: (value, row) => {
-        if (row.ruleType === 'scenes') {
-          const obj = {
-            children: '请求量：' + row.onlineRequestCount,
-            props: { colSpan: 0 },
-          }
-          return obj
-        } else {
-          return value
-        }
-      },
+      title: '旁路',
+      children: [
+        {
+          title: '未命中',
+          dataIndex: 'byPassValue1',
+          width: 150,
+        },
+        {
+          title: '命中',
+          dataIndex: 'byPassValue2',
+          width: 150,
+        },
+      ],
+    },
+    {
+      title: '差异量',
+      dataIndex: 'diffCount',
     },
     {
       title: '操作',
@@ -298,21 +404,56 @@ export default function Diffstat(props) {
       ],
     },
   ]
+  const rendderDiff = () => {
+    if (Object.keys(dataSource).length == 0) return
+    let arr = []
+    for (let key in dataSource) {
+      if (['feature', 'scenes', 'attribute', 'standardAttribute'].includes(key)) {
+        //这些类型用的表格格式
+        arr.push(
+          <>
+            <div className="diff-item-title">变更详情统计{ruleTypeEnum[key]}</div>
+            <ProTable
+              dataSource={dataSource[key]}
+              columns={columnsFeatAttr}
+              pagination={false}
+              bordered
+              options={false}
+              search={false}
+              toolBarRender={false}
+              headerTitle=""
+              rowKey={'key'}
+            />
+          </>
+        )
+      } else {
+        arr.push(
+          <>
+            <div className="diff-item-title">变更详情统计{ruleTypeEnum[key]}</div>
+            <ProTable
+              dataSource={dataSource[key]}
+              columns={columnsRule}
+              pagination={false}
+              bordered
+              options={false}
+              search={false}
+              toolBarRender={false}
+              headerTitle=""
+              rowKey={'key'}
+            />
+          </>
+        )
+      }
+    }
+    return arr.map((item) => {
+      return <div className="diff-item-20">{item}</div>
+    })
+  }
   return (
     <>
       <div className="content">
         <div className="mb10  fs16 fwb mt20">差异详情统计</div>
-        {/* <ProTable></ProTable>*/}
-        <ProTable
-          dataSource={dataSource}
-          columns={columns}
-          pagination={false}
-          bordered
-          options={false}
-          search={false}
-          toolBarRender={false}
-          headerTitle=""
-          rowKey={'key'}></ProTable>
+        {rendderDiff()}
       </div>
 
       <Modal
