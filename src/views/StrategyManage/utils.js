@@ -270,7 +270,10 @@ export const actionsToParams = (
             "columnValueType":"RAW"
         })
       }
+
       console.log("subjectJson自动",subjectJson)
+      subjectJson.columns = subjectJson.columns.filter(item => Object.keys(item).length !== 0 && item.columnName !== undefined);
+      console.log("subjectJson修改后",subjectJson)
       actions.push({
         action,
         subjectJson: JSON.stringify(subjectJson),
