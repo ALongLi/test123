@@ -379,16 +379,19 @@ function TableList(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
+          if (isCanOption(roles, ['nse_rename_task:view'])) { 
+            arr.push(
+                <Button key="show" id="btnRenameFeature" disabled={selectedRowKeys.length === 0} onClick={() => {
+                  const ids=selectedRowKeys instanceof Array?encodeURIComponent(selectedRowKeys.join(',')):selectedRowKeys
+                   goto(`/feature-manage/rename/details?ids=${ids}`)
+                 }}
+                >
+                特征批量替换
+              </Button>)
+          }
           if (isCanOption(roles, ['nse_feature:edit'])) {
             arr.push(
               ...[
-              //   <Button key="show" id="btnRenameFeature" disabled={selectedRowKeys.length === 0} onClick={() => {
-              //     const ids=selectedRowKeys instanceof Array?encodeURIComponent(selectedRowKeys.join(',')):selectedRowKeys
-              //      goto(`/feature-manage/rename/details?ids=${ids}`)
-              //    }}
-              //   >
-              //   特征批量重命名
-              // </Button>,
                 <Button key="show" id="btnBatchOnline" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
                   批量申请上线
                 </Button>,

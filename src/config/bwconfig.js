@@ -1,13 +1,16 @@
+import { platform,platformEnum } from "@/utils"
 export const scenesStatus = [
   { value: '0', desc: '禁用', key: 'scenesStatus_0' },
   { value: '1', desc: '启用', key: 'scenesStatus_1' },
 ]
-export const logType = [
+export const logType =platform==platformEnum.NSE?[
   { value: '0', desc: '名单库定义日志', key: 'logType_0' },
   { value: '1', desc: '场景定义日志', key: 'logType_1' },
   { value: '2', desc: '场景数据批量导入日志', key: 'logType_2' },
   { value: '3', desc: '名单图谱日志', key: 'logType_3' },
-   
+]:[
+  { value: '0', desc: '名单库定义日志', key: 'logType_0' },
+  { value: '1', desc: '场景定义日志', key: 'logType_1' }
 ]
 export const optType = [
   { value: '0', desc: '新增', key: 'optType_0' },
