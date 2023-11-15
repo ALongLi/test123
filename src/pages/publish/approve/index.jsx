@@ -2,7 +2,7 @@ import React from 'react'
 
 import { ModalView, ProTableView, SelectView, UploadFile, WarningView } from '@/components/antdView'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
-import {detailColumn,detailForNSEColumn,approvelistColumn, } from '@/model/approve/table'
+import { detailColumn, detailForNSEColumn, approvelistColumn } from '@/model/approve/table'
 import { filterRuleGroup } from '@/model/common'
 import { reportColumns } from '@/model/report/table'
 import { setPublishEnum } from '@/store/stateSlice/publish'
@@ -15,7 +15,7 @@ import { querystring } from '@ctrip/nfes-util'
 import { Button, Input, Spin } from 'antd'
 import ReactDiffViewer from 'react-diff-viewer'
 import { connect } from 'react-redux'
-import {getFetchUrl,getFetchUrlOld} from '@/config/serviceUrl'
+import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 const { TextArea } = Input
 
@@ -81,28 +81,31 @@ class Index extends MyBasePage {
     }
   }
   getReleaseTarList = async () => {
-    const { eventPoint, publishRedux: { publishType,commEnum} } = this.props
+    const {
+      eventPoint,
+      publishRedux: { publishType, commEnum },
+    } = this.props
     let param = {}
     const releaseTarNo = querystring('releaseOrderNo', location.href)
-      Object.keys(this.selectParam).forEach((key) => {
-        if (this.selectParam[key]) {
-          param[key] = this.selectParam[key]
-        }
-      })
-    
+    Object.keys(this.selectParam).forEach((key) => {
+      if (this.selectParam[key]) {
+        param[key] = this.selectParam[key]
+      }
+    })
+
     if (releaseTarNo) {
       param['releaseTarNo'] = releaseTarNo
     }
     if (param.status.length == 0) {
-      param.status =['PENDING','SECOND_PENDING']
+      param.status = ['PENDING', 'SECOND_PENDING']
     }
-   
+
     let releaseTar = {}
     if (publishType == '1') {
       const list = await this.fetchData({
         url: 'configs/rule/release-tar/list',
         param: { ...param, source: 'approve' },
-        urlType:urlTypeEnum.OLD
+        urlType: urlTypeEnum.OLD,
       })
       releaseTar.body = list.body
     } else {
@@ -170,7 +173,7 @@ class Index extends MyBasePage {
     const { publishRedux } = this.props
     const puhlishEvent = getReleaseOrderEvent(status)
     const that = this
- 
+
     let fileObj = { reportFileId, reportFileName }
     let result = {}
     const params = {
@@ -185,13 +188,13 @@ class Index extends MyBasePage {
         url: 'configs/rule/release-tar/apply',
         param: params,
         urlType: urlTypeEnum.OLD,
-        showMsg:false,
+        showMsg: false,
       })
     } else {
       result = await this.fetchData({
         url: 'configs/rule/release_order/apply',
         param: params,
-        showMsg:false,
+        showMsg: false,
       })
     }
 
@@ -249,29 +252,30 @@ class Index extends MyBasePage {
     })
   }
   onRowClick = async (record, event) => {
-    const { releaseTarNo,status } = record
+    const { releaseTarNo, status } = record
     const { publishRedux } = this.props
     if (event.target.className != 'lookrow') {
       return
     }
 
-    let result = {},report={}
+    let result = {},
+      report = {}
     if (publishRedux.publishType == '1') {
       const list = await this.fetchData({
         url: 'configs/rule/release-tar/list',
         param: { releaseTarNo, source: 'approve', status: [status] },
-        urlType:urlTypeEnum.OLD
+        urlType: urlTypeEnum.OLD,
       })
       report = await this.fetchData({
         url: `configs/bypass/report/query/${releaseTarNo}`,
         method: 'GET',
-        urlType:urlTypeEnum.OLD
+        urlType: urlTypeEnum.OLD,
       })
       result.body = list.body
     } else {
       const list = await this.fetchData({
         url: 'configs/rule/release_order/list',
-        param: { releaseTarNo, source: 'approve',status:[status] },
+        param: { releaseTarNo, source: 'approve', status: [status] },
       })
       report = await this.fetchData({
         url: `configs/bypass/report/query/${releaseTarNo}`,
@@ -316,7 +320,11 @@ class Index extends MyBasePage {
     if (publishRedux.publishType == '0') {
       result = await this.fetchData({ url: `configs/diff/ruleVersionCompare`, param })
     } else {
-      result = await this.fetchData({ url: `configs/diff/ruleVersionCompare`, param, urlType:urlTypeEnum.OLD })
+      result = await this.fetchData({
+        url: `configs/diff/ruleVersionCompare`,
+        param,
+        urlType: urlTypeEnum.OLD,
+      })
     }
 
     this.setState({
@@ -474,9 +482,16 @@ class Index extends MyBasePage {
                   uid: currentTar.reportFileId,
                   name: currentTar.reportFileName,
                   status: 'done',
-                  downloadUrl:publishType == '0'
-                    ?  getFetchUrl(this.env,`configs/rule/release_order/downloadReport/${currentTar.reportFileId}`)
-                    : getFetchUrlOld(this.env,`configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`),
+                  downloadUrl:
+                    publishType == '0'
+                      ? getFetchUrl(
+                          this.env,
+                          `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
+                        )
+                      : getFetchUrlOld(
+                          this.env,
+                          `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`
+                        ),
                 },
               ]}
             />
@@ -513,13 +528,13 @@ class Index extends MyBasePage {
         title={'发布单详情'}
         width={'60%'}
         ref={this.MyModalRef}
-        isButtonShow={ isCanOption(this.props.userInfo.roles,['release_order:apply'])}
+        isButtonShow={isCanOption(this.props.userInfo.roles, ['release_order:apply'])}
         okText={okText}
         cancelText={cancelText}
         onOk={() => this.onAudit(eventStatus)}
         onClose={() => this.onAudit('REJECTED')}>
         <ProTableView
-          columns={publishRedux.publishType == '0' ?detailForNSEColumn : detailColumn}
+          columns={publishRedux.publishType == '0' ? detailForNSEColumn : detailColumn}
           toolBarRender={false}
           dataSource={this.getPublishDetail()}
           pagination={{ hideOnSinglePage: true }}
@@ -538,8 +553,8 @@ class Index extends MyBasePage {
         <div className="mb10">
           <span className="fwb fs15 w100 dib">数据来源：</span>
           {/* {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'} */}
-          {dataSourceSelectArr.filter((item) => item?.value === currentTar.dataSource)?.[0]
-                ?.desc || '-'}
+          {dataSourceSelectArr.filter((item) => item?.value === currentTar.dataSource)?.[0]?.desc ||
+            '-'}
         </div>
         <div className="mb10">
           <span className="fwb w100 fs15 dib">发布单名称：</span>
@@ -644,7 +659,7 @@ class Index extends MyBasePage {
     return (
       <>
         <div className="p24 bgcfff search">
-        {platformEnum.NSE == siteType && (
+          {platformEnum.NSE == siteType && (
             <div className="df">
               <div className="df aic searchItem w30b">
                 <label className="w20b tar">发布类型</label>

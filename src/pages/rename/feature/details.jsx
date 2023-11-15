@@ -11,12 +11,13 @@ import { useAsyncEffect } from 'ahooks'
 import './details.scss'
 import './details.ctc.css'
 // import { isCanOption } from '@/utils/member'
-import { withNavigation, MyHocPage } from '@/components/BasePage'
 import Loading, { showLoading, hideLoading } from '@/components/SpinLoading'
 import AuthWrapper from '@/components/AuthWrapper'
 import ProTable from '@ant-design/pro-table'
 import cloneDeep from 'lodash/cloneDeep'
-import { getEnumMap, convertListToMap } from '@/utils/common'
+import { convertListToMap,getLinkForRename } from '@/utils/common'
+import { getFuzzyFeature } from '@/services/cp-manager/contract-manage'
+import { MyHocPage } from '@/components/BasePage'
 
 const renameType = [
   {
@@ -28,17 +29,11 @@ const renameType = [
     label: '属性',
   },
 ]
+let timeid = null
 function Details({ roles, query, goto }) {
   const [details, setDetails] = useState({})
   const [renameList, setrenameList] = useState([])
-  const [depFeatIndex, setDepFeatIndex] = useState(0)
-  const [depRuleIndex, setDepRuleIndex] = useState(0)
-  const [offlineIndex, setOfflineIndex] = useState(0)
-  const [newRuleIndex, setNewRuleIndex] = useState(0)
   const [cartType, setCartType] = useState({})
-  const riskDomainSelect = useSelector(({ common }) => common?.enumList?.riskDomainSelect)
-  const riskDomainSelectEnum = getEnumMap(riskDomainSelect)
-
   const ids = decodeURIComponent(query.ids)
 
   const newRuleColumn = [
@@ -85,6 +80,15 @@ function Details({ roles, query, goto }) {
     {
       title: '版本号',
       dataIndex: 'oldVersion',
+      render:(_,record)=>{
+        const { historyType, ruleNo, oldVersion } = record
+        const url = getLinkForRename(historyType, ruleNo, oldVersion)
+        return (
+          <a href={url} target="_blank">
+            {_}
+          </a>
+        )
+      }
     },
     {
       title: '警告信息',
@@ -138,42 +142,133 @@ function Details({ roles, query, goto }) {
   const change = (value, type, rowIndex) => {
     let newData = cloneDeep(renameList)
     newData[rowIndex][type] = value
+    if (/[ ]+/.test(value)) {
+      if (type == 'oldName') {
+        newData[rowIndex]['oldError'] = true
+      }
+      if (type == 'newName') {
+        newData[rowIndex]['newError'] = true
+      }
+    } else {
+      if (type == 'oldName') {
+        newData[rowIndex]['oldError'] = false
+      }
+      if (type == 'newName') {
+        newData[rowIndex]['newError'] = false
+      }
+    }
     setrenameList(newData)
+  }
+  const debounce = (func, wait, param) => {
+    return function () {
+      if (timeid) {
+        clearTimeout(timeid)
+      }
+      timeid = setTimeout(function () {
+        func(param)
+      }, wait)
+    }
   }
   const renderRenameItem = () => {
     const list = renameList.map((item, index) => {
       return (
         <div className="w100b mb10 df aic" key={item.key}>
+          <div className="df w30b aic ml20">
           <span>
             规则类型：
-            <Select defaultValue="feature" style={{ width: 120 }} disabled options={renameType} />
-          </span>
+            </span>
+            <Select defaultValue="feature"    style={{width:"75%"}} disabled options={renameType} />
+          </div>
+
           <div className="df w30b aic ml20">
-            <span className="w14b">旧名字：</span>
-            <Input
+            <span className="">旧特征：</span>
+            <Select
+              showSearch
+              style={{width:"80%"}}
+              defaultValue={item.oldName}
+              defaultActiveFirstOption={false}
+              suffixIcon={null}
+              filterOption={false}
+              options={item.oldOptions || []}
+              onSearch={(value) => {
+                const run = debounce(
+                  async () => {
+                    const result = await getFuzzyFeature({
+                      text: value,
+                    })
+                    if (result.code == '0') {
+                      const options = result.body.map((item) => {
+                        return {
+                          label: `${item.fName}(${item.dataType})(${item.desc})`,
+                          value: item.fName,
+                        }
+                      })
+                      let newData = cloneDeep(renameList)
+                      newData[index]['oldOptions'] = options
+                      setrenameList(newData)
+                    }
+                  },
+                  1000,
+                  value
+                )
+                run()
+              }}
+              onChange={(value) => change(value, 'oldName', index)}
+            />
+          </div>
+
+          <div className="df w30b aic ml20">
+            <span className="">新特征：</span>
+            {/* <Input
               placeholder="Basic usage"
               className="w88b"
               defaultValue={item.oldName}
+              style={{border:item.oldError?'1px solid red':null}}
               onChange={(e) => change(e.target.value, 'oldName', index)}
-            />
-          </div>
-          <div className="df w30b aic ml20">
-            <span className="w14b">新名字：</span>
-            <Input
-              placeholder="Basic usage"
-              className="w88b"
+            /> */}
+
+            <Select
+              showSearch
+              style={{width:"80%"}}
               defaultValue={item.newName}
-              onChange={(e) => change(e.target.value, 'newName', index)}
+              defaultActiveFirstOption={false}
+              suffixIcon={null}
+              filterOption={false}
+              options={item.newOptions || []}
+              onSearch={(value) => {
+                const run = debounce(
+                  async () => {
+                    const result = await getFuzzyFeature({
+                      text: value,
+                    })
+                    if (result.code == '0') {
+                      const options = result.body.map((item) => {
+                        return {
+                          label: `${item.fName}(${item.dataType})(${item.desc})`,
+                          value: item.fName,
+                        }
+                      })
+                      let newData = cloneDeep(renameList)
+                      newData[index]['newOptions'] = options
+                      setrenameList(newData)
+                    }
+                  },
+                  1000,
+                  value
+                )
+                run()
+              }}
+              onChange={(value) => change(value, 'newName', index)}
             />
           </div>
-          <MinusCircleOutlined className="fs18 ml20 cff0000" onClick={() => delFeature(index)} />
+          <MinusCircleOutlined className="fs18  cff0000" onClick={() => delFeature(index)} />
         </div>
       )
     })
     return (
       <>
         {list.length == 0 ? (
-          <span className="fs18 mb10">没有需要重命名的特征，请检查特征列表</span>
+          <span className="fs18 mb10">没有需要特征批量替换的特征，请检查特征列表</span>
         ) : (
           list
         )}
@@ -185,49 +280,19 @@ function Details({ roles, query, goto }) {
       </>
     )
   }
-  const depFeatures = () => {
-    /* 依赖特征展示逻辑 */
-    let segList = []
-    const { dependentFeatures = [] } = details
-    if (dependentFeatures.length == 0) {
-      return <></>
-    }
-    dependentFeatures.forEach((item, index) => {
-      segList.push({ label: riskDomainSelectEnum[item.riskDomainCode].text, value: index })
-    })
-    return (
-      <div className="borderCor1 mt10 p10">
-        <div className="fs16 fwb c0055f4 mb10">依赖特征</div>
-        <Segmented options={segList} onChange={(value) => setDepFeatIndex(value)} />
-        <ProTable
-          className="mt10"
-          columns={depFeatureColumn}
-          dataSource={dependentFeatures[depFeatIndex].singleRuleRenameTaskVos || []}
-          search={false}
-          toolBarRender={false}
-          bordered
-        />
-      </div>
-    )
-  }
   const depRules = () => {
     /* 依赖规则展示逻辑 */
-    let segList = []
     const { dependentRules = [] } = details
     if (dependentRules.length == 0) {
       return <></>
     }
-    dependentRules.forEach((item, index) => {
-      segList.push({ label: riskDomainSelectEnum[item.riskDomainCode].text, value: index })
-    })
     return (
       <div className="borderCor1 mt10 p10">
         <div className="fs16 fwb c0055f4 mb10">依赖规则</div>
-        <Segmented options={segList} onChange={(value) => setDepRuleIndex(value)} />
         <ProTable
           className="mt10"
           columns={depFeatureColumn}
-          dataSource={dependentRules[depRuleIndex].singleRuleRenameTaskVos || []}
+          dataSource={dependentRules[0].singleRuleRenameTaskVos || []}
           search={false}
           toolBarRender={false}
           bordered
@@ -237,22 +302,17 @@ function Details({ roles, query, goto }) {
   }
   const offlineRules = () => {
     /* 依赖规则展示逻辑 */
-    let segList = []
     const { offlineRules = [] } = details
     if (offlineRules.length == 0) {
       return <></>
     }
-    offlineRules.forEach((item, index) => {
-      segList.push({ label: riskDomainSelectEnum[item.riskDomainCode].text, value: index })
-    })
     return (
       <div className="borderCor1 mt10 p10">
         <div className="fs16 fwb c0055f4 mb10">待下线特征</div>
-        <Segmented options={segList} onChange={(value) => setOfflineIndex(value)} />
         <ProTable
           className="mt10"
           columns={depFeatureColumn}
-          dataSource={offlineRules[offlineIndex].singleRuleRenameTaskVos || []}
+          dataSource={offlineRules[0].singleRuleRenameTaskVos || []}
           search={false}
           toolBarRender={false}
           bordered
@@ -262,22 +322,17 @@ function Details({ roles, query, goto }) {
   }
   const newRulesView = () => {
     /* 新特征展示逻辑 */
-    let segList = []
     const { newRules = [] } = details
     if (newRules.length == 0) {
       return <></>
     }
-    newRules.forEach((item, index) => {
-      segList.push({ label: riskDomainSelectEnum[item.riskDomainCode].text, value: index })
-    })
     return (
       <div className="borderCor1 mt10 p10">
         <div className="fs16 fwb c0055f4 mb10">新建特征信息</div>
-        <Segmented options={segList} onChange={(value) => setNewRuleIndex(value)} />
         <ProTable
           className="mt10"
           columns={newRuleColumn}
-          dataSource={newRules[newRuleIndex].singleRuleRenameTaskVos || []}
+          dataSource={newRules[0].singleRuleRenameTaskVos || []}
           search={false}
           toolBarRender={false}
           bordered
@@ -298,26 +353,55 @@ function Details({ roles, query, goto }) {
   }
   const checkParam = () => {
     let isCheck = true
-    renameList.forEach((item) => {
-      if (!item.oldName || !item.newName) {
+    let oldNotBlank = true
+    let newNotBlank = true
+    const newData = cloneDeep(renameList)
+    newData.forEach((item) => {
+      const { oldName = '', newName = '' } = item
+      if (!oldName) {
         isCheck = false
+        item.oldError = true
+      }
+      if (!newName) {
+        isCheck = false
+        item.newError = true
+      }
+      if (/[ ]+/.test(oldName)) {
+        item.oldError = true
+        oldNotBlank = false
+      }
+      if (/[ ]+/.test(newName)) {
+        item.newError = true
+        newNotBlank = false
       }
     })
-    return isCheck
+    if (isCheck == false) {
+      Modal.warning({
+        title: '请检查特征名称',
+        content: '特征旧名称，新名称不可为空',
+      })
+      setrenameList(newData)
+      return false
+    }
+    if (oldNotBlank == false || newNotBlank == false) {
+      Modal.warning({
+        title: '请检查特征名称',
+        content: '特征名字不可以空字符串开头，或空字符串结尾',
+      })
+      setrenameList(newData)
+      return false
+    }
+    return true
   }
   const onSave = async () => {
     if (renameList.length == 0) {
       Modal.warning({
         title: '请检查特征名称',
-        content: '至少需要有一条重命名的特征',
+        content: '至少需要有一条批量替换的特征',
       })
       return
     }
     if (!checkParam()) {
-      Modal.warning({
-        title: '请检查特征名称',
-        content: '特征旧名称，新名称不可为空',
-      })
       return
     }
     showLoading()
@@ -333,7 +417,7 @@ function Details({ roles, query, goto }) {
           goto('/feature-manage/rename')
         },
       })
-    } else{
+    } else {
       let errInfo = []
       body?.forEach((item) => {
         errInfo.push(item)
@@ -347,12 +431,12 @@ function Details({ roles, query, goto }) {
   }
   return (
     <div className="rename_view">
-      <Card title="新建重命名任务" headStyle={{ fontWeight: 'bold' }}>
+      <Card title="新建特征批量替换任务" headStyle={{ fontWeight: 'bold' }}>
         <div className="borderCor1 pl10 pr10 pt10">{renderRenameItem()}</div>
-        {newRulesView()}
-        {depFeatures()}
+        {/* {newRulesView()} */}
+        {/* {depFeatures()} */}
         {depRules()}
-        {offlineRules()}
+        {/* {offlineRules()} */}
       </Card>
       <div className={'fmDetails_footer'}>
         <div className={'fmDetails_footer_left'}></div>
@@ -360,7 +444,7 @@ function Details({ roles, query, goto }) {
           <Button type="primary" onClick={() => analyseDep()}>
             分析依赖
           </Button>
-          <AuthWrapper auth={['nse_feature:edit']}>
+          <AuthWrapper auth={['nse_rename_task:edit']}>
             <Button type="primary" htmlType="submit" onClick={() => onSave()}>
               任务创建
             </Button>

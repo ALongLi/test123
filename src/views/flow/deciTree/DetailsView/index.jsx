@@ -33,6 +33,7 @@ import { isCanOption } from '@/utils/member'
 import { ACTIONS_TYPE, resultCode } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 import FlowChart from '@/components/FlowChart'
+import {updateBusiData } from '@/utils/flow'
 import './index.ctc.css'
 import styles from './index.module.scss'
 import './index.scss'
@@ -59,7 +60,7 @@ const riskLevelContent = (
 )
 
 function DetailsView(props) {
-  const { details, goto, roles, treeData } = props
+  const { details, goto, roles, treeData,nodeDetail } = props
   const actionRef = useRef()
 
   const drawFormRef = useRef()
@@ -142,7 +143,7 @@ function DetailsView(props) {
       },
     })
     setFlow(flow)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    updateBusiData(flow,nodeDetail)
   }, [])
 
   const nodeDbClick = (nodeId, data, flow) => {
