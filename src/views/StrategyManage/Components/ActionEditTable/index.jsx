@@ -1259,6 +1259,7 @@ const Index = (props) => {
                 }}
                 headerTitle="自动定性且录黑服务"
               //  recordCreatorProps={false}
+                maxLength={1}
                 recordCreatorProps={{
                   position: 'bottom',
                   record: () => ({
