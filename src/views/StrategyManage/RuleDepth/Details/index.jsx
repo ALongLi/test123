@@ -75,6 +75,7 @@ const Details = (props) => {
   const [formEmail] = Form.useForm()
   const [formEngine] = Form.useForm()
   const [formPushVar] = Form.useForm()
+  const [formAutoMatic] = Form.useForm() // 自动定性且录黑服务
   const [formMerchat] = Form.useForm()
   const [formWorkOrder] = Form.useForm()
   const [dataSource, setDataSource] = useSetState(paramsToActions(details?.actions || []))
@@ -173,35 +174,35 @@ const Details = (props) => {
     }
     // 自动定性且录黑 保存提交
     if (actionsType.includes('OFFLINE_AUTO_WORKSHEET')) {
-      await formPushVar.validateFields()
-      const errTitle = []
-      dataSource.dataSourceVARIABLE?.forEach((item) => {
-        const column = item.columns.filter((colItem) => {
-          return !!colItem.columnValue
-        })
-        if (item.columns.length > 1) {
-          //如果一个表下面列有多个，则至少要配置两列有值， 如果只有一列只需选个主键即可
-          if (column.length < 2) {
-            errTitle.push(`表名:${item.tableName}，至少2列需有值`)
-          }
-        }
-      })
-      if (errTitle.length > 0) {
-        //推送实时变量时至少需要2列有值
-        Modal.warning({
-          title: '缺少列数据',
-          width: '500px',
-          content: <span className="wsbs">{errTitle.join('\n\r')}</span>,
-        })
-        return
-      }
-    }
-    if (actionsType.includes('MERCHANT_DISPOSAL')) {
-      await formMerchat.validateFields()
-    }
-    if (actionsType.includes('CREATE_WORKSHEET')) {
-      await formWorkOrder.validateFields()
-    }
+      await formAutoMatic.validateFields()
+    //   const errTitle = []
+    //   dataSource.dataSourceVARIABLE?.forEach((item) => {
+    //     const column = item.columns.filter((colItem) => {
+    //       return !!colItem.columnValue
+    //     })
+    //     if (item.columns.length > 1) {
+    //       //如果一个表下面列有多个，则至少要配置两列有值， 如果只有一列只需选个主键即可
+    //       if (column.length < 2) {
+    //         errTitle.push(`表名:${item.tableName}，至少2列需有值`)
+    //       }
+    //     }
+    //   })
+    //   if (errTitle.length > 0) {
+    //     //推送实时变量时至少需要2列有值
+    //     Modal.warning({
+    //       title: '缺少列数据',
+    //       width: '500px',
+    //       content: <span className="wsbs">{errTitle.join('\n\r')}</span>,
+    //     })
+    //     return
+    //   }
+    // }
+    // if (actionsType.includes('MERCHANT_DISPOSAL')) {
+    //   await formMerchat.validateFields()
+    // }
+    // if (actionsType.includes('CREATE_WORKSHEET')) {
+    //   await formWorkOrder.validateFields()
+    // }
     await handleSubmit(values)
   }
   const handleSubmit = async (values) => {
@@ -382,6 +383,7 @@ const Details = (props) => {
                 formPushVar={formPushVar}
                 formMerchat={formMerchat}
                 formWorkOrder={formWorkOrder}
+                formAutoMatic={formAutoMatic}
               />
             </FormItem>
           )}
