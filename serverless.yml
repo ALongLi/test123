@@ -30,7 +30,7 @@ package:
   rootDir: .
   # 在serverless构建脚本执行前执行的命令
   # 此处可以添加打包静态文件的步骤，用于打包前的自定义操作
-  build: ./scripts/build.sh
+  build: npm run build
   # build: echo 'build'
   # include用于指定需要包含的文件
   # 由于默认忽略.gitignore中指定的文件，需要将build目录添加进来
