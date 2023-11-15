@@ -215,6 +215,19 @@ export const getModelInputValueTreeData = createAsyncThunk(
       modelList = {
         modelInputValueMap: res.body,
       }
+      try {
+        let modelInputValueList = res?.body
+        let inputTypeMap = {}
+        modelInputValueList.forEach(typeArray => {
+          let type = typeArray?.key
+          typeArray?.children.forEach(rule => {
+            inputTypeMap[rule?.value] = type
+          })
+        })
+        modelList.inputTypeMap = inputTypeMap
+      } catch(e) {
+        console.log(e)
+      }
     }
     return modelList
   }

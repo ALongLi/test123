@@ -1,4 +1,4 @@
-import XLSX from 'xlsx'
+import * as XLSX from 'xlsx'
 
 const excelMapping = {
     "模型入参名称":"key",
