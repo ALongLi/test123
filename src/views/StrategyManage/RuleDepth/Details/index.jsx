@@ -134,28 +134,33 @@ const Details = (props) => {
   useEffect(() => {
     console.log("details--",details)
     const {offlineKeyRules,conditionExpression} = details || {}
-    const  conditionExpressionObj = JSON.parse(conditionExpression)
-    const conditionsArr = conditionExpressionObj?.conditions;
+    if(details){
+      const  conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : null
+      const conditionsArr = conditionExpressionObj? conditionExpressionObj?.conditions : [];
 
-    console.log("offlineKeyRules---",offlineKeyRules)
-    console.log("条件数组--",conditionsArr)
-    // 循环遍历 offlineKeyRules 数组
-    offlineKeyRules?.forEach((rule) => {
-      // 在 conditionsArr 下的 conditions 数组中查找匹配条件的对象
-      console.log("rule--",rule)
-      conditionsArr?.forEach((conditionGroup) => {
-        conditionGroup?.conditions?.forEach((condition) => {
-          console.log("condition循环---",condition)
-          if (rule?.ruleNo === condition?.leftValue && rule?.ruleType === condition?.leftType) {
-            // 匹配成功，给条件对象添加 flagStatus 属性
-            condition.flagStatus = "light";
-          }
+      console.log("offlineKeyRules---",offlineKeyRules)
+      console.log("条件数组--",conditionsArr)
+      // 循环遍历 offlineKeyRules 数组
+      offlineKeyRules?.forEach((rule) => {
+        // 在 conditionsArr 下的 conditions 数组中查找匹配条件的对象
+        console.log("rule--",rule)
+        conditionsArr?.forEach((conditionGroup) => {
+          conditionGroup?.conditions?.forEach((condition) => {
+            console.log("condition循环---",condition)
+            if (rule?.ruleNo === condition?.leftValue && rule?.ruleType === condition?.leftType) {
+              // 匹配成功，给条件对象添加 flagStatus 属性
+              condition.flagStatus = "light";
+            }
+          });
         });
       });
-    });
-    console.log("新的codintions---",conditionsArr)
-    conditionExpressionObj.conditions = conditionsArr;
-    details.conditionExpression = JSON.stringify(conditionExpressionObj)
+      console.log("新的codintions---",conditionsArr)
+      if(conditionExpressionObj){
+        conditionExpressionObj.conditions = conditionsArr;
+        details.conditionExpression = JSON.stringify(conditionExpressionObj)
+      }
+    }
+    
     
     console.log("detail详情输出--",details)
     setState({
