@@ -1,6 +1,7 @@
-import React, { useRef } from 'react'
+import React, { useRef,useEffect } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { Button, Space, Card, Tag } from 'antd'
+import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
 import CommonHistoryList from '@/components/CommonHistoryList'
 import GraphView from '@/components/Graph2'
 import { isCanOption } from '@/utils/member'
@@ -8,6 +9,7 @@ import ActionViewTable from '../../Components/ActionViewTable'
 import { actionsMap } from '@/views/config/dataType'
 import { paramsToActions } from '../../utils'
 import { platformEnum,platform } from '@/utils'
+
 // import { codeToVal } from '@/utils'
 // import { connect } from 'react-redux'
 // import styles from './index.module.scss'
@@ -16,6 +18,41 @@ const DetailsView = (props) => {
   const { goto, details, roles } = props
   const myGraphRef = useRef()
   const actionRef = useRef()
+  const [state, setState] = useSetState({
+    details: [],
+   
+ })
+  useEffect(() => {
+    console.log("details--",details)
+    const {offlineKeyRules,conditionExpression} = details || {}
+    const  conditionExpressionObj = JSON.parse(conditionExpression)
+    const conditionsArr = conditionExpressionObj?.conditions;
+
+    console.log("offlineKeyRules---",offlineKeyRules)
+    console.log("条件数组--",conditionsArr)
+    // 循环遍历 offlineKeyRules 数组
+    offlineKeyRules?.forEach((rule) => {
+      // 在 conditionsArr 下的 conditions 数组中查找匹配条件的对象
+      console.log("rule--",rule)
+      conditionsArr?.forEach((conditionGroup) => {
+        conditionGroup?.conditions?.forEach((condition) => {
+          console.log("condition循环---",condition)
+          if (rule?.ruleNo === condition?.leftValue && rule?.ruleType === condition?.leftType) {
+            // 匹配成功，给条件对象添加 flagStatus 属性
+            condition.flagStatus = "light";
+          }
+        });
+      });
+    });
+    console.log("新的codintions---",conditionsArr)
+    conditionExpressionObj.conditions = conditionsArr;
+    details.conditionExpression = JSON.stringify(conditionExpressionObj)
+    
+    console.log("detail详情输出--",details)
+    setState({
+      details
+    })
+  }, [])
   return (
     <div className="con-bg">
       <Card title="基础信息">
@@ -74,7 +111,7 @@ const DetailsView = (props) => {
           ref={myGraphRef}
           graphRef={myGraphRef}
           id="graph-strategy"
-          graphData={details?.conditionExpression || ''}
+          graphData={state.details?.conditionExpression || ''}
           highlightID={[]}
         />
       </Card>

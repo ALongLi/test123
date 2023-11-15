@@ -93,7 +93,8 @@ function Index(props) {
     const result = await expressionCheck({ ...graphData })
     const submitGraphData=subtrfixGraphData(graphData)
     const offlineKeyRules = extractLightOfflineObjs(graphData)
-    console.log("offlineKeyRules---",offlineKeyRules)
+    console.log("offlineKeyRules提交的时候---",offlineKeyRules)
+    console.log("提交的graphJSON",submitGraphData)
     if (result.code == '0') {
       return { code: '0', message: result.message, graphJSON: JSON.stringify(submitGraphData),offlineKeyRules:offlineKeyRules }
     } else {
