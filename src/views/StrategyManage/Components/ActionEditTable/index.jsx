@@ -454,9 +454,9 @@ const Index = (props) => {
         <a
           key="delete"
           onClick={() => {
-            const { dataSourceVARIABLE } = dataSource
+            const { dataSourceAutoMatic } = dataSource
             setDataSource({
-              dataSourceVARIABLE: dataSourceVARIABLE.filter((item) => item.id !== record.id),
+              dataSourceAutoMatic: dataSourceAutoMatic.filter((item) => item.id !== record.id),
             })
           }}>
           删除
