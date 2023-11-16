@@ -98,7 +98,7 @@ const BlackList: React.FC<{
                     <Form.Item
                       {...field}
                       name={[field.name, 'columnName']}
-                      // rules={[{ required: true, message: '此项为必填项' }]}
+                      rules={[{ required: true, message: '此项为必填项' }]}
                       >
                       <Select
                         placeholder="请选择"

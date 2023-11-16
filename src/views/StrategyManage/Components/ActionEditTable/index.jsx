@@ -53,6 +53,7 @@ const Index = (props) => {
     varList: [],
     merchantList: [],
     dimensionList:[], // 扩展维度的枚举
+    judgeType:'', // 自动定性且录黑 服务名称
     judgeTypeList:[{
       key:'judgeA',
       value:'judgeA',
@@ -67,6 +68,7 @@ const Index = (props) => {
     generateRequiredList:[],// 生成工单必填枚举值
     generateNotRequiredList:[],//生成工单可选枚举值
     dataSourceAutoMaticModified:[],//  自动定性且录黑 新数组
+   
   })
 
   //新建商户时初始的输入项
@@ -312,23 +314,24 @@ const Index = (props) => {
           options: state.judgeTypeList,
           onChange: async (value) => {
             console.log("values录黑---",value)
-         
+            setState({judgeType:value})
             let tmpCol=[]
             let blackCol = [];
             if(value === "judgeB"){
               // dataSourceAutoMatic[rowIndex].dataList = state.generateRequiredList
               dataSourceAutoMatic[rowIndex].blackList = state.generateNotRequiredList
               state.generateRequiredList?.forEach((item, index) => {
-                tmpCol.push({columnName:item.value,columnValue:'',columnValueType:''})
+                tmpCol.push({columnName:item.value,columnValue:undefined,columnValueType:undefined})
               })
               // state.generateNotRequiredList?.forEach((item, index) => {
               //   blackCol.push({columnName:item.value,columnValue:'',columnValueType:''})
               // })
+              
             }else{
               // dataSourceAutoMatic[rowIndex].dataList = state.autoRequiredList
               dataSourceAutoMatic[rowIndex].blackList = state.autoNotRequiredList
               state.autoRequiredList?.forEach((item, index) => {
-                tmpCol.push({columnName:item.value,columnValue:'',columnValueType:''})
+                tmpCol.push({columnName:item.value,columnValue:undefined,columnValueType:undefined})
               })
               // state.autoNotRequiredList?.forEach((item, index) => {
               //   blackCol.push({columnName:item.value,columnValue:'',columnValueType:''})
@@ -403,8 +406,11 @@ const Index = (props) => {
       },
     },
     {
-      title: '列数据2',
+      title: '列数据2(录黑内容)',
       dataIndex: 'blackColumns',
+      hideInTable:state.judgeType === 'judgeB' ? true : false,
+      //  hideInForm:true,
+      //  hideInDescriptions:true,
       width:500,
       renderFormItem: (_, { record, recordKey, ...rest }) => {
         console.log("record列数据222",record)
@@ -919,15 +925,6 @@ const Index = (props) => {
     })
   }, [actionsType])
 
-  // // 处理回显值
-  // const   processColumns =(data) =>{
-  //   const blackColumnsList = data[0].columns.filter(item => item.columnName.includes("blackListData"));
-  //   const newColumns = data[0].columns.filter(item => !item.columnName.includes("blackListData"));
-  //   // 在原对象上进行修改，提取出来的 blackColumnsList 放入新数组 blackColumns，并添加到 columns 同级的原对象中
-  //   data[0].blackColumns = blackColumnsList;
-  //   data[0].columns = newColumns;
-  //   return data;
-  // }
   useAsyncEffect(async () => {
     //所有名单库
     const { body } = await getAllBwListNos()
@@ -996,6 +993,7 @@ const Index = (props) => {
   }, [])
   useEffect(() => {
     // dataSourceAutoMatic[rowIndex].blackList = state.generateNotRequiredList
+   
       const dataSourceAutoMaticModified = dataSourceAutoMatic?.map(item => {
         const filteredColumnsA = item?.columns?.filter(column => column.columnName === "judgeType" && column.columnValue === "A");
         const filteredColumnsM = item?.columns?.filter(column => column.columnName === "judgeType" && column.columnValue === "M");
@@ -1012,9 +1010,12 @@ const Index = (props) => {
             return item;
         }
     });
+
     setDataSource({
       dataSourceAutoMatic:dataSourceAutoMaticModified,
     })
+   
+    setState({judgeType:dataSourceAutoMaticModified? dataSourceAutoMaticModified[0].judgeType : ''})
   }, [])
   return (
     <div className="action-table mt10">

@@ -16,7 +16,8 @@ const Index = (props) => {
   const { dataSource } = props
   const [state, setState] = useSetState({
     dimensionList:[], // 扩展维度的枚举
-    dataSourceAutoMatic:[]
+    dataSourceAutoMatic:[],
+    judgeType:'',
   })
   
   useAsyncEffect(async () => {
@@ -45,7 +46,7 @@ const Index = (props) => {
       dimensionList,
       dataSourceAutoMatic: dataSourceAutoMaticModified,
     })
-    
+    setState({judgeType:dataSourceAutoMaticModified? dataSourceAutoMaticModified[0].judgeType : ''})
   },[])
 
   const columnsWorkOrder = [
@@ -143,8 +144,9 @@ const Index = (props) => {
       },
     },
     {
-      title: '列数据2',
+      title: '列数据2(录黑内容)',
       dataIndex: 'columns',
+      hideInTable:state.judgeType === '生成工单' ? true : false,
       ellipsis: true,
       // hideInTable: true,
       render(_, { columns }) {

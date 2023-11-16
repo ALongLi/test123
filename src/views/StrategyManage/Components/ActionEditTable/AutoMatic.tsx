@@ -74,8 +74,8 @@ const AutoMatic: React.FC<{
                          name={[field.name, 'columnValue']}
                          rules={[{ required: true, message: '此项为必填项' }]}>
                           <Input 
-                             placeholder={`请输入`}
                             
+                             placeholder={`${(value[index].columnName == 'blackRemark')? '黑名单备注':'黑名单分值如195、196'}`}
                              onChange={(e: any) =>{
                                 
 
@@ -93,7 +93,7 @@ const AutoMatic: React.FC<{
                       
                       rules={[{ required: true, message: '此项为必填项' }]}>
                       <LeftInput
-                       placeholder="请选择左值(特征、属性、指标)"
+                       placeholder="左值(特征、属性、指标)"
                         attrFeature={attrFeature}
                         onChange={(val: any) => handSelectVal(val, index)}
                       />

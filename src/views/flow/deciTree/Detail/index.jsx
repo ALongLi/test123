@@ -648,27 +648,22 @@ function Detail(props) {
            state.generateRequiredList?.forEach((item, index) => {
             tmpCol.push({columnName:item.value,columnValue:'',columnValueType:''})
           })
-          state.generateNotRequiredList?.forEach((item, index) => {
-            blackCol.push({columnName:item.value,columnValue:'',columnValueType:''})
-          })
+         
         }else {
             
           state.autoRequiredList?.forEach((item, index) => {
             tmpCol.push({columnName:item.value,columnValue:'',columnValueType:''})
-          })
-        
+          })    
         }
 
-
+        setState({
+          blackColumnsList:blackCol
+        })
         
-        // const child = state.varList.filter((item) => {
-        //   return item.value == itemVal
-        // })[0]
-        // const columns = child.columns.map((item) => {
-        //   return { columnName: item.name, columnValue: '', columnValueType: '' }
-        // })
+      
         newdata.data.busiData.actions[rowIndex].subjectJson[key] = itemVal
         newdata.data.busiData.actions[rowIndex].subjectJson['columns'] = tmpCol
+        newdata.data.busiData.actions[rowIndex].subjectJson['blackColumns'] = [{ columnName: undefined, columnValue: undefined }]
 
         
       } else if (key == 'columnValue') {
@@ -682,6 +677,27 @@ function Detail(props) {
     if (type == 'del') {
       newdata.data.busiData.actions.splice(rowIndex, 1)
     }
+    setCurrentNode(newdata)
+  }
+  // 维度处理
+  const actionBlackList = (type, rowIndex, dataMapIndex, key, itemVal) => {
+    let newdata = Object.assign({}, currentNode)
+    if (type == 'change') {
+      newdata.data.busiData.actions[rowIndex].dataMap[dataMapIndex][key] = itemVal
+      newdata.data.busiData.actions[rowIndex].isEqualBegin = /^=/.test(itemVal)
+    }
+    if (type == 'changeDataMap') {
+      // 维度添加一条
+      newdata.data.busiData.actions[rowIndex].dataMap.insert(dataMapIndex + 1, {
+        key: '',
+        value: '',
+      })
+    }
+    if (type == 'delDataMap') {
+      // 维度删除
+      newdata.data.busiData.actions[rowIndex].dataMap.splice(dataMapIndex, 1)
+    }
+    console.log('newData', newdata)
     setCurrentNode(newdata)
   }
   // 维度处理
@@ -1171,12 +1187,10 @@ function Detail(props) {
                   <span className="leftTitle">列数据(必填项)</span>
                   <div className="w100b infoBorderColor p5">
                     {item.subjectJson['columns']?.map((columnsItem, columnIndex) => {
-                      const childData = state.varList.filter((varItem) => {
-                        return varItem.value == item.subjectJson.tableName
-                      })
+                     
                       return (
                         <div
-                          key={`${item.subjectJson.tableName}-${columnsItem.columnName}-${index}`}
+                          key={`${item.subjectJson.judgeType}-${columnsItem.columnName}-${index}`}
                           className="df">
                           <Select
                             placeholder="请选择"
@@ -1184,7 +1198,7 @@ function Detail(props) {
                             disabled
                             style={{ width: '250px' }}
                             defaultValue={columnsItem.columnName}
-                            // options={childData[0]?.columns}
+                           
                           />
                           <div className="w250 ml3">
                             <LeftInput
@@ -1202,48 +1216,44 @@ function Detail(props) {
                   </div>
                 </div>
 
-                 {/* 列数据2 */}
+                 {/* 列数据2  blackColumns*/}
                 <div className="df mb5">
                   <div className="leftTitle">列数据2</div>
                   <div
                     style={{
                       width: '100%',
                     }}>
-                    {/* {dataMap?.map((dataMapItem, dataMapIndex) => {
+                    {item.subjectJson['blackColumns']?.map((columnsItem, columnIndex) => {
                       return (
-                        <div key={dataMapItem.key}>
+                        <div 
+                          key={`${item.subjectJson.judgeType}-${columnsItem.columnName}-${index}`}
+                          className="df"
+                          >
                           <Select
-                            style={{
-                              width: '40%',
-                            }}
-                            // options={state.bwList}
-                            defaultValue={dataMapItem.key}
-                            onChange={(val) =>
-                              actionDataMapOpt('change', index, dataMapIndex, 'key', val)
-                            }>
-                            {state[item.subjectJson.listNo]?.map((item) => (
-                              <Option key={item} value={'dataMap.' + item}>
-                                {item}
+                            placeholder="请选择"
+                            showSearch
+                            
+                            // onChange={(val) => handSelectName(val, index)}
+                            >
+                            {state.autoNotRequiredList?.map((colItem) => (
+                            
+                              <Option key={colItem.key} value={colItem.value}>
+                                { colItem.label}
                               </Option>
                             ))}
                           </Select>
-                          <Select
-                            style={{
-                              width: '40%',
-                            }}
-                            showSearch
-                            onSearch={handleSearch}
-                            defaultValue={dataMapItem.value}
-                            onChange={(val) =>
-                              actionDataMapOpt('change', index, dataMapIndex, 'value', val)
-                            }>
-                            {optionsList.map((item) => (
-                              <Option
-                                key={item.code}
-                                value={'$' + item.code}>{`${item.code} | ${item?.name}`}</Option>
-                            ))}
-                          </Select>
-                          <PlusCircleTwoTone
+                         
+                          <div className="w250 ml3">
+                            <LeftInput
+                              style={{ width: '100%' }}
+                              value={columnsItem.columnValue}
+                              attrFeature={state.attrFeature}
+                              onChange={(val) =>
+                                actionAutoMactic('change', index, columnIndex, 'columnValue', val)
+                              }
+                            />
+                          </div>
+                          {/* <PlusCircleTwoTone
                             className="ml20 fs18"
                             onClick={() => actionDataMapOpt('changeDataMap', index, dataMapIndex)}
                           />
@@ -1251,10 +1261,10 @@ function Detail(props) {
                             twoToneColor="#F90000"
                             className="ml20 fs18 h30"
                             onClick={() => actionDataMapOpt('delDataMap', index, dataMapIndex)}
-                          />
+                          /> */}
                         </div>
                       )
-                    })} */}
+                    })}
                   </div>
                 </div>
               </div>
