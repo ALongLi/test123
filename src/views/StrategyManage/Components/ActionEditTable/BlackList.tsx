@@ -1,15 +1,10 @@
 import React, { useRef, useState, useEffect } from 'react'
 import { Col, Row, Select,Form, Button } from 'antd'
-// import ProForm, { ProFormText, ProFormSelect } from '@ant-design/pro-form'
-// import { DeleteOutlined } from '@ant-design/icons'
-// import { deepClone } from '@/util'
 import LeftInput from '@/components/LeftInput'
 import './VarInput.ctc.css'
 import {
   MinusCircleOutlined,
   PlusCircleOutlined,
-  PlusOutlined,
-  SyncOutlined,
 } from '@ant-design/icons';
 
 const { Option } = Select
@@ -74,12 +69,6 @@ const BlackList: React.FC<{
     if(value && value.length > 0){
        value.splice(index, 1);
     }
-    
-    // if (!value.conditions) {
-    //   value.conditions = []
-    // } else {
-    //   value.conditions.splice(index, 1)
-    // }
     console.log("删除后",value,field,index)
     onChange(value)
   }
@@ -113,12 +102,12 @@ const BlackList: React.FC<{
                       </Select>
                     </Form.Item>
                   </Col>
-                  <Col span={11}>
+                  <Col span={13}>
                     <Form.Item
                       {...field}
                       name={[field.name, 'columnValue']}
                       
-                      // rules={[{ required: true, message: '此项为必填项' }]}
+                      rules={[{ required: true, message: '此项为必填项' }]}
                     >
                       <LeftInput
                        placeholder="请选择左值(特征、属性、指标)"
@@ -135,14 +124,14 @@ const BlackList: React.FC<{
                           onClick={() => removeRow(onChange, remove, field, value, index)}
                           icon={<MinusCircleOutlined />}
                           className="mr10 ml10"
-                         // disabled={isEdit}
+                        
                         />
                       )}
                       {index === fields.length - 1  && (
                         <Button
                           type="primary"
                             onClick={() => addRow(onChange, add, value, index)}
-                          // disabled={isEdit}
+                         
                           className="ml10"
                           icon={<PlusCircleOutlined />}
                         />
