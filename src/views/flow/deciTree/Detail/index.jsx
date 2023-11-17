@@ -674,7 +674,17 @@ function Detail(props) {
         newdata.data.busiData.actions[rowIndex].subjectJson.columns[columnsIndex][
           'columnValueType'
         ] = itemVal.ruleType
-      } 
+      } else if(key == 'blackColumnName') {
+        console.log("itemVal--",itemVal)
+        newdata.data.busiData.actions[rowIndex].subjectJson.blackColumns[columnsIndex]['columnName'] =
+        itemVal
+      }else if(key == 'blackColumnValue') {
+        newdata.data.busiData.actions[rowIndex].subjectJson.blackColumns[columnsIndex]['columnValue'] =
+        itemVal.value
+        newdata.data.busiData.actions[rowIndex].subjectJson.blackColumns[columnsIndex][
+        'columnValueType'
+        ] = itemVal.ruleType
+      }
     }
     if (type == 'del') {
       newdata.data.busiData.actions.splice(rowIndex, 1)
@@ -1193,20 +1203,20 @@ function Detail(props) {
                      
                       return (
                         <div
-                          key={`${item.subjectJson.judgeType}-${columnsItem.columnName}-${index}`}
+                          key={`${item.subjectJson.judgeType}-${columnsItem?.columnName}-${columnIndex}`}
                           className="df">
                           <Select
                             placeholder="请选择"
                           
                             disabled
                             style={{ width: '250px' }}
-                            defaultValue={columnsItem.columnName}
+                            defaultValue={columnsItem?.columnName}
                            
                           />
                           <div className="w250 ml3">
                             <LeftInput
                               style={{ width: '100%' }}
-                              value={columnsItem.columnValue}
+                              value={columnsItem?.columnValue}
                               attrFeature={state.attrFeature}
                               onChange={(val) =>
                                 actionAutoMactic('change', index, columnIndex, 'columnValue', val)
@@ -1222,25 +1232,27 @@ function Detail(props) {
                  {/* 列数据2  blackColumns*/}
                  { item.subjectJson['blackColumns']?.length > 0 && (
                      <div className="df mb5">
-                     <div className="leftTitle">列数据2</div>
+                     <div className="leftTitle">录黑内容</div>
                      <div
                        style={{
                          width: '100%',
                        }}>
                        {item.subjectJson['blackColumns']?.map((columnsItem, columnIndex) => {
+                          {console.log("columnsItem==",columnsItem)}
                          return (
                            <div 
-                             key={`${item.subjectJson.judgeType}-${columnsItem.columnName}-${index}`}
+                             key={`${item.subjectJson.judgeType}-${columnsItem.columnName}-${columnIndex}`}
                              className="df"
                              >
                              <Select
                                placeholder="请选择"
                                showSearch
-                               
-                               // onChange={(val) => handSelectName(val, index)}
+                               defaultValue={columnsItem.columnName}
+                               onChange={(val) => 
+                                actionAutoMactic('change', index, columnIndex, 'blackColumnName', val)}
                                >
                                {state.autoNotRequiredList?.map((colItem) => (
-                               
+                              
                                  <Option key={colItem.key} value={colItem.value}>
                                    { colItem.label}
                                  </Option>
@@ -1253,7 +1265,7 @@ function Detail(props) {
                                  value={columnsItem.columnValue}
                                  attrFeature={state.attrFeature}
                                  onChange={(val) =>
-                                   actionAutoMactic('change', index, columnIndex, 'columnValue', val)
+                                   actionAutoMactic('change', index, columnIndex, 'blackColumnValue', val)
                                  }
                                />
                              </div>
@@ -1366,19 +1378,21 @@ function Detail(props) {
         })
         return
       }
-    } else if (NODE_TYPE.DECISION == nodeData.type) {
-      //决策节点的处理
+    } 
+    // 决策操作处理
+    else if (NODE_TYPE.DECISION == nodeData.type) {
+      //决策节点的处理 决策操作处理
       let isNotEmpty = true
       let isDataKeyEmpty = true
       let errTitle = []
-      const actions = busiData.actions
+      const actions = busiData.actions // 决策操作的action入参
+      console.log("actions决策操作---",actions)
       actions.forEach((item, index) => {
         if (item.action == 'PUSH_ENGINE_LIST') {
-          item.subjectJson.dataMap = item.dataMap
+          item.subjectJson.dataMap = item.dataMap // 维度的入参处理
         }
-
+        // 除了关联id 和扩展维度 可以值为空  其他的必须值不为空
         for (let key in item.subjectJson) {
-          console.log('item.subjectJson-', key)
           if (!item.subjectJson[key] && key !== 'relationId' && !key.startsWith('extDataMap')) {
             isNotEmpty = false
           }

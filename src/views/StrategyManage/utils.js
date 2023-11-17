@@ -234,7 +234,7 @@ export const actionsToParams = (
         subjectJson: JSON.stringify(subjectJson),
       })
     })
-  // 自动定性且录黑服务 快速规则深度规则提交
+  // 自动定性且录黑服务保存提交 快速规则深度规则提交
   actionsType.includes('OFFLINE_AUTO_WORKSHEET') &&
     dataSourceAutoMatic?.forEach(({ judgeType, columns, action, blackColumns}) => {
       console.log("dataSourceAutoMatic提交时候",judgeType,dataSourceAutoMatic)
