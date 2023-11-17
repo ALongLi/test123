@@ -6,7 +6,7 @@ let getFetchUrl, isOldEngine,getCircuitFetchUrl
 if ([platformEnum.JD, platformEnum.SC].includes(platform)) {
   isOldEngine = vl.isOldEngine
   getFetchUrl = vl.getFetchUrl
-  getCircuitFetchUrl = vl.getFetchUrl //sc环境下 调用的域名不对
+  getCircuitFetchUrl = vl.getFetchUrl //sc环境下 调用的域名不变
 } else { 
   getFetchUrl = nse.getFetchUrl
   isOldEngine = nse.isOldEngine
