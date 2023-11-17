@@ -276,7 +276,7 @@ function Detail(props) {
     submit({ ...values, temporaryTag: true })
   }
   /**
-   * 保存
+   * 保存 提交
    * @param {Object} values
    */
   const submit = async (values) => {
@@ -550,7 +550,7 @@ function Detail(props) {
         break
        // 自动定性且录黑
       case ACTIONS_TYPE.OFFLINE_AUTO_WORKSHEET:
-        subjectJson = { tableName: '', columns: [] }
+        subjectJson = { judgeType: '', columns: [],blackColumns:[] }
         break
       
     }
@@ -648,12 +648,14 @@ function Detail(props) {
            state.generateRequiredList?.forEach((item, index) => {
             tmpCol.push({columnName:item.value,columnValue:'',columnValueType:''})
           })
+          newdata.data.busiData.actions[rowIndex].subjectJson['blackColumns'] = []
          
         }else {
             
           state.autoRequiredList?.forEach((item, index) => {
             tmpCol.push({columnName:item.value,columnValue:'',columnValueType:''})
           })    
+          newdata.data.busiData.actions[rowIndex].subjectJson['blackColumns'] = [{ columnName: undefined, columnValue: undefined }]
         }
 
         setState({
@@ -663,7 +665,7 @@ function Detail(props) {
       
         newdata.data.busiData.actions[rowIndex].subjectJson[key] = itemVal
         newdata.data.busiData.actions[rowIndex].subjectJson['columns'] = tmpCol
-        newdata.data.busiData.actions[rowIndex].subjectJson['blackColumns'] = [{ columnName: undefined, columnValue: undefined }]
+       
 
         
       } else if (key == 'columnValue') {
@@ -679,25 +681,26 @@ function Detail(props) {
     }
     setCurrentNode(newdata)
   }
-  // 维度处理
+  
+  // 录黑第三列加减项处理
   const actionBlackList = (type, rowIndex, dataMapIndex, key, itemVal) => {
     let newdata = Object.assign({}, currentNode)
-    if (type == 'change') {
-      newdata.data.busiData.actions[rowIndex].dataMap[dataMapIndex][key] = itemVal
-      newdata.data.busiData.actions[rowIndex].isEqualBegin = /^=/.test(itemVal)
-    }
-    if (type == 'changeDataMap') {
-      // 维度添加一条
-      newdata.data.busiData.actions[rowIndex].dataMap.insert(dataMapIndex + 1, {
-        key: '',
-        value: '',
+    console.log("newdata.data.busiData.actions",newdata.data,rowIndex)
+    // if (type == 'change') {
+    //   newdata.data.busiData.actions[rowIndex].dataMap[dataMapIndex][key] = itemVal
+    //   newdata.data.busiData.actions[rowIndex].isEqualBegin = /^=/.test(itemVal)
+    // }
+    if (type == 'addBlackColum') {
+      // 增加一个录黑
+      newdata.data.busiData.actions[rowIndex].subjectJson?.blackColumns?.insert(dataMapIndex + 1, {
+        columnName: undefined, columnValue: undefined
       })
     }
-    if (type == 'delDataMap') {
-      // 维度删除
-      newdata.data.busiData.actions[rowIndex].dataMap.splice(dataMapIndex, 1)
+    if (type == 'delBlackColum') {
+     // 删除一个录黑
+     newdata.data.busiData.actions[rowIndex].subjectJson?.blackColumns?.splice(dataMapIndex, 1)
     }
-    console.log('newData', newdata)
+    console.log('newData---', newdata)
     setCurrentNode(newdata)
   }
   // 维度处理
@@ -1217,56 +1220,64 @@ function Detail(props) {
                 </div>
 
                  {/* 列数据2  blackColumns*/}
-                <div className="df mb5">
-                  <div className="leftTitle">列数据2</div>
-                  <div
-                    style={{
-                      width: '100%',
-                    }}>
-                    {item.subjectJson['blackColumns']?.map((columnsItem, columnIndex) => {
-                      return (
-                        <div 
-                          key={`${item.subjectJson.judgeType}-${columnsItem.columnName}-${index}`}
-                          className="df"
-                          >
-                          <Select
-                            placeholder="请选择"
-                            showSearch
+                 { item.subjectJson['blackColumns']?.length > 0 && (
+                     <div className="df mb5">
+                     <div className="leftTitle">列数据2</div>
+                     <div
+                       style={{
+                         width: '100%',
+                       }}>
+                       {item.subjectJson['blackColumns']?.map((columnsItem, columnIndex) => {
+                         return (
+                           <div 
+                             key={`${item.subjectJson.judgeType}-${columnsItem.columnName}-${index}`}
+                             className="df"
+                             >
+                             <Select
+                               placeholder="请选择"
+                               showSearch
+                               
+                               // onChange={(val) => handSelectName(val, index)}
+                               >
+                               {state.autoNotRequiredList?.map((colItem) => (
+                               
+                                 <Option key={colItem.key} value={colItem.value}>
+                                   { colItem.label}
+                                 </Option>
+                               ))}
+                             </Select>
                             
-                            // onChange={(val) => handSelectName(val, index)}
-                            >
-                            {state.autoNotRequiredList?.map((colItem) => (
+                             <div className="w250 ml3">
+                               <LeftInput
+                                 style={{ width: '100%' }}
+                                 value={columnsItem.columnValue}
+                                 attrFeature={state.attrFeature}
+                                 onChange={(val) =>
+                                   actionAutoMactic('change', index, columnIndex, 'columnValue', val)
+                                 }
+                               />
+                             </div>
+                             {columnIndex === item.subjectJson['blackColumns']?.length - 1  && (
+                                <PlusCircleTwoTone
+                                 className="ml20 fs18"
+                                 onClick={() => actionBlackList('addBlackColum', index, columnIndex)}
+                               />
+                             )}
+                              {columnIndex >0 && (
+                                  <DeleteTwoTone
+                                  twoToneColor="#F90000"
+                                  className="ml20 fs18 h30"
+                                  onClick={() => actionBlackList('delBlackColum', index, columnIndex)}
+                                />
+                              )}
                             
-                              <Option key={colItem.key} value={colItem.value}>
-                                { colItem.label}
-                              </Option>
-                            ))}
-                          </Select>
-                         
-                          <div className="w250 ml3">
-                            <LeftInput
-                              style={{ width: '100%' }}
-                              value={columnsItem.columnValue}
-                              attrFeature={state.attrFeature}
-                              onChange={(val) =>
-                                actionAutoMactic('change', index, columnIndex, 'columnValue', val)
-                              }
-                            />
-                          </div>
-                          {/* <PlusCircleTwoTone
-                            className="ml20 fs18"
-                            onClick={() => actionDataMapOpt('changeDataMap', index, dataMapIndex)}
-                          />
-                          <DeleteTwoTone
-                            twoToneColor="#F90000"
-                            className="ml20 fs18 h30"
-                            onClick={() => actionDataMapOpt('delDataMap', index, dataMapIndex)}
-                          /> */}
-                        </div>
-                      )
-                    })}
-                  </div>
-                </div>
+                           </div>
+                         )
+                       })}
+                     </div>
+                   </div>
+                 )}
+               
               </div>
               <DeleteTwoTone
                 twoToneColor="#F90000"
@@ -1392,22 +1403,23 @@ function Detail(props) {
         }
         // 自动定性且录黑 提交参数处理
         if (item.action == 'OFFLINE_AUTO_WORKSHEET') {
-          const dataKeyCol = item.subjectJson.columns.filter((item) => {
-            return item.columnName == 'data_key'
-          })
-          if (dataKeyCol[0] && !dataKeyCol[0].columnValue) {
-            isDataKeyEmpty = false
-            isNotEmpty = false
-          }
-          if (item.subjectJson.columns.length > 1) {
-            //如果一个表下面列有多个，则至少要配置两列有值， 如果只有一列只需选个主键即可
-            const tmpcolumn = item.subjectJson.columns.filter((colItem) => {
-              return !!colItem.columnValue
-            })
-            if (tmpcolumn.length < 2) {
-              errTitle.push(`表名:${item.subjectJson.tableName}，至少2列需有值`)
-            }
-          }
+
+          // const dataKeyCol = item.subjectJson.columns.filter((item) => {
+          //   return item.columnName == 'data_key'
+          // })
+          // if (dataKeyCol[0] && !dataKeyCol[0].columnValue) {
+          //   isDataKeyEmpty = false
+          //   isNotEmpty = false
+          // }
+          // if (item.subjectJson.columns.length > 1) {
+          //   //如果一个表下面列有多个，则至少要配置两列有值， 如果只有一列只需选个主键即可
+          //   const tmpcolumn = item.subjectJson.columns.filter((colItem) => {
+          //     return !!colItem.columnValue
+          //   })
+          //   if (tmpcolumn.length < 2) {
+          //     errTitle.push(`表名:${item.subjectJson.tableName}，至少2列需有值`)
+          //   }
+          // }
         }
         if (item.action == 'MERCHANT_DISPOSAL') {
           item.subjectJson.columns.forEach((item) => {
