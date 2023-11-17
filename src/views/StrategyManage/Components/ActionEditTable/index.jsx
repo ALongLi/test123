@@ -1015,7 +1015,7 @@ const Index = (props) => {
       dataSourceAutoMatic:dataSourceAutoMaticModified,
     })
    
-    setState({judgeType:dataSourceAutoMaticModified? dataSourceAutoMaticModified[0].judgeType : ''})
+    setState({judgeType:(dataSourceAutoMaticModified && dataSourceAutoMaticModified.length>0 ) ? dataSourceAutoMaticModified[0].judgeType : ''})
   }, [])
   return (
     <div className="action-table mt10">

@@ -46,7 +46,7 @@ const Index = (props) => {
       dimensionList,
       dataSourceAutoMatic: dataSourceAutoMaticModified,
     })
-    setState({judgeType:dataSourceAutoMaticModified? dataSourceAutoMaticModified[0].judgeType : ''})
+    setState({judgeType:(dataSourceAutoMaticModified && dataSourceAutoMaticModified.length>0 ) ? dataSourceAutoMaticModified[0].judgeType : ''})
   },[])
 
   const columnsWorkOrder = [
