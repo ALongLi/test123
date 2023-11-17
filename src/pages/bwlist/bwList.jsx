@@ -490,7 +490,7 @@ class BwList extends MyBasePage {
       errTitle.push(<div>请至少选择一个查询维度</div>)
     }
     if (parseInt(createSource) >0 && parseInt(createSource) <4) {
-      if (!createQueryDimension['mobile'] && !createQueryDimension['identityCode']) {
+      if (!createQueryDimension['mobile'] && !createQueryDimension['identity_code']) {
         errTitle.push(<div>身份证号、手机号二者不可同时为空</div>)
       }
     }
@@ -737,14 +737,14 @@ class BwList extends MyBasePage {
           onClose={() => this.refresh()}
           onModalClose={() => this.refresh()}>
           <div className="df mb10 aic">
-            <div className="fwb w12b fs15"><Required/>名单库编号：</div>
+            <div className="fwb w15b fs15"><Required/>名单库编号：</div>
             <Input
-              className="w88b"
+              className="w80b"
               onChange={(e) => this.onCreateListPramChange(e.target.value, 'createListNo')}
             />
           </div>
           <div className="df mb10 aic">
-            <div className="fwb w12b fs15"><Required/>来源：</div>
+            <div className="fwb w15b fs15"><Required/>来源：</div>
             <div className="w35b">
               <SelectBox
                 options={sourceList || []}
@@ -753,38 +753,38 @@ class BwList extends MyBasePage {
             </div>
           </div>
           <div className="df mb10 aic">
-            <div className="fwb w12b fs15"><Required/>名单库名称：</div>
+            <div className="fwb w15b fs15"><Required/>名单库名称：</div>
             <Input
-              className="w88b"
+              className="w80b"
               onChange={(e) => this.onCreateListPramChange(e.target.value, 'createListName')}
             />
           </div>
           <div className="df mb10 aic">
-            <div className="fwb w12b fs15">业务线：</div>
-            <div   className='w35b'>
+            <div className="fwb w15b fs15">业务线：</div>
+            <div   className='w30b'>
             <SelectBox
                     options={bwEnumObj.businsee}
                     onChange={(val) => this.onCreateListPramChange(val, 'bizLine')}
               />
               </div>
-            <div className="fwb w12b fs15" style={{marginLeft:'6%'}}>准确率(%)：</div>
+            <div className="fwb w15b fs15" style={{marginLeft:'6%'}}>准确率(%)：</div>
             <InputNumber 
-              className='w35b'
+              className='w30b'
               min={1}
               max={100}
               onChange={(val) => this.onCreateListPramChange(val, 'accuracy')}
             />
           </div>
           <div className="df mb10 aic">
-            <div className="fwb w12b fs15">风险场景：</div>
-            <div   className='w35b'>
+            <div className="fwb w15b fs15">风险场景：</div>
+            <div   className='w30b'>
             <SelectBox
                     options={bwEnumObj.riskScene}
                     onChange={(val) => this.onCreateListPramChange(val, 'riskScene')}
               />
               </div>
-            <div className="fwb w12b fs15" style={{marginLeft:'6%'}}>风险标签：</div>
-            <div   className='w35b'>
+            <div className="fwb w15b fs15" style={{marginLeft:'6%'}}>风险标签：</div>
+            <div   className='w30b'>
             <SelectBox
                     options={bwEnumObj.riskLabel}
                     onChange={(val) => this.onCreateListPramChange(val, 'riskLabel')}
@@ -792,8 +792,8 @@ class BwList extends MyBasePage {
               </div>
           </div>
           <div className="df mb10 aic">
-            <div className="fwb w12b fs15"><Required/>加密方式：</div>
-            <div   className='w35b'>
+            <div className="fwb w15b fs15"><Required/>加密方式：</div>
+            <div   className='w30b'>
               <SelectBox
                 options={enctyType}
                 defaultValue={'sd'}
@@ -818,21 +818,21 @@ class BwList extends MyBasePage {
           onClose={() => this.refresh()}
           onModalClose={() => this.refresh()}>
           <div className="df mb10 aic">
-            <div className="fwb w12b fs15">名单库编号：</div>
-            <Input className="w88b" defaultValue={currentBwList.listNo} disabled />
+            <div className="fwb w15b fs15">名单库编号：</div>
+            <Input className="w80b" defaultValue={currentBwList.listNo} disabled />
           </div>
           <div className="df mb10 aic">
-            <div className="fwb w12b fs15">来源：</div>
-            <div className="w35b">
+            <div className="fwb w15b fs15">来源：</div>
+            <div className="w30b">
               <SelectBox options={[]} defaultValue={currentBwList.source} disabled />
             </div>
             {currentBwList.originName && (
-              <div className="fwb w12b fs15" style={{ marginLeft: '6%' }}>
+              <div className="fwb w15b fs15" style={{ marginLeft: '6%' }}>
                 原始名单库：
               </div>
             )}
             {currentBwList.originName && (
-              <div className="w35b">
+              <div className="w30b">
                 <SelectBox
                   options={[]}
                   key={currentBwList.originName}
@@ -843,26 +843,26 @@ class BwList extends MyBasePage {
             )}
           </div>
           <div className="df mb10 aic">
-            <div className="fwb w12b fs15">名单库名称：</div>
+            <div className="fwb w15b fs15">名单库名称：</div>
             <Input
-              className="w88b"
+              className="w80b"
               defaultValue={currentBwList.listName}
               onChange={(e) => this.onCreateListPramChange(e.target.value, 'listName')}
               disabled={modalViewType == 'edit' ? false : true}
             />
           </div>
           <div className="df mb10 aic">
-            <div className="fwb w12b fs15">业务线：</div>
-            <div   className='w35b'>
+            <div className="fwb w15b fs15">业务线：</div>
+            <div   className='w30b'>
             <SelectBox
                 options={bwEnumObj.businsee}
                 defaultValue={currentBwList.bizLine}
                     onChange={(val) => this.onCreateListPramChange(val, 'bizLine')}
               />
               </div>
-            <div className="fwb w12b fs15" style={{marginLeft:'6%'}}>准确率(%)：</div>
+            <div className="fwb w15b fs15" style={{marginLeft:'6%'}}>准确率(%)：</div>
             <InputNumber 
-              className='w35b'
+              className='w30b'
               min={1}
               max={100}
               defaultValue={currentBwList.accuracy}
@@ -870,16 +870,16 @@ class BwList extends MyBasePage {
             />
           </div>
           <div className="df mb10 aic">
-            <div className="fwb w12b fs15">风险场景：</div>
-            <div   className='w35b'>
+            <div className="fwb w15b fs15">风险场景：</div>
+            <div   className='w30b'>
               <SelectBox
                       defaultValue={currentBwList.riskScene}
                     options={bwEnumObj.riskScene}
                     onChange={(val) => this.onCreateListPramChange(val, 'riskScene')}
               />
               </div>
-            <div className="fwb w12b fs15" style={{marginLeft:'6%'}}>风险标签：</div>
-            <div   className='w35b'>
+            <div className="fwb w15b fs15" style={{marginLeft:'6%'}}>风险标签：</div>
+            <div   className='w30b'>
               <SelectBox
                        defaultValue={currentBwList.riskLabel}
                     options={bwEnumObj.riskLabel}
@@ -888,8 +888,8 @@ class BwList extends MyBasePage {
               </div>
           </div>
           <div className="df mb10 aic">
-            <div className="fwb w12b fs15"><Required/>加密方式：</div>
-            <div   className='w35b'>
+            <div className="fwb w15b fs15"><Required/>加密方式：</div>
+            <div   className='w30b'>
               <SelectBox
                   defaultValue={currentBwList.enType}
                 options={enctyType}

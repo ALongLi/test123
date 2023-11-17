@@ -3,7 +3,7 @@ import { get, post } from './request'
 // 获取重命名详情
 export function getDetail(data) {
   return post({
-    url: 'rename/field/getDetail',
+    url: 'rename/field/detail',
     data,
   })
 }
@@ -52,7 +52,7 @@ export function ruleCompare(data) {
 }
 export function batchCancel(data) {
   return post({
-    url: '/rename/field/batchCancel',
+    url: 'rename/field/batchCancel',
     data
   })
 }

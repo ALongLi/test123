@@ -140,4 +140,25 @@ export function getStatusByPage(type, allStatus) {
   })
   return respon
 }
+//根据状态跳不同链接
+export function gotoPublishUrl(status,releaseOrderNo){
+  let url=''
+  if(["VERIFYING", "VERIFIED", "VERIFY_CANCEL"].includes(status)){
+    //旁路验证任务
+    url=`/bypass/task?releaseOrderNo=${releaseOrderNo}`
+  }else if(["READY_TO_PUBLISH"].includes(status)){
+    //待上线
+    url=`/publish/toOnline?releaseOrderNo=${releaseOrderNo}`
+  }else if(["PENDING", "SECOND_PENDING"].includes(status)){
+    //待审核
+    url=`/publish/approve?releaseOrderNo=${releaseOrderNo}`
+  }else if(["PASSED"].includes(status)){
+    //待发布
+    url=`/publish/release?releaseOrderNo=${releaseOrderNo}`
+  }else {
+    //其它状态都发布历史
+    url=`/publish/releaseHis?releaseOrderNo=${releaseOrderNo}`
+  }
+  return url
+}
 

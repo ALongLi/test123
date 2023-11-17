@@ -32,6 +32,8 @@ import { NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 import FlowChart from '@/components/FlowChart'
 import { detail, getList } from '@/services/decision-table'
+import {updateBusiData } from '@/utils/flow'
+import {treePrefixEnum} from '@/config/common'
 
 Array.prototype.myForEach = async function (callback, thisArg) {
   for (let i = 0; i < this.length; i++) {
@@ -124,16 +126,7 @@ function DetailsView(props) {
       },
     })
     setFlow(flow)
-    //初始下busiData中的值，把接口返回的塞入节点中
-    // let flowData = flow.getGraphData()
-    // flowData.nodes.forEach((item) => {
-    //   const {
-    //     data: { busiData, nodeData },
-    //   } = item
-    //   const newBusiData = nodeDetail.map[busiData.name] || {}
-    //   flow.updateNodeData(item.id, newBusiData)
-    // })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    updateBusiData(flow,nodeDetail)
   }, [])
   const handleSearch = async (value) => {
     if (value) {
@@ -178,7 +171,7 @@ function DetailsView(props) {
               }))
               item.rightValue = valObj
               list.filter((item) => item.value == tableNo).length == 0
-                ? list.push({ value: tableNo, label: tableDesc ? tableDesc : tableNo })
+              ? list.push({ value: tableNo, label:`${tableNo}(${tableDesc ||''})`})
                 : null
             }
           })
@@ -259,16 +252,18 @@ function DetailsView(props) {
       title: 'value',
       dataIndex: 'valueCode',
       render: (value, record) => {
+        const type=record['valueType']
+        const valueCode=`${treePrefixEnum[type]}-${record.valueCode}` //返显时要补上前缀，因为下拉框里是有前缀的
         return (
           <div className="table-select">
             <TreeSelect
               placeholder="请选择(特征、属性、指标)"
               // onChange={(val) => handleSelectLeft(val, rowIndex,record)}
-              value={record.valueCode}
+              value={valueCode}
               // showSearch
               style={{ width: '100%', marginBottom: 0 }}
               dropdownStyle={{ maxHeight: 600, overflow: 'auto' }}
-              open={false}
+              //open={false}
               treeDefaultExpandAll>
               {renderTreeNode(attrList)}
             </TreeSelect>

@@ -19,6 +19,7 @@ import ProTable from '@ant-design/pro-table'
 import { connect } from 'react-redux'
 import RecognFlowForMaster from '@/views/flow/component/recognForMaster'
 import ChildFlowView from '@/views/flow/component/childFlow'
+import {updateBusiData } from '@/utils/flow'
 import './index.ctc.css'
 // import './index.module.scss'
 import styles from './index.module.scss'
@@ -177,16 +178,7 @@ function DetailsView(props) {
       },
     })
     setFlow(flow)
-    //初始下busiData中的值，把接口返回的塞入节点中
-    // let flowData = flow.getGraphData()
-    // flowData.nodes.forEach((item) => {
-    //   const {
-    //     data: { busiData, nodeData },
-    //   } = item
-    //   const newBusiData = nodeDetail.map[busiData.name] || {}
-    //   flow.updateNodeData(item.id, newBusiData)
-    // })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    updateBusiData(flow,nodeDetail)
   }, [])
 
   const onView = async () => {

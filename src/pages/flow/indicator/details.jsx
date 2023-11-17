@@ -34,7 +34,7 @@ class Index extends MyBasePage {
         treeNo: ruleNo,
         ruleVersion,
       })
-      nodeDetail=await flowNodeDetail({nodeId:nodeCode,ruleName:indicatorRuleNo,ruleNo,ruleVersion,type:FlowNodeType.IDENTIFICATION_TREE})
+      nodeDetail=await flowNodeDetail({nodeId:nodeCode,indicatorRuleNo,ruleNo,ruleVersion,type:'identificationNode'})
       if (res.code === '0') {
         details = res.body
       }

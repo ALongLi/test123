@@ -14,6 +14,7 @@ import { NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 import FlowChart from '@/components/FlowChart'
 import ChildFlowView from '@/views/flow/component/childFlow'
+import {updateBusiData } from '@/utils/flow'
 
 import './index.ctc.css'
 import './index.module.scss'
@@ -73,15 +74,7 @@ function DetailsView(props) {
       },
     })
     setFlow(flow)
-    //初始下busiData中的值，把接口返回的塞入节点中
-    // let flowData = flow.getGraphData()
-    // flowData.nodes.forEach((item) => {
-    //   const {
-    //     data: { busiData, nodeData },
-    //   } = item
-    //   const newBusiData = nodeDetail.map[busiData.name] || {}
-    //   flow.updateNodeData(item.id, newBusiData)
-    // })
+    updateBusiData(flow,nodeDetail)
   }, [])
 
   const nodeDbClick = async (nodeId, data, flow) => {

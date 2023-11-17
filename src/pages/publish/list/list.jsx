@@ -33,7 +33,7 @@ import { isCanOption } from '@/utils/member'
 import { getReleaseOrderEvent, getPublishUrl, getStatusByPage } from '@/utils/publish'
 import ReactDiffViewer from 'react-diff-viewer'
 import { connect } from 'react-redux'
-import { setPublishEnum } from '@/store/stateSlice/publish'
+import { setPublishEnum, setPublishType } from '@/store/stateSlice/publish'
 import AuthWrapper from '@/components/AuthWrapper'
 import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
 import './list.less'
@@ -92,9 +92,10 @@ class List extends MyBasePage {
   //   super(props)
   // }
   initData() {
+    const releaseOrderNo = querystring('releaseOrderNo', location.href)
     let qconfigList = this.getQConfig('publish', 'publish_list')
     let qconfigCommon = this.getQConfig('common')
-    const tarNo = querystring('releaseOrderNo', location.href)
+    //const tarNo = querystring('releaseOrderNo', location.href)
     return {
       qconfigData: {
         list: qconfigList,
@@ -103,15 +104,24 @@ class List extends MyBasePage {
       publishColummns: publishColumns,
       selectParam: {
         ...this.state.selectParam,
-        releaseTarNo: tarNo,
-        onlyCareMine: tarNo ? 'false' : 'true', //url上带了releaseTarNo则查所有
+        releaseTarNo:releaseOrderNo,
       },
     }
   }
   async getCommEnum() {
+    const releaseOrderNo = querystring('releaseOrderNo', location.href)
     const { dispatch, publishRedux } = this.props
     if (!publishRedux.commonEnum || Object.keys(publishRedux.commonEnum).length === 0) {
       await dispatch(setPublishEnum(publishRedux.publishType))
+    }
+    if (releaseOrderNo) {
+      if (/^RT\d+/.test(releaseOrderNo)) {
+        //带了参数，RT发布单，类型改为决策引擎
+        await dispatch(setPublishType('1'))
+      } else {
+        //带了参数，RO发布单，类型改为新决策引擎(nse)
+        await dispatch(setPublishType('0'))
+      }
     }
   }
   componentDidMount = async () => {
@@ -478,14 +488,14 @@ class List extends MyBasePage {
       result = await this.fetchData({
         url: 'configs/rule/release_order/create',
         param: addModel,
-        showMsg:false,
+        showMsg: false,
       })
     } else {
       result = await this.fetchData({
         url: 'configs/rule/release-tar/create',
         param: addModel,
         urlType: urlTypeEnum.OLD,
-        showMsg:false,
+        showMsg: false,
       })
     }
     this.isCanFetch = true
@@ -528,7 +538,10 @@ class List extends MyBasePage {
 
     let result = await this.getReleaseTarList({ releaseTarNo })
     if (className == 'lookrow') {
-      const url=platformEnum.SC == siteType? `configs/bypass/report/report_exist/${releaseTarNo}`: `bypass_monitor/configs/bypass/report/report_exist/${releaseTarNo}`
+      const url =
+        platformEnum.SC == siteType
+          ? `configs/bypass/report/report_exist/${releaseTarNo}`
+          : `bypass_monitor/configs/bypass/report/report_exist/${releaseTarNo}`
       let report = await this.fetchData({
         url: url,
         method: 'GET',
@@ -601,13 +614,16 @@ class List extends MyBasePage {
     this.setState({
       loading: true,
     })
-    let result={}
+    let result = {}
     if (publishRedux.publishType == '0') {
       result = await this.fetchData({ url: `configs/diff/ruleVersionCompare`, param })
     } else {
-      result = await this.fetchData({ url: `configs/diff/ruleVersionCompare`, param,urlType:urlTypeEnum.OLD })
+      result = await this.fetchData({
+        url: `configs/diff/ruleVersionCompare`,
+        param,
+        urlType: urlTypeEnum.OLD,
+      })
     }
-   
 
     this.setState({
       loading: false,
@@ -1066,7 +1082,7 @@ class List extends MyBasePage {
       isNoopFlow,
     } = this.state
     const { publishRedux } = this.props
-    console.log("this.props---",this.props,publishColummns)
+    console.log('this.props---', this.props, publishColummns)
     let childElem = <></>
     switch (modalViewType) {
       case 'add':
@@ -1079,11 +1095,14 @@ class List extends MyBasePage {
             onCancel={this.destroy}>
             <div className="df mb10 aic w80b">
               <div className="fwb w16b fs15 tar">{this.pageTitle}编号：</div>
-              <Input  defaultValue="系统自动生成" disabled={true} style={{ width: '31%' }} />
+              <Input defaultValue="系统自动生成" disabled={true} style={{ width: '31%' }} />
               <div className="fwb w16b fs15 tar" style={{ marginLeft: '6%' }}>
                 {this.pageTitle}名称：
               </div>
-              <Input  onChange={(e) => this.onDescChange(e, 'releaseTarName')} style={{ width: '31%' }} />
+              <Input
+                onChange={(e) => this.onDescChange(e, 'releaseTarName')}
+                style={{ width: '31%' }}
+              />
               <span className="ml5 cFF0000">*</span>
             </div>
             <div className="df mb10 aic w80b">
@@ -1276,13 +1295,12 @@ class List extends MyBasePage {
                 onRowClick={this.onRuleDiff}
               />
               <div className="mt20"></div>
-              {currentTar.verifyStartTime &&
-                currentTar.dataSource != 'AUTONOMOUS_PUSH' && (
-                  <div className="df mb10 aic mt20">
-                    <span className="fwb fs15 w140 dib">验证报告：</span>
-                    {this.renderReport()}
-                  </div>
-                )}
+              {currentTar.verifyStartTime && currentTar.dataSource != 'AUTONOMOUS_PUSH' && (
+                <div className="df mb10 aic mt20">
+                  <span className="fwb fs15 w140 dib">验证报告：</span>
+                  {this.renderReport()}
+                </div>
+              )}
               <div className="df mb10 aic">
                 <span className="fwb fs15 w140 dib">数据来源：</span>
                 {/* {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'} */}

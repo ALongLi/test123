@@ -37,7 +37,8 @@ import { layout, NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import FlowChart from '@/components/FlowChart'
-import { compareNodeData } from '@/utils/flow'
+import { compareNodeData,updateBusiData } from '@/utils/flow'
+import {treePrefixEnum} from '@/config/common'
 import './index.ctc.css'
 import './index.scss'
 Array.prototype.myForEach = async function (callback, thisArg) {
@@ -134,15 +135,7 @@ function Detail(props) {
       },
     })
     setFlow(flow)
-    //初始下busiData中的值，把接口返回的塞入节点中
-    // let flowData = flow.getGraphData()
-    // flowData.nodes.forEach((item) => {
-    //   const {
-    //     data: { busiData, nodeData },
-    //   } = item
-    //   const newBusiData = nodeDetail.map[busiData.name] || {}
-    //   flow.updateNodeData(item.id, newBusiData)
-    // })
+    updateBusiData(flow,nodeDetail)
   }, [])
 
   //添加识别树
@@ -294,7 +287,7 @@ function Detail(props) {
               }))
               item.rightValue = valObj
               list.filter((item) => item.value == tableNo).length == 0
-                ? list.push({ value: tableNo, label: tableDesc ? tableDesc : tableNo })
+                ? list.push({ value: tableNo, label:`${tableNo}(${tableDesc ||''})`})
                 : null
             }
           })
@@ -474,6 +467,19 @@ function Detail(props) {
         expressionJson: result.graphJSON,
       }
       originalNodeData = currentNode
+      if(result.code=='-1'){
+        Modal.confirm({
+          title: '条件校验不通过',
+          content: <span className='wsbs'>{result.message.join('\r\n')}</span>,
+          okText: '检查一遍',
+          cancelText: '放弃修改',
+          onCancel: () => {
+            setVisible(false)
+            setAssignVisible(false)
+          },
+        })
+        return
+      }
     } else if (NODE_TYPE.ASSIGN == nodeDataType) {
       /*赋值节点示例数据结构：
       {"assignmentStatements":[{"id":1669019254613,"leftValue":"uid","rightValue":"=aa","rightType":"script","isEqualBegin":true},
@@ -547,6 +553,10 @@ function Detail(props) {
       currentNode.data.busiData.assignList.forEach((item) => {
         const { rightType, rightValue } = item
         if (rightType == 'decision_table') {
+          if(!rightValue.inputs){
+            isCheck = false
+            return
+          }
           const paramsValue = rightValue.inputs.filter((item) => item.valueCode)
           // 决策表
           if (!rightValue.output || paramsValue.length != rightValue.inputs.length) {
@@ -645,12 +655,23 @@ function Detail(props) {
       title: 'value',
       dataIndex: 'valueCode',
       render: (value, record, rowIndex) => {
+        const {valueType,valueCode}=record
+        let val=''
+        if(valueCode){
+          if(valueCode.indexOf('-')>-1){
+            val=valueCode //前缀已在，就不用再重复拼前缀了
+          }else{
+            val=`${treePrefixEnum[valueType]}-${record.valueCode}` //返显时要补上前缀，因为下拉框里是有前缀的
+          }
+        }
+
+       
         return (
           <div className="table-select">
             <TreeSelect
               placeholder="请选择(特征、属性、指标)"
               onChange={(val) => handleSelectLeft(val, rowIndex, record)}
-              value={record.valueCode}
+              value={val}
               showSearch
               style={{ width: '100%', marginBottom: 0 }}
               dropdownStyle={{ maxHeight: 600, overflow: 'auto' }}

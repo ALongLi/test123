@@ -1,6 +1,5 @@
 import CommonHistoryList from '@/components/CommonHistoryList'
 import { Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space } from 'antd'
-import { CheckOutlined } from '@ant-design/icons'
 import { useEffect, useRef, useState } from 'react'
 const { warning } = Modal
 
@@ -16,13 +15,14 @@ import {
   getRuleSetDetail,
   getRuleSetList,
   isOpenDomain,
-  identiDetail,
+  NodeDetail,
 } from '@/services/flow'
 import { isCanOption } from '@/utils/member'
 import { layoutLong, NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 import FlowChart from '@/components/FlowChart'
 import ChildFlowView from '@/views/flow/component/childFlow'
+import { updateBusiData } from '@/utils/flow'
 import './index.ctc.css'
 import styles from './index.module.scss'
 const initColumns = [
@@ -73,7 +73,8 @@ const initColumns = [
 
 function DetailsView(props) {
   const { details, goto, roles, nodeDetail } = props
-  const { ruleNo, ruleVersion = '', type } = props.query
+  const { ruleNo,type}=props.query
+  const ruleVersion=props.query.ruleVersion || details.treeVersion //url上带了ruleversion则取之，没有的话用details中的，觪决从主流进来没有version
   const actionRef = useRef()
 
   const formRef = useRef()
@@ -101,8 +102,13 @@ function DetailsView(props) {
         return (
           <a
             onClick={() => {
+              //决策指标节点，点击了某个具体指标，则把对应数据筛出来
+              const indicatorNodes =
+                details.decisionIndicatorNodes?.filter((item) => {
+                  return item.name == currentNode.data.busiData?.name
+                }) || []
               const indiDetail =
-                currentNode.data.busiData.decisionIndicatorRules?.filter((item) => {
+                indicatorNodes[0]?.decisionIndicatorRules.filter((item) => {
                   return item.indicatorRuleNo == id
                 })[0] || {}
               setChildFlowData({
@@ -228,38 +234,29 @@ function DetailsView(props) {
         },
       })
 
-        const nodes = JSON.parse(details.flowGraphJson).nodes
-        nodes.forEach((item) => {
-          const {
-            data: {
-              busiData: { name, desc },
-              nodeData,
-            },
-            id,
-          } = item
-          if (nodeData.type != NODE_TYPE.DECISION_METRICS) return
-          //识别树和决策指标规则是多个页面操作，需要把服务端数据回填到识别树中的决策节点
-          const decisionIndicator = details.decisionIndicatorNodes.filter((item, index) => {
-            return item.name == name
-          })
-          flow.updateNodeData(id, {
-            name,
-            desc,
-            decisionIndicatorRules: decisionIndicator[0]?.decisionIndicatorRules || [],
-          })
+      const nodes = JSON.parse(details.flowGraphJson).nodes
+      nodes.forEach((item) => {
+        const {
+          data: {
+            busiData: { name, desc },
+            nodeData,
+          },
+          id,
+        } = item
+        if (nodeData.type != NODE_TYPE.DECISION_METRICS) return
+        //识别树和决策指标规则是多个页面操作，需要把服务端数据回填到识别树中的决策节点
+        const decisionIndicator = details.decisionIndicatorNodes.filter((item, index) => {
+          return item.name == name
         })
-      
-      setFlow(flow)
+        flow.updateNodeData(id, {
+          name,
+          desc,
+          decisionIndicatorRules: decisionIndicator[0]?.decisionIndicatorRules || [],
+        })
+      })
 
-      //初始下busiData中的值，把接口返回的塞入节点中
-      // let flowData = flow.getGraphData()
-      // flowData.nodes.forEach((item) => {
-      //   const {
-      //     data: { busiData, nodeData },
-      //   } = item
-      //   const newBusiData = nodeDetail.map[busiData.name] || {}
-      //   flow.updateNodeData(item.id, newBusiData)
-      // })
+      setFlow(flow)
+      updateBusiData(flow, nodeDetail)
     })()
   }, [])
 
@@ -272,11 +269,7 @@ function DetailsView(props) {
     }
   }
   const nodeDbClick = async (nodeId, data, flow, nodeItemId) => {
-    let indicatorNodes = [],
-      indiDetail = {},
-      rulesSetDetail = {}
-    let ruleNoList = [],
-      rules = []
+    let rulesSetDetail = {}
     //去掉高亮
     flow.unHighlight()
     switch (data.nodeData.type) {
@@ -297,26 +290,26 @@ function DetailsView(props) {
         setCurrentNode({ nodeId, data })
         setVisible(true)
         break
-      case NODE_TYPE.DECISION_METRICS:
+      case NODE_TYPE.DECISION_METRICS: {
         //重新取接口中的指标信息，塞到节点中
-        indicatorNodes =
-          details.decisionIndicatorNodes?.filter((item) => {
-            return item.name == data.busiData?.name
-          }) || []
-        data.busiData.decisionIndicatorRules.forEach((item) => {
-          ruleNoList.push(item.indicatorRuleNo)
+        const res = await NodeDetail({
+          nodeId: data.busiData.name,
+          ruleNo,
+          ruleVersion,
+          type: 'indicatorRule',
         })
-        rules = indicatorNodes[0]?.decisionIndicatorRules.filter((item) => {
-          return ruleNoList.includes(item.indicatorRuleNo)
-        })
-        data.busiData.rules = rules || []
+        data.busiData.entities = res.entities
 
         setCurrentNode({ nodeId, data })
 
         if (nodeItemId) {
           //决策指标节点，点击了某个具体指标，则把对应数据筛出来
+          const indicatorNodes =
+            details.decisionIndicatorNodes?.filter((item) => {
+              return item.name == data.busiData?.name
+            }) || []
           const indiDetail =
-            data.busiData.rules?.filter((item) => {
+            indicatorNodes[0]?.decisionIndicatorRules.filter((item) => {
               return item.indicatorRuleNo == nodeItemId
             })[0] || {}
           setChildFlowData({
@@ -330,6 +323,7 @@ function DetailsView(props) {
         }
         setMetricSetVisible(true)
         break
+      }
     }
   }
 
@@ -399,7 +393,11 @@ function DetailsView(props) {
     let assingList = []
     list.forEach((item) => {
       const { indicatorRuleNo, indicatorRuleDesc, assignedIndicators = [] } = item
-      assingList.push({ indicatorRuleNo, indicatorRuleDesc, assignedIndicators })
+      assingList.push({
+        indicatorRuleNo,
+        indicatorRuleDesc,
+        assignedIndicators: assignedIndicators || [],
+      })
     })
     return assingList
   }
@@ -561,7 +559,7 @@ function DetailsView(props) {
                 </span>
               </div>
             </Form.Item>
-            {currentNode.data.busiData?.dataSource?.deepRules?.length > 0 && (
+            {currentNode.data.busiData?.dataSource?.deepRules.length > 0 && (
               <>
                 <div className="mb20">规则集详情</div>
                 <ProTable
@@ -635,7 +633,7 @@ function DetailsView(props) {
                   }
                   return styles.indicatorRow2
                 }}
-                dataSource={getAssignList(currentNode.data.busiData?.decisionIndicatorRules || [])}
+                dataSource={currentNode.data.busiData?.entities}
                 search={false}></ProTable>
             </>
             {/* )} */}
