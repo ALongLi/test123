@@ -707,7 +707,7 @@ function Detail(props) {
           state.autoRequiredList?.forEach((item, index) => {
             tmpCol.push({columnName:item.value,columnValue:'',columnValueType:''})
           })    
-          newdata.data.busiData.actions[rowIndex].subjectJson['blackColumns'] = [{ columnName: undefined, columnValue: undefined }]
+          newdata.data.busiData.actions[rowIndex].subjectJson['blackColumns'] = [{ columnName: '', columnValue: '' }]
         }
 
         setState({
@@ -767,7 +767,7 @@ function Detail(props) {
     if (type == 'addBlackColum') {
       // 增加一个录黑
       newdata.data.busiData.actions[rowIndex].subjectJson?.blackColumns?.insert(dataMapIndex + 1, {
-        columnName: undefined, columnValue: undefined
+        columnName: '', columnValue: ''
       })
     }
     if (type == 'delBlackColum') {
@@ -1256,11 +1256,11 @@ function Detail(props) {
           if (filteredColumnsA.length > 0) {
             const newColumns = item?.subjectJson?.columns.filter(column => !(column.columnName === "judgeType" && column.columnValue === "A" ) && !column.columnName.includes("blackListData"));
             const newBlackColums = item?.subjectJson?.columns.filter(column => !(column.columnName === "judgeType" && column.columnValue === "A" ) && column.columnName.includes("blackListData"));
-            item.subjectJson = {columns: newColumns, blackColumns:newBlackColums, judgeType: 'judgeA'}
+            item.subjectJson = {columns: newColumns, blackColumns:newBlackColums?.length>0 ? newBlackColums : [{columnName:'',columnValue:''}], judgeType: 'judgeA'}
           }else if (filteredColumnsM.length > 0) {
             const newColumns =  item?.subjectJson?.columns?.filter(column => !(column.columnName === "judgeType" && column.columnValue === "M") && !column.columnName.includes("blackListData"));
             const newBlackColums =  item?.subjectJson?.columns?.filter(column => !(column.columnName === "judgeType" && column.columnValue === "M") && column.columnName.includes("blackListData"));
-            item.subjectJson = {columns: newColumns,blackColumns:newBlackColums, judgeType: 'judgeB'}
+            item.subjectJson = {columns: newColumns,blackColumns:[], judgeType: 'judgeB'}
           }
          console.log("item---",item)
       
@@ -1538,7 +1538,7 @@ function Detail(props) {
         }
         // 自动定性且录黑 提交参数处理
         if (item.action == 'OFFLINE_AUTO_WORKSHEET') {
-          const subjectJson = {columns:item.subjectJson.columns.concat(item.subjectJson.blackColumns) }
+          const subjectJson = {columns:item.subjectJson.columns.concat(item.subjectJson.blackColumns.filter(column => (column.columnName != '' && column.columnValue))) }
           const judgeType = item?.subjectJson?.judgeType
           console.log("subjectJson自动录黑",subjectJson,judgeType)
            // 往数组中添加对象
