@@ -22,7 +22,8 @@ const AutoMatic: React.FC<{
   recordKey: string
   attrFeature:any
   columnsData: any
-}> = ({ value, onChange, tableList, recordKey,attrFeature ,columnsData}) => {
+  blackTypeList:any
+}> = ({ value, onChange, tableList, recordKey,attrFeature ,blackTypeList,columnsData}) => {
   // 前一项的key选择
   const handSelectName = (val: string, index: number) => {
     value[index].columnName = val
@@ -33,6 +34,16 @@ const AutoMatic: React.FC<{
   const handSelectVal = (obj: { value: string; ruleType: string }, index: number) => {
     value[index].columnValue = obj.value
     value[index].columnValueType = obj.ruleType
+    
+    console.log("value111---",value)
+
+    onChange(value)
+  }
+
+  // 录黑类型选择
+  const handBlackSelect = (code: any,val: any, index: number) => {
+     value[index].columnValue = code
+     value[index].columnValueType = 'RAW'
     
     console.log("value111---",value)
 
@@ -68,7 +79,8 @@ const AutoMatic: React.FC<{
                   </Col>
                   <Col span={11}>
                     {(value[index].columnName == 'blackRemark' || 
-                      value[index].columnName == 'riskLevel') ? (
+                      value[index].columnName == 'riskLevel'
+                      ) ? (
                          <Form.Item
                          {...field}
                          name={[field.name, 'columnValue']}
@@ -86,7 +98,24 @@ const AutoMatic: React.FC<{
                          // defaultValue={}
                           />
                        </Form.Item>
-                    ) : (
+                    ) :  value[index].columnName == 'blackType' ? (
+                      // 录黑类型
+                      <Form.Item
+                         {...field}
+                         name={[field.name, 'columnValue']}
+                         rules={[{ required: true, message: '此项为必填项' }]}>
+                            <Select
+                                placeholder="请选择录黑类型"
+                                onChange={(code,val) => handBlackSelect(code,val, index)}>
+                              {blackTypeList?.map((colItem: {key:React.Key; value: any; label: any }) => (
+                                <Option key={colItem.key} value={colItem.value}>
+                                  { colItem.label}
+                                </Option>
+                              ))}
+                            </Select>
+                       </Form.Item>
+                    ) : 
+                    (
                       <Form.Item
                       {...field}
                       name={[field.name, 'columnValue']}

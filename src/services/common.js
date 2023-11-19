@@ -110,3 +110,11 @@ export function getOfflineAutoWorksheetActionFields() {
     url: 'common/getOfflineAutoWorksheetActionFields',
   })
 }
+
+// 获取blackType 下拉枚举
+
+export function getOfflineBlackTypes(){
+  return get({
+    url: 'common/getOfflineBlackTypes',
+  })
+}

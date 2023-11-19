@@ -2,7 +2,7 @@
  * 查看决策详情页
  * 
  */
-import {getExtDimensions } from '@/services/common'
+import {getExtDimensions,getOfflineBlackTypes } from '@/services/common'
 import { Checkbox, Tag } from 'antd'
 import ProTable from '@ant-design/pro-table'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
@@ -18,12 +18,13 @@ const Index = (props) => {
     dimensionList:[], // 扩展维度的枚举
     dataSourceAutoMatic:[],
     judgeType:'',
+    blackTypeList:[], // 录黑类型下拉框
   })
   
   useAsyncEffect(async () => {
      // 推送引擎名单 扩展维度枚举值
-     const { body:allExtDimensions } = await getExtDimensions()
-     const dimensionList = allExtDimensions
+     const { body:dimensionList } = await getExtDimensions()
+     const {body:blackTypeList} = await getOfflineBlackTypes()
      const dataSourceAutoMaticModified = dataSource?.dataSourceAutoMatic?.map(item => {
           const filteredColumnsA = item.columns.filter(column => column.columnName === "judgeType" && column.columnValue === "A");
           const filteredColumnsM = item.columns.filter(column => column.columnName === "judgeType" && column.columnValue === "M");
@@ -45,6 +46,7 @@ const Index = (props) => {
      setState({
       dimensionList,
       dataSourceAutoMatic: dataSourceAutoMaticModified,
+      blackTypeList
     })
     setState({judgeType:(dataSourceAutoMaticModified && dataSourceAutoMaticModified.length>0 ) ? dataSourceAutoMaticModified[0].judgeType : ''})
   },[])
@@ -129,15 +131,19 @@ const Index = (props) => {
       dataIndex: 'columns',
       ellipsis: true,
       render(_, { columns }) {
+        const enumData  = state?.blackTypeList
+        const enumObject = enumData.reduce((result, item) => {
+          result[item.key] = item.label;
+          return result;
+        }, {});
         return columns.filter(item => !item.columnName.includes("blackListData"))?.map(({ columnName, columnValue}) => {
           return (
             <>
-             <Tag  style={{marginBottom:"5px"}}>
+              <Tag  style={{marginBottom:"5px"}}>
                 <span>列名：{columnName}</span>
-                <span style={{marginLeft:'10px'}}>值：{ columnValue}</span>        
+                <span style={{marginLeft:'10px'}}>值：{ columnName === "blackType" ? (enumObject[columnValue]): (columnValue)}</span>        
               </Tag>
               <br />
-             
             </>
           )
         })

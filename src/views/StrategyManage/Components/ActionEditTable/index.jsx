@@ -2,7 +2,7 @@
  * 决策操作下拉选择项 下 table表单
  * 
  */
-import { getAllBwListNos, getDimensionsByNo,getExtDimensions,getOfflineAutoWorksheetActionFields } from '@/services/common'
+import { getAllBwListNos, getDimensionsByNo,getExtDimensions,getOfflineAutoWorksheetActionFields,getOfflineBlackTypes } from '@/services/common'
 import { getAllVariable, getMerchantAction } from '@/services/strategy-manage/action'
 import { getAttrFeature } from '@/services/graph'
 import { EditableProTable } from '@ant-design/pro-table'
@@ -68,6 +68,7 @@ const Index = (props) => {
     generateRequiredList:[],// 生成工单必填枚举值
     generateNotRequiredList:[],//生成工单可选枚举值
     dataSourceAutoMaticModified:[],//  自动定性且录黑 新数组
+    blackTypeList:[],// 录黑类型下拉框
    
   })
 
@@ -385,19 +386,25 @@ const Index = (props) => {
             tableList={record?.dataList|| []}  
             columnsData = {record?.column}
             judgeType= {record?.judgeType}
+            blackTypeList = {state?.blackTypeList}
             />
         )
       },
       
       ellipsis: true,
       render(_, { columns,action }){
+        const enumData  = state?.blackTypeList
+        const enumObject = enumData.reduce((result, item) => {
+          result[item.key] = item.label;
+          return result;
+        }, {});
         return columns?.map(({ columnName, columnValue }) => {
           
           return (
             <>
               <Tag  style={{marginBottom:"5px"}}>
                 <span>列名：{columnName}</span>
-                <span style={{marginLeft:'10px'}}>值：{ columnValue}</span>        
+                <span style={{marginLeft:'10px'}}>值：{ columnName === "blackType" ? (enumObject[columnValue]): (columnValue)}</span>        
               </Tag>
               <br />
             </>
@@ -956,7 +963,7 @@ const Index = (props) => {
     const { body:allExtDimensions } = await getExtDimensions()
     const dimensionList = allExtDimensions
     const { body:allAutoWork} = await getOfflineAutoWorksheetActionFields()
-  
+    const {body:blackTypeList} = await getOfflineBlackTypes()
    
     setState({
       bwList,
@@ -968,7 +975,7 @@ const Index = (props) => {
       autoNotRequiredList:allAutoWork?.autoNotRequired,// 自动定性可选枚举值
       generateRequiredList:allAutoWork?.generateRequired,// 生成工单必填枚举值
       generateNotRequiredList:allAutoWork?.generateNotRequired,//生成工单可选枚举值
-      
+      blackTypeList, // 录黑类型下拉框
 
     })
     
