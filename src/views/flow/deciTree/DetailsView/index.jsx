@@ -39,7 +39,7 @@ import styles from './index.module.scss'
 import './index.scss'
 import { useAsyncEffect, useSetState } from 'ahooks'
 import { WorksheetTypeEnum } from '@/config/strategyManager'
-import { getExtDimensions } from '@/services/common'
+import { getExtDimensions,getOfflineBlackTypes } from '@/services/common'
 import { platformEnum, platform } from '@/utils'
 
 const customLayout = {
@@ -79,11 +79,14 @@ function DetailsView(props) {
     merchantList: [],
     dimensionList: [], // 扩展维度的枚举
     attrFeature: {},
+    blackTypeList:[],// 录黑类型枚举下拉
   })
   useAsyncEffect(async () => {
     const { body: allExtDimensions } = await getExtDimensions()
+    const {body:blackTypeList} = await getOfflineBlackTypes()
     setState({
       dimensionList: allExtDimensions,
+      blackTypeList
     })
   }, [])
   useEffect(() => {
@@ -175,6 +178,7 @@ function DetailsView(props) {
     return isNaN(parseFloat(ttl)) ? '' : parseFloat(ttl)
   }
   const renderActions = (actions = []) => {
+    console.log("actions---回显",actions)
     const actionDom = actions.map((item, index) => {
       let dom = React.createElement()
       switch (item.action) {
@@ -499,66 +503,129 @@ function DetailsView(props) {
           )
           break
           // 自动定性且录黑 决策子流dom处理
-          case ACTIONS_TYPE.OFFLINE_AUTO_WORKSHEET:
+        case ACTIONS_TYPE.OFFLINE_AUTO_WORKSHEET:{
+          const { subjectJson } = item
+          const enumData  = state?.blackTypeList
+          const enumObject = enumData.reduce((result, item) => {
+            result[item.key] = item.label;
+            return result;
+          }, {});
+          const filteredColumnsA = item?.subjectJson?.columns.filter(column => column.columnName === "judgeType" && column.columnValue === "A");
+          const filteredColumnsM = item?.subjectJson?.columns.filter(column => column.columnName === "judgeType" && column.columnValue === "M");
+          console.log("filteredColumnsA--",filteredColumnsA,filteredColumnsM)
+          if (filteredColumnsA.length > 0) {
+            const newColumns = item?.subjectJson?.columns.filter(column => !(column.columnName === "judgeType" && column.columnValue === "A"));
+            item.subjectJson = {columns: newColumns, judgeType: '自动定性'}
+          }else if (filteredColumnsM.length > 0) {
+            const newColumns =item?.subjectJson?.columns.filter(column => !(column.columnName === "judgeType" && column.columnValue === "M"));
+            item.subjectJson = {columns: newColumns, judgeType: '生成工单'}
+          }
+         console.log("item---",item)
+      
           dom = (
             <div className="df mb20" key={`${ACTIONS_TYPE.OFFLINE_AUTO_WORKSHEET}_${index}`}>
               <div className="w17b pr10 tar">操作{index + 1}:</div>
               <div className="customerInput w70b">
-                <Input className="mb5" addonBefore="类型" defaultValue={'推送实时变量'} disabled />
+                <Input className="mb5" addonBefore="类型" defaultValue={'自动定性且录黑服务'} disabled />
                 <div className="df mb5">
                   <span className="leftTitle">表名</span>
                   <Select
                     placeholder="请选择"
                     showSearch
                     disabled
-                    defaultValue={item.subjectJson.tableName}
+                    defaultValue={item.subjectJson.judgeType}
                     style={{ width: '100%' }}
                   />
                 </div>
 
                 <div className="df mb5">
-                  <span className="leftTitle">列数据</span>
+                  <span className="leftTitle">列数据(必填项)</span>
                   <div className="w100b infoBorderColor p5">
-                    {item.subjectJson['columns']?.map((columnsItem, columnIndex) => {
-                      const childData = state.varList.filter((varItem) => {
-                        return varItem.value == item.subjectJson.tableName
-                      })
-                      return (
-                        <div
-                          key={`${item.subjectJson.tableName}-${columnsItem.columnName}-${index}`}
-                          className="df">
-                          <Select
-                            placeholder="请选择"
-                            showSearch
+                  {item.subjectJson['columns'].filter(item => !item.columnName.includes("blackListData"))?.map((columnsItem, columnIndex) => {
+                     
+                     return (
+                       <div
+                         key={`${item.subjectJson.judgeType}-${columnsItem?.columnName}-${columnIndex}`}
+                         className="df">
+                         <Select
+                           placeholder="请选择"
+                         
+                           disabled
+                           style={{ width: '250px' }}
+                           defaultValue={columnsItem?.columnName}
+                          
+                         />
+                         <div className="w250 ml3">
+                           {(columnsItem?.columnName === 'blackRemark' ||
+                            columnsItem?.columnName === 'riskLevel' 
+                           ) ? (
+                             <Input 
+                           
+                                disabled
+                                 defaultValue={columnsItem.columnValue}
+                             />
+                           ) : columnsItem?.columnName === 'blackType' ? (
+                             <Select
+                             style={{ width: '100%' }}
+                             disabled
+                             defaultValue={enumObject[columnsItem?.columnValue]}
+                             >
+                         </Select>
+                           ): (
+                            <Select
                             disabled
-                            style={{ width: '250px' }}
-                            options={childData[0]?.columns}
-                            defaultValue={columnsItem.columnName}></Select>
-                          <Select
-                            disabled
-                            style={{ width: '50%', marginLeft: '3px' }}
+                            style={{ width: '100%' }}
                             defaultValue={columnsItem.columnValue}></Select>
-                          {columnsItem?.columnName === 'data_key' && (
-                            <Checkbox
-                              defaultChecked={columnsItem.splitKey}
-                              style={{
-                                marginLeft: '10px',
-                                marginTop: '2px',
-                                verticalAlign: 'middle',
-                              }}
-                              disabled={true}>
-                              拆
-                            </Checkbox>
-                          )}
-                        </div>
-                      )
-                    })}
+                           )}
+                          
+                         </div>
+                       </div>
+                     )
+                   })}
                   </div>
                 </div>
+                  {/* 列数据2  blackColumns*/}
+                  { item?.subjectJson['columns']?.filter(item => item.columnName.includes("blackListData"))?.length > 0 && (
+                    <div className="df mb5">
+                     <div className="leftTitle">录黑内容</div>
+                     <div
+                       style={{
+                         width: '100%',
+                       }}
+                       className="w100b infoBorderColor p5"
+                       >
+                       {item?.subjectJson['columns']?.filter(item => item.columnName.includes("blackListData"))?.map((columnsItem, columnIndex) => {
+                         
+                         return (
+                           <div 
+                             key={`${item.subjectJson.judgeType}-${columnsItem.columnName}-${columnIndex}`}
+                             className="df"
+                             >
+                             <Select
+                               defaultValue={columnsItem?.columnName?.split('.')?.length >1 ? columnsItem?.columnName?.split('.')[1] :  columnsItem?.columnName}
+                               disabled
+                               style={{ width: '250px' }}
+                               >
+                              
+                             </Select>
+                            
+                             <div className="w250 ml3">                         
+                               <Select
+                                disabled
+                                style={{ width: '100%' }}
+                                defaultValue={columnsItem?.columnValue}></Select>
+                             </div>
+                           </div>
+                         )
+                       })}
+                     </div>
+                   </div>
+                 )}
               </div>
             </div>
           )
           break
+        }
         case ACTIONS_TYPE.MERCHANT_DISPOSAL:
           dom = (
             <div className="df mb20" key={`${ACTIONS_TYPE.MERCHANT_DISPOSAL}_${index}`}>

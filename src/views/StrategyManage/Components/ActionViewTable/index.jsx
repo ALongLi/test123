@@ -25,6 +25,7 @@ const Index = (props) => {
      // 推送引擎名单 扩展维度枚举值
      const { body:dimensionList } = await getExtDimensions()
      const {body:blackTypeList} = await getOfflineBlackTypes()
+     console.log("dataSource?.dataSourceAutoMatic--",dataSource?.dataSourceAutoMatic)
      const dataSourceAutoMaticModified = dataSource?.dataSourceAutoMatic?.map(item => {
           const filteredColumnsA = item.columns.filter(column => column.columnName === "judgeType" && column.columnValue === "A");
           const filteredColumnsM = item.columns.filter(column => column.columnName === "judgeType" && column.columnValue === "M");

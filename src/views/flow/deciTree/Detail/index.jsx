@@ -71,7 +71,7 @@ import { cloneDeep } from 'lodash-es'
 import './index.ctc.css'
 import './index.scss'
 import { useAsyncEffect, useSetState } from 'ahooks'
-import { getAllBwListNos, getDimensionsByNo, getExtDimensions,getOfflineAutoWorksheetActionFields } from '@/services/common'
+import { getAllBwListNos, getDimensionsByNo, getExtDimensions,getOfflineAutoWorksheetActionFields,getOfflineBlackTypes } from '@/services/common'
 import { fuzzyQueryAttribute } from '@/services/cp-manager'
 import LeftInput from '@/components/LeftInput'
 import { WorksheetTypeEnum, WorksheetTypeList } from '@/config/strategyManager'
@@ -135,10 +135,12 @@ function Detail(props) {
     generateRequiredList:[],// 生成工单必填枚举值
     generateNotRequiredList:[],//生成工单可选枚举值
     dataSourceAutoMaticModified:[],//  自动定性且录黑 新数组
-    blackColumnsList:[],
+    blackColumnsList:[],// 录黑内容 columns
+    blackTypeList:[],// 录黑类型下拉框
   })
   useEffect(() => {
     ;(async () => {
+      
       // 选择器
       let select = {}
       const result = await getSelectorList()
@@ -209,10 +211,13 @@ function Detail(props) {
         }
       },
     })
+
     setFlow(flow)
     updateBusiData(flow,nodeDetail)
   }, [])
-
+  useEffect(()=>{
+    console.log("details--",details)
+  },[])
   const nodeDbClick = async (nodeId, data, flow) => {
     //去掉高亮
     let newdata = Object.assign({}, data)
@@ -343,9 +348,10 @@ function Detail(props) {
           flowParam['defaultNodes'].push({ ...busiData })
           break
         case NODE_TYPE.DECISION:
-          //决策节点
+          //决策节点 决策操作处理
           //actions要重新处理下，序列化后给后端
           newActions = []
+          console.log("busiData--决策操作",busiData)
           busiData.actions?.forEach((item) => {
             // TODO 引擎名单库还要单独处理下
             // 提交的格式为
@@ -376,7 +382,53 @@ function Detail(props) {
                   ...formatExtData,
                 }),
               })
-            } else {
+
+            }
+            // 录黑接口保存提交
+            else if(action == 'OFFLINE_AUTO_WORKSHEET') {
+              console.log("item?--",item)
+              const subjectJson = {columns:item.subjectJson.columns.concat(item.subjectJson.blackColumns) }
+              const judgeType = item?.subjectJson?.judgeType
+              console.log("subjectJson自动录黑",subjectJson,judgeType)
+               // 往数组中添加对象
+              const addObject = (obj) =>{
+                // 检查是否已存在相同对象
+                  const existingIndex =subjectJson?.columns.findIndex(item => {
+                    // 对象的唯一属性相同
+                    return item.columnValue === obj.columnValue;
+                  });
+    
+                  // 如果找不到相同对象，则将新对象添加到数组中
+                  if (existingIndex === -1) {
+                    subjectJson?.columns.push(obj);
+                    console.log('对象已成功添加到数组中');
+                  } else {
+                    console.log('对象已存在，无需重复添加');
+                  }
+              }
+    
+              if(judgeType === 'judgeB'){ 
+                addObject( {
+                  "columnName":"judgeType",
+                  "columnValue":"M",
+                  "columnValueType":"RAW"
+                })
+              }else if(judgeType === 'judgeA'){
+                
+                addObject({
+                    "columnName":"judgeType",
+                    "columnValue":"A",
+                    "columnValueType":"RAW"
+                })
+              }
+              console.log("subjectJson决策子流提交",subjectJson)
+              subjectJson.columns = subjectJson.columns.filter(item => Object.keys(item).length !== 0 && item.columnName !== undefined);
+              console.log("subjectJson修改后",subjectJson)
+              newActions.push({
+                action: item.action,
+                subjectJson: JSON.stringify(subjectJson)
+              })
+            }else {
               newActions.push({
                 action: item.action,
                 subjectJson: JSON.stringify(item.subjectJson),
@@ -434,7 +486,8 @@ function Detail(props) {
     console.log('verifyGraph', verifyGraph)
   }
   const onCloseForOK = async () => {
-    setVisible(false)
+    // 暂时注释
+    setVisible(false) 
     setDeciVisible(false)
   }
   const onClose = async () => {
@@ -635,8 +688,7 @@ function Detail(props) {
   }
   // 自动定性且录黑 下拉框与change事件处理
   const actionAutoMactic = (type, rowIndex, columnsIndex, key, itemVal) => {
-    //商户处理action中subjectJson数据结构为:{columns:[{columnName:'',columnValue:'',columnValueType:''}]}
-    //推送实时变量action中subjectJson数据结构为:{tableName:'',columns:[{columnName:'',columnValue:'',columnValueType:''}]}
+    console.log("itemVal--",itemVal,key)
     let newdata = Object.assign({}, currentNode)
     if (type == 'change') {
       // 第一行服务名称
@@ -674,7 +726,22 @@ function Detail(props) {
         newdata.data.busiData.actions[rowIndex].subjectJson.columns[columnsIndex][
           'columnValueType'
         ] = itemVal.ruleType
-      } else if(key == 'blackColumnName') {
+      } 
+      else if (key == 'blackRemark') {
+        newdata.data.busiData.actions[rowIndex].subjectJson.columns[columnsIndex]['columnValue'] =
+          itemVal?.target?.value;
+        newdata.data.busiData.actions[rowIndex].subjectJson.columns[columnsIndex][
+          'columnValueType'
+        ] = 'SCRIPT'
+      }
+      else if (key == 'blackType') {
+        newdata.data.busiData.actions[rowIndex].subjectJson.columns[columnsIndex]['columnValue'] =
+          itemVal
+        newdata.data.busiData.actions[rowIndex].subjectJson.columns[columnsIndex][
+          'columnValueType'
+        ] = 'RAW'
+      }
+      else if(key == 'blackColumnName') {
         console.log("itemVal--",itemVal)
         newdata.data.busiData.actions[rowIndex].subjectJson.blackColumns[columnsIndex]['columnName'] =
         itemVal
@@ -696,10 +763,7 @@ function Detail(props) {
   const actionBlackList = (type, rowIndex, dataMapIndex, key, itemVal) => {
     let newdata = Object.assign({}, currentNode)
     console.log("newdata.data.busiData.actions",newdata.data,rowIndex)
-    // if (type == 'change') {
-    //   newdata.data.busiData.actions[rowIndex].dataMap[dataMapIndex][key] = itemVal
-    //   newdata.data.busiData.actions[rowIndex].isEqualBegin = /^=/.test(itemVal)
-    // }
+    
     if (type == 'addBlackColum') {
       // 增加一个录黑
       newdata.data.busiData.actions[rowIndex].subjectJson?.blackColumns?.insert(dataMapIndex + 1, {
@@ -1178,7 +1242,28 @@ function Detail(props) {
           )
           break
         // 自动定性且录黑决策子流详情
-        case ACTIONS_TYPE.OFFLINE_AUTO_WORKSHEET:
+        case ACTIONS_TYPE.OFFLINE_AUTO_WORKSHEET:{
+          const { subjectJson } = item
+          console.log("subjectJson编辑回显，",subjectJson)
+          const enumData  = state?.blackTypeList
+          const enumObject = enumData.reduce((result, item) => {
+            result[item.key] = item.label;
+            return result;
+          }, {});
+          const filteredColumnsA = item?.subjectJson?.columns.filter(column => column.columnName === "judgeType" && column.columnValue === "A");
+          const filteredColumnsM = item?.subjectJson?.columns.filter(column => column.columnName === "judgeType" && column.columnValue === "M");
+          console.log("filteredColumnsA--",filteredColumnsA,filteredColumnsM)
+          if (filteredColumnsA.length > 0) {
+            const newColumns = item?.subjectJson?.columns.filter(column => !(column.columnName === "judgeType" && column.columnValue === "A" ) && !column.columnName.includes("blackListData"));
+            const newBlackColums = item?.subjectJson?.columns.filter(column => !(column.columnName === "judgeType" && column.columnValue === "A" ) && column.columnName.includes("blackListData"));
+            item.subjectJson = {columns: newColumns, blackColumns:newBlackColums, judgeType: 'judgeA'}
+          }else if (filteredColumnsM.length > 0) {
+            const newColumns =  item?.subjectJson?.columns?.filter(column => !(column.columnName === "judgeType" && column.columnValue === "M") && !column.columnName.includes("blackListData"));
+            const newBlackColums =  item?.subjectJson?.columns?.filter(column => !(column.columnName === "judgeType" && column.columnValue === "M") && column.columnName.includes("blackListData"));
+            item.subjectJson = {columns: newColumns,blackColumns:newBlackColums, judgeType: 'judgeB'}
+          }
+         console.log("item---",item)
+      
           dom = (
             <div className="df mb20" key={`${ACTIONS_TYPE.OFFLINE_AUTO_WORKSHEET}_${index}`}>
               <div className="w17b pr10 tar">操作{index + 1}:</div>
@@ -1214,14 +1299,46 @@ function Detail(props) {
                            
                           />
                           <div className="w250 ml3">
-                            <LeftInput
+                            {(columnsItem?.columnName === 'blackRemark' ||
+                             columnsItem?.columnName === 'riskLevel' 
+                            ) ? (
+                              <Input 
+                            
+                                  placeholder={`${(columnsItem?.columnName === 'blackRemark')? '黑名单备注':'黑名单分值如195、196'}`}
+                                  onChange={(val) =>
+                                    actionAutoMactic('change', index, columnIndex, 'blackRemark', val)
+                                  }
+                                  defaultValue={columnsItem.columnValue}
+                              />
+                            ) : columnsItem?.columnName === 'blackType' ? (
+                              <Select
                               style={{ width: '100%' }}
-                              value={columnsItem?.columnValue}
-                              attrFeature={state.attrFeature}
-                              onChange={(val) =>
-                                actionAutoMactic('change', index, columnIndex, 'columnValue', val)
-                              }
-                            />
+                              placeholder="请选择录黑类型"
+                              onChange={(code,val) => 
+                                  actionAutoMactic('change', index, columnIndex, 'blackType', code)
+                                  
+                                }
+                                defaultValue={enumObject[columnsItem?.columnValue]}
+                              >
+                            
+                              
+                                {state?.blackTypeList?.map((colItem) => (
+                                  <Option key={colItem.key} value={colItem.value}>
+                                    { colItem.label}
+                                  </Option>
+                                ))}
+                          </Select>
+                            ): (
+                              <LeftInput
+                                style={{ width: '100%' }}
+                                value={columnsItem?.columnValue}
+                                attrFeature={state.attrFeature}
+                                onChange={(val) =>
+                                  actionAutoMactic('change', index, columnIndex, 'columnValue', val)
+                                }
+                              />
+                            )}
+                           
                           </div>
                         </div>
                       )
@@ -1236,9 +1353,11 @@ function Detail(props) {
                      <div
                        style={{
                          width: '100%',
-                       }}>
+                       }}
+                       className="w100b infoBorderColor p5"
+                       >
                        {item.subjectJson['blackColumns']?.map((columnsItem, columnIndex) => {
-                          {console.log("columnsItem==",columnsItem)}
+                         
                          return (
                            <div 
                              key={`${item.subjectJson.judgeType}-${columnsItem.columnName}-${columnIndex}`}
@@ -1248,6 +1367,7 @@ function Detail(props) {
                                placeholder="请选择"
                                showSearch
                                defaultValue={columnsItem.columnName}
+                               style={{ width: '250px' }}
                                onChange={(val) => 
                                 actionAutoMactic('change', index, columnIndex, 'blackColumnName', val)}
                                >
@@ -1299,6 +1419,7 @@ function Detail(props) {
             </div>
           )
           break
+      }
        // 商户综合处理服务
         case ACTIONS_TYPE.MERCHANT_DISPOSAL:
           dom = (
@@ -1417,24 +1538,47 @@ function Detail(props) {
         }
         // 自动定性且录黑 提交参数处理
         if (item.action == 'OFFLINE_AUTO_WORKSHEET') {
+          const subjectJson = {columns:item.subjectJson.columns.concat(item.subjectJson.blackColumns) }
+          const judgeType = item?.subjectJson?.judgeType
+          console.log("subjectJson自动录黑",subjectJson,judgeType)
+           // 往数组中添加对象
+          const addObject = (obj) =>{
+            // 检查是否已存在相同对象
+              const existingIndex =subjectJson?.columns.findIndex(item => {
+                // 对象的唯一属性相同
+                return item.columnValue === obj.columnValue;
+              });
 
-          // const dataKeyCol = item.subjectJson.columns.filter((item) => {
-          //   return item.columnName == 'data_key'
-          // })
-          // if (dataKeyCol[0] && !dataKeyCol[0].columnValue) {
-          //   isDataKeyEmpty = false
-          //   isNotEmpty = false
-          // }
-          // if (item.subjectJson.columns.length > 1) {
-          //   //如果一个表下面列有多个，则至少要配置两列有值， 如果只有一列只需选个主键即可
-          //   const tmpcolumn = item.subjectJson.columns.filter((colItem) => {
-          //     return !!colItem.columnValue
-          //   })
-          //   if (tmpcolumn.length < 2) {
-          //     errTitle.push(`表名:${item.subjectJson.tableName}，至少2列需有值`)
-          //   }
-          // }
-        }
+              // 如果找不到相同对象，则将新对象添加到数组中
+              if (existingIndex === -1) {
+                subjectJson?.columns.push(obj);
+                console.log('对象已成功添加到数组中');
+              } else {
+                console.log('对象已存在，无需重复添加');
+              }
+          }
+
+          if(judgeType === 'judgeB'){ 
+            addObject( {
+              "columnName":"judgeType",
+              "columnValue":"M",
+              "columnValueType":"RAW"
+            })
+          }else if(judgeType === 'judgeA'){
+            
+            addObject({
+                "columnName":"judgeType",
+                "columnValue":"A",
+                "columnValueType":"RAW"
+            })
+          }
+          console.log("subjectJson决策子流提交",subjectJson)
+          subjectJson.columns = subjectJson.columns.filter(item => Object.keys(item).length !== 0 && item.columnName !== undefined);
+          console.log("subjectJson修改后",subjectJson)
+
+          item.subjectJson = subjectJson
+
+        }// 自动录黑结束
         if (item.action == 'MERCHANT_DISPOSAL') {
           item.subjectJson.columns.forEach((item) => {
             if (!item.columnValue) {
@@ -1486,12 +1630,7 @@ function Detail(props) {
       //决策节点的处理
       const { desc, result, riskLevel, codes } = param
       const actions = busiData.actions
-      // 测试引擎名单库，后续删掉
-      // actions.push({
-      //   action: "PUSH_ENGINE_LIST",
-      //   isEqualBegin:false,
-      //   subjectJson:{listNo: 'huatest123','dataMap.customer_account': '$risk_message', ttl: '2d', listHitDetail: '4'}
-      // })
+      
       flowChart.updateNodeData(nodeId, {
         name: param.name ? param.name : `${NODE_NAME_TYPE.DECISION}_${Date.now()}`,
         desc,
@@ -1509,7 +1648,7 @@ function Detail(props) {
     const { body } = await getAllBwListNos()
     const { body: allExtDimensions } = await getExtDimensions()
     const { body:allAutoWork} = await getOfflineAutoWorksheetActionFields()
-  
+    const {body:blackTypeList} = await getOfflineBlackTypes()
     setState({
       bwList: body.map((value) => ({
         label: value,
@@ -1520,6 +1659,7 @@ function Detail(props) {
       autoNotRequiredList:allAutoWork?.autoNotRequired,// 自动定性可选枚举值
       generateRequiredList:allAutoWork?.generateRequired,// 生成工单必填枚举值
       generateNotRequiredList:allAutoWork?.generateNotRequired,//生成工单可选枚举值
+      blackTypeList, // 录黑类型下拉框
     })
   }, [])
   return (
