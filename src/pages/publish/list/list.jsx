@@ -1547,13 +1547,6 @@ class List extends MyBasePage {
             <Button type="primary" icon={<SearchOutlined />} onClick={this.search.bind(this)}>
               搜索
             </Button>
-            {!this.isByPassList && (
-              <AuthWrapper auth={['release_order_bypass_verify:create']}>
-                <Button className="ml20" type="primary" onClick={this.onAdd}>
-                  新建旁路验证任务
-                </Button>
-              </AuthWrapper>
-            )}
           </div>
         </div>
 
