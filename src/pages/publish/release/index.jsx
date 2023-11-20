@@ -1,7 +1,7 @@
 import React from 'react'
 // import Head from '@ctrip/nfes-next/head'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
-import { getEnv, uniqueArr, formatArrToObj, urlTypeEnum } from '@/utils'
+import { getEnv, uniqueArr, formatArrToObj, urlTypeEnum,  platformEnum,platform as siteType, } from '@/utils'
 
 import { Button, Input, message, Radio, Spin } from 'antd'
 import { querystring } from '@ctrip/nfes-util'
@@ -26,7 +26,7 @@ import { isCanOption } from '@/utils/member'
 import { getReleaseOrderEvent, getPublishUrl, getStatusByPage } from '@/utils/publish'
 import ReactDiffViewer from 'react-diff-viewer'
 import { connect } from 'react-redux'
-import { setPublishEnum } from '@/store/stateSlice/publish'
+import { setPublishEnum,setPublishType } from '@/store/stateSlice/publish'
 import {getFetchUrl,getFetchUrlOld} from '@/config/serviceUrl'
 import './index.less'
 import './index.ctc.css'
@@ -74,7 +74,7 @@ class List extends MyBasePage {
       releaseTarNo: '',
       team: '',
       status: [],
-      onlyCareMine: 'true',
+      onlyCareMine: 'false',
     },
     reportFile: {},
   }
@@ -93,14 +93,23 @@ class List extends MyBasePage {
       selectParam: {
         ...this.state.selectParam,
         releaseTarNo: tarNo,
-        onlyCareMine: tarNo ? 'false' : 'true', //url上带了releaseTarNo则查所有
       },
     }
   }
   async getCommEnum() {
+    const releaseOrderNo = querystring('releaseOrderNo', location.href)
     const { dispatch, publishRedux } = this.props
     if (!publishRedux.commonEnum || Object.keys(publishRedux.commonEnum).length === 0) {
       await dispatch(setPublishEnum(publishRedux.publishType))
+    }
+    if (releaseOrderNo) {
+      if (/^RT\d+/.test(releaseOrderNo)) {
+        //带了参数，RT发布单，类型改为决策引擎
+        await dispatch(setPublishType('1'))
+      } else {
+        //带了参数，RO发布单，类型改为新决策引擎(nse)
+        await dispatch(setPublishType('0'))
+      }
     }
   }
   componentDidMount = async () => {
@@ -425,8 +434,9 @@ class List extends MyBasePage {
     }
     let result = await this.getReleaseTarList({ releaseTarNo })
     if (className == 'lookrow') {
+      const url=platformEnum.SC == siteType? `configs/bypass/report/report_exist/${releaseTarNo}`: `bypass_monitor/configs/bypass/report/report_exist/${releaseTarNo}`
       const report = await this.fetchData({
-        url: `bypass_monitor/configs/bypass/report/report_exist/${releaseTarNo}`,
+        url: url,
         method: 'GET',
       })
       this.setState(

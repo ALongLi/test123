@@ -71,7 +71,7 @@ class Index extends MyBasePage {
           {({ goto }) => <FlowView goto={goto} type={type} roles={roles} details={details} />}
         </NfesContext.Consumer> */}
 
-        {details &&  <FlowView {...this.props} type={type} roles={roles} details={details} currentDomain={currentDomain} />}
+        {details &&  <FlowView {...this.props} type={type} roles={roles} details={details} nodeDetail={nodeDetail} currentDomain={currentDomain} />}
       </div>
     )
   }

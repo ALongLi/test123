@@ -16,7 +16,7 @@ import {
   TreeSelect,
   Select,
   Tooltip,
-  Checkbox
+  Checkbox,
 } from 'antd'
 import React, { useEffect, useRef, useState } from 'react'
 import { connect } from 'react-redux'
@@ -33,12 +33,14 @@ import { isCanOption } from '@/utils/member'
 import { ACTIONS_TYPE, resultCode } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 import FlowChart from '@/components/FlowChart'
+import {updateBusiData } from '@/utils/flow'
 import './index.ctc.css'
 import styles from './index.module.scss'
 import './index.scss'
-import { useAsyncEffect,useSetState } from 'ahooks'
+import { useAsyncEffect, useSetState } from 'ahooks'
 import { WorksheetTypeEnum } from '@/config/strategyManager'
 import { getExtDimensions } from '@/services/common'
+import { platformEnum, platform } from '@/utils'
 
 const customLayout = {
   labelCol: {
@@ -58,7 +60,7 @@ const riskLevelContent = (
 )
 
 function DetailsView(props) {
-  const { details, goto, roles, treeData } = props
+  const { details, goto, roles, treeData,nodeDetail } = props
   const actionRef = useRef()
 
   const drawFormRef = useRef()
@@ -75,13 +77,13 @@ function DetailsView(props) {
     bwList: [],
     varList: [],
     merchantList: [],
-    dimensionList:[], // 扩展维度的枚举
+    dimensionList: [], // 扩展维度的枚举
     attrFeature: {},
   })
   useAsyncEffect(async () => {
-    const { body:allExtDimensions } = await getExtDimensions()
+    const { body: allExtDimensions } = await getExtDimensions()
     setState({
-      dimensionList:allExtDimensions
+      dimensionList: allExtDimensions,
     })
   }, [])
   useEffect(() => {
@@ -141,7 +143,7 @@ function DetailsView(props) {
       },
     })
     setFlow(flow)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    updateBusiData(flow,nodeDetail)
   }, [])
 
   const nodeDbClick = (nodeId, data, flow) => {
@@ -188,7 +190,7 @@ function DetailsView(props) {
                   placeholder="请输入群ID或者工号，多个账号英文逗号隔开"
                   defaultValue={item.subjectJson.receivers}
                 />
-               
+
                 <div className="df mb5">
                   <span className="leftTitle">通知内容</span>
                   <TextArea
@@ -263,9 +265,7 @@ function DetailsView(props) {
                 <Input className="mb5" addonBefore="类型" defaultValue={'生成工单'} disabled />
                 <div className="df mb5">
                   <span className="leftTitle">工单类型</span>
-                  <Input
-                    defaultValue={WorksheetTypeEnum[item.subjectJson.worksheetType]}
-                  />
+                  <Input defaultValue={WorksheetTypeEnum[item.subjectJson.worksheetType]} />
                 </div>
               </div>
             </div>
@@ -301,7 +301,7 @@ function DetailsView(props) {
                 />
 
                 <div className="df mb5">
-                <span className="leftTitle">名单库编号</span>
+                  <span className="leftTitle">名单库编号</span>
                   <Input
                     style={{
                       width: '100%',
@@ -310,7 +310,7 @@ function DetailsView(props) {
                   />
                 </div>
                 <div className="df mb5">
-                <div className="leftTitle">维度</div>
+                  <div className="leftTitle">维度</div>
                   <div
                     style={{
                       width: '100%',
@@ -348,7 +348,7 @@ function DetailsView(props) {
                   </div>
                 </div>
                 <div className="df mb5">
-                <span className="leftTitle">录入描述</span>
+                  <span className="leftTitle">录入描述</span>
                   <Input
                     rows={2}
                     style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
@@ -391,39 +391,45 @@ function DetailsView(props) {
                   }
                 />
                 {/* 关联名单id */}
-                <div className="df mb5" style={{margin:"10px 0"}}>
+                <div className="df mb5" style={{ margin: '10px 0' }}>
                   <span className="leftTitle">关联名单id</span>
                   <TextArea
                     rows={2}
                     style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
                     defaultValue={item.subjectJson.relationId}
                     // 关联名单id change事件
-                   
                   />
                 </div>
-               
-                 {/* 扩展维度dom */}
-                 <div className="df mb5">
-                    <div className="leftTitle">扩展维度</div>
-                    <div
+
+                {/* 扩展维度dom */}
+                <div className="df mb5">
+                  <div className="leftTitle">扩展维度</div>
+                  <div
                     style={{
                       width: '100%',
                     }}>
-                      {state?.dimensionList?.map((dataMapItem, dataMapIndex) => { 
-                          return (
-                            <div style={{display:"flex",justifyContent:"space-between",marginBottom:5,padding:5}} key = {dataMapIndex}>
-                               <div style={{width:100}}>{dataMapItem?.label}</div>
-                                <Input
-                                  placeholder={`请输入${dataMapItem?.desc}`}
-                                  defaultValue={item?.subjectJson?.extDataMap ? item?.subjectJson?.extDataMap[dataMapItem?.key] : ''} 
-                                 
-                                />
-                            </div>
-                          )
-
-                      })}
-
-                       
+                    {state?.dimensionList?.map((dataMapItem, dataMapIndex) => {
+                      return (
+                        <div
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            marginBottom: 5,
+                            padding: 5,
+                          }}
+                          key={dataMapIndex}>
+                          <div style={{ width: 100 }}>{dataMapItem?.label}</div>
+                          <Input
+                            placeholder={`请输入${dataMapItem?.desc}`}
+                            defaultValue={
+                              item?.subjectJson?.extDataMap
+                                ? item?.subjectJson?.extDataMap[dataMapItem?.key]
+                                : ''
+                            }
+                          />
+                        </div>
+                      )
+                    })}
                   </div>
                 </div>
               </div>
@@ -438,7 +444,7 @@ function DetailsView(props) {
               <div className="customerInput w70b">
                 <Input className="mb5" addonBefore="类型" defaultValue={'推送实时变量'} disabled />
                 <div className="df mb5">
-                <span className="leftTitle">表名</span>
+                  <span className="leftTitle">表名</span>
                   <Select
                     placeholder="请选择"
                     showSearch
@@ -449,7 +455,7 @@ function DetailsView(props) {
                 </div>
 
                 <div className="df mb5">
-                <span className="leftTitle">列数据</span>
+                  <span className="leftTitle">列数据</span>
                   <div className="w100b infoBorderColor p5">
                     {item.subjectJson['columns']?.map((columnsItem, columnIndex) => {
                       const childData = state.varList.filter((varItem) => {
@@ -470,12 +476,17 @@ function DetailsView(props) {
                             disabled
                             style={{ width: '50%', marginLeft: '3px' }}
                             defaultValue={columnsItem.columnValue}></Select>
-                            {columnsItem?.columnName === 'data_key' && (
-                             <Checkbox 
-                             defaultChecked={columnsItem.splitKey}
-                             style={{marginLeft:'10px',marginTop:"2px",verticalAlign:'middle'}}
-                             disabled={true}
-                             >拆</Checkbox>
+                          {columnsItem?.columnName === 'data_key' && (
+                            <Checkbox
+                              defaultChecked={columnsItem.splitKey}
+                              style={{
+                                marginLeft: '10px',
+                                marginTop: '2px',
+                                verticalAlign: 'middle',
+                              }}
+                              disabled={true}>
+                              拆
+                            </Checkbox>
                           )}
                         </div>
                       )
@@ -498,7 +509,7 @@ function DetailsView(props) {
                   disabled
                 />
                 <div className="df mb5">
-                <span className="leftTitle">列数据</span>
+                  <span className="leftTitle">列数据</span>
                   <div className="w100b infoBorderColor p5">
                     {item.subjectJson['columns']?.map((columnsItem, columnIndex) => {
                       return (
@@ -510,12 +521,12 @@ function DetailsView(props) {
                             style={{ width: '250px' }}
                             defaultValue={columnsItem.columnName}
                             options={state.merchantList}></Select>
-                         <div className="w250 ml3">
-                          <Select
-                            disabled
-                            style={{ width: '100%' }}
+                          <div className="w250 ml3">
+                            <Select
+                              disabled
+                              style={{ width: '100%' }}
                               defaultValue={columnsItem.columnValue}></Select>
-                            </div>
+                          </div>
                         </div>
                       )
                     })}
@@ -766,14 +777,15 @@ function DetailsView(props) {
               />
             </Form.Item>
           </Col>
-          <Col span={24}>
+          {platform == platformEnum.NSE && <Col span={24}>
             <div className="desc">
               <Popover content={<ActionContent />} title="输入说明">
                 脚本说明
               </Popover>
             </div>
-            {renderActions(currentNode.data.busiData.actions)}
+             {renderActions(currentNode.data.busiData.actions)}
           </Col>
+          }
 
           <div className="jcfe mt10 df pa b0 r10">
             <Button className="mr10" onClick={onClose}>

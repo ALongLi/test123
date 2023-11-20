@@ -25,6 +25,7 @@ export function detail(param) {
     return post({
       url: 'selector/detail',
       param,
+      loading:true
     })
 }
 //选择器删除
@@ -222,10 +223,12 @@ export function deciTreeBatchDelete(param) {
   })
 }
 
+//取流中所有节点数据
 export async function flowNodeDetail(param) {
-  let detail={list:[],map:{}}
+  let detail = { list: [], map: {} }
+  //sc上还没有，先不调
   const result=await get({
-    url: 'flow/detail',
+    url: 'front/flow/flowDetail',
     param,
     showMsg: false,
   })
@@ -235,6 +238,21 @@ export async function flowNodeDetail(param) {
     result.body.nodes.forEach((item) => {
       detail.map[item.name]=item
     })
+  }
+  return detail
+}
+
+//每个节点还要单独查一遍才能拿到的数据，比如主决策注中的识别节点，识别子流中的决策指标节点
+export async function NodeDetail(param) {
+  let detail={}
+  const result=await get({
+    url: 'front/flow/nodeDetail',
+    param,
+    showMsg: false,
+  })
+
+  if (result.code == '0') {
+    detail=result.body
   }
   return detail
 }

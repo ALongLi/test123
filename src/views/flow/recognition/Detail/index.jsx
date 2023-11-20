@@ -1,7 +1,6 @@
 import ProForm, { ProFormSelect, ProFormText, ProFormTextArea } from '@ant-design/pro-form'
 import ProTable from '@ant-design/pro-table'
 import { Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space } from 'antd'
-import { CheckOutlined } from '@ant-design/icons'
 import { useEffect, useRef, useState } from 'react'
 import { connect } from 'react-redux'
 
@@ -18,18 +17,19 @@ import {
   identiDetail,
   identiSave,
   isOpenDomain,
+  getSelectorList,
+  NodeDetail,
 } from '@/services/flow'
 import { checkQualified } from '@/utils/common'
 import { compareFlow } from '@/utils/flow'
 import { layout2, layoutLong, NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
-//import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import FlowChart from '@/components/FlowChart'
 import ChildFlowView from '@/views/flow/component/childFlow'
-import { compareNodeData } from '@/utils/flow'
+import { compareNodeData, updateBusiData } from '@/utils/flow'
+import { cloneDeep } from 'lodash-es'
 import './index.ctc.css'
 import './index.scss'
-import { cloneDeep } from '@/components/ScriptTest'
 
 const initColumns = [
   {
@@ -79,7 +79,8 @@ const initColumns = [
 
 function Detail(props) {
   const { details, goto, nodeDetail } = props
-  const { type, ruleNo, ruleVersion } = props.query
+  const { type, ruleNo } = props.query
+  const ruleVersion=props.query.ruleVersion || details.treeVersion //url上带了ruleversion则取之，没有的话用details中的，觪决从主流进来没有version
   const [form] = Form.useForm()
   const formRef = useRef()
   const drawFormRef = useRef()
@@ -101,6 +102,8 @@ function Detail(props) {
       },
     },
   })
+  const [saveLoading, setSaveLoading] = useState(false)
+  const [tempSaveLoading, setTempSaveLoading] = useState(false)
   let flow = {}
   const indicatorColumns = [
     {
@@ -112,8 +115,12 @@ function Detail(props) {
         return (
           <a
             onClick={() => {
+              const indicatorNodes =
+                details.decisionIndicatorNodes?.filter((item) => {
+                  return item.name == currentNode.data.busiData?.name
+                }) || []
               const indiDetail =
-                currentNode.data.busiData.rules?.filter((item) => {
+                indicatorNodes[0]?.decisionIndicatorRules.filter((item) => {
                   return item.indicatorRuleNo == id
                 })[0] || {}
               setChildFlowData({
@@ -160,8 +167,8 @@ function Detail(props) {
             <a
               className="ml10"
               onClick={() => {
+                const treeNo = form.getFieldValue('treeNo')
                 if (type == 'edit') {
-                  const treeNo = form.getFieldValue('treeNo')
                   assignmentOpt(
                     'edit',
                     `flow/indicator/details?ruleNo=${treeNo}&nodeCode=${nodeCode}&indicatorRuleNo=${indicatorRuleNo}&type=edit`
@@ -169,7 +176,7 @@ function Detail(props) {
                 } else {
                   assignmentOpt(
                     'edit',
-                    `flow/indicator/details?ruleNo=${details.treeNo}&nodeCode=${nodeCode}&indicatorRuleNo=${indicatorRuleNo}&type=edit`
+                    `flow/indicator/details?ruleNo=${treeNo}&nodeCode=${nodeCode}&indicatorRuleNo=${indicatorRuleNo}&type=edit`
                   )
                 }
               }}>
@@ -219,7 +226,7 @@ function Detail(props) {
       }
 
       const resultDomain = await isOpenDomain()
-      flow = new FlowChart({
+      let flow = new FlowChart({
         containerId: 'flow-strategy',
         type: FLOW_TYPE.RECOGNITION_TREE,
         graphData: (details.flowGraphJson && JSON.parse(details.flowGraphJson)) || {},
@@ -230,9 +237,9 @@ function Detail(props) {
             maxLimitForPath: resultDomain.body == false ? 0 : Infinity,
           },
         },
-        onNodeDbClick: (nodeId, data) => nodeDbClick(nodeId, data),
+        onNodeDbClick: (nodeId, data) => nodeDbClick(nodeId, data,'',flow),
         onNodeEdit: (nodeId, data) => {
-          nodeDbClick(nodeId, data)
+          nodeDbClick(nodeId, data,'',flow)
         },
         renderNodeContent: (nodeId, data) => {
           if (NODE_TYPE.ROUTE == data.nodeData.type) {
@@ -261,7 +268,7 @@ function Detail(props) {
                         key={`indicatorList_${index}`}
                         // onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}
                         onClick={() => {
-                          nodeDbClick(nodeId, data, item.indicatorRuleNo)
+                          nodeDbClick(nodeId, data, item.indicatorRuleNo,flow)
                         }}>
                         {`${item.indicatorRuleNo}`}
                       </a>
@@ -274,45 +281,8 @@ function Detail(props) {
           }
         },
       })
-
-      if (type == 'edit') {
-        const nodes = JSON.parse(details.flowGraphJson).nodes
-        nodes.forEach((item) => {
-          const {
-            data: {
-              busiData: { name, desc },
-              nodeData,
-            },
-            id,
-          } = item
-          if (nodeData.type != NODE_TYPE.DECISION_METRICS) return
-          //识别树和决策指标规则是多个页面操作，需要把服务端数据回填到识别树中的决策节点
-          const decisionIndicator = details.decisionIndicatorNodes.filter((item) => {
-            return item.name == name
-          })
-          let indicatorRuleNoList = []
-          decisionIndicator[0]?.decisionIndicatorRules.forEach((item) => {
-            const { indicatorRuleDesc, indicatorRuleNo } = item
-            indicatorRuleNoList.push({ indicatorRuleDesc, indicatorRuleNo })
-          })
-          flow.updateNodeData(id, {
-            name,
-            desc,
-            decisionIndicatorRules: indicatorRuleNoList,
-          })
-        })
-      }
       setFlow(flow)
-
-      //初始下busiData中的值，把接口返回的塞入节点中
-      // let flowData = flow.getGraphData()
-      // flowData.nodes.forEach((item) => {
-      //   const {
-      //     data: { busiData, nodeData },
-      //   } = item
-      //   const newBusiData = nodeDetail.map[busiData.name] || {}
-      //   flow.updateNodeData(item.id, newBusiData)
-      // })
+      updateBusiData(flow, nodeDetail)
     })()
   }, [])
 
@@ -324,12 +294,8 @@ function Detail(props) {
       setCurrentNode(nodedata)
     }
   }
-  const nodeDbClick = async (nodeId, data, nodeItemId) => {
-    let indicatorNodes = [],
-      indiDetail = {},
-      rulesSetDetail = {}
-    let ruleNoList = [],
-      rules = []
+  const nodeDbClick = async (nodeId, data, nodeItemId,flow) => {
+    let rulesSetDetail = {}
     //去掉高亮
     flow.unHighlight && flow.unHighlight()
     switch (data.nodeData.type) {
@@ -356,26 +322,30 @@ function Detail(props) {
         setCurrentNode({ nodeId, data })
         setVisible(true)
         break
-      case NODE_TYPE.DECISION_METRICS:
+      case NODE_TYPE.DECISION_METRICS: {
         //重新取接口中的指标信息，塞到节点中
-        indicatorNodes =
-          details.decisionIndicatorNodes?.filter((item) => {
-            return item.name == data.busiData?.name
-          }) || []
-        data.busiData.decisionIndicatorRules?.forEach((item) => {
-          ruleNoList.push(item.indicatorRuleNo)
-        })
-        rules = indicatorNodes[0]?.decisionIndicatorRules.filter((item) => {
-          return ruleNoList.includes(item.indicatorRuleNo)
-        })
-        data.busiData.rules = rules || []
+        if(data.busiData.decisionIndicatorRules?.length>0){
+          const res = await NodeDetail({
+            nodeId: data.busiData.name,
+            ruleNo,
+            ruleVersion,
+            type: 'indicatorRule',
+          })
+  
+          data.busiData.entities = res.entities
+        }else{
+          data.busiData.entities =[]
+        }
 
         setCurrentNode({ nodeId, data })
-
         if (nodeItemId) {
           //决策指标节点，点击了某个具体指标，则把对应数据筛出来
+          const indicatorNodes =
+            details.decisionIndicatorNodes?.filter((item) => {
+              return item.name == data.busiData?.name
+            }) || []
           const indiDetail =
-            data.busiData.rules?.filter((item) => {
+            indicatorNodes[0]?.decisionIndicatorRules.filter((item) => {
               return item.indicatorRuleNo == nodeItemId
             })[0] || {}
           setChildFlowData({
@@ -389,6 +359,7 @@ function Detail(props) {
         }
         setMetricSetVisible(true)
         break
+      }
     }
   }
 
@@ -423,6 +394,9 @@ function Detail(props) {
         warning({
           title: `流组件校验错误`,
           content: <div className="wsbs">{errTitle.join('\n\r')}</div>,
+          afterClose: () => {
+            setSaveLoading(false)
+          },
         })
         return
       }
@@ -477,15 +451,11 @@ function Detail(props) {
             })
           }
           //第三步，组合报文
-          if (busiData.name) {
-            //指标节点有名字才存下来，不然会存个null
-            flowParam['decisionIndicatorNodes'].push({
-              name: busiData.name,
-              desc: busiData.desc,
-              decisionIndicatorRules,
-            })
-          }
- 
+          flowParam['decisionIndicatorNodes'].push({
+            name: busiData.name,
+            desc: busiData.desc,
+            decisionIndicatorRules,
+          })
           break
       }
     })
@@ -514,6 +484,7 @@ function Detail(props) {
   const tempSubmit = async () => {
     await formRef.current.validateFields()
     const values = formRef.current.getFieldsValue()
+    setTempSaveLoading(true)
     submit({ ...values, temporaryTag: true })
   }
   /**
@@ -521,15 +492,19 @@ function Detail(props) {
    * @param {Object} values
    */
   const submit = async (values) => {
+    if (!values.temporaryTag == true) {
+      setSaveLoading(true)
+    }
     const param = createParam(values)
     if (!param) return
     try {
-      //Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
       let result = await identiSave(param)
       warning({
         title: `保存识别子流`,
         content: <>{result.code == '0' ? '操作成功' : result.message}</>,
         afterClose: () => {
+          setTempSaveLoading(false)
+          setSaveLoading(false)
           if (result.code == '0') {
             goto('/flow/recognition')
           }
@@ -557,12 +532,13 @@ function Detail(props) {
   const delAssignment = async (indicatorRuleNo) => {
     const newCurrent = cloneDeep(currentNode)
     let rowIndex = undefined
-    newCurrent.data.busiData?.rules.forEach((item, index) => {
+    newCurrent.data.busiData?.decisionIndicatorRules?.forEach((item, index) => {
       if (item.indicatorRuleNo == indicatorRuleNo) {
         rowIndex = index
       }
     })
-    newCurrent.data.busiData.rules.splice(rowIndex, 1)
+    newCurrent.data.busiData?.decisionIndicatorRules.splice(rowIndex,1)
+    newCurrent.data.busiData.entities.splice(rowIndex, 1)
     setCurrentNode(newCurrent)
   }
   const assignmentOpt = async (optType, linkUrl) => {
@@ -612,7 +588,6 @@ function Detail(props) {
         onOk: async () => {
           if (!param) return
           try {
-            // Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
             let result = await identiSave(param)
             warning({
               title: `保存识别子流`,
@@ -632,7 +607,6 @@ function Detail(props) {
                 }
               },
             })
-            // Loading.hide()
           } catch (e) {
             // Loading.hide()
           }
@@ -686,6 +660,20 @@ function Detail(props) {
         expressionJson: result.graphJSON,
       }
       originalNodeData = currentNode
+      if(result.code=='-1'){
+        Modal.confirm({
+          title: '条件校验不通过',
+          content: <span className='wsbs'>{result.message.join('\r\n')}</span>,
+          okText: '检查一遍',
+          cancelText: '放弃修改',
+          onCancel: () => {
+            setVisible(false)
+            setRuleSetVisible(false)
+            setMetricSetVisible(false)
+          },
+        })
+        return
+      }
     } else if (NODE_TYPE.RULE_SET == nodeDataType) {
       data = {
         desc: param.desc,
@@ -696,7 +684,7 @@ function Detail(props) {
       //决策指标节点
       data = {
         desc: param.desc,
-        rules: currentNode.data.busiData.rules || [],
+        entities: currentNode.data.busiData.entities || [],
       }
       originalNodeData = {
         nodeId: currentNode.nodeId,
@@ -771,27 +759,20 @@ function Detail(props) {
       })
     } else if (NODE_TYPE.DECISION_METRICS == nodeData.type) {
       //决策指标节点处理
-      let indicatorRuleNoList = []
-      currentNode.data.busiData?.rules.forEach((item) => {
-        const { indicatorRuleDesc, indicatorRuleNo } = item
-        indicatorRuleNoList.push({ indicatorRuleDesc, indicatorRuleNo })
-      })
+      //let indicatorRuleNoList = []
+      // currentNode.data.busiData?.decisionIndicatorRules?.forEach((item) => {
+      //   const { indicatorRuleDesc, indicatorRuleNo } = item
+      //   indicatorRuleNoList.push({ indicatorRuleDesc, indicatorRuleNo })
+      // })
       flowChart.updateNodeData(nodeId, {
+        ...currentNode.data.busiData,
         name: param.name ? param.name : `${NODE_NAME_TYPE.DECISION_METRICS}_${Date.now()}`,
         desc: param.desc,
         // decisionIndicatorRules: currentNode.data.busiData?.decisionIndicatorRules || [],
-        decisionIndicatorRules: indicatorRuleNoList, //最初是把整个指标规则节点所有数据塞进去，发现数据结构太复杂引起图形更新时错乱，改成只存指标规则编号
+        //decisionIndicatorRules: indicatorRuleNoList, //最初是把整个指标规则节点所有数据塞进去，发现数据结构太复杂引起图形更新时错乱，改成只存指标规则编号
       })
     }
     onCloseForOK()
-  }
-  const getAssignList = (list) => {
-    let assingList = []
-    list.forEach((item) => {
-      const { indicatorRuleNo, indicatorRuleDesc, assignedIndicators = [] } = item
-      assingList.push({ indicatorRuleNo, indicatorRuleDesc, assignedIndicators })
-    })
-    return assingList
   }
   return (
     <div className={'fmDetails'}>
@@ -888,10 +869,10 @@ function Detail(props) {
         <div className={'fmDetails_footer'}>
           <div className={'fmDetails_footer_left'}></div>
           <Space>
-            <Button type="primary" onClick={tempSubmit}>
+            <Button type="primary" onClick={tempSubmit} loading={tempSaveLoading}>
               暂存
             </Button>
-            <Button type="primary" htmlType="submit">
+            <Button type="primary" htmlType="submit" loading={saveLoading}>
               保存
             </Button>
             <Button
@@ -1014,7 +995,7 @@ function Detail(props) {
                 </span>
               </div>
             </Form.Item>
-            {currentNode.data.busiData?.dataSource?.deepRules?.length > 0 && (
+            {currentNode.data.busiData?.dataSource?.deepRules.length > 0 && (
               <>
                 <div className="mb20">规则集详情</div>
                 <ProTable
@@ -1078,7 +1059,7 @@ function Detail(props) {
               <div className="mb20">指标规则详情</div>
               <ProTable
                 headerTitle=""
-                rowKey="ruleNo"
+                rowKey="indicatorRuleNo"
                 columns={indicatorColumns}
                 manualRequest={false}
                 toolBarRender={false}
@@ -1090,7 +1071,7 @@ function Detail(props) {
                   }
                   return 'indicatorRow2'
                 }}
-                dataSource={getAssignList(currentNode.data.busiData?.rules || [])}
+                dataSource={currentNode.data.busiData?.entities}
                 search={false}></ProTable>
             </>
           </Col>
@@ -1108,7 +1089,6 @@ function Detail(props) {
     </div>
   )
 }
-
 function mapStateToProps(state) {
   const {
     eventPoint,

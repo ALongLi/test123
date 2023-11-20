@@ -61,12 +61,12 @@ import {
   RESULTCODE_TYPE,
 } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
-import { compareNodeData } from '@/utils/flow'
+import { compareNodeData,updateBusiData } from '@/utils/flow'
 import { cloneDeep } from 'lodash-es'
 import './index.ctc.css'
 import './index.scss'
 import { useAsyncEffect, useSetState } from 'ahooks'
-import { getAllBwListNos, getDimensionsByNo,getExtDimensions } from '@/services/common'
+import { getAllBwListNos, getDimensionsByNo, getExtDimensions } from '@/services/common'
 import { fuzzyQueryAttribute } from '@/services/cp-manager'
 import LeftInput from '@/components/LeftInput'
 import { WorksheetTypeEnum, WorksheetTypeList } from '@/config/strategyManager'
@@ -92,7 +92,7 @@ const riskLevelContent = (
 )
 
 function Detail(props) {
-  const { details, goto, type, eventPoint, treeData } = props
+  const { details, goto, type, eventPoint, treeData,nodeDetail } = props
   const [form] = Form.useForm()
   const myGraphRef = useRef()
   const formRef = useRef()
@@ -115,7 +115,7 @@ function Detail(props) {
     varList: [],
     merchantList: [],
     attrFeature: {},
-    dimensionList:[], // 扩展维度的枚举
+    dimensionList: [], // 扩展维度的枚举
   })
   useEffect(() => {
     ;(async () => {
@@ -190,6 +190,7 @@ function Detail(props) {
       },
     })
     setFlow(flow)
+    updateBusiData(flow,nodeDetail)
   }, [])
 
   const nodeDbClick = async (nodeId, data, flow) => {
@@ -300,11 +301,11 @@ function Detail(props) {
       startNode: {},
       routeNodes: [],
       defaultNodes: [],
-      decisionNodes: [],// 弹窗中保存的信息
+      decisionNodes: [], // 弹窗中保存的信息
       flowEdges: [],
     }
     flowData.nodes.forEach((item) => {
-      console.log("item保存的配置信息--",item)
+      console.log('item保存的配置信息--', item)
       const {
         data: { busiData, nodeData },
       } = item
@@ -329,34 +330,32 @@ function Detail(props) {
             // TODO 引擎名单库还要单独处理下
             // 提交的格式为
             // "{\"ttl\":\"10d\",\"listHitDetail\":\"录入2\",\"relationId\":\"关联id9\",
-           //  \"listNo\":\"BLC108_4\",\"dataMap.uid\":\"$user_id\"}"
+            //  \"listNo\":\"BLC108_4\",\"dataMap.uid\":\"$user_id\"}"
             const { action, subjectJson, dataMap } = item
             if (action == 'PUSH_ENGINE_LIST') {
               // 引擎名单库单独处理
-              const { ttl, listHitDetail,relationId, listNo,extDataMap } = subjectJson
+              const { ttl, listHitDetail, relationId, listNo, extDataMap } = subjectJson
               const formatDataMap = dataMap.reduce((previous, current) => {
                 previous[current.key] = current.value
                 return previous
               }, {})
-              const formatExtData = {};
+              const formatExtData = {}
               for (const key in extDataMap) {
                 if (extDataMap.hasOwnProperty(key)) {
-                  formatExtData[`extDataMap.${key}`] = extDataMap[key];
-                
+                  formatExtData[`extDataMap.${key}`] = extDataMap[key]
                 }
               }
               newActions.push({
                 action: item.action,
                 subjectJson: JSON.stringify({
-                    ttl,
+                  ttl,
                   listHitDetail,
                   relationId,
                   listNo,
                   ...formatDataMap,
-                  ...formatExtData
+                  ...formatExtData,
                 }),
               })
-            
             } else {
               newActions.push({
                 action: item.action,
@@ -430,6 +429,19 @@ function Detail(props) {
         desc: param.desc,
         expressionJson: result.graphJSON,
       }
+      if(result.code=='-1'){
+        Modal.confirm({
+          title: '条件校验不通过',
+          content: <span className='wsbs'>{result.message.join('\r\n')}</span>,
+          okText: '检查一遍',
+          cancelText: '放弃修改',
+          onCancel: () => {
+            setVisible(false)
+            setDeciVisible(false)
+          },
+        })
+        return
+      }
     } else if (NODE_TYPE.DECISION == nodeDataType) {
       //决策节点比较特殊，修改配置信息时数据临时放在了currentNode中，此时的currentNode不是真实的上次保存节点数据
       //需要重新再取下
@@ -491,16 +503,20 @@ function Detail(props) {
         break
       //推送引擎名单库action入参
       case ACTIONS_TYPE.PUSH_ENGINE_LIST:
-      subjectJson = { listNo: '',
-         listHitDetail: '', relationId:'', ttl: '', 
-         dataMap: '', 
-         extDataMap:{
-          "order_id": "",
-         "event_id": "",
-         "risk_label": "",
-         "biz_line":"",
-         "risk_level":""
-        } }
+        subjectJson = {
+          listNo: '',
+          listHitDetail: '',
+          relationId: '',
+          ttl: '',
+          dataMap: '',
+          extDataMap: {
+            order_id: '',
+            event_id: '',
+            risk_label: '',
+            biz_line: '',
+            risk_level: '',
+          },
+        }
         break
       case ACTIONS_TYPE.MERCHANT_DISPOSAL:
         columns = state.merchantList.map((item) => {
@@ -513,7 +529,7 @@ function Detail(props) {
         subjectJson = { tableName: '', columns: [] }
         break
     }
-    
+
     newdata.data.busiData.actions.push({ action, subjectJson })
     drawFormRef.current.setFieldsValue({ actions: newdata.data.busiData.actions })
     setCurrentNode(newdata)
@@ -558,7 +574,7 @@ function Detail(props) {
       }
       newdata.data.busiData.actions[rowIndex].isEqualBegin = /^=/.test(itemVal)
     }
-
+    drawFormRef.current.setFieldsValue({ actions: newdata.data.busiData.actions })
     setCurrentNode(newdata)
   }
   // 推送实时变量 下拉框与change框处理
@@ -582,9 +598,9 @@ function Detail(props) {
         newdata.data.busiData.actions[rowIndex].subjectJson.columns[columnsIndex][
           'columnValueType'
         ] = itemVal.ruleType
-      }else if(key == 'splitKey'){
-        newdata.data.busiData.actions[rowIndex].subjectJson.columns[columnsIndex]['splitKey'] = itemVal?.target?.checked
-        
+      } else if (key == 'splitKey') {
+        newdata.data.busiData.actions[rowIndex].subjectJson.columns[columnsIndex]['splitKey'] =
+          itemVal?.target?.checked
       }
     }
     if (type == 'del') {
@@ -605,13 +621,12 @@ function Detail(props) {
         key: '',
         value: '',
       })
-      
     }
     if (type == 'delDataMap') {
       // 维度删除
       newdata.data.busiData.actions[rowIndex].dataMap.splice(dataMapIndex, 1)
     }
-    console.log("newData",newdata)
+    console.log('newData', newdata)
     setCurrentNode(newdata)
   }
   // 扩展维度change处理
@@ -619,12 +634,12 @@ function Detail(props) {
     let newdata = Object.assign({}, currentNode)
     if (type == 'change') {
       // newdata.data.busiData.actions[rowIndex].subjectJson[`extDataMap.${key}`] = itemVal
-      
-      newdata.data.busiData.actions[rowIndex].subjectJson.extDataMap ={
+
+      newdata.data.busiData.actions[rowIndex].subjectJson.extDataMap = {
         ...newdata.data.busiData.actions[rowIndex].subjectJson.extDataMap,
-        ...{[key]:itemVal}
-    }
-    // newdata.data.busiData.actions[rowIndex].isEqualBegin = /^=/.test(itemVal)
+        ...{ [key]: itemVal },
+      }
+      // newdata.data.busiData.actions[rowIndex].isEqualBegin = /^=/.test(itemVal)
     }
     setCurrentNode(newdata)
   }
@@ -774,8 +789,8 @@ function Detail(props) {
           break
         // 推送引擎名单dom处理
         case ACTIONS_TYPE.PUSH_ENGINE_LIST: {
-          console.log("item引擎item",item)
-          const { subjectJson, dataMap = [], extDataMap =[] } = item
+          console.log('item引擎item', item)
+          const { subjectJson, dataMap = [], extDataMap = [] } = item
           if (dataMap?.length) {
             // 存在
           } else {
@@ -881,7 +896,7 @@ function Detail(props) {
                 </div>
                 {/* {item.subjectJson.ttl} */}
                 <Input
-                  className='youxianqi'
+                  className="youxianqi"
                   addonBefore="有效期"
                   value={
                     item.subjectJson.ttl
@@ -919,7 +934,7 @@ function Detail(props) {
                   }
                   onChange={(e) => actionOpt('change', index, 'ttl', e.target.value)}
                 />
-                <div className="df mb5" style={{margin:"10px 0"}}>
+                <div className="df mb5" style={{ margin: '10px 0' }}>
                   <span className="leftTitle">关联名单id</span>
                   <TextArea
                     rows={2}
@@ -931,29 +946,42 @@ function Detail(props) {
                 </div>
                 {/* 扩展维度dom */}
                 <div className="df mb5">
-                    <div className="leftTitle">扩展维度</div>
-                    <div
+                  <div className="leftTitle">扩展维度</div>
+                  <div
                     style={{
                       width: '100%',
                     }}>
-                      {state?.dimensionList?.map((dataMapItem, dataMapIndex) => { 
-                          return (
-                            <div style={{display:"flex",justifyContent:"space-between",marginBottom:5,padding:5}} key = {dataMapIndex}>
-                               <div style={{width:100}}>{dataMapItem?.label}</div>
-                                <Input
-                                  placeholder={`请输入${dataMapItem?.desc}`}
-                                  defaultValue={item?.subjectJson?.extDataMap ? item?.subjectJson?.extDataMap[dataMapItem?.key] : ''} 
-                                 
-                                  onChange={(e) =>
-                                    actionExtDataMapOpt('change', index, dataMapIndex, dataMapItem.key,  e.target.value)
-                                  }
-                                />
-                            </div>
-                          )
-
-                      })}
-
-                       
+                    {state?.dimensionList?.map((dataMapItem, dataMapIndex) => {
+                      return (
+                        <div
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            marginBottom: 5,
+                            padding: 5,
+                          }}
+                          key={dataMapIndex}>
+                          <div style={{ width: 100 }}>{dataMapItem?.label}</div>
+                          <Input
+                            placeholder={`请输入${dataMapItem?.desc}`}
+                            defaultValue={
+                              item?.subjectJson?.extDataMap
+                                ? item?.subjectJson?.extDataMap[dataMapItem?.key]
+                                : ''
+                            }
+                            onChange={(e) =>
+                              actionExtDataMapOpt(
+                                'change',
+                                index,
+                                dataMapIndex,
+                                dataMapItem.key,
+                                e.target.value
+                              )
+                            }
+                          />
+                        </div>
+                      )
+                    })}
                   </div>
                 </div>
               </div>
@@ -994,11 +1022,10 @@ function Detail(props) {
                       const childData = state.varList.filter((varItem) => {
                         return varItem.value == item.subjectJson.tableName
                       })
-                                            return (
+                      return (
                         <div
                           key={`${item.subjectJson.tableName}-${columnsItem.columnName}-${index}`}
                           className="df">
-                          
                           <Select
                             placeholder="请选择"
                             showSearch
@@ -1006,7 +1033,7 @@ function Detail(props) {
                             style={{ width: '250px' }}
                             defaultValue={columnsItem.columnName}
                             options={childData[0]?.columns}
-                                                        />
+                          />
                           <div className="w250 ml3">
                             <LeftInput
                               style={{ width: '100%' }}
@@ -1018,14 +1045,19 @@ function Detail(props) {
                             />
                           </div>
                           {columnsItem?.columnName === 'data_key' && (
-                             <Checkbox 
-                             defaultChecked={columnsItem.splitKey}
-                             style={{marginLeft:'10px',marginTop:"2px",verticalAlign:'middle'}}
-                             onChange={(val) => actionOptColumns('change', index, columnIndex, 'splitKey', val)}
-                             >拆</Checkbox>
+                            <Checkbox
+                              defaultChecked={columnsItem.splitKey}
+                              style={{
+                                marginLeft: '10px',
+                                marginTop: '2px',
+                                verticalAlign: 'middle',
+                              }}
+                              onChange={(val) =>
+                                actionOptColumns('change', index, columnIndex, 'splitKey', val)
+                              }>
+                              拆
+                            </Checkbox>
                           )}
-                         
-                          
                         </div>
                       )
                     })}
@@ -1121,7 +1153,7 @@ function Detail(props) {
       //决策节点的处理
       let isNotEmpty = true
       let isDataKeyEmpty = true
-      let errTitle=[]
+      let errTitle = []
       const actions = busiData.actions
       actions.forEach((item, index) => {
         if (item.action == 'PUSH_ENGINE_LIST') {
@@ -1129,8 +1161,8 @@ function Detail(props) {
         }
 
         for (let key in item.subjectJson) {
-          console.log("item.subjectJson-",key)
-          if (!item.subjectJson[key] && key!=="relationId" && !key.startsWith('extDataMap')) {
+          console.log('item.subjectJson-', key)
+          if (!item.subjectJson[key] && key !== 'relationId' && !key.startsWith('extDataMap')) {
             isNotEmpty = false
           }
         }
@@ -1143,7 +1175,7 @@ function Detail(props) {
             isNotEmpty = false
           }
           if (item.subjectJson.columns.length > 1) {
-             //如果一个表下面列有多个，则至少要配置两列有值， 如果只有一列只需选个主键即可
+            //如果一个表下面列有多个，则至少要配置两列有值， 如果只有一列只需选个主键即可
             const tmpcolumn = item.subjectJson.columns.filter((colItem) => {
               return !!colItem.columnValue
             })
@@ -1167,7 +1199,7 @@ function Detail(props) {
             <>
               <div>决策操作项不可为空</div>
               {isDataKeyEmpty == false && <div>推送实时变量data_key不可为空</div>}
-              {errTitle.legnth>0 && <div className="wsbs">{errTitle.join('\n\r')}</div>}
+              {errTitle.legnth > 0 && <div className="wsbs">{errTitle.join('\n\r')}</div>}
               <div>请检查决策配置</div>
             </>
           ),
@@ -1218,19 +1250,19 @@ function Detail(props) {
         actions,
       })
     }
-   onCloseForOK()
+    onCloseForOK()
   }
 
   // 进入页面获取枚举值
   useAsyncEffect(async () => {
     const { body } = await getAllBwListNos()
-    const { body:allExtDimensions } = await getExtDimensions()
+    const { body: allExtDimensions } = await getExtDimensions()
     setState({
       bwList: body.map((value) => ({
         label: value,
         value,
       })),
-      dimensionList:allExtDimensions
+      dimensionList: allExtDimensions,
     })
     // await dataSourceEngine.myForEach(async ({listNo}) => {
     //   const { body,code } = await getDimensionsByNo( listNo)
@@ -1551,33 +1583,33 @@ function Detail(props) {
               />
             </Form.Item>
           </Col>
-          {platform != platformEnum.JD && (
-            <Col span={24}>
-              <Form.Item
-                label="决策操作"
-                // labelCol={{ span: 4 }} wrapperCol={{ span: 15 }}
-              >
-                <Space>
-                  <Form.Item name="action" style={{ marginBottom: '0px', width: '250px' }}>
-                    <Select
-                      placeholder="请选择决策操作"
-                      options={actionsList}
-                      style={{ width: '100%' }}
-                    />
-                  </Form.Item>
-                  <Button type="primary" onClick={actionAdd}>
-                    新增决策
-                  </Button>
-                  <Popover content={<ActionContent />} title="QMQ消息内容及邮件内容输入说明:">
-                    <ExclamationCircleOutlined />
-                  </Popover>
-                </Space>
-              </Form.Item>
-            </Col>
+          {platform == platformEnum.NSE && (
+            <>
+              <Col span={24}>
+                <Form.Item
+                  label="决策操作"
+                  // labelCol={{ span: 4 }} wrapperCol={{ span: 15 }}
+                >
+                  <Space>
+                    <Form.Item name="action" style={{ marginBottom: '0px', width: '250px' }}>
+                      <Select
+                        placeholder="请选择决策操作"
+                        options={actionsList}
+                        style={{ width: '100%' }}
+                      />
+                    </Form.Item>
+                    <Button type="primary" onClick={actionAdd}>
+                      新增决策
+                    </Button>
+                    <Popover content={<ActionContent />} title="QMQ消息内容及邮件内容输入说明:">
+                      <ExclamationCircleOutlined />
+                    </Popover>
+                  </Space>
+                </Form.Item>
+              </Col>
+              <Col span={24}>{renderActions(currentNode.data.busiData.actions)}</Col>
+            </>
           )}
-
-          <Col span={24}>{renderActions(currentNode.data.busiData.actions)}</Col>
-
           <div className="jcfe mt10 df pa b0 r10">
             <Button className="mr10" onClick={onClose}>
               取消

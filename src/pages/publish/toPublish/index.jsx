@@ -45,7 +45,7 @@ class Index extends MyBasePage {
     ruleCartType: '',
     ruleNo: '',
     team: '',
-    onlyCareMine: 'true',
+    onlyCareMine: 'false',
   }
   releaseTarName = ''
   releaseDesc = ''

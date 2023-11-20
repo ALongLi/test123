@@ -152,15 +152,17 @@ const Details = (props) => {
     
   }
 
-
+   // 批量导入弹窗打开
   const handleImportClick = () => {
     setInputValue("")
     setErrorText('');
+    console.log("dataSource--",dataSource)
+
     setVisible(true);
 
   };
 
-
+ // 确认导入
   const handleModalOk = () => {
     // const ruleNos = inputValue.split('\n').filter((line) => line.trim() !== '');
     const ruleNos = inputValue
@@ -179,15 +181,20 @@ const Details = (props) => {
       !options.some((option) => option.ruleNo === ruleNo) ||
       selectedRules.includes(ruleNo)
     );
+    const ruleNoArray = dataSource.map(obj => obj.ruleNo);
+    console.log("validRuleNos---",validRuleNos,invalidRuleNos)
     if (invalidRuleNos.length > 0) {
       setErrorText(`以下规则编号不存在: ${invalidRuleNos.join(', ')}`);
     } else {
       setErrorText('');
-      const val = [...selectedRules, ...validRuleNos]
-      const selectedList = options.filter((item) => val.includes(item.value))
-     
-      const soureListAll = [...dataSource,...selectedList]
+      const val = [...ruleNoArray, ...validRuleNos]
+      const valUniq = [...new Set(val)]
+      const selectedList = options.filter((item) => valUniq.includes(item.value))
+       
+      const soureListAll = [...selectedList]
+    
       const soureList = [...new Set(soureListAll)]
+      
       setDataSource(soureList)
       
       form.setFieldsValue({
@@ -251,6 +258,7 @@ const Details = (props) => {
                   optionFilterProp="label"
                   options={options}
                   value={selectedRules}
+                  style={{ maxHeight: '200px', overflowY:'auto'}}
                   // onChange={(value) => setSelectedRules(value)}
                   onChange={handleChange}
                   allowClear></Select>
