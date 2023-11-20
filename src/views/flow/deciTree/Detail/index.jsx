@@ -1349,11 +1349,9 @@ function Detail(props) {
                  {/* 列数据2  blackColumns*/}
                  { item.subjectJson['blackColumns']?.length > 0 && (
                      <div className="df mb5">
-                     <div className="leftTitle">录黑内容</div>
+                     <div className="leftTitle" style={{width:'200px'}}>录黑内容</div>
                      <div
-                       style={{
-                         width: '100%',
-                       }}
+                      
                        className="w100b infoBorderColor p5"
                        >
                        {item.subjectJson['blackColumns']?.map((columnsItem, columnIndex) => {
@@ -1367,7 +1365,7 @@ function Detail(props) {
                                placeholder="请选择"
                                showSearch
                                defaultValue={columnsItem.columnName}
-                               style={{ width: '250px' }}
+                               style={{ width: '180px' }}
                                onChange={(val) => 
                                 actionAutoMactic('change', index, columnIndex, 'blackColumnName', val)}
                                >
