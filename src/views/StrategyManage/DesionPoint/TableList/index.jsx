@@ -7,8 +7,9 @@
  */
 import {
   riskLevelSave, // 保存
-  riskLevelDel,
-  getRiskLevelList,
+  riskLevelDel,// 删除
+  getRiskLevelList,// 列表
+  getRiskLevelDetail // 详情
 } from '@/services/strategy-manage'
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
@@ -119,7 +120,7 @@ function TableList(props) {
             <a
               key="delete"
               onClick={() => {
-                onDelete(record.code)
+                onDelete(record?.id)
               }}>
               删除
             </a>
@@ -134,7 +135,7 @@ function TableList(props) {
    * @param {object} record
    */
   const onEdit = async (record) => {
-    setType('update')
+    setType('edit')
     console.log("record编辑000",record)
     setCreateModalVisible(true)
     setDemandFormValues(record)
@@ -148,7 +149,7 @@ function TableList(props) {
       cancelText: '取消',
       onOk: async () => {
         let res = await riskLevelDel({
-          code: id,
+          ids:[id],
         })
         if (res.code === '0') {
           message.success('删除成功')
@@ -164,9 +165,9 @@ function TableList(props) {
    */
   const onSubmit = async (values) => {
     let res
-    if (type === 'update') {
+    if (type === 'edit') {
       res = await riskLevelSave(values)
-    } else if (type === 'save') {
+    } else if (type === 'add') {
       res = await riskLevelSave(values)
     }
     if (res.code === '0') {
@@ -256,7 +257,7 @@ function TableList(props) {
               disabled={!isCanOption(roles, ['decision_code:edit'])}
               onClick={() => {
                 setDemandFormValues({})
-                setType('save')
+                setType('add')
                 setCreateModalVisible(true)
               }}>
               新建

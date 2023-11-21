@@ -35,26 +35,44 @@ function CreateForm(props) {
    const [dataSourceDes,setDataSourceDes] = useState([])
 
   const [ formTP] = Form.useForm()
+  
   // 详情页回显
   useEffect(() => {
-    console.log('demandFormValues---',demandFormValues)
-    form.setFieldsValue({
-      ...demandFormValues,
-    })
-  }, [demandFormValues, form])
+    console.log('demandFormValues---',demandFormValues,type)
+   
+    if(demandFormValues && demandFormValues.descriptions && type === 'edit'){
+       const updatedDemandFormValues = {
+        ...demandFormValues,
+        descriptions: demandFormValues?.descriptions ?  demandFormValues?.descriptions?.map((description, index) => ({
+          ...description,
+          id: `00${index + 1}`, // 使用递增的数值作为 id
+        })) : "" ,
+      };
+      form.setFieldsValue({
+        ...demandFormValues,
+      })
+    }
+    // // 为每个描述对象添加 id 属性
+   
+  
+   
+  }, [ demandFormValues,form,type])
   /**
    * 提交
    */
 
   const submit = async () => {
     const fieldsValue = await form.validateFields()
-    const  tableValue = await formTP.validateFields()
+   // const  tableValue = await formTP.validateFields()
 
-    console.log("fieldsValue---",fieldsValue,tableValue)
-    await onSubmit({
-      // ...demandFormValues,
+    console.log("fieldsValue---",fieldsValue)
+    const fieldsSubValue = {
       ...fieldsValue,
-      id:'333'
+      descriptions: fieldsValue.descriptions.map(({ id, ...rest }) => rest),
+    };
+    await onSubmit({
+      ...fieldsSubValue,
+      id:demandFormValues?.id || ''
     })
   }
   const columnsTP = [
@@ -124,6 +142,7 @@ function CreateForm(props) {
         <a
           key="editable"
           onClick={() => {
+            console.log("record编辑",record,action)
             action?.startEditable?.(record.id)
           }}>
           编辑
@@ -148,9 +167,9 @@ function CreateForm(props) {
           name="demandForm"
           form={form}
           preserve={false}
-          initialValues={{
-            ...demandFormValues,
-          }}
+          // initialValues={{
+          //   ...demandFormValues,
+          // }}
           {...formLayout}>
           <FormItem
                 label="接入点:"

@@ -185,6 +185,16 @@ export async function riskLevelDel(param) {
   })
 }
 
+// 决策分管理 -- 编辑回显详情
+export async function  getRiskLevelDetail(param) {
+  return request({
+    url: `riskLevel/detail/${param.id}`,
+    method: 'GET',
+    param,
+    showMsg: true,
+  })
+}
+
 // 通过id 获取详情
 
 
