@@ -29,7 +29,6 @@ function CreateForm(props) {
     type,
     list
   } = props
-  console.log("eventPointSelectEnum--",list)
   const editorFormRefTP = useRef()
   const [form] = Form.useForm()
    const [editableKeys,setEditableKeys] = useState([]) //可编辑table的key
@@ -38,6 +37,7 @@ function CreateForm(props) {
   const [ formTP] = Form.useForm()
   // 详情页回显
   useEffect(() => {
+    console.log('demandFormValues---',demandFormValues)
     form.setFieldsValue({
       ...demandFormValues,
     })
@@ -48,29 +48,79 @@ function CreateForm(props) {
 
   const submit = async () => {
     const fieldsValue = await form.validateFields()
+    const  tableValue = await formTP.validateFields()
+
+    console.log("fieldsValue---",fieldsValue,tableValue)
     await onSubmit({
       // ...demandFormValues,
       ...fieldsValue,
-      code:demandFormValues?.code
+      id:'333'
     })
   }
   const columnsTP = [
     {
-      title: 'TP账号',
-      dataIndex: 'receivers',
-     
+      title: '决策分',
+      dataIndex: 'levelRange',
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项;请输入决策分，例如90，[0,100),[200,)' }],
+        }
+      },
+      fieldProps: {
+        placeholder: '例如:[200,+)',
+      },
+      ellipsis: true,
     },
     {
-      title: '通知内容',
-      dataIndex: 'content',
-     
+      title: '决策结果名称',
+      dataIndex: 'code',
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项;请输入决策结果描述,例如：pass,reject，valid' }],
+        }
+      },
+      fieldProps: {
+        placeholder: '例如：pass,reject，valid',
+      },
+      ellipsis: true,
+    },
+    {
+      title: '决策结果描述',
+      dataIndex: 'name',
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项;请输入决策结果描述，例如通过、拒绝' }],
+        }
+      },
+      fieldProps: {
+        placeholder: '例如通过、拒绝',
+      },
+      ellipsis: true,
+    },
+    {
+      title: '备注',
+      dataIndex: 'remark',
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+      fieldProps: (from, { rowKey }) => {
+        const value = from.getFieldValue([rowKey]) || {}
+        const isEqualsBegin = /^=/.test(value.body)
+        return {
+          style: {
+            border: isEqualsBegin ? '3px solid #003dbb' : '',
+          },
+        }
+      },
+      ellipsis: true,
       valueType: 'textarea',
     },
     {
       title: '操作',
       valueType: 'option',
       render: (text, record, _, action) => [
-        
         <a
           key="editable"
           onClick={() => {
@@ -82,8 +132,10 @@ function CreateForm(props) {
           key="delete"
           onClick={() => {
            
-            setDataSourceDes(dataSourceDes.filter((item) => item.id !== record.id),)
-          }}>
+            setDataSourceDes(
+              dataSourceDes.filter((item) => item.id !== record.id),)
+          }}
+          >
           删除
         </a>,
       ],
@@ -96,10 +148,9 @@ function CreateForm(props) {
           name="demandForm"
           form={form}
           preserve={false}
-          // initialValues={{
-          //   ...demandFormValues,
-          //   levelType: 'levelOne',
-          // }}
+          initialValues={{
+            ...demandFormValues,
+          }}
           {...formLayout}>
           <FormItem
                 label="接入点:"
@@ -147,7 +198,7 @@ function CreateForm(props) {
                 recordCreatorProps={{
                   position: 'bottom',
                   newRecordType: 'dataSource',
-                  record: () => ({ id: Date.now(),receivers: '', content: '' }),
+                  record: () => ({ id: `0${Date.now()}` }),
                   creatorButtonText: '新增分数说明项',
                 }}
               
@@ -193,8 +244,8 @@ function CreateForm(props) {
     <Modal
       // forceRender
       centered={true}
-      width={600}
-      bodyStyle={{ padding: '32px 20px' }}
+      width={1000}
+      bodyStyle={{ padding: '10px 10px' }}
       destroyOnClose={true}
       maskClosable={false}
       visible={createModalVisible}
