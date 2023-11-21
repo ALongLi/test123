@@ -1,23 +1,23 @@
 /*
- * @Author: hyhua
- * @Date: 2022-1-24
- * @LastEditTime: 2022-1-24
- * @LastEditors: hyhua
- * @Description: 决策码管理
+ * @Author: binbinyu
+ * @Date: 2023-11-21
+ * @LastEditTime: 2023-11-21
+ * @LastEditors: binbinyu
+ * @Description: 决策分管理新增and编辑
  */
-import React, { useState, useMemo, useEffect } from 'react'
-import { Form, Button, Modal, Input, Select, TreeSelect } from 'antd'
-// import { generateDemandId, saveDemandInfo, submitDemandInfo } from '@/services/bench'
-// import { PlusOutlined } from '@ant-design/icons'
+import React, { useState, useMemo, useEffect,useRef } from 'react'
+import { Form, Button, Modal, Input, Select,Descriptions,Space,Tag,Popover } from 'antd'
+import { EditableProTable } from '@ant-design/pro-table'
+import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
 import { connect } from 'react-redux'
 import styles from './index.module.scss'
 const FormItem = Form.Item
-// const { Option } = Select
-// const { TreeNode } = TreeSelect
+
 const formLayout = {
   labelCol: { span: 4 },
   wrapperCol: { span: 18 },
 }
+const { Option } = Select
 const { TextArea } = Input
 function CreateForm(props) {
   const {
@@ -26,10 +26,17 @@ function CreateForm(props) {
     demandFormValues,
     onSubmit,
     onCancel,
-    levelTwoList,
     type,
+    list
   } = props
+  console.log("eventPointSelectEnum--",list)
+  const editorFormRefTP = useRef()
   const [form] = Form.useForm()
+   const [editableKeys,setEditableKeys] = useState([]) //可编辑table的key
+   const [dataSourceDes,setDataSourceDes] = useState([])
+
+  const [ formTP] = Form.useForm()
+  // 详情页回显
   useEffect(() => {
     form.setFieldsValue({
       ...demandFormValues,
@@ -47,7 +54,41 @@ function CreateForm(props) {
       code:demandFormValues?.code
     })
   }
-
+  const columnsTP = [
+    {
+      title: 'TP账号',
+      dataIndex: 'receivers',
+     
+    },
+    {
+      title: '通知内容',
+      dataIndex: 'content',
+     
+      valueType: 'textarea',
+    },
+    {
+      title: '操作',
+      valueType: 'option',
+      render: (text, record, _, action) => [
+        
+        <a
+          key="editable"
+          onClick={() => {
+            action?.startEditable?.(record.id)
+          }}>
+          编辑
+        </a>,
+        <a
+          key="delete"
+          onClick={() => {
+           
+            setDataSourceDes(dataSourceDes.filter((item) => item.id !== record.id),)
+          }}>
+          删除
+        </a>,
+      ],
+    },
+  ]
   const renderContent = () => {
     return (
       <>
@@ -61,28 +102,72 @@ function CreateForm(props) {
           // }}
           {...formLayout}>
           <FormItem
-            name="parentCode"
-            label="父级"
-            rules={[{ required: true, message: '请选择父级分类！' }]}>
-            <TreeSelect
-              style={{ width: '100%' }}
-              dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
-              treeData={levelTwoList}
-              showSearch
-              treeNodeFilterProp="title"
-              placeholder="请选择父级分类"
-              treeDefaultExpandAll
-              disabled={type === 'update'}
-            />
-          </FormItem>
-          <FormItem name="name" label="分类名称" rules={[{ required: true, message: '请输入分类名称！' }]}>
-            <Input placeholder="请输入分类名称"></Input>
+                label="接入点:"
+                name="epNos"
+                rules={[{ required: true, message: '请选择接入点' }]}>
+                <Select
+                  placeholder="请选择接入点"
+                  showSearch
+                  style={{ width: '100%' }}
+                  allowClear
+                  mode="multiple"
+                  // disabled={type === 'edit'}
+                  >
+                  {list?.map((v) => {
+                    return (
+                      <Option key={v.key} value={v.code}>
+                        {v.desc}
+                      </Option>
+                    )
+                  })}
+                </Select>
+              </FormItem>
+        
+          <FormItem
+            name="remark"
+            label="备注"
+            // rules={[{ required: true, message: '请输入备注！' }]}
+            >
+            <TextArea placeholder="请输入备注" rows={4} maxLength={256} />
           </FormItem>
           <FormItem
-            name="desc"
-            label="描述"
-            rules={[{ required: true, message: '请输入描述！' }]}>
-            <TextArea placeholder="请输入描述" rows={4} maxLength={256} />
+            name="descriptions"
+            label="分数说明"
+            // rules={[{ required: true, message: '请输入备注！' }]}
+            >
+            <EditableProTable
+                rowKey="id"
+                editableFormRef={editorFormRefTP}
+                value={dataSourceDes}
+                onChange={(val) => {
+                   setDataSourceDes(val)
+                  console.log("dataSourceDes--",val,dataSourceDes)
+                }}
+               
+                recordCreatorProps={{
+                  position: 'bottom',
+                  newRecordType: 'dataSource',
+                  record: () => ({ id: Date.now(),receivers: '', content: '' }),
+                  creatorButtonText: '新增分数说明项',
+                }}
+              
+                columns={columnsTP}
+                editable={{
+                  type: 'multiple',
+                  form:formTP ,
+                  editableKeys: editableKeys,// 哪些项是可编辑的项
+                  onChange: (val) => {
+                    console.log
+                    setEditableKeys(val)
+                    console.log("editableKeys-",editableKeys,val)
+                  },
+                  actionRender: (row, config, defaultDom) => {
+                    return [defaultDom.delete || defaultDom.cancel]
+                  },
+                }}
+                controlled={true}
+                bordered
+              />
           </FormItem>
         </Form>
       </>
@@ -114,7 +199,7 @@ function CreateForm(props) {
       maskClosable={false}
       visible={createModalVisible}
       wrapClassName={styles.createModal}
-      title={'决策码管理'}
+      title={'决策分管理'}
       onCancel={() => {
         onCancel()
       }}
@@ -126,12 +211,5 @@ function CreateForm(props) {
     </Modal>
   )
 }
-function mapStateToProps(state) {
-  const {
-    decisionCodeList: { levelTwoListNew:levelTwoList },
-  } = state.common
-  return {
-    levelTwoList,
-  }
-}
-export default connect(mapStateToProps)(CreateForm)
+
+export default CreateForm

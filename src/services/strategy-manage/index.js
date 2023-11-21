@@ -140,3 +140,52 @@ export async function batchAddRelease(param) {
     showMsg: true,
   })
 }
+
+
+// 决策分管理 接口/riskLevel
+
+// 决策分管理  列表查询 
+export async function getRiskLevelList(param) {
+  let res = await request({
+    url: 'riskLevel/queryList',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+  if (res.code === '0') {
+    return {
+      data: res.body?.data || [],
+      success: true,
+      total: res.body?.totalCount || 0,
+    }
+  }
+  return {
+    data: [],
+    success: true,
+    total: 0,
+  }
+}
+
+// 决策分管理 保存
+export async function riskLevelSave(param) {
+  return request({
+    url: 'riskLevel/save',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}
+// 决策分管理 删除
+export async function riskLevelDel(param) {
+  return request({
+    url: 'riskLevel/delete',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}
+
+// 通过id 获取详情
+
+
+// 通过CP点获取详情
