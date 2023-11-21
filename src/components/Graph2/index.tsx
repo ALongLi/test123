@@ -80,7 +80,7 @@ function Index(props) {
         graphJSON: '',
       }
     }
-    const { isCheck, valErr } = checkExpressVal(graphData)
+    const { isCheck, valErr } =await checkExpressVal(graphData)
     if (!isCheck) {
       return {
         code: '-1',
@@ -96,16 +96,24 @@ function Index(props) {
       return { code: '-1', message: result.message, graphJSON: '' }
     }
   }
-  const checkExpressVal = (graphData) => {
+  const checkExpressVal =async (graphData) => {
     // const graphData = graph.getData()
     let isCheck = true
     const errMsg = []
+    let emptyLeftMsg = [] 
+    const attrResult = await getAttrFeature({ masterDecisionFlowNo: masterFlowNo })
+
     graphData?.conditions?.forEach((item) => {
       item?.conditions?.forEach((childItem) => {
         const { leftValue = '', operator = '', rightValue = '',leftType='' } = childItem
         if (!leftValue && !operator && !rightValue) return
         //左值数据类型
-        const dataType = attrFeatureVal?.map[leftValue].dataType
+        if (!attrResult?.map[leftValue]) {
+          isCheck=false
+          emptyLeftMsg.push(`左值:${leftValue}不存在`)
+          return;
+        }
+        const dataType = attrResult?.map[leftValue].dataType
         const rules = operatorVal?.map[operator].rules[dataType]
         rules?.forEach((item) => {
           const reg = new RegExp(item)
@@ -116,7 +124,10 @@ function Index(props) {
         })
       })
     })
-    return { isCheck, valErr: errMsg }
+    if (emptyLeftMsg.length > 0) {
+      emptyLeftMsg.push('因缓存有同步时间，请5分钟后再试')
+    }
+    return { isCheck, valErr:[...errMsg,...emptyLeftMsg] }
   }
   const checkNotEmpty = (graphData) => {
     // const graphData = graph.getData()
