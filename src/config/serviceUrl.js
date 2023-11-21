@@ -2,16 +2,18 @@ import * as nse from './serviceUrl-nse'
 import * as vl from './serviceUrl-vl'
 import { platform, platformEnum } from '@/utils'
 
-let getFetchUrl, isOldEngine
+let getFetchUrl, isOldEngine,getCircuitFetchUrl
 if ([platformEnum.JD, platformEnum.SC].includes(platform)) {
   isOldEngine = vl.isOldEngine
   getFetchUrl = vl.getFetchUrl
+  getCircuitFetchUrl = vl.getFetchUrl //sc环境下 调用的域名不变
 } else { 
   getFetchUrl = nse.getFetchUrl
   isOldEngine = nse.isOldEngine
+  getCircuitFetchUrl = nse.getCircuitFetchUrl // 携程应用中 域名要单独配置
 }
 
-export { getFetchUrl, isOldEngine }
+export { getFetchUrl, isOldEngine,getCircuitFetchUrl }
 
 //获取接口请求地址：用于老的configs上的接口
 export const getFetchUrlOld = (env, url) => {
