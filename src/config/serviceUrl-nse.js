@@ -41,3 +41,17 @@ export const getCircuitFetchUrl = (env, url) => {
  url = url.replace("circuit-breaker/",'')
   return `${nseDomain[env]}/${url}`
 }
+//获取业务监控域名 （临时处理 后面需用映射表处理）
+export const getMonitorFetchUrl = (env, url) => {
+  const href = window.location.href
+  const fatMatch = href.match(/[a-z]+\.(\w+)\.qa\.nt\.ctripcorp\.com/)
+  let fatEnv = fatMatch?.[1] || 'fat78'
+  let nseDomain = {
+    dev: `http://rsk.monitor.${fatEnv}.qa.nt.ctripcorp.com`,
+    fat: `http://rsk.monitor.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com`,
+    uat: 'http://rsk.monitor.uat.qa.nt.ctripcorp.com',
+    pro: 'http://rsk.monitor.risk.ctripcorp.com',
+  }
+  console.log("env---",env,url)
+  return `${nseDomain[env]}/${url}`
+}

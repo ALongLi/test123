@@ -2,7 +2,7 @@ import axios from 'axios'
 import { message, notification, Spin } from 'antd'
 import ReactDOM from 'react-dom/client'
 
-import { getFetchUrl, isOldEngine, getFetchUrlOld,getCircuitFetchUrl } from '@/config/serviceUrl'
+import { getFetchUrl, isOldEngine, getFetchUrlOld,getCircuitFetchUrl,getMonitorFetchUrl } from '@/config/serviceUrl'
 import { getEnv, getAuthDomainKey, excelDownload, urlTypeEnum } from '@/utils'
 import { getCookie } from '@ctrip/nfes-util'
 
@@ -69,6 +69,8 @@ service.interceptors.request.use(
     }else{
        if(url.indexOf('circuit-break') !='-1'){
         config.url = `${getCircuitFetchUrl(env, url)}`
+       }else if(url.indexOf('attr-monitor') !='-1'){
+        config.url = `${getMonitorFetchUrl(env, url)}`
        }else{
         config.url = `${getFetchUrl(env, url)}`
        }

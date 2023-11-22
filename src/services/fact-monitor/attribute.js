@@ -3,27 +3,7 @@
  */
  import { get, post } from '@/config/request'
 
- //  获取表格列表
- export async function getMonitorEnums() {
-   const result=await get({
-     url: 'attr-monitor/common/getAllBizMonitorEnums',
-   })
-   if (result.code == '0') {
-     let ruleGroupMap={}
-     result.body.allRuleGroup.forEach((item) => {
-        ruleGroupMap[item.key]=item.label
-     })
-     result.body.ruleGroupMap = ruleGroupMap
-     return result
-   }
-   return {}
-}
-export function saveDefinition(param) {
-  return post({
-    url: 'attr-monitor/definition/save',
-    param,
-  })
-}
+
 //列表接口
 export function getList(param) {
   return post({
@@ -52,21 +32,29 @@ export function del(param) {
     param
   }) 
 }
-//删除业务监控
-export function add(param) {
+
+
+// 新增 保存
+export function saveDefinition(param) {
   return post({
-    url: 'attr-monitor/dashboard/addToMyDashboard',
-    param
-  }) 
+    url: 'attr-monitor/definition/save',
+    param,
+  })
 }
-export function getMyDashboards() {
-  return get({
-    url: 'attr-monitor/dashboard/getMyDashboards',
-  }) 
-}
+
+// 获取详情
 export function getDetail(param) {
   return get({
     url: 'attr-monitor/definition/detail',
     param
   }) 
 }
+
+// 根据CP点获取table表格的数据  （所有的属性值）
+export function getAttrByEpNo(param) {
+  return get({
+    url: 'attr-monitor/definition/getAttrByEpNo',
+    param
+  }) 
+}
+

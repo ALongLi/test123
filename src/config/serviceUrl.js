@@ -2,18 +2,20 @@ import * as nse from './serviceUrl-nse'
 import * as vl from './serviceUrl-vl'
 import { platform, platformEnum } from '@/utils'
 
-let getFetchUrl, isOldEngine,getCircuitFetchUrl
+let getFetchUrl, isOldEngine,getCircuitFetchUrl,getMonitorFetchUrl
 if ([platformEnum.JD, platformEnum.SC].includes(platform)) {
   isOldEngine = vl.isOldEngine
   getFetchUrl = vl.getFetchUrl
   getCircuitFetchUrl = vl.getFetchUrl //sc环境下 调用的域名不变
+  getMonitorFetchUrl = vl.getFetchUrl
 } else { 
   getFetchUrl = nse.getFetchUrl
   isOldEngine = nse.isOldEngine
   getCircuitFetchUrl = nse.getCircuitFetchUrl // 携程应用中 域名要单独配置
+  getMonitorFetchUrl = nse.getMonitorFetchUrl
 }
 
-export { getFetchUrl, isOldEngine,getCircuitFetchUrl }
+export { getFetchUrl, isOldEngine,getCircuitFetchUrl,getMonitorFetchUrl }
 
 //获取接口请求地址：用于老的configs上的接口
 export const getFetchUrlOld = (env, url) => {

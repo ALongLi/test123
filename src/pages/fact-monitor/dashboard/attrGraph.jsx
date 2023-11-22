@@ -8,7 +8,7 @@
 import React from 'react'
 import BasePage, { MyHocPage } from '@/components/BasePage'
 
-import TableList from '@/views/fact-monitor/dashboard/Graph'
+import TableList from '@/views/fact-monitor/dashboard/attrGraph'
 @MyHocPage
 class Index extends BasePage {
   constructor(props) {

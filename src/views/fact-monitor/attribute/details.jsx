@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react'
 
 import { Metric } from '@/components/FactMonitor/Metric'
 import { Expression } from '@/components/index'
-import { getMonitorEnums, saveDefinition } from '@/services/fact-monitor/attribute'
+import {  saveDefinition,getAttrByEpNo,getDetail } from '@/services/fact-monitor/attribute'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import './details.ctc.css'
 import styles from './details.module.scss'
@@ -44,39 +44,72 @@ const Details = (props) => {
     eventPoint: { list },
     id,
   } = props
+  console.log("props--",props)
   const [enumData, setEnumData] = useState({})
   const [form] = Form.useForm()
   const [ruleEnable, setRuleEnable] = useState(type == 'add' ? false : details.enabled)
+
+
+  const [tableData,setTableData] = useState([])
+
   const metricRef = useRef(null)
   useEffect(() => {
     ;(async () => {
-      const monitorEnum = await getMonitorEnums()
-      setEnumData(monitorEnum.body || {})
-    })()
-  }, [])
+      if(details && details?.epNo){
+        const detailTable = await getAttrByEpNo({epNo:details?.epNo})
+        const { body } = detailTable
+        console.log("detailTable--",body)
+        setTableData(body)
+      }
+     })()
+  }, [details])
+  
+  // 切换选择的CP点   table值变化
+  const  cpChange = async (value,dataRecord) => {
+    console.log("切换--",value,dataRecord)
+    if(value){
+      const detailTable = await getAttrByEpNo({epNo:details?.epNo})
+      const { body } = detailTable
+      console.log("detailTable切换后--",body)
+      setTableData(body)
+    }
+  }
+
+
   /**
    * 保存
    * @param {Object} values
    */
   const submit = async (values) => {
-    const { epNos, enabled, desc, name } = values
+    const { epNo, enabled, desc, name } = values
     let condition = convertExpressionToStr(values.identifyCondition)
     const items = metricRef.current.getData()
-    const param = {
-      condition,
-      epNos,
-      enabled: ruleEnable,
+    // const param = {
+    //   condition,
+    //   epNos,
+    //   enabled: ruleEnable,
+    //   desc,
+    //   name,
+    //   items,
+    //   ruleGroup: "ACCT"
+    // }
+    const param ={
+      epNo,// 接入点
+      name,// 监控名称
+      enabled: ruleEnable, // 启动状态
       desc,
-      name,
-      items,
+      "monitorItems": [],
+
+   
     }
+
     if (type == 'edit') {
       param.id = id
     }
     // Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
     const result = await saveDefinition(param)
     warning({
-      title: `保存业务监控`,
+      title: `保存属性监控`,
       content: <>{result.code == '0' ? '操作成功' : result.message}</>,
       afterClose: () => {
         if (result.code == '0') {
@@ -105,14 +138,15 @@ const Details = (props) => {
             <Col span={24}>
               <FormItem
                 label="接入点:"
-                name="epNos"
+                name="epNo"
                 rules={[{ required: true, message: '请选择接入点' }]}>
                 <Select
                   placeholder="请选择接入点"
                   showSearch
                   style={{ width: '100%' }}
                   allowClear
-                  mode="multiple">
+                  onChange={(val,dataRecord) => cpChange(val, dataRecord)}
+                 >
                   {list.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
@@ -141,6 +175,9 @@ const Details = (props) => {
             </Col>
           </Row>
         </Card>
+
+
+
         <Card title="属性监控配置">
           {/* 监控条件组件 */}
           <FormItem name="identifyCondition" {...formItemLayout}>
@@ -182,20 +219,6 @@ const Details = (props) => {
             enumData={enumData}
             metricRef={metricRef}
           />
-          {/* <FormItem name="indicator" {...formItemLayout}>
-            <FormItem
-                  label="名称:"
-                  name="name"
-                  rules={[{ required: true, message: '请输入指标描述' }]}>
-                  <Input placeholder="请输入指标名称" />
-            </FormItem>
-            <FormItem
-                  label="条件:"
-                  name="condition"
-                  rules={[{ required: true, message: '请输入指标条件' }]}>
-                  <Input placeholder="请输入指标条件" />
-                </FormItem>
-          </FormItem> */}
         </Card>
 
         {/* 底部按钮区域 */}

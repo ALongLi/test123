@@ -6,7 +6,6 @@ import {
   disabled,
   enable,
   getList,
-  getMonitorEnums,
 } from '@/services/fact-monitor/attribute'
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
@@ -22,6 +21,7 @@ function Index(props) {
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  console.log("eventPoint--",eventPoint)
   // useEffect(() => {
   //   ;(async () => {
   //     const monitorEnum = await getMonitorEnums()
@@ -32,18 +32,18 @@ function Index(props) {
   const initColumns = [
     {
       title: 'CP名称',
-      dataIndex: 'epNos',
+      dataIndex: 'epNo',
       width: 200,
-      render: (_, record) => {
-        return record.epNos.map((item, index) => {
-          return <div key={`${record.id}-${item}`}>{`${item}-${eventPoint.map[item]}`}</div>
-        })
-      },
+      // render: (_, record) => {
+      //   return record.epNo.map((item, index) => {
+      //     return <div key={`${record.id}-${item}`}>{`${item}-${eventPoint.map[item]}`}</div>
+      //   })
+      // },
       valueEnum: eventPoint.selectMap,
       fieldProps: {
         showSearch: true,
         allowClear: true,
-        mode: 'multiple',
+
       },
       ellipsis: true,
     },
@@ -61,7 +61,7 @@ function Index(props) {
     },
     {
       title: '创建时间',
-      dataIndex: 'createdAt',
+      dataIndex: 'createAt',
       hideInSearch: true,
     },
     {
@@ -70,7 +70,7 @@ function Index(props) {
     },
     {
       title: '更新时间',
-      dataIndex: 'updatedAt',
+      dataIndex: 'updateAt',
       hideInSearch: true,
     },
    
@@ -93,7 +93,7 @@ function Index(props) {
               <LinkButton
                 key="look"
                 goto={goto}
-                href={`/fact-monitor/dashboard/attrGraph?id=${record.id}&bypass=0&label=${record.name}`}>
+                href={`/fact-monitor/dashboard/attrGraph?id=${record.id}&bypass=0&label=${eventPoint?.selectMap[record?.epNo]}`}>
                 图表
               </LinkButton>
             </AuthWrapper>
