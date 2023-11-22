@@ -110,7 +110,6 @@ export function getQConfig(property = 'domain') {
     url: 'slef/qconfig',
     method: 'GET',
     params: {
-      appID: '100045580',
       fileName: property,
       fileType: 'json',
     },
