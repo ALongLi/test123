@@ -13,27 +13,23 @@ let getFetchUrl, isOldEngine
 const appNameMaps = {
   monitor: 'http://rsk.monitor.fat78.qa.nt.ctripcorp.com',
   circuit: 'http://circuit.break.fat78.qa.nt.ctripcorp.com',
-  slef: 'http://nse.fat78.qa.nt.ctripcorp.com',
   default: 'http://nseconfig.backend.fat78.qa.nt.ctripcorp.com',
 }
 export const genFullURL = (url) => {
   const { env, fatEnv } = getEnvMap()
   // http开头完整路径直接返回
-  console.log('window.domainMap', window.domainMap)
+  // console.log('window.domainMap', window.domainMap)
+  const appNameMaps = window.domainMap
   if (url.startsWith('http')) return url
   const appNames = Object.keys(appNameMaps)
   return url.replace(/[a-z_]+/, (appName) => {
     if (appNames.includes(appName)) {
       // 已经拆分的
-      const fullURL = `http://rsk.nse.${appName}.backend.${
-        env == 'pro' ? 'risk' : fatEnv + '.qa.nt'
-      }.ctripcorp.com`
+      console.log('已经拆分的')
       return appNameMaps[appName]
     }
     // 未拆分的
-    const fullURL = `http://nseconfig.backend.${
-      env == 'pro' ? 'risk' : fatEnv + '.qa.nt'
-    }.ctripcorp.com/${appName}`
+    console.log('未拆分的')
     return appNameMaps['default'] + '/' + appName
   })
 }
