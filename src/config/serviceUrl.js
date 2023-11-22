@@ -19,6 +19,7 @@ const appNameMaps = {
 export const genFullURL = (url) => {
   const { env, fatEnv } = getEnvMap()
   // http开头完整路径直接返回
+  console.log('window.domainMap', window.domainMap)
   if (url.startsWith('http')) return url
   const appNames = Object.keys(appNameMaps)
   return url.replace(/[a-z_]+/, (appName) => {

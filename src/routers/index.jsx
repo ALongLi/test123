@@ -2315,7 +2315,9 @@ const routeListNSE = [
     element: <LayoutPage />,
     loader: async () => {
       debugger
-      const res = await getQConfig()
+      const { code, data } = await getQConfig()
+      window.domainMap = data
+
       // for (const key in res) {
       //   if (Object.prototype.hasOwnProperty.call(res, key)) {
       //     const element = res[key]
