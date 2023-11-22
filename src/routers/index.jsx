@@ -2348,7 +2348,7 @@ const routeListNSE = [
       //     }
       //   }
       // }
-      return res || null
+      return data || null
     },
     children: [
       {
