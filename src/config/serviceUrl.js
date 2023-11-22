@@ -21,6 +21,7 @@ export const genFullURL = (url) => {
   if (url.startsWith('http')) return url
   const appNames = Object.keys(appNameMaps)
   return url.replace(/[a-z_]+/, (appName) => {
+    debugger
     if (appNames.includes(appName)) {
       // 已经拆分的
       const fullURL = `http://rsk.nse.${appName}.backend.${
@@ -32,7 +33,7 @@ export const genFullURL = (url) => {
     const fullURL = `http://nseconfig.backend.${
       env == 'pro' ? 'risk' : fatEnv + '.qa.nt'
     }.ctripcorp.com/${appName}`
-    return appNameMaps[appName] + '/' + appName
+    return appNameMaps['default'] + '/' + appName
   })
 }
 
