@@ -36,9 +36,6 @@ functions:
     path: 'user/:action'
     handler: 'functions/user'
   qconfig: functions/qconfig
-  clog: functions/clog
-  metric: functions/metric
-  qmqProducer: functions/qmqProducer
 
   index:
     path: '*'
