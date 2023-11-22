@@ -13,6 +13,7 @@ let getFetchUrl, isOldEngine
 const appNameMaps = {
   monitor: 'http://rsk.monitor.fat78.qa.nt.ctripcorp.com',
   circuit: 'http://circuit.break.fat78.qa.nt.ctripcorp.com',
+  slef: 'http://nse.fat78.qa.nt.ctripcorp.com',
   default: 'http://nseconfig.backend.fat78.qa.nt.ctripcorp.com',
 }
 export const genFullURL = (url) => {
@@ -21,7 +22,6 @@ export const genFullURL = (url) => {
   if (url.startsWith('http')) return url
   const appNames = Object.keys(appNameMaps)
   return url.replace(/[a-z_]+/, (appName) => {
-    debugger
     if (appNames.includes(appName)) {
       // 已经拆分的
       const fullURL = `http://rsk.nse.${appName}.backend.${

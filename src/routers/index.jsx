@@ -1,6 +1,7 @@
 import ErrorBoundary from '@/components/ErrorBoundary'
 import Loading from '@/components/Loading'
 import LayoutPage from '@/layout'
+import { getQConfig } from '@/services/common'
 import { getEnv, platform, platformEnum } from '@/utils'
 import {
   AimOutlined,
@@ -1051,7 +1052,7 @@ const routeListVL = [
         icon: <BankOutlined />,
         label: '异步风控引擎',
         path: 'asyncrisk',
-        role: ['async_risk_task:view','async_risk_handle_up:view'],
+        role: ['async_risk_task:view', 'async_risk_handle_up:view'],
         children: [
           {
             path: 'executeLog',
@@ -1082,14 +1083,14 @@ const routeListVL = [
           {
             path: 'config/details',
             label: '策略熔断配置详情',
-            hidden:true,
+            hidden: true,
             role: ['rule_circuit_break:view'],
             element: lazyLoad(() => import('@/pages/circuit-break/config/details')),
           },
           {
             path: 'config/sample',
             label: '策略熔断采样',
-            hidden:true,
+            hidden: true,
             role: ['rule_circuit_break:edit'],
             element: lazyLoad(() => import('@/pages/circuit-break/config/sample')),
           },
@@ -2182,7 +2183,7 @@ const routeListSC = [
         icon: <BankOutlined />,
         label: '异步风控引擎',
         path: 'asyncrisk',
-        role: ['async_risk_task:view','async_risk_handle_up:view'],
+        role: ['async_risk_task:view', 'async_risk_handle_up:view'],
         children: [
           {
             path: 'executeLog',
@@ -2213,14 +2214,14 @@ const routeListSC = [
           {
             path: 'config/details',
             label: '策略熔断配置详情',
-            hidden:true,
+            hidden: true,
             role: ['rule_circuit_break:view'],
             element: lazyLoad(() => import('@/pages/circuit-break/config/details')),
           },
           {
             path: 'config/sample',
             label: '策略熔断采样',
-            hidden:true,
+            hidden: true,
             role: ['rule_circuit_break:edit'],
             element: lazyLoad(() => import('@/pages/circuit-break/config/sample')),
           },
@@ -2312,6 +2313,41 @@ const routeListNSE = [
   {
     path: '',
     element: <LayoutPage />,
+    loader: async () => {
+      debugger
+      const res = await getQConfig()
+      // for (const key in res) {
+      //   if (Object.prototype.hasOwnProperty.call(res, key)) {
+      //     const element = res[key]
+      //     riskData[key] = element
+      //     if (key == 'eventPoint') {
+      //       const { map, selectMap } = formatEpNoTOObj(res[key])
+      //       riskData[key] = {
+      //         list: element,
+      //         map: map,
+      //         selectMap,
+      //       }
+      //     }
+      //     if (key == 'enumDict') {
+      //       const { productTypeEnum, complaintSourceEnum, accountSourceEnum, complaintTypeEnum } =
+      //         element
+      //       riskData['enumDictMap'] = {
+      //         productTypeEnumMap: list2Map(productTypeEnum, 'code', 'value'),
+      //         complaintSourceEnumMap: list2Map(complaintSourceEnum, 'code', 'value'),
+      //         accountSourceEnumMap: list2Map(accountSourceEnum, 'code', 'value'),
+      //         complaintTypeEnumMap: list2Map(complaintTypeEnum, 'code', 'value'),
+      //         issueTypesEnumMap: list2Map(res.issueTypes, 'dictKey', 'dictValue'),
+      //         issueTypesEnum: res.issueTypes,
+      //         productTypeEnum,
+      //         complaintSourceEnum,
+      //         accountSourceEnum,
+      //         complaintTypeEnum,
+      //       }
+      //     }
+      //   }
+      // }
+      return res || null
+    },
     children: [
       {
         path: '/',
@@ -2649,7 +2685,7 @@ const routeListNSE = [
           {
             path: 'rename/detailsView',
             label: '特征批量替换查看',
-            role:['nse_rename_task:view'],
+            role: ['nse_rename_task:view'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/rename/feature/detailsView')),
           },
@@ -3214,7 +3250,7 @@ const routeListNSE = [
                 label: '名单图谱',
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/bwgraph')),
-              }
+              },
             ],
           },
         ],
@@ -3410,11 +3446,11 @@ const routeListNSE = [
 ]
 let routeList = []
 if (platformEnum.SC == platform) {
-  routeList=routeListSC
+  routeList = routeListSC
 } else if (platformEnum.JD == platform) {
-  routeList=routeListVL
+  routeList = routeListVL
 } else {
-  routeList=routeListNSE
+  routeList = routeListNSE
 }
 export default () => {
   return useRoutes(routeList)
