@@ -105,7 +105,7 @@ export function getExtDimensions() {
 }
 
 // 获取接入点
-export function getQConfig(property = 'app') {
+export function getQConfig(property = 'domain') {
   return get({
     url: 'slef/qconfig',
     method: 'GET',
