@@ -9,17 +9,10 @@ let getFetchUrl, isOldEngine
  * @param {*} url
  * @returns
  */
-//已拆分的应用url调用时添加的前缀
-const appNameMaps = {
-  monitor: 'http://rsk.monitor.fat78.qa.nt.ctripcorp.com',
-  circuit: 'http://circuit.break.fat78.qa.nt.ctripcorp.com',
-  default: 'http://nseconfig.backend.fat78.qa.nt.ctripcorp.com',
-}
 export const genFullURL = (url) => {
-  const { env, fatEnv } = getEnvMap()
-  // http开头完整路径直接返回
   // console.log('window.domainMap', window.domainMap)
   const appNameMaps = window.domainMap
+  // http开头完整路径直接返回
   if (url.startsWith('http')) return url
   const appNames = Object.keys(appNameMaps)
   return url.replace(/[a-z_]+/, (appName) => {

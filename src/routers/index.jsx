@@ -2314,7 +2314,6 @@ const routeListNSE = [
     path: '',
     element: <LayoutPage />,
     loader: async () => {
-      debugger
       const { code, data } = await getQConfig()
       window.domainMap = data
 
