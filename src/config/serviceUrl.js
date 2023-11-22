@@ -4,29 +4,35 @@ import { platform, platformEnum } from '@/utils'
 import { getEnvMap } from '@/utils/env'
 let getFetchUrl, isOldEngine
 
-const appNames = ['monitor', 'circuit'] //已拆分的应用url调用时添加的前缀
 /**
  * @description 根据url生成完整路接口请求地址
  * @param {*} url
  * @returns
  */
+//已拆分的应用url调用时添加的前缀
+const appNameMaps = {
+  monitor: 'http://rsk.monitor.fat78.qa.nt.ctripcorp.com',
+  circuit: 'http://circuit.break.fat78.qa.nt.ctripcorp.com',
+  default: 'http://nseconfig.backend.fat78.qa.nt.ctripcorp.com',
+}
 export const genFullURL = (url) => {
   const { env, fatEnv } = getEnvMap()
   // http开头完整路径直接返回
   if (url.startsWith('http')) return url
+  const appNames = Object.keys(appNameMaps)
   return url.replace(/[a-z_]+/, (appName) => {
     if (appNames.includes(appName)) {
       // 已经拆分的
       const fullURL = `http://rsk.nse.${appName}.backend.${
         env == 'pro' ? 'risk' : fatEnv + '.qa.nt'
       }.ctripcorp.com`
-      return fullURL
+      return appNameMaps[appName]
     }
     // 未拆分的
     const fullURL = `http://nseconfig.backend.${
       env == 'pro' ? 'risk' : fatEnv + '.qa.nt'
     }.ctripcorp.com/${appName}`
-    return fullURL
+    return appNameMaps[appName] + '/' + appName
   })
 }
 

@@ -54,6 +54,10 @@ service.interceptors.request.use(
       config.params = Object.assign(params || {}, param)
     }
 
+    if (config.url?.startsWith('slef')) {
+      config.url = config.url?.replace('slef', '')
+      return config
+    }
     if (urlType != urlTypeEnum.OLD) {
       //新引擎接口，还要加上user-work-domain
       const authDomain = getCookie(authDomainKey)

@@ -20,6 +20,7 @@ functions:
   user:
     path: 'user/:action'
     handler: 'functions/user'
+  qconfig: functions/qconfig
   index:
     path: '*'
     handler: 'functions/index'
