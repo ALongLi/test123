@@ -1,9 +1,9 @@
-import axios from 'axios'
 import { message, notification, Spin } from 'antd'
+import axios from 'axios'
 import ReactDOM from 'react-dom/client'
 
-import { getFetchUrl, isOldEngine, getFetchUrlOld } from '@/config/serviceUrl'
-import { getEnv, getAuthDomainKey, excelDownload, urlTypeEnum } from '@/utils'
+import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
+import { excelDownload, getAuthDomainKey, getEnv, urlTypeEnum } from '@/utils'
 import { getCookie } from '@ctrip/nfes-util'
 const authDomainKey = getAuthDomainKey() //取风险域的key名
 
@@ -59,9 +59,12 @@ service.interceptors.request.use(
       const authDomain = getCookie(authDomainKey)
       const workDomain = authDomain && JSON.parse(decodeURIComponent(authDomain)).code
       config.headers['user-work-domain'] = workDomain
+      config.url = getFetchUrl(url, env)
+    } else {
+      config.url = getFetchUrlOld(env, url)
     }
-    config.url =
-      urlType == urlTypeEnum.OLD ? `${getFetchUrlOld(env, url)}` : `${getFetchUrl(env, url)}`
+    // config.url =
+    //   urlType == urlTypeEnum.OLD ? `${getFetchUrlOld(env, url)}` : `${getFetchUrl(env, url)}`
     return config
   },
   (err) => Promise.reject(err)
