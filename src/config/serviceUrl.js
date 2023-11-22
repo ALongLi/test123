@@ -10,21 +10,13 @@ let getFetchUrl, isOldEngine
  * @returns
  */
 export const genFullURL = (url) => {
-  // console.log('window.domainMap', window.domainMap)
   const appNameMaps = window.domainMap
   // http开头完整路径直接返回
   if (url.startsWith('http')) return url
-  const appNames = Object.keys(appNameMaps)
-  return url.replace(/[a-z_]+/, (appName) => {
-    if (appNames.includes(appName)) {
-      // 已经拆分的
-      console.log('已经拆分的')
-      return appNameMaps[appName]
-    }
-    // 未拆分的
-    console.log('未拆分的')
-    return appNameMaps['default'] + '/' + appName
-  })
+  return url.replace(
+    /[a-z_]+/,
+    (appName) => appNameMaps[appName] || appNameMaps['default'] + '/' + appName
+  )
 }
 
 if ([platformEnum.JD, platformEnum.SC].includes(platform)) {
