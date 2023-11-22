@@ -1,25 +1,24 @@
 service:
   appid: 100040417
-
 provider:
   # 关闭默认自带的shark模块
   shark: false
   cors:
-  # {String} Access-Control-Allow-Origin`, default is request Origin header
-  origin:
-  # {String|Array} `Access-Control-Allow-Methods`, default is 'GET,HEAD,PUT,POST,DELETE,PATCH'
-  allowMethods:
-    - POST
-    - GET
-    - OPTIONS
-  # {String|Array} `Access-Control-Expose-Headers`
-  exposeHeaders: Content-Length
-  # {String|Array} `Access-Control-Allow-Headers`
-  allowHeaders: rsk-sso-token, cookieorigin, Origin, X-Requested-With, Content-Type, Accept, Authorization, X-CSRF-TOKEN
-  # {String|Number} `Access-Control-Max-Age` in seconds
-  maxAge: 360000
-  # {Boolean} `Access-Control-Allow-Credentials`, default is false.
-  credentials: true
+    # {String} Access-Control-Allow-Origin`, default is request Origin header
+    origin:
+    # {String|Array} `Access-Control-Allow-Methods`, default is 'GET,HEAD,PUT,POST,DELETE,PATCH'
+    allowMethods:
+      - POST
+      - GET
+      - OPTIONS
+    # {String|Array} `Access-Control-Expose-Headers`
+    exposeHeaders: Content-Length
+    # {String|Array} `Access-Control-Allow-Headers`
+    allowHeaders: rsk-sso-token, cookieorigin, Origin, X-Requested-With, Content-Type, Accept, Authorization, X-CSRF-TOKEN
+    # {String|Number} `Access-Control-Max-Age` in seconds
+    maxAge: 360000
+    # {Boolean} `Access-Control-Allow-Credentials`, default is false.
+    credentials: true
   # 启用静态插件
   assets:
     # 设置静态资源根目录
@@ -37,6 +36,10 @@ functions:
     path: 'user/:action'
     handler: 'functions/user'
   qconfig: functions/qconfig
+  clog: functions/clog
+  metric: functions/metric
+  qmqProducer: functions/qmqProducer
+
   index:
     path: '*'
     handler: 'functions/index'
