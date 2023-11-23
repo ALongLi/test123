@@ -23,3 +23,13 @@ export async function getBloodLine(param) {
     showMsg: true,
   })
 }
+
+// 查询血缘关联决策流
+export async function queryAssociateFlow(param) {
+  return request({
+    url: `bloodline/queryAssociateFlow`,
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}
