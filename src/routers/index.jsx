@@ -3001,6 +3001,20 @@ const routeListNSE = [
                 // role: ['push_action:view'],
                 element: lazyLoad(() => import('@/pages/strategy-manage/push-action')),
               },
+              {
+                path: 'strategy-manage/push-action/detailsView',
+                label: 'Action推送管理查看',
+                role: ['nse_fast_rule:view'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/strategy-manage/push-action/detailsView')),
+              },
+              {
+                path: 'strategy-manage/push-action/details',
+                label: 'Action推送管理详情',
+                role: ['nse_fast_rule:view'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/strategy-manage/push-action/details')),
+              },
               // {
               //   path: 'strategy-manage/action',
               //   label: 'Action管理',

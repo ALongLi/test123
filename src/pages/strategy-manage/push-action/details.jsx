@@ -8,9 +8,9 @@
 import React from 'react'
 import BasePage, { MyHocPage } from '@/components/BasePage'
 import { connect } from 'react-redux'
-import TableList from '@/views/StrategyManage/RuleSpeed/Details'
+import TableList from '@/views/StrategyManage/PushAction/Details'
 import { getRuleCategory, getDecisionCode } from '@/store/stateSlice/commonSlice'
-import { getFastRuleDetail } from '@/services/strategy-manage/rule-speed'
+import { getPushActionDetail } from '@/services/strategy-manage/push-action'
 @MyHocPage
 class Index extends BasePage {
   static menuRule = ['nse_fast_rule:edit'] //菜单权限所用字段
@@ -19,11 +19,11 @@ class Index extends BasePage {
   }
   async componentDidMount() {
     const { dispatch, ruleCategoryList, decisionCodeList } = this.props
-    const { type = '', ruleNo = '', ruleVersion = '' } = this.props.query || {}
+    const { type = '', actionNo = '', ruleVersion = '' } = this.props.query || {}
     let details = {}
-    if (ruleNo) {
-      let res = await getFastRuleDetail({
-        ruleNo,
+    if (actionNo) {
+      let res = await getPushActionDetail({
+        actionNo,
         ruleVersion,
       })
       if (res.code === '0') {

@@ -8,41 +8,24 @@
 import React from 'react'
 import BasePage,{ MyHocPage } from '@/components/BasePage'
 import { connect } from 'react-redux'
-import DetailsView from '@/views/StrategyManage/RuleSpeed/DetailsView'
+import DetailsView from '@/views/StrategyManage/PushAction/DetailsView'
 import { getRuleCategory, getDecisionCode } from '@/store/stateSlice/commonSlice'
-import { getFastRuleDetail } from '@/services/strategy-manage/rule-speed'
+import { getPushActionDetail } from '@/services/strategy-manage/push-action'
 @MyHocPage
 class Index extends BasePage {
   static menuRule = ['nse_fast_rule:view'] //菜单权限所用字段
   constructor(props) {
     super(props)
   }
-  // async componentDidMount() {
-  //   const title = '快速规则详情|风控决策引擎'
-  //   const { ruleNo = '', ruleVersion = '' } = this.props?.query || {}
-  //   let details = {}
-  //   if (ruleNo) {
-  //     let res = await getFastRuleDetail({
-  //       ruleNo,
-  //       ruleVersion,
-  //     })
-  //     if (res.code === '0') {
-  //       details = res.body
-  //     }
-  //   }
-  //   return {
-  //     title,
-  //     details,
-  //   }
-  // }
+  
   async componentDidMount() {
     const title = '快速规则详情|风控决策引擎'
     const { dispatch, ruleCategoryList, decisionCodeList } = this.props
-    const { ruleNo = '', ruleVersion = '' } = this.props.query || {}
+    const { actionNo = '', ruleVersion = '' } = this.props.query || {}
     let details = {}
-    if (ruleNo) {
-      let res = await getFastRuleDetail({
-        ruleNo,
+    if (actionNo) {
+      let res = await getPushActionDetail({
+        actionNo,
         ruleVersion,
       })
       if (res.code === '0') {
