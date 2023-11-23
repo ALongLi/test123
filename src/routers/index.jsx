@@ -2995,6 +2995,12 @@ const routeListNSE = [
                 role: ['rule_category:view'],
                 element: lazyLoad(() => import('@/pages/strategy-manage/rule-classify')),
               },
+              {
+                path: 'strategy-manage/push-action',
+                label: 'Action推送管理',
+                // role: ['push_action:view'],
+                element: lazyLoad(() => import('@/pages/strategy-manage/push-action')),
+              },
               // {
               //   path: 'strategy-manage/action',
               //   label: 'Action管理',
