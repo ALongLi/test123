@@ -25,19 +25,13 @@ const BlackList: React.FC<{
 }> = ({ value, onChange, tableList, recordKey,attrFeature ,columnsData}) => {
   // 前一项的key选择
   const handSelectName = (val: string, index: number) => {
-    console.log("value666---",value,val)
     value[index]? value[index].columnName = val : ''
-    console.log("value222---",value)
     onChange(value)
   }
  // 后一项的value选择
   const handSelectVal = (obj: { value: string; ruleType: string }, index: number) => {
-    console.log("value777---",obj,index,value)
     value[index] ? value[index].columnValue = obj.value : ''
     value[index]?  value[index].columnValueType = obj.ruleType :''
-    
-    console.log("value111---",value)
-
     onChange(value)
   }
 
@@ -45,14 +39,12 @@ const BlackList: React.FC<{
                   add:any, 
                   value: IVarParam[], 
                   index: number) => {
-                    console.log("value增加--",value,index)
                    
     if (index != undefined) {
       add({columnName: undefined, columnValue: undefined}, index + 1)
     } else {
       add()
     }
-    console.log("value增加222--",value,index)
     if (!value[index+1] ) {
       value[index+1]  = {columnName: undefined, columnValue: undefined}
     }
@@ -61,15 +53,12 @@ const BlackList: React.FC<{
   }
   
   const removeRow = (onChange:any, remove:any, field:any, value:any, index: number) => {
-    console.log("删除前",value,field,index)
-   
-
+  
     remove(field.name)
     // 使用splice删除指定下标的元素
     if(value && value.length > 0){
        value.splice(index, 1);
     }
-    console.log("删除后",value,field,index)
     onChange(value)
   }
   

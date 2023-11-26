@@ -156,8 +156,6 @@ const Details = (props) => {
   const handleImportClick = () => {
     setInputValue("")
     setErrorText('');
-    console.log("dataSource--",dataSource)
-
     setVisible(true);
 
   };

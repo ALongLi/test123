@@ -204,27 +204,6 @@ const Details = (props) => {
     // 自动定性且录黑服务
     if (actionsType.includes('OFFLINE_AUTO_WORKSHEET')) {
       await formAutoMatic.validateFields()
-     //  const errTitle = []
-      // dataSource.dataSourceVARIABLE?.forEach((item) => {
-      //   const column = item.columns.filter((colItem) => {
-      //     return !!colItem.columnValue
-      //   })
-      //   if (item.columns.length > 1) {
-      //     //如果一个表下面列有多个，则至少要配置两列有值， 如果只有一列只需选个主键即可
-      //     if (column.length < 2) {
-      //       errTitle.push(`表名:${item.tableName}，至少2列需有值`)
-      //     }
-      //   }
-      // })
-      // if (errTitle.length > 0) {
-      //   //推送实时变量时至少需要2列有值
-      //   Modal.warning({
-      //     title: '缺少列数据',
-      //     width: '500px',
-      //     content: <span className="wsbs">{errTitle.join('\n\r')}</span>,
-      //   })
-      //   return
-      // }
     }
 
     await handleSubmit(values)
@@ -232,7 +211,6 @@ const Details = (props) => {
   // 快速规则保存
   const handleSubmit = async (values) => {
     const graphData = await myGraphRef.current.getGraphData()
-    console.log("graphData---快速规则保存的时候",graphData)
     if (graphData?.code === '0') {
       let res = await saveFastRule({
         ...values,
@@ -260,7 +238,6 @@ const Details = (props) => {
    
  })
   useEffect(() => {
-    console.log("details--",details)
     const {offlineKeyRules,conditionExpression} = details || {}
     if(details){
       const  conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : {}
@@ -381,6 +358,7 @@ const Details = (props) => {
             id="graph-strategy"
             graphData={state.details?.conditionExpression || ''}
             highlightID={[]}
+            isRuleFlag
           />
           {/* </FormItem> */}
         </Card>

@@ -58,13 +58,11 @@ export const prefixGraphData = function (graphData) {
 }
 //提交时处理 配置信息 条件表达式提交
 export const subtrfixGraphData = function (graphData) {
-  console.log("提交时的graphData11----",graphData)
   let newConditions = graphData?.conditions?.map((item) => {
     return {
       ...item,
       conditions: item?.conditions
         ?.map((childItem) => {
-          console.log("childItem---",childItem)
           const { flagStatus,offlineObj, ...newItem } = childItem;
           const { leftValue = '',leftType='', operator = '', rightValue = ''} = newItem
           const newLeft=leftValue.indexOf('-')>-1?leftValue.split('-')[1]:leftValue  //提交给后端时只截取横线(-)后
