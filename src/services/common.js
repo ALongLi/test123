@@ -103,3 +103,18 @@ export function getExtDimensions() {
     url: 'common/getExtDimensions',
   })
 }
+
+// 获取自动定性且录黑的action list
+export function getOfflineAutoWorksheetActionFields() {
+  return get({
+    url: 'common/getOfflineAutoWorksheetActionFields',
+  })
+}
+
+// 获取blackType 下拉枚举
+
+export function getOfflineBlackTypes(){
+  return get({
+    url: 'common/getOfflineBlackTypes',
+  })
+}

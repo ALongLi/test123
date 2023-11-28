@@ -32,7 +32,9 @@ export const actions = [
   { key: 'MERCHANT_DISPOSAL', value: 'MERCHANT_DISPOSAL', label: '商户综合处置服务' },
   { key: 'PUSH_VARIABLE', value: 'PUSH_VARIABLE', label: '推送实时变量' },
   { key: 'CREATE_WORKSHEET', value: 'CREATE_WORKSHEET', label: '创建工单' },
+  { key: 'OFFLINE_AUTO_WORKSHEET', value: 'OFFLINE_AUTO_WORKSHEET', label: '自动定性且录黑服务' },
 ]
+// 好像没有被引用
 export const actionsMap = {
   PUSH_ENGINE_LIST: '推送引擎名单库',
   SEND_QMQ: '发送QMQ消息',
@@ -40,6 +42,7 @@ export const actionsMap = {
   SEND_TRIPPAL:'发送TP通知'
 }
 
+// 决策操作下拉框的决策类型
 export enum ACTIONS_TYPE {
   PUSH_ENGINE_LIST = 'PUSH_ENGINE_LIST',
   SEND_QMQ = 'SEND_QMQ',
@@ -48,6 +51,7 @@ export enum ACTIONS_TYPE {
   CREATE_WORKSHEET = 'CREATE_WORKSHEET',
   PUSH_VARIABLE = 'PUSH_VARIABLE',
   MERCHANT_DISPOSAL = 'MERCHANT_DISPOSAL',
+  OFFLINE_AUTO_WORKSHEET = 'OFFLINE_AUTO_WORKSHEET' // 自动定性且录黑
 }
 export enum NODE_NAME_TYPE {
   // 开始

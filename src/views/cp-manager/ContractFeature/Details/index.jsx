@@ -5,17 +5,14 @@
  * @LastEditors: zhenwangYang
  * @Description: 契约管理-契约属性概览
  */
-import React, { useState, useRef, useEffect } from 'react'
-import { Form, Card, Row, Col, Select, Space, Button, message, Input, Modal } from 'antd'
+import { Button, Card, Col, Form, Input, Modal, Row, Select, Space, message } from 'antd'
+import { useEffect, useRef, useState } from 'react'
 // import { ExclamationCircleOutlined } from '@ant-design/icons'
-import EditTableFeature from '../../Components/EditTableContractFeature'
-import { connect } from 'react-redux'
-import { saveFeatureMakeUp, getAllScenesInCp } from '@/services/cp-manager/contract-manage'
+import { hideLoading, showLoading } from '@/components/SpinLoading'
 import { DownDetails } from '@/services/common'
-import { showLoading, hideLoading } from '@/components/SpinLoading'
-import { useSetState, useAsyncEffect } from 'ahooks'
-import { getEnumMap } from '@/util'
-import { useSelector } from 'react-redux'
+import { getAllScenesInCp, saveFeatureMakeUp } from '@/services/cp-manager/contract-manage'
+import { connect } from 'react-redux'
+import EditTableFeature from '../../Components/EditTableContractFeature'
 import './index.scss'
 const FormItem = Form.Item
 const layout = {
@@ -65,7 +62,7 @@ const Details = (props) => {
     })
   }
   const handleSubmit = async (values) => {
-   showLoading()
+    showLoading()
     let res = await saveFeatureMakeUp(values)
     hideLoading()
     if (res.code === '0') {
