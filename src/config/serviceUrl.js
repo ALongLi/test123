@@ -14,11 +14,10 @@ export const genFullURL = (url) => {
   // http开头完整路径直接返回
   if (url.startsWith('http')) return url
   return url.replace(
-    /[a-z_]+/,
+    /[a-z_/]+/,
     (appName) => appNameMaps[appName] || appNameMaps['default'] + '/' + appName
   )
 }
-
 if ([platformEnum.JD, platformEnum.SC].includes(platform)) {
   isOldEngine = vl.isOldEngine
   getFetchUrl = vl.getFetchUrl
