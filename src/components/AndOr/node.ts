@@ -236,7 +236,9 @@ export default class NodeManager {
    */
   changeNodeData = (id: string, param: { [n: string]: any }): void => {
     this.updateNode(id, param);
+  
     const { data } = getItemById(id, this.calData, this.graph);
+  
     for (const key of Object.keys(param)) {
       data[key] = param[key];
     }

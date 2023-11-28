@@ -29,6 +29,7 @@ interface IProps {
   canDrag?: boolean,
   canScroller?: boolean,
   mode?: 'view' | 'edit',
+  isRuleFlag: boolean,
   initPositon?: { x: number, y: number }
 }
 
@@ -42,6 +43,7 @@ export default class AndOr {
   calData: any;
   canDrag = true;
   canScroller = false;
+  isRuleFlag = false;
   initPositon: { x: number, y: number };
 
   constructor(props: IProps) {
@@ -51,6 +53,7 @@ export default class AndOr {
     this.mode=props.mode;
     this.canDrag = props.canDrag ?? true;
     this.canScroller = props.canScroller ?? false;
+    this.isRuleFlag = props.isRuleFlag ?? false;
     this.initPositon = props.initPositon || { x: 50, y: 50 }
     this.init();
   }

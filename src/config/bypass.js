@@ -31,6 +31,10 @@ export const dataSourceSelectArr = [
   { desc: '手动推送', value: 'AUTONOMOUS_PUSH', key: 'AUTONOMOUS_PUSH' },
   { desc: '无需流量,仅更新配置', value: 'NOOP_FLOW', key: 'NOOP_FLOW' },
 ]
+export const dataOfflineType = [
+  { desc: '跳过离线验证', value: '0', key: 'offline_0' },
+  { desc: '开始离线验证', value: '1', key: 'offline_1' },
+]
 
 let publishTypeOpt = [{ desc: '新决策引擎(NSE)', value: '0', key: 'publishType_0' }]
 if (platform == platformEnum.NSE) {

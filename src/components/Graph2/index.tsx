@@ -3,7 +3,7 @@ import { Button } from 'antd'
 import { WarningView } from '@/components/index'
 import { getOperators, expressionCheck, getAttrFeature } from '@/services/graph'
 import AndOrBus from '@/components/AndOrBus'
-import { filterGraphData, getData,subtrfixGraphData } from './util'
+import { filterGraphData, getData,subtrfixGraphData,extractLightOfflineObjs } from './util'
 import './index.scss'
 import './index.ctc.css'
 function Index(props) {
@@ -16,6 +16,7 @@ function Index(props) {
     masterFlowNo = '',
     attrFeature = {},
     mode = 'edit',
+    isRuleFlag = false
   } = props
   const [operatorVal, setOperator] = useState({ map: {}, list: [] })
   const [attrFeatureVal, setAttrFeature] = useState({ map: {}, list: [] })
@@ -38,10 +39,12 @@ function Index(props) {
         containerId: `${id}-container`,
         // data: graphData ? JSON.parse(graphData) : {},
         data: getData(graphData),
+        isRuleFlag:isRuleFlag,
         mode,
         extend: { masterFlowNo },
         treeSelectData: attrResult?.list,
         operatorData: operResult?.list,
+       
       })
       if (highlightID.length > 0) {
         graphObj.highlight(highlightID, { border: '3px solid #fe941b' })
@@ -69,6 +72,8 @@ function Index(props) {
       content: <div className="wsbs">{code === '0' ? '校验通过' : message}</div>,
     })
   }
+  
+  // 配置信息 条件表达式的数据
   const getGraphData = async () => {
     //流量统计条件优化 流量的前置统计条件允许为空 对空条件进行过滤
     const graphData = filterGraphData(graph.getData())
@@ -80,7 +85,7 @@ function Index(props) {
         graphJSON: '',
       }
     }
-    const { isCheck, valErr } = checkExpressVal(graphData)
+    const { isCheck, valErr } =await checkExpressVal(graphData)
     if (!isCheck) {
       return {
         code: '-1',
@@ -90,22 +95,31 @@ function Index(props) {
     }
     const result = await expressionCheck({ ...graphData })
     const submitGraphData=subtrfixGraphData(graphData)
-    if (result.code == '0') {
-      return { code: '0', message: result.message, graphJSON: JSON.stringify(submitGraphData) }
+    const offlineKeyRules = extractLightOfflineObjs(graphData)
+    if (result?.code == '0') {
+      return { code: '0', message: result.message, graphJSON: JSON.stringify(submitGraphData),offlineKeyRules:offlineKeyRules }
     } else {
       return { code: '-1', message: result.message, graphJSON: '' }
     }
   }
-  const checkExpressVal = (graphData) => {
+  const checkExpressVal =async (graphData) => {
     // const graphData = graph.getData()
     let isCheck = true
     const errMsg = []
+    let emptyLeftMsg = [] 
+    const attrResult = await getAttrFeature({ masterDecisionFlowNo: masterFlowNo })
+
     graphData?.conditions?.forEach((item) => {
       item?.conditions?.forEach((childItem) => {
         const { leftValue = '', operator = '', rightValue = '',leftType='' } = childItem
         if (!leftValue && !operator && !rightValue) return
         //左值数据类型
-        const dataType = attrFeatureVal?.map[leftValue].dataType
+        if (!attrResult?.map[leftValue]) {
+          isCheck=false
+          emptyLeftMsg.push(`左值:${leftValue}不存在`)
+          return;
+        }
+        const dataType = attrResult?.map[leftValue].dataType
         const rules = operatorVal?.map[operator].rules[dataType]
         rules?.forEach((item) => {
           const reg = new RegExp(item)
@@ -116,14 +130,17 @@ function Index(props) {
         })
       })
     })
-    return { isCheck, valErr: errMsg }
+    if (emptyLeftMsg.length > 0) {
+      emptyLeftMsg.push('因缓存有同步时间，请5分钟后再试')
+    }
+    return { isCheck, valErr:[...errMsg,...emptyLeftMsg] }
   }
-  const checkNotEmpty = (graphData) => {
+  const checkNotEmpty = (graphData: { conditions: any[] }) => {
     // const graphData = graph.getData()
     let isNotEmpty = true
     const errMsg = []
     graphData?.conditions?.forEach((item) => {
-      item.conditions.forEach((childItem) => {
+      item.conditions.forEach((childItem: { leftValue?: ""; operator?: ""; rightValue?: "" }) => {
         const { leftValue = '', operator = '', rightValue = '' } = childItem
         if (!leftValue || !operator) isNotEmpty = false
         if (operator && operatorVal.map[operator].paramsLength > 0 && !rightValue) {
@@ -152,14 +169,7 @@ function Index(props) {
     </>
   )
 }
-// function mapStateToProps(state) {
-//   const {
-//     enumList: { attributeDataTypeSelect, attributeCategorySelect },
-//   } = state
-//   return { attributeDataTypeSelect, attributeCategorySelect }
-// }
-// export default connect(mapStateToProps)(Index)
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+
 function isEqual(prevProps: any, nextProps: any) {
   if (
     prevProps.graphData === nextProps.graphData &&
