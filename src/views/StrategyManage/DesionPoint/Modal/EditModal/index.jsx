@@ -48,9 +48,12 @@ function CreateForm(props) {
           id: `00${index + 1}`, // 使用递增的数值作为 id
         })) : "" ,
       };
+      console.log("updatedDemandFormValues--",updatedDemandFormValues)
       form.setFieldsValue({
         ...demandFormValues,
+        ...updatedDemandFormValues
       })
+      setDataSourceDes(updatedDemandFormValues?.descriptions)
     }
     // // 为每个描述对象添加 id 属性
    
@@ -150,10 +153,19 @@ function CreateForm(props) {
         <a
           key="delete"
           onClick={() => {
-           
+            console.log("record删除",record,dataSourceDes)
+            const newDataSourseDes = dataSourceDes.filter((item) => item.id!== record.id)
             setDataSourceDes(
-              dataSourceDes.filter((item) => item.id !== record.id),)
+              newDataSourseDes
+            )
+            console.log("record删除后",newDataSourseDes,dataSourceDes)
+            demandFormValues.descriptions = newDataSourseDes
+            console.log("demandFormValues1111---",demandFormValues)
+            form.setFieldsValue({
+              ...demandFormValues,
+            })
           }}
+        
           >
           删除
         </a>,
@@ -227,7 +239,6 @@ function CreateForm(props) {
                   form:formTP ,
                   editableKeys: editableKeys,// 哪些项是可编辑的项
                   onChange: (val) => {
-                    console.log
                     setEditableKeys(val)
                     console.log("editableKeys-",editableKeys,val)
                   },
