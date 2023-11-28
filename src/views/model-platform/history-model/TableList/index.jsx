@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
 import ProTable from '@ant-design/pro-table'
-import { PlusOutlined, ExclamationCircleOutlined,downloadMultFiles } from '@ant-design/icons'
+import { PlusOutlined, ExclamationCircleOutlined, downloadMultFiles } from '@ant-design/icons'
 import { Button, message, Modal, TreeSelect } from 'antd'
 import {
   getHistoryModelList,
@@ -10,7 +10,7 @@ import { isCanOption } from '@/utils/member'
 import LinkButton from '@/components/LinkButton'
 
 function TableList(props) {
-  const { goto, roles} = props
+  const { goto, roles } = props
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
@@ -31,7 +31,7 @@ function TableList(props) {
       dataIndex: 'updateAt',
       hideInSearch: true,
       valueType: 'dateTime',
-      sorter: (a, b) => a.updateAt - b.updateAt,
+      sorter: (a, b) => new Date(a.updateAt).getTime() - new Date(b.updateAt).getTime(),
     },
     {
       title: '操作',
@@ -54,7 +54,7 @@ function TableList(props) {
     },
   ]
 
-  const onSelectChange = (selectedRowKeys,selectedRows) => {
+  const onSelectChange = (selectedRowKeys, selectedRows) => {
     setSelectedRowKeys(selectedRowKeys)
     setSelectedRows(selectedRows)
   }
@@ -102,7 +102,7 @@ function TableList(props) {
           let arr = []
           if (isCanOption(roles, ['nse_old_model_file:download'])) {
             arr.push(
-              <Button onClick={downloadMultFiles} key="multFiles">
+              <Button onClick={downloadMultFiles} key="multFiles" disabled={selectedRowKeys.length == 0 ? true : false}>
                 批量下载
               </Button>
             )
