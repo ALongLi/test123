@@ -2,7 +2,7 @@
  * 查看决策详情页
  * 
  */
-import {getExtDimensions } from '@/services/common'
+import {getExtDimensions,getOfflineBlackTypes } from '@/services/common'
 import { Checkbox, Tag } from 'antd'
 import ProTable from '@ant-design/pro-table'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
@@ -12,17 +12,44 @@ import '../ActionEditTable/index.scss'
 import './index.ctc.css'
 import './index.scss'
 const Index = (props) => {
+  console.log("props--",props)
   const { dataSource } = props
   const [state, setState] = useSetState({
     dimensionList:[], // 扩展维度的枚举
+    dataSourceAutoMatic:[],
+    judgeType:'',
+    blackTypeList:[], // 录黑类型下拉框
   })
+  
   useAsyncEffect(async () => {
      // 推送引擎名单 扩展维度枚举值
-     const { body:allExtDimensions } = await getExtDimensions()
-     const dimensionList = allExtDimensions
+     const { body:dimensionList } = await getExtDimensions()
+     const {body:blackTypeList} = await getOfflineBlackTypes()
+     console.log("dataSource?.dataSourceAutoMatic--",dataSource?.dataSourceAutoMatic)
+     const dataSourceAutoMaticModified = dataSource?.dataSourceAutoMatic?.map(item => {
+          const filteredColumnsA = item.columns.filter(column => column.columnName === "judgeType" && column.columnValue === "A");
+          const filteredColumnsM = item.columns.filter(column => column.columnName === "judgeType" && column.columnValue === "M");
+
+          if (filteredColumnsA.length > 0) {
+              // Remove objects with columnName === "judgeType" and columnValue === "A"
+              const newColumns = item.columns.filter(column => !(column.columnName === "judgeType" && column.columnValue === "A"));
+              // Add new property judgeType = 'judgeA'
+              return { ...item, columns: newColumns, judgeType: '自动定性' };
+          } else if (filteredColumnsM.length > 0) {
+              // Remove objects with columnName === "judgeType" and columnValue === "M"
+              const newColumns = item.columns.filter(column => !(column.columnName === "judgeType" && column.columnValue === "M"));
+              // Add new property judgeType = 'judgeB'
+              return { ...item, columns: newColumns, judgeType: '生成工单' };
+          } else {
+              return item;
+          }
+      });
      setState({
-      dimensionList
+      dimensionList,
+      dataSourceAutoMatic: dataSourceAutoMaticModified,
+      blackTypeList
     })
+    setState({judgeType:(dataSourceAutoMaticModified && dataSourceAutoMaticModified.length>0 ) ? dataSourceAutoMaticModified[0].judgeType : ''})
   },[])
 
   const columnsWorkOrder = [
@@ -90,6 +117,64 @@ const Index = (props) => {
             </>
           )
         })
+      },
+    },
+  ]
+  // 自动定性且录黑
+  const columnsAutoMatic = [
+    {
+      title: '服务名称',
+      dataIndex: 'judgeType',
+      ellipsis: true,
+    },
+    {
+      title: '列数据(必填项)',
+      dataIndex: 'columns',
+      ellipsis: true,
+      render(_, { columns }) {
+        const enumData  = state?.blackTypeList
+        const enumObject = enumData.reduce((result, item) => {
+          result[item.key] = item.label;
+          return result;
+        }, {});
+        return columns.filter(item => !item.columnName.includes("blackListData"))?.map(({ columnName, columnValue}) => {
+          return (
+            <>
+              <Tag  style={{marginBottom:"5px"}}>
+                <span>列名：{columnName}</span>
+                <span style={{marginLeft:'10px'}}>值：{ columnName === "blackType" ? (enumObject[columnValue]): (columnValue)}</span>        
+              </Tag>
+              <br />
+            </>
+          )
+        })
+      },
+    },
+    {
+      title: '列数据2(录黑内容)',
+      dataIndex: 'columns',
+      hideInTable:state.judgeType === '生成工单' ? true : false,
+      ellipsis: true,
+      // hideInTable: true,
+      render(_, { columns }) {
+        const blackColumns = columns?.filter(item => item.columnName.includes("blackListData"))
+       
+        if(blackColumns && blackColumns.length > 0 ){
+          return blackColumns?.map(({ columnName, columnValue }) => {
+            return (
+  
+              <>
+                <Tag style={{ marginBottom: '5px' }}>
+                  <span>列名：{columnName?.split('.')?.length >1 ? columnName?.split('.')[1] :  columnName} </span>
+                  <span style={{marginLeft:'10px'}}>值：{columnValue}</span>
+                </Tag>
+                <br />
+              </>
+            )
+          })
+        }else{
+          return ''
+        }
       },
     },
   ]
@@ -280,6 +365,18 @@ const columnsTP = [
           columns={columnsVariable}
           headerTitle="推送实时变量"
           dataSource={dataSource?.dataSourceVARIABLE}
+          search={false}
+          options={false}
+          pagination={false}
+          bordered
+        />
+      )}
+       {state?.dataSourceAutoMatic?.length > 0 && (
+        <ProTable
+          rowKey="id"
+          columns={columnsAutoMatic}
+          headerTitle="自动定性且录黑服务"
+          dataSource={state?.dataSourceAutoMatic}
           search={false}
           options={false}
           pagination={false}

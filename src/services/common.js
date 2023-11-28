@@ -104,6 +104,21 @@ export function getExtDimensions() {
   })
 }
 
+// 获取自动定性且录黑的action list
+export function getOfflineAutoWorksheetActionFields() {
+  return get({
+    url: 'common/getOfflineAutoWorksheetActionFields',
+  })
+}
+
+// 获取blackType 下拉枚举
+
+export function getOfflineBlackTypes(){
+  return get({
+    url: 'common/getOfflineBlackTypes',
+  })
+}
+
 // 获取接入点
 export function getQConfig(property = 'domain') {
   return get({

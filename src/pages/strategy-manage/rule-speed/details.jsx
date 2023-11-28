@@ -10,7 +10,7 @@ import BasePage, { MyHocPage } from '@/components/BasePage'
 import { connect } from 'react-redux'
 import TableList from '@/views/StrategyManage/RuleSpeed/Details'
 import { getRuleCategory, getDecisionCode } from '@/store/stateSlice/commonSlice'
-import { getDetail } from '@/services/strategy-manage/rule-speed'
+import { getFastRuleDetail } from '@/services/strategy-manage/rule-speed'
 @MyHocPage
 class Index extends BasePage {
   static menuRule = ['nse_fast_rule:edit'] //菜单权限所用字段
@@ -22,7 +22,7 @@ class Index extends BasePage {
     const { type = '', ruleNo = '', ruleVersion = '' } = this.props.query || {}
     let details = {}
     if (ruleNo) {
-      let res = await getDetail({
+      let res = await getFastRuleDetail({
         ruleNo,
         ruleVersion,
       })
