@@ -11,11 +11,12 @@ let getFetchUrl, isOldEngine
  */
 export const genFullURL = (url) => {
   const appNameMaps = window.domainMap
+  console.log("url--",url,appNameMaps)
   // http开头完整路径直接返回
   if (url.startsWith('http')) return url
   return url.replace(
-    /[a-z_/]+/,
-    (appName) => appNameMaps[appName] || appNameMaps['default'] + '/' + appName
+    /\/{0,1}[a-z_-]+/,
+    (appName) =>  appNameMaps[appName] || appNameMaps['default'] + '/' + appName
   )
 }
 if ([platformEnum.JD, platformEnum.SC].includes(platform)) {
