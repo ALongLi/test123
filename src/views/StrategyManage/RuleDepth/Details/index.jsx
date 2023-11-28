@@ -18,7 +18,7 @@ import {
 
 import { connect } from 'react-redux'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
-import { saveFastRule, getDeepRuleRelationData } from '@/services/strategy-manage/rule-depth'
+import { saveDeepRule, getDeepRuleRelationData } from '@/services/strategy-manage/rule-depth'
 import { checkQualified } from '@/utils/common'
 import GraphView from '@/components/Graph2'
 import { paramsToActions, actionsToParams } from '../../utils'
@@ -75,6 +75,7 @@ const Details = (props) => {
   const [formEmail] = Form.useForm()
   const [formEngine] = Form.useForm()
   const [formPushVar] = Form.useForm()
+  const [formAutoMatic] = Form.useForm() // 自动定性且录黑服务
   const [formMerchat] = Form.useForm()
   const [formWorkOrder] = Form.useForm()
   const [dataSource, setDataSource] = useSetState(paramsToActions(details?.actions || []))
@@ -94,6 +95,7 @@ const Details = (props) => {
       dataSourceVARIABLE,
       dataSourceMerchant,
       dataSourceWorkOrder,
+      dataSourceAutoMatic,
     } = dataSource
     if (dataSourceTP.length > 0) {
       arr.push('SEND_TRIPPAL')
@@ -110,17 +112,52 @@ const Details = (props) => {
     if (dataSourceVARIABLE.length > 0) {
       arr.push('PUSH_VARIABLE')
     }
-    if (dataSourceWorkOrder.length > 0) {
-      arr.push('CREATE_WORKSHEET')
+    if (dataSourceMerchant.length > 0) {
+      arr.push('MERCHANT_DISPOSAL')
+    }
+    if (dataSourceAutoMatic.length > 0) {
+      arr.push('OFFLINE_AUTO_WORKSHEET')
     }
     if (dataSourceMerchant.length > 0) {
       arr.push('MERCHANT_DISPOSAL')
     }
+    
     return arr
   })
   const handleChange = (vals) => {
     setActionsType(vals)
   }
+  const [state, setState] = useSetState({
+    details: [],
+   
+ })
+  useEffect(() => {
+    console.log("details--",details)
+    const {offlineKeyRules,conditionExpression} = details || {}
+    if(details){
+      const  conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : null
+      const conditionsArr = conditionExpressionObj? conditionExpressionObj?.conditions : [];
+      // 循环遍历 offlineKeyRules 数组
+      offlineKeyRules?.forEach((rule) => {
+        // 在 conditionsArr 下的 conditions 数组中查找匹配条件的对象
+        conditionsArr?.forEach((conditionGroup) => {
+          conditionGroup?.conditions?.forEach((condition) => {
+            if (rule?.ruleNo === condition?.leftValue && rule?.ruleType === condition?.leftType) {
+              // 匹配成功，给条件对象添加 flagStatus 属性
+              condition.flagStatus = "light";
+            }
+          });
+        });
+      });
+      if(conditionExpressionObj){
+        conditionExpressionObj.conditions = conditionsArr;
+        details.conditionExpression = JSON.stringify(conditionExpressionObj)
+      }
+    }
+    setState({
+      details
+    })
+  }, [])
   // action决策配置 --end
   /**
    * 保存
@@ -166,6 +203,11 @@ const Details = (props) => {
         return
       }
     }
+    // 自动定性且录黑 保存提交
+    if (actionsType.includes('OFFLINE_AUTO_WORKSHEET')) {
+      await formAutoMatic.validateFields()
+     
+    }
     if (actionsType.includes('MERCHANT_DISPOSAL')) {
       await formMerchat.validateFields()
     }
@@ -196,14 +238,16 @@ const Details = (props) => {
     }
     return res
   }
+  // 深度规则保存
   const onOk = async (values) => {
     const graphData = await myGraphRef.current.getGraphData()
     if (graphData?.code === '0') {
-      let res = await saveFastRule({
+      let res = await saveDeepRule({
         ...values,
         id: type === 'edit' ? details?.id : null,
         epNos: values?.epNos?.join(),
         conditionExpression: graphData?.graphJSON,
+        offlineKeyRules:graphData?.offlineKeyRules,
         actions: actionsToParams(dataSource, actionsType),
       })
       if (res.code === '0') {
@@ -278,8 +322,9 @@ const Details = (props) => {
             graphRef={myGraphRef}
             ref={myGraphRef}
             id="graph-strategy"
-            graphData={details?.conditionExpression || ''}
+            graphData={state.details?.conditionExpression || ''}
             highlightID={[]}
+            isRuleFlag
           />
           {/* </FormItem> */}
         </Card>
@@ -350,6 +395,7 @@ const Details = (props) => {
                 formPushVar={formPushVar}
                 formMerchat={formMerchat}
                 formWorkOrder={formWorkOrder}
+                formAutoMatic={formAutoMatic}
               />
             </FormItem>
           )}

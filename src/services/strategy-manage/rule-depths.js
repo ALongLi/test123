@@ -42,7 +42,7 @@ export async function applyEnable(param) {
   })
 }
 // 深度规则集-保存
-export async function saveFastRule(param) {
+export async function saveDeepRuleSet(param) {
   return request({
     url: 'deepRuleSet/save',
     method: 'POST',

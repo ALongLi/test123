@@ -3,7 +3,7 @@
  * strategy-manage/rule-speed/details?type= 
  */
 
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef,useEffect } from 'react'
 import {
   Form,
   Card,
@@ -96,6 +96,7 @@ const Details = (props) => {
   const [formPushVar] = Form.useForm()
   const [formMerchat] = Form.useForm()
   const [formWorkOrder] = Form.useForm()
+  const [formAutoMatic] = Form.useForm() // 自动定性且录黑服务
   const [dataSource, setDataSource] = useSetState(paramsToActions(details?.actions || []))
   const [editableKeys, setEditableRowKeys] = useSetState({
     editableKeysTP: [],
@@ -113,6 +114,8 @@ const Details = (props) => {
       dataSourceVARIABLE = [],
       dataSourceMerchant,
       dataSourceWorkOrder,
+      dataSourceAutoMatic = [],
+      
     } = dataSource
     if (dataSourceTP.length > 0) {
       arr.push('SEND_TRIPPAL')
@@ -129,6 +132,10 @@ const Details = (props) => {
     }
     if (dataSourceVARIABLE.length > 0) {
       arr.push('PUSH_VARIABLE')
+    }
+    // 自动定性且录黑 回显
+    if (dataSourceAutoMatic.length > 0) {
+      arr.push('OFFLINE_AUTO_WORKSHEET')
     }
     if (dataSourceWorkOrder.length > 0) {
       arr.push('CREATE_WORKSHEET')
@@ -194,10 +201,14 @@ const Details = (props) => {
     if (actionsType.includes('CREATE_WORKSHEET')) {
       await  formWorkOrder.validateFields()
     }
+    // 自动定性且录黑服务
+    if (actionsType.includes('OFFLINE_AUTO_WORKSHEET')) {
+      await formAutoMatic.validateFields()
+    }
 
     await handleSubmit(values)
   }
-
+  // 快速规则保存
   const handleSubmit = async (values) => {
     const graphData = await myGraphRef.current.getGraphData()
     if (graphData?.code === '0') {
@@ -206,7 +217,8 @@ const Details = (props) => {
         id: type === 'edit' ? details?.id : null,
         epNos: values?.epNos?.join(),
         decisionCodes: values?.decisionCodes?.join(),
-        conditionExpression: graphData?.graphJSON,
+        conditionExpression: graphData?.graphJSON,// 配置信息条件配置提交
+        offlineKeyRules:graphData?.offlineKeyRules,
         actions: actionsToParams(dataSource, actionsType),
       })
       if (res.code === '0') {
@@ -221,7 +233,45 @@ const Details = (props) => {
       })
     }
   }
-
+  const [state, setState] = useSetState({
+    details: [],
+   
+ })
+  useEffect(() => {
+    const {offlineKeyRules,conditionExpression} = details || {}
+    if(details){
+      const  conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : {}
+      const conditionsArr = conditionExpressionObj? conditionExpressionObj?.conditions : [];
+   
+      // 循环遍历 offlineKeyRules 数组
+      offlineKeyRules?.forEach((rule) => {
+        // 在 conditionsArr 下的 conditions 数组中查找匹配条件的对象
+       
+        conditionsArr?.forEach((conditionGroup) => {
+          conditionGroup?.conditions?.forEach((condition) => {
+           
+            if (rule?.ruleNo === condition?.leftValue && rule?.ruleType === condition?.leftType) {
+              // 匹配成功，给条件对象添加 flagStatus 属性
+              condition.flagStatus = "light";
+            }
+          });
+        });
+      });
+     
+      if(conditionExpressionObj){
+        conditionExpressionObj.conditions = conditionsArr;
+        details.conditionExpression = JSON.stringify(conditionExpressionObj)
+      }
+      
+    
+      
+    }
+   
+  
+    setState({
+      details
+    })
+  }, [])
   return (
     <div className={styles.fmDetails}>
       <Form
@@ -306,8 +356,9 @@ const Details = (props) => {
             ref={myGraphRef}
             graphRef={myGraphRef}
             id="graph-strategy"
-            graphData={details?.conditionExpression || ''}
+            graphData={state.details?.conditionExpression || ''}
             highlightID={[]}
+            isRuleFlag
           />
           {/* </FormItem> */}
         </Card>
@@ -381,6 +432,7 @@ const Details = (props) => {
                 formEmail={formEmail}
                 formEngine={formEngine}
                 formPushVar={formPushVar}
+                formAutoMatic={formAutoMatic}
                 formMerchat={formMerchat}
                 formWorkOrder={formWorkOrder}
               />

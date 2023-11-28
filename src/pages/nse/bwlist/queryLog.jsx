@@ -1,21 +1,17 @@
-import React from 'react'
-import Head from '@ctrip/nfes-next/head'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
+import React from 'react'
 
-
-import { Button, Input, message, Checkbox, Spin, DatePicker } from 'antd'
-const { RangePicker } = DatePicker
-import {showLoading,hideLoading } from '@/components/SpinLoading'
-const { TextArea } = Input
-import { SearchOutlined } from '@ant-design/icons'
-import { SelectView, ModalView, ConfirmView, WarningView, ProTableView } from '@/components/antdView'
-import ProTable from '@ant-design/pro-table'
-import { logType, optType } from '@/config/bwconfig'
+import { SelectView, WarningView } from '@/components/antdView'
+import { logType } from '@/config/bwconfig'
 import { bwLog } from '@/model/bwlist/queryLog'
-import {urlTypeEnum} from '@/utils'
+import { urlTypeEnum } from '@/utils'
+import { SearchOutlined } from '@ant-design/icons'
+import ProTable from '@ant-design/pro-table'
+import { Button, DatePicker } from 'antd'
+const { RangePicker } = DatePicker
 
-import './queryLog.scss'
 import './queryLog.ctc.css'
+import './queryLog.scss'
 
 @MyHocPage
 export default class QueryLog extends MyBasePage {
@@ -31,7 +27,7 @@ export default class QueryLog extends MyBasePage {
   componentDidMount = async () => {
     const bwListconfig = await this.getQConfig('bwList')
     this.setState({
-      bwListconfig
+      bwListconfig,
     })
   }
 
@@ -60,14 +56,18 @@ export default class QueryLog extends MyBasePage {
       })
       return
     }
-    const result = await this.fetchData({ url: 'bw/queryLog', param: this.selectParam,urlType:urlTypeEnum.OLD})
+    const result = await this.fetchData({
+      url: 'bw/queryLog',
+      param: this.selectParam,
+      urlType: urlTypeEnum.OLD,
+    })
     if (result.code == '0' && result.body) {
       result.body.forEach((item) => {
         item.key = item.id
       })
       const logColumn = bwLog(this.selectParam['logType'])
       this.setState({
-        columns:logColumn,
+        columns: logColumn,
         logData: result.body,
       })
     }

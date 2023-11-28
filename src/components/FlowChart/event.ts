@@ -47,6 +47,23 @@ export default class EventManager {
     this.graphRef.on('node:mouseleave', ({ node }) => {
       this.handleNodeMouseleave(node)
     })
+     // 监听节点点击事件
+     this.graphRef.on('node:click', ({ cell }) => {
+      console.log("111111111111")
+      // 清除之前高亮的样式
+      this.graphRef.getCells().forEach((cell) => {
+        if (cell.isEdge()) {
+          cell.attr('line/stroke', '#E9E9E9'); // 恢复边的颜色
+        }
+      });
+    // 获取点击的节点相连的边
+      const edges =  this.graphRef.getConnectedEdges(cell);
+
+      // 高亮显示相连的边
+      edges.forEach((edge) => {
+        edge.attr('line/stroke', '#edda0b'); // 09ed27 绿色 
+      });
+    });
     // 更新节点内容后，节点的高度可能会变大
     // 所以重新更新其下后代节点的y坐标
     this.graphRef.on('node:change:size', (data) => {

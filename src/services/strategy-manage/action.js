@@ -63,7 +63,7 @@ export async function getAllVariable() {
     showMsg: true,
   })
 }
-//获取所有实时变量
+//获取商户处置服务列数据
 export async function getMerchantAction() {
   return get({
     url: `/common/getMerchantDisposalActionFields`,
