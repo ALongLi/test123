@@ -26,8 +26,6 @@ if ([platformEnum.JD, platformEnum.SC].includes(platform)) {
   // nse 环境
   getFetchUrl = genFullURL
   isOldEngine = nse.isOldEngine
-  getCircuitFetchUrl = nse.getCircuitFetchUrl // 携程应用中 域名要单独配置
-  getMonitorFetchUrl = nse.getMonitorFetchUrl
 }
 
 export { getFetchUrl, isOldEngine }
