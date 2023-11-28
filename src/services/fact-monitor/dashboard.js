@@ -209,7 +209,7 @@ export function getDetail(id) {
  */
 export function getAttrGraphData(param) {
   return post({
-    url: `attr-monitor​/graph​/data`,
+    url: `monitor/attr-monitor​/graph​/data`,
     param,
   })
 }
@@ -217,7 +217,7 @@ export function getAttrGraphData(param) {
 // 获取抽样数据
 export function getAttrSampleData(param) {
   return post({
-    url: `attr-monitor/graph/sample`,
+    url: `monitor/attr-monitor/graph/sample`,
     param,
   })
 }

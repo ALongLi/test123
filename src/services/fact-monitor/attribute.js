@@ -7,28 +7,28 @@
 //列表接口
 export function getList(param) {
   return post({
-    url: 'attr-monitor/definition/list',
+    url: 'monitor/attr-monitor/definition/list',
     param
   }) 
 }
 //更新状态，禁用
 export function disabled(param) {
   return post({
-    url: 'attr-monitor/definition/disable',
+    url: 'monitor/attr-monitor/definition/disable',
     param
   }) 
 }
 //更新状态，启用
 export function enable(param) {
   return post({
-    url: 'attr-monitor/definition/enable',
+    url: 'monitor/attr-monitor/definition/enable',
     param
   }) 
 }
 //删除业务监控
 export function del(param) {
   return post({
-    url: 'attr-monitor/definition/delete',
+    url: 'monitor/attr-monitor/definition/delete',
     param
   }) 
 }
@@ -37,7 +37,7 @@ export function del(param) {
 // 新增 保存
 export function saveDefinition(param) {
   return post({
-    url: 'attr-monitor/definition/save',
+    url: 'monitor/attr-monitor/definition/save',
     param,
   })
 }
@@ -45,7 +45,7 @@ export function saveDefinition(param) {
 // 获取详情
 export function getDetail(param) {
   return get({
-    url: 'attr-monitor/definition/detail',
+    url: 'monitor/attr-monitor/definition/detail',
     param
   }) 
 }
@@ -53,7 +53,7 @@ export function getDetail(param) {
 // 根据CP点获取table表格的数据  （所有的属性值）
 export function getAttrByEpNo(param) {
   return get({
-    url: 'attr-monitor/definition/getAttrByEpNo',
+    url: 'monitor/attr-monitor/definition/getAttrByEpNo',
     param
   }) 
 }
