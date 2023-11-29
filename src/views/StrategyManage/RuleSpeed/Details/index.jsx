@@ -22,6 +22,7 @@ import {
   Modal,
 } from 'antd'
 import { connect } from 'react-redux'
+import ProTable from '@ant-design/pro-table'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { saveFastRule } from '@/services/strategy-manage/rule-speed'
 import { checkQualified } from '@/utils/common'
@@ -59,6 +60,57 @@ const formItemLayout2 = {
 }
 const { Option } = Select
 const { TextArea } = Input
+// const  desription = 
+
+// [
+//   {
+//     "levelRange": "899",
+//     "code": "pass",
+//     "name": "事实上",
+//     "remark": "发方法"
+//   },
+//   {
+//     "levelRange": "[200,600)",
+//     "code": "reject",
+//     "name": "哈哈哈",
+//     "remark": "新增的"
+//   }
+// ];
+// const nestedColumns = [
+//   {
+//     title: '决策分',
+//     dataIndex: 'levelRange',
+//   },
+//   {
+//     title: '决策结果名称',
+//     dataIndex: 'code',
+//   },
+//   {
+//     title: '决策结果描述',
+//     dataIndex: 'name',
+//   },
+//   {
+//     title: '备注',
+//     dataIndex: 'remark',
+//   },
+// ];
+// const expandedRowRender = (record) => (
+   
+//   <ProTable
+//     columns={nestedColumns}
+//     dataSource={record}
+//     search={false}
+//     options={false}
+//     pagination={false}
+//     headerTitle={false}
+//     rowKey="levelRange"
+//   />
+// );
+// const content = (
+//   expandedRowRender(desription)
+// )
+
+
 const content = (
   <div>
     <p>通过:0-80,90-99</p>
@@ -67,6 +119,8 @@ const content = (
     <p>核身:81-89</p>
   </div>
 )
+
+
 export const resDecision = [
   {
     value: 'pass',
