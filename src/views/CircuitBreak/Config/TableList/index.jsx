@@ -1,6 +1,6 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react'
 import ProTable from '@ant-design/pro-table'
-import { TreeSelect, Button, Modal, Tag, message } from 'antd'
+import { TreeSelect, Button, Modal, Tag, message,Tooltip } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import { isCanOption } from '@/utils/member'
 import { getAllScenes } from '@/services/scenes'
@@ -74,7 +74,7 @@ function TableList(props) {
         const len = scenes?.length
        return   (len && len > 0) ?(
         scenes?.map((item,i) => {
-          return <span key={i}>{item}<br/></span>
+          return <Tooltip  title={item} key={i}>{item}<br/></Tooltip> 
         })
        ) : (
           <span>{'全部'}</span>
@@ -90,11 +90,11 @@ function TableList(props) {
       ellipsis: true,
       render: (_, { riskDomains }) => {
         return   (riskDomains && riskDomains?.length > 0) ?(
-        riskDomains?.map((item,i) => {
-          return <span key={i}>{newAuthDomains?.[item]}<br/></span>
-        })
-    
- 
+          
+          riskDomains?.map((item,i) => {
+            // return <span key={i}>{newAuthDomains?.[item]}<br/></span>
+            return <Tooltip title={newAuthDomains?.[item]} key={i}>{newAuthDomains?.[item]}<br/></Tooltip>
+          })
        ) : (
           <span>{'全部'}</span>
        )
