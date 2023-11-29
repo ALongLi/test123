@@ -3,7 +3,7 @@ import React, { useRef, useState, useEffect } from 'react'
 import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { Expression } from '@/components/index'
 import { getAllScenes } from '@/services/scenes'
-import { getAllScenesInCp, saveCircuit, getDetailById } from '@/services/circuit-break'
+import { getAllScenesInCp, saveCircuit, getDetailById,genConfigId } from '@/services/circuit-break'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import { ruleTypeList } from '@/utils/enum'
 const { warning } = Modal
@@ -59,6 +59,21 @@ function Detail(props) {
   const [sceneCodeEnum, setSceneCodeEnum] = useState([])
   const [thresholdType, setThresholdType] = useState('absolute')
   const [cacheKeyData, setcacheKeyData] = useState([])
+    useEffect(() => {
+    (async () => {
+      if (type == 'add') {
+        const { code, body, message: msg } = await genConfigId()
+        if (code == '0') {
+          form.setFieldsValue({
+            id: body
+          })
+        } else {
+          message.error(msg)
+        }
+      }
+     
+    })()
+  }, [type])
 
   useEffect(() => {
     id ? setThresholdType(details?.thresholdType) : null
@@ -74,6 +89,7 @@ function Detail(props) {
       }
     })()
   }, [])
+
 
   // useEffect(() => {
   //   (async () => {
@@ -188,7 +204,7 @@ function Detail(props) {
                 label="配置编号:"
                 name="id"
                 rules={[{ required: true, message: '配置编号' }]}>
-                <Input placeholder="请输入配置编号" disabled={type == 'add' ? false : true} />
+                <Input placeholder="请输入配置编号" disabled />
               </FormItem>
             </Col>
             <Col span={24}>

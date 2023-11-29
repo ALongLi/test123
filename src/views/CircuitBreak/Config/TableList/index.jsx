@@ -49,6 +49,13 @@ function TableList(props) {
       ellipsis: true,
     },
     {
+      title: '风险域',
+      dataIndex: 'riskDomain',
+      valueEnum: newAuthDomains,
+      hideInTable: true,
+      ellipsis: true,
+    },
+    {
       title: '接入点',
       dataIndex: 'epNo',
       hideInSearch: true,
@@ -68,6 +75,7 @@ function TableList(props) {
     {
       title: '风险域',
       dataIndex: 'riskDomains',
+      hideInSearch: true,
       valueEnum: newAuthDomains,
       ellipsis: true,
     },

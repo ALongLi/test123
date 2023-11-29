@@ -126,3 +126,13 @@ export async function getAllScenesInCp(param) {
     showMsg: true,
   })
 }
+
+// 熔断策略配置-生成熔断配置id
+export async function genConfigId() {
+  return request({
+    url: 'circuit-breaker/nse/circuit-break/genConfigId',
+    method: 'GET',
+    showMsg: true,
+  })
+}
+
