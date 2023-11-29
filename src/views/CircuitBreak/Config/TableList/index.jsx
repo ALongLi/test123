@@ -62,12 +62,12 @@ function TableList(props) {
       hideInSearch: true,
       width: 150,
       // render:(_, { sceneCodeTable }) => (
-      //   <Tag color='cyan'>{sceneCodeTable}</Tag>
+        
       // ),
     },
     {
       title: '风险域',
-      dataIndex: 'riskDomain',
+      dataIndex: 'riskDomains',
       valueEnum: newAuthDomains,
       ellipsis: true,
     },
@@ -254,7 +254,7 @@ function TableList(props) {
           delete params.pageSize
           const { data, total } = await queryConfigList(params)
           data.map(item => {
-            item.sceneCodeTable = item.sceneCode
+            item.sceneCodeTable = item.scenes
             item.thresholdType == 'absolute' ?
               item.perThreshold = item.absoluteThreshold + '笔/' + item.statTimeRange + '分钟' :
               item.perThreshold = item.threshold + '%/' + item.statTimeRange + '分钟'

@@ -40,12 +40,20 @@ function Detail(props) {
     eventPoint,
     authDomains
   } = props
+  console.log("details---",details)
   const newAuthDomains={}
-  authDomains?.map(item => {
+  const newAuthDomainsArr = [
+    
+    {code: 'all', title: '全部', children:[{code: 'all', title: '全部'}]},
+    ...authDomains
+  ]
+  console.log("newAuthDomainsArr--",newAuthDomainsArr)
+  newAuthDomainsArr?.map(item => {
     item?.children?.map(inItem=>{
       newAuthDomains[inItem?.code]=inItem?.code + '-' + inItem?.title
     })
   })
+  console.log("newAuthDomains--",newAuthDomains)
   const [form] = Form.useForm()
   const [ruleEnable, setRuleEnable] = useState(false)
   const [sceneCodeEnum, setSceneCodeEnum] = useState([])
@@ -61,6 +69,7 @@ function Detail(props) {
         body.forEach((item) => {
           newObj[item?.key] = { text: item?.value }
         })
+        console.log("newObj---",newObj)
         setSceneCodeEnum(newObj)
       }
     })()
@@ -94,6 +103,7 @@ function Detail(props) {
       res.body.forEach((item) => {
         newObj[item?.key] = { text: item?.value }
       })
+      console.log("newObj切换---",newObj)
       setSceneCodeEnum(newObj)
     }
   }
@@ -103,21 +113,45 @@ function Detail(props) {
    * @param {Object} values
    */
   const submit = async (values) => {
-    // console.log(values)
-    const hitCondition = convertExpressionToStr(values.hitCondition)
-    const monitorCondition = convertExpressionToStr(values.monitorCondition)
+    console.log(values)
+    const {cacheKeyDeep = [], cacheKeyFast = []} = values
+    // 监控条件 分母
+    const monitorCondition = convertExpressionToStr(values?.monitorCondition)
+
+      // 统计指标 分子  快速规则
+    const deepHitCondition = convertExpressionToStr(values?.deepHitCondition)
+
+    // 统计指标 分子  深度规则
+    const fastHitCondition = convertExpressionToStr(values?.fastHitCondition)
+
     const params = {
       ...values,
-      hitCondition,
-      monitorCondition
+      monitorCondition,
+      fastRuleConfig:{
+        "cacheKey":cacheKeyFast,
+        "hitCondition": fastHitCondition
+      },
+      deepRuleConfig:{
+        "cacheKey":cacheKeyDeep,
+        "hitCondition": deepHitCondition
+      },
+      
     }
     if (type == 'edit') {
       params.id = id
     }
     delete params.monitorCondition_condition
     delete params.monitorCondition_expr
-    delete params.hitCondition_condition
-    delete params.hitCondition_expr
+    delete params.fastHitCondition_condition
+    delete params.fastHitCondition_expr
+    delete params.deepHitCondition_condition
+    delete params.deepHitCondition_expr
+    delete params.deepHitCondition
+    delete params.fastHitCondition
+    delete params.cacheKeyDeep
+    delete params.cacheKeyFast
+
+    console.log("params---",params)
 
     const { code, message: msg } = await saveCircuit(params)
     if (code == '0') {
@@ -139,8 +173,9 @@ function Detail(props) {
         onFinish={submit}
         initialValues={{
           ...details,
-          hitCondition: convertStrToExpression(details?.hitCondition),
-          monitorCondition: convertStrToExpression(details?.monitorCondition)
+          monitorCondition: convertStrToExpression(details?.monitorCondition),
+          fastHitCondition: convertStrToExpression(details?.fastHitCondition),
+          deepHitCondition: convertStrToExpression(details?.deepHitCondition),
           // indicator:[]
         }}
       >
@@ -180,9 +215,15 @@ function Detail(props) {
             <Col span={24}>
               <FormItem
                 label="场景:"
-                name="sceneCode"
-                rules={[{ required: true, message: '请选择场景' }]}>
-                <Select placeholder="请选择场景" showSearch style={{ width: '100%' }} disabled={type == 'view' ? true : false} >
+                name="scenes"
+                rules={[{ required: true, message: '请选择场景' }]}
+              
+                >
+                <Select 
+                  placeholder="请选择场景" showSearch 
+                  style={{ width: '100%' }} 
+                  mode="multiple"
+                  disabled={type == 'view' ? true : false} >
                   {Object.keys(sceneCodeEnum)?.map((v) => {
                     return (
                       <Option key={v} value={v}>
@@ -196,9 +237,15 @@ function Detail(props) {
             <Col span={24}>
               <FormItem
                 label="风险域:"
-                name="riskDomain"
+                name="riskDomains"
+               
                 rules={[{ required: true, message: '请选择风险域' }]}>
-                <Select placeholder="请选择风险域" showSearch style={{ width: '100%' }} disabled={type == 'view' ? true : false} >
+                <Select 
+                  placeholder="请选择风险域"
+                   showSearch style={{ width: '100%' }} 
+                   mode="multiple"
+                   disabled={type == 'view' ? true : false} 
+                  >
                   {Object.keys(newAuthDomains)?.map((k) => {
                     return (
                       <Option key={k} value={k}>
@@ -209,7 +256,7 @@ function Detail(props) {
                 </Select>
               </FormItem>
             </Col>
-            <Col span={24}>
+            {/* <Col span={24}>
               <FormItem
                 label="规则域:"
                 name="ruleDomain"
@@ -224,7 +271,7 @@ function Detail(props) {
                   })}
                 </Select>
               </FormItem>
-            </Col>
+            </Col> */}
             <Col span={24}>
               <FormItem label="开启熔断:" name="circuitBreakEnabled" valuePropName="checked">
                 <Switch disabled={type == 'view' ? true : false} />
@@ -310,13 +357,13 @@ function Detail(props) {
           </FormItem>
         </Card>
 
-        <Card title='统计指标(分子)'>
-          <FormItem name="hitCondition" label='指标' {...formItemLayout}>
-            <Expression title="" key='hit' name="hitCondition" type={type} />
+        <Card title='统计指标(分子)-快速规则'>
+          <FormItem name="fastHitCondition" label='指标' {...formItemLayout}>
+            <Expression title="" key='fast' name="fastHitCondition" type={type} />
           </FormItem>
 
           <FormItem label='去重' {...formItemLayout}>
-            <Form.List name="cacheKey">
+            <Form.List name="cacheKeyFast">
               {(fields, { add, remove }) => (
                 <>
                   {fields.map((field) => (
@@ -341,7 +388,37 @@ function Detail(props) {
             </Form.List>
           </FormItem>
         </Card>
+        <Card title='统计指标(分子)-深度规则'>
+          <FormItem name="deepHitCondition" label='指标' {...formItemLayout}>
+            <Expression title="" key='deep' name="deepHitCondition" type={type} />
+          </FormItem>
 
+          <FormItem label='去重' {...formItemLayout}>
+            <Form.List name="cacheKeyDeep">
+              {(fields, { add, remove }) => (
+                <>
+                  {fields.map((field) => (
+                    <Space key={field.key} style={{ display: 'flex', marginBottom: 8 }} align="baseline">
+                      <Form.Item
+                        {...field}
+                        label='值表达式'
+                      >
+                        <Input disabled={type == 'view' ? true : false} />
+                      </Form.Item>
+                      <MinusCircleOutlined style={{ marginLeft: '15px' }} onClick={() => remove(field.name)} disabled={type == 'view' ? true : false} />
+                    </Space>
+                  ))}
+
+                  <Form.Item>
+                    <Button type="primary" style={{ width: '185px', marginLeft: '68px' }} onClick={() => add()} block icon={<PlusOutlined />} disabled={type == 'view' ? true : false}>
+                      新增
+                    </Button>
+                  </Form.Item>
+                </>
+              )}
+            </Form.List>
+          </FormItem>
+        </Card>
         <div className="details_footer">
           <div className="details_footer_left"></div>
           <Space size={'large'}>
