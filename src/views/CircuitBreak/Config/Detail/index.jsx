@@ -44,7 +44,7 @@ function Detail(props) {
   const newAuthDomains={}
   const newAuthDomainsArr = [
     
-    {code: 'all', title: '全部', children:[{code: 'all', title: '全部'}]},
+    {code: 'all', title: '全部风险域', children:[{code: 'all', title: '全部风险域'}]},
     ...authDomains
   ]
   console.log("newAuthDomainsArr--",newAuthDomainsArr)
@@ -55,10 +55,13 @@ function Detail(props) {
   })
   console.log("newAuthDomains--",newAuthDomains)
   const [form] = Form.useForm()
+  // const [form] = Form.useFormInstance();
   const [ruleEnable, setRuleEnable] = useState(false)
   const [sceneCodeEnum, setSceneCodeEnum] = useState([])
   const [thresholdType, setThresholdType] = useState('absolute')
   const [cacheKeyData, setcacheKeyData] = useState([])
+  const [selectedDomains, setSelectedDomains] = useState([]);
+  const  [selectedScene, setSelectedScene] = useState([]);
     useEffect(() => {
     (async () => {
       if (type == 'add') {
@@ -79,12 +82,18 @@ function Detail(props) {
     id ? setThresholdType(details?.thresholdType) : null
     ; (async () => {
       const { code, body, message: msg } = await getAllScenes()
+    console.log("body场景0--",body)
+    const newBody = [
+      {key:'all',value:'全部场景'},
+      ...body
+    ]
       if (code == '0') {
         let newObj = {}
-        body.forEach((item) => {
+        newBody.forEach((item) => {
           newObj[item?.key] = { text: item?.value }
         })
         console.log("newObj---",newObj)
+       
         setSceneCodeEnum(newObj)
       }
     })()
@@ -113,17 +122,52 @@ function Detail(props) {
 
   //根据cp点切换场景
   async function fetchSelect(value) {
+    form.setFieldValue('scenes', undefined);
+    setSelectedScene([]);
     const res = await getAllScenesInCp({ epNo: value })
+    const {body = []} = res
+    console.log("body场景0--",body)
+    const newBody = [
+      {key:'all',value:'全部场景'},
+      ...body
+    ]
     if (res.code == '0') {
       let newObj = {}
-      res.body.forEach((item) => {
+      newBody.forEach((item) => {
         newObj[item?.key] = { text: item?.value }
       })
       console.log("newObj切换---",newObj)
       setSceneCodeEnum(newObj)
     }
   }
-
+  const handleDomainChange = (value) => {
+    console.log("values",selectedDomains)
+    // setSelectedDomains(value.includes('all') ? ['all'] : value);
+    if (value.includes('all')) {
+      // 如果选择了 'all-全部'，则清空已选择的其他项
+      console.log("Domains",selectedDomains)
+      setSelectedDomains(['all']);
+      form.setFieldValue('riskDomains',['all'])
+     
+    } else {
+      // 否则更新选择的值
+      console.log("Domains222",selectedDomains)
+      setSelectedDomains(value.filter((v) => v !== 'all'));
+    }
+  };
+  const handleSeceneChange = (value) => {
+    console.log("selectedScene",selectedScene)
+    // setSelectedDomains(value.includes('all') ? ['all'] : value);
+    if (value.includes('all')) {
+      // 如果选择了 'all-全部'，则清空已选择的其他项
+  
+      setSelectedScene(['all']);
+      form.setFieldValue('scenes',['all'])
+      
+    } else {
+      setSelectedScene(value.filter((v) => v !== 'all'));
+    }
+  };
   /**
    * 保存
    * @param {Object} values
@@ -153,6 +197,17 @@ function Detail(props) {
       },
       
     }
+    const {scenes,riskDomains} =  values
+    if(scenes?.includes('all')){
+      params.scenes = null
+    }else{
+      params.scenes = scenes
+    }
+    if(riskDomains?.includes('all')){
+      params.riskDomains = null
+    }else{
+      params.riskDomains = riskDomains
+    }
     if (type == 'edit') {
       params.id = id
     }
@@ -168,6 +223,9 @@ function Detail(props) {
     delete params.cacheKeyFast
 
     console.log("params---",params)
+  
+
+
 
     const { code, message: msg } = await saveCircuit(params)
     if (code == '0') {
@@ -193,7 +251,9 @@ function Detail(props) {
           fastHitCondition: convertStrToExpression(details?.fastRuleConfig?.hitCondition),
           deepHitCondition: convertStrToExpression(details?.deepRuleConfig?.hitCondition),
           cacheKeyFast:details?.fastRuleConfig?.cacheKey,
-          cacheKeyDeep:details?.deepRuleConfig?.cacheKey
+          cacheKeyDeep:details?.deepRuleConfig?.cacheKey,
+          scenes:details && details?.scenes == null ? ['all'] : details?.scenes,
+          riskDomains:details && details?.riskDomains  == null ? ['all'] : details?.riskDomains
           // indicator:[]
         }}
       >
@@ -241,10 +301,15 @@ function Detail(props) {
                   placeholder="请选择场景" showSearch 
                   style={{ width: '100%' }} 
                   mode="multiple"
-                  disabled={(type == 'view' || type == 'edit')? true : false} >
+                  onChange={handleSeceneChange}
+                  value={selectedScene}
+                  disabled={(type == 'view' || type == 'edit')? true : false} 
+                  >
                   {Object.keys(sceneCodeEnum)?.map((v) => {
                     return (
-                      <Option key={v} value={v}>
+                      <Option key={v} value={v}
+                      disabled={selectedScene?.includes('all') && v !== 'all'}
+                      >
                         {v}-{sceneCodeEnum[v].text}
                       </Option>
                     )
@@ -262,11 +327,15 @@ function Detail(props) {
                   placeholder="请选择风险域"
                    showSearch style={{ width: '100%' }} 
                    mode="multiple"
+                   value={selectedDomains}
+                   onChange={handleDomainChange}
                    disabled={(type == 'view' || type == 'edit') ? true : false} 
                   >
                   {Object.keys(newAuthDomains)?.map((k) => {
                     return (
-                      <Option key={k} value={k}>
+                      <Option key={k} value={k}
+                      disabled={selectedDomains?.includes('all') && k !== 'all'}
+                      >
                         {newAuthDomains[k]}
                       </Option>
                     )

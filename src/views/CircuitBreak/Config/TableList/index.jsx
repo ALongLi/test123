@@ -20,6 +20,7 @@ function TableList(props) {
       newAuthDomains[inItem?.code]=inItem?.code + '-' + inItem?.title
     })
   })
+  console.log("newAuthDomains---",newAuthDomains)
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
@@ -65,12 +66,21 @@ function TableList(props) {
     },
     {
       title: '场景',
-      dataIndex: 'sceneCodeTable',
+      dataIndex: 'scenes',
       hideInSearch: true,
       width: 150,
-      // render:(_, { sceneCodeTable }) => (
-        
-      // ),
+      ellipsis: true,
+      render:(_, { scenes }) => {
+        const len = scenes?.length
+       return   (len && len > 0) ?(
+        scenes?.map((item,i) => {
+          return <span key={i}>{item}<br/></span>
+        })
+       ) : (
+          <span>{'全部'}</span>
+       )
+       
+      },
     },
     {
       title: '风险域',
@@ -78,6 +88,19 @@ function TableList(props) {
       hideInSearch: true,
       valueEnum: newAuthDomains,
       ellipsis: true,
+      render: (_, { riskDomains }) => {
+        return   (riskDomains && riskDomains?.length > 0) ?(
+        riskDomains?.map((item,i) => {
+          return <span key={i}>{newAuthDomains?.[item]}<br/></span>
+        })
+    
+ 
+       ) : (
+          <span>{'全部'}</span>
+       )
+      },
+      
+      
     },
     {
       title: '熔断配置编号',
@@ -104,6 +127,7 @@ function TableList(props) {
       title: '熔断描述',
       dataIndex: 'desc',
       hideInSearch: true,
+      
     },
     {
       title: '最后更新人',
@@ -262,7 +286,7 @@ function TableList(props) {
           delete params.pageSize
           const { data, total } = await queryConfigList(params)
           data.map(item => {
-            item.sceneCodeTable = item.scenes
+            // item.sceneCodeTable = item.scenes
             item.thresholdType == 'absolute' ?
               item.perThreshold = item.absoluteThreshold + '笔/' + item.statTimeRange + '分钟' :
               item.perThreshold = item.threshold + '%/' + item.statTimeRange + '分钟'
