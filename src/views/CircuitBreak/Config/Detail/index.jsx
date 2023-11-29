@@ -5,6 +5,7 @@ import { Expression } from '@/components/index'
 import { getAllScenes } from '@/services/scenes'
 import { getAllScenesInCp, saveCircuit, getDetailById } from '@/services/circuit-break'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
+import { ruleTypeList } from '@/utils/enum'
 const { warning } = Modal
 const { Option } = Select
 const FormItem = Form.Item
@@ -202,6 +203,22 @@ function Detail(props) {
                     return (
                       <Option key={k} value={k}>
                         {newAuthDomains[k]}
+                      </Option>
+                    )
+                  })}
+                </Select>
+              </FormItem>
+            </Col>
+            <Col span={24}>
+              <FormItem
+                label="规则域:"
+                name="ruleDomain"
+                rules={[{ required: true, message: '请选择规则域' }]}>
+                <Select placeholder="请选择规则域" showSearch style={{ width: '100%' }} disabled={type == 'view' ? true : false} >
+                  {ruleTypeList?.map((item) => {
+                    return (
+                      <Option key={item.key} value={item.key}>
+                        {item.value}
                       </Option>
                     )
                   })}
