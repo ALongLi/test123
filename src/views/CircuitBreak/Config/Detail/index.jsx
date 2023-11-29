@@ -174,8 +174,10 @@ function Detail(props) {
         initialValues={{
           ...details,
           monitorCondition: convertStrToExpression(details?.monitorCondition),
-          fastHitCondition: convertStrToExpression(details?.fastHitCondition),
-          deepHitCondition: convertStrToExpression(details?.deepHitCondition),
+          fastHitCondition: convertStrToExpression(details?.fastRuleConfig?.hitCondition),
+          deepHitCondition: convertStrToExpression(details?.deepRuleConfig?.hitCondition),
+          cacheKeyFast:details?.fastRuleConfig?.cacheKey,
+          cacheKeyDeep:details?.deepRuleConfig?.cacheKey
           // indicator:[]
         }}
       >
@@ -198,7 +200,7 @@ function Detail(props) {
                   placeholder="请选择接入点"
                   showSearch
                   style={{ width: '100%' }}
-                  disabled={type == 'view' ? true : false}
+                  disabled={(type == 'view' || type == 'edit') ? true : false}
                   onChange={(value) => {
                     fetchSelect(value)
                   }}>
@@ -217,13 +219,13 @@ function Detail(props) {
                 label="场景:"
                 name="scenes"
                 rules={[{ required: true, message: '请选择场景' }]}
-              
+                  
                 >
                 <Select 
                   placeholder="请选择场景" showSearch 
                   style={{ width: '100%' }} 
                   mode="multiple"
-                  disabled={type == 'view' ? true : false} >
+                  disabled={(type == 'view' || type == 'edit')? true : false} >
                   {Object.keys(sceneCodeEnum)?.map((v) => {
                     return (
                       <Option key={v} value={v}>
@@ -244,7 +246,7 @@ function Detail(props) {
                   placeholder="请选择风险域"
                    showSearch style={{ width: '100%' }} 
                    mode="multiple"
-                   disabled={type == 'view' ? true : false} 
+                   disabled={(type == 'view' || type == 'edit') ? true : false} 
                   >
                   {Object.keys(newAuthDomains)?.map((k) => {
                     return (
