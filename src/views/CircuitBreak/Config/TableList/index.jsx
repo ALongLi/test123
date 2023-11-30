@@ -214,7 +214,7 @@ function TableList(props) {
 
   useEffect(() => {
     (async () => {
-      const { code, body, message: msg } = await getAllScenes()
+      const { code, body, message} = await getAllScenes()
       if (code == '0') {
         let newObj = {}
         body.forEach((item) => {
@@ -229,9 +229,9 @@ function TableList(props) {
   //根据cp点切换场景
   async function fetchSelect(value) {
     const res = await getAllScenesInCp({ epNo: value })
-    if (res.code == '0') {
+    if (res?.code == '0') {
       let newObj = {}
-      res.body.forEach((item) => {
+      res?.body.forEach((item) => {
         newObj[item?.key] = { text: item?.key + '-' + item?.value }
       })
       setSceneCodeEnum(newObj)
@@ -254,13 +254,13 @@ function TableList(props) {
           configIds: selectedRowKeys,
           enableSwitch: enable
         }
-        const { code, message: msg } = await bacthEnable(param)
+        const { code, message } = await bacthEnable(param)
         if (code == '0') {
           message.success(enable == true ? '启用成功' : '禁用成功')
           setSelectedRowKeys([])
           reload()
         } else {
-          message.error(msg)
+          message.error(message)
         }
       }
     })

@@ -81,18 +81,17 @@ function Detail(props) {
   useEffect(() => {
     id ? setThresholdType(details?.thresholdType) : null
     ; (async () => {
-      const { code, body, message: msg } = await getAllScenes()
-    console.log("body场景0--",body)
-    const newBody = [
-      {key:'all',value:'全部场景'},
-      ...body
-    ]
+      const { code, body, message} = await getAllScenes()
+      const newBody = [
+        {key:'all',value:'全部场景'},
+        ...body
+      ]
       if (code == '0') {
         let newObj = {}
         newBody.forEach((item) => {
           newObj[item?.key] = { text: item?.value }
         })
-        console.log("newObj---",newObj)
+       
        
         setSceneCodeEnum(newObj)
       }
@@ -227,14 +226,14 @@ function Detail(props) {
 
 
 
-    const { code, message: msg } = await saveCircuit(params)
+    const { code, message} = await saveCircuit(params)
     if (code == '0') {
       message.success('保存成功')
       goto('/circuit-break/config')
     } else {
       warning({
         title: `保存失败`,
-        content: <>{msg}</>
+        content: <>{message}</>
       })
     }
   }

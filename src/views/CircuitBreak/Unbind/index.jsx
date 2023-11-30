@@ -179,9 +179,9 @@ function TableList(props) {
   //根据cp点切换场景
   async function fetchSelect(value) {
     const res = await getAllScenesInCp({ epNo: value })
-    if (res.code == '0') {
+    if (res?.code == '0') {
       let newObj = {}
-      res.body.forEach((item) => {
+      res?.body?.forEach((item) => {
         newObj[item?.key] = { text: item?.key + '-' + item?.value }
       })
       setSceneCodeEnum(newObj)
@@ -253,8 +253,8 @@ function TableList(props) {
         request={async (params, sorter) => {
           delete params.current
           delete params.pageSize
-          const { data, total } = await queryFusedConfigList(params)
-          const newdata = data.map(item => {
+          const { body, total } = await queryFusedConfigList(params)
+          const newdata = body?.map(item => {
             return {
               ...item,
               ...item.nseCircuitBreakConfig,
@@ -263,7 +263,7 @@ function TableList(props) {
             }
           })
           return {
-            data: newdata,
+            body: newdata,
             total,
             success: true,
           }

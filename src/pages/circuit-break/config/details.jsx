@@ -21,7 +21,7 @@ class Details extends BasePage {
     const { type = '', id = '' } = this.props.query || {}
     if (type == 'view' || type == 'edit') {
       const res = await getDetailById(id)
-      details = res.data || {}
+      details = res.body || {}
       this.setState({
         details,
       })

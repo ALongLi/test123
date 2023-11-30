@@ -149,16 +149,16 @@ function Sample(props) {
 
     (async () => {
       if (configId) {
-        const { code, msg, data } = await getSampleList({ configId, timeRange: 'oneHour' })
+        const { code, message, body } = await getSampleList({ configId, timeRange: 'oneHour' })
         if (code != '0') {
-          message.error(msg)
+          message.error(message)
         } else {
-          data.map(item => {
+          body.map(item => {
             item.thresholdType == 'absolute' ?
               item.perThreshold = item.absoluteThreshold + '笔/' + item.statTimeRange + '分钟' :
               item.perThreshold = item.threshold + '%/' + item.statTimeRange + '分钟'
           })
-          setData(data)
+          setData(body)
         }
       }
     })()
@@ -171,11 +171,11 @@ function Sample(props) {
    */
   const submit = async (values) => {
     values.configId = configId
-    const { code, msg, data } = await getSampleList(values)
+    const { code, msg, body } = await getSampleList(values)
     if (code != '0') {
       message.error(msg)
     } else {
-      data.map(item => {
+      body.map(item => {
         item.thresholdType == 'absolute' ?
           item.perThreshold = item.absoluteThreshold + '笔/' + item.statTimeRange + '分钟' :
           item.perThreshold = item.threshold + '%/' + item.statTimeRange + '分钟'

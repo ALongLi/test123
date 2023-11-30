@@ -42,7 +42,7 @@ function TableList(props) {
       ellipsis: true,
       fieldProps: {
         showSearch: true,
-        allowClear: false
+        allowClear: true
       },
     },
     {
@@ -50,6 +50,10 @@ function TableList(props) {
       dataIndex: 'riskDomain',
       valueEnum: newAuthDomains,
       ellipsis: true,
+      fieldProps: {
+        showSearch: true,
+        allowClear: true
+      },
     },
     {
       title: '熔断日期',
@@ -131,7 +135,7 @@ function TableList(props) {
           delete params.current
           delete params.pageSize
           const { data, total } = await queryLogConfigList(params)
-          data.map(item => {
+          data?.map(item => {
             item.nseRuleCircuitBreakConfig.thresholdType == 'absolute' ?
               item.perThreshold = item.nseRuleCircuitBreakConfig.absoluteThreshold  :
               item.perThreshold = item.nseRuleCircuitBreakConfig.threshold 
