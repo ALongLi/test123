@@ -3016,6 +3016,12 @@ const routeListNSE = [
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/strategy-manage/push-action/details')),
               },
+              {
+                path: 'strategy-manage/byte-code',
+                label: '字节码管理',
+                // role: ['push_action:view'],
+                element: lazyLoad(() => import('@/pages/strategy-manage/byte-code')),
+              },
               // {
               //   path: 'strategy-manage/action',
               //   label: 'Action管理',

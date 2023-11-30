@@ -216,10 +216,12 @@ const Details = (props) => {
     const graphData = await myGraphRef.current.getGraphData()
     console.log("graphData---快速规则保存的时候",graphData)
     if (graphData?.code === '0') {
+
       let res = await savePushAction({
         ...values,
-        id: type === 'edit' ? details?.id : null,
-        epNos: values?.epNos?.join(),
+        id: type === 'edit' ? details?.id : undefined,
+        epNos: values?.epNos,
+        actionNo: type === 'edit' ? values?.actionNo : undefined,
         decisionCodes: values?.decisionCodes?.join(),
         conditionExpression: graphData?.graphJSON,// 配置信息条件配置提交
         actions: actionsToParams(dataSource, actionsType),
