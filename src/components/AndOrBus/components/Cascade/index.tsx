@@ -21,6 +21,7 @@ interface IProp {
   node: any
   mode?: string
   extend?: any
+  isRuleFlag:boolean
 }
 
 interface IState {
@@ -280,14 +281,10 @@ class Calculate extends React.Component<IProp, IState> {
   }
   // 旗子图表点击
   handleFlagClick = (leftVal: any,flag: string) =>{
-    console.log("1111点击旗子",leftVal,flag)
     flag = flag ? flag : 'gray' 
     // 切换状态值
     const { data = {} } = this.props
     const { changeNodeData, id,getNodeData } = data as any
-   
-    console.log("changeNodeData",id,data)
-    console.log("operatorList--",getNodeData(id) )
     const { leftValue, leftType } = getNodeData(id) || {}
     const newLVal=leftValue?.indexOf('-')>-1?leftValue?.split('-')[1]:leftValue
 
@@ -300,7 +297,6 @@ class Calculate extends React.Component<IProp, IState> {
   handleClickDel = () => {
     const { data } = this.props
     const { delNode, id } = data as any
-    console.log("delNode--",data)
     delNode(id)
   }
   handleSearch = async (v: string) => {
@@ -398,11 +394,10 @@ class Calculate extends React.Component<IProp, IState> {
   
   
   render(): React.ReactNode {
-    const { data = {}, node, mode = 'edit' } = this.props
+    const { data = {}, node, mode = 'edit',isRuleFlag =  false} = this.props
     const { treeData } = this.state
     const style = node.prop('style')
     const { width, height, getNodeData, id } = data as any
-    console.log(" getNodeData(id)---", getNodeData(id))
     const { leftValue, operator, rightValue, runtimeValue,flagStatus } = getNodeData(id) || {}
     const flagSrc = flagStatus === 'light' ? '/static/greenFlag.svg' :  '/static/grayFlag.svg';
     // console.log(runtimeValue)
@@ -484,12 +479,14 @@ class Calculate extends React.Component<IProp, IState> {
             <DeleteOutlined className="calculate__con_delicon-icon" />
           </div>
         )}
-        <div className="flagSvg" onClick = {()=>{this.handleFlagClick(leftValue,flagStatus)}}>
-           <img  
-            src={flagSrc} 
-           
-            />
-        </div>
+        {isRuleFlag  && (
+          <div className="flagSvg" onClick = {()=>{this.handleFlagClick(leftValue,flagStatus)}}>
+              <img  
+              src={flagSrc} 
+              
+              />
+          </div>
+        )}
         {mode == 'view' && runtimeValue != null && (
           <div className="calculate__con_rightvalue">
             <Input placeholder="运行值" readOnly={true} value={runtimeValue}></Input>

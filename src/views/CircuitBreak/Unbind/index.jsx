@@ -129,9 +129,16 @@ function TableList(props) {
                   okText: '确认',
                   cancelText: '取消',
                   onOk: async () => {
+                    let  ruleNoParams = record?.ruleNoType
+                    const startIndex = record?.ruleNoType?.indexOf('#');
+                    if (startIndex !== -1) {
+                      ruleNoParams = record?.ruleNoType?.substring(0, startIndex);
+                     
+                    } 
                     const param = {
-                      ruleNos: [record.ruleNoType],
+                      ruleNos: [ruleNoParams],
                     }
+                    console.log("paramr--",param,ruleNoParams,record?.ruleNoType)
                     const { code, message: msg } = await bacthRefuse(param)
                     if (code == '0') {
                       message.success('成功解除熔断')
@@ -182,6 +189,7 @@ function TableList(props) {
   }
 
   const onSelectChange = (selectedRowKeys) => {
+    console.log("selectedRowKeys---",selectedRowKeys)
     setSelectedRowKeys(selectedRowKeys)
   }
 
@@ -194,9 +202,18 @@ function TableList(props) {
       okText: '确认',
       cancelText: '取消',
       onOk: async () => {
+        const modifiedArr = selectedRowKeys?.map(item => {
+
+           // 使用正则表达式匹配字符串中的部分
+          const  match =item.match(/(.*?)(?:#|$)/);
+          if (match && match[1]) {
+            return match[1]
+          }
+        }).filter(item => item !== undefined);
         const param = {
-          ruleNos: selectedRowKeys,
+          ruleNos: modifiedArr,
         }
+        console.log("modifiedArr---",selectedRowKeys,modifiedArr)
         const { code, message: msg, data } = await bacthRefuse(param)
         if (code == '0') {
           message.success('批量熔断成功')
@@ -242,7 +259,7 @@ function TableList(props) {
               ...item,
               ...item.nseCircuitBreakConfig,
               sceneCodeIntable: item.nseCircuitBreakConfig.sceneCode,
-              ruleNoType: item.ruleNo + '_' + item.ruleType
+              ruleNoType: item.ruleNo + '_' + item.ruleType + '#' + item.nseCircuitBreakConfig.id,
             }
           })
           return {

@@ -15,6 +15,7 @@ export const getFetchUrl = (env, url) => {
   return `${nseDomain[env]}/${url}`
 }
 
+
 // 判断是否是老接口，挂在configs下面的
 export const isOldEngine = (url) => {
   // const oldUrlList = [/common\/getEventPoints/, /configs\/bypass/, /^(ep|biz)/]
@@ -23,4 +24,20 @@ export const isOldEngine = (url) => {
     return item.test(url)
   })
   return isCheck
+}
+
+//获取熔断域下接口域名（临时处理 后面需用映射表处理）
+export const getCircuitFetchUrl = (env, url) => {
+  const href = window.location.href
+  const fatMatch = href.match(/[a-z]+\.(\w+)\.qa\.nt\.ctripcorp\.com/)
+  let fatEnv = fatMatch?.[1] || 'fat78'
+  let nseDomain = {
+    dev: `http://circuit.break.${fatEnv}.qa.nt.ctripcorp.com`,
+    fat: `http://circuit.break.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com`,
+    uat: 'http://circuit.break.uat.qa.nt.ctripcorp.com',
+    pro: 'http://circuit.break.risk.ctripcorp.com',
+  }
+  console.log("env---",env,url)
+ url = url.replace("circuit-breaker/",'')
+  return `${nseDomain[env]}/${url}`
 }

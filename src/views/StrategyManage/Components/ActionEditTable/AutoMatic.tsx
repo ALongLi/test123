@@ -27,15 +27,12 @@ const AutoMatic: React.FC<{
   // 前一项的key选择
   const handSelectName = (val: string, index: number) => {
     value[index].columnName = val
-    console.log("value222---",value)
     onChange(value)
   }
  // 后一项的value选择
   const handSelectVal = (obj: { value: string; ruleType: string }, index: number) => {
     value[index].columnValue = obj.value
     value[index].columnValueType = obj.ruleType
-    
-    console.log("value111---",value)
 
     onChange(value)
   }
@@ -44,9 +41,6 @@ const AutoMatic: React.FC<{
   const handBlackSelect = (code: any,val: any, index: number) => {
      value[index].columnValue = code
      value[index].columnValueType = 'RAW'
-    
-    console.log("value111---",value)
-
     onChange(value)
   }
   

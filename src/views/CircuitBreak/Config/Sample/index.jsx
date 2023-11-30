@@ -90,12 +90,12 @@ function Sample(props) {
                       <Table dataSource={record.molecule[record.maxCountRuleNo]} columns={detailColumns} style={{ width: '700px' }} scroll={{ y: 300 }} />
                     </>
                   }
-
+                  {/* 分母逻辑取值与分子的不一样 */}
                   {record.denominator &&
                     <>
                       <h3>分母条件</h3>
                       <p>逻辑操作：{record.denominatorLogic}</p>
-                      <Table dataSource={record.denominator[record.maxCountRuleNo]} columns={detailColumns} style={{ width: '700px' }} scroll={{ y: 300 }} />
+                      <Table dataSource={record.denominator} columns={detailColumns} style={{ width: '700px' }} scroll={{ y: 300 }} />
                     </>
                   }
                 </>

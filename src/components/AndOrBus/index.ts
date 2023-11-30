@@ -17,7 +17,8 @@ interface IProps {
     treeSelectData?: Array<any>,
     operatorData?: Array<any>,
     mode: 'edit' | 'view',
-    extend:any
+    extend:any,
+    isRuleFlag?: boolean
 }
 
 export enum NodeTypes {
@@ -35,13 +36,14 @@ export default class AndOrBus {
             containerId: this.containerId,
             data: this.initData(props?.data),
             mode: props.mode,
+            isRuleFlag: props.isRuleFlag,
             nodes: {
                 // 条件描述
                 [NodeTypes.DESCRIPTION]: {
                     width: 140,
                     height: 50,
                     type: NodeTypes.DESCRIPTION,
-                    props: { mode:props.mode,   },
+                    props: { mode:props.mode  },
 
                     component: Description,
                 },
@@ -49,7 +51,7 @@ export default class AndOrBus {
                     width: 750,
                     height: 50,
                     type: NodeTypes.CASCADE,
-                    props: { treeSelectData: props.treeSelectData,mode:props.mode,  operatorData: formatOperator(props.operatorData),extend:props.extend },
+                    props: { treeSelectData: props.treeSelectData, isRuleFlag: props?.isRuleFlag,mode:props.mode,  operatorData: formatOperator(props.operatorData),extend:props.extend },
                     component: Cascade,
                 }
             },

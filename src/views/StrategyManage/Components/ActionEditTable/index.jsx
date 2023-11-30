@@ -146,7 +146,6 @@ const Index = (props) => {
       dataIndex: 'columns',
       width:600,
       renderFormItem: (_, { record, recordKey, ...rest }) => {
-       console.log("record商户处理---",record)
         return (
          <MerchatInput attrFeature={state.attrFeature} recordKey={recordKey} param={state.merchantList} />
         )
@@ -377,8 +376,6 @@ const Index = (props) => {
       dataIndex: 'columns',
       width:400,
       renderFormItem: (_, { record, recordKey, ...rest }) => {
-        console.log("record列数据11",record)
-       
         return (
          <AutoMatic 
             attrFeature={state.attrFeature} //特征属性指标下拉框
@@ -420,7 +417,6 @@ const Index = (props) => {
       //  hideInDescriptions:true,
       width:500,
       renderFormItem: (_, { record, recordKey, ...rest }) => {
-        console.log("record列数据222",record)
         if(record?.judgeType === "judgeA"){
           return (
             <BlackList 
