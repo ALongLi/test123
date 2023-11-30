@@ -81,7 +81,7 @@ function Detail(props) {
   useEffect(() => {
     id ? setThresholdType(details?.thresholdType) : null
     ; (async () => {
-      const { code, body, message} = await getAllScenes()
+      const { code, body, message:msg} = await getAllScenes()
       const newBody = [
         {key:'all',value:'全部场景'},
         ...body
@@ -226,14 +226,14 @@ function Detail(props) {
 
 
 
-    const { code, message} = await saveCircuit(params)
+    const { code, message:msg} = await saveCircuit(params)
     if (code == '0') {
       message.success('保存成功')
       goto('/circuit-break/config')
     } else {
       warning({
         title: `保存失败`,
-        content: <>{message}</>
+        content: <>{msg}</>
       })
     }
   }

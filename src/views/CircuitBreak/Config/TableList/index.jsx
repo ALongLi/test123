@@ -35,7 +35,7 @@ function TableList(props) {
       ellipsis: true,
       fieldProps: {
         showSearch: true,
-        allowClear: false,
+        allowClear: true,
         onChange: async (value) => {
           fetchSelect(value)
           formRef?.current?.resetFields(['sceneCode'])
@@ -48,12 +48,20 @@ function TableList(props) {
       valueEnum: sceneCodeEnum,
       hideInTable: true,
       ellipsis: true,
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+      }
     },
     {
       title: '风险域',
       dataIndex: 'riskDomain',
       valueEnum: newAuthDomains,
       hideInTable: true,
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+      },
       ellipsis: true,
     },
     {
@@ -214,7 +222,7 @@ function TableList(props) {
 
   useEffect(() => {
     (async () => {
-      const { code, body, message} = await getAllScenes()
+      const { code, body, message:msg} = await getAllScenes()
       if (code == '0') {
         let newObj = {}
         body.forEach((item) => {
@@ -254,13 +262,13 @@ function TableList(props) {
           configIds: selectedRowKeys,
           enableSwitch: enable
         }
-        const { code, message } = await bacthEnable(param)
+        const { code, message:msg } = await bacthEnable(param)
         if (code == '0') {
           message.success(enable == true ? '启用成功' : '禁用成功')
           setSelectedRowKeys([])
           reload()
         } else {
-          message.error(message)
+          message.error(msg)
         }
       }
     })

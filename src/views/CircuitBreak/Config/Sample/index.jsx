@@ -149,9 +149,9 @@ function Sample(props) {
 
     (async () => {
       if (configId) {
-        const { code, message, body } = await getSampleList({ configId, timeRange: 'oneHour' })
+        const { code, message:msg, body } = await getSampleList({ configId, timeRange: 'oneHour' })
         if (code != '0') {
-          message.error(message)
+          message.error(msg)
         } else {
           body.map(item => {
             item.thresholdType == 'absolute' ?
@@ -171,7 +171,7 @@ function Sample(props) {
    */
   const submit = async (values) => {
     values.configId = configId
-    const { code, msg, body } = await getSampleList(values)
+    const { code, message:msg, body } = await getSampleList(values)
     if (code != '0') {
       message.error(msg)
     } else {
