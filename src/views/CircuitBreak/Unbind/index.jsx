@@ -1,6 +1,6 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react'
 import ProTable from '@ant-design/pro-table'
-import { Button, Modal, message, Tag, List } from 'antd'
+import { Button, Modal, message, Tag, List,Tooltip } from 'antd'
 import { isCanOption } from '@/utils/member'
 import { getAllScenes } from '@/services/scenes'
 import { getAllScenesInCp, queryFusedConfigList, bacthRefuse } from '@/services/circuit-break'
@@ -54,16 +54,55 @@ function TableList(props) {
       hideInTable: true,
       ellipsis: true,
     },
-    {
-      title: '场景',
-      dataIndex: 'sceneCodeIntable',
-      hideInSearch: true,
-    },
+    // {
+    //   title: '场景',
+    //   dataIndex: 'sceneCodeIntable',
+    //   hideInSearch: true,
+    // },
+   
     {
       title: '风险域',
       dataIndex: 'riskDomain',
       valueEnum: newAuthDomains,
+      hideInTable: true,
       ellipsis: true,
+    },
+    {
+      title: '场景',
+      dataIndex: 'scenes',
+      hideInSearch: true,
+      width: 150,
+      ellipsis: true,
+      render:(_, { scenes }) => {
+        const len = scenes?.length
+       return   (len && len > 0) ?(
+        scenes?.map((item,i) => {
+          return <Tooltip  title={item} key={i}>{item}<br/></Tooltip> 
+        })
+       ) : (
+          <span>{'全部'}</span>
+       )
+       
+      },
+    },
+    {
+      title: '风险域',
+      dataIndex: 'riskDomains',
+      hideInSearch: true,
+      valueEnum: newAuthDomains,
+      ellipsis: true,
+      render: (_, { riskDomains }) => {
+        return   (riskDomains && riskDomains?.length > 0) ?(
+          
+          riskDomains?.map((item,i) => {
+            // return <span key={i}>{newAuthDomains?.[item]}<br/></span>
+            return <Tooltip title={newAuthDomains?.[item]} key={i}>{newAuthDomains?.[item]}<br/></Tooltip>
+          })
+       ) : (
+          <span>{'全部'}</span>
+       )
+      },
+      
     },
     {
       title: '熔断配置编号',
@@ -258,7 +297,7 @@ function TableList(props) {
             return {
               ...item,
               ...item.nseCircuitBreakConfig,
-              sceneCodeIntable: item.nseCircuitBreakConfig.sceneCode,
+              scenes: item.nseCircuitBreakConfig.scene,
               ruleNoType: item.ruleNo + '_' + item.ruleType + '#' + item.nseCircuitBreakConfig.id,
             }
           })
