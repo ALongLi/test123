@@ -470,7 +470,7 @@ function Detail(props) {
           </FormItem>
         </Card>
         <Card title='统计指标(分子)-深度规则'>
-          <FormItem name="deepHitCondition" label='指标' {...formItemLayout} rules={[{ required: true, message: '请完成快速规则统计指标' }]}>
+          <FormItem name="deepHitCondition" label='指标' {...formItemLayout} rules={[{ required: true, message: '请完成深度规则统计指标' }]}>
             <Expression title="" key='deep' name="deepHitCondition" type={type} />
           </FormItem>
 
