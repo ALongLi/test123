@@ -4,7 +4,7 @@ import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { Expression } from '@/components/index'
 import { getAllScenes } from '@/services/scenes'
 import { getAllScenesInCp, saveCircuit, getDetailById,genConfigId } from '@/services/circuit-break'
-import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
+import { convertExpressionToStr,convertExpressionToStrEmpty, convertStrToExpression } from '@/utils/expression'
 import { ruleTypeList } from '@/utils/enum'
 const { warning } = Modal
 const { Option } = Select
@@ -125,7 +125,6 @@ function Detail(props) {
     setSelectedScene([]);
     const res = await getAllScenesInCp({ epNo: value })
     const {body = []} = res
-    console.log("body场景0--",body)
     const newBody = [
       {key:'all',value:'全部场景'},
       ...body
@@ -135,16 +134,13 @@ function Detail(props) {
       newBody.forEach((item) => {
         newObj[item?.key] = { text: item?.value }
       })
-      console.log("newObj切换---",newObj)
       setSceneCodeEnum(newObj)
     }
   }
   const handleDomainChange = (value) => {
-    console.log("values",selectedDomains)
     // setSelectedDomains(value.includes('all') ? ['all'] : value);
     if (value.includes('all')) {
       // 如果选择了 'all-全部'，则清空已选择的其他项
-      console.log("Domains",selectedDomains)
       setSelectedDomains(['all']);
       form.setFieldValue('riskDomains',['all'])
      
@@ -155,7 +151,6 @@ function Detail(props) {
     }
   };
   const handleSeceneChange = (value) => {
-    console.log("selectedScene",selectedScene)
     // setSelectedDomains(value.includes('all') ? ['all'] : value);
     if (value.includes('all')) {
       // 如果选择了 'all-全部'，则清空已选择的其他项
@@ -175,13 +170,13 @@ function Detail(props) {
     console.log(values)
     const {cacheKeyDeep = [], cacheKeyFast = []} = values
     // 监控条件 分母
-    const monitorCondition = convertExpressionToStr(values?.monitorCondition)
+    const monitorCondition = convertExpressionToStrEmpty(values?.monitorCondition)
 
       // 统计指标 分子  快速规则
-    const deepHitCondition = convertExpressionToStr(values?.deepHitCondition)
+    const deepHitCondition = convertExpressionToStrEmpty(values?.deepHitCondition)
 
     // 统计指标 分子  深度规则
-    const fastHitCondition = convertExpressionToStr(values?.fastHitCondition)
+    const fastHitCondition = convertExpressionToStrEmpty(values?.fastHitCondition)
 
     const params = {
       ...values,
@@ -444,7 +439,7 @@ function Detail(props) {
         </Card>
 
         <Card title='统计指标(分子)-快速规则'>
-          <FormItem name="fastHitCondition" label='指标' {...formItemLayout}>
+          <FormItem name="fastHitCondition" label='指标' {...formItemLayout} rules={[{ required: true, message: '请完成快速规则统计指标' }]}>
             <Expression title="" key='fast' name="fastHitCondition" type={type} />
           </FormItem>
 
@@ -475,7 +470,7 @@ function Detail(props) {
           </FormItem>
         </Card>
         <Card title='统计指标(分子)-深度规则'>
-          <FormItem name="deepHitCondition" label='指标' {...formItemLayout}>
+          <FormItem name="deepHitCondition" label='指标' {...formItemLayout} rules={[{ required: true, message: '请完成快速规则统计指标' }]}>
             <Expression title="" key='deep' name="deepHitCondition" type={type} />
           </FormItem>
 
