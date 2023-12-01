@@ -292,8 +292,9 @@ function TableList(props) {
         request={async (params, sorter) => {
           delete params.current
           delete params.pageSize
-          const { body, total } = await queryFusedConfigList(params)
-          const newdata = body?.map(item => {
+          const { data, total } = await queryFusedConfigList(params)
+          console.log("bodydata---",data)
+          const newdata = data?.map(item => {
             return {
               ...item,
               ...item.nseCircuitBreakConfig,
@@ -302,7 +303,7 @@ function TableList(props) {
             }
           })
           return {
-            body: newdata,
+            data: newdata,
             total,
             success: true,
           }

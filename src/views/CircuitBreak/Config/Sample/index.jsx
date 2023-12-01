@@ -180,7 +180,7 @@ function Sample(props) {
           item.perThreshold = item.absoluteThreshold + '笔/' + item.statTimeRange + '分钟' :
           item.perThreshold = item.threshold + '%/' + item.statTimeRange + '分钟'
       })
-      setData(data)
+      setData(body)
     }
   }
 
