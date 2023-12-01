@@ -41,7 +41,6 @@ function TableList(props) {
   const formRef = useRef()
   const [syncExecuteEmun,setSyncExecuteEmun] = useState({})
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  //   const [importVisible, setImportVisible] = useState(false)
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
@@ -53,14 +52,21 @@ function TableList(props) {
     {
       title: '接入点',
       dataIndex: 'epNo',
-      // render: (_, record) => {
-      //   return record.epNos?.join(',')
-      // },
       valueEnum: eventPointMap,
       fieldProps: {
         showSearch: true,
         allowClear: true,
       },
+      hideInTable: true,
+    },
+    {
+      title: '接入点',
+      dataIndex: 'epNo',
+      render: (_, record) => {
+        return record.epNos?.join(',')
+      },
+      
+      hideInSearch: true,
       width: 200,
       ellipsis: true,
     },
@@ -134,7 +140,7 @@ function TableList(props) {
             <a
               key="view"
               onClick={()=>{
-                window.open(`/strategy-manage/rule-speed/detailsView?actionNo=${record.actionNo}`)
+                window.open(`/strategy-manage/push-action/detailsView?actionNo=${record.actionNo}`)
               }}>
               查看
             </a>
@@ -146,7 +152,7 @@ function TableList(props) {
               <LinkButton
                 key="copy"
                 goto={goto}
-                href={`/strategy-manage/rule-speed/details?type=copy&actionNo=${record.actionNo}`}>
+                href={`/strategy-manage/push-action/details?type=copy&actionNo=${record.actionNo}`}>
                 复制
               </LinkButton>,
               <CommonShoping

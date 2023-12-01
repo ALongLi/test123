@@ -311,7 +311,7 @@ const Details = (props) => {
                   { required: false, message: '请输入Action推送配置编号' },
                  
                 ]}>
-                <Input placeholder="请输入Action推送配置编号" disabled={type === 'edit'} />
+                <Input placeholder="请输入Action推送配置编号"  defaultValue="系统自动生成" disabled />
               </FormItem>
             </Col>
             <Col span={24}>

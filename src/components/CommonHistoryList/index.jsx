@@ -8,6 +8,7 @@ import CommonShoping from '@/components/CommonShoping'
 // const { confirm } = Modal
 
 const CommonHistoryList = (props) => {
+  console.log("props历史--",props)
   const { ruleNo, historyType, editAuth = true, title = '版本信息' } = props
   const actionRef = useRef()
   // const [pagePath, setPagePath] = useState('')

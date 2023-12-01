@@ -10,10 +10,7 @@ import { actionsMap } from '@/views/config/dataType'
 import { paramsToActions } from '../../utils'
 import { platformEnum,platform } from '@/utils'
 
-// import { codeToVal } from '@/utils'
-// import { connect } from 'react-redux'
-// import styles from './index.module.scss'
-// import { useSetState } from 'ahooks'
+
 const DetailsView = (props) => {
   const { goto, details, roles } = props
   const myGraphRef = useRef()
@@ -22,37 +19,7 @@ const DetailsView = (props) => {
     details: [],
    
  })
-  useEffect(() => {
-    console.log("details--",details)
-    const {offlineKeyRules,conditionExpression} = details || {}
-    const  conditionExpressionObj = JSON.parse(conditionExpression)
-    const conditionsArr = conditionExpressionObj?.conditions;
-
-    console.log("offlineKeyRules---",offlineKeyRules)
-    console.log("条件数组--",conditionsArr)
-    // 循环遍历 offlineKeyRules 数组
-    offlineKeyRules?.forEach((rule) => {
-      // 在 conditionsArr 下的 conditions 数组中查找匹配条件的对象
-      console.log("rule--",rule)
-      conditionsArr?.forEach((conditionGroup) => {
-        conditionGroup?.conditions?.forEach((condition) => {
-          console.log("condition循环---",condition)
-          if (rule?.ruleNo === condition?.leftValue && rule?.ruleType === condition?.leftType) {
-            // 匹配成功，给条件对象添加 flagStatus 属性
-            condition.flagStatus = "light";
-          }
-        });
-      });
-    });
-    console.log("新的codintions---",conditionsArr)
-    conditionExpressionObj.conditions = conditionsArr;
-    details.conditionExpression = JSON.stringify(conditionExpressionObj)
-    
-    console.log("detail详情输出--",details)
-    setState({
-      details
-    })
-  }, [])
+  
   return (
     <div className="con-bg">
       <Card title="基础信息">
@@ -61,7 +28,7 @@ const DetailsView = (props) => {
           title=""
           dataSource={details}
           labelStyle={{
-            width: '100px',
+            width: '200px',
             justifyContent: 'flex-end',
           }}
           column={1}
@@ -76,24 +43,24 @@ const DetailsView = (props) => {
               },
             },
             {
-              title: '规则名称',
-              dataIndex: 'ruleNo',
+              title: 'Action推送配置编号',
+              dataIndex: 'actionNo',
               copyable: true,
             },
             {
-              title: '规则描述',
-              dataIndex: 'ruleDesc',
+              title: 'Action推送配置描述',
+              dataIndex: 'actionDesc',
               ellipsis: true,
             },
             {
-              title: '规则分类',
-              dataIndex: 'categoryPath',
+              title: '推送方式',
+              dataIndex: 'syncExecute',
               render: (item) => {
                 return item && <Tag>{item}</Tag>
               },
             },
             {
-              title: '规则备注',
+              title: '备注',
               dataIndex: 'remark',
             },
             // {
@@ -125,31 +92,6 @@ const DetailsView = (props) => {
           dataSource={details}
           column={1}
           columns={[
-            {
-              title: '决策结果',
-              dataIndex: 'decisionType',
-              valueEnum: {
-                pass: { text: '通过', status: 'Success' },
-                refuse: {
-                  text: '拒绝',
-                  status: 'Error',
-                },
-              },
-            },
-            {
-              title: '决策分',
-              dataIndex: 'riskLevel',
-              valueType: 'digit',
-            },
-            {
-              title: '决策码',
-              dataIndex: 'decisionCodePaths',
-              render: (item) => {
-                return item?.map((v) => {
-                  return v && <Tag key={v}>{v}</Tag>
-                })
-              },
-            },
             platform==platformEnum.NSE && {
               title: '决策操作',
               dataIndex: 'actions',
@@ -165,8 +107,8 @@ const DetailsView = (props) => {
           ]}></ProDescriptions>
       </Card>
       <CommonHistoryList
-        historyType="FAST_RULE"
-        ruleNo={details.ruleNo}
+        historyType="PUSH_ACTION"
+        ruleNo={details.actionNo}
         editAuth={isCanOption(roles, ['nse_fast_rule:edit'])}
       />
 
