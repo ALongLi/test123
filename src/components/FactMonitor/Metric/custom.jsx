@@ -1,7 +1,6 @@
 import { MinusCircleOutlined, PlusCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import { Button, Checkbox, Input, Select, Space } from 'antd'
 import { useEffect, useImperativeHandle, useState } from 'react'
-//import { Expression } from '@/components/ExpressionNoForm'
 import { Expression } from '@/components/Expression'
 import { deepClone, generateUUID } from '@/utils'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
@@ -11,7 +10,7 @@ import './index.scss'
 let tempMetricData = []
 // 监控条件与统计指标
 export const MonitorCon = (props) => {
-  
+
   const { value = [], metricRef = {}, enumData } = props
   const [data, setMetricData] = useState(value)
   useEffect(() => {
