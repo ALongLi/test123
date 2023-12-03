@@ -1,7 +1,8 @@
 import { Button, Card, Checkbox, Col, Form, Input, Modal,Table,Row, Select, Space } from 'antd'
 import React, { useEffect, useRef, useState } from 'react'
 
-import { Metric } from '@/components/FactMonitor/Metric'
+import { Metric} from '@/components/FactMonitor/Metric'
+import { MonitorCon} from '@/components/FactMonitor/MonitorCon'
 import { Expression } from '@/components/index'
 import {  getAttrByEpNo,saveDefinition,getDetail } from '@/services/fact-monitor/attribute'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
@@ -47,7 +48,10 @@ const Details = (props) => {
   console.log("props--",props)
   const [enumData, setEnumData] = useState({})
   const [form] = Form.useForm()
+  const [formModal] = Form.useForm()
   const [ruleEnable, setRuleEnable] = useState(type == 'add' ? false : details.enabled)
+
+  const [condiVisible, setCondiVisible] = useState(type == 'add' ? false : false)
 
 
   // 底部展示的table数据
@@ -56,6 +60,7 @@ const Details = (props) => {
   const [isModalVisible, setIsModalVisible] = useState(false);
 
   const metricRef = useRef(null)
+  const monitorConRef = useRef(null)
   useEffect(() => {
     ;(async () => {
       if(details && details?.epNo){
@@ -85,6 +90,7 @@ const Details = (props) => {
    * @param {Object} values
    */
   const submit = async (values) => {
+    console.log("values--",values)
     const { epNo, enabled, desc, name } = values
     let condition = convertExpressionToStr(values.identifyCondition)
     const items = metricRef.current.getData()
@@ -122,6 +128,11 @@ const Details = (props) => {
       },
     })
     // Loading.hide()
+  }
+  const ModalSubmit = async (values) => {
+    console.log("valuesModal--",values)
+   
+    
   }
   const showModal = () => {
     setIsModalVisible(true);
@@ -192,7 +203,7 @@ const Details = (props) => {
       key: 'customMonitor',
       render: (text, record) => (
         <Button type="primary" onClick={showModal}>
-          新增
+          编辑
         </Button>
       ),
     },
@@ -201,7 +212,7 @@ const Details = (props) => {
       key: 'alertConfigs',
       render: (text, record) => (
         <Button type="primary" onClick={showModal}>
-          新增
+          编辑
         </Button>
       ),
     },
@@ -218,6 +229,9 @@ const Details = (props) => {
           enabled: true, // 状态？
           // newCondition:['copy','edit'].includes(type)?JSON.parse(details.condition):{}
           identifyCondition: convertStrToExpression(details?.condition),
+          // 默认值
+          monitorCondition:convertStrToExpression(details?.condition),
+          statisticalCondition:convertStrToExpression(details?.condition),
           // indicator:[]
         }}>
         <Card title="基础信息">
@@ -262,6 +276,7 @@ const Details = (props) => {
             </Col>
           </Row>
         </Card>
+        {/* table区域 */}
         <Card title="属性监控配置">
           <Table
               dataSource={tableData}
@@ -269,6 +284,13 @@ const Details = (props) => {
               rowKey={(record) => record.code}
             />
         </Card>
+       
+
+
+
+
+
+
 
         <Card title="属性监控配置222">
           {/* 监控条件组件 */}
@@ -276,12 +298,7 @@ const Details = (props) => {
             <Expression title="" name="condit" type={type} />
           </FormItem>
         </Card>
-        <Card title="监控条件">
-          {/* 监控条件组件 */}
-          <FormItem name="identifyCondition" {...formItemLayout}>
-            <Expression title="" name="condit" type={type} />
-          </FormItem>
-        </Card>
+      
         <Card
           title={
             <>
@@ -324,20 +341,35 @@ const Details = (props) => {
             </Button>
           </Space>
         </div>
-        <Modal
-            title="新增"
+        
+      </Form>
+       <Modal
+            title="监控条件与统计指标"
             visible={isModalVisible}
             onOk={handleOk}
             onCancel={handleCancel}
+            width='90%'
           >
-            <Form>
-              <Form.Item label="属性名">
-                <Input />
-              </Form.Item>
-              {/* Add other form fields as needed */}
-            </Form>
+          <Form
+            form={formModal}
+            {...layout}
+            onFinish={ModalSubmit}
+            initialValues={{
+              ...details,
+              // 默认值
+              identifyCondition: convertStrToExpression(details?.condition),
+              monitorCondition:convertStrToExpression(details?.condition),
+              statisticalCondition:convertStrToExpression(details?.condition),
+              // indicator:[]
+            }}>
+                <MonitorCon
+                  value={details?.items ? details.items : []}
+                  enumData={enumData}
+                  metricRef={monitorConRef}
+                />
+              </Form>
           </Modal>
-      </Form>
+
     </div>
   )
 }
