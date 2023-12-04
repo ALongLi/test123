@@ -169,13 +169,6 @@ function TableList(props) {
       },
     },
   ]
-  // /**
-  //  * 查看
-  //  * @param {object} record
-  //  */
-  // const onView = (record) => {
-  //   goto(`/strategy-manage/rule-speed/detailsView?actionNo=${record.actionNo}`)
-  // }
 
   /**
    * 批量添加到待验证清单
