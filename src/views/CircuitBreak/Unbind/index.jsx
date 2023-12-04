@@ -10,13 +10,8 @@ const { confirm } = Modal
 function TableList(props) {
   const { goto, roles, eventPoint, authDomains } = props
   const newAuthDomains = {}
-  // authDomains.map(item => {
-  //   newAuthDomains[item.code] = item.code + '-' + item.title
-  // })
   authDomains?.map(item => {
-    item?.children?.map(inItem=>{
-      newAuthDomains[inItem?.code]=inItem?.code + '-' + inItem?.title
-    })
+    newAuthDomains[item?.key]=item?.key + '-' + item?.value
   })
   const actionRef = useRef()
   const formRef = useRef()

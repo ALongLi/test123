@@ -43,15 +43,12 @@ function Detail(props) {
   console.log("details---",details)
   const newAuthDomains={}
   const newAuthDomainsArr = [
-    
-    {code: 'all', title: '全部风险域', children:[{code: 'all', title: '全部风险域'}]},
+    {key: 'all', value: '全部风险域'},
     ...authDomains
   ]
   console.log("newAuthDomainsArr--",newAuthDomainsArr)
-  newAuthDomainsArr?.map(item => {
-    item?.children?.map(inItem=>{
-      newAuthDomains[inItem?.code]=inItem?.code + '-' + inItem?.title
-    })
+  newAuthDomainsArr?.map(inItem=>{
+      newAuthDomains[inItem?.key]=inItem?.key + '-' + inItem?.value
   })
   console.log("newAuthDomains--",newAuthDomains)
   const [form] = Form.useForm()

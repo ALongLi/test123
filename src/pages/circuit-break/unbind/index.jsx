@@ -9,11 +9,25 @@ import React, { Component } from 'react'
 import { MyHocPage } from '@/components/BasePage'
 // import TableList from '@/views/CircuitBreak/Unbind'
 import TableList from '@/views/CircuitBreak/Unbind'
+import {getAllRiskDomains} from '@/services/common'
 
 //'@/views/CircuitBreak/Log'
 
 @MyHocPage
 class Index extends Component {
+  state = {
+    authDomainList:[],
+  }
+  async componentDidMount() {
+    const riskdomain = await getAllRiskDomains()
+    if (riskdomain.code == '0') {
+     
+      this.setState({
+        authDomainList:riskdomain.body,
+      })
+    }   
+   
+  }
   render() {
     const {
       userInfo: { roles, authDomainTree },
@@ -22,7 +36,7 @@ class Index extends Component {
     } = this.props
     return (
       <div className="main-con">
-        <TableList roles={roles} goto={goto} eventPoint={eventPoint} authDomains={authDomainTree}></TableList>
+        <TableList roles={roles} goto={goto} eventPoint={eventPoint} authDomains={this?.state?.authDomainList}></TableList>
       </div>
     )
   }
