@@ -59,6 +59,11 @@ const Details = (props) => {
   const [isModalVisible, setIsModalVisible] = useState(false);
 
   const [isAlertModal,setIsAlertModal] = useState(false)
+  
+ 
+
+
+
   const monitorConRef = useRef(null)
   const alertRef = useRef(null)
   useEffect(() => {
@@ -101,7 +106,7 @@ const Details = (props) => {
     const { epNo, enabled, desc, name } = values
     let condition = convertExpressionToStr(values.identifyCondition)
     const monitorItems = monitorConRef.current.getData()
-
+    console.log("values",values)
     console.log("monitorItems",monitorItems)
     // const param = {
     //   condition,
@@ -140,6 +145,7 @@ const Details = (props) => {
   }
   const showModal = () => {
     setIsModalVisible(true);
+
   };
 
   const handleOk = () => {
@@ -189,10 +195,15 @@ const Details = (props) => {
       dataIndex: 'checkEmpty',
       key: 'checkEmpty',
       render: (text, record) => (
-        <Checkbox
-          onChange={(e) => handleCheckboxChange(e, record)}
-          checked={selectedRowKeys.includes(record.code)}
-        />
+          <FormItem  name="checkEmpty">
+            <Checkbox defaultChecked={record?.checkEmpty} />
+              
+            
+          </FormItem>
+        // <Checkbox
+        //   onChange={(e) => handleCheckboxChange(e, record)}
+        //   checked={selectedRowKeys.includes(record.code)}
+        // />
       ),
     },
     {
@@ -200,9 +211,12 @@ const Details = (props) => {
       dataIndex: 'checkIllegal',
       key: 'checkIllegal',
       render: (text, record) => (
-        <Checkbox
-         
-        />
+        
+        <FormItem  name="checkIllegal">
+          <Checkbox defaultChecked={record?.checkIllegal} />
+            
+          
+        </FormItem>
       ),
     },
     {
@@ -210,16 +224,17 @@ const Details = (props) => {
       dataIndex: 'checkDefault',
       key: 'checkDefault',
       render: (text, record) => (
-        <Checkbox
+        <FormItem  name="checkDefault">
+          <Checkbox defaultChecked={record?.checkDefault} />
           
-        />
+        </FormItem>
       ),
     },
     {
       title: '自定义',
       key: 'customMonitor',
       render: (text, record) => (
-        <Button type="primary" onClick={showModal}>
+        <Button type="primary" onClick={showModal(record)}>
           编辑
         </Button>
       ),

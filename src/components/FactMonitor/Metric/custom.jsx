@@ -22,11 +22,11 @@ export const MonitorCon = (props) => {
     }else{
       let tempdata = deepClone(tempMetricData)
       tempdata.push({
-        cacheKey: [],
         code: 'M1',
         condition: '',
         name: '',
         visible: true,
+        checkExpType:''
       })
       setMetricData(tempdata)
       setCountIndex(countIndex + 1)
@@ -75,12 +75,11 @@ export const MonitorCon = (props) => {
     let tempdata = deepClone(tempMetricData)
     if (type == 'add') {
       tempdata.push({
-      
-        cacheKey: [],
         code: `M${countIndex}`,
         condition: '',
         name: '',
         visible: true,
+        checkExpType:''
       })
       console.log("tempdata---",tempdata)
       setMetricData(tempdata)
@@ -89,6 +88,7 @@ export const MonitorCon = (props) => {
       tempdata.splice(index, 1)
       setMetricData(tempdata)
     } else if (type == 'copy') {
+      console.log("tempdata",tempdata)
       tempdata.splice(index + 1, 0, {
         ...tempdata[index],
         code: `M${countIndex}`,
@@ -109,7 +109,6 @@ export const MonitorCon = (props) => {
     return false
   }
   const baseChange = (key, index, value) => {
-    console.log("value--",value)
     tempMetricData[index][key] = value
     setMetricData(deepClone(tempMetricData))
   }
@@ -118,7 +117,7 @@ export const MonitorCon = (props) => {
   const renderMetric = () => {
     const view = data.map((item, index) => {
       //const title=
-      const { name, visible, condition, cacheKey = []} = item
+      const { name, visible, condition,checkExpType} = item
       const formatCondit = convertStrToExpression(condition)
       const listView = (
         <>
