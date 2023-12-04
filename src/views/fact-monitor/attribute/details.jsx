@@ -304,7 +304,7 @@ const Details = (props) => {
               rowKey={(record) => record.code}
             />
         </Card>
-        <Modal
+        {/* <Modal
             title="监控条件与统计指标"
             visible={isModalVisible}
             onOk={handleOk}
@@ -316,23 +316,9 @@ const Details = (props) => {
                   enumData={enumData}
                   metricRef={monitorConRef}
                 />
-          {/* <Form
-            form={formModal}
-            {...layout}
-            onFinish={ModalSubmit}
-            initialValues={{
-              ...details,
-              // 默认值
-              identifyCondition: convertStrToExpression(details?.condition),
-              monitorCondition:convertStrToExpression(details?.condition),
-              statisticalCondition:convertStrToExpression(details?.condition),
-              // indicator:[]
-            }}>
-               
-              </Form> */}
         </Modal>
        
-        {/* 报警设置弹窗 */}
+      
         <Modal
             title="报警设置"
             visible={isAlertModal}
@@ -346,7 +332,7 @@ const Details = (props) => {
                   metricRef={metricRef}
                 />
        
-         </Modal>
+         </Modal> */}
 
 
 
