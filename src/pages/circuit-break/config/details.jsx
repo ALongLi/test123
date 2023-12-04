@@ -41,6 +41,8 @@ class Details extends BasePage {
         authDomainList:riskdomain.body,
       })
     }   
+
+
   }
   renderView = () => {
     const { type, id } = this.props.query || {}
@@ -58,7 +60,7 @@ class Details extends BasePage {
           goto={goto}
           roles={roles}
           eventPoint={eventPoint}
-          authDomains={authDomainTree}
+           authDomains={this?.state?.authDomainList}
           details={details}></Detail>
       )
     } else if (type == 'add') {
@@ -69,7 +71,7 @@ class Details extends BasePage {
           goto={goto}
           roles={roles}
           eventPoint={eventPoint}
-           authDomains={this?.state?.authDomainList}
+          authDomains={this?.state?.authDomainList}
           details={details}></Detail>
       )
     }
