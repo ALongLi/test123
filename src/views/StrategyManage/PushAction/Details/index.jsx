@@ -59,30 +59,12 @@ const formItemLayout2 = {
 }
 const { Option } = Select
 const { TextArea } = Input
-const content = (
-  <div>
-    <p>通过:0-80,90-99</p>
-    <p>拒绝:200及以上</p>
-    <p>人工审核:100-199</p>
-    <p>核身:81-89</p>
-  </div>
-)
-export const resDecision = [
-  {
-    value: 'pass',
-    label: '通过',
-  },
-  {
-    value: 'refuse',
-    label: '拒绝',
-  },
-]
+
+
 const Details = (props) => {
   const {
     details,
     goto,
-    treeData,
-    treeDataDecision,
     type = 'add',
     eventPoint: { list },
 
@@ -222,7 +204,6 @@ const Details = (props) => {
         id: type === 'edit' ? details?.id : undefined,
         epNos: values?.epNos,
         actionNo: type === 'edit' ? values?.actionNo : undefined,
-        decisionCodes: values?.decisionCodes?.join(),
         conditionExpression: graphData?.graphJSON,// 配置信息条件配置提交
         actions: actionsToParams(dataSource, actionsType),
       })
@@ -261,8 +242,6 @@ const Details = (props) => {
     (async () => {
       const { code, body, message: msg } = await getExecutionTypes()
       if (code == '0') {
-       
-       
          setSyncExecuteEmun(body)
       }
     })()
@@ -276,7 +255,8 @@ const Details = (props) => {
         initialValues={{
           ...details,
           comment: '',
-          decisionCodes: details?.decisionCodes || [],
+          actionNo:type === 'edit'? details?.actionNo : undefined,
+       
           // actions: details?.actions || [],
         }}>
         <Card title="基础信息">
@@ -363,9 +343,6 @@ const Details = (props) => {
           {/* </FormItem> */}
         </Card>
         <Card title="决策信息">
-         
-
-       
           {platform == platformEnum.NSE && (
             <FormItem
               label="决策操作:"
@@ -434,11 +411,5 @@ const Details = (props) => {
     </div>
   )
 }
-function mapStateToProps(state) {
-  const {
-    ruleCategoryList: { treeData },
-    decisionCodeList: { treeData: treeDataDecision },
-  } = state.common
-  return { treeData, treeDataDecision }
-}
-export default connect(mapStateToProps)(Details)
+
+export default Details
