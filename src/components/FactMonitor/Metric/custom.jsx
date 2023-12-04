@@ -1,17 +1,20 @@
 import { MinusCircleOutlined, PlusCircleOutlined, PlusOutlined } from '@ant-design/icons'
-import { Button, Checkbox, Input, Select, Space } from 'antd'
+import { Button, Checkbox, Input, Select, Space ,Card} from 'antd'
 import { useEffect, useImperativeHandle, useState } from 'react'
 import { Expression } from '@/components/Expression'
-import { deepClone, generateUUID } from '@/utils'
+import { deepClone } from '@/utils'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import './index.ctc.css'
 import './index.scss'
 
 let tempMetricData = []
+const { Option } = Select
 // 监控条件与统计指标
 export const MonitorCon = (props) => {
 
   const { value = [], metricRef = {}, enumData } = props
+  const {attrExpType } = enumData || {}
+  console.log("attrExpType---",attrExpType)
   const [data, setMetricData] = useState(value)
   useEffect(() => {
     if( value && value.length > 0){
@@ -19,7 +22,6 @@ export const MonitorCon = (props) => {
     }else{
       let tempdata = deepClone(tempMetricData)
       tempdata.push({
-        alertConfigs: [],
         cacheKey: [],
         code: 'M1',
         condition: '',
@@ -73,7 +75,7 @@ export const MonitorCon = (props) => {
     let tempdata = deepClone(tempMetricData)
     if (type == 'add') {
       tempdata.push({
-        alertConfigs: [],
+      
         cacheKey: [],
         code: `M${countIndex}`,
         condition: '',
@@ -107,35 +109,16 @@ export const MonitorCon = (props) => {
     return false
   }
   const baseChange = (key, index, value) => {
+    console.log("value--",value)
     tempMetricData[index][key] = value
     setMetricData(deepClone(tempMetricData))
   }
-  //去重操作
-  const repetOpt = (type, rowIndex, catchIndex, value) => {
-    let tempdata = deepClone(tempMetricData)
-    if (!tempdata[rowIndex].cacheKey) {
-      //属性null时，先创建一个空的
-      tempdata[rowIndex].cacheKey = []
-    }
-    if (type == 'add') {
-      tempdata[rowIndex].cacheKey.push('')
-    } else if (type == 'del') {
-      tempdata[rowIndex].cacheKey.splice(catchIndex, 1)
-    } else if (type == 'change') {
-      tempdata[rowIndex].cacheKey[catchIndex] = value
-      tempMetricData = tempdata //修改时仅把值临时保存起来，不更新state(防止页面不停渲染)
-      return
-    }
-    setMetricData(tempdata)
-    tempMetricData = tempdata
-  }
-
 
   
   const renderMetric = () => {
     const view = data.map((item, index) => {
       //const title=
-      const { name, visible, condition, cacheKey = [], alertConfigs = [] } = item
+      const { name, visible, condition, cacheKey = []} = item
       const formatCondit = convertStrToExpression(condition)
       const listView = (
         <>
@@ -173,35 +156,25 @@ export const MonitorCon = (props) => {
             </div>
           </div>
           <div className="df mb20 aic">
-            <div className="w70 tac">去重：</div>
-            <div className="w95b borderD9D9D9 p20">
-              {cacheKey?.map((repetItem, repetIndex) => {
-                return (
-                  <div key={`cacheKey_${generateUUID()}`} className="df mb10 aic">
-                    <div className="">值表达式：</div>
-                    <div className="w50b mr20">
-                      <Input
-                        defaultValue={repetItem}
-                        onChange={(e) => repetOpt('change', index, repetIndex, e.target.value)}
-                      />
-                    </div>
-                    <div>
-                      <Button
-                        type="primary"
-                        danger
-                        onClick={() => repetOpt('del', index, repetIndex)}>
-                        删除
-                      </Button>
-                    </div>
-                  </div>
-                )
-              })}
-              <Button type="dashed" onClick={() => repetOpt('add', index)} icon={<PlusOutlined />}>
-                新增值表达式
-              </Button>
+            <div className="w70 tac">校验规则：</div>
+            <div className={`w95b`}>
+              <Select
+                  placeholder="请选择校验规则"
+                  showSearch
+                  style={{ width: '100%' }}
+                  allowClear
+                  onChange={(e) => baseChange('checkExpType', index, e)}
+                 >
+                  {attrExpType.map((v) => {
+                    return (
+                      <Option key={v.key} value={v.value}>
+                        {v.label}
+                      </Option>
+                    )
+                  })}
+                </Select>
             </div>
           </div>
-         
         </>
       )
       return (
@@ -229,6 +202,7 @@ export const MonitorCon = (props) => {
   }
   return (
     <div>
+     
       {renderMetric()}
       <Button className="" type="primary" onClick={() => metricOpt('add')}>
         新增指标

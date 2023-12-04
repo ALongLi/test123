@@ -60,10 +60,11 @@ const Details = (props) => {
 
   const [isAlertModal,setIsAlertModal] = useState(false)
   const monitorConRef = useRef(null)
-  const metricRef = useRef(null)
+  const alertRef = useRef(null)
   useEffect(() => {
     ;(async () => {
       const monitorEnum = await getMonitorEnums()
+
       setEnumData(monitorEnum.body || {})
     })()
   }, [])
@@ -125,16 +126,16 @@ const Details = (props) => {
       param.id = id
     }
     //Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
-    const result = await saveDefinition(param)
-    warning({
-      title: `保存属性监控`,
-      content: <>{result.code == '0' ? '操作成功' : result.message}</>,
-      afterClose: () => {
-        if (result.code == '0') {
-          goto(`/fact-monitor/attribute`)
-        }
-      },
-    })
+   //  const result = await saveDefinition(param)
+    // warning({
+    //   title: `保存属性监控`,
+    //   content: <>{result.code == '0' ? '操作成功' : result.message}</>,
+    //   afterClose: () => {
+    //     if (result.code == '0') {
+    //       goto(`/fact-monitor/attribute`)
+    //     }
+    //   },
+    // })
     // Loading.hide()
   }
   const showModal = () => {
@@ -303,11 +304,18 @@ const Details = (props) => {
             onCancel={handleCancel}
             width='90%'
           >
+            <Card title="监控条件">
+              <FormItem name="identifyCondition" {...formItemLayout}>
+                <Expression title="" name="condit" type={type} />
+              </FormItem>
+            </Card>
+            <Card title="统计指标">
              <MonitorCon
                   value={details?.items ? details.items : []}
                   enumData={enumData}
                   metricRef={monitorConRef}
                 />
+              </Card>
         </Modal>
        
       
@@ -321,41 +329,10 @@ const Details = (props) => {
              <AlertCon
                   value={details?.items ? details.items : []}
                   enumData={enumData}
-                  metricRef={metricRef}
+                  metricRef={alertRef}
                 />
        
          </Modal>
-
-
-
-
-{/* 
-        <Card title="属性监控配置222">
-        
-          <FormItem name="identifyCondition" {...formItemLayout}>
-            <Expression title="" name="condit" type={type} />
-          </FormItem>
-        </Card> */}
-      
-        {/* <Card
-          title={
-            <>
-              统计指标
-              <QuestionCircleOutlined
-                style={{
-                  marginLeft: '10px',
-                }}
-               
-              />
-            </>
-          }>
-          
-          <Metric
-            value={details?.items ? details.items : []}
-            enumData={enumData}
-            metricRef={metricRef}
-          />
-        </Card> */}
 
         {/* 底部按钮区域 */}
         <div className="details_footer">
