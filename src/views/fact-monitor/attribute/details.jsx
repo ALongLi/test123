@@ -1,9 +1,9 @@
-import { Button, Card, Checkbox, Col, Form, Input, Modal, Row, Select, Space } from 'antd'
+import { Button, Card, Checkbox, Col, Form, Input, Modal,Table,Row, Select, Space } from 'antd'
 import React, { useEffect, useRef, useState } from 'react'
 
 import { Metric } from '@/components/FactMonitor/Metric'
 import { Expression } from '@/components/index'
-import {  saveDefinition,getAttrByEpNo,getDetail } from '@/services/fact-monitor/attribute'
+import {  getAttrByEpNo,saveDefinition,getDetail } from '@/services/fact-monitor/attribute'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import './details.ctc.css'
 import styles from './details.module.scss'
@@ -50,7 +50,10 @@ const Details = (props) => {
   const [ruleEnable, setRuleEnable] = useState(type == 'add' ? false : details.enabled)
 
 
-  const [tableData,setTableData] = useState([])
+  // 底部展示的table数据
+  const [tableData,setTableData] = useState([]) 
+  const [selectedRowKeys, setSelectedRowKeys] = useState([]);
+  const [isModalVisible, setIsModalVisible] = useState(false);
 
   const metricRef = useRef(null)
   useEffect(() => {
@@ -64,11 +67,12 @@ const Details = (props) => {
      })()
   }, [details])
   
+
   // 切换选择的CP点   table值变化
   const  cpChange = async (value,dataRecord) => {
     console.log("切换--",value,dataRecord)
     if(value){
-      const detailTable = await getAttrByEpNo({epNo:details?.epNo})
+      const detailTable = await getAttrByEpNo({epNo:value})
       const { body } = detailTable
       console.log("detailTable切换后--",body)
       setTableData(body)
@@ -119,6 +123,89 @@ const Details = (props) => {
     })
     // Loading.hide()
   }
+  const showModal = () => {
+    setIsModalVisible(true);
+  };
+
+  const handleOk = () => {
+    setIsModalVisible(false);
+  };
+
+  const handleCancel = () => {
+    setIsModalVisible(false);
+  };
+  const handleCheckboxChange = (e, record) => {
+    const code = record.code;
+    const keys = [...selectedRowKeys];
+
+    if (e.target.checked) {
+      keys.push(code);
+    } else {
+      const index = keys.indexOf(code);
+      if (index !== -1) {
+        keys.splice(index, 1);
+      }
+    }
+
+    setSelectedRowKeys(keys);
+  };
+  const columns = [
+    {
+      title: '属性英文名',
+      dataIndex: 'code',
+      key: 'code',
+      render: (text, record) => `${record.code} - ${record.name}`,
+    },
+    {
+      title: '空值',
+      dataIndex: 'checkEmpty',
+      key: 'checkEmpty',
+      render: (text, record) => (
+        <Checkbox
+          onChange={(e) => handleCheckboxChange(e, record)}
+          checked={selectedRowKeys.includes(record.code)}
+        />
+      ),
+    },
+    {
+      title: '非法枚举',
+      dataIndex: 'checkIllegal',
+      key: 'checkIllegal',
+      render: (text, record) => (
+        <Checkbox
+         
+        />
+      ),
+    },
+    {
+      title: '默认值',
+      dataIndex: 'checkDefault',
+      key: 'checkDefault',
+      render: (text, record) => (
+        <Checkbox
+          
+        />
+      ),
+    },
+    {
+      title: '自定义',
+      key: 'customMonitor',
+      render: (text, record) => (
+        <Button type="primary" onClick={showModal}>
+          新增
+        </Button>
+      ),
+    },
+    {
+      title: '报警设置',
+      key: 'alertConfigs',
+      render: (text, record) => (
+        <Button type="primary" onClick={showModal}>
+          新增
+        </Button>
+      ),
+    },
+  ];
 
   return (
     <div className={styles.fmDetails}>
@@ -175,19 +262,20 @@ const Details = (props) => {
             </Col>
           </Row>
         </Card>
-
-
-
         <Card title="属性监控配置">
+          <Table
+              dataSource={tableData}
+              columns={columns}
+              rowKey={(record) => record.code}
+            />
+        </Card>
+
+        <Card title="属性监控配置222">
           {/* 监控条件组件 */}
           <FormItem name="identifyCondition" {...formItemLayout}>
             <Expression title="" name="condit" type={type} />
           </FormItem>
         </Card>
-
-
-        
-
         <Card title="监控条件">
           {/* 监控条件组件 */}
           <FormItem name="identifyCondition" {...formItemLayout}>
@@ -236,6 +324,19 @@ const Details = (props) => {
             </Button>
           </Space>
         </div>
+        <Modal
+            title="新增"
+            visible={isModalVisible}
+            onOk={handleOk}
+            onCancel={handleCancel}
+          >
+            <Form>
+              <Form.Item label="属性名">
+                <Input />
+              </Form.Item>
+              {/* Add other form fields as needed */}
+            </Form>
+          </Modal>
       </Form>
     </div>
   )
