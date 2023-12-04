@@ -124,17 +124,17 @@ const Details = (props) => {
     if (type == 'edit') {
       param.id = id
     }
-    // Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
-    // const result = await saveDefinition(param)
-    // warning({
-    //   title: `保存属性监控`,
-    //   content: <>{result.code == '0' ? '操作成功' : result.message}</>,
-    //   afterClose: () => {
-    //     if (result.code == '0') {
-    //       goto(`/fact-monitor/attribute`)
-    //     }
-    //   },
-    // })
+    //Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
+    const result = await saveDefinition(param)
+    warning({
+      title: `保存属性监控`,
+      content: <>{result.code == '0' ? '操作成功' : result.message}</>,
+      afterClose: () => {
+        if (result.code == '0') {
+          goto(`/fact-monitor/attribute`)
+        }
+      },
+    })
     // Loading.hide()
   }
   const showModal = () => {
