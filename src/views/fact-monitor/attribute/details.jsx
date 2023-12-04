@@ -52,8 +52,6 @@ const Details = (props) => {
   // const [formModal] = Form.useForm()
   const [ruleEnable, setRuleEnable] = useState(type == 'add' ? false : details.enabled)
 
-  const [condiVisible, setCondiVisible] = useState(type == 'add' ? false : false)
-
 
   // 底部展示的table数据
   const [tableData,setTableData] = useState([]) 
@@ -61,8 +59,8 @@ const Details = (props) => {
   const [isModalVisible, setIsModalVisible] = useState(false);
 
   const [isAlertModal,setIsAlertModal] = useState(false)
-  const metricRef = useRef(null)
   const monitorConRef = useRef(null)
+  const metricRef = useRef(null)
   useEffect(() => {
     ;(async () => {
       const monitorEnum = await getMonitorEnums()
@@ -99,7 +97,6 @@ const Details = (props) => {
    * @param {Object} values
    */
   const submit = async (values) => {
-    console.log("values--",values)
     const { epNo, enabled, desc, name } = values
     let condition = convertExpressionToStr(values.identifyCondition)
     const monitorItems = monitorConRef.current.getData()
@@ -140,7 +137,6 @@ const Details = (props) => {
     // })
     // Loading.hide()
   }
-
   const showModal = () => {
     setIsModalVisible(true);
   };
@@ -223,7 +219,7 @@ const Details = (props) => {
       key: 'customMonitor',
       render: (text, record) => (
         <Button type="primary" onClick={showModal}>
-          编辑
+          新增
         </Button>
       ),
     },
@@ -249,9 +245,6 @@ const Details = (props) => {
           enabled: true, // 状态？
           // newCondition:['copy','edit'].includes(type)?JSON.parse(details.condition):{}
           identifyCondition: convertStrToExpression(details?.condition),
-          // 默认值
-          monitorCondition:convertStrToExpression(details?.condition),
-          statisticalCondition:convertStrToExpression(details?.condition),
           // indicator:[]
         }}>
         <Card title="基础信息">
@@ -296,7 +289,6 @@ const Details = (props) => {
             </Col>
           </Row>
         </Card>
-        {/* table区域 */}
         <Card title="属性监控配置">
           <Table
               dataSource={tableData}
