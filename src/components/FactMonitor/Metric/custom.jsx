@@ -14,7 +14,23 @@ export const MonitorCon = (props) => {
   const { value = [], metricRef = {}, enumData } = props
   const [data, setMetricData] = useState(value)
   useEffect(() => {
-    tempMetricData = value
+    if( value && value.length > 0){
+      tempMetricData = value
+    }else{
+      let tempdata = deepClone(tempMetricData)
+      tempdata.push({
+        alertConfigs: [],
+        cacheKey: [],
+        code: 'M1',
+        condition: '',
+        name: '',
+        visible: true,
+      })
+      setMetricData(tempdata)
+      setCountIndex(countIndex + 1)
+      tempMetricData = tempdata
+    }
+   
   }, [])
 
   /*
@@ -53,6 +69,7 @@ export const MonitorCon = (props) => {
 
   //新建一个指标规则
   const metricOpt = (type, index) => {
+    console.log("countIndex---",countIndex)
     let tempdata = deepClone(tempMetricData)
     if (type == 'add') {
       tempdata.push({
@@ -63,6 +80,7 @@ export const MonitorCon = (props) => {
         name: '',
         visible: true,
       })
+      console.log("tempdata---",tempdata)
       setMetricData(tempdata)
       setCountIndex(countIndex + 1)
     } else if (type == 'del') {

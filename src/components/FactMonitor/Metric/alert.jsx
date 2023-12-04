@@ -1,6 +1,7 @@
 import { MinusCircleOutlined, PlusCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import { Button, Checkbox, Input, Select, Space } from 'antd'
 import { useEffect, useImperativeHandle, useState } from 'react'
+//import { Expression } from '@/components/ExpressionNoForm'
 import { Expression } from '@/components/Expression'
 import { deepClone, generateUUID } from '@/utils'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
@@ -8,11 +9,31 @@ import './index.ctc.css'
 import './index.scss'
 
 let tempMetricData = []
-export const AlertCon = (props) => {
+export const  AlertCon= (props) => {
   const { value = [], metricRef = {}, enumData } = props
   const [data, setMetricData] = useState(value)
   useEffect(() => {
-    tempMetricData = value
+    
+    if( value && value.length > 0){
+      tempMetricData = value
+    }else{
+      let tempdata = deepClone(tempMetricData)
+      tempdata.push({
+        alertConfigs: [{
+          alertConditions: [{ type: 'GTE_10AVERAGE', nparam: '', xparam: '' }],
+          emails: [],
+          mobiles: [],
+          tpGroups: [],
+          frequency: 'FIVE_MINUTE',
+          timeRange: [],
+        }],
+        code: 'M1',
+      })
+      setMetricData(tempdata)
+      setCountIndex(countIndex + 1)
+      tempMetricData = tempdata
+    }
+   
   }, [])
 
   /*
@@ -49,6 +70,8 @@ export const AlertCon = (props) => {
     },
   }))
 
+ 
+
   const userSearch = (inputValue, option) => {
     //console.log(inputValue, option)
     if (option.value.indexOf(inputValue) > -1 || option.label.indexOf(inputValue) > -1) {
@@ -57,7 +80,7 @@ export const AlertCon = (props) => {
     return false
   }
 
-
+ 
   //报警设置操作
   const alarmOpt = (type, rowIndex, alarmIndex, key, value) => {
     let tempdata = deepClone(tempMetricData)
@@ -279,30 +302,41 @@ export const AlertCon = (props) => {
   }
   const renderMetric = () => {
     const view = data.map((item, index) => {
+      //const title=
       const { alertConfigs = [] } = item
-   
-      const view = (
+      const listView = (
         <>
-         
+        
+       
           <div className="df aic">
             <div className="w70 tac">报警：</div>
             <div className="w95b borderD9D9D9 p20">
               {renderAlarm(index, alertConfigs)}
-             
+              <Button type="dashed" onClick={() => alarmOpt('add', index)}>
+                新增报警
+              </Button>
             </div>
           </div>
         </>
       )
-    
+      return (
+        <div
+          className="df mb20 borderD9D9D9"
+          style={{ borderColor: '#565656' }}
+          key={`${item.code}`}>
+          <div className="w90b left p20" style={{ borderRightColor: '#565656' }}>
+            {listView}
+          </div>
+          
+        </div>
+      )
     })
     return view
   }
   return (
     <div>
       {renderMetric()}
-      <Button type="dashed" onClick={() => alarmOpt('add')}>
-                新增报警
-      </Button>
+
     </div>
   )
 }
