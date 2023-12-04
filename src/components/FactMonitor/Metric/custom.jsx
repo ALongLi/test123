@@ -1,7 +1,6 @@
 import { MinusCircleOutlined, PlusCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import { Button, Checkbox, Input, Select, Space } from 'antd'
 import { useEffect, useImperativeHandle, useState } from 'react'
-//import { Expression } from '@/components/ExpressionNoForm'
 import { Expression } from '@/components/Expression'
 import { deepClone, generateUUID } from '@/utils'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
@@ -11,7 +10,7 @@ import './index.scss'
 let tempMetricData = []
 // 监控条件与统计指标
 export const MonitorCon = (props) => {
-  
+
   const { value = [], metricRef = {}, enumData } = props
   const [data, setMetricData] = useState(value)
   useEffect(() => {
@@ -119,7 +118,6 @@ export const MonitorCon = (props) => {
     const view = data.map((item, index) => {
       //const title=
       const { name, visible, condition, cacheKey = [], alertConfigs = [] } = item
-      //const formatCondit = condition ?convertStrToExpression(condition):{}
       const formatCondit = convertStrToExpression(condition)
       const listView = (
         <>
@@ -145,11 +143,6 @@ export const MonitorCon = (props) => {
           <div className="df mb20 aic">
             <div className="w70 tac">指标：</div>
             <div className="w95b p20 borderD9D9D9">
-              {/* <Expression
-                value={formatCondit}
-                conditIndex={index}
-                expressChange={expressChange}
-              /> */}
               <Expression
                 key={`condition_${item.code}`}
                 value={formatCondit}
