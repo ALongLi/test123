@@ -58,3 +58,19 @@ export function getAttrByEpNo(param) {
   }) 
 }
 
+
+ //  获取表格列表
+ export async function getMonitorEnums() {
+  const result=await get({
+    url: 'monitor/biz-monitor/common/getAllBizMonitorEnums',
+  })
+  if (result.code == '0') {
+    let ruleGroupMap={}
+    result.body.allRuleGroup.forEach((item) => {
+       ruleGroupMap[item.key]=item.label
+    })
+    result.body.ruleGroupMap = ruleGroupMap
+    return result
+  }
+  return {}
+}
