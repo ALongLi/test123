@@ -219,7 +219,7 @@ const Details = (props) => {
       key: 'customMonitor',
       render: (text, record) => (
         <Button type="primary" onClick={showModal}>
-          新增
+          编辑
         </Button>
       ),
     },
