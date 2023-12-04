@@ -1,8 +1,9 @@
-import React, { useRef,useEffect } from 'react'
+import React, { useRef,useEffect,useState } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { Button, Space, Card, Tag } from 'antd'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
 import CommonHistoryList from '@/components/CommonHistoryList'
+import {getExecutionTypes } from '@/services/strategy-manage/push-action'
 import GraphView from '@/components/Graph2'
 import { isCanOption } from '@/utils/member'
 import ActionViewTable from '../../Components/ActionViewTable'
@@ -13,12 +14,34 @@ import { platformEnum,platform } from '@/utils'
 
 const DetailsView = (props) => {
   const { goto, details, roles } = props
+  console.log("detailView---", details)
   const myGraphRef = useRef()
   const actionRef = useRef()
+  const [syncExecuteEmun,setSyncExecuteEmun] = useState([])
   const [state, setState] = useSetState({
     details: [],
    
  })
+ const getEnumStatus = (enumMap = []) => {
+  let newEnumMap = {}
+  enumMap.forEach((item) => {
+    
+    item?.key ? newEnumMap[item?.key] =item?.desc : ''
+   }
+  )
+  return newEnumMap
+}
+ useEffect(() => {
+  (async () => {
+    const { code, body, message: msg } = await getExecutionTypes()
+    if (code == '0') {
+    
+     const pushExcute =  getEnumStatus(body)
+     console.log("body---",body,pushExcute)
+       setSyncExecuteEmun(pushExcute)
+    }
+  })()
+}, [])
   
   return (
     <div className="con-bg">
@@ -56,17 +79,13 @@ const DetailsView = (props) => {
               title: '推送方式',
               dataIndex: 'syncExecute',
               render: (item) => {
-                return item && <Tag>{item}</Tag>
+                return item && <span>{syncExecuteEmun[item]}</span>
               },
             },
             {
               title: '备注',
               dataIndex: 'remark',
-            },
-            // {
-            //   title: '变更描述',
-            //   dataIndex: 'comment',
-            // },
+            }
           ]}></ProDescriptions>
       </Card>
       <Card
@@ -78,7 +97,7 @@ const DetailsView = (props) => {
           ref={myGraphRef}
           graphRef={myGraphRef}
           id="graph-strategy"
-          graphData={state.details?.conditionExpression || ''}
+          graphData={details?.conditionExpression || ''}
           highlightID={[]}
         />
       </Card>
@@ -108,7 +127,7 @@ const DetailsView = (props) => {
       </Card>
       <CommonHistoryList
         historyType="PUSH_ACTION"
-        ruleNo={details.actionNo}
+        ruleNo={details?.actionNo}
         editAuth={isCanOption(roles, ['nse_fast_rule:edit'])}
       />
 
@@ -117,7 +136,7 @@ const DetailsView = (props) => {
           <Button
             type="primary"
             onClick={() => {
-              goto('/strategy-manage/rule-speed')
+              goto('/strategy-manage/push-action')
             }}>
             返回列表页
           </Button>

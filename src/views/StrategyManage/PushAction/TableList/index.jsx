@@ -158,7 +158,7 @@ function TableList(props) {
               <CommonShoping
                 record={record}
                 key="shopping"
-                ruleCartType={'FAST_RULE'}
+                ruleCartType={'PUSH_ACTION'}
                 reload={reload}
                 actionNo={record?.actionNo}
               />,
@@ -176,8 +176,8 @@ function TableList(props) {
   const handleBatchAddRelease = async () => {
     const param = selectedRowKeys.map((item) => {
       return {
-        ruleCartType: 'FAST_RULE',
-        actionNo: item,
+        ruleCartType: 'PUSH_ACTION',
+        ruleNo: item,
       }
     })
     Modal.confirm({
@@ -207,10 +207,11 @@ function TableList(props) {
    * 批量申请上线/下线
    */
   const handleBatchONOFF = async (val) => {
+    console.log("val--",val,selectedRowKeys)
     let res = await applyEnable({
       ...val,
       enable: batchType === 'online' ? true : false,
-      nos: selectedRowKeys,
+      actionNos: selectedRowKeys,
     })
     if (res.code === '0') {
       message.success(res.message)
@@ -235,7 +236,7 @@ function TableList(props) {
       cancelText: '取消',
       onOk: async (close) => {
         let res = await deleteActionPush({
-          fname: selectedRowKeys,
+          actionNos: selectedRowKeys,
         })
         if (res.code === '0') {
           message.success(res.message)
@@ -385,9 +386,8 @@ function TableList(props) {
 }
 function mapStateToProps(state) {
   const {
-    ruleCategoryList: { treeData },
     userInfo,
   } = state.common
-  return { treeData, userInfo }
+  return {  userInfo }
 }
 export default connect(mapStateToProps)(TableList)

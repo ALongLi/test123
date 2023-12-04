@@ -19,8 +19,9 @@ class Index extends BasePage {
   }
   
   async componentDidMount() {
-    const title = '快速规则详情|风控决策引擎'
+    const title = 'Action推送管理|风控决策引擎'
     const { dispatch, ruleCategoryList, decisionCodeList } = this.props
+    console.log("this.props---",this.props)
     const { actionNo = '', ruleVersion = '' } = this.props.query || {}
     let details = {}
     if (actionNo) {
@@ -28,6 +29,7 @@ class Index extends BasePage {
         actionNo,
         ruleVersion,
       })
+      console.log("推送action",res)
       if (res.code === '0') {
         details = res.body
       }

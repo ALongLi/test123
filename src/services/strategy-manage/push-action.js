@@ -24,16 +24,16 @@ export async function getActionList(param) {
   }
 }
 
-// 快速规则-删除
+// 推送Action-删除
 export async function deleteActionPush(param) {
   return request({
-    url: `pushAction/batchDelete`,
+    url: `pushAction/delete`,
     method: 'POST',
     showMsg: true,
     param,
   })
 }
-// 快速规则-申请上下线
+// 推送Action-申请上下线
 export async function applyEnable(param) {
   return request({
     url: 'pushAction/enable',
@@ -42,7 +42,7 @@ export async function applyEnable(param) {
     showMsg: true,
   })
 }
-// 快速规则-保存
+// 推送Action-保存
 export async function savePushAction(param) {
   return request({
     url: 'pushAction/save',
@@ -51,7 +51,7 @@ export async function savePushAction(param) {
     showMsg: true,
   })
 }
-// 快速规则-详情
+// 推送Action-详情
 export async function getPushActionDetail(param) {
   return request({
     url: 'pushAction/detail',
