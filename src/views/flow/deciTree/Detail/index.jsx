@@ -47,10 +47,11 @@ import { connect } from 'react-redux'
 // import { existRepeatingElement } from '@/util/common'
 // import SceneLog from '../../Components/SceneLog'
 import { getEnableFlowList, deciTreeSave, getSelectorList } from '@/services/flow'
+import { getDetailByEpNo } from '@/services/strategy-manage/rule-speed'
 import { getAllVariable, getMerchantAction } from '@/services/strategy-manage/action'
 import { getAttrFeature } from '@/services/graph'
 import { checkQualified } from '@/utils/common'
-
+import ProTable from '@ant-design/pro-table'
 import FlowChart from '@/components/FlowChart'
 import GraphView from '@/components/Graph2'
 import { ActionContent } from '@/components/TipsDesc/flow'
@@ -87,17 +88,20 @@ const customLayout = {
   },
 }
 
-const riskLevelContent = (
-  <div>
-    <p>通过:0-80,90-99</p>
-    <p>拒绝:200及以上</p>
-    <p>事中审核:100-199</p>
-    <p>核身:81-89</p>
-  </div>
-)
+// const riskLevelContent = (
+//   <div>
+//     <p>通过:0-80,90-99</p>
+//     <p>拒绝:200及以上</p>
+//     <p>事中审核:100-199</p>
+//     <p>核身:81-89</p>
+//   </div>
+// )
+
 
 function Detail(props) {
   const { details, goto, type, eventPoint, treeData,nodeDetail } = props
+  const {epNos= []  } = details || {}
+  console.log("details--",details)
   const [form] = Form.useForm()
   const myGraphRef = useRef()
   const formRef = useRef()
@@ -109,6 +113,9 @@ function Detail(props) {
   const [enableFlowList, setEnableFlow] = useState([])
   const [selectorMap, setSelectMap] = useState({}) // 选择器
   const [optionsList, setOptionsList] = useState([])
+  const [decisionTable,setDecisionTable] = useState([]);
+  const [selectNos,setSelectNos] = useState('')
+  const [riskLevelConfigId,setRiskLevelConfigId] = useState('');
 
   // const [defaultId, setDefaultId] = useState(0)
   const [currentNode, setCurrentNode] = useState({
@@ -138,6 +145,45 @@ function Detail(props) {
     blackColumnsList:[],// 录黑内容 columns
     blackTypeList:[],// 录黑类型下拉框
   })
+  const nestedColumns = [
+    {
+      title: '决策分',
+      dataIndex: 'levelRange',
+    },
+    {
+      title: '决策结果名称',
+      dataIndex: 'code',
+    },
+    {
+      title: '决策结果描述',
+      dataIndex: 'name',
+    },
+    {
+      title: '备注',
+      dataIndex: 'remark',
+    },
+  ];
+const expandedRowRender = (record) => (
+  
+  <ProTable
+    columns={nestedColumns}
+    dataSource={record}
+    search={false}
+    options={false}
+    pagination={false}
+    headerTitle={false}
+    rowKey={(record) => record?.levelRange}
+  />
+);
+const riskLevelContent = (
+  decisionTable?.length > 0? expandedRowRender(decisionTable) :
+  <div>
+    <p>通过:0-80,90-99</p>
+    <p>拒绝:200及以上</p>
+    <p>人工审核:100-199</p>
+    <p>核身:81-89</p>
+  </div>
+)
   useEffect(() => {
     ;(async () => {
       
@@ -214,10 +260,24 @@ function Detail(props) {
 
     setFlow(flow)
     updateBusiData(flow,nodeDetail)
+
   }, [])
-  useEffect(()=>{
-    console.log("details--",details)
-  },[])
+  useEffect(() => {
+    ;(async () => {
+      if(details && details?.epNos  && details?.epNos?.length > 0){
+        
+          const res = await getDetailByEpNo({epNo:details?.epNos[0]})
+          const {code,body} = res || {code:'',body:{}}        
+          console.log("res--",res)
+  
+          if(code == '0'){
+            const {id,descriptions} = body || {id:'',desription:[]}
+            setDecisionTable(descriptions)
+            setRiskLevelConfigId(id)
+          }
+        } 
+     })()
+  }, [details])
   const nodeDbClick = async (nodeId, data, flow) => {
     //去掉高亮
     let newdata = Object.assign({}, data)
@@ -459,6 +519,9 @@ function Detail(props) {
     }
     if (type == 'edit') {
       param.id = details.id
+    }
+    if(riskLevelConfigId){
+      param.riskLevelConfigId = riskLevelConfigId
     }
     try {
       showLoading()
