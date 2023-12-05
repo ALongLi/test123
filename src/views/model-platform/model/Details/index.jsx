@@ -27,6 +27,7 @@ import { getNSEFetchUrl } from '@/config'
 import { getEnv } from '@/utils'
 import { checkQualified } from '@/utils/common'
 import BatchInputValues from '../Modal/BatchInputValues'
+import BatchInputModal from '../Modal/BatchInputModal'
 import TestModal from '../Modal/TestModal'
 const { confirm, warning, info, error, success } = Modal
 
@@ -52,6 +53,7 @@ const Details = (props) => {
   const { details, goto, type = 'add', dataTypeSelect = [], modelInputValueMap = [] } = props
   const formRef = useRef()
   const [modalVisible, setModalVisible] = useState(false)
+  const [batchInputsModalVisible, setBatchInputsModalVisible] = useState(false)
   const [testModalVisible, setTestModalVisible] = useState(false)
   const uploadProps = {
     name: 'file',
@@ -216,7 +218,11 @@ const Details = (props) => {
         <ProFormText hidden={true} name="fileName" />
         <ProFormText hidden={true} name="fileVersion" />
       </Card>
-      <Card title="配置信息" extra={<Space><Button type="primary" onClick={() => setModalVisible(true)}>批量添加引擎参数</Button><Button type="primary" onClick={() => setTestModalVisible(true)}>模型测试</Button></Space>}>
+      <Card title="配置信息" extra={<Space>
+        <Button type="primary" onClick={() => setBatchInputsModalVisible(true)}>批量添加引擎参数（文件）</Button>
+        {/* <Button type="primary" onClick={() => setModalVisible(true)}>批量添加引擎参数</Button> */}
+        <Button type="primary" onClick={() => setTestModalVisible(true)}>模型测试</Button>
+        </Space>}>
         <Row>
           <Col span={24}>
             <ProFormList
@@ -346,6 +352,7 @@ const Details = (props) => {
     </ProForm>
     <TestModal form={formRef} testModalVisible={testModalVisible} setTestModalVisible={setTestModalVisible}></TestModal>
     <BatchInputValues form={formRef} modalVisible={modalVisible} setModalVisible={setModalVisible}></BatchInputValues>
+    <BatchInputModal form={formRef} modalVisible={batchInputsModalVisible} setModalVisible={setBatchInputsModalVisible}/>
     </div>
   )
 }

@@ -75,6 +75,24 @@ export const downloadNSEFFileWithUrl = async (url, file) => {
   xhr.send()
 }
 
+export const downloadNSEFFileWithUrlAndFileName = async (url, filename) => {
+  if (!url) {
+    return
+  }
+  const serviceUrl = getFetchUrl(env, url)
+  var xhr = new XMLHttpRequest()
+  xhr.open('POST', serviceUrl, true)
+  xhr.responseType = 'blob'
+  xhr.withCredentials = true
+  xhr.onload = function () {
+    if (this.status === 200) {
+      var blob = this.response
+      downloadFileWithBlob(blob, filename)
+    }
+  }
+  xhr.send()
+}
+
 
 export const downloadFileWithUrl = async (url, file) => {
   if (!url) {
