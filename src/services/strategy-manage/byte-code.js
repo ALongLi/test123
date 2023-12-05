@@ -35,7 +35,7 @@ export async function deleteByteCode(param) {
 }
 
 // 字节码管理-详情
-export async function getPushActionDetail(param) {
+export async function getByteCodeDetail(param) {
   return request({
     url: 'scriptByteCode/detail',
     method: 'GET',

@@ -80,7 +80,7 @@ function TableList(props) {
             <a
               key="view"
               onClick={()=>{
-                window.open(`/strategy-manage/rule-speed/detailsView?actionNo=${record.actionNo}`)
+                window.open(`/strategy-manage/byte-code/detailsView?id=${record.id}`)
               }}>
               查看
             </a>
