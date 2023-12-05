@@ -33,7 +33,9 @@ import './index.ctc.css'
 // const { Option } = Select
 const { Title } = Typography
 export const Expression = (props) => {
+  console.log("props---",props)
   let { title, name, layout, value, onChange, type = 'edit' } = props
+
   const formItemLayout = getDefaultLayout(layout)
   const formItemLayoutWithOutLabel = getDefaultLayoutWithOutLabel(formItemLayout)
   // value = initValue(value, defaultValue)
