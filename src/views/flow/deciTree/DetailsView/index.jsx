@@ -23,11 +23,13 @@ import { connect } from 'react-redux'
 const { Option } = Select
 const { TextArea } = Input
 const { warning } = Modal
+import ProTable from '@ant-design/pro-table'
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import GraphView from '@/components/Graph2'
 import { ActionContent } from '@/components/TipsDesc/flow'
 import { getAllVariable, getMerchantAction } from '@/services/strategy-manage/action'
+import { getDetailByEpNo } from '@/services/strategy-manage/rule-speed'
 import { getAttrFeature } from '@/services/graph'
 import { isCanOption } from '@/utils/member'
 import { ACTIONS_TYPE, resultCode } from '@/views/config/dataType'
@@ -73,6 +75,9 @@ function DetailsView(props) {
     nodeId: '',
     data: { busiData: { name: '', desc: '', expressionJson: '' } },
   })
+  const [decisionTable,setDecisionTable] = useState([]);
+  const [selectNos,setSelectNos] = useState('')
+  const [riskLevelConfigId,setRiskLevelConfigId] = useState('');
   const [state, setState] = useSetState({
     bwList: [],
     varList: [],
@@ -81,6 +86,45 @@ function DetailsView(props) {
     attrFeature: {},
     blackTypeList:[],// 录黑类型枚举下拉
   })
+  const nestedColumns = [
+    {
+      title: '决策分',
+      dataIndex: 'levelRange',
+    },
+    {
+      title: '决策结果名称',
+      dataIndex: 'code',
+    },
+    {
+      title: '决策结果描述',
+      dataIndex: 'name',
+    },
+    {
+      title: '备注',
+      dataIndex: 'remark',
+    },
+  ];
+const expandedRowRender = (record) => (
+  
+  <ProTable
+    columns={nestedColumns}
+    dataSource={record}
+    search={false}
+    options={false}
+    pagination={false}
+    headerTitle={false}
+    rowKey={(record) => record?.levelRange}
+  />
+);
+const riskLevelContent = (
+  decisionTable?.length > 0? expandedRowRender(decisionTable) :
+  <div>
+    <p>通过:0-80,90-99</p>
+    <p>拒绝:200及以上</p>
+    <p>人工审核:100-199</p>
+    <p>核身:81-89</p>
+  </div>
+)
   useAsyncEffect(async () => {
     const { body: allExtDimensions } = await getExtDimensions()
     const {body:blackTypeList} = await getOfflineBlackTypes()
@@ -89,6 +133,22 @@ function DetailsView(props) {
       blackTypeList
     })
   }, [])
+  useEffect(() => {
+    ;(async () => {
+      if(details && details?.epNos  && details?.epNos?.length > 0){
+        
+          const res = await getDetailByEpNo({epNo:details?.epNos[0]})
+          const {code,body} = res || {code:'',body:{}}        
+          console.log("res--",res)
+  
+          if(code == '0'){
+            const {id,descriptions} = body || {id:'',desription:[]}
+            setDecisionTable(descriptions)
+            setRiskLevelConfigId(id)
+          }
+        } 
+     })()
+  }, [details])
   useEffect(() => {
     ;(async () => {
       //所有变量
@@ -868,13 +928,46 @@ function DetailsView(props) {
           {/* </Row> */}
           <div className="fwb mb10">配置信息</div>
           <Col span={24}>
+          { decisionTable && decisionTable?.length > 0 ? (
             <Form.Item
+              {...customLayout}
+              name="result"
+              label="决策结果"
+              rules={[{ required: true, message: '请选择决策结果' }]}>
+              <Radio.Group>
+                {decisionTable?.map((v) => {
+                  return (
+                    <Radio value={v.code} key={v.code + v.name }>
+                      {v.name}
+                    </Radio>
+                  )
+                })}
+              </Radio.Group>
+              </Form.Item> 
+          ) :(
+            <Form.Item
+              {...customLayout}
+              name="result"
+              label="决策结果"
+              rules={[{ required: true, message: '请选择决策结果' }]}>
+              <Radio.Group>
+                {resultCode?.map((v) => {
+                  return (
+                    <Radio value={v.value} key={v.value + v.label }>
+                      {v.label}
+                    </Radio>
+                  )
+                })}
+              </Radio.Group>
+              </Form.Item> 
+          )}
+            {/* <Form.Item
               {...customLayout}
               name="result"
               label="决策结果"
               rules={[{ required: true, message: '请输入决策结果' }]}>
               <Radio.Group options={resultCode}></Radio.Group>
-            </Form.Item>
+            </Form.Item> */}
           </Col>
           <Col span={24}>
             <Form.Item

@@ -43,9 +43,6 @@ import ProForm, {
 // import ProTable, { EditableProTable } from '@ant-design/pro-table'
 import { connect } from 'react-redux'
 
-// import { querystring } from '@ctrip/nfes/util'
-// import { existRepeatingElement } from '@/util/common'
-// import SceneLog from '../../Components/SceneLog'
 import { getEnableFlowList, deciTreeSave, getSelectorList } from '@/services/flow'
 import { getDetailByEpNo } from '@/services/strategy-manage/rule-speed'
 import { getAllVariable, getMerchantAction } from '@/services/strategy-manage/action'
@@ -88,14 +85,7 @@ const customLayout = {
   },
 }
 
-// const riskLevelContent = (
-//   <div>
-//     <p>通过:0-80,90-99</p>
-//     <p>拒绝:200及以上</p>
-//     <p>事中审核:100-199</p>
-//     <p>核身:81-89</p>
-//   </div>
-// )
+
 
 
 function Detail(props) {
@@ -1946,60 +1936,52 @@ const riskLevelContent = (
           {/* </Row> */}
           <div className="fwb mb10">配置信息</div>
           <Col span={24}>
+          { decisionTable && decisionTable?.length > 0 ? (
             <Form.Item
+              label="决策结果:"
+              name="result"
+              rules={[{ required: true, message: '请选择决策结果' }]}>
+              <Radio.Group>
+                {decisionTable?.map((v) => {
+                  return (
+                    <Radio value={v.code} key={v.code + v.name }>
+                      {v.name}
+                    </Radio>
+                  )
+                })}
+              </Radio.Group>
+              </Form.Item> 
+          ) :(
+            <Form.Item
+              label="决策结果:"
+              name="result"
+              rules={[{ required: true, message: '请选择决策结果' }]}>
+              <Radio.Group>
+                {resultCode?.map((v) => {
+                  return (
+                    <Radio value={v.value} key={v.value + v.label }>
+                      {v.label}
+                    </Radio>
+                  )
+                })}
+              </Radio.Group>
+              </Form.Item> 
+          )}
+            {/* <Form.Item
               name="result"
               label="决策结果"
               rules={[{ required: true, message: '请输入决策结果' }]}>
-              <Radio.Group options={resultCode}></Radio.Group>
-            </Form.Item>
+                
+              <Radio.Group options={ resultCode}></Radio.Group>
+            </Form.Item> */}
           </Col>
           <Col span={24}>
-            <Form.Item
+            { decisionTable && decisionTable?.length > 0 ? ( <Form.Item
               name="riskLevel"
               label="决策分"
               rules={[
                 { required: true, message: '请输入决策分' },
-                ({ getFieldValue }) => ({
-                  validator(_, value) {
-                    const result = getFieldValue('result')
-                    const riskLevel = value
-                    let checkRiskLevel = false
-                    switch (result) {
-                      case RESULTCODE_TYPE.PASS:
-                        //通过
-                        if (
-                          (riskLevel >= 0 && riskLevel <= 80) ||
-                          (riskLevel >= 90 && riskLevel <= 99)
-                        ) {
-                          checkRiskLevel = true
-                        }
-                        break
-                      case RESULTCODE_TYPE.REFUSE:
-                        //拒绝
-                        if (riskLevel >= 200) {
-                          checkRiskLevel = true
-                        }
-                        break
-                      case RESULTCODE_TYPE.REVIEW:
-                        //事中审核
-                        if (riskLevel >= 100 && riskLevel <= 199) {
-                          checkRiskLevel = true
-                        }
-                        break
-                      case RESULTCODE_TYPE.AUTHENTIC:
-                        //核身
-                        if (riskLevel >= 81 && riskLevel <= 89) {
-                          checkRiskLevel = true
-                        }
-                        break
-                    }
-                    if (!checkRiskLevel) {
-                      return Promise.reject(new Error('决策分跟决策结果不匹配，请查看对应说明'))
-                    } else {
-                      return Promise.resolve()
-                    }
-                  },
-                }),
+                
               ]}>
               <Input
                 placeholder="请输入决策分"
@@ -2009,7 +1991,65 @@ const riskLevelContent = (
                   </Popover>
                 }
               />
-            </Form.Item>
+            </Form.Item>) :(
+               <Form.Item
+               name="riskLevel"
+               label="决策分"
+               rules={[
+                 { required: true, message: '请输入决策分' },
+                 ({ getFieldValue }) => ({
+                   validator(_, value) {
+                     const result = getFieldValue('result')
+                     const riskLevel = value
+                     let checkRiskLevel = false
+                     switch (result) {
+                       case RESULTCODE_TYPE.PASS:
+                         //通过
+                         if (
+                           (riskLevel >= 0 && riskLevel <= 80) ||
+                           (riskLevel >= 90 && riskLevel <= 99)
+                         ) {
+                           checkRiskLevel = true
+                         }
+                         break
+                       case RESULTCODE_TYPE.REFUSE:
+                         //拒绝
+                         if (riskLevel >= 200) {
+                           checkRiskLevel = true
+                         }
+                         break
+                       case RESULTCODE_TYPE.REVIEW:
+                         //事中审核
+                         if (riskLevel >= 100 && riskLevel <= 199) {
+                           checkRiskLevel = true
+                         }
+                         break
+                       case RESULTCODE_TYPE.AUTHENTIC:
+                         //核身
+                         if (riskLevel >= 81 && riskLevel <= 89) {
+                           checkRiskLevel = true
+                         }
+                         break
+                     }
+                     if (!checkRiskLevel) {
+                       return Promise.reject(new Error('决策分跟决策结果不匹配，请查看对应说明'))
+                     } else {
+                       return Promise.resolve()
+                     }
+                   },
+                 }),
+               ]}>
+               <Input
+                 placeholder="请输入决策分"
+                 addonAfter={
+                   <Popover content={riskLevelContent} title="分值说明">
+                     <ExclamationCircleOutlined className="ml10" />
+                   </Popover>
+                 }
+               />
+             </Form.Item>
+            )}
+           
           </Col>
           <Col span={24}>
             <Form.Item name="codes" label="决策码">
