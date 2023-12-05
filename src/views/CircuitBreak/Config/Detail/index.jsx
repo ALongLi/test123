@@ -3,8 +3,8 @@ import React, { useRef, useState, useEffect } from 'react'
 import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { Expression } from '@/components/index'
 import { getAllScenes } from '@/services/scenes'
-import { getAllScenesInCp, saveCircuit, getDetailById } from '@/services/circuit-break'
-import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
+import { getAllScenesInCp, saveCircuit, getDetailById,genConfigId } from '@/services/circuit-break'
+import { convertExpressionToStr,convertExpressionToStrEmpty, convertStrToExpression } from '@/utils/expression'
 import { ruleTypeList } from '@/utils/enum'
 const { warning } = Modal
 const { Option } = Select
@@ -40,31 +40,61 @@ function Detail(props) {
     eventPoint,
     authDomains
   } = props
+  console.log("details---",details)
   const newAuthDomains={}
-  authDomains?.map(item => {
-    item?.children?.map(inItem=>{
-      newAuthDomains[inItem?.code]=inItem?.code + '-' + inItem?.title
-    })
+  const newAuthDomainsArr = [
+    {key: 'all', value: '全部风险域'},
+    ...authDomains
+  ]
+  console.log("newAuthDomainsArr--",newAuthDomainsArr)
+  newAuthDomainsArr?.map(inItem=>{
+      newAuthDomains[inItem?.key]=inItem?.key + '-' + inItem?.value
   })
+  console.log("newAuthDomains--",newAuthDomains)
   const [form] = Form.useForm()
+  // const [form] = Form.useFormInstance();
   const [ruleEnable, setRuleEnable] = useState(false)
   const [sceneCodeEnum, setSceneCodeEnum] = useState([])
   const [thresholdType, setThresholdType] = useState('absolute')
   const [cacheKeyData, setcacheKeyData] = useState([])
+  const [selectedDomains, setSelectedDomains] = useState([]);
+  const  [selectedScene, setSelectedScene] = useState([]);
+    useEffect(() => {
+    (async () => {
+      if (type == 'add') {
+        const { code, body, message: msg } = await genConfigId()
+        if (code == '0') {
+          form.setFieldsValue({
+            id: body
+          })
+        } else {
+          message.error(msg)
+        }
+      }
+     
+    })()
+  }, [type])
 
   useEffect(() => {
     id ? setThresholdType(details?.thresholdType) : null
     ; (async () => {
-      const { code, body, message: msg } = await getAllScenes()
+      const { code, body, message:msg} = await getAllScenes()
+      const newBody = [
+        {key:'all',value:'全部场景'},
+        ...body
+      ]
       if (code == '0') {
         let newObj = {}
-        body.forEach((item) => {
+        newBody.forEach((item) => {
           newObj[item?.key] = { text: item?.value }
         })
+       
+       
         setSceneCodeEnum(newObj)
       }
     })()
   }, [])
+
 
   // useEffect(() => {
   //   (async () => {
@@ -88,38 +118,107 @@ function Detail(props) {
 
   //根据cp点切换场景
   async function fetchSelect(value) {
+    form.setFieldValue('scenes', undefined);
+    setSelectedScene([]);
     const res = await getAllScenesInCp({ epNo: value })
+    const {body = []} = res
+    const newBody = [
+      {key:'all',value:'全部场景'},
+      ...body
+    ]
     if (res.code == '0') {
       let newObj = {}
-      res.body.forEach((item) => {
+      newBody.forEach((item) => {
         newObj[item?.key] = { text: item?.value }
       })
       setSceneCodeEnum(newObj)
     }
   }
-
+  const handleDomainChange = (value) => {
+    // setSelectedDomains(value.includes('all') ? ['all'] : value);
+    if (value.includes('all')) {
+      // 如果选择了 'all-全部'，则清空已选择的其他项
+      setSelectedDomains(['all']);
+      form.setFieldValue('riskDomains',['all'])
+     
+    } else {
+      // 否则更新选择的值
+      console.log("Domains222",selectedDomains)
+      setSelectedDomains(value.filter((v) => v !== 'all'));
+    }
+  };
+  const handleSeceneChange = (value) => {
+    // setSelectedDomains(value.includes('all') ? ['all'] : value);
+    if (value.includes('all')) {
+      // 如果选择了 'all-全部'，则清空已选择的其他项
+  
+      setSelectedScene(['all']);
+      form.setFieldValue('scenes',['all'])
+      
+    } else {
+      setSelectedScene(value.filter((v) => v !== 'all'));
+    }
+  };
   /**
    * 保存
    * @param {Object} values
    */
   const submit = async (values) => {
-    // console.log(values)
-    const hitCondition = convertExpressionToStr(values.hitCondition)
-    const monitorCondition = convertExpressionToStr(values.monitorCondition)
+    console.log(values)
+    const {cacheKeyDeep = [], cacheKeyFast = []} = values
+    // 监控条件 分母
+    const monitorCondition = convertExpressionToStrEmpty(values?.monitorCondition)
+
+      // 统计指标 分子  快速规则
+    const deepHitCondition = convertExpressionToStrEmpty(values?.deepHitCondition)
+
+    // 统计指标 分子  深度规则
+    const fastHitCondition = convertExpressionToStrEmpty(values?.fastHitCondition)
+
     const params = {
       ...values,
-      hitCondition,
-      monitorCondition
+      monitorCondition,
+      fastRuleConfig:{
+        "cacheKey":cacheKeyFast,
+        "hitCondition": fastHitCondition
+      },
+      deepRuleConfig:{
+        "cacheKey":cacheKeyDeep,
+        "hitCondition": deepHitCondition
+      },
+      
+    }
+    const {scenes,riskDomains} =  values
+    if(scenes?.includes('all')){
+      params.scenes = null
+    }else{
+      params.scenes = scenes
+    }
+    if(riskDomains?.includes('all')){
+      params.riskDomains = null
+    }else{
+      params.riskDomains = riskDomains
     }
     if (type == 'edit') {
       params.id = id
     }
     delete params.monitorCondition_condition
     delete params.monitorCondition_expr
-    delete params.hitCondition_condition
-    delete params.hitCondition_expr
+    delete params.fastHitCondition_condition
+    delete params.fastHitCondition_expr
+    delete params.deepHitCondition_condition
+    delete params.deepHitCondition_expr
+    delete params.deepHitCondition
+    delete params.fastHitCondition
+    delete params.cacheKeyDeep
+    delete params.cacheKeyFast
 
-    const { code, message: msg } = await saveCircuit(params)
+    console.log("params---",params)
+  
+
+
+
+    const { code, message:msg} = await saveCircuit(params)
     if (code == '0') {
       message.success('保存成功')
       goto('/circuit-break/config')
@@ -139,8 +238,13 @@ function Detail(props) {
         onFinish={submit}
         initialValues={{
           ...details,
-          hitCondition: convertStrToExpression(details?.hitCondition),
-          monitorCondition: convertStrToExpression(details?.monitorCondition)
+          monitorCondition: convertStrToExpression(details?.monitorCondition),
+          fastHitCondition: convertStrToExpression(details?.fastRuleConfig?.hitCondition),
+          deepHitCondition: convertStrToExpression(details?.deepRuleConfig?.hitCondition),
+          cacheKeyFast:details?.fastRuleConfig?.cacheKey,
+          cacheKeyDeep:details?.deepRuleConfig?.cacheKey,
+          scenes:details && details?.scenes == null ? ['all'] : details?.scenes,
+          riskDomains:details && details?.riskDomains  == null ? ['all'] : details?.riskDomains
           // indicator:[]
         }}
       >
@@ -151,7 +255,7 @@ function Detail(props) {
                 label="配置编号:"
                 name="id"
                 rules={[{ required: true, message: '配置编号' }]}>
-                <Input placeholder="请输入配置编号" disabled={type == 'add' ? false : true} />
+                <Input placeholder="请输入配置编号" disabled />
               </FormItem>
             </Col>
             <Col span={24}>
@@ -163,7 +267,7 @@ function Detail(props) {
                   placeholder="请选择接入点"
                   showSearch
                   style={{ width: '100%' }}
-                  disabled={type == 'view' ? true : false}
+                  disabled={(type == 'view' || type == 'edit') ? true : false}
                   onChange={(value) => {
                     fetchSelect(value)
                   }}>
@@ -180,12 +284,23 @@ function Detail(props) {
             <Col span={24}>
               <FormItem
                 label="场景:"
-                name="sceneCode"
-                rules={[{ required: true, message: '请选择场景' }]}>
-                <Select placeholder="请选择场景" showSearch style={{ width: '100%' }} disabled={type == 'view' ? true : false} >
+                name="scenes"
+                rules={[{ required: true, message: '请选择场景' }]}
+                  
+                >
+                <Select 
+                  placeholder="请选择场景" showSearch 
+                  style={{ width: '100%' }} 
+                  mode="multiple"
+                  onChange={handleSeceneChange}
+                  value={selectedScene}
+                  disabled={(type == 'view' || type == 'edit')? true : false} 
+                  >
                   {Object.keys(sceneCodeEnum)?.map((v) => {
                     return (
-                      <Option key={v} value={v}>
+                      <Option key={v} value={v}
+                      disabled={selectedScene?.includes('all') && v !== 'all'}
+                      >
                         {v}-{sceneCodeEnum[v].text}
                       </Option>
                     )
@@ -196,12 +311,22 @@ function Detail(props) {
             <Col span={24}>
               <FormItem
                 label="风险域:"
-                name="riskDomain"
+                name="riskDomains"
+               
                 rules={[{ required: true, message: '请选择风险域' }]}>
-                <Select placeholder="请选择风险域" showSearch style={{ width: '100%' }} disabled={type == 'view' ? true : false} >
+                <Select 
+                  placeholder="请选择风险域"
+                   showSearch style={{ width: '100%' }} 
+                   mode="multiple"
+                   value={selectedDomains}
+                   onChange={handleDomainChange}
+                   disabled={(type == 'view' || type == 'edit') ? true : false} 
+                  >
                   {Object.keys(newAuthDomains)?.map((k) => {
                     return (
-                      <Option key={k} value={k}>
+                      <Option key={k} value={k}
+                      disabled={selectedDomains?.includes('all') && k !== 'all'}
+                      >
                         {newAuthDomains[k]}
                       </Option>
                     )
@@ -209,7 +334,7 @@ function Detail(props) {
                 </Select>
               </FormItem>
             </Col>
-            <Col span={24}>
+            {/* <Col span={24}>
               <FormItem
                 label="规则域:"
                 name="ruleDomain"
@@ -224,7 +349,7 @@ function Detail(props) {
                   })}
                 </Select>
               </FormItem>
-            </Col>
+            </Col> */}
             <Col span={24}>
               <FormItem label="开启熔断:" name="circuitBreakEnabled" valuePropName="checked">
                 <Switch disabled={type == 'view' ? true : false} />
@@ -310,13 +435,13 @@ function Detail(props) {
           </FormItem>
         </Card>
 
-        <Card title='统计指标(分子)'>
-          <FormItem name="hitCondition" label='指标' {...formItemLayout}>
-            <Expression title="" key='hit' name="hitCondition" type={type} />
+        <Card title='统计指标(分子)-快速规则'>
+          <FormItem name="fastHitCondition" label='指标' {...formItemLayout} rules={[{ required: true, message: '请完成快速规则统计指标' }]}>
+            <Expression title="" key='fast' name="fastHitCondition" type={type} />
           </FormItem>
 
           <FormItem label='去重' {...formItemLayout}>
-            <Form.List name="cacheKey">
+            <Form.List name="cacheKeyFast">
               {(fields, { add, remove }) => (
                 <>
                   {fields.map((field) => (
@@ -341,7 +466,37 @@ function Detail(props) {
             </Form.List>
           </FormItem>
         </Card>
+        <Card title='统计指标(分子)-深度规则'>
+          <FormItem name="deepHitCondition" label='指标' {...formItemLayout} rules={[{ required: true, message: '请完成深度规则统计指标' }]}>
+            <Expression title="" key='deep' name="deepHitCondition" type={type} />
+          </FormItem>
 
+          <FormItem label='去重' {...formItemLayout}>
+            <Form.List name="cacheKeyDeep">
+              {(fields, { add, remove }) => (
+                <>
+                  {fields.map((field) => (
+                    <Space key={field.key} style={{ display: 'flex', marginBottom: 8 }} align="baseline">
+                      <Form.Item
+                        {...field}
+                        label='值表达式'
+                      >
+                        <Input disabled={type == 'view' ? true : false} />
+                      </Form.Item>
+                      <MinusCircleOutlined style={{ marginLeft: '15px' }} onClick={() => remove(field.name)} disabled={type == 'view' ? true : false} />
+                    </Space>
+                  ))}
+
+                  <Form.Item>
+                    <Button type="primary" style={{ width: '185px', marginLeft: '68px' }} onClick={() => add()} block icon={<PlusOutlined />} disabled={type == 'view' ? true : false}>
+                      新增
+                    </Button>
+                  </Form.Item>
+                </>
+              )}
+            </Form.List>
+          </FormItem>
+        </Card>
         <div className="details_footer">
           <div className="details_footer_left"></div>
           <Space size={'large'}>

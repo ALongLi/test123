@@ -9,6 +9,7 @@ import React from 'react'
 import BasePage, { MyHocPage } from '@/components/BasePage'
 import Detail from '@/views/CircuitBreak/Config/Detail'
 import { getDetailById } from '@/services/circuit-break'
+import {getAllRiskDomains} from '@/services/common'
 
 @MyHocPage
 class Details extends BasePage {
@@ -16,12 +17,15 @@ class Details extends BasePage {
   constructor(props) {
     super(props)
   }
+  state = {
+    authDomainList:[],
+  }
   async getInitialState(ctx) {
     let details = {}
     const { type = '', id = '' } = this.props.query || {}
     if (type == 'view' || type == 'edit') {
       const res = await getDetailById(id)
-      details = res.data || {}
+      details = res.body || {}
       this.setState({
         details,
       })
@@ -30,6 +34,15 @@ class Details extends BasePage {
   }
   componentDidMount = async () => {
     await this.getInitialState()
+    const riskdomain = await getAllRiskDomains()
+    if (riskdomain.code == '0') {
+     
+      this.setState({
+        authDomainList:riskdomain.body,
+      })
+    }   
+
+
   }
   renderView = () => {
     const { type, id } = this.props.query || {}
@@ -47,7 +60,7 @@ class Details extends BasePage {
           goto={goto}
           roles={roles}
           eventPoint={eventPoint}
-          authDomains={authDomainTree}
+           authDomains={this?.state?.authDomainList}
           details={details}></Detail>
       )
     } else if (type == 'add') {
@@ -58,7 +71,7 @@ class Details extends BasePage {
           goto={goto}
           roles={roles}
           eventPoint={eventPoint}
-          authDomains={authDomainTree}
+          authDomains={this?.state?.authDomainList}
           details={details}></Detail>
       )
     }
