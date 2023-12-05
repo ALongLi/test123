@@ -2,8 +2,7 @@
  * 模型平台相关接口
  */
 import { requestNSE as request, requestNSEBlob as requestBlob } from '@/config/request'
-import { uploadNSEFileWithUrl as uploadFileWithUrl } from '@/utils/file'
-
+import { uploadNSEFileWithUrl as uploadFileWithUrl,downloadNSEFFileWithUrlAndFileName } from '@/utils/file'
 
  // 模型-测试
  export async function testModel(param) {
@@ -122,4 +121,31 @@ export async function parseAndCheckPmml(param) {
     param,
     showMsg: true,
   })
+}
+
+// 历史模型列表查询 getHistoryModelList
+export async function getHistoryModelList(param) {
+  let res = await request({
+    url: 'oldModelFile/list',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+  if (res.code === '0') {
+    return {
+      data: res.body?.data || [],
+      success: true,
+      total: res.body?.totalCount || 0,
+    }
+  }
+  return {
+    data: [],
+    success: true,
+    total: 0,
+  }
+}
+
+// 历史模型下载 
+export async function downloadFile(files) {
+  files.map(file => downloadNSEFFileWithUrlAndFileName('oldModelFile/download?fileId=' + file?.fileId, file?.fileName))
 }

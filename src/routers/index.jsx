@@ -2626,6 +2626,12 @@ const routeListNSE = [
             element: lazyLoad(() => import('@/pages/model-platform/model/detailsView')),
             role: ['nse_model:view'],
           },
+          {
+            path: 'model/history-model-file',
+            label: '历史模型下载',
+            element: lazyLoad(() => import('@/pages/model-platform/history-model')),
+            role: ['nse_model:view'],
+          },
         ],
       },
       {
@@ -3022,12 +3028,12 @@ const routeListNSE = [
                 // role: ['push_action:view'],
                 element: lazyLoad(() => import('@/pages/strategy-manage/byte-code')),
               },
-              // {
-              //   path: 'strategy-manage/action',
-              //   label: 'Action管理',
-              //   role: ['nse_rule_action:view'],
-              //   element: lazyLoad(() => import('@/pages/strategy-manage/action'))
-              // },
+              {
+                path: 'strategy-manage/action',
+                label: 'Action管理',
+                role: ['nse_rule_action:view'],
+                element: lazyLoad(() => import('@/pages/strategy-manage/action'))
+              },
             ],
           },
         ],

@@ -2,7 +2,7 @@
  * 字节码管理接口
  */
 import { requestNSE as request } from '@/config/request'
-//  推送action列表查询
+//  字节码管理列表查询
 export async function getByteCode(param) {
   let res = await request({
     url: 'scriptByteCode/list',
@@ -24,7 +24,7 @@ export async function getByteCode(param) {
   }
 }
 
-// 快速规则-删除
+// 字节码管理-删除
 export async function deleteByteCode(param) {
   return request({
     url: `scriptByteCode/list`,
@@ -34,7 +34,7 @@ export async function deleteByteCode(param) {
   })
 }
 
-// 快速规则-详情
+// 字节码管理-详情
 export async function getPushActionDetail(param) {
   return request({
     url: 'scriptByteCode/detail',
