@@ -26,22 +26,31 @@ function TableList(props) {
   const initColumns = [
   
     {
-      title: 'Action推送配置编号',
-      dataIndex: 'actionNo',
+      title: '服务器应用号',
+      dataIndex: 'appId',
+     
      
     },
     {
-      title: 'Action推送配置描述',
-      dataIndex: 'actionDesc',
+      title: '服务器ip地址',
+      dataIndex: 'ip',
+     
     },
  
     {
-      title: '创建人',
-      dataIndex: 'createUserName',
+      title: '脚本文件名',
+      dataIndex: 'scriptName',
       hideInSearch: true,
-      width:80
+    
       // hideInTable: true,
     },
+    {
+      title: '脚本文本',
+      dataIndex: 'scriptText',
+      hideInTable: true,
+    },
+
+  
     {
       title: '创建时间',
       dataIndex: 'createAt',
@@ -49,12 +58,7 @@ function TableList(props) {
       valueType: 'dateTime',
       // hideInTable: true,
     },
-    {
-      title: '更新人',
-      dataIndex: 'updateUserName',
-      width:80
-      // hideInSearch: true,
-    },
+
     {
       title: '更新时间',
       dataIndex: 'updateAt',
@@ -86,15 +90,7 @@ function TableList(props) {
       },
     },
   ]
-  // /**
-  //  * 查看
-  //  * @param {object} record
-  //  */
-  // const onView = (record) => {
-  //   goto(`/strategy-manage/rule-speed/detailsView?actionNo=${record.actionNo}`)
-  // }
 
-  
 
   /**
    * 删除
@@ -108,7 +104,7 @@ function TableList(props) {
       cancelText: '取消',
       onOk: async (close) => {
         let res = await deleteByteCode({
-          fname: selectedRowKeys,
+          ids: selectedRowKeys,
         })
         if (res.code === '0') {
           message.success(res.message)
@@ -133,6 +129,7 @@ function TableList(props) {
   }, [])
   useEffect(() => {
     (async () => {
+      
         console.log(1111)
     })()
   }, [])
@@ -140,7 +137,7 @@ function TableList(props) {
     <>
       <ProTable
         headerTitle=""
-        rowKey="actionNo"
+        rowKey="id"
         tableClassName={'myProTable'}
         actionRef={actionRef}
         formRef={formRef}
@@ -148,12 +145,13 @@ function TableList(props) {
           const sorterKey = Object.keys(sorter)[0]
           const sorterVal = Object.values(sorter)[0]
           const relParams = {
-            
-            
+            ...params,
+            pageNo: params.current,
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
           }
           delete relParams.current
+          
           return getByteCode(relParams)
         }}
         columns={initColumns}

@@ -3025,13 +3025,13 @@ const routeListNSE = [
               {
                 path: 'strategy-manage/byte-code',
                 label: '字节码管理',
-                // role: ['push_action:view'],
+                role: ['system_tools_d:view'],
                 element: lazyLoad(() => import('@/pages/strategy-manage/byte-code')),
               },
               {
                 path: 'strategy-manage/action',
                 label: 'Action管理',
-                role: ['nse_rule_action:view'],
+                role: ['system_tools_d:view'],
                 element: lazyLoad(() => import('@/pages/strategy-manage/action'))
               },
             ],

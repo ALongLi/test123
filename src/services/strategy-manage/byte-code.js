@@ -27,7 +27,7 @@ export async function getByteCode(param) {
 // 字节码管理-删除
 export async function deleteByteCode(param) {
   return request({
-    url: `scriptByteCode/list`,
+    url: `scriptByteCode/delete`,
     method: 'POST',
     showMsg: true,
     param,
