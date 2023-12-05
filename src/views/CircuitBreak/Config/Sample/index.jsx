@@ -83,11 +83,18 @@ function Sample(props) {
               content: (
                 <>
                   <p>规则编号：{record.maxCountRuleNo}</p>
-                  {record.moleculeLogic &&
+                  {record?.fastMolecule &&
                     <>
-                      <h3>分子条件</h3>
-                      <p>逻辑操作：{record.moleculeLogic}</p>
-                      <Table dataSource={record.molecule[record.maxCountRuleNo]} columns={detailColumns} style={{ width: '700px' }} scroll={{ y: 300 }} />
+                      <h3>快速规则-分子条件</h3>
+                      <p>逻辑操作：{record?.fastMoleculeLogic}</p>
+                      <Table dataSource={record?.fastMolecule[record?.maxCountRuleNo]} columns={detailColumns} style={{ width: '700px' }} scroll={{ y: 300 }} />
+                    </>
+                  }
+                   {record?.deepMolecule &&
+                    <>
+                      <h3>深度规则-分子条件</h3>
+                      <p>逻辑操作：{record?.deepMoleculeLogic}</p>
+                      <Table dataSource={record?.deepMolecule[record?.maxCountRuleNo]} columns={detailColumns} style={{ width: '700px' }} scroll={{ y: 300 }} />
                     </>
                   }
                   {/* 分母逻辑取值与分子的不一样 */}
