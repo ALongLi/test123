@@ -7,10 +7,11 @@ import { deepClone, generateUUID } from '@/utils'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import './index.ctc.css'
 import './index.scss'
-
+const { Option } = Select
 let tempMetricData = []
 export const  AlertCon= (props) => {
   const { value = [], metricRef = {}, enumData } = props
+  const {attrExpType } = enumData || {}
   const [data, setMetricData] = useState(value)
   useEffect(() => {
     
@@ -149,6 +150,27 @@ export const  AlertCon= (props) => {
       const { alertConditions, emails, frequency, mobiles, timeRange, tpGroups } = item
       const alarmView = (
         <>
+            <div className="df mb20 aic">
+            <div className="w80">统计项：</div>
+            <div className="w100b">
+                <Select
+                
+                  showSearch
+                  style={{ width: '100%' }}
+                  allowClear
+                  onChange={(value) =>
+                    alarmOpt('change', rowIndex, alertIndex, 'checkExpType', value)}
+                 >
+                  {attrExpType.map((v) => {
+                    return (
+                      <Option key={v.key} value={v.value}>
+                        {v.label}
+                      </Option>
+                    )
+                  })}
+                </Select>
+            </div>
+          </div>
           <div className="df mb20 aic">
             <div className="w80">条件：</div>
             <div className="w100b borderD9D9D9 p20 ">
