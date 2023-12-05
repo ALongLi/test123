@@ -1,6 +1,6 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react'
 import ProTable from '@ant-design/pro-table'
-import { Button, Modal, message, Tag, List } from 'antd'
+import { Button, Modal, message, Tag, List,Tooltip } from 'antd'
 import { isCanOption } from '@/utils/member'
 import { getAllScenes } from '@/services/scenes'
 import { getAllScenesInCp, queryFusedConfigList, bacthRefuse } from '@/services/circuit-break'
@@ -10,13 +10,8 @@ const { confirm } = Modal
 function TableList(props) {
   const { goto, roles, eventPoint, authDomains } = props
   const newAuthDomains = {}
-  // authDomains.map(item => {
-  //   newAuthDomains[item.code] = item.code + '-' + item.title
-  // })
   authDomains?.map(item => {
-    item?.children?.map(inItem=>{
-      newAuthDomains[inItem?.code]=inItem?.code + '-' + inItem?.title
-    })
+    newAuthDomains[item?.key]=item?.key + '-' + item?.value
   })
   const actionRef = useRef()
   const formRef = useRef()
@@ -54,16 +49,55 @@ function TableList(props) {
       hideInTable: true,
       ellipsis: true,
     },
-    {
-      title: '场景',
-      dataIndex: 'sceneCodeIntable',
-      hideInSearch: true,
-    },
+    // {
+    //   title: '场景',
+    //   dataIndex: 'sceneCodeIntable',
+    //   hideInSearch: true,
+    // },
+   
     {
       title: '风险域',
       dataIndex: 'riskDomain',
       valueEnum: newAuthDomains,
+      hideInTable: true,
       ellipsis: true,
+    },
+    {
+      title: '场景',
+      dataIndex: 'scenes',
+      hideInSearch: true,
+      width: 150,
+      ellipsis: true,
+      render:(_, { scenes }) => {
+        const len = scenes?.length
+       return   (len && len > 0) ?(
+        scenes?.map((item,i) => {
+          return <Tooltip  title={item} key={i}>{item}<br/></Tooltip> 
+        })
+       ) : (
+          <span>{'全部'}</span>
+       )
+       
+      },
+    },
+    {
+      title: '风险域',
+      dataIndex: 'riskDomains',
+      hideInSearch: true,
+      valueEnum: newAuthDomains,
+      ellipsis: true,
+      render: (_, { riskDomains }) => {
+        return   (riskDomains && riskDomains?.length > 0) ?(
+          
+          riskDomains?.map((item,i) => {
+            // return <span key={i}>{newAuthDomains?.[item]}<br/></span>
+            return <Tooltip title={newAuthDomains?.[item]} key={i}>{newAuthDomains?.[item]}<br/></Tooltip>
+          })
+       ) : (
+          <span>{'全部'}</span>
+       )
+      },
+      
     },
     {
       title: '熔断配置编号',
@@ -179,9 +213,9 @@ function TableList(props) {
   //根据cp点切换场景
   async function fetchSelect(value) {
     const res = await getAllScenesInCp({ epNo: value })
-    if (res.code == '0') {
+    if (res?.code == '0') {
       let newObj = {}
-      res.body.forEach((item) => {
+      res?.body?.forEach((item) => {
         newObj[item?.key] = { text: item?.key + '-' + item?.value }
       })
       setSceneCodeEnum(newObj)
@@ -254,11 +288,12 @@ function TableList(props) {
           delete params.current
           delete params.pageSize
           const { data, total } = await queryFusedConfigList(params)
-          const newdata = data.map(item => {
+          console.log("bodydata---",data)
+          const newdata = data?.map(item => {
             return {
               ...item,
               ...item.nseCircuitBreakConfig,
-              sceneCodeIntable: item.nseCircuitBreakConfig.sceneCode,
+              scenes: item.nseCircuitBreakConfig.scenes,
               ruleNoType: item.ruleNo + '_' + item.ruleType + '#' + item.nseCircuitBreakConfig.id,
             }
           })

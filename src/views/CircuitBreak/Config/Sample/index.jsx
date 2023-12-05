@@ -83,15 +83,22 @@ function Sample(props) {
               content: (
                 <>
                   <p>规则编号：{record.maxCountRuleNo}</p>
-                  {record.moleculeLogic &&
+                  {(record?.fastMolecule && record?.fastMolecule[record?.maxCountRuleNo] ) &&
                     <>
-                      <h3>分子条件</h3>
-                      <p>逻辑操作：{record.moleculeLogic}</p>
-                      <Table dataSource={record.molecule[record.maxCountRuleNo]} columns={detailColumns} style={{ width: '700px' }} scroll={{ y: 300 }} />
+                      <h3>快速规则-分子条件</h3>
+                      <p>逻辑操作：{record?.fastMoleculeLogic}</p>
+                      <Table dataSource={record?.fastMolecule[record?.maxCountRuleNo]} columns={detailColumns} style={{ width: '700px' }} scroll={{ y: 300 }} />
+                    </>
+                  }
+                   {(record?.deepMolecule && record?.deepMolecule[record?.maxCountRuleNo]) &&
+                    <>
+                      <h3>深度规则-分子条件</h3>
+                      <p>逻辑操作：{record?.deepMoleculeLogic}</p>
+                      <Table dataSource={record?.deepMolecule[record?.maxCountRuleNo]} columns={detailColumns} style={{ width: '700px' }} scroll={{ y: 300 }} />
                     </>
                   }
                   {/* 分母逻辑取值与分子的不一样 */}
-                  {record.denominator &&
+                  {(record.denominator && record.denominator?.length > 0) &&
                     <>
                       <h3>分母条件</h3>
                       <p>逻辑操作：{record.denominatorLogic}</p>
@@ -149,16 +156,16 @@ function Sample(props) {
 
     (async () => {
       if (configId) {
-        const { code, msg, data } = await getSampleList({ configId, timeRange: 'oneHour' })
+        const { code, message:msg, body } = await getSampleList({ configId, timeRange: 'oneHour' })
         if (code != '0') {
           message.error(msg)
         } else {
-          data.map(item => {
+          body.map(item => {
             item.thresholdType == 'absolute' ?
               item.perThreshold = item.absoluteThreshold + '笔/' + item.statTimeRange + '分钟' :
               item.perThreshold = item.threshold + '%/' + item.statTimeRange + '分钟'
           })
-          setData(data)
+          setData(body)
         }
       }
     })()
@@ -171,16 +178,16 @@ function Sample(props) {
    */
   const submit = async (values) => {
     values.configId = configId
-    const { code, msg, data } = await getSampleList(values)
+    const { code, message:msg, body } = await getSampleList(values)
     if (code != '0') {
       message.error(msg)
     } else {
-      data.map(item => {
+      body.map(item => {
         item.thresholdType == 'absolute' ?
           item.perThreshold = item.absoluteThreshold + '笔/' + item.statTimeRange + '分钟' :
           item.perThreshold = item.threshold + '%/' + item.statTimeRange + '分钟'
       })
-      setData(data)
+      setData(body)
     }
   }
 

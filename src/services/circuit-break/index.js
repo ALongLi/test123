@@ -10,9 +10,9 @@ export async function queryConfigList(param) {
  
   if (res.code === '0') {
     return {
-      data: res?.data || [],
+      data: res?.body || res?.data || [],
       success: true,
-      total: res?.data.length,
+      total: res?.body?.length || res?.data?.length,
     }
   }
   return {
@@ -72,9 +72,9 @@ export async function queryFusedConfigList(param) {
  
   if (res.code === '0') {
     return {
-      data: res?.data || [],
+      data: res?.body || res?.data || [],
       success: true,
-      total: res?.data.length,
+      total: res?.body?.length || res?.data?.length,
     }
   }
   return {
@@ -104,9 +104,9 @@ export async function queryLogConfigList(param) {
   })
   if (res.code === '0') {
     return {
-      data: res?.data || [],
+      data: res?.body || res?.data || [],
       success: true,
-      total: res?.data.length,
+      total: res?.body?.length || res?.data?.length,
     }
   }
   return {
@@ -126,3 +126,13 @@ export async function getAllScenesInCp(param) {
     showMsg: true,
   })
 }
+
+// 熔断策略配置-生成熔断配置id
+export async function genConfigId() {
+  return request({
+    url: 'circuit-breaker/nse/circuit-break/genConfigId',
+    method: 'GET',
+    showMsg: true,
+  })
+}
+

@@ -16,20 +16,5 @@ Array.prototype.insert = function (index, item) {
 const App = () => {
   return <RouterProvider router={router} />
 }
-
-// if (import.meta.env.DEV) {
-//   router = createHashRouter(routeList)
-// }
-// const App: React.FC = () => {
-//   console.log('App', import.meta.env.DEV)
-//   return <RouterProvider router={router} />
-//   // return (
-//   //   <BrowserRouter>
-//   //     <RenderRouter />
-//   //   </BrowserRouter>
-//   // )
-// }
-
-// export default App
-//test2339999999
+//test2339999999test
 export default App

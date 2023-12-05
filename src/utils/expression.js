@@ -16,6 +16,23 @@ export function convertExpressionToStr(value) {
   }
   return JSON.stringify(obj)
 }
+export function convertExpressionToStrEmpty(value) {
+  if (!value || !value?.expr  || value?.conditions?.length == 0 ) {
+    return '{}'
+  }
+  let obj = {
+    expr: value.expr,
+    conditions: [],
+  }
+  if (value.conditions) {
+    value.conditions.map((condition) => {
+      if (condition) {
+        obj.conditions.push(convertConditionToExprObj(condition))
+      }
+    })
+  }
+  return JSON.stringify(obj)
+}
 
 export function convertConditionToExprObj(value) {
   // {"id":"A","condition":{"field":{"type":"STRING","value":"1"},"predicate":"EQUAL","values":[{"type":"FIXED","value":"2"}]}}

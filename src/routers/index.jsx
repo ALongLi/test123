@@ -1095,46 +1095,47 @@ const routeListVL = [
           },
         ],
       },
-      {
-        icon: <BankOutlined />,
-        label: '熔断配置',
-        path: 'circuit-break',
-        role: [],
-        children: [
-          {
-            path: 'config',
-            label: '策略熔断配置',
-            role: ['rule_circuit_break:view'],
-            element: lazyLoad(() => import('@/pages/circuit-break/config')),
-          },
-          {
-            path: 'config/details',
-            label: '策略熔断配置详情',
-            hidden: true,
-            role: ['rule_circuit_break:view'],
-            element: lazyLoad(() => import('@/pages/circuit-break/config/details')),
-          },
-          {
-            path: 'config/sample',
-            label: '策略熔断采样',
-            hidden: true,
-            role: ['rule_circuit_break:edit'],
-            element: lazyLoad(() => import('@/pages/circuit-break/config/sample')),
-          },
-          {
-            path: 'unbind',
-            label: '策略熔断解除操作',
-            role: ['rule_circuit_break:edit'],
-            element: lazyLoad(() => import('@/pages/circuit-break/unbind')),
-          },
-          {
-            path: 'log',
-            label: '策略熔断日志',
-            role: ['rule_circuit_break:view'],
-            element: lazyLoad(() => import('@/pages/circuit-break/log')),
-          },
-        ],
-      },
+      // vl的熔断配置
+      // {
+      //   icon: <BankOutlined />,
+      //   label: '熔断配置',
+      //   path: 'circuit-break',
+      //   role: [],
+      //   children: [
+      //     {
+      //       path: 'config',
+      //       label: '策略熔断配置',
+      //       role: ['rule_circuit_break:view'],
+      //       element: lazyLoad(() => import('@/pages/circuit-break/config')),
+      //     },
+      //     {
+      //       path: 'config/details',
+      //       label: '策略熔断配置详情',
+      //       hidden:true,
+      //       role: ['rule_circuit_break:view'],
+      //       element: lazyLoad(() => import('@/pages/circuit-break/config/details')),
+      //     },
+      //     {
+      //       path: 'config/sample',
+      //       label: '策略熔断采样',
+      //       hidden:true,
+      //       role: ['rule_circuit_break:edit'],
+      //       element: lazyLoad(() => import('@/pages/circuit-break/config/sample')),
+      //     },
+      //     {
+      //       path: 'unbind',
+      //       label: '策略熔断解除操作',
+      //       role: ['rule_circuit_break:edit'],
+      //       element: lazyLoad(() => import('@/pages/circuit-break/unbind')),
+      //     },
+      //     {
+      //       path: 'log',
+      //       label: '策略熔断日志',
+      //       role: ['rule_circuit_break:view'],
+      //       element: lazyLoad(() => import('@/pages/circuit-break/log')),
+      //     },
+      //   ],
+      // },
       {
         path: '',
         key: 'permission-manage',
@@ -2708,6 +2709,12 @@ const routeListNSE = [
             element: lazyLoad(() => import('@/pages/model-platform/model/detailsView')),
             role: ['nse_model:view'],
           },
+          {
+            path: 'model/history-model-file',
+            label: '历史模型下载',
+            element: lazyLoad(() => import('@/pages/model-platform/history-model')),
+            role: ['nse_model:view'],
+          },
         ],
       },
       {
@@ -3084,12 +3091,12 @@ const routeListNSE = [
                 role: ['decision_code:view'],
                 element: lazyLoad(() => import('@/pages/strategy-manage/decision-point')),
               },
-              // {
-              //   path: 'strategy-manage/action',
-              //   label: 'Action管理',
-              //   role: ['nse_rule_action:view'],
-              //   element: lazyLoad(() => import('@/pages/strategy-manage/action'))
-              // },
+              {
+                path: 'strategy-manage/action',
+                label: 'Action管理',
+                role: ['nse_rule_action:view'],
+                element: lazyLoad(() => import('@/pages/strategy-manage/action'))
+              },
             ],
           },
         ],

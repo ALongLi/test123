@@ -136,7 +136,7 @@ function Detail(props) {
       console.log(validateParams)
       setScriptInfo({ scriptBody: editorVal })
       setScriptInfo({ valueType: validateParams.returnType })
-      setInputParams(validateParams.inputs)
+      setInputParams(validateParams.inputs || [])
       let res = await compile({
         ...scriptInfo,
         scriptBody: editorVal,
