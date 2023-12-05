@@ -20,11 +20,12 @@ import {
   Popover,
   InputNumber,
   Modal,
+  Table
 } from 'antd'
 import { connect } from 'react-redux'
 import ProTable from '@ant-design/pro-table'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
-import { saveFastRule } from '@/services/strategy-manage/rule-speed'
+import { saveFastRule,getDetailByEpNo } from '@/services/strategy-manage/rule-speed'
 import { checkQualified } from '@/utils/common'
 import GraphView from '@/components/Graph2'
 import ActionEditTable from '../../Components/ActionEditTable'
@@ -60,55 +61,6 @@ const formItemLayout2 = {
 }
 const { Option } = Select
 const { TextArea } = Input
-const  desription = 
-
-[
-  {
-    "levelRange": "899",
-    "code": "pass",
-    "name": "事实上",
-    "remark": "发方法"
-  },
-  {
-    "levelRange": "[200,600)",
-    "code": "reject",
-    "name": "哈哈哈",
-    "remark": "新增的"
-  }
-];
-const nestedColumns = [
-  {
-    title: '决策分',
-    dataIndex: 'levelRange',
-  },
-  {
-    title: '决策结果名称',
-    dataIndex: 'code',
-  },
-  {
-    title: '决策结果描述',
-    dataIndex: 'name',
-  },
-  {
-    title: '备注',
-    dataIndex: 'remark',
-  },
-];
-const expandedRowRender = (record) => (
-   
-  <ProTable
-    columns={nestedColumns}
-    dataSource={record}
-    search={false}
-    options={false}
-    pagination={false}
-    headerTitle={false}
-    rowKey="levelRange"
-  />
-);
-const content = (
-  expandedRowRender(desription)
-)
 
 
 // const content = (
@@ -199,7 +151,73 @@ const Details = (props) => {
     }
     return arr
   })
+
+  const [selectNos,setSelectNos] = useState('')
+  const [riskLevelConfigId,setRiskLevelConfigId] = useState('');
   const [saveLoading,setSaveLoading] = useState(false)
+
+  const [decisionTable,setDecisionTable] = useState([]);
+  const nestedColumns = [
+    {
+      title: '决策分',
+      dataIndex: 'levelRange',
+    },
+    {
+      title: '决策结果名称',
+      dataIndex: 'code',
+    },
+    {
+      title: '决策结果描述',
+      dataIndex: 'name',
+    },
+    {
+      title: '备注',
+      dataIndex: 'remark',
+    },
+  ];
+const expandedRowRender = (record) => (
+  
+  <ProTable
+    columns={nestedColumns}
+    dataSource={record}
+    search={false}
+    options={false}
+    pagination={false}
+    headerTitle={false}
+    rowKey={(record) => record?.levelRange}
+  />
+);
+const content = (
+  decisionTable?.length > 0? expandedRowRender(decisionTable) :
+  <div>
+    <p>通过:0-80,90-99</p>
+    <p>拒绝:200及以上</p>
+    <p>人工审核:100-199</p>
+    <p>核身:81-89</p>
+  </div>
+)
+
+// 接入点选择下拉
+const handleEpNoChange= async (vals) => {
+  console.log("vals--",vals)
+  if(vals?.length > 0){
+    setSelectNos(vals[0])
+    const res = await getDetailByEpNo({epNo:vals[0]})
+    const {code,body} = res || {code:'',body:{}}
+
+    
+    console.log("res--",res)
+
+    if(code == '0'){
+      const {id,descriptions} = body || {id:'',desription:[]}
+      setDecisionTable(descriptions)
+      setRiskLevelConfigId(id)
+     // setContent(expandedRowRender(desription))
+    }
+  }
+  
+}
+
 // 决策信息--决策操作下拉框选择
   const handleChange = (vals) => {
     setActionsType(vals)
@@ -274,6 +292,7 @@ const Details = (props) => {
         conditionExpression: graphData?.graphJSON,// 配置信息条件配置提交
         offlineKeyRules:graphData?.offlineKeyRules,
         actions: actionsToParams(dataSource, actionsType),
+        riskLevelConfigId:riskLevelConfigId
       })
       if (res.code === '0') {
         message.success('保存成功')
@@ -292,9 +311,9 @@ const Details = (props) => {
    
  })
   useEffect(() => {
-    const {offlineKeyRules= [],conditionExpression = ''} = details || {}
+    console.log("details--",details)
+    const {offlineKeyRules= [],conditionExpression = '',epNos= []} = details || {}
     if(details){
-
       const  conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : {}
       const conditionsArr = conditionExpressionObj? conditionExpressionObj?.conditions : [];
       if(offlineKeyRules && offlineKeyRules?.length > 0){
@@ -321,12 +340,27 @@ const Details = (props) => {
       }
       
     }
-   
-  
     setState({
       details
     })
   }, [])
+  useEffect(() => {
+    ;(async () => {
+      if(details && details?.epNos  && details?.epNos?.length > 0){
+        
+          const res = await getDetailByEpNo({epNo:details?.epNos[0]})
+          const {code,body} = res || {code:'',body:{}}        
+          console.log("res--",res)
+  
+          if(code == '0'){
+            const {id,descriptions} = body || {id:'',desription:[]}
+            setDecisionTable(descriptions)
+            setRiskLevelConfigId(id)
+          }
+        } 
+     })()
+  }, [details])
+
   return (
     <div className={styles.fmDetails}>
       <Form
@@ -352,7 +386,8 @@ const Details = (props) => {
                   style={{ width: '100%' }}
                   allowClear
                   mode="multiple"
-                  disabled={type === 'edit'}>
+                  disabled={type === 'edit'}
+                  onChange={handleEpNoChange}>
                   {list.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
@@ -440,12 +475,13 @@ const Details = (props) => {
                 noStyle>
                 <InputNumber placeholder="请输入决策分" min={0} />
               </FormItem>
-              <Popover content={content} title="分值说明">
+              <Popover content={ content} title="分值说明">
                 <ExclamationCircleOutlined />
               </Popover>
+             
             </Space>
           </FormItem>
-
+          
           <FormItem
             name="decisionCodes"
             rules={[{ required: false, message: '请选择决策码' }]}

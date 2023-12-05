@@ -1,7 +1,7 @@
 /**
  * 策略平台相关接口
  */
-import { requestNSE as request } from '@/config/request'
+import { requestNSE as request,get,post } from '@/config/request'
 //  规则分类-列表
 export async function getRuleCategoryList(param) {
   let res = await request({
@@ -199,3 +199,13 @@ export async function  getRiskLevelDetail(param) {
 
 
 // 通过CP点获取详情
+
+export function getDetailByEpNo(epNo) {
+  return get({
+    url: `riskLevel/getDetailByEpNo`,
+    params: {
+      epNo,
+    },
+    showMsg: true,
+  })
+}
