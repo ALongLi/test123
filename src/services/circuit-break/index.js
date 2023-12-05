@@ -10,9 +10,9 @@ export async function queryConfigList(param) {
  
   if (res.code === '0') {
     return {
-      data: res?.body || [],
+      data: res?.body || res?.data || [],
       success: true,
-      total: res?.body.length,
+      total: res?.body?.length || res?.data?.length,
     }
   }
   return {
@@ -72,9 +72,9 @@ export async function queryFusedConfigList(param) {
  
   if (res.code === '0') {
     return {
-      data: res?.body || [],
+      data: res?.body || res?.data || [],
       success: true,
-      total: res?.body.length,
+      total: res?.body?.length || res?.data?.length,
     }
   }
   return {
@@ -104,9 +104,9 @@ export async function queryLogConfigList(param) {
   })
   if (res.code === '0') {
     return {
-      data: res?.body || [],
+      data: res?.body || res?.data || [],
       success: true,
-      total: res?.body.length,
+      total: res?.body?.length || res?.data?.length,
     }
   }
   return {

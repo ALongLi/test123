@@ -15,7 +15,6 @@ function TableList(props) {
   authDomains?.map(item => {
     newAuthDomains[item?.key]=item?.key + '-' + item?.value
   })
-  console.log("newAuthDomains---",newAuthDomains)
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
