@@ -75,12 +75,12 @@ const { TextArea } = Input
 
 export const resDecision = [
   {
-    value: 'pass',
-    label: '通过',
+    code: 'pass',
+    name: '通过',
   },
   {
-    value: 'refuse',
-    label: '拒绝',
+    code: 'refuse',
+    name: '拒绝',
   },
 ]
 const Details = (props) => {
@@ -157,6 +157,8 @@ const Details = (props) => {
   const [saveLoading,setSaveLoading] = useState(false)
 
   const [decisionTable,setDecisionTable] = useState([]);
+
+
   const nestedColumns = [
     {
       title: '决策分',
@@ -453,20 +455,38 @@ const handleEpNoChange= async (vals) => {
           {/* </FormItem> */}
         </Card>
         <Card title="决策信息">
-          <FormItem
-            label="决策结果:"
-            name="decisionType"
-            rules={[{ required: true, message: '请选择决策结果' }]}>
-            <Radio.Group>
-              {resDecision.map((v) => {
-                return (
-                  <Radio value={v.value} key={v.value}>
-                    {v.label}
-                  </Radio>
-                )
-              })}
-            </Radio.Group>
-          </FormItem>
+         { decisionTable && decisionTable?.length > 0 ? (
+           <FormItem
+              label="决策结果:"
+              name="decisionType"
+              rules={[{ required: true, message: '请选择决策结果' }]}>
+              <Radio.Group>
+                {decisionTable?.map((v) => {
+                  return (
+                    <Radio value={v.code} key={v.code + v.name }>
+                      {v.name}
+                    </Radio>
+                  )
+                })}
+              </Radio.Group>
+            </FormItem>
+          ) :(
+            <FormItem
+              label="决策结果:"
+              name="decisionType"
+              rules={[{ required: true, message: '请选择决策结果' }]}>
+              <Radio.Group>
+                {resDecision?.map((v) => {
+                  return (
+                    <Radio value={v.code} key={v.code + v.name }>
+                      {v.name}
+                    </Radio>
+                  )
+                })}
+              </Radio.Group>
+            </FormItem>
+          )}
+         
           <FormItem label="决策分:">
             <Space>
               <FormItem
