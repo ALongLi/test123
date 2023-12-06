@@ -88,7 +88,7 @@ function CreateForm(props) {
         }
       },
       fieldProps: {
-        placeholder: '例如:[200,+)',
+        placeholder: '[200,+)',
       },
       ellipsis: true,
     },
@@ -101,7 +101,7 @@ function CreateForm(props) {
         }
       },
       fieldProps: {
-        placeholder: '例如：pass,reject，valid',
+        placeholder: 'pass,reject，valid',
       },
       ellipsis: true,
     },
@@ -114,7 +114,7 @@ function CreateForm(props) {
         }
       },
       fieldProps: {
-        placeholder: '例如通过、拒绝',
+        placeholder: '通过、拒绝',
       },
       ellipsis: true,
     },

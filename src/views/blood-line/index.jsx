@@ -59,7 +59,7 @@ const  getRandomInt= (min, max) =>{
 
       if (item.parents) {
         return (
-          <TreeNode title={title} key={`${item.key}`+'_'+getRandomInt(1,100)+'_'+`${item.data.nodeName}`+ `${item.data.typeDesc}`}
+          <TreeNode title={title} key={`${item.key}`+'_'+getRandomInt(1,100)+'_'+`${item.data.nodeName}`}
           style={nodeStyle} 
           >
              {RenderTreeNodes(item.parents)}
