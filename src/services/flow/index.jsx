@@ -106,7 +106,13 @@ export function isOpenDomain(param) {
   })
 }
 
-
+// 根据主流编码获取CP点
+export function getEpNoByFlowNo(param) {
+  return get({
+    url: 'masterDecisionFlow/getEpNoByFlowNo',
+    param,
+  })
+}
 
 /*------------------------------------识别树相关--------------------------*/
 //识别树列表

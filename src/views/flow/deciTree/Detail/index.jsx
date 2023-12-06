@@ -43,7 +43,7 @@ import ProForm, {
 // import ProTable, { EditableProTable } from '@ant-design/pro-table'
 import { connect } from 'react-redux'
 
-import { getEnableFlowList, deciTreeSave, getSelectorList } from '@/services/flow'
+import { getEnableFlowList, deciTreeSave, getSelectorList,getEpNoByFlowNo } from '@/services/flow'
 import { getDetailByEpNo } from '@/services/strategy-manage/rule-speed'
 import { getAllVariable, getMerchantAction } from '@/services/strategy-manage/action'
 import { getAttrFeature } from '@/services/graph'
@@ -74,6 +74,7 @@ import { fuzzyQueryAttribute } from '@/services/cp-manager'
 import LeftInput from '@/components/LeftInput'
 import { WorksheetTypeEnum, WorksheetTypeList } from '@/config/strategyManager'
 import { platformEnum, platform } from '@/utils'
+import { async } from '@antv/x6/lib/registry/marker/async'
 
 //
 const customLayout = {
@@ -135,6 +136,13 @@ function Detail(props) {
     blackColumnsList:[],// 录黑内容 columns
     blackTypeList:[],// 录黑类型下拉框
   })
+  const decisionChange = async (value) => {
+    console.log("value--",value)
+    const { body = [] } = await getEpNoByFlowNo({ flowNo: value })
+    console.log("bodyCP点--",body)
+    
+    setSelectNos(body[0])
+  }
   const nestedColumns = [
     {
       title: '决策分',
@@ -254,9 +262,9 @@ const riskLevelContent = (
   }, [])
   useEffect(() => {
     ;(async () => {
-      if(details && details?.epNos  && details?.epNos?.length > 0){
+      if(details && details?.epNos  && details?.epNos?.length > 0 || selectNos){
         
-          const res = await getDetailByEpNo({epNo:details?.epNos[0]})
+          const res = await getDetailByEpNo({epNo:details?.epNos?.[0] || selectNos})
           const {code,body} = res || {code:'',body:{}}        
           console.log("res--",res)
   
@@ -267,7 +275,7 @@ const riskLevelContent = (
           }
         } 
      })()
-  }, [details])
+  }, [details,selectNos])
   const nodeDbClick = async (nodeId, data, flow) => {
     //去掉高亮
     let newdata = Object.assign({}, data)
@@ -1786,6 +1794,7 @@ const riskLevelContent = (
                 options={enableFlowList}
                 name="masterDecisionFlowNo"
                 disabled={type == 'edit' ? true : false}
+                onChange={decisionChange}
                 rules={[{ required: true, message: '不能为空' }]}
               />
             </Col>
