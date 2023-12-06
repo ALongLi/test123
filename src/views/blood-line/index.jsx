@@ -38,7 +38,9 @@ export default function Index(props) {
       })
     }
   }, [searchParams])
-
+const  getRandomInt= (min, max) =>{
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
   const searchVos = useCallback((vos, setVos, params = {}) => {
     let newVos =
       params?.type && params?.type?.length > 0
@@ -57,7 +59,7 @@ export default function Index(props) {
 
       if (item.parents) {
         return (
-          <TreeNode title={title} key={`${item.key}`+'_'+index+'_'+`${item.data.nodeName}`+ `${item.data.typeDesc}`}
+          <TreeNode title={title} key={`${item.key}`+'_'+getRandomInt(1,100)+'_'+`${item.data.nodeName}`+ `${item.data.typeDesc}`}
           style={nodeStyle} 
           >
              {RenderTreeNodes(item.parents)}
