@@ -67,8 +67,16 @@ function CreateForm(props) {
   const submit = async () => {
     const fieldsValue = await form.validateFields()
    // const  tableValue = await formTP.validateFields()
-
+ 
     console.log("fieldsValue---",fieldsValue)
+    if(!fieldsValue?.descriptions  || fieldsValue?.descriptions?.length == 0){
+      Modal.error({
+        title: '提示',
+        content: '请至少添加一条决策结果',
+      })
+      return
+    }
+    
     const fieldsSubValue = {
       ...fieldsValue,
       descriptions: fieldsValue.descriptions.map(({ id, ...rest }) => rest),
