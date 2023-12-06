@@ -49,15 +49,24 @@ export default function Index(props) {
   const RenderTreeNodes = (data) => (
     data.map((item,index) => {
       const title = `${item.data.typeDesc}-${item.data.nodeType}-${item.data.nodeName}`;
-  
+  // 判断是否需要高亮显示
+  const isHighlighted = item.data.containTarget === true;
+   // 定义样式对象
+   const nodeStyle = isHighlighted ? { backgroundColor: 'yellow', fontWeight: 'bold' } : {};
+
+
       if (item.parents) {
         return (
-          <TreeNode title={title} key={`${item.key}`+'_'+index+'_'+ title+`${item.data.nodeName}`+ `${item.data.typeDesc}`}>
+          <TreeNode title={title} key={`${item.key}`+'_'+index+'_'+`${item.data.nodeName}`+ `${item.data.typeDesc}`}
+          style={nodeStyle} 
+          >
              {RenderTreeNodes(item.parents)}
           </TreeNode>
         );
       }
-      return <TreeNode title={title} key={item.key} />;
+      return <TreeNode title={title} key={item.key} style={nodeStyle} 
+     
+      />;
     })
   );
   const CustomTree = ({ data }) => (
