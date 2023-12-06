@@ -112,6 +112,7 @@ const onTest = async () => {
         bordered={false}
         style={{
           marginTop: '20px',
+          marginBottom: '40px',
         }}>
         <CodeEditor
           side={false}

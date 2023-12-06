@@ -75,12 +75,12 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_fast_rule:view'])) {
+        if (isCanOption(roles, ['system_tools_d:view'])) {
           arr.push(
             <a
               key="view"
               onClick={()=>{
-                window.open(`/strategy-manage/byte-code/detailsView?id=${record.id}`)
+                window.open(`byte-code/detailsView?id=${record.id}`)
               }}>
               查看
             </a>
