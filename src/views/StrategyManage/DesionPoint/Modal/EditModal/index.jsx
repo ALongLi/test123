@@ -34,7 +34,7 @@ function CreateForm(props) {
    const [editableKeys,setEditableKeys] = useState([]) //可编辑table的key
    const [dataSourceDes,setDataSourceDes] = useState([])
 
-  const [ formTP] = Form.useForm()
+  const [ formTable] = Form.useForm()
   
   // 详情页回显
   useEffect(() => {
@@ -66,8 +66,8 @@ function CreateForm(props) {
 
   const submit = async () => {
     const fieldsValue = await form.validateFields()
-   // const  tableValue = await formTP.validateFields()
- 
+    const  tableValue = await formTable.validateFields()
+    // await formTable.validateFields()
     console.log("fieldsValue---",fieldsValue)
     if(!fieldsValue?.descriptions  || fieldsValue?.descriptions?.length == 0){
       Modal.error({
@@ -86,7 +86,7 @@ function CreateForm(props) {
       id:demandFormValues?.id || ''
     })
   }
-  const columnsTP = [
+  const columnsDesicion = [
     {
       title: '决策分',
       dataIndex: 'levelRange',
@@ -153,7 +153,6 @@ function CreateForm(props) {
         <a
           key="editable"
           onClick={() => {
-            console.log("record编辑",record,action)
             action?.startEditable?.(record.id)
           }}>
           编辑
@@ -161,19 +160,15 @@ function CreateForm(props) {
         <a
           key="delete"
           onClick={() => {
-            console.log("record删除",record,dataSourceDes)
             const newDataSourseDes = dataSourceDes.filter((item) => item.id!== record.id)
             setDataSourceDes(
               newDataSourseDes
             )
-            console.log("record删除后",newDataSourseDes,dataSourceDes)
             demandFormValues.descriptions = newDataSourseDes
-            console.log("demandFormValues1111---",demandFormValues)
             form.setFieldsValue({
               ...demandFormValues,
             })
           }}
-        
           >
           删除
         </a>,
@@ -223,12 +218,13 @@ function CreateForm(props) {
           <FormItem
             name="descriptions"
             label="分数说明"
-            // rules={[{ required: true, message: '请输入备注！' }]}
+            // rules={[{ required: true, message: '请输入分数说明！' }]}
             >
             <EditableProTable
                 rowKey="id"
                 editableFormRef={editorFormRefTP}
                 value={dataSourceDes}
+                
                 onChange={(val) => {
                    setDataSourceDes(val)
                   console.log("dataSourceDes--",val,dataSourceDes)
@@ -241,10 +237,10 @@ function CreateForm(props) {
                   creatorButtonText: '新增分数说明项',
                 }}
               
-                columns={columnsTP}
+                columns={columnsDesicion}
                 editable={{
                   type: 'multiple',
-                  form:formTP ,
+                  form:formTable ,
                   editableKeys: editableKeys,// 哪些项是可编辑的项
                   onChange: (val) => {
                     setEditableKeys(val)
