@@ -160,7 +160,7 @@ function TableList(props) {
                 key="shopping"
                 ruleCartType={'PUSH_ACTION'}
                 reload={reload}
-                actionNo={record?.actionNo}
+                ruleNo={record?.actionNo}
               />,
             ]
           )
