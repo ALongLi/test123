@@ -214,6 +214,7 @@ function TableList(props) {
       pagination={false}
       headerTitle={false}
       rowKey="levelRange"
+      style={{marginTop:15}}
     />
   );
   return (
