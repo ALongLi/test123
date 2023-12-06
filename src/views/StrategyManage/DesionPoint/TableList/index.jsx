@@ -54,7 +54,7 @@ function TableList(props) {
         const len = record?.epNos?.length
        return   (len && len > 0) ?(
         record?.epNos?.map((item,i) => {
-          return <span key={i}>{item + (i!= len-1 ? '-' : '')}</span>
+          return <span key={i}>{item + (i!= len-1 ? ',' : '')}</span>
         })
        ) : (
           <span>{'default'}</span>
@@ -275,57 +275,6 @@ function TableList(props) {
             setExpandedRowKeys(expandedRows)
           },
         }}
-        
-        
-        // postData={(data) => { // 对通过 request 获取的数据进行处理
-        //   console.log("postData",data)
-        // }}
-
-           // request={async (params) => {
-        //   const relParams = {
-        //     ...params,
-        //     pageNo: params.current,
-        //   }
-        //   delete relParams.current
-        //     const body = await getRiskLevelList(relParams)
-        //     console.log("body--",body)
-        //   return {
-        //     data: body?.data || [],
-        //     success: true,
-        //     total: body?.totalCount || 0,
-        //   }
-        //  // return getRiskLevelList(relParams)
-        // }}
-        // scroll={{
-        //   x: 1300,
-        // }}
-        // expandable={{
-        //   rowExpandable: (record) => record.descriptions?.length > 0,
-        //   childrenColumnName: 'descriptions',
-        //   defaultExpandAllRows: true,
-        //   expandedRowKeys,
-        //   onExpandedRowsChange: (expandedRows) => {
-        //     setExpandedRowKeys(expandedRows)
-        //   },
-        // }}
-        // postData={(data) => {
-        //   if (isExpanded) {
-        //     setExpandedRowKeys(() => {
-        //       let arr = []
-        //       data.forEach((item) => {
-        //         arr.push(item.id)
-        //         if (item?.descriptions?.length > 0) {
-        //           item.descriptions.forEach((item) => {
-        //             arr.push(item.id)
-        //           })
-        //         }
-        //       })
-        //       return arr
-        //     })
-        //   }
-        //   setisExpanded(true)
-        //   return deleteChildren(data)
-        // }}
         ></ProTable>
 
 
