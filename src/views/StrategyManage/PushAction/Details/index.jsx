@@ -256,7 +256,8 @@ const Details = (props) => {
           ...details,
           comment: '',
           actionNo:type === 'edit'? details?.actionNo : undefined,
-       
+          syncExecute: details?.syncExecute || 'async',
+          // syncExecute: type === 'edit'? details?.syncExecute : 'async',
           // actions: details?.actions || [],
         }}>
         <Card title="基础信息">
