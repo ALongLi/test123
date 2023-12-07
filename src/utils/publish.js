@@ -61,7 +61,6 @@ export const getReleaseOrderEvent = (status) => {
   ruleCartType:购物车类型
 */
 export const getPublishUrl = (urlConfig, record, isLink) => {
-  console.log("urlConfig---",urlConfig)
   const env = getEnv()
   const { ruleNo, ruleVersion, epNos, ruleCartType } = record
 
@@ -104,7 +103,6 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
       'PUSH_ACTION'
     ].includes(ruleCartType)
   ) {
-    console.log("ruleCartType--",ruleCartType)
     if(ruleCartType === 'PUSH_ACTION'){
       linkUrl = `${urlConfig[ruleCartType]}?actionNo=${ruleNo}&ruleVersion=${ruleVersion}`
     }else{
