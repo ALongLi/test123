@@ -61,6 +61,7 @@ export const getReleaseOrderEvent = (status) => {
   ruleCartType:购物车类型
 */
 export const getPublishUrl = (urlConfig, record, isLink) => {
+  console.log("urlConfig---",urlConfig)
   const env = getEnv()
   const { ruleNo, ruleVersion, epNos, ruleCartType } = record
 
@@ -100,9 +101,16 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
       'CONTRACT_ATTRIBUTES',
       'SCENE_CONTRACT',
       'NSE_MERGE_DATA',
+      'PUSH_ACTION'
     ].includes(ruleCartType)
   ) {
-    linkUrl = `${urlConfig[ruleCartType]}?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+    console.log("ruleCartType--",ruleCartType)
+    if(ruleCartType === 'PUSH_ACTION'){
+      linkUrl = `${urlConfig[ruleCartType]}?actionNo=${ruleNo}&ruleVersion=${ruleVersion}`
+    }else{
+      linkUrl = `${urlConfig[ruleCartType]}?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+    }
+    
   }else {
     linkUrl = `${urlConfig[ruleCartType]}/${ruleNo}/${ruleVersion}`
   }
