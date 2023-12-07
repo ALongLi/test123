@@ -96,8 +96,10 @@ function TableList(props) {
     {
       title: '推送方式',
       dataIndex: 'syncExecute',
-      hideInTable: true,
       valueEnum: syncExecuteEmun,
+      render: (_, record) => {
+        return record?.syncExecute && <span>{syncExecuteEmun[record?.syncExecute]}</span>
+      },
     },
     {
       title: '创建人',

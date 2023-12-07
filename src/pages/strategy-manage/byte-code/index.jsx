@@ -3,7 +3,7 @@
  * @Date: 2023-11-22
  * @LastEditTime: 2023-11-22
  * @LastEditors: binbinyu
- * @Description: Action推送管理
+ * @Description: 字节码管理
  */
 import React from 'react'
 import BasePage,{ MyHocPage } from '@/components/BasePage'
