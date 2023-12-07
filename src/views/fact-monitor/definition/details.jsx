@@ -173,8 +173,8 @@ const Details = (props) => {
               </FormItem>
             </Col>
             <Col span={24}>
-              <FormItem label="sitemon:" name="sitemonConfig" valuePropName="checked">
-                <Checkbox/>
+              <FormItem label="sitemon告警:" name="sitemonConfig" valuePropName="checked">
+                <Checkbox>勾选则开启告警</Checkbox>
               </FormItem>
             </Col>
             <Col span={24}>
