@@ -59,7 +59,7 @@ const Details = (props) => {
    * @param {Object} values
    */
   const submit = async (values) => {
-    const { epNos, enabled, desc, name, ruleGroup } = values
+    const { epNos, enabled, desc, name, ruleGroup,sitemonConfig } = values
     let condition = convertExpressionToStr(values.identifyCondition)
     //{ expr: values.condition.expr, conditions: [] }
     // values.condition.conditions.forEach((item, index) => {
@@ -86,6 +86,7 @@ const Details = (props) => {
       name,
       ruleGroup,
       items,
+      sitemonConfig
     }
     if (type == 'edit') {
       param.id = id
@@ -169,6 +170,11 @@ const Details = (props) => {
                 <Checkbox checked={ruleEnable} onChange={() => setRuleEnable(!ruleEnable)}>
                   启用
                 </Checkbox>
+              </FormItem>
+            </Col>
+            <Col span={24}>
+              <FormItem label="sitemon:" name="sitemonConfig" valuePropName="checked">
+                <Checkbox/>
               </FormItem>
             </Col>
             <Col span={24}>
