@@ -1,18 +1,20 @@
 import { getGraphData } from '@/services/fact-monitor/dashboard'
-import { Card, DatePicker, Input, Select, Space } from 'antd'
+import { Card, DatePicker, Input, Select, Space, Button } from 'antd'
 import { chunk } from 'lodash-es'
 import moment from 'moment'
 import { useEffect, useRef, useState } from 'react'
 import LineChart from './LineChart'
-
+import './Graph.ctc.css'
+import { platform, platformEnum } from '@/utils'
 function disabledDate(current) {
   return current && current > moment().endOf('day')
 }
+
 export default function Graph(props) {
   const [graphData, setGraphData] = useState([])
   const [date, setDate] = useState(moment(Date.now()).format('YYYY-MM-DD'))
   const [type, setType] = useState('basic')
-  const bypass = parseInt(props.query?.bypass || 0)
+  const [bypass, setByPass] = useState(parseInt(props.query?.bypass || 0))
   const graphDataRef = useRef()
   const nameRef = useRef()
 
@@ -40,9 +42,19 @@ export default function Graph(props) {
     graphDataRef.current = body
     setGraphData(body?.filter((item) => item.dataType == 'basic'))
   }
+  const bypassChange = () => {
+    let newbypass = bypass
+    if (newbypass == 0) {
+      newbypass = 1
+    } else {
+      newbypass = 0
+    }
+    setByPass(newbypass)
+    handleGraphData(newbypass)
+  }
   useEffect(() => {
-    handleGraphData(bypass)
     let timer
+    handleGraphData(bypass)
     clearInterval(timer)
     timer = setInterval(() => {
       handleGraphData(bypass)
@@ -66,6 +78,13 @@ export default function Graph(props) {
             </Button> */}
           </Space>
         }>
+        {platform == platformEnum.NSE && (
+          <div className="tar mb10">
+            <span className="mr10 c0a70e3 fwb">当前状态:{bypass == 0 ? '生产' : '旁路'}</span>{' '}
+            <Button onClick={bypassChange}>{bypass == 0 ? '切换至旁路' : '切换至生产'}</Button>
+          </div>
+        )}
+
         <div
           style={{
             display: 'flex',

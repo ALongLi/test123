@@ -220,19 +220,14 @@ function Index(props) {
     {
       title: '时间',
       dataIndex: 'dateRange',
-      // width: 120,
-      valueType: 'dateRange',
+      valueType: 'dateTimeRange',
+      //initialValue:[moment('00:00:00', 'HH:mm:ss'), moment('11:59:59', 'HH:mm:ss')],
       hideInTable: true,
-
-      // formItemProps: {
-      //   rules: [
-      //     {
-      //       required: true,
-      //       message: '此项为必填项',
-      //     },
-      //   ],
-      // },
-
+      fieldProps: {
+         showTime:{
+          defaultValue: [moment('00:00:00', 'HH:mm:ss'), moment('23:59:59', 'HH:mm:ss')],
+         },
+      },
       initialValue: [moment(urlState?.dateRange?.[0]), moment(urlState?.dateRange?.[1])],
     },
   ]
@@ -536,8 +531,8 @@ function Index(props) {
           columns={initColumns}
           search={{
             defaultCollapsed: false,
-            labelWidth: '120',
-            // labelWidth: 'auto',
+            //labelWidth: '120',
+             labelWidth: 'auto',
             collapseRender: false,
             optionRender: (searchConfig, formProps, dom) => [...dom.reverse()],
           }}
