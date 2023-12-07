@@ -221,7 +221,16 @@ const  getRandomInt= (min, max) =>{
         onCancel={handleCloseModal}
         footer={null}
       >
-        <CustomTree data={bloodData} />
+        <div
+        style={{
+          maxHeight:'60vh' ,
+          overflow: 'auto', 
+          padding: '16px',  
+        }}
+      >
+         <CustomTree data={bloodData} />
+      </div>
+       
       </Modal>
     </>
   )
