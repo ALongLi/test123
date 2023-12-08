@@ -35,6 +35,8 @@ function Index(props) {
   const [cpQuery, setCPQuery] = useState([])
   const [byPass, setBypass] = useState(0)
   const [urlState, setUrlState] = useUrlState({})
+  const startTime=urlState?.dateRange?.[0] || moment().startOf('day').format('YYYY-MM-DD HH:mm:ss') // 当天0点的时间格式
+  const endTime=urlState?.dateRange?.[1] ||  moment().endOf('day').format('YYYY-MM-DD HH:mm:ss')  //当天24点的时间格式
   const [riskDomain, setRiskDomain] = useState(urlState?.riskDomain || '')
   const [columnsStateMap, setColumnsStateMap] = useLocalStorageState('customDecisionColumnsState', {
     name: {
@@ -228,7 +230,7 @@ function Index(props) {
           defaultValue: [moment('00:00:00', 'HH:mm:ss'), moment('23:59:59', 'HH:mm:ss')],
          },
       },
-      initialValue: [moment(urlState?.dateRange?.[0]), moment(urlState?.dateRange?.[1])],
+      initialValue: [startTime, endTime],
     },
   ]
   if (platform == platformEnum.NSE) {

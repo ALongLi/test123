@@ -78,7 +78,7 @@ export default function Graph(props) {
             </Button> */}
           </Space>
         }>
-        {platform == platformEnum.NSE && (
+        {[platformEnum.NSE,platformEnum.JD].includes(platform) && (
           <div className="tar mb10">
             <span className="mr10 c0a70e3 fwb">当前状态:{bypass == 0 ? '生产' : '旁路'}</span>{' '}
             <Button onClick={bypassChange}>{bypass == 0 ? '切换至旁路' : '切换至生产'}</Button>
