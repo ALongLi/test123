@@ -206,7 +206,7 @@ export default class Index extends MyBasePage {
       })
     } else {
       result = await this.fetchData({
-        url: 'configs/bypass/report/query/' + this.releaseTarNo,
+        url: 'bypass_monitor/configs/bypass/report/query/' + this.releaseTarNo,
         method: 'GET',
         urlType: urlTypeEnum.OLD,
       })

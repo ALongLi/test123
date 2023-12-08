@@ -1,6 +1,7 @@
 import { Space, Button } from 'antd'
 import './table.ctc.css'
 import { getEnv } from '@/utils'
+import {getConfigInfosec} from '@/config/website'
 
 export const reportColumns = (req, isNSETarNO) => {
   const env = getEnv(req)
@@ -125,9 +126,10 @@ export const reportColumns = (req, isNSETarNO) => {
       title: '生产事件ID',
       dataIndex: 'orginEventId',
       width: 150,
-      render: (text) => {
+      render: (text,record) => {
+        const url=record.newEngine==false?`${getConfigInfosec(env)}/event/${text}`:`/event-query/detailsView?eventId=${text}&actionKey=5`
         return (
-          <a href={`/event-query/detailsView?eventId=${text}&actionKey=5`} target="_blank" rel="noreferrer">
+          <a href={url} target="_blank" rel="noreferrer">
             {text}
           </a>
         )
@@ -138,9 +140,10 @@ export const reportColumns = (req, isNSETarNO) => {
       title: '旁路事件ID',
       dataIndex: 'bypassEventId',
       width: 150,
-      render: (text) => {
+      render: (text,record) => {
+        const url=record.newEngine==false?`${getConfigInfosec(env)}/event/${text}`:`/event-query/detailsView?eventId=${text}&actionKey=5`
         return (
-          <a href={`/event-query/detailsView?eventId=${text}&actionKey=5`} target="_blank" rel="noreferrer">
+          <a href={url} target="_blank" rel="noreferrer">
             {text}
           </a>
         )
