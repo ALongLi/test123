@@ -14,7 +14,6 @@ export const MonitorCon = (props) => {
 
   const { value = [], metricRef = {}, enumData } = props
   const {attrExpType } = enumData || {}
-  console.log("attrExpType---",attrExpType)
   const [data, setMetricData] = useState(value)
   useEffect(() => {
     if( value && value.length > 0){
@@ -177,11 +176,14 @@ export const MonitorCon = (props) => {
         </>
       )
       return (
+        <>
+        
         <div
           className="df mb20 borderD9D9D9"
           style={{ borderColor: '#565656' }}
           key={`${item.code}`}>
           <div className="w90b left p20" style={{ borderRightColor: '#565656' }}>
+            
             {listView}
           </div>
           <div className="w10b df aic jcc">
@@ -195,6 +197,7 @@ export const MonitorCon = (props) => {
             </Space>
           </div>
         </div>
+        </>
       )
     })
     return view
