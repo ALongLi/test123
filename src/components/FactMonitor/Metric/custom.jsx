@@ -11,13 +11,15 @@ let tempMetricData = []
 const { Option } = Select
 // 监控条件与统计指标
 export const MonitorCon = (props) => {
-
+  console.log('props', props)
   const { value = [], metricRef = {}, enumData } = props
-  const {attrExpType } = enumData || {}
+
   const [data, setMetricData] = useState(value)
   useEffect(() => {
     if( value && value.length > 0){
+      console.log('value-----', value)
       tempMetricData = value
+      setMetricData( deepClone(value))
     }else{
       let tempdata = deepClone(tempMetricData)
       tempdata.push({
@@ -32,7 +34,7 @@ export const MonitorCon = (props) => {
       tempMetricData = tempdata
     }
    
-  }, [])
+  }, [value])
 
   /*
    初始一个行索引值
@@ -163,7 +165,7 @@ export const MonitorCon = (props) => {
                   allowClear
                   onChange={(e) => baseChange('checkExpType', index, e)}
                  >
-                  {attrExpType.map((v) => {
+                  {enumData?.attrExpType?.map((v) => {
                     return (
                       <Option key={v.key} value={v.value}>
                         {v.label}

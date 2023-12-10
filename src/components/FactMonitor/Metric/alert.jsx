@@ -11,7 +11,7 @@ const { Option } = Select
 let tempMetricData = []
 export const  AlertCon= (props) => {
   const { value = [], metricRef = {}, enumData } = props
-  const {attrExpType } = enumData || {}
+  // const {attrExpType } = enumData || {}
   const [data, setMetricData] = useState(value)
   useEffect(() => {
     
@@ -27,15 +27,15 @@ export const  AlertCon= (props) => {
           tpGroups: [],
           frequency: 'FIVE_MINUTE',
           timeRange: [],
+          attrExpType:''
         }],
-        code: 'M1',
       })
       setMetricData(tempdata)
       setCountIndex(countIndex + 1)
       tempMetricData = tempdata
     }
    
-  }, [])
+  }, [value])
 
   /*
    初始一个行索引值
@@ -96,6 +96,7 @@ export const  AlertCon= (props) => {
         tpGroups: [],
         frequency: 'FIVE_MINUTE',
         timeRange: [],
+        attrExpType:''
       })
     } else if (type == 'del') {
       tempdata[rowIndex].alertConfigs.splice(alarmIndex, 1)
@@ -159,9 +160,9 @@ export const  AlertCon= (props) => {
                   style={{ width: '100%' }}
                   allowClear
                   onChange={(value) =>
-                    alarmOpt('change', rowIndex, alertIndex, 'checkExpType', value)}
+                    alarmOpt('change', rowIndex, alertIndex, 'attrExpType', value)}
                  >
-                  {attrExpType.map((v) => {
+                  {enumData?.attrExpType.map((v) => {
                     return (
                       <Option key={v.key} value={v.value}>
                         {v.label}
