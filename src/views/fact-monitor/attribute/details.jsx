@@ -50,24 +50,32 @@ const Details = (props) => {
   console.log("props--",props)
   const [enumData, setEnumData] = useState({})
   const [form] = Form.useForm()
-  // const [formModal] = Form.useForm()
+  const [modalForm] = Form.useForm();
+  const [alertForm] = Form.useForm();
   const [ruleEnable, setRuleEnable] = useState(type == 'add' ? false : details.enabled)
-
 
   // 底部展示的table数据
   const [tableData,setTableData] = useState([]) 
-  const [editTableData,setEditTableData] = useState([])
-  const [selectedRowKeys, setSelectedRowKeys] = useState([]);
-  const [isMonitorModal, setIsMonitorModal] = useState(false);
+  const [editTableData,setEditTableData] = useState([]) // 保存编辑详情返回的数据
 
+  const [detailObj,setDetailObj] = useState({}) // 详情弹窗数据改为对象
+  
+
+  // 自定义弹窗
+  const [isMonitorModal, setIsMonitorModal] = useState(false); // 弹窗显示隐藏
+  const [modalData, setModalData] = useState({}); // 存储当前弹窗打开时的该条数据
+  const [monitorData,setMonitorData] = useState([])
+
+// 报警设置弹窗
   const [isAlertModal,setIsAlertModal] = useState(false)
-  const [currentRow, setCurrentRow] = useState({});
- 
+  const [aleModalData, setAleModalData] = useState({}); // 存储当前弹窗打开时的该条数据
+  const [alertData,setAlertData] = useState([])
 
 
-
-  const monitorConRef = useRef(null)
-  const alertRef = useRef(null)
+  const newMonRef = useRef(null)
+  const newAlertRef = useRef(null)
+  const [modalRefs, setModalRefs] = useState({}); // 存储每个弹窗的 monitorConRef
+  const [alertMRefs,setAlertMRefs] = useState({}); // 报警设置ref
   useEffect(() => {
     ;(async () => {
       const monitorEnum = await getMonitorEnums()
@@ -83,14 +91,23 @@ const Details = (props) => {
       
         const detailTable = await getAttrByEpNo({epNo:details?.epNo})
         const { body } = detailTable
+        const newObj = {};
+
+        monitorItems?.forEach(item => {
+          const { attributeCode, ...rest } = item;
+          newObj[attributeCode] = rest;
+        });
+        setDetailObj(newObj);
     
         const updatedTableData = body?.map(item => ({
           ...item,
           attributeCode: item.code,
           code: undefined, // Remove the old "code" property if you want
+         
         }));
         const mergedArray = monitorItems.map(monitorItem => {
           const matchingItem = updatedTableData.find(bodyItem => bodyItem.attributeCode === monitorItem.attributeCode);
+          console.log("matchingItem--",matchingItem)
           return matchingItem ? { ...monitorItem, ...matchingItem } : monitorItem;
         });
         
@@ -141,16 +158,22 @@ const Details = (props) => {
   const submit = async (values) => {
     const { epNo, enabled, desc, name } = values
     let condition = convertExpressionToStr(values.identifyCondition)
-    // 获取自定义弹窗中保存的数据
-   // const monitorItems = monitorConRef?.current?.getData()
-  // console.log("monitorItems",monitorItems)
     console.log("values",values)
+   
     console.log("tabledATA提交---",tableData)
     const processedTableData = tableData
-      .filter(item => item.checkEmpty || item.checkIllegal || item.checkDefault)
+      .filter(
+          item => item.checkEmpty || 
+                  item.checkIllegal || 
+                  item.checkDefault || 
+                  (item.customMonitor && item.customMonitor!={}) ||
+                  (item?.alertConfigs && item?.alertConfigs.length>0)
+                  )
       .map(({ name, ...rest }) => ({
         ...rest,
       }));
+      console.log("monitorData提交--",monitorData)
+      console.log("processedTableData提交--",processedTableData)
     // const param = {
     //   condition,
     //   epNos,
@@ -165,7 +188,7 @@ const Details = (props) => {
       name,// 监控名称
       enabled: ruleEnable, // 启动状态
       desc,
-      "monitorItems": processedTableData,
+      "monitorItems":processedTableData
     }
 
     if (type == 'edit') {
@@ -184,40 +207,10 @@ const Details = (props) => {
     })
     // Loading.hide()
   }
-  const showMonitorModal = (record) => {
-    setCurrentRow(record);
-    setIsMonitorModal(true);
-
-  };
-
-  const handleMonitorOk = () => {
-    const monitorItems = monitorConRef?.current?.getData()
-    console.log("monitorItems-----",monitorItems)
-    console.log("currentRow",currentRow)
-    setTableData((prevData) =>
-        prevData.map((item) =>
-          item.attributeCode === currentRow.attributeCode ? { ...item, customMonitor:monitorItems } : item
-        )
-      );
-    setIsMonitorModal(false);
-  };
-
-  const handleMonitorCancel = () => {
-    setIsMonitorModal(false);
-  };
 
 
-  const showAlertModal = () => {
-    setIsAlertModal(true);
-  };
 
-  const handleAlertOk = () => {
-    setIsAlertModal(false);
-  };
-  
-  const handleAlertCancel = () => {
-    setIsAlertModal(false);
-  };
+
  
   // 处理复选框变化
   const handleCheckboxChange = (record, checkboxName) => {
@@ -230,6 +223,198 @@ const Details = (props) => {
     console.log("table,mm",tableData)
   };
  
+  // 自定义弹窗编辑
+
+  const showMonitorModal = (record) => {
+    setModalData(record);
+    setIsMonitorModal(true);
+    modalForm.setFieldsValue(record); // 根据记录数据设置表单值
+    // 每次打开弹窗时，创建一个新的 monitorConRef 并关联到 attributeCode
+    console.log("record?.attributeCode--",record?.attributeCode)
+    const attributeCode = record?.attributeCode;
+    setMonitorData(prevData => {
+      // 检查数组中是否存在相同 attributeCode 的对象
+      const isAttributeCodeExists = prevData.some(item => item.attributeCode === attributeCode);
+  
+      // 如果存在，保持对象不变；如果不存在，添加新的对象
+      const updatedData = isAttributeCodeExists
+        ? prevData
+        : [...prevData, { attributeCode: attributeCode, customItems: [] }];
+  
+      return updatedData;
+    });
+    // setModalRefs({attributeCode: newMonRef})
+    setModalRefs((prevRefs) => ({
+      ...prevRefs,
+      [attributeCode]: {
+        ref: newMonRef,
+        data: [], // 初始化数据数组
+      },
+    }));
+    console.log("modalRefs--",modalRefs)
+  };
+
+  const closeModal = () => {
+    setIsMonitorModal(false);
+  };
+
+  const handleModalSubmit = () => {
+
+    const newData = modalForm.getFieldsValue();
+
+     // 获取当前弹窗对应的 attributeCode
+     console.log("modalData--",modalData)
+     const attributeCode = modalData.attributeCode;
+     console.log("modalRefs[attributeCode]--",modalRefs[attributeCode])
+     const { ref, data } = modalRefs[attributeCode];
+     console.log("ref---",ref,data)
+      // 在这里使用 monitorConRef 处理逻辑
+     const newRefData = ref?.current?.getData(attributeCode);
+
+     console.log(`Submit data for ${attributeCode}:`, newRefData);
+
+
+     setMonitorData(prevData => {
+      const updatedData = prevData.map(item =>
+        item.attributeCode === attributeCode
+          ? { ...item, customItems: newRefData }
+          : item
+      );
+  
+      // 如果未找到匹配的 attributeCode，则添加新的对象
+      if (!updatedData.some(item => item.attributeCode === attributeCode)) {
+        updatedData.push({ attributeCode: attributeCode, customItems: newRefData });
+      }
+      return updatedData;
+    });
+     setModalRefs((prevRefs) => ({
+      ...prevRefs,
+      [attributeCode]: {
+        ref,
+        data: [...data, newRefData],
+      },
+    }));
+    setTableData(prevData => {
+      const updatedData = prevData.map(item => {
+        if (item.attributeCode === attributeCode) {
+          // 如果找到匹配的 attributeCode，则更新 customItems 的值
+          return {
+            ...item,
+            customMonitor: {
+              condition: "",
+              customItems: newRefData
+            }
+          };
+        }else{
+          return item
+        }
+      });
+  
+      return updatedData;
+    });
+    console.log("tableData--",tableData)
+    console.log("monitorData--",monitorData)
+    setIsMonitorModal(false);
+  
+  };
+
+
+  // 报警设置弹窗编辑
+  // 自定义弹窗编辑
+
+  const showAlertModal = (record) => {
+    setAleModalData(record);
+    setIsAlertModal(true);
+    alertForm.setFieldsValue(record); // 根据记录数据设置表单值
+    // 每次打开弹窗时，创建一个新的 monitorConRef 并关联到 attributeCode
+    console.log("record?.attributeCode--",record)
+    const attributeCode = record?.attributeCode;
+    setAlertData(prevData => {
+      // 检查数组中是否存在相同 attributeCode 的对象
+      const isAttributeCodeExists = prevData.some(item => item.attributeCode === attributeCode);
+  
+      // 如果存在，保持对象不变；如果不存在，添加新的对象
+      const updatedData = isAttributeCodeExists
+        ? prevData
+        : [...prevData, { attributeCode: attributeCode, alertConfigs: [] }];
+  
+      return updatedData;
+    });
+    
+    setAlertMRefs((prevRefs) => ({
+      ...prevRefs,
+      [attributeCode]: {
+        ref: newAlertRef,
+        data: [], // 初始化数据数组
+      },
+    }));
+  };
+
+  const handleAlertCancel = () => {
+    setIsAlertModal(false)
+  };
+
+  const handleAlertOk = () => {
+
+    const newData = alertForm.getFieldsValue();
+
+     // 获取当前弹窗对应的 attributeCode
+     console.log("aleModalData--",aleModalData)
+     const attributeCode = aleModalData?.attributeCode;
+     console.log("modalRefs[attributeCode]--",alertMRefs[attributeCode])
+     const { ref, data } = alertMRefs[attributeCode];
+     console.log("ref---",ref,data)
+      // 在这里使用 monitorConRef 处理逻辑
+     const newRefData = ref?.current?.getData(attributeCode) || [];
+
+     console.log(`Submit data for ${attributeCode}:`, newRefData);
+
+
+     setAlertData(prevData => {
+      const updatedData = prevData.map(item =>
+        item.attributeCode === attributeCode
+          ? { ...item, alertConfigs: newRefData }
+          : item
+      );
+  
+      // 如果未找到匹配的 attributeCode，则添加新的对象
+      if (!updatedData.some(item => item.attributeCode === attributeCode)) {
+        updatedData.push({ attributeCode: attributeCode, alertConfigs: newRefData });
+      }
+      return updatedData;
+    });
+     setAlertMRefs((prevRefs) => ({
+      ...prevRefs,
+      [attributeCode]: {
+        ref,
+        data: [...data, newRefData],
+      },
+    }));
+    setTableData(prevData => {
+      const updatedData = prevData.map(item => {
+        if (item.attributeCode === attributeCode) {
+          // 如果找到匹配的 attributeCode，则更新 customItems 的值
+          return {
+            ...item,
+            alertConfigs: newRefData
+          };
+        }else{
+          return item
+        }
+      });
+  
+      return updatedData;
+    });
+    console.log("tableData--",tableData)
+    console.log("alertData--",alertData)
+    setIsAlertModal(false);
+  
+  };
+
+
+
+
+
   const columns = [
     {
       title: '属性英文名',
@@ -275,7 +460,10 @@ const Details = (props) => {
       title: '自定义',
       key: 'customMonitor',
       render: (text, record) => (
-        <Button type="primary" onClick={() =>showMonitorModal(record)}>
+        // <Button type="primary" onClick={() =>showMonitorModal(record)}>
+        //   编辑
+        // </Button>
+        <Button type="primary" onClick={() => showMonitorModal(record)}>
           编辑
         </Button>
       ),
@@ -284,7 +472,7 @@ const Details = (props) => {
       title: '报警设置',
       key: 'alertConfigs',
       render: (text, record) => (
-        <Button type="primary" onClick={showAlertModal}>
+        <Button type="primary" onClick={() => showAlertModal(record)}>
           编辑
         </Button>
       ),
@@ -357,25 +545,26 @@ const Details = (props) => {
         <Modal
             title="监控条件与统计指标"
             visible={isMonitorModal}
-            onOk={handleMonitorOk}
-            onCancel={handleMonitorCancel}
+            onCancel={closeModal}
+            onOk={handleModalSubmit}
             width='90%'
           >
-            {/* <Card title="监控条件">
-              <FormItem name="identifyCondition" {...formItemLayout}>
-                <Expression title="" name="condit" type={type} />
-              </FormItem>
-            </Card> */}
-            <Card title="统计指标">
-             <MonitorCon
-                  value={details?.items ? details.items : []}
+           <Form form={modalForm}>
+              <Card title="监控条件">
+                <FormItem name="identifyCondition" {...formItemLayout}>
+                  <Expression title="" name="condit" type={type} />
+                </FormItem>
+              </Card>
+              <Card title="统计指标">
+               <MonitorCon
+                  value={detailObj?.[modalData?.attributeCode]?.customMonitor?.customItems ?  detailObj?.[modalData?.attributeCode]?.customMonitor?.customItems : []}
                   enumData={enumData}
-                  metricRef={monitorConRef}
+                  metricRef={modalRefs[modalData?.attributeCode]?.ref}
+                 
                 />
               </Card>
+            </Form>
         </Modal>
-       
-      
         <Modal
             title="报警设置"
             visible={isAlertModal}
@@ -383,11 +572,15 @@ const Details = (props) => {
             onCancel={handleAlertCancel}
             width='90%'
           >
-             <AlertCon
-                  value={details?.items ? details.items : []}
-                  enumData={enumData}
-                  metricRef={alertRef}
-                />
+             <Form form={alertForm}>
+              <AlertCon
+                    value={detailObj?.[aleModalData?.attributeCode]?.alertConfigs ?  detailObj?.[aleModalData?.attributeCode]?.alertConfigs : []}
+                    enumData={enumData}
+                    metricRef={alertMRefs[aleModalData?.attributeCode]?.ref}
+                
+                    
+                  />
+              </Form>
        
          </Modal>
 
