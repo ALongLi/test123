@@ -8,6 +8,7 @@ import LineChart from './attrLineChart'
 function disabledDate(current) {
   return current && current > moment().endOf('day')
 }
+
 export default function Graph(props) {
   console.log("props--图表",props)
   const [graphData, setGraphData] = useState([])
@@ -32,14 +33,25 @@ export default function Graph(props) {
       "date": "2023-12-08",
       "id": "65572c74179e8244cbd89729"
     })
-    console.log("body图表数据",body)
-    body.forEach((graphItem) => {
-      const xData = graphItem.data.map((item) => moment(item[0]).format('YYYY-MM-DD HH:mm:ss'))
+    // 获取抽样数据
+    const { body:sampleData } = await getAttrSampleData({
+      "attrCode": "user_id",
+      "bypass": false,
+      "sampleTime":'1702034460000',
+      "id": "65572c74179e8244cbd89729",
+    
+    })
+    console.log("bodymock数据",sampleData)
+    body?.forEach((graphItem) => {
+      // 时间轴
+     const xData = graphItem.data.map((item) => moment(item[0]).format('YYYY-MM-DD HH:mm:ss'))
       const yData = graphItem.data.map((item) => item[1])
-      graphItem?.sample?.forEach((item) => {
-        item[0] = moment(item[0]).format('YYYY-MM-DD HH:mm:ss')
-      })
-      graphItem.samplObj = Object.fromEntries(graphItem?.sample || [])
+      // 抽样数据
+      // graphItem?.sample?.forEach((item) => {
+      //   item[0] = moment(item[0]).format('YYYY-MM-DD HH:mm:ss')
+      // })
+      // 抽样数据
+       graphItem.samplObj = Object.fromEntries(sampleData?.samples || [])
       graphItem.xData = xData
       graphItem.yData = yData
       graphItem.yDataChunk = chunk(yData, 60)
@@ -88,13 +100,12 @@ export default function Graph(props) {
                     value: 'basic',
                   },
                   { label: '十日平均', value: 'avg10' },
-                  { label: '移动平均', value: 'ma' },
                 ]}
                 onChange={(val) => {
                   const filterData = graphDataRef.current?.filter(
                     (item) => item.dataType == 'basic' || item.dataType == val
                   )
-
+                  console.log("graphDataRef.current--",graphDataRef.current)
                   setGraphData(filterData)
                   setType(val)
                   console.log('click')

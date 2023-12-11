@@ -41,7 +41,7 @@ export default function LineChart({
 
   const columns = [
     {
-      title: '名称22',
+      title: '名称',
       dataIndex: 'attrCode',
       key: 'attrCode',
     },
