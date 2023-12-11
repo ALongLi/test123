@@ -157,9 +157,9 @@ const Details = (props) => {
    */
   const submit = async (values) => {
     const { epNo, enabled, desc, name } = values
-    let condition = convertExpressionToStr(values.identifyCondition)
+    let condition = convertExpressionToStr(values?.identifyCondition)
     console.log("values",values)
-   
+   console.log("condition---",condition)
     console.log("tabledATA提交---",tableData)
     const processedTableData = tableData
       .filter(
@@ -258,7 +258,7 @@ const Details = (props) => {
     setIsMonitorModal(false);
   };
 
-  const handleModalSubmit = () => {
+  const handleMonitorSubmit = () => {
 
     const newData = modalForm.getFieldsValue();
 
@@ -490,7 +490,7 @@ const Details = (props) => {
          
           enabled: true, // 状态？
           // newCondition:['copy','edit'].includes(type)?JSON.parse(details.condition):{}
-          identifyCondition: convertStrToExpression(details?.condition),
+          
           // indicator:[]
         }}>
         <Card title="基础信息">
@@ -540,16 +540,30 @@ const Details = (props) => {
               dataSource={tableData}
               columns={columns}
               rowKey={(record) => record?.attributeCode}
+              pagination={{
+                // hideOnSinglePage: true,
+                // showSizeChanger: true,
+                // showQuickJumper: true,
+                pageSize: 10,
+                total: tableData.length,
+                showTotal: (total, range) => `第${range[0]}-${range[1]}条， 总共 ${total} 条`,
+              }}
             />
         </Card>
         <Modal
             title="监控条件与统计指标"
             visible={isMonitorModal}
             onCancel={closeModal}
-            onOk={handleModalSubmit}
+            onOk={handleMonitorSubmit}
             width='90%'
           >
-           <Form form={modalForm}>
+           <Form 
+              form={modalForm}
+              initialValues={{
+                identifyCondition: convertStrToExpression(detailObj?.[modalData?.attributeCode]?.customMonitor?.condition ||  {"expr":"","conditions":[]} ),
+              }}
+            
+              >
               <Card title="监控条件">
                 <FormItem name="identifyCondition" {...formItemLayout}>
                   <Expression title="" name="condit" type={type} />
