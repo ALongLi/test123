@@ -47,7 +47,6 @@ const Details = (props) => {
     eventPoint: { list },
     id,
   } = props
-  console.log("props--",props)
   const [enumData, setEnumData] = useState({})
   const [form] = Form.useForm()
   const [modalForm] = Form.useForm();
@@ -223,14 +222,35 @@ const Details = (props) => {
     console.log("table,mm",tableData)
   };
  
-  // 自定义弹窗编辑
+  // 自定义弹窗编辑打开
 
   const showMonitorModal = (record) => {
+    modalForm.resetFields()
+    console.log("detailObj?.[record?.attributeCode]",detailObj?.[record?.attributeCode])
+  if(detailObj?.[record?.attributeCode]){
+    modalForm.setFieldValue(
+      'identifyCondition',convertStrToExpression(detailObj?.[record?.attributeCode]?.customMonitor?.condition )
+    )
+  }else{
+    console.log("111", modalForm.getFieldValue())
+    modalForm.setFieldValue(
+      'identifyCondition',undefined
+    )
+  }
+ 
+    // initialValues={{
+    //   identifyCondition: convertStrToExpression(detailObj?.[modalData?.attributeCode]?.customMonitor?.condition ||  {"expr":"","conditions":[]} ),
+    // }}
+    
+    console.log("record打开弹窗--",record,tableData)
+    console.log("customMonitorData",monitorData)
+    console.log("modalRefs---",modalRefs)
+    console.log("modalData---",modalData)
+    console.log("detailObj---",detailObj)
     setModalData(record);
     setIsMonitorModal(true);
-    modalForm.setFieldsValue(record); // 根据记录数据设置表单值
+  //  modalForm.setFieldsValue(record); /
     // 每次打开弹窗时，创建一个新的 monitorConRef 并关联到 attributeCode
-    console.log("record?.attributeCode--",record?.attributeCode)
     const attributeCode = record?.attributeCode;
     setMonitorData(prevData => {
       // 检查数组中是否存在相同 attributeCode 的对象
@@ -243,7 +263,6 @@ const Details = (props) => {
   
       return updatedData;
     });
-    // setModalRefs({attributeCode: newMonRef})
     setModalRefs((prevRefs) => ({
       ...prevRefs,
       [attributeCode]: {
@@ -560,9 +579,6 @@ const Details = (props) => {
           >
            <Form 
               form={modalForm}
-              initialValues={{
-                identifyCondition: convertStrToExpression(detailObj?.[modalData?.attributeCode]?.customMonitor?.condition ||  {"expr":"","conditions":[]} ),
-              }}
             
               >
               <Card title="监控条件">

@@ -7,34 +7,44 @@ import { convertExpressionToStr, convertStrToExpression } from '@/utils/expressi
 import './index.ctc.css'
 import './index.scss'
 
-let tempMetricData = []
+let tempMetricData = [{
+      code: 'M1',
+      condition: '',
+      name: '',
+      visible: true,
+      checkExpType:''
+    }]
 const { Option } = Select
 // 监控条件与统计指标
 export const MonitorCon = (props) => {
-  console.log('props', props)
+  console.log('props子组件MonitorCon', props)
   const { value = [], metricRef = {}, enumData } = props
 
   const [data, setMetricData] = useState(value)
+ 
+
   useEffect(() => {
     if( value && value.length > 0){
-      console.log('value-----', value)
+      console.log('value回显-----', value)
       tempMetricData = value
       setMetricData( deepClone(value))
     }else{
+      console.log('tempMetricData子组件MonitorCon', tempMetricData,data)
       let tempdata = deepClone(tempMetricData)
-      tempdata.push({
-        code: 'M1',
-        condition: '',
-        name: '',
-        visible: true,
-        checkExpType:''
-      })
+      console.log("tempdata---",tempdata)
+      // tempdata.push({
+      //   code: 'M1',
+      //   condition: '',
+      //   name: '',
+      //   visible: true,
+      //   checkExpType:''
+      // })
       setMetricData(tempdata)
       setCountIndex(countIndex + 1)
       tempMetricData = tempdata
-    }
+    }  
    
-  }, [value])
+  }, [])
 
   /*
    初始一个行索引值
@@ -180,7 +190,6 @@ export const MonitorCon = (props) => {
       )
       return (
         <>
-        
         <div
           className="df mb20 borderD9D9D9"
           style={{ borderColor: '#565656' }}

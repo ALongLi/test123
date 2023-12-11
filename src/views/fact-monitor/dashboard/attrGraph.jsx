@@ -1,14 +1,15 @@
-import { getGraphData } from '@/services/fact-monitor/dashboard'
+import { getAttrGraphData,getAttrSampleData } from '@/services/fact-monitor/dashboard'
 import { Card, DatePicker, Input, Select, Space } from 'antd'
 import { chunk } from 'lodash-es'
 import moment from 'moment'
 import { useEffect, useRef, useState } from 'react'
-import LineChart from './LineChart'
+import LineChart from './attrLineChart'
 
 function disabledDate(current) {
   return current && current > moment().endOf('day')
 }
 export default function Graph(props) {
+  console.log("props--图表",props)
   const [graphData, setGraphData] = useState([])
   const [date, setDate] = useState(moment(Date.now()).format('YYYY-MM-DD'))
   const [type, setType] = useState('basic')
@@ -21,11 +22,17 @@ export default function Graph(props) {
     const id = searchParams.get('id') || ''
     const label = searchParams.get('label') || ''
     nameRef.current = label
-    const { body } = await getGraphData({
-      id: id,
-      date,
-      bypass,
+    // const { body } = await getGraphData({
+    //   id: id,
+    //   date,
+    //   bypass,
+    // })
+    const { body } = await getAttrGraphData({
+      "bypass": "0",
+      "date": "2023-12-08",
+      "id": "65572c74179e8244cbd89729"
     })
+    console.log("body图表数据",body)
     body.forEach((graphItem) => {
       const xData = graphItem.data.map((item) => moment(item[0]).format('YYYY-MM-DD HH:mm:ss'))
       const yData = graphItem.data.map((item) => item[1])
@@ -38,7 +45,7 @@ export default function Graph(props) {
       graphItem.yDataChunk = chunk(yData, 60)
     })
     graphDataRef.current = body
-    setGraphData(body?.filter((item) => item.dataType == 'basic'))
+    setGraphData(body)
   }
   useEffect(() => {
     handleGraphData(bypass)
@@ -120,6 +127,7 @@ export default function Graph(props) {
           graphData={graphData}
           height={400}
         />
+      
       </Card>
     </>
   )

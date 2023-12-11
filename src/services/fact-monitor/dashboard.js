@@ -200,16 +200,16 @@ export function getDetail(id) {
 
 
 /**
- * 图数据
+ * 图数据  属性监控
  * @param {Object} param - GraphDataQueryRequest
  * @param {string} param.id - id
- * @param {number} param.duration - 时长
+ * @param {number} param.duration - 时长  不用传
  * @param {string} param.date - 日期
  * @param {string} param.bypass - 旁路
  */
 export function getAttrGraphData(param) {
   return post({
-    url: `monitor/attr-monitor​/graph​/data`,
+    url: `monitor/attr-monitor/graph/data`,
     param,
   })
 }
