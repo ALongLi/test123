@@ -163,6 +163,7 @@ export const MonitorCon = (props) => {
                   showSearch
                   style={{ width: '100%' }}
                   allowClear
+                  defaultValue={checkExpType}
                   onChange={(e) => baseChange('checkExpType', index, e)}
                  >
                   {enumData?.attrExpType?.map((v) => {

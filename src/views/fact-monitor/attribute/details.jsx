@@ -261,7 +261,8 @@ const Details = (props) => {
   const handleMonitorSubmit = () => {
 
     const newData = modalForm.getFieldsValue();
-
+    console.log("newData--",newData)
+    let condition = convertExpressionToStr(newData?.identifyCondition)
      // 获取当前弹窗对应的 attributeCode
      console.log("modalData--",modalData)
      const attributeCode = modalData.attributeCode;
@@ -301,7 +302,7 @@ const Details = (props) => {
           return {
             ...item,
             customMonitor: {
-              condition: "",
+              condition: condition,
               customItems: newRefData
             }
           };
