@@ -33,6 +33,7 @@ import { setPublishEnum } from '@/store/stateSlice/publish'
 import { uploadFileWithUrl } from '@/utils/file'
 import AuthWrapper from '@/components/AuthWrapper'
 import './index.ctc.css'
+import { async } from '@antv/x6/lib/registry/marker/async'
 let qconfigData = {}
 @MyHocPage
 class Index extends MyBasePage {
@@ -175,8 +176,15 @@ class Index extends MyBasePage {
     this.setState({ current: newCur, pageSize: newPageSize });
     // 切换后重新请求
     await this.search(newCur, newPageSize)
-
   };
+
+  //点击搜索按钮时--需要把currentPage变为1
+  handleSearch = async()=>{
+    this.setState({ current: 1 });
+    await this.search()
+  }
+
+
 
   addFileId = async (reportFile, addModel) => {
     const {
@@ -735,7 +743,7 @@ class Index extends MyBasePage {
                 </div>
               </div>
               <div className="mt30 tac borderTSearch">
-                <Button type="primary" icon={<SearchOutlined />} onClick={() => this.search()}>
+                <Button type="primary" icon={<SearchOutlined />} onClick={() => this.handleSearch()}>
                   搜索
                 </Button>
               </div>

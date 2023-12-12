@@ -76,7 +76,7 @@ export class ProTableView extends Component {
     const pagination = {
       // simple: true,
       //  defaultCurrent: 1,
-//  current: this.state.currentPage,
+      current,
     // hideOnSinglePage: true,
       total: totalCount,
       // pageSize: this.state.pageSize,
