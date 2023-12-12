@@ -11,7 +11,7 @@ function Uploader(props) {
   const { url, params = {}, defaultFileList = [], reload, setImportVisible } = props
   const env = getEnv()
   const ssokey = getSSOKey()
-  const serviceUrl = getNSEFetchUrl(env, url)
+  const serviceUrl = getNSEFetchUrl(url)
   const authDomainKey = getAuthDomainKey() //取风险域的key名
   const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey))).code
   const handleDown = async (id) => {
