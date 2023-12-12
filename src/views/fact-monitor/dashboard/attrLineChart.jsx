@@ -186,8 +186,8 @@ export default function LineChart({
         },
       ],
 
-      series: sampleData?.map((item) => ({
-        name: item.expType,
+      series: graphData?.map((item) => ({
+        name: item.attrCode,
         type: 'line',
         showSymbol: false,
         data: item.yData,

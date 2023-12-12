@@ -1,5 +1,6 @@
-import { getAttrGraphData,getAttrSampleData } from '@/services/fact-monitor/dashboard'
-import { Card, DatePicker, Input, Select, Space } from 'antd'
+import { getAttrGraphData } from '@/services/fact-monitor/dashboard'
+import { Card, DatePicker, Input, Select, Space,Button } from 'antd'
+import {  RollbackOutlined } from '@ant-design/icons'
 import { chunk } from 'lodash-es'
 import moment from 'moment'
 import { useEffect, useRef, useState } from 'react'
@@ -14,7 +15,6 @@ export default function Graph(props) {
   const [graphData, setGraphData] = useState([])
   const [date, setDate] = useState(moment(Date.now()).format('YYYY-MM-DD'))
   const [type, setType] = useState('basic')
-  const [sampleData, setSampleData] = useState([])
   const bypass = parseInt(props.query?.bypass || 0)
   const graphDataRef = useRef()
   const nameRef = useRef()
@@ -34,16 +34,8 @@ export default function Graph(props) {
     //   "date": "2023-12-08",
     //   "id": "65572c74179e8244cbd89729"
     // })
-    // 获取抽样数据
-    const { body:sampleData } = await getAttrSampleData({
-      "attrCode": "user_id",
-      "bypass": false,
-      "sampleTime":'1702034460000',
-      "id": "65572c74179e8244cbd89729",
-    
-    })
-    const { samples = [] } = sampleData || {}
-    console.log("bodymock数据",sampleData)
+   
+    console.log("bodymock数据",body)
     body?.forEach((graphItem) => {
       // 时间轴
      const xData = graphItem.data.map((item) => moment(item[0]).format('YYYY-MM-DD HH:mm:ss'))
@@ -53,14 +45,13 @@ export default function Graph(props) {
       //   item[0] = moment(item[0]).format('YYYY-MM-DD HH:mm:ss')
       // })
       // 抽样数据
-       graphItem.samplObj = Object.fromEntries(sampleData?.samples || [])
+      // graphItem.samplObj = Object.fromEntries(sampleData?.samples || [])
       graphItem.xData = xData
       graphItem.yData = yData
       graphItem.yDataChunk = chunk(yData, 60)
     })
     graphDataRef.current = body
     setGraphData(body)
-    setSampleData(samples)
   }
   useEffect(() => {
     handleGraphData(bypass)
@@ -79,13 +70,13 @@ export default function Graph(props) {
         title="属性监控图表"
         extra={
           <Space>
-            {/* <Button
+            <Button
               icon={<RollbackOutlined />}
               onClick={() => {
                 history.go(-1)
               }}>
               返回
-            </Button> */}
+            </Button>
           </Space>
         }>
         <div
@@ -140,7 +131,6 @@ export default function Graph(props) {
           dataType={type}
           graphData={graphData}
           height={400}
-          sampleData={sampleData}
         />
       
       </Card>
