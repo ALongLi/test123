@@ -315,7 +315,7 @@ class Index extends MyBasePage {
     })
     this.ProTableRef.current.destroy()
   }
-
+ // 批量删除
   onDel = async () => {
     const { selectedRowKeys } = this.ProTableRef.current.state
     if (selectedRowKeys.length < 1) {
@@ -338,6 +338,20 @@ class Index extends MyBasePage {
       ),
       onOk: () => {
         this.delShoppingCart(selectedRowKeys)
+      },
+    })
+  }
+  // 单个删除
+  sigleDel = async (ids) => {
+    ConfirmView({
+      title: '删除',
+      content: (
+        <>
+          <div>确认要删除吗?</div>
+        </>
+      ),
+      onOk: () => {
+        this.delShoppingCart(ids)
       },
     })
   }
@@ -373,7 +387,7 @@ class Index extends MyBasePage {
   }
   onRowClick = (record, event) => {
     if (event.target.className == 'delrow') {
-      this.onDel([record.id])
+      this.sigleDel([record.id])
     }
   }
   onEnumChange = (value, type) => {
