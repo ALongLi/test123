@@ -125,7 +125,7 @@ class Index extends MyBasePage {
       }
     }
     //防止以下情况：点击搜索，切换搜索条件但不点击查询，点击页码时把搜索条件带入
-    this.setState({ lastParam: { ...param } })
+    this.setState({ lastParam: { ...param} })
     //查询结果
     let shoppingCart = {}
     let totalCount = 0
@@ -185,7 +185,7 @@ class Index extends MyBasePage {
   //点击搜索按钮时--需要把currentPage变为1
   handleSearch = async () => {
     this.setState({ current: 1 });
-    await this.search()
+    await this.search(this.selectParam, 1, this.state.pageSize)
   }
 
 
@@ -334,7 +334,7 @@ class Index extends MyBasePage {
   }
   destroy = async () => {
     this.releaseTarName = this.releaseDesc = this.releaseVerifyRemark = ''
-    const { shoppingCart, totalCount } = await this.cartQuery()
+    const { shoppingCart, totalCount } = await this.cartQuery(this.selectParam, 1, this.state.pageSize)
     this.setState({
       offlineType: '0',
       selectedBypPass: '3',
@@ -412,7 +412,7 @@ class Index extends MyBasePage {
   onPublishTypChange = async (value) => {
     const { dispatch } = this.props
     await dispatch(setPublishEnum(value))
-    let { shoppingCart, totalCount } = await this.cartQuery()
+    let { shoppingCart, totalCount } = await this.cartQuery(this.selectParam,1,this.state.pageSize)
     this.setState({
       cartQuery: shoppingCart,
       totalCount

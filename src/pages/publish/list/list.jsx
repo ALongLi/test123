@@ -177,7 +177,7 @@ class List extends MyBasePage {
     }
 
     //防止以下情况：点击搜索，切换搜索条件但不点击查询，点击页码时把搜索条件带入
-    this.setState({ lastParam: { ...param } })
+    this.setState({ lastParam: { ...param,releaseTarNo:''} })
 
     let releaseTar = {}
     let totalCount = 0
@@ -1457,7 +1457,7 @@ class List extends MyBasePage {
   handleSearch = async () => {
 
     this.setState({ current: 1 });
-    await this.search()
+    await this.search(this.state.selectParam,1,this.state.pageSize)
   }
 
   onPublishTypChange = async (value) => {
