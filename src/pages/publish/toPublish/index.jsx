@@ -67,10 +67,10 @@ class Index extends MyBasePage {
     offlineBypass: '0',
     cartQuery: {},
     isNoopFlow: false,
-    // 我新加的
     current: 1,
     pageSize: 10,
     totalCount: 0,
+    lastParam: {} //保存上一次查询参数
   }
   env = getEnv()
   constructor(props) {
@@ -111,18 +111,22 @@ class Index extends MyBasePage {
       totalCount
     })
   }
-  cartQuery = async (cur = 1, pageSize = 10) => {
+  cartQuery = async (selectParam, cur = 1, pageSize = 10) => {
     const { ruleRootUrl, urlForLink } = qconfigData.common
     const {
       eventPoint,
       publishRedux: { publishType, commEnum },
     } = this.props
+    const searchParam = selectParam || this.selectParam
     let param = {}
-    for (let key in this.selectParam) {
-      if (this.selectParam[key]) {
-        param[key] = this.selectParam[key]
+    for (let key in searchParam) {
+      if (searchParam[key]) {
+        param[key] = searchParam[key]
       }
     }
+    //防止以下情况：点击搜索，切换搜索条件但不点击查询，点击页码时把搜索条件带入
+    this.setState({ lastParam: { ...param } })
+    //查询结果
     let shoppingCart = {}
     let totalCount = 0
     if (publishType == '1') {
@@ -162,8 +166,8 @@ class Index extends MyBasePage {
     return { shoppingCart, totalCount }
 
   }
-  search = async (newCur = 1, newPageSize = 10) => {
-    const {shoppingCart, totalCount} = await this.cartQuery(newCur, newPageSize)
+  search = async (param = this.selectParam, newCur = 1, newPageSize = 10) => {
+    const { shoppingCart, totalCount } = await this.cartQuery(param, newCur, newPageSize)
     this.setState({
       cartQuery: shoppingCart,
       searchType: 'search',
@@ -175,11 +179,11 @@ class Index extends MyBasePage {
   handlePageStatus = async (newCur, newPageSize) => {
     this.setState({ current: newCur, pageSize: newPageSize });
     // 切换后重新请求
-    await this.search(newCur, newPageSize)
+    await this.search(this.state.lastParam, newCur, newPageSize)
   };
 
   //点击搜索按钮时--需要把currentPage变为1
-  handleSearch = async()=>{
+  handleSearch = async () => {
     this.setState({ current: 1 });
     await this.search()
   }
@@ -334,7 +338,7 @@ class Index extends MyBasePage {
     this.setState({
       offlineType: '0',
       selectedBypPass: '3',
-      cartQuery:shoppingCart,
+      cartQuery: shoppingCart,
       selectedBypDataSource: 'REALTIME_FLOW',
       reportFile: {},
       totalCount
@@ -408,9 +412,9 @@ class Index extends MyBasePage {
   onPublishTypChange = async (value) => {
     const { dispatch } = this.props
     await dispatch(setPublishEnum(value))
-    let { shoppingCart, totalCount }  = await this.cartQuery()
+    let { shoppingCart, totalCount } = await this.cartQuery()
     this.setState({
-      cartQuery:shoppingCart,
+      cartQuery: shoppingCart,
       totalCount
     })
   }
@@ -680,7 +684,7 @@ class Index extends MyBasePage {
     )
   }
   renderNSEDom = () => {
-    const { cartQuery, newRuleGroup, current, pageSize,totalCount } = this.state
+    const { cartQuery, newRuleGroup, current, pageSize, totalCount } = this.state
     const {
       eventPoint,
       publishRedux: { publishType, commEnum = {} },

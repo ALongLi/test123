@@ -91,6 +91,7 @@ class List extends MyBasePage {
     current: 1,
     pageSize: 10,
     totalCount: 0,
+    lastParam: {} //保存上一次
   }
   // constructor(props) {
   //   super(props)
@@ -133,7 +134,7 @@ class List extends MyBasePage {
     const { qconfigData, publishColummns, selectParam } = this.initData()
     await this.getCommEnum()
 
-    const {releaseTar, totalCount} = await this.getReleaseTarList(selectParam)
+    const { releaseTar, totalCount } = await this.getReleaseTarList(selectParam)
     const statusForSearch = getStatusByPage(
       this.isByPassList ? 'bypassList' : 'bypassTask',
       this.props.publishRedux.commEnum.releaseTarStatus
@@ -175,6 +176,9 @@ class List extends MyBasePage {
       param['status'] = ['VERIFYING', 'VERIFIED', 'VERIFY_CANCEL', 'OFFLINE_VERIFYING', 'OFFLINE_VERIFIED']
     }
 
+    //防止以下情况：点击搜索，切换搜索条件但不点击查询，点击页码时把搜索条件带入
+    this.setState({ lastParam: { ...param } })
+
     let releaseTar = {}
     let totalCount = 0
     if (publishType == '1') {
@@ -211,7 +215,7 @@ class List extends MyBasePage {
         item['teamdesc'] = item.team ? commEnum.MapObj.ruleGroupMap[item.team] : ''
       })
     }
-    return { releaseTar , totalCount}
+    return { releaseTar, totalCount }
   }
   onAdd = async () => {
     const {
@@ -524,7 +528,7 @@ class List extends MyBasePage {
   }
   destroy = async () => {
     this['releaseVerifyRemark'] = this['desc'] = ''
-    const {releaseTar , totalCount} = await this.getReleaseTarList()
+    const { releaseTar, totalCount } = await this.getReleaseTarList()
     this.setState({
       selectedBypPass: '3',
       desc: '',
@@ -544,7 +548,7 @@ class List extends MyBasePage {
     const isUserName = account === createUserId
     const { className } = event.target
 
-    let {releaseTar , totalCount} = await this.getReleaseTarList({ releaseTarNo })
+    let { releaseTar, totalCount } = await this.getReleaseTarList({ releaseTarNo })
     if (className == 'lookrow') {
       const url =
         platformEnum.SC == siteType
@@ -701,7 +705,7 @@ class List extends MyBasePage {
         title: '状态更新',
         content: <div className="mt20">验收通过</div>,
       })
-      const {releaseTar , totalCount} = await this.getReleaseTarList()
+      const { releaseTar, totalCount } = await this.getReleaseTarList()
       this.setState({
         releaseTar,
         totalCount
@@ -912,7 +916,7 @@ class List extends MyBasePage {
       //     url: 'configs/rule/release-tar/list',
       //     param: { releaseTarNo },
       //   })
-      const {releaseTar , totalCount} = await this.getReleaseTarList({ releaseTarNo })
+      const { releaseTar, totalCount } = await this.getReleaseTarList({ releaseTarNo })
       this.setState({
         currentTar: releaseTar.body[0],
         totalCount
@@ -1434,8 +1438,8 @@ class List extends MyBasePage {
       },
     })
   }
-  search = async (newCur = 1, newPageSize = 10) => {
-    const {releaseTar , totalCount} = await this.getReleaseTarList(this.state.selectParam, newCur, newPageSize)
+  search = async (param = this.state.selectParam,newCur = 1, newPageSize = 10) => {
+    const { releaseTar, totalCount } = await this.getReleaseTarList(param, newCur, newPageSize)
     this.setState({
       releaseTar,
       totalCount
@@ -1444,14 +1448,13 @@ class List extends MyBasePage {
   }
   //处理当前页数
   handlePageStatus = async (newCur, newPageSize) => {
-    console.log(newCur, newPageSize)
     this.setState({ current: newCur, pageSize: newPageSize });
     // 切换后重新请求
-    await this.search(newCur, newPageSize)
+    await this.search(this.state.lastParam,newCur, newPageSize)
   };
 
   //点击搜索按钮时--需要把currentPage变为1
-  handleSearch = async()=>{
+  handleSearch = async () => {
 
     this.setState({ current: 1 });
     await this.search()
@@ -1460,7 +1463,7 @@ class List extends MyBasePage {
   onPublishTypChange = async (value) => {
     const { dispatch } = this.props
     await dispatch(setPublishEnum(value))
-    let {releaseTar , totalCount} = await this.getReleaseTarList()
+    let { releaseTar, totalCount } = await this.getReleaseTarList()
     this.setState({
       releaseTar,
       totalCount
