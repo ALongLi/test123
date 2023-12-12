@@ -14,6 +14,7 @@ export default function Graph(props) {
   const [graphData, setGraphData] = useState([])
   const [date, setDate] = useState(moment(Date.now()).format('YYYY-MM-DD'))
   const [type, setType] = useState('basic')
+  const [sampleData, setSampleData] = useState([])
   const bypass = parseInt(props.query?.bypass || 0)
   const graphDataRef = useRef()
   const nameRef = useRef()
@@ -23,16 +24,16 @@ export default function Graph(props) {
     const id = searchParams.get('id') || ''
     const label = searchParams.get('label') || ''
     nameRef.current = label
-    // const { body } = await getGraphData({
-    //   id: id,
-    //   date,
-    //   bypass,
-    // })
     const { body } = await getAttrGraphData({
-      "bypass": "0",
-      "date": "2023-12-08",
-      "id": "65572c74179e8244cbd89729"
+      id: id,
+      date,
+      bypass,
     })
+    // const { body } = await getAttrGraphData({
+    //   "bypass": "0",
+    //   "date": "2023-12-08",
+    //   "id": "65572c74179e8244cbd89729"
+    // })
     // 获取抽样数据
     const { body:sampleData } = await getAttrSampleData({
       "attrCode": "user_id",
@@ -41,6 +42,7 @@ export default function Graph(props) {
       "id": "65572c74179e8244cbd89729",
     
     })
+    const { samples = [] } = sampleData || {}
     console.log("bodymock数据",sampleData)
     body?.forEach((graphItem) => {
       // 时间轴
@@ -58,6 +60,7 @@ export default function Graph(props) {
     })
     graphDataRef.current = body
     setGraphData(body)
+    setSampleData(samples)
   }
   useEffect(() => {
     handleGraphData(bypass)
@@ -137,6 +140,7 @@ export default function Graph(props) {
           dataType={type}
           graphData={graphData}
           height={400}
+          sampleData={sampleData}
         />
       
       </Card>

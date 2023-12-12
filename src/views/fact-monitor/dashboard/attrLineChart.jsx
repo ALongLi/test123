@@ -6,6 +6,7 @@ import { List, Modal, Table, Typography, message } from 'antd'
 
 export default function LineChart({
   graphData,
+  sampleData,
   height,
   dataType = 'basic',
   showTable = true,
@@ -185,8 +186,8 @@ export default function LineChart({
         },
       ],
 
-      series: graphData?.map((item) => ({
-        name: item.name,
+      series: sampleData?.map((item) => ({
+        name: item.expType,
         type: 'line',
         showSymbol: false,
         data: item.yData,
