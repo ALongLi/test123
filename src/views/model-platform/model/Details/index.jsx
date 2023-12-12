@@ -114,8 +114,10 @@ const Details = (props) => {
 
   useEffect(() => {
     ;(async () => {
-      details.modelName = type === 'copy' ? `${details?.modelName}_copy` : details?.modelName
-      formRef.current.setFieldsValue({ ...details })
+      if(details && details.modelName){
+        details.modelName = type === 'copy' ? `${details?.modelName}_copy` : details?.modelName
+         formRef.current.setFieldsValue({ ...details })
+      }
     })()
   }, [details?.modelName])
 
