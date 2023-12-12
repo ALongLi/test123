@@ -330,13 +330,14 @@ class Index extends MyBasePage {
   }
   destroy = async () => {
     this.releaseTarName = this.releaseDesc = this.releaseVerifyRemark = ''
-    const cartQuery = await this.cartQuery()
+    const { shoppingCart, totalCount } = await this.cartQuery()
     this.setState({
       offlineType: '0',
       selectedBypPass: '3',
-      cartQuery,
+      cartQuery:shoppingCart,
       selectedBypDataSource: 'REALTIME_FLOW',
       reportFile: {},
+      totalCount
     })
     this.ProTableRef.current.destroy()
   }
@@ -407,9 +408,10 @@ class Index extends MyBasePage {
   onPublishTypChange = async (value) => {
     const { dispatch } = this.props
     await dispatch(setPublishEnum(value))
-    let cartQuery = await this.cartQuery()
+    let { shoppingCart, totalCount }  = await this.cartQuery()
     this.setState({
-      cartQuery,
+      cartQuery:shoppingCart,
+      totalCount
     })
   }
   onCreate = () => {
