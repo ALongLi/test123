@@ -1012,7 +1012,6 @@ class List extends MyBasePage {
                     downloadUrl:
                       publishType == '0'
                         ? getFetchUrl(
-                            this.env,
                             `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
                           )
                         : getFetchUrlOld(

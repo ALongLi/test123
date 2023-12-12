@@ -802,7 +802,7 @@ class List extends MyBasePage {
                     status: 'done',
                     downloadUrl:
                       publishType == '0'
-                        ?  getFetchUrl(this.env,`configs/rule/release_order/downloadReport/${currentTar.reportFileId}`)
+                        ?  getFetchUrl(`configs/rule/release_order/downloadReport/${currentTar.reportFileId}`)
                         : getFetchUrlOld(this.env,`configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`),
                   },
                 ]
