@@ -234,7 +234,7 @@ const Details = (props) => {
   }else{
     console.log("111", modalForm.getFieldValue())
     modalForm.setFieldValue(
-      'identifyCondition',undefined
+      'identifyCondition',{"expr":"","conditions":[]}
     )
   }
  
@@ -510,11 +510,7 @@ const Details = (props) => {
         onFinish={submit}
         initialValues={{
           ...details,
-         
-          enabled: true, // 状态？
-          // newCondition:['copy','edit'].includes(type)?JSON.parse(details.condition):{}
-          
-          // indicator:[]
+         // enabled: true, // 状态？
         }}>
         <Card title="基础信息">
           <Row gutter={16}>
@@ -582,7 +578,6 @@ const Details = (props) => {
           >
            <Form 
               form={modalForm}
-            
               >
               <Card title="监控条件">
                 <FormItem name="identifyCondition" {...formItemLayout}>
@@ -610,9 +605,7 @@ const Details = (props) => {
               <AlertCon
                     value={detailObj?.[aleModalData?.attributeCode]?.alertConfigs ?  detailObj?.[aleModalData?.attributeCode]?.alertConfigs : []}
                     enumData={enumData}
-                    metricRef={alertMRefs[aleModalData?.attributeCode]?.ref}
-                
-                    
+                    metricRef={alertMRefs[aleModalData?.attributeCode]?.ref}  
                   />
               </Form>
        
