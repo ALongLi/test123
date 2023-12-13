@@ -19,6 +19,7 @@ import {
   ConfirmView,
   WarningView,
   ProTableView,
+  PageQueryProTableView,
   SelectBox,
   InfoView,
   UploadFile,
@@ -1585,7 +1586,7 @@ class List extends MyBasePage {
         </div>
 
         <div className="content bgcfff mt30">
-          <ProTableView
+          <PageQueryProTableView
             columns={publishColummns?.list}
             dataSource={releaseTar.body || []}
             onRowClick={this.onRowClick}

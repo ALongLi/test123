@@ -8,11 +8,13 @@ import {
   ConfirmView,
   WarningView,
   ProTableView,
+  PageQueryProTableView,
   ModalView,
   InfoView,
   SelectView,
   SelectBox,
 } from '@/components/antdView'
+
 import { UploadFile } from '@/components/index'
 import { SearchOutlined } from '@ant-design/icons'
 import {
@@ -838,7 +840,7 @@ class Index extends MyBasePage {
               </Button>
             </AuthWrapper>
           </div>
-          <ProTableView
+          <PageQueryProTableView
             columns={publishType == '0' ? shoppingCartColumns.nse : shoppingCartColumns.old}
             pagination={{
               showSizeChanger: true,
