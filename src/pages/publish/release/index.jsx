@@ -605,7 +605,7 @@ class List extends MyBasePage {
         title: '状态更新',
         content: <div className="mt20">验收通过</div>,
       })
-      const { releaseTar, totalCount } = await this.getReleaseTarList()
+      const { releaseTar, totalCount } = await this.getReleaseTarList(this.state.selectParam, 1, this.state.pageSize)
       this.setState({
         releaseTar,
         totalCount,
@@ -1195,10 +1195,11 @@ class List extends MyBasePage {
   onPublishTypChange = async (value) => {
     const { dispatch } = this.props
     await dispatch(setPublishEnum(value))
-    let { releaseTar,totalCount } = await this.getReleaseTarList()
+    let { releaseTar,totalCount } = await this.getReleaseTarList(this.state.selectParam, 1, this.state.pageSize)
     this.setState({
       releaseTar,
-      totalCount
+      totalCount,
+      current:1
     })
   }
   setColumnShow = (columnState) => {
