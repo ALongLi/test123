@@ -529,14 +529,15 @@ class List extends MyBasePage {
   }
   destroy = async () => {
     this['releaseVerifyRemark'] = this['desc'] = ''
-    const { releaseTar, totalCount } = await this.getReleaseTarList()
+    const { releaseTar, totalCount } = await this.getReleaseTarList(this.state.selectParam, 1, this.state.pageSize)
     this.setState({
       selectedBypPass: '3',
       desc: '',
       releaseTar,
       reportFile: {},
       selectedBypDataSource: 'REALTIME_FLOW',
-      totalCount
+      totalCount,
+      current:1, //关闭后重新请求，页码更新
     })
   }
 
@@ -709,7 +710,8 @@ class List extends MyBasePage {
       const { releaseTar, totalCount } = await this.getReleaseTarList()
       this.setState({
         releaseTar,
-        totalCount
+        totalCount,
+        current: 1 //刷新页码
       })
     }
   }
@@ -917,10 +919,9 @@ class List extends MyBasePage {
       //     url: 'configs/rule/release-tar/list',
       //     param: { releaseTarNo },
       //   })
-      const { releaseTar, totalCount } = await this.getReleaseTarList({ releaseTarNo })
+      const { releaseTar } = await this.getReleaseTarList({ releaseTarNo })
       this.setState({
         currentTar: releaseTar.body[0],
-        totalCount
       })
       return
     }

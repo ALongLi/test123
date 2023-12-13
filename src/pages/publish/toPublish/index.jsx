@@ -343,7 +343,8 @@ class Index extends MyBasePage {
       cartQuery: shoppingCart,
       selectedBypDataSource: 'REALTIME_FLOW',
       reportFile: {},
-      totalCount
+      totalCount,
+      current:1, //关闭后重新请求，页码更新
     })
     this.ProTableRef.current.destroy()
   }

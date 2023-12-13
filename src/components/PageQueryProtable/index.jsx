@@ -10,10 +10,8 @@ export class PageQueryProTableView extends Component {
     selectedRowKeys: [],
     globalCartQuery: [],
     selectedRows: [],
-    currentPage:1,
-    pageSize:20,
   }
-    // componentDidMount() {}
+  // componentDidMount() {}
   selectRow = (record) => {
     let selectedRowKeys = [...this.state.selectedRowKeys]
     let { selectedRows } = this.state
@@ -68,10 +66,10 @@ export class PageQueryProTableView extends Component {
       selectedRowKeys: [],
     })
   }
-    
+
   render() {
     const { selectedRowKeys, globalCartQuery } = this.state
-    const { expandable = undefined, current,pageSize,handlePageStatus,totalCount} = this.props
+    const { expandable = undefined, current, pageSize, handlePageStatus, totalCount } = this.props
     const config = { bordered: true, size: 'middle' }
     const pagination = {
       // simple: true,
@@ -81,16 +79,16 @@ export class PageQueryProTableView extends Component {
       total: totalCount,
       // pageSize: this.state.pageSize,
       pageSize,
-     
-      pageSizeOptions:['10', '20', '50', '100','500','1000'],
+
+      pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
       onChange: (newcur, newsize) => {
-          if(pageSize==newsize){ //只切换页码，执行下面
-            handlePageStatus(newcur, newsize)
-          }
-        },
-        onShowSizeChange: (newcur, newsize) => { //切换pageSize时，页码需要回归到第一页
-          handlePageStatus(1,newsize)
-        },
+        if (pageSize == newsize) { //只切换页码，执行下面
+          handlePageStatus(newcur, newsize)
+        }
+      },
+      onShowSizeChange: (newcur, newsize) => { //切换pageSize时，页码需要回归到第一页
+        handlePageStatus(1, newsize)
+      },
 
     }
     const options = {
@@ -108,12 +106,12 @@ export class PageQueryProTableView extends Component {
     const rowSelection = {
       selectedRowKeys: selectedRowKeys,
       onChange: (selectedRowKeys, rows) => {
-         // 2023-4-18 契约属性异步补齐、业务契约配置在创建发布单时,数据来源默认选：无需流量，仅更新配置（新增枚举），旁路配置默认选
-         let isNoopFlowNew = rows?.every((item) => {
+        // 2023-4-18 契约属性异步补齐、业务契约配置在创建发布单时,数据来源默认选：无需流量，仅更新配置（新增枚举），旁路配置默认选
+        let isNoopFlowNew = rows?.every((item) => {
           return ['RISK_CONTRACT', 'CONTRACT_ATTRIBUTES'].includes(item?.ruleCartType)
         })
         this.props?.setState?.(isNoopFlowNew)
-        this.setState({ selectedRowKeys, selectedRows: rows})
+        this.setState({ selectedRowKeys, selectedRows: rows })
       },
     }
     return (
@@ -156,9 +154,9 @@ export class PageQueryProTableView extends Component {
             onDoubleClick: (event) => {
               console.log(222)
             },
-            onContextMenu: (event) => {},
-            onMouseEnter: (event) => {}, // 鼠标移入行
-            onMouseLeave: (event) => {},
+            onContextMenu: (event) => { },
+            onMouseEnter: (event) => { }, // 鼠标移入行
+            onMouseLeave: (event) => { },
           }
         }}
         expandable={expandable}
