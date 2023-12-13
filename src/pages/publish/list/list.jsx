@@ -177,10 +177,8 @@ class List extends MyBasePage {
     }
 
     //防止以下情况：点击搜索，切换搜索条件但不点击搜索，点击页码时把搜索条件带入;
-    if( !selectParam?.releaseTarNo && this.selectParam?.releaseTarNo){ 
-      //releaseTarNo特殊，点击查看时也会调用同一接口，避免点击查看后再切换页码时带入该参数
-      this.setState({ lastParam: { ...param,releaseTarNo:''} })
-    }else{
+    if(!(Object.keys(searchParam).length == 1 && searchParam?.releaseTarNo)){ 
+      //releaseTarNo特殊，点击查看时也会调用同一接口
       this.setState({ lastParam: { ...param} })
     }
 
