@@ -67,6 +67,7 @@ export default function LineChart({
   }
   // 每当props改变的时候就会实时重新渲染
   useEffect(() => {
+    console.log('graphData子组件', graphData)
     if (graphData?.length > 0) {
       if (dataRef.current?.length > 0 && chartInstanceRef.current) {
         let chartInstance = chartInstanceRef.current
@@ -128,6 +129,7 @@ export default function LineChart({
     }
     // chartInstance.clear()
     //配置项(数据都来自于props)
+    console.log("graphData折线图",graphData)
     let options = {
       tooltip: {
         trigger: 'axis',
@@ -137,6 +139,7 @@ export default function LineChart({
         // bottom: 10,
         selected: graphData?.reduce((acc, cur) => {
           acc[cur.name] = cur.visible
+          console.log('acc', acc)
           return acc
         }, {}),
         type: 'scroll',
@@ -188,7 +191,7 @@ export default function LineChart({
       series: graphData?.map((item) => ({
         name: item.name,
         type: 'line',
-        showSymbol: false,
+        showSymbol: true,
         data: item.yData,
       })),
     }

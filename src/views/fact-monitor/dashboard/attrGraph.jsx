@@ -5,13 +5,13 @@ import { chunk } from 'lodash-es'
 import moment from 'moment'
 import { useEffect, useRef, useState } from 'react'
 import LineChart from './attrLineChart'
-
+import {mockData} from './mock'
 function disabledDate(current) {
   return current && current > moment().endOf('day')
 }
 
 export default function Graph(props) {
-  console.log("props--图表",props)
+  console.log("props--图表",props,mockData)
   const [graphData, setGraphData] = useState([])
   const [date, setDate] = useState(moment(Date.now()).format('YYYY-MM-DD'))
   const [type, setType] = useState('basic')
@@ -29,13 +29,9 @@ export default function Graph(props) {
       date,
       bypass,
     })
-    // const { body } = await getAttrGraphData({
-    //   "bypass": "0",
-    //   "date": "2023-12-08",
-    //   "id": "65572c74179e8244cbd89729"
-    // })
    
     console.log("bodymock数据",body)
+
     body?.forEach((graphItem) => {
       // 时间轴
      const xData = graphItem.data.map((item) => moment(item[0]).format('YYYY-MM-DD HH:mm:ss'))
@@ -50,19 +46,26 @@ export default function Graph(props) {
       graphItem.yData = yData
       graphItem.yDataChunk = chunk(yData, 60)
     })
+
     graphDataRef.current = body
     setGraphData(body)
   }
+  // 暂时注释
+  // useEffect(() => {
+  //   handleGraphData(bypass)
+  //   let timer
+  //   clearInterval(timer)
+  //   timer = setInterval(() => {
+  //     handleGraphData(bypass)
+  //   }, 1000 * 6)
+  //   return () => {
+  //     clearInterval(timer)
+  //   }
+  // }, [date, bypass])
+
   useEffect(() => {
     handleGraphData(bypass)
-    let timer
-    clearInterval(timer)
-    timer = setInterval(() => {
-      handleGraphData(bypass)
-    }, 1000 * 6)
-    return () => {
-      clearInterval(timer)
-    }
+  
   }, [date, bypass])
   return (
     <>

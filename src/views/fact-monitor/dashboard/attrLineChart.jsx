@@ -6,7 +6,6 @@ import { List, Modal, Table, Typography, message } from 'antd'
 
 export default function LineChart({
   graphData,
-  sampleData,
   height,
   dataType = 'basic',
   showTable = true,
@@ -15,7 +14,7 @@ export default function LineChart({
   type = 'small',
 }) {
 
-  console.log("graphData--",graphData)
+  console.log("graphData子组件--",graphData)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [samplData, setSamplData] = useState([])
   const ctrlDownRef = useRef(false)
@@ -27,7 +26,8 @@ export default function LineChart({
     dataIndex: index,
     key: index,
     render: (text, record) => {
-      return record?.yDataChunk?.[index]?.reduce((prev, current) => prev + current)
+      console.log("record展示--",record,index)
+      return record?.hourData?.[index]
     },
   }))
 
@@ -68,6 +68,7 @@ export default function LineChart({
   }
   // 每当props改变的时候就会实时重新渲染
   useEffect(() => {
+    // 每次切换预测线时  series数据会刷新 lengend数据不变。
     if (graphData?.length > 0) {
       if (dataRef.current?.length > 0 && chartInstanceRef.current) {
         let chartInstance = chartInstanceRef.current
@@ -134,10 +135,12 @@ export default function LineChart({
         trigger: 'axis',
       },
       legend: {
-        data: graphData?.map((item) => item.name),
+        data: graphData?.map((item) => item.attrCode),
         // bottom: 10,
         selected: graphData?.reduce((acc, cur) => {
-          acc[cur.name] = cur.visible
+          console.log("acc---",acc,cur)
+          acc[cur.attrCode] = true
+          console.log("acc2---",acc)
           return acc
         }, {}),
         type: 'scroll',

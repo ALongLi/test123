@@ -87,10 +87,11 @@ export default function Graph(props) {
                   const filterData = graphDataRef.current?.filter(
                     (item) => item.dataType == 'basic' || item.dataType == val
                   )
-
+                  console.log('clickfilterData----',filterData)
+                  console.log('graphDataRef----',graphDataRef.current)
                   setGraphData(filterData)
                   setType(val)
-                  console.log('click')
+                  
                 }}></Select>
             </Input.Group>
 

@@ -479,14 +479,17 @@ const Details = (props) => {
     {
       title: '自定义',
       key: 'customMonitor',
-      render: (text, record) => (
-        // <Button type="primary" onClick={() =>showMonitorModal(record)}>
-        //   编辑
-        // </Button>
-        <Button type="primary" onClick={() => showMonitorModal(record)}>
-          编辑
-        </Button>
-      ),
+      render: (text, record) => {
+        console.log("record",record)
+        return (
+          // <Button type="primary" onClick={() =>showMonitorModal(record)}>
+          //   编辑
+          // </Button>
+          <Button type="primary" onClick={() => showMonitorModal(record)}>
+            编辑
+          </Button>
+          )
+        },
     },
     {
       title: '报警设置',
