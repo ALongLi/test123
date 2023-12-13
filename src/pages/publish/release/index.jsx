@@ -170,8 +170,13 @@ class List extends MyBasePage {
         param[key] = searchParam[key]
       }
     })
-    //防止以下情况：点击搜索，切换搜索条件但不点击查询，点击页码时把搜索条件带入
-    this.setState({ lastParam: { ...param,releaseTarNo:''} })
+    //防止以下情况：点击搜索，切换搜索条件但不点击搜索，点击页码时把搜索条件带入;
+    if( !selectParam?.releaseTarNo && this.selectParam?.releaseTarNo){ 
+      //releaseTarNo特殊，点击查看时也会调用同一接口，避免点击查看后再切换页码时带入该参数
+      this.setState({ lastParam: { ...param,releaseTarNo:''} })
+    }else{
+      this.setState({ lastParam: { ...param} })
+    }
     //待上线进入的，只需要查状态：待发布(READY_TO_PUBLISH)
     //待发布进入的，只需要查状态：待审核的(PASSED), 发布历史进入的查所有
     if (this.pageFlag == 'toOnline') {

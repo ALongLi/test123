@@ -166,7 +166,6 @@ class List extends MyBasePage {
     const searchParam = selectParam || this.state.selectParam
 
     let param = {}
-
     Object.keys(searchParam).forEach((key) => {
       if (searchParam[key]) {
         param[key] = searchParam[key]
@@ -177,8 +176,13 @@ class List extends MyBasePage {
       param['status'] = ['VERIFYING', 'VERIFIED', 'VERIFY_CANCEL', 'OFFLINE_VERIFYING', 'OFFLINE_VERIFIED']
     }
 
-    //防止以下情况：点击搜索，切换搜索条件但不点击查询，点击页码时把搜索条件带入
-    this.setState({ lastParam: { ...param,releaseTarNo:''} })
+    //防止以下情况：点击搜索，切换搜索条件但不点击搜索，点击页码时把搜索条件带入;
+    if( !selectParam?.releaseTarNo && this.selectParam?.releaseTarNo){ 
+      //releaseTarNo特殊，点击查看时也会调用同一接口，避免点击查看后再切换页码时带入该参数
+      this.setState({ lastParam: { ...param,releaseTarNo:''} })
+    }else{
+      this.setState({ lastParam: { ...param} })
+    }
 
     let releaseTar = {}
     let totalCount = 0
@@ -707,11 +711,11 @@ class List extends MyBasePage {
         title: '状态更新',
         content: <div className="mt20">验收通过</div>,
       })
-      const { releaseTar, totalCount } = await this.getReleaseTarList()
+      const { releaseTar, totalCount } = await this.getReleaseTarList(this.state.selectParam, 1, this.state.pageSize)
       this.setState({
         releaseTar,
         totalCount,
-        current: 1 //刷新页码
+        current: 1 //刷新页码,
       })
     }
   }
@@ -1457,7 +1461,6 @@ class List extends MyBasePage {
 
   //点击搜索按钮时--需要把currentPage变为1
   handleSearch = async () => {
-
     this.setState({ current: 1 });
     await this.search(this.state.selectParam,1,this.state.pageSize)
   }
@@ -1465,10 +1468,11 @@ class List extends MyBasePage {
   onPublishTypChange = async (value) => {
     const { dispatch } = this.props
     await dispatch(setPublishEnum(value))
-    let { releaseTar, totalCount } = await this.getReleaseTarList()
+    let { releaseTar, totalCount } = await this.getReleaseTarList(this.state.selectParam,1,this.state.pageSize)
     this.setState({
       releaseTar,
-      totalCount
+      totalCount,
+      current:1
     })
   }
   setColumnShow = (columnState) => {

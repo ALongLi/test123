@@ -418,7 +418,8 @@ class Index extends MyBasePage {
     let { shoppingCart, totalCount } = await this.cartQuery(this.selectParam,1,this.state.pageSize)
     this.setState({
       cartQuery: shoppingCart,
-      totalCount
+      totalCount,
+      current:1
     })
   }
   onCreate = () => {
