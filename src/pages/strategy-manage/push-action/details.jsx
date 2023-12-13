@@ -19,16 +19,19 @@ class Index extends BasePage {
   }
   async componentDidMount() {
     const { dispatch, ruleCategoryList, decisionCodeList } = this.props
-    const { type = '', actionNo = '', ruleVersion = '' } = this.props.query || {}
+    const { type = '', actionNo = '', ruleNo = '', ruleVersion = '' } = this.props.query || {}
+
     let details = {}
-    if (actionNo) {
+    if (actionNo ||  ruleNo) {
+    
       let res = await getPushActionDetail({
-        actionNo,
+        actionNo:actionNo || ruleNo,
         ruleVersion,
       })
       if (res.code === '0') {
         details = res.body
       }
+    
     }
     this.setState({
       details,

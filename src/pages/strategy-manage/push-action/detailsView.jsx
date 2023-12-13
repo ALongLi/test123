@@ -22,14 +22,13 @@ class Index extends BasePage {
     const title = 'Action推送管理|风控决策引擎'
     const { dispatch, ruleCategoryList, decisionCodeList } = this.props
     console.log("this.props---",this.props)
-    const { actionNo = '', ruleVersion = '' } = this.props.query || {}
+    const { actionNo = '', ruleNo = '', ruleVersion = '' } = this.props.query || {}
     let details = {}
-    if (actionNo) {
+    if (actionNo ||  ruleNo) {
       let res = await getPushActionDetail({
-        actionNo,
+        actionNo:actionNo || ruleNo,
         ruleVersion,
       })
-      console.log("推送action",res)
       if (res.code === '0') {
         details = res.body
       }
