@@ -7,13 +7,8 @@ import { convertExpressionToStr, convertStrToExpression } from '@/utils/expressi
 import './index.ctc.css'
 import './index.scss'
 
-let tempMetricData = [{
-      code: 'M1',
-      condition: '',
-      name: '',
-      visible: true,
-      checkExpType:''
-    }]
+let tempMetricData = []
+   
 const { Option } = Select
 // 监控条件与统计指标
 export const MonitorCon = (props) => {
@@ -27,21 +22,25 @@ export const MonitorCon = (props) => {
     if( value && value.length > 0){
       console.log('value回显-----', value)
       tempMetricData = value
+      console.log("deepClone(value)--",deepClone(value))
       setMetricData( deepClone(value))
     }else{
-      console.log('tempMetricData子组件MonitorCon', tempMetricData,data)
-      let tempdata = deepClone(tempMetricData)
+     
+      const newPushData =  [
+          {
+              "code": "M1",
+              "name": "",
+              "condition": "",
+              "visible": true,
+              "checkExpType": ""
+          }
+      ]
+      let tempdata = deepClone(newPushData)
       console.log("tempdata---",tempdata)
-      // tempdata.push({
-      //   code: 'M1',
-      //   condition: '',
-      //   name: '',
-      //   visible: true,
-      //   checkExpType:''
-      // })
-      setMetricData(tempdata)
+       setMetricData(tempdata)
       setCountIndex(countIndex + 1)
       tempMetricData = tempdata
+      console.log('tempMetricData子组件MonitorCon', tempMetricData,data) 
     }  
    
   }, [])
@@ -53,9 +52,10 @@ export const MonitorCon = (props) => {
   */
   const genInitIndex = () => {
     let maxVal = 1
-    if (value.length > 0) {
+    if (value && value?.length > 0) {
+      console.log('valueforeach-----', value)
       let number = []
-      value.forEach((item) => {
+      value?.forEach((item) => {
         const max = /(\d+)$/.exec(item.code)
         if (max) {
           number.push(max[1])

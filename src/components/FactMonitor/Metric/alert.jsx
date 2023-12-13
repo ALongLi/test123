@@ -1,22 +1,19 @@
 import { MinusCircleOutlined, PlusCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import { Button, Checkbox, Input, Select, Space } from 'antd'
 import { useEffect, useImperativeHandle, useState } from 'react'
-//import { Expression } from '@/components/ExpressionNoForm'
-import { Expression } from '@/components/Expression'
 import { deepClone, generateUUID } from '@/utils'
-import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import './index.ctc.css'
 import './index.scss'
 const { Option } = Select
 let tempMetricData = []
 export const  AlertCon= (props) => {
   const { value = [], metricRef = {}, enumData } = props
-  // const {attrExpType } = enumData || {}
   const [data, setMetricData] = useState(value)
   useEffect(() => {
     
     if( value && value.length > 0){
       tempMetricData = value
+      setMetricData( deepClone(value))
     }else{
       let tempdata = deepClone(tempMetricData)
       tempdata.push({

@@ -2,14 +2,14 @@
 import { Button, Card, Checkbox, Col, Form, Input, Modal,Table,Row, Select, Space } from 'antd'
 import React, { useEffect, useRef, useState } from 'react'
 
-import {  getAttrByEpNo,saveDefinition,getDetail,getMonitorEnums } from '@/services/fact-monitor/attribute'
-import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
+import {  getAttrByEpNo,saveDefinition,getMonitorEnums } from '@/services/fact-monitor/attribute'
+
 import './details.ctc.css'
 import styles from './details.module.scss'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import { platform, platformEnum } from '@/utils'
 import DetailPage from './modalDetail/monitorDetail'
-
+import AlertDetailPage from './modalDetail/alertDetail'
 const { warning } = Modal
 
 const FormItem = Form.Item
@@ -57,14 +57,13 @@ const Details = (props) => {
   
 
 
-// 报警设置弹窗
-  const [isAlertModal,setIsAlertModal] = useState(false)
-  const [aleModalData, setAleModalData] = useState({}); // 存储当前弹窗打开时的该条数据
-  const [alertData,setAlertData] = useState([])
 
 
- //  跳转新页面
+ //  指标详情弹窗
  const [editedData, setEditedData] = useState({});
+
+ // 报警弹窗详情
+ const [alertData,setAlertData] = useState({});
 
 
   useEffect(() => {
@@ -87,6 +86,8 @@ const Details = (props) => {
           const { attributeCode, ...rest } = item;
           newObj[attributeCode] = rest;
         });
+        console.log("newObj",newObj)
+        // 把 monitorItems 处理成 key : value形式 方便取值
         setDetailObj(newObj);
     
         const updatedTableData = body?.map(item => ({
@@ -95,9 +96,9 @@ const Details = (props) => {
           code: undefined, // Remove the old "code" property if you want
          
         }));
+        // 把原tableData处理成 和 返回的details结合。
         const mergedArray = monitorItems.map(monitorItem => {
           const matchingItem = updatedTableData.find(bodyItem => bodyItem.attributeCode === monitorItem.attributeCode);
-          console.log("matchingItem--",matchingItem)
           return matchingItem ? { ...monitorItem, ...matchingItem } : monitorItem;
         });
         
@@ -109,7 +110,7 @@ const Details = (props) => {
           }
         });
         
-        
+        console.log("detailObj--",detailObj)
         console.log("detailTable--",updatedTableData)
         console.log("monitorItems--",monitorItems)
         console.log("mergedArray---",mergedArray)
@@ -150,11 +151,10 @@ const Details = (props) => {
    */
   const submit = async (values) => {
     const { epNo, enabled, desc, name } = values
-    let condition = convertExpressionToStr(values?.identifyCondition)
-
     // 处理首页表单提交
     console.log('Form Values:', values);
     console.log('Edited Data:', editedData);
+    console.log("alertData",alertData)
     // 其他逻辑...
 
     // 重置编辑数据
@@ -164,15 +164,15 @@ const Details = (props) => {
   //  console.log("condition---",condition)
    console.log("tabledATA提交---",tableData)
    const newTableData = tableData.map((item) => {
-    const editedItem = editedData[item.attributeCode];
-  
-    if (editedItem) {
-      return {
-        ...item,
-        customMonitor: editedItem
-      };
-    }
-  
+      const editedItem = editedData[item.attributeCode];
+    
+      if (editedItem) {
+        return {
+          ...item,
+          customMonitor: editedItem
+        };
+      }
+    
     return item;
   });
   console.log("newTableData---",newTableData)
@@ -216,9 +216,6 @@ const Details = (props) => {
   }
 
 
-
-
- 
   // 处理复选框变化
   const handleCheckboxChange = (record, checkboxName) => {
     console.log("record---",record ,checkboxName )
@@ -246,10 +243,42 @@ const Details = (props) => {
       title: '监控条件与统计指标',
       content: (
         <DetailPage
+           modalVisible={true} 
           attributeCode={attributeCode}
           type={type}
           enumData={enumData}
+          modalDetail={detailObj[attributeCode]}
           onSave={(editedData) => handleSave(editedData, attributeCode)}
+        />
+      ),
+    });
+  };
+
+  // 自定义属性与统计指标弹窗 结束
+
+
+
+  // 报警设置弹窗
+
+  const handleAlertSave = (editedData, attributeCode) => {
+    // 更新首页表单状态
+    setAlertData((prevData) => ({
+      ...prevData,
+      [attributeCode]: editedData,
+    }));
+  };
+
+  const showAlertDetail = (attributeCode) => {
+    Modal.info({
+      title: '监控条件与统计指标',
+      content: (
+        <AlertDetailPage
+           modalVisible={true} 
+          attributeCode={attributeCode}
+          type={type}
+          enumData={enumData}
+          modalDetail={detailObj[attributeCode]}
+          onSave={(editedData) => handleAlertSave(editedData, attributeCode)}
         />
       ),
     });
@@ -314,9 +343,9 @@ const Details = (props) => {
       title: '报警设置',
       key: 'alertConfigs',
       render: (text, record) => (
-        <Button type="primary">
-          编辑
-        </Button>
+        <Button type="primary" onClick={() => showAlertDetail(record.attributeCode)}>
+        编辑
+      </Button>
       ),
     },
   ];

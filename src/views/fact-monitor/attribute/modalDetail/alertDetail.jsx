@@ -1,0 +1,89 @@
+import React, { useEffect, useRef, useState } from 'react'
+import { Form, Input, Modal,Card } from 'antd';
+
+import {AlertCon } from '@/components/FactMonitor/Metric/alert'
+
+
+const AlertDetailPage = (props) => {
+   const { onSave, type,attributeCode,enumData,modalDetail = {},modalVisible  } = props || {};
+   const  {alertConfigs= []} = modalDetail || {}
+   const [curEditData,setCurEditData] = useState([])
+
+   console.log("详情页--",alertConfigs,curEditData)
+  const [form] = Form.useForm();
+  const FormItem = Form.Item
+  const metricRef = useRef(null)
+  // 表单布局样式
+const layout = {
+    labelCol: {
+      xs: { span: 8 },
+      sm: { span: 2 },
+    },
+    wrapperCol: {
+      xs: { span: 16 },
+      sm: { span: 10 },
+    },
+  }
+  const formItemLayout = {
+    labelCol: {
+      xs: { span: 3 },
+      sm: { span: 1 },
+    },
+    wrapperCol: {
+      xs: { span: 21 },
+      sm: { span: 23 },
+    },
+  }
+  // useEffect(() => {
+ 
+   
+    // metricRef.current.setItems(customMonitor?.customItems)
+  // }, [])
+  const handleOk = () => {
+    const items = metricRef.current.getData()
+    console.log("items---",items)
+    const alertData = (items && items.length > 0) ? items[0].alertConfigs : []
+    setCurEditData(alertData)
+    onSave(alertData); //
+    Modal.destroyAll(); // Close the modal
+    // form.validateFields().then((values) => {
+    //     console.log("VALUES--",values)
+     
+    //   setCurEditData(items)
+    //   onSave(items); //
+    //   Modal.destroyAll(); // Close the modal
+     
+    // });
+
+  };
+
+  return (
+    <>
+      {modalVisible &&
+          <Modal
+            title="报警设置"
+            visible={true} // Assuming the modal is always visible
+            onOk={handleOk}
+            width='90%'
+            forceRender
+            onCancel={() => Modal.destroyAll()} // Close the modal when the user clicks "Cancel"
+          >
+            <Form 
+              form={form}
+            >
+              <AlertCon
+                    value={alertConfigs&& alertConfigs.length > 0 ? alertConfigs : []}
+                    enumData={enumData}
+                    metricRef={metricRef}
+                  />
+                  
+               
+          
+            </Form>
+          </Modal>
+      }
+    </>
+  );
+};
+
+export default AlertDetailPage;
