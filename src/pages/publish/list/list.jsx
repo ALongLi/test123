@@ -187,10 +187,12 @@ class List extends MyBasePage {
     if (publishType == '1') {
       const list = await this.fetchData({
         url: 'configs/rule/release-tar/list',
-        param: { ...param, source: 'list' },
+        param: { ...param, source: 'list',pageNo: cur, pageSize },
         urlType: urlTypeEnum.OLD,
       })
       releaseTar.body = list.body
+      totalCount = list.body.totalCount
+      
     } else {
       const list = await this.fetchData({
         url: 'configs/rule/release_order/list',

@@ -116,10 +116,11 @@ class Index extends MyBasePage {
     if (publishType == '1') {
       const list = await this.fetchData({
         url: 'configs/rule/release-tar/list',
-        param: { ...param, source: 'approve' },
+        param: { ...param, source: 'approve',pageNo: cur, pageSize },
         urlType: urlTypeEnum.OLD,
       })
       releaseTar.body = list.body
+      totalCount = list.body.totalCount
     } else {
       const list = await this.fetchData({
         url: 'configs/rule/release_order/list',

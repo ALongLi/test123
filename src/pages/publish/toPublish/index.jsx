@@ -138,6 +138,7 @@ class Index extends MyBasePage {
         urlType: urlTypeEnum.OLD,
       })
       shoppingCart.body = cart.body
+      totalCount = cart.body.totalCount
     } else {
       const cart = await this.fetchData({
         url: 'configs/rule/shopping-cart/query',
