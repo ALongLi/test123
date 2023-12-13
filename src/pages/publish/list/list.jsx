@@ -1598,6 +1598,9 @@ class List extends MyBasePage {
             pageSize={pageSize}
             handlePageStatus={this.handlePageStatus}
             totalCount={totalCount}
+            pagination={{
+              showSizeChanger: true
+            }}
           />
         </div>
       </>
