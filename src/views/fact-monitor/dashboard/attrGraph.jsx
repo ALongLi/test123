@@ -51,22 +51,22 @@ export default function Graph(props) {
     setGraphData(body)
   }
   // 暂时注释
-  // useEffect(() => {
-  //   handleGraphData(bypass)
-  //   let timer
-  //   clearInterval(timer)
-  //   timer = setInterval(() => {
-  //     handleGraphData(bypass)
-  //   }, 1000 * 6)
-  //   return () => {
-  //     clearInterval(timer)
-  //   }
-  // }, [date, bypass])
-
   useEffect(() => {
     handleGraphData(bypass)
-  
+    let timer
+    clearInterval(timer)
+    timer = setInterval(() => {
+      handleGraphData(bypass)
+    }, 1000 * 6)
+    return () => {
+      clearInterval(timer)
+    }
   }, [date, bypass])
+
+  // useEffect(() => {
+  //   handleGraphData(bypass)
+  
+  // }, [date, bypass])
   return (
     <>
       <Card
