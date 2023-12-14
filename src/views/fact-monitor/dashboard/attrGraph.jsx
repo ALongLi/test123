@@ -11,7 +11,6 @@ function disabledDate(current) {
 }
 
 export default function Graph(props) {
-  console.log("props--图表",props,mockData)
   const [graphData, setGraphData] = useState([])
   const [date, setDate] = useState(moment(Date.now()).format('YYYY-MM-DD'))
   const [type, setType] = useState('basic')
@@ -35,20 +34,16 @@ export default function Graph(props) {
     body?.forEach((graphItem) => {
       // 时间轴
      const xData = graphItem.data.map((item) => moment(item[0]).format('YYYY-MM-DD HH:mm:ss'))
-      const yData = graphItem.data.map((item) => item[1])
-      // 抽样数据
-      // graphItem?.sample?.forEach((item) => {
-      //   item[0] = moment(item[0]).format('YYYY-MM-DD HH:mm:ss')
-      // })
-      // 抽样数据
-      // graphItem.samplObj = Object.fromEntries(sampleData?.samples || [])
+     const yData = graphItem.data.map((item) => item[1])
+  
       graphItem.xData = xData
       graphItem.yData = yData
       graphItem.yDataChunk = chunk(yData, 60)
     })
 
     graphDataRef.current = body
-    setGraphData(body)
+    // 首页加载时  过滤掉十日平均的数据
+    setGraphData(body?.filter((item) => !item.avg10Data))
   }
   // 暂时注释
   useEffect(() => {
@@ -73,13 +68,13 @@ export default function Graph(props) {
         title="属性监控图表"
         extra={
           <Space>
-            <Button
+            {/* <Button
               icon={<RollbackOutlined />}
               onClick={() => {
                 history.go(-1)
               }}>
               返回
-            </Button>
+            </Button> */}
           </Space>
         }>
         <div
@@ -99,10 +94,22 @@ export default function Graph(props) {
                   { label: '十日平均', value: 'avg10' },
                 ]}
                 onChange={(val) => {
+                  console.log('val', val)
+                  // const filterData = graphDataRef.current?.filter(
+                  //   (item) => {
+                  //     if(val === "avg10"){
+                  //       return item
+                  //     }else {
+                  //       return item.avg10Data === false
+                  //     }
+                     
+                  //   }
+                  // )
                   const filterData = graphDataRef.current?.filter(
-                    (item) => item.dataType == 'basic' || item.dataType == val
+                    (item) => val === "avg10" ? item : !item.avg10Data
                   )
                   console.log("graphDataRef.current--",graphDataRef.current)
+                  console.log("filterData---",filterData)
                   setGraphData(filterData)
                   setType(val)
                   console.log('click')

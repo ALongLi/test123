@@ -13,7 +13,7 @@ export default function LineChart({
   date,
   type = 'small',
 }) {
-
+   
   console.log("graphData子组件--",graphData)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [samplData, setSamplData] = useState([])
@@ -26,16 +26,10 @@ export default function LineChart({
     dataIndex: index,
     key: index,
     render: (text, record) => {
-      console.log("record展示--",record,index)
       return record?.hourData?.[index]
     },
   }))
 
-  // if (fatEnv) {
-  //   oldLink = `http://configs.infosec.${fatEnv}.qa.nt.ctripcorp.com/event/`
-  // } else {
-  //   oldLink = `http://configs.infosec.ctripcorp.com/event/`
-  // }
   const chartRef = useRef()
   const chartInstanceRef = useRef()
   const dataRef = useRef()
@@ -70,6 +64,7 @@ export default function LineChart({
   useEffect(() => {
     // 每次切换预测线时  series数据会刷新 lengend数据不变。
     if (graphData?.length > 0) {
+      console.log("graphData刷新--",graphData)
       if (dataRef.current?.length > 0 && chartInstanceRef.current) {
         let chartInstance = chartInstanceRef.current
 
@@ -192,13 +187,14 @@ export default function LineChart({
       series: graphData?.map((item) => ({
         name: item.attrCode,
         type: 'line',
-        showSymbol: false,
+        showSymbol: true,
         data: item.yData,
       })),
     }
 
     options && chartInstance.setOption(options)
     chartInstance.off('legendselectchanged')
+    // 底部折线图标的点击
     chartInstance.on('legendselectchanged', ({ name, selected }) => {
       console.log('legendselectchanged', name, selected, ctrlDownRef.current)
       if (ctrlDownRef.current) {
@@ -243,7 +239,10 @@ export default function LineChart({
     chartInstance.getZr().off('click')
     if (showTable) {
       chartInstance.getZr().on('click', function (params) {
+
         var pointInPixel = [params.offsetX, params.offsetY]
+        console.log("params---",params)
+        console.log("pointInPixel---",pointInPixel)
         if (chartInstance.containPixel('grid', pointInPixel)) {
           var pointInGrid = chartInstance.convertFromPixel({ seriesIndex: 0 }, pointInPixel)
           var xIndex = pointInGrid[0]
@@ -257,16 +256,7 @@ export default function LineChart({
           }
 
           var op = chartInstance.getOption()
-          // const legendData = op.legend[0].data
-          // const legendSelectMap = op.legend[0].selected
-          // let legendSelected
-          // for (var i = 0; i < legendData.length; i++) {
-          //   if (legendSelectMap[legendData[i]] == true) {
-          //     //获取当前选中的图例的数据
-          //     legendSelected = legendData[i]
-          //     break
-          //   }
-          // }
+         
           if (seriesIndex) {
             //获得图表中我们想要的数据
             var xName = op.xAxis[0].data[xIndex]
@@ -292,7 +282,7 @@ export default function LineChart({
       <div ref={chartRef} className="chart" style={{ width: '100%', height: height }}></div>
       {showTable && (
         <Table
-          dataSource={graphData}
+          dataSource={graphData.filter((item) => !item.avg10Data)}
           pagination={false}
           scroll={{ x: 1500 }}
           size="small"
