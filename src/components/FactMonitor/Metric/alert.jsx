@@ -15,19 +15,33 @@ export const  AlertCon= (props) => {
       tempMetricData = value
       setMetricData( deepClone(value))
     }else{
-      let tempdata = deepClone(tempMetricData)
-      tempdata.push({
-        alertConfigs: [{
-          alertConditions: [{ type: 'GTE_10AVERAGE', nparam: '', xparam: '' }],
-          emails: [],
-          mobiles: [],
-          tpGroups: [],
-          frequency: 'FIVE_MINUTE',
-          timeRange: [],
-          attrExpType:''
-        }],
-      })
-      setMetricData(tempdata)
+     
+      const newPushData = [
+        {
+          alertConfigs: [{
+            alertConditions: [{ type: 'GTE_10AVERAGE', nparam: '', xparam: '' }],
+            emails: [],
+            mobiles: [],
+            tpGroups: [],
+            frequency: 'FIVE_MINUTE',
+            timeRange: [],
+            attrExpType:''
+          }
+      ]
+    }]
+      // tempdata.push({
+      //   alertConfigs: [{
+      //     alertConditions: [{ type: 'GTE_10AVERAGE', nparam: '', xparam: '' }],
+      //     emails: [],
+      //     mobiles: [],
+      //     tpGroups: [],
+      //     frequency: 'FIVE_MINUTE',
+      //     timeRange: [],
+      //     attrExpType:''
+      //   }],
+      // })
+      let tempdata = deepClone(newPushData)
+      setMetricData(newPushData)
       setCountIndex(countIndex + 1)
       tempMetricData = tempdata
     }
@@ -82,6 +96,7 @@ export const  AlertCon= (props) => {
   //报警设置操作
   const alarmOpt = (type, rowIndex, alarmIndex, key, value) => {
     let tempdata = deepClone(tempMetricData)
+    
     if (!tempdata[rowIndex].alertConfigs) {
       tempdata[rowIndex].alertConfigs = []
     }
