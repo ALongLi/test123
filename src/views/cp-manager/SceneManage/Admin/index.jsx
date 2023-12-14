@@ -161,7 +161,7 @@ const Details = (props) => {
               </Col>
               
             )}
-            <Col span={9}>
+            <Col span={8}>
             
               <FormItem
                 label="补齐全量属性"
@@ -175,6 +175,7 @@ const Details = (props) => {
                 </Checkbox>
               </FormItem>
             </Col>
+            <Col span={8}></Col>
             {type === 'edit' && (
               <Col span={16}>
                 <FormItem
