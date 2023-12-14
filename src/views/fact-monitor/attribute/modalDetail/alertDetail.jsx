@@ -10,6 +10,9 @@ const AlertDetailPage = (props) => {
    const [curEditData,setCurEditData] = useState([])
 
    console.log("详情页--",alertConfigs,curEditData)
+   // 需要将 alertConfigs 处理一下返回到组件中
+
+  
   const [form] = Form.useForm();
   const FormItem = Form.Item
   const metricRef = useRef(null)
@@ -34,25 +37,25 @@ const layout = {
       sm: { span: 23 },
     },
   }
-  // useEffect(() => {
+  useEffect(() => {
  
-   
+    const alertEditData = [{"alertConfigs":alertConfigs}]
+   setCurEditData(alertEditData)
     // metricRef.current.setItems(customMonitor?.customItems)
-  // }, [])
+  }, [])
   const handleOk = () => {
     const items = metricRef.current.getData()
     console.log("items---",items)
-    const alertData = (items && items.length > 0) ? items[0].alertConfigs : []
-    setCurEditData(alertData)
-    onSave(alertData); //
+    const alertItems = (items && items.length > 0) ? items[0].alertConfigs : []
+    console.log("alertData--",alertItems)
+    setCurEditData(alertItems)
+    onSave(alertItems); //
     Modal.destroyAll(); // Close the modal
     // form.validateFields().then((values) => {
     //     console.log("VALUES--",values)
-     
     //   setCurEditData(items)
     //   onSave(items); //
-    //   Modal.destroyAll(); // Close the modal
-     
+    //   Modal.destroyAll(); // Close the modal 
     // });
 
   };
@@ -72,13 +75,11 @@ const layout = {
               form={form}
             >
               <AlertCon
-                    value={alertConfigs&& alertConfigs.length > 0 ? alertConfigs : []}
+                    value={curEditData&& curEditData.length > 0 ? curEditData : []}
                     enumData={enumData}
                     metricRef={metricRef}
                   />
-                  
-               
-          
+                
             </Form>
           </Modal>
       }

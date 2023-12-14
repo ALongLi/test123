@@ -145,7 +145,7 @@ export const  AlertCon= (props) => {
   //告警内容渲染
   const renderAlarm = (rowIndex, alertConfigs) => {
     const view = alertConfigs?.map((item, alertIndex) => {
-      const { alertConditions, emails, frequency, mobiles, timeRange, tpGroups } = item
+      const { alertConditions, emails, frequency, mobiles, timeRange, tpGroups,attrExpType } = item
       const alarmView = (
         <>
             <div className="df mb20 aic">
@@ -156,6 +156,7 @@ export const  AlertCon= (props) => {
                   showSearch
                   style={{ width: '100%' }}
                   allowClear
+                  defaultValue={attrExpType}
                   onChange={(value) =>
                     alarmOpt('change', rowIndex, alertIndex, 'attrExpType', value)}
                  >

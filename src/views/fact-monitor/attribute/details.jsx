@@ -165,11 +165,12 @@ const Details = (props) => {
    console.log("tabledATA提交---",tableData)
    const newTableData = tableData.map((item) => {
       const editedItem = editedData[item.attributeCode];
-    
-      if (editedItem) {
+      const alertItem = alertData[item.attributeCode];
+      if (editedItem || alertItem) {
         return {
           ...item,
-          customMonitor: editedItem
+          customMonitor: editedItem,
+          alertConfigs: alertItem
         };
       }
     
@@ -270,7 +271,7 @@ const Details = (props) => {
 
   const showAlertDetail = (attributeCode) => {
     Modal.info({
-      title: '监控条件与统计指标',
+      title: '报警设置',
       content: (
         <AlertDetailPage
            modalVisible={true} 
