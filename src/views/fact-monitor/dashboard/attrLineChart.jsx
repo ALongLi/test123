@@ -74,9 +74,9 @@ export default function LineChart({
               data: graphData[0]?.xData,
             },
             series: graphData?.map((item) => ({
-              name: item.name,
+              name: item.attrCode,
               type: 'line',
-              showSymbol: false,
+              showSymbol: true,
               data: item.yData,
             })),
           })
@@ -134,7 +134,7 @@ export default function LineChart({
         // bottom: 10,
         selected: graphData?.reduce((acc, cur) => {
           console.log("acc---",acc,cur)
-          acc[cur.attrCode] = true
+          acc[cur.attrCode] = !cur.visible
           console.log("acc2---",acc)
           return acc
         }, {}),
@@ -196,7 +196,9 @@ export default function LineChart({
     chartInstance.off('legendselectchanged')
     // 底部折线图标的点击
     chartInstance.on('legendselectchanged', ({ name, selected }) => {
-      console.log('legendselectchanged', name, selected, ctrlDownRef.current)
+      console.log('legendselectchanged111', name)
+      console.log('legendselectchanged222',  JSON.stringify(selected))
+      console.log('legendselectchanged3333', ctrlDownRef.current)
       if (ctrlDownRef.current) {
         // ctrl按下 用默认行为
         return
