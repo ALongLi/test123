@@ -48,7 +48,7 @@ const layout = {
     console.log("items---",items)
     const alertItems = (items && items.length > 0) ? items[0].alertConfigs : []
     console.log("alertData--",alertItems)
-    setCurEditData(alertItems)
+    setCurEditData(items)
     onSave(alertItems); //
     Modal.destroyAll(); // Close the modal
     // form.validateFields().then((values) => {
