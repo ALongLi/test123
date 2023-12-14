@@ -7,7 +7,7 @@ import './index.scss'
 const { Option } = Select
 let tempMetricData = []
 export const  AlertCon= (props) => {
-  const { value = [], metricRef = {}, enumData } = props
+  const { value = [], metricRef = {}, enumData,type } = props
   const [data, setMetricData] = useState(value)
   useEffect(() => {
     
@@ -172,6 +172,7 @@ export const  AlertCon= (props) => {
                   style={{ width: '100%' }}
                   allowClear
                   defaultValue={attrExpType}
+                  disabled={type=== "view"}
                   onChange={(value) =>
                     alarmOpt('change', rowIndex, alertIndex, 'attrExpType', value)}
                  >
@@ -203,12 +204,14 @@ export const  AlertCon= (props) => {
                       style={{ width: '30%', marginRight: '20px' }}
                       defaultValue={containerItem.type}
                       options={enumData.alertConditionType}
+                      disabled={type=== "view"}
                       onChange={(val) =>
                         containerOpt('change', rowIndex, alertIndex, containerIndex, 'type', val)
                       }></Select>
                     <Input
                       addonBefore="N"
                       defaultValue={containerItem.nparam}
+                      disabled={type=== "view"}
                       onChange={(e) =>
                         containerOpt(
                           'change',
@@ -223,6 +226,7 @@ export const  AlertCon= (props) => {
                     />
                     <Input
                       addonBefore="X"
+                      disabled={type=== "view"}
                       defaultValue={containerItem.xparam}
                       onChange={(e) =>
                         containerOpt(
@@ -236,21 +240,29 @@ export const  AlertCon= (props) => {
                       }
                       style={{ width: '20%', marginRight: '20px' }}
                     />
-                    <PlusCircleOutlined
-                      onClick={() => containerOpt('add', rowIndex, alertIndex, containerIndex)}
-                      className="dynamic-add-button"
-                    />
-                    <MinusCircleOutlined
-                      onClick={() => containerOpt('del', rowIndex, alertIndex, containerIndex)}
-                      className="dynamic-delete-button"
-                    />
+                    {/* {type != "view" && ()} */}
+                    {type != "view" && (
+                      <>
+                        <PlusCircleOutlined
+                        onClick={() => containerOpt('add', rowIndex, alertIndex, containerIndex)}
+                        className="dynamic-add-button"
+                      />
+                      <MinusCircleOutlined
+                        onClick={() => containerOpt('del', rowIndex, alertIndex, containerIndex)}
+                        className="dynamic-delete-button"
+                      />
+                      </>
+                    )}
+                    
                   </div>
                 )
               })}
-
-              <Button type="dashed" onClick={() => containerOpt('add', rowIndex, alertIndex)}>
-                新增条件
-              </Button>
+               {type != "view" && (
+                 <Button type="dashed" onClick={() => containerOpt('add', rowIndex, alertIndex)}>
+                  新增条件
+                </Button>
+               )} 
+             
             </div>
           </div>
           <div className="df mb20 aic">
@@ -263,6 +275,7 @@ export const  AlertCon= (props) => {
                 style={{ width: '100%' }}
                 options={enumData.allUser}
                 defaultValue={emails || []}
+                disabled={type=== "view"}
                 onChange={(value) =>
                   alarmOpt('change', rowIndex, alertIndex, 'emails', value)
                 }></Select>
@@ -278,6 +291,7 @@ export const  AlertCon= (props) => {
                 style={{ width: '100%' }}
                 options={enumData.allUser}
                 defaultValue={mobiles || []}
+                disabled={type=== "view"}
                 onChange={(value) =>
                   alarmOpt('change', rowIndex, alertIndex, 'mobiles', value)
                 }></Select>
@@ -291,6 +305,7 @@ export const  AlertCon= (props) => {
                 style={{ width: '100%' }}
                 options={enumData.allTpGroup}
                 defaultValue={tpGroups || []}
+                disabled={type=== "view"}
                 onChange={(value) =>
                   alarmOpt('change', rowIndex, alertIndex, 'tpGroups', value)
                 }></Select>
@@ -303,6 +318,7 @@ export const  AlertCon= (props) => {
                 style={{ width: '100%' }}
                 options={enumData.alertFrequency}
                 defaultValue={frequency || 'FIVE_MINUTE'}
+                disabled={type=== "view"}
                 onChange={(value) =>
                   alarmOpt('change', rowIndex, alertIndex, 'frequency', value)
                 }></Select>
@@ -315,6 +331,7 @@ export const  AlertCon= (props) => {
                 mode="multiple"
                 style={{ width: '100%' }}
                 options={enumData.alertTimeRange}
+                disabled={type=== "view"}
                 defaultValue={timeRange || []}
                 onChange={(value) =>
                   alarmOpt('change', rowIndex, alertIndex, 'timeRange', value)
@@ -326,11 +343,14 @@ export const  AlertCon= (props) => {
       return (
         <div className="df mb20 borderD9D9D9" key={`alarm_${generateUUID()}`}>
           <div className="w90b left p20">{alarmView}</div>
-          <div className="w10b df aic jcc">
-            <Button type="primary" danger onClick={() => alarmOpt('del', rowIndex, alertIndex)}>
-              删除
-            </Button>
-          </div>
+          {type != "view" && (
+            <div className="w10b df aic jcc">
+              <Button type="primary" danger onClick={() => alarmOpt('del', rowIndex, alertIndex)}>
+                删除
+              </Button>
+            </div>
+          )}
+          
         </div>
       )
     })
@@ -348,9 +368,12 @@ export const  AlertCon= (props) => {
             <div className="w70 tac">报警：</div>
             <div className="w95b borderD9D9D9 p20">
               {renderAlarm(index, alertConfigs)}
-              <Button type="dashed" onClick={() => alarmOpt('add', index)}>
-                新增报警
-              </Button>
+              {type != "view" && (
+                <Button type="dashed" onClick={() => alarmOpt('add', index)}>
+                  新增报警
+                </Button>
+              )} 
+              
             </div>
           </div>
         </>

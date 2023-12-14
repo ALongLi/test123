@@ -20,7 +20,7 @@ class Index extends BasePage {
     const title = '属性监控详情监控详情|风控决策引擎'
     let details = {}
     const { type = '', id = '' } = this.props.query || {}
-    if (type == 'copy' || type == 'edit') {
+    if (type == 'view' || type == 'edit') {
       const res = await getDetail({ id })
       details = res.body || {}
     }

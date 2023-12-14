@@ -44,6 +44,10 @@ const layout = {
     // metricRef.current.setItems(customMonitor?.customItems)
   }, [])
   const handleOk = () => {
+    if(type === "view"){
+      Modal.destroyAll();
+      return
+    }
     const items = metricRef.current.getData()
     console.log("items---",items)
     const alertItems = (items && items.length > 0) ? items[0].alertConfigs : []
@@ -78,6 +82,7 @@ const layout = {
                     value={curEditData&& curEditData.length > 0 ? curEditData : []}
                     enumData={enumData}
                     metricRef={metricRef}
+                    type={type}
                   />
                 
             </Form>

@@ -301,7 +301,8 @@ const Details = (props) => {
       key: 'checkEmpty',
       render: (checkEmpty, record) => (
          
-        <Checkbox
+       <Checkbox
+        disabled={type=== "view"}
         checked={checkEmpty}
         onChange={() => handleCheckboxChange(record, 'checkEmpty')}
       />
@@ -313,6 +314,7 @@ const Details = (props) => {
       key: 'checkIllegal',
       render: (text, record) => (
         <Checkbox
+        disabled={type=== "view"}
           checked={text}
           onChange={() => handleCheckboxChange(record, 'checkIllegal')}
         />
@@ -324,6 +326,7 @@ const Details = (props) => {
       key: 'checkDefault',
       render: (text, record) => (
         <Checkbox
+        disabled={type=== "view"}
           checked={text}
           onChange={() => handleCheckboxChange(record, 'checkDefault')}
         />
@@ -335,7 +338,7 @@ const Details = (props) => {
       render: (text, record) => {
         return (
           <Button type="primary" onClick={() => showDetailPage(record.attributeCode)}>
-              编辑
+              {type=== "view"? '查看' : '编辑'}
             </Button>
           )
         },
@@ -345,7 +348,7 @@ const Details = (props) => {
       key: 'alertConfigs',
       render: (text, record) => (
         <Button type="primary" onClick={() => showAlertDetail(record.attributeCode)}>
-        编辑
+           {type=== "view"? '查看' : '编辑'}
       </Button>
       ),
     },
@@ -373,6 +376,7 @@ const Details = (props) => {
                   showSearch
                   style={{ width: '100%' }}
                   allowClear
+                  disabled={type === "view"}
                   onChange={(val,dataRecord) => cpChange(val, dataRecord)}
                  >
                   {list.map((v) => {
@@ -390,13 +394,16 @@ const Details = (props) => {
                 label="监控名称:"
                 name="name"
                 rules={[{ required: true, message: '请输入监控名称' }]}>
-                <Input placeholder="请输入监控名称" />
+                <Input placeholder="请输入监控名称"      disabled={type === "view"}/>
               </FormItem>
             </Col>
            
             <Col span={24}>
               <FormItem label="状态:" name="enabled">
-                <Checkbox checked={ruleEnable} onChange={() => setRuleEnable(!ruleEnable)}>
+                <Checkbox 
+                  checked={ruleEnable} 
+                  disabled={type === "view"}
+                  onChange={() => setRuleEnable(!ruleEnable)}>
                   启用
                 </Checkbox>
               </FormItem>
@@ -420,32 +427,16 @@ const Details = (props) => {
         </Card>
        
 
-        
-
-        {/* <Modal
-            title="报警设置"
-            visible={isAlertModal}
-            onOk={handleAlertOk}
-            onCancel={handleAlertCancel}
-            width='90%'
-          >
-             <Form form={alertForm}>
-              <AlertCon
-                    value={detailObj?.[aleModalData?.attributeCode]?.alertConfigs ?  detailObj?.[aleModalData?.attributeCode]?.alertConfigs : []}
-                    enumData={enumData}
-                    metricRef={alertMRefs[aleModalData?.attributeCode]?.ref}  
-                  />
-              </Form>
-       
-         </Modal> */}
-
         {/* 底部按钮区域 */}
         <div className="details_footer">
           <div className="details_footer_left"></div>
           <Space size={'large'}>
-            <Button type="primary" htmlType="submit">
-              保存
-            </Button>
+            {type != "view" &&(
+                <Button type="primary" htmlType="submit">
+                保存
+              </Button>
+            )}
+            
             <Button
               onClick={() => {
                 goto('/fact-monitor/attribute')

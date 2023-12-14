@@ -36,29 +36,15 @@ const layout = {
       sm: { span: 23 },
     },
   }
-  // useEffect(() => {
-  //   if(curEditData?.condition){
-  //     console.log("curEditData--",curEditData)
-  //     form.setFieldsValue({
-  //       "identifyCondition": convertStrToExpression(curEditData?.condition)
-  //     })
-  //   }else if(customMonitor?.condition){
-  //     console.log("customMonitor--",customMonitor)
-  //     form.setFieldsValue({
-  //       "identifyCondition": convertStrToExpression(customMonitor?.condition)
-  //     })
-  //   }else {
-  //     form.setFieldsValue({
-  //       "identifyCondition":  {"expr":"","conditions":[]},
-  //     })
-
-  //   }
-   
-    // metricRef.current.setItems(customMonitor?.customItems)
-  // }, [curEditData?.condition,customMonitor?.condition])
+  
   const handleOk = () => {
+    if(type === "view"){
+      Modal.destroyAll();
+      return
+    }
     const items = metricRef.current.getData()
     console.log("items---",items)
+    
     form.validateFields().then((values) => {
         console.log("VALUES--",values)
     const  monitorData = {
@@ -104,6 +90,7 @@ const layout = {
                   value={curEditData?.customItems? curEditData?.customItems : customMonitor?.customItems ? customMonitor?.customItems : []}
                   enumData={enumData}
                   metricRef={metricRef}
+                  type={type}
                   
                 />
               </Card>

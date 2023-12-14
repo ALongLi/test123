@@ -13,7 +13,7 @@ const { Option } = Select
 // 监控条件与统计指标
 export const MonitorCon = (props) => {
   console.log('props子组件MonitorCon', props)
-  const { value = [], metricRef = {}, enumData } = props
+  const { value = [], metricRef = {}, enumData,type } = props
 
   const [data, setMetricData] = useState(value)
  
@@ -138,6 +138,7 @@ export const MonitorCon = (props) => {
               <Input
                 defaultValue={name}
                 onChange={(e) => baseChange('name', index, e.target.value)}
+                disabled={type=== "view"}
               />
             </div>
           </div>
@@ -146,6 +147,7 @@ export const MonitorCon = (props) => {
             <div className="w95b">
               <Checkbox
                 defaultChecked={visible}
+                disabled={type=== "view"}
                 onChange={(e) => baseChange('visible', index, e.target.checked)}>
                 默认展示
               </Checkbox>
@@ -161,7 +163,7 @@ export const MonitorCon = (props) => {
                   expressChange(exp_data, index)
                 }}
                 name={`${item.code}`}
-                type={'add'}
+                type={type}
               />
             </div>
           </div>
@@ -174,6 +176,7 @@ export const MonitorCon = (props) => {
                   style={{ width: '100%' }}
                   allowClear
                   defaultValue={checkExpType}
+                  disabled={type=== "view"}
                   onChange={(e) => baseChange('checkExpType', index, e)}
                  >
                   {enumData?.attrExpType?.map((v) => {
@@ -198,16 +201,19 @@ export const MonitorCon = (props) => {
             
             {listView}
           </div>
-          <div className="w10b df aic jcc">
-            <Space>
-              <Button type="primary" danger onClick={() => metricOpt('del', index)}>
-                删除
-              </Button>
-              <Button type="primary" onClick={() => metricOpt('copy', index)}>
-                复制
-              </Button>
-            </Space>
-          </div>
+            {type != "view" && (
+                <div className="w10b df aic jcc">
+                <Space>
+                  <Button type="primary" danger onClick={() => metricOpt('del', index)}>
+                    删除
+                  </Button>
+                  <Button type="primary" onClick={() => metricOpt('copy', index)}>
+                    复制
+                  </Button>
+                </Space>
+              </div>
+            )}
+          
         </div>
         </>
       )
@@ -218,9 +224,12 @@ export const MonitorCon = (props) => {
     <div>
      
       {renderMetric()}
-      <Button className="" type="primary" onClick={() => metricOpt('add')}>
-        新增指标
-      </Button>
+      {type != "view" && (
+        <Button className="" type="primary" onClick={() => metricOpt('add')}>
+          新增指标
+        </Button>
+      )}
+      
     </div>
   )
 }
