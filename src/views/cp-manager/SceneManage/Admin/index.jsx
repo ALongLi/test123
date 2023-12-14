@@ -161,7 +161,7 @@ const Details = (props) => {
               </Col>
               
             )}
-            <Col span={8}>
+            <Col span={9}>
             
               <FormItem
                 label="补齐全量属性"
