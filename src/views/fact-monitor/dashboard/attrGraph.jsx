@@ -17,6 +17,8 @@ export default function Graph(props) {
   const bypass = parseInt(props.query?.bypass || 0)
   const graphDataRef = useRef()
   const nameRef = useRef()
+  const searchParams = new URL(location.href).searchParams
+  const cpId = searchParams.get('id') || ''
 
   const handleGraphData = async (bypass) => {
     const searchParams = new URL(location.href).searchParams
@@ -136,6 +138,7 @@ export default function Graph(props) {
 
         <LineChart
           type="large"
+          id = {cpId}
           bypass={bypass}
           date={date}
           dataType={type}

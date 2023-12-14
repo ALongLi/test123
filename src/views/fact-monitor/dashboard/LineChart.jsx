@@ -242,6 +242,7 @@ export default function LineChart({
     chartInstance.getZr().off('click')
     if (showTable) {
       chartInstance.getZr().on('click', function (params) {
+        console.log("params点击---", params)
         var pointInPixel = [params.offsetX, params.offsetY]
         if (chartInstance.containPixel('grid', pointInPixel)) {
           var pointInGrid = chartInstance.convertFromPixel({ seriesIndex: 0 }, pointInPixel)
@@ -254,8 +255,10 @@ export default function LineChart({
           else if (params.topTarget.type === 'Line') {
             seriesIndex = params?.target?.parent?.parent?.__ecComponentInfo?.index
           }
+          console.log("seriesIndex点击---", seriesIndex)
 
           var op = chartInstance.getOption()
+          console.log("op点击---", op,xIndex)
           // const legendData = op.legend[0].data
           // const legendSelectMap = op.legend[0].selected
           // let legendSelected
@@ -269,6 +272,7 @@ export default function LineChart({
           if (seriesIndex) {
             //获得图表中我们想要的数据
             var xName = op.xAxis[0].data[xIndex]
+            console.log("xName---",xName)
             const selectedItem = graphData[seriesIndex]
             const selectedSampl = selectedItem.samplObj[xName] || []
             setSamplData(selectedSampl)

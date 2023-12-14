@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-
+import { getAttrSampleData } from '@/services/fact-monitor/dashboard'
 import * as echarts from 'echarts'
-import { List, Modal, Table, Typography, message } from 'antd'
+import { List, Modal, Table, Typography, message,Descriptions  } from 'antd'
 // import { getFatEnv } from '@/utils/common'
 
 export default function LineChart({
@@ -12,11 +12,14 @@ export default function LineChart({
   bypass,
   date,
   type = 'small',
+  id
 }) {
    
   console.log("graphData子组件--",graphData)
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [samplData, setSamplData] = useState([])
+  const [sampleData, setSampleData] = useState([])
+  const [sampleTimeDes,setSampleTimeDes] = useState("")
+  const [sampleColums,setSampleColums] = useState(2)
   const ctrlDownRef = useRef(false)
   // const fatEnv = getFatEnv()
   let oldLink = location.origin + '/event-query/detailsView?eventId='
@@ -105,6 +108,57 @@ export default function LineChart({
       ctrlDownRef.current = false
     }
   }
+  
+// const MockSamples = [
+//   {
+//       "expType": "空值",
+//       "expSamples": [
+//           "0d105e8cdsadsadsadsa7d884"
+//       ]
+//   },
+//   {
+//       "expType": "自定",
+//       "expSamples": [
+//         "0aaabnnnn884",
+//         "dsadsadasdasdasdas",
+//         "0aaabnnnn884",
+//         "dsadsadasdasdasdas",
+//         "0aaabnnnn884",
+//         "dsadsadasdasdasdas",
+//         "0aaabnnnn884",
+//         "dsadsadasdasdasdas",
+//         "0aaabnnnn884",
+//         "dsadsadasdasdasdas",
+//       ]
+//   },
+
+// ]
+
+  const getSampleData = async (attrCode,sampleTime) => {
+    let res = await getAttrSampleData({
+      attrCode:attrCode,
+      "bypass": bypass,
+       "id": id, 
+       "sampleTime": sampleTime
+    })
+    console.log("res--",res)
+    const {code, body= {}} =  res || {}
+    if (res.code == "0") {
+      
+      setSampleTimeDes(body?.sampleTime)
+     setSampleData(body?.samples)
+      setSampleColums(body?.samples?.length + 1) 
+    
+      // setSampleData(MockSamples)
+      // setSampleColums(MockSamples?.length + 1) 
+      if(body?.samples && body?.samples?.length >0){
+        showModal()
+      }
+      
+    } else {
+      message.error(res.message)
+    }
+}
   useEffect(() => {
     window.addEventListener('resize', handleResize)
     document.addEventListener('keydown', handleKeyDown)
@@ -194,7 +248,7 @@ export default function LineChart({
 
     options && chartInstance.setOption(options)
     chartInstance.off('legendselectchanged')
-    // 底部折线图标的点击
+    // 底部展示lengend折线图标的点击
     chartInstance.on('legendselectchanged', ({ name, selected }) => {
       console.log('legendselectchanged111', name)
       console.log('legendselectchanged222',  JSON.stringify(selected))
@@ -249,24 +303,30 @@ export default function LineChart({
           var pointInGrid = chartInstance.convertFromPixel({ seriesIndex: 0 }, pointInPixel)
           var xIndex = pointInGrid[0]
           let seriesIndex
-          if (params.topTarget.type === 'ec-polyline') {
-            seriesIndex = params.topTarget.parent.parent.__ecComponentInfo.index
-          }
-          //点击拐点
-          else if (params.topTarget.type === 'Line') {
-            seriesIndex = params?.target?.parent?.parent?.__ecComponentInfo?.index
-          }
+          // if (params.topTarget.type === 'ec-polyline') {
+          //   seriesIndex = params.topTarget.parent.parent.__ecComponentInfo.index
+          // }
+          // //点击拐点
+          // else if (params.topTarget.type === 'Line') {
+          //   seriesIndex = params?.target?.parent?.parent?.__ecComponentInfo?.index
+          // }
 
           var op = chartInstance.getOption()
+          console.log("op点击---", op,xIndex)
+          console.log("seriesIndex---",seriesIndex)
+          
+        //获得图表中我们想要的数据
+        var xTime = op.xAxis[0].data[xIndex]
+        var sampleTime = new Date(xTime).getTime()
+        var xCode = op.series[0].name
+        console.log("xTime---",xTime)
+        console.log("xCode--",xCode)
+        getSampleData(xCode, sampleTime)
+        // const selectedItem = graphData[seriesIndex]
+        // const selectedSampl = selectedItem.samplObj[xName] || []
+        // setSampleData(selectedSampl)
          
-          if (seriesIndex) {
-            //获得图表中我们想要的数据
-            var xName = op.xAxis[0].data[xIndex]
-            const selectedItem = graphData[seriesIndex]
-            const selectedSampl = selectedItem.samplObj[xName] || []
-            setSamplData(selectedSampl)
-            showModal()
-          }
+  
         }
       })
     }
@@ -279,6 +339,7 @@ export default function LineChart({
   const handleResize = () => {
     chartInstanceRef.current && chartInstanceRef.current?.resize()
   }
+  const itemWidth = 50;
   return (
     <>
       <div ref={chartRef} className="chart" style={{ width: '100%', height: height }}></div>
@@ -291,17 +352,47 @@ export default function LineChart({
           columns={columns}></Table>
       )}
 
-      <Modal title="抽样" visible={isModalOpen} onOk={handleOk} onCancel={handleCancel}>
-        <List
+      <Modal title="异常抽样"
+         visible={isModalOpen} 
+         onOk={handleOk} 
+         onCancel={handleCancel}
+         width='80%'
+         >
+        {/* <List
           header={<div>事件</div>}
-          dataSource={samplData}
+          dataSource={sampleData}
           renderItem={(item) => (
             <List.Item>
               <Typography.Link href={oldLink + item} target="_blank">
                 {item}
               </Typography.Link>
             </List.Item>
-          )}></List>
+          )}></List> */}
+  
+        <Descriptions layout="vertical" bordered column={sampleColums}>
+          <Descriptions.Item 
+              label="抽样时间"
+            >
+              {sampleTimeDes}
+          </Descriptions.Item>
+          {sampleData.map((sample, index) => (
+            <Descriptions.Item  
+                key={index} label={sample.expType}
+             
+              >
+              <List>
+                {sample.expSamples.map((expSample, expIndex) => (
+                 <List.Item key={expIndex} >
+                   <Typography.Link href={oldLink + expSample} target="_blank">
+                    {expSample}
+                  </Typography.Link>
+                 </List.Item>
+                ))}
+              </List>
+            </Descriptions.Item>
+          ))}
+        </Descriptions>
+           
       </Modal>
     </>
   )
