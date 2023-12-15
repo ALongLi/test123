@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { getAttrSampleData } from '@/services/fact-monitor/dashboard'
 import * as echarts from 'echarts'
-import { List, Modal, Table, Typography, message,Descriptions  } from 'antd'
+import { List, Modal, Table, Typography, message,Descriptions,Input} from 'antd'
 // import { getFatEnv } from '@/utils/common'
 
 export default function LineChart({
@@ -16,10 +16,13 @@ export default function LineChart({
 }) {
    
   console.log("graphData子组件--",graphData)
+  
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [sampleData, setSampleData] = useState([])
   const [sampleTimeDes,setSampleTimeDes] = useState("")
   const [sampleColums,setSampleColums] = useState(2)
+  const [searchText, setSearchText] = useState('');
+  const [filteredData, setFilteredData] = useState([]);
   const ctrlDownRef = useRef(false)
   // const fatEnv = getFatEnv()
   let oldLink = location.origin + '/event-query/detailsView?eventId='
@@ -36,7 +39,16 @@ export default function LineChart({
   const chartRef = useRef()
   const chartInstanceRef = useRef()
   const dataRef = useRef()
+  const handleSearch = (value) => {
+    setSearchText(value);
+    const tableData =  graphData.filter((item) => !item.avg10Data)
+    // 过滤数据
+    const filteredTableData = tableData.filter(item =>
+      item.attrCode.toLowerCase().includes(value.toLowerCase())
+    );
 
+    setFilteredData(filteredTableData);
+  };
   const columns = [
     {
       title: '名称',
@@ -63,11 +75,14 @@ export default function LineChart({
   const handleCancel = () => {
     setIsModalOpen(false)
   }
+
+
   // 每当props改变的时候就会实时重新渲染
   useEffect(() => {
     // 每次切换预测线时  series数据会刷新 lengend数据不变。
     if (graphData?.length > 0) {
       console.log("graphData刷新--",graphData)
+      setFilteredData( graphData?.filter((item) => !item.avg10Data));
       if (dataRef.current?.length > 0 && chartInstanceRef.current) {
         let chartInstance = chartInstanceRef.current
 
@@ -250,9 +265,6 @@ export default function LineChart({
     chartInstance.off('legendselectchanged')
     // 底部展示lengend折线图标的点击
     chartInstance.on('legendselectchanged', ({ name, selected }) => {
-      console.log('legendselectchanged111', name)
-      console.log('legendselectchanged222',  JSON.stringify(selected))
-      console.log('legendselectchanged3333', ctrlDownRef.current)
       if (ctrlDownRef.current) {
         // ctrl按下 用默认行为
         return
@@ -339,17 +351,26 @@ export default function LineChart({
   const handleResize = () => {
     chartInstanceRef.current && chartInstanceRef.current?.resize()
   }
-  const itemWidth = 50;
   return (
     <>
       <div ref={chartRef} className="chart" style={{ width: '100%', height: height }}></div>
       {showTable && (
+        <>
+         {/* 搜索框 */}
+          <Input.Search
+            placeholder="输入属性code进行搜索"
+            value={searchText}
+            onChange={(e) => handleSearch(e.target.value)}
+            style={{ marginBottom: 16,width: '300px'}}
+          />
+
         <Table
-          dataSource={graphData.filter((item) => !item.avg10Data)}
+          dataSource={filteredData}
           pagination={false}
           scroll={{ x: 1500 }}
           size="small"
           columns={columns}></Table>
+        </>
       )}
 
       <Modal title="异常抽样"

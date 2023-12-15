@@ -50,14 +50,15 @@ export default function Graph(props) {
   // 暂时注释
   useEffect(() => {
     handleGraphData(bypass)
-    let timer
-    clearInterval(timer)
-    timer = setInterval(() => {
-      handleGraphData(bypass)
-    }, 1000 * 6)
-    return () => {
-      clearInterval(timer)
-    }
+    //  这里为什么要加定时器 定时刷新接口呢
+    // let timer
+    // clearInterval(timer)
+    // timer = setInterval(() => {
+    //   handleGraphData(bypass)
+    // }, 1000 * 10)
+    // return () => {
+    //   clearInterval(timer)
+    // }
   }, [date, bypass])
 
   // useEffect(() => {
