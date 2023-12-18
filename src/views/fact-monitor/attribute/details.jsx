@@ -166,25 +166,25 @@ const Details = (props) => {
    const newTableData = tableData.map((item) => {
       const editedItem = editedData[item.attributeCode];
       const alertItem = alertData[item.attributeCode];
+        if (editedItem && editedItem != {} && alertItem && alertItem?.length > 0) {
+        return {
+          ...item,
+          customMonitor: editedItem,
+          alertConfigs: alertItem
+        };
+      }
       if (editedItem && editedItem != {}) {
         return {
           ...item,
           customMonitor: editedItem,
         };
       }
-      if (alertItem && alertItem.length > 0) {
+      if (alertItem && alertItem?.length > 0) {
         return {
          ...item,
           alertConfigs: alertItem,
         };
       }
-      // if (editedItem || alertItem) {
-      //   return {
-      //     ...item,
-      //     customMonitor: editedItem,
-      //     alertConfigs: alertItem
-      //   };
-      // }
     
     return item;
   });
