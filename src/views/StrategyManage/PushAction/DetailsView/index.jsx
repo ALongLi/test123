@@ -37,7 +37,6 @@ const DetailsView = (props) => {
     if (code == '0') {
     
      const pushExcute =  getEnumStatus(body)
-     console.log("body---",body,pushExcute)
        setSyncExecuteEmun(pushExcute)
     }
   })()

@@ -47,7 +47,6 @@ function TableList(props) {
   // 批量上下线 --end
   // const treeDataEnumMap = getEnumMap(treeData)
   const eventPointMap = getEnumMap(list)
-  console.log("eventPointMap--",eventPointMap)
   const initColumns = [
     {
       title: '接入点',
@@ -209,7 +208,6 @@ function TableList(props) {
    * 批量申请上线/下线
    */
   const handleBatchONOFF = async (val) => {
-    console.log("val--",val,selectedRowKeys)
     let res = await applyEnable({
       ...val,
       enable: batchType === 'online' ? true : false,
@@ -285,7 +283,6 @@ function TableList(props) {
        
         const pushExcute =  getEnumStatus(body)
          setSyncExecuteEmun(pushExcute)
-         console.log("body---",body,pushExcute)
       }
     })()
   }, [])

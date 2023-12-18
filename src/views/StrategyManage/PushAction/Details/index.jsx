@@ -196,7 +196,6 @@ const Details = (props) => {
   // 推送Action保存
   const handleSubmit = async (values) => {
     const graphData = await myGraphRef.current.getGraphData()
-    console.log("graphData---快速规则保存的时候",graphData)
     if (graphData?.code === '0') {
 
       let res = await savePushAction({
