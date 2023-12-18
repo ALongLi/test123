@@ -147,7 +147,7 @@ export function getStatusByPage(type, allStatus) {
       flag=['READY_TO_PUBLISH','CANCELED','PENDING','SECOND_PENDING','REJECTED','DISCARDED','PASSED','PUBLISHED','CHECK_PASSED']
       break;
     case 'bypassTask':
-      flag = ['VERIFYING', 'VERIFIED', 'VERIFY_CANCEL','OFFLINE_VERIFYING','OFFLINE_VERIFIED']
+      flag = ['VERIFYING', 'VERIFIED','OFFLINE_VERIFYING','OFFLINE_VERIFIED']
       break;
   }
   const respon=allStatus.filter((item) => {

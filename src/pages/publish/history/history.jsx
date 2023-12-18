@@ -83,7 +83,7 @@ class History extends MyBasePage {
     } else {
       const list = await this.fetchData({
         url: 'configs/rule/release_order/history/query',
-        param: { ...param, pageNo: 1, pageSize: 1000 },
+        param: { ...param, pageNo: 1, pageSize: 400 },
       })
       historyQuery.body = list.body.data
     }
