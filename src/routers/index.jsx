@@ -3080,6 +3080,12 @@ const routeListNSE = [
                 element: lazyLoad(() => import('@/pages/strategy-manage/decision-code')),
               },
               {
+                path: 'strategy-manage/decision-point',
+                label: '决策分管理',
+                role: ['decision_code:view'],
+                element: lazyLoad(() => import('@/pages/strategy-manage/decision-point')),
+              },
+              {
                 path: 'strategy-manage/rule-classify',
                 label: '规则分类管理',
                 role: ['rule_category:view'],
@@ -3104,12 +3110,6 @@ const routeListNSE = [
                 role: ['nse_push_action:view'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/strategy-manage/push-action/details')),
-              },
-              {
-                path: 'strategy-manage/decision-point',
-                label: '决策分管理',
-                role: ['decision_code:view'],
-                element: lazyLoad(() => import('@/pages/strategy-manage/decision-point')),
               },
               {
                 path: 'strategy-manage/action',
