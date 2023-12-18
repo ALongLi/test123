@@ -45,7 +45,6 @@ function TableList(props) {
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
   // 批量上下线 --end
-  // const treeDataEnumMap = getEnumMap(treeData)
   const eventPointMap = getEnumMap(list)
   const initColumns = [
     {
