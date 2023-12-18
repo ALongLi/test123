@@ -100,9 +100,15 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
       'CONTRACT_ATTRIBUTES',
       'SCENE_CONTRACT',
       'NSE_MERGE_DATA',
+      'PUSH_ACTION'
     ].includes(ruleCartType)
   ) {
-    linkUrl = `${urlConfig[ruleCartType]}?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+    if(ruleCartType === 'PUSH_ACTION'){
+      linkUrl = `${urlConfig[ruleCartType]}?actionNo=${ruleNo}&ruleVersion=${ruleVersion}`
+    }else{
+      linkUrl = `${urlConfig[ruleCartType]}?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+    }
+    
   }else {
     linkUrl = `${urlConfig[ruleCartType]}/${ruleNo}/${ruleVersion}`
   }
@@ -141,7 +147,7 @@ export function getStatusByPage(type, allStatus) {
       flag=['READY_TO_PUBLISH','CANCELED','PENDING','SECOND_PENDING','REJECTED','DISCARDED','PASSED','PUBLISHED','CHECK_PASSED']
       break;
     case 'bypassTask':
-      flag = ['VERIFYING', 'VERIFIED', 'VERIFY_CANCEL','OFFLINE_VERIFYING','OFFLINE_VERIFIED']
+      flag = ['VERIFYING', 'VERIFIED','OFFLINE_VERIFYING','OFFLINE_VERIFIED']
       break;
   }
   const respon=allStatus.filter((item) => {

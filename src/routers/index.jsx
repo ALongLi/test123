@@ -3086,6 +3086,26 @@ const routeListNSE = [
                 element: lazyLoad(() => import('@/pages/strategy-manage/rule-classify')),
               },
               {
+                path: 'strategy-manage/push-action',
+                label: 'Action推送管理',
+                role: ['nse_push_action:view'],
+                element: lazyLoad(() => import('@/pages/strategy-manage/push-action')),
+              },
+              {
+                path: 'strategy-manage/push-action/detailsView',
+                label: 'Action推送管理查看',
+                role: ['nse_push_action:view'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/strategy-manage/push-action/detailsView')),
+              },
+              {
+                path: 'strategy-manage/push-action/details',
+                label: 'Action推送管理详情',
+                role: ['nse_push_action:view'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/strategy-manage/push-action/details')),
+              },
+              {
                 path: 'strategy-manage/decision-point',
                 label: '决策分管理',
                 role: ['decision_code:view'],
@@ -3097,6 +3117,7 @@ const routeListNSE = [
                 role: ['nse_rule_action:view'],
                 element: lazyLoad(() => import('@/pages/strategy-manage/action'))
               },
+              
             ],
           },
         ],
@@ -3345,6 +3366,19 @@ const routeListNSE = [
             label: '事件聚合查询',
             role: ['agg_query:view', 'agg_query_bypass:view'],
             element: lazyLoad(() => import('@/pages/tool/agg-list')),
+          },
+          {
+            path: 'byte-code',
+            label: '字节码管理',
+            role: ['system_tools_d:view'],
+            element: lazyLoad(() => import('@/pages/strategy-manage/byte-code')),
+          },
+          {
+            path: 'byte-code/detailsView',
+            label: '字节码管理详情',
+            role: ['system_tools_d:view'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/strategy-manage/byte-code/detailsView')),
           },
         ],
       },

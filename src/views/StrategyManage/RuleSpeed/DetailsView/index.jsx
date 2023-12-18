@@ -24,13 +24,13 @@ const DetailsView = (props) => {
    
  })
   useEffect(() => {
-   
-    const {offlineKeyRules= [],conditionExpression = ''} = details || null
-    if(conditionExpression){
-      const  conditionExpressionObj = JSON.parse(conditionExpression)
-      const conditionsArr = conditionExpressionObj?.conditions;
+    if(details){
+      const {offlineKeyRules= [],conditionExpression = ''} = details || {}
+    
+      const  conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression):{};
+      const conditionsArr =conditionExpressionObj? conditionExpressionObj?.conditions : [];
       if(offlineKeyRules && offlineKeyRules?.length > 0){
-         // 循环遍历 offlineKeyRules 数组
+        // 循环遍历 offlineKeyRules 数组
           offlineKeyRules?.forEach((rule) => {
             // 在 conditionsArr 下的 conditions 数组中查找匹配条件的对象
           
@@ -53,7 +53,7 @@ const DetailsView = (props) => {
       setState({
         details
       })
-    }
+     }
    
   }, [])
   return (

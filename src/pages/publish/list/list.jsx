@@ -167,8 +167,8 @@ class List extends MyBasePage {
       }
     })
     if (!this.isByPassList && searchParam['status']?.length == 0) {
-      //从旁路验证任务进入的，默认只查验证中、旁路验证完成、旁路验证取消、离线验证中、离线验证完成五种状态
-      param['status'] = ['VERIFYING', 'VERIFIED', 'VERIFY_CANCEL','OFFLINE_VERIFYING','OFFLINE_VERIFIED']
+      //从旁路验证任务进入的，默认只查验证中、旁路验证完成、离线验证中、离线验证完成五种状态
+      param['status'] = ['VERIFYING', 'VERIFIED','OFFLINE_VERIFYING','OFFLINE_VERIFIED']
     }
 
     let releaseTar = {}
@@ -182,7 +182,7 @@ class List extends MyBasePage {
     } else {
       const list = await this.fetchData({
         url: 'configs/rule/release_order/list',
-        param: { ...param, source: 'list', pageNo: 1, pageSize: 1000 },
+        param: { ...param, source: 'list', pageNo: 1, pageSize: 400 },
       })
       releaseTar.body = list.body.data
     }

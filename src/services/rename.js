@@ -1,10 +1,19 @@
 import { get, post } from './request'
+import { requestNSE as request } from '@/config/request'
 
 // 获取重命名详情
-export function getDetail(data) {
-  return post({
+// export function getDetail(data) {
+//   return post({
+//     url: 'rename/field/detail',
+//     data,
+//   })
+// }
+export async function getDetail(param) {
+  return request({
     url: 'rename/field/detail',
-    data,
+    method: 'POST',
+    param,
+    showMsg: true,
   })
 }
 

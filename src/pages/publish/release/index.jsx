@@ -196,7 +196,7 @@ class List extends MyBasePage {
     } else {
       const list = await this.fetchData({
         url: 'configs/rule/release_order/list',
-        param: { ...param, source: 'list', pageNo: 1, pageSize: 1000 },
+        param: { ...param, source: 'list', pageNo: 1, pageSize: 400 },
       })
       releaseTar.body = list.body.data
     }

@@ -21,6 +21,7 @@ const DetailsView = (props) => {
  
   useEffect(() => {
     console.log("details--",details)
+    if(details){
     const {offlineKeyRules= [],conditionExpression = ''} = details || {}
     const  conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : {}
     const conditionsArr = conditionExpressionObj?.conditions;
@@ -48,6 +49,8 @@ const DetailsView = (props) => {
     setState({
       details
     })
+   }
+  
   }, [])
   return (
     <div className="con-bg">

@@ -8,6 +8,7 @@ import CommonShoping from '@/components/CommonShoping'
 // const { confirm } = Modal
 
 const CommonHistoryList = (props) => {
+  console.log("props历史--",props)
   const { ruleNo, historyType, editAuth = true, title = '版本信息' } = props
   const actionRef = useRef()
   // const [pagePath, setPagePath] = useState('')
@@ -66,21 +67,33 @@ const CommonHistoryList = (props) => {
       align: 'left',
       render: (_, record) => {
         let btns = [
-          <Link
+          historyType === 'PUSH_ACTION' ? <Link
+          id="view"
+          to={`${pagePath}/detailsView?actionNo=${ruleNo}&ruleVersion=${record.ruleVersion}`}
+          key="view">
+          查看
+        </Link>
+          : (<Link
             id="view"
             to={`${pagePath}/detailsView?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}`}
             key="view">
             查看
-          </Link>,
+          </Link>),
         ]
         if (editAuth) {
           btns.push(
-            <Link
+            historyType === 'PUSH_ACTION' ? (<Link
+              id="edit"
+              to={`${pagePath}/details?actionNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`}
+              key="edit">
+              编辑
+            </Link>)
+            : (<Link
               id="edit"
               to={`${pagePath}/details?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`}
               key="edit">
               编辑
-            </Link>
+            </Link>)
           )
         }
         if (editAuth && historyType === 'DECISION_TABLE' && record.status !== 'RELEASE') {

@@ -147,6 +147,7 @@ class Index extends MyBasePage {
         item['importType'] = item.type
 
         const isLink = urlForLink.includes(ruleCartType)
+        // 待验证清单linkUrl拼接规则
         item['linkUrl'] = getPublishUrl(ruleRootUrl, item, isLink)
         item['teamdesc'] = `${item.team ? commEnum.MapObj.ruleGroupMap[item.team] : ''}`
       })
