@@ -166,13 +166,25 @@ const Details = (props) => {
    const newTableData = tableData.map((item) => {
       const editedItem = editedData[item.attributeCode];
       const alertItem = alertData[item.attributeCode];
-      if (editedItem || alertItem) {
+      if (editedItem && editedItem != {}) {
         return {
           ...item,
           customMonitor: editedItem,
-          alertConfigs: alertItem
         };
       }
+      if (alertItem && alertItem.length > 0) {
+        return {
+         ...item,
+          alertConfigs: alertItem,
+        };
+      }
+      // if (editedItem || alertItem) {
+      //   return {
+      //     ...item,
+      //     customMonitor: editedItem,
+      //     alertConfigs: alertItem
+      //   };
+      // }
     
     return item;
   });
@@ -275,10 +287,11 @@ const Details = (props) => {
       title: '报警设置',
       content: (
         <AlertDetailPage
-           modalVisible={true} 
+          modalVisible={true} 
           attributeCode={attributeCode}
           type={type}
           enumData={enumData}
+          alertData = {alertData[attributeCode]}
           modalDetail={detailObj[attributeCode]}
           onSave={(editedData) => handleAlertSave(editedData, attributeCode)}
         />

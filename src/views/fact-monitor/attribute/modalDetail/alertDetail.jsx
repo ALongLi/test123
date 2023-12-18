@@ -5,11 +5,11 @@ import {AlertCon } from '@/components/FactMonitor/Metric/alert'
 
 
 const AlertDetailPage = (props) => {
-   const { onSave, type,attributeCode,enumData,modalDetail = {},modalVisible  } = props || {};
+   const { onSave, type,attributeCode,enumData,modalDetail = {},modalVisible,alertData = []  } = props || {};
    const  {alertConfigs= []} = modalDetail || {}
    const [curEditData,setCurEditData] = useState([])
 
-   console.log("详情页--",alertConfigs,curEditData)
+   console.log("详情页回显--",modalDetail,alertData)
    // 需要将 alertConfigs 处理一下返回到组件中
 
   
@@ -38,9 +38,9 @@ const layout = {
     },
   }
   useEffect(() => {
- 
-    const alertEditData = [{"alertConfigs":alertConfigs}]
-   setCurEditData(alertEditData)
+     
+    const alertEditData = alertData?.length > 0? [{"alertConfigs":alertData}] : [{"alertConfigs":alertConfigs}]
+    setCurEditData(alertEditData)
     // metricRef.current.setItems(customMonitor?.customItems)
   }, [])
   const handleOk = () => {
@@ -49,7 +49,6 @@ const layout = {
       return
     }
     const items = metricRef.current.getData()
-    console.log("items---",items)
     const alertItems = (items && items.length > 0) ? items[0].alertConfigs : []
     console.log("alertData--",alertItems)
     setCurEditData(items)
