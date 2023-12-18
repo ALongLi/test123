@@ -13,10 +13,7 @@ export default function LineChart({
   date,
   type = 'small',
   id
-}) {
-   
-  console.log("graphData子组件--",graphData)
-  
+}) {  
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [sampleData, setSampleData] = useState([])
   const [sampleTimeDes,setSampleTimeDes] = useState("")
@@ -161,7 +158,7 @@ export default function LineChart({
     if (res.code == "0") {
       
       setSampleTimeDes(body?.sampleTime)
-     setSampleData(body?.samples)
+      setSampleData(body?.samples)
       setSampleColums(body?.samples?.length + 1) 
     
       // setSampleData(MockSamples)
@@ -327,18 +324,13 @@ export default function LineChart({
           console.log("op点击---", op,xIndex)
           console.log("seriesIndex---",seriesIndex)
           
-        //获得图表中我们想要的数据
-        var xTime = op.xAxis[0].data[xIndex]
-        var sampleTime = new Date(xTime).getTime()
-        var xCode = op.series[0].name
-        console.log("xTime---",xTime)
-        console.log("xCode--",xCode)
-        getSampleData(xCode, sampleTime)
-        // const selectedItem = graphData[seriesIndex]
-        // const selectedSampl = selectedItem.samplObj[xName] || []
-        // setSampleData(selectedSampl)
-         
-  
+          //获得图表中我们想要的数据
+          var xTime = op.xAxis[0].data[xIndex]
+          var sampleTime = new Date(xTime).getTime()
+          var xCode = op.series[0].name
+          console.log("xTime---",xTime)
+          console.log("xCode--",xCode)
+          getSampleData(xCode, sampleTime)
         }
       })
     }
@@ -379,17 +371,6 @@ export default function LineChart({
          onCancel={handleCancel}
          width='80%'
          >
-        {/* <List
-          header={<div>事件</div>}
-          dataSource={sampleData}
-          renderItem={(item) => (
-            <List.Item>
-              <Typography.Link href={oldLink + item} target="_blank">
-                {item}
-              </Typography.Link>
-            </List.Item>
-          )}></List> */}
-  
         <Descriptions layout="vertical" bordered column={sampleColums}>
           <Descriptions.Item 
               label="抽样时间"

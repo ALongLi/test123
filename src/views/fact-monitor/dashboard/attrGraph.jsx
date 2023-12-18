@@ -5,7 +5,6 @@ import { chunk } from 'lodash-es'
 import moment from 'moment'
 import { useEffect, useRef, useState } from 'react'
 import LineChart from './attrLineChart'
-import {mockData} from './mock'
 function disabledDate(current) {
   return current && current > moment().endOf('day')
 }
@@ -30,9 +29,6 @@ export default function Graph(props) {
       date,
       bypass,
     })
-   
-    console.log("bodymock数据",body)
-
     body?.forEach((graphItem) => {
       // 时间轴
      const xData = graphItem.data.map((item) => moment(item[0]).format('YYYY-MM-DD HH:mm:ss'))
@@ -115,7 +111,7 @@ export default function Graph(props) {
                   console.log("filterData---",filterData)
                   setGraphData(filterData)
                   setType(val)
-                  console.log('click')
+                  
                 }}></Select>
             </Input.Group>
 
