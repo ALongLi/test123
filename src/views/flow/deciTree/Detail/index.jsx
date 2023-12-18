@@ -422,7 +422,7 @@ function Detail(props) {
                 })
               }
               console.log("subjectJson决策子流提交",subjectJson)
-              subjectJson.columns = subjectJson.columns.filter(item => Object.keys(item).length !== 0 && item.columnName !== undefined);
+              subjectJson.columns = subjectJson.columns.filter(column => column && column.columnName !== undefined && column.columnValue !== undefined);
               console.log("subjectJson修改后",subjectJson)
               newActions.push({
                 action: item.action,
@@ -1571,7 +1571,7 @@ function Detail(props) {
             })
           }
           console.log("subjectJson决策子流提交",subjectJson)
-          subjectJson.columns = subjectJson.columns.filter(item => Object.keys(item).length !== 0 && item.columnName !== undefined);
+          subjectJson.columns = subjectJson.columns.filter(column => column && column.columnName !== undefined && column.columnValue !== undefined);
           console.log("subjectJson修改后",subjectJson)
 
           item.subjectJson = subjectJson

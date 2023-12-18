@@ -100,9 +100,15 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
       'CONTRACT_ATTRIBUTES',
       'SCENE_CONTRACT',
       'NSE_MERGE_DATA',
+      'PUSH_ACTION'
     ].includes(ruleCartType)
   ) {
-    linkUrl = `${urlConfig[ruleCartType]}?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+    if(ruleCartType === 'PUSH_ACTION'){
+      linkUrl = `${urlConfig[ruleCartType]}?actionNo=${ruleNo}&ruleVersion=${ruleVersion}`
+    }else{
+      linkUrl = `${urlConfig[ruleCartType]}?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+    }
+    
   }else {
     linkUrl = `${urlConfig[ruleCartType]}/${ruleNo}/${ruleVersion}`
   }

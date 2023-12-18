@@ -20,10 +20,10 @@ const DetailsView = (props) => {
  
  
   useEffect(() => {
-    console.log("details--",details)
+   if(details){
     const {offlineKeyRules,conditionExpression} = details || {}
-    const  conditionExpressionObj = JSON.parse(conditionExpression)
-    const conditionsArr = conditionExpressionObj?.conditions;
+    const  conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : null
+    const conditionsArr = conditionExpressionObj? conditionExpressionObj?.conditions : [];
 
     // 循环遍历 offlineKeyRules 数组
     offlineKeyRules?.forEach((rule) => {
@@ -46,6 +46,8 @@ const DetailsView = (props) => {
     setState({
       details
     })
+   }
+  
   }, [])
   return (
     <div className="con-bg">
