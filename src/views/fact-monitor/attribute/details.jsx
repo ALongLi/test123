@@ -249,6 +249,7 @@ const Details = (props) => {
           type={type}
           enumData={enumData}
           modalDetail={detailObj[attributeCode]}
+          editedData = {editedData[attributeCode]}
           onSave={(editedData) => handleSave(editedData, attributeCode)}
         />
       ),

@@ -7,11 +7,9 @@ import { use } from 'echarts';
 
 
 const DetailPage = (props) => {
-   const { onSave, type,attributeCode,enumData,modalDetail = {},modalVisible  } = props || {};
+   const { onSave, type,attributeCode,enumData,modalDetail = {},modalVisible,editedData = {}  } = props || {};
    const  {customMonitor={}} = modalDetail || {}
-   const [curEditData,setCurEditData] = useState({})
-   const [conditionEdit,setConditionEdit] = useState({})
-   console.log("详情页--",customMonitor,curEditData)
+   console.log("详情页弹窗editedData--",customMonitor,editedData)
   const [form] = Form.useForm();
   const FormItem = Form.Item
   const metricRef = useRef(null)
@@ -52,8 +50,6 @@ const layout = {
           "customItems":items
       }
     console.log("monitorData--",monitorData)
-    setConditionEdit(values?.identifyCondition)
-    setCurEditData(monitorData)
       onSave(monitorData); // Save data when the user clicks "OK"
       Modal.destroyAll(); // Close the modal
      
@@ -75,10 +71,8 @@ const layout = {
             <Form 
               form={form}
               initialValues={{
-                identifyCondition: curEditData?.condition ? convertStrToExpression(curEditData?.condition) :  customMonitor?.condition ? convertStrToExpression(customMonitor?.condition) :  {"expr":"","conditions":[]},
+                identifyCondition: editedData?.condition ? convertStrToExpression(editedData?.condition) :  customMonitor?.condition ? convertStrToExpression(customMonitor?.condition) :  {"expr":"","conditions":[]},
               }}
-          
-              
             >
               <Card title="监控条件">
                   <FormItem name="identifyCondition" {...formItemLayout}>
@@ -87,7 +81,7 @@ const layout = {
               </Card>
               <Card title="统计指标">
               <MonitorCon
-                  value={curEditData?.customItems? curEditData?.customItems : customMonitor?.customItems ? customMonitor?.customItems : []}
+                  value={editedData?.customItems? editedData?.customItems : customMonitor?.customItems ? customMonitor?.customItems : []}
                   enumData={enumData}
                   metricRef={metricRef}
                   type={type}
