@@ -76,7 +76,7 @@ const routeListVL = [
         key: 'fact-monitor',
         icon: <MonitorOutlined />,
         label: '业务监控',
-        role: ['biz_monitor:view', 'biz_monitor_bypass:view'],
+        role: ['biz_monitor:view','attr_monitor:view', 'biz_monitor_bypass:view'],
         path: '',
         children: [
           {
@@ -111,21 +111,21 @@ const routeListVL = [
             path: 'fact-monitor/attribute',
             label: '属性监控',
             element: lazyLoad(() => import('@/pages/fact-monitor/attribute')),
-            role: ['biz_monitor:view', 'biz_monitor_bypass:view'],
+            role: ['attr_monitor:view'],
           },
           {
             path: 'fact-monitor/dashboard/attrGraph',
             label: '属性监控-图表',
             element: lazyLoad(() => import('@/pages/fact-monitor/dashboard/attrGraph')),
             hidden: true,
-            role: ['biz_monitor:view', 'biz_monitor_bypass:view'],
+            role: ['attr_monitor:view'],
           },
           {
             path: 'fact-monitor/attribute/details',
             label: '属性监控-详情',
             element: lazyLoad(() => import('@/pages/fact-monitor/attribute/details')),
             hidden: true,
-            role: ['biz_monitor:edit'],
+            role: ['attr_monitor:edit'],
           },
           {
             path: 'fact-monitor/dashboard/manager',
@@ -3069,7 +3069,7 @@ const routeListNSE = [
 
           {
             label: '公共配置',
-            role: ['decision_code:view', 'nse_rule_action:view'],
+            role: ['decision_code:view', 'nse_rule_action:view','risk_level:view','nse_push_action:view'],
             path: '',
             key: 'strategy-common',
             children: [
@@ -3082,7 +3082,7 @@ const routeListNSE = [
               {
                 path: 'strategy-manage/decision-point',
                 label: '决策分管理',
-                role: ['decision_code:view'],
+                role: ['risk_level:view'],
                 element: lazyLoad(() => import('@/pages/strategy-manage/decision-point')),
               },
               {

@@ -89,7 +89,7 @@ function Index(props) {
       render: (_, record) => {
         return [
           <>
-            <AuthWrapper auth={['biz_monitor:view']}>
+            <AuthWrapper auth={['attr_monitor:view']}>
               <LinkButton
                 key="look"
                 goto={goto}
@@ -97,7 +97,7 @@ function Index(props) {
                 图表
               </LinkButton>
             </AuthWrapper>
-            <AuthWrapper auth={['biz_monitor:view']}>
+            <AuthWrapper auth={['attr_monitor:view']}>
               <LinkButton
                 key="look"
                 goto={goto}
@@ -105,7 +105,7 @@ function Index(props) {
                 查看
               </LinkButton>
             </AuthWrapper>
-            <AuthWrapper auth={['biz_monitor:edit']}>
+            <AuthWrapper auth={['attr_monitor:edit']}>
               <LinkButton
                 key="edit"
                 goto={goto}
@@ -231,7 +231,7 @@ function Index(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = []
-            if (isCanOption(roles, ['biz_monitor:edit'])) {
+            if (isCanOption(roles, ['attr_monitor:edit'])) {
               // 跳转新建页面
               arr.push(
                 ...[
@@ -262,7 +262,7 @@ function Index(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['biz_monitor:edit'])) {
+          if (isCanOption(roles, ['attr_monitor:edit'])) {
             arr.push(
               ...[
                 <Button
@@ -280,7 +280,7 @@ function Index(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['biz_monitor:delete'])) {
+          if (isCanOption(roles, ['attr_monitor:delete'])) {
             arr.push(
               <Button
                 danger
@@ -302,7 +302,6 @@ function mapStateToProps(state) {
     userInfo,
     eventPoint,
   } = state.common
-  console.log(" state.common--属性监控--", state,treeData)
   return { treeData, userInfo, eventPoint }
 }
 export default connect(mapStateToProps)(Index)

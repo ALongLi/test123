@@ -16,7 +16,6 @@ import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal } from 'antd'
 import React, { useRef, useState } from 'react'
-// import { isCanOption } from '@/utils/member'
 import { getDecisionCode } from '@/store/stateSlice/commonSlice'
 import { connect } from 'react-redux'
 import EditModal from '../Modal/EditModal'
@@ -101,7 +100,7 @@ function TableList(props) {
       align: 'center',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['decision_code:edit'])) {
+        if (isCanOption(roles, ['risk_level:edit'])) {
           arr.push(
             <a
              
@@ -115,7 +114,7 @@ function TableList(props) {
           )
         }
 
-        if (isCanOption(roles, ['decision_code:delete'])) {
+        if (isCanOption(roles, ['risk_level:delete'])) {
           arr.push(
             <a
               key="delete"
@@ -255,7 +254,7 @@ function TableList(props) {
               icon={<PlusOutlined />}
               key="submit"
               type="primary"
-              disabled={!isCanOption(roles, ['decision_code:edit'])}
+              disabled={!isCanOption(roles, ['risk_level:edit'])}
               onClick={() => {
                 setDemandFormValues({})
                 setType('add')
