@@ -88,12 +88,12 @@ class History extends MyBasePage {
     let totalCount = 0
     if (publishType == '1') {
       const list = await this.fetchData({
-        url: 'configs/rule/release-tar/history/query',
+        url: 'configs/rule/release-tar/history/queryPage',
         param: {...param,pageNo: cur, pageSize},
         urlType: urlTypeEnum.OLD,
       })
-      historyQuery.body = list.body
-      totalCount = list.body.totalCount
+      historyQuery.body = list?.body?.data
+      totalCount = list?.body?.totalCount
     } else {
       const list = await this.fetchData({
         url: 'configs/rule/release_order/history/query',

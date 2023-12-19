@@ -115,19 +115,19 @@ class Index extends MyBasePage {
     let totalCount = 0
     if (publishType == '1') {
       const list = await this.fetchData({
-        url: 'configs/rule/release-tar/list',
+        url: 'configs/rule/release-tar/queryPage',
         param: { ...param, source: 'approve',pageNo: cur, pageSize },
         urlType: urlTypeEnum.OLD,
       })
-      releaseTar.body = list.body
-      totalCount = list.body.totalCount
+      releaseTar.body = list?.body?.data
+      totalCount = list?.body?.totalCount
     } else {
       const list = await this.fetchData({
         url: 'configs/rule/release_order/list',
         param: { ...param, source: 'approve', pageNo: cur, pageSize },
       })
-      releaseTar.body = list.body.data
-      totalCount = list.body.totalCount
+      releaseTar.body = list?.body?.data
+      totalCount = list?.body?.totalCount
     }
     if (releaseTar.body) {
       releaseTar.body.map((item, index) => {

@@ -126,20 +126,22 @@ class Index extends MyBasePage {
         param[key] = searchParam[key]
       }
     }
-    //防止以下情况：点击搜索，切换搜索条件但不点击查询，点击页码时把搜索条件带入
-    this.setState({ lastParam: { ...param} })
+
     //查询结果
     let shoppingCart = {}
     let totalCount = 0
     if (publishType == '1') {
+      // 不分页查询
       const cart = await this.fetchData({
         url: 'configs/rule/shopping-cart/query',
-        param: { ...param, pageNo: cur, pageSize },
+        param: { ...param, pageNo: 1, pageSize: 1000 },
         urlType: urlTypeEnum.OLD,
       })
       shoppingCart.body = cart.body
-      totalCount = cart.body.totalCount
     } else {
+      //分页查询
+      //防止以下情况：点击搜索，切换搜索条件但不点击查询，点击页码时把搜索条件带入
+      this.setState({ lastParam: { ...param } })
       const cart = await this.fetchData({
         url: 'configs/rule/shopping-cart/query',
         param: { ...param, pageNo: cur, pageSize },
@@ -167,15 +169,24 @@ class Index extends MyBasePage {
       })
     }
     return { shoppingCart, totalCount }
-
   }
+
   search = async (param = this.selectParam, newCur = 1, newPageSize = 10) => {
-    const { shoppingCart, totalCount } = await this.cartQuery(param, newCur, newPageSize)
-    this.setState({
-      cartQuery: shoppingCart,
-      searchType: 'search',
-      totalCount
-    })
+    const { publishRedux: { publishType } } = this.props
+    if (publishType == '1') {
+      const { shoppingCart:cartQuery } = await this.cartQuery()
+      this.setState({
+        cartQuery,
+        searchType: 'search',
+      })
+    } else {
+      const { shoppingCart, totalCount } = await this.cartQuery(param, newCur, newPageSize)
+      this.setState({
+        cartQuery: shoppingCart,
+        searchType: 'search',
+        totalCount
+      })
+    }
   }
 
   //处理当前页数
@@ -337,16 +348,29 @@ class Index extends MyBasePage {
   }
   destroy = async () => {
     this.releaseTarName = this.releaseDesc = this.releaseVerifyRemark = ''
-    const { shoppingCart, totalCount } = await this.cartQuery(this.selectParam, 1, this.state.pageSize)
-    this.setState({
-      offlineType: '0',
-      selectedBypPass: '3',
-      cartQuery: shoppingCart,
-      selectedBypDataSource: 'REALTIME_FLOW',
-      reportFile: {},
-      totalCount,
-      current:1, //关闭后重新请求，页码更新
-    })
+    const { publishRedux: { publishType } } = this.props
+    if (publishType == '1') {
+      const { shoppingCart: cartQuery } = await this.cartQuery()
+      this.setState({
+        offlineType: '0',
+        selectedBypPass: '3',
+        cartQuery,
+        selectedBypDataSource: 'REALTIME_FLOW',
+        reportFile: {},
+      })
+
+    } else {
+      const { shoppingCart, totalCount } = await this.cartQuery(this.selectParam, 1, this.state.pageSize)
+      this.setState({
+        offlineType: '0',
+        selectedBypPass: '3',
+        cartQuery: shoppingCart,
+        selectedBypDataSource: 'REALTIME_FLOW',
+        reportFile: {},
+        totalCount,
+        current: 1, //关闭后重新请求，页码更新
+      })
+    }
     this.ProTableRef.current.destroy()
   }
 
@@ -416,12 +440,20 @@ class Index extends MyBasePage {
   onPublishTypChange = async (value) => {
     const { dispatch } = this.props
     await dispatch(setPublishEnum(value))
-    let { shoppingCart, totalCount } = await this.cartQuery(this.selectParam,1,this.state.pageSize)
-    this.setState({
-      cartQuery: shoppingCart,
-      totalCount,
-      current:1
-    })
+    const { publishRedux: { publishType } } = this.props
+    if (publishType == '1') {
+      let { shoppingCart: cartQuery } = await this.cartQuery()
+      this.setState({
+        cartQuery,
+      })
+    } else {
+      let { shoppingCart, totalCount } = await this.cartQuery(this.selectParam, 1, this.state.pageSize)
+      this.setState({
+        cartQuery: shoppingCart,
+        totalCount,
+        current: 1
+      })
+    }
   }
   onCreate = () => {
     const { selectedRowKeys } = this.ProTableRef.current.state
@@ -843,8 +875,8 @@ class Index extends MyBasePage {
               </Button>
             </AuthWrapper>
           </div>
-          <PageQueryProTableView
-            columns={publishType == '0' ? shoppingCartColumns.nse : shoppingCartColumns.old}
+          {publishType == '0' && <PageQueryProTableView
+            columns={shoppingCartColumns.nse}
             pagination={{
               showSizeChanger: true,
             }}
@@ -856,7 +888,18 @@ class Index extends MyBasePage {
             pageSize={pageSize}
             handlePageStatus={this.handlePageStatus}
             totalCount={totalCount}
+          />}
+          {publishType == '1' && <ProTableView
+            columns={shoppingCartColumns.old}
+            pagination={{
+              showSizeChanger: true,
+            }}
+            ref={this.ProTableRef}
+            onRowClick={this.onRowClick}
+            dataSource={cartQuery?.body || []}
+            rowSelection={true}
           />
+          }
         </div>
       </>
     )
