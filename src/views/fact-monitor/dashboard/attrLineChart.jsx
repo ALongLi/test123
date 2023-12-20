@@ -311,16 +311,19 @@ export default function LineChart({
           var xIndex = pointInGrid[0]
           let seriesIndex
           if (params?.topTarget?.type === 'ec-polyline') {
+            console.log("polyline---",params?.topTarget?.parent?.parent)
             seriesIndex = params?.topTarget?.parent?.parent?.__ecComponentInfo?.index
           }
           //点击拐点
           else if (params?.topTarget?.type === 'Line') {
-            seriesIndex = params?.target?.parent?.parent?.__ecComponentInfo?.index
+          
+            console.log("arams?.target?.parent?.parent---",params?.target?.parent?.parent,params?.target?.parent?.parent?.__ecComponentInfo?.index)
+            seriesIndex = params?.target?.parent?.parent?.__ecComponentInfo?.index !== undefined ? params?.target?.parent?.parent?.__ecComponentInfo?.index : params?.target?.parent?.parent?.parent?.__ecComponentInfo?.index
           }
 
           var op = chartInstance.getOption()
           console.log("op点击---", op,xIndex)
-          console.log("seriesIndex---",seriesIndex)
+          console.log("seriesIndex点击---",seriesIndex)
           
           //获得图表中我们想要的数据
           var xTime = op?.xAxis?.[0]?.data[xIndex]
