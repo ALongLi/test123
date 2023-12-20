@@ -25,7 +25,6 @@ class Index extends BasePage {
       userInfo: { roles },
       eventPoint,
     } = this.props
-    console.log(" this.props属性监控--", this.props)
     return (
       <div className="main-con">
         <TableList {...this.props} roles={roles} eventPoint={eventPoint}></TableList>
