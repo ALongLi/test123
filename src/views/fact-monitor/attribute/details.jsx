@@ -434,7 +434,6 @@ const Details = (props) => {
                 // showSizeChanger: true,
                 // showQuickJumper: true,
                 showSizeChanger:false,
-               
                 pageSize: 10,
                 total: tableData.length,
                 showTotal: (total, range) => `第${range[0]}-${range[1]}条， 总共 ${total} 条`,

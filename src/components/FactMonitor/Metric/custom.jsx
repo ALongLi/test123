@@ -32,7 +32,7 @@ export const MonitorCon = (props) => {
               "name": "",
               "condition": "",
               "visible": true,
-              "checkExpType": ""
+              "checkExpType": null
           }
       ]
       let tempdata = deepClone(newPushData)
@@ -90,7 +90,7 @@ export const MonitorCon = (props) => {
         condition: '',
         name: '',
         visible: true,
-        checkExpType:''
+        checkExpType:null
       })
       console.log("tempdata---",tempdata)
       setMetricData(tempdata)
