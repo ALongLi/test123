@@ -148,7 +148,7 @@ export default function LineChart({
 
   const getSampleData = async (attrCode,sampleTime) => {
     let res = await getAttrSampleData({
-      attrCode:attrCode,
+       'attrCode':attrCode,
       "bypass": bypass,
        "id": id, 
        "sampleTime": sampleTime
@@ -199,9 +199,7 @@ export default function LineChart({
         data: graphData?.map((item) => item.attrCode),
         // bottom: 10,
         selected: graphData?.reduce((acc, cur) => {
-          console.log("acc---",acc,cur)
           acc[cur.attrCode] = !cur.visible
-          console.log("acc2---",acc)
           return acc
         }, {}),
         type: 'scroll',
@@ -325,12 +323,15 @@ export default function LineChart({
           console.log("seriesIndex---",seriesIndex)
           
           //获得图表中我们想要的数据
-          var xTime = op.xAxis[0].data[xIndex]
+          var xTime = op?.xAxis?.[0]?.data[xIndex]
           var sampleTime = new Date(xTime).getTime()
-          var xCode = op.series[seriesIndex].name
+          var xCode = op?.series?.[seriesIndex]?.name
           console.log("xTime---",xTime)
           console.log("xCode--",xCode)
-          getSampleData(xCode, sampleTime)
+          if(xCode && sampleTime){
+            getSampleData(xCode, sampleTime)
+          }
+         
         }
       })
     }
