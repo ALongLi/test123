@@ -50,12 +50,15 @@ const Details = (props) => {
 
   // 底部展示的table数据
   const [tableData,setTableData] = useState([]) 
+  const [filteredData, setFilteredData] = useState([]);
   const [editTableData,setEditTableData] = useState([]) // 保存编辑详情返回的数据
 
   const [detailObj,setDetailObj] = useState({}) // 详情弹窗数据改为对象
 
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [searchText, setSearchText] = useState('');
+
 
 
  //  指标详情弹窗
@@ -115,13 +118,23 @@ const Details = (props) => {
         console.log("mergedArray---",mergedArray)
         setEditTableData(mergedArray)
         setTableData(mergedArray)
+        setFilteredData(mergedArray)
 
       }
      })()
   }, [details])
 
 
+  const handleSearch = (value) => {
+    setSearchText(value);
+    console.log("搜索--",value,tableData)
+    // 过滤数据
+    const filteredTableData = tableData.filter(item =>
+      item.attributeCode.toLowerCase().includes(value?.toLowerCase())
+    );
 
+    setFilteredData(filteredTableData);
+  };
 
 
   // 切换选择的CP点   table值变化
@@ -138,8 +151,10 @@ const Details = (props) => {
       }));
       if(details && details?.epNo && details?.epNo === value){
         setTableData(editTableData)
+        setFilteredData(editTableData)
       }else{
         setTableData(updatedTableData)
+        setFilteredData(updatedTableData)
       }
      
     }
@@ -165,7 +180,7 @@ const Details = (props) => {
    const newTableData = tableData.map((item) => {
       const editedItem = editedData[item.attributeCode];
       const alertItem = alertData[item.attributeCode];
-        if (editedItem && editedItem != {} && alertItem && alertItem?.length > 0) {
+        if (editedItem && editedItem != {} && alertItem) {
         return {
           ...item,
           customMonitor: editedItem,
@@ -178,7 +193,7 @@ const Details = (props) => {
           customMonitor: editedItem,
         };
       }
-      if (alertItem && alertItem?.length > 0) {
+      if (alertItem) {
         return {
          ...item,
           alertConfigs: alertItem,
@@ -232,6 +247,11 @@ const Details = (props) => {
   const handleCheckboxChange = (record, checkboxName) => {
     console.log("record---",record ,checkboxName )
      setTableData((prevData) =>
+      prevData.map((item) =>
+        item.attributeCode === record.attributeCode ? { ...item, [checkboxName]: !item[checkboxName] } : item
+      )
+     );
+     setFilteredData((prevData) =>
       prevData.map((item) =>
         item.attributeCode === record.attributeCode ? { ...item, [checkboxName]: !item[checkboxName] } : item
       )
@@ -431,8 +451,17 @@ const Details = (props) => {
           </Row>
         </Card>
         <Card title="属性监控配置">
+            {/* 搜索框 */}
+            <Input.Search
+            placeholder="输入属性code进行搜索"
+            value={searchText}
+            onChange={(e) => handleSearch(e.target.value)}
+            style={{ marginBottom: 16,width: '300px'}}
+          />
+
           <Table
-              dataSource={tableData}
+              // dataSource={tableData}
+              dataSource={filteredData}
               columns={columns}
               rowKey={(record) => record?.attributeCode}
               pagination={{
@@ -442,6 +471,7 @@ const Details = (props) => {
                 showSizeChanger: true,
                current: currentPage,
                onShowSizeChange: handlePageSizeChange,
+               onChange: handlePageChange,
                pageSizeOptions: ['10', '20', '50', '100', '500'],  // 可以添加更多的选项
                 pageSize: pageSize,
                 total: tableData.length,

@@ -5,7 +5,7 @@ import {AlertCon } from '@/components/FactMonitor/Metric/alert'
 
 
 const AlertDetailPage = (props) => {
-   const { onSave, type,attributeCode,enumData,modalDetail = {},modalVisible,alertData = []  } = props || {};
+   const { onSave, type,attributeCode,enumData,modalDetail = {},modalVisible,alertData = null  } = props || {};
    const  {alertConfigs= []} = modalDetail || {}
    const [curEditData,setCurEditData] = useState([])
 
@@ -39,7 +39,7 @@ const layout = {
   }
   useEffect(() => {
      
-    const alertEditData = alertData?.length > 0? [{"alertConfigs":alertData}] : [{"alertConfigs":alertConfigs}]
+    const alertEditData = alertData ? [{"alertConfigs":alertData}] : [{"alertConfigs":alertConfigs}]
     setCurEditData(alertEditData)
     // metricRef.current.setItems(customMonitor?.customItems)
   }, [])
@@ -49,8 +49,10 @@ const layout = {
       return
     }
     const items = metricRef.current.getData()
-    const alertItems = (items && items.length > 0) ? items[0].alertConfigs : []
+    console.log("items--",items)
+    const alertItems = (items && items.length > 0 && items?.[0].alertConfigs  && items?.[0].alertConfigs.length > 0) ? items[0].alertConfigs : []
     console.log("alertData--",alertItems)
+    
     setCurEditData(items)
     onSave(alertItems); //
     Modal.destroyAll(); // Close the modal

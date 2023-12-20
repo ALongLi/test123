@@ -310,11 +310,11 @@ export default function LineChart({
           var pointInGrid = chartInstance.convertFromPixel({ seriesIndex: 0 }, pointInPixel)
           var xIndex = pointInGrid[0]
           let seriesIndex
-          if (params.topTarget.type === 'ec-polyline') {
-            seriesIndex = params.topTarget.parent.parent.__ecComponentInfo.index
+          if (params?.topTarget?.type === 'ec-polyline') {
+            seriesIndex = params?.topTarget?.parent?.parent?.__ecComponentInfo?.index
           }
           //点击拐点
-          else if (params.topTarget.type === 'Line') {
+          else if (params?.topTarget?.type === 'Line') {
             seriesIndex = params?.target?.parent?.parent?.__ecComponentInfo?.index
           }
 
