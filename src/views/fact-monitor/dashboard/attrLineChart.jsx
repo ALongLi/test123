@@ -312,13 +312,13 @@ export default function LineChart({
           var pointInGrid = chartInstance.convertFromPixel({ seriesIndex: 0 }, pointInPixel)
           var xIndex = pointInGrid[0]
           let seriesIndex
-          // if (params.topTarget.type === 'ec-polyline') {
-          //   seriesIndex = params.topTarget.parent.parent.__ecComponentInfo.index
-          // }
-          // //点击拐点
-          // else if (params.topTarget.type === 'Line') {
-          //   seriesIndex = params?.target?.parent?.parent?.__ecComponentInfo?.index
-          // }
+          if (params.topTarget.type === 'ec-polyline') {
+            seriesIndex = params.topTarget.parent.parent.__ecComponentInfo.index
+          }
+          //点击拐点
+          else if (params.topTarget.type === 'Line') {
+            seriesIndex = params?.target?.parent?.parent?.__ecComponentInfo?.index
+          }
 
           var op = chartInstance.getOption()
           console.log("op点击---", op,xIndex)
@@ -327,7 +327,7 @@ export default function LineChart({
           //获得图表中我们想要的数据
           var xTime = op.xAxis[0].data[xIndex]
           var sampleTime = new Date(xTime).getTime()
-          var xCode = op.series[0].name
+          var xCode = op.series[seriesIndex].name
           console.log("xTime---",xTime)
           console.log("xCode--",xCode)
           getSampleData(xCode, sampleTime)

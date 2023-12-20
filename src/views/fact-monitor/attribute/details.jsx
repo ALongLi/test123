@@ -54,9 +54,8 @@ const Details = (props) => {
 
   const [detailObj,setDetailObj] = useState({}) // 详情弹窗数据改为对象
 
-  
-
-
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
 
  //  指标详情弹窗
@@ -367,7 +366,14 @@ const Details = (props) => {
       ),
     },
   ];
-
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+  };
+  
+  const handlePageSizeChange = (current, size) => {
+    setCurrentPage(1); // 切换每页展示条数时，重置到第一页
+    setPageSize(size);
+  };
   return (
     <div className={styles.fmDetails}>
       <Form
@@ -431,10 +437,13 @@ const Details = (props) => {
               rowKey={(record) => record?.attributeCode}
               pagination={{
                 // hideOnSinglePage: true,
-                // showSizeChanger: true,
-                // showQuickJumper: true,
-                showSizeChanger:false,
-                pageSize: 10,
+                   // showQuickJumper: true,
+               // showSizeChanger:false,
+                showSizeChanger: true,
+               current: currentPage,
+               onShowSizeChange: handlePageSizeChange,
+               pageSizeOptions: ['10', '20', '50', '100', '500'],  // 可以添加更多的选项
+                pageSize: pageSize,
                 total: tableData.length,
                 showTotal: (total, range) => `第${range[0]}-${range[1]}条， 总共 ${total} 条`,
               }}
