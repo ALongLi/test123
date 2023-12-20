@@ -3291,6 +3291,19 @@ const routeListNSE = [
             hidden: true,
             element: lazyLoad(() => import('@/pages/strategy-manage/byte-code/detailsView')),
           },
+          {  
+            path: 'vertification-rule',
+            label: '脚本检查规则',
+            role: ['nse_dynamic_config_script:view'],
+            element: lazyLoad(() => import('@/pages/tool/vertification-rule')),
+          },
+          {
+            path: 'vertification-rule/details',
+            label: '脚本检查规则详情',
+            role: ['nse_dynamic_config_script:view'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/tool/vertification-rule/details')),
+          },
         ],
       },
       {
