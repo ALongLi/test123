@@ -3304,6 +3304,19 @@ const routeListNSE = [
             hidden: true,
             element: lazyLoad(() => import('@/pages/tool/vertification-rule/details')),
           },
+          {  
+            path: 'vertification-log',
+            label: '脚本检查规则日志',
+            role: ['nse_dynamic_config_script:view'],
+            element: lazyLoad(() => import('@/pages/tool/vertification-log')),
+          },
+          {  
+            path: 'vertification-log/details',
+            label: '脚本检查规则日志',
+            role: ['nse_dynamic_config_script:view'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/tool/vertification-log/details')),
+          },
         ],
       },
       {

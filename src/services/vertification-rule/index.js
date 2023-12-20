@@ -84,3 +84,33 @@ export async function getConfigDetail(param) {
     showMsg: true,
   })
 }
+
+//脚本配置日志 - 分页查询
+export async function getLogList(param) {
+  let res = await requestNSE({
+    url: 'dynamicConfigScriptLog/list',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+  if (res.code === '0') {
+    return {
+      data: res.body?.data || [],
+      success: true,
+      total: res.body?.totalCount || 0,
+    }
+  }
+  return {
+    data: [],
+    success: true,
+    total: 0,
+  }
+}
+//脚本配置日志 - 详情
+export async function getConfigLogDetail(param) {
+  return get({
+    url: 'dynamicConfigScriptLog/detail',
+    param,
+    showMsg: true,
+  })
+}

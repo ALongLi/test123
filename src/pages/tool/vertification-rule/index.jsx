@@ -147,15 +147,6 @@ export default withNavigation(({ goto,query, roles }) => {
   }
 
   /**
-   * 查看
-   * @param {object} record
-   */
-  const onView = (record) => {
-    message.info('待开发')
-    // window.open(`/event-query/detailsView?eventId=${record?.eventId}`)
-  }
-
-  /**
    * 删除
    */
   const onDelete = async (params) => {
