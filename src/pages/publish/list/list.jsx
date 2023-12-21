@@ -633,7 +633,7 @@ class List extends MyBasePage {
       let { rightValue, leftValue } = result.body
       leftValue = leftValue || {}
       for (let key in rightValue) {
-        if (key == 'scriptBody') {
+        if (['ruleContent','content','valueScript','scriptBody'].includes(key)) {
           //scriptBody要走codeEdit组件
           diffList.push(
               <DiffEditor original={leftValue[key]} modified={rightValue[key]}></DiffEditor>

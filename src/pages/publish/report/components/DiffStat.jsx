@@ -467,12 +467,13 @@ export default function Diffstat(props) {
         onCancel={() => {
           setModalVisible(false)
         }}
+        footer={false}
         zIndex={1001}>
         <div className="of_auto">
           <Table
             dataSource={sampleDataSource}
             columns={sampleColumns}
-            pagination={false}
+            pagination={{pageSize:10}}
             bordered></Table>
         </div>
       </Modal>

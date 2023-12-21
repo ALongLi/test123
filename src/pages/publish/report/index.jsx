@@ -280,16 +280,16 @@ export default class Index extends MyBasePage {
     } = this.state.reportData
     if (associatedReleaseTars.length < 1) return
 
-    let epNos = []
-    associatedReleaseTars.forEach((item) => {
-      epNos = epNos.concat(item.epNos)
-    })
-    associatedReleaseTars.unshift({
-      verifyStartTime,
-      verifyEndTime,
-      releaseTarNo,
-      epNos: uniqueArr(epNos),
-    })
+    // let epNos = []
+    // associatedReleaseTars.forEach((item) => {
+    //   epNos = epNos.concat(item.epNos)
+    // })
+    // associatedReleaseTars.unshift({
+    //   verifyStartTime,
+    //   verifyEndTime,
+    //   releaseTarNo,
+    //   epNos: uniqueArr(epNos),
+    // })
     renderGanntView('container', associatedReleaseTars)
   }
   ganntHeight = () => {
