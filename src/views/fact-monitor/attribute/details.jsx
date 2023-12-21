@@ -416,7 +416,7 @@ const Details = (props) => {
                   showSearch
                   style={{ width: '100%' }}
                   allowClear
-                  disabled={type === "view"}
+                  disabled={type === "view" || type === "edit"  }
                   onChange={(val,dataRecord) => cpChange(val, dataRecord)}
                  >
                   {list.map((v) => {
@@ -433,7 +433,8 @@ const Details = (props) => {
               <FormItem
                 label="监控名称:"
                 name="name"
-                rules={[{ required: true, message: '请输入监控名称' }]}>
+                // rules={[{ required: true, message: '请输入监控名称' }]}
+                >
                 <Input placeholder="请输入监控名称"      disabled={type === "view"}/>
               </FormItem>
             </Col>
