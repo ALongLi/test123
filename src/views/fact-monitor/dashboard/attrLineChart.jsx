@@ -199,7 +199,7 @@ export default function LineChart({
         data: graphData?.map((item) => item.attrCode),
         // bottom: 10,
         selected: graphData?.reduce((acc, cur) => {
-          acc[cur.attrCode] = !cur.visible
+          acc[cur.attrCode] = cur.visible
           return acc
         }, {}),
         type: 'scroll',
