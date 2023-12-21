@@ -337,6 +337,7 @@ const Details = (props) => {
        <Checkbox
         disabled={type=== "view"}
         checked={checkEmpty}
+        onPressEnter={(e)=>e.preventDefault()}
         onChange={() => handleCheckboxChange(record, 'checkEmpty')}
       />
       ),
@@ -349,6 +350,7 @@ const Details = (props) => {
         <Checkbox
         disabled={type=== "view"}
           checked={text}
+          onPressEnter={(e)=>e.preventDefault()}
           onChange={() => handleCheckboxChange(record, 'checkIllegal')}
         />
       ),
@@ -361,6 +363,7 @@ const Details = (props) => {
         <Checkbox
         disabled={type=== "view"}
           checked={text}
+          onPressEnter={(e)=>e.preventDefault()}
           onChange={() => handleCheckboxChange(record, 'checkDefault')}
         />
       ),
@@ -435,7 +438,7 @@ const Details = (props) => {
                 name="name"
                 rules={[{ required: true, message: '请输入监控名称' }]}
                 >
-                <Input placeholder="请输入监控名称"      disabled={type === "view"}/>
+                <Input placeholder="请输入监控名称"      onPressEnter={(e)=>e.preventDefault()}   disabled={type === "view"}/>
               </FormItem>
             </Col>
            
@@ -444,6 +447,7 @@ const Details = (props) => {
                 <Checkbox 
                   checked={ruleEnable} 
                   disabled={type === "view"}
+                  onPressEnter={(e)=>e.preventDefault()} 
                   onChange={() => setRuleEnable(!ruleEnable)}>
                   启用
                 </Checkbox>
@@ -458,6 +462,7 @@ const Details = (props) => {
             value={searchText}
             onChange={(e) => handleSearch(e.target.value)}
             style={{ marginBottom: 16,width: '300px'}}
+            onPressEnter={(e)=>e.preventDefault()} 
           />
 
           <Table
