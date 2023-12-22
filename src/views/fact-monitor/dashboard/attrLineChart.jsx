@@ -21,6 +21,8 @@ export default function LineChart({
   const [searchText, setSearchText] = useState('');
   const [filteredData, setFilteredData] = useState([]);
   const ctrlDownRef = useRef(false)
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   // const fatEnv = getFatEnv()
   let oldLink = location.origin + '/event-query/detailsView?eventId='
   // let oldLink
@@ -347,6 +349,14 @@ export default function LineChart({
   const handleResize = () => {
     chartInstanceRef.current && chartInstanceRef.current?.resize()
   }
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+  };
+  
+  const handlePageSizeChange = (current, size) => {
+    setCurrentPage(1); // 切换每页展示条数时，重置到第一页
+    setPageSize(size);
+  };
   return (
     <>
       <div ref={chartRef} className="chart" style={{ width: '100%', height: height }}></div>
@@ -365,7 +375,21 @@ export default function LineChart({
           pagination={false}
           scroll={{ x: 1500 }}
           size="small"
-          columns={columns}></Table>
+          rowKey="attrCode"
+          columns={columns}
+          // eslint-disable-next-line react/jsx-no-duplicate-props
+          pagination={{
+           showSizeChanger: true,
+           current: currentPage,
+           onShowSizeChange: handlePageSizeChange,
+           onChange: handlePageChange,
+           pageSizeOptions: ['10', '20', '50', '100', '500'],  // 可以添加更多的选项
+            pageSize: pageSize,
+            total: filteredData.length,
+            showTotal: (total, range) => `第${range[0]}-${range[1]}条， 总共 ${total} 条`,
+          }}
+          
+         />
         </>
       )}
 

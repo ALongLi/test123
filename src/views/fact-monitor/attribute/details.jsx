@@ -480,7 +480,7 @@ const Details = (props) => {
                onChange: handlePageChange,
                pageSizeOptions: ['10', '20', '50', '100', '500'],  // 可以添加更多的选项
                 pageSize: pageSize,
-                total: tableData.length,
+                total: filteredData.length,
                 showTotal: (total, range) => `第${range[0]}-${range[1]}条， 总共 ${total} 条`,
               }}
             />
