@@ -3317,6 +3317,12 @@ const routeListNSE = [
             hidden: true,
             element: lazyLoad(() => import('@/pages/tool/vertification-log/details')),
           },
+          {  
+            path: 'feature-commontool',
+            label: '特征(不分风险域)',
+            role: ['system_tools_d:view'],
+            element: lazyLoad(() => import('@/pages/tool/feature-commontool')),
+          },
         ],
       },
       {
