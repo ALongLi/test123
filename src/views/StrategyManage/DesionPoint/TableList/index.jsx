@@ -189,10 +189,10 @@ function TableList(props) {
       title: '决策结果描述',
       dataIndex: 'name',
     },
-    {
-      title: '备注',
-      dataIndex: 'remark',
-    },
+    // {
+    //   title: '备注',
+    //   dataIndex: 'remark',
+    // },
   ];
 
   // const handleExpand = (expanded, record) => {

@@ -126,26 +126,26 @@ function CreateForm(props) {
       },
       ellipsis: true,
     },
-    {
-      title: '备注',
-      dataIndex: 'remark',
-      formItemProps: () => {
-        return {
-          rules: [{ required: true, message: '此项为必填项' }],
-        }
-      },
-      fieldProps: (from, { rowKey }) => {
-        const value = from.getFieldValue([rowKey]) || {}
-        const isEqualsBegin = /^=/.test(value.body)
-        return {
-          style: {
-            border: isEqualsBegin ? '3px solid #003dbb' : '',
-          },
-        }
-      },
-      ellipsis: true,
-      valueType: 'textarea',
-    },
+    // {
+    //   title: '备注',
+    //   dataIndex: 'remark',
+    //   formItemProps: () => {
+    //     return {
+    //       rules: [{ required: true, message: '此项为必填项' }],
+    //     }
+    //   },
+    //   fieldProps: (from, { rowKey }) => {
+    //     const value = from.getFieldValue([rowKey]) || {}
+    //     const isEqualsBegin = /^=/.test(value.body)
+    //     return {
+    //       style: {
+    //         border: isEqualsBegin ? '3px solid #003dbb' : '',
+    //       },
+    //     }
+    //   },
+    //   ellipsis: true,
+    //   valueType: 'textarea',
+    // },
     {
       title: '操作',
       valueType: 'option',
