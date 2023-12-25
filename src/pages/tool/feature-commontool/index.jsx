@@ -7,13 +7,15 @@ import { withNavigation } from '@/components/BasePage'
 import { Button, TreeSelect } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import useUrlState from '@/hooks/useUrlState'
-import {useSelector } from 'react-redux'
+import {useSelector,useDispatch } from 'react-redux'
+import { getFeatureTreeData } from '@/store/stateSlice/commonSlice'
 
 export default withNavigation(({ goto, roles }) => {
   const actionRef = useRef()
   const formRef = useRef()
   const [urlState, setUrlState] = useUrlState({})
-  const treeData =  useSelector((state) => state.common?.featureList?.treeData||[])
+  const dispatch = useDispatch()
+  const featureList =  useSelector((state) => state?.common?.featureList||[])
   const initColumns = [
     {
       title: '特征名称',
@@ -43,6 +45,7 @@ export default withNavigation(({ goto, roles }) => {
       dataIndex: 'fcno',
       hideInTable: true,
       initialValue: urlState?.fcno,
+      valueType: 'treeSelect',
       renderFormItem: (_, { defaultRender, type }) => {
         if (type !== 'form') {
           return (
@@ -50,7 +53,7 @@ export default withNavigation(({ goto, roles }) => {
               showSearch
               treeNodeFilterProp="title"
               notFoundContent={null}
-              treeData={treeData}
+              treeData={featureList?.treeData||[]}
               allowClear></TreeSelect>
           )
         }
@@ -154,6 +157,16 @@ export default withNavigation(({ goto, roles }) => {
       },
     },
   ]
+
+  useEffect(() => {
+    const fetchData = async () => {
+      if (featureList?.treeData?.length === 0) {
+        await dispatch(getFeatureTreeData())
+      }
+    }
+
+    fetchData()
+  }, [dispatch, featureList]) 
 
   return (
     <>
