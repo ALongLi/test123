@@ -5,17 +5,19 @@ import {AlertCon } from '@/components/FactMonitor/Metric/alert'
 
 
 const AlertDetailPage = (props) => {
-   const { onSave, type,attributeCode,enumData,modalDetail = {},modalVisible,alertData = null  } = props || {};
+   const { onSave, type,attributeCode,enumData,modalDetail = {},modalVisible,alertData = null,editedData = {}  } = props || {};
    const  {alertConfigs= []} = modalDetail || {}
    const [curEditData,setCurEditData] = useState([])
-
-   console.log("详情页回显--",modalDetail,alertData)
+  const [attrList,setAtttrList] = useState([])
+   console.log("详情页回显--",modalDetail,alertData,editedData)
    // 需要将 alertConfigs 处理一下返回到组件中
    const { customMonitor = {} } = modalDetail || {}   
+
   
   const [form] = Form.useForm();
   const FormItem = Form.Item
   const metricRef = useRef(null)
+
   // 表单布局样式
 const layout = {
     labelCol: {
@@ -41,6 +43,18 @@ const layout = {
      
     const alertEditData = alertData ? [{"alertConfigs":alertData}] : [{"alertConfigs":alertConfigs}]
     setCurEditData(alertEditData)
+
+    const attrListOld = enumData&&enumData?.attrExpType ? enumData?.attrExpType : []
+    console.log("attrListOld---",attrListOld)
+    const attrListDetail = editedData?.customItems?.length >0 ? 
+                          editedData?.customItems?.map(item => ({ key: item.code, value: item.code,label: item.name })) : 
+                          customMonitor?.customItems?.length >0 ? 
+                          customMonitor?.customItems?.map(item => ({ key: item.code, value: item.code,label: item.name })) : 
+                          []
+   console.log("attrListDetail--",attrListDetail)
+
+   const attrListNew = attrListOld?.concat(attrListDetail)
+   setAtttrList(attrListNew)
     // metricRef.current.setItems(customMonitor?.customItems)
   }, [])
   const handleOk = () => {
@@ -82,6 +96,7 @@ const layout = {
               <AlertCon
                     value={curEditData&& curEditData.length > 0 ? curEditData : []}
                     enumData={enumData}
+                    attrList={attrList}
                     metricRef={metricRef}
                     type={type}
                   />

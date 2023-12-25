@@ -7,7 +7,7 @@ import './index.scss'
 const { Option } = Select
 let tempMetricData = []
 export const  AlertCon= (props) => {
-  const { value = [], metricRef = {}, enumData,type } = props
+  const { value = [], metricRef = {}, enumData,type,attrList = [] } = props
   const [data, setMetricData] = useState(value)
   useEffect(() => {
     
@@ -176,7 +176,7 @@ export const  AlertCon= (props) => {
                   onChange={(value) =>
                     alarmOpt('change', rowIndex, alertIndex, 'attrExpType', value)}
                  >
-                  {enumData?.attrExpType.map((v) => {
+                  {attrList?.map((v) => {
                     return (
                       <Option key={v.key} value={v.value}>
                         {v.label}
