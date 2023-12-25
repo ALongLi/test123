@@ -11,7 +11,7 @@ const AlertDetailPage = (props) => {
 
    console.log("详情页回显--",modalDetail,alertData)
    // 需要将 alertConfigs 处理一下返回到组件中
-
+   const { customMonitor = {} } = modalDetail || {}   
   
   const [form] = Form.useForm();
   const FormItem = Form.Item
