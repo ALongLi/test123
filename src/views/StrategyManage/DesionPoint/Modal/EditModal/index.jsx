@@ -92,11 +92,11 @@ function CreateForm(props) {
       dataIndex: 'levelRange',
       formItemProps: () => {
         return {
-          rules: [{ required: true, message: '此项为必填项;请输入决策分，例如90，[0,100),[200,)' }],
+          rules: [{ required: true, message: '此项为必填项;请输入决策分，例如90、[0,100)、[100,200)' }],
         }
       },
       fieldProps: {
-        placeholder: '[200,+)',
+        placeholder: '[200,+)、100',
       },
       ellipsis: true,
     },
@@ -105,11 +105,11 @@ function CreateForm(props) {
       dataIndex: 'code',
       formItemProps: () => {
         return {
-          rules: [{ required: true, message: '此项为必填项;请输入决策结果描述,例如：pass,reject，valid' }],
+          rules: [{ required: true, message: '此项为必填项;请输入决策结果名称,例如：pass、reject、valid' }],
         }
       },
       fieldProps: {
-        placeholder: 'pass,reject，valid',
+        placeholder: 'pass、reject、valid',
       },
       ellipsis: true,
     },
