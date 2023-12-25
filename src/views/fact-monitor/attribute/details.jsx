@@ -472,9 +472,6 @@ const Details = (props) => {
               columns={columns}
               rowKey={(record) => record?.attributeCode}
               pagination={{
-                // hideOnSinglePage: true,
-                   // showQuickJumper: true,
-               // showSizeChanger:false,
                 showSizeChanger: true,
                current: currentPage,
                onShowSizeChange: handlePageSizeChange,

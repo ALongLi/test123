@@ -45,8 +45,29 @@ export default function LineChart({
     const filteredTableData = tableData.filter(item =>
       item.attrCode.toLowerCase().includes(value.toLowerCase())
     );
-
     setFilteredData(filteredTableData);
+    let chartInstance = chartInstanceRef.current
+    chartInstance.setOption({
+     
+      legend: {
+        data: filteredTableData?.map((item) => item.attrCode),
+        // bottom: 10,
+        selected: filteredTableData?.reduce((acc, cur) => {
+          acc[cur.attrCode] = cur.visible
+          return acc
+        }, {}),
+        type: 'scroll',
+        bottom: 0,
+      },
+      series: filteredTableData?.map((item) => ({
+        name: item.attrCode,
+        type: 'line',
+        showSymbol: true,
+        data: item.yData,
+      })),
+    })
+    dataRef.current = filteredTableData
+    
   };
   const columns = [
     {
@@ -81,8 +102,10 @@ export default function LineChart({
     // 每次切换预测线时  series数据会刷新 lengend数据不变。
     if (graphData?.length > 0) {
       console.log("graphData刷新--",graphData)
+     // console.log("dataRef---",dataRef,chartInstanceRef)
       setFilteredData( graphData?.filter((item) => !item.avg10Data));
       if (dataRef.current?.length > 0 && chartInstanceRef.current) {
+        console.log("chartInstanceRef.current初始化---",chartInstanceRef.current)
         let chartInstance = chartInstanceRef.current
 
         if (chartInstance) {
@@ -106,6 +129,7 @@ export default function LineChart({
     }
   }, [graphData, dataType])
 
+  
   useEffect(() => {
     chartInstanceRef.current?.clear()
     chartInstanceRef.current = null
@@ -185,6 +209,7 @@ export default function LineChart({
       document.removeEventListener('keyup', handleKeyUpp)
     }
   }, [])
+  // 图表加载开始
   const renderChart = () => {
     //echart初始化容器
     let chartInstance = chartInstanceRef.current
@@ -346,6 +371,7 @@ export default function LineChart({
       dataZoomSelectActive: true,
     })
   }
+  // 图表加载完成
   const handleResize = () => {
     chartInstanceRef.current && chartInstanceRef.current?.resize()
   }
@@ -369,15 +395,12 @@ export default function LineChart({
             onChange={(e) => handleSearch(e.target.value)}
             style={{ marginBottom: 16,width: '300px'}}
           />
-
         <Table
           dataSource={filteredData}
-          pagination={false}
           scroll={{ x: 1500 }}
           size="small"
-          rowKey="attrCode"
           columns={columns}
-          // eslint-disable-next-line react/jsx-no-duplicate-props
+          rowKey="attrCode"
           pagination={{
            showSizeChanger: true,
            current: currentPage,
@@ -388,7 +411,6 @@ export default function LineChart({
             total: filteredData.length,
             showTotal: (total, range) => `第${range[0]}-${range[1]}条， 总共 ${total} 条`,
           }}
-          
          />
         </>
       )}
