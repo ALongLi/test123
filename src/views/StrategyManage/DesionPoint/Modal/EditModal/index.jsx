@@ -76,7 +76,9 @@ function CreateForm(props) {
       })
       return
     }
-    
+    if(!fieldsValue?.epNos){
+      fieldsValue.epNos = null
+    }
     const fieldsSubValue = {
       ...fieldsValue,
       descriptions: fieldsValue.descriptions.map(({ id, ...rest }) => rest),
@@ -189,7 +191,8 @@ function CreateForm(props) {
           <FormItem
                 label="接入点:"
                 name="epNos"
-                rules={[{ required: true, message: '请选择接入点' }]}>
+                // rules={[{ required: true, message: '请选择接入点' }]}
+                >
                 <Select
                   placeholder="请选择接入点"
                   showSearch

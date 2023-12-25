@@ -10,11 +10,14 @@ import RunlogDetails from './components/RunlogDetails'
 import { isCanOption } from '@/utils/member'
 import { platformEnum, platform, getFatEnv, deepClone } from '@/utils'
 import ReactJson from 'react-json-view'
+import { getDetailByEpNo } from '@/services/event-query'
+import { resultCode } from '@/components/flow/config'
 // const { TabPane } = Tabs
 import './index.scss'
 import './details.ctc.css'
 
 export default withNavigation(({ query, roles }) => {
+  console.log("queryu", query)
   function callback(key) {
     setTabKey(key)
   }
@@ -26,6 +29,7 @@ export default withNavigation(({ query, roles }) => {
   const [evenType, setEvenType] = useState('')
   const [propertyList, setPropertyList] = useState([])
   const [mergeCell, setMergeCell] = useState({})
+  const [decisionResult, setDecisionResult] = useState(resultCode || [])
   const [featureList, setFeatureList] = useState({
     sync: [],
     async: [],
@@ -54,6 +58,13 @@ export default withNavigation(({ query, roles }) => {
     )
     details = body
     const { nse_switch_async_request, syncEngineByPass } = details.riskFact.ext
+    const { eventPoint = '' } = details?.riskFact || {}
+    const res = await getDetailByEpNo(eventPoint)
+    if(res.code== '0'){
+        console.log(res?.body?.descriptions)
+        const decisionList = res?.body?.descriptions.map(item => ({ value: item.code,label: item.name }))
+        setDecisionResult(decisionList)
+    }
     if (nse_switch_async_request) {
       // 场景迁移
       setEvenType('(场景迁移)')
@@ -69,6 +80,7 @@ export default withNavigation(({ query, roles }) => {
       sync: featureMap?.[0] || [],
       async: featureMap?.[1] || [],
     }
+   
     setDetails(details)
     setPropertyList(propertyList)
     setFeatureList(feature)
@@ -695,6 +707,7 @@ export default withNavigation(({ query, roles }) => {
               dataSource={details}
               sync={0}
               oldLink={oldLink}
+              decisionResult={decisionResult}
               roles={roles}></RuleDetail>
           )}
         </>
@@ -710,6 +723,7 @@ export default withNavigation(({ query, roles }) => {
             oldLink={oldLink}
             dataSource={details}
             sync={0}
+            decisionResult={decisionResult}
             roles={roles}
           />
         </>
