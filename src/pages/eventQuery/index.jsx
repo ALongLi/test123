@@ -395,6 +395,12 @@ function Index(props) {
       if (urlState?.eventPoint) {
         const { body } = await getCPQuery(urlState?.eventPoint)
         setCPQuery(body)
+        const res = await getDetailByEpNo(urlState?.eventPoint)
+          if(res.code== '0'){
+             console.log(res?.body?.descriptions)
+             const decisionList = res?.body?.descriptions.map(item => ({ value: item.code,label: item.name }))
+             setDecisionResult(decisionList)
+          }
       }
     })()
   }, [])

@@ -14,7 +14,7 @@ import {
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Modal } from 'antd'
+import { Button, message, Modal,Tooltip } from 'antd'
 import React, { useRef, useState } from 'react'
 import { getDecisionCode } from '@/store/stateSlice/commonSlice'
 import { connect } from 'react-redux'
@@ -49,23 +49,34 @@ function TableList(props) {
       fieldProps: {
         showSearch: true,
       },
+     
+     
       render: (_, record) => {
         const len = record?.epNos?.length
        return   (len && len > 0) ?(
-        record?.epNos?.map((item,i) => {
-          return <span key={i}>{item + (i!= len-1 ? ',' : '')}</span>
-        })
+          <Tooltip title={record?.epNos} align="left" >
+           
+            {record?.epNos?.map((item,i) => {
+              return <span  key={i}>{item + (i!= len-1 ? ',' : '')}</span>
+            
+              // return <span key={i}>{item + (i!= len-1 ? ',' : '')}</span>
+            })}
+          </Tooltip>
+      
        ) : (
           <span>{'default'}</span>
        )
-       
+      
       },
+     width:400,
+     ellipsis:true,
       valueEnum: eventPointSelectEnum,
     },
    
     {
       title: '备注',
       dataIndex: 'remark',
+      
       hideInSearch: true,
     },
    
