@@ -2429,7 +2429,7 @@ const routeListNSE = [
             label: '属性监控-详情',
             element: lazyLoad(() => import('@/pages/fact-monitor/attribute/details')),
             hidden: true,
-            role: ['attr_monitor:edit'],
+            role: ['attr_monitor:edit','attr_monitor:view'],
           },
           // {
           //   path: 'fact-monitor/attribute',

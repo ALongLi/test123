@@ -1,6 +1,5 @@
 /***
- * 快速识别--快速规则--快速规则编辑
- * strategy-manage/push-action/details?type= 
+ * Action推送管理详情页
  */
 
 import React, { useState, useRef,useEffect } from 'react'
@@ -14,17 +13,9 @@ import {
   Space,
   Button,
   message,
-  notification,
-  TreeSelect,
-  Radio,
-  Popover,
-  InputNumber,
   Modal,
 } from 'antd'
-import { connect } from 'react-redux'
-import { ExclamationCircleOutlined } from '@ant-design/icons'
 import {getExecutionTypes, savePushAction } from '@/services/strategy-manage/push-action'
-import { checkQualified } from '@/utils/common'
 import GraphView from '@/components/Graph2'
 import ActionEditTable from '../../Components/ActionEditTable'
 import ActionPop from '../../Components/ActionPopover'
@@ -128,7 +119,6 @@ const Details = (props) => {
     }
     return arr
   })
-  const [saveLoading,setSaveLoading] = useState(false)
   const [syncExecuteEmun,setSyncExecuteEmun] = useState([])
 // 决策信息--决策操作下拉框选择
   const handleChange = (vals) => {

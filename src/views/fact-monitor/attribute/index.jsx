@@ -247,6 +247,12 @@ function Index(props) {
                   </Button>,
                 ]
               )
+            }else{
+              arr.push(
+                ...[
+                  ...dom.reverse()
+                ]
+              )
             }
             return arr
           },

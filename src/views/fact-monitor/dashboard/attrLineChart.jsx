@@ -43,12 +43,14 @@ export default function LineChart({
     const tableData =  graphData.filter((item) => !item.avg10Data)
     // 过滤数据
     const filteredTableData = tableData.filter(item =>
-      item.attrCode.toLowerCase().includes(value.toLowerCase())
+      item.attrCode.toLowerCase().includes(value?.toLowerCase())
     );
     setFilteredData(filteredTableData);
     let chartInstance = chartInstanceRef.current
     chartInstance.setOption({
-     
+      xAxis: {
+        data: graphData[0]?.xData,
+      },
       legend: {
         data: filteredTableData?.map((item) => item.attrCode),
         // bottom: 10,
@@ -146,32 +148,6 @@ export default function LineChart({
       ctrlDownRef.current = false
     }
   }
-  
-// const MockSamples = [
-//   {
-//       "expType": "空值",
-//       "expSamples": [
-//           "0d105e8cdsadsadsadsa7d884"
-//       ]
-//   },
-//   {
-//       "expType": "自定",
-//       "expSamples": [
-//         "0aaabnnnn884",
-//         "dsadsadasdasdasdas",
-//         "0aaabnnnn884",
-//         "dsadsadasdasdasdas",
-//         "0aaabnnnn884",
-//         "dsadsadasdasdasdas",
-//         "0aaabnnnn884",
-//         "dsadsadasdasdasdas",
-//         "0aaabnnnn884",
-//         "dsadsadasdasdasdas",
-//       ]
-//   },
-
-// ]
-
   const getSampleData = async (attrCode,sampleTime) => {
     let res = await getAttrSampleData({
        'attrCode':attrCode,

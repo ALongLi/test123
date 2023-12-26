@@ -54,7 +54,7 @@ function TableList(props) {
       render: (_, record) => {
         const len = record?.epNos?.length
        return   (len && len > 0) ?(
-         <div style={{maxWidth:"300px",width:'auto'}}>
+         <div style={{maxWidth:"200px",width:'auto'}}>
           <Tooltip title={record?.epNos.join('、')} align="left" >
            
             {record?.epNos?.map((item,i) => {
