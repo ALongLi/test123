@@ -204,7 +204,7 @@ export default withNavigation(({ goto, roles }) => {
               onClick={() => {
                 goto('/feature-manage/feature/details?type=add')
               }}>
-              新增配置
+              新建
             </Button>,
           ],
         }}
