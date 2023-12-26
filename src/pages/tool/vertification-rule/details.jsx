@@ -76,7 +76,7 @@ function Details({ goto, query }) {
             res.body.blacklist = res?.body?.blacklist.map(item => ({ blacklistItem: item }))
             res.body.whitelist = res?.body?.whitelist.map(item => ({ whitelistItem: item }))
             return res.body
-          } : { enable: true }
+          } : {}
         }>
         <Card title="脚本配置详情">
           <ProFormSelect
@@ -101,7 +101,13 @@ function Details({ goto, query }) {
             rules={[{ required: true, message: '这是必填项' }]}
           />
 
-          <ProFormSwitch name="enable" label="是否启用" rules={[{ required: true, message: '这是必填项' }]} disabled={type == 'view'} fieldProps={{ defaultChecked: ruleNo ? '' : true }} />
+          <ProFormSwitch
+            name="enable"
+            label="是否启用"
+            rules={[{ required: true, message: '这是必填项' }]}
+            disabled={type == 'view'}
+            initialValue={ruleNo ? '' : true}
+          />
 
           <ProFormList
             name="whitelist"
