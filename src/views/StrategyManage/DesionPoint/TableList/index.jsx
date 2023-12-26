@@ -244,12 +244,13 @@ function TableList(props) {
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
           }
           delete relParams.current
-          const body = await getRiskLevelList(relParams)
-          return {
-            data: body?.data || [],
-            success: true,
-            total: body?.totalCount || 0,
-          }
+          return getRiskLevelList(relParams)
+           // const body = await getRiskLevelList(relParams)
+          // return {
+          //   data: body?.data || [],
+          //   success: true,
+          //   total: body?.totalCount || 0,
+          // }
         }}
         columns={initColumns}
         pagination={{
