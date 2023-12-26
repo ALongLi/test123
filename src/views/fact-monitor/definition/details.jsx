@@ -183,8 +183,6 @@ const Details = (props) => {
                   </Tooltip>
                 }
                 name="sitemonConfig">
-                {/* <Checkbox>勾选则开启告警</Checkbox> */}
-
                 <Select style={{ width: '50%' }} defaultValue={false}>
                   <Option value={true}>是</Option>
                   <Option value={false}>否</Option>
