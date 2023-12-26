@@ -1,5 +1,5 @@
 service:
-  appid: 100040417
+  appid: 100040417 
 
 provider:
   # 关闭默认自带的shark模块
