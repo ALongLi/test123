@@ -17,6 +17,7 @@ import { connect } from 'react-redux'
 import { querystring } from '@ctrip/nfes-util'
 // import SceneLog from '../../Components/SceneLog'
 import { edit, getEnableFlowList, masterFlowDetail } from '@/services/flow'
+import {getAllScenesForCPS} from '@/services/common'
 import { checkQualified } from '@/utils/common'
 
 import FlowChart from '@/components/FlowChart'
@@ -49,6 +50,7 @@ function Detail(props) {
   const [flowVisible, setFlowVisible] = useState(false) //决策流节点显示的状态标识
   const [masterFlow, setMasterFlow] = useState([])
   const [childFlowData, setChildFlowData] = useState({ type: '', id: '', details: {} })
+  const [scenes,setScenes]=useState({list:[],map:{}})
   const [currentNode, setCurrentNode] = useState({
     nodeId: '',
     data: { busiData: { name: '', desc: '', expressionJson: '' } },
@@ -392,9 +394,26 @@ function Detail(props) {
                 disabled={type == 'edit' ? true : false}
                 placeholder="请输入接入点"
                 rules={[{ required: true, message: '请输入接入点' }]}
+                onChange={async(value)=>{
+                  const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:''})
+                  setScenes({list,map})
+                  formRef?.current?.setFieldsValue({
+                    scences:'',
+                  })
+                }}
               />
             </Col>
-
+            <Col span={24}>
+              <ProFormSelect
+                name="scences"
+                showSearch
+                valueEnum={scenes.list}
+                label="场景"
+                disabled={type == 'edit' ? true : false}
+                placeholder="请输入场景"
+                rules={[{ required: true, message: '请选择场景' }]}
+              />
+            </Col>
             <Col span={24}>
               <ProFormText
                 name="selectorNo"

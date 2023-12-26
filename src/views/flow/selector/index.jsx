@@ -3,6 +3,7 @@ import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, message, Modal, Tag, Tooltip } from 'antd'
 import { batchAddRelease } from '@/services/feature-manage'
+import {getAllScenesForCPS} from '@/services/common'
 import { getSelectorList, enable, del } from '@/services/flow'
 import CommonStatus from '@/components/CommonStatus'
 import CommonShoping from '@/components/CommonShoping'
@@ -17,6 +18,7 @@ function Index(props) {
   const actionRef = useRef()
   const formRef = useRef()
   const [list, setList] = useState([])
+  const [scenes,setScenes]=useState({list:[],map:{}})
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
 
   // 批量上下线
@@ -31,10 +33,29 @@ function Index(props) {
       fieldProps: {
         showSearch: true,
         allowClear: true,
+        onChange: async (value) => {
+          const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:''})
+          setScenes({list,map})
+      }
       },
       valueEnum: eventPoint.selectMap,
       render: (_, record) => {
         return record.epNos.map((item) => {
+          return <div key={item}>{item}</div>
+        })
+      },
+    },
+    {
+      title: '场景',
+      dataIndex: 'sceneCodes',
+      valueType: 'select',
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+     },
+      valueEnum:scenes.map,
+      render: (_, record) => {
+        return record.sceneCodes?.map((item) => {
           return <div key={item}>{item}</div>
         })
       },
