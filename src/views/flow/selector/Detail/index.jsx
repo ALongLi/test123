@@ -65,6 +65,8 @@ function Detail(props) {
           })
           setMasterFlow(masterFlow.body)
         }
+        const { list,map} = await getAllScenesForCPS({epNos:details.epNos,ruleNo:details.selectorNo||'',ruleType:'FLOW_SELECTOR'})
+        setScenes({list,map})
       }
     })()
 
@@ -395,7 +397,7 @@ function Detail(props) {
                 placeholder="请输入接入点"
                 rules={[{ required: true, message: '请输入接入点' }]}
                 onChange={async(value)=>{
-                  const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:''})
+                  const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:details.selectorNo||'',ruleType:'FLOW_SELECTOR'})
                   setScenes({list,map})
                   formRef?.current?.setFieldsValue({
                     scences:'',
@@ -405,12 +407,13 @@ function Detail(props) {
             </Col>
             <Col span={24}>
               <ProFormSelect
-                name="scences"
+                name="sceneCodes"
                 showSearch
-                valueEnum={scenes.list}
                 label="场景"
-                disabled={type == 'edit' ? true : false}
+                //disabled={type == 'edit' ? true : false}
+                mode="multiple"
                 placeholder="请输入场景"
+                options={scenes.list}
                 rules={[{ required: true, message: '请选择场景' }]}
               />
             </Col>

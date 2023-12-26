@@ -128,7 +128,7 @@ export async function getAllScenesForCPS(param){
   })
   if(res.code=='0' && res.body.length>0){
     list=res.body
-    map=convertListToMap('value',label,list)
+    map=convertListToMap('value','label',list)
   }
   return {
     list,

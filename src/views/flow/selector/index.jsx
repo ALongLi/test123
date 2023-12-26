@@ -34,7 +34,10 @@ function Index(props) {
         showSearch: true,
         allowClear: true,
         onChange: async (value) => {
-          const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:''})
+          const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:'',ruleType:'FLOW_SELECTOR'})
+          formRef?.current?.setFieldsValue({
+            sceneCodes: '',
+          })
           setScenes({list,map})
       }
       },
@@ -52,8 +55,8 @@ function Index(props) {
       fieldProps: {
         showSearch: true,
         allowClear: true,
+        options:scenes.list
      },
-      valueEnum:scenes.map,
       render: (_, record) => {
         return record.sceneCodes?.map((item) => {
           return <div key={item}>{item}</div>
