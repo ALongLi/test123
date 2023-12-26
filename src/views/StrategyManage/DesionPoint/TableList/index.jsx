@@ -54,22 +54,22 @@ function TableList(props) {
       render: (_, record) => {
         const len = record?.epNos?.length
        return   (len && len > 0) ?(
-          <Tooltip title={record?.epNos} align="left" >
+         <div style={{maxWidth:"300px",width:'auto'}}>
+          <Tooltip title={record?.epNos.join('、')} align="left" >
            
             {record?.epNos?.map((item,i) => {
-              return <span  key={i}>{item + (i!= len-1 ? ',' : '')}</span>
+              return <span  key={i}>{item + (i!= len-1 ? '、' : '')}</span>
             
               // return <span key={i}>{item + (i!= len-1 ? ',' : '')}</span>
             })}
           </Tooltip>
-      
+        </div>
        ) : (
           <span>{'default'}</span>
        )
       
       },
-     width:400,
-     ellipsis:true,
+    
       valueEnum: eventPointSelectEnum,
     },
    
