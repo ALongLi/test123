@@ -344,7 +344,7 @@ const Details = (props) => {
       ),
     },
     {
-      title: '非法枚举',
+      title: '异常值',
       dataIndex: 'checkIllegal',
       key: 'checkIllegal',
       render: (text, record) => (
