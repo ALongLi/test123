@@ -41,12 +41,16 @@ export default function LineChart({
   const handleSearch = (value) => {
     setSearchText(value);
     const tableData =  graphData.filter((item) => !item.avg10Data)
-    // 过滤数据
+    // table的过滤数据
     const filteredTableData = tableData.filter(item =>
       item.attrCode.toLowerCase().includes(value?.toLowerCase())
     );
+    // line线图的过滤数据
+    const filteredLineData= graphData.filter(item =>
+      item.attrCode.toLowerCase().includes(value?.toLowerCase())
+    );
     setFilteredData(filteredTableData);
-    dataRef.current = filteredTableData
+    dataRef.current = filteredLineData
     let chartInstance = chartInstanceRef.current
     chartInstance.setOption({
       tooltip: {
@@ -120,9 +124,9 @@ export default function LineChart({
       },
       
       legend: {
-        data: filteredTableData?.map((item) => item.attrCode),
-        // bottom: 10,
-        selected: filteredTableData?.reduce((acc, cur) => {
+        data: filteredLineData?.map((item) => item.attrCode),
+       
+        selected: filteredLineData?.reduce((acc, cur) => {
           acc[cur.attrCode] = cur.visible
           return acc
         }, {}),
@@ -135,7 +139,7 @@ export default function LineChart({
           xAxisIndex: [0],
         },
       ],
-      series: filteredTableData?.map((item) => ({
+      series: filteredLineData?.map((item) => ({
         name: item.attrCode,
         type: 'line',
         showSymbol: true,
@@ -190,6 +194,15 @@ export default function LineChart({
           let option ={
             xAxis: {
               data: graphData[0]?.xData,
+            },
+            legend: {
+              data: graphData?.map((item) => item.attrCode),
+              selected: graphData?.reduce((acc, cur) => {
+                acc[cur.attrCode] = cur.visible
+                return acc
+              }, {}),
+              type: 'scroll',
+              bottom: 0,
             },
             series: graphData?.map((item) => ({
               name: item.attrCode,
