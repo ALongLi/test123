@@ -104,15 +104,16 @@ export default function LineChart({
   useEffect(() => {
     // 每次切换预测线时  series数据会刷新 lengend数据不变。
     if (graphData?.length > 0) {
-      console.log("graphData刷新--",graphData)
+      console.log("graphData刷新--",graphData,dataType)
      // console.log("dataRef---",dataRef,chartInstanceRef)
       setFilteredData( graphData?.filter((item) => !item.avg10Data));
-      if (dataRef.current?.length > 0 && chartInstanceRef.current) {
+      dataRef.current = graphData
+      if (dataRef.current?.length > 0 && chartInstanceRef.current &&  dataType === 'avg10') {
         console.log("chartInstanceRef.current初始化---",chartInstanceRef.current)
         let chartInstance = chartInstanceRef.current
 
         if (chartInstance) {
-          chartInstance.setOption({
+          let option ={
             xAxis: {
               data: graphData[0]?.xData,
             },
@@ -122,13 +123,16 @@ export default function LineChart({
               showSymbol: true,
               data: item.yData,
             })),
-          })
+          }
+          chartInstance.setOption(option)
         }
       } else {
+        
         renderChart()
       }
+    
 
-      dataRef.current = graphData
+      
     }
   }, [graphData, dataType])
 
@@ -190,7 +194,11 @@ export default function LineChart({
   const renderChart = () => {
     //echart初始化容器
     let chartInstance = chartInstanceRef.current
+    console.log("chartInstance--01",chartInstance,graphData,dataType)
+    console.log("chartRef--",chartRef)
     if (!chartInstance) {
+      console.log("重置echarts", chartInstanceRef.current,chartInstance)
+      console.log("重置echarts222", echarts.init(chartRef.current))
       chartInstance = chartInstanceRef.current = echarts.init(chartRef.current)
     }
     // chartInstance.clear()
@@ -295,8 +303,8 @@ export default function LineChart({
         data: item.yData,
       })),
     }
-
-    options && chartInstance.setOption(options)
+     // 每次重置的时候 设置notMerge: true 把上次的数据清空
+    options && chartInstance.setOption(options,{notMerge: true})
     chartInstance.off('legendselectchanged')
     // 底部展示lengend折线图标的点击
     chartInstance.on('legendselectchanged', ({ name, selected }) => {
