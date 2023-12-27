@@ -46,11 +46,79 @@ export default function LineChart({
       item.attrCode.toLowerCase().includes(value?.toLowerCase())
     );
     setFilteredData(filteredTableData);
+    dataRef.current = filteredTableData
     let chartInstance = chartInstanceRef.current
     chartInstance.setOption({
-      xAxis: {
-        data: graphData[0]?.xData,
+      tooltip: {
+        trigger: 'axis',
+        
+        position: function (point, params, dom, rect, size) {
+          // 鼠标坐标和提示框位置的参考坐标系是：以外层div的左上角那一点为原点，x轴向右，y轴向下
+          // 提示框位置
+          var x = 0; // x坐标位置
+          var y = 0; // y坐标位置
+        
+          // 当前鼠标位置
+          var pointX = point[0];
+          var pointY = point[1];
+        
+          // 外层div大小
+          // var viewWidth = size.viewSize[0];
+          // var viewHeight = size.viewSize[1];
+        
+          // 提示框大小
+          var boxWidth = size.contentSize[0];
+          var boxHeight = size.contentSize[1];
+        
+          // boxWidth > pointX 说明鼠标左边放不下提示框
+          if (boxWidth > pointX) {
+            x = 5;
+          } else { // 左边放的下
+            x = pointX - boxWidth;
+          }
+        
+          // boxHeight > pointY 说明鼠标上边放不下提示框
+          if (boxHeight > pointY) {
+            y = 5;
+          } else { // 上边放得下
+            y = pointY - boxHeight;
+          }
+        
+          return [x, y];
+        }
+
+      }, 
+      toolbox: {
+        show: type == 'large' ? true : false,
+        feature: {
+          dataZoom: {
+            yAxisIndex: 'none',
+            title: {
+              zoom: '区域缩放',
+              back: '区域缩放还原',
+            },
+          },
+          restore: {
+            title: '还原',
+          },
+        },
       },
+     
+      xAxis: {
+        type: 'category',
+        boundaryGap: false,
+        data: graphData[0]?.xData,
+        axisLabel: {
+          show: type == 'large' ? true : false,
+          interval: 59,
+          formatter: (data) => data.substring(11, 16),
+        },
+      },
+      
+       yAxis: {
+        type: 'value',
+      },
+      
       legend: {
         data: filteredTableData?.map((item) => item.attrCode),
         // bottom: 10,
@@ -61,15 +129,21 @@ export default function LineChart({
         type: 'scroll',
         bottom: 0,
       },
-
+      dataZoom: [
+        {
+          type: 'inside',
+          xAxisIndex: [0],
+        },
+      ],
       series: filteredTableData?.map((item) => ({
         name: item.attrCode,
         type: 'line',
         showSymbol: true,
         data: item.yData,
       })),
-    })
-    dataRef.current = filteredTableData
+    },{
+      notMerge: true,})
+   
     
   };
   const columns = [
@@ -304,10 +378,11 @@ export default function LineChart({
       })),
     }
      // 每次重置的时候 设置notMerge: true 把上次的数据清空
-    options && chartInstance.setOption(options,{notMerge: true})
+    options && chartInstance.setOption(options,{notMerge: true,lazyUpdate:true})
     chartInstance.off('legendselectchanged')
     // 底部展示lengend折线图标的点击
     chartInstance.on('legendselectchanged', ({ name, selected }) => {
+      console.log("name--",name)
       if (ctrlDownRef.current) {
         // ctrl按下 用默认行为
         return
