@@ -49,6 +49,7 @@ export default function LineChart({
     const filteredLineData= graphData.filter(item =>
       item.attrCode.toLowerCase().includes(value?.toLowerCase())
     );
+    console.log("filteredLineData",filteredLineData)
     setFilteredData(filteredTableData);
     dataRef.current = filteredLineData
     let chartInstance = chartInstanceRef.current
@@ -124,7 +125,11 @@ export default function LineChart({
       },
       
       legend: {
-        data: filteredLineData?.map((item) => item.attrCode),
+        data: filteredLineData?.sort((a, b) => {
+          if (a.visible === b.visible) return 0;  // 如果两者都是 true 或 false，则保持原有顺序
+          if (a.visible) return -1;  // 如果a是true而b是false，则a排在b前面
+          return 1;  // 如果a是false而b是true，则b排在a前面
+      }).map((item) => item.attrCode),
        
         selected: filteredLineData?.reduce((acc, cur) => {
           acc[cur.attrCode] = cur.visible
@@ -196,7 +201,11 @@ export default function LineChart({
               data: graphData[0]?.xData,
             },
             legend: {
-              data: graphData?.map((item) => item.attrCode),
+              data: graphData?.sort((a, b) => {
+                if (a.visible === b.visible) return 0;  // 如果两者都是 true 或 false，则保持原有顺序
+                if (a.visible) return -1;  // 如果a是true而b是false，则a排在b前面
+                return 1;  // 如果a是false而b是true，则b排在a前面
+            }).map((item) => item.attrCode),
               selected: graphData?.reduce((acc, cur) => {
                 acc[cur.attrCode] = cur.visible
                 return acc
