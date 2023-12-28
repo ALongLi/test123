@@ -236,7 +236,11 @@ export default function LineChart({
   useEffect(() => {
     chartInstanceRef.current?.clear()
     chartInstanceRef.current = null
+    setSearchText("")
   }, [bypass, date])
+  useEffect(() => {
+    setSearchText("")
+  }, [dataType])
   const handleKeyDown = (event) => {
     // ctrl
     if (event.keyCode == 17) {

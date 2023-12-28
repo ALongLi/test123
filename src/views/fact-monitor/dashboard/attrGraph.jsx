@@ -41,7 +41,14 @@ export default function Graph(props) {
 
     graphDataRef.current = body
     // 首页加载时  过滤掉十日平均的数据
-    setGraphData(body?.filter((item) => !item.avg10Data))
+    if(type === 'basic'){
+      setGraphData(body?.filter((item) => !item.avg10Data))
+    }else if(type === 'avg10'){
+      setGraphData(body)
+    }else{
+      setGraphData(body?.filter((item) => !item.avg10Data))
+    }
+   
   }
   // 暂时注释
   useEffect(() => {
