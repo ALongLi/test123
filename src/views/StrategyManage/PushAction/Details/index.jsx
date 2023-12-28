@@ -24,6 +24,7 @@ import {
 import { connect } from 'react-redux'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import {getExecutionTypes, savePushAction } from '@/services/strategy-manage/push-action'
+import {getAllScenesForCPS} from '@/services/common'
 import { checkQualified } from '@/utils/common'
 import GraphView from '@/components/Graph2'
 import ActionEditTable from '../../Components/ActionEditTable'
@@ -69,6 +70,7 @@ const Details = (props) => {
     eventPoint: { list },
 
   } = props
+  const [scenes,setScenes]=useState({list:[],map:{}})
   const [form] = Form.useForm()
   const myGraphRef = useRef()
   // action决策配置
@@ -233,6 +235,7 @@ const Details = (props) => {
         details.conditionExpression = JSON.stringify(conditionExpressionObj)
       }  
     }
+
     setState({
       details
     })
@@ -242,6 +245,10 @@ const Details = (props) => {
       const { code, body, message: msg } = await getExecutionTypes()
       if (code == '0') {
          setSyncExecuteEmun(body)
+      }
+      if(['edit','copy'].includes(type)){
+        const { list,map} = await getAllScenesForCPS({epNos:details.epNos,ruleNo:details.actionNo||'',ruleType:'PUSH_ACTION'})
+        setScenes({list,map})
       }
     })()
   }, [])
@@ -272,7 +279,12 @@ const Details = (props) => {
                   style={{ width: '100%' }}
                   allowClear
                   mode="multiple"
-                  disabled={type === 'edit'}>
+                  disabled={type === 'edit'}
+                  onChange={async(value)=>{
+                    const { list,map} = await getAllScenesForCPS({epNos:value,ruleNo:details.actionNo||'',ruleType:'PUSH_ACTION'})
+                    setScenes({list,map})
+                  }}
+                  >
                   {list.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
@@ -280,6 +292,22 @@ const Details = (props) => {
                       </Option>
                     )
                   })}
+                </Select>
+              </FormItem>
+            </Col>
+            <Col span={24}>
+            <FormItem
+                label="场景:"
+                name="sceneCodes"
+                rules={[{ required: true, message: '请选择接入点' }]}>
+                <Select
+                  placeholder="请选择场景"
+                  showSearch
+                  style={{ width: '100%' }}
+                  allowClear
+                  mode="multiple"
+                  options={scenes.list}
+                  >
                 </Select>
               </FormItem>
             </Col>

@@ -1,0 +1,110 @@
+import React, { useState, useRef, useEffect, useCallback } from 'react'
+import ProTable from '@ant-design/pro-table'
+import { PlusOutlined, ExclamationCircleOutlined, downloadMultFiles } from '@ant-design/icons'
+import { Button, message, Modal, TreeSelect } from 'antd'
+import {
+  getAutoModelList,
+  downloadFile
+} from '@/services/model-platform'
+import { isCanOption } from '@/utils/member'
+import LinkButton from '@/components/LinkButton'
+
+function TableList(props) {
+  const { goto, roles,query } = props
+  const actionRef = useRef()
+  const formRef = useRef()
+  const [selectedRows, setSelectedRows] = useState([])
+  const initColumns = [
+    {
+      title: '文件名',
+      dataIndex: 'fileName',
+      initialValue:query.modelName
+    },
+    {
+      title: '历史版本',
+      dataIndex: 'ruleVersion',
+      hideInSearch:true
+    },
+    {
+      title: '文件版本',
+      dataIndex: 'fileVersion',
+      hideInSearch:true
+    },
+    {
+      title: '来源',
+      dataIndex: 'sourceDesc',
+      hideInSearch:true
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'uploadDate',
+      hideInSearch: true,
+      valueType: 'createAt',
+      sorter: (a, b) => new Date(a.updateAt).getTime() - new Date(b.updateAt).getTime(),
+    },
+    {
+      title: '操作',
+      key: 'option',
+      width: 150,
+      valueType: 'option',
+      fixed: 'right',
+      align: 'left',
+      render: (_, record) => {
+        let arr = []
+        if (isCanOption(roles, ['nse_old_model_file:download'])) {
+          arr.push(
+            <LinkButton key="download" onClick={() => downloadFile([record])}>
+              下载
+            </LinkButton>
+          )
+        }
+        return arr
+      },
+    },
+  ]
+  return (
+    <>
+      <ProTable
+        headerTitle=""
+        rowKey="fileId"
+        tableClassName={'myProTable'}
+        actionRef={actionRef}
+        formRef={formRef}
+        request={(params, sorter) => {
+          const sorterKey = Object.keys(sorter)[0]
+          const sorterVal = Object.values(sorter)[0]
+          const relParams = {
+            ...params,
+            pageNo: params.current,
+            ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
+            descendBy: sorterVal === 'descend' ? sorterKey : undefined,
+            modelName:query.modelName
+          }
+          delete relParams.current
+          return getAutoModelList(relParams)
+        }}
+        columns={initColumns}
+        search={{
+          defaultCollapsed: false,
+          labelWidth: '100',
+        }}
+        manualRequest={true}
+        scroll={{
+          x: 1500,
+        }}
+        tableAlertRender={false}
+        pagination={{
+          pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
+        }}
+        options={{
+          search: false,
+          show: false,
+          density: false,
+          fullScreen: true,
+          setting: true,
+          reload: false,
+        }}></ProTable>
+    </>
+  )
+}
+export default TableList
