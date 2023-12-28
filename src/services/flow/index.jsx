@@ -175,7 +175,7 @@ export function getRuleSetList(param) {
 //规则集详情
 export function getRuleSetDetail(param) {
   return get({
-    url: 'deepRuleSet/detail',
+    url: 'deepRuleSet/basicInfo',
     param,
   })
 }
