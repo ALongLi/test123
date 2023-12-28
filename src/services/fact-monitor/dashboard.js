@@ -222,3 +222,19 @@ export function getAttrSampleData(param) {
   })
 }
 
+//获取监控定义的基础信息
+export function getAttrBasicInfo(params) {
+  return get({
+    url: `monitor/attr-monitor/definition/getBasicInfo`,
+    params,
+  })
+}
+
+
+
+export function getDefInfo(params) {
+  return get({
+    url: `monitor/biz-monitor/definition/getBasicInfo`,
+    params,
+  })
+}

@@ -1,4 +1,4 @@
-import { getAttrGraphData } from '@/services/fact-monitor/dashboard'
+import { getAttrGraphData,getAttrBasicInfo } from '@/services/fact-monitor/dashboard'
 import { Card, DatePicker, Input, Select, Space,Button } from 'antd'
 import {  RollbackOutlined } from '@ant-design/icons'
 import { chunk } from 'lodash-es'
@@ -13,7 +13,7 @@ export default function Graph(props) {
   const [graphData, setGraphData] = useState([])
   const [date, setDate] = useState(moment(Date.now()).format('YYYY-MM-DD'))
   const [type, setType] = useState('basic')
-  const bypass = parseInt(props.query?.bypass || 0)
+  const bypass = parseInt(props?.query?.bypass || 0)
   const graphDataRef = useRef()
   const nameRef = useRef()
   const searchParams = new URL(location.href).searchParams
@@ -22,7 +22,11 @@ export default function Graph(props) {
   const handleGraphData = async (bypass) => {
     const searchParams = new URL(location.href).searchParams
     const id = searchParams.get('id') || ''
-    const label = searchParams.get('label') || ''
+    // const label = searchParams.get('label') || ''
+   
+    const { body:basicInfo } = await getAttrBasicInfo({id})
+
+    const label = basicInfo?.name || ''
     nameRef.current = label
     const { body } = await getAttrGraphData({
       id: id,
