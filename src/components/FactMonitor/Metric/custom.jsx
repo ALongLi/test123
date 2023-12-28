@@ -31,7 +31,7 @@ export const MonitorCon = (props) => {
               "code": "M1",
               "name": "",
               "condition": "",
-              "visible": true,
+             
               "checkExpType": null
           }
       ]
@@ -89,7 +89,6 @@ export const MonitorCon = (props) => {
         code: `M${countIndex}`,
         condition: '',
         name: '',
-        visible: true,
         checkExpType:null
       })
       console.log("tempdata---",tempdata)
@@ -128,7 +127,7 @@ export const MonitorCon = (props) => {
   const renderMetric = () => {
     const view = data.map((item, index) => {
       //const title=
-      const { name, visible, condition,checkExpType} = item
+      const { name, condition,checkExpType} = item
       const formatCondit = convertStrToExpression(condition)
       const listView = (
         <>
@@ -142,17 +141,7 @@ export const MonitorCon = (props) => {
               />
             </div>
           </div>
-          <div className="df mb20 aic">
-            <div className="w70 tac">设置：</div>
-            <div className="w95b">
-              <Checkbox
-                defaultChecked={visible}
-                disabled={type=== "view"}
-                onChange={(e) => baseChange('visible', index, e.target.checked)}>
-                默认展示
-              </Checkbox>
-            </div>
-          </div>
+         
           <div className="df mb20 aic">
             <div className="w70 tac">指标：</div>
             <div className="w95b p20 borderD9D9D9">
