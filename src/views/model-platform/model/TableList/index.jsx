@@ -107,6 +107,13 @@ function TableList(props) {
                 href={`/model-platform/model/details?type=copy&ruleNo=${record.modelName}`}>
                 复制
               </LinkButton>,
+                            <LinkButton
+                            key="down"
+                            goto={goto}
+
+                            href={`/model-platform/model/auto-model-file?modelName=${record.modelName}`}>
+                            下载
+                          </LinkButton>,
               <CommonShoping
                 record={record}
                 key="shopping"
@@ -114,6 +121,7 @@ function TableList(props) {
                 reload={reload}
                 ruleNo={record?.modelName}
               />,
+              
             ]
           )
         }

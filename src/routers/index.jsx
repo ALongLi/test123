@@ -2629,6 +2629,7 @@ const routeListNSE = [
           {
             path: 'model/auto-model-file',
             label: '自动迭代模型下载',
+           // hidden: true,
             element: lazyLoad(() => import('@/pages/model-platform/auto-model')),
             role: ['nse_model:view'],
           },

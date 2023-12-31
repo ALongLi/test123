@@ -176,11 +176,11 @@ export default function Detail(props) {
 
   const handleCpChange = async (epNo) => {
     console.log(epNo)
-    const { list,map} = await getAllScenesForCPS({epNos:[epNo],ruleNo:query.ruleNo ||'',ruleType:'CUSTOM_DECISION'})
-    setScenes({list,map})
-    formRef?.current?.setFieldsValue({
-      sceneCodes:[],
-    })
+    // const { list,map} = await getAllScenesForCPS({epNos:[epNo],ruleNo:query.ruleNo ||'',ruleType:'CUSTOM_DECISION'})
+    // setScenes({list,map})
+    // formRef?.current?.setFieldsValue({
+    //   sceneCodes:[],
+    // })
     const { code } = await check({
       epNo,
       riskDomain: currentDomain.code,
@@ -343,7 +343,7 @@ export default function Detail(props) {
                 disabled={type === 'edit'}
               />
             </Col>
-            <Col span={24}>
+            {/* <Col span={24}>
               <ProFormSelect
                 name="sceneCodes"
                 showSearch
@@ -355,7 +355,7 @@ export default function Detail(props) {
                 options={scenes.list}
                 rules={[{ required: true, message: '请选择场景' }]}
               />
-            </Col>
+            </Col> */}
             <Col span={24}>
               <ProFormTextArea
                 label="备注信息:"

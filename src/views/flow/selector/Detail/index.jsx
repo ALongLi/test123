@@ -383,6 +383,7 @@ function Detail(props) {
         onFinish={submit}
         initialValues={{
           ...details,
+          sceneCodes:details.sceneCodes || ['ALL'],
           comment: '',
         }}>
         <Card title="基础信息(选择器)">

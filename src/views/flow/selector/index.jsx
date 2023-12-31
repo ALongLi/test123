@@ -36,7 +36,7 @@ function Index(props) {
         onChange: async (value) => {
           const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:'',ruleType:'FLOW_SELECTOR'})
           formRef?.current?.setFieldsValue({
-            sceneCodes: '',
+            sceneCodes:[],
           })
           setScenes({list,map})
       }

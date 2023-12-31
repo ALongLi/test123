@@ -17,7 +17,7 @@ function TableList(props) {
   const initColumns = [
     {
       title: '文件名',
-      dataIndex: 'fileName',
+      dataIndex: 'modelName',
       initialValue:query.modelName
     },
     {
@@ -88,7 +88,7 @@ function TableList(props) {
           defaultCollapsed: false,
           labelWidth: '100',
         }}
-        manualRequest={true}
+        manualRequest={false}
         scroll={{
           x: 1500,
         }}
