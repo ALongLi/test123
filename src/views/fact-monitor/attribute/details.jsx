@@ -88,7 +88,6 @@ const Details = (props) => {
           const { attributeCode, ...rest } = item;
           newObj[attributeCode] = rest;
         });
-        console.log("newObj",newObj)
         // 把 monitorItems 处理成 key : value形式 方便取值
         setDetailObj(newObj);
     
@@ -111,11 +110,6 @@ const Details = (props) => {
             mergedArray.push(bodyItem);
           }
         });
-        
-        console.log("detailObj--",detailObj)
-        console.log("detailTable--",updatedTableData)
-        console.log("monitorItems--",monitorItems)
-        console.log("mergedArray---",mergedArray)
         setEditTableData(mergedArray)
         setTableData(mergedArray)
         setFilteredData(mergedArray)
@@ -127,7 +121,6 @@ const Details = (props) => {
 
   const handleSearch = (value) => {
     setSearchText(value);
-    console.log("搜索--",value,tableData)
     // 过滤数据
     const filteredTableData = tableData.filter(item =>
       item.attributeCode.toLowerCase().includes(value?.toLowerCase())
@@ -139,11 +132,9 @@ const Details = (props) => {
 
   // 切换选择的CP点   table值变化
   const  cpChange = async (value,dataRecord) => {
-    console.log("切换--",value,dataRecord)
     if(value){
       const detailTable = await getAttrByEpNo({epNo:value})
       const { body } = detailTable
-      console.log("detailTable切换后--",body)
       const updatedTableData = body?.map(item => ({
         ...item,
         attributeCode: item.code,
@@ -169,13 +160,6 @@ const Details = (props) => {
     console.log('Form Values:', values);
     console.log('Edited Data:', editedData);
     console.log("alertData",alertData)
-    // 其他逻辑...
-
-    // 重置编辑数据
-   // setEditedData({});
-
-  //   console.log("values",values)
-  //  console.log("condition---",condition)
    console.log("tabledATA提交---",tableData)
    const newTableData = tableData.map((item) => {
       const editedItem = editedData[item.attributeCode];
@@ -192,18 +176,17 @@ const Details = (props) => {
           ...item,
           customMonitor: editedItem,
         };
-      }
-      if (alertItem) {
-        return {
-         ...item,
-          alertConfigs: alertItem,
-        };
-      }
-    
-    return item;
-  });
-  console.log("newTableData---",newTableData)
-    const processedTableData = newTableData
+        }
+        if (alertItem) {
+          return {
+          ...item,
+            alertConfigs: alertItem,
+          };
+        }
+      
+      return item;
+    });
+   const processedTableData = newTableData
       .filter(
           item => item.checkEmpty || 
                   item.checkIllegal || 
@@ -213,10 +196,7 @@ const Details = (props) => {
                   )
       .map(({ name, ...rest }) => ({
         ...rest,
-      }));
-
-      console.log("processedTableData提交--",processedTableData)
-    
+    }));
     const param ={
       epNo,// 接入点
       name,// 监控名称
@@ -245,7 +225,7 @@ const Details = (props) => {
 
   // 处理复选框变化
   const handleCheckboxChange = (record, checkboxName) => {
-    console.log("record---",record ,checkboxName )
+   
      setTableData((prevData) =>
       prevData.map((item) =>
         item.attributeCode === record.attributeCode ? { ...item, [checkboxName]: !item[checkboxName] } : item
@@ -256,7 +236,6 @@ const Details = (props) => {
         item.attributeCode === record.attributeCode ? { ...item, [checkboxName]: !item[checkboxName] } : item
       )
      );
-    console.log("table,mm",tableData)
   };
  
  

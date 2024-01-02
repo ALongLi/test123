@@ -45,9 +45,7 @@ export default function Graph(props) {
 
     graphDataRef.current = body
     // 首页加载时  过滤掉十日平均的数据
-    if(type === 'basic'){
-      setGraphData(body?.filter((item) => !item.avg10Data))
-    }else if(type === 'avg10'){
+    if(type === 'avg10'){
       setGraphData(body)
     }else{
       setGraphData(body?.filter((item) => !item.avg10Data))
@@ -104,22 +102,10 @@ export default function Graph(props) {
                   { label: '十日平均', value: 'avg10' },
                 ]}
                 onChange={(val) => {
-                  console.log('val', val)
-                  // const filterData = graphDataRef.current?.filter(
-                  //   (item) => {
-                  //     if(val === "avg10"){
-                  //       return item
-                  //     }else {
-                  //       return item.avg10Data === false
-                  //     }
-                     
-                  //   }
-                  // )
+                 
                   const filterData = graphDataRef.current?.filter(
                     (item) => val === "avg10" ? item : !item.avg10Data
                   )
-                  console.log("graphDataRef.current--",graphDataRef.current)
-                  console.log("filterData---",filterData)
                   setGraphData(filterData)
                   setType(val)
                   

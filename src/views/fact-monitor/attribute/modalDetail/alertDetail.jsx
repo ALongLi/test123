@@ -45,17 +45,14 @@ const layout = {
     setCurEditData(alertEditData)
 
     const attrListOld = enumData&&enumData?.attrExpType ? enumData?.attrExpType : []
-    console.log("attrListOld---",attrListOld)
     const attrListDetail = editedData?.customItems?.length >0 ? 
                           editedData?.customItems?.map(item => ({ key: item.code, value: item.code,label: item.name })) : 
                           customMonitor?.customItems?.length >0 ? 
                           customMonitor?.customItems?.map(item => ({ key: item.code, value: item.code,label: item.name })) : 
                           []
-   console.log("attrListDetail--",attrListDetail)
 
    const attrListNew = attrListOld?.concat(attrListDetail)
    setAtttrList(attrListNew)
-    // metricRef.current.setItems(customMonitor?.customItems)
   }, [])
   const handleOk = () => {
     if(type === "view"){
@@ -63,20 +60,13 @@ const layout = {
       return
     }
     const items = metricRef.current.getData()
-    console.log("items--",items)
+   
     const alertItems = (items && items.length > 0 && items?.[0].alertConfigs  && items?.[0].alertConfigs.length > 0) ? items[0].alertConfigs : []
-    console.log("alertData--",alertItems)
+   
     
     setCurEditData(items)
     onSave(alertItems); //
     Modal.destroyAll(); // Close the modal
-    // form.validateFields().then((values) => {
-    //     console.log("VALUES--",values)
-    //   setCurEditData(items)
-    //   onSave(items); //
-    //   Modal.destroyAll(); // Close the modal 
-    // });
-
   };
 
   return (

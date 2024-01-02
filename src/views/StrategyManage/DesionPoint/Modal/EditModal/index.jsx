@@ -38,9 +38,7 @@ function CreateForm(props) {
   
   // 详情页回显
   useEffect(() => {
-    console.log('demandFormValues---',demandFormValues,type)
-   
-    if(demandFormValues && demandFormValues.descriptions && type === 'edit'){
+    if(demandFormValues && demandFormValues?.descriptions && type === 'edit'){
        const updatedDemandFormValues = {
         ...demandFormValues,
         descriptions: demandFormValues?.descriptions ?  demandFormValues?.descriptions?.map((description, index) => ({
@@ -48,7 +46,6 @@ function CreateForm(props) {
           id: `00${index + 1}`, // 使用递增的数值作为 id
         })) : "" ,
       };
-      console.log("updatedDemandFormValues--",updatedDemandFormValues)
       form.setFieldsValue({
         ...demandFormValues,
         ...updatedDemandFormValues
@@ -68,7 +65,6 @@ function CreateForm(props) {
     const fieldsValue = await form.validateFields()
     const  tableValue = await formTable.validateFields()
     // await formTable.validateFields()
-    console.log("fieldsValue---",fieldsValue)
     if(!fieldsValue?.descriptions  || fieldsValue?.descriptions?.length == 0){
       Modal.error({
         title: '提示',

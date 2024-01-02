@@ -49,7 +49,6 @@ export default function LineChart({
     const filteredLineData= graphData.filter(item =>
       item.attrCode.toLowerCase().includes(value?.toLowerCase())
     );
-    console.log("filteredLineData",filteredLineData)
     setFilteredData(filteredTableData);
     dataRef.current = filteredLineData
     let chartInstance = chartInstanceRef.current
@@ -192,7 +191,6 @@ export default function LineChart({
       setFilteredData( graphData?.filter((item) => !item.avg10Data));
       dataRef.current = graphData
       if (dataRef.current?.length > 0 && chartInstanceRef.current &&  dataType === 'avg10') {
-        console.log("chartInstanceRef.current初始化---",chartInstanceRef.current)
         let chartInstance = chartInstanceRef.current
 
         if (chartInstance) {
@@ -260,16 +258,12 @@ export default function LineChart({
        "id": id, 
        "sampleTime": sampleTime
     })
-    console.log("res--",res)
     const {code, body= {}} =  res || {}
     if (res.code == "0") {
       
       setSampleTimeDes(body?.sampleTime)
       setSampleData(body?.samples)
       setSampleColums(body?.samples?.length + 1) 
-    
-      // setSampleData(MockSamples)
-      // setSampleColums(MockSamples?.length + 1) 
       if(body?.samples && body?.samples?.length >0){
         showModal()
       }
@@ -294,11 +288,7 @@ export default function LineChart({
   const renderChart = () => {
     //echart初始化容器
     let chartInstance = chartInstanceRef.current
-    console.log("chartInstance--01",chartInstance,graphData,dataType)
-    console.log("chartRef--",chartRef)
     if (!chartInstance) {
-      console.log("重置echarts", chartInstanceRef.current,chartInstance)
-      console.log("重置echarts222", echarts.init(chartRef.current))
       chartInstance = chartInstanceRef.current = echarts.init(chartRef.current)
     }
     // chartInstance.clear()
@@ -408,7 +398,6 @@ export default function LineChart({
     chartInstance.off('legendselectchanged')
     // 底部展示lengend折线图标的点击
     chartInstance.on('legendselectchanged', ({ name, selected }) => {
-      console.log("name--",name)
       if (ctrlDownRef.current) {
         // ctrl按下 用默认行为
         return
@@ -453,14 +442,11 @@ export default function LineChart({
       chartInstance.getZr().on('click', function (params) {
 
         var pointInPixel = [params.offsetX, params.offsetY]
-        console.log("params---",params)
-        console.log("pointInPixel---",pointInPixel)
         if (chartInstance.containPixel('grid', pointInPixel)) {
           var pointInGrid = chartInstance.convertFromPixel({ seriesIndex: 0 }, pointInPixel)
           var xIndex = pointInGrid[0]
           let seriesIndex
           if (params?.topTarget?.type === 'ec-polyline') {
-            console.log("polyline---",params?.topTarget?.parent?.parent)
             seriesIndex = params?.topTarget?.parent?.parent?.__ecComponentInfo?.index
           }
           //点击拐点
@@ -470,16 +456,11 @@ export default function LineChart({
             seriesIndex = params?.target?.parent?.parent?.__ecComponentInfo?.index !== undefined ? params?.target?.parent?.parent?.__ecComponentInfo?.index : params?.target?.parent?.parent?.parent?.__ecComponentInfo?.index
           }
 
-          var op = chartInstance.getOption()
-          console.log("op点击---", op,xIndex)
-          console.log("seriesIndex点击---",seriesIndex)
-          
+          var op = chartInstance.getOption()  
           //获得图表中我们想要的数据
           var xTime = op?.xAxis?.[0]?.data[xIndex]
           var sampleTime = new Date(xTime).getTime()
           var xCode = op?.series?.[seriesIndex]?.name
-          console.log("xTime---",xTime)
-          console.log("xCode--",xCode)
           if(xCode && sampleTime){
             getSampleData(xCode, sampleTime)
           }

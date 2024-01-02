@@ -21,14 +21,6 @@ function Index(props) {
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  console.log("eventPoint--",eventPoint)
-  // useEffect(() => {
-  //   ;(async () => {
-  //     const monitorEnum = await getMonitorEnums()
-  //     setEnumData(monitorEnum.body || {})
-  //   })()
-  // }, [])
-
   const initColumns = [
     {
       title: 'CP名称',

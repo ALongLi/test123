@@ -146,7 +146,6 @@ function TableList(props) {
    */
   const onEdit = async (record) => {
     setType('edit')
-    console.log("record编辑000",record)
     setCreateModalVisible(true)
     setDemandFormValues(record)
   }

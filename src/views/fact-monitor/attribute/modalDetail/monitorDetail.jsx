@@ -41,18 +41,16 @@ const layout = {
       return
     }
     const items = metricRef.current.getData()
-    console.log("items---",items)
+  
     
     form.validateFields().then((values) => {
-        console.log("VALUES--",values)
-    const  monitorData = {
-          "condition": convertExpressionToStr(values?.identifyCondition),
-          "customItems":items
-      }
-    console.log("monitorData--",monitorData)
-      onSave(monitorData); // Save data when the user clicks "OK"
-      Modal.destroyAll(); // Close the modal
-     
+      const  monitorData = {
+            "condition": convertExpressionToStr(values?.identifyCondition),
+            "customItems":items
+        }
+        onSave(monitorData); // Save data when the user clicks "OK"
+        Modal.destroyAll(); // Close the modal
+      
     });
 
   };
