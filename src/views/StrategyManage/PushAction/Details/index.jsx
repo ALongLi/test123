@@ -203,7 +203,7 @@ const Details = (props) => {
       let res = await savePushAction({
         ...values,
         id: type === 'edit' ? details?.id : undefined,
-        epNos: values?.epNos,
+        epNos: [values?.epNos],
         actionNo: type === 'edit' ? values?.actionNo : undefined,
         conditionExpression: graphData?.graphJSON,// 配置信息条件配置提交
         actions: actionsToParams(dataSource, actionsType),
@@ -278,12 +278,12 @@ const Details = (props) => {
                   showSearch
                   style={{ width: '100%' }}
                   allowClear
-                  mode="multiple"
+                  //mode="multiple"
                   disabled={type === 'edit'}
-                  onChange={async(value)=>{
-                    const { list,map} = await getAllScenesForCPS({epNos:value,ruleNo:details.actionNo||'',ruleType:'PUSH_ACTION'})
-                    setScenes({list,map})
-                  }}
+                  // onChange={async(value)=>{
+                  //   const { list,map} = await getAllScenesForCPS({epNos:value,ruleNo:details.actionNo||'',ruleType:'PUSH_ACTION'})
+                  //   setScenes({list,map})
+                  // }}
                   >
                   {list.map((v) => {
                     return (
@@ -295,7 +295,7 @@ const Details = (props) => {
                 </Select>
               </FormItem>
             </Col>
-            <Col span={24}>
+            {/* <Col span={24}>
             <FormItem
                 label="场景:"
                 name="sceneCodes"
@@ -310,7 +310,7 @@ const Details = (props) => {
                   >
                 </Select>
               </FormItem>
-            </Col>
+            </Col> */}
             <Col span={24}>
               <FormItem
                 label="Action推送配置编号:"
