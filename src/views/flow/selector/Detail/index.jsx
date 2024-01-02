@@ -73,9 +73,6 @@ function Detail(props) {
           executeType: details.executeType,
         })
         setScenes({ list, map })
-        formRef.current.setFieldsValue({
-          sceneCodes: (details.sceneCodes==null || details.sceneCodes.length==0)?['ALL']:details.sceneCodes,
-        })
       }
     })()
 
@@ -469,7 +466,6 @@ function Detail(props) {
                 mode="multiple"
                 placeholder="请输入场景"
                 options={scenes.list}
-                rules={[{ required: true, message: '请选择场景' }]}
               />
             </Col>
             <Col span={24}>

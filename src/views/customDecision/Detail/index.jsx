@@ -99,6 +99,7 @@ export default function Detail(props) {
         setDetails(body || {})
         form.setFieldsValue({
           ...body,
+          sceneCodes:body.sceneCodes || []
         })
         setDetailId(body?.id)
 
@@ -122,12 +123,7 @@ export default function Detail(props) {
 
           const { list,map} = await getAllScenesForCPS({epNos:[body.epNo],ruleNo:query.ruleNo ||'',ruleType:'CUSTOM_DECISION'})
           setScenes({list,map})
-          formRef.current.setFieldsValue({
-            sceneCodes: (details.sceneCodes==null || details.sceneCodes.length==0)?['ALL']:details.sceneCodes,
-          })
         }
-
-        
       }
     })()
   }, [])
@@ -343,7 +339,7 @@ export default function Detail(props) {
                 showSearch
                 onChange={handleCpChange}
                 rules={[{ required: true, message: '不能为空' }]}
-                disabled={type === 'edit'}
+               // disabled={type === 'edit'}
               />
             </Col>
             <Col span={24}>
@@ -356,7 +352,6 @@ export default function Detail(props) {
                 mode="multiple"
                 placeholder="请输入场景"
                 options={scenes.list}
-                rules={[{ required: true, message: '请选择场景' }]}
               />
             </Col>
             <Col span={24}>

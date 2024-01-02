@@ -1,5 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { Card, Row, Col, Button, Space, Modal, message, Cascader, notification,Tooltip } from 'antd'
+import {
+  Card,
+  Row,
+  Col,
+  Button,
+  Space,
+  Modal,
+  message,
+  Cascader,
+  notification,
+  Tooltip,
+} from 'antd'
 import { connect } from 'react-redux'
 import { saveModel, updateModel } from '@/services/model-platform'
 import styles from './index.module.scss'
@@ -12,7 +23,7 @@ import ProForm, {
   ProFormTextArea,
   ProFormUploadButton,
 } from '@ant-design/pro-form'
-import { DeleteTwoTone,QuestionCircleOutlined } from '@ant-design/icons'
+import { DeleteTwoTone, QuestionCircleOutlined } from '@ant-design/icons'
 import { downloadNSEFFileWithUrl } from '@/utils/file'
 import { getNSEFetchUrl } from '@/config'
 import { getEnv } from '@/utils'
@@ -164,6 +175,17 @@ const Details = (props) => {
       })
     }
   }
+  const delOutput=(index,action)=>{
+    const outputs = formRef.current.getFieldValue('outputs')
+    if(outputs?.length==1){
+      warning({
+        title:'不可删除',
+        content:'出参至少有一个'
+      })
+      return
+    }
+    action.remove(index)
+  }
 
   const filter = (inputValue, path) =>
     path.some((option) => option.label.toLowerCase().indexOf(inputValue.toLowerCase()) > -1)
@@ -262,7 +284,11 @@ const Details = (props) => {
                   return (
                     <ProForm.Group key="intputGroup">
                       <Row
-                        style={{ justifyContent: 'space-between', alignItems: 'baseline',width:'90%' }}>
+                        style={{
+                          justifyContent: 'space-between',
+                          alignItems: 'baseline',
+                          width: '90%',
+                        }}>
                         <Col span={6}>
                           <ProFormText
                             disabled={row.source == 'manual' ? false : true} //手动添加的参数可改，导入文件添加的不可改
@@ -283,7 +309,11 @@ const Details = (props) => {
                             fieldProps={{
                               showSearch: true,
                             }}>
-                            <Cascader style={{width:'250px'}} options={modelInputValueMap || []} showSearch={{ filter }} />
+                            <Cascader
+                              style={{ width: '250px' }}
+                              options={modelInputValueMap || []}
+                              showSearch={{ filter }}
+                            />
                           </ProForm.Item>
                         </Col>
                         <Col span={5}>
@@ -304,17 +334,20 @@ const Details = (props) => {
                             {...paramLayout}
                           />
                         </Col>
-                     
-                          {row.source == 'manual' ? (
-                            <a className="fs16" onClick={() => action.remove(index)}>
-                              <DeleteTwoTone />
-                            </a>
-                          ) : (
-                             <Tooltip title="模型自动解析，不允许删除">
-                             <QuestionCircleOutlined />
-                           </Tooltip>
-                          )}
-                     
+
+                        {row.source == 'manual' ? (
+                          <a
+                            className="fs16"
+                            onClick={() => {
+                              action.remove(index)
+                            }}>
+                            <DeleteTwoTone />
+                          </a>
+                        ) : (
+                          <Tooltip title="模型自动解析，不允许删除">
+                            <QuestionCircleOutlined />
+                          </Tooltip>
+                        )}
                       </Row>
                       {/* <Col span={2}>
                       {row.source == 'manual' && (
@@ -371,7 +404,9 @@ const Details = (props) => {
                             {...paramLayout}
                           />
                         </Col>
-                        <a className="fs16" onClick={() => action.remove(index)}>
+                        <a
+                          className="fs16"
+                          onClick={() =>delOutput(index,action)}>
                           <DeleteTwoTone />
                         </a>
                       </Row>

@@ -16,12 +16,12 @@ function TableList(props) {
   const [selectedRows, setSelectedRows] = useState([])
   const initColumns = [
     {
-      title: '文件名',
+      title: '模型名',
       dataIndex: 'modelName',
       initialValue:query.modelName
     },
     {
-      title: '历史版本',
+      title: '模型版本',
       dataIndex: 'ruleVersion',
       hideInSearch:true
     },
