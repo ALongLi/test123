@@ -203,7 +203,7 @@ const Details = (props) => {
       let res = await savePushAction({
         ...values,
         id: type === 'edit' ? details?.id : undefined,
-        epNos: [values?.epNos],
+        epNos:  typeof(values.epNos)=='object'?values?.epNos:[values?.epNos], //改成了单选，接收的是字符串，提交过去时转成数组
         actionNo: type === 'edit' ? values?.actionNo : undefined,
         conditionExpression: graphData?.graphJSON,// 配置信息条件配置提交
         actions: actionsToParams(dataSource, actionsType),

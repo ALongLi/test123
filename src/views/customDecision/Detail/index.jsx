@@ -122,6 +122,9 @@ export default function Detail(props) {
 
           const { list,map} = await getAllScenesForCPS({epNos:[body.epNo],ruleNo:query.ruleNo ||'',ruleType:'CUSTOM_DECISION'})
           setScenes({list,map})
+          formRef.current.setFieldsValue({
+            sceneCodes: (details.sceneCodes==null || details.sceneCodes.length==0)?['ALL']:details.sceneCodes,
+          })
         }
 
         
