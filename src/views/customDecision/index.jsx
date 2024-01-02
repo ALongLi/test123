@@ -287,6 +287,7 @@ export default function Index(props) {
           const relParams = {
             ...params,
             pageNo: params.current,
+            sceneCodes:params.sceneCodes || [],
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
           }

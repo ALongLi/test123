@@ -59,33 +59,33 @@ function TableList(props) {
         showSearch: true,
         allowClear: true,
         onChange: async (value) => {
-          const { list, map } = await getAllScenesForCPS({
-            epNos: [value],
-            ruleNo: '',
-            ruleType: 'PUSH_ACTION',
-          })
-          formRef?.current?.setFieldsValue({
-            sceneCodes: '',
-          })
-          setScenes({ list, map })
+          // const { list, map } = await getAllScenesForCPS({
+          //   epNos: [value],
+          //   ruleNo: '',
+          //   ruleType: 'PUSH_ACTION',
+          // })
+          // formRef?.current?.setFieldsValue({
+          //   sceneCodes: '',
+          // })
+          // setScenes({ list, map })
         },
       },
       width: 200,
       ellipsis: true,
     },
-    {
-      title: '场景',
-      dataIndex: 'sceneCodes',
-      valueType: 'select',
-      fieldProps: {
-        showSearch: true,
-        allowClear: true,
-        options:scenes.list
-      },
-      render: (_, record) => {
-        return record.sceneCodes?.join(',')
-      },
-    },
+    // {
+    //   title: '场景',
+    //   dataIndex: 'sceneCodes',
+    //   valueType: 'select',
+    //   fieldProps: {
+    //     showSearch: true,
+    //     allowClear: true,
+    //     options:scenes.list
+    //   },
+    //   render: (_, record) => {
+    //     return record.sceneCodes?.join(',')
+    //   },
+    // },
     {
       title: 'Action推送配置编号',
       dataIndex: 'actionNo',

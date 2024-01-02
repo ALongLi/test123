@@ -185,7 +185,7 @@ function DetailsView(props) {
               dataIndex: 'sceneCodes',
               render:(value)=>{
                 if(!value || value.length==0){
-                  return 'ALL'
+                  return '全部'
                 }
                 return <span>{value?.join(',')}</span>
               }
