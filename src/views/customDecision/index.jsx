@@ -72,9 +72,6 @@ export default function Index(props) {
      },
       //valueEnum:scenes.map,
       render: (_, record) => {
-        if(record.sceneCodes==null || record.sceneCodes.length==0){
-          return '全部'
-        }
         return record.sceneCodes?.map((item) => {
           return <div key={item}>{item}</div>
         })

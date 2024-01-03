@@ -58,9 +58,6 @@ function Index(props) {
         options:scenes.list
      },
       render: (_, record) => {
-        if(record.sceneCodes==null || record.sceneCodes.length==0){
-          return '全部'
-        }
         return record.sceneCodes?.map((item) => {
           return <div key={item}>{item}</div>
         })
