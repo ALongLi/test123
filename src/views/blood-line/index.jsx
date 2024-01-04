@@ -192,7 +192,7 @@ const  getRandomInt= (min, max) =>{
         columns={columns}
         rowKey="name"
         pagination={{
-          pageSize: 10,
+          pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
         }}
         search={{
           filterType: 'light',
@@ -206,7 +206,7 @@ const  getRandomInt= (min, max) =>{
         columns={columns}
         rowKey="name"
         pagination={{
-          pageSize: 10,
+          pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
         }}
         search={{
           filterType: 'light',
