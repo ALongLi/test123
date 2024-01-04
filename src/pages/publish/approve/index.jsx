@@ -16,6 +16,7 @@ import { Button, Input, Spin } from 'antd'
 import ReactDiffViewer from 'react-diff-viewer'
 import { connect } from 'react-redux'
 import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
+import DiffEditor  from '@/components/CodeEditor/DiffEditor'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 const { TextArea } = Input
 
