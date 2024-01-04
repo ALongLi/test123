@@ -1,13 +1,11 @@
 import React, { useRef,useEffect,useState } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { Button, Space, Card, Tag } from 'antd'
-import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
 import CommonHistoryList from '@/components/CommonHistoryList'
 import {getExecutionTypes } from '@/services/strategy-manage/push-action'
 import GraphView from '@/components/Graph2'
 import { isCanOption } from '@/utils/member'
 import ActionViewTable from '../../Components/ActionViewTable'
-import { actionsMap } from '@/views/config/dataType'
 import { paramsToActions } from '../../utils'
 import { platformEnum,platform } from '@/utils'
 
@@ -18,10 +16,7 @@ const DetailsView = (props) => {
   const myGraphRef = useRef()
   const actionRef = useRef()
   const [syncExecuteEmun,setSyncExecuteEmun] = useState([])
-  const [state, setState] = useSetState({
-    details: [],
-   
- })
+
  const getEnumStatus = (enumMap = []) => {
   let newEnumMap = {}
   enumMap.forEach((item) => {
@@ -144,12 +139,4 @@ const DetailsView = (props) => {
     </div>
   )
 }
-// function mapStateToProps(state) {
-//   const {
-//     ruleCategoryList: { treeData },
-//     decisionCodeList: { treeData: treeDataDecision },
-//   } = state
-//   return { treeData, treeDataDecision }
-// }
-// export default connect(mapStateToProps)(DetailsView)
 export default DetailsView

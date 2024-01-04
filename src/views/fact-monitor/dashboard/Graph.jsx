@@ -1,4 +1,4 @@
-import { getGraphData } from '@/services/fact-monitor/dashboard'
+import { getGraphData,getDefInfo } from '@/services/fact-monitor/dashboard'
 import { Card, DatePicker, Input, Select, Space, Button } from 'antd'
 import { chunk } from 'lodash-es'
 import moment from 'moment'
@@ -21,7 +21,10 @@ export default function Graph(props) {
   const handleGraphData = async (bypass) => {
     const searchParams = new URL(location.href).searchParams
     const id = searchParams.get('id') || ''
-    const label = searchParams.get('label') || ''
+
+    const { body:basicInfo } = await getDefInfo({id})
+
+    const label = searchParams.get('label') || basicInfo?.name || ''
     nameRef.current = label
     const { body } = await getGraphData({
       id: id,
@@ -106,10 +109,11 @@ export default function Graph(props) {
                   const filterData = graphDataRef.current?.filter(
                     (item) => item.dataType == 'basic' || item.dataType == val
                   )
-
+                  console.log('clickfilterData----',filterData)
+                  console.log('graphDataRef----',graphDataRef.current)
                   setGraphData(filterData)
                   setType(val)
-                  console.log('click')
+                  
                 }}></Select>
             </Input.Group>
 

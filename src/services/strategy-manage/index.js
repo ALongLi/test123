@@ -1,7 +1,7 @@
 /**
  * 策略平台相关接口
  */
-import { requestNSE as request } from '@/config/request'
+import { requestNSE as request,get,post } from '@/config/request'
 //  规则分类-列表
 export async function getRuleCategoryList(param) {
   let res = await request({
@@ -137,6 +137,75 @@ export async function batchAddRelease(param) {
     url: 'configs/rule/shopping-cart/batchAdd',
     method: 'POST',
     param,
+    showMsg: true,
+  })
+}
+
+
+// 决策分管理 接口/riskLevel
+
+// 决策分管理  列表查询 
+export async function getRiskLevelList(param) {
+  let res = await request({
+    url: 'riskLevel/queryList',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+  if (res.code === '0') {
+    return {
+      data: res.body?.data || [],
+      success: true,
+      total: res.body?.totalCount || 0,
+    }
+  }
+  return {
+    data: [],
+    success: true,
+    total: 0,
+  }
+}
+
+// 决策分管理 保存
+export async function riskLevelSave(param) {
+  return request({
+    url: 'riskLevel/save',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}
+// 决策分管理 删除
+export async function riskLevelDel(param) {
+  return request({
+    url: 'riskLevel/delete',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}
+
+// 决策分管理 -- 编辑回显详情
+export async function  getRiskLevelDetail(param) {
+  return request({
+    url: `riskLevel/detail/${param.id}`,
+    method: 'GET',
+    param,
+    showMsg: true,
+  })
+}
+
+// 通过id 获取详情
+
+
+// 通过CP点获取详情
+
+export function getDetailByEpNo(epNo) {
+  return get({
+    url: `riskLevel/getDetailByEpNo`,
+    params: {
+      epNo,
+    },
     showMsg: true,
   })
 }

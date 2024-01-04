@@ -271,7 +271,7 @@ export const actionsToParams = (
       }
 
       console.log("subjectJson自动",subjectJson)
-      subjectJson.columns = subjectJson.columns.filter(column => column && column.columnName !== undefined && column.columnValue !== undefined);
+      subjectJson.columns = subjectJson?.columns?.filter(column => column && column.columnName !== undefined && column.columnValue !== undefined);
       console.log("subjectJson修改后",subjectJson)
       actions.push({
         action,

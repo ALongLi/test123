@@ -57,7 +57,7 @@ const Details = (props) => {
   const [testModalVisible, setTestModalVisible] = useState(false)
   const uploadProps = {
     name: 'file',
-    action: getNSEFetchUrl(getEnv(), 'model/parseAndCheckPmml'),
+    action: getNSEFetchUrl('model/parseAndCheckPmml'),
     title: '添加文件',
     label: '模型文件上传',
     accept: '.pmml,.pmml.gz,.xml,.xml.gz,.pb,.pb.tar,.pb.tar.gz,.pb.tar.zip',
@@ -114,8 +114,10 @@ const Details = (props) => {
 
   useEffect(() => {
     ;(async () => {
-      details.modelName = type === 'copy' ? `${details?.modelName}_copy` : details?.modelName
-      formRef.current.setFieldsValue({ ...details })
+      if(details && details.modelName){
+        details.modelName = type === 'copy' ? `${details?.modelName}_copy` : details?.modelName
+         formRef.current.setFieldsValue({ ...details })
+      }
     })()
   }, [details?.modelName])
 

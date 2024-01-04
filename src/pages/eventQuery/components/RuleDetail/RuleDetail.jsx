@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { Card, Table } from 'antd'
 import DecisionPath from '../DecisionPath'
-
 import { resultCode } from '@/views/config/dataType'
 import FastRule from '../FastRule'
 import './index.scss'
@@ -26,7 +25,7 @@ const asyncColumns = [
  * @returns
  */
 export default function Ruledetail(props) {
-  const { dataSource, sync, tabKey } = props
+  const { dataSource, sync, tabKey,decisionResult } = props
   const syncColumns = [
     {
       title: '执行结果',
@@ -207,7 +206,7 @@ export default function Ruledetail(props) {
                   title: '决策结果',
                   dataIndex: 'decisionResult',
                   valueType: 'select',
-                  valueEnum: resultCode.reduce(
+                  valueEnum: decisionResult?.reduce(
                     (obj, next) => ((obj[next.value] = next.label), obj),
                     {}
                   ),

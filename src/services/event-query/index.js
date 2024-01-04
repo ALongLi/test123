@@ -47,3 +47,15 @@ export function queryTraceLog(param) {
     param,
   })
 }
+
+// 通过CP点获取详情
+
+export function getDetailByEpNo(epNo) {
+  return get({
+    url: `riskLevel/getDetailByEpNo`,
+    params: {
+      epNo,
+    },
+    showMsg: true,
+  })
+}
