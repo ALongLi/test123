@@ -259,6 +259,7 @@ export default function Ruledetail(props) {
             properties={dataSource?.riskFact?.properties}
             decisionFlowIndicators={dataSource?.decisionFlowIndicators}
             oldLink={props.oldLink}
+            decisionResult={decisionResult}
           />
         )}
       </Card>
