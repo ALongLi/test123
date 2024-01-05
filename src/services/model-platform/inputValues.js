@@ -38,7 +38,8 @@ export async function parseInputValues(val, type, inputs=[], inputTypeMap = {}, 
     for(let key in jsonMap){
         if(jsonMap[key].exist!=true){
             newInputs.push({
-                ...jsonMap[key]
+                ...jsonMap[key],
+                source: 'manual',
             })
         }
     }
