@@ -110,13 +110,7 @@ const relatedActionSelect = (value)=>{
         <Col span={24}>
           <FormItem
             label="场景英文名"
-            name="sceneCodes"
-            rules={[
-              {
-                required: true,
-                message: '请输入',
-              },
-            ]}>
+            name="sceneCodes">
             <Select
               disabled={isView}
               placeholder="本CP点下所有场景,支持多选"
