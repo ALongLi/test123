@@ -18,7 +18,6 @@ function Index(props) {
   const actionRef = useRef()
   const formRef = useRef()
   const [list, setList] = useState([])
-  const [scenes,setScenes]=useState({list:[],map:{}})
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
 
   // 批量上下线
@@ -33,13 +32,6 @@ function Index(props) {
       fieldProps: {
         showSearch: true,
         allowClear: true,
-        onChange: async (value) => {
-          const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:'',ruleType:'FLOW_SELECTOR'})
-          formRef?.current?.setFieldsValue({
-            sceneCodes:[],
-          })
-          setScenes({list,map})
-      }
       },
       valueEnum: eventPoint.selectMap,
       render: (_, record) => {
@@ -49,19 +41,8 @@ function Index(props) {
       },
     },
     {
-      title: '场景',
+      title: '场景英文名',
       dataIndex: 'sceneCodes',
-      valueType: 'select',
-      fieldProps: {
-        showSearch: true,
-        allowClear: true,
-        options:scenes.list
-     },
-      render: (_, record) => {
-        return record.sceneCodes?.map((item) => {
-          return <div key={item}>{item}</div>
-        })
-      },
     },
     {
       title: '选择器名称',

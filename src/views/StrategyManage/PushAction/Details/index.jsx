@@ -238,7 +238,7 @@ const Details = (props) => {
          setSyncExecuteEmun(body)
       }
       if(['edit','copy'].includes(type)){
-        const { list,map} = await getAllScenesForCPS({epNos:details.epNos,ruleNo:details.actionNo||'',ruleType:'PUSH_ACTION'})
+        const { list,map} = await getAllScenesForCPS({epNos:details.epNos,ruleNo:details.actionNo||'',ruleType:'PUSH_ACTION',enabled:true})
         setScenes({list,map})
       }
     })()

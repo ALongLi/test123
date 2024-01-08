@@ -67,6 +67,7 @@ function Detail(props) {
         }
 
         const { list, map } = await getAllScenesForCPS({
+          enabled:true,
           epNos: details.epNos,
           ruleNo: details.selectorNo || '',
           ruleType: 'FLOW_SELECTOR',
@@ -446,6 +447,7 @@ function Detail(props) {
                   const eps = formRef.current.getFieldValue('epNos')
                   const epNos = typeof eps == 'object' ? eps : [eps]
                   const { list, map } = await getAllScenesForCPS({
+                    enabled:true,
                     epNos,
                     ruleNo: details.selectorNo || '',
                     ruleType: 'FLOW_SELECTOR',

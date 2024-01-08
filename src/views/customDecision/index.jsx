@@ -47,13 +47,6 @@ export default function Index(props) {
       fieldProps: {
         showSearch: true,
         allowClear: true,
-        onChange: async (value) => {
-          const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:'',ruleType:''})
-          formRef?.current?.setFieldsValue({
-            sceneCodes: '',
-          })
-          setScenes({list,map})
-      }
       },
       render(text, { epNo, epName }) {
         return epNo + '-' + epName
@@ -61,21 +54,9 @@ export default function Index(props) {
       valueEnum: eventPointSelectEnum,
     },
     {
-      title: '场景',
+      title: '场景英文名',
       dataIndex: 'sceneCodes',
-      valueType: 'select',
       width:200,
-      fieldProps: {
-        showSearch: true,
-        allowClear: true,
-        options:scenes.list
-     },
-      //valueEnum:scenes.map,
-      render: (_, record) => {
-        return record.sceneCodes?.map((item) => {
-          return <div key={item}>{item}</div>
-        })
-      },
     },
     {
       title: '自定义决策结果编号',
@@ -287,7 +268,6 @@ export default function Index(props) {
           const relParams = {
             ...params,
             pageNo: params.current,
-            sceneCodes:params.sceneCodes || [],
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
           }
