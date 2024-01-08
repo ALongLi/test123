@@ -42,7 +42,19 @@ function Index(props) {
     },
     {
       title: '场景英文名',
+      dataIndex: 'sceneCode',
+      hideInTable:true
+    },
+    {
+      title: '场景英文名',
       dataIndex: 'sceneCodes',
+      hideInSearch:true,
+      render: (_, record) => {
+        return record.sceneCodes?.map((item) => {
+          return <div key={item}>{item}</div>
+        })
+      },
+
     },
     {
       title: '选择器名称',

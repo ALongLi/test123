@@ -55,8 +55,20 @@ export default function Index(props) {
     },
     {
       title: '场景英文名',
+      dataIndex: 'sceneCode',
+      width:200,
+      hideInTable:true
+    },
+    {
+      title: '场景英文名',
       dataIndex: 'sceneCodes',
       width:200,
+      hideInSearch:true,
+      render: (_, record) => {
+        return record.sceneCodes?.map((item) => {
+          return <div key={item}>{item}</div>
+        })
+      },
     },
     {
       title: '自定义决策结果编号',
