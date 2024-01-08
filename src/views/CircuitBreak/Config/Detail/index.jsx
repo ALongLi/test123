@@ -258,6 +258,30 @@ function Detail(props) {
                 <Input placeholder="请输入配置编号" disabled />
               </FormItem>
             </Col>
+            {/* 1023 熔断引擎新增 */}
+            {/* <Col span={24}>
+              <FormItem
+                label="熔断引擎:"
+                name="yinqin"
+                rules={[{ required: true, message: '请选择熔断引擎' }]}>
+                <Select
+                  placeholder="请选择熔断引擎"
+                  showSearch
+                  style={{ width: '100%' }}
+                  disabled={type == 'view' ? true : false}
+                  onChange={(value) => {
+                    fetchSelect(value)
+                  }}>
+                  {eventPoint.list.map((v) => {
+                    return (
+                      <Option key={v.key} value={v.code}>
+                        {v.desc}
+                      </Option>
+                    )
+                  })}
+                </Select>
+              </FormItem>
+            </Col> */}
             <Col span={24}>
               <FormItem
                 label="接入点:"
@@ -465,6 +489,28 @@ function Detail(props) {
               )}
             </Form.List>
           </FormItem>
+          {/* 1023熔断新增类型*/}
+          {/* <FormItem
+                label="类型:"
+                name="leixing"
+                rules={[{ required: true, message: '请选择熔断类型' }]}>
+                <Select
+                  placeholder="请选择熔断类型"
+                  showSearch
+                  style={{ width: '100%' }}
+                  disabled={type == 'view' ? true : false}
+                  onChange={(value) => {
+                    fetchSelect(value)
+                  }}>
+                  {eventPoint.list.map((v) => {
+                    return (
+                      <Option key={v.key} value={v.code}>
+                        {v.desc}
+                      </Option>
+                    )
+                  })}
+                </Select>
+              </FormItem> */}
         </Card>
         <Card title='统计指标(分子)-深度规则'>
           <FormItem name="deepHitCondition" label='指标' {...formItemLayout} rules={[{ required: true, message: '请完成深度规则统计指标' }]}>

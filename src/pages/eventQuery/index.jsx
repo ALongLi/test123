@@ -9,7 +9,7 @@ import { useLocalStorageState } from 'ahooks'
 import moment from 'moment'
 import DecisionScore from './components/DecisionScore'
 import AuthWrapper from '@/components/AuthWrapper'
-import { getCPQuery, getPageList } from '@/services/event-query'
+import { getCPQuery, getPageList ,getDetailByEpNo } from '@/services/event-query'
 import { resultCode, cloudOrigin } from '@/components/flow/config'
 // import { getPageList } from '@/services/custom-decision'
 import useUrlState from '@/hooks/useUrlState'
@@ -43,6 +43,7 @@ function Index(props) {
       show: false,
     },
   })
+  const [decisionResult, setDecisionResult] = useState(resultCode || [])
   let bypassInitValue=urlState?.bypass
   const getByPassType = () => {
     if (platform == platformEnum.NSE) {
@@ -88,13 +89,22 @@ function Index(props) {
           formRef?.current?.setFieldsValue({
             eventPoint: value,
           })
+          console.log("value事件查询---",value)
           const { body, code } = await getCPQuery(value)
           if (code == '-1') {
             setCPQuery([])
           } else {
             setCPQuery(body)
           }
-
+          if(value){
+            const res = await getDetailByEpNo(value)
+            if(res.code== '0'){
+               console.log(res?.body?.descriptions)
+               const decisionList = res?.body?.descriptions.map(item => ({ value: item.code,label: item.name }))
+               setDecisionResult(decisionList)
+            }
+          }
+          
           // console.log(value)
         },
       },
@@ -205,7 +215,7 @@ function Index(props) {
 
       valueType: 'select',
       fieldProps: {
-        options: resultCode,
+        options: decisionResult,
       },
       // valueEnum: resultCode
     },
@@ -383,8 +393,15 @@ function Index(props) {
   useEffect(() => {
     ;(async () => {
       if (urlState?.eventPoint) {
+        const res = await getDetailByEpNo(urlState?.eventPoint)
+        if(res.code== '0'){
+           console.log(res?.body?.descriptions)
+           const decisionList = res?.body?.descriptions.map(item => ({ value: item.code,label: item.name }))
+           setDecisionResult(decisionList)
+        }
         const { body } = await getCPQuery(urlState?.eventPoint)
         setCPQuery(body)
+       
       }
     })()
   }, [])

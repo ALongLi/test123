@@ -1031,6 +1031,7 @@ const Index = (props) => {
             setDataSource({
               dataSourceTP: val,
             })
+            console.log("dataSourceTP",dataSource)
           }}
           headerTitle="发送TP通知"
           recordCreatorProps={{
@@ -1051,6 +1052,7 @@ const Index = (props) => {
               setEditableRowKeys({
                 editableKeysTP: val,
               })
+              console.log("editableKeys",editableKeys)
             },
             actionRender: (row, config, defaultDom) => {
               return [defaultDom.delete || defaultDom.cancel]

@@ -3,6 +3,7 @@ import monaco from './customMonaco.js'
 
 // import monaco from './customMonaco'
 export default function DiffEditor({ original, modified, showTable = 'false' }) {
+  console.log("showTable--",showTable)
   const editorDomRef = useRef(null)
   const editorInstanceRef = useRef(null)
   const originalEditorRef = useRef(null)
@@ -49,7 +50,7 @@ export default function DiffEditor({ original, modified, showTable = 'false' }) 
       <div
         className={'monaco_editor_container border '}
         style={{ height: showTable ? 'calc(100vh - 450px)' : 'calc(100vh - 200px)' }}>
-        <div style={{ width: '100%' }} ref={editorDomRef}></div>
+        <div style={{ width: '100%',height:'100%' }} ref={editorDomRef}></div>
       </div>
     </>
   )

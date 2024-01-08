@@ -16,6 +16,7 @@ import { Button, Input, Spin } from 'antd'
 import ReactDiffViewer from 'react-diff-viewer'
 import { connect } from 'react-redux'
 import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
+import DiffEditor  from '@/components/CodeEditor/DiffEditor'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 const { TextArea } = Input
 
@@ -334,6 +335,13 @@ class Index extends MyBasePage {
       let { rightValue, leftValue } = result.body
       leftValue = leftValue || {}
       for (let key in rightValue) {
+        if (['ruleContent','content','valueScript','scriptBody'].includes(key)) {
+          //scriptBody要走codeEdit组件
+          diffList.push(
+              <DiffEditor original={leftValue[key]} modified={rightValue[key]}></DiffEditor>
+          )
+          break
+        }
         let past = ''
         let current =
           typeof rightValue[key] == 'object'
@@ -344,14 +352,9 @@ class Index extends MyBasePage {
         } else if (leftValue[key] != undefined) {
           past = String(leftValue[key])
         }
-        //current='A:eventBody.outBillNo等于<b>XC0049c7</b>\r\nB:<b>eventBody.platform</b>等于<b>android</b>\r\n逻辑：A||B'
-        //past='A:eventBody.outBillNo等于<b>XC0049c7</b>\r\nB:<b>eventBody.platform</b>等于<b>android</b>\r\n逻辑：A||B'
-
-        const showDiffOnly = key == 'scriptBody' ? true : false
         diffList.push(
           <div className="mb20 diffBorder ofa mah500">
             <ReactDiffViewer
-              showDiffOnly={showDiffOnly}
               leftTitle={`${diffDesc[key] || key}(线上)`}
               rightTitle={`${diffDesc[key] || key}(旁路)`}
               oldValue={past}
@@ -485,7 +488,6 @@ class Index extends MyBasePage {
                   downloadUrl:
                     publishType == '0'
                       ? getFetchUrl(
-                          this.env,
                           `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
                         )
                       : getFetchUrlOld(

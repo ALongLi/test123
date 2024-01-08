@@ -559,7 +559,7 @@ function DetailsView(props) {
                 </span>
               </div>
             </Form.Item>
-            {currentNode.data.busiData?.dataSource?.deepRules.length > 0 && (
+            {currentNode?.data?.busiData?.dataSource?.deepRules?.length > 0 && (
               <>
                 <div className="mb20">规则集详情</div>
                 <ProTable
