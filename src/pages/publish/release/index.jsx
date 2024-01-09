@@ -28,6 +28,7 @@ import ReactDiffViewer from 'react-diff-viewer'
 import { connect } from 'react-redux'
 import { setPublishEnum,setPublishType } from '@/store/stateSlice/publish'
 import {getFetchUrl,getFetchUrlOld} from '@/config/serviceUrl'
+import DiffEditor  from '@/components/CodeEditor/DiffEditor'
 import './index.less'
 import './index.ctc.css'
 
@@ -195,7 +196,7 @@ class List extends MyBasePage {
     } else {
       const list = await this.fetchData({
         url: 'configs/rule/release_order/list',
-        param: { ...param, source: 'list', pageNo: 1, pageSize: 1000 },
+        param: { ...param, source: 'list', pageNo: 1, pageSize: 400 },
       })
       releaseTar.body = list.body.data
     }
@@ -429,7 +430,7 @@ class List extends MyBasePage {
     // } = this.state
     const isUserName = account === createUserId
     const { className } = event.target
-    if (!['lookrow', 'updaterow'].includes(className)) {
+    if (!['lookrow', 'updaterow','cancelAudit'].includes(className)) {
       return
     }
     let result = await this.getReleaseTarList({ releaseTarNo })
@@ -486,7 +487,7 @@ class List extends MyBasePage {
         },
         () => {
           ConfirmView({
-            title: '确定取消审核吗',
+            title: '确定取消发布吗',
             onOk: () => this.onByPass('CANCELED'),
           })
         }
@@ -526,6 +527,13 @@ class List extends MyBasePage {
       let { rightValue, leftValue } = result.body
       leftValue = leftValue || {}
       for (let key in rightValue) {
+        if (['ruleContent','content','valueScript','scriptBody'].includes(key)) {
+          //scriptBody要走codeEdit组件
+          diffList.push(
+              <DiffEditor original={leftValue[key]} modified={rightValue[key]}></DiffEditor>
+          )
+          break
+        }
         let past = ''
         let current =
           typeof rightValue[key] == 'object'
@@ -538,12 +546,9 @@ class List extends MyBasePage {
         }
         //current='A:eventBody.outBillNo等于<b>XC0049c7</b>\r\nB:<b>eventBody.platform</b>等于<b>android</b>\r\n逻辑：A||B'
         //past='A:eventBody.outBillNo等于<b>XC0049c7</b>\r\nB:<b>eventBody.platform</b>等于<b>android</b>\r\n逻辑：A||B'
-
-        const showDiffOnly = key == 'scriptBody' ? true : false
         diffList.push(
           <div className="mb20 diffBorder ofa mah500">
             <ReactDiffViewer
-              showDiffOnly={showDiffOnly}
               leftTitle={`${diffDesc[key] || key}(线上)`}
               rightTitle={`${diffDesc[key] || key}(旁路)`}
               oldValue={past}
@@ -552,16 +557,6 @@ class List extends MyBasePage {
           </div>
         )
       }
-      // diffList.push(
-      // <div className="mb20 diffBorder ofa mah500">
-      // <ReactDiffViewer
-      //     leftTitle={`(线上)`}
-      //     rightTitle={`(旁路)`}
-      //     oldValue={scriptBody.leftscriptBody}
-      //     newValue={scriptBody.rightscriptBody}
-      // />
-      // </div>
-      // )
       ModalView.show({
         title: '版本差异详情',
         width: '70%',
@@ -807,7 +802,7 @@ class List extends MyBasePage {
                     status: 'done',
                     downloadUrl:
                       publishType == '0'
-                        ?  getFetchUrl(this.env,`configs/rule/release_order/downloadReport/${currentTar.reportFileId}`)
+                        ?  getFetchUrl(`configs/rule/release_order/downloadReport/${currentTar.reportFileId}`)
                         : getFetchUrlOld(this.env,`configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`),
                   },
                 ]

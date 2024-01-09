@@ -9,7 +9,7 @@ import { useLocalStorageState } from 'ahooks'
 import moment from 'moment'
 import DecisionScore from './components/DecisionScore'
 import AuthWrapper from '@/components/AuthWrapper'
-import { getCPQuery, getPageList } from '@/services/event-query'
+import { getCPQuery, getPageList ,getDetailByEpNo } from '@/services/event-query'
 import { resultCode, cloudOrigin } from '@/components/flow/config'
 // import { getPageList } from '@/services/custom-decision'
 import useUrlState from '@/hooks/useUrlState'
@@ -35,12 +35,15 @@ function Index(props) {
   const [cpQuery, setCPQuery] = useState([])
   const [byPass, setBypass] = useState(0)
   const [urlState, setUrlState] = useUrlState({})
+  const startTime=urlState?.dateRange?.[0] || moment().startOf('day').format('YYYY-MM-DD HH:mm:ss') // 当天0点的时间格式
+  const endTime=urlState?.dateRange?.[1] ||  moment().endOf('day').format('YYYY-MM-DD HH:mm:ss')  //当天24点的时间格式
   const [riskDomain, setRiskDomain] = useState(urlState?.riskDomain || '')
   const [columnsStateMap, setColumnsStateMap] = useLocalStorageState('customDecisionColumnsState', {
     name: {
       show: false,
     },
   })
+  const [decisionResult, setDecisionResult] = useState(resultCode || [])
   let bypassInitValue=urlState?.bypass
   const getByPassType = () => {
     if (platform == platformEnum.NSE) {
@@ -86,13 +89,22 @@ function Index(props) {
           formRef?.current?.setFieldsValue({
             eventPoint: value,
           })
+          console.log("value事件查询---",value)
           const { body, code } = await getCPQuery(value)
           if (code == '-1') {
             setCPQuery([])
           } else {
             setCPQuery(body)
           }
-
+          if(value){
+            const res = await getDetailByEpNo(value)
+            if(res.code== '0'){
+               console.log(res?.body?.descriptions)
+               const decisionList = res?.body?.descriptions.map(item => ({ value: item.code,label: item.name }))
+               setDecisionResult(decisionList)
+            }
+          }
+          
           // console.log(value)
         },
       },
@@ -203,7 +215,7 @@ function Index(props) {
 
       valueType: 'select',
       fieldProps: {
-        options: resultCode,
+        options: decisionResult,
       },
       // valueEnum: resultCode
     },
@@ -220,20 +232,15 @@ function Index(props) {
     {
       title: '时间',
       dataIndex: 'dateRange',
-      // width: 120,
-      valueType: 'dateRange',
+      valueType: 'dateTimeRange',
+      //initialValue:[moment('00:00:00', 'HH:mm:ss'), moment('11:59:59', 'HH:mm:ss')],
       hideInTable: true,
-
-      // formItemProps: {
-      //   rules: [
-      //     {
-      //       required: true,
-      //       message: '此项为必填项',
-      //     },
-      //   ],
-      // },
-
-      initialValue: [moment(urlState?.dateRange?.[0]), moment(urlState?.dateRange?.[1])],
+      fieldProps: {
+         showTime:{
+          defaultValue: [moment('00:00:00', 'HH:mm:ss'), moment('23:59:59', 'HH:mm:ss')],
+         },
+      },
+      initialValue: [startTime, endTime],
     },
   ]
   if (platform == platformEnum.NSE) {
@@ -386,8 +393,15 @@ function Index(props) {
   useEffect(() => {
     ;(async () => {
       if (urlState?.eventPoint) {
+        const res = await getDetailByEpNo(urlState?.eventPoint)
+        if(res.code== '0'){
+           console.log(res?.body?.descriptions)
+           const decisionList = res?.body?.descriptions.map(item => ({ value: item.code,label: item.name }))
+           setDecisionResult(decisionList)
+        }
         const { body } = await getCPQuery(urlState?.eventPoint)
         setCPQuery(body)
+       
       }
     })()
   }, [])
@@ -536,8 +550,8 @@ function Index(props) {
           columns={initColumns}
           search={{
             defaultCollapsed: false,
-            labelWidth: '120',
-            // labelWidth: 'auto',
+            //labelWidth: '120',
+             labelWidth: 'auto',
             collapseRender: false,
             optionRender: (searchConfig, formProps, dom) => [...dom.reverse()],
           }}

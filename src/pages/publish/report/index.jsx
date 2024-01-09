@@ -206,7 +206,7 @@ export default class Index extends MyBasePage {
       })
     } else {
       result = await this.fetchData({
-        url: 'configs/bypass/report/query/' + this.releaseTarNo,
+        url: 'bypass_monitor/configs/bypass/report/query/' + this.releaseTarNo,
         method: 'GET',
         urlType: urlTypeEnum.OLD,
       })
@@ -280,16 +280,16 @@ export default class Index extends MyBasePage {
     } = this.state.reportData
     if (associatedReleaseTars.length < 1) return
 
-    let epNos = []
-    associatedReleaseTars.forEach((item) => {
-      epNos = epNos.concat(item.epNos)
-    })
-    associatedReleaseTars.unshift({
-      verifyStartTime,
-      verifyEndTime,
-      releaseTarNo,
-      epNos: uniqueArr(epNos),
-    })
+    // let epNos = []
+    // associatedReleaseTars.forEach((item) => {
+    //   epNos = epNos.concat(item.epNos)
+    // })
+    // associatedReleaseTars.unshift({
+    //   verifyStartTime,
+    //   verifyEndTime,
+    //   releaseTarNo,
+    //   epNos: uniqueArr(epNos),
+    // })
     renderGanntView('container', associatedReleaseTars)
   }
   ganntHeight = () => {
@@ -379,7 +379,7 @@ export default class Index extends MyBasePage {
             toolBarRender={false}
             bordered 
             columns={rpColummns?.list}
-           // dataSource={reportList.length > 0 ? this.createNewArr(reportList) : reportList}
+           // dataSource={reportList.length > 0 ? this.createNewArr(reportList) : reportList} test
            dataSource={ reportList}
             onRowClick={this.onRowClick}
           />

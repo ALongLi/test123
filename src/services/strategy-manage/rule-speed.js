@@ -72,9 +72,19 @@ export async function saveFastRule(param) {
   })
 }
 // 快速规则-详情
-export async function getDetail(param) {
+export async function getFastRuleDetail(param) {
   return request({
     url: 'fastRule/detail',
+    method: 'GET',
+    param,
+    showMsg: true,
+  })
+}
+
+// 通过CP点获取决策分配置规则
+export async function getDetailByEpNo(param) {
+  return request({
+    url: 'riskLevel/getDetailByEpNo',
     method: 'GET',
     param,
     showMsg: true,

@@ -1,19 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react'
 import ProTable from '@ant-design/pro-table'
-import { Button, Modal, Tag } from 'antd'
+import { Button, Modal, Tag,Tooltip } from 'antd'
 import { queryLogConfigList } from '@/services/circuit-break'
 import { ruleTypeEnum } from "@/config/circiutbreak"
 
 function TableList(props) {
   const { eventPoint, authDomains } = props
   const newAuthDomains = {}
-  // authDomains.map(item => {
-  //   newAuthDomains[item.code] = item.code + '-' + item.title
-  // })
   authDomains?.map(item => {
-    item?.children?.map(inItem=>{
-      newAuthDomains[inItem?.code]=inItem?.code + '-' + inItem?.title
-    })
+    newAuthDomains[item?.key]=item?.key + '-' + item?.value
   })
   const actionRef = useRef()
   const formRef = useRef()
@@ -42,14 +37,55 @@ function TableList(props) {
       ellipsis: true,
       fieldProps: {
         showSearch: true,
-        allowClear: false
+        allowClear: true
       },
     },
     {
       title: '风险域',
       dataIndex: 'riskDomain',
       valueEnum: newAuthDomains,
+      hideInTable: true,
+      fieldProps: {
+        showSearch: true,
+        allowClear: true
+      },
+    },
+    {
+      title: '场景',
+      dataIndex: 'scenes',
+      hideInSearch: true,
+      width: 150,
       ellipsis: true,
+      render:(_, { scenes }) => {
+        const len = scenes?.length
+       return   (len && len > 0) ?(
+        scenes?.map((item,i) => {
+          return <Tooltip  title={item} key={i}>{item}<br/></Tooltip> 
+        })
+       ) : (
+          <span>{'全部'}</span>
+       )
+       
+      },
+    },
+    {
+      title: '风险域',
+      dataIndex: 'riskDomains',
+      hideInSearch: true,
+      valueEnum: newAuthDomains,
+      ellipsis: true,
+      render: (_, { riskDomains }) => {
+        return   (riskDomains && riskDomains?.length > 0) ?(
+          
+          riskDomains?.map((item,i) => {
+            // return <span key={i}>{newAuthDomains?.[item]}<br/></span>
+            return <Tooltip title={newAuthDomains?.[item]} key={i}>{newAuthDomains?.[item]}<br/></Tooltip>
+          })
+       ) : (
+          <span>{'全部'}</span>
+       )
+      },
+      
     },
     {
       title: '熔断日期',
@@ -67,11 +103,6 @@ function TableList(props) {
       title: 'id',
       dataIndex: '日志id',
       hideInTable: true,
-      hideInSearch: true,
-    },
-    {
-      title: '场景',
-      dataIndex: 'sceneCode',
       hideInSearch: true,
     },
     {
@@ -131,7 +162,7 @@ function TableList(props) {
           delete params.current
           delete params.pageSize
           const { data, total } = await queryLogConfigList(params)
-          data.map(item => {
+          data?.map(item => {
             item.nseRuleCircuitBreakConfig.thresholdType == 'absolute' ?
               item.perThreshold = item.nseRuleCircuitBreakConfig.absoluteThreshold  :
               item.perThreshold = item.nseRuleCircuitBreakConfig.threshold 

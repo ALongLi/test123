@@ -73,7 +73,7 @@ export default class CreateEventPoint extends MyBasePage {
     const { epColumns, functionDisableTable, eventPointDeleteInfoTable } = eventPointListColumns()
     const oldEventPoint = actionType === 'edit' ? await this.getEventPoint(oldEpNo) : {}
     const env = getEnv()
-    const oldUrl = getFetchUrl(env, 'eventPoint')
+    const oldUrl = getFetchUrl('eventPoint')
     let bizRoleGroupCheckBox = await this.getBizRoleGroupCheckBox(oldEventPoint)
     this.getCreateParamFromEventPoint(oldEventPoint, actionType)
     // let bizSelect = await this.getBizSelect()

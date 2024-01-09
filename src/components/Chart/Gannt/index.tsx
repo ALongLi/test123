@@ -5,10 +5,10 @@ let associatedArr:Array<AssociatedReleaseTars>=[]
 enum color{skyblue,red,brown,yellow}
 function  renderToolTip(){
 	const result=associatedArr.map((item,index)=>{
-		const title=`发布单:${item.releaseTarNo}, 旁路时间:${item.verifyStartTime}至${item.verifyEndTime }, CP点:${item.epNos.join(',')}</br>`
+		const title=`发布单:${item.releaseTarNo}, 旁路时间:${item.verifyStartTime}至${item.verifyEndTime }, CP点:${item.epNos.join(',')}<br/>`
 		return title
 	})
-	return result.join('')
+	return `<div style="width:400px;word-break: break-all;white-space: initial;">${result.join('')}</div>`
 }
 function renderSeries(){
 	let series=[]
@@ -117,8 +117,14 @@ function renderGanntView(id:string,associated:Array<AssociatedReleaseTars>){
 			trigger: "axis",
 			formatter: function (params,ticket) {
 				 var res =renderToolTip()
-				return res;
-			}
+				return  res;
+			},
+			position: function (pos, params, el, elRect, size) {
+			  // 鼠标在左侧时 tooltip 显示到右侧，鼠标在右侧时 tooltip 显示到左侧。
+			  var obj = {top: 60};
+			  obj[['left', 'right'][+(pos[0] < size.viewSize[0] / 2)]] = 5;
+			  return obj;
+			  },
 		},
 		series:renderSeries()
 	}

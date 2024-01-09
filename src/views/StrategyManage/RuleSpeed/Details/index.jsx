@@ -3,7 +3,7 @@
  * strategy-manage/rule-speed/details?type= 
  */
 
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef,useEffect } from 'react'
 import {
   Form,
   Card,
@@ -20,10 +20,12 @@ import {
   Popover,
   InputNumber,
   Modal,
+  Table
 } from 'antd'
 import { connect } from 'react-redux'
+import ProTable from '@ant-design/pro-table'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
-import { saveFastRule } from '@/services/strategy-manage/rule-speed'
+import { saveFastRule,getDetailByEpNo } from '@/services/strategy-manage/rule-speed'
 import { checkQualified } from '@/utils/common'
 import GraphView from '@/components/Graph2'
 import ActionEditTable from '../../Components/ActionEditTable'
@@ -59,22 +61,26 @@ const formItemLayout2 = {
 }
 const { Option } = Select
 const { TextArea } = Input
-const content = (
-  <div>
-    <p>通过:0-80,90-99</p>
-    <p>拒绝:200及以上</p>
-    <p>人工审核:100-199</p>
-    <p>核身:81-89</p>
-  </div>
-)
+
+
+// const content = (
+//   <div>
+//     <p>通过:0-80,90-99</p>
+//     <p>拒绝:200及以上</p>
+//     <p>人工审核:100-199</p>
+//     <p>核身:81-89</p>
+//   </div>
+// )
+
+
 export const resDecision = [
   {
-    value: 'pass',
-    label: '通过',
+    code: 'pass',
+    name: '通过',
   },
   {
-    value: 'refuse',
-    label: '拒绝',
+    code: 'refuse',
+    name: '拒绝',
   },
 ]
 const Details = (props) => {
@@ -96,6 +102,7 @@ const Details = (props) => {
   const [formPushVar] = Form.useForm()
   const [formMerchat] = Form.useForm()
   const [formWorkOrder] = Form.useForm()
+  const [formAutoMatic] = Form.useForm() // 自动定性且录黑服务
   const [dataSource, setDataSource] = useSetState(paramsToActions(details?.actions || []))
   const [editableKeys, setEditableRowKeys] = useSetState({
     editableKeysTP: [],
@@ -113,6 +120,8 @@ const Details = (props) => {
       dataSourceVARIABLE = [],
       dataSourceMerchant,
       dataSourceWorkOrder,
+      dataSourceAutoMatic = [],
+      
     } = dataSource
     if (dataSourceTP.length > 0) {
       arr.push('SEND_TRIPPAL')
@@ -130,6 +139,10 @@ const Details = (props) => {
     if (dataSourceVARIABLE.length > 0) {
       arr.push('PUSH_VARIABLE')
     }
+    // 自动定性且录黑 回显
+    if (dataSourceAutoMatic.length > 0) {
+      arr.push('OFFLINE_AUTO_WORKSHEET')
+    }
     if (dataSourceWorkOrder.length > 0) {
       arr.push('CREATE_WORKSHEET')
     }
@@ -138,7 +151,75 @@ const Details = (props) => {
     }
     return arr
   })
+
+  const [selectNos,setSelectNos] = useState('')
+  const [riskLevelConfigId,setRiskLevelConfigId] = useState('');
   const [saveLoading,setSaveLoading] = useState(false)
+
+  const [decisionTable,setDecisionTable] = useState([]);
+
+
+  const nestedColumns = [
+    {
+      title: '决策分',
+      dataIndex: 'levelRange',
+    },
+    {
+      title: '决策结果名称',
+      dataIndex: 'code',
+    },
+    {
+      title: '决策结果描述',
+      dataIndex: 'name',
+    },
+    // {
+    //   title: '备注',
+    //   dataIndex: 'remark',
+    // },
+  ];
+const expandedRowRender = (record) => (
+  
+  <ProTable
+    columns={nestedColumns}
+    dataSource={record}
+    search={false}
+    options={false}
+    pagination={false}
+    headerTitle={false}
+    rowKey={(record) => record?.levelRange}
+  />
+);
+const content = (
+  decisionTable?.length > 0? expandedRowRender(decisionTable) :
+  <div>
+    <p>通过:0-80,90-99</p>
+    <p>拒绝:200及以上</p>
+    <p>人工审核:100-199</p>
+    <p>核身:81-89</p>
+  </div>
+)
+
+// 接入点选择下拉
+const handleEpNoChange= async (vals) => {
+  console.log("vals--",vals)
+  if(vals?.length > 0){
+    setSelectNos(vals[0])
+    const res = await getDetailByEpNo({epNo:vals[0]})
+    const {code,body} = res || {code:'',body:{}}
+
+    
+    console.log("res--",res)
+
+    if(code == '0'){
+      const {id,descriptions} = body || {id:'',desription:[]}
+      setDecisionTable(descriptions)
+      setRiskLevelConfigId(id)
+     // setContent(expandedRowRender(desription))
+    }
+  }
+  
+}
+
 // 决策信息--决策操作下拉框选择
   const handleChange = (vals) => {
     setActionsType(vals)
@@ -194,10 +275,14 @@ const Details = (props) => {
     if (actionsType.includes('CREATE_WORKSHEET')) {
       await  formWorkOrder.validateFields()
     }
+    // 自动定性且录黑服务
+    if (actionsType.includes('OFFLINE_AUTO_WORKSHEET')) {
+      await formAutoMatic.validateFields()
+    }
 
     await handleSubmit(values)
   }
-
+  // 快速规则保存
   const handleSubmit = async (values) => {
     const graphData = await myGraphRef.current.getGraphData()
     if (graphData?.code === '0') {
@@ -206,8 +291,10 @@ const Details = (props) => {
         id: type === 'edit' ? details?.id : null,
         epNos: values?.epNos?.join(),
         decisionCodes: values?.decisionCodes?.join(),
-        conditionExpression: graphData?.graphJSON,
+        conditionExpression: graphData?.graphJSON,// 配置信息条件配置提交
+        offlineKeyRules:graphData?.offlineKeyRules,
         actions: actionsToParams(dataSource, actionsType),
+        riskLevelConfigId:riskLevelConfigId
       })
       if (res.code === '0') {
         message.success('保存成功')
@@ -221,6 +308,60 @@ const Details = (props) => {
       })
     }
   }
+  const [state, setState] = useSetState({
+    details: [],
+   
+ })
+  useEffect(() => {
+    console.log("details--",details)
+    const {offlineKeyRules= [],conditionExpression = '',epNos= []} = details || {}
+    if(details){
+      const  conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : {}
+      const conditionsArr = conditionExpressionObj? conditionExpressionObj?.conditions : [];
+      if(offlineKeyRules && offlineKeyRules?.length > 0){
+        // 循环遍历 offlineKeyRules 数组
+        offlineKeyRules?.forEach((rule) => {
+          // 在 conditionsArr 下的 conditions 数组中查找匹配条件的对象
+        
+          conditionsArr?.forEach((conditionGroup) => {
+            conditionGroup?.conditions?.forEach((condition) => {
+            
+              if (rule?.ruleNo === condition?.leftValue && rule?.ruleType === condition?.leftType) {
+                // 匹配成功，给条件对象添加 flagStatus 属性
+                condition.flagStatus = "light";
+              }
+            });
+          });
+        });
+      }
+     
+     
+      if(conditionExpressionObj){
+        conditionExpressionObj.conditions = conditionsArr;
+        details.conditionExpression = JSON.stringify(conditionExpressionObj)
+      }
+      
+    }
+    setState({
+      details
+    })
+  }, [])
+  useEffect(() => {
+    ;(async () => {
+      if(details && details?.epNos  && details?.epNos?.length > 0){
+        
+          const res = await getDetailByEpNo({epNo:details?.epNos[0]})
+          const {code,body} = res || {code:'',body:{}}        
+          console.log("res--",res)
+  
+          if(code == '0'){
+            const {id,descriptions} = body || {id:'',desription:[]}
+            setDecisionTable(descriptions)
+            setRiskLevelConfigId(id)
+          }
+        } 
+     })()
+  }, [details])
 
   return (
     <div className={styles.fmDetails}>
@@ -247,7 +388,8 @@ const Details = (props) => {
                   style={{ width: '100%' }}
                   allowClear
                   mode="multiple"
-                  disabled={type === 'edit'}>
+                  disabled={type === 'edit'}
+                  onChange={handleEpNoChange}>
                   {list.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
@@ -306,26 +448,45 @@ const Details = (props) => {
             ref={myGraphRef}
             graphRef={myGraphRef}
             id="graph-strategy"
-            graphData={details?.conditionExpression || ''}
+            graphData={state.details?.conditionExpression || ''}
             highlightID={[]}
+            isRuleFlag
           />
           {/* </FormItem> */}
         </Card>
         <Card title="决策信息">
-          <FormItem
-            label="决策结果:"
-            name="decisionType"
-            rules={[{ required: true, message: '请选择决策结果' }]}>
-            <Radio.Group>
-              {resDecision.map((v) => {
-                return (
-                  <Radio value={v.value} key={v.value}>
-                    {v.label}
-                  </Radio>
-                )
-              })}
-            </Radio.Group>
-          </FormItem>
+         { decisionTable && decisionTable?.length > 0 ? (
+           <FormItem
+              label="决策结果:"
+              name="decisionType"
+              rules={[{ required: true, message: '请选择决策结果' }]}>
+              <Radio.Group>
+                {decisionTable?.map((v) => {
+                  return (
+                    <Radio value={v.code} key={v.code + v.name }>
+                      {v.name}
+                    </Radio>
+                  )
+                })}
+              </Radio.Group>
+            </FormItem>
+          ) :(
+            <FormItem
+              label="决策结果:"
+              name="decisionType"
+              rules={[{ required: true, message: '请选择决策结果' }]}>
+              <Radio.Group>
+                {resDecision?.map((v) => {
+                  return (
+                    <Radio value={v.code} key={v.code + v.name }>
+                      {v.name}
+                    </Radio>
+                  )
+                })}
+              </Radio.Group>
+            </FormItem>
+          )}
+         
           <FormItem label="决策分:">
             <Space>
               <FormItem
@@ -334,12 +495,13 @@ const Details = (props) => {
                 noStyle>
                 <InputNumber placeholder="请输入决策分" min={0} />
               </FormItem>
-              <Popover content={content} title="分值说明">
+              <Popover content={ content} title="分值说明">
                 <ExclamationCircleOutlined />
               </Popover>
+             
             </Space>
           </FormItem>
-
+          
           <FormItem
             name="decisionCodes"
             rules={[{ required: false, message: '请选择决策码' }]}
@@ -381,6 +543,7 @@ const Details = (props) => {
                 formEmail={formEmail}
                 formEngine={formEngine}
                 formPushVar={formPushVar}
+                formAutoMatic={formAutoMatic}
                 formMerchat={formMerchat}
                 formWorkOrder={formWorkOrder}
               />

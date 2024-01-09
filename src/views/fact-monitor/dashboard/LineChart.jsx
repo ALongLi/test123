@@ -188,7 +188,7 @@ export default function LineChart({
       series: graphData?.map((item) => ({
         name: item.name,
         type: 'line',
-        showSymbol: false,
+        showSymbol: true,
         data: item.yData,
       })),
     }
@@ -266,6 +266,7 @@ export default function LineChart({
           if (seriesIndex) {
             //获得图表中我们想要的数据
             var xName = op.xAxis[0].data[xIndex]
+            console.log("xName---",xName)
             const selectedItem = graphData[seriesIndex]
             const selectedSampl = selectedItem.samplObj[xName] || []
             setSamplData(selectedSampl)

@@ -21,12 +21,14 @@ export const exampleInitialState = {
     riskDomainSelect: [], //风险类型（规则组）
     attributeValueSourceSelect: [], //取值来源
     eventPointSelect: [], //接入点列表
+    dataTypeSelect: [], // 数据类型列表
     //ruleGroupSelect: [], //规则团队
     contractDataType: [], // 契约管理数据类型
   },
   // 模型
   modelList: {
     modelInputValueMap: [],
+    inputTypeMap:{}
   },
   // 特征
   featureList: {
@@ -213,6 +215,19 @@ export const getModelInputValueTreeData = createAsyncThunk(
       modelList = {
         modelInputValueMap: res.body,
       }
+      try {
+        let modelInputValueList = res?.body
+        let inputTypeMap = {}
+        modelInputValueList.forEach(typeArray => {
+          let type = typeArray?.key
+          typeArray?.children.forEach(rule => {
+            inputTypeMap[rule?.value] = type
+          })
+        })
+        modelList.inputTypeMap = inputTypeMap
+      } catch(e) {
+        console.log(e)
+      }
     }
     return modelList
   }
@@ -220,7 +235,7 @@ export const getModelInputValueTreeData = createAsyncThunk(
 // //获取决策码
 export const getDecisionCode = createAsyncThunk('common/getDecisionCode', async () => {
   let decisionCodeList = {}
-  const res = await getDecisionCodeTreeData()
+  const res = await getDecisionCodeTreeData()// 获取决策码管理的table数据
   if (res.code === '0') {
     let levelOneList = []
     let levelTwoList = []

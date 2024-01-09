@@ -21,7 +21,7 @@ const formItemLayout = {
 function Import(props) {
   const { importVisible, setImportVisible, ruleNo, ruleVersion, type = 'list', params = {} } = props
   const env = getEnv()
-  const serviceUrl = getNSEFetchUrl(env, 'decisionTable/data/import')
+  const serviceUrl = getNSEFetchUrl('decisionTable/data/import')
   const normFile = (e) => {
     console.log('Upload event:', e)
     if (Array.isArray(e)) {

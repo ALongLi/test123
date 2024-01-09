@@ -81,7 +81,7 @@ export const addRow = (onChange, add, value, index) => {
     add()
   }
 
-  if (!value.conditions) {
+  if (!value?.conditions) {
     value.conditions = []
   } else if (index != undefined) {
     value.conditions.splice(index + 1, 0, {})

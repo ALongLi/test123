@@ -6,7 +6,7 @@
  //  获取
  export function getAlertLogList(param) {
   return post({
-    url: 'biz-monitor/alertLog/list',
+    url: 'monitor/biz-monitor/alertLog/list',
     param,
   })
 }
@@ -15,7 +15,7 @@
  //  获取
  export function getDashboardList(param) {
   return post({
-    url: 'biz-monitor/dashboard/list',
+    url: 'monitor/biz-monitor/dashboard/list',
     param,
   })
 }
@@ -24,7 +24,7 @@
  //  获取
  export function getAllBizMonitorEnums(param) {
   return post({
-    url: 'biz-monitor/getAllBizMonitorEnums',
+    url: 'monitor/biz-monitor/getAllBizMonitorEnums',
     param,
   })
 }

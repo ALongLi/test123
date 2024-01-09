@@ -1,6 +1,7 @@
-import React, { useRef } from 'react'
+import React, { useRef,useEffect } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { Button, Space, Card, Tag } from 'antd'
+import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
 import CommonHistoryList from '@/components/CommonHistoryList'
 import GraphView from '@/components/Graph2'
 import { isCanOption } from '@/utils/member'
@@ -12,6 +13,45 @@ const DetailsView = (props) => {
   const { goto, details, roles } = props
   const myGraphRef = useRef()
   const actionRef = useRef()
+  const [state, setState] = useSetState({
+    details: [],
+   
+ })
+ 
+ 
+  useEffect(() => {
+    console.log("details--",details)
+    if(details){
+    const {offlineKeyRules= [],conditionExpression = ''} = details || {}
+    const  conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : {}
+    const conditionsArr = conditionExpressionObj?.conditions;
+    if(offlineKeyRules && offlineKeyRules?.length > 0){
+       // 循环遍历 offlineKeyRules 数组
+      offlineKeyRules?.forEach((rule) => {
+        // 在 conditionsArr 下的 conditions 数组中查找匹配条件的对象
+      
+        conditionsArr?.forEach((conditionGroup) => {
+          conditionGroup?.conditions?.forEach((condition) => {
+        
+            if (rule?.ruleNo === condition?.leftValue && rule?.ruleType === condition?.leftType) {
+              // 匹配成功，给条件对象添加 flagStatus 属性
+              condition.flagStatus = "light";
+            }
+          });
+        });
+      });
+    }
+   
+    conditionExpressionObj.conditions = conditionsArr;
+    details.conditionExpression = JSON.stringify(conditionExpressionObj)
+    
+    console.log("detail详情输出--",details)
+    setState({
+      details
+    })
+   }
+  
+  }, [])
   return (
     <div className="con-bg">
       <Card title="基础信息(深度规则)">
@@ -71,8 +111,9 @@ const DetailsView = (props) => {
           ref={myGraphRef}
           graphRef={myGraphRef}
           id="graph-strategy"
-          graphData={details?.conditionExpression || ''}
+          graphData={state.details?.conditionExpression || ''}
           highlightID={[]}
+          isRuleFlag
         />
       </Card>
       <Card

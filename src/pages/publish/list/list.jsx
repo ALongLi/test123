@@ -36,6 +36,7 @@ import { connect } from 'react-redux'
 import { setPublishEnum, setPublishType } from '@/store/stateSlice/publish'
 import AuthWrapper from '@/components/AuthWrapper'
 import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
+import DiffEditor  from '@/components/CodeEditor/DiffEditor'
 import './list.less'
 import './list.ctc.css'
 
@@ -166,8 +167,8 @@ class List extends MyBasePage {
       }
     })
     if (!this.isByPassList && searchParam['status']?.length == 0) {
-      //从旁路验证任务进入的，默认只查验证中、旁路验证完成、旁路验证取消三种状态
-      param['status'] = ['VERIFYING', 'VERIFIED', 'VERIFY_CANCEL']
+      //从旁路验证任务进入的，默认只查验证中、旁路验证完成、离线验证中、离线验证完成五种状态
+      param['status'] = ['VERIFYING', 'VERIFIED','OFFLINE_VERIFYING','OFFLINE_VERIFIED']
     }
 
     let releaseTar = {}
@@ -181,7 +182,7 @@ class List extends MyBasePage {
     } else {
       const list = await this.fetchData({
         url: 'configs/rule/release_order/list',
-        param: { ...param, source: 'list', pageNo: 1, pageSize: 1000 },
+        param: { ...param, source: 'list', pageNo: 1, pageSize: 400 },
       })
       releaseTar.body = list.body.data
     }
@@ -632,6 +633,13 @@ class List extends MyBasePage {
       let { rightValue, leftValue } = result.body
       leftValue = leftValue || {}
       for (let key in rightValue) {
+        if (['ruleContent','content','valueScript','scriptBody'].includes(key)) {
+          //scriptBody要走codeEdit组件
+          diffList.push(
+              <DiffEditor original={leftValue[key]} modified={rightValue[key]}></DiffEditor>
+          )
+          break
+        }
         let past = ''
         let current =
           typeof rightValue[key] == 'object'
@@ -644,12 +652,9 @@ class List extends MyBasePage {
         }
         //current='A:eventBody.outBillNo等于<b>XC0049c7</b>\r\nB:<b>eventBody.platform</b>等于<b>android</b>\r\n逻辑：A||B'
         //past='A:eventBody.outBillNo等于<b>XC0049c7</b>\r\nB:<b>eventBody.platform</b>等于<b>android</b>\r\n逻辑：A||B'
-
-        const showDiffOnly = key == 'scriptBody' ? true : false
         diffList.push(
           <div className="mb20 diffBorder ofa mah500">
             <ReactDiffViewer
-              showDiffOnly={showDiffOnly}
               leftTitle={`${diffDesc[key] || key}(线上)`}
               rightTitle={`${diffDesc[key] || key}(旁路)`}
               oldValue={past}
@@ -756,6 +761,36 @@ class List extends MyBasePage {
       publishRedux: { publishType },
     } = this.props
     const { currentTar } = this.state
+    if (currentTar.status == 'OFFLINE_VERIFYING') {
+      return (
+        <AuthWrapper auth={['release_order_bypass_verify:apply']}>
+          <div className="mt20 tar">
+            {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
+            <Button type="primary" onClick={() => this.onByPass('OFFLINE_FAIL')}>
+              终止离线验证
+            </Button>
+            <Button type="primary" onClick={() => this.onByPass('OFFLINE_SUCCESS')} className="ml10">
+              离线验证完成
+            </Button>
+          </div>
+        </AuthWrapper>
+      )
+    }
+    if (currentTar.status == 'OFFLINE_VERIFIED') {
+      return (
+        <AuthWrapper auth={['release_order_bypass_verify:apply']}>
+          <div className="mt20 tar">
+            {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
+            <Button type="primary" onClick={() => this.onByPass('DISCARDED')}>
+              终止发布
+            </Button>
+            <Button type="primary" onClick={() => this.onByPass('START_BYPASS')} className="ml10">
+              开始旁路验证
+            </Button>
+          </div>
+        </AuthWrapper>
+      )
+    }
     if (currentTar.status == 'VERIFYING' && currentTar.verifyStartTime) {
       return (
         <AuthWrapper auth={['release_order_bypass_verify:apply']}>
@@ -857,6 +892,14 @@ class List extends MyBasePage {
       resultTitle = `${this.pageTitle}流程终止`
     } else if (status == 'PENDING') {
       resultTitle = `已提交${this.pageTitle}上线申请,进入待上线流程`
+    } else if (status == 'OFFLINE_FAIL') {
+      resultTitle='终止离线验证成功'
+    } else if (status == 'OFFLINE_SUCCESS') {
+      resultTitle='离线验证完成，进入旁路验证操作'
+    } else if (status == 'START_BYPASS') {
+      resultTitle='开始旁路验证流程'
+    }else if (status == 'DISCARDED') {
+      resultTitle='终止发布完成'
     }
 
     if (result.code == '0' && status == 'VERIFIED') {
@@ -872,7 +915,7 @@ class List extends MyBasePage {
       return
     }
     WarningView({
-      title: '旁路验证任务状态变更',
+      title: '任务状态变更',
       content: (
         <>
           <div>{result.code == '0' ? resultTitle : result.message}</div>
@@ -895,7 +938,7 @@ class List extends MyBasePage {
     this.setState({
       loading: true,
     })
-    let { currentTar, reportFile } = this.state
+    let { currentTar, reportFile,selectedBypPass } = this.state
     const { releaseTarNo, releaseVerifyRemark, reportFileId = '', reportFileName = '' } = currentTar
     const remark = this['releaseVerifyRemark'] || releaseVerifyRemark
     const puhlishEvent = getReleaseOrderEvent(status)
@@ -914,6 +957,10 @@ class List extends MyBasePage {
       currentStatus: currentTar.status,
       event: puhlishEvent,
       ...fileObj,
+    }
+    if (currentTar.status == 'OFFLINE_VERIFIED') {
+      //离线验证完成状态，还要把旁路时间加进去
+      params['time']= byPassConfigMap[selectedBypPass]
     }
     if (publishType == '0') {
       result = await this.fetchData({
@@ -965,7 +1012,6 @@ class List extends MyBasePage {
                     downloadUrl:
                       publishType == '0'
                         ? getFetchUrl(
-                            this.env,
                             `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
                           )
                         : getFetchUrlOld(
@@ -1099,10 +1145,7 @@ class List extends MyBasePage {
               <div className="fwb w16b fs15 tar" style={{ marginLeft: '6%' }}>
                 {this.pageTitle}名称：
               </div>
-              <Input
-                onChange={(e) => this.onDescChange(e, 'releaseTarName')}
-                style={{ width: '31%' }}
-              />
+              <Input className="w31b" onChange={(e) => this.onDescChange(e, 'releaseTarName')} />
               <span className="ml5 cFF0000">*</span>
             </div>
             <div className="df mb10 aic w80b">
@@ -1235,7 +1278,10 @@ class List extends MyBasePage {
                 <span className="w140 dib">{this.pageTitle}状态：</span>
                 <span className="cFF0000">{this.renderTitle()}</span>
               </div>
-              <div className="mb10">
+              {
+                //离线验证状态的不展示时间(因为此时还没有)
+                currentTar.status != 'OFFLINE_VERIFYING' &&
+                <div className="mb10">
                 <span className="fwb fs15 w140 dib">旁路时间：</span>
                 {currentTar.verifyStartTime ? (
                   <span className="fwb">
@@ -1245,6 +1291,8 @@ class List extends MyBasePage {
                   <span className="fwb c00860D">跳过旁路</span>
                 )}
               </div>
+              }
+   
               {this.renderByPassResult()}
               {this.renderRemark()}
 
@@ -1319,7 +1367,10 @@ class List extends MyBasePage {
                 <span className="w140 dib">{this.pageTitle}状态：</span>
                 <span className="cFF0000">{this.renderTitle()}</span>
               </div>
-              <div className="mb10">
+              {
+                 //离线验证状态的不展示时间(因为此时还没有)
+                currentTar.status != 'OFFLINE_VERIFYING' &&
+                <div className="mb10">
                 <span className="fwb fs15 w140 dib">旁路时间：</span>
                 {currentTar.verifyStartTime ? (
                   <span className="fwb">
@@ -1329,6 +1380,23 @@ class List extends MyBasePage {
                   <span className="fwb c00860D">跳过旁路</span>
                 )}
               </div>
+              }
+
+              {
+                //离线任务完成，此时把旁路时间选项放出来
+                currentTar.status=='OFFLINE_VERIFIED' &&  <div className="df mb10">
+                <div className="fwb w140 fs15">旁路配置：</div>
+                <SelectView
+                  option={byPassConfig}
+                  style={{ width: 200 }}
+                  // defaultValue={selectedBypPass}
+                  value={selectedBypPass}
+                  onChange={(val) => this.onByPassChange(val)}
+                />
+                <span className="ml10 cFF0000">设置时间后会接入生产流量</span>
+              </div>
+              }
+
               {this.renderByPassResult()}
               {this.renderRemark()}
               {this.renderBtn()}
@@ -1483,13 +1551,6 @@ class List extends MyBasePage {
             <Button type="primary" icon={<SearchOutlined />} onClick={this.search.bind(this)}>
               搜索
             </Button>
-            {!this.isByPassList && (
-              <AuthWrapper auth={['release_order_bypass_verify:create']}>
-                <Button className="ml20" type="primary" onClick={this.onAdd}>
-                  新建旁路验证任务
-                </Button>
-              </AuthWrapper>
-            )}
           </div>
         </div>
 

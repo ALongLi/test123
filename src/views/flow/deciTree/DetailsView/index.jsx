@@ -23,11 +23,13 @@ import { connect } from 'react-redux'
 const { Option } = Select
 const { TextArea } = Input
 const { warning } = Modal
+import ProTable from '@ant-design/pro-table'
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import GraphView from '@/components/Graph2'
 import { ActionContent } from '@/components/TipsDesc/flow'
 import { getAllVariable, getMerchantAction } from '@/services/strategy-manage/action'
+import { getDetailByEpNo } from '@/services/strategy-manage/rule-speed'
 import { getAttrFeature } from '@/services/graph'
 import { isCanOption } from '@/utils/member'
 import { ACTIONS_TYPE, resultCode } from '@/views/config/dataType'
@@ -39,7 +41,7 @@ import styles from './index.module.scss'
 import './index.scss'
 import { useAsyncEffect, useSetState } from 'ahooks'
 import { WorksheetTypeEnum } from '@/config/strategyManager'
-import { getExtDimensions } from '@/services/common'
+import { getExtDimensions,getOfflineBlackTypes } from '@/services/common'
 import { platformEnum, platform } from '@/utils'
 
 const customLayout = {
@@ -73,19 +75,80 @@ function DetailsView(props) {
     nodeId: '',
     data: { busiData: { name: '', desc: '', expressionJson: '' } },
   })
+  const [decisionTable,setDecisionTable] = useState([]);
+  const [selectNos,setSelectNos] = useState('')
+  const [riskLevelConfigId,setRiskLevelConfigId] = useState('');
   const [state, setState] = useSetState({
     bwList: [],
     varList: [],
     merchantList: [],
     dimensionList: [], // 扩展维度的枚举
     attrFeature: {},
+    blackTypeList:[],// 录黑类型枚举下拉
   })
+  const nestedColumns = [
+    {
+      title: '决策分',
+      dataIndex: 'levelRange',
+    },
+    {
+      title: '决策结果名称',
+      dataIndex: 'code',
+    },
+    {
+      title: '决策结果描述',
+      dataIndex: 'name',
+    },
+    // {
+    //   title: '备注',
+    //   dataIndex: 'remark',
+    // },
+  ];
+const expandedRowRender = (record) => (
+  
+  <ProTable
+    columns={nestedColumns}
+    dataSource={record}
+    search={false}
+    options={false}
+    pagination={false}
+    headerTitle={false}
+    rowKey={(record) => record?.levelRange}
+  />
+);
+const riskLevelContent = (
+  decisionTable?.length > 0? expandedRowRender(decisionTable) :
+  <div>
+    <p>通过:0-80,90-99</p>
+    <p>拒绝:200及以上</p>
+    <p>人工审核:100-199</p>
+    <p>核身:81-89</p>
+  </div>
+)
   useAsyncEffect(async () => {
     const { body: allExtDimensions } = await getExtDimensions()
+    const {body:blackTypeList} = await getOfflineBlackTypes()
     setState({
       dimensionList: allExtDimensions,
+      blackTypeList
     })
   }, [])
+  useEffect(() => {
+    ;(async () => {
+      if(details && details?.epNos  && details?.epNos?.length > 0){
+        
+          const res = await getDetailByEpNo({epNo:details?.epNos[0]})
+          const {code,body} = res || {code:'',body:{}}        
+          console.log("res--",res)
+  
+          if(code == '0'){
+            const {id,descriptions} = body || {id:'',desription:[]}
+            setDecisionTable(descriptions)
+            setRiskLevelConfigId(id)
+          }
+        } 
+     })()
+  }, [details])
   useEffect(() => {
     ;(async () => {
       //所有变量
@@ -175,6 +238,7 @@ function DetailsView(props) {
     return isNaN(parseFloat(ttl)) ? '' : parseFloat(ttl)
   }
   const renderActions = (actions = []) => {
+    console.log("actions---回显",actions)
     const actionDom = actions.map((item, index) => {
       let dom = React.createElement()
       switch (item.action) {
@@ -437,6 +501,7 @@ function DetailsView(props) {
           )
           break
         }
+        // 推送实时变量
         case ACTIONS_TYPE.PUSH_VARIABLE:
           dom = (
             <div className="df mb20" key={`${ACTIONS_TYPE.PUSH_VARIABLE}_${index}`}>
@@ -497,6 +562,130 @@ function DetailsView(props) {
             </div>
           )
           break
+          // 自动定性且录黑 决策子流dom处理
+        case ACTIONS_TYPE.OFFLINE_AUTO_WORKSHEET:{
+          const { subjectJson } = item
+          const enumData  = state?.blackTypeList
+          const enumObject = enumData.reduce((result, item) => {
+            result[item.key] = item.label;
+            return result;
+          }, {});
+          const filteredColumnsA = item?.subjectJson?.columns.filter(column => column.columnName === "judgeType" && column.columnValue === "A");
+          const filteredColumnsM = item?.subjectJson?.columns.filter(column => column.columnName === "judgeType" && column.columnValue === "M");
+          console.log("filteredColumnsA--",filteredColumnsA,filteredColumnsM)
+          if (filteredColumnsA.length > 0) {
+            const newColumns = item?.subjectJson?.columns.filter(column => !(column.columnName === "judgeType" && column.columnValue === "A"));
+            item.subjectJson = {columns: newColumns, judgeType: '自动定性'}
+          }else if (filteredColumnsM.length > 0) {
+            const newColumns =item?.subjectJson?.columns.filter(column => !(column.columnName === "judgeType" && column.columnValue === "M"));
+            item.subjectJson = {columns: newColumns, judgeType: '生成工单'}
+          }
+         console.log("item---",item)
+      
+          dom = (
+            <div className="df mb20" key={`${ACTIONS_TYPE.OFFLINE_AUTO_WORKSHEET}_${index}`}>
+              <div className="w17b pr10 tar">操作{index + 1}:</div>
+              <div className="customerInput w70b">
+                <Input className="mb5" addonBefore="类型" defaultValue={'自动定性且录黑服务'} disabled />
+                <div className="df mb5">
+                  <span className="leftTitle">表名</span>
+                  <Select
+                    placeholder="请选择"
+                    showSearch
+                    disabled
+                    defaultValue={item.subjectJson.judgeType}
+                    style={{ width: '100%' }}
+                  />
+                </div>
+
+                <div className="df mb5">
+                  <span className="leftTitle">列数据(必填项)</span>
+                  <div className="w100b infoBorderColor p5">
+                  {item.subjectJson['columns'].filter(item => !item.columnName.includes("blackListData"))?.map((columnsItem, columnIndex) => {
+                     
+                     return (
+                       <div
+                         key={`${item.subjectJson.judgeType}-${columnsItem?.columnName}-${columnIndex}`}
+                         className="df">
+                         <Select
+                           placeholder="请选择"
+                         
+                           disabled
+                           style={{ width: '250px' }}
+                           defaultValue={columnsItem?.columnName}
+                          
+                         />
+                         <div className="w250 ml3">
+                           {(columnsItem?.columnName === 'blackRemark' ||
+                            columnsItem?.columnName === 'riskLevel' 
+                           ) ? (
+                             <Input 
+                           
+                                disabled
+                                 defaultValue={columnsItem.columnValue}
+                             />
+                           ) : columnsItem?.columnName === 'blackType' ? (
+                             <Select
+                             style={{ width: '100%' }}
+                             disabled
+                             defaultValue={enumObject[columnsItem?.columnValue]}
+                             >
+                         </Select>
+                           ): (
+                            <Select
+                            disabled
+                            style={{ width: '100%' }}
+                            defaultValue={columnsItem.columnValue}></Select>
+                           )}
+                          
+                         </div>
+                       </div>
+                     )
+                   })}
+                  </div>
+                </div>
+                  {/* 列数据2  blackColumns*/}
+                  { item?.subjectJson['columns']?.filter(item => item.columnName.includes("blackListData"))?.length > 0 && (
+                    <div className="df mb5">
+                     <div className="leftTitle">录黑内容</div>
+                     <div
+                       style={{
+                         width: '100%',
+                       }}
+                       className="w100b infoBorderColor p5"
+                       >
+                       {item?.subjectJson['columns']?.filter(item => item.columnName.includes("blackListData"))?.map((columnsItem, columnIndex) => {
+                         
+                         return (
+                           <div 
+                             key={`${item.subjectJson.judgeType}-${columnsItem.columnName}-${columnIndex}`}
+                             className="df"
+                             >
+                             <Select
+                               defaultValue={columnsItem?.columnName?.split('.')?.length >1 ? columnsItem?.columnName?.split('.')[1] :  columnsItem?.columnName}
+                               disabled
+                               style={{ width: '250px' }}
+                               >
+                              
+                             </Select>
+                            
+                             <div className="w250 ml3">                         
+                               <Select
+                                disabled
+                                style={{ width: '100%' }}
+                                defaultValue={columnsItem?.columnValue}></Select>
+                             </div>
+                           </div>
+                         )
+                       })}
+                     </div>
+                   </div>
+                 )}
+              </div>
+            </div>
+          )
+          break
+        }
         case ACTIONS_TYPE.MERCHANT_DISPOSAL:
           dom = (
             <div className="df mb20" key={`${ACTIONS_TYPE.MERCHANT_DISPOSAL}_${index}`}>
@@ -739,13 +928,46 @@ function DetailsView(props) {
           {/* </Row> */}
           <div className="fwb mb10">配置信息</div>
           <Col span={24}>
+          { decisionTable && decisionTable?.length > 0 ? (
             <Form.Item
+              {...customLayout}
+              name="result"
+              label="决策结果"
+              rules={[{ required: true, message: '请选择决策结果' }]}>
+              <Radio.Group>
+                {decisionTable?.map((v) => {
+                  return (
+                    <Radio value={v.code} key={v.code + v.name }>
+                      {v.name}
+                    </Radio>
+                  )
+                })}
+              </Radio.Group>
+              </Form.Item> 
+          ) :(
+            <Form.Item
+              {...customLayout}
+              name="result"
+              label="决策结果"
+              rules={[{ required: true, message: '请选择决策结果' }]}>
+              <Radio.Group>
+                {resultCode?.map((v) => {
+                  return (
+                    <Radio value={v.value} key={v.value + v.label }>
+                      {v.label}
+                    </Radio>
+                  )
+                })}
+              </Radio.Group>
+              </Form.Item> 
+          )}
+            {/* <Form.Item
               {...customLayout}
               name="result"
               label="决策结果"
               rules={[{ required: true, message: '请输入决策结果' }]}>
               <Radio.Group options={resultCode}></Radio.Group>
-            </Form.Item>
+            </Form.Item> */}
           </Col>
           <Col span={24}>
             <Form.Item

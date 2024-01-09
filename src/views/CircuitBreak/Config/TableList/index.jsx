@@ -1,6 +1,6 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react'
 import ProTable from '@ant-design/pro-table'
-import { TreeSelect, Button, Modal, Tag, message } from 'antd'
+import { TreeSelect, Button, Modal, Tag, message,Tooltip } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import { isCanOption } from '@/utils/member'
 import { getAllScenes } from '@/services/scenes'
@@ -12,13 +12,8 @@ const { confirm } = Modal
 function TableList(props) {
   const { goto, roles, eventPoint, authDomains } = props
   const newAuthDomains = {}
-  // authDomains.map(item => {
-  //   newAuthDomains[item.code] = item.code + '-' + item.title
-  // })
   authDomains?.map(item => {
-    item?.children?.map(inItem=>{
-      newAuthDomains[inItem?.code]=inItem?.code + '-' + inItem?.title
-    })
+    newAuthDomains[item?.key]=item?.key + '-' + item?.value
   })
   const actionRef = useRef()
   const formRef = useRef()
@@ -34,7 +29,7 @@ function TableList(props) {
       ellipsis: true,
       fieldProps: {
         showSearch: true,
-        allowClear: false,
+        allowClear: true,
         onChange: async (value) => {
           fetchSelect(value)
           formRef?.current?.resetFields(['sceneCode'])
@@ -47,6 +42,21 @@ function TableList(props) {
       valueEnum: sceneCodeEnum,
       hideInTable: true,
       ellipsis: true,
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+      }
+    },
+    {
+      title: '风险域',
+      dataIndex: 'riskDomain',
+      valueEnum: newAuthDomains,
+      hideInTable: true,
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+      },
+      ellipsis: true,
     },
     {
       title: '接入点',
@@ -58,18 +68,41 @@ function TableList(props) {
     },
     {
       title: '场景',
-      dataIndex: 'sceneCodeTable',
+      dataIndex: 'scenes',
       hideInSearch: true,
       width: 150,
-      // render:(_, { sceneCodeTable }) => (
-      //   <Tag color='cyan'>{sceneCodeTable}</Tag>
-      // ),
+      ellipsis: true,
+      render:(_, { scenes }) => {
+        const len = scenes?.length
+       return   (len && len > 0) ?(
+        scenes?.map((item,i) => {
+          return <Tooltip  title={item} key={i}>{item}<br/></Tooltip> 
+        })
+       ) : (
+          <span>{'全部'}</span>
+       )
+       
+      },
     },
     {
       title: '风险域',
-      dataIndex: 'riskDomain',
+      dataIndex: 'riskDomains',
+      hideInSearch: true,
       valueEnum: newAuthDomains,
       ellipsis: true,
+      render: (_, { riskDomains }) => {
+        return   (riskDomains && riskDomains?.length > 0) ?(
+          
+          riskDomains?.map((item,i) => {
+            // return <span key={i}>{newAuthDomains?.[item]}<br/></span>
+            return <Tooltip title={newAuthDomains?.[item]} key={i}>{newAuthDomains?.[item]}<br/></Tooltip>
+          })
+       ) : (
+          <span>{'全部'}</span>
+       )
+      },
+      
+      
     },
     {
       title: '熔断配置编号',
@@ -96,6 +129,7 @@ function TableList(props) {
       title: '熔断描述',
       dataIndex: 'desc',
       hideInSearch: true,
+      
     },
     {
       title: '最后更新人',
@@ -182,7 +216,7 @@ function TableList(props) {
 
   useEffect(() => {
     (async () => {
-      const { code, body, message: msg } = await getAllScenes()
+      const { code, body, message:msg} = await getAllScenes()
       if (code == '0') {
         let newObj = {}
         body.forEach((item) => {
@@ -197,9 +231,9 @@ function TableList(props) {
   //根据cp点切换场景
   async function fetchSelect(value) {
     const res = await getAllScenesInCp({ epNo: value })
-    if (res.code == '0') {
+    if (res?.code == '0') {
       let newObj = {}
-      res.body.forEach((item) => {
+      res?.body.forEach((item) => {
         newObj[item?.key] = { text: item?.key + '-' + item?.value }
       })
       setSceneCodeEnum(newObj)
@@ -222,7 +256,7 @@ function TableList(props) {
           configIds: selectedRowKeys,
           enableSwitch: enable
         }
-        const { code, message: msg } = await bacthEnable(param)
+        const { code, message:msg } = await bacthEnable(param)
         if (code == '0') {
           message.success(enable == true ? '启用成功' : '禁用成功')
           setSelectedRowKeys([])
@@ -254,7 +288,7 @@ function TableList(props) {
           delete params.pageSize
           const { data, total } = await queryConfigList(params)
           data.map(item => {
-            item.sceneCodeTable = item.sceneCode
+            // item.sceneCodeTable = item.scenes
             item.thresholdType == 'absolute' ?
               item.perThreshold = item.absoluteThreshold + '笔/' + item.statTimeRange + '分钟' :
               item.perThreshold = item.threshold + '%/' + item.statTimeRange + '分钟'

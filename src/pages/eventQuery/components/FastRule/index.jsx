@@ -4,7 +4,7 @@ import GraphView from '@/components/Graph2'
 import { useSelector } from 'react-redux'
 import { resultCode } from '@/views/config/dataType'
 export default function Index(props) {
-  const { dataSource, sync, tabKey } = props
+  const { dataSource, sync, tabKey,decisionResult = [] } = props
   const authDomains = useSelector(({ common }) => common?.userInfo?.authDomains)
 
   const authDomainMap = authDomains.reduce((pre, next) => {
@@ -95,7 +95,7 @@ export default function Index(props) {
                 dataIndex: 'paramName',
                 render: (text, record) => {
                   const key = record?.ruleResult?.riskResult?.riskResult
-                  return resultCode.filter((item) => item.value === key)?.[0]?.label || key
+                  return decisionResult?.filter((item) => item.value === key)?.[0]?.label || key
                 },
               },
               {

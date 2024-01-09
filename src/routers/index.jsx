@@ -1,6 +1,7 @@
 import ErrorBoundary from '@/components/ErrorBoundary'
 import Loading from '@/components/Loading'
 import LayoutPage from '@/layout'
+import { getQConfig } from '@/services/common'
 import { getEnv, platform, platformEnum } from '@/utils'
 import {
   AimOutlined,
@@ -46,6 +47,7 @@ const lazyLoad = (path) => {
 const hideByPlatform = (platforms = []) => {
   return platforms.includes(platform)
 }
+// JD菜单页
 const routeListVL = [
   {
     path: '',
@@ -74,7 +76,7 @@ const routeListVL = [
         key: 'fact-monitor',
         icon: <MonitorOutlined />,
         label: '业务监控',
-        role: ['biz_monitor:view', 'biz_monitor_bypass:view'],
+        role: ['biz_monitor:view','attr_monitor:view', 'biz_monitor_bypass:view'],
         path: '',
         children: [
           {
@@ -697,7 +699,7 @@ const routeListVL = [
 
           {
             label: '公共配置',
-            role: ['decision_code:view', 'nse_rule_action:view'],
+            role: ['decision_code:view', 'nse_rule_action:view','risk_level:view'],
             path: '',
             key: 'strategy-common',
             children: [
@@ -713,6 +715,12 @@ const routeListVL = [
                 role: ['rule_category:view'],
                 element: lazyLoad(() => import('@/pages/strategy-manage/rule-classify')),
               },
+              // {
+              //   path: 'strategy-manage/decision-point',
+              //   label: '决策分管理',
+              //   role: ['risk_level:view'],
+              //   element: lazyLoad(() => import('@/pages/strategy-manage/decision-point')),
+              // },
               // {
               //   path: 'strategy-manage/action',
               //   label: 'Action管理',
@@ -1051,7 +1059,7 @@ const routeListVL = [
         icon: <BankOutlined />,
         label: '异步风控引擎',
         path: 'asyncrisk',
-        role: ['async_risk_task:view','async_risk_handle_up:view'],
+        role: ['async_risk_task:view', 'async_risk_handle_up:view'],
         children: [
           {
             path: 'executeLog',
@@ -1067,46 +1075,47 @@ const routeListVL = [
           },
         ],
       },
-      {
-        icon: <BankOutlined />,
-        label: '熔断配置',
-        path: 'circuit-break',
-        role: [],
-        children: [
-          {
-            path: 'config',
-            label: '策略熔断配置',
-            role: ['rule_circuit_break:view'],
-            element: lazyLoad(() => import('@/pages/circuit-break/config')),
-          },
-          {
-            path: 'config/details',
-            label: '策略熔断配置详情',
-            hidden:true,
-            role: ['rule_circuit_break:view'],
-            element: lazyLoad(() => import('@/pages/circuit-break/config/details')),
-          },
-          {
-            path: 'config/sample',
-            label: '策略熔断采样',
-            hidden:true,
-            role: ['rule_circuit_break:edit'],
-            element: lazyLoad(() => import('@/pages/circuit-break/config/sample')),
-          },
-          {
-            path: 'unbind',
-            label: '策略熔断解除操作',
-            role: ['rule_circuit_break:edit'],
-            element: lazyLoad(() => import('@/pages/circuit-break/unbind')),
-          },
-          {
-            path: 'log',
-            label: '策略熔断日志',
-            role: ['rule_circuit_break:view'],
-            element: lazyLoad(() => import('@/pages/circuit-break/log')),
-          },
-        ],
-      },
+      // vl的熔断配置
+      // {
+      //   icon: <BankOutlined />,
+      //   label: '熔断配置',
+      //   path: 'circuit-break',
+      //   role: [],
+      //   children: [
+      //     {
+      //       path: 'config',
+      //       label: '策略熔断配置',
+      //       role: ['rule_circuit_break:view'],
+      //       element: lazyLoad(() => import('@/pages/circuit-break/config')),
+      //     },
+      //     {
+      //       path: 'config/details',
+      //       label: '策略熔断配置详情',
+      //       hidden:true,
+      //       role: ['rule_circuit_break:view'],
+      //       element: lazyLoad(() => import('@/pages/circuit-break/config/details')),
+      //     },
+      //     {
+      //       path: 'config/sample',
+      //       label: '策略熔断采样',
+      //       hidden:true,
+      //       role: ['rule_circuit_break:edit'],
+      //       element: lazyLoad(() => import('@/pages/circuit-break/config/sample')),
+      //     },
+      //     {
+      //       path: 'unbind',
+      //       label: '策略熔断解除操作',
+      //       role: ['rule_circuit_break:edit'],
+      //       element: lazyLoad(() => import('@/pages/circuit-break/unbind')),
+      //     },
+      //     {
+      //       path: 'log',
+      //       label: '策略熔断日志',
+      //       role: ['rule_circuit_break:view'],
+      //       element: lazyLoad(() => import('@/pages/circuit-break/log')),
+      //     },
+      //   ],
+      // },
       {
         path: '',
         key: 'permission-manage',
@@ -1176,7 +1185,7 @@ const routeListVL = [
     ],
   },
 ]
-
+//sc菜单页
 const routeListSC = [
   {
     path: '',
@@ -2182,7 +2191,7 @@ const routeListSC = [
         icon: <BankOutlined />,
         label: '异步风控引擎',
         path: 'asyncrisk',
-        role: ['async_risk_task:view','async_risk_handle_up:view'],
+        role: ['async_risk_task:view', 'async_risk_handle_up:view'],
         children: [
           {
             path: 'executeLog',
@@ -2213,14 +2222,14 @@ const routeListSC = [
           {
             path: 'config/details',
             label: '策略熔断配置详情',
-            hidden:true,
+            hidden: true,
             role: ['rule_circuit_break:view'],
             element: lazyLoad(() => import('@/pages/circuit-break/config/details')),
           },
           {
             path: 'config/sample',
             label: '策略熔断采样',
-            hidden:true,
+            hidden: true,
             role: ['rule_circuit_break:edit'],
             element: lazyLoad(() => import('@/pages/circuit-break/config/sample')),
           },
@@ -2307,11 +2316,47 @@ const routeListSC = [
     ],
   },
 ]
-
+// NSE菜单页
 const routeListNSE = [
   {
     path: '',
     element: <LayoutPage />,
+    loader: async () => {
+      const { code, data } = await getQConfig()
+      window.domainMap = data
+
+      // for (const key in res) {
+      //   if (Object.prototype.hasOwnProperty.call(res, key)) {
+      //     const element = res[key]
+      //     riskData[key] = element
+      //     if (key == 'eventPoint') {
+      //       const { map, selectMap } = formatEpNoTOObj(res[key])
+      //       riskData[key] = {
+      //         list: element,
+      //         map: map,
+      //         selectMap,
+      //       }
+      //     }
+      //     if (key == 'enumDict') {
+      //       const { productTypeEnum, complaintSourceEnum, accountSourceEnum, complaintTypeEnum } =
+      //         element
+      //       riskData['enumDictMap'] = {
+      //         productTypeEnumMap: list2Map(productTypeEnum, 'code', 'value'),
+      //         complaintSourceEnumMap: list2Map(complaintSourceEnum, 'code', 'value'),
+      //         accountSourceEnumMap: list2Map(accountSourceEnum, 'code', 'value'),
+      //         complaintTypeEnumMap: list2Map(complaintTypeEnum, 'code', 'value'),
+      //         issueTypesEnumMap: list2Map(res.issueTypes, 'dictKey', 'dictValue'),
+      //         issueTypesEnum: res.issueTypes,
+      //         productTypeEnum,
+      //         complaintSourceEnum,
+      //         accountSourceEnum,
+      //         complaintTypeEnum,
+      //       }
+      //     }
+      //   }
+      // }
+      return data || null
+    },
     children: [
       {
         path: '/',
@@ -2352,7 +2397,6 @@ const routeListNSE = [
             element: lazyLoad(() => import('@/pages/fact-monitor/definition')),
             role: ['biz_monitor:view', 'biz_monitor_bypass:view'],
           },
-
           {
             path: 'fact-monitor/dashboard/graph',
             label: '业务监控-图表',
@@ -2367,6 +2411,46 @@ const routeListNSE = [
             hidden: true,
             role: ['biz_monitor:edit'],
           },
+          {
+            path: 'fact-monitor/attribute',
+            label: '属性监控',
+            element: lazyLoad(() => import('@/pages/fact-monitor/attribute')),
+            role: ['attr_monitor:view'],
+          },
+          {
+            path: 'fact-monitor/dashboard/attrGraph',
+            label: '属性监控-图表',
+            element: lazyLoad(() => import('@/pages/fact-monitor/dashboard/attrGraph')),
+            hidden: true,
+            role: ['attr_monitor:view'],
+          },
+          {
+            path: 'fact-monitor/attribute/details',
+            label: '属性监控-详情',
+            element: lazyLoad(() => import('@/pages/fact-monitor/attribute/details')),
+            hidden: true,
+            role: ['attr_monitor:edit','attr_monitor:view'],
+          },
+          // {
+          //   path: 'fact-monitor/attribute',
+          //   label: '属性监控',
+          //   element: lazyLoad(() => import('@/pages/fact-monitor/attribute')),
+          //   role: ['biz_monitor:view', 'biz_monitor_bypass:view'],
+          // },
+          // {
+          //   path: 'fact-monitor/dashboard/attrGraph',
+          //   label: '属性监控-图表',
+          //   element: lazyLoad(() => import('@/pages/fact-monitor/dashboard/attrGraph')),
+          //   hidden: true,
+          //   role: ['biz_monitor:view', 'biz_monitor_bypass:view'],
+          // },
+          // {
+          //   path: 'fact-monitor/attribute/details',
+          //   label: '属性监控-详情',
+          //   element: lazyLoad(() => import('@/pages/fact-monitor/attribute/details')),
+          //   hidden: true,
+          //   role: ['biz_monitor:edit'],
+          // },
           {
             path: 'fact-monitor/dashboard/manager',
             element: lazyLoad(() => import('@/pages/fact-monitor/dashboard/manager')),
@@ -2625,6 +2709,12 @@ const routeListNSE = [
             element: lazyLoad(() => import('@/pages/model-platform/model/detailsView')),
             role: ['nse_model:view'],
           },
+          {
+            path: 'model/history-model-file',
+            label: '历史模型下载',
+            element: lazyLoad(() => import('@/pages/model-platform/history-model')),
+            role: ['nse_model:view'],
+          },
         ],
       },
       {
@@ -2649,7 +2739,7 @@ const routeListNSE = [
           {
             path: 'rename/detailsView',
             label: '特征批量替换查看',
-            role:['nse_rename_task:view'],
+            role: ['nse_rename_task:view'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/rename/feature/detailsView')),
           },
@@ -2979,7 +3069,7 @@ const routeListNSE = [
 
           {
             label: '公共配置',
-            role: ['decision_code:view', 'nse_rule_action:view'],
+            role: ['decision_code:view', 'nse_rule_action:view','risk_level:view','nse_push_action:view'],
             path: '',
             key: 'strategy-common',
             children: [
@@ -2990,17 +3080,44 @@ const routeListNSE = [
                 element: lazyLoad(() => import('@/pages/strategy-manage/decision-code')),
               },
               {
+                path: 'strategy-manage/decision-point',
+                label: '决策分管理',
+                role: ['risk_level:view'],
+                element: lazyLoad(() => import('@/pages/strategy-manage/decision-point')),
+              },
+              {
                 path: 'strategy-manage/rule-classify',
                 label: '规则分类管理',
                 role: ['rule_category:view'],
                 element: lazyLoad(() => import('@/pages/strategy-manage/rule-classify')),
               },
-              // {
-              //   path: 'strategy-manage/action',
-              //   label: 'Action管理',
-              //   role: ['nse_rule_action:view'],
-              //   element: lazyLoad(() => import('@/pages/strategy-manage/action'))
-              // },
+              {
+                path: 'strategy-manage/push-action',
+                label: 'Action推送管理',
+                role: ['nse_push_action:view'],
+                element: lazyLoad(() => import('@/pages/strategy-manage/push-action')),
+              },
+              {
+                path: 'strategy-manage/push-action/detailsView',
+                label: 'Action推送管理查看',
+                role: ['nse_push_action:view'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/strategy-manage/push-action/detailsView')),
+              },
+              {
+                path: 'strategy-manage/push-action/details',
+                label: 'Action推送管理详情',
+                role: ['nse_push_action:view'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/strategy-manage/push-action/details')),
+              },
+              {
+                path: 'strategy-manage/action',
+                label: 'Action管理',
+                role: ['nse_rule_action:view'],
+                element: lazyLoad(() => import('@/pages/strategy-manage/action'))
+              },
+              
             ],
           },
         ],
@@ -3214,7 +3331,7 @@ const routeListNSE = [
                 label: '名单图谱',
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/bwgraph')),
-              }
+              },
             ],
           },
         ],
@@ -3249,6 +3366,19 @@ const routeListNSE = [
             label: '事件聚合查询',
             role: ['agg_query:view', 'agg_query_bypass:view'],
             element: lazyLoad(() => import('@/pages/tool/agg-list')),
+          },
+          {
+            path: 'byte-code',
+            label: '字节码管理',
+            role: ['system_tools_d:view'],
+            element: lazyLoad(() => import('@/pages/strategy-manage/byte-code')),
+          },
+          {
+            path: 'byte-code/detailsView',
+            label: '字节码管理详情',
+            role: ['system_tools_d:view'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/strategy-manage/byte-code/detailsView')),
           },
         ],
       },
@@ -3346,6 +3476,46 @@ const routeListNSE = [
         ],
       },
       {
+        icon: <BankOutlined />,
+        label: '熔断配置',
+        path: 'circuit-break',
+        role: [],
+        children: [
+          {
+            path: 'config',
+            label: '策略熔断配置',
+            role: ['rule_circuit_break:view'],
+            element: lazyLoad(() => import('@/pages/circuit-break/config')),
+          },
+          {
+            path: 'config/details',
+            label: '策略熔断配置详情',
+            hidden:true,
+            role: ['rule_circuit_break:view'],
+            element: lazyLoad(() => import('@/pages/circuit-break/config/details')),
+          },
+          {
+            path: 'config/sample',
+            label: '策略熔断采样',
+            hidden:true,
+            role: ['rule_circuit_break:edit'],
+            element: lazyLoad(() => import('@/pages/circuit-break/config/sample')),
+          },
+          {
+            path: 'unbind',
+            label: '策略熔断解除操作',
+            role: ['rule_circuit_break:edit'],
+            element: lazyLoad(() => import('@/pages/circuit-break/unbind')),
+          },
+          {
+            path: 'log',
+            label: '策略熔断日志',
+            role: ['rule_circuit_break:view'],
+            element: lazyLoad(() => import('@/pages/circuit-break/log')),
+          },
+        ],
+      },
+      {
         path: '',
         key: 'permission-manage',
         role: 'nse_auth_mnt:user_mnt',
@@ -3410,11 +3580,11 @@ const routeListNSE = [
 ]
 let routeList = []
 if (platformEnum.SC == platform) {
-  routeList=routeListSC
+  routeList = routeListSC
 } else if (platformEnum.JD == platform) {
-  routeList=routeListVL
+  routeList = routeListVL
 } else {
-  routeList=routeListNSE
+  routeList = routeListNSE
 }
 export default () => {
   return useRoutes(routeList)

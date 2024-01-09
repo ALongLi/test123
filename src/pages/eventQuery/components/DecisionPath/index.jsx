@@ -111,7 +111,7 @@ const treeNodeType = {
 
 let propertiesMap, golobalNode
 export default function Index(props) {
-  const { details, properties, decisionFlowIndicators } = props
+  const { details, properties, decisionFlowIndicators,decisionResult = [] } = props
   propertiesMap = properties
   const [descObj, setDescObj] = useState({})
   const userInfo = useSelector(({ common }) => common?.userInfo)
@@ -666,7 +666,7 @@ export default function Index(props) {
                     title: '决策结果',
                     dataIndex: 'riskResult',
                     valueEnum: Object.fromEntries(
-                      resultCode.map((item) => [item.value, item.label])
+                      decisionResult?.map((item) => [item.value, item.label])
                     ),
                   },
                   {
@@ -742,7 +742,7 @@ export default function Index(props) {
               {
                 title: '决策结果',
                 dataIndex: 'result',
-                valueEnum: Object.fromEntries(resultCode.map((item) => [item.value, item.label])),
+                valueEnum: Object.fromEntries(decisionResult?.map((item) => [item.value, item.label])),
               },
               {
                 title: '决策分',

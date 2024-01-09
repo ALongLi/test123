@@ -62,8 +62,8 @@ export async function applyEnable(param) {
     showMsg: true,
   })
 }
-// 深度规则-保存
-export async function saveFastRule(param) {
+// 深度规则-保存 /deepRule/save
+export async function saveDeepRule(param) {
   return request({
     url: 'deepRule/save',
     method: 'POST',

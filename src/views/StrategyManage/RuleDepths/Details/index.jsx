@@ -15,7 +15,7 @@ import {
 } from 'antd'
 import { connect } from 'react-redux'
 // import { MinusCircleOutlined, PlusCircleOutlined } from '@ant-design/icons'
-import { saveFastRule, queryEnableDeepRuleByDomain } from '@/services/strategy-manage/rule-depths'
+import { saveDeepRuleSet, queryEnableDeepRuleByDomain } from '@/services/strategy-manage/rule-depths'
 import { checkQualified } from '@/utils/common'
 import styles from './index.module.scss'
 // import { useSetState } from 'ahooks'
@@ -128,7 +128,7 @@ const Details = (props) => {
    * @param {Object} values
    */
   const submit = async (values) => {
-    let res = await saveFastRule({
+    let res = await saveDeepRuleSet({
       ...values,
       id: type === 'edit' ? details?.id : null,
     })
@@ -156,8 +156,6 @@ const Details = (props) => {
   const handleImportClick = () => {
     setInputValue("")
     setErrorText('');
-    console.log("dataSource--",dataSource)
-
     setVisible(true);
 
   };
