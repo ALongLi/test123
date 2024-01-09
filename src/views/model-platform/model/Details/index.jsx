@@ -274,7 +274,10 @@ const Details = (props) => {
           </div>
           <Row>
             <Col span={24}>
-              <Collapse defaultActiveKey={(type=='add' || details?.inputs?.length) < 20 ? '1' : ''} className='mb20'>
+              <Collapse
+                defaultActiveKey={(type == 'add' || details?.inputs?.length) < 20 ? '1' : ''}
+                className="mb20"
+                forceRender={true}>
                 <Panel header="出参明细" key="1">
                   <ProFormList
                     label="入参配置"
@@ -372,7 +375,8 @@ const Details = (props) => {
           </Row>
           <Row>
             <Col span={24}>
-              <Collapse defaultActiveKey={(type=='add' || details?.outputs?.length) < 20 ? '1' : ''}>
+              <Collapse
+                defaultActiveKey={(type == 'add' || details?.outputs?.length) < 20 ? '1' : ''}>
                 <Panel header="出参明细" key="1">
                   <ProFormList
                     label="出参配置"

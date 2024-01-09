@@ -123,7 +123,7 @@ export function getOfflineBlackTypes(){
 export async function getAllScenesForCPS(param){
   let list=[],map={}
   const res=await post({
-    url:'/common/getAllScenesInCps',
+    url:'common/getAllScenesInCps',
     data:param
   })
   if(res.code=='0' && res.body.length>0){

@@ -20,6 +20,7 @@ import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
 import CommonShoping from '@/components/CommonShoping'
 import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
+import './index.ctc.css'
 function TableList(props) {
   const { goto, eventPointSelect, roles } = props
   const actionRef = useRef()
@@ -74,14 +75,14 @@ function TableList(props) {
         allowClear: true,
         options:scenes.list,
         onSearch:async(val)=>{
-          const { list,map} = await getAllScenesForCPS({epNos:[],ruleNo:'',ruleType:'FLOW_SELECTOR',queryText:val})
+          const { list,map} = await getAllScenesForCPS({epNos:[],ruleNo:'',ruleType:'',queryText:val})
           setScenes({list,map})
         }
       },
       render: (_, record) => {
         // let str = record?.sceneCodes?.join(',') || '-'
         // return str
-        return <p>{record?.sceneCodes?.join('\n\r')}</p>
+        return <p className='wsbs'>{record?.sceneCodes?.join('\n\r')}</p>
       },
     },
     {
@@ -89,7 +90,7 @@ function TableList(props) {
       dataIndex: 'relatedFields',
       hideInSearch: true,
       render: (_, record) => {
-        return <p>{record?.relatedFields?.join('\n\r')}</p>
+        return <p className='wsbs'>{record?.relatedFields?.join('\n\r')}</p>
       },
     },
     {

@@ -62,7 +62,7 @@ export default function Index(props) {
         allowClear: true,
         options:scenes.list,
         onSearch:async(val)=>{
-          const { list,map} = await getAllScenesForCPS({epNos:[],ruleNo:'',ruleType:'FLOW_SELECTOR',queryText:val})
+          const { list,map} = await getAllScenesForCPS({epNos:[],ruleNo:'',ruleType:'',queryText:val})
           setScenes({list,map})
         }
       },
