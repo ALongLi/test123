@@ -199,7 +199,7 @@ const DetailsView = (props) => {
           <Row>
             <Col span={24}>
               <Collapse defaultActiveKey={details?.outputs?.length < 20 ? '1' : ''}>
-                <Panel header="入参明细" key="1">
+                <Panel header="出参明细" key="1">
                   <ProFormList
                     label="出参配置"
                     name="outputs"

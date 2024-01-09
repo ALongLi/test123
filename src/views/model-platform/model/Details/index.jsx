@@ -278,7 +278,7 @@ const Details = (props) => {
                 defaultActiveKey={(type == 'add' || details?.inputs?.length) < 20 ? '1' : ''}
                 className="mb20"
                 forceRender={true}>
-                <Panel header="出参明细" key="1">
+                <Panel header="入参明细" key="1">
                   <ProFormList
                     label="入参配置"
                     name="inputs"
@@ -300,7 +300,7 @@ const Details = (props) => {
                             }}>
                             <Col span={6}>
                               <ProFormText
-                                disabled={row?.source == 'manual' ? false : true} //手动添加的参数可改，导入文件添加的不可改
+                                disabled={details?.inputs[index]?.source == 'manual' ? false : true} //手动添加的参数可改，导入文件添加的不可改
                                 name="key"
                                 width="md"
                                 label="模型入参名称"
@@ -344,7 +344,7 @@ const Details = (props) => {
                               />
                             </Col>
 
-                            {row?.source == 'manual' ? (
+                            {details?.inputs[index]?.source == 'manual' ? (
                               <a
                                 className="fs16"
                                 onClick={() => {
