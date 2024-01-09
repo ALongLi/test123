@@ -18,8 +18,8 @@ function Index(props) {
   const actionRef = useRef()
   const formRef = useRef()
   const [list, setList] = useState([])
+  const [scenes,setScenes]=useState({list:[],map:{}})
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
@@ -43,6 +43,16 @@ function Index(props) {
     {
       title: '场景英文名',
       dataIndex: 'sceneCode',
+      valueType: 'select',
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+        options:scenes.list,
+        onSearch:async(val)=>{
+          const { list,map} = await getAllScenesForCPS({epNos:[],ruleNo:'',ruleType:'FLOW_SELECTOR',queryText:val})
+          setScenes({list,map})
+        }
+      },
       hideInTable:true
     },
     {

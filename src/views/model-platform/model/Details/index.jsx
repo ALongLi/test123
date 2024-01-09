@@ -10,7 +10,9 @@ import {
   Cascader,
   notification,
   Tooltip,
+  Collapse,
 } from 'antd'
+const { Panel } = Collapse
 import { connect } from 'react-redux'
 import { saveModel, updateModel } from '@/services/model-platform'
 import styles from './index.module.scss'
@@ -120,9 +122,9 @@ const Details = (props) => {
 
   useEffect(() => {
     ;(async () => {
-      if(details && details.modelName){
+      if (details && details.modelName) {
         details.modelName = type === 'copy' ? `${details?.modelName}_copy` : details?.modelName
-         formRef.current.setFieldsValue({ ...details })
+        formRef.current.setFieldsValue({ ...details })
       }
     })()
   }, [details?.modelName])
@@ -177,12 +179,12 @@ const Details = (props) => {
       })
     }
   }
-  const delOutput=(index,action)=>{
+  const delOutput = (index, action) => {
     const outputs = formRef.current.getFieldValue('outputs')
-    if(outputs?.length==1){
+    if (outputs?.length == 1) {
       warning({
-        title:'不可删除',
-        content:'出参至少有一个'
+        title: '不可删除',
+        content: '出参至少有一个',
       })
       return
     }
@@ -272,150 +274,156 @@ const Details = (props) => {
           </div>
           <Row>
             <Col span={24}>
-              <ProFormList
-                label="入参配置"
-                name="inputs"
-                alwaysShowItemLabel
-                copyIconProps={false}
-                deleteIconProps={false}
-                creatorButtonProps={false}
-                actionRef={actionRef}>
-                {(f, index, action) => {
-                  console.log(f, index, action)
-                  const row = actionRef.current?.get(index)
-                  return (
-                    <ProForm.Group key="intputGroup">
-                      <Row
-                        style={{
-                          justifyContent: 'space-between',
-                          alignItems: 'baseline',
-                          width: '90%',
-                        }}>
-                        <Col span={6}>
-                          <ProFormText
-                            disabled={row.source == 'manual' ? false : true} //手动添加的参数可改，导入文件添加的不可改
-                            name="key"
-                            width="md"
-                            label="模型入参名称"
-                            rules={[{ required: true, message: '请输入模型入参名称' }]}
-                            {...paramLayout}
-                          />
-                        </Col>
-                        <Col span={6}>
-                          <ProForm.Item
-                            width="md"
-                            name="valueSelect"
-                            label="引擎参数名称"
-                            allowClear
-                            rules={[{ required: true, message: '引擎参数名称' }]}
-                            fieldProps={{
-                              showSearch: true,
+              <Collapse defaultActiveKey={(type=='add' || details?.inputs?.length) < 20 ? '1' : ''} className='mb20'>
+                <Panel header="出参明细" key="1">
+                  <ProFormList
+                    label="入参配置"
+                    name="inputs"
+                    alwaysShowItemLabel
+                    copyIconProps={false}
+                    deleteIconProps={false}
+                    creatorButtonProps={false}
+                    actionRef={actionRef}>
+                    {(f, index, action) => {
+                      console.log(f, index, action)
+                      const row = actionRef.current?.get(index)
+                      return (
+                        <ProForm.Group key="intputGroup">
+                          <Row
+                            style={{
+                              justifyContent: 'space-between',
+                              alignItems: 'baseline',
+                              width: '90%',
                             }}>
-                            <Cascader
-                              style={{ width: '250px' }}
-                              options={modelInputValueMap || []}
-                              showSearch={{ filter }}
-                            />
-                          </ProForm.Item>
-                        </Col>
-                        <Col span={5}>
-                          <ProFormText
-                            name="desc"
-                            width="md"
-                            label="参数描述"
-                            rules={[{ required: true, message: '请输入参数描述' }]}
-                            {...paramLayout}
-                          />
-                        </Col>
-                        <Col span={5}>
-                          <ProFormSelect
-                            options={dataTypeSelect}
-                            width="md"
-                            name="dataType"
-                            label="数据类型"
-                            {...paramLayout}
-                          />
-                        </Col>
+                            <Col span={6}>
+                              <ProFormText
+                                disabled={row?.source == 'manual' ? false : true} //手动添加的参数可改，导入文件添加的不可改
+                                name="key"
+                                width="md"
+                                label="模型入参名称"
+                                rules={[{ required: true, message: '请输入模型入参名称' }]}
+                                {...paramLayout}
+                              />
+                            </Col>
+                            <Col span={6}>
+                              <ProForm.Item
+                                width="md"
+                                name="valueSelect"
+                                label="引擎参数名称"
+                                allowClear
+                                rules={[{ required: true, message: '引擎参数名称' }]}
+                                fieldProps={{
+                                  showSearch: true,
+                                }}>
+                                <Cascader
+                                  style={{ width: '250px' }}
+                                  options={modelInputValueMap || []}
+                                  showSearch={{ filter }}
+                                />
+                              </ProForm.Item>
+                            </Col>
+                            <Col span={5}>
+                              <ProFormText
+                                name="desc"
+                                width="md"
+                                label="参数描述"
+                                rules={[{ required: true, message: '请输入参数描述' }]}
+                                {...paramLayout}
+                              />
+                            </Col>
+                            <Col span={5}>
+                              <ProFormSelect
+                                options={dataTypeSelect}
+                                width="md"
+                                name="dataType"
+                                label="数据类型"
+                                {...paramLayout}
+                              />
+                            </Col>
 
-                        {row.source == 'manual' ? (
-                          <a
-                            className="fs16"
-                            onClick={() => {
-                              action.remove(index)
-                            }}>
-                            <DeleteTwoTone />
-                          </a>
-                        ) : (
-                          <Tooltip title="模型自动解析，不允许删除">
-                            <QuestionCircleOutlined />
-                          </Tooltip>
-                        )}
-                      </Row>
-                      {/* <Col span={2}>
+                            {row?.source == 'manual' ? (
+                              <a
+                                className="fs16"
+                                onClick={() => {
+                                  action.remove(index)
+                                }}>
+                                <DeleteTwoTone />
+                              </a>
+                            ) : (
+                              <Tooltip title="模型自动解析，不允许删除">
+                                <QuestionCircleOutlined />
+                              </Tooltip>
+                            )}
+                          </Row>
+                          {/* <Col span={2}>
                       {row.source == 'manual' && (
                           <a className="fs16" onClick={() => action.remove(index)}>
                             <DeleteTwoTone />
                           </a>
                         )}
                       </Col> */}
-                    </ProForm.Group>
-                  )
-                }}
-              </ProFormList>
+                        </ProForm.Group>
+                      )
+                    }}
+                  </ProFormList>
+                </Panel>
+              </Collapse>
             </Col>
           </Row>
           <Row>
             <Col span={24}>
-              <ProFormList
-                label="出参配置"
-                name="outputs"
-                alwaysShowItemLabel
-                copyIconProps={false}
-                deleteIconProps={false}
-                creatorButtonProps={false}>
-                {(f, index, action) => {
-                  const row = actionRef.current?.get(index)
-                  return (
-                    <ProForm.Group key="outputsGroup">
-                      <Row style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
-                        <Col span={7}>
-                          <ProFormText
-                            disabled={true}
-                            width="md"
-                            name="key"
-                            label="参数名称"
-                            {...paramLayout}
-                            rules={[{ required: true, message: '请输入参数名称' }]}
-                          />
-                        </Col>
-                        <Col span={8}>
-                          <ProFormText
-                            width="md"
-                            name="desc"
-                            label="参数描述"
-                            {...paramLayout}
-                            rules={[{ required: true, message: '请输入参数描述' }]}
-                          />
-                        </Col>
-                        <Col span={8}>
-                          <ProFormSelect
-                            options={dataTypeSelect}
-                            width="md"
-                            name="dataType"
-                            label="数据类型"
-                            {...paramLayout}
-                          />
-                        </Col>
-                        <a
-                          className="fs16"
-                          onClick={() =>delOutput(index,action)}>
-                          <DeleteTwoTone />
-                        </a>
-                      </Row>
-                    </ProForm.Group>
-                  )
-                }}
-              </ProFormList>
+              <Collapse defaultActiveKey={(type=='add' || details?.outputs?.length) < 20 ? '1' : ''}>
+                <Panel header="出参明细" key="1">
+                  <ProFormList
+                    label="出参配置"
+                    name="outputs"
+                    alwaysShowItemLabel
+                    copyIconProps={false}
+                    deleteIconProps={false}
+                    creatorButtonProps={false}>
+                    {(f, index, action) => {
+                      const row = actionRef.current?.get(index)
+                      return (
+                        <ProForm.Group key="outputsGroup">
+                          <Row style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
+                            <Col span={7}>
+                              <ProFormText
+                                disabled={true}
+                                width="md"
+                                name="key"
+                                label="参数名称"
+                                {...paramLayout}
+                                rules={[{ required: true, message: '请输入参数名称' }]}
+                              />
+                            </Col>
+                            <Col span={8}>
+                              <ProFormText
+                                width="md"
+                                name="desc"
+                                label="参数描述"
+                                {...paramLayout}
+                                rules={[{ required: true, message: '请输入参数描述' }]}
+                              />
+                            </Col>
+                            <Col span={8}>
+                              <ProFormSelect
+                                options={dataTypeSelect}
+                                width="md"
+                                name="dataType"
+                                label="数据类型"
+                                {...paramLayout}
+                              />
+                            </Col>
+                            <a className="fs16" onClick={() => delOutput(index, action)}>
+                              <DeleteTwoTone />
+                            </a>
+                          </Row>
+                        </ProForm.Group>
+                      )
+                    }}
+                  </ProFormList>
+                </Panel>
+              </Collapse>
             </Col>
           </Row>
         </Card>

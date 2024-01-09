@@ -56,7 +56,16 @@ export default function Index(props) {
     {
       title: '场景英文名',
       dataIndex: 'sceneCode',
-      width:200,
+      valueType: 'select',
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+        options:scenes.list,
+        onSearch:async(val)=>{
+          const { list,map} = await getAllScenesForCPS({epNos:[],ruleNo:'',ruleType:'FLOW_SELECTOR',queryText:val})
+          setScenes({list,map})
+        }
+      },
       hideInTable:true
     },
     {

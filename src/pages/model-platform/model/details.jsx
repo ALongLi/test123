@@ -26,30 +26,34 @@ class Index extends BasePage {
       })
       if (res.code === '0') {
         details = res.body
-        details.file = [{"name": details?.fileName, status: 'done', "fileId": details?.fileId}]
-        details?.inputs.map(input => input.valueSelect = [input?.valueType, input?.value])
+        details.file = [{ name: details?.fileName, status: 'done', fileId: details?.fileId }]
+        details?.inputs.map((input) => (input.valueSelect = [input?.valueType, input?.value]))
       }
     }
-    this.setState({ ...this.state, details, type })
+    this.setState({ ...this.state, details, type, ruleNo })
     const { dispatch, modelList } = this.props
     if (!modelList?.modelInputValueMap || modelList?.modelInputValueMap?.length === 0) {
       await dispatch(getModelInputValueTreeData())
     }
   }
-
+  renderView = () => {
+    const { type, details } = this.state
+    if (type == 'add') {
+      return <Datail {...this.props} details={details} />
+    } else {
+      //编辑或复制，再判断下details有没取到，取到再渲染
+      if (details) {
+        return <Datail {...this.props} details={details} />
+      }
+    }
+  }
   render() {
     const { type, details } = this.state
-    return (
-      <div className="main-con">
-        <Datail {...this.props} details={details} />
-      </div>
-    )
+    return <div className="main-con">{this.renderView()}</div>
   }
 }
 function mapStateToProps(state) {
-  const {
-    modelList
-  } = state.common
+  const { modelList } = state.common
   return { modelList }
 }
 export default connect(mapStateToProps)(Index)
