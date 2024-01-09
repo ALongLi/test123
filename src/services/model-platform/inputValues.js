@@ -27,7 +27,8 @@ export async function parseInputValues(val, type, inputs=[], inputTypeMap = {}, 
             //原本已有：本次上传也有：用上传的覆盖
             jsonMap[input?.key].exist=true  //先打个标记位
             return {
-                ...jsonMap[input?.key]
+                ...jsonMap[input?.key],
+                source: input.source,
             }
         }else{
             //否则不处理

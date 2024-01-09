@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined, downloadMultFiles } from '@ant-design/icons'
 import { Button, message, Modal, TreeSelect } from 'antd'
+import moment from 'moment'
 import {
   getAutoModelList,
   downloadFile
@@ -36,10 +37,21 @@ function TableList(props) {
       hideInSearch:true
     },
     {
+      title: '时间',
+      dataIndex: 'dateRange',
+      valueType: 'dateTimeRange',
+      //initialValue:[moment('00:00:00', 'HH:mm:ss'), moment('11:59:59', 'HH:mm:ss')],
+      hideInTable: true,
+      fieldProps: {
+         showTime:{
+          defaultValue: [moment('00:00:00', 'HH:mm:ss'), moment('23:59:59', 'HH:mm:ss')],
+         },
+      },
+    },
+    {
       title: '创建时间',
-      dataIndex: 'uploadDate',
+      dataIndex: 'createAt',
       hideInSearch: true,
-      valueType: 'createAt',
       sorter: (a, b) => new Date(a.updateAt).getTime() - new Date(b.updateAt).getTime(),
     },
     {
@@ -78,7 +90,9 @@ function TableList(props) {
             pageNo: params.current,
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
-            modelName:query.modelName
+            modelName:query.modelName,
+            createAtStart: params.dateRange?.[0],
+            createAtEnd: params.dateRange?.[1],
           }
           delete relParams.current
           return getAutoModelList(relParams)
@@ -86,7 +100,9 @@ function TableList(props) {
         columns={initColumns}
         search={{
           defaultCollapsed: false,
-          labelWidth: '100',
+          //labelWidth: '120',
+           labelWidth: 'auto',
+          collapseRender: false,
         }}
         manualRequest={false}
         scroll={{
