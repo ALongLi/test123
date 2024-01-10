@@ -277,6 +277,7 @@ const Details = (props) => {
                 }
                 actionRef.current?.add(obj)
                 const newdata=deepClone(details)
+                newdata.inputs= newdata.inputs || []
                 newdata.inputs.push(obj)
                 setDetail(newdata)
 
