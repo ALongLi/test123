@@ -90,7 +90,7 @@ function TableList(props) {
             pageNo: params.current,
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
-            modelName:query.modelName,
+            modelName:params.modelName,
             createAtStart: params.dateRange?.[0],
             createAtEnd: params.dateRange?.[1],
           }
