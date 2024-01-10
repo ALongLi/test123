@@ -29,7 +29,7 @@ import { DeleteTwoTone, QuestionCircleOutlined } from '@ant-design/icons'
 import { downloadNSEFFileWithUrl } from '@/utils/file'
 import { getNSEFetchUrl } from '@/config'
 import { getEnv } from '@/utils'
-import { checkQualified } from '@/utils/common'
+import { checkQualified, deepClone } from '@/utils/common'
 import BatchInputValues from '../Modal/BatchInputValues'
 import BatchInputModal from '../Modal/BatchInputModal'
 import TestModal from '../Modal/TestModal'
@@ -55,7 +55,8 @@ const paramLayout = {
 }
 
 const Details = (props) => {
-  const { details, goto, type = 'add', dataTypeSelect = [], modelInputValueMap = [] } = props
+  const {goto, type = 'add', dataTypeSelect = [], modelInputValueMap = [] } = props
+  const [details,setDetail]=useState(props.details || {})
   const formRef = useRef()
   const actionRef = useRef()
   const [modalVisible, setModalVisible] = useState(false)
@@ -191,6 +192,12 @@ const Details = (props) => {
     action.remove(index)
   }
 
+  const batchInputCallback=(inputs)=>{
+    const newdata=deepClone(details)
+    newdata.inputs=inputs
+    setDetail(newdata)
+  }
+
   const filter = (inputValue, path) =>
     path.some((option) => option.label.toLowerCase().indexOf(inputValue.toLowerCase()) > -1)
 
@@ -259,16 +266,22 @@ const Details = (props) => {
           <div className="tar mb10">
             <Button
               type="primary"
-              onClick={() =>
-                actionRef.current?.add({
+              onClick={() =>{
+                const obj={
                   dataType: '',
                   desc: '',
                   key: '',
                   value: '',
                   valueType: '',
                   source: 'manual',
-                })
-              }>
+                }
+                actionRef.current?.add(obj)
+                const newdata=deepClone(details)
+                newdata.inputs.push(obj)
+                setDetail(newdata)
+
+              }
+            }>
               新增入参
             </Button>
           </div>
@@ -349,6 +362,9 @@ const Details = (props) => {
                                 className="fs16"
                                 onClick={() => {
                                   action.remove(index)
+                                  const newdata=deepClone(details)
+                                  newdata.inputs.splice(index,1)
+                                  setDetail(newdata)
                                 }}>
                                 <DeleteTwoTone />
                               </a>
@@ -418,7 +434,13 @@ const Details = (props) => {
                                 {...paramLayout}
                               />
                             </Col>
-                            <a className="fs16" onClick={() => delOutput(index, action)}>
+                            <a className="fs16" onClick={() => {
+                              delOutput(index, action)
+                              const newdata=deepClone(details)
+                              newdata.inputs.splice(index,1)
+                              setDetail(newdata)
+                            
+                            }}>
                               <DeleteTwoTone />
                             </a>
                           </Row>
@@ -468,6 +490,7 @@ const Details = (props) => {
         form={formRef}
         modalVisible={batchInputsModalVisible}
         setModalVisible={setBatchInputsModalVisible}
+        callback={batchInputCallback}
       />
     </div>
   )
