@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { Card, Row, Space, Col, Button, Modal, Cascader, notification } from 'antd'
+import { Card, Row, Space, Col, Button, Modal, Cascader, notification,Collapse } from 'antd'
+const { Panel } = Collapse
 import styles from './index.module.scss'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import ProForm, {
@@ -14,7 +15,7 @@ import { connect } from 'react-redux'
 import CommonHistoryList from '@/components/CommonHistoryList'
 import { isCanOption } from '@/utils/member'
 import TestModal from '../Modal/TestModal'
-
+import './index.ctc.css'
 const layout = {
   labelCol: {
     span: 2,
@@ -135,104 +136,112 @@ const DetailsView = (props) => {
           }>
           <Row>
             <Col span={24}>
-              <ProFormList
-                label="入参配置"
-                name="inputs"
-                alwaysShowItemLabel
-                copyIconProps={false}
-                deleteIconProps={false}
-                creatorButtonProps={false}>
-                <ProForm.Group key="intputGroup">
-                  <Row>
-                    <Col span={6}>
-                      <ProFormText
-                        disabled={true}
-                        name="key"
-                        width="md"
-                        label="模型入参名称"
-                        {...paramLayout}
-                      />
-                    </Col>
-                    <Col span={6}>
-                      <ProForm.Item
-                        width="md"
-                        name="valueSelect"
-                        label="引擎参数名称"
-                        {...paramLayout}>
-                        <Cascader
-                          options={modelInputValueMap || []}
-                          allowClear={false}
-                          disabled={true}
-                          className={styles.antCascaderPickerDisabled}
-                        />
-                      </ProForm.Item>
-                    </Col>
-                    <Col span={6}>
-                      <ProFormText
-                        width="md"
-                        disabled={true}
-                        name="desc"
-                        label="参数描述"
-                        {...paramLayout}
-                      />
-                    </Col>
-                    <Col span={6}>
-                      <ProFormSelect
-                        disabled={true}
-                        options={dataTypeSelect}
-                        width="md"
-                        name="dataType"
-                        label="数据类型"
-                        {...paramLayout}
-                      />
-                    </Col>
-                  </Row>
-                </ProForm.Group>
-              </ProFormList>
+              <Collapse defaultActiveKey={details?.inputs?.length < 20 ? '1' : ''} className='mb20'>
+                <Panel header="入参明细" key="1">
+                  <ProFormList
+                    label="入参配置"
+                    name="inputs"
+                    alwaysShowItemLabel
+                    copyIconProps={false}
+                    deleteIconProps={false}
+                    creatorButtonProps={false}>
+                    <ProForm.Group key="intputGroup">
+                      <Row>
+                        <Col span={6}>
+                          <ProFormText
+                            disabled={true}
+                            name="key"
+                            width="md"
+                            label="模型入参名称"
+                            {...paramLayout}
+                          />
+                        </Col>
+                        <Col span={6}>
+                          <ProForm.Item
+                            width="md"
+                            name="valueSelect"
+                            label="引擎参数名称"
+                            {...paramLayout}>
+                            <Cascader
+                              options={modelInputValueMap || []}
+                              allowClear={false}
+                              disabled={true}
+                              className={styles.antCascaderPickerDisabled}
+                            />
+                          </ProForm.Item>
+                        </Col>
+                        <Col span={6}>
+                          <ProFormText
+                            width="md"
+                            disabled={true}
+                            name="desc"
+                            label="参数描述"
+                            {...paramLayout}
+                          />
+                        </Col>
+                        <Col span={6}>
+                          <ProFormSelect
+                            disabled={true}
+                            options={dataTypeSelect}
+                            width="md"
+                            name="dataType"
+                            label="数据类型"
+                            {...paramLayout}
+                          />
+                        </Col>
+                      </Row>
+                    </ProForm.Group>
+                  </ProFormList>
+                </Panel>
+              </Collapse>
             </Col>
           </Row>
           <Row>
             <Col span={24}>
-              <ProFormList
-                label="出参配置"
-                name="outputs"
-                alwaysShowItemLabel
-                copyIconProps={false}
-                deleteIconProps={false}
-                creatorButtonProps={false}>
-                <ProForm.Group key="outputsGroup">
-                  <Row>
-                    <Col span={8}>
-                      <ProFormText
-                        disabled={true}
-                        width="md"
-                        name="key"
-                        label="参数名称"
-                        {...paramLayout}
-                      />
-                    </Col>
-                    <Col span={8}>
-                      <ProFormText
-                        disabled={true}
-                        width="md"
-                        name="desc"
-                        label="参数描述"
-                        {...paramLayout}
-                      />
-                    </Col>
-                    <Col span={8}>
-                      <ProFormSelect
-                        disabled={true}
-                        options={dataTypeSelect}
-                        width="md"
-                        name="dataType"
-                        label="数据类型"
-                        {...paramLayout}
-                      />
-                    </Col>
-                  </Row>
-                </ProForm.Group>
-              </ProFormList>
+              <Collapse defaultActiveKey={details?.outputs?.length < 20 ? '1' : ''}>
+                <Panel header="出参明细" key="1">
+                  <ProFormList
+                    label="出参配置"
+                    name="outputs"
+                    alwaysShowItemLabel
+                    copyIconProps={false}
+                    deleteIconProps={false}
+                    creatorButtonProps={false}>
+                    <ProForm.Group key="outputsGroup">
+                      <Row>
+                        <Col span={8}>
+                          <ProFormText
+                            disabled={true}
+                            width="md"
+                            name="key"
+                            label="参数名称"
+                            {...paramLayout}
+                          />
+                        </Col>
+                        <Col span={8}>
+                          <ProFormText
+                            disabled={true}
+                            width="md"
+                            name="desc"
+                            label="参数描述"
+                            {...paramLayout}
+                          />
+                        </Col>
+                        <Col span={8}>
+                          <ProFormSelect
+                            disabled={true}
+                            options={dataTypeSelect}
+                            width="md"
+                            name="dataType"
+                            label="数据类型"
+                            {...paramLayout}
+                          />
+                        </Col>
+                      </Row>
+                    </ProForm.Group>
+                  </ProFormList>
+                </Panel>
+              </Collapse>
             </Col>
           </Row>
         </Card>

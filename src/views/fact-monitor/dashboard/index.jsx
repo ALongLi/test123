@@ -217,6 +217,10 @@ const Grid = ({ goto,roles }) => {
               className="select"
               options={state.opt}
               virtual={false}
+              showSearch
+              filterOption={(input, option) =>
+                (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+              }
               onChange={handleChange}></Select>
             {renderButton()}
           </Space>

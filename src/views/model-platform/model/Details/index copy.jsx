@@ -1,0 +1,369 @@
+import React, { useState, useEffect, useRef } from 'react'
+import {
+  Card,
+  Row,
+  Col,
+  Button,
+  Space,
+  Modal,
+  message,
+  Cascader,
+  notification
+} from 'antd'
+import {
+  DeleteTwoTone
+} from '@ant-design/icons';
+import { connect } from 'react-redux'
+import { saveModel, updateModel } from '@/services/model-platform'
+import styles from './index.module.scss'
+import ProForm, {
+  ModalForm,
+  ProFormList,
+  ProFormSelect,
+  ProFormDependency,
+  ProFormText,
+  ProFormTextArea,
+  ProFormUploadButton,
+} from '@ant-design/pro-form'
+import { downloadNSEFFileWithUrl } from '@/utils/file'
+import { getNSEFetchUrl } from '@/config'
+import { getEnv } from '@/utils'
+import { checkQualified } from '@/utils/common'
+import BatchInputValues from '../Modal/BatchInputValues'
+import BatchInputModal from '../Modal/BatchInputModal'
+import TestModal from '../Modal/TestModal'
+const { confirm, warning, info, error, success } = Modal
+
+const layout = {
+  labelCol: {
+    span: 2,
+  },
+  wrapperCol: {
+    span: 22,
+  },
+}
+
+const paramLayout = {
+  labelCol: {
+    span: 8,
+  },
+  wrapperCol: {
+    span: 16,
+  },
+}
+
+const Details = (props) => {
+  const { details, goto, type = 'add', dataTypeSelect = [], modelInputValueMap = [] } = props
+  const formRef = useRef()
+  const [modalVisible, setModalVisible] = useState(false)
+  const [batchInputsModalVisible, setBatchInputsModalVisible] = useState(false)
+  const [testModalVisible, setTestModalVisible] = useState(false)
+  const uploadProps = {
+    name: 'file',
+    action: getNSEFetchUrl(getEnv(), 'model/parseAndCheckPmml'),
+    title: '添加文件',
+    label: '模型文件上传',
+    accept: '.pmml,.pmml.gz,.xml,.xml.gz,.pb,.pb.tar,.pb.tar.gz,.pb.tar.zip',
+    fieldProps: {
+      maxCount: 1,
+      withCredentials: true,
+      listType: 'text',
+      onDownload: (file) => downloadNSEFFileWithUrl('file/download/' + file?.fileId, file),
+      showUploadList: {
+        showDownloadIcon: true
+      },
+      
+    },
+    labelCol: {
+      span: 2,
+    },
+    wrapperCol: {
+      span: 8,
+    },
+    onChange(info) {
+       if (info.file.status === 'done') {
+        const res = info.file.response
+        if (res.code === '0' && res.success) {
+          info.file.fileId = res?.body?.fileId
+          const inputs = fillNewWithOld(formRef.current.getFieldValue('inputs'), res?.body?.inputs)
+          const outputs = fillNewWithOld(formRef.current.getFieldValue('outputs'), res?.body?.outputs)
+
+          formRef.current.setFieldsValue({
+            inputs: inputs,
+            outputs: outputs,
+            fileId: res?.body?.fileId,
+            fileName: res?.body?.fileName,
+            fileVersion: res?.body?.fileVersion
+          })
+        } else {
+          info.file.status = "error"
+          notification['error']({
+            message: '上传失败!!!',
+            description: res?.message,
+            duration: 5,
+            key: 'error',
+          })
+        }
+      } else if (info.file.status === 'removed') {
+        formRef.current.setFieldsValue({
+          inputs: [],
+          outputs: [],
+          fileId: "",
+          fileName: "",
+        })
+      }
+    }
+  }
+
+  useEffect(() => {
+    ;(async () => {
+      details.modelName = type === 'copy' ? `${details?.modelName}_copy` : details?.modelName
+      formRef.current.setFieldsValue({ ...details })
+    })()
+  }, [details?.modelName])
+
+  // 旧的输入输出的值赋给新的输入输出
+  const fillNewWithOld = (oldList, newList) => {
+    if (oldList?.length > 0) {
+      let currentMap = {}
+      oldList.forEach(item => {
+        currentMap[item.key] = item
+      })
+      return newList.map(item => {
+        let oldItem = currentMap[item.key]
+        item.valueSelect = oldItem?.valueSelect ? oldItem.valueSelect : []
+        return oldItem && oldItem.dataType === item.dataType ? oldItem : item
+      })
+    } else {
+      return newList
+    }
+  }
+
+  /**
+   * 保存
+   * @param {Object} values
+   */
+  const submit = async (values) => {
+    let res
+    values?.inputs.map((input) => {
+      input.valueType = input.valueSelect[0]
+      input.value = input.valueSelect[1]
+    })
+
+    if (type === 'edit') {
+      res = await updateModel({
+        ...values,
+      })
+    } else if (type === 'add' || type === 'copy') {
+      res = await saveModel({
+        ...values,
+        modelName: values?.modelName,
+      })
+    }
+    if (res.code === '0') {
+      message.success('保存成功')
+      goto('/model-platform/model')
+    } else {
+      notification['error']({
+        message: '保存失败!!!',
+        description: res.message,
+        duration: 5,
+        key: 'error',
+      })
+    }
+  }
+
+  const filter = (inputValue, path) => path.some((option) => option.label.toLowerCase().indexOf(inputValue.toLowerCase()) > -1);
+
+  return (
+    <div className={styles.fmDetails}>
+    <ProForm
+      {...layout}
+      formRef={formRef}
+      layout="horizontal"
+      onFinish={submit}
+      submitter={false}>
+      <Card title="基础信息">
+        <ProFormText
+          width="md"
+          name="modelName"
+          label="模型名称"
+          disabled={type==="edit" || type==="view"}
+          rules={[{ required: true, message: '请输入模型名称' }, { validator: checkQualified }]}
+        />
+        <ProFormText
+          width="md"
+          name="desc"
+          label="模型描述"
+          rules={[{ required: true, message: '请输入模型描述' }]}
+        />
+        <ProFormTextArea width="xl" name="remark" label="模型备注" />
+      </Card>
+      <Card title="文件信息">
+        <ProFormSelect
+          options={[
+            {
+              value: true,
+              label: '是',
+            },
+            {
+              value: false,
+              label: '否',
+            },
+          ]}
+          width="md"
+          name="iteration"
+          label="是否自动迭代"
+          rules={[{ required: true, message: '请选择是否自动迭代' }]}
+        />
+        <ProFormUploadButton {...uploadProps} rules={[{ required: true, message: '请上传文件' }]} />
+        <ProFormText hidden={true} name="fileId" />
+        <ProFormText hidden={true} name="fileName" />
+        <ProFormText hidden={true} name="fileVersion" />
+      </Card>
+      <Card title="配置信息" extra={<Space>
+        <Button type="primary" onClick={() => setBatchInputsModalVisible(true)}>批量添加引擎参数（文件）</Button>
+        {/* <Button type="primary" onClick={() => setModalVisible(true)}>批量添加引擎参数</Button> */}
+        <Button type="primary" onClick={() => setTestModalVisible(true)}>模型测试</Button>
+        </Space>}>
+            <ProFormList
+              //label="入参配置"
+              name="inputs"
+              //alwaysShowItemLabel
+              copyIconProps={false}
+              deleteIconProps={false}
+              creatorButtonProps={false}>
+              <ProForm.Group key="intputGroup">
+                <Row style={{justifyContent:"space-between"}}>
+                  <Col span={6}>
+                    <ProFormText
+                      disabled={true}
+                      name="key"
+                      label="模型入参名称"
+                      
+                      rules={[{ required: true, message: '请输入模型入参名称' }]}
+                      //{...paramLayout}
+                    />
+                  </Col>
+                  <Col span={6}>
+                    <ProForm.Item
+                            name="valueSelect"
+                            label="引擎参数名称"
+                            allowClear
+                            rules={[{ required: true, message: '引擎参数名称' }]}
+                            fieldProps={{
+                              showSearch: true,
+                            }}>
+                            <Cascader options={modelInputValueMap || []} showSearch={{filter}} />
+                    </ProForm.Item>
+                  </Col>
+                  <Col span={6}>
+                    <ProFormText
+                      name="desc"
+                      width="md"
+                      label="参数描述"
+                      rules={[{ required: true, message: '请输入参数描述' }]}
+                     // {...paramLayout}
+                    />
+                  </Col>
+                  <Col span={6}>
+                    <ProFormSelect
+                      options={dataTypeSelect}
+                      width="md"
+                      name="dataType"
+                      label="数据类型"
+                     // {...paramLayout}
+                    />
+                  </Col>
+                  <span>
+                  <DeleteTwoTone />
+                  </span>
+                </Row>
+              </ProForm.Group>
+            </ProFormList>
+  
+       
+        <Row>
+          <Col span={24}>
+            <ProFormList
+              label="出参配置"
+              name="outputs"
+              alwaysShowItemLabel
+              copyIconProps={false}
+              deleteIconProps={false}
+              creatorButtonProps={false}>
+              <ProForm.Group key="outputsGroup">
+                <Row>
+                  <Col span={8}>
+                    <ProFormText
+                      disabled={true}
+                      width="md"
+                      name="key"
+                      label="参数名称"
+                      {...paramLayout}
+                      rules={[{ required: true, message: '请输入参数名称' }]}
+                    />
+                  </Col>
+                  <Col span={8}>
+                    <ProFormText
+                      width="md"
+                      name="desc"
+                      label="参数描述"
+                      {...paramLayout}
+                      rules={[{ required: true, message: '请输入参数描述' }]}
+                    />
+                  </Col>
+                  <Col span={8}>
+                    <ProFormSelect
+                      options={dataTypeSelect}
+                      width="md"
+                      name="dataType"
+                      label="数据类型"
+                      {...paramLayout}
+                    />
+                  </Col>
+                </Row>
+              </ProForm.Group>
+            </ProFormList>
+          </Col>
+        </Row>
+      </Card>
+      {type === 'edit' && (
+        <Card>
+          <ProFormTextArea
+            width="xl"
+            name="comment"
+            label="变更描述"
+            rules={[{ required: true, message: '请输入变更描述' }]}
+          />
+        </Card>
+      )}
+      <div className={styles.fmDetails_footer}>
+          <div className={styles.fmDetails_footer_left}></div>
+          <Space size={'large'}>
+            <Button type="primary" htmlType="submit">
+              保存
+            </Button>
+            <Button
+              onClick={() => {
+                goto('/model-platform/model')
+              }}>
+              返回列表页
+            </Button>
+          </Space>
+        </div>
+    </ProForm>
+    <TestModal form={formRef} testModalVisible={testModalVisible} setTestModalVisible={setTestModalVisible}></TestModal>
+    <BatchInputValues form={formRef} modalVisible={modalVisible} setModalVisible={setModalVisible}></BatchInputValues>
+    <BatchInputModal form={formRef} modalVisible={batchInputsModalVisible} setModalVisible={setBatchInputsModalVisible}/>
+    </div>
+  )
+}
+function mapStateToProps(state) {
+  const {
+    enumList: { dataTypeSelect },
+    modelList: { modelInputValueMap },
+  } = state.common
+  return { dataTypeSelect, modelInputValueMap }
+}
+export default connect(mapStateToProps)(Details)

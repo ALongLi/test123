@@ -81,35 +81,25 @@ function CreateForm(props) {
    */
   const submit = async () => {
     const fieldsValue = await demandForm.validateFields()
-    const { code, attributeType } = fieldsValue
-    let formatValue = {
-      code,
-    }
+    const { complexAttrs, attributeType,code } = fieldsValue
+    let formatValue = {}
     if (code && attributeType == 'Complex') {
-      formatValue = code
+      formatValue = complexAttrs
         .sort((a, b) => a.localeCompare(b))
         .reduce(
           (previous, current) => {
             const checkCode = attribuMap[current].split('丨')[0].trim()
-            previous.code += checkCode + '_'
             previous.valueScript += '$' + checkCode + '+"_"+'
-            previous.complexAttrs.push(checkCode)
             return previous
           },
           {
-            code: '',
             valueScript: '',
-            complexAttrs: [],
           }
         )
-
-      formatValue.code = formatValue.code.substring(0, formatValue.code.length - 1)
       formatValue.valueScript =
         'return ' + formatValue.valueScript.substring(0, formatValue.valueScript.length - 5) + ';'
-    } else {
-      formatValue.code = code?.trim()
     }
-
+    formatValue.code = code?.trim()
     await onSubmit({
       ...demandFormValues,
       ...fieldsValue,
@@ -130,19 +120,20 @@ function CreateForm(props) {
   }
   // 属性名称切换联动
   const codeChange = (val) => {
-    debugger
-
     if (val) {
       const formparams = demandForm.getFieldsValue()
       if (val && formparams.attributeType == 'Complex' && type == 'add') {
-        let formatName = val
+        let formatObj= val
           .sort((a, b) => a.localeCompare(b))
           .reduce((previous, current) => {
-            previous += attribuMap[current].split('丨')[1].trim() + '_'
+            previous.name += attribuMap[current].split('丨')[1].trim() + '_'
+            previous.code += current + '_'
             return previous
-          }, '')
-        formatName = formatName.substring(0, formatName.length - 1)
-        demandForm.setFieldsValue({ name: formatName })
+          }, {code:'',name:''})
+        formatObj.name= formatObj.name.substring(0,  formatObj.name.length - 1)
+        formatObj.code= formatObj.code.substring(0,  formatObj.code.length - 1)
+        const {name,code}=formatObj
+        demandForm.setFieldsValue({ name,code })
       }
     }
   }
@@ -245,8 +236,8 @@ function CreateForm(props) {
               if (attributeType == 'Complex') {
                 return (
                   <FormItem
-                    name="code"
-                    label="属性名称"
+                    name="complexAttrs"
+                    label="属性选择"
                     rules={[{ required: true, message: '请选择！' }]}>
                     <Select
                       allowClear
@@ -256,50 +247,18 @@ function CreateForm(props) {
                       disabled={type === 'view' || type === 'edit'}
                       options={attributList}
                       mode="multiple"
-                      // labelInValue
-                      // onSearch={handleSearch}
                     ></Select>
                   </FormItem>
                 )
               }
-              return (
-                <FormItem
-                  name="code"
-                  label="属性名称"
-                  rules={[{ required: true, message: '请输入(英文和下划线)!' }]}>
-                  <Input
-                    placeholder="请输入(英文和下划线)"
-                    disabled={type === 'view' || type === 'edit'}></Input>
-                </FormItem>
-              )
             }}
           </ProFormDependency>
-
-          <ProFormDependency name={['attributeType', 'code']}>
-            {({ attributeType, code }) => {
-              // if (code && attributeType == 'Complex' && type == 'add') {
-              //   let formatName = code
-              //     .sort((a, b) => a.localeCompare(b))
-              //     .reduce((previous, current) => {
-              //       previous += attribuMap[current].split('丨')[1].trim() + '_'
-              //       return previous
-              //     }, '')
-              //   formatName = formatName.substring(0, formatName.length - 1)
-              //   demandForm.setFieldsValue({ name: formatName })
-              // }
-
-              return (
-                <FormItem
-                  name="name"
-                  label="属性描述"
-                  rules={[{ required: true, message: '请输入！' }]}>
-                  <Input
-                    placeholder="请输入"
-                    disabled={type === 'view' || attributeType == 'Complex'}></Input>
-                </FormItem>
-              )
-            }}
-          </ProFormDependency>
+          <FormItem name="code" label="属性名称" rules={[{ required: true, message: '请输入！' }]}>
+            <Input placeholder="请输入"    disabled={type === 'view' || type === 'edit'}></Input>
+          </FormItem>
+          <FormItem name="name" label="属性描述" rules={[{ required: true, message: '请输入！' }]}>
+            <Input placeholder="请输入" disabled={type === 'view'}></Input>
+          </FormItem>
           <ProFormDependency name={['attributeType']}>
             {({ attributeType }) => {
               if (attributeType === 'Complex') {

@@ -5,6 +5,7 @@ import { Button, message, Modal } from 'antd'
 import { batchAddRelease } from '@/services/feature-manage'
 import CommonStatus from '@/components/CommonStatus'
 import CommonShoping from '@/components/CommonShoping'
+import {getAllScenesForCPS} from '@/services/common'
 import Apply from '../FeatureManage/Feature/Modal/Apply'
 import { isCanOption } from '@/utils/member'
 import { useSelector } from 'react-redux'
@@ -31,6 +32,7 @@ export default function Index(props) {
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
+  const [scenes,setScenes]=useState({list:[],map:{}})
 
   const [columnsStateMap, setColumnsStateMap] = useLocalStorageState('customDecisionColumnsState', {
     name: {
@@ -44,6 +46,7 @@ export default function Index(props) {
       dataIndex: 'epNo',
       fieldProps: {
         showSearch: true,
+        allowClear: true,
       },
       render(text, { epNo, epName }) {
         return epNo + '-' + epName
@@ -51,12 +54,40 @@ export default function Index(props) {
       valueEnum: eventPointSelectEnum,
     },
     {
+      title: '场景英文名',
+      dataIndex: 'sceneCode',
+      valueType: 'select',
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+        options:scenes.list,
+        onSearch:async(val)=>{
+          const { list,map} = await getAllScenesForCPS({epNos:[],ruleNo:'',ruleType:'',queryText:val})
+          setScenes({list,map})
+        }
+      },
+      hideInTable:true
+    },
+    {
+      title: '场景英文名',
+      dataIndex: 'sceneCodes',
+      width:200,
+      hideInSearch:true,
+      render: (_, record) => {
+        return record.sceneCodes?.map((item) => {
+          return <div key={item}>{item}</div>
+        })
+      },
+    },
+    {
       title: '自定义决策结果编号',
       dataIndex: 'code',
+      width:100
     },
     {
       title: '自定义决策结果名称',
       dataIndex: 'name',
+      width:100,
       hideInSearch: true,
     },
     {
@@ -84,6 +115,7 @@ export default function Index(props) {
       title: '创建人',
       dataIndex: 'createUserName',
       hideInSearch: true,
+      width:100
       // hideInTable: true,
     },
     {
@@ -91,11 +123,13 @@ export default function Index(props) {
       dataIndex: 'createAt',
       hideInSearch: true,
       valueType: 'dateTime',
+      width:100
       // hideInTable: true,
     },
     {
       title: '更新人',
       dataIndex: 'updateUserName',
+      width:100
     },
     {
       title: '更新时间',
@@ -103,6 +137,7 @@ export default function Index(props) {
       hideInSearch: true,
       valueType: 'dateTime',
       sorter: (a, b) => a.updateAt - b.updateAt,
+      width:100
     },
     {
       title: '操作',

@@ -8,7 +8,7 @@ const FormItem = Form.Item
 const LINK_URL = '/static/model_inputs_template.xlsx'
 
 const BatchInputModal = (props) => {
-  const { form, modalVisible, setModalVisible } = props
+  const { form, modalVisible, setModalVisible,callback } = props
 
   const modalForm = useRef()
   const [inputType, setInputType] = useState("excel")
@@ -38,6 +38,7 @@ const BatchInputModal = (props) => {
     let jsons = await parseInputValues(param, inputType, inputs, inputTypeMap, dataTypeMapping)
     message.success('添加成功！')
     form.current.setFieldsValue({ inputs: jsons })
+    callback && callback(jsons)
     setModalVisible(false)
   }
 
