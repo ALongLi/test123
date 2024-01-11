@@ -55,8 +55,8 @@ const paramLayout = {
 }
 
 const Details = (props) => {
-  const {goto, type = 'add', dataTypeSelect = [], modelInputValueMap = [] } = props
-  const [details,setDetail]=useState(props.details || {})
+  const { goto, type = 'add', dataTypeSelect = [], modelInputValueMap = [] } = props
+  const [details, setDetail] = useState(props.details || {})
   const formRef = useRef()
   const actionRef = useRef()
   const [modalVisible, setModalVisible] = useState(false)
@@ -93,7 +93,7 @@ const Details = (props) => {
             formRef.current.getFieldValue('outputs'),
             res?.body?.outputs
           )
-         // const 
+          // const
           formRef.current.setFieldsValue({
             inputs: inputs,
             outputs: outputs,
@@ -101,11 +101,11 @@ const Details = (props) => {
             fileName: res?.body?.fileName,
             fileVersion: res?.body?.fileVersion,
           })
-          const newdata=deepClone(details)
+          const newdata = deepClone(details)
           setDetail({
             ...newdata,
-            inputs:inputs,
-            outputs:outputs
+            inputs: inputs,
+            outputs: outputs,
           })
         } else {
           info.file.status = 'error'
@@ -145,8 +145,10 @@ const Details = (props) => {
       })
       return newList.map((item) => {
         let oldItem = currentMap[item.key]
+
         item.valueSelect = oldItem?.valueSelect ? oldItem.valueSelect : []
-        return oldItem && oldItem.dataType === item.dataType ? oldItem : item
+        //source:即来源类型置，为null是文件导入
+        return oldItem && oldItem.dataType === item.dataType ? { ...oldItem, source: null } : item
       })
     } else {
       return newList
@@ -198,9 +200,9 @@ const Details = (props) => {
     action.remove(index)
   }
 
-  const batchInputCallback=(inputs)=>{
-    const newdata=deepClone(details)
-    newdata.inputs=inputs
+  const batchInputCallback = (inputs) => {
+    const newdata = deepClone(details)
+    newdata.inputs = inputs
     setDetail(newdata)
   }
 
@@ -272,8 +274,8 @@ const Details = (props) => {
           <div className="tar mb10">
             <Button
               type="primary"
-              onClick={() =>{
-                const obj={
+              onClick={() => {
+                const obj = {
                   dataType: '',
                   desc: '',
                   key: '',
@@ -282,13 +284,11 @@ const Details = (props) => {
                   source: 'manual',
                 }
                 actionRef.current?.add(obj)
-                const newdata=deepClone(details)
-                newdata.inputs= newdata.inputs || []
+                const newdata = deepClone(details)
+                newdata.inputs = newdata.inputs || []
                 newdata.inputs.push(obj)
                 setDetail(newdata)
-
-              }
-            }>
+              }}>
               新增入参
             </Button>
           </div>
@@ -369,8 +369,8 @@ const Details = (props) => {
                                 className="fs16"
                                 onClick={() => {
                                   action.remove(index)
-                                  const newdata=deepClone(details)
-                                  newdata.inputs.splice(index,1)
+                                  const newdata = deepClone(details)
+                                  newdata.inputs.splice(index, 1)
                                   setDetail(newdata)
                                 }}>
                                 <DeleteTwoTone />
@@ -441,13 +441,14 @@ const Details = (props) => {
                                 {...paramLayout}
                               />
                             </Col>
-                            <a className="fs16" onClick={() => {
-                              delOutput(index, action)
-                              const newdata=deepClone(details)
-                              newdata.outputs.splice(index,1)
-                              setDetail(newdata)
-                            
-                            }}>
+                            <a
+                              className="fs16"
+                              onClick={() => {
+                                delOutput(index, action)
+                                const newdata = deepClone(details)
+                                newdata.outputs.splice(index, 1)
+                                setDetail(newdata)
+                              }}>
                               <DeleteTwoTone />
                             </a>
                           </Row>
