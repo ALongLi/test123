@@ -16,3 +16,10 @@ export const corpEnum = {
   },
 }
 
+export const splitType = [{
+  key:'|&|',
+  value:'|&|'
+},{
+  key:'|',
+  value:'|'
+}]
