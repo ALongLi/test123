@@ -101,6 +101,9 @@ const Details = (props) => {
             fileName: res?.body?.fileName,
             fileVersion: res?.body?.fileVersion,
           })
+          const newdata=deepClone(details)
+          newdata.inputs=inputs
+          setDetail(newdata)
         } else {
           info.file.status = 'error'
           notification['error']({
