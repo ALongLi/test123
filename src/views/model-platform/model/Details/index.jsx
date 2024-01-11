@@ -93,7 +93,7 @@ const Details = (props) => {
             formRef.current.getFieldValue('outputs'),
             res?.body?.outputs
           )
-
+         // const 
           formRef.current.setFieldsValue({
             inputs: inputs,
             outputs: outputs,
@@ -102,8 +102,11 @@ const Details = (props) => {
             fileVersion: res?.body?.fileVersion,
           })
           const newdata=deepClone(details)
-          newdata.inputs=inputs
-          setDetail(newdata)
+          setDetail({
+            ...newdata,
+            inputs:inputs,
+            outputs:outputs
+          })
         } else {
           info.file.status = 'error'
           notification['error']({
@@ -441,7 +444,7 @@ const Details = (props) => {
                             <a className="fs16" onClick={() => {
                               delOutput(index, action)
                               const newdata=deepClone(details)
-                              newdata.inputs.splice(index,1)
+                              newdata.outputs.splice(index,1)
                               setDetail(newdata)
                             
                             }}>
