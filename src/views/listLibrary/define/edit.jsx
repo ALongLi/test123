@@ -48,6 +48,7 @@ const customLayout = {
 }
 const { Option } = Select
 function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
+  console.log("sourceList",sourceList,listItem)
   const [form] = Form.useForm()
   const formRef = useRef()
   const multiRef = useRef()
@@ -145,7 +146,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
       ([originRes, dimensionRes]) => {
         const { body, code } = originRes
         const { body: dimensionBody } = dimensionRes
-        
+
         bwLibTypeRef.current = '' + sourceId
         // if (code == -1) {
         //   bwLibTypeRef.current = 'local'
@@ -161,6 +162,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
             body[key] = `${key}(${element})`
           }
         }
+        console.log("body---",body,dimensionBody)
         setDetails({
           originNameList: body || [],
           dimensionList: dimensionList || [],
@@ -713,6 +715,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
               <ProFormSelect
                 name="split"
                 label="维度分隔符"
+                disabled={type=='edit'}
                 // rules={[{ required: true, message: '请选择' }]}
                 fieldProps={{
                   options: splitType,

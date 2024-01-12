@@ -84,7 +84,16 @@ function TableList(props) {
         )
       },
     },
+    {
+      title: '是否多维',
+      dataIndex: 'multi',
+      width: 80,
 
+      hideInSearch: true,
+     
+      render: (_, { multi }) => multi? <span>是</span> : <span>否</span>
+      
+    },
     {
       title: '规则配置编号',
       dataIndex: 'ruleNo',
