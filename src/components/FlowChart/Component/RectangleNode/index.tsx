@@ -116,14 +116,9 @@ class TreeNode extends Component<IProps,IState> {
             onClick={(event) => {
               toggleCallback(node,collapsed)
               this.toggleCollapse()
-            }}>
-              {
-                collapsed?<PlusCircleTwoTone className="icon" />:<MinusCircleTwoTone className="icon" />
-              }
-            
-            
+            }}>            
+            {collapsed?<div className='sum'>{childNode.length}</div>:<MinusCircleTwoTone className="icon" />}
           </a>
-          <div className='sum'>{childNode.length}</div>
         </div>
       </>
     )

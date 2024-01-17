@@ -52,15 +52,22 @@
   }
   .collapsed{
     position: absolute;
-    top: 10%;
+    top: 20%;
     left:10px;
+
     .icon{
-      font-size: 14px;
+      font-size: 18px;
     }
     .sum{
-      margin-top: -5px;
-      font-size: 12px;
-      color: #207edd;
+    width: 22px;
+    height: 22px;
+    border: 1px solid #4a73d8;
+    /* padding: 3px; */
+    border-radius: 50%;
+    line-height: 22px;
+    text-align: center;
+    font-size: 12px;
+    color: #0039aa;
     }
   }
 }
