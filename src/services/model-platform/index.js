@@ -144,6 +144,27 @@ export async function getHistoryModelList(param) {
     total: 0,
   }
 }
+// 自协迭代模型列表查询 getHistoryModelList
+export async function getAutoModelList(param) {
+  let res = await request({
+    url: 'modelFile/list',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+  if (res.code === '0') {
+    return {
+      data: res.body?.data || [],
+      success: true,
+      total: res.body?.totalCount || 0,
+    }
+  }
+  return {
+    data: [],
+    success: true,
+    total: 0,
+  }
+}
 
 // 历史模型下载 
 export async function downloadFile(files) {

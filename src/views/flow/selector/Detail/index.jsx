@@ -16,7 +16,8 @@ import { connect } from 'react-redux'
 
 import { querystring } from '@ctrip/nfes-util'
 // import SceneLog from '../../Components/SceneLog'
-import { edit, getEnableFlowList, masterFlowDetail } from '@/services/flow'
+import { detail, edit, getEnableFlowList, masterFlowDetail } from '@/services/flow'
+import { getAllScenesForCPS } from '@/services/common'
 import { checkQualified } from '@/utils/common'
 
 import FlowChart from '@/components/FlowChart'
@@ -27,18 +28,18 @@ import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import { NODE_NAME_TYPE, layout, customLayout, layoutLong } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 import ChildFlowView from '@/views/flow/component/childFlow'
-import { compareNodeData,updateBusiData } from '@/utils/flow'
+import { compareNodeData, updateBusiData } from '@/utils/flow'
 import './index.ctc.css'
 import './index.scss'
 
 //路由节点最多可经过的层级
 const limitForPathConfig = {
   consumerLoanFraud: 6,
-  consumerLoanCredit:6
+  consumerLoanCredit: 6,
 }
 
 function Detail(props) {
-  const { details, goto, type, eventPoint,currentDomain,nodeDetail } = props
+  const { details, goto, type, eventPoint, currentDomain, nodeDetail } = props
   const [form] = Form.useForm()
   const formRef = useRef()
   const drawFormRef = useRef()
@@ -49,6 +50,7 @@ function Detail(props) {
   const [flowVisible, setFlowVisible] = useState(false) //决策流节点显示的状态标识
   const [masterFlow, setMasterFlow] = useState([])
   const [childFlowData, setChildFlowData] = useState({ type: '', id: '', details: {} })
+  const [scenes, setScenes] = useState({ list: [], map: {} })
   const [currentNode, setCurrentNode] = useState({
     nodeId: '',
     data: { busiData: { name: '', desc: '', expressionJson: '' } },
@@ -63,6 +65,15 @@ function Detail(props) {
           })
           setMasterFlow(masterFlow.body)
         }
+
+        const { list, map } = await getAllScenesForCPS({
+          enabled:true,
+          epNos: details.epNos,
+          ruleNo: details.selectorNo || '',
+          ruleType: 'FLOW_SELECTOR',
+          executeType: details.executeType,
+        })
+        setScenes({ list, map })
       }
     })()
 
@@ -72,7 +83,9 @@ function Detail(props) {
       graphData: (details.flowGraphJson && JSON.parse(details.flowGraphJson)) || {},
       nodesRule: {
         [NODE_TYPE.ROUTE]: {
-          maxLimitForPath: limitForPathConfig[currentDomain.code]?limitForPathConfig[currentDomain.code]:3,
+          maxLimitForPath: limitForPathConfig[currentDomain.code]
+            ? limitForPathConfig[currentDomain.code]
+            : 3,
         },
       },
       //graphData: mock,
@@ -92,7 +105,7 @@ function Detail(props) {
       },
     })
     setFlow(flow)
-    updateBusiData(flow,nodeDetail)
+    updateBusiData(flow, nodeDetail)
   }, [])
 
   const nodeDbClick = async (nodeId, data, flow) => {
@@ -283,10 +296,10 @@ function Detail(props) {
         desc: param.desc,
         expressionJson: result.graphJSON,
       }
-      if(result.code=='-1'){
+      if (result.code == '-1') {
         Modal.confirm({
           title: '条件校验不通过',
-          content: <span className='wsbs'>{result.message.join('\r\n')}</span>,
+          content: <span className="wsbs">{result.message.join('\r\n')}</span>,
           okText: '检查一遍',
           cancelText: '放弃修改',
           onCancel: () => {
@@ -379,6 +392,7 @@ function Detail(props) {
         onFinish={submit}
         initialValues={{
           ...details,
+          sceneCodes:details.sceneCodes || [],
           comment: '',
         }}>
         <Card title="基础信息(选择器)">
@@ -392,9 +406,13 @@ function Detail(props) {
                 disabled={type == 'edit' ? true : false}
                 placeholder="请输入接入点"
                 rules={[{ required: true, message: '请输入接入点' }]}
+                onChange={async (value) => {
+                  formRef?.current?.setFieldsValue({
+                    sceneCodes: [],
+                  })
+                }}
               />
             </Col>
-
             <Col span={24}>
               <ProFormText
                 name="selectorNo"
@@ -425,6 +443,32 @@ function Detail(props) {
                 name="executeType"
                 disabled={type == 'edit' ? true : false}
                 rules={[{ required: true, message: '不能为空' }]}
+                onChange={async (value) => {
+                  const eps = formRef.current.getFieldValue('epNos')
+                  const epNos = typeof eps == 'object' ? eps : [eps]
+                  const { list, map } = await getAllScenesForCPS({
+                    enabled:true,
+                    epNos,
+                    ruleNo: details.selectorNo || '',
+                    ruleType: 'FLOW_SELECTOR',
+                    executeType: value,
+                  })
+                  setScenes({ list, map })
+                  formRef?.current?.setFieldsValue({
+                    sceneCodes: [],
+                  })
+                }}
+              />
+            </Col>
+            <Col span={24}>
+              <ProFormSelect
+                name="sceneCodes"
+                showSearch
+                label="场景"
+                //disabled={type == 'edit' ? true : false}
+                mode="multiple"
+                placeholder="请输入场景"
+                options={scenes.list}
               />
             </Col>
             <Col span={24}>

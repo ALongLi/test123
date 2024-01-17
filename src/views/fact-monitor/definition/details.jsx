@@ -145,7 +145,7 @@ const Details = (props) => {
               <FormItem
                 label="业务监控名称:"
                 name="name"
-                rules={[{ required: true, message: '请选择团队' }]}>
+                rules={[{ required: true, message: '请输入业务监控名称' }]}>
                 <Input placeholder="请输入业务监控名称" />
               </FormItem>
             </Col>

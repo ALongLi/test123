@@ -42,6 +42,7 @@ const Index = (props) => {
   const [isModalVisible, setIsModalVisible] = useState(false)
   useEffect(() => {
     ;(async () => {
+      if (!details?.flowName) return
       let res = await getVerifyActionKeyOptions({
         flowName: details?.flowName,
       })
@@ -188,6 +189,7 @@ const Index = (props) => {
     setTable({
       loading: true,
     })
+    if (!details?.flowName) return
     let res = await getValidList({
       flowName: details?.flowName,
       ruleVersion,

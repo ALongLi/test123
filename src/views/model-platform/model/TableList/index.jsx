@@ -33,12 +33,12 @@ function TableList(props) {
     {
       title: '模型名称',
       dataIndex: 'modelName',
-      width: 200
+      width: 200,
     },
     {
       title: '模型描述',
       dataIndex: 'desc',
-     // ellipsis: true,
+      // ellipsis: true,
     },
     {
       title: '运行状态',
@@ -82,7 +82,7 @@ function TableList(props) {
     {
       title: '操作',
       key: 'option',
-      width: 150,
+      width: 250,
       valueType: 'option',
       fixed: 'right',
       align: 'left',
@@ -106,6 +106,12 @@ function TableList(props) {
                 goto={goto}
                 href={`/model-platform/model/details?type=copy&ruleNo=${record.modelName}`}>
                 复制
+              </LinkButton>,
+              <LinkButton
+                key="down"
+                goto={goto}
+                href={`/model-platform/model/auto-model-file?modelName=${record.modelName}`}>
+                历史版本
               </LinkButton>,
               <CommonShoping
                 record={record}

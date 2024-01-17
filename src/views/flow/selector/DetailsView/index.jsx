@@ -181,6 +181,13 @@ function DetailsView(props) {
               dataIndex: 'selectorNo',
             },
             {
+              title: '场景',
+              dataIndex: 'sceneCodes',
+              render:(value)=>{
+                return <span>{value?.join(',')}</span>
+              }
+            },
+            {
               title: '选择器描述',
               dataIndex: 'selectorDesc',
             },

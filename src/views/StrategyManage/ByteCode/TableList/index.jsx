@@ -40,7 +40,7 @@ function TableList(props) {
     {
       title: '脚本文件名',
       dataIndex: 'scriptName',
-      hideInSearch: true,
+    // hideInSearch: true,
     
       // hideInTable: true,
     },

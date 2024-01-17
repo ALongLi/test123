@@ -133,22 +133,25 @@ const Details = (props) => {
  })
   useEffect(() => {
     console.log("details--",details)
-    const {offlineKeyRules,conditionExpression} = details || {}
+    const {offlineKeyRules= [],conditionExpression = ''} = details || {}
     if(details){
       const  conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : null
       const conditionsArr = conditionExpressionObj? conditionExpressionObj?.conditions : [];
-      // 循环遍历 offlineKeyRules 数组
-      offlineKeyRules?.forEach((rule) => {
-        // 在 conditionsArr 下的 conditions 数组中查找匹配条件的对象
-        conditionsArr?.forEach((conditionGroup) => {
-          conditionGroup?.conditions?.forEach((condition) => {
-            if (rule?.ruleNo === condition?.leftValue && rule?.ruleType === condition?.leftType) {
-              // 匹配成功，给条件对象添加 flagStatus 属性
-              condition.flagStatus = "light";
-            }
+      if(offlineKeyRules && offlineKeyRules?.length > 0){
+         // 循环遍历 offlineKeyRules 数组
+        offlineKeyRules?.forEach((rule) => {
+          // 在 conditionsArr 下的 conditions 数组中查找匹配条件的对象
+          conditionsArr?.forEach((conditionGroup) => {
+            conditionGroup?.conditions?.forEach((condition) => {
+              if (rule?.ruleNo === condition?.leftValue && rule?.ruleType === condition?.leftType) {
+                // 匹配成功，给条件对象添加 flagStatus 属性
+                condition.flagStatus = "light";
+              }
+            });
           });
         });
-      });
+      }
+     
       if(conditionExpressionObj){
         conditionExpressionObj.conditions = conditionsArr;
         details.conditionExpression = JSON.stringify(conditionExpressionObj)

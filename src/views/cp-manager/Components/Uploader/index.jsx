@@ -23,7 +23,7 @@ function Uploader(props) {
     disabled = false,
   } = props
   const env = getEnv()
-  const serviceUrl = getNSEFetchUrl(env, url)
+  const serviceUrl = getNSEFetchUrl(url)
   const authDomainKey = getAuthDomainKey() //取风险域的key名
   const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey))).code
   const handleDown = async (id) => {

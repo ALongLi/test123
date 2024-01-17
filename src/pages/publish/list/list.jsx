@@ -36,6 +36,7 @@ import { connect } from 'react-redux'
 import { setPublishEnum, setPublishType } from '@/store/stateSlice/publish'
 import AuthWrapper from '@/components/AuthWrapper'
 import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
+import DiffEditor  from '@/components/CodeEditor/DiffEditor'
 import './list.less'
 import './list.ctc.css'
 
@@ -632,6 +633,13 @@ class List extends MyBasePage {
       let { rightValue, leftValue } = result.body
       leftValue = leftValue || {}
       for (let key in rightValue) {
+        if (['ruleContent','content','valueScript','scriptBody'].includes(key)) {
+          //scriptBody要走codeEdit组件
+          diffList.push(
+              <DiffEditor original={leftValue[key]} modified={rightValue[key]}></DiffEditor>
+          )
+          break
+        }
         let past = ''
         let current =
           typeof rightValue[key] == 'object'
@@ -644,12 +652,9 @@ class List extends MyBasePage {
         }
         //current='A:eventBody.outBillNo等于<b>XC0049c7</b>\r\nB:<b>eventBody.platform</b>等于<b>android</b>\r\n逻辑：A||B'
         //past='A:eventBody.outBillNo等于<b>XC0049c7</b>\r\nB:<b>eventBody.platform</b>等于<b>android</b>\r\n逻辑：A||B'
-
-        const showDiffOnly = key == 'scriptBody' ? true : false
         diffList.push(
           <div className="mb20 diffBorder ofa mah500">
             <ReactDiffViewer
-              showDiffOnly={showDiffOnly}
               leftTitle={`${diffDesc[key] || key}(线上)`}
               rightTitle={`${diffDesc[key] || key}(旁路)`}
               oldValue={past}
@@ -1007,7 +1012,6 @@ class List extends MyBasePage {
                     downloadUrl:
                       publishType == '0'
                         ? getFetchUrl(
-                            this.env,
                             `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
                           )
                         : getFetchUrlOld(

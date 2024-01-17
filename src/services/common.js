@@ -2,6 +2,7 @@
  * 自定义决策相关接口
  */
 import { get, post,requestNSEBlob as requestBlob } from './request'
+import {convertListToMap} from '@/utils/common'
 
 // 属性字典-枚举值
 export function getViConfigSelectList(data) {
@@ -87,16 +88,16 @@ export function getNodeTypeSelectList(data) {
   })
 }
 
-  //通用下载接口，取了个挫名都挂在了feature下面
-  export async function DownDetails(param) {
-    return requestBlob({
-      url: `feature/importDetails/${param?.fileId}`,
-      method: 'get',
-      showMsg: true,
-    })
-  }
+//通用下载接口，取了个挫名都挂在了feature下面
+export async function DownDetails(param) {
+  return requestBlob({
+    url: `feature/importDetails/${param?.fileId}`,
+    method: 'get',
+    showMsg: true,
+  })
+}
 
-// 获取推送引擎名单库 扩展维度 list 
+// 获取推送引擎名单库 扩展维度 list
 
 export function getExtDimensions() {
   return get({
@@ -116,5 +117,32 @@ export function getOfflineAutoWorksheetActionFields() {
 export function getOfflineBlackTypes(){
   return get({
     url: 'common/getOfflineBlackTypes',
+  })
+}
+
+export async function getAllScenesForCPS(param){
+  let list=[],map={}
+  const res=await post({
+    url:'common/getAllScenesInCps',
+    data:param
+  })
+  if(res.code=='0' && res.body.length>0){
+    list=res.body
+    map=convertListToMap('value','label',list)
+  }
+  return {
+    list,
+    map
+  }
+}
+// 获取接入点
+export function getQConfig(property = 'domain') {
+  return get({
+    url: 'slef/qconfig',
+    method: 'GET',
+    params: {
+      fileName: property,
+      fileType: 'json',
+    },
   })
 }
