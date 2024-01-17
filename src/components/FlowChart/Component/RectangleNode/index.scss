@@ -47,6 +47,21 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    padding-left: 30px;
+    padding-right: 30px;
+  }
+  .collapsed{
+    position: absolute;
+    top: 10%;
+    left:10px;
+    .icon{
+      font-size: 14px;
+    }
+    .sum{
+      margin-top: -5px;
+      font-size: 12px;
+      color: #207edd;
+    }
   }
 }
 .x6-graph-svg {

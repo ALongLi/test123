@@ -6,7 +6,7 @@
  */
 import { Graph } from '@antv/x6'
 import { ReactNode } from 'react'
-import { FLOW_TYPE, graphConfig, highlightingConfig, INodesRule } from './config/flows'
+import { FLOW_TYPE, graphConfig, highlightingConfig, INodesRule, Direction } from './config/flows'
 import EdgeManager from './edge'
 import EventManager from './event'
 // import Layout from './layout'
@@ -18,6 +18,7 @@ import onEdgeLabelRendered from './Component/EdgeLevelInput'
 import { NODE_TYPE } from './config/nodes'
 import toolBar from './Component/ToolBar'
 import { connectingConfig } from './config/edge'
+import { RECTANGLE_NODE, RECTANGLE_NODE_2 } from './Component/RectangleNode'
 import './index.scss'
 
 export type ICommonCallBack = (nodeId: string, data: INodeData, event: Event) => void
@@ -54,6 +55,7 @@ interface IUpdateOption {
   /** 布局是否要格式化 */
   isFormatLayout?: boolean
 }
+
 export default class FlowChart {
   private _graphRef: Graph
   private eventManager: EventManager
@@ -66,15 +68,18 @@ export default class FlowChart {
   graphContainerRef: HTMLElement
   rootNodeId: string
   mode: string
+  direction: string
   layout: Layout
   constructor(options: IOptions) {
     this.options = options
     this.containerId = options.containerId || ''
     this.rootNodeId = options.rootNodeId || 'start'
     this.mode = options.mode || 'edit'
+    const graphData = this.options.graphData
     this.graphContainerRef = document.getElementById(this.containerId)
+    this.direction = graphData.direction || Direction.Y //初始时图形的排列方向，默认以Y轴排列
     //先把节点清空，以防重复塞入内容
-    this.graphContainerRef.innerHTML=''
+    this.graphContainerRef.innerHTML = ''
     this.init()
   }
   private initManager() {
@@ -136,6 +141,7 @@ export default class FlowChart {
     this.graphContainerRef.appendChild(toolContainer)
   }
   private initGraph() {
+    const connecting = connectingConfig(this.direction)
     this._graphRef = new Graph({
       ...graphConfig,
       container: this.graphContainerRef,
@@ -145,7 +151,7 @@ export default class FlowChart {
       },
       // 连线规则
       connecting: {
-        ...connectingConfig,
+        ...connecting,
         validateConnection: (data) => {
           return this.verifyManager.validateConnection(data)
         },
@@ -157,6 +163,7 @@ export default class FlowChart {
       selecting: {
         enabled: true, //开启选择交互
       },
+
       keyboard: true, //键盘快截键
       clipboard: true, //剪切版
     })
@@ -258,5 +265,152 @@ export default class FlowChart {
     if (cellIds) {
       this.layout.unHighlight(cellIds)
     }
+  }
+  convertTOX = () => {
+    const { edges, nodes } = this.getGraphData() || {}
+    const direction = Direction.X
+    //step1:把全局变量设为横轴方向
+    this.direction = direction
+
+    //step2:清空原画布
+    this.graphContainerRef.innerHTML = ''
+    this._graphRef.dispose()
+
+    //step3:重新实例化画布
+    this.initGraph()
+
+    //setp4:画布上加工具栏
+    this.initToolBar()
+
+    //step5:重新实例化节点、边、事件
+    this.nodeManager = new NodeManager({
+      flowRef: this,
+    })
+    this.edgeManager = new EdgeManager({
+      flowRef: this,
+    })
+    this.eventManager = new EventManager({
+      flowRef: this,
+      type: this.options?.type,
+    })
+
+     /*
+       step6: 
+       layout、verifyManager、dataManager这些不涉及初始操作，就是一些工具方法，把新创建的graphRefW传进去即可
+       这一步不做的话，类里面引用的graphRef还是旧的
+     */
+    this.layout.graphRef = this._graphRef
+    this.verifyManager.graphRef = this._graphRef
+    this.dataManager.graphRef = this._graphRef
+    window._graphRef=this._graphRef
+
+    //step7: 按照X轴，重新计算坐标
+    nodes?.forEach((item) => {
+      const {width}=item.size
+      if(item.id==this.rootNodeId){
+        //根节点赋一个初始坐标
+        item.position={
+          x: 200,
+          y: 30,
+        }
+      }
+      item.ports.groups.IN.position = 'left'
+      item.ports.groups.OUT.position = 'right'
+      item.tools.items[0].args.markup[0].attrs.x=width-40
+      item.tools.items[0].args.markup[0].attrs.y=25
+      // y:this.flowRef.direction==Direction.X?25: -20, //沿X排布tools往下点，不然会挡住联接桩
+      // x: node.getSize()?.width - 40,
+    })
+    edges?.forEach((item) => {
+      console.log(item)
+      item.defaultLabel.attrs.fo={
+        x: 30,
+        y: -15,
+      }
+      item.labels[0].attrs.fo={
+        x: 30,
+        y: -15,
+        width: 60,
+        // 元素面积太大的话 触发edge hover事件面积也会变大
+        height: 1,
+        overflow: 'visible',
+      }
+    })
+
+    this.updateGraphData({
+      edges,
+      nodes,
+      direction,
+    })
+  }
+  convertTOY = () => {
+    const { edges, nodes } = this.getGraphData() || {}
+    const direction = Direction.Y
+    //step1:把全局变量设为横轴方向
+    this.direction = direction
+
+    //step2:清空原画布
+    this.graphContainerRef.innerHTML = ''
+    this._graphRef.dispose()
+
+    //step3:重新实例化画布
+    this.initGraph()
+
+    //setp4:画布上加工具栏
+    this.initToolBar()
+
+    //step5:重新实例化节点、边、事件
+    this.nodeManager = new NodeManager({
+      flowRef: this,
+    })
+    this.edgeManager = new EdgeManager({
+      flowRef: this,
+    })
+    this.eventManager = new EventManager({
+      flowRef: this,
+      type: this.options?.type,
+    })
+
+     /*
+       step6: 
+       layout、verifyManager、dataManager这些不涉及初始操作，就是一些工具方法，把新创建的graphRefW传进去即可
+       这一步不做的话，类里面引用的graphRef还是旧的
+     */
+    this.layout.graphRef = this._graphRef
+    this.verifyManager.graphRef = this._graphRef
+    this.dataManager.graphRef = this._graphRef
+    window._graphRef=this._graphRef
+
+    //step7: 按照X轴，重新计算坐标
+    nodes?.forEach((item) => {
+      const {width}=item.size
+      if(item.id==this.rootNodeId){
+        //根节点赋一个初始坐标
+        const defaultWidth =
+        this.options.type == FLOW_TYPE.DECISION_FLOW
+          ? RECTANGLE_NODE_2.defaultWidth
+          : RECTANGLE_NODE.defaultWidth
+        const rootNodeNewX = (this.graphContainerRef?.offsetWidth - defaultWidth) / 2
+        item.position={
+          x: Number(rootNodeNewX.toFixed(1)),
+          y: 30,
+        }
+      }
+      item.ports.groups.IN.position = 'top'
+      item.ports.groups.OUT.position = 'bottom'
+      item.tools.items[0].args.markup[0].attrs.x=width-40
+      item.tools.items[0].args.markup[0].attrs.y=25
+      // y:this.flowRef.direction==Direction.X?25: -20, //沿X排布tools往下点，不然会挡住联接桩
+      // x: node.getSize()?.width - 40,
+    })
+    edges?.forEach((item) => {
+      console.log(item)
+    })
+
+    this.updateGraphData({
+      edges,
+      nodes,
+      direction,
+    })
   }
 }

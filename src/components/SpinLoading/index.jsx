@@ -8,7 +8,8 @@ function Loading(props = {}) {
 }
 
 // 显示loading
-function showLoading() {
+function showLoading({tip,size=''}) {
+  const spinParam={tip:tip ||'加载中',size:size || 'large'}
   let dom = document.createElement('div')
   dom.setAttribute('id', 'loading-comp')
   dom.setAttribute('class', 'loading-comp')
@@ -17,7 +18,7 @@ function showLoading() {
     <>
       <div className="mask"></div>
       <div className="loading">
-        <Spin tip="加载中..." size="large" />
+        <Spin {...spinParam} />
       </div>
     </>
   )

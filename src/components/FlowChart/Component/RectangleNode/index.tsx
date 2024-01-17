@@ -1,4 +1,4 @@
-import { Node } from '@antv/x6'
+import { Node,Cell } from '@antv/x6'
 import React, { Component } from 'react'
 import { NODE_TYPE, NODE_TYPE_CONFIG } from '../../config/nodes'
 import { FLOW_TYPE } from '../../config/flows'
@@ -7,12 +7,19 @@ import '@antv/x6-react-components/es/menu/style/index.css'
 import '@antv/x6-react-components/es/dropdown/style/index.css'
 import './index.scss'
 import { IRenderNodeContent } from '../..'
+import { PlusCircleTwoTone,MinusCircleTwoTone } from '@ant-design/icons'
+import { Button } from 'antd'
 
 interface IProps {
-  flowType:string
+  flowType: string
   node: Node
   addNodeTool: (node: Node) => void
   renderNodeContent: IRenderNodeContent
+  toggleCallback: (node: Node, collapsed: boolean) => void
+  childNode:Cell[]
+}
+interface IState{
+  collapsed:boolean
 }
 
 export const RECTANGLE_NODE = {
@@ -26,9 +33,15 @@ export const RECTANGLE_NODE_2 = {
   defaultHeight: 36,
 }
 
-export default class extends Component<IProps> {
+class TreeNode extends Component<IProps,IState> {
   containerRef: HTMLDivElement
   nodeData: INodeData
+  state={
+    collapsed:true
+  }
+  constructor(props) {
+    super(props)
+  }
   getBorderStyle() {
     const { node } = this.props
     const { isHighLight, highLightColor } = node?.getData<INodeData>()?.nodeData || {}
@@ -40,10 +53,23 @@ export default class extends Component<IProps> {
         padding: 0,
       }
   }
-  shouldComponentUpdate(nextProps: Readonly<IProps>) {
+  toggleCollapse() {
+    this.setState({
+      collapsed: !this.state.collapsed
+    })
+  }
+  shouldComponentUpdate(nextProps: Readonly<IProps>,nextData:Readonly<IState>) {
+    const nextNodeData = nextProps?.node?.getData<INodeData>()?.nodeData
+    const nextBusiData = nextProps?.node?.getData<INodeData>()?.busiData
+    if(this.state.collapsed!=nextData.collapsed){
+      //状态值变化直接返回true
+      return true
+    }
+    if(this.props.childNode.length!=nextProps.childNode.length){
+      //子节点变化直接返回，需要更新下父节点的数字
+      return true
+    }
     const isNodeDataChange = () => {
-      const nextNodeData = nextProps?.node?.getData<INodeData>()?.nodeData
-      const nextBusiData = nextProps?.node?.getData<INodeData>()?.busiData
       const needCompareKey = ['type', 'name', 'isHighLight', 'highLightColor']
       const nodeDataNotChange = needCompareKey
         .map((key: keyof ICustomerNodeData) => {
@@ -75,52 +101,55 @@ export default class extends Component<IProps> {
     const { node } = this.props
     this.props.addNodeTool && this.props.addNodeTool(node)
   }
-  // renderContent = (RenderContent: JSX.Element) => {
-  //   if (!RenderContent) return null
-  //   if (typeof RenderContent === 'string' || React.isValidElement(RenderContent))
-  //     return RenderContent
-  //   if (typeof RenderContent !== 'object') return null
-  //   const { type, props } = RenderContent || {}
-  //   const { children, ...otherProps } = props || {}
-  //   const renderChildren = () => {
-  //     if (!children) return null
-  //     switch (typeof children) {
-  //       case 'string':
-  //         return children
-  //       case 'object':
-  //         if (Array.isArray(children))
-  //           return children?.map((childrenItem: JSX.Element) => this.renderContent(childrenItem))
-  //         return this.renderContent(children)
-  //       default:
-  //         return null
-  //     }
-  //   }
-  //   return React.createElement(type, otherProps, renderChildren())
-  // }
-  // renderCumstomerNode() {
-  //   const { node, renderNodeContent } = this.props
-  //   console.log('CumstomerNode', renderNodeContent)
-  //   const data = node?.getData<INodeData>()
-  //   const simpleType = typeof CumstomerNode === 'string' || typeof CumstomerNode === 'number'
-  //   if (React.isValidElement(CumstomerNode) || simpleType) return CumstomerNode
-  //   return CumstomerNode ? <CumstomerNode nodeId={node?.id} data={data} /> : name
-  // }
+  renderCollapsed() {
+    const { toggleCallback, node,childNode } = this.props
+    const {collapsed}=this.state
+    const { leaf } = node.getProp()
+    // if (leaf) {
+    //   //是子节点
+    //   return <></>
+    // }
+    return (
+      <>
+        <div className="collapsed">
+          <a
+            onClick={(event) => {
+              toggleCallback(node,collapsed)
+              this.toggleCollapse()
+            }}>
+              {
+                collapsed?<PlusCircleTwoTone className="icon" />:<MinusCircleTwoTone className="icon" />
+              }
+            
+            
+          </a>
+          <div className='sum'>{childNode.length}</div>
+        </div>
+      </>
+    )
+  }
+  
   render() {
-    const { node, renderNodeContent,flowType } = this.props
+    const { node, renderNodeContent, flowType } = this.props
     const data = node?.getData<INodeData>()
     const { nodeData } = data || {}
     const { type, isHighLight } = nodeData || {}
     const nodeConfig = NODE_TYPE_CONFIG[type]
     const { style, name } = nodeConfig || {}
+    const { leaf } = node.getProp()
+
     // ?为什么存下来
     // 直接从props拿的话， 每次拿到的都是最新的
     // 这会导致 shouldComponentUpdate 里无法判断是否要更新组件
     this.nodeData = data
+
     return (
-      <div className="cfCustomerReactNode" ref={(e) => (this.containerRef = e)} title={name}
+      <div
+        className="cfCustomerReactNode"
+        ref={(e) => (this.containerRef = e)}
+        title={name}
         //如果是决策流类型，所有节点扩大两倍
-      style={{ width: flowType ===FLOW_TYPE.DECISION_FLOW ? "356px" : "178px" }}
-      >
+        style={{ width: flowType === FLOW_TYPE.DECISION_FLOW ? '356px' : '178px' }}>
         <div className="cfCustomerReactNode_innerContainer">
           {isHighLight && (
             <div
@@ -138,8 +167,11 @@ export default class extends Component<IProps> {
             {type === NODE_TYPE.START ? name : renderNodeContent(node?.id, data)}
           </div>
           {/* <div className="cfCustomerReactNode_content">{node?.id || name}</div> */}
+          {this.renderCollapsed()}
         </div>
       </div>
     )
   }
 }
+
+export default TreeNode
