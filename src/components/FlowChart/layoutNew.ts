@@ -13,7 +13,7 @@ import { IToolBarType } from './Component/ToolBar'
 import { GraphData, IEdge, IEdgeData, INode, INodeData } from './dataManager'
 import './layoutNew.scss'
 import { NODE_TYPE } from './config/nodes'
-import {showLoading, hideLoading } from '@/components/SpinLoading'
+import { showLoading, hideLoading } from '@/components/SpinLoading'
 
 interface INodeManagerParam {
   flowRef: FlowChart
@@ -30,7 +30,7 @@ export default class Layout {
   layoutMargin = {
     x: 60,
     // 太小的话 连接线会拐弯
-    y: 40,
+    y: 50,
   }
   constructor(data: INodeManagerParam) {
     this.flowRef = data?.flowRef
@@ -148,7 +148,7 @@ export default class Layout {
   calculateForX = (parentNodeId?: string) => {
     // 没有父节点，按根节点对待
     //决策流用两倍宽度的配置
-    let newX,newY
+    let newX, newY
     const defaultHeight =
       this.flowRef.options.type == FLOW_TYPE.DECISION_FLOW
         ? RECTANGLE_NODE_2.defaultHeight
@@ -160,17 +160,20 @@ export default class Layout {
         x: 200,
         y: 30,
       }
-    const childNodesList = this.flowRef.dataManager.sortChildNodesByPositionY(parentNodeId,this.flowRef.getGraphData())
-    if(childNodesList.length==0){
-      newX = x + this.layoutMargin.x +node.size.width
+    const childNodesList = this.flowRef.dataManager.sortChildNodesByPositionY(
+      parentNodeId,
+      this.flowRef.getGraphData()
+    )
+    if (childNodesList.length == 0) {
+      newX = x + this.layoutMargin.x + node.size.width
       newY = y
-    }else{
+    } else {
       const lastChild = childNodesList[childNodesList?.length - 1]
       const { x: rightmostX, y: rightmostY } = lastChild?.position || {}
       newX = rightmostX
-      newY = rightmostY +this.layoutMargin.y+defaultHeight-5
+      newY = rightmostY + this.layoutMargin.y + defaultHeight - 5
     }
-   
+
     return {
       x: Number(newX.toFixed(1)),
       y: Number(newY.toFixed(1)),
@@ -432,6 +435,11 @@ export default class Layout {
   }
   //轴向坐标轴布局时，重新计算X轴新的坐标
   getFormatLayoutXData_COORD_X(nodeId = this.flowRef.rootNodeId, graphData: GraphData) {
+    const defaultHeight =
+      this.flowRef.options.type == FLOW_TYPE.DECISION_FLOW
+        ? RECTANGLE_NODE_2.defaultHeight
+        : RECTANGLE_NODE.defaultHeight
+
     const node = this.flowRef.dataManager.getCellById(nodeId, graphData?.nodes)
     const childNodes = this.flowRef.dataManager.sortChildNodeByRouteLevel(nodeId, graphData)
     //取父节点的宽高
@@ -441,6 +449,24 @@ export default class Layout {
       childNodes[0].position = {
         x: node.position.x + preSize.width + this.layoutMargin.x,
         y: node.position.y,
+      }
+
+      if (childNodes[0].size.height - defaultHeight > 0) {
+        //如果节点高度非标准高度，后面的节点需要加上差值高度，不然会遮挡
+        const translateY = childNodes[0].size.height - defaultHeight
+        //因为要统一下移，给新增节点腾地方
+        const atBottomNodes = graphData?.nodes?.filter((item) => {
+          const itemY = item.position?.y
+          return itemY > childNodes[0].position.y
+        })
+        // 集体下移,给新增节点腾地方
+        atBottomNodes?.forEach((item) => {
+          this.flowRef.dataManager.updateNodePositionMeta(
+            item,
+            { y: translateY },
+            { isRelative: true }
+          )
+        })
       }
     } else {
       //多个子节点的，说明是路由节点
@@ -493,14 +519,14 @@ export default class Layout {
     let graphData = this.flowRef.getGraphData()
     const currentNode = this.flowRef.dataManager.getCellById(nodeId)
     const currentSize = this.flowRef.nodeManager.getNodeBBoxSize(nodeId)
-    const fatherNode=this.flowRef.nodeManager.getParentNode(nodeId)
+    const fatherNode = this.flowRef.nodeManager.getParentNode(nodeId)
     const {
       position: { x, y },
       data: { nodeData },
     } = currentNode
-    if(fatherNode[0]?.getProp().position.y==y){
+    if (fatherNode[0]?.getProp().position.y == y) {
       //添加第一个路由节点，此时跟父级节点在同一个Y轴上，则不用调整关联节点高度
-      return 
+      return
     }
     //第一步筛选出Y轴上大于出所有当前节点的数据，这些节点需要随着新加节点动态调整
     const first1 = graphData.nodes.filter((item) => {
@@ -521,18 +547,18 @@ export default class Layout {
         ...item,
         position: {
           x: position.x,
-          y: position.y + currentSize?.height +this.layoutMargin.y ,
+          y: position.y + currentSize?.height + this.layoutMargin.y,
         },
       }
     })
     if (first2.length > 0) {
       this.updateGraphNodePosition(first2)
     }
-    if(fatherNode[0]){
+    if (fatherNode[0]) {
       //最后再更新下父节点，主要目的是更新下显示的数字
-      const data= fatherNode[0]?.getData()
-      this.flowRef.nodeManager.updateNodeData(fatherNode[0].id,data)
-     }
+      const data = fatherNode[0]?.getData()
+      this.flowRef.nodeManager.updateNodeData(fatherNode[0].id, data)
+    }
   }
   /**
    * 在X轴方向上格式化
@@ -649,22 +675,26 @@ export default class Layout {
         this.formatLayout()
         break
       case IToolBarType.COORD_X:
-        showLoading({tip:'正在转换坐标'})
+        showLoading({ tip: '正在转换坐标' })
         setTimeout(() => {
           this.flowRef.convertTOX()
           this.formatLayoutForX()
           hideLoading()
-        }, 200);
+        }, 200)
 
         // setTimeout(() => {
         //   hideLoading()
         // }, 5000);
-       
+
         //
         break
       case IToolBarType.COORD_Y:
-        this.flowRef.convertTOY()
-        this.formatLayout()
+        showLoading({ tip: '正在转换坐标' })
+        setTimeout(() => {
+          this.flowRef.convertTOY()
+          this.formatLayout()
+          hideLoading()
+        }, 200)
         break
 
       default:

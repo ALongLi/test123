@@ -8,7 +8,8 @@ function Loading(props = {}) {
 }
 
 // 显示loading
-function showLoading({tip,size=''}) {
+function showLoading(param={}) {
+  const {tip='',size=''}=param
   const spinParam={tip:tip ||'加载中',size:size || 'large'}
   let dom = document.createElement('div')
   dom.setAttribute('id', 'loading-comp')
