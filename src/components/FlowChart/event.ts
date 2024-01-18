@@ -32,7 +32,7 @@ export default class EventManager {
     if (!this.graphRef) return
     // 节点 的事件
     this.graphRef.on('node:click', ({  e, x, y, node, view,cell }) => {
-      if(e.originalEvent.target.tagName=='path'){
+      if(e.target.className=='sum'){
         //如果点击区域是展开收缩按钮，则不处理，交给组件的点击事件处理
         return
       }
@@ -40,7 +40,7 @@ export default class EventManager {
       this.updateEdgeColor(cell)
     })
     this.graphRef.on('node:dblclick', ({  e, x, y, node, view }) => {
-      if(e.originalEvent.target.tagName=='path'){
+      if(e.target.className=='sum'){
         //如果点击区域是展开收缩按钮，则不处理，交给组件的点击事件处理
         return
       }
@@ -48,7 +48,7 @@ export default class EventManager {
     })
     this.graphRef.on('node:mouseenter', ({ x, y, e, node }) => {
       // 
-      if(e.originalEvent.target.tagName=='path'){
+      if(e.target.className=='sum'){
         //如果点击区域是展开收缩按钮，则不处理，交给组件的点击事件处理
         return
       }
