@@ -90,7 +90,17 @@ function TableList(props) {
       width: 80,
 
       hideInSearch: true,
-     
+      valueEnum: {
+        true: {
+          text: '是',
+        },
+        false: {
+          text: '否',
+        },
+      },
+      
+      filters: true,
+      onFilter: true,
       render: (_, { multi }) => multi? <span>是</span> : <span>否</span>
       
     },
