@@ -421,6 +421,8 @@ export default class Layout {
     this.formatFreeNode()
     this.isFormating = false
     console.log('isFormating-end', graphData)
+    this.graphRef.clearCells()
+    this.graphRef.fromJSON(graphData)
   }
   //沿着X轴重新排列下节点坐标
   formatLayoutForX() {
@@ -524,10 +526,6 @@ export default class Layout {
       position: { x, y },
       data: { nodeData },
     } = currentNode
-    if (fatherNode[0]?.getProp().position.y == y) {
-      //添加第一个路由节点，此时跟父级节点在同一个Y轴上，则不用调整关联节点高度
-      return
-    }
     //第一步筛选出Y轴上大于出所有当前节点的数据，这些节点需要随着新加节点动态调整
     const first1 = graphData.nodes.filter((item) => {
       const { position } = item
@@ -540,14 +538,16 @@ export default class Layout {
     })
     const first2 = first1?.map((item) => {
       const { position } = item
-      const yVal = y + this.layoutMargin.y + currentSize?.height
-      const subtractVal = yVal - position.y
-
+      let yVal = position.y  + this.layoutMargin.y + currentSize?.height
+      if (fatherNode[0]?.getProp().position.y == y) {
+        //添加第一个路由节点，此时跟父级节点在同一个Y轴上，此时它后续节点只要加个layout.y即可， 不然加太多页面不好看
+         yVal = position.y + 20
+      }
       return {
         ...item,
         position: {
           x: position.x,
-          y: position.y + currentSize?.height + this.layoutMargin.y,
+          y: yVal
         },
       }
     })
