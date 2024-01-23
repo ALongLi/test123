@@ -316,7 +316,7 @@ export default class FlowChart {
       }
       item.ports.groups.IN.position = 'left'
       item.ports.groups.OUT.position = 'right'
-      item.tools.items[0].args.markup[0].attrs.x=width-40
+      item.tools.items[0].args.markup[0].attrs.x=70
       item.tools.items[0].args.markup[0].attrs.y=25
       // y:this.flowRef.direction==Direction.X?25: -20, //沿X排布tools往下点，不然会挡住联接桩
       // x: node.getSize()?.width - 40,
@@ -399,7 +399,7 @@ export default class FlowChart {
       item.ports.groups.IN.position = 'top'
       item.ports.groups.OUT.position = 'bottom'
       item.tools.items[0].args.markup[0].attrs.x=width-40
-      item.tools.items[0].args.markup[0].attrs.y=25
+      item.tools.items[0].args.markup[0].attrs.y=-20
       // y:this.flowRef.direction==Direction.X?25: -20, //沿X排布tools往下点，不然会挡住联接桩
       // x: node.getSize()?.width - 40,
     })

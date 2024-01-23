@@ -150,9 +150,10 @@ export default class NodeManager {
     }
     const lastChild = allChilds[allChilds.length - 1]
 
-    const endY = lastChild.getProp().position.y
-    const startY = node.getProp().position.y
-    const transY = endY - (startY + this.flowRef.layout.layoutMargin.y)
+    const endY = lastChild.getProp()
+    const startY = node.getProp()
+    //const transY = endY - (startY + this.flowRef.layout.layoutMargin.y)
+    const transY=(endY.position.y+endY.size.height)-(startY.position.y+startY.size.height)
     if (this.flowRef.direction == Direction.X) {
       //如果是X轴布局
       let first1 = []
@@ -160,7 +161,7 @@ export default class NodeManager {
         //节点收缩了，相临节点要整体往上移
         first1 = nodes.filter((item) => {
           const { position } = item
-          if (position.y > endY) {
+          if (position.y > endY.position.y) {
             return true
           }
         })
@@ -417,7 +418,7 @@ export default class NodeManager {
         node?.remove()
         if (parentNode) {
           const data = parentNode?.getData()
-          this.updateNodeData(parentNode.id, data)
+          this.updateNodeData(parentNode.id, data.busiData)
         }
       },
       onCancel: () => {
@@ -477,7 +478,7 @@ export default class NodeManager {
             tagName: 'foreignObject',
             attrs: {
               y: this.flowRef.direction == Direction.X ? 25 : -20, //沿X排布tools往下点，不然会挡住联接桩
-              x: node.getSize()?.width - 40,
+              x: this.flowRef.direction == Direction.X ?70:node.getSize()?.width - 40,//x坐标70是试出来的，没什么逻辑，主要是不遮挡tools
               // 随便写的小宽度 下面有 overflow: 'visible'
               // 太大的话hover后 不好离开
               width: 1,

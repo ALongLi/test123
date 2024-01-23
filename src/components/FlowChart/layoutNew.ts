@@ -453,9 +453,9 @@ export default class Layout {
         y: node.position.y,
       }
 
-      if (childNodes[0].size.height - defaultHeight > 0) {
+      if (childNodes[0].size.height - preSize.height > 0) {
         //如果节点高度非标准高度，后面的节点需要加上差值高度，不然会遮挡
-        const translateY = childNodes[0].size.height - defaultHeight
+        const translateY = childNodes[0].size.height - preSize.height
         //因为要统一下移，给新增节点腾地方
         const atBottomNodes = graphData?.nodes?.filter((item) => {
           const itemY = item.position?.y
@@ -490,6 +490,12 @@ export default class Layout {
             const itemY = item.position?.y
             return itemY > preSiblingNodePosition.y
           })
+
+          // let yVal = this.layoutMargin.y + currentSize?.height
+          // if (node.position.y == y) {
+          //   //添加第一个路由节点，此时跟父级节点在同一个Y轴上，此时它后续节点只要加个layout.y即可， 不然加太多页面不好看
+          //    yVal = position.y + 20
+          // }
 
           const translateY = this.layoutMargin.y + preSize.height
           // 集体下移,给新增节点腾地方
@@ -557,7 +563,7 @@ export default class Layout {
     if (fatherNode[0]) {
       //最后再更新下父节点，主要目的是更新下显示的数字
       const data = fatherNode[0]?.getData()
-      this.flowRef.nodeManager.updateNodeData(fatherNode[0].id, data)
+      this.flowRef.nodeManager.updateNodeData(fatherNode[0].id,data.busiData)
     }
   }
   /**
