@@ -427,7 +427,7 @@ export default class Layout {
   //沿着X轴重新排列下节点坐标
   formatLayoutForX() {
     let graphData = this.flowRef.getGraphData()
-    graphData.edges = this.initEdge(graphData?.edges)
+    //graphData.edges = this.initEdge(graphData?.edges)
     graphData = this.getFormatLayoutXData_COORD_X(this.flowRef.rootNodeId, graphData)
     const { x, y } = this?.getRootNodePosition() || {}
     //graphData = this.getTranslateNodeToTargetData(graphData, { x, y })
@@ -447,6 +447,8 @@ export default class Layout {
     //取父节点的宽高
     const preSize = this.flowRef.nodeManager.getNodeBBoxSize(node.id)
     if (childNodes.length == 1) {
+      const fatherNode = this.flowRef.nodeManager.getParentNode(childNodes[0].id)
+      
       //只有一个子节点
       childNodes[0].position = {
         x: node.position.x + preSize.width + this.layoutMargin.x,
@@ -490,13 +492,6 @@ export default class Layout {
             const itemY = item.position?.y
             return itemY > preSiblingNodePosition.y
           })
-
-          // let yVal = this.layoutMargin.y + currentSize?.height
-          // if (node.position.y == y) {
-          //   //添加第一个路由节点，此时跟父级节点在同一个Y轴上，此时它后续节点只要加个layout.y即可， 不然加太多页面不好看
-          //    yVal = position.y + 20
-          // }
-
           const translateY = this.layoutMargin.y + preSize.height
           // 集体下移,给新增节点腾地方
           atBottomNodes?.forEach((item) => {
