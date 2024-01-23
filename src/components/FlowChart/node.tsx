@@ -459,6 +459,33 @@ export default class NodeManager {
       },
       { overwrite: true }
     )
+    if(Direction.X==this.flowRef.direction){
+      //横向坐标系下，更新了节点，还要同步处理它下方的节点
+      this.transNodeYForUpdate(cell)
+    }
+  }
+  //更新节点时，同步下移节点坐标，防止遮挡
+  transNodeYForUpdate(cell:Cell){
+    const defaultHeight =
+      this.flowRef.options.type == FLOW_TYPE.DECISION_FLOW
+        ? RECTANGLE_NODE_2.defaultHeight
+        : RECTANGLE_NODE.defaultHeight
+    let graphData = this.flowRef.getGraphData()
+    const {size,position}=cell.getProp()
+    const atBottomNodes = graphData?.nodes?.filter((item) => {
+      const itemY = item.position?.y
+      return itemY >position.y
+    })
+    const translateY=size.height-defaultHeight
+    if(translateY>0){
+      atBottomNodes?.forEach((item) => {
+        this.updateNodePosition(item.id,{
+          x:item.position.x,
+          y:item.position.y+translateY
+        })
+      })
+    }
+
   }
   /**
    * 主要是给路由节点 排序用
