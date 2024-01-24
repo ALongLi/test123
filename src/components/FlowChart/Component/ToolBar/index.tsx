@@ -85,12 +85,12 @@ export default (graphContainerRef: HTMLElement, flowRef: FlowChart) => {
       toolTips: '切换全屏',
       onTap: handleTap,
     },
-    {
-      type: IToolBarType.FORMAT_PAINTER,
-      icon: <FormatPainterOutlined />,
-      toolTips: '格式化',
-      onTap: handleTap,
-    },
+    // {
+    //   type: IToolBarType.FORMAT_PAINTER,
+    //   icon: <FormatPainterOutlined />,
+    //   toolTips: '格式化',
+    //   onTap: handleTap,
+    // },
     {
       type: IToolBarType.COORD_X,
       icon: <SwapRightOutlined />,
