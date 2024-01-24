@@ -67,9 +67,15 @@ export default class Layout {
       needPickOutEdge = [...needPickOutEdge, ...other]
     })
     const needPickOutEdgeId = this.flowRef.dataManager.transNode2NodeId(needPickOutEdge)
-    return edges?.filter((item) => {
+    const newEdges= edges?.filter((item) => {
       return !needPickOutEdgeId.includes(item.id)
     })
+    //返回结构：edges格式化时用到的线，如有多个父节点，只保留第一条线，
+    //needPickOutEdge,节点其它父节点的线
+    return {
+      edges:newEdges,
+      needPickOutEdge
+    }
   }
   /**
    * 更新画布上节点坐标
@@ -409,7 +415,8 @@ export default class Layout {
     if (this.isFormating) return
     this.isFormating = true
     let graphData = this.flowRef.getGraphData()
-    graphData.edges = this.initEdge(graphData?.edges)
+    const {edges,needPickOutEdge} = this.initEdge(graphData?.edges)
+    graphData.edges=edges
     graphData = this.getFormatPositionYData(this.flowRef.rootNodeId, graphData)
     graphData = this.getFormatLayoutXData(this.flowRef.rootNodeId, graphData)
     graphData = this.getFormatParentPositionXToCenterData(graphData)
@@ -418,6 +425,11 @@ export default class Layout {
     const { x, y } = this?.getRootNodePosition() || {}
     graphData = this.getTranslateNodeToTargetData(graphData, { x, y })
     this.updateGraphNodePosition(graphData?.nodes)
+    //格式化时只保留第一条线，因为有多条线的时候节点会乱
+    //格式化完，再把线加上，不然线会丢失
+    needPickOutEdge.forEach((edge)=>{
+      edges.push(edge)
+    })
     this.formatFreeNode()
     this.isFormating = false
     console.log('isFormating-end', graphData)
@@ -427,11 +439,17 @@ export default class Layout {
   //沿着X轴重新排列下节点坐标
   formatLayoutForX() {
     let graphData = this.flowRef.getGraphData()
-    //graphData.edges = this.initEdge(graphData?.edges)
+    const {edges,needPickOutEdge} = this.initEdge(graphData?.edges)
+    graphData.edges=edges
     graphData = this.getFormatLayoutXData_COORD_X(this.flowRef.rootNodeId, graphData)
     const { x, y } = this?.getRootNodePosition() || {}
     //graphData = this.getTranslateNodeToTargetData(graphData, { x, y })
     //this.updateGraphNodePosition(graphData?.nodes)
+    //格式化时只保留第一条线，因为有多条线的时候节点会乱
+    //格式化完，再把线加上，不然线会丢失
+    needPickOutEdge.forEach((edge)=>{
+      edges.push(edge)
+    })
     this.graphRef.clearCells()
     this.graphRef.fromJSON(graphData)
   }
@@ -448,7 +466,7 @@ export default class Layout {
     const preSize = this.flowRef.nodeManager.getNodeBBoxSize(node.id)
     if (childNodes.length == 1) {
       const fatherNode = this.flowRef.nodeManager.getParentNode(childNodes[0].id)
-      
+
       //只有一个子节点
       childNodes[0].position = {
         x: node.position.x + preSize.width + this.layoutMargin.x,
@@ -569,7 +587,8 @@ export default class Layout {
   formatLayoutWhenAddNode(nodeId: string) {
     if (nodeId === this.flowRef.rootNodeId) return
     let graphData = this.flowRef.getGraphData()
-    graphData.edges = this.initEdge(graphData?.edges)
+    const {edges,needPickOutEdge} = this.initEdge(graphData?.edges)
+    graphData.edges=edges
     const { x, y } = this.getRootNodePosition()
     const [parentNode] = this.flowRef.dataManager.getParentNode(nodeId, { graphData }) || []
     graphData = this.getFormatAtNodeTreeRightNodesData(nodeId, graphData, parentNode?.id)
