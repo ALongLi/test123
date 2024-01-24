@@ -479,10 +479,14 @@ export default class NodeManager {
     const translateY=size.height-defaultHeight
     if(translateY>0){
       atBottomNodes?.forEach((item) => {
-        this.updateNodePosition(item.id,{
-          x:item.position.x,
-          y:item.position.y+translateY
-        })
+        if(position.y+size.height>item.position.y){
+          //当前节点的起始Y值加上节点高度，大于它下方的节点，说明有遮挡了，这时下方节点要统一下移一些
+          this.updateNodePosition(item.id,{
+            x:item.position.x,
+            y:item.position.y+translateY
+          })
+        }
+
       })
     }
 
