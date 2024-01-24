@@ -41,6 +41,9 @@ class TreeNode extends Component<IProps,IState> {
   }
   constructor(props) {
     super(props)
+    const prop=this.props.node.getProp()
+    this.state.collapsed= prop.isCollapsed==undefined?true:prop.isCollapsed
+
   }
   getBorderStyle() {
     const { node } = this.props
@@ -54,9 +57,11 @@ class TreeNode extends Component<IProps,IState> {
       }
   }
   toggleCollapse() {
+    const isCollapsed=!this.state.collapsed
     this.setState({
-      collapsed: !this.state.collapsed
+      collapsed: isCollapsed
     })
+    this.props.node.setProp('isCollapsed',isCollapsed)
   }
   shouldComponentUpdate(nextProps: Readonly<IProps>,nextData:Readonly<IState>) {
     const nextNodeData = nextProps?.node?.getData<INodeData>()?.nodeData
