@@ -468,6 +468,7 @@ function TableList(props) {
 
   const requestDataSource = async () => {
     const params = formRef.current.getFieldsValue()
+    console.log("params---",params)
     const {
       body,
       code,
@@ -658,6 +659,7 @@ function TableList(props) {
         reload={resetDataSource}
         importVisible={importVisible}
         setImportVisible={setImportVisible}
+        inputListNo={state?.inputListNo}
       />
     </>
   )

@@ -388,7 +388,7 @@ function Index(props) {
   })
   const initColumns = [...staticColumns, ...queryColumns, ...tableColumns, ...lastColumns].filter(
     Boolean
-  )
+  )  // 过滤掉所有false类型的元素 null  undefined  false等 但是不过滤{}、[]
 
   useEffect(() => {
     ;(async () => {

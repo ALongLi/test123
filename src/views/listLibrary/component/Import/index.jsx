@@ -1,9 +1,12 @@
 import { DownloadOutlined, UploadOutlined } from '@ant-design/icons'
 import { Button, Form, message, Modal, Upload } from 'antd'
-
+import {  useState } from 'react'
 import { getEnv } from '@/utils'
-import { downloadTemplate, importDetails } from '@/services/bwlist'
+import { downloadTemplate, importDetails,getListLibraryInfo } from '@/services/bwlist'
 import { getFetchUrlOld } from '@/config/serviceUrl'
+import ProForm, {
+  ProFormSelect,
+} from '@ant-design/pro-form'
 const FormItem = Form.Item
 
 const formItemLayout = {
@@ -16,7 +19,26 @@ const formItemLayout = {
 }
 
 function Import(props) {
-  const { importVisible, setImportVisible, reload, params = {} } = props
+  const { importVisible, setImportVisible, reload, params = {}, inputListNo  } = props
+
+  console.log("inputListNo---",inputListNo)
+  const [listNo, setListNo] = useState(''); // 保存当前名单库编号
+  const handleBwChange = async (val) => {
+    // const { body, code } = await getListLibraryInfo(val)
+    console.log("val---",val)
+    setListNo(val)
+    // if (code == 0) {
+    //   const { extDimension, inputDimension, enType, showFlag } = body
+    //   setState({
+    //     baseDimension: inputDimension || [],
+    //     extDimension: extDimension || [],
+    //     showFlag,
+    //   })
+    //   form.setFieldsValue({
+    //     enType,
+    //   })
+    // }
+  }
   const env = getEnv()
   const serviceUrl = getFetchUrlOld(env, 'bw/importBWList')
   const normFile = (e) => {
@@ -36,7 +58,6 @@ function Import(props) {
     action: serviceUrl,
     withCredentials: true,
     accept: '.xls,.xlsx',
-
     // headers: {
     //   'rsk-sso-token': getCookie(ssokey),
     //   'user-work-domain': workDomain,
@@ -118,7 +139,7 @@ function Import(props) {
       }
     },
     showUploadList: false,
-    data: params,
+    data: {listNo: listNo}
   }
 
   // const downloadTemplate = () => {
@@ -127,9 +148,14 @@ function Import(props) {
   //     version: ruleVersion,
   //   })
   // }
+
+  // 下载模板方法 新增入参listNo
+  const dowloadBtn = () => {
+    downloadTemplate(listNo)
+  }
   return (
     <Modal
-      title="批量录入"
+      title="批量录入名单库"
       visible={importVisible}
       footer={null}
       onCancel={() => {
@@ -141,12 +167,23 @@ function Import(props) {
         initialValues={{
           type: 'upload',
         }}>
+       
+        <ProFormSelect
+            valueEnum={inputListNo}
+            name="listNo"
+            onChange={handleBwChange}
+            label="名单库编号"
+            //rules={[{ required: true, message: '请选择' }]}
+            fieldProps={{
+              showSearch: true,
+            }}
+        />
         <FormItem label="批量录入模板" name="template">
           <Button type="link">
             {/* <a href="/static/矩阵.xlsx" target="_blank" download={"录入模板" + '.xlsx'}>
               下载
             </a> */}
-            <a onClick={downloadTemplate}>下载</a>
+            <a onClick={dowloadBtn}>下载</a>
           </Button>
         </FormItem>
         <Form.Item
