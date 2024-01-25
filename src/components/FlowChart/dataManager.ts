@@ -25,7 +25,8 @@ export interface INode extends Cell.Properties {
 }
 export interface GraphData {
   edges: IEdge[]
-  nodes: INode[]
+  nodes: INode[],
+  direction:string
 }
 
 export interface ICustomerNodeData {
@@ -160,6 +161,15 @@ export default class NodeManager {
     })
     return childNodes
   }
+  sortChildNodesByPositionY(parentNodeId: string, graphData: GraphData) {
+    const childNodes = this.getChildNode(parentNodeId, { graphData })
+    childNodes?.sort((a, b) => {
+      const aY = a?.position?.y
+      const bY = b?.position?.y
+      return aY - bY
+    })
+    return childNodes
+  }
   /** x坐标升序 */
   sortSuccessorsByPositionX(parentNodeId: string, graphData: GraphData) {
     const childNodes = this.getSuccessors(parentNodeId, { graphData })
@@ -196,6 +206,7 @@ export default class NodeManager {
     return {
       edges,
       nodes,
+      direction:this.flowRef.direction
     }
   }
   /**

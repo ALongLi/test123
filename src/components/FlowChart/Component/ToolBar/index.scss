@@ -15,7 +15,7 @@
     position: relative;
     width: 26px;
     height: 24px;
-    padding: 0;
+    padding: 0 !important;
     &:hover {
       background: #f8f8f8;
       .flowChart_toolBar_toolItem-tips {
