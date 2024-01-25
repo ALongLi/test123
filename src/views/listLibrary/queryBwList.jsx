@@ -537,7 +537,7 @@ function TableList(props) {
     const paramArray = keys.map(key => ({  
       key: key.slice("params&".length),  
       val: result[key]  
-    }));  
+    })).filter(obj => obj.val !== undefined && obj.val !== null && obj.val !== ""); 
     for (const key in result) {
       if (key.startsWith("params&")) {
         delete result[key];
@@ -556,24 +556,27 @@ function TableList(props) {
        
     // 转换值并构建新对象  
     const result = { ...inputParams };  
-    Object.keys(inputParams).forEach(key => {  
-      if (key.startsWith("params&")) {  
-        const paramKey = key.slice("params&".length);  
-        paramObj[paramKey] = inputParams[key];  
-      }  
-    });  
-  console.log("paramObj--",paramObj)
-  for (const key in result) {
-    if (key.startsWith("params&")) {
-      delete result[key];
-    }
-  }
-  result["param"] = paramObj;  
-   
-  
+      Object.keys(inputParams).forEach(key => {  
+        if (key.startsWith("params&")) {  
+          const paramKey = key.slice("params&".length);  
+          paramObj[paramKey] = inputParams[key];  
+        }  
+      });  
+      console.log("paramObj--",paramObj)
+      for (const key in result) {
+        if (key.startsWith("params&")) {
+          delete result[key];
+        }
+      }
+      const newObj = Object.keys(paramObj).filter(key => paramObj[key] !== undefined && paramObj[key] !== null && paramObj[key] !== "").reduce((result, key) => ({...result, [key]: paramObj[key]}), {});  
+      result["param"] = newObj;  
+      
+     
      console.log('resultSCC', result)
      return result;
-   }
+  }
+
+   // 处理一级入参
   const  removeParamsPrefix = (inputParams) =>{
     const result = { ...inputParams };
   
