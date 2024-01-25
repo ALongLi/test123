@@ -20,8 +20,6 @@ const formItemLayout = {
 
 function Import(props) {
   const { importVisible, setImportVisible, reload, params = {}, inputListNo  } = props
-
-  console.log("inputListNo---",inputListNo)
   const [listNo, setListNo] = useState(''); // 保存当前名单库编号
   const handleBwChange = async (val) => {
     // const { body, code } = await getListLibraryInfo(val)
