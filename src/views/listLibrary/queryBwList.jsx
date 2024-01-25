@@ -106,15 +106,16 @@ function TableList(props) {
       },
       sorter: (a, b) => a.type.localeCompare(b.type, 'zh-CN'),
     },
-    // {
-    //   title: '值',
-    //   dataIndex: 'value',
-    //   width: 280,
-    //   fieldProps: {
-    //     placeholder: '如果加解密失败，按原值查询',
-    //   },
-    //   render: (value) => <span className="wbba wsbs">{value}</span>,
-    // },
+    {
+      title: '值',
+      dataIndex: 'value',
+      width: 280,
+      hideInSearch: true,
+      fieldProps: {
+        placeholder: '如果加解密失败，按原值查询',
+      },
+      render: (value) => <span className="wbba wsbs">{value}</span>,
+    },
 
     {
       title: '名单库名称',
@@ -399,19 +400,20 @@ function TableList(props) {
       sorter: (a, b) => a.scenesId - b.scenesId,
     },
 
-    // {
-    //   title: '值',
-    //   dataIndex: 'dataValue',
-    //   formItemProps: {
-    //     rules: [
-    //       {
-    //         required: true,
-    //         message: '此项为必选项',
-    //       },
-    //     ],
-    //   },
-    //   sorter: (a, b) => a.scenesId - b.scenesId,
-    // },
+    {
+      title: '值',
+      dataIndex: 'dataValue',
+      hideInSearch: true,
+      formItemProps: {
+        rules: [
+          {
+            required: true,
+            message: '此项为必选项',
+          },
+        ],
+      },
+      sorter: (a, b) => a.scenesId - b.scenesId,
+    },
     {
       title: '名单库编号',
       hideInSearch: true,
