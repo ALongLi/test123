@@ -21,7 +21,7 @@ export default class EdgeManager {
       markup: Markup.getForeignObjectMarkup(),
       attrs: {
         fo: {
-          x: 0,
+          x: 30,
           y: -15,
         },
       },
@@ -29,9 +29,9 @@ export default class EdgeManager {
     label: {
       attrs: {
         fo: {
-          x: 0,
+          x: 30,
           y: -15,
-          width: 120,
+          width: 60,
           // 元素面积太大的话 触发edge hover事件面积也会变大
           height: 1,
           overflow: 'visible',
