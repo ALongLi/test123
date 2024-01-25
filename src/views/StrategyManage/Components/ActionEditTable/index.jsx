@@ -682,29 +682,52 @@ const Index = (props) => {
           onChange: async (value) => {
             // const vals =  from.getFieldsValue()
             const { body, code } = await getDimensionsByNo(value)
+            console.log("bodymulti--",body?.multi)
+            const fieldsList = [];  
+  
+            for (let i = 0; i < body?.fields.length; i++) {  
+              const obj = {};  
+              obj.key = body?.fields[i];  
+              obj.value = '';  
+              fieldsList.push(obj);  
+            }  
+
             if (code == '-1') {
               setState({
                 [value]: [],
               })
             } else {
               setState({
-                [value]: body || [],
+                [value]: body?.fields || [],
               })
             }
             const { dataSourceEngine } = dataSource
-            dataSourceEngine[rowIndex].dataMap = [{ key: undefined, value: undefined }]
+            dataSourceEngine[rowIndex].dataMap = fieldsList
             dataSourceEngine[rowIndex].listNo = value
-
-            from.setFieldsValue({
-              [rowKey]: {
-                dataMap: [
-                  {
-                    key: undefined,
-                    value: undefined,
-                  },
-                ],
-              },
-            })
+            if(body?.multi){
+              from.setFieldsValue({
+                [rowKey]: {
+                  dataMap: fieldsList || [
+                    {
+                      key: undefined,
+                      value: undefined,
+                    }
+                  ],
+                },
+              })
+            }else{
+              from.setFieldsValue({
+                [rowKey]: {
+                  dataMap: [
+                    {
+                      key: undefined,
+                      value: undefined,
+                    }
+                  ],
+                },
+              })
+            }
+          
 
             setDataSource({
               dataSourceEngine: dataSourceEngine,
@@ -983,7 +1006,7 @@ const Index = (props) => {
         })
       } else {
         setState({
-          [listNo]: body || [],
+          [listNo]: body?.fields || [],
         })
       }
     })

@@ -23,6 +23,7 @@ const DimensionInput: React.FC<{
   setDataSource: any
   dataSourceEngine: any
 }> = ({ value, onChange, dimensions, name, formEngine, setDataSource, dataSourceEngine }) => {
+  console.log("name---",formEngine.getFieldValue(name))
   const [optionsList, setOptionsList] = useState(
     value?.map(({ value }) => {
       if(value){
@@ -73,6 +74,8 @@ const DimensionInput: React.FC<{
         creatorButtonProps={{
           creatorButtonText: '添加',
         }}
+        // max={4}
+        initialRowsCount = {3}
         creatorRecord={{
           key: undefined,
           value: undefined,
@@ -83,7 +86,7 @@ const DimensionInput: React.FC<{
         // }}
       >
         {(f, index, action) => {
-          // console.log(f, index, action)
+        // console.log(f, index, action)
           return (
             <Row>
               <Col span={11}>
@@ -168,22 +171,7 @@ const DimensionInput: React.FC<{
                   />
                 </Tooltip>
               </Col>
-              {/* <ProFormSelect
-                onChange={(e) => handleInputChange(e, index)}
-                placeholder={'请输入属性'}
-                name="value"
-                onSearch={handleSearch}
-                options={optionsList}
-                fieldProps={{
-                  showSearch: true,
-                  onSearch:handleSearch,
-                  // allowClear: true,
-                  optionItemRender(item) {
-                    return item.code + ' | ' + item.name;
-                  },
-                }}>
-
-              </ProFormSelect> */}
+            
             </Row>
           )
         }}

@@ -307,9 +307,8 @@ const riskLevelContent = (
                 [listNo]: [],
               })
             } else {
-              console.log('ahdadasdad', body)
               setState({
-                [listNo]: body || [],
+                [listNo]: body?.fields || [],
               })
             }
           }
@@ -686,17 +685,25 @@ const riskLevelContent = (
       if (itemName == 'listNo') {
         // 引擎名单库更改名单库选择
         const { body, code } = await getDimensionsByNo(itemVal)
+        const fieldsList = [];  
+  
+        for (let i = 0; i < body?.fields.length; i++) {  
+          const obj = {};  
+          obj.key = body?.fields[i];  
+          obj.value = '';  
+          fieldsList.push(obj);  
+        }  
         if (code == '-1') {
           setState({
             [itemVal]: [],
           })
         } else {
           setState({
-            [itemVal]: body || [],
+            [itemVal]: body?.fields || [],
           })
         }
         // 维度处理 更改名单库 维度初始值为空
-        newdata.data.busiData.actions[rowIndex].dataMap = [{ key: '', value: '' }]
+        newdata.data.busiData.actions[rowIndex].dataMap = fieldsList || [{ key: '', value: '' }]
       }
       let ttlVal = newdata.data.busiData.actions[rowIndex].subjectJson['ttl']
       let ttlUnitVal = newdata.data.busiData.actions[rowIndex].subjectJson['ttlUnit'] || 'd'
