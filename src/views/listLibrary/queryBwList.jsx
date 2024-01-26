@@ -653,9 +653,9 @@ function TableList(props) {
       //   // value: params.dataValue ? params.dataValue : '',
       // },
     })
-    if (code != 0) {
-      message.error(msg)
-    }
+    // if (code != 0) {
+    //   message.error(msg)
+    // }
     globalData.current = body.lists
     setDataSource(body.lists)
   }
