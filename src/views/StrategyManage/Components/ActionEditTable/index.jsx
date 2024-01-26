@@ -702,9 +702,12 @@ const Index = (props) => {
               })
             }
             const { dataSourceEngine } = dataSource
-            dataSourceEngine[rowIndex].dataMap = fieldsList
             dataSourceEngine[rowIndex].listNo = value
+           
+           
+           
             if(body?.multi){
+              dataSourceEngine[rowIndex].dataMap = fieldsList
               from.setFieldsValue({
                 [rowKey]: {
                   dataMap: fieldsList || [
@@ -716,6 +719,12 @@ const Index = (props) => {
                 },
               })
             }else{
+              dataSourceEngine[rowIndex].dataMap =  [
+                {
+                  key: undefined,
+                  value: undefined,
+                }
+              ],
               from.setFieldsValue({
                 [rowKey]: {
                   dataMap: [
