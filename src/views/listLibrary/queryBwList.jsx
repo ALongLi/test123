@@ -34,7 +34,9 @@ function TableList(props) {
   const [dataSource, setDataSource] = useState([])
   const [searchType, setSearchType] = useState('0')
   const [importVisible, setImportVisible] = useState(false)
-  const [cpQuery, setCPQuery] = useState([])
+  // const [cpQuery, setCPQuery] = useState([])
+  const [localeType, setLocaleType] = useState([])
+  const [scType, setScType] = useState([])
   const [columnsState, setColumnsState] = useState({
     orderId: { show: false },
     eventId: { show: false },
@@ -42,15 +44,40 @@ function TableList(props) {
     bizLine: { show: false },
     riskLabel: { show: false },
   })
-  const queryColumns = cpQuery?.map((item,index) => {
+  const queryLCColumns = localeType?.map((item,index) => {
   
       return {
         title: item,
         width: 100,
         dataIndex: 'params&'+item,
         hideInTable: true,
+        // formItemProps: {
+        //   rules: [
+        //     {
+        //       required: true,
+        //       message: '此项为必填项',
+        //     },
+        //   ],
+        // },
       }
   })
+  const querySCColumns = scType?.map((item,index) => {
+  
+    return {
+      title: item,
+      width: 100,
+      dataIndex: 'params&'+item,
+      hideInTable: true,
+      formItemProps: {
+        rules: [
+          {
+            required: true,
+            message: '此项为必填项',
+          },
+        ],
+      },
+    }
+})
   // 本地查询的colums
   const localSearchList = [
     {
@@ -97,10 +124,10 @@ function TableList(props) {
           const  labelStr = state?.localField?.[val]?.replace(/\([^)]*\)/g, '');// 获取当前选中的label英文部门
           console.log("labelStr--",labelStr)
           if (labelStr.includes('&&')) {
-            setCPQuery(labelStr.split('&&'))
+            setLocaleType(labelStr.split('&&'))
            // return labelStr.split('&&');
           } else {
-            setCPQuery([labelStr]);
+            setLocaleType([labelStr]);
           }
         },
       },
@@ -393,19 +420,12 @@ function TableList(props) {
            
           console.log("globalData.current",scenesFileds?.queryList,val)
             if (val.includes('&&')) {
-            setCPQuery(val.split('&&'))
+              setScType(val.split('&&'))
            // return labelStr.split('&&');
           } else {
-            setCPQuery([val]);
+            setScType([val]);
           }
-          // const  labelStr = state?.localField?.[val]?.replace(/\([^)]*\)/g, '');// 获取当前选中的label英文部门
-          // console.log("labelStr--",labelStr)
-          // if (labelStr.includes('&&')) {
-          //   setCPQuery(labelStr.split('&&'))
-          //  // return labelStr.split('&&');
-          // } else {
-          //   setCPQuery([labelStr]);
-          // }
+         
         },
       },
       formItemProps: {
@@ -489,13 +509,16 @@ function TableList(props) {
         allowClear: false,
         onChange: (val) => {
           console.log("globalData.current",globalData)
-          setCPQuery([]);
+         
+         
           if (val == 1) {
             // 场景查询
+         
             setDataSource([])
           } else {
             // 本地查询
             console.log("globalData.current111",globalData.current)
+           
             setDataSource(globalData.current)
           }
           setSearchType(val)
@@ -530,12 +553,12 @@ function TableList(props) {
 
   // 切换searchType的时候   切换展示的colums
   if (searchType == 0) {
-    const initColumns2 = [...localSearchList, ...queryColumns].filter(
+    const initColumns2 = [...localSearchList, ...queryLCColumns].filter(
       Boolean
     )  // 过滤掉所有false类型的元素 null  undefined  false等 但是不过滤{}、[]
     initColumns.push(...initColumns2)
   } else {
-    const initColumns3 = [...sceneSearchList, ...queryColumns].filter(
+    const initColumns3 = [...sceneSearchList, ...querySCColumns].filter(
       Boolean
     )  // 过滤掉所有false类型的元素 null  undefined  false等 但是不过滤{}、[]
     initColumns.push(...initColumns3)
