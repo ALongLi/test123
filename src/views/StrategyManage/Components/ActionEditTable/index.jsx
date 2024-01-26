@@ -690,8 +690,7 @@ const Index = (props) => {
               obj.key = body?.fields[i];  
               obj.value = '';  
               fieldsList.push(obj);  
-            }  
-
+            }
             if (code == '-1') {
               setState({
                 [value]: [],
@@ -707,24 +706,21 @@ const Index = (props) => {
            
            
             if(body?.multi){
+              console.log("多维", fieldsList)
               dataSourceEngine[rowIndex].dataMap = fieldsList
               from.setFieldsValue({
                 [rowKey]: {
-                  dataMap: fieldsList || [
-                    {
-                      key: undefined,
-                      value: undefined,
-                    }
-                  ],
+                  dataMap: fieldsList
                 },
               })
             }else{
+              console.log("单维", fieldsList)
               dataSourceEngine[rowIndex].dataMap =  [
                 {
                   key: undefined,
                   value: undefined,
                 }
-              ],
+              ]
               from.setFieldsValue({
                 [rowKey]: {
                   dataMap: [
@@ -736,6 +732,7 @@ const Index = (props) => {
                 },
               })
             }
+            
           
 
             setDataSource({
