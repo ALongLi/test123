@@ -703,10 +703,11 @@ const riskLevelContent = (
           })
         }
         if(body?.multi){
-          newdata.data.busiData.actions[rowIndex].subjectJson['dataMap'] = fieldsList || [{ key: '', value: '' }]
+           // 维度处理 更改名单库 维度初始值为空
+        newdata.data.busiData.actions[rowIndex].dataMap = fieldsList 
         }else{
-          // 维度处理 更改名单库 维度初始值为空
-          newdata.data.busiData.actions[rowIndex].dataMap = [{ key: '', value: '' }]
+           // 维度处理 更改名单库 维度初始值为空
+        newdata.data.busiData.actions[rowIndex].dataMap = [{ key: '', value: '' }]
         }
        
       }
