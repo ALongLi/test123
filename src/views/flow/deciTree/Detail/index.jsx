@@ -702,8 +702,13 @@ const riskLevelContent = (
             [itemVal]: body?.fields || [],
           })
         }
-        // 维度处理 更改名单库 维度初始值为空
-        newdata.data.busiData.actions[rowIndex].dataMap = fieldsList || [{ key: '', value: '' }]
+        if(body?.multi){
+          newdata.data.busiData.actions[rowIndex].subjectJson['dataMap'] = fieldsList || [{ key: '', value: '' }]
+        }else{
+          // 维度处理 更改名单库 维度初始值为空
+          newdata.data.busiData.actions[rowIndex].dataMap = [{ key: '', value: '' }]
+        }
+       
       }
       let ttlVal = newdata.data.busiData.actions[rowIndex].subjectJson['ttl']
       let ttlUnitVal = newdata.data.busiData.actions[rowIndex].subjectJson['ttlUnit'] || 'd'
