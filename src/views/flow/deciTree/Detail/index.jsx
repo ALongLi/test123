@@ -705,9 +705,11 @@ const riskLevelContent = (
         if(body?.multi){
            // 维度处理 更改名单库 维度初始值为空
         newdata.data.busiData.actions[rowIndex].dataMap = fieldsList 
+        newdata.data.busiData.actions[rowIndex].multi = true 
         }else{
            // 维度处理 更改名单库 维度初始值为空
         newdata.data.busiData.actions[rowIndex].dataMap = [{ key: '', value: '' }]
+        newdata.data.busiData.actions[rowIndex].multi = false
         }
        
       }
@@ -1033,7 +1035,7 @@ const riskLevelContent = (
         // 推送引擎名单dom处理
         case ACTIONS_TYPE.PUSH_ENGINE_LIST: {
           console.log('item引擎item', item)
-          const { subjectJson, dataMap = [], extDataMap = [] } = item
+          const { subjectJson, dataMap = [], extDataMap = [],multi } = item
           if (dataMap?.length) {
             // 存在
           } else {
@@ -1114,15 +1116,20 @@ const riskLevelContent = (
                                 value={'$' + item.code}>{`${item.code} | ${item?.name}`}</Option>
                             ))}
                           </Select>
-                          <PlusCircleTwoTone
-                            className="ml20 fs18"
-                            onClick={() => actionDataMapOpt('changeDataMap', index, dataMapIndex)}
-                          />
-                          <DeleteTwoTone
-                            twoToneColor="#F90000"
-                            className="ml20 fs18 h30"
-                            onClick={() => actionDataMapOpt('delDataMap', index, dataMapIndex)}
-                          />
+                          {!multi && (
+                              <>
+                                <PlusCircleTwoTone
+                                  className="ml20 fs18"
+                                  onClick={() => actionDataMapOpt('changeDataMap', index, dataMapIndex)}
+                                />
+                                <DeleteTwoTone
+                                  twoToneColor="#F90000"
+                                  className="ml20 fs18 h30"
+                                  onClick={() => actionDataMapOpt('delDataMap', index, dataMapIndex)}
+                                />
+                              </>
+                          )}
+                          
                         </div>
                       )
                     })}
@@ -1583,6 +1590,7 @@ const riskLevelContent = (
       actions.forEach((item, index) => {
         if (item.action == 'PUSH_ENGINE_LIST') {
           item.subjectJson.dataMap = item.dataMap // 维度的入参处理
+          delete item.multi
         }
         // 除了关联id 和扩展维度 可以值为空  其他的必须值不为空
         for (let key in item.subjectJson) {
