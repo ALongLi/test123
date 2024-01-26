@@ -1,5 +1,5 @@
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Modal, Space, Tooltip } from 'antd'
+import { Button, message, Modal, Space,Tag, Tooltip } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 
 import { getConfigInfosec } from '@/config'
@@ -114,7 +114,26 @@ function TableList(props) {
       fieldProps: {
         placeholder: '如果加解密失败，按原值查询',
       },
-      render: (value) => <span className="wbba wsbs">{value}</span>,
+      render: (_, record) => {
+        const typeList = record?.type?.split("&&")
+        const  valueList = record.value?.split("|&|")
+        console.log("valueList",valueList,typeList)
+        const result = typeList.map((type, index) => ({ key: type, value: valueList[index] }))
+        return result?.map(({ key, value }) => {
+          return (
+            <>
+              <Tag  style={{marginBottom:"5px"}}>
+                <span>{key}</span>
+                <span>{ '    :      ' }</span>
+                <span style={{color:"blue"}}>{value}</span>
+              </Tag>
+               
+              <br />
+            </>
+          )
+        })
+      },
+      //render: (value) => <span className="wbba wsbs">{value}</span>,
     },
 
     {
