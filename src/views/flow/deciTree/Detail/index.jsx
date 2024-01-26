@@ -856,7 +856,13 @@ const riskLevelContent = (
   // 维度处理
   const actionDataMapOpt = (type, rowIndex, dataMapIndex, key, itemVal) => {
     let newdata = Object.assign({}, currentNode)
+    const isMulti = newdata.data.busiData.actions[rowIndex]?.multi;
+    const oldKeyVal = newdata.data.busiData.actions[rowIndex].dataMap[dataMapIndex]['key'];
+    console.log("newdata.data.busiData.actions[rowIndex].dataMap[dataMapIndex][key]",newdata.data.busiData.actions[rowIndex])
     if (type == 'change') {
+      if(isMulti && key === 'value' && !oldKeyVal.startsWith('dataMap.')){
+        newdata.data.busiData.actions[rowIndex].dataMap[dataMapIndex]['key'] = 'dataMap.' + oldKeyVal
+      }
       newdata.data.busiData.actions[rowIndex].dataMap[dataMapIndex][key] = itemVal
       newdata.data.busiData.actions[rowIndex].isEqualBegin = /^=/.test(itemVal)
     }
