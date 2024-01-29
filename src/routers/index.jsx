@@ -3391,7 +3391,7 @@ const routeListNSE = [
             path: 'cutflow-rules',
             label: '切流规则管理',
             role: ['system_tools_d:view'],
-            element: lazyLoad(() => import('@/pages/strategy-manage/byte-code')),
+            element: lazyLoad(() => import('@/pages/tool/CutFlow')),
           },
         ],
       },
