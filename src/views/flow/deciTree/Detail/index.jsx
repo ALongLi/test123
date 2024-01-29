@@ -685,11 +685,12 @@ const riskLevelContent = (
       if (itemName == 'listNo') {
         // 引擎名单库更改名单库选择
         const { body, code } = await getDimensionsByNo(itemVal)
+        const { multi = false, fields = []} = body || {}
         const fieldsList = [];  
   
-        for (let i = 0; i < body?.fields.length; i++) {  
+        for (let i = 0; i < fields?.length; i++) {  
           const obj = {};  
-          obj.key = body?.fields[i];  
+          obj.key = 'dataMap.'+ fields[i];  
           obj.value = '';  
           fieldsList.push(obj);  
         }  
@@ -704,12 +705,12 @@ const riskLevelContent = (
         }
         if(body?.multi){
            // 维度处理 更改名单库 维度初始值为空
-        newdata.data.busiData.actions[rowIndex].dataMap = fieldsList 
-        newdata.data.busiData.actions[rowIndex].multi = true 
+          newdata.data.busiData.actions[rowIndex].dataMap = fieldsList 
+          newdata.data.busiData.actions[rowIndex].multi = true 
         }else{
            // 维度处理 更改名单库 维度初始值为空
-        newdata.data.busiData.actions[rowIndex].dataMap = [{ key: '', value: '' }]
-        newdata.data.busiData.actions[rowIndex].multi = false
+          newdata.data.busiData.actions[rowIndex].dataMap = [{ key: '', value: '' }]
+          newdata.data.busiData.actions[rowIndex].multi = false
         }
        
       }
@@ -856,13 +857,14 @@ const riskLevelContent = (
   // 维度处理
   const actionDataMapOpt = (type, rowIndex, dataMapIndex, key, itemVal) => {
     let newdata = Object.assign({}, currentNode)
+    console.log("val--",itemVal)
     const isMulti = newdata.data.busiData.actions[rowIndex]?.multi;
-    const oldKeyVal = newdata.data.busiData.actions[rowIndex].dataMap[dataMapIndex]['key'];
+    // const oldKeyVal = newdata.data.busiData.actions[rowIndex].dataMap[dataMapIndex]['key'];
     console.log("newdata.data.busiData.actions[rowIndex].dataMap[dataMapIndex][key]",newdata.data.busiData.actions[rowIndex])
     if (type == 'change') {
-      if(isMulti && key === 'value' && !oldKeyVal.startsWith('dataMap.')){
-        newdata.data.busiData.actions[rowIndex].dataMap[dataMapIndex]['key'] = 'dataMap.' + oldKeyVal
-      }
+      // if(isMulti && key === 'value' && !oldKeyVal.startsWith('dataMap.')){
+      //   newdata.data.busiData.actions[rowIndex].dataMap[dataMapIndex]['key'] = 'dataMap.' + oldKeyVal
+      // }
       newdata.data.busiData.actions[rowIndex].dataMap[dataMapIndex][key] = itemVal
       newdata.data.busiData.actions[rowIndex].isEqualBegin = /^=/.test(itemVal)
     }

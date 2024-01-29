@@ -688,7 +688,7 @@ const Index = (props) => {
   
             for (let i = 0; i < fields?.length; i++) {  
               const obj = {};  
-              obj.key = fields[i];  
+              obj.key = 'dataMap.'+ fields[i];  
               obj.value = '';  
               fieldsList.push(obj);  
             }
@@ -731,10 +731,15 @@ const Index = (props) => {
                 },
               })
             }
-            
-            setDataSource({
-              dataSourceEngine: dataSourceEngine,
-            })
+              // setDataSource({
+            //   dataSourceEngine: dataSourceEngine,
+            // })
+            // 此延时设置非常重要 不设置则数据展示错乱
+            setTimeout(() => {
+              setDataSource({
+                dataSourceEngine: [...dataSourceEngine],
+              })
+            }, 100)
             // console.log(value)
           },
         }
@@ -749,6 +754,7 @@ const Index = (props) => {
       width: 300,
       fieldProps: (from, { rowKey }) => {
         const value = from.getFieldValue([rowKey]) || {}
+        console.log("111",value,rowKey)
         const isEqualsBegin = /^=/.test(value.prop)
         return {
           style: {
