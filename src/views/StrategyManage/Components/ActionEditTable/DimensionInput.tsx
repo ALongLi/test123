@@ -23,7 +23,8 @@ const DimensionInput: React.FC<{
   setDataSource: any
   dataSourceEngine: any
 }> = ({ value, onChange, dimensions, name, formEngine, setDataSource, dataSourceEngine }) => {
-  console.log("name---",formEngine.getFieldValue(name))
+  console.log("name---",value,formEngine.getFieldValue(name))
+  const formValue = formEngine.getFieldValue(name)
   const [optionsList, setOptionsList] = useState(
     value?.map(({ value }) => {
       if(value){
@@ -37,20 +38,21 @@ const DimensionInput: React.FC<{
   )
   const actionRef = useRef()
   const [inputValue, setInputValue] = useState<IDimensionParam[]>(deepClone(value) || [])
-  const handleSearch = async (val) => {
+  const handleSearch = async (val: any) => {
     if (val) {
       const res = await fuzzyQueryAttribute({
         queryText: val,
         queryCategory: false,
       })
-      if (res.code === '0') {
-        setOptionsList(res.body)
+      const { code , body = []} = res || {}
+      if (code === '0') {
+        setOptionsList(body)
       } else {
         setOptionsList([])
       }
     }
   }
-  const handSelect = (val, index, type) => {
+  const handSelect = (val: any, index: number, type: string) => {
     if (inputValue[index]) {
       inputValue[index][type] = val
     } else {
@@ -61,6 +63,7 @@ const DimensionInput: React.FC<{
     onChange?.(inputValue)
   }
   useEffect(() => {
+    console.log("进入页面的value")
     setInputValue(value)
   }, [value])
   return (
@@ -71,11 +74,10 @@ const DimensionInput: React.FC<{
         initialValue={inputValue}
         copyIconProps={false}
         deleteIconProps={false}
-        creatorButtonProps={{
+        creatorButtonProps= { formValue?.multi ? false :{
           creatorButtonText: '添加',
         }}
         // max={4}
-        initialRowsCount = {3}
         creatorRecord={{
           key: undefined,
           value: undefined,
@@ -140,37 +142,38 @@ const DimensionInput: React.FC<{
                   </Select>
                 </ProForm.Item>
               </Col>
-              <Col span={1}>
+              {!formValue?.multi && (
+                <Col span={1}>
                 <Tooltip title="删除维度">
                   <DeleteOutlined
-                    style={{
-                      marginLeft: '8px',
-                      marginTop: '8px',
-                    }}
-                    onClick={() => {
-                      // formEngine.setFieldsValue({
-                      //   [name]:{
-                      //     dataMap:[{
-                      //       key:undefined,value:undefined
-                      //     }],
-
-                      //   },
-                      //  })
-                      const findItem = dataSourceEngine.find((item) => item.id == name)
-                      findItem.dataMap.splice(index, 1)
-                      //  debugger
-                      onChange(findItem.dataMap)
-                      setTimeout(() => {
-                        setDataSource({
-                          dataSourceEngine,
-                        })
-                        //  const vals =  formEngine.getFieldValue( name)
-                      }, 0)
-                      // action.remove?.(index)
-                    }}
-                  />
+                      style={{
+                        marginLeft: '8px',
+                        marginTop: '8px',
+                      }}
+                      onClick={() => {
+                        // formEngine.setFieldsValue({
+                        //   [name]:{
+                        //     dataMap:[{
+                        //       key:undefined,value:undefined
+                        //     }],
+                        //   },
+                        //  })
+                        const findItem = dataSourceEngine.find((item: { id: string }) => item.id == name)
+                        findItem.dataMap.splice(index, 1)
+                        //  debugger
+                        onChange(findItem.dataMap)
+                        setTimeout(() => {
+                          setDataSource({
+                            dataSourceEngine,
+                          })
+                          //  const vals =  formEngine.getFieldValue( name)
+                        }, 0)
+                        // action.remove?.(index)
+                      } } rev={undefined}                  />
                 </Tooltip>
               </Col>
+              )}
+              
             
             </Row>
           )

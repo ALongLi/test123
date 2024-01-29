@@ -681,13 +681,14 @@ const Index = (props) => {
           options: state.bwList,
           onChange: async (value) => {
             // const vals =  from.getFieldsValue()
-            const { body, code } = await getDimensionsByNo(value)
-            console.log("bodymulti--",body?.multi)
+            const { body = {}, code = 0 } = await getDimensionsByNo(value)
+            const { multi = false, fields = []} = body || {}
+            console.log("bodymulti--",multi)
             const fieldsList = [];  
   
-            for (let i = 0; i < body?.fields.length; i++) {  
+            for (let i = 0; i < fields?.length; i++) {  
               const obj = {};  
-              obj.key = body?.fields[i];  
+              obj.key = fields[i];  
               obj.value = '';  
               fieldsList.push(obj);  
             }
@@ -702,10 +703,8 @@ const Index = (props) => {
             }
             const { dataSourceEngine } = dataSource
             dataSourceEngine[rowIndex].listNo = value
-           
-           
-           
-            if(body?.multi){
+            dataSourceEngine[rowIndex].multi = multi
+            if(multi){
               console.log("多维", fieldsList)
               dataSourceEngine[rowIndex].dataMap = fieldsList
               from.setFieldsValue({
@@ -733,8 +732,6 @@ const Index = (props) => {
               })
             }
             
-          
-
             setDataSource({
               dataSourceEngine: dataSourceEngine,
             })
@@ -761,6 +758,7 @@ const Index = (props) => {
       },
       // 渲染表单项的回调 会在用户点击编辑按钮进入编辑模式时触发
       renderFormItem: (_, { record }) => {
+        console.log("record--",record)
         const { dataSourceEngine } = dataSource
         return (
           <DimensionInput
