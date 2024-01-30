@@ -1,14 +1,14 @@
 /*
  * @Author: binbinyu
- * @Date: 2023-11-22
- * @LastEditTime: 2023-11-22
+ * @Date: 2024-01-29
+ * @LastEditTime: 2024-01-29
  * @LastEditors: binbinyu
- * @Description: Action推送管理
+ * @Description: 切流规则管理
  */
 import React from 'react'
 import BasePage,{ MyHocPage } from '@/components/BasePage'
 import { connect } from 'react-redux'
-import TableList from '@/views/StrategyManage/PushAction/TableList'
+import TableList from '@/views/StrategyManage/CutFlow/TableList'
 import { getRuleCategory } from '@/store/stateSlice/commonSlice'
 @MyHocPage
 class Index extends BasePage {
