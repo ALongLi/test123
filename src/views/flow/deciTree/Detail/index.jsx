@@ -279,6 +279,7 @@ const riskLevelContent = (
   const nodeDbClick = async (nodeId, data, flow) => {
     //去掉高亮
     let newdata = Object.assign({}, data)
+    console.log("nodeId--",nodeId,data)
     flow.unHighlight()
     switch (data.nodeData.type) {
       case NODE_TYPE.ROUTE:
@@ -309,10 +310,13 @@ const riskLevelContent = (
             } else {
               setState({
                 [listNo]: body?.fields || [],
+                [listNo+'_multi'] : body?.multi
               })
+              //data.busiData.subjectJson[multi] = body?.multi
             }
           }
         })
+
         setCurrentNode({ nodeId, data })
         setDeciVisible(true)
         break
@@ -896,8 +900,10 @@ const riskLevelContent = (
     }
     setCurrentNode(newdata)
   }
-  const renderActions = (actions = []) => {
-    const actionDom = actions.map((item, index) => {
+  const renderActions =  (actions = []) => {
+    
+   
+    const actionDom = actions.map( (item, index) => {
       let dom = <></>
       switch (item.action) {
         case ACTIONS_TYPE.SEND_TRIPPAL:
@@ -1040,10 +1046,16 @@ const riskLevelContent = (
             </div>
           )
           break
+          
         // 推送引擎名单dom处理
         case ACTIONS_TYPE.PUSH_ENGINE_LIST: {
-          console.log('item引擎item', item)
+          console.log('item引擎名单数据回显', item)
           const { subjectJson, dataMap = [], extDataMap = [],multi } = item
+          const { listNo = '' } = subjectJson || {}
+          const multiFlag = state[listNo +'_multi']
+          console.log("state--",state,multiFlag)
+          // 引擎名单库更改名单库选择
+
           if (dataMap?.length) {
             // 存在
           } else {
@@ -1124,7 +1136,7 @@ const riskLevelContent = (
                                 value={'$' + item.code}>{`${item.code} | ${item?.name}`}</Option>
                             ))}
                           </Select>
-                          {!multi && (
+                          {(!multi && !multiFlag) && (
                               <>
                                 <PlusCircleTwoTone
                                   className="ml20 fs18"
