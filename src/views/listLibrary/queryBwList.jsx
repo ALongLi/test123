@@ -142,8 +142,9 @@ function TableList(props) {
         placeholder: '如果加解密失败，按原值查询',
       },
       render: (_, record) => {
+        const splitSybol = record?.split || "|&|"
         const typeList = record?.type?.split("&&")
-        const  valueList = record.value?.split("|&|")
+        const  valueList = record?.value?.split(splitSybol)
         console.log("valueList",valueList,typeList)
         const result = typeList.map((type, index) => ({ key: type, value: valueList[index] }))
         return result?.map(({ key, value }) => {
