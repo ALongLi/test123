@@ -47,6 +47,11 @@ function TableList(props) {
   const [scenes,setScenes]=useState({list:[],map:{}})
   // 批量上下线 --end
   const eventPointMap = getEnumMap(list)
+  const cloudOriginObj = cloudOrigin.reduce((acc, curr) => {  
+    acc[curr.value] = `${curr.label}（${curr.value}）`;  
+    return acc;  
+  }, {});  
+  console.log("cloudOriginObj--",cloudOriginObj)
   const initColumns = [
     {
       title: 'CP点',
@@ -73,28 +78,35 @@ function TableList(props) {
       width: 200,
       ellipsis: true,
     },
+   
     {
       title: '场景',
-      dataIndex: 'epNo',
+      dataIndex: 'sceneCode',
       valueEnum: eventPointMap,
       hideInSearch: true,
     
     },
     {
-      title: '场景',
-      dataIndex: 'epNo',
-      valueEnum: eventPointMap,
+      title: '切流描述',
+      dataIndex: 'desc',
       hideInSearch: true,
-    
     },
     {
       title: '决策区域',
       dataIndex: 'decisionLoc',
       // width: 120,
       valueType: 'select',
-      hideInTable: true,
+     
       fieldProps: {
         options: cloudOrigin,
+      },
+      render: (_, record) => {
+        if(record?.decisionLoc){
+          return cloudOriginObj[record?.decisionLoc]
+        }else{
+          return '-'
+        }
+       
       },
     },
     {
@@ -105,12 +117,60 @@ function TableList(props) {
     },
     {
       title: '创建人',
+      hideInTable: true,
       dataIndex: 'createUserName',
     },
+    
     {
       title: '更新人',
+      hideInTable: true,
       dataIndex: 'updateUserName',
     },
+    {
+      title: '已运行次数/最大运行次数',
+      dataIndex: 'runTimes',
+      hideInSearch: true,
+      render: (_, record) => {
+        if(record?.runTimes != null && record?.maxRunTimes != null){
+          return <span>{`${record?.runTimes}/${record?.maxRunTimes}`}</span>
+        }else{
+          return '-'
+        }
+         
+      },
+
+    },
+    {
+      title: '已运行天数/最大运行天数',
+      dataIndex: 'runDays',
+      hideInSearch: true,
+      render: (_, record) => {
+        if(record?.runDays != null && record?.maxRunDays != null){
+          return <span>{`${record?.runDays}/${record?.maxRunDays}`}</span>
+        }else{
+          return '-'
+        }
+     },
+    },
+     {
+      title: '是否自动失效',
+      dataIndex: 'syncExecute',
+      hideInSearch: true,
+      render: (_, record) => {
+     
+        return record?.expire == true ? '是' : record?.expire == false ? '否' : ' - '
+      },
+    },
+    
+     {
+      title: '状态',
+      dataIndex: 'draftEnable',
+      hideInSearch: true,
+      render: (_, record) => {
+        return <CommonStatus record={record} />
+      },
+    },
+  
     
     // {
     //   title: '场景',
