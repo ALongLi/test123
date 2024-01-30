@@ -10,11 +10,15 @@ import {
   Col,
   Select,
   Input,
+  InputNumber,
   Space,
   Button,
   message,
   Modal,
+  Radio
 } from 'antd'
+import { Expression } from '@/components/index'
+import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import {getExecutionTypes, savePushAction } from '@/services/strategy-manage/push-action'
 import {getAllScenesForCPS} from '@/services/common'
 import { checkQualified } from '@/utils/common'
@@ -40,7 +44,7 @@ const layout = {
     sm: { span: 10 },
   },
 }
-const formItemLayout2 = {
+const formItemLayout = {
   labelCol: {
     xs: { span: 8 },
     sm: { span: 2 },
@@ -65,182 +69,50 @@ const Details = (props) => {
   const [scenes,setScenes]=useState({list:[],map:{}})
   const [form] = Form.useForm()
   const myGraphRef = useRef()
-  // action决策配置
-  const [formTP] = Form.useForm()
-  const [formQmq] = Form.useForm()
-  const [formEmail] = Form.useForm()
-  const [formEngine] = Form.useForm()
-  const [formPushVar] = Form.useForm()
-  const [formMerchat] = Form.useForm()
-  const [formWorkOrder] = Form.useForm()
-  const [formAutoMatic] = Form.useForm() // 自动定性且录黑服务
-  const [dataSource, setDataSource] = useSetState(paramsToActions(details?.actions || []))
-  const [editableKeys, setEditableRowKeys] = useSetState({
-    editableKeysTP: [],
-    editableKeysQmq: [],
-    editableKeysEmail: [],
-    editableKeysCounter: [],
-  })
-  const [actionsType, setActionsType] = useState(() => {
-    let arr = []
-    const {
-      dataSourceTP,
-      dataSourceQmq,
-      dataSourceEmail,
-      dataSourceEngine,
-      dataSourceVARIABLE = [],
-      dataSourceMerchant,
-      dataSourceWorkOrder,
-      dataSourceAutoMatic = [],
-      
-    } = dataSource
-    if (dataSourceTP.length > 0) {
-      arr.push('SEND_TRIPPAL')
-    }
-    if (dataSourceQmq.length > 0) {
-      arr.push('SEND_QMQ')
-    }
-    if (dataSourceEmail.length > 0) {
-      arr.push('SEND_EMAIL')
-    }
-    // 推送引擎名单库
-    if (dataSourceEngine.length > 0) {
-      arr.push('PUSH_ENGINE_LIST')
-    }
-    if (dataSourceVARIABLE.length > 0) {
-      arr.push('PUSH_VARIABLE')
-    }
-    // 自动定性且录黑 回显
-    if (dataSourceAutoMatic.length > 0) {
-      arr.push('OFFLINE_AUTO_WORKSHEET')
-    }
-    if (dataSourceWorkOrder.length > 0) {
-      arr.push('CREATE_WORKSHEET')
-    }
-    if (dataSourceMerchant.length > 0) {
-      arr.push('MERCHANT_DISPOSAL')
-    }
-    return arr
-  })
-  const [syncExecuteEmun,setSyncExecuteEmun] = useState([])
-// 决策信息--决策操作下拉框选择
-  const handleChange = (vals) => {
-    setActionsType(vals)
-  }
-  // action决策配置 --end
+
+
+  // const [dataSource, setDataSource] = useSetState(paramsToActions(details?.actions || []))
+
+
+
   /**
    * 保存
-   * 验证action配置 触发action表单验证
-   * 取消每行数据表单需要点击保存 优化用户体验
    * @param {Object} values
    */
   const submit = async () => {
     const values = await form.validateFields()
-    if (actionsType.includes('SEND_TRIPPAL')) {
-      await formTP.validateFields()
-    }
-    if (actionsType.includes('SEND_QMQ')) {
-      await formQmq.validateFields()
-    }
-    if (actionsType.includes('SEND_EMAIL')) {
-      await formEmail.validateFields()
-    }
-    if (actionsType.includes('PUSH_ENGINE_LIST')) {
-      await formEngine.validateFields()
-    }
-    if (actionsType.includes('PUSH_VARIABLE')) {
-      await formPushVar.validateFields()
-      const errTitle = []
-      dataSource.dataSourceVARIABLE?.forEach((item) => {
-        const column = item.columns.filter((colItem) => {
-          return !!colItem.columnValue
-        })
-        if (item.columns.length > 1) {
-          //如果一个表下面列有多个，则至少要配置两列有值， 如果只有一列只需选个主键即可
-          if (column.length < 2) {
-            errTitle.push(`表名:${item.tableName}，至少2列需有值`)
-          }
-        }
-      })
-      if (errTitle.length > 0) {
-        //推送实时变量时至少需要2列有值
-        Modal.warning({
-          title: '缺少列数据',
-          width: '500px',
-          content: <span className="wsbs">{errTitle.join('\n\r')}</span>,
-        })
-        return
-      }
-    }
-    if (actionsType.includes('MERCHANT_DISPOSAL')) {
-      await formMerchat.validateFields()
-    }
-    if (actionsType.includes('CREATE_WORKSHEET')) {
-      await  formWorkOrder.validateFields()
-    }
-    // 自动定性且录黑服务
-    if (actionsType.includes('OFFLINE_AUTO_WORKSHEET')) {
-      await formAutoMatic.validateFields()
+   console.log("values--",values)
+    const {identifyCondition,identifyCondition_condition,identifyCondition_expr,...params }= values || {}
+    let res = await savePushAction({
+      ...params,
+      condition: convertExpressionToStr(values?.identifyCondition),
     
-    }
-
-    await handleSubmit(values)
-  }
-  // 推送Action保存
-  const handleSubmit = async (values) => {
-    const graphData = await myGraphRef.current.getGraphData()
-    if (graphData?.code === '0') {
-
-      let res = await savePushAction({
-        ...values,
-        id: type === 'edit' ? details?.id : undefined,
-        epNos:  typeof(values.epNos)=='object'?values?.epNos:[values?.epNos], //改成了单选，接收的是字符串，提交过去时转成数组
-        actionNo: type === 'edit' ? values?.actionNo : undefined,
-        conditionExpression: graphData?.graphJSON,// 配置信息条件配置提交
-        actions: actionsToParams(dataSource, actionsType),
-      })
-      if (res.code === '0') {
-        message.success('保存成功')
-        goto('/strategy-manage/push-action')
-      }
-      return res
-    } else {
-      warning({
-        title: '配置信息错误',
-        content: <div className={styles.notices}>{graphData?.message.join('\n\r')}</div>,
-      })
+    })
+    if (res.code === '0') {
+      message.success('保存成功')
+      goto('/tool/cutflow-rules')
     }
   }
+  
   const [state, setState] = useSetState({
     details: [],
    
  })
   useEffect(() => {
     console.log("details--",details)
-    const {conditionExpression} = details || {}
+   
     if(details){
-      const  conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : {}
-      const conditionsArr = conditionExpressionObj? conditionExpressionObj?.conditions : [];
-      if(conditionExpressionObj){
-        conditionExpressionObj.conditions = conditionsArr;
-        details.conditionExpression = JSON.stringify(conditionExpressionObj)
-      }  
+     
     }
-
     setState({
       details
     })
   }, [])
   useEffect(() => {
     (async () => {
-      const { code, body, message: msg } = await getExecutionTypes()
-      if (code == '0') {
-         setSyncExecuteEmun(body)
-      }
-      if(['edit','copy'].includes(type)){
-        const { list,map} = await getAllScenesForCPS({epNos:details.epNos,ruleNo:details.actionNo||'',ruleType:'PUSH_ACTION',enabled:true})
+     
+      const { list,map} = await getAllScenesForCPS({epNos:details.epNos,ruleNo:details.actionNo||'',ruleType:'PUSH_ACTION',enabled:true})
         setScenes({list,map})
-      }
     })()
   }, [])
   return (
@@ -252,17 +124,18 @@ const Details = (props) => {
         initialValues={{
           ...details,
           comment: '',
-          actionNo:type === 'edit'? details?.actionNo : undefined,
-          syncExecute: details?.syncExecute || 'async',
-          // syncExecute: type === 'edit'? details?.syncExecute : 'async',
-          // actions: details?.actions || [],
+         
+          invalidType: details?.invalidType || 'TIMES',
+          maxRunTimes:details?.maxRunTimes || 30,
+          maxRunDays:details?.maxRunDays || 7,
+          identifyCondition: convertStrToExpression(details?.identifyCondition),
         }}>
         <Card title="基础信息">
           <Row gutter={16}>
             <Col span={24}>
               <FormItem
-                label="接入点:"
-                name="epNos"
+                label="CP点:"
+                name="epNo"
                 rules={[{ required: true, message: '请选择接入点' }]}>
                 <Select
                   placeholder="请选择接入点"
@@ -271,10 +144,10 @@ const Details = (props) => {
                   allowClear
                   //mode="multiple"
                   disabled={type === 'edit'}
-                  // onChange={async(value)=>{
-                  //   const { list,map} = await getAllScenesForCPS({epNos:value,ruleNo:details.actionNo||'',ruleType:'PUSH_ACTION'})
-                  //   setScenes({list,map})
-                  // }}
+                  onChange={async(value)=>{
+                    const { list,map} = await getAllScenesForCPS({epNos:value,ruleNo:details.configNo||'',ruleType:'DECISION_CUT_FLOW'})
+                    setScenes({list,map})
+                  }}
                   >
                   {list.map((v) => {
                     return (
@@ -286,114 +159,76 @@ const Details = (props) => {
                 </Select>
               </FormItem>
             </Col>
-            {/* <Col span={24}>
+            <Col span={24}>
             <FormItem
                 label="场景:"
-                name="sceneCodes"
-                rules={[{ required: true, message: '请选择接入点' }]}>
+                name="sceneCode"
+                rules={[{ required: true, message: '请选择场景' }]}>
                 <Select
                   placeholder="请选择场景"
                   showSearch
                   style={{ width: '100%' }}
                   allowClear
-                  mode="multiple"
+                  
                   options={scenes.list}
                   >
                 </Select>
               </FormItem>
-            </Col> */}
-            <Col span={24}>
-              <FormItem
-                label="Action推送配置编号:"
-                name="actionNo"
-                rules={[
-                  { required: false, message: '请输入Action推送配置编号' },
-                 
-                ]}>
-                <Input placeholder="请输入Action推送配置编号"  defaultValue="系统自动生成" disabled />
-              </FormItem>
             </Col>
-            <Col span={24}>
-              <FormItem
-                label="Action推送配置描述:"
-                name="actionDesc"
-                rules={[{ required: true, message: '请输入Action推送配置描述' }]}>
-                <Input placeholder="请输入Action推送配置描述" />
-              </FormItem>
-            </Col>
-
-            <Col span={24}>
-              <FormItem
-                label="推送方式:"
-                name="syncExecute"
-                rules={[{ required: true, message: '请选择推送方式' }]}>
-                <Select
-                  placeholder="请选择推送方式"
-                  showSearch
-                  style={{ width: '100%' }}
-                  allowClear
+            <Col span={24} className="">
+              <FormItem label="决策区域:" name="decisionLoc">
                 
-                 >
-                  {syncExecuteEmun.map((v) => {
-                    return (
-                      <Option key={v.key} value={v.value}>
-                        {v.desc}
-                      </Option>
-                    )
-                  })}
-                </Select>
+                <Radio.Group >
+                  <Radio value={'SIN'}>海外（SIN）</Radio>
+                  <Radio value={'CHN'}>国内（CHN）</Radio>
+                
+                </Radio.Group>
+              </FormItem>
+            </Col>
+            <Col span={24} className="">
+              <FormItem label="失效类型:" name="invalidType">
+                
+                <Radio.Group >
+                  <Radio value={'TIMES'}>次数</Radio>
+                  <Radio value={'DAYS'}>天数</Radio>
+                  
+                
+                </Radio.Group>
+              </FormItem>
+            </Col>
+            <Col span={24} className="">
+              <FormItem label="自动失效次数:" name="maxRunTimes">
+                <InputNumber 
+                  className='w30b'
+                  min={1}
+                  max={1000}
+                  // onChange={(val) => this.onCreateListPramChange(val, 'accuracy')}
+                />
+              </FormItem>
+            </Col>
+            <Col span={24} className="">
+              <FormItem label="自动失效天数:" name="maxRunDays">
+                <InputNumber 
+                  className='w30b'
+                  min={1}
+                  max={1000}
+                  // onChange={(val) => this.onCreateListPramChange(val, 'accuracy')}
+                />
               </FormItem>
             </Col>
             <Col span={24}>
-              <FormItem label="备注:" name="remark">
-                <TextArea placeholder="请输入备注" rows={4} maxLength={256} />
+              <FormItem label="切流描述:" name="desc">
+                <TextArea placeholder="请输入白名单描述" rows={4} maxLength={256} />
               </FormItem>
             </Col>
           </Row>
         </Card>
-        <Card title="配置信息" name="conditionExpression">
-          <GraphView
-            ref={myGraphRef}
-            graphRef={myGraphRef}
-            id="graph-strategy"
-            graphData={state.details?.conditionExpression || ''}
-            highlightID={[]}
-          />
-          {/* </FormItem> */}
+        <Card title="配置信息">
+          <FormItem name="identifyCondition" {...formItemLayout}>
+            <Expression title="" name="identifyCondition" type={type} />
+          </FormItem>
         </Card>
-        <Card title="决策信息">
-          {platform == platformEnum.NSE && (
-            <FormItem
-              label="决策操作:"
-              {...formItemLayout2}
-              rules={[{ required: false, message: '请选择' }]}>
-              <Select
-                placeholder="请选择"
-                options={actions}
-                style={{ width: '55.5%' }}
-                mode="multiple"
-                defaultValue={actionsType}
-                onChange={handleChange}
-              />
-              <ActionPop />
-              <ActionEditTable
-                dataSource={dataSource}
-                setDataSource={setDataSource}
-                editableKeys={editableKeys}
-                setEditableRowKeys={setEditableRowKeys}
-                actionsType={actionsType}
-                formTP={formTP}
-                formQmq={formQmq}
-                formEmail={formEmail}
-                formEngine={formEngine}
-                formPushVar={formPushVar}
-                formAutoMatic={formAutoMatic}
-                formMerchat={formMerchat}
-                formWorkOrder={formWorkOrder}
-              />
-            </FormItem>
-          )}
-        </Card>
+   
         {type === 'edit' && (
           <Card>
             <Row gutter={16}>
@@ -420,7 +255,7 @@ const Details = (props) => {
             </LoadingButton>
             <Button
               onClick={() => {
-                goto('/strategy-manage/push-action')
+                goto('/tool/cutflow-rules')
               }}>
               返回列表页
             </Button>

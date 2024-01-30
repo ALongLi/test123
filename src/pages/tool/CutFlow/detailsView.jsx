@@ -1,16 +1,13 @@
 /*
- * @Author: zhenwangYang
- * @Date: 2022-2-9
- * @LastEditTime: 2022-2-9
- * @LastEditors: zhenwangYang
- * @Description: 快速规则详情
+ *
+ * @Description: 切流规则管理
  */
 import React from 'react'
 import BasePage,{ MyHocPage } from '@/components/BasePage'
 import { connect } from 'react-redux'
-import DetailsView from '@/views/StrategyManage/PushAction/DetailsView'
+import DetailsView from '@/views/StrategyManage/CutFlow/DetailsView'
 import { getRuleCategory, getDecisionCode } from '@/store/stateSlice/commonSlice'
-import { getPushActionDetail } from '@/services/strategy-manage/push-action'
+import { getPushActionDetail } from '@/services/strategy-manage/cut-flow'
 @MyHocPage
 class Index extends BasePage {
   static menuRule = ['nse_fast_rule:view'] //菜单权限所用字段
@@ -19,14 +16,14 @@ class Index extends BasePage {
   }
   
   async componentDidMount() {
-    const title = 'Action推送管理|风控决策引擎'
+    const title = '切流规则管理|风控决策引擎'
     const { dispatch, ruleCategoryList, decisionCodeList } = this.props
     console.log("this.props---",this.props)
-    const { actionNo = '', ruleNo = '', ruleVersion = '' } = this.props.query || {}
+    const { configNo = '', ruleNo = '', ruleVersion = '' } = this.props.query || {}
     let details = {}
-    if (actionNo ||  ruleNo) {
+    if (configNo ||  ruleNo) {
       let res = await getPushActionDetail({
-        actionNo:actionNo || ruleNo,
+        configNo:configNo || ruleNo,
         ruleVersion,
       })
       if (res.code === '0') {

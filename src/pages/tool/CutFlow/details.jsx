@@ -1,16 +1,12 @@
 /*
- * @Author: zhenwangYang
- * @Date: 2022-2-9
- * @LastEditTime: 2022-2-9
- * @LastEditors: zhenwangYang
- * @Description: 快速规则详情
+ * @Description: 切流规则管理详情
  */
 import React from 'react'
 import BasePage, { MyHocPage } from '@/components/BasePage'
 import { connect } from 'react-redux'
-import TableList from '@/views/StrategyManage/PushAction/Details'
+import TableList from '@/views/StrategyManage/CutFlow/Details'
 import { getRuleCategory, getDecisionCode } from '@/store/stateSlice/commonSlice'
-import { getPushActionDetail } from '@/services/strategy-manage/push-action'
+import { getPushActionDetail } from '@/services/strategy-manage/cut-flow'
 @MyHocPage
 class Index extends BasePage {
   static menuRule = ['nse_fast_rule:edit'] //菜单权限所用字段
@@ -19,13 +15,13 @@ class Index extends BasePage {
   }
   async componentDidMount() {
     const { dispatch, ruleCategoryList, decisionCodeList } = this.props
-    const { type = '', actionNo = '', ruleNo = '', ruleVersion = '' } = this.props.query || {}
+    const { type = '', configNo = '', ruleNo = '', ruleVersion = '' } = this.props.query || {}
 
     let details = {}
-    if (actionNo ||  ruleNo) {
+    if (configNo ||  ruleNo) {
     
       let res = await getPushActionDetail({
-        actionNo:actionNo || ruleNo,
+        configNo:configNo || ruleNo,
         ruleVersion,
       })
       if (res.code === '0') {

@@ -244,7 +244,7 @@ function TableList(props) {
             <a
               key="view"
               onClick={() => {
-                window.open(`/strategy-manage/push-action/detailsView?actionNo=${record.actionNo}`)
+                window.open(`/tool/cutflow-rules/detailsView?configNo=${record.configNo}`)
               }}>
               查看
             </a>
@@ -256,7 +256,7 @@ function TableList(props) {
               <LinkButton
                 key="copy"
                 goto={goto}
-                href={`/strategy-manage/push-action/details?type=copy&actionNo=${record.actionNo}`}>
+                href={`/tool/cutflow-rules/details?type=copy&configNo=${record.configNo}`}>
                 复制
               </LinkButton>,
               <CommonShoping
@@ -264,7 +264,7 @@ function TableList(props) {
                 key="shopping"
                 ruleCartType={'PUSH_ACTION'}
                 reload={reload}
-                ruleNo={record?.actionNo}
+                ruleNo={record?.configNo}
               />,
             ]
           )
@@ -280,7 +280,7 @@ function TableList(props) {
   const handleBatchAddRelease = async () => {
     const param = selectedRowKeys.map((item) => {
       return {
-        ruleCartType: 'PUSH_ACTION',
+        ruleCartType: 'DECISION_CUT_FLOW',
         ruleNo: item,
       }
     })
@@ -314,7 +314,7 @@ function TableList(props) {
     let res = await applyEnable({
       ...val,
       enable: batchType === 'online' ? true : false,
-      actionNos: selectedRowKeys,
+      nos: selectedRowKeys,
     })
     if (res.code === '0') {
       message.success(res.message)
@@ -339,7 +339,7 @@ function TableList(props) {
       cancelText: '取消',
       onOk: async (close) => {
         let res = await deleteActionPush({
-          actionNos: selectedRowKeys,
+          nos: selectedRowKeys,
         })
         if (res.code === '0') {
           message.success(res.message)
@@ -390,7 +390,7 @@ function TableList(props) {
     <>
       <ProTable
         headerTitle=""
-        rowKey="actionNo"
+        rowKey="id"
         tableClassName={'myProTable'}
         actionRef={actionRef}
         formRef={formRef}
@@ -421,7 +421,7 @@ function TableList(props) {
               type="primary"
               disabled={!isCanOption(roles, ['nse_push_action:edit'])}
               onClick={() => {
-                goto(`/strategy-manage/push-action/details?type=add`)
+                goto(`/tool/cutflow-rules/details?type=add`)
               }}>
               新建
             </Button>,
