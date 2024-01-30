@@ -22,7 +22,8 @@ const DimensionInput: React.FC<{
   formEngine: any
   setDataSource: any
   dataSourceEngine: any
-}> = ({ value, onChange, dimensions, name, formEngine, setDataSource, dataSourceEngine }) => {
+  isMutil: boolean
+}> = ({ value, onChange, dimensions, name, formEngine, setDataSource, dataSourceEngine,isMutil }) => {
   console.log("name---",value,formEngine.getFieldValue(name))
   const formValue = formEngine.getFieldValue(name)
   const [optionsList, setOptionsList] = useState(
@@ -74,7 +75,7 @@ const DimensionInput: React.FC<{
         initialValue={inputValue}
         copyIconProps={false}
         deleteIconProps={false}
-        creatorButtonProps= { formValue?.multi ? false :{
+        creatorButtonProps= { formValue?.multi || isMutil ? false :{
           creatorButtonText: '添加',
         }}
         // max={4}
@@ -142,7 +143,7 @@ const DimensionInput: React.FC<{
                   </Select>
                 </ProForm.Item>
               </Col>
-              {!formValue?.multi && (
+              {(!formValue?.multi && !isMutil ) && (
                 <Col span={1}>
                 <Tooltip title="删除维度">
                   <DeleteOutlined

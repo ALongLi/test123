@@ -47,7 +47,7 @@ const Index = (props) => {
       dataSourceAutoMatic,//自动定性且录黑
       dataSourceMerchant,
       dataSourceWorkOrder } = dataSource
-  console.log("dataSourceAutoMatic---",dataSourceAutoMatic)
+  console.log("dataSourceEngine---",dataSourceEngine)
   const [state, setState] = useSetState({
     bwList: [],
     varList: [],
@@ -774,6 +774,7 @@ const Index = (props) => {
             key={record?.id}
             name={record?.id}
             dimensions={state[record?.listNo]}
+            isMutil ={state[record?.listNo+'_multi']} 
           />
         )
       },
@@ -1010,6 +1011,7 @@ const Index = (props) => {
     
     await dataSourceEngine.myForEach(async ({ listNo }) => {
       const { body, code } = await getDimensionsByNo(listNo)
+      console.log("调接口")
       if (code == '-1') {
         setState({
           [listNo]: [],
@@ -1017,6 +1019,7 @@ const Index = (props) => {
       } else {
         setState({
           [listNo]: body?.fields || [],
+          [listNo+'_multi'] : body?.multi
         })
       }
     })
