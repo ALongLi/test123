@@ -60,7 +60,7 @@ export function getUserInfo(data) {
 
 export function getAllBwListNos(param) {
   return get({
-    url: 'common/getAllBwListNos',
+    url: 'common/getNewAllBwListNos',
     param,
   })
 }
@@ -68,7 +68,7 @@ export function getAllBwListNos(param) {
 // 获取引擎名单库维度
 export function getDimensionsByNo(listNo) {
   return get({
-    url: 'common/getDimensionsByNo',
+    url: 'common/getNewDimensionsByNo',
     param: { listNo },
   })
 }

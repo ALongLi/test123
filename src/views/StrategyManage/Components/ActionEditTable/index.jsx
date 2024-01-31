@@ -47,7 +47,7 @@ const Index = (props) => {
       dataSourceAutoMatic,//自动定性且录黑
       dataSourceMerchant,
       dataSourceWorkOrder } = dataSource
-  console.log("dataSourceAutoMatic---",dataSourceAutoMatic)
+  console.log("dataSourceEngine---",dataSourceEngine)
   const [state, setState] = useSetState({
     bwList: [],
     varList: [],
@@ -681,34 +681,65 @@ const Index = (props) => {
           options: state.bwList,
           onChange: async (value) => {
             // const vals =  from.getFieldsValue()
-            const { body, code } = await getDimensionsByNo(value)
+            const { body = {}, code = 0 } = await getDimensionsByNo(value)
+            const { multi = false, fields = []} = body || {}
+            console.log("bodymulti--",multi)
+            const fieldsList = [];  
+  
+            for (let i = 0; i < fields?.length; i++) {  
+              const obj = {};  
+              obj.key = 'dataMap.'+ fields[i];  
+              obj.value = '';  
+              fieldsList.push(obj);  
+            }
             if (code == '-1') {
               setState({
                 [value]: [],
               })
             } else {
               setState({
-                [value]: body || [],
+                [value]: body?.fields || [],
               })
             }
             const { dataSourceEngine } = dataSource
-            dataSourceEngine[rowIndex].dataMap = [{ key: undefined, value: undefined }]
             dataSourceEngine[rowIndex].listNo = value
-
-            from.setFieldsValue({
-              [rowKey]: {
-                dataMap: [
-                  {
-                    key: undefined,
-                    value: undefined,
-                  },
-                ],
-              },
-            })
-
-            setDataSource({
-              dataSourceEngine: dataSourceEngine,
-            })
+            dataSourceEngine[rowIndex].multi = multi
+            if(multi){
+              console.log("多维", fieldsList)
+              dataSourceEngine[rowIndex].dataMap = fieldsList
+              from.setFieldsValue({
+                [rowKey]: {
+                  dataMap: fieldsList
+                },
+              })
+            }else{
+              console.log("单维", fieldsList)
+              dataSourceEngine[rowIndex].dataMap =  [
+                {
+                  key: undefined,
+                  value: undefined,
+                }
+              ]
+              from.setFieldsValue({
+                [rowKey]: {
+                  dataMap: [
+                    {
+                      key: undefined,
+                      value: undefined,
+                    }
+                  ],
+                },
+              })
+            }
+              // setDataSource({
+            //   dataSourceEngine: dataSourceEngine,
+            // })
+            // 此延时设置非常重要 不设置则数据展示错乱
+            setTimeout(() => {
+              setDataSource({
+                dataSourceEngine: [...dataSourceEngine],
+              })
+            }, 100)
             // console.log(value)
           },
         }
@@ -723,6 +754,7 @@ const Index = (props) => {
       width: 300,
       fieldProps: (from, { rowKey }) => {
         const value = from.getFieldValue([rowKey]) || {}
+        console.log("111",value,rowKey)
         const isEqualsBegin = /^=/.test(value.prop)
         return {
           style: {
@@ -732,6 +764,7 @@ const Index = (props) => {
       },
       // 渲染表单项的回调 会在用户点击编辑按钮进入编辑模式时触发
       renderFormItem: (_, { record }) => {
+        console.log("record--",record)
         const { dataSourceEngine } = dataSource
         return (
           <DimensionInput
@@ -741,6 +774,7 @@ const Index = (props) => {
             key={record?.id}
             name={record?.id}
             dimensions={state[record?.listNo]}
+            isMutil ={state[record?.listNo+'_multi']} 
           />
         )
       },
@@ -977,13 +1011,15 @@ const Index = (props) => {
     
     await dataSourceEngine.myForEach(async ({ listNo }) => {
       const { body, code } = await getDimensionsByNo(listNo)
+      console.log("调接口")
       if (code == '-1') {
         setState({
           [listNo]: [],
         })
       } else {
         setState({
-          [listNo]: body || [],
+          [listNo]: body?.fields || [],
+          [listNo+'_multi'] : body?.multi
         })
       }
     })
