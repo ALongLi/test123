@@ -141,6 +141,7 @@ function TableList(props) {
       fieldProps: {
         placeholder: '如果加解密失败，按原值查询',
       },
+      ellipsis: true,
       render: (_, record) => {
         const splitSybol = record?.split || "|&|"
         const typeList = record?.type?.split("&&")
@@ -150,7 +151,7 @@ function TableList(props) {
         return result?.map(({ key, value }) => {
           return (
             <>
-              <Tag  style={{marginBottom:"5px"}}>
+              <Tag  style={{marginBottom:"5px",maxWidth:'100%',textOverflow:'ellipsis',whiteSpace:'nowrap',overflow:'hidden'}}>
                 <span>{key}</span>
                 <span>{ '    :      ' }</span>
                 <span style={{color:"blue"}}>{value}</span>
