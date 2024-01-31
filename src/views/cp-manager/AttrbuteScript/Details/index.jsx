@@ -8,6 +8,7 @@
 import React, { useState, useEffect } from 'react'
 import { Form, Card, Row, Col, Select, Input, Space, Button, message, Modal } from 'antd'
 import { querystring } from '@ctrip/nfes-util'
+import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { connect } from 'react-redux'
 import { getEnumList } from '@/utils/common'
 import { debounce } from '@/utils'
@@ -16,6 +17,7 @@ import { CodeEditor } from '@/components/CodeEditor'
 import { ModalTest } from '@/components/ScriptTest/index'
 import { useSetState } from 'ahooks'
 import { save, getEditorData } from '@/services/cp-manager/attrbute-script'
+import { getAllScenesForCPS } from '@/services/common'
 import { fuzzyQueryAttribute } from '@/services/cp-manager'
 import ProForm, { ProFormText, ProFormList, ProFormSelect } from '@ant-design/pro-form'
 import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
@@ -69,6 +71,8 @@ const Details = (props) => {
     attributeType === 'Single' ? '/cp-manager/attrbute-script' : '/cp-manager/attrbute-complex'
   // 辑器所有数据 - 属性、函数、数据视图,属性
   const [dataSource, setDataSource] = useState([[], [], [], []])
+  const [scenes,setScenes]=useState({list:[],map:{}})
+
   const [form] = Form.useForm()
   // 脚本测试
   const [isModalVisible, setIsModalVisible] = useState(false)
@@ -118,10 +122,15 @@ const Details = (props) => {
       let res = await getEditorData({
         dvScopeTypes: ['ATTRIBUTE', 'ATTRIBUTE_AND_FEATURE'],
       })
+
+      
       if (res.code === '0') {
         const { dataViews = [], features = [], functions = [], attributeDicts = [] } = res.body
         setDataSource([dataViews, functions, features, attributeDicts])
       }
+      const { list,map} = await getAllScenesForCPS({epNos:[details?.epNo],ruleNo:'',ruleType:''})
+      console.log("list--",list,map)
+      setScenes({list,map})
     })()
   }, [])
 
@@ -130,6 +139,7 @@ const Details = (props) => {
    * @param {Object} values
    */
   const submit = async (values) => {
+    console.log("values提交---",values)
     let res = await save({
       ...values,
       code: type === 'edit' ? details?.code : undefined,
@@ -255,7 +265,13 @@ const Details = (props) => {
                 <Select
                   placeholder="请选择"
                   showSearch
-                  disabled={type === 'view' || type === 'edit'}>
+                  disabled={type === 'view' || type === 'edit'}
+                  onChange={ async(value)=>{
+                    const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:'',ruleType:''})
+                    console.log("list--",list,map)
+                    setScenes({list,map})
+                  }}
+                  >
                   {eventPointSelect?.map((item) => {
                     return (
                       <Option key={item.key} value={item.key}>
@@ -408,36 +424,95 @@ const Details = (props) => {
           </Row>
         </Card>
         <Card title="脚本信息">
-          <FormItem
-            label=""
-            name="valueScript"
-            {...formItemLayout2}
-            rules={[{ required: true, message: '请输入脚本信息' }]}>
-            <CodeEditor
-              side={{
-                dataSource: dataSource,
-                width: 404,
-                showTags: [true, true, false, true, false],
-              }}
-              onCompile={onCompile}
-              onTest={onTest}
-              historyType="STANDARD_ATTRIBUTE"
-              originalScript={details?.valueScript}
-              ruleNo={details?.code}
-            />
-          </FormItem>
-          {type === 'edit' && (
-            <Row gutter={16}>
-              <Col span={24}>
-                <FormItem
-                  label="变更描述"
-                  name="comment"
-                  rules={[{ required: true, message: '请输入变更描述' }]}>
-                  <TextArea placeholder="请输入备注" rows={4} maxLength={256} />
-                </FormItem>
-              </Col>
-            </Row>
-          )}
+        
+           <h1>default脚本</h1>
+     
+            <FormItem
+              label=""
+              name="valueScript"
+              {...formItemLayout2}
+              rules={[{ required: true, message: '请输入脚本信息' }]}>
+              <CodeEditor
+                side={{
+                  dataSource: dataSource,
+                  width: 404,
+                  showTags: [true, true, false, true, false],
+                }}
+                onCompile={onCompile}
+                onTest={onTest}
+                historyType="STANDARD_ATTRIBUTE"
+                originalScript={details?.valueScript}
+                ruleNo={details?.code}
+              />
+            </FormItem>
+
+
+         
+            <FormItem label=""  {...formItemLayout2} >
+                <ProFormList
+                  className="propCodeList"
+                  name="scenesGroupConfigures"
+                  creatorButtonProps={{
+                    creatorButtonText: '添加场景脚本',
+                    icon: <PlusOutlined />,
+                    type: 'Button',
+                    style: {background:'#1890FF',color:'#fff',width:'200px'},
+                  }}
+                  {...formItemLayout2}
+                  // min={1}
+                  copyIconProps={false}
+                  deleteIconProps={false}
+                  // deleteIconProps={{ tooltipText: '删除' }}
+                 >
+                   <ProFormSelect
+                      name="sceneCodes"
+                      label="场景"
+                      className="select"
+                     mode="multiple"
+                      showSearch
+                     // onChange={(val) => handleChange(val, calcIndex)}
+                      valueEnum={scenes?.map}
+                      style={{width:'40%'}}
+                    />
+                  
+                  <ProFormText
+                      name="valueScript"
+                      {...formItemLayout2}
+                    >
+                      <CodeEditor
+                        side={{
+                          dataSource: dataSource,
+                          width: 404,
+                          showTags: [true, true, false, true, false],
+                        }}
+                        style={{width:'100%'}}
+                        onCompile={onCompile}
+                        onTest={onTest}
+                        historyType="STANDARD_ATTRIBUTE"
+                        originalScript={details?.valueScript}
+                        ruleNo={details?.code}
+                      />
+                  </ProFormText>
+                </ProFormList>
+            </FormItem>
+
+         
+
+          
+          
+              {type === 'edit' && (
+                <Row gutter={16}>
+                  <Col span={24}>
+                    <FormItem
+                      label="变更描述"
+                      name="comment"
+                      rules={[{ required: true, message: '请输入变更描述' }]}>
+                      <TextArea placeholder="请输入备注" rows={4} maxLength={256} />
+                    </FormItem>
+                  </Col>
+                </Row>
+              )}
+           
         </Card>
 
         <div className="details_footer">

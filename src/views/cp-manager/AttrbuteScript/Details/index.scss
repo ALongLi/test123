@@ -3,4 +3,10 @@
         display: flex;
         flex-wrap: wrap;
     }
+    
+}
+.propCodeList{
+    .ant-pro-form-list-container{
+        width: 100%!important;
+    }
 }
