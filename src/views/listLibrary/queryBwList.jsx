@@ -154,7 +154,7 @@ function TableList(props) {
               <Tag  style={{marginBottom:"5px",maxWidth:'100%',textOverflow:'ellipsis',whiteSpace:'nowrap',overflow:'hidden'}}>
                 <span>{key}</span>
                 <span>{ '    :      ' }</span>
-                <span style={{color:"blue"}}>{value}</span>
+                <span style={{color:"blue"}} title = {value}>{value}</span>
               </Tag>
                
               <br />
