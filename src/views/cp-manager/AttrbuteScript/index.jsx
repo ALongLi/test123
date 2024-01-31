@@ -14,10 +14,13 @@ import {
   deleteById,
   // batchAddRelease,
   applyEnable,
-  confirmDisable
+  confirmDisable,
+  exportExcel,
+  batchImportScene
 } from '@/services/cp-manager/attrbute-script'
 import { batchAddRelease } from '@/services/cp-manager'
 import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
+import ScenesAdd from '@/views/FeatureManage/Feature/Modal/ScenesAdd'
 import { isCanOption } from '@/utils/member'
 import { connect } from 'react-redux'
 import CommonShoping from '@/components/CommonShoping'
@@ -44,7 +47,12 @@ function TableList(props) {
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
   const [bloodCheck, setBloodCheck] = useState([])
+  const [exportPar,setExportPar] = useState({})
   // 批量上下线 --end
+  
+  //批量添加场景
+  const [scenesAddVisible,setScenesAddVisible] = useState(false)
+  console.log("eventPointSelectMap--",eventPointSelectMap,eventPointSelect)
   const initColumns = [
     {
       title: 'CP名称',
@@ -299,6 +307,27 @@ function TableList(props) {
   const reload = useCallback(() => {
     actionRef?.current?.reload()
   }, [])
+
+  const exportAll = async () =>{
+    console.log("导出全部--",exportPar)
+    await exportExcel(exportPar)
+  }
+
+  const handleAddScenes = async() =>{
+    setScenesAddVisible(true)
+  }
+    /**
+   * 修改保存
+   */
+    const onSubmit = async (values) => {
+     
+      const res = await batchImportScene(values)
+      if (res.code === '0') {
+        setScenesAddVisible(false)
+        reload()
+        message.success('批量添加场景成功')
+      }
+    }
   return (
     <>
       <ProTable
@@ -317,6 +346,7 @@ function TableList(props) {
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
           }
           delete relParams.current
+          setExportPar(relParams)
           return queryPageList(relParams)
         }}
         columns={initColumns}
@@ -378,6 +408,20 @@ function TableList(props) {
                   }}>
                   导入
                 </Button>
+                <Button
+                  type="primary"
+                  key="export"
+                  onClick={() => {
+                    exportAll()
+                  }}>
+                  导出全部
+                </Button>
+                <Button
+                 
+                  type="primary"
+                  onClick={handleAddScenes}>
+                  批量添加场景
+                </Button>
               </Space>
             </AuthWrapper>,
           ]
@@ -416,6 +460,17 @@ function TableList(props) {
         handleBatchONOFF={handleBatchONOFF}
         bloodCheck={bloodCheck}
       />
+      <ScenesAdd
+        scenesAddVisible={scenesAddVisible}
+        setScenesAddVisible={setScenesAddVisible}
+        eventPointSelect={eventPointSelect}
+        onSubmit={onSubmit}
+        onCancel={() => {
+          setScenesAddVisible(false)
+          
+        }}
+      />
+
     </>
   )
 }

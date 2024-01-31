@@ -78,3 +78,22 @@ export async function confirmDisable(param) {
     showMsg: true,
   })
 }
+
+// 导出全部数据
+export async function exportExcel(param) {
+  return request({
+    url: 'standardAttribute/exportExcel',
+    method: 'POST',
+    param,
+    showMsg: 'notification',
+  })
+}
+// 批量导入场景
+export async function batchImportScene(param) {
+  return request({
+    url: 'standardAttribute/batchImportScene',
+    method: 'POST',
+    param,
+    showMsg: 'notification',
+  })
+}

@@ -110,7 +110,7 @@ const Details = (props) => {
   useEffect(() => {
     (async () => {
      
-      const { list,map} = await getAllScenesForCPS({epNos:details.epNos,ruleNo:details.actionNo||'',ruleType:'PUSH_ACTION',enabled:true})
+      const { list,map} = await getAllScenesForCPS({epNos:details.epNos? [details.epNos] : [],ruleNo:details.actionNo||'',ruleType:'PUSH_ACTION',enabled:true})
         setScenes({list,map})
     })()
   }, [])
