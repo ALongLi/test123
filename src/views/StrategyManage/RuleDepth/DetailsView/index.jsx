@@ -127,7 +127,7 @@ const DetailsView = (props) => {
           column={1}
           columns={[
             {
-              title: '决策分',
+              title: '风险分',
               dataIndex: 'riskLevel',
               valueType: 'digit',
             },
@@ -143,7 +143,7 @@ const DetailsView = (props) => {
             //   },
             // },
             {
-              title: '决策码',
+              title: '风险码',
               dataIndex: 'decisionCodePaths',
               render: (item) => {
                 return item?.map((v) => {

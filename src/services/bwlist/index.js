@@ -275,13 +275,13 @@ export function inputBWList(param) {
   return request(opts)
 }
 
-export function downloadTemplate() {
+export function downloadTemplate(listNo) {
   let opts = {
     url: `bw/downloadTemplate`,
     showMsg: true,
     method: 'GET',
     urlType: 'old',
-    param: {},
+    param: {listNo},
   }
   return requestNSEBlob(opts)
 }
