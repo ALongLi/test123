@@ -55,7 +55,7 @@ export async function savePushAction(param) {
 export async function getPushActionDetail(param) {
   return request({
     url: 'decisionCutFlow/detail',
-    method: 'GET',
+    method: 'POST',
     param,
     showMsg: true,
   })

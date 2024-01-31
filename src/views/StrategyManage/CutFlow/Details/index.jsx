@@ -19,7 +19,7 @@ import {
 } from 'antd'
 import { Expression } from '@/components/index'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
-import {getExecutionTypes, savePushAction } from '@/services/strategy-manage/cut-flow'
+import { savePushAction } from '@/services/strategy-manage/cut-flow'
 import {getAllScenesForCPS} from '@/services/common'
 
 
@@ -32,7 +32,7 @@ import './index.ctc.css'
 import LoadingButton from '@/components/LoadingButton'
 import {platform, platformEnum } from '@/utils'
 const FormItem = Form.Item
-const { warning } = Modal
+
 const layout = {
   labelCol: {
     xs: { span: 10 },
@@ -67,7 +67,7 @@ const Details = (props) => {
   } = props
   const [scenes,setScenes]=useState({list:[],map:{}})
   const [form] = Form.useForm()
-  const myGraphRef = useRef()
+
 
 
   // const [dataSource, setDataSource] = useSetState(paramsToActions(details?.actions || []))
@@ -84,6 +84,9 @@ const Details = (props) => {
     const {identifyCondition,identifyCondition_condition,identifyCondition_expr,...params }= values || {}
     let res = await savePushAction({
       ...params,
+      id: type === 'edit' ? details?.id : null,
+    
+      configNo:type === 'edit' ? details?.configNo: null,
       condition: convertExpressionToStr(values?.identifyCondition),
     
     })
@@ -110,7 +113,7 @@ const Details = (props) => {
   useEffect(() => {
     (async () => {
      
-      const { list,map} = await getAllScenesForCPS({epNos:details.epNos? [details.epNos] : [],ruleNo:details.actionNo||'',ruleType:'PUSH_ACTION',enabled:true})
+      const { list,map} = await getAllScenesForCPS({epNos:details.epNos? [details.epNos] : [],ruleNo:'',ruleType:'DECISION_CUT_FLOW'})
         setScenes({list,map})
     })()
   }, [])
@@ -123,11 +126,10 @@ const Details = (props) => {
         initialValues={{
           ...details,
           comment: '',
-         
           invalidType: details?.invalidType || 'TIMES',
           maxRunTimes:details?.maxRunTimes || 30,
           maxRunDays:details?.maxRunDays || 7,
-          identifyCondition: convertStrToExpression(details?.identifyCondition),
+          identifyCondition: convertStrToExpression(details?.condition),
         }}>
         <Card title="基础信息">
           <Row gutter={16}>
@@ -142,13 +144,13 @@ const Details = (props) => {
                   style={{ width: '100%' }}
                   allowClear
                   //mode="multiple"
-                  disabled={type === 'edit'}
+                 // disabled={type === 'edit'}
                   onChange={async(value)=>{
-                    const { list,map} = await getAllScenesForCPS({epNos:value,ruleNo:details.configNo||'',ruleType:'DECISION_CUT_FLOW'})
+                    const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:'',ruleType:'DECISION_CUT_FLOW'})
                     setScenes({list,map})
                   }}
                   >
-                  {list.map((v) => {
+                  {list?.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
                         {v.desc}

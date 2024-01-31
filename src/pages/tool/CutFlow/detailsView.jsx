@@ -17,7 +17,6 @@ class Index extends BasePage {
   
   async componentDidMount() {
     const title = '切流规则管理|风控决策引擎'
-    const { dispatch, ruleCategoryList, decisionCodeList } = this.props
     console.log("this.props---",this.props)
     const { configNo = '', ruleNo = '', ruleVersion = '' } = this.props.query || {}
     let details = {}
@@ -34,12 +33,7 @@ class Index extends BasePage {
       details,
       title
     })
-    if (ruleCategoryList?.treeData?.length === 0) {
-      await dispatch(getRuleCategory())
-    }
-    if (decisionCodeList?.treeData?.length === 0) {
-      await dispatch(getDecisionCode())
-    }
+   
     return {
       title,
       details,
@@ -48,17 +42,16 @@ class Index extends BasePage {
   render() {
     const {
       userInfo: { roles },
+      eventPoint
     } = this.props
     const { details } = this.state
     return (
       <div className="main-con">
-        {details && <DetailsView goto={this.props.goto} roles={roles} details={details} />}
+        {details && <DetailsView 
+          eventPoint={eventPoint} goto={this.props.goto} roles={roles} details={details} />}
       </div>
     )
   }
 }
-function mapStateToProps(state) {
-  const { ruleCategoryList, decisionCodeList } = state.common
-  return { ruleCategoryList, decisionCodeList }
-}
-export default connect(mapStateToProps)(Index)
+
+export default Index
