@@ -19,13 +19,12 @@ import {
 } from 'antd'
 import { Expression } from '@/components/index'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
-import {getExecutionTypes, savePushAction } from '@/services/strategy-manage/push-action'
+import {getExecutionTypes, savePushAction } from '@/services/strategy-manage/cut-flow'
 import {getAllScenesForCPS} from '@/services/common'
-import { checkQualified } from '@/utils/common'
-import GraphView from '@/components/Graph2'
-import ActionEditTable from '../../Components/ActionEditTable'
-import ActionPop from '../../Components/ActionPopover'
-import { actions } from '@/views/config/dataType'
+
+
+
+
 import { useSetState } from 'ahooks'
 import { paramsToActions, actionsToParams } from '../../utils'
 import styles from './index.module.scss'
