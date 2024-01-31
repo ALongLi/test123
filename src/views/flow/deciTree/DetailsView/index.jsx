@@ -401,7 +401,7 @@ const riskLevelContent = (
                               width: '50%',
                             }}
                             showSearch
-                            defaultValue={dataMapItem.value}>
+                            defaultValue={dataMapItem.value?.replace('$', '')}>
                             {/* {optionsList.map((item) => (
                                   <Option
                                     key={item.code}

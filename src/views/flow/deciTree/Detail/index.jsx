@@ -1126,7 +1126,7 @@ const riskLevelContent = (
                             }}
                             showSearch
                             onSearch={handleSearch}
-                            defaultValue={dataMapItem.value}
+                            defaultValue={dataMapItem.value?.replace('$', '')}
                             onChange={(val) =>
                               actionDataMapOpt('change', index, dataMapIndex, 'value', val)
                             }>
