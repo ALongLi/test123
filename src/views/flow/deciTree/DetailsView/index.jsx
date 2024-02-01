@@ -337,6 +337,7 @@ const riskLevelContent = (
           break
         case ACTIONS_TYPE.PUSH_ENGINE_LIST: {
           const { subjectJson, dataMap = [] } = item
+          console.log("item--",item)
           if (dataMap?.length) {
             // 存在
           } else {
@@ -380,6 +381,7 @@ const riskLevelContent = (
                       width: '100%',
                     }}>
                     {dataMap?.map((dataMapItem, dataMapIndex) => {
+                      console.log("dataMap",dataMap)
                       return (
                         <div key={dataMapItem.key}>
                           <Input
@@ -399,7 +401,7 @@ const riskLevelContent = (
                               width: '50%',
                             }}
                             showSearch
-                            defaultValue={dataMapItem.value}>
+                            defaultValue={dataMapItem.value?.replace('$', '')}>
                             {/* {optionsList.map((item) => (
                                   <Option
                                     key={item.code}

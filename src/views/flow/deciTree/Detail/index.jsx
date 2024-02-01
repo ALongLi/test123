@@ -279,6 +279,7 @@ const riskLevelContent = (
   const nodeDbClick = async (nodeId, data, flow) => {
     //去掉高亮
     let newdata = Object.assign({}, data)
+    console.log("nodeId--",nodeId,data)
     flow.unHighlight()
     switch (data.nodeData.type) {
       case NODE_TYPE.ROUTE:
@@ -307,13 +308,15 @@ const riskLevelContent = (
                 [listNo]: [],
               })
             } else {
-              console.log('ahdadasdad', body)
               setState({
-                [listNo]: body || [],
+                [listNo]: body?.fields || [],
+                [listNo+'_multi'] : body?.multi
               })
+              //data.busiData.subjectJson[multi] = body?.multi
             }
           }
         })
+
         setCurrentNode({ nodeId, data })
         setDeciVisible(true)
         break
@@ -686,17 +689,34 @@ const riskLevelContent = (
       if (itemName == 'listNo') {
         // 引擎名单库更改名单库选择
         const { body, code } = await getDimensionsByNo(itemVal)
+        const { multi = false, fields = []} = body || {}
+        const fieldsList = [];  
+  
+        for (let i = 0; i < fields?.length; i++) {  
+          const obj = {};  
+          obj.key = 'dataMap.'+ fields[i];  
+          obj.value = '';  
+          fieldsList.push(obj);  
+        }  
         if (code == '-1') {
           setState({
             [itemVal]: [],
           })
         } else {
           setState({
-            [itemVal]: body || [],
+            [itemVal]: body?.fields || [],
           })
         }
-        // 维度处理 更改名单库 维度初始值为空
-        newdata.data.busiData.actions[rowIndex].dataMap = [{ key: '', value: '' }]
+        if(body?.multi){
+           // 维度处理 更改名单库 维度初始值为空
+          newdata.data.busiData.actions[rowIndex].dataMap = fieldsList 
+          newdata.data.busiData.actions[rowIndex].multi = true 
+        }else{
+           // 维度处理 更改名单库 维度初始值为空
+          newdata.data.busiData.actions[rowIndex].dataMap = [{ key: '', value: '' }]
+          newdata.data.busiData.actions[rowIndex].multi = false
+        }
+       
       }
       let ttlVal = newdata.data.busiData.actions[rowIndex].subjectJson['ttl']
       let ttlUnitVal = newdata.data.busiData.actions[rowIndex].subjectJson['ttlUnit'] || 'd'
@@ -841,7 +861,14 @@ const riskLevelContent = (
   // 维度处理
   const actionDataMapOpt = (type, rowIndex, dataMapIndex, key, itemVal) => {
     let newdata = Object.assign({}, currentNode)
+    console.log("val--",itemVal)
+    const isMulti = newdata.data.busiData.actions[rowIndex]?.multi;
+    // const oldKeyVal = newdata.data.busiData.actions[rowIndex].dataMap[dataMapIndex]['key'];
+    console.log("newdata.data.busiData.actions[rowIndex].dataMap[dataMapIndex][key]",newdata.data.busiData.actions[rowIndex])
     if (type == 'change') {
+      // if(isMulti && key === 'value' && !oldKeyVal.startsWith('dataMap.')){
+      //   newdata.data.busiData.actions[rowIndex].dataMap[dataMapIndex]['key'] = 'dataMap.' + oldKeyVal
+      // }
       newdata.data.busiData.actions[rowIndex].dataMap[dataMapIndex][key] = itemVal
       newdata.data.busiData.actions[rowIndex].isEqualBegin = /^=/.test(itemVal)
     }
@@ -873,8 +900,10 @@ const riskLevelContent = (
     }
     setCurrentNode(newdata)
   }
-  const renderActions = (actions = []) => {
-    const actionDom = actions.map((item, index) => {
+  const renderActions =  (actions = []) => {
+    
+   
+    const actionDom = actions.map( (item, index) => {
       let dom = <></>
       switch (item.action) {
         case ACTIONS_TYPE.SEND_TRIPPAL:
@@ -1017,10 +1046,16 @@ const riskLevelContent = (
             </div>
           )
           break
+          
         // 推送引擎名单dom处理
         case ACTIONS_TYPE.PUSH_ENGINE_LIST: {
-          console.log('item引擎item', item)
-          const { subjectJson, dataMap = [], extDataMap = [] } = item
+          console.log('item引擎名单数据回显', item)
+          const { subjectJson, dataMap = [], extDataMap = [],multi } = item
+          const { listNo = '' } = subjectJson || {}
+          const multiFlag = state[listNo +'_multi']
+          console.log("state--",state,multiFlag)
+          // 引擎名单库更改名单库选择
+
           if (dataMap?.length) {
             // 存在
           } else {
@@ -1091,7 +1126,7 @@ const riskLevelContent = (
                             }}
                             showSearch
                             onSearch={handleSearch}
-                            defaultValue={dataMapItem.value}
+                            defaultValue={dataMapItem.value?.replace('$', '')}
                             onChange={(val) =>
                               actionDataMapOpt('change', index, dataMapIndex, 'value', val)
                             }>
@@ -1101,15 +1136,20 @@ const riskLevelContent = (
                                 value={'$' + item.code}>{`${item.code} | ${item?.name}`}</Option>
                             ))}
                           </Select>
-                          <PlusCircleTwoTone
-                            className="ml20 fs18"
-                            onClick={() => actionDataMapOpt('changeDataMap', index, dataMapIndex)}
-                          />
-                          <DeleteTwoTone
-                            twoToneColor="#F90000"
-                            className="ml20 fs18 h30"
-                            onClick={() => actionDataMapOpt('delDataMap', index, dataMapIndex)}
-                          />
+                          {(!multi && !multiFlag) && (
+                              <>
+                                <PlusCircleTwoTone
+                                  className="ml20 fs18"
+                                  onClick={() => actionDataMapOpt('changeDataMap', index, dataMapIndex)}
+                                />
+                                <DeleteTwoTone
+                                  twoToneColor="#F90000"
+                                  className="ml20 fs18 h30"
+                                  onClick={() => actionDataMapOpt('delDataMap', index, dataMapIndex)}
+                                />
+                              </>
+                          )}
+                          
                         </div>
                       )
                     })}
@@ -1570,6 +1610,7 @@ const riskLevelContent = (
       actions.forEach((item, index) => {
         if (item.action == 'PUSH_ENGINE_LIST') {
           item.subjectJson.dataMap = item.dataMap // 维度的入参处理
+          delete item.multi
         }
         // 除了关联id 和扩展维度 可以值为空  其他的必须值不为空
         for (let key in item.subjectJson) {

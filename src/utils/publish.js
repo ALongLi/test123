@@ -100,7 +100,8 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
       'CONTRACT_ATTRIBUTES',
       'SCENE_CONTRACT',
       'NSE_MERGE_DATA',
-      'PUSH_ACTION'
+      'PUSH_ACTION',
+      'DECISION_CUT_FLOW'
     ].includes(ruleCartType)
   ) {
     if(ruleCartType === 'PUSH_ACTION'){
