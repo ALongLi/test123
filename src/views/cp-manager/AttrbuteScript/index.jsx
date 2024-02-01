@@ -8,7 +8,7 @@
 import React, { useState, useRef, useCallback } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
-import { Button, message, Modal, Space, Tag } from 'antd'
+import { Button, message, Modal, Space, Tag,Table } from 'antd'
 import {
   queryPageList,
   deleteById,
@@ -40,6 +40,8 @@ function TableList(props) {
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [importVisible, setImportVisible] = useState(false)
+  const [tipTable,setTipsTable] = useState([])
+  const [isTipTable,setIsTipTable] = useState(false)
   const attributeCategoryEnum = getEnumMap(attributeCategorySelect)
   const eventPointSelectMap = getEnumMap(eventPointSelect)
   const attributeDataTypeEnum = getEnumMap(attributeDataTypeSelect)
@@ -316,16 +318,32 @@ function TableList(props) {
   const handleAddScenes = async() =>{
     setScenesAddVisible(true)
   }
+
+  const handleTipsModal = () => {
+    setIsTipTable(false);
+  };
     /**
-   * 修改保存
+   * 批量添加场景
    */
     const onSubmit = async (values) => {
      
       const res = await batchImportScene(values)
-      if (res.code === '0') {
-        setScenesAddVisible(false)
+      const {code , body,cusRenderType} = res || {}
+      const { success = false,tableResults = [] } = body || {}
+      if (code === '0' ) {
+        if(success === true){
+          reload()
+          setScenesAddVisible(false)
+          message.success('批量添加场景成功')
+        }else{
+          setScenesAddVisible(false)
+          setTipsTable(tableResults)
+          setIsTipTable(true)
+        }
+       
+      }else{
         reload()
-        message.success('批量添加场景成功')
+        message.error(res?.message || '添加失败')
       }
     }
   return (
@@ -470,7 +488,39 @@ function TableList(props) {
           
         }}
       />
-
+       <Modal
+        title="场景批量导入结果"
+        visible={isTipTable}
+        onCancel={handleTipsModal}
+        footer={null}
+      >
+         <div
+        style={{
+          maxHeight:'60vh' ,
+          overflow: 'auto', 
+          padding: '10px',  
+        }}
+      >
+        {tipTable?.map((table, index) => (
+          <div key={index}>
+            <h3>{table.tableName}</h3>
+            <Table
+              dataSource={table.rows}
+              columns={table.columnNames.map((columnName, columnIndex) => ({
+                title: columnName,
+                dataIndex: `column-${columnIndex}`,
+                key: `column-${columnIndex}`,
+                render: (_, record) => {
+                  console.log("record--",record)
+                  return record[columnIndex]
+                },
+              }))}
+              pagination={false}
+            />
+          </div>
+      ))}
+      </div>
+    </Modal>
     </>
   )
 }
