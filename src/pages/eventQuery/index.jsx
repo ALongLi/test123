@@ -89,6 +89,8 @@ function Index(props) {
           formRef?.current?.setFieldsValue({
             eventPoint: value,
           })
+          //切换CP点时，把URL上参数清空
+          setUrlState({})
           console.log("value事件查询---",value)
           const { body, code } = await getCPQuery(value)
           if (code == '-1') {

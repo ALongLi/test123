@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react'
-import { Col, Table, Row, Tree, Card, Modal, Tag, Radio } from 'antd'
+import { Col, Table, Row, Tree, Card, Modal, Tag, Radio, Segmented } from 'antd'
+import { LeftCircleTwoTone,RightCircleTwoTone } from '@ant-design/icons'
 import { useSelector } from 'react-redux'
 
 import ProDescriptions from '@ant-design/pro-descriptions'
@@ -21,6 +22,11 @@ import LinkButton from '@/components/LinkButton'
 import { getDetail } from '@/services/strategy-manage/rule-depths'
 import { getDetail as getRuleDetail } from '@/services/strategy-manage/rule-depth'
 import RenderTitle from './RenderTitle'
+
+const segmentedOpt = [
+  { label: '正式', value: 'sync' },
+  { label: '观察', value: 'async' },
+]
 const SELECT = {
   desc: '选择器',
   descKey: 'selectorDesc',
@@ -80,12 +86,32 @@ const RL = {
   desc: '规则集',
   flowType: null,
   descKey: 'ruleSetDesc',
-  query: (id, ruleVersion = '') => {
-    return getDetail({
+  // query: (id, ruleVersion = '',curNode) => {
+  //   const ruleList=curNode.ruleResults
+  //   return {
+  //     body:{
+  //       ...curNode,
+  //       deepRules:curNode.ruleResults
+  //     }
+  //   }
+  // },
+  query: async (id, ruleVersion = '', curNode) => {
+    let ruleNoMap = {}
+    curNode.ruleResults?.forEach((item) => {
+      ruleNoMap[item.name] = item
+    })
+    //数据由两部分组成：1.配置时的数据，2.执行时的数据executeResult为执行时的数据
+    const result = await getDetail({
       ruleSetNo: id,
       ruleVersion,
       skipDomain: true,
     })
+    if (result.code == '0') {
+      result.body.deepRules?.forEach((item) => {
+        item.executeResult = ruleNoMap[item.ruleNo]
+      })
+    }
+    return result
   },
 }
 const DR = {
@@ -111,7 +137,8 @@ const treeNodeType = {
 
 let propertiesMap, golobalNode
 export default function Index(props) {
-  const { details, properties, decisionFlowIndicators,decisionResult = [] } = props
+  const { properties, decisionFlowIndicators, decisionResult = [] } = props
+  const [details, setDetail] = useState(props.details)
   propertiesMap = properties
   const [descObj, setDescObj] = useState({})
   const userInfo = useSelector(({ common }) => common?.userInfo)
@@ -138,6 +165,8 @@ export default function Index(props) {
   const [treeData, setTreeData] = useState([])
   const [domainsTreeData, setDomainsTreeData] = useState([])
   const [noDomainAuth, setNoDomainAuth] = useState(false)
+  const [execEngine, setExecEngine] = useState('sync') //切换正式sync、观察async标识, 默认正式
+  const [ruleHit, setRuleHit] = useState('hit') //切换全部all、选中标识hit, 默认命中
   // const [isModalVisible, setIsModalVisible] = useState(false)
   const [graphNodeObj, setGraphNodeObj] = useSetState({
     visible: false,
@@ -148,6 +177,7 @@ export default function Index(props) {
     highlightID: [],
     data: {},
   })
+  const [isExpand, setExpand] = useState(false) //展开收缩标识，true展开,false收缩
 
   // const treeData = generateTree(details, [])
 
@@ -161,42 +191,61 @@ export default function Index(props) {
     {
       title: '深度规则描述',
       dataIndex: 'ruleDesc',
+      width: 200,
     },
     {
       title: '风险分',
       dataIndex: 'riskLevel',
       width: '100px',
       render: (_, record) => {
-        const hitNode = node.hilightNodes.filter((item) => item.name == record.ruleNo) || []
-
-        if (hitNode.length > 0) {
-          return _
-        } else {
-          return 0
-        }
+        return record.executeResult?.riskResult?.riskLevel
       },
     },
     {
       title: '风险码',
       dataIndex: 'decisionCodePaths',
       render: (_, record) => {
-        const hitNode = node.hilightNodes.filter((item) => item.name == record.ruleNo) || []
-
-        if (hitNode.length > 0) {
-          return (
-            <>
-              {Array.isArray(_)
-                ? _.map((item) => (
-                    <div color="blue" key={item}>
-                      {item}
-                    </div>
-                  ))
-                : _}
-            </>
-          )
-        } else {
-          return ''
-        }
+        return <span>{record.executeResult?.riskResult?.riskCodes?.join(',')}</span>
+      },
+    },
+    {
+      title: '操作',
+      dataIndex: 'options',
+      render: (_, record) => {
+        return [
+          <>
+            <LinkButton
+              key="edit"
+              onClick={async () => {
+                debugger
+                console.log(record)
+                const {
+                  executeResult: { version, conditionResult },
+                  ruleNo,
+                } = record
+                const result = await getRuleDetail({
+                  ruleNo: ruleNo,
+                  ruleVersion: version,
+                  skipDomain: true,
+                })
+                let highlightID = []
+                //筛选需高亮的节点ID
+                for (let item in conditionResult.conditionResults) {
+                  if (conditionResult.conditionResults[item] == true) {
+                    highlightID.push(item)
+                  }
+                }
+                setGraphNodeObj({
+                  ...graphNodeObj,
+                  conditionExpression: result.body.conditionExpression,
+                  highlightID,
+                  visible: true,
+                })
+              }}>
+              查看
+            </LinkButton>
+          </>,
+        ]
       },
     },
   ]
@@ -218,6 +267,44 @@ export default function Index(props) {
     const checkedTreeData = domainsTreeData.filter((item) => item.riskDomain == val)
     setTreeData(checkedTreeData)
   }
+  const renderTree = () => {
+    if (treeData.length == 0) return <></>
+    const syncdata = treeData.filter((item) => item.execEngine == 'sync')
+    const aSyncdata = treeData.filter((item) => item.execEngine == 'async')
+    //放两个树组件，一个仅显示正式，另一个仅显示观察， 通过display切换显示隐藏
+    return (
+      <>
+        <Tree
+          style={{ display: execEngine == 'sync' ? 'block' : 'none' }}
+          onSelect={onSelect}
+          treeData={execEngine == 'sync' ? syncdata : aSyncdata}
+          defaultExpandAll={true}
+        />
+        <Tree
+          style={{ display: execEngine == 'async' ? 'block' : 'none' }}
+          onSelect={onSelect}
+          treeData={aSyncdata}
+          defaultExpandAll={true}
+        />
+      </>
+    )
+  }
+  const onTitleChange = (obj) => {
+    if (node.typeCode == 'RL') {
+      setRuleHit(obj.value)
+    }
+  }
+  const filtRuleDetail = () => {
+    //选中全部，直接返回数组
+    if (ruleHit == 'all') {
+      return deepRules
+    } else {
+      //选了命中，只返回有结果的
+      return deepRules?.filter((item) => {
+        return item.executeResult?.riskResult != null
+      })
+    }
+  }
   useEffect(() => {
     ;(async () => {
       const curNode = node
@@ -230,14 +317,14 @@ export default function Index(props) {
       if (noDomainAuth) {
         return false
       }
-      const { body } = (await treeNodeHelp?.query(curNode.id, curNode?.version)) || {}
+      const { body } = (await treeNodeHelp?.query(curNode.id, curNode?.version, curNode)) || {}
       const flowGraphJson = (body.flowGraphJson && JSON.parse(body.flowGraphJson)) || {}
       setDescObj({
         type: curNode.type,
         name: curNode.id,
         executeType: body?.executeType,
         desc: body?.[treeNodeHelp.descKey],
-        remark:body?.remark
+        remark: body?.remark,
       })
       if (curNode.typeCode == 'RL') {
         setDeepRules(body?.deepRules)
@@ -534,11 +621,24 @@ export default function Index(props) {
     <>
       <Row>
         <Col
-          span={24}
+          span={12}
+          style={{
+            display: 'flex',
+            marginBottom: '15px',
+          }}>
+          <Segmented
+            options={segmentedOpt}
+            className="segmented_content"
+            onChange={(value) => {
+              setExecEngine(value)
+            }}
+          />
+        </Col>
+        <Col
+          span={12}
           style={{
             display: 'flex',
             justifyContent: 'flex-end',
-            marginBottom: '15px',
           }}>
           <Radio.Group
             value={domainVal}
@@ -553,17 +653,25 @@ export default function Index(props) {
             height: '920px',
           }}
           className="gutter-row"
-          span={6}>
-          {treeData.length > 0 && (
+          span={isExpand == false ? 6 : 0}>
+          {/* {treeData.length > 0 && (
             <Tree
               onSelect={onSelect}
               treeData={treeData}
               //   defaultExpandAll={true}
-              defaultExpandedKeys={expandedKeys}
+              //defaultExpandedKeys={expandedKeys}
+              //expandedKeys={expandedKeys}
             />
-          )}
+          )} */}
+          {renderTree()}
         </Col>
-        <Col className="gutter-row" span={16}>
+        <Col className="gutter-row" span={isExpand == false ? 16 : 22}>
+          {isExpand == false ? (
+            <LeftCircleTwoTone className="fs24 pl20 fwb" onClick={() => setExpand(!isExpand)} />
+          ) : (
+            <RightCircleTwoTone className="fs24 pl20 fwb" onClick={() => setExpand(!isExpand)} />
+          )}
+
           {!noDomainAuth && (
             <Card title="基础信息" bordered={false}>
               <ProDescriptions
@@ -618,7 +726,13 @@ export default function Index(props) {
           )}
           {!noDomainAuth && (
             <Card
-              title={<RenderTitle oldLink={props.oldLink} typeCode={node?.typeCode} />}
+              title={
+                <RenderTitle
+                  oldLink={props.oldLink}
+                  typeCode={node?.typeCode}
+                  callback={onTitleChange}
+                />
+              }
               bordered={false}>
               {node?.typeCode != 'RL' && node?.typeCode != 'DR' && (
                 <div
@@ -635,7 +749,7 @@ export default function Index(props) {
               {node?.typeCode == 'RL' && (
                 <Table
                   rowKey="ruleNo"
-                  dataSource={deepRules}
+                  dataSource={filtRuleDetail()}
                   columns={columns}
                   pagination={false}></Table>
               )}
@@ -703,6 +817,7 @@ export default function Index(props) {
         <Modal
           title="路由节点"
           open={graphNodeObj.visible}
+          destroyOnClose
           onOk={() => {
             // setIsModalVisible(false)
             setGraphNodeObj({ visible: false })
@@ -742,7 +857,9 @@ export default function Index(props) {
               {
                 title: '决策结果',
                 dataIndex: 'result',
-                valueEnum: Object.fromEntries(decisionResult?.map((item) => [item.value, item.label])),
+                valueEnum: Object.fromEntries(
+                  decisionResult?.map((item) => [item.value, item.label])
+                ),
               },
               {
                 title: '决策分',

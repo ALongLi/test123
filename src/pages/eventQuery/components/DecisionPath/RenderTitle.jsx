@@ -2,9 +2,12 @@ import React from 'react'
 
 import NodeType from './NodeType'
 import { platformEnum, platform } from '@/utils'
+import {Segmented } from 'antd'
+
+const segmentedOpt=[{label:'全部',value:'all'},{'label':'命中',value:'hit'}]
 
 export default function RenderTitle(props) {
-  const { typeCode, oldLink } = props
+  const { typeCode, oldLink,callback } = props
   if (['SELECT', 'DF', 'RS', 'DT'].includes(typeCode)) {
     if (typeCode == 'DT') {
       return (
@@ -33,6 +36,15 @@ export default function RenderTitle(props) {
         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
           <span>执行路径</span>
           <NodeType typeCode={typeCode} />
+        </div>
+      </>
+    )
+  }else if(typeCode=='RL'){
+    return (
+      <>
+        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+          <span>执行路径</span>
+          <Segmented defaultValue={'hit'} options={segmentedOpt} className='segmented_content' onChange={(value)=> { callback({value})}} />
         </div>
       </>
     )
