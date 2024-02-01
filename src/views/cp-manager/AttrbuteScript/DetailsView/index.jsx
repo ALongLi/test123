@@ -184,6 +184,7 @@ const DetailsView = (props) => {
         style={{
           marginTop: '20px',
         }}>
+        <h1>default脚本</h1>
         <CodeEditor
           side={false}
           value={details?.valueScript}
@@ -195,6 +196,22 @@ const DetailsView = (props) => {
           ruleNo={details?.code}
         />
       </Card>
+      {details?.scenesGroupConfigures?.map((item,index) => {
+        return (
+        
+          <CodeEditor
+          side={false}
+          value={item?.valueScript}
+          onTest={onTest}
+          showFooter={true}
+          onCompile={onCompile}
+          historyType="STANDARD_ATTRIBUTE"
+          originalScript={item?.valueScript}
+          ruleNo={details?.code}
+        />
+        )
+         
+      })}
       <CommonHistoryList
         historyType={historyType}
         ruleNo={details?.code}
