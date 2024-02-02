@@ -12,7 +12,7 @@ import TableList from '@/views/StrategyManage/CutFlow/TableList'
 import { getRuleCategory } from '@/store/stateSlice/commonSlice'
 @MyHocPage
 class Index extends BasePage {
-  static menuRule = ['nse_push_action:view'] //菜单权限所用字段 要修改
+  static menuRule = ['decision_cut_flow:view'] //菜单权限所用字段 要修改
   constructor(props) {
     super(props)
   }

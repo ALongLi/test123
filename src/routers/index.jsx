@@ -3370,20 +3370,20 @@ const routeListNSE = [
           {
             path: 'cutflow-rules',
             label: '切流规则管理',
-            role: ['system_tools_d:view'],
+            role: ['decision_cut_flow:view'],
             element: lazyLoad(() => import('@/pages/tool/CutFlow')),
           },
           {
             path: 'cutflow-rules/detailsView',
             label: '切流规则管理查看',
-            role: ['system_tools_d:view'],
+            role: ['decision_cut_flow:view'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/tool/CutFlow/detailsView')),
           },
           {
             path: 'cutflow-rules/details',
             label: '切流规则管理详情',
-            role: ['system_tools_d:view'],
+            role: ['decision_cut_flow:view'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/tool/CutFlow/details')),
           },
