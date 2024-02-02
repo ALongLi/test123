@@ -310,10 +310,10 @@ function TableList(props) {
     actionRef?.current?.reload()
   }, [])
 
-  const exportAll = async () =>{
-    console.log("导出全部--",exportPar)
-    await exportExcel(exportPar)
-  }
+  // const exportAll = async () =>{
+  //   console.log("导出全部--",exportPar)
+  //   await exportExcel(exportPar)
+  // }
 
   const handleAddScenes = async() =>{
     setScenesAddVisible(true)
@@ -430,8 +430,10 @@ function TableList(props) {
                   type="primary"
                   key="export"
                   onClick={() => {
-                    exportAll()
-                  }}>
+                    exportExcel(exportPar)
+                  }}
+                
+                  >
                   导出全部
                 </Button>
                 <Button

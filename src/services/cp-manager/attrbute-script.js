@@ -85,6 +85,7 @@ export async function exportExcel(param) {
     url: 'standardAttribute/exportExcel',
     method: 'POST',
     param,
+    responseType:'blob',
     showMsg: 'notification',
   })
 }
