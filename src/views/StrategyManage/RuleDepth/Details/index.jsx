@@ -357,7 +357,7 @@ const Details = (props) => {
               xs: { span: 8 },
               sm: { span: 2 },
             }}
-            rules={[{ required: false, message: '请选择决策码' }]}
+            rules={[{ required: false, message: '请选择风险码' }]}
             label="风险码:">
             <TreeSelect
               style={{ width: '100%' }}
@@ -366,7 +366,7 @@ const Details = (props) => {
               allowClear
               dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
               treeData={treeDataDecision}
-              placeholder="请选择决策码"
+              placeholder="请选择风险码"
               multiple
               treeDefaultExpandAll
             />

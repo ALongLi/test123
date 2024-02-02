@@ -1,7 +1,8 @@
 /**
  * 自定义决策相关接口
  */
-import { get, post, requestNSEBlob as requestBlob } from './request'
+import { get, post,requestNSEBlob as requestBlob } from './request'
+import {convertListToMap} from '@/utils/common'
 
 // 属性字典-枚举值
 export function getViConfigSelectList(data) {
@@ -59,7 +60,7 @@ export function getUserInfo(data) {
 
 export function getAllBwListNos(param) {
   return get({
-    url: 'common/getAllBwListNos',
+    url: 'common/getNewAllBwListNos',
     param,
   })
 }
@@ -67,7 +68,7 @@ export function getAllBwListNos(param) {
 // 获取引擎名单库维度
 export function getDimensionsByNo(listNo) {
   return get({
-    url: 'common/getDimensionsByNo',
+    url: 'common/getNewDimensionsByNo',
     param: { listNo },
   })
 }
@@ -119,6 +120,21 @@ export function getOfflineBlackTypes(){
   })
 }
 
+export async function getAllScenesForCPS(param){
+  let list=[],map={}
+  const res=await post({
+    url:'common/getAllScenesInCps',
+    data:param
+  })
+  if(res.code=='0' && res.body.length>0){
+    list=res.body
+    map=convertListToMap('value','label',list)
+  }
+  return {
+    list,
+    map
+  }
+}
 // 获取接入点
 export function getQConfig(property = 'domain') {
   return get({

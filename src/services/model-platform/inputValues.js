@@ -21,7 +21,32 @@ export async function parseInputValues(val, type, inputs=[], inputTypeMap = {}, 
         map[item?.key] = item
         return map
     }, {})
-    return inputs.map(input => input?.key in jsonMap ? jsonMap[input?.key] : input)
+    //第一步原来已存在，处理原来已有数据
+    const newInputs=inputs.map(input =>{
+        if(input?.key in jsonMap){
+            //原本已有：本次上传也有：用上传的覆盖
+            jsonMap[input?.key].exist=true  //先打个标记位
+            return {
+                ...jsonMap[input?.key],
+                source: input.source,
+            }
+        }else{
+            //否则不处理
+            return input
+        }
+    })
+    //第二步，上传中的参数是新的，则添加新行
+    for(let key in jsonMap){
+        if(jsonMap[key].exist!=true){
+            newInputs.push({
+                ...jsonMap[key],
+                source: 'manual',
+            })
+        }
+    }
+    console.log(newInputs) 
+    return newInputs
+   
 }
 
 function mapExcelObj(json) {

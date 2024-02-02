@@ -156,7 +156,13 @@ const DetailsView = (props) => {
               valueEnum: eventPointSelectEnum,
               ellipsis: true,
             },
-
+            {
+              title: '场景',
+              dataIndex: 'sceneCodes',
+              render:(value)=>{
+                return <span>{value?.join(',')}</span>
+              }
+            },
             {
               title: '备注信息',
               dataIndex: 'remark',

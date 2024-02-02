@@ -5,10 +5,10 @@
  * @Last Modified by: ymiaomiao.yang
  * @Last Modified time: 2022-04-08 14:36:18
  */
-import { Edge, Graph, Node } from '@antv/x6'
+import { Cell, Edge, Graph, Node } from '@antv/x6'
 import { Size } from '@antv/x6/lib/types/common'
 import Flow from '../FlowChart'
-import { FLOW_CONFIG, FLOW_TYPE, IFLOW_CONFIG_ITEM } from './config/flows'
+import { Direction, FLOW_CONFIG, FLOW_TYPE, IFLOW_CONFIG_ITEM } from './config/flows'
 import { NODE_TYPE } from './config/nodes'
 import { INode, INodeData } from './dataManager'
 import {genBusiDataName} from '@/utils/flow'
@@ -31,14 +31,27 @@ export default class EventManager {
   private init() {
     if (!this.graphRef) return
     // 节点 的事件
-    this.graphRef.on('node:click', ({  e, x, y, node, view }) => {
+    this.graphRef.on('node:click', ({  e, x, y, node, view,cell }) => {
+      if(e.target.className=='sum'){
+        //如果点击区域是展开收缩按钮，则不处理，交给组件的点击事件处理
+        return
+      }
       this.handleNodeClick(node,e)
+      this.updateEdgeColor(cell)
     })
     this.graphRef.on('node:dblclick', ({  e, x, y, node, view }) => {
+      if(e.target.className=='sum'){
+        //如果点击区域是展开收缩按钮，则不处理，交给组件的点击事件处理
+        return
+      }
       this.handleNodeDblclick(node,e)
     })
     this.graphRef.on('node:mouseenter', ({ x, y, e, node }) => {
       // 
+      if(e.target.className=='sum'){
+        //如果点击区域是展开收缩按钮，则不处理，交给组件的点击事件处理
+        return
+      }
       if( this.flowRef.mode==='edit'){
         this.handleNodeMouseenter(node)
       }
@@ -47,26 +60,13 @@ export default class EventManager {
     this.graphRef.on('node:mouseleave', ({ node }) => {
       this.handleNodeMouseleave(node)
     })
-     // 监听节点点击事件
-     this.graphRef.on('node:click', ({ cell }) => {
-      console.log("111111111111")
-      // 清除之前高亮的样式
-      this.graphRef.getCells().forEach((cell) => {
-        if (cell.isEdge()) {
-          cell.attr('line/stroke', '#E9E9E9'); // 恢复边的颜色
-        }
-      });
-    // 获取点击的节点相连的边
-      const edges =  this.graphRef.getConnectedEdges(cell);
-
-      // 高亮显示相连的边
-      edges.forEach((edge) => {
-        edge.attr('line/stroke', '#edda0b'); // 09ed27 绿色 
-      });
-    });
     // 更新节点内容后，节点的高度可能会变大
     // 所以重新更新其下后代节点的y坐标
     this.graphRef.on('node:change:size', (data) => {
+      if(this.flowRef.direction==Direction.X){
+        //X轴排列的画布，不需要调整大小
+        return 
+      }
       return this.handleNodeSizeChange(data)
     })
     // 边 的事件
@@ -111,6 +111,21 @@ export default class EventManager {
         this.graphRef.removeCells(cells)
       }
     })
+  }
+  updateEdgeColor(cell:Cell){
+      // 清除之前高亮的样式
+      this.graphRef.getCells().forEach((cell) => {
+        if (cell.isEdge()) {
+          cell.attr('line/stroke', '#E9E9E9'); // 恢复边的颜色
+        }
+      });
+    // 获取点击的节点相连的边
+      const edges =  this.graphRef.getConnectedEdges(cell);
+
+      // 高亮显示相连的边
+      edges.forEach((edge) => {
+        edge.attr('line/stroke', '#edda0b'); // 09ed27 绿色 
+      });
   }
   updateY(node: Node) {
     const formatPositionYData = this.flowRef.layout.getFormatPositionYData(

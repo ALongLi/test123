@@ -179,14 +179,7 @@ function TableList(props) {
   const onEdit = async (record) => {
     setCreateModalVisible(true)
     setType('edit')
-    if (record.attributeType == 'Complex') {
-      setDemandFormValues({
-        ...record,
-        code: record.complexAttrs,
-      })
-    } else {
-      setDemandFormValues(record)
-    }
+    setDemandFormValues(record)
     // setDemandFormValues(record)
     // const res = await findById({
     //   id: record.id,

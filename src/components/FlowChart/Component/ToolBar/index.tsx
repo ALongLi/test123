@@ -6,6 +6,8 @@ import {
   FullscreenOutlined,
   ZoomInOutlined,
   ZoomOutOutlined,
+  ClusterOutlined,
+  SwapRightOutlined
 } from '@ant-design/icons'
 //import ReactDOM from 'react-dom'
 import ReactDOM from 'react-dom/client';
@@ -18,6 +20,8 @@ export enum IToolBarType {
   'ADAPTIVE' = 'ADAPTIVE',
   'FULLSCREEN' = 'FULLSCREEN',
   'FORMAT_PAINTER' = 'FORMAT_PAINTER',
+  'COORD_X'='COORD_X',//横向
+  'COORD_Y'='COORD_Y',//纵向
 }
 
 interface IToolItem {
@@ -81,10 +85,22 @@ export default (graphContainerRef: HTMLElement, flowRef: FlowChart) => {
       toolTips: '切换全屏',
       onTap: handleTap,
     },
+    // {
+    //   type: IToolBarType.FORMAT_PAINTER,
+    //   icon: <FormatPainterOutlined />,
+    //   toolTips: '格式化',
+    //   onTap: handleTap,
+    // },
     {
-      type: IToolBarType.FORMAT_PAINTER,
-      icon: <FormatPainterOutlined />,
-      toolTips: '格式化',
+      type: IToolBarType.COORD_X,
+      icon: <SwapRightOutlined />,
+      toolTips: '切换成横向(树形)',
+      onTap: handleTap,
+    },
+    {
+      type: IToolBarType.COORD_Y,
+      icon: <ClusterOutlined />,
+      toolTips: '切换成纵向',
       onTap: handleTap,
     },
   ]

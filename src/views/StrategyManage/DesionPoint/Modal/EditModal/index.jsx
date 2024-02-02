@@ -64,6 +64,8 @@ function CreateForm(props) {
   const submit = async () => {
     const fieldsValue = await form.validateFields()
     const  tableValue = await formTable.validateFields()
+    console.log("fieldsValue--",fieldsValue)
+    console.log("tableValue==",tableValue)
     // await formTable.validateFields()
     if(!fieldsValue?.descriptions  || fieldsValue?.descriptions?.length == 0){
       Modal.error({

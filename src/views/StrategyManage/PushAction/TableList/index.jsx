@@ -4,10 +4,10 @@ import { batchAddRelease } from '@/services/strategy-manage'
 import {
   getExecutionTypes,
   getActionList,
-
   applyEnable,
   deleteActionPush,
 } from '@/services/strategy-manage/push-action'
+import { getAllScenesForCPS } from '@/services/common'
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
@@ -39,39 +39,56 @@ function TableList(props) {
   } = props
   const actionRef = useRef()
   const formRef = useRef()
-  const [syncExecuteEmun,setSyncExecuteEmun] = useState({})
+  const [syncExecuteEmun, setSyncExecuteEmun] = useState({})
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
+  const [scenes,setScenes]=useState({list:[],map:{}})
   // 批量上下线 --end
   const eventPointMap = getEnumMap(list)
   const initColumns = [
     {
       title: '接入点',
       dataIndex: 'epNo',
+      render: (_, record) => {
+        return record.epNos?.join(',')
+      },
       valueEnum: eventPointMap,
       fieldProps: {
         showSearch: true,
         allowClear: true,
+        onChange: async (value) => {
+          // const { list, map } = await getAllScenesForCPS({
+          //   epNos: [value],
+          //   ruleNo: '',
+          //   ruleType: 'PUSH_ACTION',
+          // })
+          // formRef?.current?.setFieldsValue({
+          //   sceneCodes: '',
+          // })
+          // setScenes({ list, map })
+        },
       },
-      hideInTable: true,
-    },
-    {
-      title: '接入点',
-      dataIndex: 'epNo',
-      render: (_, record) => {
-        return record.epNos?.join(',')
-      },
-      
-      hideInSearch: true,
       width: 200,
       ellipsis: true,
     },
+    // {
+    //   title: '场景',
+    //   dataIndex: 'sceneCodes',
+    //   valueType: 'select',
+    //   fieldProps: {
+    //     showSearch: true,
+    //     allowClear: true,
+    //     options:scenes.list
+    //   },
+    //   render: (_, record) => {
+    //     return record.sceneCodes?.join(',')
+    //   },
+    // },
     {
       title: 'Action推送配置编号',
       dataIndex: 'actionNo',
-     
     },
     {
       title: 'Action推送配置描述',
@@ -103,7 +120,7 @@ function TableList(props) {
       title: '创建人',
       dataIndex: 'createUserName',
       hideInSearch: true,
-      width:80
+      width: 80,
       // hideInTable: true,
     },
     {
@@ -116,7 +133,7 @@ function TableList(props) {
     {
       title: '更新人',
       dataIndex: 'updateUserName',
-      width:80
+      width: 80,
       // hideInSearch: true,
     },
     {
@@ -139,7 +156,7 @@ function TableList(props) {
           arr.push(
             <a
               key="view"
-              onClick={()=>{
+              onClick={() => {
                 window.open(`/strategy-manage/push-action/detailsView?actionNo=${record.actionNo}`)
               }}>
               查看
@@ -269,19 +286,16 @@ function TableList(props) {
   const getEnumStatus = (enumMap = []) => {
     let newEnumMap = {}
     enumMap.forEach((item) => {
-      
-      item?.key ? newEnumMap[item?.key] =item?.desc : ''
-     }
-    )
+      item?.key ? (newEnumMap[item?.key] = item?.desc) : ''
+    })
     return newEnumMap
   }
   useEffect(() => {
-    (async () => {
+    ;(async () => {
       const { code, body, message: msg } = await getExecutionTypes()
       if (code == '0') {
-       
-        const pushExcute =  getEnumStatus(body)
-         setSyncExecuteEmun(pushExcute)
+        const pushExcute = getEnumStatus(body)
+        setSyncExecuteEmun(pushExcute)
       }
     })()
   }, [])
@@ -311,7 +325,7 @@ function TableList(props) {
         }}
         search={{
           defaultCollapsed: false,
-          labelWidth: '140',
+          labelWidth: 'auto',
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
             <Button
@@ -383,9 +397,7 @@ function TableList(props) {
   )
 }
 function mapStateToProps(state) {
-  const {
-    userInfo,
-  } = state.common
-  return {  userInfo }
+  const { userInfo } = state.common
+  return { userInfo }
 }
 export default connect(mapStateToProps)(TableList)
