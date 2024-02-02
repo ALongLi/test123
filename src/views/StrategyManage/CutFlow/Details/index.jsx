@@ -68,7 +68,7 @@ const Details = (props) => {
   const [scenes,setScenes]=useState({list:[],map:{}})
   const [form] = Form.useForm()
 
-
+  const [invalidTypeVal,setInvalidTypeVal] = useState('TIMES')
 
   // const [dataSource, setDataSource] = useSetState(paramsToActions(details?.actions || []))
 
@@ -102,9 +102,13 @@ const Details = (props) => {
  })
   useEffect(() => {
     console.log("details--",details)
-   
-    if(details){
-     
+   console.log("invalidType",invalidTypeVal)
+   if(type == 'add'){
+    console.log("新建")
+    setInvalidTypeVal("TIMES")
+   }
+    if(details && type !="add"){
+      setInvalidTypeVal(details.invalidType)
     }
     setState({
       details
@@ -117,6 +121,11 @@ const Details = (props) => {
         setScenes({list,map})
     })()
   }, [])
+  const onRadioChange = (e) => {
+    const value = e.target.value
+    console.log("value--",value)
+    setInvalidTypeVal(value)
+  }
   return (
     <div className={styles.fmDetails}>
       <Form
@@ -187,17 +196,17 @@ const Details = (props) => {
               </FormItem>
             </Col>
             <Col span={24} className="">
-              <FormItem label="失效类型:" name="invalidType">
+              <FormItem label="失效类型:" name="invalidType" onChange={onRadioChange}>
                 
                 <Radio.Group >
                   <Radio value={'TIMES'}>次数</Radio>
                   <Radio value={'DAYS'}>天数</Radio>
                   
-                
                 </Radio.Group>
               </FormItem>
             </Col>
-            <Col span={24} className="">
+            {invalidTypeVal =="TIMES" && (<Col span={24} className="">
+              
               <FormItem label="自动失效次数:" name="maxRunTimes">
                 <InputNumber 
                   className='w30b'
@@ -206,17 +215,21 @@ const Details = (props) => {
                   // onChange={(val) => this.onCreateListPramChange(val, 'accuracy')}
                 />
               </FormItem>
-            </Col>
-            <Col span={24} className="">
-              <FormItem label="自动失效天数:" name="maxRunDays">
-                <InputNumber 
-                  className='w30b'
-                  min={1}
-                  max={1000}
-                  // onChange={(val) => this.onCreateListPramChange(val, 'accuracy')}
-                />
-              </FormItem>
-            </Col>
+            </Col>)}
+            {invalidTypeVal =="DAYS" &&(
+                <Col span={24} className="">
+                <FormItem label="自动失效天数:" name="maxRunDays">
+                  <InputNumber 
+                    className='w30b'
+                    min={1}
+                    max={1000}
+                    // onChange={(val) => this.onCreateListPramChange(val, 'accuracy')}
+                  />
+                </FormItem>
+              </Col>
+            )
+            }
+          
             <Col span={24}>
               <FormItem label="切流描述:" name="desc">
                 <TextArea placeholder="请输入白名单描述" rows={4} maxLength={256} />
