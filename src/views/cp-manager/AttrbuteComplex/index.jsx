@@ -386,6 +386,7 @@ function TableList(props) {
         importVisible={importVisible}
         setImportVisible={setImportVisible}
         reload={reload}
+        eventPointSelect={eventPointSelect}
         params={{
           url: `complexAttribute/batchImport`,
           linkUrl: LINK_URL,

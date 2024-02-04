@@ -396,10 +396,11 @@ function TableList(props) {
           setting: true,
           reload: false,
         }}></ProTable>
-      {/* 导入 */}
+      {/* 导入属性 */}
       <Import
         importVisible={importVisible}
         setImportVisible={setImportVisible}
+        eventPointSelect={eventPointSelect}
         reload={reload}
         params={{
           url: `standardAttribute/batchImport`,
