@@ -6,7 +6,7 @@ import { get, post } from '@/config/request'
 //  获取
 export function getDashboardList(param) {
   return post({
-    url: 'biz-monitor/dashboard/list',
+    url: 'monitor/biz-monitor/dashboard/list',
     param,
   })
 }
@@ -19,7 +19,7 @@ export function getDashboardList(param) {
  */
 export function adjustCreator(param) {
   return post({
-    url: `biz-monitor/dashboard/adjustCreator`,
+    url: `monitor/biz-monitor/dashboard/adjustCreator`,
     param,
   })
 }
@@ -33,7 +33,7 @@ export function adjustCreator(param) {
  */
 export function save(param) {
   return post({
-    url: `biz-monitor/dashboard/save`,
+    url: `monitor/biz-monitor/dashboard/save`,
     param,
   })
 }
@@ -46,7 +46,7 @@ export function save(param) {
  */
 export function removeWidgets(param) {
   return post({
-    url: `biz-monitor/dashboard/removeFromMyDashboard`,
+    url: `monitor/biz-monitor/dashboard/removeFromMyDashboard`,
     param,
   })
 }
@@ -58,7 +58,7 @@ export function removeWidgets(param) {
  */
 export function del(ids) {
   return post({
-    url: `biz-monitor/dashboard/delete`,
+    url: `monitor/biz-monitor/dashboard/delete`,
     param: {
       ids,
     },
@@ -70,7 +70,7 @@ export function del(ids) {
  */
 export function queryAllDefinition() {
   return get({
-    url: `biz-monitor/definition/queryAllDefinition`,
+    url: `monitor/biz-monitor/definition/queryAllDefinition`,
     param: {},
   })
 }
@@ -81,7 +81,7 @@ export function queryAllDefinition() {
  */
 export function getDetail(id) {
   return get({
-    url: `biz-monitor/dashboard/detail`,
+    url: `monitor/biz-monitor/dashboard/detail`,
     param: {id},
   })
 }
@@ -92,7 +92,7 @@ export function getDetail(id) {
  */
  export function getMonitorEnum() {
   return get({
-    url: `biz-monitor/common/getAllBizMonitorEnums`,
+    url: `monitor/biz-monitor/common/getAllBizMonitorEnums`,
     param: {},
   })
 }
@@ -103,7 +103,7 @@ export function getDetail(id) {
  */
  export function dashboard(id) {
   return get({
-    url: `biz-monitor/watch/dashboard`,
+    url: `monitor/biz-monitor/watch/dashboard`,
     param: {id},
   })
 }
@@ -115,7 +115,7 @@ export function getDetail(id) {
  */
  export function addWatch(id) {
   return post({
-    url: `biz-monitor/watch/dashboard/addWatch`,
+    url: `monitor/biz-monitor/watch/dashboard/addWatch`,
     param: {ids:[id]},
   })
 }
@@ -127,7 +127,7 @@ export function getDetail(id) {
  */
  export function removeWatch(id) {
   return post({
-    url: `biz-monitor/watch/dashboard/removeWatch`,
+    url: `monitor/biz-monitor/watch/dashboard/removeWatch`,
     param: {ids:[id]},
   })
 }
@@ -137,7 +137,7 @@ export function getDetail(id) {
  */
  export function share(id) {
   return post({
-    url: `biz-monitor/watch/dashboard/share`,
+    url: `monitor/biz-monitor/watch/dashboard/share`,
     param: {ids:[id]},
   })
 }
@@ -148,7 +148,7 @@ export function getDetail(id) {
  */
  export function cancelShare(id) {
   return post({
-    url: `biz-monitor/watch/dashboard/cancelShare`,
+    url: `monitor/biz-monitor/watch/dashboard/cancelShare`,
     param: {ids:[id]},
   })
 }
@@ -159,7 +159,7 @@ export function getDetail(id) {
  */
  export function setDefault(id) {
   return get({
-    url: `biz-monitor/watch/dashboard/default`,
+    url: `monitor/biz-monitor/watch/dashboard/default`,
     param: {id},
   })
 }
@@ -175,7 +175,7 @@ export function getDetail(id) {
  */
  export function getGraphData(param) {
   return post({
-    url: `biz-monitor/graph/data`,
+    url: `monitor/biz-monitor/graph/data`,
     param,
   })
 }
@@ -189,10 +189,52 @@ export function getDetail(id) {
  */
  export function graphSort(dashboardId,definitionIds) {
   return post({
-    url: `biz-monitor/dashboard/d-sort`,
+    url: `monitor/biz-monitor/dashboard/d-sort`,
     param:{
       dashboardId,
       definitionIds
     },
+  })
+}
+
+
+
+/**
+ * 图数据  属性监控
+ * @param {Object} param - GraphDataQueryRequest
+ * @param {string} param.id - id
+ * @param {number} param.duration - 时长  不用传
+ * @param {string} param.date - 日期
+ * @param {string} param.bypass - 旁路
+ */
+export function getAttrGraphData(param) {
+  return post({
+    url: `monitor/attr-monitor/graph/data`,
+    param,
+  })
+}
+
+// 获取抽样数据
+export function getAttrSampleData(param) {
+  return post({
+    url: `monitor/attr-monitor/graph/sample`,
+    param,
+  })
+}
+
+//获取监控定义的基础信息
+export function getAttrBasicInfo(params) {
+  return get({
+    url: `monitor/attr-monitor/definition/getBasicInfo`,
+    params,
+  })
+}
+
+
+
+export function getDefInfo(params) {
+  return get({
+    url: `monitor/biz-monitor/definition/getBasicInfo`,
+    params,
   })
 }

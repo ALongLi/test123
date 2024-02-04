@@ -8,6 +8,7 @@ import ProForm, { ProFormSelect, ProFormText, ProFormTextArea } from '@ant-desig
 import { CodeEditor } from '@/components/CodeEditor'
 import { ModalTest } from '@/components/ScriptTest/index'
 import { check, create, edit, view } from '@/services/custom-decision'
+import {getAllScenesForCPS} from '@/services/common'
 import { compile, parse } from '@/services/script'
 import { getEnumMap } from '@/utils'
 import { checkQualified } from '@/utils/common'
@@ -40,7 +41,7 @@ const customLayout = {
 }
 
 export default function Detail(props) {
-  const { goto, type } = props
+  const { goto, type,query } = props
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const currentDomain = useSelector(({ common }) => common?.userInfo?.currentDomain)
 
@@ -48,6 +49,7 @@ export default function Detail(props) {
 
   const [details, setDetails] = useState({})
   const [detailId, setDetailId] = useState()
+  const [scenes,setScenes]=useState({list:[],map:{}})
 
   const editTableRef = useRef()
 
@@ -97,6 +99,7 @@ export default function Detail(props) {
         setDetails(body || {})
         form.setFieldsValue({
           ...body,
+          sceneCodes:body.sceneCodes || []
         })
         setDetailId(body?.id)
 
@@ -117,20 +120,10 @@ export default function Detail(props) {
             } = res.body
             setDataSource([dataViews, functions, features, attributeDicts, decisionIndicators])
           }
-        }
 
-        // let now = Date.now()
-        // const list = body?.scenesCustoms?.map((item, i) => ({
-        //   ...item,
-        //   id: (now - i * 1000).toString(),
-        // }))
-        // setScenesCustoms(list || [])
-        // const { body: sceneList } = await getSceneSelectList({ epNo: body.epNo })
-        // const sceneEnum = sceneList.reduce((pre, cur) => {
-        //   pre[cur.key] = cur.key + '-' + cur.value
-        //   return pre
-        // }, {})
-        // setSceneList(sceneEnum)
+          const { list,map} = await getAllScenesForCPS({epNos:[body.epNo],ruleNo:query.ruleNo ||'',ruleType:'CUSTOM_DECISION',enabled:true})
+          setScenes({list,map})
+        }
       }
     })()
   }, [])
@@ -182,6 +175,11 @@ export default function Detail(props) {
 
   const handleCpChange = async (epNo) => {
     console.log(epNo)
+    const { list,map} = await getAllScenesForCPS({epNos:[epNo],ruleNo:query.ruleNo ||'',ruleType:'CUSTOM_DECISION',enabled:true})
+    setScenes({list,map})
+    formRef?.current?.setFieldsValue({
+      sceneCodes:[],
+    })
     const { code } = await check({
       epNo,
       riskDomain: currentDomain.code,
@@ -341,10 +339,21 @@ export default function Detail(props) {
                 showSearch
                 onChange={handleCpChange}
                 rules={[{ required: true, message: '不能为空' }]}
-                disabled={type === 'edit'}
+               // disabled={type === 'edit'}
               />
             </Col>
-
+            <Col span={24}>
+              <ProFormSelect
+                name="sceneCodes"
+                showSearch
+                valueEnum={scenes.map}
+                label="场景"
+                //disabled={type == 'edit' ? true : false}
+                mode="multiple"
+                placeholder="请输入场景"
+                options={scenes.list}
+              />
+            </Col>
             <Col span={24}>
               <ProFormTextArea
                 label="备注信息:"

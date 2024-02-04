@@ -65,6 +65,11 @@ function Index(props) {
       },
     },
     {
+      title:'决策指标',
+      dataIndex:'decisionIndicators',
+      hideInTable:true
+    },
+    {
       title: '描述',
      // ellipsis: true,
     //  width: 200,

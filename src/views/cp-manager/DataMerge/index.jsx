@@ -10,6 +10,7 @@ import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, message, Modal, Space } from 'antd'
 import { queryPageList, deleteById, applyEnable } from '@/services/cp-manager/data-merge'
+import {getAllScenesForCPS} from '@/services/common'
 import { batchAddRelease } from '@/services/cp-manager'
 import { getEnumMap } from '@/utils'
 import { isCanOption } from '@/utils/member'
@@ -19,12 +20,14 @@ import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
 import CommonShoping from '@/components/CommonShoping'
 import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
+import './index.ctc.css'
 function TableList(props) {
   const { goto, eventPointSelect, roles } = props
   const actionRef = useRef()
   const formRef = useRef()
   const eventPointSelectMap = getEnumMap(eventPointSelect)
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  const [scenes,setScenes]=useState({list:[],map:{}})
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
@@ -48,16 +51,38 @@ function TableList(props) {
     {
       title: '数据合并编码',
       dataIndex: 'mergeDataNo',
-      hideInSearch: true,
+    },
+    {
+      title: '关联字段',
+      dataIndex: 'relatedFields',
+      hideInTable:true
+    },
+    {
+      title: '缓存字段',
+      dataIndex: 'cachedFields',
+      hideInTable:true
+    },
+    {
+      title: '关联行为',
+      dataIndex: 'relatedAction',
     },
     {
       title: '场景英文名',
       dataIndex: 'sceneCode',
-      // hideInTable: true,
+      valueType: 'select',
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+        options:scenes.list,
+        onSearch:async(val)=>{
+          const { list,map} = await getAllScenesForCPS({epNos:[],ruleNo:'',ruleType:'',queryText:val})
+          setScenes({list,map})
+        }
+      },
       render: (_, record) => {
         // let str = record?.sceneCodes?.join(',') || '-'
         // return str
-        return <p>{record?.sceneCodes?.join('\n\r')}</p>
+        return <p className='wsbs'>{record?.sceneCodes?.join('\n\r')}</p>
       },
     },
     {
@@ -65,7 +90,7 @@ function TableList(props) {
       dataIndex: 'relatedFields',
       hideInSearch: true,
       render: (_, record) => {
-        return <p>{record?.relatedFields?.join('\n\r')}</p>
+        return <p className='wsbs'>{record?.relatedFields?.join('\n\r')}</p>
       },
     },
     {

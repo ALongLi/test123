@@ -297,7 +297,7 @@ export async function updateBusiData(flowRef, nodeDetail) {
       case NODE_TYPE.DECISION_FLOW:
         newBusiData = {
           ...serviceData,
-          flowNo: serviceData.subFlowIds[0] || '',
+          flowNo: serviceData.subFlowIds?.[0] || '',
         }
         break
       case NODE_TYPE.RECOGNITION_SET: {

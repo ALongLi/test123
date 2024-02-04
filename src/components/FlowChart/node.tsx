@@ -6,15 +6,16 @@
  */
 import { Cell, Graph, Node } from '@antv/x6'
 import React from 'react'
-import  '@antv/x6-react-shape'
+import '@antv/x6-react-shape'
 import RectangleNode, { RECTANGLE_NODE, RECTANGLE_NODE_2 } from './Component/RectangleNode'
 import { NODE_TYPE, NODE_TYPE_CONFIG } from './config/nodes'
-import { FLOW_TYPE } from './config/flows'
+import { FLOW_TYPE, Direction } from './config/flows'
 import FlowChart from '.'
 import { Modal } from 'antd'
 import { IBusiData, INodeData, IPosition } from './dataManager'
 import nodeMenu from './Component/NodeMenu'
-import {genBusiDataName} from '@/utils/flow'
+import { genBusiDataName } from '@/utils/flow'
+
 interface INodeManagerParam {
   flowRef: FlowChart
 }
@@ -23,46 +24,6 @@ export enum PORT_TYPE {
   'OUT' = 'OUT',
 }
 
-const ports = {
-  groups: {
-    [PORT_TYPE.IN]: {
-      position: 'top',
-      attrs: {
-        circle: {
-          r: 4,
-          // 不能从这个链接桩出发去连接别人
-          // 但是可以被连接
-          magnet: 'passive',
-          stroke: '#5F95FF',
-          strokeWidth: 1,
-          fill: '#fff',
-        },
-      },
-    },
-    [PORT_TYPE.OUT]: {
-      position: 'bottom',
-      attrs: {
-        circle: {
-          r: 4,
-          magnet: true,
-          stroke: '#5F95FF',
-          strokeWidth: 1,
-          fill: '#fff',
-        },
-      },
-    },
-  },
-  items: [
-    {
-      id: PORT_TYPE.IN,
-      group: PORT_TYPE.IN,
-    },
-    {
-      id: PORT_TYPE.OUT,
-      group: PORT_TYPE.OUT,
-    },
-  ],
-}
 export default class NodeManager {
   graphRef: Graph
   flowRef: FlowChart
@@ -75,8 +36,60 @@ export default class NodeManager {
   private init() {
     this.registerNode()
   }
+  setPortsConfig() {
+    const inDegree = this.flowRef.direction == Direction.X ? 'left' : 'top' //入度的连接桩位置
+    const outDegree = this.flowRef.direction == Direction.X ? 'right' : 'bottom' //出度的连接桩位置
+    return {
+      groups: {
+        [PORT_TYPE.IN]: {
+          position: inDegree,
+          attrs: {
+            circle: {
+              r: 4,
+              // 不能从这个链接桩出发去连接别人
+              // 但是可以被连接
+              magnet: 'passive',
+              stroke: '#5F95FF',
+              strokeWidth: 1,
+              fill: '#fff',
+            },
+          },
+        },
+        [PORT_TYPE.OUT]: {
+          position: outDegree,
+          attrs: {
+            circle: {
+              r: 4,
+              magnet: true,
+              stroke: '#5F95FF',
+              strokeWidth: 1,
+              fill: '#fff',
+            },
+          },
+        },
+      },
+      items: [
+        {
+          id: PORT_TYPE.IN,
+          group: PORT_TYPE.IN,
+        },
+        {
+          id: PORT_TYPE.OUT,
+          group: PORT_TYPE.OUT,
+        },
+        // {
+        //   id: 'bottom',
+        //   group:'bottom',
+        // },
+        // {
+        //   id: 'top',
+        //   group:'top',
+        // },
+      ],
+    }
+  }
   private registerNode() {
-   this.registerRectangleNode()
+    this.registerRectangleNode()
   }
   private registerRectangleNode() {
     // eslint-disable-next-line @typescript-eslint/no-this-alias
@@ -89,13 +102,15 @@ export default class NodeManager {
           return (
             <RectangleNode
               node={node}
+              childNode={self.flowRef.nodeManager.getChildNode(node.id)}
               flowType={self.flowRef.options.type}
               addNodeTool={self.flowRef.nodeManager.addNodeTool}
               renderNodeContent={self.flowRef.options.renderNodeContent}
+              toggleCallback={(node, collapsed) => self.toggleCollapse(node, collapsed)}
             />
           )
         },
-        ports,
+        ports: this.setPortsConfig(),
         zIndex: 1,
         attrs: {
           root: {
@@ -113,6 +128,75 @@ export default class NodeManager {
       },
       true
     )
+  }
+  toggleCollapse(node: Node, collapsed: boolean) {
+    const { edges, nodes, direction } = this.flowRef.dataManager.getGraphData()
+    const allChilds = this.flowRef.nodeManager.getSuccessors(node.id)
+    const childsMap = {}
+    allChilds?.sort((a, b) => {
+      const aY = a.position?.y
+      const bY = b.position?.y
+      return aY - bY
+    })
+
+    const self = this
+    allChilds.forEach((element) => {
+      childsMap[element.id] = element
+      element.toggleVisible(!collapsed)
+    })
+    if (allChilds.length <= 1) {
+      //只有一个子节点不需要调整相临节点的高度
+      return
+    }
+    const lastChild = allChilds[allChilds.length - 1]
+
+    const endY = lastChild.getProp()
+    const startY = node.getProp()
+    //const transY = endY - (startY + this.flowRef.layout.layoutMargin.y)
+    const transY=(endY.position.y+endY.size.height)-(startY.position.y+startY.size.height)
+    if (this.flowRef.direction == Direction.X) {
+      //如果是X轴布局
+      let first1 = []
+      if (!collapsed == false) {
+        //节点收缩了，相临节点要整体往上移
+        first1 = nodes.filter((item) => {
+          const { position } = item
+          if (position.y > endY.position.y) {
+            return true
+          }
+        })
+      }
+      if (!collapsed == true) {
+        //节点展开了，同样相临节点要往下移
+        first1 = nodes.filter((item) => {
+          if (item.id == 'start') return false
+          const { position } = item
+          if (position.y > node.getProp().position.y) {
+            return true
+          }
+        })
+
+        first1 = first1.filter((item) => {
+          if (childsMap[item.id]) {
+            //还要去掉当前节点本身的子节点，这些节点高度不做移动
+            return false
+          }
+          return true
+        })
+      }
+      first1?.forEach((item) => {
+        const { position } = item
+        if (!collapsed == false) {
+          position.y = position.y - transY
+        } else {
+          position.y = position.y + transY
+        }
+        const nodeitem = this.flowRef._graphRef.getCellById(item.id)
+        nodeitem.setProp('position', {
+          ...position,
+        })
+      })
+    }
   }
   /** 获取根节点 */
   getRootNodes() {
@@ -255,7 +339,7 @@ export default class NodeManager {
    * @param parentNodeId
    */
   addNode = (nodeType: NODE_TYPE, parentNodeId?: string) => {
-    const self=this
+    const self = this
     const isRootNode = nodeType === NODE_TYPE.START
     const nodeConfig = NODE_TYPE_CONFIG[nodeType]
     const { name } = nodeConfig || {}
@@ -265,12 +349,16 @@ export default class NodeManager {
       shape: RECTANGLE_NODE.name,
       //shape: 'react-shape',
       component(node: Node) {
-       return <RectangleNode
-          node={node}
-          flowType={self.flowRef.options.type}
-          addNodeTool={self.flowRef.nodeManager.addNodeTool}
-          renderNodeContent={self.flowRef.options.renderNodeContent}
-        />
+        return (
+          <RectangleNode
+            node={node}
+            childNode={self.flowRef.nodeManager.getChildNode(node.id)}
+            flowType={self.flowRef.options.type}
+            addNodeTool={self.flowRef.nodeManager.addNodeTool}
+            renderNodeContent={self.flowRef.options.renderNodeContent}
+            toggleCallback={(node, collapsed) => self.toggleCollapse(node, collapsed)}
+          />
+        )
       },
       data: {
         nodeData: {
@@ -291,7 +379,14 @@ export default class NodeManager {
           port: PORT_TYPE.IN,
         },
       })
-    this.flowRef.layout.formatLayoutWhenAddNode(target?.id)
+
+    //添加节点后的的一些后续处理
+    if (this.flowRef.direction == Direction.X) {
+      this.flowRef.layout.forLayoutWhenAddNodeForX(target?.id)
+    } else {
+      this.flowRef.layout.formatLayoutWhenAddNode(target?.id)
+    }
+
     if (nodeType === NODE_TYPE.ROUTE) {
       const defaultNodes = this.getChildNode(parentNodeId, NODE_TYPE.ROUTE_DEFAULT)
       if (!defaultNodes?.length) {
@@ -310,8 +405,8 @@ export default class NodeManager {
       content: '确认删除该节点吗',
       onOk: () => {
         const { nodeData } = (node?.data as INodeData) || {}
+        const [parentNode] = this.getParentNode(nodeId) || []
         if (nodeData?.type === NODE_TYPE.ROUTE) {
-          const [parentNode] = this.getParentNode(nodeId) || []
           const routeNodes = this.getChildNode(parentNode?.id, NODE_TYPE.ROUTE)
           const defaultNodes = this.getChildNode(parentNode?.id, NODE_TYPE.ROUTE_DEFAULT)
           if (defaultNodes?.length && routeNodes?.length <= 1) {
@@ -321,6 +416,10 @@ export default class NodeManager {
         }
         // 移除当前节点
         node?.remove()
+        if (parentNode) {
+          const data = parentNode?.getData()
+          this.updateNodeData(parentNode.id, data.busiData)
+        }
       },
       onCancel: () => {
         this.flowRef.unHighlight([nodeId])
@@ -360,6 +459,41 @@ export default class NodeManager {
       },
       { overwrite: true }
     )
+    if(Direction.X==this.flowRef.direction){
+      //横向坐标系下，更新了节点，还要同步处理它下方的节点
+      //为什么要加下200毫秒延迟，发现上方cell.setData执行完之后，立即取的时候没拿到最新的，
+      setTimeout(()=>{
+        this.transNodeYForUpdate(cell)
+      },200)
+     
+    }
+  }
+  //更新节点时，同步下移节点坐标，防止遮挡
+  transNodeYForUpdate(cell:Cell){
+    const defaultHeight =
+      this.flowRef.options.type == FLOW_TYPE.DECISION_FLOW
+        ? RECTANGLE_NODE_2.defaultHeight
+        : RECTANGLE_NODE.defaultHeight
+    let graphData = this.flowRef.getGraphData()
+    const {size,position}=cell.getProp()
+    const atBottomNodes = graphData?.nodes?.filter((item) => {
+      const itemY = item.position?.y
+      return itemY >position.y
+    })
+    const translateY=size.height-defaultHeight
+    if(translateY>0){
+      atBottomNodes?.forEach((item) => {
+        if(position.y+size.height>item.position.y){
+          //当前节点的起始Y值加上节点高度，大于它下方的节点，说明有遮挡了，这时下方节点要统一下移一些
+          this.updateNodePosition(item.id,{
+            x:item.position.x,
+            y:item.position.y+translateY
+          })
+        }
+
+      })
+    }
+
   }
   /**
    * 主要是给路由节点 排序用
@@ -378,8 +512,8 @@ export default class NodeManager {
           {
             tagName: 'foreignObject',
             attrs: {
-              y: -20,
-              x: node.getSize()?.width - 20,
+              y: this.flowRef.direction == Direction.X ? 25 : -20, //沿X排布tools往下点，不然会挡住联接桩
+              x: this.flowRef.direction == Direction.X ?70:node.getSize()?.width - 40,//x坐标70是试出来的，没什么逻辑，主要是不遮挡tools
               // 随便写的小宽度 下面有 overflow: 'visible'
               // 太大的话hover后 不好离开
               width: 1,

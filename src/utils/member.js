@@ -7,9 +7,8 @@ export function logOut() {
   // const logoutUrl =
   //   getFetchUrl('', 'http://test.xy.qa.nt.ctripcorp.com:8080/logout') + `?service=${location.href}`
 
-  const logoutUrl = getFetchUrl(getEnv(), 'logout') + `?service=${location.href}`
-
-  location.href = logoutUrl
+  const logoutUrl = getFetchUrl('logout') + `?service=${location.href}`
+   location.href = logoutUrl
 }
 
 export function getUserImg(accountId) {

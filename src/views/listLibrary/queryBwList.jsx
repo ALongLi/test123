@@ -1,5 +1,5 @@
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Modal, Space, Tooltip } from 'antd'
+import { Button, message, Modal, Space,Tag, Tooltip } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 
 import { getConfigInfosec } from '@/config'
@@ -34,6 +34,9 @@ function TableList(props) {
   const [dataSource, setDataSource] = useState([])
   const [searchType, setSearchType] = useState('0')
   const [importVisible, setImportVisible] = useState(false)
+  // const [cpQuery, setCPQuery] = useState([])
+  const [localeType, setLocaleType] = useState([])
+  const [scType, setScType] = useState([])
   const [columnsState, setColumnsState] = useState({
     orderId: { show: false },
     eventId: { show: false },
@@ -41,6 +44,41 @@ function TableList(props) {
     bizLine: { show: false },
     riskLabel: { show: false },
   })
+  const queryLCColumns = localeType?.map((item,index) => {
+  
+      return {
+        title: item,
+        width: 100,
+        dataIndex: 'params&'+item,
+        hideInTable: true,
+        // formItemProps: {
+        //   rules: [
+        //     {
+        //       required: true,
+        //       message: '此项为必填项',
+        //     },
+        //   ],
+        // },
+      }
+  })
+  const querySCColumns = scType?.map((item,index) => {
+  
+    return {
+      title: item,
+      width: 100,
+      dataIndex: 'params&'+item,
+      hideInTable: true,
+      formItemProps: {
+        rules: [
+          {
+            required: true,
+            message: '此项为必填项',
+          },
+        ],
+      },
+    }
+})
+  // 本地查询的colums
   const localSearchList = [
     {
       title: '姓名',
@@ -80,6 +118,18 @@ function TableList(props) {
       valueEnum: state.localField,
       fieldProps: {
         showSearch: true,
+        onChange: (val) => {
+           
+          console.log("globalData.current",state?.localField?.[val])
+          const  labelStr = state?.localField?.[val]?.replace(/\([^)]*\)/g, '');// 获取当前选中的label英文部门
+          console.log("labelStr--",labelStr)
+          if (labelStr.includes('&&')) {
+            setLocaleType(labelStr.split('&&'))
+           // return labelStr.split('&&');
+          } else {
+            setLocaleType([labelStr]);
+          }
+        },
       },
       sorter: (a, b) => a.type.localeCompare(b.type, 'zh-CN'),
     },
@@ -87,10 +137,32 @@ function TableList(props) {
       title: '值',
       dataIndex: 'value',
       width: 280,
+      hideInSearch: true,
       fieldProps: {
         placeholder: '如果加解密失败，按原值查询',
       },
-      render: (value) => <span className="wbba wsbs">{value}</span>,
+      ellipsis: true,
+      render: (_, record) => {
+        const splitSybol = record?.split || "|&|"
+        const typeList = record?.type?.split("&&")
+        const  valueList = record?.value?.split(splitSybol)
+        console.log("valueList",valueList,typeList)
+        const result = typeList.map((type, index) => ({ key: type, value: valueList[index] }))
+        return result?.map(({ key, value }) => {
+          return (
+            <>
+              <Tag  style={{marginBottom:"5px",maxWidth:'100%',textOverflow:'ellipsis',whiteSpace:'nowrap',overflow:'hidden'}}>
+                <span>{key}</span>
+                <span>{ '    :      ' }</span>
+                <span style={{color:"blue"}} title = {value}>{value}</span>
+              </Tag>
+               
+              <br />
+            </>
+          )
+        })
+      },
+      //render: (value) => <span className="wbba wsbs">{value}</span>,
     },
 
     {
@@ -293,7 +365,7 @@ function TableList(props) {
                       type
                     )}&value=${encodeURIComponent(value)}&disable=${status}&corp=${
                       params.corp || 0
-                    }`}>
+                    }`} rel="noreferrer">
                     名单图谱
                   </a>
                 </Button>
@@ -305,6 +377,7 @@ function TableList(props) {
     },
   ]
 
+  // 场景查询的colums
   const sceneSearchList = [
     {
       title: '场景编号',
@@ -345,6 +418,17 @@ function TableList(props) {
       hideInTable: true,
       fieldProps: {
         showSearch: true,
+        onChange: (val) => {
+           
+          console.log("globalData.current",scenesFileds?.queryList,val)
+            if (val.includes('&&')) {
+              setScType(val.split('&&'))
+           // return labelStr.split('&&');
+          } else {
+            setScType([val]);
+          }
+         
+        },
       },
       formItemProps: {
         rules: [
@@ -360,6 +444,7 @@ function TableList(props) {
     {
       title: '值',
       dataIndex: 'dataValue',
+      hideInSearch: true,
       formItemProps: {
         rules: [
           {
@@ -425,10 +510,17 @@ function TableList(props) {
         showSearch: true,
         allowClear: false,
         onChange: (val) => {
+          console.log("globalData.current",globalData)
+         
+         
           if (val == 1) {
             // 场景查询
+         
             setDataSource([])
           } else {
+            // 本地查询
+            console.log("globalData.current111",globalData.current)
+           
             setDataSource(globalData.current)
           }
           setSearchType(val)
@@ -460,34 +552,112 @@ function TableList(props) {
       },
     },
   ]
+
+  // 切换searchType的时候   切换展示的colums
   if (searchType == 0) {
-    initColumns.push(...localSearchList)
+    const initColumns2 = [...localSearchList, ...queryLCColumns].filter(
+      Boolean
+    )  // 过滤掉所有false类型的元素 null  undefined  false等 但是不过滤{}、[]
+    initColumns.push(...initColumns2)
   } else {
-    initColumns.push(...sceneSearchList)
+    const initColumns3 = [...sceneSearchList, ...querySCColumns].filter(
+      Boolean
+    )  // 过滤掉所有false类型的元素 null  undefined  false等 但是不过滤{}、[]
+    initColumns.push(...initColumns3)
+   
   }
 
+  // 处理本地查询时入参 cfQueryDto
+
+  function transformParams(inputParams) {
+   // 提取 "params&" 前缀的键  
+    const keys = Object.keys(inputParams).filter(key => key.startsWith("params&"));  
+      
+    // 转换值并构建新对象  
+    const result = { ...inputParams };  
+
+   
+      
+    const paramArray = keys.map(key => ({  
+      key: key.slice("params&".length),  
+      val: result[key]  
+    })).filter(obj => obj.val !== undefined && obj.val !== null && obj.val !== ""); 
+    for (const key in result) {
+      if (key.startsWith("params&")) {
+        delete result[key];
+      }
+    }
+    // 将 paramArray 放入新对象中  
+    result["param"] = paramArray;  
+    console.log('result', result)
+    return result;
+  }
+  // 处理场景查询的入参
+
+  function transformSCParams(inputParams) {
+    // 提取 "params&" 前缀的键  
+    const paramObj = {};  
+       
+    // 转换值并构建新对象  
+    const result = { ...inputParams };  
+      Object.keys(inputParams).forEach(key => {  
+        if (key.startsWith("params&")) {  
+          const paramKey = key.slice("params&".length);  
+          paramObj[paramKey] = inputParams[key];  
+        }  
+      });  
+      console.log("paramObj--",paramObj)
+      for (const key in result) {
+        if (key.startsWith("params&")) {
+          delete result[key];
+        }
+      }
+      const newObj = Object.keys(paramObj).filter(key => paramObj[key] !== undefined && paramObj[key] !== null && paramObj[key] !== "").reduce((result, key) => ({...result, [key]: paramObj[key]}), {});  
+      result["param"] = newObj;  
+      
+     
+     console.log('resultSCC', result)
+     return result;
+  }
+
+   // 处理一级入参
+  const  removeParamsPrefix = (inputParams) =>{
+    const result = { ...inputParams };
+  
+    for (const key in result) {
+      if (key.startsWith("params&")) {
+        delete result[key];
+      }
+    }
+  
+    return result;
+  }
   const requestDataSource = async () => {
     const params = formRef.current.getFieldsValue()
+    console.log("params---",params)
+    const outParams = removeParamsPrefix(params)
     const {
       body,
       code,
       message: msg,
     } = await queryBwList({
-      ...params,
+      ...outParams,
       pageNo: 1,
       pageSize: 1000,
-      cfQueryDto: {
-        ...params,
-      },
-      scQueryDto: {
-        ...params,
-        type: params.dataType ? params.dataType : '',
-        value: params.dataValue ? params.dataValue : '',
-      },
+      cfQueryDto: transformParams(params),
+      // cfQueryDto: {
+      //   ...params,
+      // },
+      scQueryDto:transformSCParams(params),
+      // scQueryDto: {
+      //   ...params,
+      //   // type: params.dataType ? params.dataType : '',
+      //   // value: params.dataValue ? params.dataValue : '',
+      // },
     })
-    if (code != 0) {
-      message.error(msg)
-    }
+    // if (code != 0) {
+    //   message.error(msg)
+    // }
     globalData.current = body.lists
     setDataSource(body.lists)
   }
@@ -658,6 +828,7 @@ function TableList(props) {
         reload={resetDataSource}
         importVisible={importVisible}
         setImportVisible={setImportVisible}
+        inputListNo={state?.inputListNo}
       />
     </>
   )

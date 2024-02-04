@@ -26,7 +26,7 @@ const formItemLayout = {
  */
 const getTemplateUrl = (u) => {
   let env = getEnv({});
-  return getNSEFetchUrl(env, u);
+  return getNSEFetchUrl(u);
 }
 
 function IndicatorImport(props) {

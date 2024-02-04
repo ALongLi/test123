@@ -42,8 +42,9 @@ class Index extends BasePage {
     return (
       <div className="main-con">
         {/* <h3 className="main-title">特征详情</h3> */}
-
-        {<DetailsView {...this.props} details={details}></DetailsView>}
+        {
+          details && <DetailsView {...this.props} details={details}></DetailsView>
+        }
       </div>
     )
   }

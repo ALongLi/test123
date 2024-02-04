@@ -1,11 +1,11 @@
-import axios from 'axios'
 import { message, notification, Spin } from 'antd'
+import axios from 'axios'
 import ReactDOM from 'react-dom/client'
 
-import { getFetchUrl, isOldEngine, getFetchUrlOld,getCircuitFetchUrl } from '@/config/serviceUrl'
-import { getEnv, getAuthDomainKey, excelDownload, urlTypeEnum } from '@/utils'
+import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
+import { excelDownload, getAuthDomainKey, getEnv, urlTypeEnum } from '@/utils'
 import { getCookie } from '@ctrip/nfes-util'
-
+import { getEnvMap } from '@/utils/env'
 const authDomainKey = getAuthDomainKey() //取风险域的key名
 
 //创建一个axios示例
@@ -29,7 +29,13 @@ function showLoading() {
 function hideLoading() {
   document.body.removeChild(document.getElementById('loading'))
 }
-
+const getSLAppUrl = () => {
+  const { env } = getEnvMap()
+  if (env == 'dev') {
+    return 'http://nse.fat78.qa.nt.ctripcorp.com'
+  }
+  return ''
+}
 // 设置拦截器
 service.interceptors.request.use(
   (config) => {
@@ -37,6 +43,8 @@ service.interceptors.request.use(
     //urlType:有部分接口部署在这个域名上,http://configs.background.fat1305.qa.nt.ctripcorp.com，这个域名上的接口不需要加风险域
     //传值urlType：old即调老接口，不传都走nse的接口
     if (loading) showLoading()
+    const originUrl = config.url
+
     const env = getEnv()
     if (method === 'post') {
       // 兼容老写法,不能直接用assign,param如果是一个数组，直接被序列化成了对像
@@ -55,27 +63,21 @@ service.interceptors.request.use(
       config.params = Object.assign(params || {}, param)
     }
 
-
+    if (originUrl?.startsWith('slef')) {
+      config.url = originUrl.replace('slef', getSLAppUrl())
+      return config
+    }
     if (urlType != urlTypeEnum.OLD) {
       //新引擎接口，还要加上user-work-domain
       const authDomain = getCookie(authDomainKey)
       const workDomain = authDomain && JSON.parse(decodeURIComponent(authDomain)).code
       config.headers['user-work-domain'] = workDomain
-    }
-    console.log("url---",url)
-    if(urlType == urlTypeEnum.OLD ){
-      config.url = `${getFetchUrlOld(env, url)}`
-      
-    }else{
-       if(url.indexOf('circuit-break') !='-1'){
-        config.url = `${getCircuitFetchUrl(env, url)}`
-       }else{
-        config.url = `${getFetchUrl(env, url)}`
-       }
+      config.url = getFetchUrl(url, env)
+    } else {
+      config.url = getFetchUrlOld(env, url)
     }
     // config.url =
     //   urlType == urlTypeEnum.OLD ? `${getFetchUrlOld(env, url)}` : `${getFetchUrl(env, url)}`
-     console.log(" config.url", config)
     return config
   },
   (err) => Promise.reject(err)

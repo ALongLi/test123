@@ -3,6 +3,7 @@ import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, message, Modal, Tag, Tooltip } from 'antd'
 import { batchAddRelease } from '@/services/feature-manage'
+import {getAllScenesForCPS} from '@/services/common'
 import { getSelectorList, enable, del } from '@/services/flow'
 import CommonStatus from '@/components/CommonStatus'
 import CommonShoping from '@/components/CommonShoping'
@@ -17,8 +18,8 @@ function Index(props) {
   const actionRef = useRef()
   const formRef = useRef()
   const [list, setList] = useState([])
+  const [scenes,setScenes]=useState({list:[],map:{}})
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
@@ -38,6 +39,32 @@ function Index(props) {
           return <div key={item}>{item}</div>
         })
       },
+    },
+    {
+      title: '场景英文名',
+      dataIndex: 'sceneCode',
+      valueType: 'select',
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+        options:scenes.list,
+        onSearch:async(val)=>{
+          const { list,map} = await getAllScenesForCPS({epNos:[],ruleNo:'',ruleType:'',queryText:val})
+          setScenes({list,map})
+        }
+      },
+      hideInTable:true
+    },
+    {
+      title: '场景英文名',
+      dataIndex: 'sceneCodes',
+      hideInSearch:true,
+      render: (_, record) => {
+        return record.sceneCodes?.map((item) => {
+          return <div key={item}>{item}</div>
+        })
+      },
+
     },
     {
       title: '选择器名称',

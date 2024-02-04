@@ -1,3 +1,4 @@
+/* eslint-disable react/no-unknown-property */
 /*
  * @Author: zhenwangYang
  * @Date: 2021-10-22
@@ -29,7 +30,7 @@ const waitTime = (time) => {
 
 const getExportUrl = (u) => {
   let env = getEnv({})
-  return getNSEFetchUrl(env, u)
+  return getNSEFetchUrl(u)
 }
 
 const loopDataSourceFilter = (data, id) => {

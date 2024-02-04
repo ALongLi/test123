@@ -23,6 +23,12 @@ export enum FLOW_TYPE {
 export const DEFAULT_RULE = {
   nodeType: [NODE_TYPE.START],
 }
+export enum Direction{
+  //沿X轴方向
+  X='X', 
+  //沿Y轴方向
+  Y='Y'  
+}
 
 export interface INodeRule {
   type: NODE_TYPE

@@ -73,7 +73,8 @@ export const isOldEngine = (url) => {
   return isCheck
 }
 
-export const getFetchUrl = (env = getEnv(), url) => {
+export const getFetchUrl = ( url) => {
+  let env = getEnv()
   return getNseUrl(env, url)
 }
 const getPrefixDomain = (queryUrl) => {
