@@ -35,6 +35,7 @@ function TableList(props) {
     treeData,
     eventPoint: { list },
   } = props
+  console.log("list---",props)
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])

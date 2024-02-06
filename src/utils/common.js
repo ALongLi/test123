@@ -171,6 +171,17 @@ export const getEnumMap = (enumMap = [], text = 'value') => {
   })
   return newEnumMap
 }
+export const getNewEnumMap = (enumMap = []) => {
+  let newEnumMap = {}
+  enumMap.forEach((item) => {
+    if (item?.key) {
+      newEnumMap[item?.key] = {
+        text: item?.desc,
+      }
+    }
+  })
+  return newEnumMap
+}
 export const convertListToMap = (keyName, valueName, list = []) => {
   let map = {}
   list.forEach((item) => {
