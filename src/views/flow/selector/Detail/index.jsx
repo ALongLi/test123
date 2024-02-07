@@ -57,8 +57,8 @@ function Detail(props) {
   })
   useEffect(() => {
     ;(async () => {
-      if (details.selectorNo) {
-        const masterFlow = await getEnableFlowList({ selectorNo: details.selectorNo })
+      if (details?.epNos && details?.epNos.length > 0) {
+        const masterFlow =await getEnableFlowList({ epNo: details?.epNos?.join() })
         if (masterFlow.code == '0' && masterFlow.body) {
           masterFlow.body.forEach((item) => {
             item.label = `${item.key}(${item.desc})`
