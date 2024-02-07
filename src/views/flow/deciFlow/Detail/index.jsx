@@ -653,7 +653,7 @@ function Detail(props) {
                 rules={[{ required: true, message: 'CP点必选，不能为空' }]}
               />
             </Col>
-            <Col span={24}>
+            {/* <Col span={24}>
               <ProFormSelect
                 label="选择器编号"
                 showSearch
@@ -663,7 +663,7 @@ function Detail(props) {
                 disabled={type == 'edit' ? true : false}
                 rules={[{ required: true, message: '选择器必选，不能为空' }]}
               />
-            </Col>
+            </Col> */}
             <Col span={24}>
               <ProFormTextArea
                 label="备注信息"
