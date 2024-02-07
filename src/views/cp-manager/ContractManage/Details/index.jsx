@@ -104,7 +104,7 @@ const transformFeature = (list) => {
   return newList || []
 }
 const Details = (props) => {
-  const { details, eventPointSelect, type, goto,attributeDataTypeSelect } = props
+  const { details, eventPointSelect, eventPointWrite, type, goto,attributeDataTypeSelect } = props
   const attributeDataTypeSelectMap = getEnumMap(attributeDataTypeSelect)
   const [form] = Form.useForm()
   // 契约-入参信息(基础属性)
@@ -214,11 +214,11 @@ const Details = (props) => {
                 label="CP点:"
                 name="epNo"
                 rules={[{ required: true, message: '请选择CP点' }]}>
-                <Select placeholder="只能搜索不能录入" showSearch disabled={true}>
-                  {eventPointSelect.map((item) => {
+                <Select placeholder="只能搜索不能录入22" showSearch disabled={true}>
+                  {eventPointWrite?.writeList?.map((item) => {
                     return (
                       <Option key={item.key} value={item.key}>
-                        {item.value}
+                        {item.desc}
                       </Option>
                     )
                   })}

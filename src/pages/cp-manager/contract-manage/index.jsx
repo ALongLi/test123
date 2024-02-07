@@ -12,13 +12,18 @@ import TableList from '@/views/cp-manager/ContractManage'
 class Index extends Component {
   static menuRule = ['contract_attributes:view'] //菜单权限所用字段
   render() {
+    console.log("this.props--",this.props)
     const {
       userInfo: { roles },
       goto,
+      eventPointRead,
+      eventPointWrite
     } = this.props
     return (
       <div className="main-con">
-        <TableList goto={goto} roles={roles}></TableList>
+        <TableList 
+          eventPointRead={eventPointRead} 
+          eventPointWrite={eventPointWrite} goto={goto} roles={roles}></TableList>
       </div>
     )
   }

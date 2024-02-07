@@ -11,7 +11,7 @@ import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, message, Modal, Space, Tag } from 'antd'
 import { queryPageList, deleteById, applyEnable } from '@/services/cp-manager/contract-manage'
 import { batchAddRelease } from '@/services/cp-manager'
-import { getEnumMap } from '@/utils'
+import { getNewEnumMap } from '@/utils'
 import { connect } from 'react-redux'
 import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
 import CommonStatus from '@/components/CommonStatus'
@@ -19,10 +19,11 @@ import CommonShoping from '@/components/CommonShoping'
 import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
 function TableList(props) {
-  const { goto, eventPointSelect, roles } = props
+  console.log("props--",props)
+  const { goto, eventPointSelect, roles,eventPointRead,eventPointWrite } = props
   const actionRef = useRef()
   const formRef = useRef()
-  const eventPointSelectMap = getEnumMap(eventPointSelect)
+  const eventPointSelectMap = getNewEnumMap(eventPointRead?.readList)
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
