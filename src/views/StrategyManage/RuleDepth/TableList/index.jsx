@@ -11,11 +11,17 @@ import { runtimeStatus } from '@/utils/enum'
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Modal, TreeSelect } from 'antd'
+import { Button, message, Modal, Select, TreeSelect } from 'antd'
 import React, { useCallback, useRef, useState } from 'react'
 import { connect } from 'react-redux'
 import Apply from '../../RuleSpeed/Modal/Apply'
 import './index.scss'
+import {
+  batchAddRuleToSet,
+  queryAddRuleSetList,
+  querySetByDomain,
+} from '@/services/strategy-manage/rule-depths'
+import { useAsyncEffect } from 'ahooks'
 export const getEnumMap = (enumMap = []) => {
   let newEnumMap = {}
   enumMap.forEach((item) => {
@@ -42,20 +48,56 @@ function TableList(props) {
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
+  const [rulesVisible, setRulesVisible] = useState(false)
+  const [deepRuleList, setDeepRuleList] = useState([])
+  const [deepListDetail, setDeepListDetail] = useState([])
+  const [deepSelectVal, setDeepSelectVal] = useState([])
   // 批量上下线 --end
   // const treeDataEnumMap = getEnumMap(treeData)
   // const eventPointMap = getEnumMap(list)
+
+  const rulesColumns = [
+    {
+      title: '深度规则集名称',
+      dataIndex: 'ruleSetNo',
+      ellipsis: true,
+    },
+    {
+      title: '深度规则集描述',
+      dataIndex: 'ruleSetDesc',
+      ellipsis: true,
+    },
+    {
+      title: '已关联深度规则个数',
+      dataIndex: 'deepRuleNumber',
+    },
+    {
+      title: '操作',
+      key: 'option',
+      width: 150,
+      render: (_, record) => {
+        return (
+          <a
+            href={`/strategy-manage/rule-depths/detailsView?ruleNo=${record.ruleSetNo}`}
+            target="_blank"
+            rel="noreferrer">
+            查看
+          </a>
+        )
+      },
+    },
+  ]
+
   const initColumns = [
     {
       title: '深度规则名称',
       dataIndex: 'ruleNo',
-     // ellipsis: true,
-     
+      // ellipsis: true,
     },
     {
       title: '描述',
       dataIndex: 'ruleDesc',
-    //  ellipsis: true,
+      //  ellipsis: true,
       width: 150,
     },
     {
@@ -94,21 +136,21 @@ function TableList(props) {
       title: '规则分类',
       dataIndex: 'categoryPath',
       hideInSearch: true,
-     // ellipsis: true,
-     // width: 150,
+      // ellipsis: true,
+      // width: 150,
     },
     {
       title: '关联深度规则集',
       dataIndex: 'relationData',
       hideInSearch: true,
-    //  width: 150,
-    //  ellipsis: true,
+      //  width: 150,
+      //  ellipsis: true,
     },
     {
       title: '风险域',
       dataIndex: 'riskDomainCn',
       hideInSearch: true,
-     // ellipsis: true,
+      // ellipsis: true,
       width: 80,
     },
     {
@@ -116,7 +158,7 @@ function TableList(props) {
       dataIndex: 'createUserName',
       hideInSearch: true,
       // hideInTable: true,
-      width:80
+      width: 80,
     },
     {
       title: '创建时间',
@@ -129,7 +171,7 @@ function TableList(props) {
       title: '更新人',
       dataIndex: 'updateUserName',
       // hideInSearch: true,
-      width:80
+      width: 80,
     },
     {
       title: '更新时间',
@@ -152,7 +194,7 @@ function TableList(props) {
             <a
               key="view"
               href={`/strategy-manage/rule-depth/detailsView?ruleNo=${record.ruleNo}`}
-              target='_blank'
+              target="_blank"
               rel="noreferrer">
               查看
             </a>
@@ -182,6 +224,50 @@ function TableList(props) {
     },
   ]
 
+  const handleAddBatchRules = useCallback(() => {
+    setRulesVisible(true)
+  }, [])
+
+  const addRulesBatch = async () => {
+    if (deepSelectVal.length == 0) {
+      Modal.error({
+        title: '规则集编号错误',
+        content: '待加入的规则集编号不可为空',
+      })
+      return
+    }
+    const res = await batchAddRuleToSet({ deepRuleNos: selectedRowKeys, ruleSetNos: deepSelectVal })
+    if (res.code == '0') {
+      Modal.success({
+        content: res.message,
+        afterClose: () => {
+          setRulesVisible(false)
+          setDeepListDetail([])
+          setDeepSelectVal([])
+          setSelectedRowKeys([])
+        },
+      })
+    } else {
+      Modal.error({
+        title: '批量加入异常',
+        content: res.message,
+      })
+    }
+  }
+  const cancelRules = () => {
+    setRulesVisible(false)
+    setDeepListDetail([])
+    setDeepSelectVal([])
+  }
+  const deepRuleSetChange = async (value) => {
+    let res = await queryAddRuleSetList({
+      ruleSetNos: value,
+    })
+    if (res.code == '0') {
+      setDeepListDetail(res.body)
+      setDeepSelectVal(value)
+    }
+  }
   /**
    * 批量添加到待验证清单
    */
@@ -278,6 +364,12 @@ function TableList(props) {
   const reload = useCallback(() => {
     actionRef.current.reload()
   }, [])
+  useAsyncEffect(async () => {
+    const result = await querySetByDomain()
+    if (result.code == '0') {
+      setDeepRuleList(result.body)
+    }
+  }, [])
 
   return (
     <>
@@ -333,6 +425,12 @@ function TableList(props) {
           if (isCanOption(roles, ['nse_deep_rule:edit'])) {
             arr.push(
               ...[
+                <Button
+                  key="show"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={handleAddBatchRules}>
+                  批量添加到深度规则集
+                </Button>,
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
                   批量申请上线
                 </Button>,
@@ -373,6 +471,43 @@ function TableList(props) {
         setBatchVisible={setBatchVisible}
         handleBatchONOFF={handleBatchONOFF}
       />
+
+      <Modal
+        title="批量添加到深度规则集"
+        width={'60%'}
+        visible={rulesVisible}
+        onOk={addRulesBatch}
+        destroyOnClose={true}
+        onCancel={cancelRules}>
+        <div className="df aic">
+          <div className="w10b">深度规则集选择</div>
+          <div className="w50b">
+            <Select mode={'multiple'} style={{ width: '100%' }} onChange={deepRuleSetChange}>
+              {deepRuleList.map((item) => {
+                return (
+                  <Select.Option
+                    key={item.key}
+                    value={item.value}>{`${item.value}(${item.desc})`}</Select.Option>
+                )
+              })}
+            </Select>
+          </div>
+        </div>
+        <div className="df mt20">
+          <div className="w10b">已选列表</div>
+          <div className="w90b">
+            <ProTable
+              headerTitle=""
+              rowKey="id"
+              columns={rulesColumns}
+              manualRequest={false}
+              toolBarRender={false}
+              bordered
+              dataSource={deepListDetail}
+              search={false}></ProTable>
+          </div>
+        </div>
+      </Modal>
     </>
   )
 }
