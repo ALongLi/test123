@@ -22,7 +22,7 @@ import { isCanOption } from '@/utils/member'
 import { connect } from 'react-redux'
 import CommonShoping from '@/components/CommonShoping'
 import CommonStatus from '@/components/CommonStatus'
-import { getEnumMap } from '@/utils'
+import { getEnumMap ,getNewEnumMap} from '@/utils'
 import { runtimeStatus } from '@/utils/enum'
 import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
@@ -32,23 +32,24 @@ import Import from '../Components/ModalImportAttrbute'
 //   'https://pages.c-ctrip.com/creditcard/risk/template/standardAttribute.xlsx'
 const LINK_URL = '/static/standardAttribute.xlsx'
 function TableList(props) {
-  const { goto, roles, attributeCategorySelect, eventPointSelect, attributeDataTypeSelect } = props
+  const { goto, roles, attributeCategorySelect, eventPointSelect, eventPointRead,eventPointWrite,attributeDataTypeSelect } = props
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [importVisible, setImportVisible] = useState(false)
   const attributeCategoryEnum = getEnumMap(attributeCategorySelect)
-  const eventPointSelectMap = getEnumMap(eventPointSelect)
   const attributeDataTypeEnum = getEnumMap(attributeDataTypeSelect)
+  const eventPointSelectMap = getNewEnumMap(eventPointRead?.readList)
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
   const [bloodCheck, setBloodCheck] = useState([])
+  console.log("eventPointWrite---",eventPointWrite)
   // 批量上下线 --end
   const initColumns = [
     {
       title: 'CP名称',
-      dataIndex: 'epNo',
+      dataIndex: 'epNos',
       valueType: 'select',
       valueEnum: eventPointSelectMap,
       fieldProps: () => {
@@ -313,6 +314,7 @@ function TableList(props) {
           const relParams = {
             ...params,
             pageNo: params.current,
+            epNos: params?.epNos ? [params.epNos] : [],
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
           }
@@ -400,7 +402,7 @@ function TableList(props) {
       <Import
         importVisible={importVisible}
         setImportVisible={setImportVisible}
-        eventPointSelect={eventPointSelect}
+        eventPointSelect={eventPointWrite?.writeList}
         reload={reload}
         params={{
           url: `standardAttribute/batchImport`,

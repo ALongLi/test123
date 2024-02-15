@@ -105,7 +105,7 @@ const Details = (props) => {
                   placeholder="只能搜索不能录入"
                   showSearch
                   disabled={type === 'view' || type === 'edit'}>
-                  {eventPointWrite?.writeList.map((item) => {
+                  {eventPointWrite?.writeList?.map((item) => {
                     return (
                       <Option key={item.key} value={item.key}>
                         {item.desc}

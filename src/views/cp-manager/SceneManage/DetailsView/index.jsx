@@ -47,7 +47,7 @@ const { Option } = Select
 const { TextArea } = Input
 
 const Details = (props) => {
-  const { details, eventPointSelect, type = 'view', teamRiskDomainSelect, roles } = props
+  const { details, eventPointSelect, eventPointRead,eventPointWrite, type = 'view', teamRiskDomainSelect, roles } = props
   const [form] = Form.useForm()
   return (
     <div>
@@ -67,10 +67,10 @@ const Details = (props) => {
                 name="epNo"
                 rules={[{ required: true, message: '请选择CP点' }]}>
                 <Select placeholder="只能搜索不能录入" showSearch disabled={type === 'view'}>
-                  {eventPointSelect.map((item) => {
+                  {eventPointWrite?.writeList?.map((item) => {
                     return (
                       <Option key={item.key} value={item.key}>
-                        {item.value}
+                        {item.desc}
                       </Option>
                     )
                   })}

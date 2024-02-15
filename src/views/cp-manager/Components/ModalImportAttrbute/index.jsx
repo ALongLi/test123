@@ -70,7 +70,7 @@ function Import(props) {
             {eventPointSelect?.map((v) => {
               return (
                 <Option key={v.key} value={v.key}>
-                  {v.value}
+                  {v.desc}
                 </Option>
               )
             })}
