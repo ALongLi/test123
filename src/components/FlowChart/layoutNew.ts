@@ -396,7 +396,12 @@ export default class Layout {
     const freeNode = this.flowRef.nodeManager.getFreeNode()
     freeNode?.forEach((item: Node) => {
       const { x, y } = item.position() || {}
-      if (x >= 0 && y >= 0 && x < this.layoutMargin.x && y <= this.layoutMargin.y) return
+      // if (x >= 0 && y >= 0 && x < this.layoutMargin.x && y <= this.layoutMargin.y) return
+      // this.flowRef.nodeManager.updateNodePosition(item?.id, {
+      //   x: this.layoutMargin.x * Math.random(),
+      //   y: this.layoutMargin.y * Math.random() + 20, //加20是留点安全距离，防止太靠顶，工具tips被遮挡
+      // })
+
       this.flowRef.nodeManager.updateNodePosition(item?.id, {
         x: this.layoutMargin.x * Math.random(),
         y: this.layoutMargin.y * Math.random() + 20, //加20是留点安全距离，防止太靠顶，工具tips被遮挡
@@ -430,11 +435,11 @@ export default class Layout {
     needPickOutEdge.forEach((edge)=>{
       edges.push(edge)
     })
-    this.formatFreeNode()
     this.isFormating = false
     console.log('isFormating-end', graphData)
     this.graphRef.clearCells()
     this.graphRef.fromJSON(graphData)
+    this.formatFreeNode()
   }
   //沿着X轴重新排列下节点坐标
   formatLayoutForX() {
@@ -452,6 +457,7 @@ export default class Layout {
     })
     this.graphRef.clearCells()
     this.graphRef.fromJSON(graphData)
+    this.formatFreeNode()
   }
   //轴向坐标轴布局时，重新计算X轴新的坐标
   getFormatLayoutXData_COORD_X(nodeId = this.flowRef.rootNodeId, graphData: GraphData) {
