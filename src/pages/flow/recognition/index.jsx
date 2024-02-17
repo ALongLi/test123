@@ -23,10 +23,13 @@ class Index extends MyBasePage {
   render() {
     const {
       userInfo: { roles },
+      eventPointRead,
+      eventPointWrite
     } = this.props
     return (
       <div className="main-con">
-        <TableList goto={this.props.goto} roles={roles} />
+        <TableList goto={this.props.goto} roles={roles} 
+        eventPointRead={eventPointRead} eventPointWrite={eventPointWrite} />
       </div>
     )
   }

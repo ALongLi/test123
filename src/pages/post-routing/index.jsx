@@ -12,26 +12,33 @@ import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { deleteById, getList } from '@/services/post-routing'
 import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
-import { getEnumMap } from '@/utils/common'
+import { getEnumMap ,getNewEnumMap} from '@/utils/common'
 import AuthWrapper from '@/components/AuthWrapper'
 const TableList = () => {
   // const { goto, query } = props
   const goto = useNavigate()
   const actionRef = useRef()
   const formRef = useRef()
-  const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
-  const eventPointSelectEnum = getEnumMap(eventPointSelect)
+  const eventPointSelect = useSelector(({ common }) => common?.eventPointRead)
+  const eventPointSelectEnum = getNewEnumMap(eventPointSelect?.readList)
+  console.log("eventPointSelect,",eventPointSelect,eventPointSelectEnum)
   const initColumns = [
     {
-      title: '接入点',
+      title: '接入点1',
       // width: 250,
-      dataIndex: 'epNo',
+      dataIndex: 'epNos',
       fieldProps: {
         showSearch: true,
         allowClear: true,
+       
       },
+      render(text, { epNo, epName }) {
+        return eventPointSelect.selectMap[epNo]
+      },
+     
       valueEnum: eventPointSelectEnum,
     },
+   
     {
       title: '状态',
       dataIndex: 'enable',
@@ -139,6 +146,7 @@ const TableList = () => {
         request={async (params) => {
           const relParams = {
             ...params,
+            epNos: params?.epNos ? [params.epNos] : [],
             pageNo: params.current,
             current: undefined,
           }
