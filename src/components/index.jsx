@@ -2,6 +2,7 @@ import { SelectView } from '@/components/Select'
 import { SelectBox } from '@/components/SelectBox'
 // import { TableView } from '@/components/Table/index'
 import { ProTableView } from '@/components/ProTable/index'
+import { PageQueryProTableView } from '@/components/PageQueryProtable/index'
 import { ConfirmView, WarningView, InfoView } from '@/components/Confirm'
 import { CheckBoxView } from '@/components/CheckBox'
 import { Condition } from '@/components/Condition'
@@ -18,6 +19,7 @@ export {
   //   TableView,
   ModalView,
   ProTableView,
+  PageQueryProTableView,
   CheckBoxView,
   //   StepsView,
   Condition,

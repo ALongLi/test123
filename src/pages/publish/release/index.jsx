@@ -1,7 +1,7 @@
 import React from 'react'
 // import Head from '@ctrip/nfes-next/head'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
-import { getEnv, uniqueArr, formatArrToObj, urlTypeEnum,  platformEnum,platform as siteType, } from '@/utils'
+import { getEnv, uniqueArr, formatArrToObj, urlTypeEnum, platformEnum, platform as siteType, } from '@/utils'
 
 import { Button, Input, message, Radio, Spin } from 'antd'
 import { querystring } from '@ctrip/nfes-util'
@@ -13,6 +13,7 @@ import {
   ConfirmView,
   WarningView,
   ProTableView,
+  PageQueryProTableView,
   SelectBox,
   InfoView,
   UploadFile,
@@ -78,6 +79,11 @@ class List extends MyBasePage {
       onlyCareMine: 'false',
     },
     reportFile: {},
+    // 和分页查询有关
+    current: 1,
+    pageSize: 10,
+    totalCount: 0,
+    lastParam: {} //保存上一次
   }
   constructor(props) {
     super(props)
@@ -128,7 +134,7 @@ class List extends MyBasePage {
     //     await dispatch(setPublishType())
     //   }
     // }
-    const releaseTar = await this.getReleaseTarList(selectParam)
+    const {releaseTar,totalCount} = await this.getReleaseTarList(selectParam)
     const statusForSearch = getStatusByPage(
       'releaseHis',
       this.props.publishRedux.commEnum.releaseTarStatus
@@ -151,9 +157,10 @@ class List extends MyBasePage {
       shoppingColumns,
       selectParam,
       statusForSearch,
+      totalCount
     })
   }
-  getReleaseTarList = async (selectParam) => {
+  getReleaseTarList = async (selectParam, cur = 1, pageSize = 10) => {
     const { eventPoint, publishRedux } = this.props
     const searchParam = selectParam || this.state.selectParam
 
@@ -164,6 +171,11 @@ class List extends MyBasePage {
         param[key] = searchParam[key]
       }
     })
+    //防止以下情况：点击搜索，切换搜索条件但不点击搜索，点击页码时把搜索条件带入;
+    if(!(Object.keys(searchParam).length == 1 && searchParam?.releaseTarNo)){ 
+      //releaseTarNo特殊，点击查看时也会调用同一接口
+      this.setState({ lastParam: { ...param} })
+    }
     //待上线进入的，只需要查状态：待发布(READY_TO_PUBLISH)
     //待发布进入的，只需要查状态：待审核的(PASSED), 发布历史进入的查所有
     if (this.pageFlag == 'toOnline') {
@@ -186,19 +198,22 @@ class List extends MyBasePage {
     }
 
     let releaseTar = {}
+    let totalCount = 0
     if (publishRedux.publishType == '1') {
       const list = await this.fetchData({
-        url: 'configs/rule/release-tar/list',
-        param: { ...param, source: 'list' },
+        url: 'configs/rule/release-tar/queryPage ',
+        param: { ...param, source: 'list',pageNo: cur, pageSize },
         urlType: urlTypeEnum.OLD,
       })
-      releaseTar.body = list.body
+      releaseTar.body = list?.body?.data
+      totalCount = list?.body?.totalCount
     } else {
       const list = await this.fetchData({
         url: 'configs/rule/release_order/list',
-        param: { ...param, source: 'list', pageNo: 1, pageSize: 400 },
+        param: { ...param, source: 'list', pageNo: cur, pageSize },
       })
       releaseTar.body = list.body.data
+      totalCount = list.body.totalCount
     }
     if (releaseTar.body) {
       releaseTar.body.map((item, index) => {
@@ -220,7 +235,7 @@ class List extends MyBasePage {
         item['teamdesc'] = item.team ? publishRedux.commEnum.MapObj.ruleGroupMap[item.team] : ''
       })
     }
-    return releaseTar
+    return { releaseTar, totalCount }
   }
   onDescChange = (e, type) => {
     const { modalViewType } = this.state
@@ -410,13 +425,15 @@ class List extends MyBasePage {
   }
   destroy = async () => {
     this['releaseVerifyRemark'] = this['desc'] = ''
-    const releaseTar = await this.getReleaseTarList()
+    const { releaseTar, totalCount } = await this.getReleaseTarList(this.state.selectParam, 1, this.state.pageSize)
     this.setState({
       selectedBypPass: '3',
       desc: '',
       releaseTar,
       reportFile: {},
       selectedBypDataSource: 'REALTIME_FLOW',
+      totalCount,
+      current:1, //关闭后重新请求，页码刷新
     })
   }
   onRowClick = async (record, event) => {
@@ -430,12 +447,12 @@ class List extends MyBasePage {
     // } = this.state
     const isUserName = account === createUserId
     const { className } = event.target
-    if (!['lookrow', 'updaterow','cancelAudit'].includes(className)) {
+    if (!['lookrow', 'updaterow', 'cancelAudit'].includes(className)) {
       return
     }
-    let result = await this.getReleaseTarList({ releaseTarNo })
+    let { releaseTar: result } = await this.getReleaseTarList({ releaseTarNo })
     if (className == 'lookrow') {
-      const url=platformEnum.SC == siteType? `configs/bypass/report/report_exist/${releaseTarNo}`: `bypass_monitor/configs/bypass/report/report_exist/${releaseTarNo}`
+      const url = platformEnum.SC == siteType ? `configs/bypass/report/report_exist/${releaseTarNo}` : `bypass_monitor/configs/bypass/report/report_exist/${releaseTarNo}`
       const report = await this.fetchData({
         url: url,
         method: 'GET',
@@ -516,9 +533,9 @@ class List extends MyBasePage {
     if (publishRedux.publishType == '0') {
       result = await this.fetchData({ url: `configs/diff/ruleVersionCompare`, param })
     } else {
-      result = await this.fetchData({ url: `configs/diff/ruleVersionCompare`, param, urlType:urlTypeEnum.OLD })
+      result = await this.fetchData({ url: `configs/diff/ruleVersionCompare`, param, urlType: urlTypeEnum.OLD })
     }
-    
+
 
     this.setState({
       loading: false,
@@ -582,9 +599,11 @@ class List extends MyBasePage {
         title: '状态更新',
         content: <div className="mt20">验收通过</div>,
       })
-      const releaseTar = await this.getReleaseTarList()
+      const { releaseTar, totalCount } = await this.getReleaseTarList(this.state.selectParam, 1, this.state.pageSize)
       this.setState({
         releaseTar,
+        totalCount,
+        current: 1 //刷新页码
       })
     }
   }
@@ -711,7 +730,7 @@ class List extends MyBasePage {
       //     url: 'configs/rule/release-tar/list',
       //     param: { releaseTarNo },
       //   })
-      const currentTar = await this.getReleaseTarList({ releaseTarNo })
+      const { releaseTar: currentTar } = await this.getReleaseTarList({ releaseTarNo })
       this.setState({
         currentTar: currentTar.body[0],
       })
@@ -735,7 +754,7 @@ class List extends MyBasePage {
     })
   }
   updateApply = async (status) => {
-    const { publishRedux: { publishType} } = this.props
+    const { publishRedux: { publishType } } = this.props
     this.setState({
       loading: true,
     })
@@ -757,7 +776,7 @@ class List extends MyBasePage {
         url: 'configs/rule/release_order/apply',
         param: params,
         loading: true,
-        showMsg:false,
+        showMsg: false,
       })
     } else {
       //params['releaseTarNo']=[releaseTarNo]  //老的发布单接口，接收的是一个数组
@@ -766,7 +785,7 @@ class List extends MyBasePage {
         param: params,
         loading: true,
         urlType: urlTypeEnum.OLD,
-        showMsg:false,
+        showMsg: false,
       })
     }
 
@@ -923,7 +942,7 @@ class List extends MyBasePage {
   }
   renderReport() {
     const { report, currentTar } = this.state
-    if (report==true) {
+    if (report == true) {
       return (
         <a href={`/publish/report?releaseOrderNo=${currentTar.releaseTarNo}`} target="blank">
           <span className="fwb">查看报告</span>
@@ -986,7 +1005,7 @@ class List extends MyBasePage {
             <span className="fwb fs15 w140 dib">数据来源：</span>
             {/* {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'} */}
             {dataSourceSelectArr.filter((item) => item?.value === currentTar.dataSource)?.[0]
-                ?.desc || '-'}
+              ?.desc || '-'}
           </div>
           <div className="df mb10 aic">
             <span className="fwb fs15 w140 dib">{this.pageTitle}名称：</span>
@@ -1047,7 +1066,7 @@ class List extends MyBasePage {
             <span className="fwb fs15 w140 dib">数据来源：</span>
             {/* {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'} */}
             {dataSourceSelectArr.filter((item) => item?.value === currentTar?.dataSource)?.[0]
-                ?.desc || '-'}
+              ?.desc || '-'}
           </div>
           <div className="df mb10 aic">
             <span className="fwb fs15 w140 dib">{this.pageTitle}名称：</span>
@@ -1105,7 +1124,7 @@ class List extends MyBasePage {
             <span className="fwb fs15 w140 dib">数据来源：</span>
             {/* {currentTar.dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量'} */}
             {dataSourceSelectArr.filter((item) => item?.value === currentTar?.dataSource)?.[0]
-                ?.desc || '-'}
+              ?.desc || '-'}
           </div>
           <div className="df mb10 aic">
             <span className="fwb fs15 w140 dib">{this.pageTitle}名称：</span>
@@ -1146,19 +1165,35 @@ class List extends MyBasePage {
       },
     })
   }
-  search = async () => {
-    const releaseTar = await this.getReleaseTarList()
+  search = async (param = this.state.selectParam, newCur = 1, newPageSize = 10) => {
+    const { releaseTar, totalCount } = await this.getReleaseTarList(param, newCur, newPageSize)
     this.setState({
       releaseTar,
+      totalCount
     })
+  }
+
+  //处理当前页数
+  handlePageStatus = async (newCur, newPageSize) => {
+    this.setState({ current: newCur, pageSize: newPageSize });
+    // 切换页码后重新请求
+    await this.search(this.state.lastParam, newCur, newPageSize)
+  };
+
+   //点击搜索按钮时--需要把currentPage变为1
+   handleSearch = async () => {
+    this.setState({ current: 1 })
+    await this.search(this.state.selectParam,1,this.state.pageSize)
   }
 
   onPublishTypChange = async (value) => {
     const { dispatch } = this.props
     await dispatch(setPublishEnum(value))
-    let releaseTar = await this.getReleaseTarList()
+    let { releaseTar,totalCount } = await this.getReleaseTarList(this.state.selectParam, 1, this.state.pageSize)
     this.setState({
       releaseTar,
+      totalCount,
+      current:1
     })
   }
   setColumnShow = (columnState) => {
@@ -1175,6 +1210,9 @@ class List extends MyBasePage {
       columnsStateMap,
       selectParam: { epNo, platform, releaseTarName, releaseTarNo, team, status, onlyCareMine },
       statusForSearch,
+      current,
+      pageSize,
+      totalCount
     } = this.state
     const {
       eventPoint,
@@ -1266,20 +1304,27 @@ class List extends MyBasePage {
             </div>
           </div>
           <div className="mt30 tac borderTSearch">
-            <Button type="primary" icon={<SearchOutlined />} onClick={this.search.bind(this)}>
+            <Button type="primary" icon={<SearchOutlined />} onClick={() => this.handleSearch()}>
               搜索
             </Button>
           </div>
         </div>
 
         <div className="content bgcfff mt30">
-          <ProTableView
+          <PageQueryProTableView
             columns={publishColumns.list}
             dataSource={releaseTar.body || []}
             onRowClick={this.onRowClick}
             columnsState={{
               value: columnsStateMap,
               onChange: this.setColumnShow,
+            }}
+            current={current}
+            pageSize={pageSize}
+            handlePageStatus={this.handlePageStatus}
+            totalCount={totalCount}
+            pagination={{
+              showSizeChanger: true
             }}
           />
         </div>
