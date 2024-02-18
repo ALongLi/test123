@@ -22,6 +22,8 @@ import {
   querySetByDomain,
 } from '@/services/strategy-manage/rule-depths'
 import { useAsyncEffect } from 'ahooks'
+import './index.ctc.css'
+
 export const getEnumMap = (enumMap = []) => {
   let newEnumMap = {}
   enumMap.forEach((item) => {
