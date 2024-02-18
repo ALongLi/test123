@@ -32,7 +32,7 @@ function TableList(props) {
   const initColumns = [
     {
       title: 'CP名称',
-      dataIndex: 'epNo',
+      dataIndex: 'epNos',
       valueType: 'select',
       valueEnum: eventPointSelectMap,
       fieldProps: () => {
@@ -264,6 +264,7 @@ function TableList(props) {
           const relParams = {
             ...params,
             pageNo: params.current,
+            epNos: params?.epNos ? [params.epNos] : [],
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
             current: undefined,
