@@ -24,7 +24,7 @@ const TableList = () => {
   console.log("eventPointSelect,",eventPointSelect,eventPointSelectEnum)
   const initColumns = [
     {
-      title: '接入点1',
+      title: '接入点',
       // width: 250,
       dataIndex: 'epNos',
       fieldProps: {

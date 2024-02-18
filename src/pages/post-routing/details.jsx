@@ -52,7 +52,7 @@ function Index(props) {
     goto,
     query: { epNo },
   } = props
-  const eventPointSelect = useSelector(({ common }) => common?.eventPoint?.list)
+  const eventPointSelect = useSelector(({ common }) => common?.eventPointWrite?.writeList)
   const [form] = Form.useForm()
   const formRef = useRef()
   const [details, setDetails] = useState({
