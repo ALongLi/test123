@@ -23,12 +23,15 @@ const TableList = () => {
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const eventPointSelect = useSelector(({ common }) => common?.eventPointRead)
-  const eventPointSelectEnum = getNewEnumMap(eventPointRead?.readList)
+  const eventPointSelectEnum = getNewEnumMap(eventPointSelect?.readList)
   const initColumns = [
     {
       title: '接入点',
       // width: 250,
       dataIndex: 'epNos',
+      render(text, { epNo, epName }) {
+        return eventPointSelect.selectMap[epNo]
+      },
       fieldProps: {
         showSearch: true,
         allowClear: true,
