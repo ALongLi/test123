@@ -10,7 +10,7 @@ import { ModalTest } from '@/components/ScriptTest/index'
 import { check, create, edit, view } from '@/services/custom-decision'
 import {getAllScenesForCPS} from '@/services/common'
 import { compile, parse } from '@/services/script'
-import { getEnumMap } from '@/utils'
+import { getNewEnumMap } from '@/utils'
 import { checkQualified } from '@/utils/common'
 import { querystring } from '@ctrip/nfes-util'
 import { useSelector } from 'react-redux'
@@ -42,10 +42,10 @@ const customLayout = {
 
 export default function Detail(props) {
   const { goto, type,query } = props
-  const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
+  const eventPointSelect = useSelector(({ common }) => common?.eventPointWrite?.writeList)
   const currentDomain = useSelector(({ common }) => common?.userInfo?.currentDomain)
 
-  const eventPointSelectEnum = getEnumMap(eventPointSelect)
+  const eventPointSelectEnum = getNewEnumMap(eventPointSelect)
 
   const [details, setDetails] = useState({})
   const [detailId, setDetailId] = useState()
