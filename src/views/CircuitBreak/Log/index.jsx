@@ -5,7 +5,7 @@ import { queryLogConfigList } from '@/services/circuit-break'
 import { ruleTypeEnum } from "@/config/circiutbreak"
 
 function TableList(props) {
-  const { eventPoint, authDomains } = props
+  const { eventPoint, authDomains ,eventPointRead} = props
   const newAuthDomains = {}
   authDomains?.map(item => {
     newAuthDomains[item?.key]=item?.key + '-' + item?.value
@@ -33,7 +33,7 @@ function TableList(props) {
       title: '接入点',
       dataIndex: 'eventPoint',
       hideInTable: true,
-      valueEnum: eventPoint.selectMap,
+      valueEnum: eventPointRead?.selectMap,
       ellipsis: true,
       fieldProps: {
         showSearch: true,
