@@ -62,6 +62,8 @@ class History extends MyBasePage {
   historyQuery = async (selectParam, cur = 1, pageSize = 10) => {
     const {
       eventPoint,
+      eventPointRead,
+      eventPointWrite,
       publishRedux: {
         publishType,
         commEnum: { MapObj },
@@ -89,7 +91,7 @@ class History extends MyBasePage {
     if (publishType == '1') {
       const list = await this.fetchData({
         url: 'configs/rule/release-tar/history/queryPage',
-        param: {...param,pageNo: cur, pageSize},
+        param: {...param,pageNo: cur, pageSize,epNos: param?.epNos ? [param.epNos] : []},
         urlType: urlTypeEnum.OLD,
       })
       historyQuery.body = list?.body?.data
@@ -97,7 +99,7 @@ class History extends MyBasePage {
     } else {
       const list = await this.fetchData({
         url: 'configs/rule/release_order/history/query',
-        param: { ...param, pageNo: cur, pageSize },
+        param: { ...param, pageNo: cur, pageSize,epNos: param?.epNos ? [param.epNos] : [] },
       })
       historyQuery.body = list.body.data
       totalCount = list.body.totalCount
@@ -265,6 +267,8 @@ class History extends MyBasePage {
     } = this.state
     const {
       eventPoint,
+      eventPointRead,
+      eventPointWrite,
       publishRedux: { publishType, commEnum },
     } = this.props
     return (
@@ -287,8 +291,8 @@ class History extends MyBasePage {
               <label className="w20b tar">接入点</label>
               <div className="w80b pl10 pr10">
                 <SelectView
-                  option={eventPoint.list}
-                  onChange={(val) => this.onEnumChange(val, 'epNo')}
+                  option={eventPointRead?.readList}
+                  onChange={(val) => this.onEnumChange(val, 'epNos')}
                 />
               </div>
             </div>
