@@ -38,7 +38,7 @@ const LINK_URL = '/static/riskContract.xlsx'
 function Import(props) {
   const { importVisible, setImportVisible, reload } = props
   const [form] = Form.useForm()
-  const eventPointSelect = useSelector((state) => state?.common?.enumList?.eventPointSelect)
+  const eventPointSelect = useSelector((state) => state?.common?.eventPointWrite?.writeList)
   const normFile = (e) => {
     if (Array.isArray(e)) {
       return e
@@ -80,7 +80,7 @@ function Import(props) {
             {eventPointSelect?.map((item) => {
               return (
                 <Option key={item.key} value={item.key}>
-                  {item.value}
+                  {item.desc}
                 </Option>
               )
             })}
