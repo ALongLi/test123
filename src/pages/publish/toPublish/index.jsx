@@ -115,8 +115,11 @@ class Index extends MyBasePage {
   }
   cartQuery = async (selectParam, cur = 1, pageSize = 10) => {
     const { ruleRootUrl, urlForLink } = qconfigData.common
+    console.log("发布单props",this.props)
     const {
       eventPoint,
+      eventPointRead,
+      eventPointWrite,
       publishRedux: { publishType, commEnum },
     } = this.props
     const searchParam = selectParam || this.selectParam
@@ -134,7 +137,7 @@ class Index extends MyBasePage {
       // 不分页查询
       const cart = await this.fetchData({
         url: 'configs/rule/shopping-cart/query',
-        param: { ...param, pageNo: 1, pageSize: 1000 },
+        param: { ...param, pageNo: 1, pageSize: 1000,epNos: param?.epNos ? [param.epNos] : [] },
         urlType: urlTypeEnum.OLD,
       })
       shoppingCart.body = cart.body
@@ -144,7 +147,7 @@ class Index extends MyBasePage {
       this.setState({ lastParam: { ...param } })
       const cart = await this.fetchData({
         url: 'configs/rule/shopping-cart/query',
-        param: { ...param, pageNo: cur, pageSize },
+        param: { ...param, pageNo: cur, pageSize, epNos: param?.epNos ? [param.epNos] : [], },
       })
       shoppingCart.body = cart.body.data
       totalCount = cart.body.totalCount
@@ -450,6 +453,7 @@ class Index extends MyBasePage {
     }
   }
   onEnumChange = (value, type) => {
+    console.log("value--",value,type)
     this.selectParam[type] = value
   }
   onPublishTypChange = async (value) => {
@@ -739,9 +743,11 @@ class Index extends MyBasePage {
     const { cartQuery, newRuleGroup, current, pageSize, totalCount } = this.state
     const {
       eventPoint,
+      eventPointRead,
+      eventPointWrite,
       publishRedux: { publishType, commEnum = {} },
     } = this.props
-
+    console.log("thisprops2Nse",this.props)
     return (
       <>
         <div className="p24 bgcfff search">
@@ -766,8 +772,8 @@ class Index extends MyBasePage {
                   <label className="w20b tar">接入点</label>
                   <div className="w80b pl10 pr10">
                     <SelectView
-                      option={eventPoint.list}
-                      onChange={(val) => this.onEnumChange(val, 'epNo')}
+                      option={eventPointRead?.readList}
+                      onChange={(val) => this.onEnumChange(val, 'epNos')}
                     />
                   </div>
                 </div>
@@ -815,8 +821,8 @@ class Index extends MyBasePage {
                   <label className="w20b tar">接入点</label>
                   <div className="w80b pl10 pr10">
                     <SelectView
-                      option={eventPoint.list}
-                      onChange={(val) => this.onEnumChange(val, 'epNo')}
+                      option={eventPointRead?.readList}
+                      onChange={(val) => this.onEnumChange(val, 'epNos')}
                     />
                   </div>
                 </div>

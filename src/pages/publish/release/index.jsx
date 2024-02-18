@@ -161,7 +161,8 @@ class List extends MyBasePage {
     })
   }
   getReleaseTarList = async (selectParam, cur = 1, pageSize = 10) => {
-    const { eventPoint, publishRedux } = this.props
+    const { eventPoint, publishRedux ,eventPointRead,
+      eventPointWrite} = this.props
     const searchParam = selectParam || this.state.selectParam
 
     let param = {}
@@ -210,7 +211,7 @@ class List extends MyBasePage {
     } else {
       const list = await this.fetchData({
         url: 'configs/rule/release_order/list',
-        param: { ...param, source: 'list', pageNo: cur, pageSize },
+        param: { ...param, source: 'list', pageNo: cur, pageSize,epNos: param?.epNos ? [param.epNos] : []},
       })
       releaseTar.body = list.body.data
       totalCount = list.body.totalCount
@@ -1216,6 +1217,8 @@ class List extends MyBasePage {
     } = this.state
     const {
       eventPoint,
+      eventPointRead,
+      eventPointWrite,
       publishRedux: { publishType },
     } = this.props
     return (
@@ -1239,8 +1242,8 @@ class List extends MyBasePage {
               <div className="w80b pl10 pr10">
                 <SelectView
                   value={epNo}
-                  option={eventPoint.list}
-                  onChange={(val) => this.onEnumChange(val, 'epNo')}
+                  option={eventPointRead?.readList}
+                  onChange={(val) => this.onEnumChange(val, 'epNos')}
                 />
               </div>
             </div>
