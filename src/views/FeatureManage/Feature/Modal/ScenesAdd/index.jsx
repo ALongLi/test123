@@ -156,7 +156,7 @@ function CreateForm(props) {
         <Button
           id="demandFormCancel"
           onClick={() => {
-            setCreateModalVisible(false)
+            setScenesAddVisible(false)
           }}>
           关闭
         </Button>

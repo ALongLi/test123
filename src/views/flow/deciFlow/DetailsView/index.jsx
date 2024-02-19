@@ -344,13 +344,13 @@ function DetailsView(props) {
               title: '主决策流描述',
               dataIndex: 'flowDesc',
             },
-            // {
-            //   title: '选择器名称',
-            //   dataIndex: 'selectorNos',
-            //   render: (text) => {
-            //     return text?.map((item) => <><Tag key={item}>{item}</Tag></>)
-            //   },
-            // },
+            {
+              title: '选择器名称',
+              dataIndex: 'selectorNos',
+              render: (text) => {
+                return text?.map((item) => <><Tag key={item}>{item}</Tag></>)
+              },
+            },
             {
               title: '备注信息',
               dataIndex: 'remark',
