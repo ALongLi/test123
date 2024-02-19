@@ -133,8 +133,8 @@ const DetailsView = (props) => {
           ...details,
           comment: '',
           invalidType: details?.invalidType || 'TIMES',
-          maxRunTimes:details?.maxRunTimes || 30,
-          maxRunDays:details?.maxRunDays || 7,
+          maxRunTimes:details?.maxRunTimes ,
+          maxRunDays:details?.maxRunDays ,
           identifyCondition: convertStrToExpression(details?.condition),
         }}>
         <Card title="基础信息">
@@ -200,7 +200,8 @@ const DetailsView = (props) => {
                 </Radio.Group>
               </FormItem>
             </Col>
-            <Col span={24} className="">
+            {details?.maxRunTimes && (
+              <Col span={24} className="">
               <FormItem label="自动失效次数:" name="maxRunTimes" >
                 <InputNumber 
                   className='w30b'
@@ -211,17 +212,23 @@ const DetailsView = (props) => {
                 />
               </FormItem>
             </Col>
-            <Col span={24} className="">
-              <FormItem label="自动失效天数:" name="maxRunDays">
-                <InputNumber 
-                  className='w30b'
-                  min={1}
-                  max={1000}
-                  disabled={true}
-                  
-                />
-              </FormItem>
-            </Col>
+            )}
+            {details?.maxRunDays && (
+               <Col span={24} className="">
+               <FormItem label="自动失效天数:" name="maxRunDays">
+                 <InputNumber 
+                   className='w30b'
+                   min={1}
+                   max={1000}
+                   disabled={true}
+                   
+                 />
+               </FormItem>
+              </Col>
+              )
+
+            }
+           
             <Col span={24}>
               <FormItem label="切流描述:" name="desc">
                 <TextArea placeholder="请输入白名单描述" rows={4} maxLength={256}  disabled={true}/>
