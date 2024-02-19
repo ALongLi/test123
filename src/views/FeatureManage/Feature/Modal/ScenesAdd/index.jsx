@@ -138,9 +138,9 @@ function CreateForm(props) {
           <FormItem
             name="attributeCodes"
             label="导入属性"
-            rules={[{ required: true, message: '输入要添加的属性名，逗号分割' }]}
+            rules={[{ required: true, message: '输入要添加的属性名，英文逗号分割' }]}
             >
-            <TextArea placeholder="输入要添加的属性名，逗号分割" rows={4}  />
+            <TextArea placeholder="输入要添加的属性名,英文逗号分割" rows={4}  />
           </FormItem>
         
         </Form>
