@@ -8,7 +8,7 @@
 import React, { useState, useEffect } from 'react'
 import { Form, Card, Row, Col, Select, Input, Space, Button, message, Modal } from 'antd'
 import { querystring } from '@ctrip/nfes-util'
-import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
+import { PlusOutlined, ExclamationCircleOutlined,RightOutlined  } from '@ant-design/icons'
 import { connect } from 'react-redux'
 import { getEnumList } from '@/utils/common'
 import { debounce } from '@/utils'
@@ -241,7 +241,14 @@ const Details = (props) => {
       })
     }
   }
-
+  const MyCustomDeleteIcon = (props) => {  
+    // 自定义删除图标组件  
+    return (  
+      <Button type="text" {...props} style={{ color: 'red', marginLeft: 8 }}>  
+        <RightOutlined />  
+      </Button>  
+    );  
+  };  
   return (
     <div className="attr-details">
       <ProForm
@@ -461,8 +468,8 @@ const Details = (props) => {
                   {...formItemLayout2}
                   // min={1}
                   copyIconProps={false}
-                  deleteIconProps={false}
-                  // deleteIconProps={{ tooltipText: '删除' }}
+                  // deleteIconProps={false}
+                  deleteIconProps={{tooltipText: '删除' }}
                  >
                    <ProFormSelect
                       name="sceneCodes"
@@ -474,7 +481,7 @@ const Details = (props) => {
                       valueEnum={scenes?.map}
                       style={{width:'40%'}}
                     />
-                  
+                 
                   <ProFormText
                       name="valueScript"
                       {...formItemLayout2}
