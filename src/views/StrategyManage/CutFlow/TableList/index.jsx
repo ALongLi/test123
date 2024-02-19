@@ -67,7 +67,7 @@ function TableList(props) {
           // const { list, map } = await getAllScenesForCPS({
           //   epNos: [value],
           //   ruleNo: '',
-          //   ruleType: 'PUSH_ACTION',
+          //   ruleType: 'DECISION_CUT_FLOW',
           // })
           // formRef?.current?.setFieldsValue({
           //   sceneCodes: '',
@@ -262,7 +262,7 @@ function TableList(props) {
               <CommonShoping
                 record={record}
                 key="shopping"
-                ruleCartType={'PUSH_ACTION'}
+                ruleCartType={'DECISION_CUT_FLOW'}
                 reload={reload}
                 ruleNo={record?.configNo}
               />,
