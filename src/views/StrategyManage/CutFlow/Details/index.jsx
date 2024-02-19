@@ -153,7 +153,7 @@ const Details = (props) => {
                   style={{ width: '100%' }}
                   allowClear
                   //mode="multiple"
-                 // disabled={type === 'edit'}
+                  disabled={type === 'edit'}
                   onChange={async(value)=>{
                     const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:'',ruleType:'DECISION_CUT_FLOW'})
                     setScenes({list,map})
@@ -179,7 +179,7 @@ const Details = (props) => {
                   showSearch
                   style={{ width: '100%' }}
                   allowClear
-                  
+                  disabled={type === 'edit'}
                   options={scenes.list}
                   >
                 </Select>
@@ -188,7 +188,7 @@ const Details = (props) => {
             <Col span={24} className="">
               <FormItem label="决策区域:" name="decisionLoc">
                 
-                <Radio.Group >
+                <Radio.Group  disabled={type === 'edit'} >
                   <Radio value={'SIN'}>海外（SIN）</Radio>
                   <Radio value={'CHN'}>国内（CHN）</Radio>
                 
