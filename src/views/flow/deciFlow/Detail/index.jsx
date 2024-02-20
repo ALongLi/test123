@@ -429,8 +429,6 @@ function Detail(props) {
       flowGraphJson: JSON.stringify(flowData),
       decisionIndicators: indiList,
     }
-    console.log("values--",values)
-    console.log("param---",param)
     if (type == 'edit') {
       param.id = details.id
     }

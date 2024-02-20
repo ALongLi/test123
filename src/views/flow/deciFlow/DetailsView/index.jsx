@@ -44,9 +44,9 @@ const fieldsColumns = [
   },
 ]
 function DetailsView(props) {
-  const { details, goto, roles, nodeDetail } = props
+  const { details, goto, roles, nodeDetail,eventPoint  } = props
   const actionRef = useRef()
-
+console.log("this.props--",props)
   const drawFormRef = useRef()
   const [flowChart, setFlow] = useState({})
   const [visible, setVisible] = useState(false) //决策树显示的状态标识
@@ -343,6 +343,13 @@ function DetailsView(props) {
             {
               title: '主决策流描述',
               dataIndex: 'flowDesc',
+            },
+            {
+              title: 'CP点',
+              dataIndex: 'epNos',
+              render: (text) => {
+                return text?.map((item) => <><Tag key={item}>{eventPoint?.selectMap[item]}</Tag></>)
+              },
             },
             {
               title: '选择器名称',
