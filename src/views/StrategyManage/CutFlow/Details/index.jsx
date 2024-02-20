@@ -186,9 +186,9 @@ const Details = (props) => {
               </FormItem>
             </Col>
             <Col span={24} className="">
-              <FormItem label="决策区域:" name="decisionLoc">
+              <FormItem label="决策区域:" name="decisionLoc" rules={[{ required: true, message: '请选择决策区域' }]}>
                 
-                <Radio.Group  disabled={type === 'edit'} >
+                <Radio.Group  >
                   <Radio value={'SIN'}>海外（SIN）</Radio>
                   <Radio value={'CHN'}>国内（CHN）</Radio>
                 
@@ -196,7 +196,9 @@ const Details = (props) => {
               </FormItem>
             </Col>
             <Col span={24} className="">
-              <FormItem label="失效类型:" name="invalidType" onChange={onRadioChange}>
+              <FormItem label="失效类型:" name="invalidType" 
+                rules={[{ required: true, message: '请选择失效类型' }]}
+              onChange={onRadioChange}>
                 
                 <Radio.Group >
                   <Radio value={'TIMES'}>次数</Radio>
