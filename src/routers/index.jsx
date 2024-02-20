@@ -3282,7 +3282,7 @@ const routeListNSE = [
           {
             path: 'counter/detailsView',
             label: 'counter流量统计-详情',
-            role: ['counter_data_flow:edit'],
+            role: ['counter_data_flow:view'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/counter/detailsView')),
           },
