@@ -326,22 +326,22 @@ function Index(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = []
-            if (isCanOption(roles, ['nse_flow_selector:edit'])) {
-              arr.push(
-                ...[
-                  ...dom.reverse(),
-                  <Button
-                    icon={<PlusOutlined />}
-                    key="submit"
-                    type="primary"
-                    onClick={() => {
-                      goto(`/flow/selector/details`)
-                    }}>
-                    新建
-                  </Button>,
-                ]
-              )
-            }
+            arr.push(
+              ...[
+                ...dom.reverse(),
+                <Button
+                  icon={<PlusOutlined />}
+                  key="submit"
+                  type="primary"
+                  disabled={!isCanOption(roles, ['nse_flow_selector:edit'])}
+                  onClick={() => {
+                    goto(`/flow/selector/details`)
+                  }}>
+                  新建
+                </Button>,
+              ]
+            )
+          
             return arr
           },
         }}
