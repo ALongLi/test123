@@ -98,3 +98,12 @@ export async function batchImportScene(param) {
     showMsg: 'notification',
   })
 }
+// 获取Cp点下的场景  不包括被禁用的场景
+export async function getAllScenesInCp(param) {
+  return request({
+    url: 'common/getAllScenesInCp',
+    method: 'GET',
+    param,
+    showMsg: true,
+  })
+}

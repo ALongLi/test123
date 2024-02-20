@@ -16,7 +16,7 @@ import { compile, parse } from '@/services/script'
 import { CodeEditor } from '@/components/CodeEditor'
 import { ModalTest } from '@/components/ScriptTest/index'
 import { useSetState } from 'ahooks'
-import { save, getEditorData } from '@/services/cp-manager/attrbute-script'
+import { save, getEditorData,getAllScenesInCp } from '@/services/cp-manager/attrbute-script'
 import { getAllScenesForCPS } from '@/services/common'
 import { fuzzyQueryAttribute } from '@/services/cp-manager'
 import ProForm, { ProFormText, ProFormList, ProFormSelect } from '@ant-design/pro-form'
@@ -128,9 +128,23 @@ const Details = (props) => {
         const { dataViews = [], features = [], functions = [], attributeDicts = [] } = res.body
         setDataSource([dataViews, functions, features, attributeDicts])
       }
-      const { list,map} = await getAllScenesForCPS({epNos:[details?.epNo],ruleNo:'',ruleType:''})
-      console.log("list--",list,map)
-      setScenes({list,map})
+      
+
+      const resScenes= await getAllScenesInCp({ epNo:details?.epNo})
+      const {body = []} = resScenes
+      if (resScenes.code == '0') {
+        let newObj = {}
+        body.forEach((item) => {
+          newObj[item?.key] =item?.key+'-'+item?.value
+        })
+        console.log("newObj1--",newObj)
+        console.log("list1--",body)
+        setScenes({list:body,map:newObj})
+      }
+   
+    //  const { list,map} = await getAllScenesForCPS({epNos:[details?.epNo],ruleNo:'',ruleType:''})
+      // console.log("list--",list,map)
+      // setScenes({list,map})
     })()
   }, [])
 
@@ -274,9 +288,21 @@ const Details = (props) => {
                   showSearch
                   disabled={type === 'view' || type === 'edit'}
                   onChange={ async(value)=>{
-                    const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:'',ruleType:''})
-                    console.log("list--",list,map)
-                    setScenes({list,map})
+                   // const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:'',ruleType:''})
+                    const res= await getAllScenesInCp({ epNo:value})
+                    const {body = []} = res
+                    if (res.code == '0') {
+                      let newObj = {}
+                      body.forEach((item) => {
+                        newObj[item?.key] =item?.key+'-'+item?.value
+                      })
+                      console.log("newObj--",newObj)
+                      console.log("list--",body)
+                      setScenes({list:body,map:newObj})
+                    }
+                 
+                    // console.log("list--",list,map)
+                    // setScenes({list,map})
                   }}
                   >
                   {eventPointSelect?.map((item) => {
