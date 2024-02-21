@@ -7,7 +7,7 @@
  */
 import React, { useRef, useState,useEffect } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
-import { Button, Space, Card, Modal, message, Table,Tag, Tooltip } from 'antd'
+import { Button, Space, Card, Modal, message, Table,Tag, Tooltip,Collapse } from 'antd'
 import { querystring } from '@ctrip/nfes-util'
 import { connect } from 'react-redux'
 import { CodeEditor } from '@/components/CodeEditor'
@@ -19,7 +19,9 @@ import { isCanOption } from '@/utils/member'
 import { getEnumMap } from '@/utils'
 import { getAllScenesForCPS } from '@/services/common'
 import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
+import './index.scss'
 const attributeType = 'Single'
+const { Panel } = Collapse
 const DetailsView = (props) => {
   const { goto, details, roles, attributeDataTypeSelect, attributeCategorySelect } = props
   const actionRef = useRef()
@@ -191,21 +193,25 @@ const DetailsView = (props) => {
       </Card>
       <Card
         title="脚本信息"
+        className='propCodeList'
         style={{
           marginTop: '20px',
         }}>
-        <h1>default脚本</h1>
-        <CodeEditor
-          side={false}
-          value={details?.valueScript}
-          onTest={onTest}
-          showFooter={true}
-          onCompile={onCompile}
-          historyType="STANDARD_ATTRIBUTE"
-          originalScript={details?.valueScript}
-          ruleNo={details?.code}
-        />
-      </Card>
+        <Collapse  className='mb20'  defaultActiveKey='1' style={{ marginBottom: '20px' }}>
+            <Panel header="default脚本" key="1">
+                <CodeEditor
+                  side={false}
+                  value={details?.valueScript}
+                  onTest={onTest}
+                  showFooter={true}
+                  onCompile={onCompile}
+                  historyType="STANDARD_ATTRIBUTE"
+                  originalScript={details?.valueScript}
+                  ruleNo={details?.code}
+                />
+            </Panel>
+        </Collapse>
+     
       {details?.scenesGroupConfigures?.map((item,index) => {
         return (
           <>
@@ -226,20 +232,25 @@ const DetailsView = (props) => {
               )
              })}
           </div>
-           <CodeEditor
-            side={false}
-            value={item?.valueScript}
-            onTest={onTest}
-            showFooter={true}
-            onCompile={onCompile}
-            historyType="STANDARD_ATTRIBUTE"
-            originalScript={item?.valueScript}
-            ruleNo={details?.code}
-          />
+          <Collapse  className='mb20'  style={{ marginBottom: '20px'}}>
+            <Panel header="场景脚本信息" key="1">
+              <CodeEditor
+                side={false}
+                value={item?.valueScript}
+                onTest={onTest}
+                showFooter={true}
+                onCompile={onCompile}
+                historyType="STANDARD_ATTRIBUTE"
+                originalScript={item?.valueScript}
+                ruleNo={details?.code}
+              />
+           </Panel>
+          </Collapse>
           </>
         )
          
       })}
+       </Card>
       <CommonHistoryList
         historyType={historyType}
         ruleNo={details?.code}

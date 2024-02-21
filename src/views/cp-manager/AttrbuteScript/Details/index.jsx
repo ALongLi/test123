@@ -459,8 +459,9 @@ const Details = (props) => {
         </Card>
         <Card title="脚本信息">
         
-           <h1>default脚本</h1>
-     
+          
+        <Collapse  className='mb20'  defaultActiveKey='1' style={{ marginBottom: '20px' }}>
+          <Panel header="default脚本" key="1">
             <FormItem
               label=""
               name="valueScript"
@@ -479,7 +480,8 @@ const Details = (props) => {
                 ruleNo={details?.code}
               />
             </FormItem>
-
+            </Panel>
+          </Collapse>
 
          
             <FormItem label=""  {...formItemLayout2} >
@@ -544,7 +546,7 @@ const Details = (props) => {
                             
                           </Row>
                           
-                           <Collapse defaultActiveKey='1' className='mb20'>
+                           <Collapse  className='mb20'>
                               <Panel header="场景脚本信息" key="1">
                                 <ProFormText
                                     name="valueScript"
