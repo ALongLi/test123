@@ -7,7 +7,7 @@ import {
   applyEnable,
   deleteActionPush,
 } from '@/services/strategy-manage/cut-flow'
-import { getAllScenesForCPS } from '@/services/common'
+
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
@@ -44,7 +44,6 @@ function TableList(props) {
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
-  const [scenes,setScenes]=useState({list:[],map:{}})
   // 批量上下线 --end
   const eventPointMap = getEnumMap(list)
   const cloudOriginObj = cloudOrigin.reduce((acc, curr) => {  
@@ -64,15 +63,7 @@ function TableList(props) {
         showSearch: true,
         allowClear: true,
         onChange: async (value) => {
-          // const { list, map } = await getAllScenesForCPS({
-          //   epNos: [value],
-          //   ruleNo: '',
-          //   ruleType: 'DECISION_CUT_FLOW',
-          // })
-          // formRef?.current?.setFieldsValue({
-          //   sceneCodes: '',
-          // })
-          // setScenes({ list, map })
+          
         },
       },
       width: 200,

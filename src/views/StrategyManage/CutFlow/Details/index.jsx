@@ -19,8 +19,8 @@ import {
 } from 'antd'
 import { Expression } from '@/components/index'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
-import { savePushAction } from '@/services/strategy-manage/cut-flow'
-import {getAllScenesForCPS} from '@/services/common'
+import { saveCutFlow,getAllScenesInCp } from '@/services/strategy-manage/cut-flow'
+
 
 
 
@@ -82,7 +82,7 @@ const Details = (props) => {
     const values = await form.validateFields()
    console.log("values--",values)
     const {identifyCondition,identifyCondition_condition,identifyCondition_expr,...params }= values || {}
-    let res = await savePushAction({
+    let res = await saveCutFlow({
       ...params,
       id: type === 'edit' ? details?.id : null,
     
@@ -116,9 +116,18 @@ const Details = (props) => {
   }, [])
   useEffect(() => {
     (async () => {
-     
-      const { list,map} = await getAllScenesForCPS({epNos:details.epNos? [details.epNos] : [],ruleNo:'',ruleType:'DECISION_CUT_FLOW'})
-        setScenes({list,map})
+      if(details && details?.epNo){
+        const res = await getAllScenesInCp({epNo:details.epNo})
+        const {body = []} = res || {}
+        if (res.code === '0') {
+          const newBody = body?.map(item => ({  
+            ...item,   
+            label: `${item.key}-${item.value}` 
+          }))
+          setScenes({list:newBody,map:{}})
+        }
+      }
+        
     })()
   }, [])
   const onRadioChange = (e) => {
@@ -155,8 +164,17 @@ const Details = (props) => {
                   //mode="multiple"
                   disabled={type === 'edit'}
                   onChange={async(value)=>{
-                    const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:'',ruleType:'DECISION_CUT_FLOW'})
-                    setScenes({list,map})
+                    
+                    const res = await getAllScenesInCp({epNo:value})
+                    const {body = []} = res ||  {}
+                    if (res.code === '0') {
+                      const newBody = body?.map(item => ({  
+                        ...item, // 复制当前对象  
+                        label: `${item.key}-${item.value}` // 在这里添加label属性，值为key后跟一个短横线  
+                      }))
+                      setScenes({list:newBody,map:{}})
+                    }
+                    
                   }}
                   >
                   {list?.map((v) => {
@@ -180,8 +198,15 @@ const Details = (props) => {
                   style={{ width: '100%' }}
                   allowClear
                   disabled={type === 'edit'}
-                  options={scenes.list}
+                  
                   >
+                   {scenes?.list?.map((v) => {
+                    return (
+                      <Option key={v.key} value={v.key}>
+                        {v.label}
+                      </Option>
+                    )
+                  })}
                 </Select>
               </FormItem>
             </Col>

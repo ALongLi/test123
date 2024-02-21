@@ -93,7 +93,7 @@ function CreateForm(props) {
               </FormItem>
               <FormItem
                 label="新增场景:"
-                name="sourceScene"
+                name="targetScene"
                 rules={[{ required: true, message: '请选择新增场景' }]}
                 >
                 <Select
@@ -115,7 +115,7 @@ function CreateForm(props) {
               </FormItem>
               <FormItem
                 label="合入场景:"
-                name="targetScene"
+                name="sourceScene"
                 rules={[{ required: true, message: '请选择合入场景' }]}
                 >
                 <Select

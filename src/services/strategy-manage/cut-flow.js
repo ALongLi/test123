@@ -43,7 +43,7 @@ export async function applyEnable(param) {
   })
 }
 // 切流规则 -- 保存
-export async function savePushAction(param) {
+export async function saveCutFlow(param) {
   return request({
     url: 'decisionCutFlow/save',
     method: 'POST',
@@ -51,8 +51,8 @@ export async function savePushAction(param) {
     showMsg: true,
   })
 }
-// 推送Action-详情
-export async function getPushActionDetail(param) {
+// 获取切流规则详情-详情
+export async function getCutFlowDetail(param) {
   return request({
     url: 'decisionCutFlow/detail',
     method: 'POST',
@@ -67,5 +67,14 @@ export async function getExecutionTypes() {
   return request({
     url: 'common/syncExecutionTypes',
     method: 'GET',
+  })
+}
+// 获取Cp点下所有场景  不包括被禁用的场景
+export async function getAllScenesInCp(param) {
+  return request({
+    url: 'common/getAllScenesInCp',
+    method: 'GET',
+    param,
+    showMsg: true,
   })
 }

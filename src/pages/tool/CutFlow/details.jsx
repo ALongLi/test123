@@ -6,7 +6,7 @@ import BasePage, { MyHocPage } from '@/components/BasePage'
 import { connect } from 'react-redux'
 import TableList from '@/views/StrategyManage/CutFlow/Details'
 import { getRuleCategory, getDecisionCode } from '@/store/stateSlice/commonSlice'
-import { getPushActionDetail } from '@/services/strategy-manage/cut-flow'
+import { getCutFlowDetail } from '@/services/strategy-manage/cut-flow'
 @MyHocPage
 class Index extends BasePage {
   static menuRule = ['nse_fast_rule:edit'] //菜单权限所用字段
@@ -20,7 +20,7 @@ class Index extends BasePage {
     let details = {}
     if (configNo ||  ruleNo) {
     
-      let res = await getPushActionDetail({
+      let res = await getCutFlowDetail({
         configNo:configNo || ruleNo,
         ruleVersion,
       })

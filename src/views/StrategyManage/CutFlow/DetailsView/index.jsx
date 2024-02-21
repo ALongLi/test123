@@ -18,7 +18,7 @@ import { Expression } from '@/components/index'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import CommonHistoryList from '@/components/CommonHistoryList'
 import {getAllScenesForCPS} from '@/services/common'
-
+import { getAllScenesInCp } from '@/services/strategy-manage/cut-flow'
 import { isCanOption } from '@/utils/member'
 
 
@@ -63,67 +63,24 @@ const DetailsView = (props) => {
   const [scenes,setScenes]=useState({list:[],map:{}})
  useEffect(() => {
   (async () => {
-    const { list,map} = await getAllScenesForCPS({epNos:details.epNos? [details.epNos] : [],ruleNo:'',ruleType:'DECISION_CUT_FLOW'})
-        setScenes({list,map})
+    if(details && details?.epNo){
+      const res = await getAllScenesInCp({epNo:details.epNo})
+      const {body = []} = res || {}
+      if (res.code === '0') {
+        const newBody = body?.map(item => ({  
+          ...item,
+          label: `${item.key}-${item.value}` 
+        }))
+        setScenes({list:newBody,map:{}})
+      }
+    }
   })()
 }, [])
   
   return (
     <div className="con-bg">
 
-      {/* <Card title="基础信息">
-        <ProDescriptions
-          actionRef={actionRef}
-          title=""
-          dataSource={details}
-          labelStyle={{
-            width: '200px',
-            justifyContent: 'flex-end',
-          }}
-          column={1}
-          columns={[
-            {
-              title: '接入点',
-              dataIndex: 'epNo',
-            },
-            {
-              title: '场景',
-              dataIndex: 'sceneCode',
-              
-            },
-            {
-              title: '决策区域',
-              dataIndex: 'decisionLoc',
-              
-            },
-            {
-              title: '失效类型',
-              dataIndex: 'invalidType',
-            
-            },
-            {
-              title: '自动失效次数',
-              dataIndex: 'maxRunTimes',
-             
-            },
-            {
-              title: '自动失效天数',
-              dataIndex: 'maxRunDays',
-              
-            },
-            // {
-            //   title: '推送方式',
-            //   dataIndex: 'syncExecute',
-            //   render: (item) => {
-            //     return item && <span>{syncExecuteEmun[item]}</span>
-            //   },
-            // },
-            {
-              title: '切流描述',
-              dataIndex: 'desc',
-            }
-          ]}></ProDescriptions>
-      </Card> */}
+     
       <div>
       <Form
         form={form}
@@ -174,8 +131,15 @@ const DetailsView = (props) => {
                   style={{ width: '100%' }}
                   allowClear
                   disabled={true}
-                  options={scenes.list}
+                
                   >
+                  {scenes?.list?.map((v) => {
+                    return (
+                      <Option key={v.key} value={v.key}>
+                        {v.label}
+                      </Option>
+                    )
+                  })}
                 </Select>
               </FormItem>
             </Col>
