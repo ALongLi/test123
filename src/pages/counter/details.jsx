@@ -37,6 +37,8 @@ class Index extends Component {
       eventPoint,
       query: { type = '' },
       goto,
+      eventPointRead,
+      eventPointWrite,
     } = this.props
     const { details } = this.state
     return (
@@ -47,6 +49,8 @@ class Index extends Component {
             roles={roles}
             type={type}
             details={details}
+            eventPointRead={eventPointRead}
+            eventPointWrite={eventPointWrite}
             eventPoint={eventPoint}></TableList>
         )}
       </div>
