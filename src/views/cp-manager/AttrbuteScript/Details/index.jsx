@@ -6,9 +6,9 @@
  * @Description: 属性管理
  */
 import React, { useState, useEffect } from 'react'
-import { Form, Card, Row, Col, Select, Input, Space, Button, message, Modal } from 'antd'
+import { Form, Card, Row, Col, Select, Input, Space, Button, message, Modal,Collapse,Tooltip } from 'antd'
 import { querystring } from '@ctrip/nfes-util'
-import { PlusOutlined, ExclamationCircleOutlined,RightOutlined  } from '@ant-design/icons'
+import { PlusOutlined, ExclamationCircleOutlined,RightOutlined,DeleteOutlined  } from '@ant-design/icons'
 import { connect } from 'react-redux'
 import { getEnumList } from '@/utils/common'
 import { debounce } from '@/utils'
@@ -23,6 +23,7 @@ import ProForm, { ProFormText, ProFormList, ProFormSelect } from '@ant-design/pr
 import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
 import './index.scss'
 const FormItem = Form.Item
+const { Panel } = Collapse
 const layout = {
   labelCol: {
     xs: { span: 8 },
@@ -482,6 +483,7 @@ const Details = (props) => {
 
          
             <FormItem label=""  {...formItemLayout2} >
+            
                 <ProFormList
                   className="propCodeList"
                   name="scenesGroupConfigures"
@@ -489,47 +491,92 @@ const Details = (props) => {
                     creatorButtonText: '添加场景脚本',
                     icon: <PlusOutlined />,
                     type: 'Button',
-                    style: {background:'#1890FF',color:'#fff',width:'200px'},
+                    style: {background:'#1890FF',color:'#fff',width:'200px',marginTop:'20px'},
                   }}
-                  {...formItemLayout2}
+                 
                   // min={1}
                   copyIconProps={false}
-                  // deleteIconProps={false}
-                  deleteIconProps={{tooltipText: '删除' }}
+                   deleteIconProps={false}
+                  // deleteIconProps={{tooltipText: '删除' }}
                  >
-                   <ProFormSelect
-                      name="sceneCodes"
-                      label="场景"
-                      className="select"
-                     mode="multiple"
-                      showSearch
-                     // onChange={(val) => handleChange(val, calcIndex)}
-                      valueEnum={scenes?.map}
-                      style={{width:'40%'}}
-                    />
-                 
-                  <ProFormText
-                      name="valueScript"
-                      {...formItemLayout2}
-                    >
-                      <CodeEditor
-                        side={{
-                          dataSource: dataSource,
-                          width: 404,
-                          showTags: [true, true, false, true, false],
-                        }}
-                        style={{width:'100%'}}
-                        onCompile={onCompile}
-                        onTest={onTest}
-                        historyType="STANDARD_ATTRIBUTE"
-                        originalScript={details?.valueScript}
-                        ruleNo={details?.code}
-                      />
-                  </ProFormText>
+                    {(f, index, action) => {
+                      console.log(f, index, action)
+                      return (
+                        <>
+                          <Row
+                             style={{
+                             
+                              alignItems: 'baseline',
+                              width: '90%',
+                              marginTop:'20px',
+                              marginBottom:'10px',
+                              
+                            }}
+                           >
+                            <Col span={12}>
+                             <ProFormSelect
+                                name="sceneCodes"
+                                label="场景"
+                                className="select"
+                                mode="multiple"
+                                showSearch
+                              // onChange={(val) => handleChange(val, calcIndex)}
+                                valueEnum={scenes?.map}
+                                
+                              />
+                            </Col>
+                            <Col span={6}>
+                              {/* <Button
+                               style={{marginLeft:'20px'}}
+                              >删除</Button> */}
+                                 <Tooltip title="删除场景脚本">
+                                <DeleteOutlined
+                                    style={{
+                                      marginLeft: '10px',
+                                      marginTop: '8px',
+                                    }}
+                                    onClick={() => {
+                                      action.remove?.(index)
+                                    } }/>
+                              </Tooltip>
+                            </Col>
+                            
+                            
+                          </Row>
+                          
+                           <Collapse defaultActiveKey='1' className='mb20'>
+                              <Panel header="场景脚本信息" key="1">
+                                <ProFormText
+                                    name="valueScript"
+                                  
+                                  >
+                                    <CodeEditor
+                                      side={{
+                                        dataSource: dataSource,
+                                        width: 404,
+                                        showTags: [true, true, false, true, false],
+                                      }}
+                                      style={{width:'100%'}}
+                                      onCompile={onCompile}
+                                      onTest={onTest}
+                                      historyType="STANDARD_ATTRIBUTE"
+                                      originalScript={details?.valueScript}
+                                      ruleNo={details?.code}
+                                    />
+                                </ProFormText>
+                                </Panel>
+                            </Collapse>
+                          
+                        </>
+                      )
+                     
+                    }}
+                  
                 </ProFormList>
+                
             </FormItem>
 
-         
+            
 
           
           
