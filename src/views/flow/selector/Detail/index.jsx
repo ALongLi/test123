@@ -407,9 +407,26 @@ function Detail(props) {
                 placeholder="请输入接入点"
                 rules={[{ required: true, message: '请输入接入点' }]}
                 onChange={async (value) => {
+                  const executeType = formRef.current.getFieldValue('executeType')
+                  console.log("executeType--",executeType)
+                  const { list, map } = await getAllScenesForCPS({
+                    enabled:true,
+                    epNos:[value],
+                    ruleNo: details?.selectorNo || '',
+                    ruleType: 'FLOW_SELECTOR',
+                    executeType: executeType,
+                  })
+                  setScenes({ list, map })
                   formRef?.current?.setFieldsValue({
                     sceneCodes: [],
                   })
+                  const masterFlow =await getEnableFlowList({ epNo: value })
+                  if (masterFlow.code == '0' && masterFlow.body) {
+                    masterFlow?.body?.forEach((item) => {
+                      item.label = `${item.key}(${item.desc})`
+                    })
+                    setMasterFlow(masterFlow.body)
+                  }
                 }}
               />
             </Col>
