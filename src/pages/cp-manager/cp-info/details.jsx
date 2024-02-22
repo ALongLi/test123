@@ -35,10 +35,20 @@ class Index extends Component {
   }
   render() {
     const { details } = this.state
-    const { type = '' } = this.props?.query || {}
+    const {
+      userInfo: { roles },
+      goto,
+      query: { type = '' },
+      eventPointRead,
+      eventPointWrite
+    } = this.props || {}
+    //  const { type = '' } = this.props?.query || {}
     return (
       <div className="main-con">
-        {details && <TableList goto={this.props.goto} details={details} type={type} />}
+        {details && <TableList goto={goto} details={details} type={type} 
+             eventPointRead={eventPointRead}
+             eventPointWrite={eventPointWrite}
+          />}
       </div>
     )
   }

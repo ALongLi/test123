@@ -89,7 +89,7 @@ const loopDataSourceFilter = (data) => {
     .filter(Boolean)
 }
 const Details = (props) => {
-  const { details, eventPointSelect, type, goto, teamRiskDomainSelect } = props
+  const { details, eventPointSelect, eventPointWrite, type, goto, teamRiskDomainSelect } = props
   const [form] = Form.useForm()
   const tableRelevaRef = useRef()
   // 入参-基础信息
@@ -218,10 +218,10 @@ const Details = (props) => {
                   placeholder="只能搜索不能录入"
                   showSearch
                   disabled={type === 'view' || type === 'edit'}>
-                  {eventPointSelect.map((item) => {
+                  {eventPointWrite?.writeList?.map((item) => {
                     return (
                       <Option key={item.key} value={item.key}>
-                        {item.value}
+                        {item.desc}
                       </Option>
                     )
                   })}
