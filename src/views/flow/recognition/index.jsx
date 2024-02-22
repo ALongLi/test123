@@ -65,7 +65,8 @@ function Index(props) {
       title: '选择器',
       dataIndex: 'selectorNo',
       valueType: 'select',
-      ellipsis: true,
+      width: 300,
+     
       fieldProps: {
         showSearch: true,
         allowClear: true,

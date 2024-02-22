@@ -97,6 +97,7 @@ function Index(props) {
       title: '选择器',
       dataIndex: 'selectorNos',
       hideInSearch: true,
+      width: 300,
       render: (_, record) => {
         return (
           <Tooltip title={record?.selectorNos?.join(',')}>
