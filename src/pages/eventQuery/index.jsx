@@ -166,6 +166,7 @@ function Index(props) {
       title: riskDomain ? '风险域决策码' : '决策码',
       dataIndex: 'decisionCode',
       initialValue: urlState?.decisionCode,
+     
     },
     {
       title: riskDomain ? '风险域决策分' : '总决策分',
@@ -391,10 +392,9 @@ function Index(props) {
       }
     }
   })
-  const initColumns = [...staticColumns, ...queryColumns, ...tableColumns, ...lastColumns].filter(
+  let initColumns = [...staticColumns, ...queryColumns, ...tableColumns, ...lastColumns].filter(
     Boolean
   )  // 过滤掉所有false类型的元素 null  undefined  false等 但是不过滤{}、[]
-
   useEffect(() => {
     ;(async () => {
       if (urlState?.eventPoint) {
@@ -494,6 +494,15 @@ function Index(props) {
           formRef={formRef}
           form={{
             ignoreRules: false,
+          }}
+          beforeSearchSubmit={(params) => {
+            //统一去除空格
+            for (const item of Object.keys(params)) {
+              if (typeof params[item] === "string") {
+                params[item] = params[item].trim();
+              }
+            }
+            return params;
           }}
           request={async (params, sorter) => {
             if (params.eventPoint) {

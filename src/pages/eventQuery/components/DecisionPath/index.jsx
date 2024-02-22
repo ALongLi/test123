@@ -268,27 +268,34 @@ export default function Index(props) {
     setTreeData(checkedTreeData)
   }
   const renderTree = () => {
+    //debugger
     if (treeData.length == 0) return <></>
     const syncdata = treeData.filter((item) => item.execEngine == 'sync')
     const aSyncdata = treeData.filter((item) => item.execEngine == 'async')
+    getDefaultSelectedKeys(syncdata,'sync')
+    getDefaultSelectedKeys(aSyncdata,'async')
+    console.log(dtKey)
     //放两个树组件，一个仅显示正式，另一个仅显示观察， 通过display切换显示隐藏
     return (
       <>
         <Tree
           style={{ display: execEngine == 'sync' ? 'block' : 'none' }}
           onSelect={onSelect}
-          treeData={execEngine == 'sync' ? syncdata : aSyncdata}
+          treeData={syncdata}
           defaultExpandAll={true}
+          defaultSelectedKeys={[dtKey.sync]}
         />
         <Tree
           style={{ display: execEngine == 'async' ? 'block' : 'none' }}
           onSelect={onSelect}
           treeData={aSyncdata}
           defaultExpandAll={true}
+          defaultSelectedKeys={[dtKey.async]}
         />
       </>
     )
   }
+  
   const onTitleChange = (obj) => {
     if (node.typeCode == 'RL') {
       setRuleHit(obj.value)
@@ -605,17 +612,29 @@ export default function Index(props) {
       setTreeData(curTreeData)
     } else {
       // 没有权限的风险域数据,直接选择第一个
-      setTreeData([domainsTreePath[0]])
       curTreeData = [domainsTreePath[0]]
+      setTreeData([domainsTreePath[0]])
       setNoDomainAuth(true)
     }
 
     setRiskDomainList(domainListObj)
-    // setTreeData(treeData)
-    const curNode = findTreeNode(curTreeData, 'SELECT', 'typeCode')
+    // setTreeData(treeData), 
+    //默认展示决策子流
+    const curNode = findTreeNode(curTreeData, 'DT', 'typeCode')
     setNode(curNode)
     setRiskObj(curNode?.riskResult)
   }, [details])
+  
+  let dtKey={sync:'',async:''}
+  const getDefaultSelectedKeys=(treeData,type)=>{
+    treeData.forEach((item)=>{
+      if(item.typeCode=='DT'){
+        dtKey[type]=item.key
+     }else{
+      getDefaultSelectedKeys(item.children,type)
+     }
+    })
+  }
 
   return (
     <>
@@ -630,6 +649,11 @@ export default function Index(props) {
             options={segmentedOpt}
             className="segmented_content"
             onChange={(value) => {
+              if(dtKey[value]){
+                const curNode = findTreeNode(treeData, dtKey[value], 'key')
+                setNode(curNode)
+                setRiskObj(curNode?.riskResult)
+              }
               setExecEngine(value)
             }}
           />
