@@ -1816,13 +1816,13 @@ const riskLevelContent = (
                   />
                 </Col>
                 <Col span={24}>
-                  <ProFormSelect
+                  <ProFormText
                     label="选择器编号"
-                    showSearch
-                    valueEnum={selectorMap}
+                    // showSearch
+                    // valueEnum={selectorMap}
                     name="selectorNo"
-                    disabled={type == 'edit' ? true : false}
-                    rules={[{ required: true, message: '不能为空' }]}
+                    disabled={true}
+                  
                   />
                 </Col>
               </>
