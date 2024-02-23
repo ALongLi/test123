@@ -88,6 +88,9 @@ function Index(props) {
           formRef?.current?.resetFields()
           formRef?.current?.setFieldsValue({
             eventPoint: value,
+            risklevel:[],
+            ruleRisklevel:[],
+            sceneRisklevel:[]
           })
           //切换CP点时，把URL上参数清空
           setUrlState({})
