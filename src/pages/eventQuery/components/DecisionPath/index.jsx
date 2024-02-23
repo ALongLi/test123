@@ -153,6 +153,7 @@ export default function Index(props) {
     pre[authItem[0]] = `${authItem[1]}(${authItem[0]})`
     return pre
   }, {})
+  let dtKey={sync:'',async:''}  //左侧树默认选中的key
   const [domainVal, setDomainVal] = useState('')
   const [riskDomainList, setRiskDomainList] = useState([])
 
@@ -272,8 +273,10 @@ export default function Index(props) {
     if (treeData.length == 0) return <></>
     const syncdata = treeData.filter((item) => item.execEngine == 'sync')
     const aSyncdata = treeData.filter((item) => item.execEngine == 'async')
-    getDefaultSelectedKeys(syncdata,'sync')
-    getDefaultSelectedKeys(aSyncdata,'async')
+    dtKey={
+      sync:syncdata[0].key,
+      async:aSyncdata[0].key
+    }
     console.log(dtKey)
     //放两个树组件，一个仅显示正式，另一个仅显示观察， 通过display切换显示隐藏
     return (
@@ -620,12 +623,12 @@ export default function Index(props) {
     setRiskDomainList(domainListObj)
     // setTreeData(treeData), 
     //默认展示决策子流
-    const curNode = findTreeNode(curTreeData, 'DT', 'typeCode')
+    const curNode = findTreeNode(curTreeData, 'SELECT', 'typeCode')
     setNode(curNode)
     setRiskObj(curNode?.riskResult)
   }, [details])
   
-  let dtKey={sync:'',async:''}
+
   const getDefaultSelectedKeys=(treeData,type)=>{
     treeData.forEach((item)=>{
       if(item.typeCode=='DT'){

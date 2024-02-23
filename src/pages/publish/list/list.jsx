@@ -687,12 +687,12 @@ class List extends MyBasePage {
             return <ReactDiffViewer
               leftTitle={`left`}
               rightTitle={`right`}
-              oldValue={record.left}
-              newValue={record.right}
+              oldValue={record.left || ''}
+              newValue={record.right || ''}
             />
           }
         }]
-        const table= <Table columns={colums} dataSource={scenesScriptDiff} bordered />
+        const table= <div className='mt20'><Table columns={colums} dataSource={scenesScriptDiff} bordered pagination={false} /></div>
         diffList.push(table)
       }
       ModalView.show({
