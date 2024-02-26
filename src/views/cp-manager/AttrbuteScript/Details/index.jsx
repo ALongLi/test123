@@ -73,7 +73,7 @@ const Details = (props) => {
   // 辑器所有数据 - 属性、函数、数据视图,属性
   const [dataSource, setDataSource] = useState([[], [], [], []])
   const [scenes,setScenes]=useState({list:[],map:{}})
-
+  const [scenesCode,setScenesCode]=useState([])
   const [form] = Form.useForm()
   // 脚本测试
   const [isModalVisible, setIsModalVisible] = useState(false)
@@ -123,13 +123,12 @@ const Details = (props) => {
       let res = await getEditorData({
         dvScopeTypes: ['ATTRIBUTE', 'ATTRIBUTE_AND_FEATURE'],
       })
-
-      
+  
       if (res.code === '0') {
         const { dataViews = [], features = [], functions = [], attributeDicts = [] } = res.body
         setDataSource([dataViews, functions, features, attributeDicts])
       }
-      
+    
 
       const resScenes= await getAllScenesInCp({ epNo:details?.epNo})
       const {body = []} = resScenes
@@ -142,7 +141,7 @@ const Details = (props) => {
         console.log("list1--",body)
         setScenes({list:body,map:newObj})
       }
-   
+      
     //  const { list,map} = await getAllScenesForCPS({epNos:[details?.epNo],ruleNo:'',ruleType:''})
       // console.log("list--",list,map)
       // setScenes({list,map})
@@ -501,7 +500,7 @@ const Details = (props) => {
                   // deleteIconProps={{tooltipText: '删除' }}
                  >
                     {(f, index, action) => {
-                      console.log(f, index, action)
+                      console.log("详情回显", f, index, action)
                       return (
                         <>
                           <Row
@@ -521,7 +520,11 @@ const Details = (props) => {
                                 className="select"
                                 mode="multiple"
                                 showSearch
-                              // onChange={(val) => handleChange(val, calcIndex)}
+                                onChange={(val) => {
+                                  console.log("val--",val)
+
+                                  setScenesCode(val)
+                                }}
                                 valueEnum={scenes?.map}
                                 
                               />
@@ -530,7 +533,7 @@ const Details = (props) => {
                               {/* <Button
                                style={{marginLeft:'20px'}}
                               >删除</Button> */}
-                                 <Tooltip title="删除场景脚本">
+                              <Tooltip title="删除场景脚本">
                                 <DeleteOutlined
                                     style={{
                                       marginLeft: '10px',
@@ -561,8 +564,8 @@ const Details = (props) => {
                                       onCompile={onCompile}
                                       onTest={onTest}
                                       historyType="STANDARD_ATTRIBUTE"
-                                      sceneNos={"111"}
-                                      originalScript={details?.valueScript}
+                                      sceneNos={details?.scenesGroupConfigures[index]?.sceneCodes}
+                                      originalScript={details?.scenesGroupConfigures[index]?.valueScript}
                                       ruleNo={details?.code}
                                     />
                                 </ProFormText>
