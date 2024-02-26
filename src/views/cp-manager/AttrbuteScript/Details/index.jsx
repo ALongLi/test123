@@ -73,7 +73,7 @@ const Details = (props) => {
   // 辑器所有数据 - 属性、函数、数据视图,属性
   const [dataSource, setDataSource] = useState([[], [], [], []])
   const [scenes,setScenes]=useState({list:[],map:{}})
-  const [scenesCode,setScenesCode]=useState([])
+  // const [scenesCode,setScenesCode]=useState([])
   const [form] = Form.useForm()
   // 脚本测试
   const [isModalVisible, setIsModalVisible] = useState(false)
@@ -520,11 +520,11 @@ const Details = (props) => {
                                 className="select"
                                 mode="multiple"
                                 showSearch
-                                onChange={(val) => {
-                                  console.log("val--",val)
+                                // onChange={(val) => {
+                                //   console.log("val--",val)
 
-                                  setScenesCode(val)
-                                }}
+                                //   setScenesCode(val)
+                                // }}
                                 valueEnum={scenes?.map}
                                 
                               />
