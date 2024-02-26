@@ -3342,12 +3342,12 @@ const routeListNSE = [
           //   role: ['scenes_switch_config:view'],
           //   element: lazyLoad(() => import('@/pages/tool/ScenesSwitch'))
           // },
-          {
-            path: 'feature-query',
-            label: '特征查询',
-            role: ['nse_tool_feature_search:view'],
-            element: lazyLoad(() => import('@/pages/tool/FeatureQuery')),
-          },
+          // {
+          //   path: 'feature-query',
+          //   label: '特征查询',
+          //   role: ['nse_tool_feature_search:view'],
+          //   element: lazyLoad(() => import('@/pages/tool/FeatureQuery')),
+          // },
           {
             path: 'agg-list',
             label: '事件聚合查询',
