@@ -3387,6 +3387,38 @@ const routeListNSE = [
             hidden: true,
             element: lazyLoad(() => import('@/pages/tool/CutFlow/details')),
           },
+          {  
+            path: 'vertification-rule',
+            label: '脚本检查规则',
+            role: ['nse_dynamic_config_script:view'],
+            element: lazyLoad(() => import('@/pages/tool/vertification-rule')),
+          },
+          {
+            path: 'vertification-rule/details',
+            label: '脚本检查规则详情',
+            role: ['nse_dynamic_config_script:view'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/tool/vertification-rule/details')),
+          },
+          {  
+            path: 'vertification-log',
+            label: '脚本检查规则日志',
+            role: ['nse_dynamic_config_script:view'],
+            element: lazyLoad(() => import('@/pages/tool/vertification-log')),
+          },
+          {  
+            path: 'vertification-log/details',
+            label: '脚本检查规则日志',
+            role: ['nse_dynamic_config_script:view'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/tool/vertification-log/details')),
+          },
+          {  
+            path: 'feature-commontool',
+            label: '特征(不分风险域)',
+            role: ['system_tools_d:view'],
+            element: lazyLoad(() => import('@/pages/tool/feature-commontool')),
+          },
         ],
       },
       {
