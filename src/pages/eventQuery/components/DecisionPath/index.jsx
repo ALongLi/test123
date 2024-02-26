@@ -274,8 +274,8 @@ export default function Index(props) {
     const syncdata = treeData.filter((item) => item.execEngine == 'sync')
     const aSyncdata = treeData.filter((item) => item.execEngine == 'async')
     dtKey={
-      sync:syncdata[0].key,
-      async:aSyncdata[0].key
+      sync:syncdata[0]?.key,
+      async:aSyncdata[0]?.key
     }
     console.log(dtKey)
     //放两个树组件，一个仅显示正式，另一个仅显示观察， 通过display切换显示隐藏
@@ -317,6 +317,7 @@ export default function Index(props) {
   }
   useEffect(() => {
     ;(async () => {
+      if(!node)return 
       const curNode = node
       golobalNode = node
       setGraphNodeObj({
