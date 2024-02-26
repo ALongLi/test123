@@ -7,7 +7,7 @@ import {Segmented } from 'antd'
 const segmentedOpt=[{label:'全部',value:'all'},{'label':'命中',value:'hit'}]
 
 export default function RenderTitle(props) {
-  const { typeCode, oldLink,callback } = props
+  const { typeCode, oldLink,callback,ruleHit } = props
   if (['SELECT', 'DF', 'RS', 'DT'].includes(typeCode)) {
     if (typeCode == 'DT') {
       return (
@@ -44,7 +44,7 @@ export default function RenderTitle(props) {
       <>
         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
           <span>执行路径</span>
-          <Segmented defaultValue={'hit'} options={segmentedOpt} className='segmented_content' onChange={(value)=> { callback({value})}} />
+          <Segmented value={ruleHit} options={segmentedOpt} className='segmented_content' onChange={(value)=> { callback({value})}} />
         </div>
       </>
     )

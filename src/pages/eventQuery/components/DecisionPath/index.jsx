@@ -759,6 +759,7 @@ export default function Index(props) {
                   oldLink={props.oldLink}
                   typeCode={node?.typeCode}
                   callback={onTitleChange}
+                  ruleHit={ruleHit}
                 />
               }
               bordered={false}>
