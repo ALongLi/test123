@@ -268,7 +268,7 @@ class Calculate extends React.Component<IProp, IState> {
     this.setState({ title })
   }
    // 左边值变化的方法
-  handleSelectLeft = (v: string) => {
+  handleSelectLeft = (v: string='') => {
     const { data = {} } = this.props
     const { changeNodeData, id } = data as any
     const { treeData } = this.state

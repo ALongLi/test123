@@ -75,3 +75,31 @@ export async function queryEnableDeepRuleByDomain() {
     showMsg: true,
   })
 }
+// 深批量添加规则到规则集弹窗页深度规则集的列表
+export async function queryAddRuleSetList(param) {
+  return request({
+    url: 'deepRuleSet/queryAddRuleSetList',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}
+
+//查询当前域下所有规则集
+export async function querySetByDomain() {
+  return request({
+    url: 'deepRuleSet/querySetByDomain',
+    method: 'GET',
+    showMsg: true,
+  })
+}
+
+// 深批量添加规则到规则集弹窗页深度规则集的列表
+export async function batchAddRuleToSet(param) {
+  return request({
+    url: 'deepRuleSet/batchAddRuleToSet',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}

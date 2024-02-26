@@ -3342,12 +3342,12 @@ const routeListNSE = [
           //   role: ['scenes_switch_config:view'],
           //   element: lazyLoad(() => import('@/pages/tool/ScenesSwitch'))
           // },
-          {
-            path: 'feature-query',
-            label: '特征查询',
-            role: ['nse_tool_feature_search:view'],
-            element: lazyLoad(() => import('@/pages/tool/FeatureQuery')),
-          },
+          // {
+          //   path: 'feature-query',
+          //   label: '特征查询',
+          //   role: ['nse_tool_feature_search:view'],
+          //   element: lazyLoad(() => import('@/pages/tool/FeatureQuery')),
+          // },
           {
             path: 'agg-list',
             label: '事件聚合查询',
@@ -3386,6 +3386,38 @@ const routeListNSE = [
             role: ['decision_cut_flow:view'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/tool/CutFlow/details')),
+          },
+          {  
+            path: 'vertification-rule',
+            label: '脚本检查规则',
+            role: ['nse_dynamic_config_script:view'],
+            element: lazyLoad(() => import('@/pages/tool/vertification-rule')),
+          },
+          {
+            path: 'vertification-rule/details',
+            label: '脚本检查规则详情',
+            role: ['nse_dynamic_config_script:view'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/tool/vertification-rule/details')),
+          },
+          {  
+            path: 'vertification-log',
+            label: '脚本检查规则日志',
+            role: ['nse_dynamic_config_script:view'],
+            element: lazyLoad(() => import('@/pages/tool/vertification-log')),
+          },
+          {  
+            path: 'vertification-log/details',
+            label: '脚本检查规则日志',
+            role: ['nse_dynamic_config_script:view'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/tool/vertification-log/details')),
+          },
+          {  
+            path: 'feature-commontool',
+            label: '特征(不分风险域)',
+            role: ['system_tools_d:view'],
+            element: lazyLoad(() => import('@/pages/tool/feature-commontool')),
           },
         ],
       },

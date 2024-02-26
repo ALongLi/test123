@@ -1,4 +1,4 @@
-import { Button, Card, Checkbox, Col, Form, Input, Modal, Row, Select, Space } from 'antd'
+import { Button, Card, Checkbox, Col, Form, Input, Modal, Row, Select, Space, Tooltip } from 'antd'
 import React, { useEffect, useRef, useState } from 'react'
 
 import { Metric } from '@/components/FactMonitor/Metric'
@@ -59,7 +59,7 @@ const Details = (props) => {
    * @param {Object} values
    */
   const submit = async (values) => {
-    const { epNos, enabled, desc, name, ruleGroup,sitemonConfig } = values
+    const { epNos, enabled, desc, name, ruleGroup, sitemonConfig } = values
     let condition = convertExpressionToStr(values.identifyCondition)
     //{ expr: values.condition.expr, conditions: [] }
     // values.condition.conditions.forEach((item, index) => {
@@ -86,7 +86,7 @@ const Details = (props) => {
       name,
       ruleGroup,
       items,
-      sitemonConfig
+      sitemonConfig,
     }
     if (type == 'edit') {
       param.id = id
@@ -173,15 +173,24 @@ const Details = (props) => {
               </FormItem>
             </Col>
             <Col span={24}>
-              <FormItem label="sitemon告警:" name="sitemonConfig" valuePropName="checked">
-                <Checkbox>勾选则开启告警</Checkbox>
+              <FormItem
+                label={
+                  <Tooltip title="sitemon告警专用，其它请勿选择">
+                    <span>
+                      sitemon告警
+                      <QuestionCircleOutlined />
+                    </span>
+                  </Tooltip>
+                }
+                name="sitemonConfig">
+                <Select style={{ width: '50%' }} defaultValue={false}>
+                  <Option value={true}>是</Option>
+                  <Option value={false}>否</Option>
+                </Select>
               </FormItem>
             </Col>
             <Col span={24}>
-              <FormItem
-                label="描述:"
-                name="desc"
-                rules={[{ message: '请输入备注' }]}>
+              <FormItem label="描述:" name="desc" rules={[{ message: '请输入备注' }]}>
                 <Input placeholder="请输入备注" />
               </FormItem>
             </Col>
