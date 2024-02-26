@@ -153,9 +153,9 @@ export default function Index(props) {
     pre[authItem[0]] = `${authItem[1]}(${authItem[0]})`
     return pre
   }, {})
-  let dtKey={sync:'',async:''}  //左侧树默认选中的key
   const [domainVal, setDomainVal] = useState('')
   const [riskDomainList, setRiskDomainList] = useState([])
+  const [dtKey,setDTkey]=useState({sync:'',async:''})
 
   const myGraphRef = useRef()
   const [riskObj, setRiskObj] = useState({})
@@ -255,6 +255,10 @@ export default function Index(props) {
       const curNode = findTreeNode(treeData, item[0], 'key')
       setNode(curNode)
       setRiskObj(curNode?.riskResult)
+      setDTkey({
+        ...dtKey,
+        [execEngine]:item[0]
+      })
     }
   }
   const domainChange = (e) => {
@@ -269,15 +273,9 @@ export default function Index(props) {
     setTreeData(checkedTreeData)
   }
   const renderTree = () => {
-    //debugger
     if (treeData.length == 0) return <></>
     const syncdata = treeData.filter((item) => item.execEngine == 'sync')
     const aSyncdata = treeData.filter((item) => item.execEngine == 'async')
-    dtKey={
-      sync:syncdata[0]?.key,
-      async:aSyncdata[0]?.key
-    }
-    console.log(dtKey)
     //放两个树组件，一个仅显示正式，另一个仅显示观察， 通过display切换显示隐藏
     return (
       <>
@@ -286,14 +284,14 @@ export default function Index(props) {
           onSelect={onSelect}
           treeData={syncdata}
           defaultExpandAll={true}
-          defaultSelectedKeys={[dtKey.sync]}
+          selectedKeys={[dtKey.sync]}
         />
         <Tree
           style={{ display: execEngine == 'async' ? 'block' : 'none' }}
           onSelect={onSelect}
           treeData={aSyncdata}
           defaultExpandAll={true}
-          defaultSelectedKeys={[dtKey.async]}
+          selectedKeys={[dtKey.async]}
         />
       </>
     )
@@ -618,6 +616,7 @@ export default function Index(props) {
       // 没有权限的风险域数据,直接选择第一个
       curTreeData = [domainsTreePath[0]]
       setTreeData([domainsTreePath[0]])
+
       setNoDomainAuth(true)
     }
 
@@ -625,6 +624,15 @@ export default function Index(props) {
     // setTreeData(treeData), 
     //默认展示决策子流
     const curNode = findTreeNode(curTreeData, 'SELECT', 'typeCode')
+
+    //设置左侧菜单默认选中项
+    const syncdata = curTreeData.filter((item) => item.execEngine == 'sync')
+    const aSyncdata = curTreeData.filter((item) => item.execEngine == 'async')
+    setDTkey({
+      sync:syncdata[0]?.key,
+      async:aSyncdata[0]?.key
+    })
+    //end
     setNode(curNode)
     setRiskObj(curNode?.riskResult)
   }, [details])
@@ -658,6 +666,7 @@ export default function Index(props) {
                 setNode(curNode)
                 setRiskObj(curNode?.riskResult)
               }
+              setRuleHit('hit') //规则集选中状态恢复初始(命中)
               setExecEngine(value)
             }}
           />
@@ -682,15 +691,6 @@ export default function Index(props) {
           }}
           className="gutter-row"
           span={isExpand == false ? 6 : 0}>
-          {/* {treeData.length > 0 && (
-            <Tree
-              onSelect={onSelect}
-              treeData={treeData}
-              //   defaultExpandAll={true}
-              //defaultExpandedKeys={expandedKeys}
-              //expandedKeys={expandedKeys}
-            />
-          )} */}
           {renderTree()}
         </Col>
         <Col className="gutter-row" span={isExpand == false ? 16 : 22}>
