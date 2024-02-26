@@ -154,7 +154,6 @@ const Details = (props) => {
    * @param {Object} values
    */
   const submit = async (values) => {
-    console.log("values提交---",values)
     let res = await save({
       ...values,
       code: type === 'edit' ? details?.code : undefined,
@@ -562,6 +561,7 @@ const Details = (props) => {
                                       onCompile={onCompile}
                                       onTest={onTest}
                                       historyType="STANDARD_ATTRIBUTE"
+                                      sceneNos={"111"}
                                       originalScript={details?.valueScript}
                                       ruleNo={details?.code}
                                     />
