@@ -479,6 +479,7 @@ export default function CodeEditor(props) {
     }
   }, [])
   useAsyncEffect(async () => {
+  
     if (ruleNo) {
       const { body } = await request({
         url: `script/list`,
@@ -490,10 +491,11 @@ export default function CodeEditor(props) {
           target: target,
         },
       })
-
+     
       setDiffState({
         tableDataSouce: body || [],
       })
+      console.log("脚本历史", body)
     }
 
     // setHistoryList(data?.body || [])

@@ -55,6 +55,8 @@ const ParamList: React.FC<{
         disabled={disabled}
         className="edit_form_time"
         onChange={handSelect}>
+        <Option value="mi">分</Option>
+        <Option value="hh">时</Option>
         <Option value="d">天</Option>
         <Option value="m">月</Option>
         <Option value="y">年</Option>
