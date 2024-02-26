@@ -29,7 +29,7 @@ import LinkButton from '@/components/LinkButton'
 import Import from '../Components/ModalImportAttrbute'
 // import './index.scss'
 // const LINK_URL = 'https://pages.c-ctrip.com/creditcard/risk/template/complexAttribute.xlsx'
-const LINK_URL = '/static/complexAttribute.xlsx'
+const LINK_URL = '/static/complexAttribute.xlsx' // 拼接属性模板
 function TableList(props) {
   const { goto, roles, attributeCategorySelect, eventPointSelect,eventPointRead,eventPointWrite, attributeDataTypeSelect } = props
   const actionRef = useRef()
