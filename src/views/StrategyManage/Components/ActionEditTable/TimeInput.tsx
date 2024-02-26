@@ -7,8 +7,19 @@ const ParamList: React.FC<{
   onChange?: (value: string) => void
   disabled?: boolean
 }> = ({ value, onChange, disabled }) => {
-  let unit = value?.slice(-1) || 'd'
-  let realVal = value?.slice(0, -1) || ''
+  console.log("values--ttl",value)
+  let unit = '', realVal = '';
+  const  list = ['MI', 'mi', 'HH', 'hh'];
+ 
+ 
+  if(value && list.some(item => value?.includes(item))){
+    unit = value?.slice(-2)
+    realVal = value?.slice(0, -2) || ''
+  }else{
+    unit = value?.slice(-1) || 'd'
+    realVal = value?.slice(0, -1) || ''
+  }
+  
   if (value == '-1d') {
     unit = value
     realVal = ''
