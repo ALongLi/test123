@@ -252,6 +252,11 @@ export default function Index(props) {
   ]
   const onSelect = async (item) => {
     if (item.length) {
+      const prefix=item[0].split('_')
+      if(['IS'].includes(prefix[0])){
+        //识别流节点不处理，
+          return 
+      }
       const curNode = findTreeNode(treeData, item[0], 'key')
       setNode(curNode)
       setRiskObj(curNode?.riskResult)
@@ -759,6 +764,7 @@ export default function Index(props) {
                   oldLink={props.oldLink}
                   typeCode={node?.typeCode}
                   callback={onTitleChange}
+                  ruleHit={ruleHit}
                 />
               }
               bordered={false}>
