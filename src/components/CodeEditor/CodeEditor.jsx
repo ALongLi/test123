@@ -506,13 +506,13 @@ export default function CodeEditor(props) {
         showMsg: true,
         param: {
           ruleNo,
-          sceneNos: sceneNos.join(','),
+          sceneNos: sceneNos?.join(','),
         },
       })
       setDiffState({
         tableDataSouce: scenesList || [],
       })
-      console.log("脚本历史222", scenesList)
+      console.log("脚本历史场景码", scenesList)
     }
     // setHistoryList(data?.body || [])
   }, [ruleNo])

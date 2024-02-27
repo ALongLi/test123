@@ -520,19 +520,11 @@ const Details = (props) => {
                                 className="select"
                                 mode="multiple"
                                 showSearch
-                                // onChange={(val) => {
-                                //   console.log("val--",val)
-
-                                //   setScenesCode(val)
-                                // }}
                                 valueEnum={scenes?.map}
                                 
                               />
                             </Col>
                             <Col span={6}>
-                              {/* <Button
-                               style={{marginLeft:'20px'}}
-                              >删除</Button> */}
                               <Tooltip title="删除场景脚本">
                                 <DeleteOutlined
                                     style={{
