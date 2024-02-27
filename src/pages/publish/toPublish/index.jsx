@@ -659,7 +659,9 @@ class Index extends MyBasePage {
             <div className="fwb w120 fs15">离线验证：</div>
             <Radio.Group
               onChange={(e) => this.onOfflineTypeChange(e.target.value)}
-              value={offlineBypass}>
+              value={offlineBypass}
+              disabled={isNoopFlow}
+              >
               <Radio value={'0'}>跳过离线验证</Radio>
               <Radio value={'1'}>离线验证</Radio>
             </Radio.Group>
