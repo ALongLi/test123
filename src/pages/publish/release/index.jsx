@@ -203,7 +203,7 @@ class List extends MyBasePage {
     if (publishRedux.publishType == '1') {
       const list = await this.fetchData({
         url: 'configs/rule/release-tar/queryPage ',
-        param: { ...param, source: 'list',pageNo: cur, pageSize },
+        param: { ...param, source: 'list',pageNo: cur, pageSize,epNos: param?.epNos ? [param.epNos] : [] },
         urlType: urlTypeEnum.OLD,
       })
       releaseTar.body = list?.body?.data

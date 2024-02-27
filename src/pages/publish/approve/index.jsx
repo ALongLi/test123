@@ -119,7 +119,7 @@ class Index extends MyBasePage {
     if (publishType == '1') {
       const list = await this.fetchData({
         url: 'configs/rule/release-tar/queryPage',
-        param: { ...param, source: 'approve',pageNo: cur, pageSize },
+        param: { ...param, source: 'approve',pageNo: cur, pageSize,epNos: param?.epNos ? [param.epNos] : [] },
         urlType: urlTypeEnum.OLD,
       })
       releaseTar.body = list?.body?.data

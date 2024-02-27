@@ -69,7 +69,9 @@ export class PageQueryProTableView extends Component {
 
   render() {
     const { selectedRowKeys, globalCartQuery } = this.state
+    console.log("分页组件-0----this.state", this.state)
     const { expandable = undefined, current, pageSize, handlePageStatus, totalCount } = this.props
+    console.log("分页组件props--",this.props)
     const config = { bordered: true, size: 'middle' }
     const pagination = {
       // simple: true,
