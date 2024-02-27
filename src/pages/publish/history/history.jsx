@@ -5,7 +5,7 @@ import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import { Button, Input } from 'antd'
 // const { TextArea } = Input
 import { SearchOutlined } from '@ant-design/icons'
-import { SelectView, ProTableView, PageQueryProTableView } from '@/components/antdView'
+import { SelectView, ProTableView } from '@/components/antdView'
 import { publishTypeOpt } from '@/config/bypass'
 import { filterRuleGroup } from '@/model/common'
 import { listColumn, listForNSEColumn } from '@/model/history/table'
@@ -41,11 +41,6 @@ class History extends MyBasePage {
         show: false,
       },
     },
-    // 和分页查询有关
-    current: 1,
-    pageSize: 10,
-    totalCount: 0,
-    lastParam: {} //保存上一次
   }
   constructor(props) {
     super(props)
@@ -59,7 +54,7 @@ class History extends MyBasePage {
     }
   }
   //查询历史记录接口
-  historyQuery = async (selectParam, cur = 1, pageSize = 10) => {
+  historyQuery = async () => {
     const {
       eventPoint,
       eventPointRead,
@@ -69,40 +64,31 @@ class History extends MyBasePage {
         commEnum: { MapObj },
       },
     } = this.props
+    console.log("eventPoint----",eventPoint,eventPointRead)
     const ruleRootUrl = qconfigData.common.ruleRootPublishUrl
     const urlForLink = qconfigData.common.urlForLink
     const historyUrl = qconfigData.common.historyPublishUrl
-
-    const searchParam = selectParam || this.selectParam
     let param = {}
     //没带则根据条件查，
-    Object.keys(searchParam).forEach((key) => {
-      if (searchParam[key]) {
-        param[key] = searchParam[key]
+    Object.keys(this.selectParam).forEach((key) => {
+      if (this.selectParam[key]) {
+        param[key] = this.selectParam[key]
       }
     })
-
-    //防止以下情况：点击搜索，切换搜索条件但不点击搜索，点击页码时把搜索条件带入;
-    this.setState({ lastParam: { ...param } })
-    
-
     let historyQuery = {}
-    let totalCount = 0
     if (publishType == '1') {
       const list = await this.fetchData({
-        url: 'configs/rule/release-tar/history/queryPage',
-        param: {...param,pageNo: cur, pageSize,epNos: param?.epNos ? [param.epNos] : []},
+        url: 'configs/rule/release-tar/history/query',
+        param: {...param,epNos: param?.epNos ? [param.epNos] : []},
         urlType: urlTypeEnum.OLD,
       })
-      historyQuery.body = list?.body?.data
-      totalCount = list?.body?.totalCount
+      historyQuery.body = list.body
     } else {
       const list = await this.fetchData({
         url: 'configs/rule/release_order/history/query',
-        param: { ...param, pageNo: cur, pageSize,epNos: param?.epNos ? [param.epNos] : [] },
+        param: { ...param, pageNo: 1, pageSize: 100,epNos: param?.epNos ? [param.epNos] : [] },
       })
       historyQuery.body = list.body.data
-      totalCount = list.body.totalCount
     }
 
     let newData = []
@@ -160,30 +146,15 @@ class History extends MyBasePage {
         })
       })
     }
-    return { newData, totalCount }
+    return newData
   }
-  search = async (param = this.selectParam, newCur = 1, newPageSize = 10) => {
-    const { newData: historyQuery, totalCount } = await this.historyQuery(param, newCur, newPageSize)
+  search = async () => {
+    const historyQuery = await this.historyQuery()
     this.setState({
       historyQuery,
       searchType: 'search',
-      totalCount
     })
   }
-
-  //处理当前页数
-  handlePageStatus = async (newCur, newPageSize) => {
-    this.setState({ current: newCur, pageSize: newPageSize });
-    // 切换后重新请求
-    await this.search(this.state.lastParam, newCur, newPageSize)
-  }
-
-  //点击搜索按钮时--需要把currentPage变为1
-  handleSearch = async () => {
-    this.setState({ current: 1 });
-    await this.search(this.selectParam, 1, this.state.pageSize)
-  }
-
   async getCommEnum() {
     const { dispatch, publishRedux } = this.props
     if (!publishRedux.commonEnum || Object.keys(publishRedux.commonEnum).length === 0) {
@@ -196,7 +167,7 @@ class History extends MyBasePage {
     qconfigData = initdata.qconfigData
     await this.getCommEnum()
 
-    let { newData: historyQuery, totalCount } = await this.historyQuery()
+    let historyQuery = await this.historyQuery()
     try {
       newRuleGroup = filterRuleGroup(
         this.props.publishRedux.commEnum.ruleGroup,
@@ -208,7 +179,6 @@ class History extends MyBasePage {
     this.setState({
       historyQuery,
       newRuleGroup,
-      totalCount
     })
   }
   onEnumChange = (value, type) => {
@@ -246,11 +216,9 @@ class History extends MyBasePage {
   onPublishTypChange = async (value) => {
     const { dispatch } = this.props
     await dispatch(setPublishEnum(value))
-    let { newData: historyQuery, totalCount } = await this.historyQuery(this.selectParam, 1, this.state.pageSize)
+    let historyQuery = await this.historyQuery()
     this.setState({
       historyQuery,
-      totalCount,
-      current: 1
     })
   }
   renderDOM() {
@@ -261,9 +229,7 @@ class History extends MyBasePage {
       // searchType,
       // globalHistoryQuery,
       newRuleGroup,
-      current,
-      pageSize,
-      totalCount
+    
     } = this.state
     const {
       eventPoint,
@@ -291,7 +257,7 @@ class History extends MyBasePage {
               <label className="w20b tar">接入点</label>
               <div className="w80b pl10 pr10">
                 <SelectView
-                  option={eventPointRead?.readList}
+                   option={eventPointRead?.readList}
                   onChange={(val) => this.onEnumChange(val, 'epNos')}
                 />
               </div>
@@ -340,7 +306,7 @@ class History extends MyBasePage {
             </div>
           )}
           <div className="mt30 tac borderTSearch">
-            <Button type="primary" icon={<SearchOutlined />} onClick={() => this.handleSearch()}>
+            <Button type="primary" icon={<SearchOutlined />} onClick={this.search}>
               搜索
             </Button>
           </div>
@@ -348,7 +314,7 @@ class History extends MyBasePage {
 
         <div className="content bgcfff mt30 pb20">
           {
-            <PageQueryProTableView
+            <ProTableView
               columns={publishType == '0' ? listForNSEColumn : listColumn}
               columnsState={{
                 value: this.state.columnsStateMap,
@@ -360,13 +326,6 @@ class History extends MyBasePage {
               }}
               scroll={{
                 x: 1500,
-              }}
-              current={current}
-              pageSize={pageSize}
-              handlePageStatus={this.handlePageStatus}
-              totalCount={totalCount}
-              pagination={{
-                showSizeChanger: true
               }}
             />
           }
