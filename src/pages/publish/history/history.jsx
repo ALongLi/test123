@@ -78,7 +78,7 @@ class History extends MyBasePage {
     let historyQuery = {}
     if (publishType == '1') {
       const list = await this.fetchData({
-        url: 'configs/rule/release-tar/history/query',
+        url: 'configs/rule/release-tar/history/queryPage',
         param: {...param,pageNo: 1, pageSize: 100,epNos: param?.epNos ? [param.epNos] : undefined},
         urlType: urlTypeEnum.OLD,
       })
