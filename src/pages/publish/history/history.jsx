@@ -79,14 +79,14 @@ class History extends MyBasePage {
     if (publishType == '1') {
       const list = await this.fetchData({
         url: 'configs/rule/release-tar/history/query',
-        param: {...param,epNos: param?.epNos ? [param.epNos] : []},
+        param: {...param,pageNo: 1, pageSize: 100,epNos: param?.epNos ? [param.epNos] : undefined},
         urlType: urlTypeEnum.OLD,
       })
       historyQuery.body = list.body
     } else {
       const list = await this.fetchData({
         url: 'configs/rule/release_order/history/query',
-        param: { ...param, pageNo: 1, pageSize: 100,epNos: param?.epNos ? [param.epNos] : [] },
+        param: { ...param, pageNo: 1, pageSize: 100,epNos: param?.epNos ? [param.epNos] : undefined },
       })
       historyQuery.body = list.body.data
     }
