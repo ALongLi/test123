@@ -82,7 +82,7 @@ class History extends MyBasePage {
         param: {...param,pageNo: 1, pageSize: 100,epNos: param?.epNos ? [param.epNos] : undefined},
         urlType: urlTypeEnum.OLD,
       })
-      historyQuery.body = list.body
+      historyQuery.body = list.body.data
     } else {
       const list = await this.fetchData({
         url: 'configs/rule/release_order/history/query',
@@ -92,6 +92,7 @@ class History extends MyBasePage {
     }
 
     let newData = []
+    console.log("historyQuery.body---",historyQuery.body)
     if (historyQuery.body) {
       historyQuery.body.map((item, index) => {
         const { releaseTarNo, epNos } = item
