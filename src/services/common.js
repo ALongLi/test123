@@ -69,7 +69,7 @@ export async function getEventPointRoleMap() {
   const readList = [];
   const writeList = [];
   const { body: eventRolesMap } = await get({
-    url: 'common/getEventPointRoleMap?ignoreEnabled=true&roles=bizRuleW&roles=bizRuleR',
+    url: 'common/getEventPointRoleMap?ignoreEnabled=false&roles=bizRuleW&roles=bizRuleR',
     data: {},
   })
   const  readMapList = formatToEnumNew(eventRolesMap?.bizRuleR)
