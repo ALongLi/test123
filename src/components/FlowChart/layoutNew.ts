@@ -661,27 +661,31 @@ export default class Layout {
   }
   fullScreen() {
     const el = document.getElementById(this.flowRef.containerId)
+    const toolbarEl=this.flowRef.toolBarContainRef
     const className = el.className
     if (className.indexOf('fullScreenCustom') > -1) {
       //当前是全屏状态，则去掉样式fullScreenCustom
       el.className = className.replace('fullScreenCustom', '')
+      toolbarEl.className = toolbarEl.className.replace('toolBarScrrenCustom', '')
+      
     } else {
       //非全屏，则增加全屏样式fullScreenCustom
       el.className = `${className} fullScreenCustom`
+      toolbarEl.className = `${toolbarEl.className} toolBarScrrenCustom`
     }
   }
   adaptive() {
     const graphContainerRef = this.flowRef.graphContainerRef
     const isFullScreen = isFull(this.flowRef.graphContainerRef)
+    const parentElement=graphContainerRef?.parentElement?.parentElement?.parentElement
     // 切换全屏后，容器的大小会变 所以需要重置下，否则计算的居中位置 视觉上有误差
-    this.flowRef
+      this.flowRef
       .getGraphRef()
       ?.resize(
-        isFullScreen ? screen.width : graphContainerRef?.parentElement.offsetWidth,
-        isFullScreen ? screen.height : graphContainerRef?.parentElement.offsetHeight
+        isFullScreen ? screen.width : parentElement?.offsetWidth,
+        isFullScreen ? screen.height : parentElement?.offsetHeight
       )
-    this.graphRef.scaleContentToFit({ padding: 100, maxScale: 1.5 })
-    this.graphRef.centerContent()
+      this.graphRef.centerContent()
   }
   toolBarTap = (type: IToolBarType) => {
     switch (type) {

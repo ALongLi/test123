@@ -6,17 +6,25 @@
     <title>Document</title>
 </head>
 <body>
-    
+    <div class="wangge">
+<div>11</div>
+<div>222</div>
+    </div>
 </body>
-<script>
-   var myname = "极客时间"
-function showName(){
-  console.log(myname);
-//   if(0){
-//    var myname = "极客邦"
-//   }
-  console.log(myname);
+<style>
+.wangge{
+  width: 500px;
+  height: 500px;
+  border: 1px solid black;
+  background-image: linear-gradient(to bottom,transparent 9px,rgb(218, 218, 218) 1px),linear-gradient(to right,transparent 9px,rgb(218, 218, 218) 1px) ;
+   background-size: 10px 10px;
+  /* background-repeat: repeat; */
 }
-showName()
+</style>
+<script>
+  var father=document.getElementsByClassName('wangge')[0]
+  var newDiv = document.createElement("div");
+  newDiv.innerText = "boom";  
+  father.insertBefore(newDiv,father.firstChild)
 </script>
 </html>

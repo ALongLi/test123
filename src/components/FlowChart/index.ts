@@ -66,6 +66,7 @@ export default class FlowChart {
   containerId: string
   edgeManager: EdgeManager
   graphContainerRef: HTMLElement
+  toolBarContainRef:HTMLElement
   rootNodeId: string
   mode: string
   direction: string
@@ -76,7 +77,16 @@ export default class FlowChart {
     this.rootNodeId = options.rootNodeId || 'start'
     this.mode = options.mode || 'edit'
     const graphData = this.options.graphData
+
     this.graphContainerRef = document.getElementById(this.containerId)
+    //创建一个div容器，用来放toolbar
+    const father=this.graphContainerRef.parentNode.parentNode
+    const toolbarDiv=document.createElement('div')
+    toolbarDiv.id=(this.containerId=='childFlow-strategy'?'toolbar-cla-children':'toolbar-cla')
+    father.insertBefore(toolbarDiv,father.firstChild)
+    this.toolBarContainRef=toolbarDiv
+    //toolbar创建结束
+
     this.direction = graphData.direction || Direction.Y //初始时图形的排列方向，默认以Y轴排列
     //先把节点清空，以防重复塞入内容
     this.graphContainerRef.innerHTML = ''
@@ -138,7 +148,7 @@ export default class FlowChart {
   private initToolBar() {
     const toolContainer = document.createElement('div')
     toolBar(toolContainer, this)
-    this.graphContainerRef.appendChild(toolContainer)
+    this.toolBarContainRef.appendChild(toolContainer)
   }
   private initGraph() {
     const connecting = connectingConfig(this.direction)
@@ -268,12 +278,14 @@ export default class FlowChart {
   }
   convertTOX = () => {
     const { edges, nodes } = this.getGraphData() || {}
+    const isFull=this.graphContainerRef.className.indexOf('fullScreenCustom')>-1
     const direction = Direction.X
     //step1:把全局变量设为横轴方向
     this.direction = direction
 
     //step2:清空原画布
     this.graphContainerRef.innerHTML = ''
+    this.toolBarContainRef.innerHTML='' //放工具栏的节点也清空
     this._graphRef.dispose()
 
     //step3:重新实例化画布
@@ -342,15 +354,21 @@ export default class FlowChart {
       nodes,
       direction,
     })
+    if(isFull){
+      //前面的步骤清空容器，再重新渲染，会把全屏样式也一并去掉，还要加回来
+      this.graphContainerRef.className = `${this.graphContainerRef.className} fullScreenCustom`
+    }
   }
   convertTOY = () => {
     const { edges, nodes } = this.getGraphData() || {}
+    const isFull=this.graphContainerRef.className.indexOf('fullScreenCustom')>-1
     const direction = Direction.Y
     //step1:把全局变量设为横轴方向
     this.direction = direction
 
     //step2:清空原画布
     this.graphContainerRef.innerHTML = ''
+    this.toolBarContainRef.innerHTML='' //放工具栏的节点也清空
     this._graphRef.dispose()
 
     //step3:重新实例化画布
@@ -412,5 +430,9 @@ export default class FlowChart {
       nodes,
       direction,
     })
+    if(isFull){
+      //前面的步骤清空容器，再重新渲染，会把全屏样式也一并去掉，还要加回来
+      this.graphContainerRef.className = `${this.graphContainerRef.className} fullScreenCustom`
+    }
   }
 }

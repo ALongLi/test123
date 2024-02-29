@@ -1,15 +1,18 @@
 .flowChart_toolBar {
-  position: absolute;
-  display: flex;
-  top: 50%;
-  padding: 10px 0;
-  margin-left: 20px;
-  transform: translateY(-50%);
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  width: 160px;
+  position:relative;
+  // display: flex;
+  // top: 50%;
+  // padding: 10px 0;
+  // margin-left: 20px;
+ // margin-top: 10px;
+  margin-bottom: 10px;
+  // transform: translateY(-50%);
+  // flex-direction: column;
+  // align-items: center;
+  // justify-content: center;
   background-color: #fff;
-  border: 1px solid #e9e9e9;
+  border: 1px solid #8c8c8c;
   border-radius: 3px;
   &_toolItem {
     position: relative;
@@ -20,7 +23,7 @@
       background: #f8f8f8;
       .flowChart_toolBar_toolItem-tips {
         opacity: 1;
-        transform: scale(1) translateY(-50%);
+        transform: scale(1) translateX(-30%);
       }
     }
     &:active,
@@ -35,9 +38,9 @@
     }
     &-tips {
       position: absolute;
-      left: 35px;
-      top: 50%;
-      width: 32px;
+      left: 0px;
+      top:30px;
+     // width: 32px;
       padding: 6px;
       font-size: 12px;
       letter-spacing: 0;
@@ -46,19 +49,24 @@
       transform: scale(0.7) translateY(-50%);
       opacity: 0;
       transition: transform ease 300ms;
-      white-space: pre-wrap;
+      //white-space: pre-wrap;
       color: #fff;
       background-color: rgba(0, 0, 0, 0.7);
+      z-index: 300;
       &::before {
         content: '';
         position: absolute;
-        left: -3px;
-        top: 50%;
-        transform: rotate(-90deg) translateY(-50%);
+        left: 45%;
+        top: -2px;
+        transform: rotate(0deg) translateY(-50%);
         border-width: 0 3px 3px;
         border-style: solid;
         border-color: transparent transparent rgba(0, 0, 0, 0.7);
       }
     }
   }
+}
+
+.flowChart_toolBar .anticon {
+  vertical-align: 0.125em;
 }
