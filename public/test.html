@@ -22,9 +22,88 @@
 }
 </style>
 <script>
-  var father=document.getElementsByClassName('wangge')[0]
-  var newDiv = document.createElement("div");
-  newDiv.innerText = "boom";  
-  father.insertBefore(newDiv,father.firstChild)
+  // "use strict";
+//   var bar = {
+//     myName:"time.geekbang.com",
+//     printName: function () {
+//       //const myName='aaa'
+//         console.log(myName)
+//     }    
+// }
+// function foo() {
+//     let myName = "极客时间"
+//     return bar.printName
+// }
+// let myName = "极客邦"
+// let _printName = foo()
+// _printName()
+// bar.printName()
+
+
+// let bar2 = {
+//   myName : "极客邦",
+//   test1 : 1
+// }
+// function foo2(){
+//   console.log(this)
+//   this.myName = "极客时间"
+// }
+// // foo2();
+// foo2.call(bar2)
+// console.log(bar2)
+// console.log(myName)
+
+// var myObj = {
+//   name : "极客时间", 
+//   showThis: function(){
+//     console.log(this)
+//     var  bar=()=>{
+//       console.log(this)
+//     }
+//     bar()
+//   }
+// }
+// myObj.showThis()
+
+// function abc(){
+//   console.log(this)
+// }
+// abc()
+var test={
+  name:'testtest',
+  aaa:function(){
+    console.log(this)
+  },
+}
+
+let userInfo = {
+  name:"jack.ma",
+  age:13,
+  sex:'male',
+
+  updateInfo:function(){
+    //模拟xmlhttprequest请求延时
+    const self=this
+    function abc(){
+      this.name = "pony.ma"
+      this.age = 39
+      this.sex = 'female'
+    }
+    setTimeout(function(){
+      this.name = "pony.ma"
+      this.age = 39
+      this.sex = 'female'
+      console.log(this)
+    },100)
+  }
+}
+
+userInfo.updateInfo()
+
+
+  // var father=document.getElementsByClassName('wangge')[0]
+  // var newDiv = document.createElement("div");
+  // newDiv.innerText = "boom";  
+  // father.insertBefore(newDiv,father.firstChild)
 </script>
 </html>
