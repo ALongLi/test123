@@ -27,6 +27,7 @@ import DistributeCondition from '../components/DistributeCondition'
 import { getDetail, createOrUpdate } from '@/services/distributionPolicy'
 import { useAsyncEffect } from 'ahooks'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+
 const FormItem = Form.Item
 const { TextArea } = Input
 const { Option } = Select
@@ -68,6 +69,10 @@ const Index = () => {
   const [loading, setLoading] = useState(true)
   const eventPointSelect = useSelector(({ common }) => common?.eventPoint?.list)
   const [details, setDetails] = useState({})
+
+  const [storageDaysReadOnly, setStorageDaysReadOnly] = useState(true)
+
+
   const onFinish = async () => {
     let values = await form.validateFields()
     let res = await createOrUpdate({
@@ -112,6 +117,64 @@ const Index = () => {
       })
     }
   }, [form])
+
+  const storageDaysJudge = () => {
+    let useRollingIndex = form.getFieldValue('useRollingIndex');
+    let useMix = form.getFieldValue('useMix');
+    let core = form.getFieldValue('core');
+
+    if (!useRollingIndex) {
+      setStorageDaysReadOnly(true);
+    } else {
+      if (useRollingIndex && useMix) {
+        setStorageDaysReadOnly(true);
+      } else {
+        setStorageDaysReadOnly(false);
+      }
+    }
+
+
+    if (useRollingIndex) {
+      if (useMix) {
+        if (core) {
+          form.setFieldValue('storageDays', 180);
+        } else {
+          form.setFieldValue('storageDays', 30);
+        }
+      }
+    } else {
+      if (core) {
+        form.setFieldValue('storageDays', 180);
+      } else {
+        form.setFieldValue('storageDays', 30);
+      }
+    }
+
+
+  }
+
+
+  const mixChange = (checked) => {
+    if (checked) {
+      form.setFieldsValue({
+        useRollingIndex: true
+      })
+    }
+    storageDaysJudge();
+  }
+
+  const rollingIndexChange = (checked) => {
+    if (!checked) {
+      form.setFieldsValue({
+        useMix: false
+      })
+    }
+    storageDaysJudge();
+  }
+
+  const onCoreChange = (checked) => {
+    storageDaysJudge();
+  }
 
   return (
     <div>
@@ -185,6 +248,49 @@ const Index = () => {
               <Col span={24}>
                 <FormItem label="是否启用" name="enabled" valuePropName="checked">
                   <Switch checkedChildren="开启" unCheckedChildren="关闭" />
+                </FormItem>
+              </Col>
+              <Col span={24}>
+                <FormItem label="是否为核心" name="core" valuePropName="checked" >
+                  <Switch checkedChildren="核心" unCheckedChildren="非核心" onChange={onCoreChange} />
+                </FormItem>
+              </Col>
+              <Col span={24}>
+                <FormItem label="索引滚动" name="useRollingIndex" valuePropName="checked">
+                  <Switch checkedChildren="是" unCheckedChildren="否" onChange={rollingIndexChange} />
+                </FormItem>
+              </Col>
+              <Col span={24}>
+                <FormItem label="MIX索引" name="useMix" valuePropName="checked">
+                  <Switch checkedChildren="是" unCheckedChildren="否" onChange={mixChange} />
+                </FormItem>
+              </Col>
+              <Col span={24}>
+                <FormItem label="混合扫描" name="mixScan" valuePropName="checked" tooltip="注:事件存储方式切换时，开启此开关可以兼容旧版数据，但会损耗一定的系统性能!">
+                  <Switch checkedChildren="开启" unCheckedChildren="关闭" />
+                </FormItem>
+              </Col>
+              <Col span={24}>
+                <FormItem label="外卡备份（集群双写）" name="useFCardBackup" valuePropName="checked">
+                  <Switch checkedChildren="开启" unCheckedChildren="关闭" />
+                </FormItem>
+              </Col>
+              <Col span={24}>
+                <FormItem label="存储时间"
+                  name="storageDays"
+                  rules={[{ required: true, message: '请选择存储时间' }]}
+                  wrapperCol={{ span: 4 }}
+                  initialValue={30}
+                >
+                  <Select placeholder="请选择" disabled={storageDaysReadOnly}>
+                    <Option value={3}>3天</Option>
+                    <Option value={10}>10天</Option>
+                    <Option value={30}>30天</Option>
+                    <Option value={60}>60天</Option>
+                    <Option value={90}>90天</Option>
+                    <Option value={365}>120天</Option>
+                    <Option value={180}>180天</Option>
+                  </Select>
                 </FormItem>
               </Col>
             </Row>

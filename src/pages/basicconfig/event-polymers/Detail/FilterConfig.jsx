@@ -83,7 +83,7 @@ export default function FilterConfig({ initialProcessConditions }) {
         creatorButtonProps={{ creatorButtonText: '添加关键字', type: 'primary' }}>
         {(f, index, action) => {
           return (
-            <Card>
+            <Card style={{margin:'20px'}}>
               <Row>
                 <Col span={11}>
                   <ProFormText name="keyWord" label="查询关键字名称：" />
@@ -121,7 +121,7 @@ export default function FilterConfig({ initialProcessConditions }) {
                     fieldList: fieldList,
                   })
                   return (
-                    <Card>
+                    <Card style={{marginTop:'20px'}}>
                       <Row>
                         <Col span={22}>
                           <Row>
