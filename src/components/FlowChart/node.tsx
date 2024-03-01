@@ -395,7 +395,7 @@ export default class NodeManager {
     }
     //添加完子节点后，需要再更新下父节点，父节点上有个状态需要重新渲染
     const currentNode = this.graphRef.getCellById (parentNodeId) as Node
-    const data = currentNode?.getData()
+    const data = currentNode?.getData() || {}
     const tmpstr=new Date().getTime() //随便改一点，让它重新触发父节点render，这个字段tmpstr没什么用的
     this.updateNodeData(parentNodeId, {...data.busiData,'tmpstr':tmpstr})
   }
@@ -422,7 +422,7 @@ export default class NodeManager {
         // 移除当前节点
         node?.remove()
         if (parentNode) {
-          const data = parentNode?.getData()
+          const data = parentNode?.getData() || {}
           const tmpstr=new Date().getTime() //随便改一点，让它重新触发父节点render，这个字段tmpstr没什么用的
           this.updateNodeData(parentNode.id, {...data.busiData,'tmpstr':tmpstr})
         }
