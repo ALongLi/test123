@@ -33,6 +33,12 @@ const TableList = () => {
         showSearch: true,
         allowClear: true,
       },
+      render: (text, record) => (
+        <Space>
+          {text}
+          {record.core && <Tag color="#cd201f">核心</Tag>}
+        </Space>
+      ),
       valueEnum: eventPointSelectEnum,
     },
     {
@@ -41,10 +47,41 @@ const TableList = () => {
       hideInSearch: true,
       render: (_, record) => (
         <Space>
-          <Tag color={'green'}>{record?.filedNum}</Tag>
-          <Tag color={'magenta'}>{record?.indexedFieldNum}</Tag>
+          <Tag color={'#096dd9'}>{record?.filedNum}</Tag>
+          <Tag color={'#ff4d4f'}>{record?.indexedFieldNum}</Tag>
         </Space>
       ),
+    },
+    {
+      title: '索引类型',
+      dataIndex: 'indexType',
+      fieldProps: {
+        allowClear: true,
+      },
+      valueEnum: {
+        1: { text: '按月分区' },
+        2: { text: '滚动索引' },
+        3: { text: '混合索引' },
+      },
+      render: (_, record) => (
+        <Space>
+          {record?.indexType === '按月分区' ? <Tag color={'#3a87ad'}>按月分区</Tag> : null}
+          {record?.indexType === '滚动索引' ? <Tag color={'#468847'}>滚动索引</Tag> : null}
+          {record?.indexType === '混合索引' ? <Tag color={'#d151d3'}>混合索引</Tag> : null}
+        </Space>
+      ),
+    },
+    {
+      title: '核心',
+      dataIndex: 'core',
+      fieldProps: {
+        allowClear: true,
+      },
+      hideInTable: true,
+      valueEnum: {
+        true: { text: '是' },
+        false: { text: '否 ' },
+      },
     },
     {
       title: '状态',
@@ -54,6 +91,31 @@ const TableList = () => {
         true: { text: '已启用', status: 'Success' },
         false: { text: '未启用', status: 'Error' },
       },
+    },
+    {
+      title: '混合扫描',
+      dataIndex: 'mixScan',
+      fieldProps: {
+        allowClear: true,
+      },
+      hideInTable: true,
+      valueEnum: {
+        true: { text: '是' },
+        false: { text: '否 ' },
+      },
+      render: (_, record) => (
+        <Space>
+          {record?.mixScan ? <Tag color={'green'}>是</Tag> : <Tag color={'magenta'}>否</Tag>}
+        </Space>
+      ),
+    },
+    {
+      title: '存储周期',
+      dataIndex: 'storageDays',
+      render: (_, record) => {
+        return `${record?.storageDays}天`
+      },
+      hideInSearch: true,
     },
     {
       title: '最后修改人',
@@ -75,7 +137,7 @@ const TableList = () => {
       render: (_, record) => [
         <div
           key="edit"
-          // className={record.enabled ? 'disabled' : ''}
+        // className={record.enabled ? 'disabled' : ''}
         >
           <a
             onClick={() => {
