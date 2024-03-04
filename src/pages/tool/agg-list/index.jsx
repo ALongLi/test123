@@ -11,6 +11,8 @@ import { getQuery, getPageList, getAggProcesses } from '@/services/agg-list'
 
 import { withNavigation } from '@/components/BasePage'
 
+import {Tag} from 'antd'
+
 let bypassEnum = {}
 export default withNavigation(({ query, roles }) => {
   const actionRef = useRef()
