@@ -5,7 +5,7 @@
  * @LastEditors:Zhenwang Yang
  * @Description: 数据分发策略
  */
-import React, { useState, useRef, useEffect } from 'react'
+import React, { useState, useRef } from 'react'
 import {
   Form,
   Card,
@@ -27,7 +27,6 @@ import DistributeCondition from '../components/DistributeCondition'
 import { getDetail, createOrUpdate } from '@/services/distributionPolicy'
 import { useAsyncEffect } from 'ahooks'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { use } from 'echarts'
 
 const FormItem = Form.Item
 const { TextArea } = Input
