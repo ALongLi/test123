@@ -39,14 +39,14 @@ export default withNavigation(({ query, roles }) => {
       dataIndex: 'epNo',
       valueEnum: eventPointSelectEnum,
       hideInSearch: true,
-      render: (_, record) => {
+      render: (text, record) => {
         return record?.isNewEngine ? (
           <div>
-            {eventPointSelectEnum[record?.epNo]}
-            <Tag color="blue">新引擎</Tag>
+            {text}
+            <Tag color="red" style={{marginLeft:'5px'}}>新</Tag>
           </div>
         ) : (
-          eventPointSelectEnum[record?.epNo]
+          text
         )
       }
     },
@@ -110,8 +110,8 @@ export default withNavigation(({ query, roles }) => {
       title: '内容',
       dataIndex: 'content',
       hideInSearch: true,
-      width: '60%',
-      ellipsis: true,
+      width: '50%',
+      ellipsis: false,
     },
     {
       title: '分值',
