@@ -37,6 +37,16 @@ export default withNavigation(({ query, roles }) => {
       dataIndex: 'epNo',
       valueEnum: eventPointSelectEnum,
       hideInSearch: true,
+      render: (_, record) => {
+        return record?.isNewEngine ? (
+          <div>
+            {eventPointSelectEnum[record?.epNo]}
+            <Tag color="blue">新引擎</Tag>
+          </div>
+        ) : (
+          eventPointSelectEnum[record?.epNo]
+        )
+      }
     },
     {
       title: '聚合查询配置',
