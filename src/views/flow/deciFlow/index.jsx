@@ -90,7 +90,25 @@ function Index(props) {
         showSearch: true,
         allowClear: true,
       },
+      hideInTable: true,
       valueEnum: selectorMap,
+    },
+    {
+      title: '选择器',
+      dataIndex: 'selectorNos',
+      hideInSearch: true,
+      width: 300,
+      render: (_, record) => {
+        return (
+          <Tooltip title={record?.selectorNos?.join(',')}>
+         
+            {record?.selectorNos?.map((item) => {
+              return <Tag style={{marginBottom:"5px",maxWidth:'100%',textOverflow:'ellipsis',whiteSpace:'nowrap',overflow:'hidden'}} key={item}>{item}</Tag>
+            })}
+           
+          </Tooltip>
+        )
+      },
     },
     {
       title: '状态',

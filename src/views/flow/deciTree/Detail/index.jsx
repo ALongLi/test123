@@ -161,6 +161,8 @@ function Detail(props) {
     //   dataIndex: 'remark',
     // },
   ];
+  // 有效期的单位列表（多字符的单位）
+  const  unitList = ['MI', 'mi', 'HH', 'hh'];
 const expandedRowRender = (record) => (
   
   <ProTable
@@ -1192,9 +1194,13 @@ const riskLevelContent = (
                         value={
                           item.subjectJson.ttl == '-1d'
                             ? item.subjectJson.ttl
+                            : unitList?.some(listItem => item?.subjectJson.ttl?.includes(listItem))
+                            ? item.subjectJson.ttl?.slice(-2)
                             : item.subjectJson.ttl?.slice(-1) || 'd'
                         }
                         onChange={(val) => actionOpt('change', index, 'ttlUnit', val)}>
+                        <Option value="mi">分</Option>
+                        <Option value="hh">时</Option>
                         <Option value="d">天</Option>
                         <Option value="m">月</Option>
                         <Option value="y">年</Option>
@@ -1816,13 +1822,13 @@ const riskLevelContent = (
                   />
                 </Col>
                 <Col span={24}>
-                  <ProFormSelect
+                  <ProFormText
                     label="选择器编号"
-                    showSearch
-                    valueEnum={selectorMap}
+                    // showSearch
+                    // valueEnum={selectorMap}
                     name="selectorNo"
-                    disabled={type == 'edit' ? true : false}
-                    rules={[{ required: true, message: '不能为空' }]}
+                    disabled={true}
+                  
                   />
                 </Col>
               </>

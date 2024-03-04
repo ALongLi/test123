@@ -2,14 +2,13 @@ import React, { useState, useRef, memo, useEffect, useImperativeHandle } from 'r
 import { EditableProTable } from '@ant-design/pro-table'
 import { Form, Card, Col, Space, Button, Select, Modal } from 'antd'
 const { warning } = Modal
-import { PlusOutlined } from '@ant-design/icons'
+import { PlusOutlined ,ExclamationCircleOutlined} from '@ant-design/icons'
 import { connect } from 'react-redux'
 import GraphView from '@/components/Graph2'
 import { formatAndOrLeft } from '@/utils/expression'
 import './index.scss'
 import './index.ctc.css'
 import MergeDataImport from '../MergeDataImport/importIndex'
-
 const { Option } = Select
 const EditTable = (props) => {
   const {
@@ -216,7 +215,18 @@ const EditTable = (props) => {
             <a
               key="delete"
               onClick={() => {
-                setDataSource(dataSource.filter((item) => item.id !== record.id))
+                Modal.confirm({
+                  title: '确认删除吗？',
+                  icon: <ExclamationCircleOutlined />,
+                  content: '',
+                  okText: '确认',
+                  cancelText: '取消',
+                  onOk: async (close) => {
+                    setDataSource(dataSource.filter((item) => item.id !== record.id))
+                  },
+                  // centered: true,
+                })
+               
               }}>
               删除
             </a>

@@ -69,17 +69,6 @@ export const generateTree = (data, result = [], routeList = []) => {
             generateTree(nodeResults, newItem.children, routeList)
           }
         } else {
-          result.push({
-            title: `深度规则（${name}）`,
-            type: '深度规则',
-            //key: name + '丨DR',
-            key: generateUUID(),
-            id: name,
-            version,
-            typeCode: 'DR',
-            hilightNodes: Object.keys(conditionResult.conditionResults),
-            riskResult,
-          })
         }
       }
     )
@@ -139,7 +128,8 @@ export const generateTree = (data, result = [], routeList = []) => {
           title = execEngine
             ? `${typeEnum[typeCode]}(${id})(${execEngine || ''})`
             : `${typeEnum[typeCode]}(${id})`
-          const newItem = {
+
+          let newItem = {
             title,
             key: `${id}丨${typeCode}`,
             id,
@@ -150,6 +140,19 @@ export const generateTree = (data, result = [], routeList = []) => {
             riskResult: element.riskResult,
             riskDomain: element?.riskDomain,
             children: [],
+            execEngine:element.execEngine
+          }
+          if(typeCode=='RL'){
+            //遍历到深度规则集时，把数量显示出来
+            const count=element.ruleSetResults[0]?.ruleResults?.filter((item)=>{
+              return item.riskResult!=null
+            })
+            title+=` （命中数量:${count})`
+            newItem={
+              ...newItem,
+              title:newItem.title,
+              ruleResults:element.ruleSetResults[0]?.ruleResults || []
+            }
           }
           if (typeCode == 'DT') {
             result.push(newItem)

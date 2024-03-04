@@ -396,7 +396,9 @@ export default function CodeEditor(props) {
     historyType = 'feature',
     target = '',
     ruleNo = '', // 规则号如果存在就发起请求，否则用 historyList
+    sceneNos= [],// 场景码  标准属性场景脚本使用
   } = props
+  console.log("props", props)
   const { dataSource } = side
 
   const [curDataSource, setCurDataSource] = useState(dataSource?.[0] || [])
@@ -479,6 +481,7 @@ export default function CodeEditor(props) {
     }
   }, [])
   useAsyncEffect(async () => {
+  
     if (ruleNo) {
       const { body } = await request({
         url: `script/list`,
@@ -490,12 +493,27 @@ export default function CodeEditor(props) {
           target: target,
         },
       })
-
+     
       setDiffState({
         tableDataSouce: body || [],
       })
+      console.log("脚本历史", body)
     }
-
+    if(sceneNos && sceneNos.length>0){
+      const { body:scenesList} = await request({
+        url: `standardAttribute/sceneScriptList`,
+        method: 'GET',
+        showMsg: true,
+        param: {
+          ruleNo,
+          sceneNos: sceneNos?.join(','),
+        },
+      })
+      setDiffState({
+        tableDataSouce: scenesList || [],
+      })
+      console.log("脚本历史场景码", scenesList)
+    }
     // setHistoryList(data?.body || [])
   }, [ruleNo])
   useEffect(() => {

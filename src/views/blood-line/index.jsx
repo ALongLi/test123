@@ -114,6 +114,12 @@ const  getRandomInt= (min, max) =>{
       width: 600,
     },
     {
+      title: '更新人',
+      dataIndex: 'updateUserName',
+      hideInSearch: true,
+     
+    },
+    {
       title: '操作',
       key: 'option',
       valueType: 'option',

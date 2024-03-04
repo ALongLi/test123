@@ -60,7 +60,7 @@ const riskLevelContent = (
     <p>核身:81-89</p>
   </div>
 )
-
+const  unitList = ['MI', 'mi', 'HH', 'hh'];
 function DetailsView(props) {
   const { details, goto, roles, treeData,nodeDetail } = props
   const actionRef = useRef()
@@ -423,6 +423,7 @@ const riskLevelContent = (
                 </div>
                 <Input
                   addonBefore="有效期"
+                 
                   defaultValue={
                     item.subjectJson.ttl
                       ? item.subjectJson.ttl == '-1d'
@@ -443,11 +444,16 @@ const riskLevelContent = (
                         </>
                       }>
                       <Select
+                      
                         defaultValue={
                           item.subjectJson.ttl == '-1d'
                             ? item.subjectJson.ttl
+                            : unitList?.some(listItem => item?.subjectJson.ttl?.includes(listItem))
+                            ? item.subjectJson.ttl?.slice(-2)
                             : item.subjectJson.ttl?.slice(-1) || 'd'
                         }>
+                         <Option value="mi">分</Option>
+                        <Option value="hh">时</Option>
                         <Option value="d">天</Option>
                         <Option value="m">月</Option>
                         <Option value="y">年</Option>

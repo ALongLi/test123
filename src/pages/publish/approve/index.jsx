@@ -12,7 +12,7 @@ import { isCanOption } from '@/utils/member'
 import { getPublishUrl, getReleaseOrderEvent } from '@/utils/publish'
 import { SearchOutlined } from '@ant-design/icons'
 import { querystring } from '@ctrip/nfes-util'
-import { Button, Input, Spin } from 'antd'
+import { Button, Input, Spin,Table } from 'antd'
 import ReactDiffViewer from 'react-diff-viewer'
 import { connect } from 'react-redux'
 import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
@@ -332,7 +332,7 @@ class Index extends MyBasePage {
       loading: false,
     })
     if (result.code == '0') {
-      let { rightValue, leftValue } = result.body
+      let { rightValue, leftValue,scenesScriptDiff } = result.body
       leftValue = leftValue || {}
       for (let key in rightValue) {
         if (['ruleContent','content','valueScript','scriptBody'].includes(key)) {
@@ -362,6 +362,27 @@ class Index extends MyBasePage {
             />
           </div>
         )
+      }
+      if(scenesScriptDiff && scenesScriptDiff.length>0){
+        //只有场景下有多个脚本框，庆安搞出来的玩意，V1.8
+        const colums= [ {
+          title: 'sceneCodes',
+          dataIndex: 'sceneCodes',
+        },
+        {
+          title: 'value',
+          dataIndex: 'age',
+          render:(value,record)=>{
+            return <ReactDiffViewer
+              leftTitle={`left`}
+              rightTitle={`right`}
+              oldValue={record.left || ''}
+              newValue={record.right || ''}
+            />
+          }
+        }]
+        const table= <div className='mt20'><Table columns={colums} dataSource={scenesScriptDiff} bordered pagination={false} /></div>
+        diffList.push(table)
       }
       ModalView.show({
         title: '版本差异详情',

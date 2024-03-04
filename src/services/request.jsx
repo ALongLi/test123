@@ -29,10 +29,11 @@ function showLoading() {
 function hideLoading() {
   document.body.removeChild(document.getElementById('loading'))
 }
+// 本地服务开发地址
 const getSLAppUrl = () => {
   const { env } = getEnvMap()
   if (env == 'dev') {
-    return 'http://nse.fat78.qa.nt.ctripcorp.com'
+    return 'http://nse.fat1022.qa.nt.ctripcorp.com'
   }
   return ''
 }

@@ -78,3 +78,32 @@ export async function confirmDisable(param) {
     showMsg: true,
   })
 }
+
+// 导出全部数据
+export async function exportExcel(param) {
+  return request({
+    url: 'standardAttribute/exportExcel',
+    method: 'POST',
+    param,
+    responseType:'blob',
+    showMsg: 'notification',
+  })
+}
+// 批量导入场景
+export async function batchImportScene(param) {
+  return request({
+    url: 'standardAttribute/batchImportScene',
+    method: 'POST',
+    param,
+    showMsg: 'notification',
+  })
+}
+// 获取Cp点下的场景  不包括被禁用的场景
+export async function getAllScenesInCp(param) {
+  return request({
+    url: 'common/getAllScenesInCp',
+    method: 'GET',
+    param,
+    showMsg: true,
+  })
+}
