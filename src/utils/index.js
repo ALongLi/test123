@@ -8,7 +8,6 @@ export {
   getEnumMap,
   getNewEnumMap,
   getEnumList,
-  getNewEnumMap,
   riskPublishTypeKey,
   filterMenuRoutes,
   checkQualifiedCp,
