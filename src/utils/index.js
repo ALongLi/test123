@@ -6,6 +6,7 @@ export {
   getAuthDomainKey,
   getThousandNum,
   getEnumMap,
+  getNewEnumMap,
   getEnumList,
   getNewEnumMap,
   riskPublishTypeKey,

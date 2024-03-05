@@ -171,6 +171,8 @@ export const getEnumMap = (enumMap = [], text = 'value') => {
   })
   return newEnumMap
 }
+
+// 处理eventPoint数组
 export const getNewEnumMap = (enumMap = []) => {
   let newEnumMap = {}
   enumMap.forEach((item) => {

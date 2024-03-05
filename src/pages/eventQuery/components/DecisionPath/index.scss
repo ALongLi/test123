@@ -15,30 +15,11 @@
     align-items: center;
     border-radius: 4px;
     border-left-width:4px;
-    margin:0 10px 0 10px
+    margin:0 10px 0 10px;
 }
 
-.df{display:flex}
-.aic{align-items:center}
-.blc3118FF{border-left-color:#3118FF}
-.blcEB3096{border-left-color:#EB3096}
-.blcFAAD14{border-left-color:#FAAD14}
-.blcFA5C14{border-left-color:#FA5C14}
-.blc08979C{border-left-color:#08979C}
-.blc935BE7{border-left-color:#935BE7}
-.blc1890FF{border-left-color:#1890FF}
-.blcBDBDBD{border-left-color:#BDBDBD}
-.blc46D024{border-left-color:#46D024}
-
-/* 自动生成文件，请不要修改 */
-.df{display:flex}
-.aic{align-items:center}
-.blc3118FF{border-left-color:#3118FF}
-.blcEB3096{border-left-color:#EB3096}
-.blcFAAD14{border-left-color:#FAAD14}
-.blc1890FF{border-left-color:#1890FF}
-.blc08979C{border-left-color:#08979C}
-.blc935BE7{border-left-color:#935BE7}
-.blcFFb6ea{border-left-color:#FFb6ea}
-.blcBDBDBD{border-left-color:#BDBDBD}
-.blc46D024{border-left-color:#46D024}
+.segmented_content .ant-segmented-item-selected{
+    //覆盖原有样式
+    background-color: #1890ff;
+    color: white;
+}

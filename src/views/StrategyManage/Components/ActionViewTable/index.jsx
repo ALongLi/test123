@@ -260,12 +260,23 @@ const columnsTP = [
       width:100,
       render(_, { ttl }) {
         const unitMap = {
+          mi:'分',
+          hh:'时',
           d: '天',
           m: '月',
           y: '年',
         }
-        let unit = ttl?.slice(-1) || 'd'
-        let realVal = ttl?.slice(0, -1) || ''
+        const  list = ['MI', 'mi', 'HH', 'hh'];      
+        let unit = '',
+            realVal =  '';
+        if(ttl && list.some(item => ttl?.includes(item))){
+          unit = ttl?.slice(-2)
+          realVal = ttl?.slice(0, -2) || ''
+        }else{
+          unit = ttl?.slice(-1) || 'd'
+          realVal = ttl?.slice(0, -1) || ''
+        }
+       
         if (ttl == '-1d') {
           return '永久'
         } else {

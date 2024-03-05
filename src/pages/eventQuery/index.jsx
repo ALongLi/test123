@@ -106,6 +106,8 @@ console.log("eventPointReadEnum--",eventPointReadEnum)
           formRef?.current?.setFieldsValue({
             eventPoint: value,
           })
+          //切换CP点时，把URL上参数清空
+          setUrlState({})
           console.log("value事件查询---",value)
           // 获取每个接入点下对应的列表筛选项
           const { body, code } = await getCPQuery(value)
@@ -181,6 +183,7 @@ console.log("eventPointReadEnum--",eventPointReadEnum)
       title: riskDomain ? '风险域决策码' : '决策码',
       dataIndex: 'decisionCode',
       initialValue: urlState?.decisionCode,
+     
     },
     {
       title: riskDomain ? '风险域决策分' : '总决策分',
@@ -406,10 +409,9 @@ console.log("eventPointReadEnum--",eventPointReadEnum)
       }
     }
   })
-  const initColumns = [...staticColumns, ...queryColumns, ...tableColumns, ...lastColumns].filter(
+  let initColumns = [...staticColumns, ...queryColumns, ...tableColumns, ...lastColumns].filter(
     Boolean
   )  // 过滤掉所有false类型的元素 null  undefined  false等 但是不过滤{}、[]
-
   useEffect(() => {
     ;(async () => {
       if (urlState?.eventPoint) {
@@ -509,6 +511,24 @@ console.log("eventPointReadEnum--",eventPointReadEnum)
           formRef={formRef}
           form={{
             ignoreRules: false,
+          }}
+          beforeSearchSubmit={(params) => {
+            //统一去除空格
+            for (const item of Object.keys(params)) {
+              if (typeof params[item] === "string") {
+                params[item] = params[item].trim();
+              }
+            }
+            return params;
+          }}
+          onReset={()=>{
+            console.log('重置---')
+            formRef?.current?.resetFields()
+            // formRef?.current?.setFieldsValue({
+            //   risklevel:'',
+            //   ruleRisklevel:'',
+            //   sceneRisklevel:''
+            // })
           }}
           request={async (params, sorter) => {
             if (params.eventPoint) {

@@ -37,6 +37,7 @@ import FlowDescView from '@/views/flow/component'
 import ChildFlowView from '@/views/flow/component/childFlow'
 import { compareNodeData,updateBusiData } from '@/utils/flow'
 import IndicatorImport from './IndicatorImport/importIndex'
+import { getNewEnumMap } from '@/utils' 
 import './index.ctc.css'
 import './index.scss'
 
@@ -64,7 +65,7 @@ function Detail(props) {
     nodeId: '',
     data: { busiData: { name: '', desc: '', recogniList: [] } },
   })
-
+  const eventPointMap = getNewEnumMap(eventPoint?.list)
   const getFlowNo = () => {
     return form.getFieldValue('flowNo')
   }
@@ -423,6 +424,7 @@ function Detail(props) {
     })
     const param = {
       ...values,
+      epNos:values?.epNos ? [values?.epNos] : [],
       ...flowParam,
       flowGraphJson: JSON.stringify(flowData),
       decisionIndicators: indiList,
@@ -465,6 +467,7 @@ function Detail(props) {
     window.open(`/flow/deciTree/details?ruleNo=${param.treeNo}&type=edit`)
   }
   const deciFlowChange = async (value) => {
+    console.log("1111",value)
     const res = await deciTreeDetail({
       treeNo: value,
       ruleVersion: '',
@@ -609,6 +612,7 @@ function Detail(props) {
         onFinish={submit}
         initialValues={{
           ...details,
+          epNos:details?.epNos ? details?.epNos?.join() : undefined,
           comment: '',
         }}>
         <Card title="基础信息(主决策流)">
@@ -638,14 +642,26 @@ function Detail(props) {
             </Col>
             <Col span={24}>
               <ProFormSelect
+                label="CP点"
+                showSearch
+                valueEnum={eventPointMap}
+                name="epNos"
+                placeholder="请选择CP点"
+                disabled={type == 'edit' ? true : false}
+                rules={[{ required: true, message: 'CP点必选，不能为空' }]}
+              />
+            </Col>
+            {/* <Col span={24}>
+              <ProFormSelect
                 label="选择器编号"
                 showSearch
                 valueEnum={selectorMap}
                 name="selectorNo"
+                placeholder="请输入选择器编号"
                 disabled={type == 'edit' ? true : false}
-                rules={[{ required: true, message: '不能为空' }]}
+                rules={[{ required: true, message: '选择器必选，不能为空' }]}
               />
-            </Col>
+            </Col> */}
             <Col span={24}>
               <ProFormTextArea
                 label="备注信息"
