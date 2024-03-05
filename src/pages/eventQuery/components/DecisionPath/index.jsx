@@ -279,8 +279,8 @@ export default function Index(props) {
   }
   const renderTree = () => {
     if (treeData.length == 0) return <></>
-    const syncdata = treeData.filter((item) => item.execEngine == 'sync')
-    const aSyncdata = treeData.filter((item) => item.execEngine == 'async')
+    const syncdata = treeData.filter((item) =>['sync','bypass'].includes(item.execEngine))
+    const aSyncdata = treeData.filter((item) => ['async'].includes(item.execEngine))
     //放两个树组件，一个仅显示正式，另一个仅显示观察， 通过display切换显示隐藏
     return (
       <>
