@@ -232,16 +232,26 @@ export default function Index(props) {
                 let highlightID = []
                 //筛选需高亮的节点ID
                 for (let item in conditionResult.conditionResults) {
-                  if (conditionResult.conditionResults[item] == true) {
-                    highlightID.push(item)
-                  }
+                  highlightID.push(item) //把对像转为数组，执行过的都高亮
                 }
-                setGraphNodeObj({
-                  ...graphNodeObj,
-                  conditionExpression: result.body.conditionExpression,
-                  highlightID,
-                  visible: true,
-                })
+                //
+                  const conditionObj = JSON.parse(result.body?.conditionExpression)
+                  conditionObj.conditions.forEach((item) => {
+                    item.conditions.forEach((item2) => {
+                      const { id, leftValue, leftType } = item2
+                      if(highlightID.includes(id)){
+                        //执行过的，看下runtime值
+                        item2.runtimeValue = propertiesMap?.[leftValue]
+                      }      
+                    })
+                  })
+                  setGraphNodeObj({
+                    ...graphNodeObj,
+                    conditionExpression:JSON.stringify(conditionObj),
+                    highlightID,
+                    visible: true,
+                  })
+                //
               }}>
               查看
             </LinkButton>
@@ -279,8 +289,8 @@ export default function Index(props) {
   }
   const renderTree = () => {
     if (treeData.length == 0) return <></>
-    const syncdata = treeData.filter((item) => item.execEngine == 'sync')
-    const aSyncdata = treeData.filter((item) => item.execEngine == 'async')
+    const syncdata = treeData.filter((item) =>['sync','bypass'].includes(item.execEngine))
+    const aSyncdata = treeData.filter((item) => ['async'].includes(item.execEngine))
     //放两个树组件，一个仅显示正式，另一个仅显示观察， 通过display切换显示隐藏
     return (
       <>
@@ -342,33 +352,6 @@ export default function Index(props) {
       })
       if (curNode.typeCode == 'RL') {
         setDeepRules(body?.deepRules)
-        setFlowObj(null)
-      }
-      if (curNode.typeCode == 'DR') {
-        const conditionObj = JSON.parse(body?.conditionExpression)
-        conditionObj.conditions.forEach((item) => {
-          item.conditions.forEach((item2) => {
-            const { id, leftValue, leftType } = item2
-            if (curNode.hilightNodes.includes(id)) {
-              // 高亮的id，运行了，找到运行时的值
-              if (leftType == 'DECISION_INDICATOR') {
-                // 指标节点
-                const flowObj =
-                  decisionFlowIndicators.filter((item) => item.flowId == golobalNode.parent)?.[0] ||
-                  {}
-                item2.runtimeValue = flowObj?.indicators?.filter(
-                  (item) => item.name == leftValue
-                )?.[0]?.value
-              } else {
-                item2.runtimeValue = propertiesMap?.[leftValue]
-              }
-            }
-          })
-        })
-        setDRObj({
-          graphData: JSON.stringify(conditionObj),
-          highlightID: curNode.hilightNodes,
-        })
         setFlowObj(null)
       }
       if (treeNodeHelp.flowType) {
