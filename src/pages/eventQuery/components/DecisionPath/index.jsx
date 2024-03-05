@@ -232,21 +232,17 @@ export default function Index(props) {
                 let highlightID = []
                 //筛选需高亮的节点ID
                 for (let item in conditionResult.conditionResults) {
-                  if (conditionResult.conditionResults[item] == true) {
-                    highlightID.push(item)
-                  }
+                  highlightID.push(item) //把对像转为数组，执行过的都高亮
                 }
-
-
                 //
                   const conditionObj = JSON.parse(result.body?.conditionExpression)
                   conditionObj.conditions.forEach((item) => {
                     item.conditions.forEach((item2) => {
                       const { id, leftValue, leftType } = item2
-                      if (propertiesMap?.[leftValue]) {
+                      if(highlightID.includes(id)){
                         //执行过的，看下runtime值
-                          item2.runtimeValue = propertiesMap?.[leftValue]
-                      }
+                        item2.runtimeValue = propertiesMap?.[leftValue]
+                      }      
                     })
                   })
                   setGraphNodeObj({
