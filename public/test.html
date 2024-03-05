@@ -69,41 +69,75 @@
 //   console.log(this)
 // }
 // abc()
-var test={
-  name:'testtest',
-  aaa:function(){
-    console.log(this)
-  },
-}
+// var test={
+//   name:'testtest',
+//   aaa:function(){
+//     console.log(this)
+//   },
+// }
 
-let userInfo = {
-  name:"jack.ma",
-  age:13,
-  sex:'male',
+// let userInfo = {
+//   name:"jack.ma",
+//   age:13,
+//   sex:'male',
 
-  updateInfo:function(){
-    //模拟xmlhttprequest请求延时
-    const self=this
-    function abc(){
-      this.name = "pony.ma"
-      this.age = 39
-      this.sex = 'female'
-    }
-    setTimeout(function(){
-      this.name = "pony.ma"
-      this.age = 39
-      this.sex = 'female'
-      console.log(this)
-    },100)
-  }
-}
+//   updateInfo:function(){
+//     //模拟xmlhttprequest请求延时
+//     const self=this
+//     function abc(){
+//       this.name = "pony.ma"
+//       this.age = 39
+//       this.sex = 'female'
+//     }
+//     setTimeout(function(){
+//       this.name = "pony.ma"
+//       this.age = 39
+//       this.sex = 'female'
+//       console.log(this)
+//     },100)
+//   }
+// }
 
-userInfo.updateInfo()
+// userInfo.updateInfo()
 
 
+// function bar() {
+//   myName+='123'
+//     console.log(myName)
+// }
+// function foo() {
+//     var myName = "极客邦"
+//     console.log(myName)
+//     bar()
+//     console.log(myName)
+// }
+// var myName = "极客时间"
+// foo()
   // var father=document.getElementsByClassName('wangge')[0]
   // var newDiv = document.createElement("div");
   // newDiv.innerText = "boom";  
   // father.insertBefore(newDiv,father.firstChild)
+
+  function foo() {
+    var myName = "极客时间"
+    let test1 = 1
+    const test2 = 2
+    var innerBar = {
+        getName:function(){
+            console.log(test1)
+            return myName
+        },
+        setName:function(newName){
+            myName = newName
+        }
+    }
+    innerBar.getName()
+    return innerBar
+}
+foo()
+// var bar = foo()
+// bar.setName("极客邦")
+// bar.getName()
+// console.log(bar.getName())
 </script>
 </html>
