@@ -485,7 +485,7 @@ function TableList(props) {
       <ScenesAdd
         scenesAddVisible={scenesAddVisible}
         setScenesAddVisible={setScenesAddVisible}
-        eventPointSelect={eventPointSelect}
+        eventPointSelect={eventPointWrite?.writeList}
         onSubmit={onSubmit}
         onCancel={() => {
           setScenesAddVisible(false)
