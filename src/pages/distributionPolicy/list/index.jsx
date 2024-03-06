@@ -14,6 +14,7 @@ import { deleteById, getList, handleEnable } from '@/services/distributionPolicy
 import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { getEnumMap } from '@/utils/common'
+import { platform, platformEnum } from '@/utils'
 // const open_status = []
 // const close_status = []
 const TableList = () => {
@@ -24,6 +25,7 @@ const TableList = () => {
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
+
   const initColumns = [
     {
       title: '接入点',
@@ -52,6 +54,56 @@ const TableList = () => {
         </Space>
       ),
     },
+
+    {
+      title: '存储周期',
+      dataIndex: 'storageDays',
+      render: (_, record) => {
+        return `${record?.storageDays}天`
+      },
+      hideInSearch: true,
+    },
+    {
+      title: '最后修改人',
+      dataIndex: 'updateUserId',
+      hideInSearch: true,
+    },
+    {
+      title: '最后修改时间',
+      dataIndex: 'updateAt',
+      hideInSearch: true,
+    },
+    {
+      title: '操作',
+      key: 'option',
+      width: 150,
+      valueType: 'option',
+      fixed: 'right',
+      align: 'center',
+      render: (_, record) => [
+        <div
+          key="edit"
+          // className={record.enabled ? 'disabled' : ''}
+        >
+          <a
+            onClick={() => {
+              onEdit(record)
+            }}>
+            编辑
+          </a>
+        </div>,
+        <a
+          key="look"
+          onClick={() => {
+            onDelete(record)
+          }}>
+          删除
+        </a>,
+      ],
+    },
+  ]
+
+  const otherColumn = [
     {
       title: '索引类型',
       dataIndex: 'indexType',
@@ -84,15 +136,6 @@ const TableList = () => {
       },
     },
     {
-      title: '状态',
-      dataIndex: 'enabled',
-      hideInSearch: true,
-      valueEnum: {
-        true: { text: '已启用', status: 'Success' },
-        false: { text: '未启用', status: 'Error' },
-      },
-    },
-    {
       title: '混合扫描',
       dataIndex: 'mixScan',
       fieldProps: {
@@ -109,54 +152,10 @@ const TableList = () => {
         </Space>
       ),
     },
-    {
-      title: '存储周期',
-      dataIndex: 'storageDays',
-      render: (_, record) => {
-        return `${record?.storageDays}天`
-      },
-      hideInSearch: true,
-    },
-    {
-      title: '最后修改人',
-      dataIndex: 'updateUserId',
-      hideInSearch: true,
-    },
-    {
-      title: '最后修改时间',
-      dataIndex: 'updateAt',
-      hideInSearch: true,
-    },
-    {
-      title: '操作',
-      key: 'option',
-      width: 150,
-      valueType: 'option',
-      fixed: 'right',
-      align: 'center',
-      render: (_, record) => [
-        <div
-          key="edit"
-        // className={record.enabled ? 'disabled' : ''}
-        >
-          <a
-            onClick={() => {
-              onEdit(record)
-            }}>
-            编辑
-          </a>
-        </div>,
-        <a
-          key="look"
-          onClick={() => {
-            onDelete(record)
-          }}>
-          删除
-        </a>,
-      ],
-    },
   ]
-
+  if (platform == platformEnum.NSE) {
+    initColumns.push(...otherColumn)
+  }
   const reload = () => {
     actionRef.current.reload()
   }
@@ -193,7 +192,7 @@ const TableList = () => {
    * 编辑
    */
   const onEdit = async (record) => {
-    goto(`/distributionPolicy/details?id=${record?.id}`)
+    goto(`/basicconfig/distributionPolicy-details?id=${record?.id}`)
   }
   // 批量启用/禁用
   const handleBatchCheck = async (enable) => {
@@ -294,7 +293,7 @@ const TableList = () => {
               key="add"
               type="primary"
               onClick={() => {
-                goto(`/distributionPolicy/details`)
+                goto(`/basicconfig/distributionPolicy-details`)
               }}>
               新建分发策略
             </Button>,

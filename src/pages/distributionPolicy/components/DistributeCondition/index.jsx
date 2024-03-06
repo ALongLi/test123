@@ -1,9 +1,10 @@
 import React, { useRef, useState, useEffect } from 'react'
-import { Form, Select,Input } from 'antd'
+import { Form, Select, Input } from 'antd'
 // import { PlusOutlined } from '@ant-design/icons'
 import { EditableProTable } from '@ant-design/pro-table'
 import { fuzzyProperties } from '@/services/distributionPolicy'
 import { property } from 'lodash-es'
+import { platform, platformEnum } from '@/utils'
 // import { useSafeState } from 'ahooks'
 const { Option } = Select
 const getEditableKeys = (value) => value?.map((item) => item?.columnName)
@@ -41,27 +42,12 @@ function Index(props) {
       width: '15%',
       tooltip: '落地字段唯一标识，反欺诈平台将使用此名称展示，必填',
       valueType: 'text',
-       renderFormItem: (_, { defaultRender, recordKey, type }) => {
+      renderFormItem: (_, { defaultRender, recordKey, type }) => {
         if (type === 'form') {
-          return <Input placeholder='此项必填，否则不生效' />
+          return <Input placeholder="此项必填，否则不生效" />
         }
         return defaultRender(_)
-      }
-    },
-    {
-      title: '反欺诈PATH',
-      dataIndex: 'antiFraudColumnSource',
-      readonly: true,
-      align: 'center',
-      width: '15%',
-      tooltip: '兼容反欺诈，如：eventBody.uid',
-      valueType: 'text',
-       renderFormItem: (_, { defaultRender, recordKey, type }) => {
-        if (type === 'form') {
-          return <Input  placeholder='eventBody.XXX' />
-        }
-        return defaultRender(_)
-      }
+      },
     },
     {
       title: 'NSE属性特征',
@@ -82,7 +68,7 @@ function Index(props) {
       renderFormItem: (_, { defaultRender, recordKey, type }, form) => {
         if (type === 'form') {
           return (
-            <Select showSearch onSearch={handleSearch} notFoundContent={null} allowClear >
+            <Select showSearch onSearch={handleSearch} notFoundContent={null} allowClear>
               {optionsList.map((item, i) => (
                 <Option key={i} value={Object.keys(item)?.[0]}>{`${Object.keys(item)?.[0]}-${
                   Object.values(item)?.[0]
@@ -123,6 +109,23 @@ function Index(props) {
       width: '10%',
     },
   ]
+  if (platform == platformEnum.NSE) {
+    columns.push({
+      title: '反欺诈PATH',
+      dataIndex: 'antiFraudColumnSource',
+      readonly: true,
+      align: 'center',
+      width: '15%',
+      tooltip: '兼容反欺诈，如：eventBody.uid',
+      valueType: 'text',
+      renderFormItem: (_, { defaultRender, recordKey, type }) => {
+        if (type === 'form') {
+          return <Input placeholder="eventBody.XXX" />
+        }
+        return defaultRender(_)
+      },
+    })
+  }
   return (
     <div>
       <EditableProTable

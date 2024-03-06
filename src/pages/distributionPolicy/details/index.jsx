@@ -27,6 +27,7 @@ import DistributeCondition from '../components/DistributeCondition'
 import { getDetail, createOrUpdate } from '@/services/distributionPolicy'
 import { useAsyncEffect } from 'ahooks'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { platform, platformEnum } from '@/utils'
 
 const FormItem = Form.Item
 const { TextArea } = Input
@@ -71,7 +72,6 @@ const Index = () => {
   const [details, setDetails] = useState({})
 
   const [storageDaysReadOnly, setStorageDaysReadOnly] = useState(true)
-
 
   const onFinish = async () => {
     let values = await form.validateFields()
@@ -119,61 +119,57 @@ const Index = () => {
   }, [form])
 
   const storageDaysJudge = () => {
-    let useRollingIndex = form.getFieldValue('useRollingIndex');
-    let useMix = form.getFieldValue('useMix');
-    let core = form.getFieldValue('core');
+    let useRollingIndex = form.getFieldValue('useRollingIndex')
+    let useMix = form.getFieldValue('useMix')
+    let core = form.getFieldValue('core')
 
     if (!useRollingIndex) {
-      setStorageDaysReadOnly(true);
+      setStorageDaysReadOnly(true)
     } else {
       if (useRollingIndex && useMix) {
-        setStorageDaysReadOnly(true);
+        setStorageDaysReadOnly(true)
       } else {
-        setStorageDaysReadOnly(false);
+        setStorageDaysReadOnly(false)
       }
     }
-
 
     if (useRollingIndex) {
       if (useMix) {
         if (core) {
-          form.setFieldValue('storageDays', 180);
+          form.setFieldValue('storageDays', 180)
         } else {
-          form.setFieldValue('storageDays', 30);
+          form.setFieldValue('storageDays', 30)
         }
       }
     } else {
       if (core) {
-        form.setFieldValue('storageDays', 180);
+        form.setFieldValue('storageDays', 180)
       } else {
-        form.setFieldValue('storageDays', 30);
+        form.setFieldValue('storageDays', 30)
       }
     }
-
-
   }
-
 
   const mixChange = (checked) => {
     if (checked) {
       form.setFieldsValue({
-        useRollingIndex: true
+        useRollingIndex: true,
       })
     }
-    storageDaysJudge();
+    storageDaysJudge()
   }
 
   const rollingIndexChange = (checked) => {
     if (!checked) {
       form.setFieldsValue({
-        useMix: false
+        useMix: false,
       })
     }
-    storageDaysJudge();
+    storageDaysJudge()
   }
 
   const onCoreChange = (checked) => {
-    storageDaysJudge();
+    storageDaysJudge()
   }
 
   return (
@@ -250,49 +246,68 @@ const Index = () => {
                   <Switch checkedChildren="开启" unCheckedChildren="关闭" />
                 </FormItem>
               </Col>
-              <Col span={24}>
-                <FormItem label="是否为核心" name="core" valuePropName="checked" >
-                  <Switch checkedChildren="核心" unCheckedChildren="非核心" onChange={onCoreChange} />
-                </FormItem>
-              </Col>
-              <Col span={24}>
-                <FormItem label="索引滚动" name="useRollingIndex" valuePropName="checked">
-                  <Switch checkedChildren="是" unCheckedChildren="否" onChange={rollingIndexChange} />
-                </FormItem>
-              </Col>
-              <Col span={24}>
-                <FormItem label="MIX索引" name="useMix" valuePropName="checked">
-                  <Switch checkedChildren="是" unCheckedChildren="否" onChange={mixChange} />
-                </FormItem>
-              </Col>
-              <Col span={24}>
-                <FormItem label="混合扫描" name="mixScan" valuePropName="checked" tooltip="注:事件存储方式切换时，开启此开关可以兼容旧版数据，但会损耗一定的系统性能!">
-                  <Switch checkedChildren="开启" unCheckedChildren="关闭" />
-                </FormItem>
-              </Col>
-              <Col span={24}>
-                <FormItem label="外卡备份（集群双写）" name="useFCardBackup" valuePropName="checked">
-                  <Switch checkedChildren="开启" unCheckedChildren="关闭" />
-                </FormItem>
-              </Col>
-              <Col span={24}>
-                <FormItem label="存储时间"
-                  name="storageDays"
-                  rules={[{ required: true, message: '请选择存储时间' }]}
-                  wrapperCol={{ span: 4 }}
-                  initialValue={30}
-                >
-                  <Select placeholder="请选择" disabled={storageDaysReadOnly}>
-                    <Option value={3}>3天</Option>
-                    <Option value={10}>10天</Option>
-                    <Option value={30}>30天</Option>
-                    <Option value={60}>60天</Option>
-                    <Option value={90}>90天</Option>
-                    <Option value={365}>120天</Option>
-                    <Option value={180}>180天</Option>
-                  </Select>
-                </FormItem>
-              </Col>
+              {platform == platformEnum.NSE && (
+                <>
+                  <Col span={24}>
+                    <FormItem label="是否为核心" name="core" valuePropName="checked">
+                      <Switch
+                        checkedChildren="核心"
+                        unCheckedChildren="非核心"
+                        onChange={onCoreChange}
+                      />
+                    </FormItem>
+                  </Col>
+                  <Col span={24}>
+                    <FormItem label="索引滚动" name="useRollingIndex" valuePropName="checked">
+                      <Switch
+                        checkedChildren="是"
+                        unCheckedChildren="否"
+                        onChange={rollingIndexChange}
+                      />
+                    </FormItem>
+                  </Col>
+                  <Col span={24}>
+                    <FormItem label="MIX索引" name="useMix" valuePropName="checked">
+                      <Switch checkedChildren="是" unCheckedChildren="否" onChange={mixChange} />
+                    </FormItem>
+                  </Col>
+                  <Col span={24}>
+                    <FormItem
+                      label="混合扫描"
+                      name="mixScan"
+                      valuePropName="checked"
+                      tooltip="注:事件存储方式切换时，开启此开关可以兼容旧版数据，但会损耗一定的系统性能!">
+                      <Switch checkedChildren="开启" unCheckedChildren="关闭" />
+                    </FormItem>
+                  </Col>
+                  <Col span={24}>
+                    <FormItem
+                      label="外卡备份（集群双写）"
+                      name="useFCardBackup"
+                      valuePropName="checked">
+                      <Switch checkedChildren="开启" unCheckedChildren="关闭" />
+                    </FormItem>
+                  </Col>
+                  <Col span={24}>
+                    <FormItem
+                      label="存储时间"
+                      name="storageDays"
+                      rules={[{ required: true, message: '请选择存储时间' }]}
+                      wrapperCol={{ span: 4 }}
+                      initialValue={30}>
+                      <Select placeholder="请选择" disabled={storageDaysReadOnly}>
+                        <Option value={3}>3天</Option>
+                        <Option value={10}>10天</Option>
+                        <Option value={30}>30天</Option>
+                        <Option value={60}>60天</Option>
+                        <Option value={90}>90天</Option>
+                        <Option value={365}>120天</Option>
+                        <Option value={180}>180天</Option>
+                      </Select>
+                    </FormItem>
+                  </Col>
+                </>
+              )}
             </Row>
           </Form>
           <div className="details_footer">

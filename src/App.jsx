@@ -1,6 +1,5 @@
 import React from 'react'
 import { BrowserRouter } from 'react-router-dom'
-import RenderRouter from './routers'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 
 import { routeList } from './routers'
