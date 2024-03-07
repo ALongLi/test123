@@ -557,8 +557,8 @@ const Details = (props) => {
                                       onCompile={onCompile}
                                       onTest={onTest}
                                       historyType="STANDARD_ATTRIBUTE"
-                                      sceneNos={details?.scenesGroupConfigures[index]?.sceneCodes}
-                                      originalScript={details?.scenesGroupConfigures[index]?.valueScript}
+                                      sceneNos={details?.scenesGroupConfigures?.[index]?.sceneCodes}
+                                      originalScript={details?.scenesGroupConfigures?.[index]?.valueScript}
                                       ruleNo={details?.code}
                                     />
                                 </ProFormText>

@@ -133,7 +133,7 @@ const Details = (props) => {
                 name="sceneCode"
                 rules={[
                   { required: true, message: '请输入场景英文名' },
-                  { validator: checkQualified },
+                  // { validator: checkQualified },
                 ]}>
                 <Input
                   placeholder="请输入场景英文名"
