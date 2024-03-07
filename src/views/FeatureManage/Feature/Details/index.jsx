@@ -134,17 +134,6 @@ const Details = (props) => {
       window.removeEventListener("beforeunload", beforeunload) 
   }
   },[])
-  
-
-useEffect(()=>{
-  // 拦截判断是否离开当前页面 
-  window.addEventListener('beforeunload', beforeunload);
-
-  // 组件卸载时移除监听器 防止内存泄露
-  return ()=>{
-    window.removeEventListener("beforeunload", beforeunload) 
-}
-},[])
 
   /**
    * 保存

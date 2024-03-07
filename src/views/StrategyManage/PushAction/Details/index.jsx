@@ -60,7 +60,7 @@ const Details = (props) => {
     goto,
     type = 'add',
     eventPoint: { list },
-
+    eventPointWrite
   } = props
   const [scenes,setScenes]=useState({list:[],map:{}})
   const [form] = Form.useForm()
@@ -276,7 +276,7 @@ const Details = (props) => {
                   //   setScenes({list,map})
                   // }}
                   >
-                  {list.map((v) => {
+                  { eventPointWrite?.writeList?.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
                         {v.desc}

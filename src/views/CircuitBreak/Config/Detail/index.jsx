@@ -38,6 +38,7 @@ function Detail(props) {
     type = 'add',
     id,
     eventPoint,
+    eventPointWrite,
     authDomains
   } = props
   console.log("details---",details)
@@ -295,9 +296,9 @@ function Detail(props) {
                   onChange={(value) => {
                     fetchSelect(value)
                   }}>
-                  {eventPoint.list.map((v) => {
+                  {eventPointWrite?.writeList?.map((v) => {
                     return (
-                      <Option key={v.key} value={v.code}>
+                      <Option key={v.key} value={v.key}>
                         {v.desc}
                       </Option>
                     )

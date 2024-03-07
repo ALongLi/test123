@@ -317,7 +317,8 @@ export default function Index() {
             </div>
             <img className="w20 h14" src={'/img/sidebar-toggle-light.png'} onClick={toggle} />
             <div className="df w48 h30 bgcf36a5a aic jcc cFFF ml20">{env.toUpperCase()}</div>
-            {platformEnum.NSE == platform && (
+           
+            {platformEnum.NSE == platform && isCanOption(roles, ['system_tools_c:view']) && (
               <div className="w200 ml20">
                 <Select
                   placeholder={'决策引擎版本切换'}

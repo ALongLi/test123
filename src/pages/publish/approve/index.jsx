@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { ModalView, ProTableView, SelectView, UploadFile, WarningView } from '@/components/antdView'
+import { ModalView, ProTableView, PageQueryProTableView, SelectView, UploadFile, WarningView } from '@/components/antdView'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import { detailColumn, detailForNSEColumn, approvelistColumn } from '@/model/approve/table'
 import { filterRuleGroup } from '@/model/common'
@@ -59,6 +59,11 @@ class Index extends MyBasePage {
       },
     },
     loading: false,
+    // 和分页查询有关
+    current: 1,
+    pageSize: 10,
+    totalCount: 0,
+    lastParam: {} //保存上一次
   }
   constructor(props) {
     super(props)
@@ -81,16 +86,19 @@ class Index extends MyBasePage {
       await dispatch(setPublishEnum(publishRedux.publishType))
     }
   }
-  getReleaseTarList = async () => {
+  getReleaseTarList = async (selectParam, cur = 1, pageSize = 10) => {
     const {
       eventPoint,
+      eventPointRead,
+      eventPointWrite,
       publishRedux: { publishType, commEnum },
     } = this.props
+    const searchParam = selectParam || this.selectParam
     let param = {}
     const releaseTarNo = querystring('releaseOrderNo', location.href)
-    Object.keys(this.selectParam).forEach((key) => {
-      if (this.selectParam[key]) {
-        param[key] = this.selectParam[key]
+    Object.keys(searchParam).forEach((key) => {
+      if (searchParam[key]) {
+        param[key] = searchParam[key]
       }
     })
 
@@ -100,21 +108,29 @@ class Index extends MyBasePage {
     if (param.status.length == 0) {
       param.status = ['PENDING', 'SECOND_PENDING']
     }
+    //防止以下情况：点击搜索，切换搜索条件但不点击搜索，点击页码时把搜索条件带入;
+    if(!(Object.keys(searchParam).length == 1 && searchParam?.releaseTarNo)){ 
+      //releaseTarNo特殊，点击查看时也会调用同一接口
+      this.setState({ lastParam: { ...param} })
+    }
 
     let releaseTar = {}
+    let totalCount = 0
     if (publishType == '1') {
       const list = await this.fetchData({
-        url: 'configs/rule/release-tar/list',
-        param: { ...param, source: 'approve' },
+        url: 'configs/rule/release-tar/queryPage',
+        param: { ...param, source: 'approve',pageNo: cur, pageSize,epNos: param?.epNos ? [param.epNos] : [] },
         urlType: urlTypeEnum.OLD,
       })
-      releaseTar.body = list.body
+      releaseTar.body = list?.body?.data
+      totalCount = list?.body?.totalCount
     } else {
       const list = await this.fetchData({
         url: 'configs/rule/release_order/list',
-        param: { ...param, source: 'approve', pageNo: 1, pageSize: 1000 },
+        param: { ...param, source: 'approve', pageNo: cur, pageSize,epNos: param?.epNos ? [param.epNos] : [] },
       })
-      releaseTar.body = list.body.data
+      releaseTar.body = list?.body?.data
+      totalCount = list?.body?.totalCount
     }
     if (releaseTar.body) {
       releaseTar.body.map((item, index) => {
@@ -130,7 +146,7 @@ class Index extends MyBasePage {
         item.teamdesc = item.team ? commEnum.MapObj.ruleGroupMap[item.team] : ''
       })
     }
-    return releaseTar
+    return { releaseTar, totalCount }
   }
   componentDidMount = async () => {
     let { newRuleGroup } = this.state
@@ -141,7 +157,7 @@ class Index extends MyBasePage {
     //   await dispatch(setPublishType())
     // }
 
-    const releaseTar = await this.getReleaseTarList()
+    const { releaseTar, totalCount } = await this.getReleaseTarList()
     try {
       newRuleGroup = filterRuleGroup(
         this.props.publishRedux.commEnum.ruleGroup,
@@ -155,6 +171,7 @@ class Index extends MyBasePage {
       newRuleGroup,
       qconfigData,
       reptColumns,
+      totalCount 
     })
   }
   onAudit = async (status, type) => {
@@ -245,11 +262,13 @@ class Index extends MyBasePage {
         param[key] = this.selectParam[key]
       }
     })
-    const releaseTar = await this.getReleaseTarList()
+    const { releaseTar, totalCount } = await this.getReleaseTarList(this.selectParam, 1, this.state.pageSize)
     this.selectedRows = []
     this.setState({
       releaseTar,
       selectedRowKeys: [],
+      totalCount,
+      current:1, //关闭后重新请求，页码更新
     })
   }
   onRowClick = async (record, event) => {
@@ -617,13 +636,28 @@ class Index extends MyBasePage {
     }
     this.selectParam[type] = value
   }
-  search = async () => {
-    const releaseTar = await this.getReleaseTarList()
+  search = async (param = this.selectParam,newCur = 1, newPageSize = 10) => {
+    const { releaseTar, totalCount } = await this.getReleaseTarList(param, newCur, newPageSize)
     this.setState({
       releaseTar,
       searchType: 'search',
+      totalCount
     })
   }
+
+  //处理当前页数
+  handlePageStatus = async (newCur, newPageSize) => {
+    this.setState({ current: newCur, pageSize: newPageSize });
+    // 切换后重新请求
+    await this.search(this.state.lastParam,newCur, newPageSize)
+  }
+
+  //点击搜索按钮时--需要把currentPage变为1
+  handleSearch = async () => {
+    this.setState({ current: 1 });
+    await this.search(this.selectParam,1,this.state.pageSize)
+  }
+
   globalSearch = (val) => {
     const { releaseTar } = this.state
     if (!releaseTar.body || releaseTar.body.length < 1) {
@@ -660,9 +694,11 @@ class Index extends MyBasePage {
   onPublishTypChange = async (value) => {
     const { dispatch } = this.props
     await dispatch(setPublishEnum(value))
-    let releaseTar = await this.getReleaseTarList()
+    let { releaseTar, totalCount } = await this.getReleaseTarList(this.selectParam,1,this.state.pageSize)
     this.setState({
       releaseTar,
+      totalCount,
+      current:1
     })
   }
   renderDOM() {
@@ -674,9 +710,14 @@ class Index extends MyBasePage {
       globalSearchRelease,
       searchType,
       newRuleGroup,
+      current,
+      pageSize,
+      totalCount
     } = this.state
     const {
       eventPoint,
+      eventPointRead,
+      eventPointWrite,
       publishRedux: { publishType, commEnum },
     } = this.props
     return (
@@ -701,8 +742,8 @@ class Index extends MyBasePage {
               <label className="w20b tar">接入点</label>
               <div className="w80b pl10 pr10">
                 <SelectView
-                  option={eventPoint.list}
-                  onChange={(val) => this.onEnumChange(val, 'epNo')}
+                  option={eventPointRead?.readList}
+                  onChange={(val) => this.onEnumChange(val, 'epNos')}
                 />
               </div>
             </div>
@@ -752,14 +793,14 @@ class Index extends MyBasePage {
             </div>
           </div>
           <div className="mt30 tac borderTSearch">
-            <Button type="primary" icon={<SearchOutlined />} onClick={this.search.bind(this)}>
+            <Button type="primary" icon={<SearchOutlined />} onClick={() => this.handleSearch()}>
               搜索
             </Button>
           </div>
         </div>
 
         <div className="content bgcfff mt30">
-          <ProTableView
+          <PageQueryProTableView
             columns={approvelistColumn}
             dataSource={releaseTar.body || []}
             columnsState={{
@@ -767,6 +808,13 @@ class Index extends MyBasePage {
               onChange: this.setColumnsStateMap,
             }}
             onRowClick={this.onRowClick}
+            current={current}
+            pageSize={pageSize}
+            handlePageStatus={this.handlePageStatus}
+            totalCount={totalCount}
+            pagination={{
+              showSizeChanger: true
+            }}
           />
         </div>
       </>
@@ -775,7 +823,8 @@ class Index extends MyBasePage {
 
   render() {
     const { loading } = this.state
-    const { eventPoint, publishRedux } = this.props
+    const { eventPoint, publishRedux, eventPointRead,
+      eventPointWrite } = this.props
 
     return (
       <div>

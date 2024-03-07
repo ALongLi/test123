@@ -13,7 +13,7 @@ import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { deleteById, getList, handleEnable } from '@/services/distributionPolicy'
 import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
-import { getEnumMap } from '@/utils/common'
+import { getNewEnumMap } from '@/utils/common'
 // const open_status = []
 // const close_status = []
 const TableList = () => {
@@ -22,13 +22,16 @@ const TableList = () => {
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
-  const eventPointSelectEnum = getEnumMap(eventPointSelect)
+  const eventPointSelect = useSelector(({ common }) => common?.eventPointRead)
+  const eventPointSelectEnum = getNewEnumMap(eventPointSelect?.readList)
   const initColumns = [
     {
       title: '接入点',
       // width: 250,
-      dataIndex: 'epNo',
+      dataIndex: 'epNos',
+      render(text, { epNo, epName }) {
+        return eventPointSelect.selectMap[epNo]
+      },
       fieldProps: {
         showSearch: true,
         allowClear: true,
@@ -213,8 +216,10 @@ const TableList = () => {
         request={async (params) => {
           const relParams = {
             ...params,
+            epNos: params?.epNos ? [params.epNos] : [],
             pageNo: params.current,
             current: undefined,
+
           }
           const { body } = await getList(relParams)
           return {

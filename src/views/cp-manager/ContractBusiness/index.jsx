@@ -11,7 +11,7 @@ import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, message, Modal, Space, Tag } from 'antd'
 import { queryPageList, deleteById, applyEnable } from '@/services/cp-manager/contract-business'
 import { batchAddRelease } from '@/services/cp-manager'
-import { getEnumMap } from '@/utils'
+import { getNewEnumMap } from '@/utils'
 import { connect } from 'react-redux'
 import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
 import CommonStatus from '@/components/CommonStatus'
@@ -20,10 +20,10 @@ import ImportContract from '../Components/ModalImportContract'
 import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
 function TableList(props) {
-  const { goto, eventPointSelect, roles } = props
+  const { goto, eventPointSelect, roles,eventPointRead } = props
   const actionRef = useRef()
   const formRef = useRef()
-  const eventPointSelectMap = getEnumMap(eventPointSelect)
+  const eventPointSelectMap = getNewEnumMap(eventPointRead?.readList)
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [importVisible, setImportVisible] = useState(false)
   // 批量上下线
@@ -34,7 +34,7 @@ function TableList(props) {
   const initColumns = [
     {
       title: 'CP名称',
-      dataIndex: 'epNo',
+      dataIndex: 'epNos',
       valueType: 'select',
       valueEnum: eventPointSelectMap,
       fieldProps: () => {
@@ -242,6 +242,7 @@ function TableList(props) {
           const sorterVal = Object.values(sorter)[0]
           const relParams = {
             ...params,
+            epNos: params?.epNos ? [params.epNos] : [],
             pageNo: params.current,
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,

@@ -4,7 +4,8 @@ import { QuestionCircleTwoTone } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import Apply from './components/Apply'
 import { useSelector } from 'react-redux'
-import { getEnumMap, platform, platformEnum } from '@/utils'
+import { getEnumMap,getNewEnumMap, platform, platformEnum,getR } from '@/utils'
+
 import { useLocalStorageState } from 'ahooks'
 import moment from 'moment'
 import DecisionScore from './components/DecisionScore'
@@ -23,12 +24,28 @@ function Index(props) {
   const formRef = useRef()
   const tableRef = useRef()
   // const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  console.log("props---",props)
   const eventPointSelect = useSelector(({ common }) => {
+    console.log("common---",common)
     return common?.enumList?.eventPointSelect
+  })
+  // CP列表--读取
+  const eventPointReadSelect = useSelector(({ common }) => {
+    return common?.eventPointRead
+  })
+  // CP列表--写入
+  const eventPointWriteSelect = useSelector(({ common }) => {
+    return common?.eventPointWrite
   })
   const riskDomainSelect = useSelector(({ common }) => common?.enumList?.riskDomainSelect)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
   const riskDomainSelectEnum = getEnumMap(riskDomainSelect)
+
+ const eventPointReadEnum = getNewEnumMap(eventPointReadSelect?.readList)
+ const eventPointWriteEnum = getNewEnumMap(eventPointWriteSelect?.writeList)
+ console.log("eventPointSelect--",eventPointSelect)
+console.log("eventPointSelectEnum--",eventPointSelectEnum)
+console.log("eventPointReadEnum--",eventPointReadEnum)
   // 批量案件库
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
@@ -121,7 +138,7 @@ function Index(props) {
         ],
       },
       initialValue: urlState?.eventPoint,
-      valueEnum: eventPointSelectEnum,
+      valueEnum: eventPointReadEnum,
       hideInTable: true,
     },
     {

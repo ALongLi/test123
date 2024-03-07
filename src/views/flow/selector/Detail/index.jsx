@@ -39,7 +39,7 @@ const limitForPathConfig = {
 }
 
 function Detail(props) {
-  const { details, goto, type, eventPoint, currentDomain, nodeDetail } = props
+  const { details, goto, type, eventPoint,eventPointWrite, currentDomain, nodeDetail } = props
   const [form] = Form.useForm()
   const formRef = useRef()
   const drawFormRef = useRef()
@@ -55,6 +55,7 @@ function Detail(props) {
     nodeId: '',
     data: { busiData: { name: '', desc: '', expressionJson: '' } },
   })
+  console.log("eventPointWrite",eventPointWrite)
   useEffect(() => {
     ;(async () => {
       if (details?.epNos && details?.epNos.length > 0) {
@@ -401,7 +402,7 @@ function Detail(props) {
               <ProFormSelect
                 name="epNos"
                 showSearch
-                valueEnum={eventPoint.selectMap}
+                valueEnum={eventPointWrite?.selectMap}
                 label="接入点"
                 disabled={type == 'edit' ? true : false}
                 placeholder="请输入接入点"

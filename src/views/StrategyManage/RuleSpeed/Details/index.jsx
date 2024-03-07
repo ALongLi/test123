@@ -91,6 +91,7 @@ const Details = (props) => {
     treeDataDecision,
     type = 'add',
     eventPoint: { list },
+    eventPointWrite
   } = props
   const [form] = Form.useForm()
   const myGraphRef = useRef()
@@ -390,7 +391,7 @@ const handleEpNoChange= async (vals) => {
                   mode="multiple"
                   disabled={type === 'edit'}
                   onChange={handleEpNoChange}>
-                  {list.map((v) => {
+                  {eventPointWrite?.writeList?.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
                         {v.desc}

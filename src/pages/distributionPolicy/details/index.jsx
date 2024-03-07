@@ -66,7 +66,7 @@ const Index = () => {
   const query = Object.fromEntries(useSearchParams()[0].entries())
   const [form] = Form.useForm()
   const [loading, setLoading] = useState(true)
-  const eventPointSelect = useSelector(({ common }) => common?.eventPoint?.list)
+  const eventPointSelect = useSelector(({ common }) => common?.eventPointWrite?.writeList)
   const [details, setDetails] = useState({})
   const onFinish = async () => {
     let values = await form.validateFields()

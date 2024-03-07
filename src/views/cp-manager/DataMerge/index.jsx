@@ -12,7 +12,7 @@ import { Button, message, Modal, Space } from 'antd'
 import { queryPageList, deleteById, applyEnable } from '@/services/cp-manager/data-merge'
 import {getAllScenesForCPS} from '@/services/common'
 import { batchAddRelease } from '@/services/cp-manager'
-import { getEnumMap } from '@/utils'
+import { getNewEnumMap } from '@/utils'
 import { isCanOption } from '@/utils/member'
 import { connect } from 'react-redux'
 import CommonStatus from '@/components/CommonStatus'
@@ -22,10 +22,10 @@ import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
 import './index.ctc.css'
 function TableList(props) {
-  const { goto, eventPointSelect, roles } = props
+  const { goto, eventPointSelect, eventPointRead, roles } = props
   const actionRef = useRef()
   const formRef = useRef()
-  const eventPointSelectMap = getEnumMap(eventPointSelect)
+  const eventPointSelectMap = getNewEnumMap(eventPointRead?.readList)
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [scenes,setScenes]=useState({list:[],map:{}})
   // 批量上下线
@@ -35,7 +35,7 @@ function TableList(props) {
   const initColumns = [
     {
       title: 'CP名称',
-      dataIndex: 'epNo',
+      dataIndex: 'epNos',
       valueType: 'select',
       valueEnum: eventPointSelectMap,
       fieldProps: () => {
@@ -278,6 +278,7 @@ function TableList(props) {
           const sorterVal = Object.values(sorter)[0]
           const relParams = {
             ...params,
+            epNos: params?.epNos ? [params.epNos] : [],
             pageNo: params.current,
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,

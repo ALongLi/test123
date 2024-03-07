@@ -100,6 +100,7 @@ const Details = (props) => {
     goto,
     type = 'add',
     eventPoint: { list },
+    eventPointWrite
   } = props
   const [form] = Form.useForm()
   const myGraphRef = useRef()
@@ -260,7 +261,7 @@ const Details = (props) => {
                   allowClear
                   mode="multiple"
                   disabled={type === 'edit'}>
-                  {list.map((v) => {
+                  {eventPointWrite?.writeList?.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
                         {v.desc}

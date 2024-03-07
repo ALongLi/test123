@@ -59,7 +59,9 @@ const { Option } = Select
 const { TextArea } = Input
 
 const Details = (props) => {
-  const { details, eventPointSelect, type, goto, teamRiskDomainSelect } = props
+  const { details, eventPointSelect, eventPointWrite, type, goto, teamRiskDomainSelect } = props
+  console.log("eventPointSelect---",eventPointSelect)
+  console.log("eventPointWrite---",eventPointWrite)
   const [form] = Form.useForm()
   /**
    * 保存
@@ -103,10 +105,10 @@ const Details = (props) => {
                   placeholder="只能搜索不能录入"
                   showSearch
                   disabled={type === 'view' || type === 'edit'}>
-                  {eventPointSelect.map((item) => {
+                  {eventPointWrite?.writeList?.map((item) => {
                     return (
                       <Option key={item.key} value={item.key}>
-                        {item.value}
+                        {item.desc}
                       </Option>
                     )
                   })}

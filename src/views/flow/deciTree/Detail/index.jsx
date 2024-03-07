@@ -90,7 +90,7 @@ const customLayout = {
 
 
 function Detail(props) {
-  const { details, goto, type, eventPoint, treeData,nodeDetail } = props
+  const { details, goto, type, eventPoint,eventPointWrite, treeData,nodeDetail } = props
   const {epNos= []  } = details || {}
   console.log("details--",details)
   const [form] = Form.useForm()
@@ -1814,7 +1814,7 @@ const riskLevelContent = (
                   <ProFormSelect
                     name="epNos"
                     showSearch
-                    valueEnum={eventPoint.selectMap}
+                    valueEnum={eventPointWrite?.selectMap}
                     label="接入点"
                     disabled={type == 'edit' ? true : false}
                     placeholder="请输入接入点"

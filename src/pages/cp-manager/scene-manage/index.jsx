@@ -14,10 +14,14 @@ class Index extends Component {
     const {
       userInfo: { roles },
       goto,
+      eventPointRead,
+      eventPointWrite
     } = this.props
     return (
       <div className="main-con">
-        <TableList goto={goto} roles={roles}></TableList>
+        <TableList goto={goto} roles={roles}
+        eventPointRead={eventPointRead}
+        eventPointWrite={eventPointWrite}></TableList>
       </div>
     )
   }

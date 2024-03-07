@@ -1,5 +1,5 @@
 /* eslint-disable react/no-unknown-property */
-import React from 'react'
+import React , { useState }from 'react'
 import { Modal, Form, Select, Button } from 'antd'
 import Uploader from '../Uploader'
 const FormItem = Form.Item
@@ -27,8 +27,10 @@ function Import(props) {
     importVisible,
     setImportVisible,
     reload,
+    eventPointSelect,
     params: { url, linkUrl, linkTitle: LINK_TITLE },
   } = props
+  const [chooseCP,setChooseCP] = useState('')
   const normFile = (e) => {
     if (Array.isArray(e)) {
       return e
@@ -50,6 +52,31 @@ function Import(props) {
           type: 'upload',
         }}>
         <FormItem
+          label="CP点:"
+          name="epNo"
+          rules={[{ required: true, message: '请选择接入点' }]}
+          >
+          <Select
+            placeholder="请选择接入点"
+            showSearch
+            style={{ width: '100%' }}
+            allowClear
+          
+            onChange={ (value)=>{
+             
+              setChooseCP(value)
+            }}
+            >
+            {eventPointSelect?.map((v) => {
+              return (
+                <Option key={v.key} value={v.key}>
+                  {v.desc}
+                </Option>
+              )
+            })}
+          </Select>
+        </FormItem>
+        <FormItem
           label="导入类型:"
           name="type"
           rules={[{ required: true, message: '请选择导入类型' }]}>
@@ -69,7 +96,7 @@ function Import(props) {
           valuePropName="fileList"
           getValueFromEvent={normFile}
           extra="">
-          <Uploader url={url} params={{}} reload={reload} setImportVisible={setImportVisible} />
+          <Uploader url={url} params={{epNo:chooseCP}} reload={reload} setImportVisible={setImportVisible} />
         </Form.Item>
       </Form>
     </Modal>

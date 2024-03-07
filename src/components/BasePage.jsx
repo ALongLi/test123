@@ -72,6 +72,8 @@ export const MyHocPage = (Component) => {
       goto={useNavigate()}
       userInfo={useSelector(({ common }) => common?.userInfo)}
       eventPoint={useSelector(({ common }) => common?.eventPoint)}
+      eventPointRead={useSelector(({ common }) => common?.eventPointRead)}
+      eventPointWrite={useSelector(({ common }) => common?.eventPointWrite)}
       roles={useSelector(({ common }) => common?.userInfo.roles)}
       searchParams={useSearchParams()[0]}
       // query={Object.fromEntries(useSearchParams()[0].entries())}

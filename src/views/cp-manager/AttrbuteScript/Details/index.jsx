@@ -65,6 +65,7 @@ const Details = (props) => {
     type = 'add',
     attributeDataTypeSelect,
     eventPointSelect,
+    eventPointWrite,
     attributeCategorySelect,
   } = props
   const attributeDataTypeSelectOptions = getEnumList(attributeDataTypeSelect)
@@ -287,27 +288,27 @@ const Details = (props) => {
                   showSearch
                   disabled={type === 'view' || type === 'edit'}
                   onChange={ async(value)=>{
-                   // const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:'',ruleType:''})
-                    const res= await getAllScenesInCp({ epNo:value})
-                    const {body = []} = res
-                    if (res.code == '0') {
-                      let newObj = {}
-                      body.forEach((item) => {
-                        newObj[item?.key] =item?.key+'-'+item?.value
-                      })
-                      console.log("newObj--",newObj)
-                      console.log("list--",body)
-                      setScenes({list:body,map:newObj})
-                    }
-                 
-                    // console.log("list--",list,map)
-                    // setScenes({list,map})
-                  }}
+                    // const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:'',ruleType:''})
+                     const res= await getAllScenesInCp({ epNo:value})
+                     const {body = []} = res
+                     if (res.code == '0') {
+                       let newObj = {}
+                       body.forEach((item) => {
+                         newObj[item?.key] =item?.key+'-'+item?.value
+                       })
+                       console.log("newObj--",newObj)
+                       console.log("list--",body)
+                       setScenes({list:body,map:newObj})
+                     }
+                  
+                     // console.log("list--",list,map)
+                     // setScenes({list,map})
+                   }}
                   >
-                  {eventPointSelect?.map((item) => {
+                  {eventPointWrite?.writeList?.map((item) => {
                     return (
                       <Option key={item.key} value={item.key}>
-                        {item.value}
+                        {item.desc}
                       </Option>
                     )
                   })}

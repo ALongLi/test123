@@ -17,9 +17,17 @@ class Index extends BasePage {
     // console.log(this.props)
   }
   render() {
+    const {
+  
+      eventPointRead,
+      eventPointWrite
+    } = this.props
     return (
       <div className="main-con">
-        <TableList {...this.props} />
+        <TableList {...this.props}
+        eventPointRead={eventPointRead}
+        eventPointWrite={eventPointWrite}
+         />
       </div>
     )
   }
