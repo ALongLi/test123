@@ -60,7 +60,19 @@ function Detail(props) {
       const { body } = await view(id)
 
       setDetails(body)
-      form.setFieldsValue(body)
+      const scriptBody=body.scriptBody?.indexOf('高级过滤参数说明：')>-1?(body.scriptBody || ''):
+`/**
+  *  高级过滤参数说明：
+  *  入参：epNo -> 接入点编号
+  *  contentMap -> ES存储的索引Map
+  *  return false代表不展示
+  **/
+      `+(body.scriptBody || '')
+      form.setFieldsValue({
+        enabled: true,
+        ...body,
+        scriptBody:scriptBody
+      })
     }
   }, [])
 
@@ -83,20 +95,13 @@ function Detail(props) {
         }
       });
     }else{
-      Modal.success({
+      Modal.error({
         title:'保存失败',
         content: '保存失败',
       });
     }
   }
-  const filterScript=details.filterScript?.indexOf('高级过滤脚本注释文案')>-1?(details.filterScript || ''):
-  `/*
-  高级过滤脚本注释文案：
-  入参：epNo -> 接入点编号  
-  contentMap -> ES存储的索引Map 
-  return false代表不展示
-*/
-`+(details.filterScript || '')
+
 
   // done()
 
@@ -110,11 +115,7 @@ function Detail(props) {
         labelAlign="right"
         submitter={false}
         onFinish={submit}
-        initialValues={{
-          enabled: true,
-          ...details,
-          filterScript
-        }}>
+     >
         <Card title="基础信息">
           <Row>
             <Col span={24}>
@@ -173,9 +174,9 @@ function Detail(props) {
           <Row>
             <Col span={24}>
               <FormItem
-                label="脚本信息:"
+                label="高级过滤:"
                 {...customLayout}
-                name={'filterScript'}
+                name={'scriptBody'}
                 wrapperCol={{
                   span: 22,
                 }}>
