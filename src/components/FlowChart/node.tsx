@@ -142,6 +142,10 @@ export default class NodeManager {
     const self = this
     allChilds.forEach((element) => {
       childsMap[element.id] = element
+      if(!collapsed==true){
+        //展开状态要把节点上的，展开收缩标识重置下
+        element.prop().isCollapsed=true
+      }
       element.toggleVisible(!collapsed)
     })
     if (allChilds.length <= 1) {

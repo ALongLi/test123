@@ -96,6 +96,9 @@ const RL = {
   //   }
   // },
   query: async (id, ruleVersion = '', curNode) => {
+    //toolbar-cla是流图中创建的节点，规则集用不到，把它删了
+    var toolbar=document.getElementById('toolbar-cla')
+    toolbar.remove()
     let ruleNoMap = {}
     curNode.ruleResults?.forEach((item) => {
       ruleNoMap[item.name] = item
@@ -643,15 +646,6 @@ export default function Index(props) {
   }, [details])
   
 
-  const getDefaultSelectedKeys=(treeData,type)=>{
-    treeData.forEach((item)=>{
-      if(item.typeCode=='DT'){
-        dtKey[type]=item.key
-     }else{
-      getDefaultSelectedKeys(item.children,type)
-     }
-    })
-  }
 
   return (
     <>

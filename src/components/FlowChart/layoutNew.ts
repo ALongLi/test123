@@ -419,6 +419,7 @@ export default class Layout {
   formatLayout() {
     if (this.isFormating) return
     this.isFormating = true
+    this.showAllNodes()
     let graphData = this.flowRef.getGraphData()
     const {edges,needPickOutEdge} = this.initEdge(graphData?.edges)
     graphData.edges=edges
@@ -443,6 +444,7 @@ export default class Layout {
   }
   //沿着X轴重新排列下节点坐标
   formatLayoutForX() {
+    this.showAllNodes()
     let graphData = this.flowRef.getGraphData()
     const {edges,needPickOutEdge} = this.initEdge(graphData?.edges)
     graphData.edges=edges
@@ -458,6 +460,14 @@ export default class Layout {
     this.graphRef.clearCells()
     this.graphRef.fromJSON(graphData)
     this.formatFreeNode()
+  }
+  //格式化之前，把节点都显示出来，隐藏状态的节点拿不到它的尺寸
+  showAllNodes(){
+    let graphData = this.flowRef.getGraphData()
+    graphData.nodes.forEach((item)=>{
+      const cell=this.graphRef.getCellById(item.id)
+      cell.show()
+    })
   }
   //轴向坐标轴布局时，重新计算X轴新的坐标
   getFormatLayoutXData_COORD_X(nodeId = this.flowRef.rootNodeId, graphData: GraphData) {

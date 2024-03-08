@@ -80,9 +80,10 @@ export default class FlowChart {
 
     this.graphContainerRef = document.getElementById(this.containerId)
     //创建一个div容器，用来放toolbar
+    const toolbarId=this.containerId=='childFlow-strategy'?'toolbar-cla-children':'toolbar-cla'
     const father=this.graphContainerRef.parentNode.parentNode
     const toolbarDiv=document.createElement('div')
-    toolbarDiv.id=(this.containerId=='childFlow-strategy'?'toolbar-cla-children':'toolbar-cla')
+    toolbarDiv.id=toolbarId
     father.insertBefore(toolbarDiv,father.firstChild)
     this.toolBarContainRef=toolbarDiv
     //toolbar创建结束
@@ -190,6 +191,7 @@ export default class FlowChart {
     } else {
       this.nodeManager.addNode(NODE_TYPE.START)
     }
+    this._graphRef.centerContent()
   }
   private init() {
     if (!this.initVerify()) return
@@ -322,10 +324,11 @@ export default class FlowChart {
       if(item.id==this.rootNodeId){
         //根节点赋一个初始坐标
         item.position={
-          x: 200,
+          x: 250,
           y: 30,
         }
       }
+      item.isCollapsed=true
       item.ports.groups.IN.position = 'left'
       item.ports.groups.OUT.position = 'right'
       item.tools.items[0].args.markup[0].attrs.x=70
@@ -414,6 +417,7 @@ export default class FlowChart {
           y: 30,
         }
       }
+      item.isCollapsed=true
       item.ports.groups.IN.position = 'top'
       item.ports.groups.OUT.position = 'bottom'
       item.tools.items[0].args.markup[0].attrs.x=width-40
