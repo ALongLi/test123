@@ -28,7 +28,7 @@ export const exampleInitialState = {
   // 模型
   modelList: {
     modelInputValueMap: [],
-    inputTypeMap:{}
+    inputTypeMap: {},
   },
   // 特征
   featureList: {
@@ -218,14 +218,14 @@ export const getModelInputValueTreeData = createAsyncThunk(
       try {
         let modelInputValueList = res?.body
         let inputTypeMap = {}
-        modelInputValueList.forEach(typeArray => {
+        modelInputValueList.forEach((typeArray) => {
           let type = typeArray?.key
-          typeArray?.children.forEach(rule => {
+          typeArray?.children.forEach((rule) => {
             inputTypeMap[rule?.value] = type
           })
         })
         modelList.inputTypeMap = inputTypeMap
-      } catch(e) {
+      } catch (e) {
         console.log(e)
       }
     }
@@ -235,7 +235,7 @@ export const getModelInputValueTreeData = createAsyncThunk(
 // //获取决策码
 export const getDecisionCode = createAsyncThunk('common/getDecisionCode', async () => {
   let decisionCodeList = {}
-  const res = await getDecisionCodeTreeData()// 获取决策码管理的table数据
+  const res = await getDecisionCodeTreeData() // 获取决策码管理的table数据
   if (res.code === '0') {
     let levelOneList = []
     let levelTwoList = []
@@ -365,10 +365,15 @@ export const commonSlice = createSlice({
   name: 'common',
   initialState: {
     ...exampleInitialState,
+    andOr: 'and',
   },
   reducers: {
     setInfo: (state, action) => {
       state.userInfo = action.payload
+    },
+    setAndOr: (state, action) => {
+      debugger
+      state.andOr = action.payload
     },
     setEnumList: (state, action) => {
       state.enumList = action.payload
@@ -412,6 +417,7 @@ export const commonSlice = createSlice({
     },
   },
 })
-export const { setInfo, setEnumList, setEventPoint, setEnumAndEP, setAttr } = commonSlice.actions
+export const { setInfo, setEnumList, setEventPoint, setEnumAndEP, setAttr, setAndOr } =
+  commonSlice.actions
 
 export default commonSlice.reducer

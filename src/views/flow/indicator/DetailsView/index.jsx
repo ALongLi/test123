@@ -32,8 +32,8 @@ import { NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 import FlowChart from '@/components/FlowChart'
 import { detail, getList } from '@/services/decision-table'
-import {updateBusiData } from '@/utils/flow'
-import {treePrefixEnum} from '@/config/common'
+import { updateBusiData } from '@/utils/flow'
+import { treePrefixEnum } from '@/config/common'
 
 Array.prototype.myForEach = async function (callback, thisArg) {
   for (let i = 0; i < this.length; i++) {
@@ -42,11 +42,15 @@ Array.prototype.myForEach = async function (callback, thisArg) {
 }
 import './index.ctc.css'
 import styles from './index.module.scss'
+import RuleConfig from '../Detail/RuleConfig'
+import { formatBackDomData } from '../Detail/transform'
+import ProForm from '@ant-design/pro-form'
 
 function DetailsView(props) {
-  const { details, goto,nodeDetail } = props
+  const { details, goto, nodeDetail } = props
   const { nodeCode, indicatorRuleNo } = props.query
   const actionRef = useRef()
+  const formRef = useRef()
 
   const drawFormRef = useRef()
   const myGraphRef = useRef()
@@ -56,6 +60,7 @@ function DetailsView(props) {
   const [indicator, setIndicator] = useState([]) //每个流下面的决策指标
   const [indicRule, setIndicRule] = useState({}) //当前指标详情相关信息
   const [decisionTableList, setDecisionTableList] = useState([]) //每个流下面的决策表
+  const [graphVersion, seGraphVersion] = useState(() => nodeDetail?.graphVersion || 2) //路由节点显示的状态标识
 
   const [attrList, setAttrList] = useState([]) //每个流下面的决策指标
 
@@ -105,28 +110,37 @@ function DetailsView(props) {
       indicatorRuleDesc: rule.indicatorRuleDesc,
       treeNo: details.treeNo,
     })
+    if (graphVersion == 1) {
+      const flow = new FlowChart({
+        containerId: 'flow-strategy',
+        type: FLOW_TYPE.DECISION_METRICS,
+        graphData: graphData,
+        mode: 'view',
+        onNodeClick: (nodeId, data) => nodeDbClick(nodeId, data, flow),
+        onNodeEdit: (nodeId, data) => {
+          nodeDbClick(nodeId, data, flow)
+        },
+        renderNodeContent: (nodeId, data) => {
+          if (NODE_TYPE.ROUTE == data.nodeData.type) {
+            return data.busiData.desc || '路由'
+          } else if (NODE_TYPE.ROUTE_DEFAULT == data.nodeData.type) {
+            return data.busiData.desc || 'default'
+          } else if (NODE_TYPE.ASSIGN == data.nodeData.type) {
+            return data.busiData.desc || '赋值'
+          }
+        },
+      })
+      setFlow(flow)
+      updateBusiData(flow, nodeDetail)
+    } else {
+      const { flowName, ruleNode, treeNo } = nodeDetail
+      debugger
+      const formatRuleNode = formatBackDomData(ruleNode || [])
 
-    const flow = new FlowChart({
-      containerId: 'flow-strategy',
-      type: FLOW_TYPE.DECISION_METRICS,
-      graphData: graphData,
-      mode: 'view',
-      onNodeClick: (nodeId, data) => nodeDbClick(nodeId, data, flow),
-      onNodeEdit: (nodeId, data) => {
-        nodeDbClick(nodeId, data, flow)
-      },
-      renderNodeContent: (nodeId, data) => {
-        if (NODE_TYPE.ROUTE == data.nodeData.type) {
-          return data.busiData.desc || '路由'
-        } else if (NODE_TYPE.ROUTE_DEFAULT == data.nodeData.type) {
-          return data.busiData.desc || 'default'
-        } else if (NODE_TYPE.ASSIGN == data.nodeData.type) {
-          return data.busiData.desc || '赋值'
-        }
-      },
-    })
-    setFlow(flow)
-    updateBusiData(flow,nodeDetail)
+      formRef.current.setFieldsValue({
+        ruleNode: formatRuleNode,
+      })
+    }
   }, [])
   const handleSearch = async (value) => {
     if (value) {
@@ -171,7 +185,7 @@ function DetailsView(props) {
               }))
               item.rightValue = valObj
               list.filter((item) => item.value == tableNo).length == 0
-              ? list.push({ value: tableNo, label:`${tableNo}(${tableDesc ||''})`})
+                ? list.push({ value: tableNo, label: `${tableNo}(${tableDesc || ''})` })
                 : null
             }
           })
@@ -252,8 +266,8 @@ function DetailsView(props) {
       title: 'value',
       dataIndex: 'valueCode',
       render: (value, record) => {
-        const type=record['valueType']
-        const valueCode=`${treePrefixEnum[type]}-${record.valueCode}` //返显时要补上前缀，因为下拉框里是有前缀的
+        const type = record['valueType']
+        const valueCode = `${treePrefixEnum[type]}-${record.valueCode}` //返显时要补上前缀，因为下拉框里是有前缀的
         return (
           <div className="table-select">
             <TreeSelect
@@ -294,7 +308,9 @@ function DetailsView(props) {
             },
           ]}></ProDescriptions>
       </Card>
-      <Card title="配置信息" extra={<FlowDescView type={FLOW_TYPE.DECISION_METRICS} />}>
+      <Card
+        title="配置信息"
+        extra={graphVersion == 1 && <FlowDescView type={FLOW_TYPE.DECISION_METRICS} />}>
         <Row>
           <Col span={24} style={{ paddingBottom: '30px' }}>
             {/* 画布自适应 */}
@@ -304,10 +320,37 @@ function DetailsView(props) {
                 height: '500px',
                 flex: 1,
                 display: 'flex',
+                display: graphVersion == 1 ? 'flex' : 'none',
+
                 border: '1px solid #eaeaea',
               }}>
               <div id="flow-strategy" style={{ flex: 1 }}></div>
             </div>
+            {graphVersion == 2 && (
+              <ProForm
+                // form={form}
+                formRef={formRef}
+                // {...layout}
+                layout="horizontal"
+                labelAlign="right"
+                submitter={false}
+                // onFinish={submit}
+                initialValues={{
+                  ...details,
+                  // ruleNode: JSON.parse(
+                  //   '[{"name":"规则1","id":"node_68E35157","type":"assignment","expressionJson":{"conditions":[{"alias":"条件A","conditions":[{"id":"node_AED67797","leftVal":"feature-lx1","leftType":"FEATURE","valueDataType":"long","operator":"eq","rightValue":"8"}]}],"logical":"or"},"collapsed":false,"logical":"or"},{"name":"默认执行规则","id":"node_071FA86B","type":"assignment","collapsed":false}]'
+                  // ),
+                }}>
+                <RuleConfig
+                  initialProcessConditions={''}
+                  label="配置信息"
+                  attrList={attrList}
+                  level={1}
+                  masterDecisionFlowNo={details?.masterDecisionFlowNo}
+                  assignList={currentNode.data.busiData?.assignList || []}
+                />
+              </ProForm>
+            )}
           </Col>
         </Row>
       </Card>

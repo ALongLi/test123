@@ -13,6 +13,7 @@ import {
   Select,
   Space,
   TreeSelect,
+  message,
 } from 'antd'
 import React, { useEffect, useRef, useState } from 'react'
 
@@ -23,7 +24,7 @@ const { warning } = Modal
 import { connect } from 'react-redux'
 
 // import SceneLog from '../../Components/SceneLog'
-import { identiSave, masterFlowIndicator } from '@/services/flow'
+import { identiRuleV2Save, identiSave, masterFlowIndicator } from '@/services/flow'
 import { checkQualified } from '@/utils/common'
 
 import { findItem, renderTreeNode } from '@/components/AndOrBus/components/Cascade'
@@ -37,24 +38,30 @@ import { layout, NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import FlowChart from '@/components/FlowChart'
-import { compareNodeData,updateBusiData } from '@/utils/flow'
-import {treePrefixEnum} from '@/config/common'
+import { compareNodeData, updateBusiData } from '@/utils/flow'
+import { treePrefixEnum } from '@/config/common'
 import './index.ctc.css'
 import './index.scss'
+import RuleConfig from './RuleConfig'
+import { generateid } from '@/components/AndOr/utility'
+import graphData2domData, { formatBackDomData, formatDomData } from './transform'
+import { useAsyncEffect } from 'ahooks'
 Array.prototype.myForEach = async function (callback, thisArg) {
   for (let i = 0; i < this.length; i++) {
     await callback.call(thisArg, this[i], i, this)
   }
 }
 function Detail(props) {
-  const { details, goto, nodeDetail } = props
+  const { details, goto, nodeDetail, query } = props
   const { type, nodeCode, indicatorRuleNo } = props.query
+
   const [form] = Form.useForm()
   const formRef = useRef()
   const drawFormRef = useRef()
   const myGraphRef = useRef()
   const [flowChart, setFlow] = useState({})
   const [visible, setVisible] = useState(false) //路由节点显示的状态标识
+  const [graphVersion, seGraphVersion] = useState(() => nodeDetail?.graphVersion || 2) //路由节点显示的状态标识
   const [assignVisible, setAssignVisible] = useState(false) //指标节点显示的状态标识
   const [indicator, setIndicator] = useState([]) //每个流下面的决策指标
   const [decisionTableList, setDecisionTableList] = useState([]) //每个流下面的决策表
@@ -64,32 +71,31 @@ function Detail(props) {
     nodeId: '',
     data: { busiData: { name: '', desc: '', expressionJson: '', assignList: [] } },
   })
-  useEffect(() => {
-    ;(async () => {
-      let indicatorList = []
-      const result = await masterFlowIndicator({ flowNo: details.masterDecisionFlowNo })
-      if (result.code == '0') {
-        result.body.forEach((item) => {
-          indicatorList.push({
-            label: `${item.name}(${item.desc}) - ${item.dataType}`,
-            value: item.name,
-          })
+
+  useAsyncEffect(async () => {
+    let indicatorList = []
+    const result = await masterFlowIndicator({ flowNo: details.masterDecisionFlowNo })
+    if (result.code == '0') {
+      result.body.forEach((item) => {
+        indicatorList.push({
+          label: `${item.name}(${item.desc}) - ${item.dataType}`,
+          value: item.name,
         })
-        setIndicator(indicatorList)
-      }
-      const attrResult = await getAttrFeature({
-        masterDecisionFlowNo: details.masterDecisionFlowNo,
       })
-      // const decisionTableRes = await getList({ pageNo: 1, pageSize: 50 })
-      // if (decisionTableRes.code == '0') {
-      //   const list = decisionTableRes.body?.data?.map((item) => ({
-      //     label: `${item.decisionName}(${item.desc})`,
-      //     value: item.decisionName,
-      //   }))
-      //   setDecisionTableList(list)
-      // }
-      setAttrList(attrResult.list)
-    })()
+      setIndicator(indicatorList)
+    }
+    const attrResult = await getAttrFeature({
+      masterDecisionFlowNo: details.masterDecisionFlowNo,
+    })
+    // const decisionTableRes = await getList({ pageNo: 1, pageSize: 50 })
+    // if (decisionTableRes.code == '0') {
+    //   const list = decisionTableRes.body?.data?.map((item) => ({
+    //     label: `${item.decisionName}(${item.desc})`,
+    //     value: item.decisionName,
+    //   }))
+    //   setDecisionTableList(list)
+    // }
+    setAttrList(attrResult.list)
     let graphData = {},
       deciList = [],
       decisionIndicator = {}
@@ -102,17 +108,68 @@ function Detail(props) {
     })
     setDecisionName(deciList)
     if (['edit', 'copy'].includes(type)) {
-      const rule =
-        decisionIndicator?.decisionIndicatorRules.filter((item) => {
-          return item.indicatorRuleNo == indicatorRuleNo
-        })[0] || {}
-      graphData = rule.flowGraphJson
-      formRef.current.setFieldsValue({
-        indicatorRuleNo: type == 'copy' ? rule.indicatorRuleNo + '_copy' : rule.indicatorRuleNo,
-        indicatorRuleDesc: rule.indicatorRuleDesc,
-        decisionName: type == 'edit' ? nodeCode : '',
-      })
-      graphData = graphData && JSON.parse(graphData)
+      if (graphVersion == 1) {
+        // 旧版本图数据不动
+        const rule =
+          decisionIndicator?.decisionIndicatorRules.filter((item) => {
+            return item.indicatorRuleNo == indicatorRuleNo
+          })[0] || {}
+        graphData = rule.flowGraphJson
+        graphData = graphData && JSON.parse(graphData)
+        const { nodes, edges } = graphData
+
+        // 初始节点为开始节点
+        // const ruleNodes = [],
+        //   assignList = []
+        // let targetEdges = edges
+        //   .filter((edge) => edge.source.cell === 'start')
+        //   .sort((a, b) => a.data.level - b.data.level)
+
+        // graphData2domData(targetEdges, ruleNodes, nodes, edges, assignList)
+
+        // const list = []
+        // // 获取所有的赋值节点，请求决策表数据详情回显
+        // await assignList.flat().myForEach(async (item) => {
+        //   const { rightType, rightValue } = item
+        //   if (rightType == 'decision_table') {
+        //     const valObj = JSON.parse(rightValue)
+        //     const { tableNo, tableDesc } = valObj
+        //     const { body } = await detail({
+        //       // decisionName: val,
+        //       decisionName: tableNo,
+        //       version: '',
+        //     })
+        //     const { fields } = body
+        //     valObj.fields = fields.map((item) => ({
+        //       ...item,
+        //       value: item.name,
+        //       label: item.desc ? `${item.name}(${item.desc}) - ${item.dataType}` : item.name,
+        //     }))
+        //     item.rightValue = valObj
+        //     list.filter((item) => item.value == tableNo).length == 0
+        //       ? list.push({ value: tableNo, label: `${tableNo}(${tableDesc || ''})` })
+        //       : null
+        //   }
+        // })
+        // setDecisionTableList(list)
+        formRef.current.setFieldsValue({
+          indicatorRuleNo: type == 'copy' ? rule.indicatorRuleNo + '_copy' : rule.indicatorRuleNo,
+          indicatorRuleDesc: rule.indicatorRuleDesc,
+          decisionName: type == 'edit' ? nodeCode : '',
+          // ruleNode: ruleNodes,
+        })
+      } else {
+        // 新版本dom结构数据
+        const { flowName, ruleNode, treeNo } = nodeDetail
+        debugger
+        const formatRuleNode = formatBackDomData(ruleNode || [])
+        formRef.current.setFieldsValue({
+          indicatorRuleNo: type == 'copy' ? treeNo + '_copy' : treeNo,
+          indicatorRuleDesc: flowName,
+          decisionName: type == 'edit' ? nodeCode : '',
+          ruleNode: formatRuleNode,
+        })
+      }
     }
     const flow = new FlowChart({
       containerId: 'flow-strategy',
@@ -135,7 +192,7 @@ function Detail(props) {
       },
     })
     setFlow(flow)
-    updateBusiData(flow,nodeDetail)
+    updateBusiData(flow, nodeDetail)
   }, [])
 
   //添加识别树
@@ -264,6 +321,7 @@ function Detail(props) {
     let paramdata = {}
     switch (data.nodeData.type) {
       case NODE_TYPE.ASSIGN:
+        debugger
         paramdata = Object.assign({}, data)
         if (data.busiData.expression) {
           //expression是传给服务端用的数据格式，assignList是页面中UI层用的数据格式
@@ -287,7 +345,7 @@ function Detail(props) {
               }))
               item.rightValue = valObj
               list.filter((item) => item.value == tableNo).length == 0
-                ? list.push({ value: tableNo, label:`${tableNo}(${tableDesc ||''})`})
+                ? list.push({ value: tableNo, label: `${tableNo}(${tableDesc || ''})` })
                 : null
             }
           })
@@ -323,132 +381,172 @@ function Detail(props) {
    * @param {Object} values
    */
   const submit = async (values) => {
-    const newDetail = JSON.parse(JSON.stringify(details))
+    let newDetail = JSON.parse(JSON.stringify(details))
+    debugger
     //temporaryTag如果是暂存则传true，默认是false
     newDetail.temporaryTag = values.temporaryTag == undefined ? false : values.temporaryTag
-    let flowData = flowChart.getGraphData()
-    flowData.nodes.forEach((item, index) => {
-      const name = item.data.busiData.name
-      const type = item.data.nodeData.type
-      if (NODE_TYPE.ROUTE_DEFAULT == type) {
-        //default节点因不能点击，给它赋予一些默认值
-        flowChart.updateNodeData(item.id, {
-          name: name ? name : `${NODE_NAME_TYPE.ROUTE_DEFAULT}_${Date.now()}_${index}`,
-          desc: 'default',
-          expressionJson: '',
-        })
-      }
-    })
-    if (!values.temporaryTag == true) {
-      //非暂存状态要检查图中数据
-      const verifyGraph = flowChart.verifyGraph()
-      if (verifyGraph?.length) {
-        let errTitle = [],
-          errNodeIds = []
-        verifyGraph.forEach((item) => {
-          errTitle.push(item.errMsg)
-          errNodeIds = errNodeIds.concat(item.nodeIds)
-        })
+    // details.graphVersion = 1
+    if (graphVersion == 1) {
+      newDetail.graphVersion = 1
+      // 老版本的规则。图数据
+      let flowData = flowChart.getGraphData()
+      flowData.nodes.forEach((item, index) => {
+        const name = item.data.busiData.name
+        const type = item.data.nodeData.type
+        if (NODE_TYPE.ROUTE_DEFAULT == type) {
+          //default节点因不能点击，给它赋予一些默认值
+          flowChart.updateNodeData(item.id, {
+            name: name ? name : `${NODE_NAME_TYPE.ROUTE_DEFAULT}_${Date.now()}_${index}`,
+            desc: 'default',
+            expressionJson: '',
+          })
+        }
+      })
+      if (!values.temporaryTag == true) {
+        //非暂存状态要检查图中数据
+        const verifyGraph = flowChart.verifyGraph()
+        if (verifyGraph?.length) {
+          let errTitle = [],
+            errNodeIds = []
+          verifyGraph.forEach((item) => {
+            errTitle.push(item.errMsg)
+            errNodeIds = errNodeIds.concat(item.nodeIds)
+          })
 
-        flowChart.highlight(errNodeIds)
+          flowChart.highlight(errNodeIds)
+          warning({
+            title: `流组件校验错误`,
+            content: <div className="wsbs">{errTitle.join('\n\r')}</div>,
+          })
+          return
+        }
+      }
+      flowData = flowChart.getGraphData()
+      debugger
+      console.log('flowData', flowData)
+      let flowParam = {
+        startNode: {},
+        routeNodes: [],
+        defaultNodes: [],
+        assignmentNodes: [],
+        flowEdges: [],
+      }
+      flowData.nodes.forEach((item) => {
+        const {
+          data: { busiData, nodeData },
+        } = item
+        switch (nodeData.type) {
+          case NODE_TYPE.START:
+            flowParam['startNode'] = {
+              desc: nodeData.type,
+              name: nodeData.type,
+            }
+            break
+          case NODE_TYPE.ROUTE:
+            flowParam['routeNodes'].push({ ...busiData })
+            break
+          case NODE_TYPE.ROUTE_DEFAULT:
+            flowParam['defaultNodes'].push({ ...busiData })
+            break
+          case NODE_TYPE.ASSIGN:
+            flowParam['assignmentNodes'].push({ ...busiData })
+            break
+        }
+      })
+      flowData.edges.forEach((item) => {
+        const { id, data, source, target } = item
+        const sourceData = flowChart.getNodeData(source.cell)
+        const targetData = flowChart.getNodeData(target.cell)
+        flowParam['flowEdges'].push({
+          desc: id,
+          instruct: data.level || '',
+          name: id,
+          source: source.cell == 'start' ? NODE_TYPE.START : sourceData.busiData.name, //source如果是开始节点的话，因为没有busiData,直接写死start
+          target: targetData.busiData.name,
+        })
+      })
+      const param = {
+        indicatorRuleNo: values.indicatorRuleNo,
+        indicatorRuleDesc: values.indicatorRuleDesc,
+        ...flowParam,
+        flowGraphJson: JSON.stringify(flowData),
+      }
+      let nodeIndex
+      for (let i = 0; i < newDetail.decisionIndicatorNodes.length; i++) {
+        if (newDetail.decisionIndicatorNodes[i].name == values.decisionName) {
+          nodeIndex = i
+          break
+        }
+      }
+      if (nodeIndex == undefined) {
         warning({
-          title: `流组件校验错误`,
-          content: <div className="wsbs">{errTitle.join('\n\r')}</div>,
+          title: `验证失败`,
+          content: <>找不到指标规则所属识别节点，请检查识别树是否正确</>,
         })
         return
       }
-    }
-    flowData = flowChart.getGraphData()
-    console.log(flowData)
-    let flowParam = {
-      startNode: {},
-      routeNodes: [],
-      defaultNodes: [],
-      assignmentNodes: [],
-      flowEdges: [],
-    }
-    flowData.nodes.forEach((item) => {
-      const {
-        data: { busiData, nodeData },
-      } = item
-      switch (nodeData.type) {
-        case NODE_TYPE.START:
-          flowParam['startNode'] = {
-            desc: nodeData.type,
-            name: nodeData.type,
+      if (type == 'edit') {
+        let ruleIndex = undefined
+        newDetail.decisionIndicatorNodes[nodeIndex].decisionIndicatorRules.forEach(
+          (item, index) => {
+            if (item.indicatorRuleNo == indicatorRuleNo) {
+              ruleIndex = index
+            }
           }
-          break
-        case NODE_TYPE.ROUTE:
-          flowParam['routeNodes'].push({ ...busiData })
-          break
-        case NODE_TYPE.ROUTE_DEFAULT:
-          flowParam['defaultNodes'].push({ ...busiData })
-          break
-        case NODE_TYPE.ASSIGN:
-          flowParam['assignmentNodes'].push({ ...busiData })
-          break
+        )
+        newDetail.decisionIndicatorNodes[nodeIndex].decisionIndicatorRules[ruleIndex] = param
+      } else {
+        newDetail.decisionIndicatorNodes[nodeIndex].decisionIndicatorRules.push(param)
       }
-    })
-    flowData.edges.forEach((item) => {
-      const { id, data, source, target } = item
-      const sourceData = flowChart.getNodeData(source.cell)
-      const targetData = flowChart.getNodeData(target.cell)
-      flowParam['flowEdges'].push({
-        desc: id,
-        instruct: data.level || '',
-        name: id,
-        source: source.cell == 'start' ? NODE_TYPE.START : sourceData.busiData.name, //source如果是开始节点的话，因为没有busiData,直接写死start
-        target: targetData.busiData.name,
-      })
-    })
-    const param = {
-      indicatorRuleNo: values.indicatorRuleNo,
-      indicatorRuleDesc: values.indicatorRuleDesc,
-      ...flowParam,
-      flowGraphJson: JSON.stringify(flowData),
-    }
-    let nodeIndex
-    for (let i = 0; i < newDetail.decisionIndicatorNodes.length; i++) {
-      if (newDetail.decisionIndicatorNodes[i].name == values.decisionName) {
-        nodeIndex = i
-        break
+      try {
+        // Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
+        let result = await identiSave(newDetail)
+        warning({
+          title: `保存指标规则`,
+          content: <>{result.code == '0' ? '操作成功' : result.message}</>,
+          afterClose: () => {
+            if (result.code == '0') {
+              goto(
+                `/flow/recognition/details?ruleNo=${newDetail.treeNo}&ruleVersion=${result.body}&type=edit`
+              )
+            }
+          },
+        })
+        // Loading.hide()
+      } catch (e) {
+        //Loading.hide()
       }
-    }
-    if (nodeIndex == undefined) {
-      warning({
-        title: `验证失败`,
-        content: <>找不到指标规则所属识别节点，请检查识别树是否正确</>,
-      })
-      return
-    }
-    if (type == 'edit') {
-      let ruleIndex = undefined
-      newDetail.decisionIndicatorNodes[nodeIndex].decisionIndicatorRules.forEach((item, index) => {
-        if (item.indicatorRuleNo == indicatorRuleNo) {
-          ruleIndex = index
-        }
-      })
-      newDetail.decisionIndicatorNodes[nodeIndex].decisionIndicatorRules[ruleIndex] = param
     } else {
-      newDetail.decisionIndicatorNodes[nodeIndex].decisionIndicatorRules.push(param)
-    }
-    try {
-      // Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
-      let result = await identiSave(newDetail)
-      warning({
-        title: `保存指标规则`,
-        content: <>{result.code == '0' ? '操作成功' : result.message}</>,
-        afterClose: () => {
-          if (result.code == '0') {
-            goto(
-              `/flow/recognition/details?ruleNo=${newDetail.treeNo}&ruleVersion=${result.body}&type=edit`
-            )
-          }
-        },
-      })
-      // Loading.hide()
-    } catch (e) {
-      //Loading.hide()
+      // 新版本的规则。dom结构数据
+      const ruleNode = formatDomData(values.ruleNode)
+
+      newDetail = {
+        ...values,
+        treeVersion: query.ruleVersion,
+        ruleNode,
+        indicatorNodeCode: values.decisionName,
+        graphVersion: 2,
+      }
+      debugger
+      // return
+      try {
+        // Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
+        let result = await identiRuleV2Save(newDetail)
+        warning({
+          title: `保存指标规则`,
+          content: <>{result.code == '0' ? '操作成功' : result.message}</>,
+          afterClose: () => {
+            if (result.code == '0') {
+              goto(
+                `/flow/recognition/details?ruleNo=${newDetail.treeNo}&ruleVersion=${result.body}&type=edit`
+              )
+            }
+          },
+        })
+        // Loading.hide()
+      } catch (e) {
+        //Loading.hide()
+      }
     }
   }
   const onCloseForOK = async () => {
@@ -467,10 +565,10 @@ function Detail(props) {
         expressionJson: result.graphJSON,
       }
       originalNodeData = currentNode
-      if(result.code=='-1'){
+      if (result.code == '-1') {
         Modal.confirm({
           title: '条件校验不通过',
-          content: <span className='wsbs'>{result.message.join('\r\n')}</span>,
+          content: <span className="wsbs">{result.message.join('\r\n')}</span>,
           okText: '检查一遍',
           cancelText: '放弃修改',
           onCancel: () => {
@@ -553,7 +651,7 @@ function Detail(props) {
       currentNode.data.busiData.assignList.forEach((item) => {
         const { rightType, rightValue } = item
         if (rightType == 'decision_table') {
-          if(!rightValue.inputs){
+          if (!rightValue.inputs) {
             isCheck = false
             return
           }
@@ -594,6 +692,8 @@ function Detail(props) {
       //保存前先检查下各个参数
       return
     }
+    debugger
+
     if (NODE_TYPE.ROUTE_DEFAULT == nodeData.type) {
       //更新节点中数据
       result = await myGraphRef.current.getGraphData()
@@ -655,17 +755,16 @@ function Detail(props) {
       title: 'value',
       dataIndex: 'valueCode',
       render: (value, record, rowIndex) => {
-        const {valueType,valueCode}=record
-        let val=''
-        if(valueCode){
-          if(valueCode.indexOf('-')>-1){
-            val=valueCode //前缀已在，就不用再重复拼前缀了
-          }else{
-            val=`${treePrefixEnum[valueType]}-${record.valueCode}` //返显时要补上前缀，因为下拉框里是有前缀的
+        const { valueType, valueCode } = record
+        let val = ''
+        if (valueCode) {
+          if (valueCode.indexOf('-') > -1) {
+            val = valueCode //前缀已在，就不用再重复拼前缀了
+          } else {
+            val = `${treePrefixEnum[valueType]}-${record.valueCode}` //返显时要补上前缀，因为下拉框里是有前缀的
           }
         }
 
-       
         return (
           <div className="table-select">
             <TreeSelect
@@ -696,6 +795,9 @@ function Detail(props) {
         onFinish={submit}
         initialValues={{
           ...details,
+          // ruleNode: JSON.parse(
+          //   '[{"name":"规则1","id":"node_68E35157","type":"assignment","expressionJson":{"conditions":[{"alias":"条件A","conditions":[{"id":"node_AED67797","leftVal":"feature-lx1","leftType":"FEATURE","valueDataType":"long","operator":"eq","rightValue":"8"}]}],"logical":"or"},"collapsed":false,"logical":"or"},{"name":"默认执行规则","id":"node_071FA86B","type":"assignment","collapsed":false}]'
+          // ),
         }}>
         <Card title="基础信息(指标规则)">
           <Row>
@@ -737,20 +839,96 @@ function Detail(props) {
             </Col>
           </Row>
         </Card>
-        <Card title="配置信息" extra={<FlowDescView type={FLOW_TYPE.DECISION_METRICS} />}>
+        <Card
+          title="配置信息"
+          extra={
+            graphVersion == 1 && (
+              <>
+                <FlowDescView
+                  showSwitch
+                  onClick={async () => {
+                    const flowData = flowChart.getGraphData()
+                    const { nodes, edges } = flowData
+
+                    // 初始节点为开始节点
+                    const ruleNodes = [],
+                      utils = {
+                        assignList: [],
+                        level: 0,
+                      }
+                    let targetEdges = edges
+                      .filter((edge) => edge.source.cell === 'start')
+                      .sort((a, b) => a.data.level - b.data.level)
+
+                    graphData2domData(targetEdges, ruleNodes, nodes, edges, utils)
+
+                    if (utils.level > 4) {
+                      return message.error('3层以上不支持转换，需手动改成3层及以下再转换')
+                    }
+                    const list = []
+                    // 获取所有的赋值节点，请求决策表数据详情回显
+                    await utils.assignList.flat().myForEach(async (item) => {
+                      const { rightType, rightValue } = item
+                      if (rightType == 'decision_table') {
+                        const valObj = JSON.parse(rightValue)
+                        const { tableNo, tableDesc } = valObj
+                        const { body } = await detail({
+                          // decisionName: val,
+                          decisionName: tableNo,
+                          version: '',
+                        })
+                        const { fields } = body
+                        valObj.fields = fields.map((item) => ({
+                          ...item,
+                          value: item.name,
+                          label: item.desc
+                            ? `${item.name}(${item.desc}) - ${item.dataType}`
+                            : item.name,
+                        }))
+                        item.rightValue = valObj
+                        list.filter((item) => item.value == tableNo).length == 0
+                          ? list.push({ value: tableNo, label: `${tableNo}(${tableDesc || ''})` })
+                          : null
+                      }
+                    })
+                    setDecisionTableList(list)
+                    debugger
+                    formRef.current.setFieldsValue({
+                      ruleNode: ruleNodes,
+                    })
+                    seGraphVersion(2)
+                  }}
+                  type={FLOW_TYPE.DECISION_METRICS}
+                />
+              </>
+            )
+          }>
           <Row>
             <Col span={24} style={{ paddingBottom: '30px' }}>
               {/* 画布自适应 */}
+
               <div
                 style={{
                   width: '100%',
                   height: '500px',
                   flex: 1,
                   display: 'flex',
+                  display: graphVersion == 1 ? 'flex' : 'none',
+
                   border: '1px solid #eaeaea',
                 }}>
                 <div id="flow-strategy" style={{ flex: 1 }}></div>
               </div>
+              {graphVersion == 2 && (
+                <RuleConfig
+                  initialProcessConditions={''}
+                  label="配置信息"
+                  attrList={attrList}
+                  level={1}
+                  masterDecisionFlowNo={details?.masterDecisionFlowNo}
+                  assignList={currentNode.data.busiData?.assignList || []}
+                />
+              )}
             </Col>
           </Row>
         </Card>

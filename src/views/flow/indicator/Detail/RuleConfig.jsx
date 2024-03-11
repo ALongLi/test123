@@ -1,0 +1,409 @@
+import ProForm, {
+  ProFormDependency,
+  ProFormList,
+  ProFormSelect,
+  ProFormText,
+} from '@ant-design/pro-form'
+import { Button, Col, Row, Space, Tooltip, message } from 'antd'
+import { useRef } from 'react'
+import './index.scss'
+
+import {
+  ArrowDownOutlined,
+  ArrowUpOutlined,
+  CopyOutlined,
+  DeleteOutlined,
+  PlusCircleOutlined,
+} from '@ant-design/icons'
+import { Card } from 'antd'
+import AndOrConfig from './AndOrConfig'
+import AssignConfig from './AssignConfig'
+import { generateid } from '@/components/AndOr/utility'
+import { formatDomData } from './transform'
+
+const customLayout = {
+  labelCol: {
+    span: 2,
+  },
+  wrapperCol: {
+    span: 22,
+  },
+}
+const nestLayout = {
+  wrapperCol: {
+    span: 23,
+  },
+}
+
+Array.prototype.myForEach = async function (callback, thisArg) {
+  for (let i = 0; i < this.length; i++) {
+    await callback.call(thisArg, this[i], i, this)
+  }
+}
+
+export default function RuleConfig(props) {
+  const { masterFlowNo, masterDecisionFlowNo, assignList, attrList, level, ...rest } = props
+  // const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
+
+  const actionRef = useRef()
+
+  return (
+    <>
+      <ProFormList
+        {...customLayout}
+        name="ruleNode"
+        className="pro-form-list"
+        {...props}
+        creatorButtonProps={false}
+        min={1}
+        actionRef={actionRef}
+        copyIconProps={false}
+        deleteIconProps={false}
+        creatorRecord={{ name: '', id: generateid(), items: [{ desc: '', conditions: [] }] }}
+        actionGuard={{
+          // beforeAddRow: async (defaultValue, insertIndex) => {
+          //   return new Promise((resolve) => {
+          //     console.log(defaultValue, insertIndex)
+          //     setTimeout(() => resolve(true), 1000)
+          //   })
+          // },
+          beforeRemoveRow: async (index, count) => {
+            return new Promise((resolve) => {
+              if (index === count - 1) {
+                message.error('这行不能删')
+                resolve(false)
+                return
+              }
+              setTimeout(() => resolve(true), 100)
+            })
+          },
+        }}
+        initialValue={[
+          {
+            desc: '默认执行规则',
+            name: generateid(),
+            type: 'ASSIGN',
+            assignmentNode: {
+              name: 'AS_' + generateid(),
+            },
+            // items: [{ desc: '', conditions: [{}] }],
+          },
+        ]}
+        //
+      >
+        {(f, index, action, count) => {
+          const { collapsed, expressionJson } = action.getCurrentRowData()
+          const logical = expressionJson?.logical
+          console.log(`第${index}行数据`, action.getCurrentRowData())
+          return (
+            <Card>
+              <Button type="primary">
+                {count - 1 == index ? 'default' : index == 0 ? 'if' : 'else if'}
+              </Button>
+              <Row>
+                <Col span={6}>
+                  <ProFormText
+                    name="desc"
+                    label="规则名称"
+                    rules={[{ required: true, message: '不能为空' }]}
+                  />
+                </Col>
+                <Col span={12}>
+                  <Space>
+                    <Tooltip title="新增一条">
+                      <PlusCircleOutlined
+                        style={{
+                          marginLeft: '8px',
+                          marginTop: '8px',
+                        }}
+                        onClick={() => {
+                          // const row = actionRef.current?.getList()
+                          // console.log(row)
+                          if (count == 30) {
+                            return message.error('最多只能有30条规则')
+                          }
+                          if (count - 1 == index) {
+                            // 最后一行操作
+                            action.add?.(
+                              {
+                                desc: '',
+                                name: generateid(),
+                                type: 'ASSIGN',
+
+                                expressionJson: {
+                                  conditions: [
+                                    {
+                                      alias: '',
+                                      id: generateid(),
+                                      logical: 'OR',
+                                      conditions: [{ id: generateid() }],
+                                    },
+                                  ],
+                                  logical: 'AND',
+                                },
+                                assignmentNode: {
+                                  name: 'AS_' + generateid(),
+                                },
+                              },
+                              index
+                            )
+                          } else {
+                            action.add?.(
+                              {
+                                desc: '',
+                                name: generateid(),
+                                type: 'ASSIGN',
+                                assignmentNode: {
+                                  name: 'AS_' + generateid(),
+                                },
+                                expressionJson: {
+                                  conditions: [
+                                    {
+                                      alias: '',
+                                      id: generateid(),
+                                      conditions: [
+                                        {
+                                          id: generateid(),
+                                          logical: 'OR',
+                                        },
+                                      ],
+                                    },
+                                  ],
+                                  logical: 'AND',
+                                },
+                              },
+                              index + 1
+                            )
+                          }
+                        }}
+                      />
+                    </Tooltip>
+                    {count - 1 != index && (
+                      <>
+                        <Tooltip title="上移一条">
+                          <ArrowUpOutlined
+                            style={{
+                              marginTop: '8px',
+                            }}
+                            onClick={() => {
+                              action.move?.(index, index - 1)
+                            }}
+                          />
+                        </Tooltip>
+                        <Tooltip title="下移一条">
+                          <ArrowDownOutlined
+                            style={{
+                              marginTop: '8px',
+                            }}
+                            onClick={() => {
+                              if (index + 1 === count - 1) {
+                                message.error('这行不能下移')
+                                return
+                              }
+                              action.move?.(index, index + 1)
+                            }}
+                          />
+                        </Tooltip>
+                        <Tooltip title="复制">
+                          <CopyOutlined
+                            style={{
+                              marginTop: '8px',
+                            }}
+                            onClick={() => {
+                              const row = action?.getCurrentRowData()
+                              action.add?.(row, index + 1)
+                            }}
+                          />
+                        </Tooltip>
+                        <Tooltip title="删除">
+                          <DeleteOutlined
+                            style={{
+                              marginTop: '8px',
+                            }}
+                            onClick={() => {
+                              action.remove?.(index)
+                            }}
+                          />
+                        </Tooltip>
+                      </>
+                    )}
+                    <Button
+                      type="dashed"
+                      onClick={() => {
+                        const row = actionRef.current?.getList()
+                        const newRow = formatDomData(row)
+                        console.log(row)
+                      }}>
+                      获取所有数据
+                    </Button>
+
+                    <Button
+                      type="primary"
+                      onClick={() => {
+                        action.setCurrentRowData({
+                          collapsed: !collapsed,
+                        })
+                      }}>
+                      {collapsed ? '展开' : '收起'}
+                      {collapsed ? <ArrowUpOutlined /> : <ArrowDownOutlined />}
+                    </Button>
+                  </Space>
+                </Col>
+              </Row>
+
+              {count - 1 != index && (
+                <div
+                  style={{
+                    height: collapsed ? '0px' : 'auto',
+                    overflow: 'hidden',
+
+                    transition: 'height 0.3s',
+                  }}>
+                  <AndOrConfig
+                    masterFlowNo={masterDecisionFlowNo}
+                    attrList={attrList}
+                    action={action}
+                    logical={logical}
+                    index={index}
+                  />
+                </div>
+              )}
+
+              <Row
+                style={{
+                  height: collapsed ? '0px' : 'auto',
+                  overflow: 'hidden',
+
+                  transition: 'height 0.3s',
+                }}>
+                <Col span={6}>
+                  <ProFormSelect
+                    name="type"
+                    // {...customLayout}
+                    style={{ width: '100px' }}
+                    allowClear={false}
+                    placeholder={'赋值'}
+                    onChange={(val) => {
+                      if (val === 'ASSIGN') {
+                        action.setCurrentRowData({
+                          assignmentNode: {
+                            name: 'AS_' + generateid(),
+                          },
+                        })
+                      }
+                      // if (val === 'assignment') {
+                      //   action.setCurrentRowData({
+                      //     ruleNode: '',
+                      //   })
+                      // } else {
+                      //   action.setCurrentRowData({
+                      //     ruleNode: {
+                      //       assignList: '',
+                      //       name: '',
+                      //       id: generateid(),
+                      //       type: 'rule',
+                      //       expressionJson: {
+                      //         conditions: [{ desc: '', conditions: [{}] }],
+                      //         logical: 'and',
+                      //       },
+                      //     },
+                      //   })
+                      // }
+                    }}
+                    valueEnum={
+                      level == 3
+                        ? {
+                            RULE: '赋值',
+                          }
+                        : {
+                            RULE: '规则',
+                            ASSIGN: '赋值',
+                          }
+                    }
+                  />
+                </Col>
+                <Col span={24} offset={1}>
+                  <ProFormDependency key="remark" name={['type']}>
+                    {({ type }) => {
+                      if (type === 'RULE') {
+                        return (
+                          <RuleConfig
+                            {...props}
+                            label=""
+                            {...nestLayout}
+                            type={type}
+                            level={level + 1}
+                          />
+                        )
+                      }
+                      return (
+                        <ProForm.Item
+                          name={['assignmentNode', 'expression']}
+                          rules={[
+                            {
+                              validator: (_, value) => {
+                                let isCheck = true
+                                if (value?.length === 0 || value === undefined) {
+                                  return Promise.reject(new Error('赋值条件至少有一项'))
+                                }
+                                if (value) {
+                                  value.forEach((item) => {
+                                    const { rightType, rightValue } = item
+                                    if (rightType == 'decision_table') {
+                                      if (!rightValue.inputs) {
+                                        isCheck = false
+                                        return
+                                      }
+                                      const paramsValue = rightValue.inputs.filter(
+                                        (item) => item.valueCode
+                                      )
+                                      // 决策表
+                                      if (
+                                        !rightValue.output ||
+                                        paramsValue.length != rightValue.inputs.length
+                                      ) {
+                                        // 决策表没有输出参数，入参没全部填值
+                                        isCheck = false
+                                        return
+                                      }
+                                    } else {
+                                      if (!item.leftValue || !item.rightType || !item.rightValue) {
+                                        isCheck = false
+                                        return
+                                      }
+                                    }
+                                  })
+                                }
+                                if (!isCheck) {
+                                  return Promise.reject(new Error('请检查赋值条件是否正确'))
+                                }
+                                return Promise.resolve()
+                                // : Promise.reject(new Error('Should accept agreement'))
+                              },
+                            },
+                          ]}>
+                          <AssignConfig
+                            attrList={attrList}
+                            originAssignList={assignList}
+                            // {...customLayout}
+                            masterDecisionFlowNo={masterDecisionFlowNo}
+                            style={{ width: '100px' }}
+                            placeholder={'规则配置'}
+                            fieldProps={{
+                              options: [],
+                              fieldNames: { label: 'name', value: 'value' },
+                            }}
+                          />
+                        </ProForm.Item>
+                      )
+                    }}
+                  </ProFormDependency>
+                </Col>
+              </Row>
+            </Card>
+          )
+        }}
+      </ProFormList>
+    </>
+  )
+}
