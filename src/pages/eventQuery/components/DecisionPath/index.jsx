@@ -615,7 +615,7 @@ export default function Index(props) {
     // setTreeData(treeData), 
     //默认展示选择器
     //设置左侧菜单默认选中项
-    const syncdata = curTreeData.filter((item) => item.execEngine == 'sync')
+    const syncdata = curTreeData.filter((item) => ['sync','bypass'].includes(item.execEngine))
     const aSyncdata = curTreeData.filter((item) => item.execEngine == 'async')
     setDTkey({
       sync:syncdata[0]?.key,
