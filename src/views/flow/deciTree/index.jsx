@@ -20,7 +20,7 @@ import LinkButton from '@/components/LinkButton'
 import { runtimeStatus } from '@/utils/enum'
 
 function Index(props) {
-  const { goto, roles, userInfo,eventPoint } = props
+  const { goto, roles, userInfo,eventPoint,eventPointRead } = props
   const actionRef = useRef()
   const formRef = useRef()
   const [list, setList] = useState([])
@@ -40,7 +40,7 @@ function Index(props) {
         showSearch: true,
         allowClear: true,
       },
-      valueEnum: eventPoint?.selectMap,
+      valueEnum: eventPointRead?.selectMap,
       render: (_, record) => {
         return record?.epNos?.map((item, i) => {
           return <p key={i}>{item}</p>
@@ -53,10 +53,10 @@ function Index(props) {
       width:260,
       render: (_, record) => {
         return (
-          <Tooltip title={record.treeNo}>
-            {record.temporaryTag && <Tag color="purple">暂存</Tag>}
+          <Tooltip title={record?.treeNo}>
+            {record?.temporaryTag && <Tag color="purple">暂存</Tag>}
             <span>
-              {record.treeNo}
+              {record?.treeNo}
               {/* {record.treeNo.length > 20 ? `${record.treeNo.substr(0, 20)}...` : record.treeNo} */}
             </span>
           </Tooltip>
@@ -146,7 +146,7 @@ function Index(props) {
                 key="edit"
                 target='_blank'
                 rel="noreferrer"
-                href={`/flow/deciTree/detailsView?ruleNo=${record.treeNo}`}>
+                href={`/flow/deciTree/detailsView?ruleNo=${record?.treeNo}`}>
                 查看
               </a>
             </AuthWrapper>
@@ -154,7 +154,7 @@ function Index(props) {
               <LinkButton
                 key="copy"
                 goto={goto}
-                href={`/flow/deciTree/details?type=copy&ruleNo=${record.treeNo}`}>
+                href={`/flow/deciTree/details?type=copy&ruleNo=${record?.treeNo}`}>
                 复制
               </LinkButton>
             </AuthWrapper>

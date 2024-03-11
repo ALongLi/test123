@@ -30,17 +30,11 @@ const TableList = () => {
     {
       title: '接入点',
       // width: 250,
-      dataIndex: 'epNo',
+      dataIndex: 'epNos',
       fieldProps: {
         showSearch: true,
         allowClear: true,
       },
-      render: (text, record) => (
-        <Space>
-          {text}
-          {record.core && <Tag color="#cd201f">核心</Tag>}
-        </Space>
-      ),
       valueEnum: eventPointSelectEnum,
     },
     {
@@ -274,8 +268,10 @@ const TableList = () => {
         request={async (params) => {
           const relParams = {
             ...params,
+            epNos: params?.epNos ? [params.epNos] : [],
             pageNo: params.current,
             current: undefined,
+
           }
           const { body } = await getList(relParams)
           return {

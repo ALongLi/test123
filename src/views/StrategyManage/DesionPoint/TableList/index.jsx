@@ -20,7 +20,7 @@ import { getDecisionCode } from '@/store/stateSlice/commonSlice'
 import { connect } from 'react-redux'
 import EditModal from '../Modal/EditModal'
 import { useSelector } from 'react-redux'
-import { getEnumMap } from '@/utils'
+import { getEnumMap ,getNewEnumMap} from '@/utils'
 
 
 function TableList(props) {
@@ -29,6 +29,8 @@ function TableList(props) {
     dispatch,
     userInfo: { currentDomain },
     eventPoint: { list },
+    eventPointRead,
+    eventPointWrite
   } = props
   const [createModalVisible, setCreateModalVisible] = useState(false)
   const [demandFormValues, setDemandFormValues] = useState({}) // 新建 编辑弹窗的数据
@@ -38,14 +40,14 @@ function TableList(props) {
   const actionRef = useRef()
   const formRef = useRef()
   // 接入点枚举值处理
-  const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
+  const eventPointSelect = useSelector(({ common }) => common?.eventPointRead)
   const riskDomainSelect = useSelector(({ common }) => common?.enumList?.riskDomainSelect)
-  const eventPointSelectEnum = getEnumMap(eventPointSelect)
+  const eventPointSelectEnum = getNewEnumMap(eventPointSelect?.readList)
 
   const initColumns = [
     {
       title: '接入点',
-      dataIndex: 'epNo',
+      dataIndex: 'epNos',
       fieldProps: {
         showSearch: true,
       },
@@ -238,6 +240,7 @@ function TableList(props) {
           const sorterVal = Object.values(sorter)[0]
           const relParams = {
             ...params,
+            epNos: params?.epNos ? [params.epNos] : [],
             pageNo: params.current,
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
@@ -293,7 +296,7 @@ function TableList(props) {
         createModalVisible={createModalVisible}
         demandFormValues={demandFormValues}
         setCreateModalVisible={setCreateModalVisible}
-        list = {list}
+        list = {eventPointWrite?.writeList}
         onSubmit={onSubmit}
         type={type}
         onCancel={() => {

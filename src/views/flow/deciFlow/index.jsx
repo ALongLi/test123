@@ -19,7 +19,7 @@ import LinkButton from '@/components/LinkButton'
 import { runtimeStatus } from '@/utils/enum'
 
 function Index(props) {
-  const { goto, roles } = props
+  const { goto, roles,eventPointRead } = props
   const actionRef = useRef()
   const formRef = useRef()
   const [list, setList] = useState([])
@@ -40,7 +40,7 @@ function Index(props) {
         showSearch: true,
         allowClear: true,
       },
-      valueEnum: eventPoint.selectMap,
+      valueEnum: eventPointRead?.selectMap,
       render: (_, record) => {
         return record?.epNos?.map((item) => {
           return <p key={item}>{item}</p>

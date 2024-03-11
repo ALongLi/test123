@@ -35,6 +35,8 @@ class Index extends Component {
     const {
       userInfo: { roles },
       goto,
+      eventPointRead,
+      eventPointWrite,
       query: { type = '', ruleNo, ruleVersion },
     } = this.props
     const { details } = this.state
@@ -47,6 +49,8 @@ class Index extends Component {
             ruleNo={ruleNo}
             ruleVersion={ruleVersion}
             type={type}
+            eventPointRead={eventPointRead}
+            eventPointWrite={eventPointWrite}
             details={details}></TableList>
         )}
       </div>

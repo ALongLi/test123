@@ -191,7 +191,7 @@ export default class FlowChart {
     } else {
       this.nodeManager.addNode(NODE_TYPE.START)
     }
-    this._graphRef.centerContent()
+    this.layout.adaptive()
   }
   private init() {
     if (!this.initVerify()) return
@@ -217,6 +217,9 @@ export default class FlowChart {
   updateGraphData = (graphData: GraphData, options?: IUpdateOption) => {
     const { isFormatLayout = true } = options || {}
     this._graphRef.fromJSON(graphData)
+    //更新完数据，重新居中下
+    this.layout.adaptive()
+    
     // 暂时注释，下个版本对这个方法进行优化。主要针对重新布局这块
     // isFormatLayout && this.layout.formatLayout()
     // 填充数据后 将画布做个自适应居中

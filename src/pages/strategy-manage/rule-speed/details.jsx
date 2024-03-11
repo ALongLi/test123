@@ -45,6 +45,8 @@ class Index extends BasePage {
     const {
       userInfo: { roles },
       eventPoint,
+      eventPointRead,
+      eventPointWrite,
     } = this.props
     const { type, details } = this.state
     return (
@@ -55,6 +57,8 @@ class Index extends BasePage {
             roles={roles}
             type={type}
             details={details}
+            eventPointRead={eventPointRead}
+            eventPointWrite={eventPointWrite}
             eventPoint={eventPoint}
           />
         )}

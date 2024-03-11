@@ -38,6 +38,7 @@ function TableList(props) {
     goto,
     roles,
     eventPoint: { list },
+    eventPointRead
   } = props
   const actionRef = useRef()
   const formRef = useRef()
@@ -46,11 +47,11 @@ function TableList(props) {
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
   // 批量上下线 --end
-  const eventPointMap = getEnumMap(list)
+  const eventPointMap = getEnumMap(eventPointRead?.readList)
   const initColumns = [
     {
       title: 'CP点',
-      dataIndex: 'cp',
+      dataIndex: 'epNos',
       valueEnum: eventPointMap,
       fieldProps: {
         showSearch: true,
@@ -333,6 +334,7 @@ function TableList(props) {
           const sorterVal = Object.values(sorter)[0]
           const relParams = {
             ...params,
+            epNos: params?.epNos ? [params.epNos] : [],
             pageNo: params.current,
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,

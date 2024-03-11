@@ -57,11 +57,14 @@ class History extends MyBasePage {
   historyQuery = async () => {
     const {
       eventPoint,
+      eventPointRead,
+      eventPointWrite,
       publishRedux: {
         publishType,
         commEnum: { MapObj },
       },
     } = this.props
+    console.log("eventPoint----",eventPoint,eventPointRead)
     const ruleRootUrl = qconfigData.common.ruleRootPublishUrl
     const urlForLink = qconfigData.common.urlForLink
     const historyUrl = qconfigData.common.historyPublishUrl
@@ -75,20 +78,21 @@ class History extends MyBasePage {
     let historyQuery = {}
     if (publishType == '1') {
       const list = await this.fetchData({
-        url: 'configs/rule/release-tar/history/query',
-        param: param,
+        url: 'configs/rule/release-tar/history/queryPage',
+        param: {...param,pageNo: 1, pageSize: 100,epNos: param?.epNos ? [param.epNos] : undefined},
         urlType: urlTypeEnum.OLD,
       })
-      historyQuery.body = list.body
+      historyQuery.body = list.body.data
     } else {
       const list = await this.fetchData({
         url: 'configs/rule/release_order/history/query',
-        param: { ...param, pageNo: 1, pageSize: 400 },
+        param: { ...param, pageNo: 1, pageSize: 100,epNos: param?.epNos ? [param.epNos] : undefined },
       })
       historyQuery.body = list.body.data
     }
 
     let newData = []
+    console.log("historyQuery.body---",historyQuery.body)
     if (historyQuery.body) {
       historyQuery.body.map((item, index) => {
         const { releaseTarNo, epNos } = item
@@ -226,9 +230,12 @@ class History extends MyBasePage {
       // searchType,
       // globalHistoryQuery,
       newRuleGroup,
+    
     } = this.state
     const {
       eventPoint,
+      eventPointRead,
+      eventPointWrite,
       publishRedux: { publishType, commEnum },
     } = this.props
     return (
@@ -251,8 +258,8 @@ class History extends MyBasePage {
               <label className="w20b tar">接入点</label>
               <div className="w80b pl10 pr10">
                 <SelectView
-                  option={eventPoint.list}
-                  onChange={(val) => this.onEnumChange(val, 'epNo')}
+                   option={eventPointRead?.readList}
+                  onChange={(val) => this.onEnumChange(val, 'epNos')}
                 />
               </div>
             </div>

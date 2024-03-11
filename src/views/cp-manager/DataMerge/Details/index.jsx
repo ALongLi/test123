@@ -31,7 +31,7 @@ export const defaultOption = {
   relatedActions: [],
 }
 const Details = (props) => {
-  const { details, eventPointSelect, type, goto, roles } = props
+  const { details, eventPointSelect,eventPointWrite, type, goto, roles } = props
   const [form] = Form.useForm()
   const myGraphRef = useRef()
   // 缓存-数据合并
@@ -146,10 +146,10 @@ const Details = (props) => {
               showSearch
               onChange={handleCpChange}
               disabled={type === 'view' || type === 'edit'}>
-              {eventPointSelect.map((item) => {
+              {eventPointWrite?.writeList?.map((item) => {
                 return (
                   <Option key={item.key} value={item.key}>
-                    {item.value}
+                    {item.desc}
                   </Option>
                 )
               })}

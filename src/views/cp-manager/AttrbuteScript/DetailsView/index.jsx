@@ -243,6 +243,8 @@ const DetailsView = (props) => {
                 historyType="STANDARD_ATTRIBUTE"
                 originalScript={item?.valueScript}
                 ruleNo={details?.code}
+                sceneNos={item?.sceneCodes}
+                
               />
            </Panel>
           </Collapse>
