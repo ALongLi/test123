@@ -161,10 +161,10 @@ export default function RuleConfig(props) {
                                     {
                                       alias: '',
                                       id: generateid(),
+                                      logical: 'OR',
                                       conditions: [
                                         {
                                           id: generateid(),
-                                          logical: 'OR',
                                         },
                                       ],
                                     },
