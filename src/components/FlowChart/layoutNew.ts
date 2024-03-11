@@ -671,12 +671,17 @@ export default class Layout {
   }
   fullScreen() {
     const el = document.getElementById(this.flowRef.containerId)
+    const parentElement=el?.parentElement?.parentElement?.parentElement
     const toolbarEl=this.flowRef.toolBarContainRef
     const className = el.className
     if (className.indexOf('fullScreenCustom') > -1) {
       //当前是全屏状态，则去掉样式fullScreenCustom
       el.className = className.replace('fullScreenCustom', '')
       toolbarEl.className = toolbarEl.className.replace('toolBarScrrenCustom', '')
+       // 切换全屏后，容器的大小会变 所以需要重置下，否则计算的居中会有错乱
+       this.flowRef
+       .getGraphRef()
+       ?.resize(parentElement.offsetWidth,parentElement.offsetHeight)
       
     } else {
       //非全屏，则增加全屏样式fullScreenCustom
