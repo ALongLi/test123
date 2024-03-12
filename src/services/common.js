@@ -68,12 +68,14 @@ export function formatToEnumNew(dataArr = []) {
 export async function getEventPointRoleMap() {
   const readList = [];
   const writeList = [];
+  const riskList = [];
   const { body: eventRolesMap } = await get({
-    url: 'common/getEventPointRoleMap?ignoreEnabled=false&roles=bizRuleW&roles=bizRuleR',
+    url: 'common/getEventPointRoleMap?ignoreEnabled=false&roles=bizRuleW&roles=bizRuleR&roles=riskEventR',
     data: {},
   })
   const  readMapList = formatToEnumNew(eventRolesMap?.bizRuleR)
   const  writeMapList = formatToEnumNew(eventRolesMap?.bizRuleW)
+  const  riskEventList = formatToEnumNew(eventRolesMap?.riskEventR)
   eventRolesMap?.bizRuleR &&
     eventRolesMap?.bizRuleR.forEach((item) => {
       readList.push({
@@ -92,10 +94,20 @@ export async function getEventPointRoleMap() {
         desc: `${item.code}-${item.name}`,
       })
     })
+ eventRolesMap?.riskEventR &&
+    eventRolesMap?.riskEventR.forEach((item) => {
+      riskList.push({
+        key: item.code,
+        code: item.code,
+        name: item.code,
+        desc: `${item.code}-${item.name}`,
+      })
+    })
   console.log("readMap,",{...readMapList,readList})
   return {
     readMap:{...readMapList,readList},
     writeMap:{...writeMapList,writeList},
+    riskMap:{...riskEventList,riskList},
   }
 }
 //  获取用户信息
