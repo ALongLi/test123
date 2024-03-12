@@ -56,8 +56,29 @@ const TableList = () => {
         return `${record?.storageDays}天`
       },
       hideInSearch: true,
-    },
-    {
+    }]
+    if(platform==platformEnum.NSE){
+      initColumns.push({
+        title: '索引类型',
+        dataIndex: 'indexType',
+        fieldProps: {
+          allowClear: true,
+        },
+        valueEnum: {
+          1: { text: '按月分区' },
+          2: { text: '滚动索引' },
+          3: { text: '混合索引' },
+        },
+        render: (_, record) => (
+          <Space>
+            {record?.indexType === '按月分区' ? <Tag color={'#3a87ad'}>按月分区</Tag> : null}
+            {record?.indexType === '滚动索引' ? <Tag color={'#468847'}>滚动索引</Tag> : null}
+            {record?.indexType === '混合索引' ? <Tag color={'#d151d3'}>混合索引</Tag> : null}
+          </Space>
+        ),
+      })
+    }
+    initColumns.push(...[{
       title: '最后修改人',
       dataIndex: 'updateUserId',
       hideInSearch: true,
@@ -95,28 +116,9 @@ const TableList = () => {
         </a>,
       ],
     },
-  ]
+  ])
 
   const otherColumn = [
-    {
-      title: '索引类型',
-      dataIndex: 'indexType',
-      fieldProps: {
-        allowClear: true,
-      },
-      valueEnum: {
-        1: { text: '按月分区' },
-        2: { text: '滚动索引' },
-        3: { text: '混合索引' },
-      },
-      render: (_, record) => (
-        <Space>
-          {record?.indexType === '按月分区' ? <Tag color={'#3a87ad'}>按月分区</Tag> : null}
-          {record?.indexType === '滚动索引' ? <Tag color={'#468847'}>滚动索引</Tag> : null}
-          {record?.indexType === '混合索引' ? <Tag color={'#d151d3'}>混合索引</Tag> : null}
-        </Space>
-      ),
-    },
     {
       title: '核心',
       dataIndex: 'core',
@@ -145,7 +147,7 @@ const TableList = () => {
           {record?.mixScan ? <Tag color={'green'}>是</Tag> : <Tag color={'magenta'}>否</Tag>}
         </Space>
       ),
-    },
+    }
   ]
   if (platform == platformEnum.NSE) {
     initColumns.push(...otherColumn)

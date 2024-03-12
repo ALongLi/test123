@@ -49,6 +49,25 @@ function Index(props) {
         return defaultRender(_)
       },
     },
+  ]
+  if (platform == platformEnum.NSE) {
+    columns.push({
+      title: '反欺诈PATH',
+      dataIndex: 'antiFraudColumnSource',
+      readonly: true,
+      align: 'center',
+      width: '15%',
+      tooltip: '兼容反欺诈，如：eventBody.uid',
+      valueType: 'text',
+      renderFormItem: (_, { defaultRender, recordKey, type }) => {
+        if (type === 'form') {
+          return <Input placeholder="eventBody.XXX" />
+        }
+        return defaultRender(_)
+      },
+    })
+  }
+  const otherColumn = [
     {
       title: 'NSE属性特征',
       dataIndex: 'newColumnSource',
@@ -109,23 +128,9 @@ function Index(props) {
       width: '10%',
     },
   ]
-  if (platform == platformEnum.NSE) {
-    columns.push({
-      title: '反欺诈PATH',
-      dataIndex: 'antiFraudColumnSource',
-      readonly: true,
-      align: 'center',
-      width: '15%',
-      tooltip: '兼容反欺诈，如：eventBody.uid',
-      valueType: 'text',
-      renderFormItem: (_, { defaultRender, recordKey, type }) => {
-        if (type === 'form') {
-          return <Input placeholder="eventBody.XXX" />
-        }
-        return defaultRender(_)
-      },
-    })
-  }
+
+  columns.push(...otherColumn)
+
   return (
     <div>
       <EditableProTable
