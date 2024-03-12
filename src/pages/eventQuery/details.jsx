@@ -17,11 +17,11 @@ import './index.scss'
 import './details.ctc.css'
 
 export default withNavigation(({ query, roles }) => {
-  console.log("queryu", query)
+  console.log('queryu', query)
   function callback(key) {
     setTabKey(key)
   }
-  const actionKey=query.actionKey || '1'
+  const actionKey = query.actionKey || '1'
   const oldLink = `http://configs.infosec.ctripcorp.com/event/${query.eventId}`
 
   const [tabKey, setTabKey] = useState(1)
@@ -35,12 +35,16 @@ export default withNavigation(({ query, roles }) => {
     async: [],
   })
   //属性列表切换
-  const [switchVal, setSwitchVal] = useState({ isEmpty: false, isDefault: false ,onlyDefault:false})
-  
+  const [switchVal, setSwitchVal] = useState({
+    isEmpty: false,
+    isDefault: false,
+    onlyDefault: false,
+  })
+
   // 特征列表切换
   const [switchFeatureVal, setSwitchFeatureVal] = useState({
-    sync: { isEmpty: false, isDefault: false,onlyDefault:false },
-    async: { isEmpty: false, isDefault: false,onlyDefault:false },
+    sync: { isEmpty: false, isDefault: false, onlyDefault: false },
+    async: { isEmpty: false, isDefault: false, onlyDefault: false },
   })
   useAsyncEffect(async () => {
     const { eventId } = query || {}
@@ -53,17 +57,20 @@ export default withNavigation(({ query, roles }) => {
     body.riskFact.finalResultGroupByScene4Async = JSON.stringify(
       body?.riskFact?.finalResultGroupByScene4Async
     )
-    body.decisionFlowIndicators = body?.decisionFlowIndicators.sort(
+    body.decisionFlowIndicators = body?.decisionFlowIndicators?.sort(
       (a, b) => b.indicators.length - a.indicators.length
     )
     details = body
     const { nse_switch_async_request, syncEngineByPass } = details.riskFact.ext
     const { eventPoint = '' } = details?.riskFact || {}
     const res = await getDetailByEpNo(eventPoint)
-    if(res.code== '0'){
-        console.log(res?.body?.descriptions)
-        const decisionList = res?.body?.descriptions.map(item => ({ value: item.code,label: item.name }))
-        setDecisionResult(decisionList)
+    if (res.code == '0') {
+      console.log(res?.body?.descriptions)
+      const decisionList = res?.body?.descriptions.map((item) => ({
+        value: item.code,
+        label: item.name,
+      }))
+      setDecisionResult(decisionList)
     }
     if (nse_switch_async_request) {
       // 场景迁移
@@ -80,13 +87,13 @@ export default withNavigation(({ query, roles }) => {
       sync: featureMap?.[0] || [],
       async: featureMap?.[1] || [],
     }
-   
+
     setDetails(details)
     setPropertyList(propertyList)
     setFeatureList(feature)
     const celldata = cellMergeOpt(propertyList, feature, 'all')
     setMergeCell({ ...celldata })
-    if(actionKey!='1'){
+    if (actionKey != '1') {
       //如果跳过来是其它选项卡，手动触发下切换事件
       callback(actionKey)
     }
@@ -193,28 +200,19 @@ export default withNavigation(({ query, roles }) => {
       details.propertyList?.filter((item) => {
         const value = item.value + '' //转成字符串
         if (checked) {
-
-          if(switchVal['isDefault'] ){
-            return (
-              value != '' &&
-              value != 'null' &&
-               item.isDefaultValue == false
-            )
-          }else if(switchVal['onlyDefault']){
-            return ( value != '' &&
-            value != 'null' &&item.isDefaultValue == true )  
-          }else{
-            return (
-              value != '' &&
-              value != 'null'
-            )
+          if (switchVal['isDefault']) {
+            return value != '' && value != 'null' && item.isDefaultValue == false
+          } else if (switchVal['onlyDefault']) {
+            return value != '' && value != 'null' && item.isDefaultValue == true
+          } else {
+            return value != '' && value != 'null'
           }
         } else if (checked == false) {
-          if(switchVal['onlyDefault']){
+          if (switchVal['onlyDefault']) {
             return item.isDefaultValue == true
-          }else if(switchVal['isDefault']){
+          } else if (switchVal['isDefault']) {
             return item.isDefaultValue == false
-          }else{
+          } else {
             return true
           }
         }
@@ -228,33 +226,30 @@ export default withNavigation(({ query, roles }) => {
     })
   }
   // 属性列表不看默认值切换方法
-  const isDefaultChange = (checked,isOnlyDefalut) => {
+  const isDefaultChange = (checked, isOnlyDefalut) => {
     const data = details.propertyList?.filter((item) => {
       const value = item.value + '' //转成字符串
       if (checked) {
-        if(isOnlyDefalut === 'onlyDefault'){
-          setSwitchVal({...switchVal,isDefault:false,onlyDefault:checked})
+        if (isOnlyDefalut === 'onlyDefault') {
+          setSwitchVal({ ...switchVal, isDefault: false, onlyDefault: checked })
           if (switchVal['isEmpty']) {
             return item.isDefaultValue == true && value != '' && value != 'null'
           } else {
             return item.isDefaultValue == true
           }
-         
-        }else{
-          setSwitchVal({...switchVal,isDefault:checked,onlyDefault:false})
+        } else {
+          setSwitchVal({ ...switchVal, isDefault: checked, onlyDefault: false })
           if (switchVal['isEmpty']) {
             return item.isDefaultValue == false && value != '' && value != 'null'
           } else {
             return item.isDefaultValue == false
           }
         }
-        
       } else if (checked == false) {
-        if(isOnlyDefalut === 'onlyDefault'){
-          setSwitchVal({...switchVal,onlyDefault:checked})
-        }
-        else{
-          setSwitchVal({...switchVal,isDefault:checked})
+        if (isOnlyDefalut === 'onlyDefault') {
+          setSwitchVal({ ...switchVal, onlyDefault: checked })
+        } else {
+          setSwitchVal({ ...switchVal, isDefault: checked })
         }
         if (switchVal['isEmpty']) {
           return value != '' && value != 'null'
@@ -266,8 +261,6 @@ export default withNavigation(({ query, roles }) => {
     setPropertyList(data)
     const celldata = cellMergeOpt(data, null, 'property')
     setMergeCell({ ...celldata })
-    
-    
   }
 
   // 特征列表筛选不看空值
@@ -279,29 +272,18 @@ export default withNavigation(({ query, roles }) => {
         const value = item.value + '' //转成字符串
         if (checked) {
           if (switchFeature['isDefault']) {
-            return (
-              value != '' &&
-              value != 'null' &&
-              item.isDefaultValue == false 
-            )
+            return value != '' && value != 'null' && item.isDefaultValue == false
           } else if (switchFeature['onlyDefault']) {
-            return (
-              value != '' &&
-              value != 'null' &&
-              item.isDefaultValue == true 
-            )
-          }else{
-            return (
-              value != '' &&
-              value != 'null' 
-            )
+            return value != '' && value != 'null' && item.isDefaultValue == true
+          } else {
+            return value != '' && value != 'null'
           }
         } else if (checked == false) {
           if (switchFeature['isDefault']) {
             return item.isDefaultValue == false
-          }else if(switchFeature['onlyDefault']){
+          } else if (switchFeature['onlyDefault']) {
             return item.isDefaultValue == true
-          }else{
+          } else {
             return true
           }
         }
@@ -322,19 +304,17 @@ export default withNavigation(({ query, roles }) => {
   const featureDefaultChange = (checked, type) => {
     const switchFeature = switchFeatureVal[type]
     const ftList = (type == 'sync' ? details.featureMap?.[0] : details.featureMap?.[1]) || []
-    if(ftList.length === 0){
+    if (ftList.length === 0) {
       let switchData = deepClone(switchFeatureVal)
       if (checked) {
         switchData[type]['isDefault'] = checked
-         switchData[type]['onlyDefault'] = false
-      setSwitchFeatureVal(switchData)
-      }else if (checked == false){
+        switchData[type]['onlyDefault'] = false
+        setSwitchFeatureVal(switchData)
+      } else if (checked == false) {
         let switchData = deepClone(switchFeatureVal)
         switchData[type]['isDefault'] = checked
         setSwitchFeatureVal(switchData)
       }
-      
-   
     }
     const data = ftList.filter((item) => {
       const value = item.value + '' //转成字符串
@@ -367,32 +347,29 @@ export default withNavigation(({ query, roles }) => {
     setFeatureList(fetData)
     const celldata = cellMergeOpt(null, fetData, 'feature')
     setMergeCell({ ...celldata })
-    
   }
 
   //特征列表筛选只看默认值
   const featureOnlyDefault = (checked, type) => {
     const switchFeature = switchFeatureVal[type]
     const ftList = (type == 'sync' ? details.featureMap?.[0] : details.featureMap?.[1]) || []
-    if(ftList.length === 0){
-      console.log(11111,checked)
+    if (ftList.length === 0) {
+      console.log(11111, checked)
       let switchData = deepClone(switchFeatureVal)
       if (checked) {
         switchData[type]['onlyDefault'] = checked
-         switchData[type]['isDefault'] = false
-      setSwitchFeatureVal(switchData)
-      }else if (checked == false){
+        switchData[type]['isDefault'] = false
+        setSwitchFeatureVal(switchData)
+      } else if (checked == false) {
         let switchData = deepClone(switchFeatureVal)
         switchData[type]['onlyDefault'] = checked
         setSwitchFeatureVal(switchData)
       }
-      
-   
     }
     const data = ftList.filter((item) => {
       const value = item.value + '' //转成字符串
       if (checked) {
-       let switchData = deepClone(switchFeatureVal)
+        let switchData = deepClone(switchFeatureVal)
         switchData[type]['onlyDefault'] = checked
         switchData[type]['isDefault'] = false
         setSwitchFeatureVal(switchData)
@@ -401,11 +378,10 @@ export default withNavigation(({ query, roles }) => {
         } else {
           return item.isDefaultValue == true
         }
-         
       } else if (checked == false) {
-       let switchData = deepClone(switchFeatureVal)
-       switchData[type]['onlyDefault'] = checked
-       setSwitchFeatureVal(switchData)
+        let switchData = deepClone(switchFeatureVal)
+        switchData[type]['onlyDefault'] = checked
+        setSwitchFeatureVal(switchData)
         if (switchFeature['isEmpty']) {
           return value != '' && value != 'null'
         } else {
@@ -413,7 +389,7 @@ export default withNavigation(({ query, roles }) => {
         }
       }
     })
-   
+
     const fetData = {
       ...featureList,
       [type]: data,
@@ -452,13 +428,19 @@ export default withNavigation(({ query, roles }) => {
       key: '2',
       children: (
         <>
-          <div className="df jcfe" style={{marginBottom:'10px'}}>
+          <div className="df jcfe" style={{ marginBottom: '10px' }}>
             <span className="ml20 mr5">只看默认值</span>
-            <Switch checked={switchVal['onlyDefault']} onChange={(checked) => isDefaultChange(checked, 'onlyDefault')}   />
+            <Switch
+              checked={switchVal['onlyDefault']}
+              onChange={(checked) => isDefaultChange(checked, 'onlyDefault')}
+            />
             <span className="ml20 mr5">不看空值</span>
             <Switch onChange={isEmptyChange} />
             <span className="ml20 mr5">不看默认值</span>
-            <Switch checked={switchVal['isDefault']} onChange={(checked) => isDefaultChange(checked, 'notDefault')} />
+            <Switch
+              checked={switchVal['isDefault']}
+              onChange={(checked) => isDefaultChange(checked, 'notDefault')}
+            />
           </div>
           <Table
             dataSource={propertyList}
@@ -528,12 +510,18 @@ export default withNavigation(({ query, roles }) => {
             }}
             extra={
               <div className="df jcfe">
-                 <span className="mr5">只看默认值</span>
-                <Switch checked={switchFeatureVal['sync']['onlyDefault']} onChange={(checked) => featureOnlyDefault(checked, 'sync')} />
+                <span className="mr5">只看默认值</span>
+                <Switch
+                  checked={switchFeatureVal['sync']['onlyDefault']}
+                  onChange={(checked) => featureOnlyDefault(checked, 'sync')}
+                />
                 <span className="ml20 mr5">不看空值</span>
                 <Switch onChange={(checked) => featureEmptyChange(checked, 'sync')} />
                 <span className="ml20 mr5">不看默认值</span>
-                <Switch checked={switchFeatureVal['sync']['isDefault']}  onChange={(checked) => featureDefaultChange(checked, 'sync')} />
+                <Switch
+                  checked={switchFeatureVal['sync']['isDefault']}
+                  onChange={(checked) => featureDefaultChange(checked, 'sync')}
+                />
               </div>
             }>
             <Table
@@ -583,11 +571,17 @@ export default withNavigation(({ query, roles }) => {
             extra={
               <div className="df jcfe">
                 <span className="mr5">只看默认值</span>
-                <Switch checked={switchFeatureVal['async']['onlyDefault']} onChange={(checked) => featureOnlyDefault(checked, 'async')} />
+                <Switch
+                  checked={switchFeatureVal['async']['onlyDefault']}
+                  onChange={(checked) => featureOnlyDefault(checked, 'async')}
+                />
                 <span className="ml20 mr5">不看空值</span>
                 <Switch onChange={(checked) => featureEmptyChange(checked, 'async')} />
                 <span className="ml20 mr5">不看默认值</span>
-                <Switch checked={switchFeatureVal['async']['isDefault']} onChange={(checked) => featureDefaultChange(checked, 'async')} />
+                <Switch
+                  checked={switchFeatureVal['async']['isDefault']}
+                  onChange={(checked) => featureDefaultChange(checked, 'async')}
+                />
               </div>
             }>
             <Table
@@ -658,8 +652,7 @@ export default withNavigation(({ query, roles }) => {
                 bordered={false}
                 style={{
                   marginTop: '20px',
-                }}
-               >
+                }}>
                 <Table
                   dataSource={item.indicators}
                   pagination={false}
@@ -735,13 +728,11 @@ export default withNavigation(({ query, roles }) => {
       children: (
         <>
           {tabKey == 7 && (
-           <RunlogDetails
-              oldLink={oldLink} 
-              dataSource={details} 
+            <RunlogDetails
+              oldLink={oldLink}
+              dataSource={details}
               sync={0}
-              roles={roles} 
-            
-            ></RunlogDetails>
+              roles={roles}></RunlogDetails>
           )}
         </>
       ),

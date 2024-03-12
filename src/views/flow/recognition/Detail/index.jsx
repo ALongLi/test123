@@ -126,7 +126,6 @@ function Detail(props) {
         return (
           <a
             onClick={async () => {
-              currentNode.data.busiData
               const { graphVersion: version, ruleNode } = await flowNodeDetail({
                 nodeId: currentNode.data.busiData.name,
                 indicatorRuleNo: id,

@@ -1383,12 +1383,21 @@ export default function graphData2domData(targetEdges, ruleNodes, nodes, edges, 
   })
 }
 
-export function formatDomData(rootNode) {
-  debugger
+export function formatDomData(rootNode, initExprList = []) {
+  const exprList = [...initExprList]
   rootNode.forEach((ruleNode) => {
     const { name, desc, expressionJson, assignmentNode, type } = ruleNode
     const submitGraphData = expressionJson && subtrfixGraphData(expressionJson)
+
     ruleNode.expressionJson = expressionJson && JSON.stringify(submitGraphData)
+    if (expressionJson) {
+      exprList.push({
+        name,
+        desc,
+        expr: ruleNode.expressionJson,
+      })
+    }
+
     if (type === 'ASSIGN') {
       // 赋值节点·
       const { name: assignName, expression } = assignmentNode
@@ -1400,11 +1409,14 @@ export function formatDomData(rootNode) {
     if (type === 'RULE') {
       // 规则节点·
       if (ruleNode.ruleNode.length > 0) {
-        formatDomData(ruleNode.ruleNode)
+        formatDomData(ruleNode.ruleNode, exprList)
       }
     }
   })
-  return rootNode
+  return {
+    exprList,
+    rootNode,
+  }
 }
 
 export function formatBackDomData(rootNode) {

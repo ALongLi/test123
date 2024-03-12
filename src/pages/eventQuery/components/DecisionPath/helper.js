@@ -6,6 +6,7 @@
  * @param node 找到的node 可以不传
  */
 import { generateUUID } from '@/utils'
+import { rest } from 'lodash-es'
 
 export function findTreeNode(tree, curKey, keyField, node = null) {
   tree.forEach((item) => {
@@ -25,6 +26,7 @@ let typeEnum = {
   SELECT: '选择器',
   DF: '主决策流',
   DT: '决策子流',
+  DI: '决策指标',
   IS: '识别流节点',
   RL: '深度规则集',
   DR: '深度规则',
@@ -48,6 +50,7 @@ export const generateTree = (data, result = [], routeList = []) => {
         realFlowType,
         flowId,
         nodeResults,
+        ...rest
       }) => {
         if (realFlowType == 'identificationTree') {
           // 识别树
@@ -94,8 +97,8 @@ export const generateTree = (data, result = [], routeList = []) => {
           key.startsWith('START') ||
           key.startsWith('AS_') ||
           key.startsWith('RS_') ||
-          key.startsWith('DE_') ||
-          key.startsWith('DI_')
+          key.startsWith('DE_')
+          // ||key.startsWith('DI_')
         ) {
           if (element.nodeResults) {
             generateTree(element.nodeResults, [], routeList)
@@ -110,7 +113,7 @@ export const generateTree = (data, result = [], routeList = []) => {
             routeList.push(element)
           }
         } else {
-          let hilightNodes, id, execEngine, title, version
+          let hilightNodes, id, execEngine, title, version, parentFlowId
           let typeCode = key.split('_')[0]
 
           if (element.nodeResults) {
@@ -124,6 +127,7 @@ export const generateTree = (data, result = [], routeList = []) => {
             hilightNodes = Object.keys(element?.flowResults?.[0]?.nodeResults)
             id = element.flowResults?.[0]?.flowId
             version = element.flowResults?.[0]?.flowVersion
+            parentFlowId = element.flowResults?.[0]?.parentFlowId
           }
           if (element.ruleSetResults) {
             hilightNodes = element?.ruleSetResults?.[0]?.ruleResults?.filter(
@@ -144,6 +148,7 @@ export const generateTree = (data, result = [], routeList = []) => {
             key: `${id}丨${typeCode}`,
             id,
             version,
+            parentFlowId,
             type: typeEnum[typeCode],
             typeCode,
             hilightNodes,
@@ -156,8 +161,11 @@ export const generateTree = (data, result = [], routeList = []) => {
           } else {
             result.unshift(newItem)
           }
-          if (typeCode == 'DF') {
+          if (typeCode == 'DI') {
+            newItem.nodeId = element.nodeId
             // result.push(newItem)
+            debugger
+            return
           }
           if (element.nodeResults && typeCode != 'DT') {
             generateTree(element.nodeResults, newItem.children, routeList)
@@ -173,6 +181,11 @@ export const generateTree = (data, result = [], routeList = []) => {
                 item.parent = newItem.id
               })
             }
+          }
+          if (typeCode == 'DI') {
+            // result.push(newItem)
+            debugger
+            return
           }
           if (element.ruleSetResults && typeCode != 'DT') {
             // console.log(element.ruleSetResults[0].ruleResults)

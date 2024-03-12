@@ -33,7 +33,7 @@ import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import GraphView from '@/components/Graph2'
 import { AssignmentContent } from '@/components/TipsDesc/flow'
 import { detail, getList } from '@/services/decision-table'
-import { getAttrFeature } from '@/services/graph'
+import { batchCheck, getAttrFeature } from '@/services/graph'
 import { layout, NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
@@ -518,7 +518,7 @@ function Detail(props) {
       }
     } else {
       // 新版本的规则。dom结构数据
-      const ruleNode = formatDomData(values.ruleNode)
+      const { rootNode: ruleNode, exprList } = formatDomData(values.ruleNode)
 
       newDetail = {
         ...values,
@@ -527,7 +527,15 @@ function Detail(props) {
         indicatorNodeCode: values.decisionName,
         graphVersion: 2,
       }
-      debugger
+      const { body, code } = await batchCheck({ exprList })
+      if (code == -1) {
+        warning({
+          title: `校验指标规则条件`,
+          content: <>{body}</>,
+        })
+
+        return
+      }
       // return
       try {
         // Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
@@ -935,9 +943,12 @@ function Detail(props) {
         <div className={'fmDetails_footer'}>
           <div className={'fmDetails_footer_left'}></div>
           <Space>
-            <Button type="primary" onClick={tempSubmit}>
-              暂存
-            </Button>
+            {graphVersion == 1 && (
+              <Button type="primary" onClick={tempSubmit}>
+                暂存
+              </Button>
+            )}
+
             <Button type="primary" htmlType="submit">
               保存
             </Button>
