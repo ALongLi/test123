@@ -11,6 +11,8 @@ import { getQuery, getPageList, getAggProcesses } from '@/services/agg-list'
 
 import { withNavigation } from '@/components/BasePage'
 
+import {Tag} from 'antd'
+
 let bypassEnum = {}
 export default withNavigation(({ query, roles }) => {
   const actionRef = useRef()
@@ -37,6 +39,16 @@ export default withNavigation(({ query, roles }) => {
       dataIndex: 'epNo',
       valueEnum: eventPointSelectEnum,
       hideInSearch: true,
+      render: (text, record) => {
+        return record?.isNewEngine ? (
+          <div>
+            {text}
+            <Tag color="red" style={{marginLeft:'5px'}}>新</Tag>
+          </div>
+        ) : (
+          text
+        )
+      }
     },
     {
       title: '聚合查询配置',
@@ -98,8 +110,8 @@ export default withNavigation(({ query, roles }) => {
       title: '内容',
       dataIndex: 'content',
       hideInSearch: true,
-      width: '60%',
-      ellipsis: true,
+      width: '50%',
+      ellipsis: false,
     },
     {
       title: '分值',

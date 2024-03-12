@@ -140,22 +140,24 @@ export default function ChildFlowView(props) {
     <div className={className}>
       {id && (
         <>
-          <div className="df aic jcsb">
+          <div className="df aic jcsb mb10">
             <FlowDescView type={type} />
             <a className="fs18 fwb" onClick={view}>
               查看完整配置
             </a>
           </div>
-          <div
-            style={{
-              width: '100%',
-              height: '500px',
-              flex: 1,
-              display: 'flex',
-              border: '1px solid #eaeaea',
-              marginTop: '10px',
-            }}>
-            <div id="childFlow-strategy" style={{ flex: 1 }}></div>
+          <div className='child-content'>
+            <div
+              style={{
+                width: '100%',
+                height: '500px',
+                flex: 1,
+                display: 'flex',
+                border: '1px solid #eaeaea',
+                marginTop: '10px',
+              }}>
+              <div id="childFlow-strategy" style={{ flex: 1 }}></div>
+            </div>
           </div>
         </>
       )}

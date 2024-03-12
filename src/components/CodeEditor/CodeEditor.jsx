@@ -386,6 +386,13 @@ export default function CodeEditor(props) {
     options,
     value,
     showFooter = true,
+    //showRight,右侧的几个按钮,compare:比较，commit:提交, help:帮助,fullscreen:全屏
+    showRight = {
+      compare: true,
+      commit: true,
+      help: true,
+      fullScreen: true,
+    },
     showHead = true,
     height = 400,
     theme = 'myCoolTheme',
@@ -481,7 +488,6 @@ export default function CodeEditor(props) {
     }
   }, [])
   useAsyncEffect(async () => {
-  
     if (ruleNo) {
       const { body } = await request({
         url: `script/list`,
@@ -493,11 +499,11 @@ export default function CodeEditor(props) {
           target: target,
         },
       })
-     
+
       setDiffState({
         tableDataSouce: body || [],
       })
-      console.log("脚本历史", body)
+      console.log('脚本历史', body)
     }
     if(sceneNos && sceneNos.length>0){
       const { body:scenesList} = await request({
@@ -974,43 +980,52 @@ export default function CodeEditor(props) {
                 <div className="btn-group ml8">
                   {/* <Button icon={<QuestionOutlined />} onClick={handletriggerSuggest}></Button> */}
 
-                  <Tooltip title="比较">
-                    <Button
-                      id="compareBtn"
-                      icon={<ForkOutlined />}
-                      onClick={() => {
-                        setDiffState({
-                          original: originalScriptRef.current,
-                          modified: editor?.getValue(),
-                          showTable: false,
-                          openModal: true,
-                        })
-                      }}></Button>
-                  </Tooltip>
-                  <Tooltip title="提交历史">
-                    <Button
-                      id="historyBtn"
-                      icon={<HistoryOutlined />}
-                      onClick={() => {
-                        setDiffState({
-                          original: '',
-                          modified: '',
-                          originalSelectedKey: [],
-                          modifiedSelectedKey: [],
-                          showTable: true,
-                          openModal: true,
-                        })
-                      }}></Button>
-                  </Tooltip>
-                  <Tooltip title="帮助文档">
-                    <Button id="tempDoc" icon={<QuestionOutlined />} onClick={helpDoc}></Button>
-                  </Tooltip>
-                  <Tooltip title="全屏">
-                    <Button
-                      id="fullScreen"
-                      icon={<FullscreenOutlined />}
-                      onClick={fullScreen}></Button>
-                  </Tooltip>
+                  {showRight.compare && (
+                    <Tooltip title="比较">
+                      <Button
+                        id="compareBtn"
+                        icon={<ForkOutlined />}
+                        onClick={() => {
+                          setDiffState({
+                            original: originalScriptRef.current,
+                            modified: editor?.getValue(),
+                            showTable: false,
+                            openModal: true,
+                          })
+                        }}></Button>
+                    </Tooltip>
+                  )}
+                  {showRight.commit && (
+                    <Tooltip title="提交历史">
+                      <Button
+                        id="historyBtn"
+                        icon={<HistoryOutlined />}
+                        onClick={() => {
+                          setDiffState({
+                            original: '',
+                            modified: '',
+                            originalSelectedKey: [],
+                            modifiedSelectedKey: [],
+                            showTable: true,
+                            openModal: true,
+                          })
+                        }}></Button>
+                    </Tooltip>
+                  )}
+                  {showRight.help && (
+                    <Tooltip title="帮助文档">
+                      <Button id="tempDoc" icon={<QuestionOutlined />} onClick={helpDoc}></Button>
+                    </Tooltip>
+                  )}
+
+                  {showRight.fullScreen && (
+                    <Tooltip title="全屏">
+                      <Button
+                        id="fullScreen"
+                        icon={<FullscreenOutlined />}
+                        onClick={fullScreen}></Button>
+                    </Tooltip>
+                  )}
                 </div>
               </div>
             </div>

@@ -24,25 +24,12 @@ import {
 import { Spin } from 'antd'
 import React, { lazy, Suspense } from 'react'
 import { useRoutes } from 'react-router-dom'
+import {getAggProcesses } from '@/services/agg-list'
+import {lazyLoad} from './lazyload'
 
-const lazyLoad = (path) => {
-  const Component = lazy(path)
-  return (
-    <Suspense
-      fallback={
-        <>
-          <Loading />
-          <div className="inline-grid	 justify-items-center items-center	h-full w-full text-center">
-            <Spin size="large"></Spin>
-          </div>
-        </>
-      }>
-      <ErrorBoundary>
-        <Component />
-      </ErrorBoundary>
-    </Suspense>
-  )
-}
+
+
+
 
 const hideByPlatform = (platforms = []) => {
   return platforms.includes(platform)
@@ -2324,37 +2311,6 @@ const routeListNSE = [
     loader: async () => {
       const { code, data } = await getQConfig()
       window.domainMap = data
-
-      // for (const key in res) {
-      //   if (Object.prototype.hasOwnProperty.call(res, key)) {
-      //     const element = res[key]
-      //     riskData[key] = element
-      //     if (key == 'eventPoint') {
-      //       const { map, selectMap } = formatEpNoTOObj(res[key])
-      //       riskData[key] = {
-      //         list: element,
-      //         map: map,
-      //         selectMap,
-      //       }
-      //     }
-      //     if (key == 'enumDict') {
-      //       const { productTypeEnum, complaintSourceEnum, accountSourceEnum, complaintTypeEnum } =
-      //         element
-      //       riskData['enumDictMap'] = {
-      //         productTypeEnumMap: list2Map(productTypeEnum, 'code', 'value'),
-      //         complaintSourceEnumMap: list2Map(complaintSourceEnum, 'code', 'value'),
-      //         accountSourceEnumMap: list2Map(accountSourceEnum, 'code', 'value'),
-      //         complaintTypeEnumMap: list2Map(complaintTypeEnum, 'code', 'value'),
-      //         issueTypesEnumMap: list2Map(res.issueTypes, 'dictKey', 'dictValue'),
-      //         issueTypesEnum: res.issueTypes,
-      //         productTypeEnum,
-      //         complaintSourceEnum,
-      //         accountSourceEnum,
-      //         complaintTypeEnum,
-      //       }
-      //     }
-      //   }
-      // }
       return data || null
     },
     children: [
@@ -3336,6 +3292,12 @@ const routeListNSE = [
             role: ['system_tools_d:view'],
             element: lazyLoad(() => import('@/pages/tool/RuleQuery')),
           },
+          {
+            path: 'tool/agg-list',
+            label: '事件聚合查询',
+            role: ['agg_query:view', 'agg_query_bypass:view'],
+            element: lazyLoad(() => import('@/pages/tool/agg-list')),
+          },
           // {
           //   path: 'scenes-switch',
           //   label: '场景切流配置',
@@ -3348,12 +3310,6 @@ const routeListNSE = [
           //   role: ['nse_tool_feature_search:view'],
           //   element: lazyLoad(() => import('@/pages/tool/FeatureQuery')),
           // },
-          {
-            path: 'agg-list',
-            label: '事件聚合查询',
-            role: ['agg_query:view', 'agg_query_bypass:view'],
-            element: lazyLoad(() => import('@/pages/tool/agg-list')),
-          },
           {
             path: 'byte-code',
             label: '字节码管理',
@@ -3441,6 +3397,19 @@ const routeListNSE = [
             element: lazyLoad(() => import('@/pages/basicconfig/event-polymers/Detail')),
           },
           {
+            path: 'list',
+            label: '数据分发策略',
+            role: ['data_dispatcher:view'],
+            element: lazyLoad(() => import('@/pages/distributionPolicy/list')),
+          },
+          {
+            path: 'distributionPolicy-details',
+            label: '数据分发策略详情',
+            // role: [],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/distributionPolicy/details')),
+          },
+          {
             path: 'eventpoint',
             label: '接入点管理',
             role: ['base_configs:view'],
@@ -3469,27 +3438,6 @@ const routeListNSE = [
             label: '接入配置操作日志',
             role: ['base_configs:view'],
             element: lazyLoad(() => import('@/pages/basicconfig/actionlog/actionlog')),
-          },
-        ],
-      },
-      {
-        icon: <DotChartOutlined />,
-        label: '数据分发策略',
-        path: 'distributionPolicy',
-        // role: [],
-        children: [
-          {
-            path: 'list',
-            label: '数据分发策略',
-            role: ['data_dispatcher:view'],
-            element: lazyLoad(() => import('@/pages/distributionPolicy/list')),
-          },
-          {
-            path: 'details',
-            label: '数据分发策略详情',
-            // role: [],
-            hidden: true,
-            element: lazyLoad(() => import('@/pages/distributionPolicy/details')),
           },
         ],
       },

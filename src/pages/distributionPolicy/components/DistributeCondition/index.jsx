@@ -1,8 +1,10 @@
 import React, { useRef, useState, useEffect } from 'react'
-import { Form, Select } from 'antd'
+import { Form, Select, Input } from 'antd'
 // import { PlusOutlined } from '@ant-design/icons'
 import { EditableProTable } from '@ant-design/pro-table'
 import { fuzzyProperties } from '@/services/distributionPolicy'
+import { property } from 'lodash-es'
+import { platform, platformEnum } from '@/utils'
 // import { useSafeState } from 'ahooks'
 const { Option } = Select
 const getEditableKeys = (value) => value?.map((item) => item?.columnName)
@@ -33,9 +35,43 @@ function Index(props) {
 
   const columns = [
     {
-      title: 'fact字段(新)',
+      title: '展示名称',
+      dataIndex: 'displayName',
+      align: 'center',
+      readonly: true,
+      width: '15%',
+      tooltip: '落地字段唯一标识，反欺诈平台将使用此名称展示，必填',
+      valueType: 'text',
+      renderFormItem: (_, { defaultRender, recordKey, type }) => {
+        if (type === 'form') {
+          return <Input placeholder="此项必填，否则不生效" />
+        }
+        return defaultRender(_)
+      },
+    },
+  ]
+  if (platform == platformEnum.NSE) {
+    columns.push({
+      title: '反欺诈PATH',
+      dataIndex: 'antiFraudColumnSource',
+      readonly: true,
+      align: 'center',
+      width: '15%',
+      tooltip: '兼容反欺诈，如：eventBody.uid',
+      valueType: 'text',
+      renderFormItem: (_, { defaultRender, recordKey, type }) => {
+        if (type === 'form') {
+          return <Input placeholder="eventBody.XXX" />
+        }
+        return defaultRender(_)
+      },
+    })
+  }
+  const otherColumn = [
+    {
+      title: 'NSE属性特征',
       dataIndex: 'newColumnSource',
-      width: '40%',
+      align: 'center',
       fieldProps: () => {
         return {
           showSearch: true,
@@ -66,25 +102,35 @@ function Index(props) {
     {
       title: '列名',
       dataIndex: 'columnName',
+      align: 'center',
       readonly: true,
-      width: '30%',
+      width: '10%',
     },
     {
-      title: '是否敏感字段',
+      title: '敏感字段',
       dataIndex: 'sensitive',
+      align: 'center',
       valueType: 'switch',
+      width: '10%',
     },
     {
       title: '索引',
       dataIndex: 'index',
+      align: 'center',
       valueType: 'switch',
+      width: '10%',
     },
     {
       title: '列表',
       dataIndex: 'display',
+      align: 'center',
       valueType: 'switch',
+      width: '10%',
     },
   ]
+
+  columns.push(...otherColumn)
+
   return (
     <div>
       <EditableProTable

@@ -28,7 +28,5 @@ export function getAggProcesses() {
   return get({
     url: `aggregate/getAggProcesses`,
     data: {},
-    showMsg: 'notification',
-    // showbody: false,
   })
 }

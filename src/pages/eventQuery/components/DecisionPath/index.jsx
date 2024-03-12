@@ -96,6 +96,9 @@ const RL = {
   //   }
   // },
   query: async (id, ruleVersion = '', curNode) => {
+    //toolbar-cla是流图中创建的节点，规则集用不到，把它删了
+    var toolbar=document.getElementById('toolbar-cla')
+    toolbar.remove()
     let ruleNoMap = {}
     curNode.ruleResults?.forEach((item) => {
       ruleNoMap[item.name] = item
@@ -610,31 +613,20 @@ export default function Index(props) {
 
     setRiskDomainList(domainListObj)
     // setTreeData(treeData), 
-    //默认展示决策子流
-    const curNode = findTreeNode(curTreeData, 'SELECT', 'typeCode')
-
+    //默认展示选择器
     //设置左侧菜单默认选中项
-    const syncdata = curTreeData.filter((item) => item.execEngine == 'sync')
+    const syncdata = curTreeData.filter((item) => ['sync','bypass'].includes(item.execEngine))
     const aSyncdata = curTreeData.filter((item) => item.execEngine == 'async')
     setDTkey({
       sync:syncdata[0]?.key,
       async:aSyncdata[0]?.key
     })
     //end
-    setNode(curNode)
-    setRiskObj(curNode?.riskResult)
+    setNode(syncdata[0])
+    setRiskObj(syncdata[0]?.riskResult)
   }, [details])
   
 
-  const getDefaultSelectedKeys=(treeData,type)=>{
-    treeData.forEach((item)=>{
-      if(item.typeCode=='DT'){
-        dtKey[type]=item.key
-     }else{
-      getDefaultSelectedKeys(item.children,type)
-     }
-    })
-  }
 
   return (
     <>

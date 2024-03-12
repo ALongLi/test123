@@ -419,6 +419,7 @@ export default class Layout {
   formatLayout() {
     if (this.isFormating) return
     this.isFormating = true
+    this.showAllNodes()
     let graphData = this.flowRef.getGraphData()
     const {edges,needPickOutEdge} = this.initEdge(graphData?.edges)
     graphData.edges=edges
@@ -443,6 +444,7 @@ export default class Layout {
   }
   //沿着X轴重新排列下节点坐标
   formatLayoutForX() {
+    this.showAllNodes()
     let graphData = this.flowRef.getGraphData()
     const {edges,needPickOutEdge} = this.initEdge(graphData?.edges)
     graphData.edges=edges
@@ -458,6 +460,14 @@ export default class Layout {
     this.graphRef.clearCells()
     this.graphRef.fromJSON(graphData)
     this.formatFreeNode()
+  }
+  //格式化之前，把节点都显示出来，隐藏状态的节点拿不到它的尺寸
+  showAllNodes(){
+    let graphData = this.flowRef.getGraphData()
+    graphData.nodes.forEach((item)=>{
+      const cell=this.graphRef.getCellById(item.id)
+      cell.show()
+    })
   }
   //轴向坐标轴布局时，重新计算X轴新的坐标
   getFormatLayoutXData_COORD_X(nodeId = this.flowRef.rootNodeId, graphData: GraphData) {
@@ -661,27 +671,36 @@ export default class Layout {
   }
   fullScreen() {
     const el = document.getElementById(this.flowRef.containerId)
+    const parentElement=el?.parentElement?.parentElement?.parentElement
+    const toolbarEl=this.flowRef.toolBarContainRef
     const className = el.className
     if (className.indexOf('fullScreenCustom') > -1) {
       //当前是全屏状态，则去掉样式fullScreenCustom
       el.className = className.replace('fullScreenCustom', '')
+      toolbarEl.className = toolbarEl.className.replace('toolBarScrrenCustom', '')
+       // 切换全屏后，容器的大小会变 所以需要重置下，否则计算的居中会有错乱
+       this.flowRef
+       .getGraphRef()
+       ?.resize(parentElement.offsetWidth,parentElement.offsetHeight)
+      
     } else {
       //非全屏，则增加全屏样式fullScreenCustom
       el.className = `${className} fullScreenCustom`
+      toolbarEl.className = `${toolbarEl.className} toolBarScrrenCustom`
     }
   }
   adaptive() {
     const graphContainerRef = this.flowRef.graphContainerRef
     const isFullScreen = isFull(this.flowRef.graphContainerRef)
+    const parentElement=graphContainerRef?.parentElement?.parentElement?.parentElement
     // 切换全屏后，容器的大小会变 所以需要重置下，否则计算的居中位置 视觉上有误差
-    this.flowRef
+      this.flowRef
       .getGraphRef()
       ?.resize(
-        isFullScreen ? screen.width : graphContainerRef?.parentElement.offsetWidth,
-        isFullScreen ? screen.height : graphContainerRef?.parentElement.offsetHeight
+        isFullScreen ? screen.width : parentElement?.offsetWidth,
+        isFullScreen ? screen.height : parentElement?.offsetHeight
       )
-    this.graphRef.scaleContentToFit({ padding: 100, maxScale: 1.5 })
-    this.graphRef.centerContent()
+      this.graphRef.centerContent()
   }
   toolBarTap = (type: IToolBarType) => {
     switch (type) {
