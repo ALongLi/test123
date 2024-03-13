@@ -315,7 +315,7 @@ export default withNavigation(({ query, roles }) => {
               }>
                 {currentCpOptions.map((option, index) => (
                   <Option key={option} value={option} showSearch showArrow>
-                    {eventPointSelectEnum[option].text}
+                    {eventPointSelectEnum[option]?.text}
                   </Option>
                 ))}
               </Select>
