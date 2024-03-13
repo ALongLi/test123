@@ -7,19 +7,29 @@ import { useAsyncEffect, useLocalStorageState } from 'ahooks'
 import { useSelector } from 'react-redux'
 
 import AuthWrapper from '@/components/AuthWrapper'
-import { getQuery, getPageList, getAggProcesses } from '@/services/agg-list'
+import { getQuery, getPageList, getAggProcesses, getEventPoints } from '@/services/agg-list'
 
 import { withNavigation } from '@/components/BasePage'
 
-import {Tag} from 'antd'
+import { Tag, Button, Drawer, Select, Input, Space, message, Divider, Empty, Card } from 'antd'
+
+import { getFatEnv } from '@/utils/common'
+
+import { FunctionOutlined } from '@ant-design/icons'
+import { right } from '@antv/x6/lib/registry/port-layout/line'
+import { isEmpty, set } from 'lodash-es'
+import { file } from 'jszip'
+
 
 let bypassEnum = {}
 export default withNavigation(({ query, roles }) => {
   const actionRef = useRef()
   const formRef = useRef()
+  const filterConfirmnButtonRef = useRef()
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
   const [cpQuery, setCPQuery] = useState([])
+  const [currentCpOptions, setCurrentCpOptions] = useState([]);
   // 聚合查询配置
   const [aggProcessesEnum, setAggProcessesEnum] = useState({})
   const [columnsStateMap, setColumnsStateMap] = useLocalStorageState('customDecisionColumnsState', {
@@ -27,11 +37,23 @@ export default withNavigation(({ query, roles }) => {
       show: false,
     },
   })
+
+
+  const refreshCurrentCpOptions = async (processCode) => {
+    const result = await getEventPoints(processCode);
+    setCurrentCpOptions(result.body || []);
+  }
+
+  const clearFilters = () => {
+    setFilters([]);
+  }
+
+
   if (roles.includes('agg_query:view')) {
-    bypassEnum[false]='正式'
+    bypassEnum[false] = '正式'
   }
   if (roles.includes('agg_query_bypass:view')) {
-    bypassEnum[true]='旁路'
+    bypassEnum[true] = '旁路'
   }
   const staticColumns = [
     {
@@ -43,7 +65,7 @@ export default withNavigation(({ query, roles }) => {
         return record?.isNewEngine ? (
           <div>
             {text}
-            <Tag color="red" style={{marginLeft:'5px'}}>新</Tag>
+            <Tag color="red" style={{ marginLeft: '5px' }}>新</Tag>
           </div>
         ) : (
           text
@@ -60,6 +82,8 @@ export default withNavigation(({ query, roles }) => {
           const { body, code } = await getQuery(value)
           if (code === '0') {
             setCPQuery(body || [])
+            refreshCurrentCpOptions(value);
+            clearAllFilters();
           }
         },
       },
@@ -107,10 +131,17 @@ export default withNavigation(({ query, roles }) => {
       },
     },
     {
+      title: '事件ID',
+      dataIndex: 'eventId',
+      hideInSearch: true,
+      width: '20%',
+      ellipsis: false,
+    },
+    {
       title: '内容',
       dataIndex: 'content',
       hideInSearch: true,
-      width: '50%',
+      width: '30%',
       ellipsis: false,
     },
     {
@@ -118,6 +149,7 @@ export default withNavigation(({ query, roles }) => {
       dataIndex: 'riskLevel',
       hideInSearch: true,
       ellipsis: true,
+      align: 'center',
     },
   ]
 
@@ -156,7 +188,7 @@ export default withNavigation(({ query, roles }) => {
   }, [])
   useEffect(() => {
     if (query?.processCode) {
-      ;(async () => {
+      ; (async () => {
         const { body, code } = await getQuery(query?.processCode)
         if (code === '0') {
           setCPQuery(body || [])
@@ -170,16 +202,191 @@ export default withNavigation(({ query, roles }) => {
    * @param {object} record
    */
   const onView = (record) => {
-    window.open(`/event-query/detailsView?eventId=${record?.eventId}`)
+    if (record?.isNewEngine) {
+      window.open(`/event-query/detailsView?eventId=${record?.eventId}`)
+      return
+    }
+    let fatEnv = ''
+    const href = window.location.href
+    if (href.indexOf('localhost') > -1) {
+      fatEnv = 'fat78'
+    } else {
+      fatEnv = getFatEnv()
+    }
+    if (fatEnv) {
+      window.open(
+        `http://configs.infosec.${fatEnv}.qa.nt.ctripcorp.com/event/${record?.eventId}`
+      )
+    } else {
+      window.open(`http://configs.infosec.ctripcorp.com/event/${record?.eventId}`)
+    }
   }
+
+  const [open, setOpen] = useState(false);
+
+  const [keys, setKeys] = useState([]);
+  const [filters, setFilters] = useState([]);
+  const [data, setData] = useState([]);
+  const [mirroData, setMirrorData] = useState([]);
+
+  const [filterCp, setFilterCp] = useState('');
+  const [filterEngine, setFilterEngine] = useState('');
+
+  const clearAllFilters = () => {
+    setFilters([]);
+    setFilterCp('');
+    setFilterEngine('');
+  };
+
+  const showDrawer = () => {
+    setOpen(true);
+  };
+
+
+  const advancedFilter = () => {
+    showDrawer();
+  }
+
+  const addFilter = () => {
+    setFilters(prevFilters => [...prevFilters, { key: '', value: '' }]);
+  };
+
+  const deleteFilter = index => {
+    setFilters(prevFilters => prevFilters.filter((filter, i) => i !== index));
+  };
+
+  const handleConfirm = () => {
+    const effectiveFilters = filters.filter(filter => filter.key && filter.value);
+    let c = 0;
+    if(!isEmpty(filterCp)) {
+      effectiveFilters.push({ key: 'epNo', value: filterCp });
+      c++;
+    }
+
+    if(!isEmpty(filterEngine)){
+      effectiveFilters.push({ key: 'isNewEngine', value: filterEngine });
+      c++;
+    }
+   
+    if (effectiveFilters.length - c !== filters.length) {
+      message.warn('过滤器字段不能为空！本次过滤无效！')
+      return;
+    }
+    if (effectiveFilters.length === 0) {
+      setMirrorData(data);
+      setOpen(false);
+      return;
+    }
+    const filteredData = data?.filter(row =>
+      effectiveFilters.every(filter => row.contentMap[filter.key] == filter.value)
+    );
+    setMirrorData(filteredData);
+    setOpen(false);
+  };
 
   return (
     <>
+      <>
+        <Drawer
+          width={600}
+          title="高级过滤面板"
+          onClose={() => {
+            setOpen(false);
+          }}
+          open={open}
+          placement={'right'}
+          closable={true}
+          footer={
+            <div style={{ display: 'flex', 'justify-content': 'flex-end' }}>
+              <Button onClick={addFilter}>Add Filter</Button>
+              <span style={{ marginLeft: 16 }} />
+              <Button onClick={handleConfirm} ref={filterConfirmnButtonRef}  type="primary">Confirm</Button>
+              <Button onClick={clearAllFilters} style={{ marginLeft: 8 }} type='danger'>Clear All</Button>
+            </div>
+          }
+        >
+          <Card title="基本条件" bordered={true} >
+            <Space key='cpf' style={{ margin: '5px' }}>
+              <label>聚合CP&nbsp;&nbsp;&nbsp;：</label>
+              <Select style={{ width: '260px' }} value={filterCp} allowClear onChange={
+                value => {
+                  setFilterCp(value)
+                }
+              }>
+                {currentCpOptions.map((option, index) => (
+                  <Option key={option} value={option} showSearch showArrow>
+                    {eventPointSelectEnum[option].text}
+                  </Option>
+                ))}
+              </Select>
+            </Space>
+
+            <Space key='newEngine' style={{ margin: '5px' }}>
+              <label>执行引擎：</label>
+              <Select style={{ width: '160px' }} value={filterEngine} allowClear onChange={
+                value => {
+                  setFilterEngine(value)
+                }
+              }>
+                <Option value="true">
+                  NSE
+                </Option>
+                <Option value="false">
+                  反欺诈
+                  <Tag color="green" style={{ marginLeft: '5px' }}>旧版事件</Tag>
+                </Option>
+              </Select>
+            </Space>
+          </Card>
+
+          <Card title="内容过滤器" bordered={true} style={{ marginTop: '20px' }}>
+
+            {filters.length === 0 && <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description='此处还没有任何过滤器，点击下方按钮进行添加' />}
+
+
+            {filters.map((filter, index) => (
+              <Space key={index} style={{ margin: '5px' }}>
+                <Select
+                  showSearch
+                  showArrow
+                  style={{ width: 160 }}
+                  value={filter.key}
+                  onChange={value =>
+                    setFilters(prevFilters =>
+                      prevFilters.map((filter, i) => (i === index ? { ...filter, key: value } : filter))
+                    )
+                  }
+                >
+                  {keys.map(key => (
+                    <Select.Option key={key} value={key}>
+                      {key}
+                    </Select.Option>
+                  ))}
+                </Select>
+                =
+                <Input
+                  value={filter.value}
+                  onChange={e =>
+                    setFilters(prevFilters =>
+                      prevFilters.map((filter, i) =>
+                        i === index ? { ...filter, value: e.target.value } : filter
+                      )
+                    )
+                  }
+                />
+                <Button onClick={() => deleteFilter(index)}>Delete</Button>
+              </Space>
+            ))}
+          </Card>
+        </Drawer>
+
+      </>
       <ProTable
         headerTitle=""
         rowKey="eventId"
         actionRef={actionRef}
         formRef={formRef}
+        dataSource={mirroData}
         form={{
           ignoreRules: false,
           // syncToUrl: true,
@@ -203,8 +410,32 @@ export default withNavigation(({ query, roles }) => {
             }, {})
             relParams.keyWordMap = dataColumn
             const { body } = await getPageList(relParams)
+            if (body?.length > 0) {
+              const localKeys = []
+              body.forEach(row => {
+                const contentJson = JSON.parse(row.content)
+                row.contentMap = contentJson
+                row.contentMap.epNo = row.epNo
+                row.contentMap.isNewEngine = row.isNewEngine + ''
+                Object.keys(contentJson).forEach(key => {
+                  if (!localKeys.includes(key)) {
+                    localKeys.push(key)
+                  }
+                })
+              })
+              setKeys(localKeys)
+            }
+
+            setData(body)
+            const clone = body.map(item => ({ ...item }))
+            setMirrorData(clone)
+
+            if (filters.length > 0 || !isEmpty(filterCp) || !isEmpty(filterEngine)) {
+              filterConfirmnButtonRef.current.click();
+            }
+
             return {
-              data: body || [],
+              data: mirroData,
               success: true,
               total: body?.length || 0,
             }
@@ -233,6 +464,14 @@ export default withNavigation(({ query, roles }) => {
           x: 1500,
         }}
         tableAlertRender={false}
+        toolBarRender={() => [
+          <Button
+            icon={<FunctionOutlined className="calculate__con_leftselect-btn-icon" />}
+            onClick={advancedFilter}
+          >
+            AdvancedFilter
+          </Button>
+        ]}
         options={{
           search: false,
           show: false,

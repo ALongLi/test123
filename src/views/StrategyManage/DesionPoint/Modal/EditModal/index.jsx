@@ -64,8 +64,7 @@ function CreateForm(props) {
   const submit = async () => {
     const fieldsValue = await form.validateFields()
     const  tableValue = await formTable.validateFields()
-    console.log("fieldsValue--",fieldsValue)
-    console.log("tableValue==",tableValue)
+    
     // await formTable.validateFields()
     if(!fieldsValue?.descriptions  || fieldsValue?.descriptions?.length == 0){
       Modal.error({
@@ -228,7 +227,7 @@ function CreateForm(props) {
                 
                 onChange={(val) => {
                    setDataSourceDes(val)
-                  console.log("dataSourceDes--",val,dataSourceDes)
+                 
                 }}
                
                 recordCreatorProps={{
@@ -245,7 +244,7 @@ function CreateForm(props) {
                   editableKeys: editableKeys,// 哪些项是可编辑的项
                   onChange: (val) => {
                     setEditableKeys(val)
-                    console.log("editableKeys-",editableKeys,val)
+                   
                   },
                   actionRender: (row, config, defaultDom) => {
                     return [defaultDom.delete || defaultDom.cancel]

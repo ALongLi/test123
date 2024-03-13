@@ -135,9 +135,6 @@ export default function Detail(props) {
   const submit = async (values) => {
     const type = querystring('type', location.href)
 
-    console.log(scenesCustoms)
-    console.log('values', values)
-
     if (editTableRef?.current?.isEdit()) {
       message.error('请先保存所有场景配置')
       return
@@ -174,7 +171,6 @@ export default function Detail(props) {
   }
 
   const handleCpChange = async (epNo) => {
-    console.log(epNo)
     const { list,map} = await getAllScenesForCPS({epNos:[epNo],ruleNo:query.ruleNo ||'',ruleType:'CUSTOM_DECISION',enabled:true})
     setScenes({list,map})
     formRef?.current?.setFieldsValue({

@@ -338,8 +338,8 @@ export const getEnumAndEP = createAsyncThunk('common/getEnumAndEP', async () => 
       list: [],
     },
     eventPointRead = {} ,// CP只读列表
-    eventPointWrite = {} // CP写入列表
-
+    eventPointWrite = {}, // CP写入列表
+    eventPointRisk = {};// 事件查询CP列表
   const [{ body: valueEnumData }, cpNo, contractDataTypeRes,valueRoleMap] = await Promise.all([
     getViConfigSelectList(),
     getEventPoint(),// 获取接入点数据
@@ -351,10 +351,7 @@ export const getEnumAndEP = createAsyncThunk('common/getEnumAndEP', async () => 
   enumList = { ...valueEnumData }
   eventPointRead = valueRoleMap?.readMap;
   eventPointWrite = valueRoleMap?.writeMap;
-  console.log("接口返回结果Read--",eventPointRead)
-  console.log("接口返回结果Write--",eventPointWrite)
-  console.log("接口返回cpNos",cpNo)
-  console.log('首页加载--enumList',enumList)
+  eventPointRisk = valueRoleMap?.riskMap;
   if (contractDataTypeRes.code === '0') {
     Object.assign(enumList, {
       contractDataType: contractDataTypeRes.body,
@@ -364,8 +361,8 @@ export const getEnumAndEP = createAsyncThunk('common/getEnumAndEP', async () => 
     eventPoint = { ...cpNo }
   }
 
-  console.log("eventPoint接口返回的",eventPoint)
-  return { enumList, eventPoint,eventPointRead , eventPointWrite }
+  console.log("eventPoint接口返回的",eventPointRisk)
+  return { enumList, eventPoint,eventPointRead , eventPointWrite,eventPointRisk }
 })
 // 获取枚举值
 export const setCommonEnum = createAsyncThunk('common/setCommonEnum', async () => {
@@ -427,6 +424,7 @@ export const commonSlice = createSlice({
       state.enumList = action.payload.enumList
       state.eventPointRead = action.payload.eventPointRead
       state.eventPointWrite = action.payload.eventPointWrite
+      state.eventPointRisk = action.payload.eventPointRisk
     },
   },
 })

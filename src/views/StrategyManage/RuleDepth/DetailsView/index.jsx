@@ -20,7 +20,7 @@ const DetailsView = (props) => {
  
  
   useEffect(() => {
-    console.log("details--",details)
+  
     if(details){
     const {offlineKeyRules= [],conditionExpression = ''} = details || {}
     const  conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : {}
@@ -45,7 +45,6 @@ const DetailsView = (props) => {
     conditionExpressionObj.conditions = conditionsArr;
     details.conditionExpression = JSON.stringify(conditionExpressionObj)
     
-    console.log("detail详情输出--",details)
     setState({
       details
     })

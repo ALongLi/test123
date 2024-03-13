@@ -37,12 +37,18 @@ function Index(props) {
   const eventPointWriteSelect = useSelector(({ common }) => {
     return common?.eventPointWrite
   })
+  // CP列表--事件查询
+  const eventPointRiskSelect = useSelector(({ common }) => {
+    return common?.eventPointRisk
+  })
+  
   const riskDomainSelect = useSelector(({ common }) => common?.enumList?.riskDomainSelect)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
   const riskDomainSelectEnum = getEnumMap(riskDomainSelect)
 
  const eventPointReadEnum = getNewEnumMap(eventPointReadSelect?.readList)
  const eventPointWriteEnum = getNewEnumMap(eventPointWriteSelect?.writeList)
+ const eventPointRiskEnum = getNewEnumMap(eventPointRiskSelect?.riskList)
  console.log("eventPointSelect--",eventPointSelect)
 console.log("eventPointSelectEnum--",eventPointSelectEnum)
 console.log("eventPointReadEnum--",eventPointReadEnum)
@@ -138,7 +144,7 @@ console.log("eventPointReadEnum--",eventPointReadEnum)
         ],
       },
       initialValue: urlState?.eventPoint,
-      valueEnum: eventPointReadEnum,
+      valueEnum: eventPointRiskEnum,
       hideInTable: true,
     },
     {

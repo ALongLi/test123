@@ -3173,7 +3173,7 @@ const routeListNSE = [
         label: '在线数据产品',
         path: '',
         key: 'data-product',
-        role: ['counter_data_flow:view', 'nse_decision_table:view', 'counter_data_flow:view'],
+        role: ['counter_data_flow:view', 'nse_decision_table:view','list_manage:view'],
         children: [
           {
             path: 'decision-table',
@@ -3246,11 +3246,13 @@ const routeListNSE = [
               {
                 path: 'bwlist/queryBwList',
                 label: '名单查询',
+                role: ['bwlist_detail:view', 'list_library:view'],
                 element: lazyLoad(() => import('@/pages/nse/bwlist/queryBwList')),
               },
               {
                 path: 'bwlist/bwlist',
                 label: '名单库定义',
+                role: ['bwlist_detail:view', 'list_library:view'],
                 element: lazyLoad(() => import('@/pages/nse/bwlist/bwlist')),
               },
               {
@@ -3262,17 +3264,20 @@ const routeListNSE = [
               {
                 path: 'bwlist/queryScenes',
                 label: '服务场景配置',
+                role: ['bwlist_detail:view', 'list_library:view'],
                 element: lazyLoad(() => import('@/pages/nse/bwlist/queryScenes')),
               },
               {
                 path: 'bwlist/queryLog',
                 label: '名单库日志查询',
+                role: ['bwlist_detail:view', 'list_library:view'],
                 element: lazyLoad(() => import('@/pages/nse/bwlist/queryLog')),
               },
               {
                 path: 'bwgraph',
                 label: '名单图谱',
                 hidden: true,
+               
                 element: lazyLoad(() => import('@/pages/bwgraph')),
               },
             ],

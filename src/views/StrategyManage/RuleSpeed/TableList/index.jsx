@@ -37,7 +37,6 @@ function TableList(props) {
     eventPoint: { list },
     eventPointRead
   } = props
-  console.log("list---",props)
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
