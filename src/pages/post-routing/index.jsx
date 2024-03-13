@@ -21,7 +21,7 @@ const TableList = () => {
   const formRef = useRef()
   const eventPointSelect = useSelector(({ common }) => common?.eventPointRead)
   const eventPointSelectEnum = getNewEnumMap(eventPointSelect?.readList)
-  console.log("eventPointSelect,",eventPointSelect,eventPointSelectEnum)
+  
   const initColumns = [
     {
       title: '接入点',

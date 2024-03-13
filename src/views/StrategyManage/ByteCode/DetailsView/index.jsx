@@ -6,7 +6,6 @@ import { CodeEditor } from '@/components/CodeEditor'
 import { compile } from '@/services/script'
 const DetailsView = (props) => {
   const { goto, details, roles } = props
-  console.log("detailView---", details)
   const [state, setState] = useSetState({
     details: [],
    
@@ -24,11 +23,7 @@ const DetailsView = (props) => {
  })
  const [inputParams, setInputParams] = useState([])
 
- useEffect(() => {
-  (async () => {
-    console.log("details----",details)
-  })()
-}, [])
+
 const onTest = async () => {
   let res = await compile({
     ...scriptInfo,

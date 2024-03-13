@@ -60,8 +60,6 @@ const { TextArea } = Input
 
 const Details = (props) => {
   const { details, eventPointSelect, eventPointWrite, type, goto, teamRiskDomainSelect } = props
-  console.log("eventPointSelect---",eventPointSelect)
-  console.log("eventPointWrite---",eventPointWrite)
   const [form] = Form.useForm()
   /**
    * 保存

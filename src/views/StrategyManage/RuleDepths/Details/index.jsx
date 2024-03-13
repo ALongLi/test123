@@ -57,8 +57,6 @@ const Details = (props) => {
     ;(async () => {
       let res = await queryEnableDeepRuleByDomain()
       if (res.code === '0') {
-        console.log(res.body, 'res.body')
-
         setOptions(
           res.body.map((item) => ({
             ...item,
@@ -188,7 +186,7 @@ const Details = (props) => {
       selectedRules.includes(ruleNo)
     );
     const ruleNoArray = dataSource.map(obj => obj.ruleNo);
-    console.log("validRuleNos---",validRuleNos,invalidRuleNos)
+   
     if (invalidRuleNos.length > 0) {
       setErrorText(`以下规则编号不存在: ${invalidRuleNos.join(', ')}`);
     } else {

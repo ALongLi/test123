@@ -9,7 +9,6 @@ const AlertDetailPage = (props) => {
    const  {alertConfigs= []} = modalDetail || {}
    const [curEditData,setCurEditData] = useState([])
   const [attrList,setAtttrList] = useState([])
-   console.log("详情页回显--",modalDetail,alertData,editedData)
    // 需要将 alertConfigs 处理一下返回到组件中
    const { customMonitor = {} } = modalDetail || {}   
 

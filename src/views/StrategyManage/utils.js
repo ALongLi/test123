@@ -238,7 +238,7 @@ export const actionsToParams = (
   actionsType.includes('OFFLINE_AUTO_WORKSHEET') &&
     dataSourceAutoMatic?.forEach(({ judgeType, columns, action, blackColumns}) => {
       const subjectJson = {columns:columns.concat(blackColumns) }
-      console.log("subjectJson---提交的action",subjectJson)
+    
       // 往数组中添加对象
       const addObject = (obj) =>{
         // 检查是否已存在相同对象
@@ -250,10 +250,8 @@ export const actionsToParams = (
           // 如果找不到相同对象，则将新对象添加到数组中
           if (existingIndex === -1) {
             subjectJson?.columns.push(obj);
-            console.log('对象已成功添加到数组中');
-          } else {
-            console.log('对象已存在，无需重复添加');
-          }
+            
+          } 
       }
       if(judgeType === 'judgeB'){ 
         addObject( {
@@ -270,9 +268,8 @@ export const actionsToParams = (
         })
       }
 
-      console.log("subjectJson自动",subjectJson)
       subjectJson.columns = subjectJson?.columns?.filter(column => column && column.columnName !== undefined && column.columnValue !== undefined);
-      console.log("subjectJson修改后",subjectJson)
+     
       actions.push({
         action,
         subjectJson: JSON.stringify(subjectJson),

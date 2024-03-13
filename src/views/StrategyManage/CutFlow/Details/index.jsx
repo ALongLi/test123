@@ -80,7 +80,6 @@ const Details = (props) => {
    */
   const submit = async () => {
     const values = await form.validateFields()
-   console.log("values--",values)
     const {identifyCondition,identifyCondition_condition,identifyCondition_expr,...params }= values || {}
     let res = await saveCutFlow({
       ...params,
@@ -101,10 +100,9 @@ const Details = (props) => {
    
  })
   useEffect(() => {
-    console.log("details--",details)
-   console.log("invalidType",invalidTypeVal)
+  
    if(type == 'add'){
-    console.log("新建")
+  
     setInvalidTypeVal("TIMES")
    }
     if(details && type !="add"){
@@ -132,7 +130,6 @@ const Details = (props) => {
   }, [])
   const onRadioChange = (e) => {
     const value = e.target.value
-    console.log("value--",value)
     setInvalidTypeVal(value)
   }
   return (
