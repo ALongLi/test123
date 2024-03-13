@@ -5,7 +5,7 @@ import ProForm, {
   ProFormSwitch,
   ProFormText,
 } from '@ant-design/pro-form'
-import { Button, Col, Row, Space, Tooltip, TreeSelect, message } from 'antd'
+import { Button, Col, Popconfirm, Row, Space, Tooltip, TreeSelect, message } from 'antd'
 import React, { useRef, useState } from 'react'
 import { getCookie } from '@ctrip/nfes-util'
 
@@ -14,6 +14,7 @@ import { getAuthDomainKey, getEnumMap } from '@/utils'
 import {
   ArrowDownOutlined,
   ArrowUpOutlined,
+  CopyOutlined,
   DeleteOutlined,
   PlusCircleOutlined,
 } from '@ant-design/icons'
@@ -373,6 +374,7 @@ export default function AndOrConfig({ attrList, masterFlowNo, action, logical, .
                         style={{
                           marginLeft: '8px',
                           marginTop: '-14px',
+                          fontSize: '18px',
                           display: 'block',
                         }}
                         onClick={() => {
@@ -403,15 +405,23 @@ export default function AndOrConfig({ attrList, masterFlowNo, action, logical, .
                     </Tooltip>
 
                     <Tooltip title="删除">
-                      <DeleteOutlined
-                        style={{
-                          marginTop: '-14px',
-                          display: 'block',
-                        }}
-                        onClick={() => {
+                      <Popconfirm
+                        key="delete"
+                        title={`确认删除吗?`}
+                        okText="确定"
+                        cancelText="取消"
+                        onConfirm={async () => {
                           action.remove?.(index)
-                        }}
-                      />
+                        }}>
+                        <DeleteOutlined
+                          style={{
+                            marginTop: '-14px',
+                            fontSize: '18px',
+                            display: 'block',
+                            color: '#f5222d',
+                          }}
+                        />
+                      </Popconfirm>
                     </Tooltip>
                   </Space>
                 </div>
@@ -549,30 +559,50 @@ export default function AndOrConfig({ attrList, masterFlowNo, action, logical, .
                                   style={{
                                     marginLeft: '8px',
                                     marginTop: '-18px',
+                                    fontSize: '18px',
                                     display: 'block',
                                   }}
                                   onClick={() => {
-                                    const row = actionRef.current?.getList()
-                                    if (count - 1 == index) {
-                                      // 最后一行操作
-                                      action.add?.({}, index)
-                                    } else {
-                                      action.add?.({}, index + 1)
-                                    }
+                                    // if (count - 1 == index) {
+                                    //   // 最后一行操作
+                                    //   action.add?.({}, index)
+                                    // } else {
+                                    // }
+                                    action.add?.({}, index + 1)
                                   }}
                                 />
                               </Tooltip>
-
-                              <Tooltip title="删除">
-                                <DeleteOutlined
+                              <Tooltip title="复制">
+                                <CopyOutlined
                                   style={{
                                     marginTop: '-18px',
+                                    fontSize: '18px',
                                     display: 'block',
                                   }}
                                   onClick={() => {
-                                    action.remove?.(index)
+                                    const row = action?.getCurrentRowData()
+                                    action.add?.({ ...row, name: generateid() }, index + 1)
                                   }}
                                 />
+                              </Tooltip>
+                              <Tooltip title="删除">
+                                <Popconfirm
+                                  key="delete"
+                                  title={`确认删除吗?`}
+                                  okText="确定"
+                                  cancelText="取消"
+                                  onConfirm={async () => {
+                                    action.remove?.(index)
+                                  }}>
+                                  <DeleteOutlined
+                                    style={{
+                                      marginTop: '-18px',
+                                      display: 'block',
+                                      fontSize: '18px',
+                                      color: '#f5222d',
+                                    }}
+                                  />
+                                </Popconfirm>
                               </Tooltip>
                             </Space>
                           </div>

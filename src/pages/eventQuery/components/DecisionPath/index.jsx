@@ -683,18 +683,30 @@ export default function Index(props) {
             <Card
               title={<RenderTitle oldLink={props.oldLink} typeCode={node?.typeCode} />}
               bordered={false}>
-              {node?.typeCode != 'RL' && node?.typeCode != 'DR' && node?.typeCode != 'DI' && (
+              {/* {node?.typeCode != 'RL' && node?.typeCode != 'DR' && node?.typeCode != 'DI' && ( */}
+
+              <div
+                style={{
+                  height:
+                    node?.typeCode != 'RL' && node?.typeCode != 'DR' && node?.typeCode != 'DI'
+                      ? '100%'
+                      : 0,
+                  overflow: 'hidden',
+                }}>
                 <div
                   style={{
                     width: '100%',
                     height: '500px',
                     flex: 1,
                     display: 'flex',
+
                     border: '1px solid #eaeaea',
                   }}>
                   <div id="flow-strategy" style={{ flex: 1 }}></div>
                 </div>
-              )}
+              </div>
+
+              {/* // )} */}
               {node?.typeCode == 'RL' && (
                 <Table
                   rowKey="ruleNo"

@@ -4,7 +4,7 @@ import ProForm, {
   ProFormSelect,
   ProFormText,
 } from '@ant-design/pro-form'
-import { Button, Col, Row, Space, Tooltip, message } from 'antd'
+import { Button, Col, Popconfirm, Row, Space, Tooltip, message } from 'antd'
 import { useRef } from 'react'
 import './index.scss'
 
@@ -92,7 +92,7 @@ export default function RuleConfig(props) {
         //
       >
         {(f, index, action, count) => {
-          const { collapsed, expressionJson } = action.getCurrentRowData()
+          const { collapsed, expressionJson, ...rest } = action.getCurrentRowData()
           const logical = expressionJson?.logical
           console.log(`第${index}行数据`, action.getCurrentRowData())
           return (
@@ -114,6 +114,7 @@ export default function RuleConfig(props) {
                       <PlusCircleOutlined
                         style={{
                           marginLeft: '8px',
+                          fontSize: '18px',
                           marginTop: '8px',
                         }}
                         onClick={() => {
@@ -184,6 +185,7 @@ export default function RuleConfig(props) {
                           <ArrowUpOutlined
                             style={{
                               marginTop: '8px',
+                              fontSize: '18px',
                             }}
                             onClick={() => {
                               action.move?.(index, index - 1)
@@ -194,6 +196,7 @@ export default function RuleConfig(props) {
                           <ArrowDownOutlined
                             style={{
                               marginTop: '8px',
+                              fontSize: '18px',
                             }}
                             onClick={() => {
                               if (index + 1 === count - 1) {
@@ -208,26 +211,35 @@ export default function RuleConfig(props) {
                           <CopyOutlined
                             style={{
                               marginTop: '8px',
+                              fontSize: '18px',
                             }}
                             onClick={() => {
                               const row = action?.getCurrentRowData()
-                              action.add?.(row, index + 1)
+                              action.add?.({ ...row, name: generateid() }, index + 1)
                             }}
                           />
                         </Tooltip>
                         <Tooltip title="删除">
-                          <DeleteOutlined
-                            style={{
-                              marginTop: '8px',
-                            }}
-                            onClick={() => {
+                          <Popconfirm
+                            key="delete"
+                            title={`确认删除吗?`}
+                            okText="确定"
+                            cancelText="取消"
+                            onConfirm={async () => {
                               action.remove?.(index)
-                            }}
-                          />
+                            }}>
+                            <DeleteOutlined
+                              style={{
+                                marginTop: '8px',
+                                fontSize: '18px',
+                                color: 'red',
+                              }}
+                            />
+                          </Popconfirm>
                         </Tooltip>
                       </>
                     )}
-                    <Button
+                    {/* <Button
                       type="dashed"
                       onClick={() => {
                         const row = actionRef.current?.getList()
@@ -235,7 +247,7 @@ export default function RuleConfig(props) {
                         console.log(row)
                       }}>
                       获取所有数据
-                    </Button>
+                    </Button> */}
 
                     <Button
                       type="primary"
@@ -311,7 +323,7 @@ export default function RuleConfig(props) {
                       // }
                     }}
                     valueEnum={
-                      level == 3
+                      level >= 3
                         ? {
                             RULE: '赋值',
                           }
