@@ -13,9 +13,11 @@ import {
   ArrowUpOutlined,
   CopyOutlined,
   DeleteOutlined,
+  DownCircleTwoTone,
   MinusCircleOutlined,
   PlusCircleOutlined,
   PlusOutlined,
+  RightCircleTwoTone,
 } from '@ant-design/icons'
 import { Card } from 'antd'
 import AndOrConfig from './AndOrConfig'
@@ -114,7 +116,7 @@ export default function RuleConfig(props) {
                 <Col span={12}>
                   <Space>
                     <Tooltip title="新增一条">
-                      <PlusOutlined
+                      <PlusCircleOutlined
                         style={{
                           marginLeft: '8px',
                           fontSize: '18px',
@@ -253,31 +255,35 @@ export default function RuleConfig(props) {
                     </Button> */}
 
                     {collapsed ? (
-                      <PlusCircleOutlined
-                        style={{
-                          marginTop: '8px',
-                          fontSize: '18px',
-                          marginRight: '18px',
-                        }}
-                        onClick={() => {
-                          action.setCurrentRowData({
-                            collapsed: !collapsed,
-                          })
-                        }}
-                      />
+                      <Tooltip title="展开">
+                        <RightCircleTwoTone
+                          style={{
+                            marginTop: '8px',
+                            fontSize: '18px',
+                            marginRight: '18px',
+                          }}
+                          onClick={() => {
+                            action.setCurrentRowData({
+                              collapsed: !collapsed,
+                            })
+                          }}
+                        />
+                      </Tooltip>
                     ) : (
-                      <MinusCircleOutlined
-                        style={{
-                          marginTop: '8px',
-                          fontSize: '18px',
-                          marginRight: '18px',
-                        }}
-                        onClick={() => {
-                          action.setCurrentRowData({
-                            collapsed: !collapsed,
-                          })
-                        }}
-                      />
+                      <Tooltip title="收起">
+                        <DownCircleTwoTone
+                          style={{
+                            marginTop: '8px',
+                            fontSize: '18px',
+                            marginRight: '18px',
+                          }}
+                          onClick={() => {
+                            action.setCurrentRowData({
+                              collapsed: !collapsed,
+                            })
+                          }}
+                        />
+                      </Tooltip>
                     )}
                     {/* <Button
                       type="primary"
