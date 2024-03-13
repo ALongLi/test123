@@ -5,7 +5,7 @@ import ProForm, {
   ProFormText,
 } from '@ant-design/pro-form'
 import { Button, Col, Popconfirm, Row, Space, Tooltip, message } from 'antd'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import './index.scss'
 
 import {
@@ -13,7 +13,9 @@ import {
   ArrowUpOutlined,
   CopyOutlined,
   DeleteOutlined,
+  MinusCircleOutlined,
   PlusCircleOutlined,
+  PlusOutlined,
 } from '@ant-design/icons'
 import { Card } from 'antd'
 import AndOrConfig from './AndOrConfig'
@@ -42,7 +44,8 @@ Array.prototype.myForEach = async function (callback, thisArg) {
 }
 
 export default function RuleConfig(props) {
-  const { masterFlowNo, masterDecisionFlowNo, assignList, attrList, level, ...rest } = props
+  const { masterFlowNo, masterDecisionFlowNo, assignList, attrList, level, formRef, key, ...rest } =
+    props
   // const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
 
   const actionRef = useRef()
@@ -56,6 +59,7 @@ export default function RuleConfig(props) {
         {...props}
         creatorButtonProps={false}
         min={1}
+        key={key}
         actionRef={actionRef}
         copyIconProps={false}
         deleteIconProps={false}
@@ -86,7 +90,6 @@ export default function RuleConfig(props) {
             assignmentNode: {
               name: 'AS_' + generateid(),
             },
-            // items: [{ desc: '', conditions: [{}] }],
           },
         ]}
         //
@@ -111,7 +114,7 @@ export default function RuleConfig(props) {
                 <Col span={12}>
                   <Space>
                     <Tooltip title="新增一条">
-                      <PlusCircleOutlined
+                      <PlusOutlined
                         style={{
                           marginLeft: '8px',
                           fontSize: '18px',
@@ -249,7 +252,34 @@ export default function RuleConfig(props) {
                       获取所有数据
                     </Button> */}
 
-                    <Button
+                    {collapsed ? (
+                      <PlusCircleOutlined
+                        style={{
+                          marginTop: '8px',
+                          fontSize: '18px',
+                          marginRight: '18px',
+                        }}
+                        onClick={() => {
+                          action.setCurrentRowData({
+                            collapsed: !collapsed,
+                          })
+                        }}
+                      />
+                    ) : (
+                      <MinusCircleOutlined
+                        style={{
+                          marginTop: '8px',
+                          fontSize: '18px',
+                          marginRight: '18px',
+                        }}
+                        onClick={() => {
+                          action.setCurrentRowData({
+                            collapsed: !collapsed,
+                          })
+                        }}
+                      />
+                    )}
+                    {/* <Button
                       type="primary"
                       onClick={() => {
                         action.setCurrentRowData({
@@ -258,7 +288,7 @@ export default function RuleConfig(props) {
                       }}>
                       {collapsed ? '展开' : '收起'}
                       {collapsed ? <ArrowUpOutlined /> : <ArrowDownOutlined />}
-                    </Button>
+                    </Button> */}
                   </Space>
                 </Col>
               </Row>
@@ -302,7 +332,23 @@ export default function RuleConfig(props) {
                             name: 'AS_' + generateid(),
                           },
                         })
+                      } else {
+                        action.setCurrentRowData({
+                          ruleNode: [
+                            {
+                              desc: '默认执行规则',
+                              name: generateid(),
+                              type: 'ASSIGN',
+                              assignmentNode: {
+                                name: 'AS_' + generateid(),
+                              },
+                            },
+                          ],
+                        })
                       }
+                      // const values = formRef.current.getFieldsValue()
+                      // debugger
+                      // formRef.current.setFieldsValue({ ...values })
                       // if (val === 'assignment') {
                       //   action.setCurrentRowData({
                       //     ruleNode: '',
@@ -325,7 +371,7 @@ export default function RuleConfig(props) {
                     valueEnum={
                       level >= 3
                         ? {
-                            RULE: '赋值',
+                            ASSIGN: '赋值',
                           }
                         : {
                             RULE: '规则',
@@ -339,13 +385,16 @@ export default function RuleConfig(props) {
                     {({ type }) => {
                       if (type === 'RULE') {
                         return (
-                          <RuleConfig
-                            {...props}
-                            label=""
-                            {...nestLayout}
-                            type={type}
-                            level={level + 1}
-                          />
+                          <>
+                            <RuleConfig
+                              {...props}
+                              label=""
+                              key={generateid()}
+                              {...nestLayout}
+                              type={type}
+                              level={level + 1}
+                            />
+                          </>
                         )
                       }
                       return (
