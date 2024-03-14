@@ -1332,6 +1332,8 @@ export default function graphData2domData(targetEdges, ruleNodes, nodes, edges, 
       ruleNodes.push({
         name,
         desc,
+        collapsed: true,
+
         assignmentNode: {
           expression: assignmentStatements,
           name,
@@ -1356,6 +1358,7 @@ export default function graphData2domData(targetEdges, ruleNodes, nodes, edges, 
       ruleNodes.push({
         name,
         desc,
+        collapsed: true,
         expressionJson: getData(expressionJson),
         assignmentNode: {
           expression: assignmentStatements,
@@ -1371,6 +1374,7 @@ export default function graphData2domData(targetEdges, ruleNodes, nodes, edges, 
       const nodeData = {
         name,
         desc,
+        collapsed: true,
         // expressionJson: expressionJson ? JSON.parse(expressionJson) : '',
         expressionJson: getData(expressionJson),
         ruleNode: [],

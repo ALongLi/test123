@@ -134,9 +134,8 @@ function DetailsView(props) {
       updateBusiData(flow, nodeDetail)
     } else {
       const { flowName, ruleNode, treeNo } = nodeDetail
-      debugger
       const formatRuleNode = formatBackDomData(ruleNode || [])
-
+      debugger
       formRef.current.setFieldsValue({
         ruleNode: formatRuleNode,
       })

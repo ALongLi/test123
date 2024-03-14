@@ -703,7 +703,6 @@ function Detail(props) {
       //保存前先检查下各个参数
       return
     }
-    debugger
 
     if (NODE_TYPE.ROUTE_DEFAULT == nodeData.type) {
       //更新节点中数据
@@ -902,7 +901,6 @@ function Detail(props) {
                       }
                     })
                     setDecisionTableList(list)
-                    debugger
                     formRef.current.setFieldsValue({
                       ruleNode: ruleNodes,
                     })

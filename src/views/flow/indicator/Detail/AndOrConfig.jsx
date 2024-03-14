@@ -33,7 +33,7 @@ const customLayout = {
     span: 2,
   },
   wrapperCol: {
-    span: 22,
+    span: 24,
   },
 }
 
@@ -329,13 +329,7 @@ export default function AndOrConfig({ attrList, masterFlowNo, action, logical, .
           name={['expressionJson', 'conditions']}
           {...customLayout}
           actionRef={actionRef}
-          className="pro-form-list"
-          creatorButtonProps={{
-            creatorButtonText: '新建',
-            icon: false,
-            type: 'link',
-            style: { width: 'unset' },
-          }}
+          className="pro-form-list andor-form-list"
           creatorButtonProps={false}
           min={1}
           copyIconProps={false}
@@ -361,7 +355,7 @@ export default function AndOrConfig({ attrList, masterFlowNo, action, logical, .
           {(f, index, action) => {
             return (
               <>
-                <div className="df">
+                {/* <div className="df">
                   <ProFormText
                     name="alias"
                     style={{ width: '200px' }}
@@ -424,9 +418,9 @@ export default function AndOrConfig({ attrList, masterFlowNo, action, logical, .
                       </Popconfirm>
                     </Tooltip>
                   </Space>
-                </div>
+                </div> */}
 
-                <div className="test-container">
+                <div className="test-container inner">
                   <div className="sa-share_index_relation_7k2LJF sc-filter-relation" style={{}}>
                     <span className="sa-share_index_split_2XaMwN sc-filter-split"></span>
                     <div className="sa-share_index_relationController_4pmi4J">
@@ -610,6 +604,64 @@ export default function AndOrConfig({ attrList, masterFlowNo, action, logical, .
                       )
                     }}
                   </ProFormList>
+                </div>
+                <div className="andor-container" style={{ display: 'flex', alignItems: 'center' }}>
+                  <Space>
+                    <Tooltip title="新增一条">
+                      <PlusCircleOutlined
+                        style={{
+                          marginLeft: '8px',
+                          marginTop: '-14px',
+                          fontSize: '18px',
+                          display: 'block',
+                        }}
+                        onClick={() => {
+                          const row = action?.getCurrentRowData()
+                          // debugger
+                          // if (row.length - 1 == index) {
+                          //   // 最后一行操作
+                          //   action.add?.(
+                          //     {
+                          //       conditions: [{}],
+                          //     },
+                          //     index
+                          //   )
+                          // } else {
+                          // }
+                          action.add?.(
+                            {
+                              conditions: [
+                                {
+                                  id: generateid(),
+                                },
+                              ],
+                            },
+                            index + 1
+                          )
+                        }}
+                      />
+                    </Tooltip>
+
+                    <Tooltip title="删除">
+                      <Popconfirm
+                        key="delete"
+                        title={`确认删除吗?`}
+                        okText="确定"
+                        cancelText="取消"
+                        onConfirm={async () => {
+                          action.remove?.(index)
+                        }}>
+                        <DeleteOutlined
+                          style={{
+                            marginTop: '-14px',
+                            fontSize: '18px',
+                            display: 'block',
+                            color: '#f5222d',
+                          }}
+                        />
+                      </Popconfirm>
+                    </Tooltip>
+                  </Space>
                 </div>
               </>
             )

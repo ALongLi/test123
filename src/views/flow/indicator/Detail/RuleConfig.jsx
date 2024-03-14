@@ -101,11 +101,15 @@ export default function RuleConfig(props) {
           const logical = expressionJson?.logical
           console.log(`第${index}行数据`, action.getCurrentRowData())
           return (
-            <Card>
-              <Button type="primary">
-                {count - 1 == index ? 'default' : index == 0 ? 'if' : 'else if'}
-              </Button>
+            <Card
+              style={{
+                border: '1px solid #ccc',
+                marginBottom: '10px',
+              }}>
               <Row>
+                <Button type="primary">
+                  {count - 1 == index ? 'default' : index == 0 ? 'if' : 'else if'}
+                </Button>
                 <Col span={6}>
                   <ProFormText
                     name="desc"
@@ -149,6 +153,11 @@ export default function RuleConfig(props) {
                                 },
                                 assignmentNode: {
                                   name: 'AS_' + generateid(),
+                                  expression: [
+                                    {
+                                      id: generateid(),
+                                    },
+                                  ],
                                 },
                               },
                               index
@@ -161,6 +170,11 @@ export default function RuleConfig(props) {
                                 type: 'ASSIGN',
                                 assignmentNode: {
                                   name: 'AS_' + generateid(),
+                                  expression: [
+                                    {
+                                      id: generateid(),
+                                    },
+                                  ],
                                 },
                                 expressionJson: {
                                   conditions: [
@@ -324,74 +338,79 @@ export default function RuleConfig(props) {
 
                   transition: 'height 0.3s',
                 }}>
-                <Col span={6}>
-                  <ProFormSelect
-                    name="type"
-                    // {...customLayout}
-                    style={{ width: '100px' }}
-                    allowClear={false}
-                    placeholder={'赋值'}
-                    onChange={(val) => {
-                      if (val === 'ASSIGN') {
-                        action.setCurrentRowData({
-                          assignmentNode: {
-                            name: 'AS_' + generateid(),
-                          },
-                        })
-                      } else {
-                        action.setCurrentRowData({
-                          ruleNode: [
+                {/* <Col span={3}> */}
+                <ProFormSelect
+                  name="type"
+                  // {...customLayout}
+                  style={{ width: '100px' }}
+                  allowClear={false}
+                  placeholder={'赋值'}
+                  onChange={(val) => {
+                    if (val === 'ASSIGN') {
+                      action.setCurrentRowData({
+                        assignmentNode: {
+                          name: 'AS_' + generateid(),
+                          expression: [
                             {
-                              desc: '默认执行规则',
-                              name: generateid(),
-                              type: 'ASSIGN',
-                              assignmentNode: {
-                                name: 'AS_' + generateid(),
-                              },
+                              id: generateid(),
                             },
                           ],
-                        })
-                      }
-                      // const values = formRef.current.getFieldsValue()
-                      // debugger
-                      // formRef.current.setFieldsValue({ ...values })
-                      // if (val === 'assignment') {
-                      //   action.setCurrentRowData({
-                      //     ruleNode: '',
-                      //   })
-                      // } else {
-                      //   action.setCurrentRowData({
-                      //     ruleNode: {
-                      //       assignList: '',
-                      //       name: '',
-                      //       id: generateid(),
-                      //       type: 'rule',
-                      //       expressionJson: {
-                      //         conditions: [{ desc: '', conditions: [{}] }],
-                      //         logical: 'and',
-                      //       },
-                      //     },
-                      //   })
-                      // }
-                    }}
-                    valueEnum={
-                      level >= 3
-                        ? {
-                            ASSIGN: '赋值',
-                          }
-                        : {
-                            RULE: '规则',
-                            ASSIGN: '赋值',
-                          }
+                        },
+                      })
+                    } else {
+                      action.setCurrentRowData({
+                        ruleNode: [
+                          {
+                            desc: '默认执行规则',
+                            name: generateid(),
+                            type: 'ASSIGN',
+                            assignmentNode: {
+                              name: 'AS_' + generateid(),
+                            },
+                          },
+                        ],
+                      })
                     }
-                  />
-                </Col>
-                <Col span={24} offset={1}>
-                  <ProFormDependency key="remark" name={['type']}>
-                    {({ type }) => {
-                      if (type === 'RULE') {
-                        return (
-                          <>
+                    // const values = formRef.current.getFieldsValue()
+                    // debugger
+                    // formRef.current.setFieldsValue({ ...values })
+                    // if (val === 'assignment') {
+                    //   action.setCurrentRowData({
+                    //     ruleNode: '',
+                    //   })
+                    // } else {
+                    //   action.setCurrentRowData({
+                    //     ruleNode: {
+                    //       assignList: '',
+                    //       name: '',
+                    //       id: generateid(),
+                    //       type: 'rule',
+                    //       expressionJson: {
+                    //         conditions: [{ desc: '', conditions: [{}] }],
+                    //         logical: 'and',
+                    //       },
+                    //     },
+                    //   })
+                    // }
+                  }}
+                  valueEnum={
+                    level >= 3
+                      ? {
+                          ASSIGN: '赋值',
+                        }
+                      : {
+                          RULE: '规则',
+                          ASSIGN: '赋值',
+                        }
+                  }
+                />
+                {/* </Col> */}
+                <ProFormDependency key="remark" name={['type']}>
+                  {({ type }) => {
+                    if (type === 'RULE') {
+                      return (
+                        <>
+                          <Col span={24} offset={1}>
                             <RuleConfig
                               {...props}
                               label=""
@@ -400,10 +419,16 @@ export default function RuleConfig(props) {
                               type={type}
                               level={level + 1}
                             />
-                          </>
-                        )
-                      }
-                      return (
+                          </Col>
+                        </>
+                      )
+                    }
+                    return (
+                      <Col
+                        span={20}
+                        style={{
+                          marginLeft: '10px',
+                        }}>
                         <ProForm.Item
                           name={['assignmentNode', 'expression']}
                           rules={[
@@ -462,10 +487,10 @@ export default function RuleConfig(props) {
                             }}
                           />
                         </ProForm.Item>
-                      )
-                    }}
-                  </ProFormDependency>
-                </Col>
+                      </Col>
+                    )
+                  }}
+                </ProFormDependency>
               </Row>
             </Card>
           )
