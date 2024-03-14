@@ -91,6 +91,11 @@ export default function RuleConfig(props) {
             type: 'ASSIGN',
             assignmentNode: {
               name: 'AS_' + generateid(),
+              expression: [
+                {
+                  id: generateid(),
+                },
+              ],
             },
           },
         ]}
@@ -366,6 +371,11 @@ export default function RuleConfig(props) {
                             type: 'ASSIGN',
                             assignmentNode: {
                               name: 'AS_' + generateid(),
+                              expression: [
+                                {
+                                  id: generateid(),
+                                },
+                              ],
                             },
                           },
                         ],
