@@ -94,6 +94,7 @@ export default function RuleConfig(props) {
               expression: [
                 {
                   id: generateid(),
+                  rightType: 'script',
                 },
               ],
             },
@@ -161,6 +162,7 @@ export default function RuleConfig(props) {
                                   expression: [
                                     {
                                       id: generateid(),
+                                      rightType: 'script',
                                     },
                                   ],
                                 },
@@ -178,6 +180,7 @@ export default function RuleConfig(props) {
                                   expression: [
                                     {
                                       id: generateid(),
+                                      rightType: 'script',
                                     },
                                   ],
                                 },
@@ -358,6 +361,7 @@ export default function RuleConfig(props) {
                           expression: [
                             {
                               id: generateid(),
+                              rightType: 'script',
                             },
                           ],
                         },
@@ -374,6 +378,7 @@ export default function RuleConfig(props) {
                               expression: [
                                 {
                                   id: generateid(),
+                                  rightType: 'script',
                                 },
                               ],
                             },

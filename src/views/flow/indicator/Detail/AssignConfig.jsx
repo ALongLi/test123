@@ -1,7 +1,19 @@
 import { treePrefixEnum } from '@/config/common'
 import { detail, getList } from '@/services/decision-table'
 import ProTable from '@ant-design/pro-table'
-import { Card, Col, Input, Modal, Popover, Row, Select, Space, TreeSelect } from 'antd'
+import {
+  Card,
+  Col,
+  Input,
+  Modal,
+  Popconfirm,
+  Popover,
+  Row,
+  Select,
+  Space,
+  Tooltip,
+  TreeSelect,
+} from 'antd'
 import React, { useState } from 'react'
 import { findItem, renderTreeNode } from '@/components/AndOrBus/components/Cascade'
 import { useAsyncEffect } from 'ahooks'
@@ -11,6 +23,7 @@ import { AssignmentContent } from '@/components/TipsDesc/flow'
 const { Option } = Select
 const { warning } = Modal
 import './index.ctc.css'
+import { DeleteOutlined, PlusCircleOutlined, QuestionCircleOutlined } from '@ant-design/icons'
 
 export default function AssignConfig({
   attrList,
@@ -259,14 +272,6 @@ export default function AssignConfig({
 
   return (
     <>
-      <div className="mb20">
-        <a className="mr20" onClick={() => assignOpt('add')}>
-          添加一行
-        </a>
-        <Popover content={<AssignmentContent />} title="输入说明">
-          <span className="c1890ff">赋值说明</span>
-        </Popover>
-      </div>
       <div span={24}>
         {assignList?.map((item, index) => {
           return (
@@ -338,7 +343,44 @@ export default function AssignConfig({
                         {/* <a onClick={() => assignOpt('del', index)}>决策表数据</a> */}
                       </>
                     )}
-                    <a onClick={() => assignOpt('del', index)}>删除</a>
+                    {/* <a onClick={() => assignOpt('del', index)}>删除</a> */}
+
+                    <Tooltip title="添加一行">
+                      <PlusCircleOutlined
+                        style={{
+                          marginLeft: '8px',
+                          fontSize: '18px',
+                          display: 'block',
+                        }}
+                        onClick={() => assignOpt('add')}
+                      />
+                    </Tooltip>
+
+                    <Popover content={<AssignmentContent />} title="输入说明">
+                      <QuestionCircleOutlined
+                        style={{
+                          display: 'block',
+                          fontSize: '18px',
+                          // color: '#f5222d',
+                        }}
+                      />
+                    </Popover>
+                    <Tooltip title="删除">
+                      <Popconfirm
+                        key="delete"
+                        title={`确认删除吗?`}
+                        okText="确定"
+                        cancelText="取消"
+                        onConfirm={() => assignOpt('del', index)}>
+                        <DeleteOutlined
+                          style={{
+                            display: 'block',
+                            fontSize: '18px',
+                            color: '#f5222d',
+                          }}
+                        />
+                      </Popconfirm>
+                    </Tooltip>
                   </Space>
                 </span>
               </div>
