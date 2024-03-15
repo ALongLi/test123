@@ -4,7 +4,7 @@ import ProForm, {
   ProFormSelect,
   ProFormText,
 } from '@ant-design/pro-form'
-import { Button, Col, Popconfirm, Row, Space, Tooltip, message } from 'antd'
+import { Button, Col, Popconfirm, Row, Space, Tag, Tooltip, message } from 'antd'
 import { useRef, useState } from 'react'
 import './index.scss'
 
@@ -45,6 +45,7 @@ Array.prototype.myForEach = async function (callback, thisArg) {
   }
 }
 
+const colorList = ['#108ee9', '#87d068', '#f50']
 export default function RuleConfig(props) {
   const { masterFlowNo, masterDecisionFlowNo, assignList, attrList, level, formRef, key, ...rest } =
     props
@@ -67,12 +68,6 @@ export default function RuleConfig(props) {
         deleteIconProps={false}
         creatorRecord={{ name: '', id: generateid(), items: [{ desc: '', conditions: [] }] }}
         actionGuard={{
-          // beforeAddRow: async (defaultValue, insertIndex) => {
-          //   return new Promise((resolve) => {
-          //     console.log(defaultValue, insertIndex)
-          //     setTimeout(() => resolve(true), 1000)
-          //   })
-          // },
           beforeRemoveRow: async (index, count) => {
             return new Promise((resolve) => {
               if (index === count - 1) {
@@ -113,9 +108,18 @@ export default function RuleConfig(props) {
                 marginBottom: '10px',
               }}>
               <Row>
-                <Button type="primary">
-                  {count - 1 == index ? 'default' : index == 0 ? 'if' : 'else if'}
-                </Button>
+                <div>
+                  <Tag
+                    color={colorList[level - 1]}
+                    style={{
+                      position: 'relative',
+                      top: '5px',
+                    }}>
+                    {count - 1 == index ? 'default' : index == 0 ? 'if' : 'else if'}
+                  </Tag>
+                </div>
+
+                {/* <Button type="primary"></Button> */}
                 <Col span={6}>
                   <ProFormText
                     name="desc"
@@ -369,6 +373,35 @@ export default function RuleConfig(props) {
                     } else {
                       action.setCurrentRowData({
                         ruleNode: [
+                          {
+                            desc: '',
+                            name: generateid(),
+                            type: 'ASSIGN',
+                            assignmentNode: {
+                              name: 'AS_' + generateid(),
+                              expression: [
+                                {
+                                  id: generateid(),
+                                  rightType: 'script',
+                                },
+                              ],
+                            },
+                            expressionJson: {
+                              conditions: [
+                                {
+                                  alias: '',
+                                  id: generateid(),
+                                  logical: 'OR',
+                                  conditions: [
+                                    {
+                                      id: generateid(),
+                                    },
+                                  ],
+                                },
+                              ],
+                              logical: 'AND',
+                            },
+                          },
                           {
                             desc: '默认执行规则',
                             name: generateid(),
