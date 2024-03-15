@@ -1,0 +1,12 @@
+@keyframes blink {
+    0% { color: #c09853; }
+    50% { color: #ee2222; }
+    100% { color: #c09853; }
+}
+
+.blink {
+    animation: blink 3s infinite;
+    -webkit-animation: blink 3s infinite;
+    -moz-animation: blink 3s infinite;
+    -o-animation: blink 3s infinite;
+}

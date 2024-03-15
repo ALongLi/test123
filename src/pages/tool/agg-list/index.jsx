@@ -15,10 +15,11 @@ import { Tag, Button, Drawer, Select, Input, Space, message, Divider, Empty, Car
 
 import { getFatEnv } from '@/utils/common'
 
-import { FunctionOutlined } from '@ant-design/icons'
+import { BoldOutlined, FunctionOutlined } from '@ant-design/icons'
 import { right } from '@antv/x6/lib/registry/port-layout/line'
 import { isEmpty, set } from 'lodash-es'
 import { file } from 'jszip'
+import './index.scss'
 
 
 let bypassEnum = {}
@@ -101,6 +102,19 @@ export default withNavigation(({ query, roles }) => {
     {
       title: '时间',
       dataIndex: 'date',
+      valueType: 'dateTime',
+      ellipsis: true,
+      hideInSearch: true,
+      sorter: (a, b) => {
+        return moment(a.date).unix() - moment(b.date).unix()
+      },
+      render: (_, record) => {
+        return record?.date ? moment(record?.date).format('YYYY-MM-DD HH:mm:ss') : '-'
+      }
+    },
+    {
+      title: '时间区间',
+      dataIndex: 'date',
       valueType: 'dateRange',
       ellipsis: true,
       //   fieldProps: {
@@ -118,7 +132,7 @@ export default withNavigation(({ query, roles }) => {
       render: (_, record) => {
         return record?.date ? moment(record?.date).format('YYYY-MM-DD HH:mm:ss') : '-'
       },
-      //   hideInTable: true,
+        hideInTable: true,
     },
     {
       title: '运行类型',
@@ -150,6 +164,11 @@ export default withNavigation(({ query, roles }) => {
       hideInSearch: true,
       ellipsis: true,
       align: 'center',
+      sorter: (a, b) => {
+        let level_a = a.riskLevel.split(',')[0]
+        let level_b = b.riskLevel.split(',')[0]
+        return level_a - level_b
+      }
     },
   ]
 
@@ -229,12 +248,18 @@ export default withNavigation(({ query, roles }) => {
   const [data, setData] = useState([]);
   const [mirroData, setMirrorData] = useState([]);
 
-  const [filterCp, setFilterCp] = useState('');
+  const [filterCp, setFilterCp] = useState([]);
   const [filterEngine, setFilterEngine] = useState('');
+
+  const [adnancedFilterActive, setAdnancedFilterActive] = useState(false);
+
+  useEffect(() => {
+    updateAdvancedFilterActive();
+  }, [filterCp, filterEngine, filters]);
 
   const clearAllFilters = () => {
     setFilters([]);
-    setFilterCp('');
+    setFilterCp([]);
     setFilterEngine('');
   };
 
@@ -255,33 +280,48 @@ export default withNavigation(({ query, roles }) => {
     setFilters(prevFilters => prevFilters.filter((filter, i) => i !== index));
   };
 
-  const handleConfirm = () => {
-    const effectiveFilters = filters.filter(filter => filter.key && filter.value);
-    let c = 0;
-    if(!isEmpty(filterCp)) {
-      effectiveFilters.push({ key: 'epNo', value: filterCp });
-      c++;
+  const updateAdvancedFilterActive = () => {
+    if (isEmpty(filterCp) && isEmpty(filterEngine) && isEmpty(filters)) {
+      setAdnancedFilterActive(false);
+    } else {
+      setAdnancedFilterActive(true);
     }
+  };
 
-    if(!isEmpty(filterEngine)){
-      effectiveFilters.push({ key: 'isNewEngine', value: filterEngine });
-      c++;
-    }
-   
-    if (effectiveFilters.length - c !== filters.length) {
-      message.warn('过滤器字段不能为空！本次过滤无效！')
-      return;
-    }
-    if (effectiveFilters.length === 0) {
-      setMirrorData(data);
+  const handleConfirm = () => {
+      const effectiveFilters = filters.filter(filter => filter.key && filter.value);
+      let c = 0;
+      if (!isEmpty(filterCp)) {
+        effectiveFilters.push({ key: 'epNo', value: filterCp });
+        c++;
+      }
+
+      if (!isEmpty(filterEngine)) {
+        effectiveFilters.push({ key: 'isNewEngine', value: filterEngine });
+        c++;
+      }
+
+      if (effectiveFilters.length - c !== filters.length) {
+        message.warn('过滤器字段不能为空！本次过滤无效！')
+        return;
+      }
+      if (effectiveFilters.length === 0) {
+        setMirrorData(data);
+        setOpen(false);
+        return;
+      }
+      const filteredData = data?.filter(row =>
+        effectiveFilters.every(filter => {
+
+          if (filter.key == 'epNo') {
+            return filter.value?.includes(row.contentMap[filter.key]);
+          }
+
+          return row.contentMap[filter.key] == filter.value;
+        })
+      );
+      setMirrorData(filteredData);
       setOpen(false);
-      return;
-    }
-    const filteredData = data?.filter(row =>
-      effectiveFilters.every(filter => row.contentMap[filter.key] == filter.value)
-    );
-    setMirrorData(filteredData);
-    setOpen(false);
   };
 
   return (
@@ -300,7 +340,7 @@ export default withNavigation(({ query, roles }) => {
             <div style={{ display: 'flex', 'justify-content': 'flex-end' }}>
               <Button onClick={addFilter}>Add Filter</Button>
               <span style={{ marginLeft: 16 }} />
-              <Button onClick={handleConfirm} ref={filterConfirmnButtonRef}  type="primary">Confirm</Button>
+              <Button onClick={handleConfirm} ref={filterConfirmnButtonRef} type="primary">Confirm</Button>
               <Button onClick={clearAllFilters} style={{ marginLeft: 8 }} type='danger'>Clear All</Button>
             </div>
           }
@@ -308,11 +348,16 @@ export default withNavigation(({ query, roles }) => {
           <Card title="基本条件" bordered={true} >
             <Space key='cpf' style={{ margin: '5px' }}>
               <label>聚合CP&nbsp;&nbsp;&nbsp;：</label>
-              <Select style={{ width: '260px' }} value={filterCp} allowClear onChange={
-                value => {
-                  setFilterCp(value)
-                }
-              }>
+              <Select style={{ width: '260px' }}
+                value={filterCp}
+                allowClear
+                showSearch
+                mode="multiple"
+                onChange={
+                  value => {
+                    setFilterCp(value)
+                  }
+                }>
                 {currentCpOptions.map((option, index) => (
                   <Option key={option} value={option} showSearch showArrow>
                     {eventPointSelectEnum[option]?.text}
@@ -363,7 +408,7 @@ export default withNavigation(({ query, roles }) => {
                     </Select.Option>
                   ))}
                 </Select>
-                =
+                <strong>=</strong>
                 <Input
                   value={filter.value}
                   onChange={e =>
@@ -466,7 +511,11 @@ export default withNavigation(({ query, roles }) => {
         tableAlertRender={false}
         toolBarRender={() => [
           <Button
-            icon={<FunctionOutlined className="calculate__con_leftselect-btn-icon" />}
+            icon={<FunctionOutlined 
+            className={
+              adnancedFilterActive ? "calculate__con_leftselect-btn-icon blink" : "calculate__con_leftselect-btn-icon"
+            }
+            />}
             onClick={advancedFilter}
           >
             AdvancedFilter
