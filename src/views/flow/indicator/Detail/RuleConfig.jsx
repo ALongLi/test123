@@ -246,7 +246,8 @@ export default function RuleConfig(props) {
                             }}
                             onClick={() => {
                               const row = action?.getCurrentRowData()
-                              action.add?.({ ...row, name: generateid() }, index + 1)
+                              const key = generateid()
+                              action.add?.({ ...row, name: key, id: key }, index + 1)
                             }}
                           />
                         </Tooltip>

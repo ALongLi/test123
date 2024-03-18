@@ -1413,7 +1413,6 @@ export function formatDomData(rootNode, initExprList = []) {
           item.rightValue = JSON.stringify(item.rightValue)
         }
       })
-      debugger
       ruleNode.assignmentNode.expression = JSON.stringify({
         assignmentStatements: expression,
       })

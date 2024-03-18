@@ -46,6 +46,7 @@ import RuleConfig from './RuleConfig'
 import { generateid } from '@/components/AndOr/utility'
 import graphData2domData, { formatBackDomData, formatDomData } from './transform'
 import { useAsyncEffect } from 'ahooks'
+import ProFormTree from './ProFormTree'
 Array.prototype.myForEach = async function (callback, thisArg) {
   for (let i = 0; i < this.length; i++) {
     await callback.call(thisArg, this[i], i, this)
@@ -852,6 +853,16 @@ function Detail(props) {
                 rules={[{ required: true, message: '请输入指标规则描述' }]}
               />
             </Col>
+
+            {/* <Col span={24}>
+              <ProForm.Item
+                name="formtree"
+                label="指标规则描述"
+                placeholder="请输入指标规则描述"
+                rules={[{ required: true, message: '请输入指标规则描述' }]}>
+                <ProFormTree></ProFormTree>
+              </ProForm.Item>
+            </Col> */}
           </Row>
         </Card>
         <Card
