@@ -36,6 +36,8 @@ function TableList(props) {
     roles,
     treeData,
     eventPoint: { list },
+     eventPointRead,
+     eventPointWrite
   } = props
   const actionRef = useRef()
   const formRef = useRef()
@@ -46,11 +48,11 @@ function TableList(props) {
   const [batchType, setBatchType] = useState('')
   const [scenes,setScenes]=useState({list:[],map:{}})
   // 批量上下线 --end
-  const eventPointMap = getEnumMap(list)
+  const eventPointMap = getEnumMap(eventPointRead?.readList)
   const initColumns = [
     {
       title: '接入点',
-      dataIndex: 'epNo',
+      dataIndex: 'epNos',
       render: (_, record) => {
         return record.epNos?.join(',')
       },
@@ -313,6 +315,7 @@ function TableList(props) {
           const relParams = {
             ...params,
             pageNo: params.current,
+            epNos: params?.epNos ? [params.epNos] : [],
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
           }

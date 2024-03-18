@@ -64,6 +64,7 @@ const Details = (props) => {
     type = 'add',
     attributeDataTypeSelect,
     eventPointSelect,
+    eventPointWrite,
     attributeCategorySelect,
   } = props
   const attributeDataTypeSelectOptions = getEnumList(attributeDataTypeSelect)
@@ -235,10 +236,10 @@ const Details = (props) => {
                   placeholder="请选择"
                   showSearch
                   disabled={type === 'view' || type === 'edit'}>
-                  {eventPointSelect?.map((item) => {
+                  {eventPointWrite?.writeList?.map((item) => {
                     return (
                       <Option key={item.key} value={item.key}>
-                        {item.value}
+                        {item.desc}
                       </Option>
                     )
                   })}

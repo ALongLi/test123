@@ -17,7 +17,7 @@ import {
   prepareCopyData,
   applyEnable,
 } from '@/services/cp-manager'
-import { getEnumMap, platformEnum, platform } from '@/utils'
+import { getEnumMap, getNewEnumMap,platformEnum, platform } from '@/utils'
 import { isCanOption } from '@/utils/member'
 import { connect } from 'react-redux'
 import CommonStatus from '@/components/CommonStatus'
@@ -27,11 +27,12 @@ import { runtimeStatus } from '@/utils/enum'
 import AuthWrapper from '@/components/AuthWrapper'
 
 function TableList(props) {
-  const { goto, eventPointSelect, riskDomainSelect, roles } = props
+  const { goto, eventPointSelect, eventPointRead,riskDomainSelect, roles } = props
   const actionRef = useRef()
   const formRef = useRef()
-  const eventPointSelectMap = getEnumMap(eventPointSelect)
+  const eventPointSelectMap = getNewEnumMap(eventPointRead?.readList)
   const riskDomainSelectMap = getEnumMap(riskDomainSelect)
+
   //const ruleGroupSelectSelectList = getEnumList(ruleGroupSelect)
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   // 批量上下线
@@ -61,7 +62,7 @@ function TableList(props) {
   const initColumns = [
     {
       title: 'CP名称',
-      dataIndex: 'epNo',
+      dataIndex: 'epNos',
       valueType: 'select',
       valueEnum: eventPointSelectMap,
       fieldProps: () => {
@@ -372,6 +373,7 @@ function TableList(props) {
           const sorterVal = Object.values(sorter)[0]
           const relParams = {
             ...params,
+            epNos: params?.epNos ? [params.epNos] : [],
             pageNo: params.current,
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,

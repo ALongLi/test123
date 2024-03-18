@@ -59,7 +59,7 @@ const { Option } = Select
 const { TextArea } = Input
 
 const Details = (props) => {
-  const { details, eventPointSelect, type, goto, teamRiskDomainSelect } = props
+  const { details, eventPointSelect, eventPointWrite, type, goto, teamRiskDomainSelect } = props
   const [form] = Form.useForm()
   /**
    * 保存
@@ -103,10 +103,10 @@ const Details = (props) => {
                   placeholder="只能搜索不能录入"
                   showSearch
                   disabled={type === 'view' || type === 'edit'}>
-                  {eventPointSelect.map((item) => {
+                  {eventPointWrite?.writeList?.map((item) => {
                     return (
                       <Option key={item.key} value={item.key}>
-                        {item.value}
+                        {item.desc}
                       </Option>
                     )
                   })}
@@ -131,7 +131,7 @@ const Details = (props) => {
                 name="sceneCode"
                 rules={[
                   { required: true, message: '请输入场景英文名' },
-                  { validator: checkQualified },
+                  // { validator: checkQualified },
                 ]}>
                 <Input
                   placeholder="请输入场景英文名"

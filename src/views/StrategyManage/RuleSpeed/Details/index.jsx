@@ -91,6 +91,7 @@ const Details = (props) => {
     treeDataDecision,
     type = 'add',
     eventPoint: { list },
+    eventPointWrite
   } = props
   const [form] = Form.useForm()
   const myGraphRef = useRef()
@@ -201,15 +202,11 @@ const content = (
 
 // 接入点选择下拉
 const handleEpNoChange= async (vals) => {
-  console.log("vals--",vals)
+
   if(vals?.length > 0){
     setSelectNos(vals[0])
     const res = await getDetailByEpNo({epNo:vals[0]})
     const {code,body} = res || {code:'',body:{}}
-
-    
-    console.log("res--",res)
-
     if(code == '0'){
       const {id,descriptions} = body || {id:'',desription:[]}
       setDecisionTable(descriptions)
@@ -313,7 +310,7 @@ const handleEpNoChange= async (vals) => {
    
  })
   useEffect(() => {
-    console.log("details--",details)
+   
     const {offlineKeyRules= [],conditionExpression = '',epNos= []} = details || {}
     if(details){
       const  conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : {}
@@ -352,7 +349,7 @@ const handleEpNoChange= async (vals) => {
         
           const res = await getDetailByEpNo({epNo:details?.epNos[0]})
           const {code,body} = res || {code:'',body:{}}        
-          console.log("res--",res)
+        
   
           if(code == '0'){
             const {id,descriptions} = body || {id:'',desription:[]}
@@ -390,7 +387,7 @@ const handleEpNoChange= async (vals) => {
                   mode="multiple"
                   disabled={type === 'edit'}
                   onChange={handleEpNoChange}>
-                  {list.map((v) => {
+                  {eventPointWrite?.writeList?.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
                         {v.desc}

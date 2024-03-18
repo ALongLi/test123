@@ -23,12 +23,21 @@ export function getQuery(processCode) {
   })
 }
 
+export function getEventPoints(processCode) {
+  return get({
+    url: `aggregate/getEpNosByProcessCode`,
+    params: {
+      processCode,
+    },
+    showMsg: 'notification',
+    // showbody: false,
+  })
+}
+
 //  获取所有聚合查询配置
 export function getAggProcesses() {
   return get({
     url: `aggregate/getAggProcesses`,
     data: {},
-    showMsg: 'notification',
-    // showbody: false,
   })
 }

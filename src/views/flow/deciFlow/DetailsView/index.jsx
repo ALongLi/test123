@@ -13,7 +13,7 @@ import { isCanOption } from '@/utils/member'
 import { NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 import ProDescriptions from '@ant-design/pro-descriptions'
-import { Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space, Spin } from 'antd'
+import { Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space, Spin,Tag } from 'antd'
 import FlowChart from '@/components/FlowChart'
 import ProTable from '@ant-design/pro-table'
 import { connect } from 'react-redux'
@@ -44,9 +44,9 @@ const fieldsColumns = [
   },
 ]
 function DetailsView(props) {
-  const { details, goto, roles, nodeDetail } = props
+  const { details, goto, roles, nodeDetail,eventPoint  } = props
   const actionRef = useRef()
-
+console.log("this.props--",props)
   const drawFormRef = useRef()
   const [flowChart, setFlow] = useState({})
   const [visible, setVisible] = useState(false) //决策树显示的状态标识
@@ -345,8 +345,18 @@ function DetailsView(props) {
               dataIndex: 'flowDesc',
             },
             {
+              title: 'CP点',
+              dataIndex: 'epNos',
+              render: (text) => {
+                return text?.map((item) => <><Tag key={item}>{eventPoint?.selectMap[item]}</Tag></>)
+              },
+            },
+            {
               title: '选择器名称',
-              dataIndex: 'selectorNo',
+              dataIndex: 'selectorNos',
+              render: (text) => {
+                return text?.map((item) => <><Tag key={item}>{item}</Tag></>)
+              },
             },
             {
               title: '备注信息',

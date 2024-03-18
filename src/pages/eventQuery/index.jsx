@@ -4,7 +4,8 @@ import { QuestionCircleTwoTone } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import Apply from './components/Apply'
 import { useSelector } from 'react-redux'
-import { getEnumMap, platform, platformEnum } from '@/utils'
+import { getEnumMap,getNewEnumMap, platform, platformEnum,getR } from '@/utils'
+
 import { useLocalStorageState } from 'ahooks'
 import moment from 'moment'
 import DecisionScore from './components/DecisionScore'
@@ -23,12 +24,34 @@ function Index(props) {
   const formRef = useRef()
   const tableRef = useRef()
   // const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  console.log("props---",props)
   const eventPointSelect = useSelector(({ common }) => {
+    console.log("common---",common)
     return common?.enumList?.eventPointSelect
   })
+  // CP列表--读取
+  const eventPointReadSelect = useSelector(({ common }) => {
+    return common?.eventPointRead
+  })
+  // CP列表--写入
+  const eventPointWriteSelect = useSelector(({ common }) => {
+    return common?.eventPointWrite
+  })
+  // CP列表--事件查询
+  const eventPointRiskSelect = useSelector(({ common }) => {
+    return common?.eventPointRisk
+  })
+  
   const riskDomainSelect = useSelector(({ common }) => common?.enumList?.riskDomainSelect)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
   const riskDomainSelectEnum = getEnumMap(riskDomainSelect)
+
+ const eventPointReadEnum = getNewEnumMap(eventPointReadSelect?.readList)
+ const eventPointWriteEnum = getNewEnumMap(eventPointWriteSelect?.writeList)
+ const eventPointRiskEnum = getNewEnumMap(eventPointRiskSelect?.riskList)
+ console.log("eventPointSelect--",eventPointSelect)
+console.log("eventPointSelectEnum--",eventPointSelectEnum)
+console.log("eventPointReadEnum--",eventPointReadEnum)
   // 批量案件库
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
@@ -89,6 +112,8 @@ function Index(props) {
           formRef?.current?.setFieldsValue({
             eventPoint: value,
           })
+          //切换CP点时，把URL上参数清空
+          setUrlState({})
           console.log("value事件查询---",value)
           // 获取每个接入点下对应的列表筛选项
           const { body, code } = await getCPQuery(value)
@@ -119,7 +144,7 @@ function Index(props) {
         ],
       },
       initialValue: urlState?.eventPoint,
-      valueEnum: eventPointSelectEnum,
+      valueEnum: eventPointRiskEnum,
       hideInTable: true,
     },
     {
@@ -164,6 +189,7 @@ function Index(props) {
       title: riskDomain ? '风险域决策码' : '决策码',
       dataIndex: 'decisionCode',
       initialValue: urlState?.decisionCode,
+     
     },
     {
       title: riskDomain ? '风险域决策分' : '总决策分',
@@ -389,10 +415,9 @@ function Index(props) {
       }
     }
   })
-  const initColumns = [...staticColumns, ...queryColumns, ...tableColumns, ...lastColumns].filter(
+  let initColumns = [...staticColumns, ...queryColumns, ...tableColumns, ...lastColumns].filter(
     Boolean
   )  // 过滤掉所有false类型的元素 null  undefined  false等 但是不过滤{}、[]
-
   useEffect(() => {
     ;(async () => {
       if (urlState?.eventPoint) {
@@ -492,6 +517,24 @@ function Index(props) {
           formRef={formRef}
           form={{
             ignoreRules: false,
+          }}
+          beforeSearchSubmit={(params) => {
+            //统一去除空格
+            for (const item of Object.keys(params)) {
+              if (typeof params[item] === "string") {
+                params[item] = params[item].trim();
+              }
+            }
+            return params;
+          }}
+          onReset={()=>{
+            console.log('重置---')
+            formRef?.current?.resetFields()
+            // formRef?.current?.setFieldsValue({
+            //   risklevel:'',
+            //   ruleRisklevel:'',
+            //   sceneRisklevel:''
+            // })
           }}
           request={async (params, sorter) => {
             if (params.eventPoint) {

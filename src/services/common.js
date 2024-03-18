@@ -11,6 +11,8 @@ export function getViConfigSelectList(data) {
     data,
   })
 }
+
+
 //接入点转成对像格式，传入数据示例:[{"code":"CP0001001","name":"支付适配"}])
 export function formatToEnum(dataArr = []) {
   const map = {},
@@ -48,7 +50,66 @@ export async function getEventPoint() {
     selectMap,
   }
 }
+// 对权限CP点列表进行处理
+export function formatToEnumNew(dataArr = []) {
+  const map = {},
+    selectMap = {}
+  if (dataArr.length < 1) {
+    return {map, selectMap}
+  }
 
+  dataArr.forEach((item) => {
+    map[item.code] = item.name
+    selectMap[item.code] = item.code + '-' + item.name
+  })
+  return {map, selectMap}
+}
+// 获取权限下CP点列表
+export async function getEventPointRoleMap() {
+  const readList = [];
+  const writeList = [];
+  const riskList = [];
+  const { body: eventRolesMap } = await get({
+    url: 'common/getEventPointRoleMap?ignoreEnabled=false&roles=bizRuleW&roles=bizRuleR&roles=riskEventR',
+    data: {},
+  })
+  const  readMapList = formatToEnumNew(eventRolesMap?.bizRuleR)
+  const  writeMapList = formatToEnumNew(eventRolesMap?.bizRuleW)
+  const  riskEventList = formatToEnumNew(eventRolesMap?.riskEventR)
+  eventRolesMap?.bizRuleR &&
+    eventRolesMap?.bizRuleR.forEach((item) => {
+      readList.push({
+        key: item.code,
+        code: item.code,
+        name: item.code,
+        desc: `${item.code}-${item.name}`,
+      })
+    })
+  eventRolesMap?.bizRuleW &&
+    eventRolesMap?.bizRuleW.forEach((item) => {
+      writeList.push({
+        key: item.code,
+        code: item.code,
+        name: item.code,
+        desc: `${item.code}-${item.name}`,
+      })
+    })
+ eventRolesMap?.riskEventR &&
+    eventRolesMap?.riskEventR.forEach((item) => {
+      riskList.push({
+        key: item.code,
+        code: item.code,
+        name: item.code,
+        desc: `${item.code}-${item.name}`,
+      })
+    })
+  console.log("readMap,",{...readMapList,readList})
+  return {
+    readMap:{...readMapList,readList},
+    writeMap:{...writeMapList,writeList},
+    riskMap:{...riskEventList,riskList},
+  }
+}
 //  获取用户信息
 export function getUserInfo(data) {
   return get({

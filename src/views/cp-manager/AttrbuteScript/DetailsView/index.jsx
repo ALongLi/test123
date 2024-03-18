@@ -5,9 +5,9 @@
  * @LastEditors: zhenwangYang
  * @Description: 属性管理
  */
-import React, { useRef, useState } from 'react'
+import React, { useRef, useState,useEffect } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
-import { Button, Space, Card, Modal, message, Table } from 'antd'
+import { Button, Space, Card, Modal, message, Table,Tag, Tooltip,Collapse } from 'antd'
 import { querystring } from '@ctrip/nfes-util'
 import { connect } from 'react-redux'
 import { CodeEditor } from '@/components/CodeEditor'
@@ -17,8 +17,11 @@ import { compile, parse } from '@/services/script'
 import { useSetState } from 'ahooks'
 import { isCanOption } from '@/utils/member'
 import { getEnumMap } from '@/utils'
+import { getAllScenesForCPS } from '@/services/common'
 import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
+import './index.scss'
 const attributeType = 'Single'
+const { Panel } = Collapse
 const DetailsView = (props) => {
   const { goto, details, roles, attributeDataTypeSelect, attributeCategorySelect } = props
   const actionRef = useRef()
@@ -37,6 +40,15 @@ const DetailsView = (props) => {
     ruleVersion: querystring('ruleVersion', location.href),
   })
   const [inputParams, setInputParams] = useState([])
+  const [scenes,setScenes]=useState({list:[],map:{}})
+  useEffect(() => {
+    ;(async () => {
+     
+      const { list,map} = await getAllScenesForCPS({epNos:[details?.epNo],ruleNo:'',ruleType:''})
+      console.log("list--",list,map)
+      setScenes({list,map})
+    })()
+  }, [])
   // 脚本测试 --end
   /**
    *测试脚本
@@ -181,20 +193,66 @@ const DetailsView = (props) => {
       </Card>
       <Card
         title="脚本信息"
+        className='propCodeList'
         style={{
           marginTop: '20px',
         }}>
-        <CodeEditor
-          side={false}
-          value={details?.valueScript}
-          onTest={onTest}
-          showFooter={true}
-          onCompile={onCompile}
-          historyType="STANDARD_ATTRIBUTE"
-          originalScript={details?.valueScript}
-          ruleNo={details?.code}
-        />
-      </Card>
+        <Collapse  className='mb20'  defaultActiveKey='1' style={{ marginBottom: '20px' }}>
+            <Panel header="default脚本" key="1">
+                <CodeEditor
+                  side={false}
+                  value={details?.valueScript}
+                  onTest={onTest}
+                  showFooter={true}
+                  onCompile={onCompile}
+                  historyType="STANDARD_ATTRIBUTE"
+                  originalScript={details?.valueScript}
+                  ruleNo={details?.code}
+                />
+            </Panel>
+        </Collapse>
+     
+      {details?.scenesGroupConfigures?.map((item,index) => {
+        return (
+          <>
+          <div  style={{margin:'20px',lineHeight:'20px'}}>
+             <div style={{marginRight:'20px',marginBottom:'10px'}}>场景：</div>
+             {item?.sceneCodes?.map((code,index)=>{
+              return (
+                <Tag  style={{
+                    marginTop:'10px',
+                  
+                    maxWidth:'100%',textOverflow:'ellipsis',
+                    whiteSpace:'nowrap',overflow:'hidden',
+
+                  }}
+                  >
+                   <div>{scenes?.map[code]}</div>
+                </Tag>
+              )
+             })}
+          </div>
+          <Collapse  className='mb20'  style={{ marginBottom: '20px'}}>
+            <Panel header="场景脚本信息" key="1">
+              <CodeEditor
+                side={false}
+                value={item?.valueScript}
+                onTest={onTest}
+                showFooter={true}
+                onCompile={onCompile}
+                historyType="STANDARD_ATTRIBUTE"
+                originalScript={item?.valueScript}
+                ruleNo={details?.code}
+                sceneNos={item?.sceneCodes}
+                
+              />
+           </Panel>
+          </Collapse>
+          </>
+        )
+         
+      })}
+       </Card>
       <CommonHistoryList
         historyType={historyType}
         ruleNo={details?.code}

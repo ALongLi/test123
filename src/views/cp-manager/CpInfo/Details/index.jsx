@@ -29,11 +29,11 @@ import EditTableReleva from '../../Components/EditTableReleva'
 import SceneLog from '../../Components/SceneLog'
 import { Expression } from '@/components/index'
 import { connect } from 'react-redux'
-import { getEnv, platformEnum,platform } from '@/utils'
+import { getEnv, platformEnum, platform } from '@/utils'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import { getConfigInfosec } from '@/config'
 import { saveSceneContract } from '@/services/cp-manager'
-import { checkQualifiedCp,checkQualified } from '@/utils/common'
+import { checkQualifiedCp, checkQualified } from '@/utils/common'
 import styles from './index.module.scss'
 
 import { useSetState } from 'ahooks'
@@ -89,7 +89,7 @@ const loopDataSourceFilter = (data) => {
     .filter(Boolean)
 }
 const Details = (props) => {
-  const { details, eventPointSelect, type, goto, teamRiskDomainSelect } = props
+  const { details, eventPointSelect, eventPointWrite, type, goto, teamRiskDomainSelect } = props
   const [form] = Form.useForm()
   const tableRelevaRef = useRef()
   // 入参-基础信息
@@ -218,10 +218,10 @@ const Details = (props) => {
                   placeholder="只能搜索不能录入"
                   showSearch
                   disabled={type === 'view' || type === 'edit'}>
-                  {eventPointSelect.map((item) => {
+                  {eventPointWrite?.writeList?.map((item) => {
                     return (
                       <Option key={item.key} value={item.key}>
-                        {item.value}
+                        {item.desc}
                       </Option>
                     )
                   })}
@@ -294,6 +294,24 @@ const Details = (props) => {
                 />
               </FormItem>
             </Col>
+            {platform == platformEnum.NSE && (
+              <Col span={8}>
+                <FormItem
+                  label="流量比例:"
+                  name="flowRatio"
+                  rules={[{ required: true, message: '请输入流量比例' }]}>
+                  <InputNumber
+                    placeholder="请输入流量比例"
+                    disabled={true}
+                    min={0}
+                    max={100}
+                    formatter={(value) => `${value}%`}
+                    parser={(value) => value.replace('%', '')}
+                    style={{ width: '100%' }}
+                  />
+                </FormItem>
+              </Col>
+            )}
             <Col span={8}>
               <ProFormDependency name={['isDefaultScenes', 'epNo']}>
                 {({ isDefaultScenes, epNo }) => {

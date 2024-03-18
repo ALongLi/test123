@@ -39,7 +39,7 @@ const limitForPathConfig = {
 }
 
 function Detail(props) {
-  const { details, goto, type, eventPoint, currentDomain, nodeDetail } = props
+  const { details, goto, type, eventPoint,eventPointWrite, currentDomain, nodeDetail } = props
   const [form] = Form.useForm()
   const formRef = useRef()
   const drawFormRef = useRef()
@@ -55,10 +55,11 @@ function Detail(props) {
     nodeId: '',
     data: { busiData: { name: '', desc: '', expressionJson: '' } },
   })
+  console.log("eventPointWrite",eventPointWrite)
   useEffect(() => {
     ;(async () => {
-      if (details.selectorNo) {
-        const masterFlow = await getEnableFlowList({ selectorNo: details.selectorNo })
+      if (details?.epNos && details?.epNos.length > 0) {
+        const masterFlow =await getEnableFlowList({ epNo: details?.epNos?.join() })
         if (masterFlow.code == '0' && masterFlow.body) {
           masterFlow.body.forEach((item) => {
             item.label = `${item.key}(${item.desc})`
@@ -401,15 +402,32 @@ function Detail(props) {
               <ProFormSelect
                 name="epNos"
                 showSearch
-                valueEnum={eventPoint.selectMap}
+                valueEnum={eventPointWrite?.selectMap}
                 label="接入点"
                 disabled={type == 'edit' ? true : false}
                 placeholder="请输入接入点"
                 rules={[{ required: true, message: '请输入接入点' }]}
                 onChange={async (value) => {
+                  const executeType = formRef.current.getFieldValue('executeType')
+                  console.log("executeType--",executeType)
+                  const { list, map } = await getAllScenesForCPS({
+                    enabled:true,
+                    epNos:[value],
+                    ruleNo: details?.selectorNo || '',
+                    ruleType: 'FLOW_SELECTOR',
+                    executeType: executeType,
+                  })
+                  setScenes({ list, map })
                   formRef?.current?.setFieldsValue({
                     sceneCodes: [],
                   })
+                  const masterFlow =await getEnableFlowList({ epNo: value })
+                  if (masterFlow.code == '0' && masterFlow.body) {
+                    masterFlow?.body?.forEach((item) => {
+                      item.label = `${item.key}(${item.desc})`
+                    })
+                    setMasterFlow(masterFlow.body)
+                  }
                 }}
               />
             </Col>

@@ -7,6 +7,7 @@ import {
   getRuleCategoryList,
 } from '@/services/strategy-manage/rule-speed'
 import { isCanOption } from '@/utils/member'
+import { getNewEnumMap} from '@/utils'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal, TreeSelect } from 'antd'
@@ -34,6 +35,7 @@ function TableList(props) {
     roles,
     treeData,
     eventPoint: { list },
+    eventPointRead
   } = props
   const actionRef = useRef()
   const formRef = useRef()
@@ -44,7 +46,7 @@ function TableList(props) {
   const [batchType, setBatchType] = useState('')
   // 批量上下线 --end
   // const treeDataEnumMap = getEnumMap(treeData)
-  const eventPointMap = getEnumMap(list)
+  const eventPointMap = getEnumMap(eventPointRead?.readList)
   const initColumns = [
     {
       title: '接入点',
@@ -304,6 +306,7 @@ function TableList(props) {
           const sorterVal = Object.values(sorter)[0]
           const relParams = {
             ...params,
+            epNos: params?.epNos ? [params.epNos] : [],
             pageNo: params.current,
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,

@@ -51,7 +51,8 @@ export const arrayTreeAddId = (list = [], idName = 'id', childrenName = 'childre
 }
 
 const Details = (props) => {
-  const { details, eventPointSelect, type, goto } = props
+  const { details, eventPointSelect,eventPointWrite, type, goto } = props
+  console.log("eventPointWrite---详情页",eventPointWrite)
   const [form] = Form.useForm()
   const cpChange = useRef(0)
   // 契约-入参信息
@@ -194,10 +195,10 @@ const Details = (props) => {
                   showSearch
                   onChange={handleCpChange}
                   disabled={type === 'view' || type === 'edit'}>
-                  {eventPointSelect.map((item) => {
+                  {eventPointWrite?.writeList?.map((item) => {
                     return (
-                      <Option key={item.key} value={item.key}>
-                        {item.value}
+                      <Option key={item.key} value={item.code}>
+                        {item.desc}
                       </Option>
                     )
                   })}

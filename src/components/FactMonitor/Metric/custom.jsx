@@ -36,11 +36,11 @@ export const MonitorCon = (props) => {
           }
       ]
       let tempdata = deepClone(newPushData)
-      console.log("tempdata---",tempdata)
+     
        setMetricData(tempdata)
       setCountIndex(countIndex + 1)
       tempMetricData = tempdata
-      console.log('tempMetricData子组件MonitorCon', tempMetricData,data) 
+    
     }  
    
   }, [])

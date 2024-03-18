@@ -142,6 +142,10 @@ export default class NodeManager {
     const self = this
     allChilds.forEach((element) => {
       childsMap[element.id] = element
+      if(!collapsed==true){
+        //展开状态要把节点上的，展开收缩标识重置下
+        element.prop().isCollapsed=true
+      }
       element.toggleVisible(!collapsed)
     })
     if (allChilds.length <= 1) {
@@ -393,6 +397,11 @@ export default class NodeManager {
         this.addNode(NODE_TYPE.ROUTE_DEFAULT, parentNodeId)
       }
     }
+    //添加完子节点后，需要再更新下父节点，父节点上有个状态需要重新渲染
+    const currentNode = this.graphRef.getCellById (parentNodeId) as Node
+    const data = currentNode?.getData() || {}
+    const tmpstr=new Date().getTime() //随便改一点，让它重新触发父节点render，这个字段tmpstr没什么用的
+    this.updateNodeData(parentNodeId, {...data.busiData,'tmpstr':tmpstr})
   }
   deleteNode = (nodeId: string) => {
     // 根节点不可以删除
@@ -417,8 +426,9 @@ export default class NodeManager {
         // 移除当前节点
         node?.remove()
         if (parentNode) {
-          const data = parentNode?.getData()
-          this.updateNodeData(parentNode.id, data.busiData)
+          const data = parentNode?.getData() || {}
+          const tmpstr=new Date().getTime() //随便改一点，让它重新触发父节点render，这个字段tmpstr没什么用的
+          this.updateNodeData(parentNode.id, {...data.busiData,'tmpstr':tmpstr})
         }
       },
       onCancel: () => {

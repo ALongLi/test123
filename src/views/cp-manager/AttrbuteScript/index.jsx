@@ -8,21 +8,24 @@
 import React, { useState, useRef, useCallback } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
-import { Button, message, Modal, Space, Tag } from 'antd'
+import { Button, message, Modal, Space, Tag,Table } from 'antd'
 import {
   queryPageList,
   deleteById,
   // batchAddRelease,
   applyEnable,
-  confirmDisable
+  confirmDisable,
+  exportExcel,
+  batchImportScene
 } from '@/services/cp-manager/attrbute-script'
 import { batchAddRelease } from '@/services/cp-manager'
 import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
+import ScenesAdd from '@/views/FeatureManage/Feature/Modal/ScenesAdd'
 import { isCanOption } from '@/utils/member'
 import { connect } from 'react-redux'
 import CommonShoping from '@/components/CommonShoping'
 import CommonStatus from '@/components/CommonStatus'
-import { getEnumMap } from '@/utils'
+import { getEnumMap ,getNewEnumMap} from '@/utils'
 import { runtimeStatus } from '@/utils/enum'
 import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
@@ -32,23 +35,30 @@ import Import from '../Components/ModalImportAttrbute'
 //   'https://pages.c-ctrip.com/creditcard/risk/template/standardAttribute.xlsx'
 const LINK_URL = '/static/standardAttribute.xlsx'
 function TableList(props) {
-  const { goto, roles, attributeCategorySelect, eventPointSelect, attributeDataTypeSelect } = props
+  const { goto, roles, attributeCategorySelect, eventPointSelect, eventPointRead,eventPointWrite,attributeDataTypeSelect } = props
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [importVisible, setImportVisible] = useState(false)
+  const [tipTable,setTipsTable] = useState([])
+  const [isTipTable,setIsTipTable] = useState(false)
   const attributeCategoryEnum = getEnumMap(attributeCategorySelect)
-  const eventPointSelectMap = getEnumMap(eventPointSelect)
   const attributeDataTypeEnum = getEnumMap(attributeDataTypeSelect)
+  const eventPointSelectMap = getNewEnumMap(eventPointRead?.readList)
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
   const [bloodCheck, setBloodCheck] = useState([])
+  const [exportPar,setExportPar] = useState({})
   // 批量上下线 --end
+  
+  //批量添加场景
+  const [scenesAddVisible,setScenesAddVisible] = useState(false)
+  console.log("eventPointSelectMap--",eventPointSelectMap,eventPointSelect)
   const initColumns = [
     {
       title: 'CP名称',
-      dataIndex: 'epNo',
+      dataIndex: 'epNos',
       valueType: 'select',
       valueEnum: eventPointSelectMap,
       fieldProps: () => {
@@ -299,6 +309,43 @@ function TableList(props) {
   const reload = useCallback(() => {
     actionRef?.current?.reload()
   }, [])
+
+  // const exportAll = async () =>{
+  //   console.log("导出全部--",exportPar)
+  //   await exportExcel(exportPar)
+  // }
+
+  const handleAddScenes = async() =>{
+    setScenesAddVisible(true)
+  }
+
+  const handleTipsModal = () => {
+    setIsTipTable(false);
+  };
+    /**
+   * 批量添加场景
+   */
+    const onSubmit = async (values) => {
+     
+      const res = await batchImportScene(values)
+      const {code , body,cusRenderType} = res || {}
+      const { success = false,tableResults = [] } = body || {}
+      if (code === '0' ) {
+        if(success === true){
+          reload()
+          setScenesAddVisible(false)
+          message.success('批量添加场景成功')
+        }else{
+          setScenesAddVisible(false)
+          setTipsTable(tableResults)
+          setIsTipTable(true)
+        }
+       
+      }else{
+        reload()
+        message.error(res?.message || '添加失败')
+      }
+    }
   return (
     <>
       <ProTable
@@ -313,10 +360,12 @@ function TableList(props) {
           const relParams = {
             ...params,
             pageNo: params.current,
+            epNos: params?.epNos ? [params.epNos] : [],
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
           }
           delete relParams.current
+          setExportPar(relParams)
           return queryPageList(relParams)
         }}
         columns={initColumns}
@@ -378,6 +427,22 @@ function TableList(props) {
                   }}>
                   导入
                 </Button>
+                <Button
+                  type="primary"
+                  key="export"
+                  onClick={() => {
+                    exportExcel(exportPar)
+                  }}
+                
+                  >
+                  导出全部
+                </Button>
+                <Button
+                 
+                  type="primary"
+                  onClick={handleAddScenes}>
+                  批量添加场景
+                </Button>
               </Space>
             </AuthWrapper>,
           ]
@@ -396,10 +461,11 @@ function TableList(props) {
           setting: true,
           reload: false,
         }}></ProTable>
-      {/* 导入 */}
+      {/* 导入属性 */}
       <Import
         importVisible={importVisible}
         setImportVisible={setImportVisible}
+        eventPointSelect={eventPointWrite?.writeList}
         reload={reload}
         params={{
           url: `standardAttribute/batchImport`,
@@ -416,6 +482,49 @@ function TableList(props) {
         handleBatchONOFF={handleBatchONOFF}
         bloodCheck={bloodCheck}
       />
+      <ScenesAdd
+        scenesAddVisible={scenesAddVisible}
+        setScenesAddVisible={setScenesAddVisible}
+        eventPointSelect={eventPointWrite?.writeList}
+        onSubmit={onSubmit}
+        onCancel={() => {
+          setScenesAddVisible(false)
+          
+        }}
+      />
+       <Modal
+        title="场景批量导入结果"
+        visible={isTipTable}
+        onCancel={handleTipsModal}
+        footer={null}
+      >
+         <div
+        style={{
+          maxHeight:'60vh' ,
+          overflow: 'auto', 
+          padding: '10px',  
+        }}
+      >
+        {tipTable?.map((table, index) => (
+          <div key={index}>
+            <h3>{table.tableName}</h3>
+            <Table
+              dataSource={table.rows}
+              columns={table.columnNames.map((columnName, columnIndex) => ({
+                title: columnName,
+                dataIndex: `column-${columnIndex}`,
+                key: `column-${columnIndex}`,
+                render: (_, record) => {
+                  console.log("record--",record)
+                  return record[columnIndex]
+                },
+              }))}
+              pagination={false}
+            />
+          </div>
+      ))}
+      </div>
+    </Modal>
     </>
   )
 }

@@ -13,7 +13,7 @@ import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
 import { runtimeStatus } from '@/utils/enum'
 function Index(props) {
-  const { goto, roles,eventPoint } = props
+  const { goto, roles,eventPoint,eventPointRead } = props
   const actionRef = useRef()
   const formRef = useRef()
   const [list, setList] = useState([])
@@ -34,7 +34,7 @@ function Index(props) {
         showSearch: true,
         allowClear: true,
       },
-      valueEnum: eventPoint?.selectMap,
+      valueEnum: eventPointRead?.selectMap,
       render: (_, record) => {
         return record?.epNos?.map((item, i) => {
           return <p key={i}>{item || '-'}</p>
@@ -65,7 +65,8 @@ function Index(props) {
       title: '选择器',
       dataIndex: 'selectorNo',
       valueType: 'select',
-      ellipsis: true,
+      width: 300,
+     
       fieldProps: {
         showSearch: true,
         allowClear: true,

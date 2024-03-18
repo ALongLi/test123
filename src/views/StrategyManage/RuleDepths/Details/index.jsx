@@ -13,12 +13,14 @@ import {
   Table,
   Modal
 } from 'antd'
+import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { connect } from 'react-redux'
 // import { MinusCircleOutlined, PlusCircleOutlined } from '@ant-design/icons'
 import { saveDeepRuleSet, queryEnableDeepRuleByDomain } from '@/services/strategy-manage/rule-depths'
 import { checkQualified } from '@/utils/common'
 import styles from './index.module.scss'
 // import { useSetState } from 'ahooks'
+const { confirm,warning } = Modal;
 const FormItem = Form.Item
 const layout = {
   labelCol: {
@@ -55,8 +57,6 @@ const Details = (props) => {
     ;(async () => {
       let res = await queryEnableDeepRuleByDomain()
       if (res.code === '0') {
-        console.log(res.body, 'res.body')
-
         setOptions(
           res.body.map((item) => ({
             ...item,
@@ -149,7 +149,13 @@ const Details = (props) => {
   const handleChange = (val) => {
     const selectedList = options.filter((item) => val.includes(item.value))
     setDataSource(selectedList)
-    
+  }
+  const clearRule=()=>{
+    warning({
+      title: '清空深度规则',
+      icon: <ExclamationCircleOutlined />,
+      content: '深度规则必选，清空后请重新选择',
+    });
   }
 
    // 批量导入弹窗打开
@@ -180,7 +186,7 @@ const Details = (props) => {
       selectedRules.includes(ruleNo)
     );
     const ruleNoArray = dataSource.map(obj => obj.ruleNo);
-    console.log("validRuleNos---",validRuleNos,invalidRuleNos)
+   
     if (invalidRuleNos.length > 0) {
       setErrorText(`以下规则编号不存在: ${invalidRuleNos.join(', ')}`);
     } else {
@@ -259,6 +265,7 @@ const Details = (props) => {
                   style={{ maxHeight: '200px', overflowY:'auto'}}
                   // onChange={(value) => setSelectedRules(value)}
                   onChange={handleChange}
+                  onClear={clearRule}
                   allowClear></Select>
               </FormItem>
               <Button onClick={handleImportClick} type="primary" >批量导入</Button>

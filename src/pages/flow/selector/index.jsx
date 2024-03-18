@@ -30,6 +30,8 @@ class Index extends Component {
   render() {
     const {
       userInfo: { roles },
+      eventPointRead,
+      eventPointWrite
     } = this.props
     return (
       <div className="main-con">
@@ -38,7 +40,9 @@ class Index extends Component {
           {({ goto }) => <TableList goto={goto} roles={roles}></TableList>}
         </NfesContext.Consumer> */}
 
-        <TableList goto={this.props.goto} roles={roles} />
+        <TableList goto={this.props.goto} roles={roles} 
+        eventPointRead={eventPointRead} 
+        eventPointWrite={eventPointWrite}/>
       </div>
     )
   }

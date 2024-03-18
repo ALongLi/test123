@@ -81,6 +81,7 @@ type IFLOW_CONFIG = {
 export const graphConfig: Partial<Options.Manual> = {
   // 开启画布可拖拽
   panning: true,
+  scroller: true,
   // 对齐线
   snapline: true,
   // 开启鼠标滚轮缩放

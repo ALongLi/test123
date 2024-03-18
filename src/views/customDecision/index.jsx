@@ -9,7 +9,7 @@ import {getAllScenesForCPS} from '@/services/common'
 import Apply from '../FeatureManage/Feature/Modal/Apply'
 import { isCanOption } from '@/utils/member'
 import { useSelector } from 'react-redux'
-import { getEnumMap } from '@/utils'
+import { getEnumMap ,getNewEnumMap} from '@/utils'
 
 import { useLocalStorageState } from 'ahooks'
 
@@ -19,7 +19,7 @@ import LinkButton from '@/components/LinkButton'
 import { getPageList, enableDecision, deleteDecision } from '@/services/custom-decision'
 import { runtimeStatus } from '@/utils/enum'
 export default function Index(props) {
-  const { goto, roles } = props
+  const { goto, roles,eventPointRead} = props
 
   const actionRef = useRef()
   const formRef = useRef()
@@ -27,7 +27,7 @@ export default function Index(props) {
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const riskDomainSelect = useSelector(({ common }) => common?.enumList?.riskDomainSelect)
 
-  const eventPointSelectEnum = getEnumMap(eventPointSelect)
+  const eventPointSelectEnum = getNewEnumMap(eventPointRead?.readList)
   const riskDomainSelectEnum = getEnumMap(riskDomainSelect)
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
@@ -43,7 +43,7 @@ export default function Index(props) {
   const initColumns = [
     {
       title: '接入点',
-      dataIndex: 'epNo',
+      dataIndex: 'epNos',
       fieldProps: {
         showSearch: true,
         allowClear: true,
@@ -289,6 +289,7 @@ export default function Index(props) {
           const relParams = {
             ...params,
             pageNo: params.current,
+            epNos: params?.epNos ? [params.epNos] : [],
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
           }

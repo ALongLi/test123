@@ -3,6 +3,7 @@ import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, message, Modal, Tag, Tooltip } from 'antd'
 import { batchAddRelease } from '@/services/feature-manage'
+import { getNewEnumMap} from '@/utils'
 import {getAllScenesForCPS} from '@/services/common'
 import { getSelectorList, enable, del } from '@/services/flow'
 import CommonStatus from '@/components/CommonStatus'
@@ -14,7 +15,7 @@ import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
 import { runtimeStatus } from '@/utils/enum'
 function Index(props) {
-  const { goto, roles, userInfo, eventPoint } = props
+  const { goto, roles, userInfo, eventPoint,eventPointRead } = props
   const actionRef = useRef()
   const formRef = useRef()
   const [list, setList] = useState([])
@@ -23,7 +24,7 @@ function Index(props) {
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
-
+  const eventPointSelectMap = getNewEnumMap(eventPointRead?.readList)
   const initColumns = [
     {
       title: '接入点',
@@ -33,7 +34,7 @@ function Index(props) {
         showSearch: true,
         allowClear: true,
       },
-      valueEnum: eventPoint.selectMap,
+      valueEnum: eventPointSelectMap,
       render: (_, record) => {
         return record.epNos.map((item) => {
           return <div key={item}>{item}</div>
@@ -312,6 +313,7 @@ function Index(props) {
         formRef={formRef}
         request={async (params) => {
           console.log(params)
+         
           await getData(params)
         }}
         dataSource={list}
@@ -324,22 +326,22 @@ function Index(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = []
-            if (isCanOption(roles, ['nse_flow_selector:edit'])) {
-              arr.push(
-                ...[
-                  ...dom.reverse(),
-                  <Button
-                    icon={<PlusOutlined />}
-                    key="submit"
-                    type="primary"
-                    onClick={() => {
-                      goto(`/flow/selector/details`)
-                    }}>
-                    新建
-                  </Button>,
-                ]
-              )
-            }
+            arr.push(
+              ...[
+                ...dom.reverse(),
+                <Button
+                  icon={<PlusOutlined />}
+                  key="submit"
+                  type="primary"
+                  disabled={!isCanOption(roles, ['nse_flow_selector:edit'])}
+                  onClick={() => {
+                    goto(`/flow/selector/details`)
+                  }}>
+                  新建
+                </Button>,
+              ]
+            )
+          
             return arr
           },
         }}

@@ -88,7 +88,7 @@ export function exitFull(): Promise<void> {
  * @param 目标元素
  */
 export function isFull(el?: HTMLElement): boolean {
-  return getCurrentElement(el) === document[TYPE_FULL_SCREEN_ELEMENT]
+  return   el.className.indexOf('fullScreenCustom')>-1
 }
 
 /**

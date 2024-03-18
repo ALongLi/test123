@@ -7,7 +7,7 @@ export const getConfigInfosec = (env) => {
       dev: `http://configs.infosec.fat254.qa.nt.ctripcorp.com`,
       // fat: `http://configs.infosec.fat254.qa.nt.ctripcorp.com`,
       fat: `http://configs.infosec.${fatEnv || 'fat254'}.qa.nt.ctripcorp.com`,
-      uat: `http://configs.infosec.fat1305.qa.nt.ctripcorp.com`,
+      uat: `http://configs.infosec.fat78.qa.nt.ctripcorp.com`,
       pro: 'http://configs.infosec.ctripcorp.com',
     }
     return `${site[env]}`

@@ -14,6 +14,7 @@ import { deleteById, getList, handleEnable } from '@/services/distributionPolicy
 import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { getEnumMap } from '@/utils/common'
+import { platform, platformEnum } from '@/utils'
 // const open_status = []
 // const close_status = []
 const TableList = () => {
@@ -24,7 +25,19 @@ const TableList = () => {
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
+
   const initColumns = [
+    {
+      title: '接入点',
+      // width: 250,
+      dataIndex: 'epNos',
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+      },
+      hideInTable: true,
+      valueEnum: eventPointSelectEnum,
+    },
     {
       title: '接入点',
       // width: 250,
@@ -33,6 +46,13 @@ const TableList = () => {
         showSearch: true,
         allowClear: true,
       },
+      render: (text, record) => (
+        <Space>
+          {text}
+          {record.core && <Tag color="#cd201f">核心</Tag>}
+        </Space>
+      ),
+      hideInSearch: true,
       valueEnum: eventPointSelectEnum,
     },
     {
@@ -41,21 +61,79 @@ const TableList = () => {
       hideInSearch: true,
       render: (_, record) => (
         <Space>
-          <Tag color={'green'}>{record?.filedNum}</Tag>
-          <Tag color={'magenta'}>{record?.indexedFieldNum}</Tag>
+          <Tag style={{width:50,textAlign:'center'}} color={'#096dd9'}>{record?.filedNum}</Tag>
+          <Tag style={{width:50,textAlign:'center'}} color={'#ff4d4f'}>{record?.indexedFieldNum}</Tag>
         </Space>
       ),
     },
     {
-      title: '状态',
+      title: '启用状态',
       dataIndex: 'enabled',
+      render: (_, record) => {
+        return record?.enabled ? <Tag color={'green'}>启用</Tag> : <Tag color={'magenta'}>禁用</Tag>
+      },
       hideInSearch: true,
+    },
+    {
+      title: '存储周期',
+      dataIndex: 'storageDays',
+      render: (_, record) => {
+        return `${record?.storageDays}天`
+      },
+      hideInSearch: true,
+      hideInTable: platform != platformEnum.NSE
+    },
+    {
+      title: '核心',
+      dataIndex: 'core',
+      fieldProps: {
+        allowClear: true,
+      },
+      hideInTable: true,
       valueEnum: {
-        true: { text: '已启用', status: 'Success' },
-        false: { text: '未启用', status: 'Error' },
+        true: { text: '是' },
+        false: { text: '否 ' },
       },
     },
     {
+      title: '混合扫描',
+      dataIndex: 'mixScan',
+      fieldProps: {
+        allowClear: true,
+      },
+      hideInSearch: true,
+      hideInTable: platform != platformEnum.NSE,
+      valueEnum: {
+        true: { text: '是' },
+        false: { text: '否 ' },
+      },
+      render: (_, record) => (
+        <Space>
+          {record?.mixScan ? <Tag color={'green'}>是</Tag> : <Tag color={'magenta'}>否</Tag>}
+        </Space>
+      ),
+    },
+    {
+      title: '索引类型',
+      dataIndex: 'indexType',
+      fieldProps: {
+        allowClear: true,
+      },
+      hideInTable: platform != platformEnum.NSE,
+      valueEnum: {
+        1: { text: '按月分区' },
+        2: { text: '滚动索引' },
+        3: { text: '混合索引' },
+      },
+      render: (_, record) => (
+        <Space>
+          {record?.indexType === '按月分区' ? <Tag color={'#3a87ad'}>按月分区</Tag> : null}
+          {record?.indexType === '滚动索引' ? <Tag color={'#468847'}>滚动索引</Tag> : null}
+          {record?.indexType === '混合索引' ? <Tag color={'#d151d3'}>混合索引</Tag> : null}
+        </Space>
+      ),
+    }]
+    initColumns.push(...[{
       title: '最后修改人',
       dataIndex: 'updateUserId',
       hideInSearch: true,
@@ -93,8 +171,12 @@ const TableList = () => {
         </a>,
       ],
     },
-  ]
+  ])
 
+  const otherColumn = [
+    
+  ]
+ 
   const reload = () => {
     actionRef.current.reload()
   }
@@ -131,7 +213,7 @@ const TableList = () => {
    * 编辑
    */
   const onEdit = async (record) => {
-    goto(`/distributionPolicy/details?id=${record?.id}`)
+    goto(`/basicconfig/distributionPolicy-details?id=${record?.id}`)
   }
   // 批量启用/禁用
   const handleBatchCheck = async (enable) => {
@@ -213,8 +295,10 @@ const TableList = () => {
         request={async (params) => {
           const relParams = {
             ...params,
+            epNos: params?.epNos ? [params.epNos] : [],
             pageNo: params.current,
             current: undefined,
+
           }
           const { body } = await getList(relParams)
           return {
@@ -232,7 +316,7 @@ const TableList = () => {
               key="add"
               type="primary"
               onClick={() => {
-                goto(`/distributionPolicy/details`)
+                goto(`/basicconfig/distributionPolicy-details`)
               }}>
               新建分发策略
             </Button>,

@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Input, Row, Button, InputNumber } from 'antd'
 
 // const arr:number[] = []
@@ -14,19 +14,26 @@ const DecisionScore: React.FC<{
     setInputValue(inputValue)
     onChange?.(inputValue)
   }
-
+  useEffect(() => {
+    const formatVal = value?.length > 0 && value?.length == 2 ? value : ['', '']
+    setInputValue(formatVal)
+  }, [value])
   return (
     <Row>
       <Input.Group compact>
+        {/* {inputValue?.[0]} */}
         <InputNumber
           style={{ width: '30%' }}
-          defaultValue={value?.[0]}
+          // defaultValue={value?.[0]}
+          value={inputValue?.[0]}
           onChange={(val) => handleInputChange(val, 0)}
         />
         <Button>TO</Button>
+        {/* {inputValue?.[1]} */}
         <InputNumber
           style={{ width: '30%' }}
-          defaultValue={value?.[1]}
+          // defaultValue={value?.[1]}
+          value={inputValue?.[1]}
           onChange={(val) => handleInputChange(val, 1)}
         />
       </Input.Group>

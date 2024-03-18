@@ -109,11 +109,12 @@ class TreeNode extends Component<IProps,IState> {
   renderCollapsed() {
     const { toggleCallback, node,childNode } = this.props
     const {collapsed}=this.state
-    const { leaf } = node.getProp()
-    // if (leaf) {
-    //   //是子节点
-    //   return <></>
-    // }
+    const prop=node.getProp()
+  
+    if (childNode.length==0) {
+      //没有子节点了
+      return <></>
+    }
     return (
       <>
         <div className="collapsed">

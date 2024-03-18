@@ -8,7 +8,7 @@ import { ruleTypeEnum } from "@/config/circiutbreak"
 
 const { confirm } = Modal
 function TableList(props) {
-  const { goto, roles, eventPoint, authDomains } = props
+  const { goto, roles, eventPoint,eventPointRead, authDomains } = props
   const newAuthDomains = {}
   authDomains?.map(item => {
     newAuthDomains[item?.key]=item?.key + '-' + item?.value
@@ -22,7 +22,7 @@ function TableList(props) {
     {
       title: '接入点',
       dataIndex: 'eventPoint',
-      valueEnum: eventPoint.selectMap,
+      valueEnum: eventPointRead?.selectMap,
       ellipsis: true,
       hideInTable: true,
       fieldProps: {

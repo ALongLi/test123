@@ -24,25 +24,12 @@ import {
 import { Spin } from 'antd'
 import React, { lazy, Suspense } from 'react'
 import { useRoutes } from 'react-router-dom'
+import {getAggProcesses } from '@/services/agg-list'
+import {lazyLoad} from './lazyload'
 
-const lazyLoad = (path) => {
-  const Component = lazy(path)
-  return (
-    <Suspense
-      fallback={
-        <>
-          <Loading />
-          <div className="inline-grid	 justify-items-center items-center	h-full w-full text-center">
-            <Spin size="large"></Spin>
-          </div>
-        </>
-      }>
-      <ErrorBoundary>
-        <Component />
-      </ErrorBoundary>
-    </Suspense>
-  )
-}
+
+
+
 
 const hideByPlatform = (platforms = []) => {
   return platforms.includes(platform)
@@ -2324,37 +2311,6 @@ const routeListNSE = [
     loader: async () => {
       const { code, data } = await getQConfig()
       window.domainMap = data
-
-      // for (const key in res) {
-      //   if (Object.prototype.hasOwnProperty.call(res, key)) {
-      //     const element = res[key]
-      //     riskData[key] = element
-      //     if (key == 'eventPoint') {
-      //       const { map, selectMap } = formatEpNoTOObj(res[key])
-      //       riskData[key] = {
-      //         list: element,
-      //         map: map,
-      //         selectMap,
-      //       }
-      //     }
-      //     if (key == 'enumDict') {
-      //       const { productTypeEnum, complaintSourceEnum, accountSourceEnum, complaintTypeEnum } =
-      //         element
-      //       riskData['enumDictMap'] = {
-      //         productTypeEnumMap: list2Map(productTypeEnum, 'code', 'value'),
-      //         complaintSourceEnumMap: list2Map(complaintSourceEnum, 'code', 'value'),
-      //         accountSourceEnumMap: list2Map(accountSourceEnum, 'code', 'value'),
-      //         complaintTypeEnumMap: list2Map(complaintTypeEnum, 'code', 'value'),
-      //         issueTypesEnumMap: list2Map(res.issueTypes, 'dictKey', 'dictValue'),
-      //         issueTypesEnum: res.issueTypes,
-      //         productTypeEnum,
-      //         complaintSourceEnum,
-      //         accountSourceEnum,
-      //         complaintTypeEnum,
-      //       }
-      //     }
-      //   }
-      // }
       return data || null
     },
     children: [
@@ -2431,26 +2387,6 @@ const routeListNSE = [
             hidden: true,
             role: ['attr_monitor:edit','attr_monitor:view'],
           },
-          // {
-          //   path: 'fact-monitor/attribute',
-          //   label: '属性监控',
-          //   element: lazyLoad(() => import('@/pages/fact-monitor/attribute')),
-          //   role: ['biz_monitor:view', 'biz_monitor_bypass:view'],
-          // },
-          // {
-          //   path: 'fact-monitor/dashboard/attrGraph',
-          //   label: '属性监控-图表',
-          //   element: lazyLoad(() => import('@/pages/fact-monitor/dashboard/attrGraph')),
-          //   hidden: true,
-          //   role: ['biz_monitor:view', 'biz_monitor_bypass:view'],
-          // },
-          // {
-          //   path: 'fact-monitor/attribute/details',
-          //   label: '属性监控-详情',
-          //   element: lazyLoad(() => import('@/pages/fact-monitor/attribute/details')),
-          //   hidden: true,
-          //   role: ['biz_monitor:edit'],
-          // },
           {
             path: 'fact-monitor/dashboard/manager',
             element: lazyLoad(() => import('@/pages/fact-monitor/dashboard/manager')),
@@ -3237,7 +3173,7 @@ const routeListNSE = [
         label: '在线数据产品',
         path: '',
         key: 'data-product',
-        role: ['counter_data_flow:view', 'nse_decision_table:view', 'counter_data_flow:view'],
+        role: ['counter_data_flow:view', 'nse_decision_table:view','list_manage:view'],
         children: [
           {
             path: 'decision-table',
@@ -3282,7 +3218,7 @@ const routeListNSE = [
           {
             path: 'counter/detailsView',
             label: 'counter流量统计-详情',
-            role: ['counter_data_flow:edit'],
+            role: ['counter_data_flow:view'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/counter/detailsView')),
           },
@@ -3310,11 +3246,13 @@ const routeListNSE = [
               {
                 path: 'bwlist/queryBwList',
                 label: '名单查询',
+                role: ['bwlist_detail:view', 'list_library:view'],
                 element: lazyLoad(() => import('@/pages/nse/bwlist/queryBwList')),
               },
               {
                 path: 'bwlist/bwlist',
                 label: '名单库定义',
+                role: ['bwlist_detail:view', 'list_library:view'],
                 element: lazyLoad(() => import('@/pages/nse/bwlist/bwlist')),
               },
               {
@@ -3326,17 +3264,20 @@ const routeListNSE = [
               {
                 path: 'bwlist/queryScenes',
                 label: '服务场景配置',
+                role: ['bwlist_detail:view', 'list_library:view'],
                 element: lazyLoad(() => import('@/pages/nse/bwlist/queryScenes')),
               },
               {
                 path: 'bwlist/queryLog',
                 label: '名单库日志查询',
+                role: ['bwlist_detail:view', 'list_library:view'],
                 element: lazyLoad(() => import('@/pages/nse/bwlist/queryLog')),
               },
               {
                 path: 'bwgraph',
                 label: '名单图谱',
                 hidden: true,
+               
                 element: lazyLoad(() => import('@/pages/bwgraph')),
               },
             ],
@@ -3356,24 +3297,24 @@ const routeListNSE = [
             role: ['system_tools_d:view'],
             element: lazyLoad(() => import('@/pages/tool/RuleQuery')),
           },
+          {
+            path: 'tool/agg-list',
+            label: '事件聚合查询',
+            role: ['agg_query:view', 'agg_query_bypass:view'],
+            element: lazyLoad(() => import('@/pages/tool/agg-list')),
+          },
           // {
           //   path: 'scenes-switch',
           //   label: '场景切流配置',
           //   role: ['scenes_switch_config:view'],
           //   element: lazyLoad(() => import('@/pages/tool/ScenesSwitch'))
           // },
-          {
-            path: 'feature-query',
-            label: '特征查询',
-            role: ['nse_tool_feature_search:view'],
-            element: lazyLoad(() => import('@/pages/tool/FeatureQuery')),
-          },
-          {
-            path: 'agg-list',
-            label: '事件聚合查询',
-            role: ['agg_query:view', 'agg_query_bypass:view'],
-            element: lazyLoad(() => import('@/pages/tool/agg-list')),
-          },
+          // {
+          //   path: 'feature-query',
+          //   label: '特征查询',
+          //   role: ['nse_tool_feature_search:view'],
+          //   element: lazyLoad(() => import('@/pages/tool/FeatureQuery')),
+          // },
           {
             path: 'byte-code',
             label: '字节码管理',
@@ -3386,6 +3327,26 @@ const routeListNSE = [
             role: ['system_tools_d:view'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/strategy-manage/byte-code/detailsView')),
+          },
+          {
+            path: 'cutflow-rules',
+            label: '切流规则管理',
+            role: ['decision_cut_flow:view'],
+            element: lazyLoad(() => import('@/pages/tool/CutFlow')),
+          },
+          {
+            path: 'cutflow-rules/detailsView',
+            label: '切流规则管理查看',
+            role: ['decision_cut_flow:view'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/tool/CutFlow/detailsView')),
+          },
+          {
+            path: 'cutflow-rules/details',
+            label: '切流规则管理详情',
+            role: ['decision_cut_flow:view'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/tool/CutFlow/details')),
           },
           {  
             path: 'vertification-rule',
@@ -3441,6 +3402,19 @@ const routeListNSE = [
             element: lazyLoad(() => import('@/pages/basicconfig/event-polymers/Detail')),
           },
           {
+            path: 'list',
+            label: '数据分发策略',
+            role: ['data_dispatcher:view'],
+            element: lazyLoad(() => import('@/pages/distributionPolicy/list')),
+          },
+          {
+            path: 'distributionPolicy-details',
+            label: '数据分发策略详情',
+            // role: [],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/distributionPolicy/details')),
+          },
+          {
             path: 'eventpoint',
             label: '接入点管理',
             role: ['base_configs:view'],
@@ -3469,27 +3443,6 @@ const routeListNSE = [
             label: '接入配置操作日志',
             role: ['base_configs:view'],
             element: lazyLoad(() => import('@/pages/basicconfig/actionlog/actionlog')),
-          },
-        ],
-      },
-      {
-        icon: <DotChartOutlined />,
-        label: '数据分发策略',
-        path: 'distributionPolicy',
-        // role: [],
-        children: [
-          {
-            path: 'list',
-            label: '数据分发策略',
-            role: ['data_dispatcher:view'],
-            element: lazyLoad(() => import('@/pages/distributionPolicy/list')),
-          },
-          {
-            path: 'details',
-            label: '数据分发策略详情',
-            // role: [],
-            hidden: true,
-            element: lazyLoad(() => import('@/pages/distributionPolicy/details')),
           },
         ],
       },

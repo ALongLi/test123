@@ -50,6 +50,8 @@ class Details extends BasePage {
       userInfo: { roles, authDomainTree },
       goto,
       eventPoint,
+      eventPointRead,
+      eventPointWrite,
     } = this.props
     const { details } = this.state
     if (['view', 'edit'].includes(type) && details) {
@@ -60,6 +62,8 @@ class Details extends BasePage {
           goto={goto}
           roles={roles}
           eventPoint={eventPoint}
+          eventPointRead={eventPointRead} 
+          eventPointWrite={eventPointWrite}
            authDomains={this?.state?.authDomainList}
           details={details}></Detail>
       )
@@ -71,6 +75,8 @@ class Details extends BasePage {
           goto={goto}
           roles={roles}
           eventPoint={eventPoint}
+          eventPointRead={eventPointRead} 
+           eventPointWrite={eventPointWrite}
           authDomains={this?.state?.authDomainList}
           details={details}></Detail>
       )

@@ -313,7 +313,7 @@ const Index = (props) => {
           allowClear: false,
           options: state.judgeTypeList,
           onChange: async (value) => {
-            console.log("values录黑---",value)
+          
             setState({judgeType:value})
             let tmpCol=[]
             let blackCol = [];
@@ -705,7 +705,7 @@ const Index = (props) => {
             dataSourceEngine[rowIndex].listNo = value
             dataSourceEngine[rowIndex].multi = multi
             if(multi){
-              console.log("多维", fieldsList)
+           
               dataSourceEngine[rowIndex].dataMap = fieldsList
               from.setFieldsValue({
                 [rowKey]: {
@@ -713,7 +713,7 @@ const Index = (props) => {
                 },
               })
             }else{
-              console.log("单维", fieldsList)
+            
               dataSourceEngine[rowIndex].dataMap =  [
                 {
                   key: undefined,

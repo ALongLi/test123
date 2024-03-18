@@ -44,11 +44,15 @@ class Index extends BasePage {
   render() {
     const {
       userInfo: { roles },
+      eventPointRead,
+      eventPointWrite,
     } = this.props
     const { type, details,nodeDetail } = this.state
     return (
       <div className="main-con">
-        {details && <FlowView {...this.props} details={details} nodeDetail={nodeDetail} />}
+        {details && <FlowView {...this.props} details={details} nodeDetail={nodeDetail}
+        eventPointRead={eventPointRead} eventPointWrite={eventPointWrite}
+         />}
       </div>
     )
   }

@@ -1,4 +1,4 @@
-import { Button, Card, Col, Form, message, Row, Space } from 'antd'
+import { Button, Card, Col, Form, message, Row, Space,Modal } from 'antd'
 import React, { useRef, useState } from 'react'
 
 import ProForm, { ProFormSwitch, ProFormText } from '@ant-design/pro-form'
@@ -10,6 +10,7 @@ import { withNavigation } from '@/components/BasePage'
 import FilterConfig from '@/pages/basicconfig/event-polymers/Detail/FilterConfig'
 import { useAsyncEffect } from 'ahooks'
 import { useSearchParams } from 'react-router-dom'
+import { CodeEditor } from '@/components/CodeEditor'
 
 const FormItem = Form.Item
 const layout = {
@@ -59,7 +60,19 @@ function Detail(props) {
       const { body } = await view(id)
 
       setDetails(body)
-      form.setFieldsValue(body)
+      const scriptBody=body.scriptBody?.indexOf('高级过滤参数说明：')>-1?(body.scriptBody || ''):
+`/**
+  *  高级过滤参数说明：
+  *  入参：epNo -> 接入点编号
+  *  contentMap -> ES存储的索引Map
+  *  return false代表不展示
+  **/
+      `+(body.scriptBody || '')
+      form.setFieldsValue({
+        enabled: true,
+        ...body,
+        scriptBody:scriptBody
+      })
     }
   }, [])
 
@@ -74,10 +87,21 @@ function Detail(props) {
     })
 
     if (code === '0') {
-      message.success('保存成功')
-      goto('/basicconfig/event/polymers')
+      Modal.success({
+        title:'保存成功',
+        content: '保存成功',
+        onOk:()=>{
+          goto('/basicconfig/event/polymers')
+        }
+      });
+    }else{
+      Modal.error({
+        title:'保存失败',
+        content: '保存失败',
+      });
     }
   }
+
 
   // done()
 
@@ -91,10 +115,7 @@ function Detail(props) {
         labelAlign="right"
         submitter={false}
         onFinish={submit}
-        initialValues={{
-          enabled: true,
-          ...details,
-        }}>
+     >
         <Card title="基础信息">
           <Row>
             <Col span={24}>
@@ -147,6 +168,40 @@ function Detail(props) {
                   span: 22,
                 }}>
                 <FilterConfig initialProcessConditions={details?.processConditions || ''} />
+              </FormItem>
+            </Col>
+          </Row>
+          <Row>
+            <Col span={24}>
+              <FormItem
+                label="高级过滤:"
+                {...customLayout}
+                name={'scriptBody'}
+                wrapperCol={{
+                  span: 22,
+                }}>
+                <CodeEditor
+                  side={false}
+                  // originalScript={`
+                  //  /*
+                  //     高级过滤脚本注释文案：
+                  //     入参：epNo -> 接入点编号  
+                  //     contentMap -> ES存储的索引Map 
+                  //     return false代表不展示
+                  //  */
+               
+                  // `}
+                  // historyList={historyList}
+
+                  historyType="FUNCTION"
+                  ruleNo={details?.processCode}
+                  showRight={{
+                    compare:false,
+                    commit:false,
+                    help:false,
+                    fullScreen:true
+                  }}
+                  showFooter={false}></CodeEditor>
               </FormItem>
             </Col>
           </Row>

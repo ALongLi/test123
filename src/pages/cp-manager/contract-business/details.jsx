@@ -34,11 +34,13 @@ class Index extends Component {
     const {
       query: { type = '' },
       goto,
+      eventPointWrite,
     } = this.props
     const { details } = this.state
     return (
       <div className="main-con">
-        {details && <View goto={goto} details={details} type={type}></View>}
+        {details && <View goto={goto} details={details} type={type}
+          eventPointWrite={eventPointWrite}></View>}
       </div>
     )
   }
