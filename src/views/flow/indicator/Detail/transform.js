@@ -1405,6 +1405,15 @@ export function formatDomData(rootNode, initExprList = []) {
     if (type === 'ASSIGN') {
       // 赋值节点·
       const { name: assignName, expression } = assignmentNode
+
+      // 决策表数据
+      // expression.rightValue = JSON.stringify(rightValue)
+      expression?.forEach((item) => {
+        if (item.rightType == 'decision_table') {
+          item.rightValue = JSON.stringify(item.rightValue)
+        }
+      })
+      debugger
       ruleNode.assignmentNode.expression = JSON.stringify({
         assignmentStatements: expression,
       })
@@ -1431,7 +1440,7 @@ export function formatBackDomData(rootNode) {
     if (type === 'ASSIGN') {
       // 赋值节点·
       const { name: assignName, expression } = assignmentNode
-      ruleNode.assignmentNode.expression = JSON.parse(expression).assignmentStatements
+      ruleNode.assignmentNode.expression = JSON.parse(expression)?.assignmentStatements || [{}]
 
       return ruleNode
     }

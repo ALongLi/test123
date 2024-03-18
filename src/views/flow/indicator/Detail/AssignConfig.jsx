@@ -241,12 +241,12 @@ export default function AssignConfig({
   useAsyncEffect(async () => {
     const list = []
     setAssignList(value || [])
-
+    debugger
     await value?.myForEach(async (item) => {
       const { rightType, rightValue } = item
       if (rightType == 'decision_table') {
-        // const valObj = JSON.parse(rightValue)
-        const valObj = rightValue
+        const valObj = JSON.parse(rightValue)
+        // const valObj = rightValue
         const { tableNo, tableDesc } = valObj
         if (tableNo) {
           const { body } = await detail({
@@ -274,6 +274,13 @@ export default function AssignConfig({
     <>
       <div span={24}>
         {assignList?.map((item, index) => {
+          if (item.rightType == 'decision_table') {
+            debugger
+            item.rightValue =
+              typeof item.rightValue == 'string'
+                ? JSON.parse(item?.rightValue || '{}')
+                : item.rightValue
+          }
           return (
             <>
               <div key={item.id} className="mb10 df aic">

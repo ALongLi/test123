@@ -530,15 +530,19 @@ function Detail(props) {
         indicatorNodeCode: values.decisionName,
         graphVersion: 2,
       }
-      const { body, code } = await batchCheck({ exprList })
-      if (code == -1) {
-        warning({
-          title: `校验指标规则条件`,
-          content: <>{body}</>,
-        })
+      if (exprList.length > 0) {
+        // 默认规则没条件，不调条件校验接口
+        const { body, code } = await batchCheck({ exprList })
+        if (code == -1) {
+          warning({
+            title: `校验指标规则条件`,
+            content: <>{body}</>,
+          })
 
-        return
+          return
+        }
       }
+
       // return
       try {
         // Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
@@ -691,6 +695,7 @@ function Detail(props) {
     }
   }
   const onOK = async () => {
+    debugger
     //验证form表单中项
     const {
       nodeId,
