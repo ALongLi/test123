@@ -1447,7 +1447,7 @@ export function formatBackDomData(rootNode) {
     }
     if (type === 'RULE') {
       // 规则节点·
-      formatDomData(ruleNode.ruleNode)
+      formatBackDomData(ruleNode.ruleNode)
     }
   })
   return rootNode
