@@ -166,7 +166,7 @@ const treeNodeType = {
 let propertiesMap, golobalNode
 export default function Index(props) {
   const { details, properties, decisionFlowIndicators, decisionResult = [] } = props
-  const [details, setDetail] = useState(props.details)
+  // const [details, setDetail] = useState(props.details)
   propertiesMap = properties
   const ruleFormRef = useRef()
   const [graphVersion, seGraphVersion] = useState(() => 3) //路由节点显示的状态标识,默认是3，都不显示

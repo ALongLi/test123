@@ -7,10 +7,17 @@
       .edge-button {
         &:hover {
           & + .edge-button-text {
-            fill: #1890FF;
+            fill: #1890ff;
           }
         }
       }
     }
   }
+}
+
+#toolbar-cla {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1000;
 }
