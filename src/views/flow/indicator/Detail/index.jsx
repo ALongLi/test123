@@ -886,7 +886,6 @@ function Detail(props) {
                       .filter((edge) => edge.source.cell === 'start')
                       .sort((a, b) => a.data.level - (b.data.level || 999))
                     graphData2domData(targetEdges, ruleNodes, nodes, edges, utils)
-
                     if (utils.level > 4) {
                       return message.error('3层以上不支持转换，需手动改成3层及以下再转换')
                     }

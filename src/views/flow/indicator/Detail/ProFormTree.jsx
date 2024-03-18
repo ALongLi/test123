@@ -562,6 +562,9 @@ const res = {
 
 const checkedKeys = res.data.checkedKeys
 const menus = res.data.menus
+
+const getAllIds = (tree) =>
+  tree.flatMap((node) => [node.id, ...(node.children ? getAllIds(node.children) : [])])
 export default function ProFormTree({ onChange, value }) {
   const [expandedKeys, setExpandedKeys] = React.useState([])
   const [checkedKeys, setCheckedKeys] = React.useState(() => res.data.checkedKeys)
@@ -593,10 +596,8 @@ export default function ProFormTree({ onChange, value }) {
             onChange={(e) => {
               if (e.target.checked) {
                 // setCheckedKeys(menus.map((item) => item.id))
-                onCheck(
-                  menus.map((item) => item.id),
-                  {}
-                )
+
+                onCheck(getAllIds(menus), {})
               } else {
                 setCheckedKeys([])
                 onCheck([], {})

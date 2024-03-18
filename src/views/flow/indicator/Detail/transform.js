@@ -1311,12 +1311,7 @@ const data = {
 const { nodes, edges } = data
 
 // 初始节点为开始节点
-const ruleNodes = []
-let targetEdges = edges
-  .filter((edge) => edge.source.cell === 'start')
-  .sort((a, b) => a.data.level - b.data.level)
 
-console.log('targetEdges.length', targetEdges)
 export default function graphData2domData(targetEdges, ruleNodes, nodes, edges, utils) {
   utils.level = utils.level + 1
   targetEdges.forEach((edge) => {
@@ -1337,6 +1332,7 @@ export default function graphData2domData(targetEdges, ruleNodes, nodes, edges, 
         assignmentNode: {
           expression: assignmentStatements,
           name,
+          desc,
         },
         type: 'ASSIGN',
       })
@@ -1347,6 +1343,8 @@ export default function graphData2domData(targetEdges, ruleNodes, nodes, edges, 
       .filter((edge) => edge.source.cell === targetNode.id)
       .sort((a, b) => a.data.level - b.data.level)
     console.log('length', defaulTargetEdges.length)
+
+    if (defaulTargetEdges.length == 0) return
     if (defaulTargetEdges.length == 1) {
       // 只有一个子节点, 则为赋值节点
       const assignNode = nodes.find((node) => node.id === defaulTargetEdges[0].target.cell)
@@ -1405,7 +1403,7 @@ export function formatDomData(rootNode, initExprList = []) {
     if (type === 'ASSIGN') {
       // 赋值节点·
       const { name: assignName, expression } = assignmentNode
-
+      ruleNode.ruleNode = null
       // 决策表数据
       // expression.rightValue = JSON.stringify(rightValue)
       expression?.forEach((item) => {
