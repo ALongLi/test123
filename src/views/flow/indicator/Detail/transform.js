@@ -1420,6 +1420,7 @@ export function formatDomData(rootNode, initExprList = []) {
       return ruleNode
     }
     if (type === 'RULE') {
+      ruleNode.assignmentNode = null
       // 规则节点·
       if (ruleNode.ruleNode.length > 0) {
         formatDomData(ruleNode.ruleNode, exprList)
