@@ -226,6 +226,7 @@ const Details = (props) => {
         })
       }
     })
+    // 复制
     if(navigator.clipboard && window.isSecureContext){
       navigator.clipboard.writeText(copyContent) //https下才能用
       .then(() => {
@@ -371,7 +372,12 @@ const Details = (props) => {
                                 name="valueSelect"
                                 label="引擎参数名称"
                                 allowClear
-                                addonAfter={<Button icon={<FileTextOutlined />} onClick={() => copyToPaste(index)} />}
+                                addonAfter={
+                                  <Button  
+                                    icon={<FileTextOutlined />} 
+                                    onClick={() => copyToPaste(index)} 
+                                    style={{marginLeft:'-10px'}}
+                                  />}
                                 rules={[{ required: true, message: '引擎参数名称' }]}
                                 fieldProps={{
                                   showSearch: true,
