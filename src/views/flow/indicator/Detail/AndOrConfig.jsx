@@ -211,6 +211,7 @@ export default function AndOrConfig({ attrList, masterFlowNo, action, logical, .
   }
   useAsyncEffect(async () => {
     const operResult = await getOperators()
+    debugger
     setOperResult(operResult)
   }, [])
   useAsyncEffect(async () => {
@@ -631,6 +632,8 @@ export default function AndOrConfig({ attrList, masterFlowNo, action, logical, .
                           // }
                           action.add?.(
                             {
+                              i: generateid(),
+                              logical: row.logical,
                               conditions: [
                                 {
                                   id: generateid(),
