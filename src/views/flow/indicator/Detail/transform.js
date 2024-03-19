@@ -1,3 +1,4 @@
+import { generateid } from '@/components/AndOr/utility'
 import { getData, subtrfixGraphData } from '@/components/Graph2/util'
 
 const data = {
@@ -1354,13 +1355,14 @@ export default function graphData2domData(targetEdges, ruleNodes, nodes, edges, 
       const assignmentStatements = JSON.parse(expression).assignmentStatements
       utils.assignList.push(assignmentStatements)
       ruleNodes.push({
-        name,
+        name: generateid(),
         desc,
         collapsed: true,
         expressionJson: getData(expressionJson),
         assignmentNode: {
           expression: assignmentStatements,
-          name: assignName,
+          // name: assignName,
+          name: 'AS_' + assignName + generateid(),
         },
         type: 'ASSIGN',
       })
