@@ -921,7 +921,7 @@ function Detail(props) {
                     })
                     seGraphVersion(2)
                   }}
-                  showSwitch={details?.temporaryTags}
+                  showSwitch={!details?.temporaryTags}
                   type={FLOW_TYPE.DECISION_METRICS}
                 />
               </>
