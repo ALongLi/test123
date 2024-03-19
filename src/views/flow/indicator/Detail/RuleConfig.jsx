@@ -288,7 +288,7 @@ export default function RuleConfig(props) {
                         </Tooltip>
                       </>
                     )}
-                    <Button
+                    {/* <Button
                       type="dashed"
                       onClick={() => {
                         const row = actionRef.current?.getList()
@@ -297,7 +297,7 @@ export default function RuleConfig(props) {
                         console.log(row)
                       }}>
                       获取所有数据
-                    </Button>
+                    </Button> */}
 
                     {collapsed ? (
                       <Tooltip title="展开">
