@@ -6,7 +6,7 @@ import ProForm, {
   ProFormText,
 } from '@ant-design/pro-form'
 import { Button, Col, Popconfirm, Row, Space, Tooltip, TreeSelect, message } from 'antd'
-import React, { useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { getCookie } from '@ctrip/nfes-util'
 
 import { getIndexFieldsByEpNo } from '@/services/aggregate'
@@ -197,28 +197,32 @@ export default function AndOrConfig({
   masterFlowNo,
   action,
   logical,
-  operResult,
+  operResult: initoperResult,
   ...props
 }) {
   // const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const sourceAction = action
   console.log('logical', logical)
-  // const [operResult, setOperResult] = useState([])
+  const [operResult, setOperResult] = useState(() => initoperResult)
   const [attrResult, setAttrResult] = useState([])
   const [treeData, setTreeData] = useState([])
   const actionRef = useRef()
 
   const filterOperator = (dataType) => {
-    const operatorList = operResult.list?.filter((v) => {
-      const { dataTypes } = v
-      return dataTypes.includes(dataType)
-    })
+    const operatorList =
+      operResult?.list?.filter((v) => {
+        const { dataTypes } = v
+        return dataTypes.includes(dataType)
+      }) || []
     return operatorList
   }
-  // useAsyncEffect(async () => {
-  //   const operResult = await getOperators()
-  //   setOperResult(operResult)
-  // }, [])
+  useAsyncEffect(async () => {
+    if (!operResult) {
+      const operResult = await getOperators()
+      setOperResult(operResult)
+    }
+  }, [])
+
   useAsyncEffect(async () => {
     const attrResult = await getAttrFeature({ masterDecisionFlowNo: masterFlowNo })
     // attrResult?.list

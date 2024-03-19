@@ -95,9 +95,9 @@ function DetailsView(props) {
       setAttrList(attrResult.list)
     })()
     let graphData = {}
-    const decisionIndicator = details.decisionIndicatorNodes.filter((item) => {
+    const decisionIndicator = details.decisionIndicatorNodes?.filter((item) => {
       return item.name == nodeCode
-    })
+    }) || [undefined]
     // const rule = decisionIndicator[0]?.decisionIndicatorRules[ruleIndex]
     const rule =
       decisionIndicator[0]?.decisionIndicatorRules.filter((item) => {

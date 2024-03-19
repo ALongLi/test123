@@ -288,15 +288,16 @@ export default function RuleConfig(props) {
                         </Tooltip>
                       </>
                     )}
-                    {/* <Button
+                    <Button
                       type="dashed"
                       onClick={() => {
                         const row = actionRef.current?.getList()
-                        const newRow = formatDomData(row)
+                        console.log(row)
+                        // const { rootNode: ruleNode, exprList } = formatDomData(row)
                         console.log(row)
                       }}>
                       获取所有数据
-                    </Button> */}
+                    </Button>
 
                     {collapsed ? (
                       <Tooltip title="展开">
