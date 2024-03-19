@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { Card, Row, Space, Col, Button, Modal, Cascader, notification, Collapse, message } from 'antd'
+import { Card, Row, Space, Col, Button, Modal, Cascader, Tooltip, notification, Collapse, message } from 'antd'
 const { Panel } = Collapse
 import styles from './index.module.scss'
 import ProDescriptions from '@ant-design/pro-descriptions'
@@ -197,17 +197,12 @@ const DetailsView = (props) => {
                               />
                             </Col>
                             <Col span={6}>
+                              <div style={{display:'flex'}}>
                               <ProForm.Item
                                 width="md"
                                 name="valueSelect"
                                 label="引擎参数名称"
-                                {...paramLayout}
-                                addonAfter={
-                                  <Button
-                                    icon={<FileTextOutlined />}
-                                    onClick={() => copyToPaste(index)}
-                                    style={{ marginLeft: '-10px' }}
-                                  />}>
+                                {...paramLayout}>
                                 <Cascader
                                   options={modelInputValueMap || []}
                                   allowClear={false}
@@ -215,6 +210,12 @@ const DetailsView = (props) => {
                                   className={styles.antCascaderPickerDisabled}
                                 />
                               </ProForm.Item>
+                              <Button  
+                                icon={<FileTextOutlined />} 
+                                onClick={() => copyToPaste(index)} 
+                                style={{zIndex:999}}
+                                  />
+                              </div>
                             </Col>
                             <Col span={6}>
                               <ProFormText
