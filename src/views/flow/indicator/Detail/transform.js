@@ -1405,7 +1405,7 @@ export function formatDomData(rootNode, initExprList = []) {
 
     if (type === 'ASSIGN') {
       // 赋值节点·
-      const { name: assignName, expression } = assignmentNode
+      const { expression } = assignmentNode
       ruleNode.ruleNode = null
       // 决策表数据
       // expression.rightValue = JSON.stringify(rightValue)
@@ -1417,6 +1417,7 @@ export function formatDomData(rootNode, initExprList = []) {
       ruleNode.assignmentNode.expression = JSON.stringify({
         assignmentStatements: expression,
       })
+      ruleNode.assignmentNode.name = 'AS_' + generateid()
       return ruleNode
     }
     if (type === 'RULE') {
