@@ -1314,7 +1314,6 @@ const { nodes, edges } = data
 // 初始节点为开始节点
 
 export default function graphData2domData(targetEdges, ruleNodes, nodes, edges, utils) {
-  utils.level = utils.level + 1
   targetEdges.forEach((edge) => {
     const targetNode = nodes.find((node) => node.id === edge.target.cell)
     const { type } = targetNode.data.nodeData
@@ -1329,7 +1328,7 @@ export default function graphData2domData(targetEdges, ruleNodes, nodes, edges, 
         name,
         desc,
         collapsed: true,
-
+        ruleNode: [],
         assignmentNode: {
           expression: assignmentStatements,
           name,
@@ -1357,6 +1356,7 @@ export default function graphData2domData(targetEdges, ruleNodes, nodes, edges, 
       ruleNodes.push({
         name: generateid(),
         desc,
+        ruleNode: [],
         collapsed: true,
         expressionJson: getData(expressionJson),
         assignmentNode: {
@@ -1370,6 +1370,7 @@ export default function graphData2domData(targetEdges, ruleNodes, nodes, edges, 
       // 赋值节点
     } else {
       // 规则节点
+
       const { name, desc, expressionJson } = targetNode.data.busiData
       const nodeData = {
         name,

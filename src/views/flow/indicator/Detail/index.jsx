@@ -52,6 +52,20 @@ Array.prototype.myForEach = async function (callback, thisArg) {
     await callback.call(thisArg, this[i], i, this)
   }
 }
+
+const maxDepth = function (root) {
+  if (!root) {
+    return 0
+  }
+  let maxChildDepth = 0
+  const children = root.ruleNode
+  for (const child of children) {
+    const childDepth = maxDepth(child)
+    maxChildDepth = Math.max(maxChildDepth, childDepth)
+  }
+  return maxChildDepth + 1
+}
+
 function Detail(props) {
   const { details, goto, nodeDetail, query } = props
   const { type, nodeCode, indicatorRuleNo } = props.query
@@ -886,7 +900,13 @@ function Detail(props) {
                       .filter((edge) => edge.source.cell === 'start')
                       .sort((a, b) => a.data.level - (b.data.level || 999))
                     graphData2domData(targetEdges, ruleNodes, nodes, edges, utils)
-                    if (utils.level > 4) {
+
+                    const level = maxDepth({
+                      value: 'root',
+                      ruleNode: ruleNodes,
+                    })
+
+                    if (level > 4) {
                       return message.error('3层以上不支持转换，需手动改成3层及以下再转换')
                     }
                     const list = []
