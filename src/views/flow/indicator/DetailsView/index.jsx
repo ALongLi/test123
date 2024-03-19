@@ -27,7 +27,7 @@ import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import GraphView from '@/components/Graph2'
 import { AssignmentContent } from '@/components/TipsDesc/flow'
-import { getAttrFeature } from '@/services/graph'
+import { getAttrFeature, getOperators } from '@/services/graph'
 import { NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 import FlowChart from '@/components/FlowChart'
@@ -45,6 +45,7 @@ import styles from './index.module.scss'
 import RuleConfig from '../Detail/RuleConfig'
 import { formatBackDomData } from '../Detail/transform'
 import ProForm from '@ant-design/pro-form'
+import { useAsyncEffect } from 'ahooks'
 
 function DetailsView(props) {
   const { details, goto, nodeDetail } = props
@@ -68,6 +69,12 @@ function DetailsView(props) {
     nodeId: '',
     data: { busiData: { name: '', desc: '', expressionJson: '' } },
   })
+  const [operResult, setOperResult] = useState([])
+
+  useAsyncEffect(async () => {
+    const operResult = await getOperators()
+    setOperResult(operResult)
+  }, [])
   useEffect(() => {
     ;(async () => {
       let indicatorList = []
@@ -344,6 +351,7 @@ function DetailsView(props) {
                   initialProcessConditions={''}
                   label="配置信息"
                   attrList={attrList}
+                  operResult={operResult}
                   level={1}
                   masterDecisionFlowNo={details?.masterDecisionFlowNo}
                   assignList={currentNode.data.busiData?.assignList || []}

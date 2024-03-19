@@ -29,13 +29,14 @@ export default function AssignConfig({
   attrList,
   masterDecisionFlowNo,
   originAssignList,
+  indicatorList,
   value,
   onChange,
   ...props
 }) {
-  console.log('originAssignList', value)
+  // console.log('originAssignList', value)
   const [decisionTableList, setDecisionTableList] = useState([]) //每个流下面的决策表
-  const [indicator, setIndicator] = useState([]) //每个流下面的决策指标
+  const [indicator, setIndicator] = useState(() => indicatorList) //每个流下面的决策指标
   const [assignList, setAssignList] = useState(value || []) //每个流下面的决策指标
 
   const [currentNode, setCurrentNode] = useState({
@@ -225,18 +226,19 @@ export default function AssignConfig({
   }
 
   useAsyncEffect(async () => {
-    let indicatorList = []
-    const result = await masterFlowIndicator({ flowNo: masterDecisionFlowNo })
-    if (result.code == '0') {
-      result.body.forEach((item) => {
-        indicatorList.push({
-          label: `${item.name}(${item.desc}) - ${item.dataType}`,
-          value: item.name,
-        })
-      })
-      setIndicator(indicatorList)
-    }
-  }, [])
+    // let indicatorList = []
+    // const result = await masterFlowIndicator({ flowNo: masterDecisionFlowNo })
+    // if (result.code == '0') {
+    //   result.body.forEach((item) => {
+    //     indicatorList.push({
+    //       label: `${item.name}(${item.desc}) - ${item.dataType}`,
+    //       value: item.name,
+    //     })
+    //   })
+    //   setIndicator(indicatorList)
+    // }
+    setIndicator(indicatorList)
+  }, [indicatorList])
 
   useAsyncEffect(async () => {
     const list = []

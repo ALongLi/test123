@@ -200,6 +200,7 @@ export default function AndOrConfig({
   operResult: initoperResult,
   ...props
 }) {
+  console.log('AndOrConfig initoperResult', initoperResult)
   // const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const sourceAction = action
   console.log('logical', logical)
@@ -216,12 +217,15 @@ export default function AndOrConfig({
       }) || []
     return operatorList
   }
+  // useAsyncEffect(async () => {
+  //   if (!operResult) {
+  //     const operResult = await getOperators()
+  //     setOperResult(operResult)
+  //   }
+  // }, [])
   useAsyncEffect(async () => {
-    if (!operResult) {
-      const operResult = await getOperators()
-      setOperResult(operResult)
-    }
-  }, [])
+    setOperResult(initoperResult)
+  }, [initoperResult])
 
   useAsyncEffect(async () => {
     const attrResult = await getAttrFeature({ masterDecisionFlowNo: masterFlowNo })

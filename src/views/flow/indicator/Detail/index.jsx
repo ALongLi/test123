@@ -979,6 +979,7 @@ function Detail(props) {
                   key={currentNode.nodeId}
                   type={'RULE'}
                   operResult={operResult}
+                  indicatorList={indicator}
                   masterDecisionFlowNo={details?.masterDecisionFlowNo}
                   assignList={currentNode.data.busiData?.assignList || []}
                 />

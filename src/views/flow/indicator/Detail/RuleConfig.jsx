@@ -52,6 +52,7 @@ export default function RuleConfig(props) {
   const {
     masterFlowNo,
     operResult,
+    indicatorList,
     masterDecisionFlowNo,
     assignList,
     attrList,
@@ -546,6 +547,7 @@ export default function RuleConfig(props) {
                             attrList={attrList}
                             originAssignList={assignList}
                             // {...customLayout}
+                            indicatorList={indicatorList}
                             masterDecisionFlowNo={masterDecisionFlowNo}
                             style={{ width: '100px' }}
                             placeholder={'规则配置'}
