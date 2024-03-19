@@ -24,6 +24,8 @@ import AndOrConfig from './AndOrConfig'
 import AssignConfig from './AssignConfig'
 import { generateid } from '@/components/AndOr/utility'
 import { formatDomData } from './transform'
+import { useAsyncEffect } from 'ahooks'
+import { getOperators } from '@/services/graph'
 
 const customLayout = {
   labelCol: {
@@ -47,12 +49,27 @@ Array.prototype.myForEach = async function (callback, thisArg) {
 
 const colorList = ['#108ee9', '#87d068', '#f50']
 export default function RuleConfig(props) {
-  const { masterFlowNo, masterDecisionFlowNo, assignList, attrList, level, formRef, key, ...rest } =
-    props
+  const {
+    masterFlowNo,
+    operResult,
+    masterDecisionFlowNo,
+    assignList,
+    attrList,
+    level,
+    formRef,
+    key,
+    ...rest
+  } = props
   // const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
 
   const actionRef = useRef()
+  // const [operResult, setOperResult] = useState([])
 
+  // useAsyncEffect(async () => {
+  //   const operResult = await getOperators()
+  //   debugger
+  //   setOperResult(operResult)
+  // }, [])
   return (
     <>
       <ProFormList
@@ -336,6 +353,7 @@ export default function RuleConfig(props) {
                   }}>
                   <AndOrConfig
                     masterFlowNo={masterDecisionFlowNo}
+                    operResult={operResult}
                     attrList={attrList}
                     action={action}
                     logical={logical}

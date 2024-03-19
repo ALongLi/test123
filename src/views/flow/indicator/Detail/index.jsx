@@ -33,7 +33,7 @@ import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import GraphView from '@/components/Graph2'
 import { AssignmentContent } from '@/components/TipsDesc/flow'
 import { detail, getList } from '@/services/decision-table'
-import { batchCheck, getAttrFeature } from '@/services/graph'
+import { batchCheck, getAttrFeature, getOperators } from '@/services/graph'
 import { layout, NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
@@ -86,7 +86,13 @@ function Detail(props) {
     nodeId: '',
     data: { busiData: { name: '', desc: '', expressionJson: '', assignList: [] } },
   })
+  const [operResult, setOperResult] = useState([])
 
+  useAsyncEffect(async () => {
+    const operResult = await getOperators()
+    debugger
+    setOperResult(operResult)
+  }, [])
   useAsyncEffect(async () => {
     let indicatorList = []
     const result = await masterFlowIndicator({ flowNo: details.masterDecisionFlowNo })
@@ -972,6 +978,7 @@ function Detail(props) {
                   formRef={formRef}
                   key={currentNode.nodeId}
                   type={'RULE'}
+                  operResult={operResult}
                   masterDecisionFlowNo={details?.masterDecisionFlowNo}
                   assignList={currentNode.data.busiData?.assignList || []}
                 />

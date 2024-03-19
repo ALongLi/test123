@@ -192,14 +192,20 @@ export function renderTreeNode(attrFeature) {
     )
   })
 }
-export default function AndOrConfig({ attrList, masterFlowNo, action, logical, ...props }) {
+export default function AndOrConfig({
+  attrList,
+  masterFlowNo,
+  action,
+  logical,
+  operResult,
+  ...props
+}) {
   // const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const sourceAction = action
   console.log('logical', logical)
-  const [operResult, setOperResult] = useState([])
+  // const [operResult, setOperResult] = useState([])
   const [attrResult, setAttrResult] = useState([])
   const [treeData, setTreeData] = useState([])
-  const [andOrValue, setAndOrValue] = useState('and')
   const actionRef = useRef()
 
   const filterOperator = (dataType) => {
@@ -209,11 +215,10 @@ export default function AndOrConfig({ attrList, masterFlowNo, action, logical, .
     })
     return operatorList
   }
-  useAsyncEffect(async () => {
-    const operResult = await getOperators()
-    debugger
-    setOperResult(operResult)
-  }, [])
+  // useAsyncEffect(async () => {
+  //   const operResult = await getOperators()
+  //   setOperResult(operResult)
+  // }, [])
   useAsyncEffect(async () => {
     const attrResult = await getAttrFeature({ masterDecisionFlowNo: masterFlowNo })
     // attrResult?.list
