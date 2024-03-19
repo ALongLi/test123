@@ -20,6 +20,7 @@ import { right } from '@antv/x6/lib/registry/port-layout/line'
 import { isEmpty, set } from 'lodash-es'
 import { file } from 'jszip'
 import './index.scss'
+import useUrlState from '@/hooks/useUrlState'
 
 
 let bypassEnum = {}
@@ -38,6 +39,7 @@ export default withNavigation(({ query, roles }) => {
       show: false,
     },
   })
+  const [urlState, setUrlState] = useUrlState({})
 
 
   const refreshCurrentCpOptions = async (processCode) => {
@@ -80,6 +82,8 @@ export default withNavigation(({ query, roles }) => {
         showSearch: true,
         allowClear: false,
         onChange: async (value) => {
+          //切换时，把URL上参数清空
+          setUrlState({})
           const { body, code } = await getQuery(value)
           if (code === '0') {
             setCPQuery(body || [])
@@ -455,6 +459,7 @@ export default withNavigation(({ query, roles }) => {
             }, {})
             relParams.keyWordMap = dataColumn
             const { body } = await getPageList(relParams)
+            setUrlState(params)
             if (body?.length > 0) {
               const localKeys = []
               body.forEach(row => {

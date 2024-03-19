@@ -25,7 +25,7 @@ import ProForm, {
   ProFormTextArea,
   ProFormUploadButton,
 } from '@ant-design/pro-form'
-import { DeleteTwoTone, QuestionCircleOutlined } from '@ant-design/icons'
+import { DeleteTwoTone, QuestionCircleOutlined, EyeOutlined, FileTextOutlined } from '@ant-design/icons'
 import { downloadNSEFFileWithUrl } from '@/utils/file'
 import { getNSEFetchUrl } from '@/config'
 import { getEnv } from '@/utils'
@@ -34,6 +34,7 @@ import BatchInputValues from '../Modal/BatchInputValues'
 import BatchInputModal from '../Modal/BatchInputModal'
 import TestModal from '../Modal/TestModal'
 import './index.ctc.css'
+import { CopySelect } from '@/components/CopySelect'
 const { confirm, warning, info, error, success } = Modal
 
 const layout = {
@@ -128,7 +129,7 @@ const Details = (props) => {
   }
 
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       if (details && details.modelName) {
         details.modelName = type === 'copy' ? `${details?.modelName}_copy` : details?.modelName
         formRef.current.setFieldsValue({ ...details })
@@ -208,6 +209,42 @@ const Details = (props) => {
 
   const filter = (inputValue, path) =>
     path.some((option) => option.label.toLowerCase().indexOf(inputValue.toLowerCase()) > -1)
+
+  const copyToPaste = (index) => {
+    const copyValueArr = formRef.current.getFieldValue('inputs')[index].valueSelect
+    // 遍历，转换成中文
+    let copyContent = ''
+    modelInputValueMap.map(item => {
+      const type = copyValueArr[0]
+      const param = copyValueArr[1]
+      if (item.value == type) {
+        copyContent += item.label
+        item?.children.map(inItem => {
+          if (inItem.value == param) {
+            copyContent += ' / ' + inItem.label
+          }
+        })
+      }
+    })
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(copyContent) //https下才能用
+      .then(() => {
+        message.success('复制成功');
+      })
+      .catch((error) => {
+        message.error('复制失败', error);
+      });
+    }else{
+      const textarea = document.createElement('textarea');
+      textarea.value = copyContent;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      message.success('复制成功');
+    }   
+    
+  }
 
   return (
     <div className={styles.fmDetails}>
@@ -328,12 +365,13 @@ const Details = (props) => {
                                 {...paramLayout}
                               />
                             </Col>
-                            <Col span={6}>
+                            <Col span={7}>
                               <ProForm.Item
                                 width="md"
                                 name="valueSelect"
                                 label="引擎参数名称"
                                 allowClear
+                                addonAfter={<Button icon={<FileTextOutlined />} onClick={() => copyToPaste(index)} />}
                                 rules={[{ required: true, message: '引擎参数名称' }]}
                                 fieldProps={{
                                   showSearch: true,
@@ -344,6 +382,7 @@ const Details = (props) => {
                                   showSearch={{ filter }}
                                 />
                               </ProForm.Item>
+                              {/* <CopySelect modelInputValueMap={modelInputValueMap} filter={filter}/> */}
                             </Col>
                             <Col span={5}>
                               <ProFormText
