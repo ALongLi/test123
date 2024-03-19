@@ -871,7 +871,7 @@ function Detail(props) {
             graphVersion == 1 && (
               <>
                 <FlowDescView
-                  showSwitch
+                  // showSwitch
                   onClick={async () => {
                     const flowData = flowChart.getGraphData()
                     const { nodes, edges } = flowData
@@ -921,6 +921,7 @@ function Detail(props) {
                     })
                     seGraphVersion(2)
                   }}
+                  showSwitch={details?.temporaryTags}
                   type={FLOW_TYPE.DECISION_METRICS}
                 />
               </>

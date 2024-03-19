@@ -1352,7 +1352,7 @@ export default function graphData2domData(targetEdges, ruleNodes, nodes, edges, 
       console.log('assignNode', assignNode.data.busiData)
       const { expression, name: assignName } = assignNode.data.busiData
       const { name, desc, expressionJson } = targetNode.data.busiData
-      const assignmentStatements = JSON.parse(expression).assignmentStatements
+      const assignmentStatements = expression ? JSON.parse(expression).assignmentStatements : []
       utils.assignList.push(assignmentStatements)
       ruleNodes.push({
         name: generateid(),
