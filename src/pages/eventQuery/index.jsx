@@ -24,9 +24,7 @@ function Index(props) {
   const formRef = useRef()
   const tableRef = useRef()
   // const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  console.log("props---", props)
   const eventPointSelect = useSelector(({ common }) => {
-    console.log("common---", common)
     return common?.enumList?.eventPointSelect
   })
   // CP列表--读取
@@ -49,9 +47,6 @@ function Index(props) {
   const eventPointReadEnum = getNewEnumMap(eventPointReadSelect?.readList)
   const eventPointWriteEnum = getNewEnumMap(eventPointWriteSelect?.writeList)
   const eventPointRiskEnum = getNewEnumMap(eventPointRiskSelect?.riskList)
-  console.log("eventPointSelect--", eventPointSelect)
-  console.log("eventPointSelectEnum--", eventPointSelectEnum)
-  console.log("eventPointReadEnum--", eventPointReadEnum)
   // 批量案件库
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
@@ -115,7 +110,6 @@ function Index(props) {
           })
           //切换CP点时，把URL上参数清空
           setUrlState({})
-          console.log("value事件查询---", value)
           // 获取每个接入点下对应的列表筛选项
           const { body, code } = await getCPQuery(value)
           if (code == '-1') {
@@ -127,7 +121,6 @@ function Index(props) {
           if (value) {
             const res = await getDetailByEpNo(value)
             if (res.code == '0') {
-              console.log(res?.body?.descriptions)
               const decisionList = res?.body?.descriptions.map(item => ({ value: item.code, label: item.name }))
               setDecisionResult(decisionList)
             }
@@ -355,15 +348,17 @@ function Index(props) {
       render: (_, record) => [
         <AuthWrapper key="view" auth={['risk_event:view', 'risk_event_bypass:view']}>
           <a
+            className='clickDetail'
             onClick={() => {
               // 点击过的变色
-              const newClickState = { ...recordClickState }
-              newClickState[record.eventId].clickState = true
-              setRecordClickState(newClickState)
+              // const newClickState = { ...recordClickState }
+              // newClickState[record.eventId].clickState = true
+              // setRecordClickState(newClickState)
               
+
               onView(record)
             }}
-            style={recordClickState[record?.eventId].clickState == true ? { color: 'red' } : null}
+            // style={recordClickState[record?.eventId].clickState == true ? { color: 'red' } : null}
           >
             查看详情
           </a>
@@ -389,7 +384,6 @@ function Index(props) {
   ]
 
   const queryColumns = cpQuery?.map(({ key, value, label, props }) => {
-    console.log("queryColumns---", props, value, key)
     if (props.isIndex) {
       return {
         title: value,
@@ -432,7 +426,6 @@ function Index(props) {
       if (urlState?.eventPoint) {
         const res = await getDetailByEpNo(urlState?.eventPoint)
         if (res.code == '0') {
-          console.log(res?.body?.descriptions)
           const decisionList = res?.body?.descriptions.map(item => ({ value: item.code, label: item.name }))
           setDecisionResult(decisionList)
         }
@@ -537,7 +530,6 @@ function Index(props) {
             return params;
           }}
           onReset={() => {
-            console.log('重置---')
             formRef?.current?.resetFields()
             // formRef?.current?.setFieldsValue({
             //   risklevel:'',
@@ -579,7 +571,6 @@ function Index(props) {
               delete relParams.risklevel
               relParams.dataColumn = dataColumn
               setBypass(params.bypass)
-              console.log(relParams, 'relParams')
               const { body, code, message: msg } = await getPageList(relParams)
               // setParams(params)
               // globalParam = params

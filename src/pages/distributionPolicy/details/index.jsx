@@ -317,7 +317,7 @@ const Index = () => {
               </Button>
               <Button
                 onClick={() => {
-                  goto(-1)
+                  goto('/basicconfig/list')
                 }}>
                 返回列表页
               </Button>
