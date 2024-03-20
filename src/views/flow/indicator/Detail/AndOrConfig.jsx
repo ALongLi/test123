@@ -585,7 +585,12 @@ function AndOrConfig({
                                     //   action.add?.({}, index)
                                     // } else {
                                     // }
-                                    action.add?.({}, index + 1)
+                                    action.add?.(
+                                      {
+                                        id: generateid(),
+                                      },
+                                      index + 1
+                                    )
                                   }}
                                 />
                               </Tooltip>
