@@ -136,7 +136,7 @@ export default withNavigation(({ query, roles }) => {
       render: (_, record) => {
         return record?.date ? moment(record?.date).format('YYYY-MM-DD HH:mm:ss') : '-'
       },
-        hideInTable: true,
+      hideInTable: true,
     },
     {
       title: '运行类型',
@@ -188,8 +188,14 @@ export default withNavigation(({ query, roles }) => {
         <a
           key="view"
           onClick={() => {
+            // 点击过的变色
+            const newClickState = { ...recordClickState }
+            newClickState[record.eventId].clickState = true
+            setRecordClickState(newClickState)
+
             onView(record)
-          }}>
+          }}
+          style={recordClickState[record?.eventId].clickState == true ? { color: 'red' } : null}>
           查看详情
         </a>,
       ],
@@ -257,6 +263,8 @@ export default withNavigation(({ query, roles }) => {
 
   const [adnancedFilterActive, setAdnancedFilterActive] = useState(false);
 
+  const [recordClickState, setRecordClickState] = useState({})
+
   useEffect(() => {
     updateAdvancedFilterActive();
   }, [filterCp, filterEngine, filters]);
@@ -293,39 +301,39 @@ export default withNavigation(({ query, roles }) => {
   };
 
   const handleConfirm = () => {
-      const effectiveFilters = filters.filter(filter => filter.key && filter.value);
-      let c = 0;
-      if (!isEmpty(filterCp)) {
-        effectiveFilters.push({ key: 'epNo', value: filterCp });
-        c++;
-      }
+    const effectiveFilters = filters.filter(filter => filter.key && filter.value);
+    let c = 0;
+    if (!isEmpty(filterCp)) {
+      effectiveFilters.push({ key: 'epNo', value: filterCp });
+      c++;
+    }
 
-      if (!isEmpty(filterEngine)) {
-        effectiveFilters.push({ key: 'isNewEngine', value: filterEngine });
-        c++;
-      }
+    if (!isEmpty(filterEngine)) {
+      effectiveFilters.push({ key: 'isNewEngine', value: filterEngine });
+      c++;
+    }
 
-      if (effectiveFilters.length - c !== filters.length) {
-        message.warn('过滤器字段不能为空！本次过滤无效！')
-        return;
-      }
-      if (effectiveFilters.length === 0) {
-        setMirrorData(data);
-        setOpen(false);
-        return;
-      }
-      const filteredData = data?.filter(row =>
-        effectiveFilters.every(filter => {
-
-          if (filter.key == 'epNo') {
-            return filter.value?.includes(row.contentMap[filter.key]);
-          }
-
-          return row.contentMap[filter.key] == filter.value;
-        })
-      );
-      setMirrorData(filteredData);
+    if (effectiveFilters.length - c !== filters.length) {
+      message.warn('过滤器字段不能为空！本次过滤无效！')
+      return;
+    }
+    if (effectiveFilters.length === 0) {
+      setMirrorData(data);
       setOpen(false);
+      return;
+    }
+    const filteredData = data?.filter(row =>
+      effectiveFilters.every(filter => {
+
+        if (filter.key == 'epNo') {
+          return filter.value?.includes(row.contentMap[filter.key]);
+        }
+
+        return row.contentMap[filter.key] == filter.value;
+      })
+    );
+    setMirrorData(filteredData);
+    setOpen(false);
   };
 
   return (
@@ -484,6 +492,13 @@ export default withNavigation(({ query, roles }) => {
               filterConfirmnButtonRef.current.click();
             }
 
+            //为了点击变色
+            const newStateObj = {}
+            mirroData.map(item => {
+              newStateObj[item?.eventId] = { clickState: false }
+            })
+            setRecordClickState({ ...newStateObj })
+
             return {
               data: mirroData,
               success: true,
@@ -516,10 +531,10 @@ export default withNavigation(({ query, roles }) => {
         tableAlertRender={false}
         toolBarRender={() => [
           <Button
-            icon={<FunctionOutlined 
-            className={
-              adnancedFilterActive ? "calculate__con_leftselect-btn-icon blink" : "calculate__con_leftselect-btn-icon"
-            }
+            icon={<FunctionOutlined
+              className={
+                adnancedFilterActive ? "calculate__con_leftselect-btn-icon blink" : "calculate__con_leftselect-btn-icon"
+              }
             />}
             onClick={advancedFilter}
           >
