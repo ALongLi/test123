@@ -255,7 +255,6 @@ export async function flowNodeDetail(param) {
       detail.map[item.name] = item
     })
   }
-  debugger
   return {
     ...result.body,
     ...detail,

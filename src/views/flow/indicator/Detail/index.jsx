@@ -68,6 +68,7 @@ const maxDepth = function (root) {
 
 function Detail(props) {
   const { details, goto, nodeDetail, query } = props
+  debugger
   const { type, nodeCode, indicatorRuleNo } = props.query
 
   const [form] = Form.useForm()
@@ -891,7 +892,7 @@ function Detail(props) {
             graphVersion == 1 && (
               <>
                 <FlowDescView
-                  // showSwitch
+                  showSwitch={!details?.temporaryTag}
                   onClick={async () => {
                     const flowData = flowChart.getGraphData()
                     const { nodes, edges } = flowData
@@ -947,7 +948,6 @@ function Detail(props) {
                     })
                     seGraphVersion(2)
                   }}
-                  showSwitch={!details?.temporaryTags}
                   type={FLOW_TYPE.DECISION_METRICS}
                 />
               </>
