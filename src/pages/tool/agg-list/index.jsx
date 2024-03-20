@@ -466,12 +466,19 @@ export default withNavigation(({ query, roles }) => {
               //   date: undefined,
               //   pageSize: undefined,
             }
-            const { body:cpQueryBody, code } = await getQuery(query?.processCode)
-            const dataColumn = cpQueryBody?.reduce((pre, next) => {
-              pre[next] = params?.[next] || urlState?.[next]||''
-              return pre
-            }, {})
-            // console.log('dataColumn',cpQuery,dataColumn)
+            let dataColumn
+            if(Object.keys(cpQuery).length === 0){
+              const { body:cpQueryBody, code } = await getQuery(query?.processCode)
+              dataColumn = cpQueryBody?.reduce((pre, next) => {
+                pre[next] = params?.[next] || urlState?.[next]||''
+                return pre
+              }, {})
+            }else{
+              dataColumn = cpQuery?.reduce((pre, next) => {
+                pre[next] = params?.[next] || urlState?.[next]||''
+                return pre
+              }, {})
+            }
             relParams.keyWordMap = dataColumn
             const { body } = await getPageList(relParams)
             setUrlState(params)
