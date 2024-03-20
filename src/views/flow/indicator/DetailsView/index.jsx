@@ -64,6 +64,7 @@ function DetailsView(props) {
   const [graphVersion, seGraphVersion] = useState(() => nodeDetail?.graphVersion || 2) //路由节点显示的状态标识
 
   const [attrList, setAttrList] = useState([]) //每个流下面的决策指标
+  const [attrResult, setAttrResult] = useState({}) //每个流下面的决策指标
 
   const [currentNode, setCurrentNode] = useState({
     nodeId: '',
@@ -99,6 +100,7 @@ function DetailsView(props) {
       //   }))
       //   setDecisionTableList(list)
       // }
+      setAttrResult(attrResult)
       setAttrList(attrResult.list)
     })()
     let graphData = {}
@@ -351,6 +353,7 @@ function DetailsView(props) {
                   initialProcessConditions={''}
                   label="配置信息"
                   attrList={attrList}
+                  attrResult={attrResult}
                   operResult={operResult}
                   level={1}
                   masterDecisionFlowNo={details?.masterDecisionFlowNo}

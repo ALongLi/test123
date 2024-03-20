@@ -206,7 +206,10 @@ function AndOrConfig({
   const sourceAction = action
   console.log('logical', logical)
   const [operResult, setOperResult] = useState(() => initoperResult)
-  const [attrResult, setAttrResult] = useState([])
+  const [attrResult, setAttrResult] = useState({
+    list: initAttrResult?.list,
+    map: initAttrResult?.map,
+  })
   const [treeData, setTreeData] = useState([])
   const actionRef = useRef()
 
@@ -231,7 +234,7 @@ function AndOrConfig({
   useAsyncEffect(async () => {
     // setOperResult(initoperResult)
     setAttrResult(initAttrResult)
-    setTreeData(initAttrResult.list)
+    setTreeData(initAttrResult.list || [])
   }, [initAttrResult])
   // useAsyncEffect(async () => {
   //   const attrResult = await getAttrFeature({ masterDecisionFlowNo: masterFlowNo })
@@ -531,7 +534,7 @@ function AndOrConfig({
 
                             <ProFormDependency key="leftValue" name={['leftValue']}>
                               {({ leftValue }) => {
-                                const dataItem = attrResult.map[leftValue] || {}
+                                const dataItem = attrResult?.map?.[leftValue] || {}
                                 const filterList = filterOperator(dataItem.dataType) || []
                                 return (
                                   <ProFormSelect
