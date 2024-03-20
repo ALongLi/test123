@@ -40,8 +40,6 @@ export default withNavigation(({ query, roles }) => {
     },
   })
   const [urlState, setUrlState] = useUrlState({})
-  //保存是否点击过查看详情按钮
-  const [recordClickState, setRecordClickState] = useState({})
   const startTime = urlState?.date?.[0] || moment().add(-1, 'days')
   const endTime = urlState?.date?.[1] || moment()
   
@@ -192,15 +190,8 @@ export default withNavigation(({ query, roles }) => {
       render: (_, record) => [
         <a
           key="view"
-          onClick={() => {
-            // 点击过的变色
-            const newClickState = { ...recordClickState }
-            newClickState[record?.eventId].clickState = true
-            setRecordClickState(newClickState)
-
-            onView(record)
-          }}
-          style={recordClickState[record.eventId]?.clickState == true ? { color: 'red' } : null}
+          href={onView(record)}
+          target="_blank"
         >
           查看详情
         </a>,
@@ -241,8 +232,8 @@ export default withNavigation(({ query, roles }) => {
    */
   const onView = (record) => {
     if (record?.isNewEngine) {
-      window.open(`/event-query/detailsView?eventId=${record?.eventId}`)
-      return
+      // window.open(`/event-query/detailsView?eventId=${record?.eventId}`)
+      return `/event-query/detailsView?eventId=${record?.eventId}`
     }
     let fatEnv = ''
     const href = window.location.href
@@ -252,11 +243,13 @@ export default withNavigation(({ query, roles }) => {
       fatEnv = getFatEnv()
     }
     if (fatEnv) {
-      window.open(
-        `http://configs.infosec.${fatEnv}.qa.nt.ctripcorp.com/event/${record?.eventId}`
-      )
+      // window.open(
+      //   `http://configs.infosec.${fatEnv}.qa.nt.ctripcorp.com/event/${record?.eventId}`
+      // )
+      return `http://configs.infosec.${fatEnv}.qa.nt.ctripcorp.com/event/${record?.eventId}`
     } else {
-      window.open(`http://configs.infosec.ctripcorp.com/event/${record?.eventId}`)
+      // window.open(`http://configs.infosec.ctripcorp.com/event/${record?.eventId}`)
+      return `http://configs.infosec.ctripcorp.com/event/${record?.eventId}`
     }
   }
 
@@ -507,14 +500,6 @@ export default withNavigation(({ query, roles }) => {
             if (filters.length > 0 || !isEmpty(filterCp) || !isEmpty(filterEngine)) {
               filterConfirmnButtonRef.current.click();
             }
-
-            //为了点击变色
-            const newStateObj = {}
-            body.map(item => {
-              newStateObj[item?.eventId] = { clickState: false }
-            })
-            setRecordClickState({ ...newStateObj })
-
             return {
               data: mirroData,
               success: true,
