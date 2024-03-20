@@ -42,7 +42,9 @@ export default withNavigation(({ query, roles }) => {
   const [urlState, setUrlState] = useUrlState({})
   //保存是否点击过查看详情按钮
   const [recordClickState, setRecordClickState] = useState({})
-
+  const startTime = urlState?.date?.[0] || moment().add(-1, 'days')
+  const endTime = urlState?.date?.[1] || moment()
+  
   const refreshCurrentCpOptions = async (processCode) => {
     const result = await getEventPoints(processCode);
     setCurrentCpOptions(result.body || []);
@@ -134,7 +136,7 @@ export default withNavigation(({ query, roles }) => {
           },
         ],
       },
-      initialValue: [moment().add(-1, 'days'), moment()],
+      initialValue: [startTime, endTime],
       render: (_, record) => {
         return record?.date ? moment(record?.date).format('YYYY-MM-DD HH:mm:ss') : '-'
       },
@@ -199,7 +201,7 @@ export default withNavigation(({ query, roles }) => {
             onView(record)
           }}
           style={recordClickState[record.eventId]?.clickState == true ? { color: 'red' } : null}
-          >
+        >
           查看详情
         </a>,
       ],
@@ -211,7 +213,7 @@ export default withNavigation(({ query, roles }) => {
       dataIndex: item,
       hideInTable: true,
       initialValue: urlState?.[item],
-      }
+    }
   })
   const initColumns = [...staticColumns, ...queryColumns, ...lastColumns]
 
@@ -467,15 +469,15 @@ export default withNavigation(({ query, roles }) => {
               //   pageSize: undefined,
             }
             let dataColumn
-            if(Object.keys(cpQuery).length === 0){
-              const { body:cpQueryBody, code } = await getQuery(query?.processCode)
+            if (Object.keys(cpQuery).length === 0) {
+              const { body: cpQueryBody, code } = await getQuery(query?.processCode)
               dataColumn = cpQueryBody?.reduce((pre, next) => {
-                pre[next] = params?.[next] || urlState?.[next]||''
+                pre[next] = params?.[next] || urlState?.[next] || ''
                 return pre
               }, {})
-            }else{
+            } else {
               dataColumn = cpQuery?.reduce((pre, next) => {
-                pre[next] = params?.[next] || urlState?.[next]||''
+                pre[next] = params?.[next] || urlState?.[next] || ''
                 return pre
               }, {})
             }
