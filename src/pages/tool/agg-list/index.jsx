@@ -40,7 +40,8 @@ export default withNavigation(({ query, roles }) => {
     },
   })
   const [urlState, setUrlState] = useUrlState({})
-
+  //保存是否点击过查看详情按钮
+  const [recordClickState, setRecordClickState] = useState({})
 
   const refreshCurrentCpOptions = async (processCode) => {
     const result = await getEventPoints(processCode);
@@ -192,7 +193,6 @@ export default withNavigation(({ query, roles }) => {
             const newClickState = { ...recordClickState }
             newClickState[record.eventId].clickState = true
             setRecordClickState(newClickState)
-
             onView(record)
           }}
           style={recordClickState[record?.eventId].clickState == true ? { color: 'red' } : null}>
@@ -262,8 +262,6 @@ export default withNavigation(({ query, roles }) => {
   const [filterEngine, setFilterEngine] = useState('');
 
   const [adnancedFilterActive, setAdnancedFilterActive] = useState(false);
-
-  const [recordClickState, setRecordClickState] = useState({})
 
   useEffect(() => {
     updateAdvancedFilterActive();
