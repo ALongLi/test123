@@ -654,7 +654,7 @@ function AndOrConfig({
                           // }
                           action.add?.(
                             {
-                              i: generateid(),
+                              id: generateid(),
                               logical: row.logical,
                               conditions: [
                                 {

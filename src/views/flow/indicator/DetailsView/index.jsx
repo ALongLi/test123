@@ -345,9 +345,6 @@ function DetailsView(props) {
                 // onFinish={submit}
                 initialValues={{
                   ...details,
-                  // ruleNode: JSON.parse(
-                  //   '[{"name":"规则1","id":"node_68E35157","type":"assignment","expressionJson":{"conditions":[{"alias":"条件A","conditions":[{"id":"node_AED67797","leftVal":"feature-lx1","leftType":"FEATURE","valueDataType":"long","operator":"eq","rightValue":"8"}]}],"logical":"or"},"collapsed":false,"logical":"or"},{"name":"默认执行规则","id":"node_071FA86B","type":"assignment","collapsed":false}]'
-                  // ),
                 }}>
                 <RuleConfig
                   initialProcessConditions={''}
