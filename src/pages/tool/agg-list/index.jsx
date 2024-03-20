@@ -191,11 +191,13 @@ export default withNavigation(({ query, roles }) => {
           onClick={() => {
             // 点击过的变色
             const newClickState = { ...recordClickState }
-            newClickState[record.eventId].clickState = true
+            newClickState[record?.eventId].clickState = true
             setRecordClickState(newClickState)
+
             onView(record)
           }}
-          style={recordClickState[record?.eventId].clickState == true ? { color: 'red' } : null}>
+          style={recordClickState[record.eventId]?.clickState == true ? { color: 'red' } : null}
+          >
           查看详情
         </a>,
       ],
@@ -492,7 +494,7 @@ export default withNavigation(({ query, roles }) => {
 
             //为了点击变色
             const newStateObj = {}
-            mirroData.map(item => {
+            body.map(item => {
               newStateObj[item?.eventId] = { clickState: false }
             })
             setRecordClickState({ ...newStateObj })
