@@ -81,7 +81,7 @@ const Index = () => {
     })
     if (res.code === '0') {
       message.success('保存成功')
-      goto('/distributionPolicy/list')
+      goto('/basicconfig/list')
     } else {
       notification['error']({
         message: '保存失败!!!',
@@ -317,7 +317,7 @@ const Index = () => {
               </Button>
               <Button
                 onClick={() => {
-                  goto('/distributionPolicy/list')
+                  goto(-1)
                 }}>
                 返回列表页
               </Button>
