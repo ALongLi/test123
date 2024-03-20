@@ -103,6 +103,7 @@ export default withNavigation(({ query, roles }) => {
       },
       valueEnum: aggProcessesEnum,
       hideInTable: true,
+      initialValue: urlState?.processCode
     },
     {
       title: '时间',
@@ -148,6 +149,7 @@ export default withNavigation(({ query, roles }) => {
       fieldProps: {
         allowClear: false,
       },
+      initialValue: urlState?.isBypass
     },
     {
       title: '事件ID',
@@ -203,11 +205,14 @@ export default withNavigation(({ query, roles }) => {
       ],
     },
   ]
-  const queryColumns = cpQuery?.map((item) => ({
-    title: item,
-    dataIndex: item,
-    hideInTable: true,
-  }))
+  const queryColumns = cpQuery?.map((item) => {
+    return {
+      title: item,
+      dataIndex: item,
+      hideInTable: true,
+      initialValue: urlState?.[item],
+      }
+  })
   const initColumns = [...staticColumns, ...queryColumns, ...lastColumns]
 
   useAsyncEffect(async () => {
@@ -462,7 +467,7 @@ export default withNavigation(({ query, roles }) => {
               //   pageSize: undefined,
             }
             const dataColumn = cpQuery.reduce((pre, next) => {
-              pre[next] = params?.[next] || ''
+              pre[next] = params?.[next] || urlState?.[next]||''
               return pre
             }, {})
             relParams.keyWordMap = dataColumn
