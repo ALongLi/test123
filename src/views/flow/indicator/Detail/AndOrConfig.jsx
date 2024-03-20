@@ -6,7 +6,7 @@ import ProForm, {
   ProFormText,
 } from '@ant-design/pro-form'
 import { Button, Col, Popconfirm, Row, Space, Tooltip, TreeSelect, message } from 'antd'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { memo, useEffect, useRef, useState } from 'react'
 import { getCookie } from '@ctrip/nfes-util'
 
 import { getIndexFieldsByEpNo } from '@/services/aggregate'
@@ -192,12 +192,13 @@ export function renderTreeNode(attrFeature) {
     )
   })
 }
-export default function AndOrConfig({
+function AndOrConfig({
   attrList,
   masterFlowNo,
   action,
   logical,
   operResult: initoperResult,
+  attrResult: initAttrResult,
   ...props
 }) {
   console.log('AndOrConfig initoperResult', initoperResult)
@@ -228,12 +229,17 @@ export default function AndOrConfig({
   }, [initoperResult])
 
   useAsyncEffect(async () => {
-    const attrResult = await getAttrFeature({ masterDecisionFlowNo: masterFlowNo })
-    // attrResult?.list
-    // initTreeData(attrResult.list)
-    setTreeData(attrResult.list)
-    setAttrResult(attrResult)
-  }, [])
+    // setOperResult(initoperResult)
+    setAttrResult(initAttrResult)
+    setTreeData(initAttrResult.list)
+  }, [initAttrResult])
+  // useAsyncEffect(async () => {
+  //   const attrResult = await getAttrFeature({ masterDecisionFlowNo: masterFlowNo })
+  //   // attrResult?.list
+  //   // initTreeData(attrResult.list)
+  //   setTreeData(attrResult.list)
+  //   setAttrResult(attrResult)
+  // }, [])
   const initTreeData = (treeSelectData) => {
     //初始填充时取公共和当前风险域中各十条记录， 不然全量数据填充到下拉框页面都卡住了
     try {
@@ -688,3 +694,5 @@ export default function AndOrConfig({
     </>
   )
 }
+
+export default memo(AndOrConfig)

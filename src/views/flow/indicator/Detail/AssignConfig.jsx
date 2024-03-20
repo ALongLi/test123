@@ -14,7 +14,7 @@ import {
   Tooltip,
   TreeSelect,
 } from 'antd'
-import React, { useState } from 'react'
+import React, { memo, useState } from 'react'
 import { findItem, renderTreeNode } from '@/components/AndOrBus/components/Cascade'
 import { useAsyncEffect } from 'ahooks'
 import { masterFlowIndicator } from '@/services/flow'
@@ -25,7 +25,7 @@ const { warning } = Modal
 import './index.ctc.css'
 import { DeleteOutlined, PlusCircleOutlined, QuestionCircleOutlined } from '@ant-design/icons'
 
-export default function AssignConfig({
+function AssignConfig({
   attrList,
   masterDecisionFlowNo,
   originAssignList,
@@ -429,3 +429,5 @@ export default function AssignConfig({
     </>
   )
 }
+
+export default memo(AssignConfig)

@@ -56,6 +56,7 @@ export default function RuleConfig(props) {
     masterDecisionFlowNo,
     assignList,
     attrList,
+    attrResult,
     level,
     formRef,
     key,
@@ -357,6 +358,7 @@ export default function RuleConfig(props) {
                     masterFlowNo={masterDecisionFlowNo}
                     operResult={operResult}
                     attrList={attrList}
+                    attrResult={attrResult}
                     action={action}
                     logical={logical}
                     index={index}
@@ -483,7 +485,7 @@ export default function RuleConfig(props) {
                             <RuleConfig
                               {...props}
                               label=""
-                              key={generateid()}
+                              // key={generateid()}
                               {...nestLayout}
                               type={type}
                               level={level + 1}

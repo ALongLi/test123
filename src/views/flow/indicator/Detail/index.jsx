@@ -81,6 +81,7 @@ function Detail(props) {
   const [indicator, setIndicator] = useState([]) //每个流下面的决策指标
   const [decisionTableList, setDecisionTableList] = useState([]) //每个流下面的决策表
   const [attrList, setAttrList] = useState([]) //每个流下面的决策指标
+  const [attrResult, setAttrResult] = useState({}) //每个流下面的决策指标
   const [decisionName, setDecisionName] = useState([])
   const [currentNode, setCurrentNode] = useState({
     nodeId: '',
@@ -117,6 +118,7 @@ function Detail(props) {
     //   setDecisionTableList(list)
     // }
     setAttrList(attrResult.list)
+    setAttrResult(attrResult)
     let graphData = {},
       deciList = [],
       decisionIndicator = {}
@@ -184,8 +186,6 @@ function Detail(props) {
         const { flowName, ruleNode, treeNo } = nodeDetail
         debugger
         const formatRuleNode = formatBackDomData(ruleNode || [])
-        const str =
-          '{"treeNo":"cp0054014_shibie_2","decisionName":"DI_1710141292461","indicatorRuleNo":"default_1","indicatorRuleDesc":"默认1","ruleNode":[{"name":"node_48009B9C","desc":"路由1","expressionJson":{"conditions":[{"alias":"路由1","id":"node_E181052C","logical":"OR","conditions":[{"id":"node_E323967F","leftValue":"attr-rule_route_id","leftType":"ATTRIBUTE","valueDataType":"string","operator":"eq","rightValue":"1"}]}],"logical":"AND"},"type":"RULE","ruleNode":{"desc":"默认执行规则","name":"node_6D1B04EA","type":"ASSIGN","assignmentNode":{"name":"AS_node_64C2C3C6"}},"assignmentNode":{"name":"AS_node_5D5BE8E2"}},{"name":"node_9269AA94","desc":"路由2","expressionJson":{"conditions":[{"alias":"路由2","id":"node_08A0F2E8","logical":"OR","conditions":[{"id":"node_3E3C44E3","leftValue":"attr-rule_route_id","leftType":"ATTRIBUTE","valueDataType":"string","operator":"eq","rightValue":"2"}]}],"logical":"AND"},"type":"ASSIGN","ruleNode":[],"assignmentNode":{"name":"AS_node_CD132B7E","desc":null,"expression":[{"id":"1710150432926","leftValue":"user_id","rightValue":"default_route2","rightType":"script","rightScript":{"scriptId":{"scriptNo":"decision_indicator-ASS_cp0054014_shibie_2_DI_1710141292461_0_default_1_0_AS_node_CD132B7E_1_user_id","version":1710150443904,"id":"decision_indicator-ASS_cp0054014_shibie_2_DI_1710141292461_0_default_1_0_AS_node_CD132B7E_1_user_id-1710150443904"}}}],"leftDependOns":[{"nodeType":"decisionIndicator","nodeName":"user_id","extendData":{},"dependOns":[],"cpNos":null,"key":"decisionIndicator|user_id"}],"rightDependOns":[],"nodeType":"ASSIGNMENT_NODE","type":"NODE"}},{"name":"node_6CAF5DD2","desc":"default","expressionJson":null,"type":"ASSIGN","ruleNode":[],"assignmentNode":{"name":"AS_node_13C70A47","desc":null,"expression":[{"id":"1710143642684","leftValue":"user_id","rightValue":"default_defaultroute","rightType":"script","rightScript":{"scriptId":{"scriptNo":"decision_indicator-ASS_cp0054014_shibie_2_DI_1710141292461_0_default_1_0_AS_node_13C70A47_2_user_id","version":1710150443904,"id":"decision_indicator-ASS_cp0054014_shibie_2_DI_1710141292461_0_default_1_0_AS_node_13C70A47_2_user_id-1710150443904"}}}],"leftDependOns":[{"nodeType":"decisionIndicator","nodeName":"user_id","extendData":{},"dependOns":[],"cpNos":null,"key":"decisionIndicator|user_id"}],"rightDependOns":[],"nodeType":"ASSIGNMENT_NODE","type":"NODE"}}]}'
         formRef.current.setFieldsValue({
           indicatorRuleNo: type == 'copy' ? treeNo + '_copy' : treeNo,
           indicatorRuleDesc: flowName,
@@ -974,6 +974,7 @@ function Detail(props) {
                   initialProcessConditions={''}
                   label="配置信息"
                   attrList={attrList}
+                  attrResult={attrResult}
                   level={1}
                   formRef={formRef}
                   key={currentNode.nodeId}
