@@ -212,20 +212,21 @@ const Details = (props) => {
 
   const copyToPaste = (index) => {
     const copyValueArr = formRef.current.getFieldValue('inputs')[index].valueSelect
-    // 遍历，转换成中文
-    let copyContent = ''
-    modelInputValueMap.map(item => {
-      const type = copyValueArr[0]
-      const param = copyValueArr[1]
-      if (item.value == type) {
-        copyContent += item.label
-        item?.children.map(inItem => {
-          if (inItem.value == param) {
-            copyContent += ' / ' + inItem.label
-          }
-        })
-      }
-    })
+    // 遍历，转换成中文label
+    // let copyContent = ''
+    // modelInputValueMap.map(item => {
+    //   const type = copyValueArr[0]
+    //   const param = copyValueArr[1]
+    //   if (item.value == type) {
+    //     copyContent += item.label
+    //     item?.children.map(inItem => {
+    //       if (inItem.value == param) {
+    //         copyContent += ' / ' + inItem.label
+    //       }
+    //     })
+    //   }
+    // })
+    let copyContent = copyValueArr[1]
     // 复制
     if(navigator.clipboard && window.isSecureContext){
       navigator.clipboard.writeText(copyContent) //https下才能用
@@ -376,7 +377,7 @@ const Details = (props) => {
                                   <Button  
                                     icon={<FileTextOutlined />} 
                                     onClick={() => copyToPaste(index)} 
-                                    style={{marginLeft:'-10px'}}
+                                    style={{ border: 'none', color: '#1890ff',marginLeft:'-8px'}}
                                   />}
                                 rules={[{ required: true, message: '引擎参数名称' }]}
                                 fieldProps={{
