@@ -349,15 +349,17 @@ function Index(props) {
         <AuthWrapper key="view" auth={['risk_event:view', 'risk_event_bypass:view']}>
           <a
             className='clickDetail'
-            onClick={() => {
-              // 点击过的变色
-              // const newClickState = { ...recordClickState }
-              // newClickState[record.eventId].clickState = true
-              // setRecordClickState(newClickState)
+            href={`/event-query/detailsView?eventId=${record.eventId}`}
+            target="_blank"
+            // onClick={() => {
+            //   // 点击过的变色
+            //   // const newClickState = { ...recordClickState }
+            //   // newClickState[record.eventId].clickState = true
+            //   // setRecordClickState(newClickState)
               
 
-              onView(record)
-            }}
+            //   onView(record)
+            // }}
             // style={recordClickState[record?.eventId].clickState == true ? { color: 'red' } : null}
           >
             查看详情
