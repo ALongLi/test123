@@ -497,6 +497,7 @@ export default function RuleConfig(props) {
                     return (
                       <Col
                         span={20}
+                        className="assign_container"
                         style={{
                           marginLeft: '10px',
                         }}>

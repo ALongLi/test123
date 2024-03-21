@@ -26,13 +26,28 @@
   border-bottom: 1px solid #e8e8e8;
   margin-bottom: 20px;
 }
+// .ant-form-item.pro-form-list {
+//   margin-bottom: 0px !important;
+// }
 .pro-form-list {
+  &.ant-form-item {
+    margin-bottom: 0px !important;
+  }
   .ant-form-item {
-    margin-bottom: 16px;
+    margin-bottom: 14px;
+  }
+  .assign_container {
+    .ant-form-item {
+      margin-bottom: 0px;
+    }
   }
   .ant-pro-form-list-container {
     flex: auto !important;
     width: 100% !important;
+    .ant-card-body {
+      padding: 14px !important;
+      padding-bottom: 0 !important;
+    }
   }
 }
 

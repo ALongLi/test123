@@ -355,6 +355,7 @@ function DetailsView(props) {
     setVisible(false)
     setRuleSetVisible(false)
     setMetricSetVisible(false)
+    seGraphVersion(3)
   }
   const onOK = async () => {
     //验证form表单中项

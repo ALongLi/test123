@@ -158,8 +158,11 @@ export function formatBackDomData(rootNode) {
     const { name, desc, expressionJson, assignmentNode, type } = ruleNode
     // const submitGraphData = expressionJson && subtrfixGraphData(expressionJson)
     ruleNode.expressionJson = getData(expressionJson)
+    ruleNode.collapsed = false
     if (type === 'ASSIGN') {
       // 赋值节点·
+      ruleNode.collapsed = true
+
       const { name: assignName, expression } = assignmentNode
       ruleNode.assignmentNode.expression = JSON.parse(expression)?.assignmentStatements || [{}]
 
