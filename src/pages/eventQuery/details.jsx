@@ -54,7 +54,7 @@ export default withNavigation(({ query, roles }) => {
     body.riskFact.finalResultGroupByScene4Async = JSON.stringify(
       body?.riskFact?.finalResultGroupByScene4Async
     )
-    body.decisionFlowIndicators = body?.decisionFlowIndicators.sort(
+    body.decisionFlowIndicators = body?.decisionFlowIndicators?.sort(
       (a, b) => b.indicators.length - a.indicators.length
     )
     details = body
@@ -112,7 +112,7 @@ export default withNavigation(({ query, roles }) => {
   const cellMergeOpt = (propertyArr, featureArr, type) => {
     function propOpt() {
       let property = {}
-      propertyArr.forEach((item, index) => {
+      propertyArr?.forEach((item, index) => {
         if (!property[item.categoryName]) {
           property[item.categoryName] = {
             index,
