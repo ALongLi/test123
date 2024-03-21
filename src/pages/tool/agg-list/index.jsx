@@ -15,10 +15,12 @@ import { Tag, Button, Drawer, Select, Input, Space, message, Divider, Empty, Car
 
 import { getFatEnv } from '@/utils/common'
 
-import { FunctionOutlined } from '@ant-design/icons'
+import { BoldOutlined, FunctionOutlined } from '@ant-design/icons'
 import { right } from '@antv/x6/lib/registry/port-layout/line'
 import { isEmpty, set } from 'lodash-es'
 import { file } from 'jszip'
+import './index.scss'
+import useUrlState from '@/hooks/useUrlState'
 
 
 let bypassEnum = {}
@@ -37,8 +39,10 @@ export default withNavigation(({ query, roles }) => {
       show: false,
     },
   })
-
-
+  const [urlState, setUrlState] = useUrlState({})
+  const startTime = urlState?.date?.[0] || moment().add(-1, 'days')
+  const endTime = urlState?.date?.[1] || moment()
+  
   const refreshCurrentCpOptions = async (processCode) => {
     const result = await getEventPoints(processCode);
     setCurrentCpOptions(result.body || []);
@@ -79,6 +83,8 @@ export default withNavigation(({ query, roles }) => {
         showSearch: true,
         allowClear: false,
         onChange: async (value) => {
+          //切换时，把URL上参数清空
+          setUrlState({})
           const { body, code } = await getQuery(value)
           if (code === '0') {
             setCPQuery(body || [])
@@ -97,9 +103,23 @@ export default withNavigation(({ query, roles }) => {
       },
       valueEnum: aggProcessesEnum,
       hideInTable: true,
+      initialValue: urlState?.processCode
     },
     {
       title: '时间',
+      dataIndex: 'date',
+      valueType: 'dateTime',
+      ellipsis: true,
+      hideInSearch: true,
+      sorter: (a, b) => {
+        return moment(a.date).unix() - moment(b.date).unix()
+      },
+      render: (_, record) => {
+        return record?.date ? moment(record?.date).format('YYYY-MM-DD HH:mm:ss') : '-'
+      }
+    },
+    {
+      title: '时间区间',
       dataIndex: 'date',
       valueType: 'dateRange',
       ellipsis: true,
@@ -114,11 +134,11 @@ export default withNavigation(({ query, roles }) => {
           },
         ],
       },
-      initialValue: [moment().add(-1, 'days'), moment()],
+      initialValue: [startTime, endTime],
       render: (_, record) => {
         return record?.date ? moment(record?.date).format('YYYY-MM-DD HH:mm:ss') : '-'
       },
-      //   hideInTable: true,
+      hideInTable: true,
     },
     {
       title: '运行类型',
@@ -129,6 +149,7 @@ export default withNavigation(({ query, roles }) => {
       fieldProps: {
         allowClear: false,
       },
+      initialValue: urlState?.isBypass
     },
     {
       title: '事件ID',
@@ -150,6 +171,11 @@ export default withNavigation(({ query, roles }) => {
       hideInSearch: true,
       ellipsis: true,
       align: 'center',
+      sorter: (a, b) => {
+        let level_a = a.riskLevel.split(',')[0]
+        let level_b = b.riskLevel.split(',')[0]
+        return level_a - level_b
+      }
     },
   ]
 
@@ -164,19 +190,22 @@ export default withNavigation(({ query, roles }) => {
       render: (_, record) => [
         <a
           key="view"
-          onClick={() => {
-            onView(record)
-          }}>
+          href={onView(record)}
+          target="_blank"
+        >
           查看详情
         </a>,
       ],
     },
   ]
-  const queryColumns = cpQuery?.map((item) => ({
-    title: item,
-    dataIndex: item,
-    hideInTable: true,
-  }))
+  const queryColumns = cpQuery?.map((item) => {
+    return {
+      title: item,
+      dataIndex: item,
+      hideInTable: true,
+      initialValue: urlState?.[item],
+    }
+  })
   const initColumns = [...staticColumns, ...queryColumns, ...lastColumns]
 
   useAsyncEffect(async () => {
@@ -203,8 +232,8 @@ export default withNavigation(({ query, roles }) => {
    */
   const onView = (record) => {
     if (record?.isNewEngine) {
-      window.open(`/event-query/detailsView?eventId=${record?.eventId}`)
-      return
+      // window.open(`/event-query/detailsView?eventId=${record?.eventId}`)
+      return `/event-query/detailsView?eventId=${record?.eventId}`
     }
     let fatEnv = ''
     const href = window.location.href
@@ -214,11 +243,13 @@ export default withNavigation(({ query, roles }) => {
       fatEnv = getFatEnv()
     }
     if (fatEnv) {
-      window.open(
-        `http://configs.infosec.${fatEnv}.qa.nt.ctripcorp.com/event/${record?.eventId}`
-      )
+      // window.open(
+      //   `http://configs.infosec.${fatEnv}.qa.nt.ctripcorp.com/event/${record?.eventId}`
+      // )
+      return `http://configs.infosec.${fatEnv}.qa.nt.ctripcorp.com/event/${record?.eventId}`
     } else {
-      window.open(`http://configs.infosec.ctripcorp.com/event/${record?.eventId}`)
+      // window.open(`http://configs.infosec.ctripcorp.com/event/${record?.eventId}`)
+      return `http://configs.infosec.ctripcorp.com/event/${record?.eventId}`
     }
   }
 
@@ -229,12 +260,18 @@ export default withNavigation(({ query, roles }) => {
   const [data, setData] = useState([]);
   const [mirroData, setMirrorData] = useState([]);
 
-  const [filterCp, setFilterCp] = useState('');
+  const [filterCp, setFilterCp] = useState([]);
   const [filterEngine, setFilterEngine] = useState('');
+
+  const [adnancedFilterActive, setAdnancedFilterActive] = useState(false);
+
+  useEffect(() => {
+    updateAdvancedFilterActive();
+  }, [filterCp, filterEngine, filters]);
 
   const clearAllFilters = () => {
     setFilters([]);
-    setFilterCp('');
+    setFilterCp([]);
     setFilterEngine('');
   };
 
@@ -255,19 +292,27 @@ export default withNavigation(({ query, roles }) => {
     setFilters(prevFilters => prevFilters.filter((filter, i) => i !== index));
   };
 
+  const updateAdvancedFilterActive = () => {
+    if (isEmpty(filterCp) && isEmpty(filterEngine) && isEmpty(filters)) {
+      setAdnancedFilterActive(false);
+    } else {
+      setAdnancedFilterActive(true);
+    }
+  };
+
   const handleConfirm = () => {
     const effectiveFilters = filters.filter(filter => filter.key && filter.value);
     let c = 0;
-    if(!isEmpty(filterCp)) {
+    if (!isEmpty(filterCp)) {
       effectiveFilters.push({ key: 'epNo', value: filterCp });
       c++;
     }
 
-    if(!isEmpty(filterEngine)){
+    if (!isEmpty(filterEngine)) {
       effectiveFilters.push({ key: 'isNewEngine', value: filterEngine });
       c++;
     }
-   
+
     if (effectiveFilters.length - c !== filters.length) {
       message.warn('过滤器字段不能为空！本次过滤无效！')
       return;
@@ -278,7 +323,14 @@ export default withNavigation(({ query, roles }) => {
       return;
     }
     const filteredData = data?.filter(row =>
-      effectiveFilters.every(filter => row.contentMap[filter.key] == filter.value)
+      effectiveFilters.every(filter => {
+
+        if (filter.key == 'epNo') {
+          return filter.value?.includes(row.contentMap[filter.key]);
+        }
+
+        return row.contentMap[filter.key] == filter.value;
+      })
     );
     setMirrorData(filteredData);
     setOpen(false);
@@ -300,7 +352,7 @@ export default withNavigation(({ query, roles }) => {
             <div style={{ display: 'flex', 'justify-content': 'flex-end' }}>
               <Button onClick={addFilter}>Add Filter</Button>
               <span style={{ marginLeft: 16 }} />
-              <Button onClick={handleConfirm} ref={filterConfirmnButtonRef}  type="primary">Confirm</Button>
+              <Button onClick={handleConfirm} ref={filterConfirmnButtonRef} type="primary">Confirm</Button>
               <Button onClick={clearAllFilters} style={{ marginLeft: 8 }} type='danger'>Clear All</Button>
             </div>
           }
@@ -308,11 +360,16 @@ export default withNavigation(({ query, roles }) => {
           <Card title="基本条件" bordered={true} >
             <Space key='cpf' style={{ margin: '5px' }}>
               <label>聚合CP&nbsp;&nbsp;&nbsp;：</label>
-              <Select style={{ width: '260px' }} value={filterCp} allowClear onChange={
-                value => {
-                  setFilterCp(value)
-                }
-              }>
+              <Select style={{ width: '260px' }}
+                value={filterCp}
+                allowClear
+                showSearch
+                mode="multiple"
+                onChange={
+                  value => {
+                    setFilterCp(value)
+                  }
+                }>
                 {currentCpOptions.map((option, index) => (
                   <Option key={option} value={option} showSearch showArrow>
                     {eventPointSelectEnum[option]?.text}
@@ -363,7 +420,7 @@ export default withNavigation(({ query, roles }) => {
                     </Select.Option>
                   ))}
                 </Select>
-                =
+                <strong>=</strong>
                 <Input
                   value={filter.value}
                   onChange={e =>
@@ -404,12 +461,22 @@ export default withNavigation(({ query, roles }) => {
               //   date: undefined,
               //   pageSize: undefined,
             }
-            const dataColumn = cpQuery.reduce((pre, next) => {
-              pre[next] = params?.[next] || ''
-              return pre
-            }, {})
+            let dataColumn
+            if (Object.keys(cpQuery).length === 0) {
+              const { body: cpQueryBody, code } = await getQuery(query?.processCode)
+              dataColumn = cpQueryBody?.reduce((pre, next) => {
+                pre[next] = params?.[next] || urlState?.[next] || ''
+                return pre
+              }, {})
+            } else {
+              dataColumn = cpQuery?.reduce((pre, next) => {
+                pre[next] = params?.[next] || urlState?.[next] || ''
+                return pre
+              }, {})
+            }
             relParams.keyWordMap = dataColumn
             const { body } = await getPageList(relParams)
+            setUrlState(params)
             if (body?.length > 0) {
               const localKeys = []
               body.forEach(row => {
@@ -433,7 +500,6 @@ export default withNavigation(({ query, roles }) => {
             if (filters.length > 0 || !isEmpty(filterCp) || !isEmpty(filterEngine)) {
               filterConfirmnButtonRef.current.click();
             }
-
             return {
               data: mirroData,
               success: true,
@@ -466,7 +532,11 @@ export default withNavigation(({ query, roles }) => {
         tableAlertRender={false}
         toolBarRender={() => [
           <Button
-            icon={<FunctionOutlined className="calculate__con_leftselect-btn-icon" />}
+            icon={<FunctionOutlined
+              className={
+                adnancedFilterActive ? "calculate__con_leftselect-btn-icon blink" : "calculate__con_leftselect-btn-icon"
+              }
+            />}
             onClick={advancedFilter}
           >
             AdvancedFilter

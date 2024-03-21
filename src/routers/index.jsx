@@ -20,6 +20,7 @@ import {
   MonitorOutlined,
   AlignCenterOutlined,
   BankOutlined,
+  BlockOutlined
 } from '@ant-design/icons'
 import { Spin } from 'antd'
 import React, { lazy, Suspense } from 'react'
@@ -2334,6 +2335,13 @@ const routeListNSE = [
         element: lazyLoad(() => import('@/pages/eventQuery/details')),
       },
       {
+        path: 'app-list',
+        label: '事件聚合查询',
+        role: ['agg_query:view', 'agg_query_bypass:view'],
+        icon:<BlockOutlined />,
+        element: lazyLoad(() => import('@/pages/tool/agg-list')),
+      },
+      {
         key: 'fact-monitor',
         icon: <MonitorOutlined />,
         label: '业务监控',
@@ -3297,12 +3305,12 @@ const routeListNSE = [
             role: ['system_tools_d:view'],
             element: lazyLoad(() => import('@/pages/tool/RuleQuery')),
           },
-          {
-            path: 'tool/agg-list',
-            label: '事件聚合查询',
-            role: ['agg_query:view', 'agg_query_bypass:view'],
-            element: lazyLoad(() => import('@/pages/tool/agg-list')),
-          },
+          // {
+          //   path: 'tool/agg-list',
+          //   label: '事件聚合查询',
+          //   role: ['agg_query:view', 'agg_query_bypass:view'],
+          //   element: lazyLoad(() => import('@/pages/tool/agg-list')),
+          // },
           // {
           //   path: 'scenes-switch',
           //   label: '场景切流配置',

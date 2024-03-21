@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { Card, Row, Space, Col, Button, Modal, Cascader, notification,Collapse } from 'antd'
+import { Card, Row, Space, Col, Button, Modal, Cascader, Tooltip, notification, Collapse, message } from 'antd'
 const { Panel } = Collapse
 import styles from './index.module.scss'
 import ProDescriptions from '@ant-design/pro-descriptions'
@@ -16,6 +16,7 @@ import CommonHistoryList from '@/components/CommonHistoryList'
 import { isCanOption } from '@/utils/member'
 import TestModal from '../Modal/TestModal'
 import './index.ctc.css'
+import { FileTextOutlined } from '@ant-design/icons'
 const layout = {
   labelCol: {
     span: 2,
@@ -62,10 +63,48 @@ const DetailsView = (props) => {
   }
 
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       formRef.current.setFieldsValue({ ...details })
     })()
   }, [details?.modelName])
+
+  const copyToPaste = (index) => {
+    const copyValueArr = formRef.current.getFieldValue('inputs')[index].valueSelect
+    // 遍历，转换成中文label
+    // let copyContent = ''
+    // modelInputValueMap.map(item => {
+    //   const type = copyValueArr[0]
+    //   const param = copyValueArr[1]
+    //   if (item.value == type) {
+    //     copyContent += item.label
+    //     item?.children.map(inItem => {
+    //       if (inItem.value == param) {
+    //         copyContent += ' / ' + inItem.label
+    //       }
+    //     })
+    //   }
+    // })
+    const copyContent = copyValueArr[1]
+    // 复制
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(copyContent) //https下才能用
+        .then(() => {
+          message.success('复制成功');
+        })
+        .catch((error) => {
+          message.error('复制失败', error);
+        });
+    } else {
+      const textarea = document.createElement('textarea');
+      textarea.value = copyContent;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      message.success('复制成功');
+    }
+
+  }
 
   return (
     <div className="con-bg">
@@ -145,52 +184,62 @@ const DetailsView = (props) => {
                     copyIconProps={false}
                     deleteIconProps={false}
                     creatorButtonProps={false}>
-                    <ProForm.Group key="intputGroup">
-                      <Row>
-                        <Col span={6}>
-                          <ProFormText
-                            disabled={true}
-                            name="key"
-                            width="md"
-                            label="模型入参名称"
-                            {...paramLayout}
-                          />
-                        </Col>
-                        <Col span={6}>
-                          <ProForm.Item
-                            width="md"
-                            name="valueSelect"
-                            label="引擎参数名称"
-                            {...paramLayout}>
-                            <Cascader
-                              options={modelInputValueMap || []}
-                              allowClear={false}
-                              disabled={true}
-                              className={styles.antCascaderPickerDisabled}
-                            />
-                          </ProForm.Item>
-                        </Col>
-                        <Col span={6}>
-                          <ProFormText
-                            width="md"
-                            disabled={true}
-                            name="desc"
-                            label="参数描述"
-                            {...paramLayout}
-                          />
-                        </Col>
-                        <Col span={6}>
-                          <ProFormSelect
-                            disabled={true}
-                            options={dataTypeSelect}
-                            width="md"
-                            name="dataType"
-                            label="数据类型"
-                            {...paramLayout}
-                          />
-                        </Col>
-                      </Row>
-                    </ProForm.Group>
+                    {(f, index, action) => {
+                      return (
+                        <ProForm.Group key="intputGroup">
+                          <Row>
+                            <Col span={6}>
+                              <ProFormText
+                                disabled={true}
+                                name="key"
+                                width="md"
+                                label="模型入参名称"
+                                {...paramLayout}
+                              />
+                            </Col>
+                            <Col span={6}>
+                              <div style={{ display: 'flex' }}>
+                                <ProForm.Item
+                                  width="md"
+                                  name="valueSelect"
+                                  label="引擎参数名称"
+                                  {...paramLayout}>
+                                  <Cascader
+                                    options={modelInputValueMap || []}
+                                    allowClear={false}
+                                    disabled={true}
+                                    className={styles.antCascaderPickerDisabled}
+                                  />
+                                </ProForm.Item>
+                                <Button
+                                  icon={<FileTextOutlined />}
+                                  onClick={() => copyToPaste(index)}
+                                  style={{ zIndex: 999, border: 'none', color: '#1890ff', marginLeft: '4px' }} />
+                              </div>
+                            </Col>
+                            <Col span={6}>
+                              <ProFormText
+                                width="md"
+                                disabled={true}
+                                name="desc"
+                                label="参数描述"
+                                {...paramLayout}
+                              />
+                            </Col>
+                            <Col span={6}>
+                              <ProFormSelect
+                                disabled={true}
+                                options={dataTypeSelect}
+                                width="md"
+                                name="dataType"
+                                label="数据类型"
+                                {...paramLayout}
+                              />
+                            </Col>
+                          </Row>
+                        </ProForm.Group>
+                      )
+                    }}
                   </ProFormList>
                 </Panel>
               </Collapse>

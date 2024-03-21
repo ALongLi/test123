@@ -4,13 +4,13 @@ import { QuestionCircleTwoTone } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import Apply from './components/Apply'
 import { useSelector } from 'react-redux'
-import { getEnumMap,getNewEnumMap, platform, platformEnum,getR } from '@/utils'
+import { getEnumMap, getNewEnumMap, platform, platformEnum, getR } from '@/utils'
 
 import { useLocalStorageState } from 'ahooks'
 import moment from 'moment'
 import DecisionScore from './components/DecisionScore'
 import AuthWrapper from '@/components/AuthWrapper'
-import { getCPQuery, getPageList ,getDetailByEpNo } from '@/services/event-query'
+import { getCPQuery, getPageList, getDetailByEpNo } from '@/services/event-query'
 import { resultCode, cloudOrigin } from '@/components/flow/config'
 // import { getPageList } from '@/services/custom-decision'
 import useUrlState from '@/hooks/useUrlState'
@@ -24,9 +24,7 @@ function Index(props) {
   const formRef = useRef()
   const tableRef = useRef()
   // const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  console.log("props---",props)
   const eventPointSelect = useSelector(({ common }) => {
-    console.log("common---",common)
     return common?.enumList?.eventPointSelect
   })
   // CP列表--读取
@@ -41,25 +39,22 @@ function Index(props) {
   const eventPointRiskSelect = useSelector(({ common }) => {
     return common?.eventPointRisk
   })
-  
+
   const riskDomainSelect = useSelector(({ common }) => common?.enumList?.riskDomainSelect)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
   const riskDomainSelectEnum = getEnumMap(riskDomainSelect)
 
- const eventPointReadEnum = getNewEnumMap(eventPointReadSelect?.readList)
- const eventPointWriteEnum = getNewEnumMap(eventPointWriteSelect?.writeList)
- const eventPointRiskEnum = getNewEnumMap(eventPointRiskSelect?.riskList)
- console.log("eventPointSelect--",eventPointSelect)
-console.log("eventPointSelectEnum--",eventPointSelectEnum)
-console.log("eventPointReadEnum--",eventPointReadEnum)
+  const eventPointReadEnum = getNewEnumMap(eventPointReadSelect?.readList)
+  const eventPointWriteEnum = getNewEnumMap(eventPointWriteSelect?.writeList)
+  const eventPointRiskEnum = getNewEnumMap(eventPointRiskSelect?.riskList)
   // 批量案件库
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
   const [cpQuery, setCPQuery] = useState([])
   const [byPass, setBypass] = useState(0)
   const [urlState, setUrlState] = useUrlState({})
-  const startTime=urlState?.dateRange?.[0] || moment().startOf('day').format('YYYY-MM-DD HH:mm:ss') // 当天0点的时间格式
-  const endTime=urlState?.dateRange?.[1] ||  moment().endOf('day').format('YYYY-MM-DD HH:mm:ss')  //当天24点的时间格式
+  const startTime = urlState?.dateRange?.[0] || moment().startOf('day').format('YYYY-MM-DD HH:mm:ss') // 当天0点的时间格式
+  const endTime = urlState?.dateRange?.[1] || moment().endOf('day').format('YYYY-MM-DD HH:mm:ss')  //当天24点的时间格式
   const [riskDomain, setRiskDomain] = useState(urlState?.riskDomain || '')
   const [columnsStateMap, setColumnsStateMap] = useLocalStorageState('customDecisionColumnsState', {
     name: {
@@ -67,38 +62,39 @@ console.log("eventPointReadEnum--",eventPointReadEnum)
     },
   })
   const [decisionResult, setDecisionResult] = useState(resultCode || [])
-  let bypassInitValue=urlState?.bypass
+  const [recordClickState, setRecordClickState] = useState({})
+  let bypassInitValue = urlState?.bypass
   const getByPassType = () => {
     if (platform == platformEnum.NSE) {
-      bypassInitValue=bypassInitValue || '0'  //nse默认0
-      return  {
-          '0': '正式',
-          '1': '旁路',
-          '2': '场景迁移',
-        }
-      
+      bypassInitValue = bypassInitValue || '0'  //nse默认0
+      return {
+        '0': '正式',
+        '1': '旁路',
+        '2': '场景迁移',
+      }
+
     } else if (platform == platformEnum.JD) {
-      bypassInitValue=bypassInitValue || '0'  //VL默认0
-      return   {
-          '0': '正式',
-          '1': '旁路',
-        }
+      bypassInitValue = bypassInitValue || '0'  //VL默认0
+      return {
+        '0': '正式',
+        '1': '旁路',
+      }
     } else if (platform == platformEnum.SC) {
       //sc, bypassInitValue默认值还要分权限
-      const obj={}
+      const obj = {}
       if (props.roles.includes('risk_event:view')) {
-        bypassInitValue=bypassInitValue || '0'  
-        obj['0']='正式'
+        bypassInitValue = bypassInitValue || '0'
+        obj['0'] = '正式'
       }
       if (props.roles.includes('risk_event_bypass:view')) {
-        bypassInitValue=bypassInitValue || '1'
-        obj['1']='旁路'
+        bypassInitValue = bypassInitValue || '1'
+        obj['1'] = '旁路'
       }
       return obj
     }
   }
-  const byPassType=getByPassType()
-  
+  const byPassType = getByPassType()
+
   // 批量上下线 --end
   const staticColumns = [
     {
@@ -114,7 +110,6 @@ console.log("eventPointReadEnum--",eventPointReadEnum)
           })
           //切换CP点时，把URL上参数清空
           setUrlState({})
-          console.log("value事件查询---",value)
           // 获取每个接入点下对应的列表筛选项
           const { body, code } = await getCPQuery(value)
           if (code == '-1') {
@@ -123,15 +118,14 @@ console.log("eventPointReadEnum--",eventPointReadEnum)
             setCPQuery(body)
           }
           //获取决策分结果
-          if(value){
+          if (value) {
             const res = await getDetailByEpNo(value)
-            if(res.code== '0'){
-               console.log(res?.body?.descriptions)
-               const decisionList = res?.body?.descriptions.map(item => ({ value: item.code,label: item.name }))
-               setDecisionResult(decisionList)
+            if (res.code == '0') {
+              const decisionList = res?.body?.descriptions.map(item => ({ value: item.code, label: item.name }))
+              setDecisionResult(decisionList)
             }
           }
-          
+
           // console.log(value)
         },
       },
@@ -189,7 +183,7 @@ console.log("eventPointReadEnum--",eventPointReadEnum)
       title: riskDomain ? '风险域决策码' : '决策码',
       dataIndex: 'decisionCode',
       initialValue: urlState?.decisionCode,
-     
+
     },
     {
       title: riskDomain ? '风险域决策分' : '总决策分',
@@ -252,10 +246,10 @@ console.log("eventPointReadEnum--",eventPointReadEnum)
       title: '运行类型',
       dataIndex: 'bypass',
       valueType: 'radioButton',
-      initialValue:bypassInitValue,
+      initialValue: bypassInitValue,
       width: 150,
       hideInTable: true,
-      valueEnum:byPassType
+      valueEnum: byPassType
     },
     {
       title: '时间',
@@ -264,9 +258,9 @@ console.log("eventPointReadEnum--",eventPointReadEnum)
       //initialValue:[moment('00:00:00', 'HH:mm:ss'), moment('11:59:59', 'HH:mm:ss')],
       hideInTable: true,
       fieldProps: {
-         showTime:{
+        showTime: {
           defaultValue: [moment('00:00:00', 'HH:mm:ss'), moment('23:59:59', 'HH:mm:ss')],
-         },
+        },
       },
       initialValue: [startTime, endTime],
     },
@@ -352,11 +346,20 @@ console.log("eventPointReadEnum--",eventPointReadEnum)
       fixed: 'right',
       align: 'left',
       render: (_, record) => [
-        <AuthWrapper key="view" auth={['risk_event:view','risk_event_bypass:view']}>
+        <AuthWrapper key="view" auth={['risk_event:view', 'risk_event_bypass:view']}>
           <a
+            className='clickDetail'
             onClick={() => {
+              // 点击过的变色
+              const newClickState = { ...recordClickState }
+              newClickState[record.eventId].clickState = true
+              setRecordClickState(newClickState)
+              
+
               onView(record)
-            }}>
+            }}
+            style={recordClickState[record?.eventId].clickState == true ? { color: 'red' } : null}
+          >
             查看详情
           </a>
         </AuthWrapper>,
@@ -379,8 +382,8 @@ console.log("eventPointReadEnum--",eventPointReadEnum)
       ],
     },
   ]
+
   const queryColumns = cpQuery?.map(({ key, value, label, props }) => {
-    console.log("queryColumns---",props,value,key)
     if (props.isIndex) {
       return {
         title: value,
@@ -419,17 +422,16 @@ console.log("eventPointReadEnum--",eventPointReadEnum)
     Boolean
   )  // 过滤掉所有false类型的元素 null  undefined  false等 但是不过滤{}、[]
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       if (urlState?.eventPoint) {
         const res = await getDetailByEpNo(urlState?.eventPoint)
-        if(res.code== '0'){
-           console.log(res?.body?.descriptions)
-           const decisionList = res?.body?.descriptions.map(item => ({ value: item.code,label: item.name }))
-           setDecisionResult(decisionList)
+        if (res.code == '0') {
+          const decisionList = res?.body?.descriptions.map(item => ({ value: item.code, label: item.name }))
+          setDecisionResult(decisionList)
         }
         const { body } = await getCPQuery(urlState?.eventPoint)
         setCPQuery(body)
-       
+
       }
     })()
   }, [])
@@ -450,7 +452,7 @@ console.log("eventPointReadEnum--",eventPointReadEnum)
   //   };
 
   // })
-
+ 
   /**
    * 查看
    * @param {object} record
@@ -527,8 +529,7 @@ console.log("eventPointReadEnum--",eventPointReadEnum)
             }
             return params;
           }}
-          onReset={()=>{
-            console.log('重置---')
+          onReset={() => {
             formRef?.current?.resetFields()
             // formRef?.current?.setFieldsValue({
             //   risklevel:'',
@@ -570,7 +571,6 @@ console.log("eventPointReadEnum--",eventPointReadEnum)
               delete relParams.risklevel
               relParams.dataColumn = dataColumn
               setBypass(params.bypass)
-              console.log(relParams, 'relParams')
               const { body, code, message: msg } = await getPageList(relParams)
               // setParams(params)
               // globalParam = params
@@ -579,6 +579,13 @@ console.log("eventPointReadEnum--",eventPointReadEnum)
               // const newurl= location.origin + location.pathname + '?' +stringify({ ...params });
               // history.pushState(null, '', newurl)
               // setCount(count + 1)
+
+              const newStateObj = {}
+              body?.eventQueryList.map(item => {
+                newStateObj[item?.eventId] = { clickState: false }
+              })
+              setRecordClickState({ ...newStateObj })
+
               return {
                 data: body?.eventQueryList || [],
                 success: true,
@@ -597,7 +604,7 @@ console.log("eventPointReadEnum--",eventPointReadEnum)
           search={{
             defaultCollapsed: false,
             //labelWidth: '120',
-             labelWidth: 'auto',
+            labelWidth: 'auto',
             collapseRender: false,
             optionRender: (searchConfig, formProps, dom) => [...dom.reverse()],
           }}
