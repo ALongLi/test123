@@ -1,101 +1,92 @@
 import React, { useState, useEffect,useRef,useMemo  } from 'react'
-import { Button, Layout,Timeline,Tree } from 'antd'
+import { Button,Timeline,Tree } from 'antd'
 import { LeftCircleOutlined,RightCircleOutlined } from '@ant-design/icons'
-const { Content } = Layout;
 import './index.scss'
-
 import { useAsyncEffect, useSetState } from 'ahooks';
 import { isCanOption } from '@/utils/member'
 export default function logDetail(props) {
   const {  dataSource,roles,logDetail = [] } = props || {}
   const [loading , setLoading] = useState(true) // 页面loading
-
   const [leftTreeData,setLeftTreeData] = useState([]) //左侧树 数据
   const [expandKey, setExpandKey] = useState([]);
   const [selectedKeys, setSelectedKeys] = useState([]); // 初始选择的菜单项，默认选中第一个
   const targetElementRef = useRef(null);
   const marginElementRef = useRef(null);
   const [isCollapsed, setIsCollapsed] = useState(false);  
-
-  useEffect(()=>{
-    const treeDataList = generateTreeData(logDetail);
-    const keyArr = treeDataList.map(item => item.key);
-    setLeftTreeData(treeDataList);
-    setExpandKey(keyArr);
-  },[logDetail])
-
-const calculateDelayTime = (createdAt, committedAt) => {
-    return (new Date(committedAt).getTime() - new Date(createdAt).getTime()) || 0;
-};
-const calculateAnChorStr = (logPrefix) => {
-  const pos1 = logPrefix.lastIndexOf('[');
-  const pos2 = logPrefix.lastIndexOf(']');
-  return logPrefix.substring(pos1 + 1, pos2);
-};
-const LogDetailItem = React.memo(({ item }) => {
-  
-  const renderedItems = useMemo(() => {
-    const delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt);
-    const anChorStr = calculateAnChorStr(item.data.logPrefix);
-    return (
-        <Timeline.Item
-            key={item.dataIndex + item.data.logPrefix}
-            id={item.dataIndex + item.data.logPrefix}
-            className='timeLineCon'
-            onClick={(event)=>{logDetailClick(item.dataIndex+ item.data.logPrefix,event)}}
-        >
-            <div className='timeTop'>
-                <span className='logPre'>{item.data.logPrefix}</span>
-                <span className='logPre'>{'[' + item.data.ip + ']'}</span>
-                <span className='delayTime' style={{ background: getTimeBack(delayTime), color: getTimeColor(delayTime) }}>{"耗时：" + delayTime + "ms"}</span>
-                <span className='logPre'>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
-            </div>
-            {item.data.traceLoggerData && renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
-            {item.nodes && <LogDetailList nodes={item.nodes} domain={anChorStr} />}
-        </Timeline.Item>
-    );
-  }, [item]);
-
-  return <div>
-    {renderedItems}
-</div>
-});
-
-
-
-const LogDetailList = ({ nodes, domain }) => {
-  return nodes.map((item, index) => <LogDetailItem item={item} key={index} />);
-};
-
-
-const generateTreeData = (traceLogTmLnNodes) => {
-  const treeDataList = traceLogTmLnNodes?.map((item, index) => {
-      const Str = item.data.logPrefix;
-      const anChorStr = calculateAnChorStr(Str);
-      const delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt);
-      return {
-          title: renderTreeNode({ logPrefix: item.data.logPrefix, logTime: delayTime + "ms", dataIndex: item.dataIndex + item.data.logPrefix }),
-          key: item.dataIndex + item.data.logPrefix,
-          contentId: item.dataIndex + item.data.logPrefix,
-          children: item.nodes ? renderChildTree(item.nodes, anChorStr, 'sync') : null,
-      };
-  });
-  return treeDataList;
-};
-
-
-
-
- 
-  // 加载一级树节点
-const renderTreeNode = (title) => {
-    return <div className='titleCon'>
-         <div 
-            className="boldText"
-          >{title?.logPrefix}</div>
-         <div className='titleTimes' style={{background:getTimeBack(title?.logTime),color:getTimeColor(title?.logTime)}}>{title?.logTime}</div>
-      </div>;
+  const calculateDelayTime = (createdAt, committedAt) => {
+      return (new Date(committedAt).getTime() - new Date(createdAt).getTime()) || 0;
   };
+  const calculateAnChorStr = (logPrefix) => {
+    const pos1 = logPrefix.lastIndexOf('[');
+    const pos2 = logPrefix.lastIndexOf(']');
+    return logPrefix.substring(pos1 + 1, pos2);
+  };
+  const generateTreeData = (traceLogTmLnNodes) => {
+    const treeDataList = traceLogTmLnNodes?.map((item, index) => {
+        const Str = item.data.logPrefix;
+        const anChorStr = calculateAnChorStr(Str);
+        const delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt);
+        return {
+            title: renderTreeNode({ logPrefix: item.data.logPrefix, logTime: delayTime + "ms", dataIndex: item.dataIndex + item.data.logPrefix }),
+            key: item.dataIndex + item.data.logPrefix,
+            contentId: item.dataIndex + item.data.logPrefix,
+            children: item.nodes ? renderChildTree(item.nodes, anChorStr, 'sync') : null,
+        };
+    });
+    return treeDataList;
+  };
+  
+ 
+
+  const LogDetailItem = React.memo(({ item }) => {
+    
+    const renderedItems = useMemo(() => {
+      const delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt);
+      const anChorStr = calculateAnChorStr(item.data.logPrefix);
+      return (
+          <Timeline.Item
+              key={item.dataIndex + item.data.logPrefix}
+              id={item.dataIndex + item.data.logPrefix}
+              className='timeLineCon'
+              onClick={(event)=>{logDetailClick(item.dataIndex+ item.data.logPrefix,event)}}
+          >
+              <div className='timeTop'>
+                  <span className='logPre'>{item.data.logPrefix}</span>
+                  <span className='logPre'>{'[' + item.data.ip + ']'}</span>
+                  <span className='delayTime' style={{ background: getTimeBack(delayTime), color: getTimeColor(delayTime) }}>{"耗时：" + delayTime + "ms"}</span>
+                  <span className='logPre'>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
+              </div>
+              {item.data.traceLoggerData && renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
+              {item.nodes && <LogDetailList nodes={item.nodes} domain={anChorStr} />}
+          </Timeline.Item>
+      );
+    }, [item]);
+
+    return <div>
+      {renderedItems}
+  </div>
+  });
+
+
+
+  const LogDetailList = ({ nodes, domain }) => {
+    return nodes.map((item, index) => <LogDetailItem item={item} key={index} />);
+  };
+
+
+
+
+
+  
+  // 加载一级树节点
+  const renderTreeNode = (title) => {
+      return <div className='titleCon'>
+          <div 
+              className="boldText"
+            >{title?.logPrefix}</div>
+          <div className='titleTimes' style={{background:getTimeBack(title?.logTime),color:getTimeColor(title?.logTime)}}>{title?.logTime}</div>
+        </div>;
+   };
   // 加载子级树节点
   const renderChildNode = (title) => {
     return <div className='titleCon'>
@@ -248,11 +239,22 @@ const renderTreeNode = (title) => {
     }
   };
 
+  const treeData = useMemo(() => {  
+    return generateTreeData(logDetail);  
+  }, [logDetail]); // 依赖项数组只包含logDetail，确保只在logDetail变化时重新计算  
 
+
+  useEffect(() => {  
+    const initialExpandKey = treeData.map(item => item.key);  
+    setExpandKey(initialExpandKey);  
+  }, [treeData]); // 依赖项数组只包含treeData，确保只在treeData变化时设置expandKey  
   useEffect(() => {
    
     const targetElement = targetElementRef.current;
     const marginElement = marginElementRef.current;
+    if (!targetElement || !marginElement) {  
+      return; // 如果引用无效，则不执行任何操作  
+    }  
     if (targetElement && marginElement) {
       const resizeObserver = new ResizeObserver((entries) => {
         for (const entry of entries) {
@@ -270,20 +272,17 @@ const renderTreeNode = (title) => {
         resizeObserver.disconnect();
       };
     }
-  }, []);
+  }, [targetElementRef, marginElementRef]);
   const leftSiderStyle = {  
     width: isCollapsed ? '30px' : 'auto', // 你可以根据需要调整这些值  
     transition: 'width 0.3s ease', // 添加过渡效果  
-  };  
-  
+  };   
   const rightConStyle = {  
     marginLeft: isCollapsed ? '30px' : 'auto', // 与 leftSider 的宽度相匹配  
     transition: 'margin-left 0.3s ease', // 添加过渡效果  
   };  
   const handleCollapse = () => {
     setIsCollapsed(!isCollapsed);  
-  
-
   };
  
   return (
@@ -301,7 +300,7 @@ const renderTreeNode = (title) => {
                       <Tree
                         showIcon={false}
                         expandedKeys={expandKey}
-                        treeData={generateTreeData(logDetail)}
+                        treeData={treeData}
                         selectedKeys={selectedKeys}
                       
                         onSelect={onSelect}
@@ -317,7 +316,7 @@ const renderTreeNode = (title) => {
               <div className='headCon'>
                   跟踪日志
               </div>
-              <Content
+              <div
                 className="site-layout-background"
                 style={{
                   padding: 0,
@@ -326,7 +325,7 @@ const renderTreeNode = (title) => {
                 }}
               >
                  <Timeline>{logDetail?.map((item, index) => <LogDetailItem item={item} key={index} />)}</Timeline>
-              </Content>
+              </div>
             </div>
         </div>
       </div>
