@@ -330,7 +330,10 @@ function AssignConfig({
                 </span>
 
                 <span className="w15b ml10">
-                  <Space>
+                  <Space
+                    style={{
+                      color: 'rgba(0, 0, 0, 0.6)',
+                    }}>
                     {item.rightType == 'decision_table' && (
                       <>
                         <a

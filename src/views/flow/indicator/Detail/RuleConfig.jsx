@@ -149,7 +149,10 @@ export default function RuleConfig(props) {
                   />
                 </Col>
                 <Col span={12}>
-                  <Space>
+                  <Space
+                    style={{
+                      color: 'rgba(0, 0, 0, 0.6)',
+                    }}>
                     <Tooltip title="新增一条">
                       <PlusCircleOutlined
                         style={{
@@ -272,23 +275,48 @@ export default function RuleConfig(props) {
                             }}
                           />
                         </Tooltip>
-                        <Tooltip title="删除">
-                          <Popconfirm
-                            key="delete"
-                            title={`确认删除吗?`}
-                            okText="确定"
-                            cancelText="取消"
-                            onConfirm={async () => {
-                              action.remove?.(index)
-                            }}>
-                            <DeleteOutlined
-                              style={{
-                                marginTop: '8px',
-                                fontSize: '18px',
-                              }}
-                            />
-                          </Popconfirm>
-                        </Tooltip>
+
+                        {/* 二层后面的删除必须有if default */}
+
+                        {level == 1 ? (
+                          <Tooltip title="删除">
+                            <Popconfirm
+                              key="delete"
+                              title={`确认删除吗?`}
+                              okText="确定"
+                              cancelText="取消"
+                              onConfirm={async () => {
+                                action.remove?.(index)
+                              }}>
+                              <DeleteOutlined
+                                style={{
+                                  marginTop: '8px',
+                                  fontSize: '18px',
+                                }}
+                              />
+                            </Popconfirm>
+                          </Tooltip>
+                        ) : (
+                          count > 2 && (
+                            <Tooltip title="删除">
+                              <Popconfirm
+                                key="delete"
+                                title={`确认删除吗?`}
+                                okText="确定"
+                                cancelText="取消"
+                                onConfirm={async () => {
+                                  action.remove?.(index)
+                                }}>
+                                <DeleteOutlined
+                                  style={{
+                                    marginTop: '8px',
+                                    fontSize: '18px',
+                                  }}
+                                />
+                              </Popconfirm>
+                            </Tooltip>
+                          )
+                        )}
                       </>
                     )}
                     {/* <Button

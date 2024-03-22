@@ -570,7 +570,10 @@ function AndOrConfig({
                               }}
                             </ProFormDependency>
 
-                            <Space>
+                            <Space
+                              style={{
+                                color: 'rgba(0, 0, 0, 0.6)',
+                              }}>
                               <Tooltip title="新增一条">
                                 <PlusCircleOutlined
                                   style={{
@@ -634,7 +637,10 @@ function AndOrConfig({
                   </ProFormList>
                 </div>
                 <div className="andor-container" style={{ display: 'flex', alignItems: 'center' }}>
-                  <Space>
+                  <Space
+                    style={{
+                      color: 'rgba(0, 0, 0, 0.6)',
+                    }}>
                     <Tooltip title="新增一条">
                       <PlusCircleOutlined
                         style={{
