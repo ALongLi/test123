@@ -383,7 +383,6 @@ function AssignConfig({
                           style={{
                             display: 'block',
                             fontSize: '18px',
-                            color: '#f5222d',
                           }}
                         />
                       </Popconfirm>

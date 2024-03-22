@@ -13,10 +13,12 @@ import {
   ArrowUpOutlined,
   CopyOutlined,
   DeleteOutlined,
+  DownCircleOutlined,
   DownCircleTwoTone,
   MinusCircleOutlined,
   PlusCircleOutlined,
   PlusOutlined,
+  RightCircleOutlined,
   RightCircleTwoTone,
 } from '@ant-design/icons'
 import { Card } from 'antd'
@@ -283,7 +285,6 @@ export default function RuleConfig(props) {
                               style={{
                                 marginTop: '8px',
                                 fontSize: '18px',
-                                color: 'red',
                               }}
                             />
                           </Popconfirm>
@@ -303,7 +304,7 @@ export default function RuleConfig(props) {
 
                     {collapsed ? (
                       <Tooltip title="展开">
-                        <RightCircleTwoTone
+                        <RightCircleOutlined
                           style={{
                             marginTop: '8px',
                             fontSize: '18px',
@@ -318,7 +319,7 @@ export default function RuleConfig(props) {
                       </Tooltip>
                     ) : (
                       <Tooltip title="收起">
-                        <DownCircleTwoTone
+                        <DownCircleOutlined
                           style={{
                             marginTop: '8px',
                             fontSize: '18px',

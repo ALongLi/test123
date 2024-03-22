@@ -435,7 +435,7 @@ function AndOrConfig({
                             marginTop: '-14px',
                             fontSize: '18px',
                             display: 'block',
-                            color: '#f5222d',
+
                           }}
                         />
                       </Popconfirm>
@@ -622,7 +622,6 @@ function AndOrConfig({
                                       marginTop: '-18px',
                                       display: 'block',
                                       fontSize: '18px',
-                                      color: '#f5222d',
                                     }}
                                   />
                                 </Popconfirm>
@@ -687,7 +686,6 @@ function AndOrConfig({
                             marginTop: '-14px',
                             fontSize: '18px',
                             display: 'block',
-                            color: '#f5222d',
                           }}
                         />
                       </Popconfirm>
