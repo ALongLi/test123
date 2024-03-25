@@ -153,160 +153,142 @@ export default function RuleConfig(props) {
                   />
                 </Col>
                 <Col span={12}>
-                  {mode === 'edit' && (
-                    <Space
-                      style={{
-                        color: 'rgba(0, 0, 0, 0.6)',
-                      }}>
-                      <Tooltip title="新增一条">
-                        <PlusCircleOutlined
-                          style={{
-                            marginLeft: '8px',
-                            fontSize: '18px',
-                            marginTop: '8px',
-                          }}
-                          onClick={() => {
-                            // const row = actionRef.current?.getList()
-                            // console.log(row)
-                            if (count >= 30) {
-                              return message.error('最多只能有30条规则')
-                            }
-                            if (count - 1 == index) {
-                              // 最后一行操作
-                              action.add?.(
-                                {
-                                  desc: '',
-                                  name: generateid(),
-                                  type: 'ASSIGN',
+                  <Space
+                    style={{
+                      color: 'rgba(0, 0, 0, 0.6)',
+                      marginLeft: '8px',
+                    }}>
+                    {mode === 'edit' && (
+                      <>
+                        <Tooltip title="新增一条">
+                          <PlusCircleOutlined
+                            style={{
+                              fontSize: '18px',
+                              marginTop: '8px',
+                            }}
+                            onClick={() => {
+                              // const row = actionRef.current?.getList()
+                              // console.log(row)
+                              if (count >= 30) {
+                                return message.error('最多只能有30条规则')
+                              }
+                              if (count - 1 == index) {
+                                // 最后一行操作
+                                action.add?.(
+                                  {
+                                    desc: '',
+                                    name: generateid(),
+                                    type: 'ASSIGN',
 
-                                  expressionJson: {
-                                    conditions: [
-                                      {
-                                        alias: '',
-                                        id: generateid(),
-                                        logical: 'OR',
-                                        conditions: [{ id: generateid() }],
-                                      },
-                                    ],
-                                    logical: 'AND',
+                                    expressionJson: {
+                                      conditions: [
+                                        {
+                                          alias: '',
+                                          id: generateid(),
+                                          logical: 'OR',
+                                          conditions: [{ id: generateid() }],
+                                        },
+                                      ],
+                                      logical: 'AND',
+                                    },
+                                    assignmentNode: {
+                                      name: 'AS_' + generateid(),
+                                      expression: [
+                                        {
+                                          id: generateid(),
+                                          rightType: 'script',
+                                        },
+                                      ],
+                                    },
                                   },
-                                  assignmentNode: {
-                                    name: 'AS_' + generateid(),
-                                    expression: [
-                                      {
-                                        id: generateid(),
-                                        rightType: 'script',
-                                      },
-                                    ],
+                                  index
+                                )
+                              } else {
+                                action.add?.(
+                                  {
+                                    desc: '',
+                                    name: generateid(),
+                                    type: 'ASSIGN',
+                                    assignmentNode: {
+                                      name: 'AS_' + generateid(),
+                                      expression: [
+                                        {
+                                          id: generateid(),
+                                          rightType: 'script',
+                                        },
+                                      ],
+                                    },
+                                    expressionJson: {
+                                      conditions: [
+                                        {
+                                          alias: '',
+                                          id: generateid(),
+                                          logical: 'OR',
+                                          conditions: [
+                                            {
+                                              id: generateid(),
+                                            },
+                                          ],
+                                        },
+                                      ],
+                                      logical: 'AND',
+                                    },
                                   },
-                                },
-                                index
-                              )
-                            } else {
-                              action.add?.(
-                                {
-                                  desc: '',
-                                  name: generateid(),
-                                  type: 'ASSIGN',
-                                  assignmentNode: {
-                                    name: 'AS_' + generateid(),
-                                    expression: [
-                                      {
-                                        id: generateid(),
-                                        rightType: 'script',
-                                      },
-                                    ],
-                                  },
-                                  expressionJson: {
-                                    conditions: [
-                                      {
-                                        alias: '',
-                                        id: generateid(),
-                                        logical: 'OR',
-                                        conditions: [
-                                          {
-                                            id: generateid(),
-                                          },
-                                        ],
-                                      },
-                                    ],
-                                    logical: 'AND',
-                                  },
-                                },
-                                index + 1
-                              )
-                            }
-                          }}
-                        />
-                      </Tooltip>
-                      {count - 1 != index && (
-                        <>
-                          <Tooltip title="上移一条">
-                            <ArrowUpOutlined
-                              style={{
-                                marginTop: '8px',
-                                fontSize: '18px',
-                              }}
-                              onClick={() => {
-                                action.move?.(index, index - 1)
-                              }}
-                            />
-                          </Tooltip>
-                          <Tooltip title="下移一条">
-                            <ArrowDownOutlined
-                              style={{
-                                marginTop: '8px',
-                                fontSize: '18px',
-                              }}
-                              onClick={() => {
-                                if (index + 1 === count - 1) {
-                                  message.error('这行不能下移')
-                                  return
-                                }
-                                action.move?.(index, index + 1)
-                              }}
-                            />
-                          </Tooltip>
-                          <Tooltip title="复制">
-                            <CopyOutlined
-                              style={{
-                                marginTop: '8px',
-                                fontSize: '18px',
-                              }}
-                              onClick={() => {
-                                if (count >= 30) {
-                                  return message.error('最多只能有30条规则')
-                                }
-                                const row = action?.getCurrentRowData()
-                                const cloneData = cloneDeep(row)
-                                generateCloneId(cloneData)
-                                action.add?.({ ...cloneData }, index + 1)
-                              }}
-                            />
-                          </Tooltip>
-
-                          {/* 二层后面的删除必须有if default */}
-
-                          {level == 1 ? (
-                            <Tooltip title="删除">
-                              <Popconfirm
-                                key="delete"
-                                title={`确认删除吗?`}
-                                okText="确定"
-                                cancelText="取消"
-                                onConfirm={async () => {
-                                  action.remove?.(index)
-                                }}>
-                                <DeleteOutlined
-                                  style={{
-                                    marginTop: '8px',
-                                    fontSize: '18px',
-                                  }}
-                                />
-                              </Popconfirm>
+                                  index + 1
+                                )
+                              }
+                            }}
+                          />
+                        </Tooltip>
+                        {count - 1 != index && (
+                          <>
+                            <Tooltip title="上移一条">
+                              <ArrowUpOutlined
+                                style={{
+                                  marginTop: '8px',
+                                  fontSize: '18px',
+                                }}
+                                onClick={() => {
+                                  action.move?.(index, index - 1)
+                                }}
+                              />
                             </Tooltip>
-                          ) : (
-                            count > 2 && (
+                            <Tooltip title="下移一条">
+                              <ArrowDownOutlined
+                                style={{
+                                  marginTop: '8px',
+                                  fontSize: '18px',
+                                }}
+                                onClick={() => {
+                                  if (index + 1 === count - 1) {
+                                    message.error('这行不能下移')
+                                    return
+                                  }
+                                  action.move?.(index, index + 1)
+                                }}
+                              />
+                            </Tooltip>
+                            <Tooltip title="复制">
+                              <CopyOutlined
+                                style={{
+                                  marginTop: '8px',
+                                  fontSize: '18px',
+                                }}
+                                onClick={() => {
+                                  if (count >= 30) {
+                                    return message.error('最多只能有30条规则')
+                                  }
+                                  const row = action?.getCurrentRowData()
+                                  const cloneData = cloneDeep(row)
+                                  generateCloneId(cloneData)
+                                  action.add?.({ ...cloneData }, index + 1)
+                                }}
+                              />
+                            </Tooltip>
+
+                            {/* 二层后面的删除必须有if default */}
+
+                            {level == 1 ? (
                               <Tooltip title="删除">
                                 <Popconfirm
                                   key="delete"
@@ -324,44 +306,64 @@ export default function RuleConfig(props) {
                                   />
                                 </Popconfirm>
                               </Tooltip>
-                            )
-                          )}
-                        </>
-                      )}
+                            ) : (
+                              count > 2 && (
+                                <Tooltip title="删除">
+                                  <Popconfirm
+                                    key="delete"
+                                    title={`确认删除吗?`}
+                                    okText="确定"
+                                    cancelText="取消"
+                                    onConfirm={async () => {
+                                      action.remove?.(index)
+                                    }}>
+                                    <DeleteOutlined
+                                      style={{
+                                        marginTop: '8px',
+                                        fontSize: '18px',
+                                      }}
+                                    />
+                                  </Popconfirm>
+                                </Tooltip>
+                              )
+                            )}
+                          </>
+                        )}
+                      </>
+                    )}
 
-                      {collapsed ? (
-                        <Tooltip title="展开">
-                          <RightCircleOutlined
-                            style={{
-                              marginTop: '8px',
-                              fontSize: '18px',
-                              marginRight: '18px',
-                            }}
-                            onClick={() => {
-                              action.setCurrentRowData({
-                                collapsed: !collapsed,
-                              })
-                            }}
-                          />
-                        </Tooltip>
-                      ) : (
-                        <Tooltip title="收起">
-                          <DownCircleOutlined
-                            style={{
-                              marginTop: '8px',
-                              fontSize: '18px',
-                              marginRight: '18px',
-                            }}
-                            onClick={() => {
-                              action.setCurrentRowData({
-                                collapsed: !collapsed,
-                              })
-                            }}
-                          />
-                        </Tooltip>
-                      )}
-                    </Space>
-                  )}
+                    {collapsed ? (
+                      <Tooltip title="展开">
+                        <RightCircleOutlined
+                          style={{
+                            marginTop: '8px',
+                            fontSize: '18px',
+                            marginRight: '18px',
+                          }}
+                          onClick={() => {
+                            action.setCurrentRowData({
+                              collapsed: !collapsed,
+                            })
+                          }}
+                        />
+                      </Tooltip>
+                    ) : (
+                      <Tooltip title="收起">
+                        <DownCircleOutlined
+                          style={{
+                            marginTop: '8px',
+                            fontSize: '18px',
+                            marginRight: '18px',
+                          }}
+                          onClick={() => {
+                            action.setCurrentRowData({
+                              collapsed: !collapsed,
+                            })
+                          }}
+                        />
+                      </Tooltip>
+                    )}
+                  </Space>
                 </Col>
               </Row>
 

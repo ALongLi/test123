@@ -336,32 +336,31 @@ function AssignConfig({
                 </span>
 
                 <span className="w15b ml10">
-                  {mode == 'edit' && (
-                    <Space
-                      style={{
-                        color: 'rgba(0, 0, 0, 0.6)',
-                      }}>
-                      {item.rightType == 'decision_table' && (
-                        <>
-                          <a
-                            disabled={!item.rightValue?.tableNo}
-                            href={`/decision-table/detailsView?ruleNo=${item.rightValue?.tableNo}`}
-                            target="_blank"
-                            rel="noreferrer">
-                            查看
-                          </a>
-                          <a
-                            disabled={!item.rightValue?.tableNo}
-                            href={`/decision-table/data-config?ruleNo=${item.rightValue?.tableNo}`}
-                            target="_blank"
-                            rel="noreferrer">
-                            决策表数据
-                          </a>
-                          {/* <a onClick={() => assignOpt('del', index)}>决策表数据</a> */}
-                        </>
-                      )}
-                      {/* <a onClick={() => assignOpt('del', index)}>删除</a> */}
+                  <Space
+                    style={{
+                      color: 'rgba(0, 0, 0, 0.6)',
+                    }}>
+                    {item.rightType == 'decision_table' && (
+                      <>
+                        <a
+                          disabled={!item.rightValue?.tableNo}
+                          href={`/decision-table/detailsView?ruleNo=${item.rightValue?.tableNo}`}
+                          target="_blank"
+                          rel="noreferrer">
+                          查看
+                        </a>
+                        <a
+                          disabled={!item.rightValue?.tableNo}
+                          href={`/decision-table/data-config?ruleNo=${item.rightValue?.tableNo}`}
+                          target="_blank"
+                          rel="noreferrer">
+                          决策表数据
+                        </a>
+                        {/* <a onClick={() => assignOpt('del', index)}>决策表数据</a> */}
+                      </>
+                    )}
 
+                    {mode == 'edit' && (
                       <Tooltip title="添加一行">
                         <PlusCircleOutlined
                           style={{
@@ -372,16 +371,18 @@ function AssignConfig({
                           onClick={() => assignOpt('add')}
                         />
                       </Tooltip>
+                    )}
+                    <Popover content={<AssignmentContent />} title="输入说明">
+                      <QuestionCircleOutlined
+                        style={{
+                          display: 'block',
+                          fontSize: '18px',
+                          // color: '#f5222d',
+                        }}
+                      />
+                    </Popover>
 
-                      <Popover content={<AssignmentContent />} title="输入说明">
-                        <QuestionCircleOutlined
-                          style={{
-                            display: 'block',
-                            fontSize: '18px',
-                            // color: '#f5222d',
-                          }}
-                        />
-                      </Popover>
+                    {mode == 'edit' && (
                       <Tooltip title="删除">
                         <Popconfirm
                           key="delete"
@@ -397,8 +398,8 @@ function AssignConfig({
                           />
                         </Popconfirm>
                       </Tooltip>
-                    </Space>
-                  )}
+                    )}
+                  </Space>
                 </span>
               </div>
 
