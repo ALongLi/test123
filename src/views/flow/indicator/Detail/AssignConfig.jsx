@@ -336,67 +336,69 @@ function AssignConfig({
                 </span>
 
                 <span className="w15b ml10">
-                  <Space
-                    style={{
-                      color: 'rgba(0, 0, 0, 0.6)',
-                    }}>
-                    {item.rightType == 'decision_table' && (
-                      <>
-                        <a
-                          disabled={!item.rightValue?.tableNo}
-                          href={`/decision-table/detailsView?ruleNo=${item.rightValue?.tableNo}`}
-                          target="_blank"
-                          rel="noreferrer">
-                          查看
-                        </a>
-                        <a
-                          disabled={!item.rightValue?.tableNo}
-                          href={`/decision-table/data-config?ruleNo=${item.rightValue?.tableNo}`}
-                          target="_blank"
-                          rel="noreferrer">
-                          决策表数据
-                        </a>
-                        {/* <a onClick={() => assignOpt('del', index)}>决策表数据</a> */}
-                      </>
-                    )}
-                    {/* <a onClick={() => assignOpt('del', index)}>删除</a> */}
+                  {mode == 'edit' && (
+                    <Space
+                      style={{
+                        color: 'rgba(0, 0, 0, 0.6)',
+                      }}>
+                      {item.rightType == 'decision_table' && (
+                        <>
+                          <a
+                            disabled={!item.rightValue?.tableNo}
+                            href={`/decision-table/detailsView?ruleNo=${item.rightValue?.tableNo}`}
+                            target="_blank"
+                            rel="noreferrer">
+                            查看
+                          </a>
+                          <a
+                            disabled={!item.rightValue?.tableNo}
+                            href={`/decision-table/data-config?ruleNo=${item.rightValue?.tableNo}`}
+                            target="_blank"
+                            rel="noreferrer">
+                            决策表数据
+                          </a>
+                          {/* <a onClick={() => assignOpt('del', index)}>决策表数据</a> */}
+                        </>
+                      )}
+                      {/* <a onClick={() => assignOpt('del', index)}>删除</a> */}
 
-                    <Tooltip title="添加一行">
-                      <PlusCircleOutlined
-                        style={{
-                          marginLeft: '8px',
-                          fontSize: '18px',
-                          display: 'block',
-                        }}
-                        onClick={() => assignOpt('add')}
-                      />
-                    </Tooltip>
+                      <Tooltip title="添加一行">
+                        <PlusCircleOutlined
+                          style={{
+                            marginLeft: '8px',
+                            fontSize: '18px',
+                            display: 'block',
+                          }}
+                          onClick={() => assignOpt('add')}
+                        />
+                      </Tooltip>
 
-                    <Popover content={<AssignmentContent />} title="输入说明">
-                      <QuestionCircleOutlined
-                        style={{
-                          display: 'block',
-                          fontSize: '18px',
-                          // color: '#f5222d',
-                        }}
-                      />
-                    </Popover>
-                    <Tooltip title="删除">
-                      <Popconfirm
-                        key="delete"
-                        title={`确认删除吗?`}
-                        okText="确定"
-                        cancelText="取消"
-                        onConfirm={() => assignOpt('del', index)}>
-                        <DeleteOutlined
+                      <Popover content={<AssignmentContent />} title="输入说明">
+                        <QuestionCircleOutlined
                           style={{
                             display: 'block',
                             fontSize: '18px',
+                            // color: '#f5222d',
                           }}
                         />
-                      </Popconfirm>
-                    </Tooltip>
-                  </Space>
+                      </Popover>
+                      <Tooltip title="删除">
+                        <Popconfirm
+                          key="delete"
+                          title={`确认删除吗?`}
+                          okText="确定"
+                          cancelText="取消"
+                          onConfirm={() => assignOpt('del', index)}>
+                          <DeleteOutlined
+                            style={{
+                              display: 'block',
+                              fontSize: '18px',
+                            }}
+                          />
+                        </Popconfirm>
+                      </Tooltip>
+                    </Space>
+                  )}
                 </span>
               </div>
 

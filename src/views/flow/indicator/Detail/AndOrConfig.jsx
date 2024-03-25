@@ -367,71 +367,6 @@ function AndOrConfig({
           {(f, index, action) => {
             return (
               <>
-                {/* <div className="df">
-                  <ProFormText
-                    name="alias"
-                    style={{ width: '200px' }}
-                    placeholder={'条件描述'}
-                    rules={[{ required: true, message: '不能为空' }]}
-                  />
-                  <Space>
-                    <Tooltip title="新增一条">
-                      <PlusCircleOutlined
-                        style={{
-                          marginLeft: '8px',
-                          marginTop: '-14px',
-                          fontSize: '18px',
-                          display: 'block',
-                        }}
-                        onClick={() => {
-                          const row = action?.getCurrentRowData()
-                          // debugger
-                          // if (row.length - 1 == index) {
-                          //   // 最后一行操作
-                          //   action.add?.(
-                          //     {
-                          //       conditions: [{}],
-                          //     },
-                          //     index
-                          //   )
-                          // } else {
-                          // }
-                          action.add?.(
-                            {
-                              conditions: [
-                                {
-                                  id: generateid(),
-                                },
-                              ],
-                            },
-                            index + 1
-                          )
-                        }}
-                      />
-                    </Tooltip>
-
-                    <Tooltip title="删除">
-                      <Popconfirm
-                        key="delete"
-                        title={`确认删除吗?`}
-                        okText="确定"
-                        cancelText="取消"
-                        onConfirm={async () => {
-                          action.remove?.(index)
-                        }}>
-                        <DeleteOutlined
-                          style={{
-                            marginTop: '-14px',
-                            fontSize: '18px',
-                            display: 'block',
-
-                          }}
-                        />
-                      </Popconfirm>
-                    </Tooltip>
-                  </Space>
-                </div> */}
-
                 <div className="test-container inner">
                   <div className="sa-share_index_relation_7k2LJF sc-filter-relation" style={{}}>
                     <span className="sa-share_index_split_2XaMwN sc-filter-split"></span>
@@ -561,66 +496,68 @@ function AndOrConfig({
                               }}
                             </ProFormDependency>
 
-                            <Space
-                              style={{
-                                color: 'rgba(0, 0, 0, 0.6)',
-                              }}>
-                              <Tooltip title="新增一条">
-                                <PlusCircleOutlined
-                                  style={{
-                                    marginLeft: '8px',
-                                    marginTop: '-18px',
-                                    fontSize: '18px',
-                                    display: 'block',
-                                  }}
-                                  onClick={() => {
-                                    // if (count - 1 == index) {
-                                    //   // 最后一行操作
-                                    //   action.add?.({}, index)
-                                    // } else {
-                                    // }
-                                    action.add?.(
-                                      {
-                                        id: generateid(),
-                                      },
-                                      index + 1
-                                    )
-                                  }}
-                                />
-                              </Tooltip>
-                              <Tooltip title="复制">
-                                <CopyOutlined
-                                  style={{
-                                    marginTop: '-18px',
-                                    fontSize: '18px',
-                                    display: 'block',
-                                  }}
-                                  onClick={() => {
-                                    const row = action?.getCurrentRowData()
-                                    const key = generateid()
-                                    action.add?.({ ...row, name: key, id: key }, index + 1)
-                                  }}
-                                />
-                              </Tooltip>
-                              <Tooltip title="删除">
-                                <Popconfirm
-                                  key="delete"
-                                  title={`确认删除吗?`}
-                                  okText="确定"
-                                  cancelText="取消"
-                                  onConfirm={async () => {
-                                    action.remove?.(index)
-                                  }}>
-                                  <DeleteOutlined
+                            {mode == 'edit' && (
+                              <Space
+                                style={{
+                                  color: 'rgba(0, 0, 0, 0.6)',
+                                }}>
+                                <Tooltip title="新增一条">
+                                  <PlusCircleOutlined
                                     style={{
+                                      marginLeft: '8px',
                                       marginTop: '-18px',
-                                      display: 'block',
                                       fontSize: '18px',
+                                      display: 'block',
+                                    }}
+                                    onClick={() => {
+                                      // if (count - 1 == index) {
+                                      //   // 最后一行操作
+                                      //   action.add?.({}, index)
+                                      // } else {
+                                      // }
+                                      action.add?.(
+                                        {
+                                          id: generateid(),
+                                        },
+                                        index + 1
+                                      )
                                     }}
                                   />
-                                </Popconfirm>
-                              </Tooltip>
-                            </Space>
+                                </Tooltip>
+                                <Tooltip title="复制">
+                                  <CopyOutlined
+                                    style={{
+                                      marginTop: '-18px',
+                                      fontSize: '18px',
+                                      display: 'block',
+                                    }}
+                                    onClick={() => {
+                                      const row = action?.getCurrentRowData()
+                                      const key = generateid()
+                                      action.add?.({ ...row, name: key, id: key }, index + 1)
+                                    }}
+                                  />
+                                </Tooltip>
+                                <Tooltip title="删除">
+                                  <Popconfirm
+                                    key="delete"
+                                    title={`确认删除吗?`}
+                                    okText="确定"
+                                    cancelText="取消"
+                                    onConfirm={async () => {
+                                      action.remove?.(index)
+                                    }}>
+                                    <DeleteOutlined
+                                      style={{
+                                        marginTop: '-18px',
+                                        display: 'block',
+                                        fontSize: '18px',
+                                      }}
+                                    />
+                                  </Popconfirm>
+                                </Tooltip>
+                              </Space>
+                            )}
                           </div>
                         </div>
                       )
@@ -628,66 +565,68 @@ function AndOrConfig({
                   </ProFormList>
                 </div>
                 <div className="andor-container" style={{ display: 'flex', alignItems: 'center' }}>
-                  <Space
-                    style={{
-                      color: 'rgba(0, 0, 0, 0.6)',
-                    }}>
-                    <Tooltip title="新增一条">
-                      <PlusCircleOutlined
-                        style={{
-                          marginLeft: '8px',
-                          marginTop: '-14px',
-                          fontSize: '18px',
-                          display: 'block',
-                        }}
-                        onClick={() => {
-                          const row = action?.getCurrentRowData()
-                          // debugger
-                          // if (row.length - 1 == index) {
-                          //   // 最后一行操作
-                          //   action.add?.(
-                          //     {
-                          //       conditions: [{}],
-                          //     },
-                          //     index
-                          //   )
-                          // } else {
-                          // }
-                          action.add?.(
-                            {
-                              id: generateid(),
-                              logical: row.logical,
-                              conditions: [
-                                {
-                                  id: generateid(),
-                                },
-                              ],
-                            },
-                            index + 1
-                          )
-                        }}
-                      />
-                    </Tooltip>
-
-                    <Tooltip title="删除">
-                      <Popconfirm
-                        key="delete"
-                        title={`确认删除吗?`}
-                        okText="确定"
-                        cancelText="取消"
-                        onConfirm={async () => {
-                          action.remove?.(index)
-                        }}>
-                        <DeleteOutlined
+                  {mode == 'edit' && (
+                    <Space
+                      style={{
+                        color: 'rgba(0, 0, 0, 0.6)',
+                      }}>
+                      <Tooltip title="新增一条">
+                        <PlusCircleOutlined
                           style={{
+                            marginLeft: '8px',
                             marginTop: '-14px',
                             fontSize: '18px',
                             display: 'block',
                           }}
+                          onClick={() => {
+                            const row = action?.getCurrentRowData()
+                            // debugger
+                            // if (row.length - 1 == index) {
+                            //   // 最后一行操作
+                            //   action.add?.(
+                            //     {
+                            //       conditions: [{}],
+                            //     },
+                            //     index
+                            //   )
+                            // } else {
+                            // }
+                            action.add?.(
+                              {
+                                id: generateid(),
+                                logical: row.logical,
+                                conditions: [
+                                  {
+                                    id: generateid(),
+                                  },
+                                ],
+                              },
+                              index + 1
+                            )
+                          }}
                         />
-                      </Popconfirm>
-                    </Tooltip>
-                  </Space>
+                      </Tooltip>
+
+                      <Tooltip title="删除">
+                        <Popconfirm
+                          key="delete"
+                          title={`确认删除吗?`}
+                          okText="确定"
+                          cancelText="取消"
+                          onConfirm={async () => {
+                            action.remove?.(index)
+                          }}>
+                          <DeleteOutlined
+                            style={{
+                              marginTop: '-14px',
+                              fontSize: '18px',
+                              display: 'block',
+                            }}
+                          />
+                        </Popconfirm>
+                      </Tooltip>
+                    </Space>
+                  )}
                 </div>
               </>
             )
