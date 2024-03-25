@@ -7,10 +7,10 @@ import {
   ZoomInOutlined,
   ZoomOutOutlined,
   ClusterOutlined,
-  SwapRightOutlined
+  SwapRightOutlined,
 } from '@ant-design/icons'
 //import ReactDOM from 'react-dom'
-import ReactDOM from 'react-dom/client';
+import ReactDOM from 'react-dom/client'
 import FlowChart from '../..'
 import './index.scss'
 
@@ -20,8 +20,8 @@ export enum IToolBarType {
   'ADAPTIVE' = 'ADAPTIVE',
   'FULLSCREEN' = 'FULLSCREEN',
   'FORMAT_PAINTER' = 'FORMAT_PAINTER',
-  'COORD_X'='COORD_X',//横向
-  'COORD_Y'='COORD_Y',//纵向
+  'COORD_X' = 'COORD_X', //横向
+  'COORD_Y' = 'COORD_Y', //纵向
 }
 
 interface IToolItem {
@@ -35,6 +35,9 @@ interface IProps {
   toolList: IToolItem[]
 }
 class ToolBar extends PureComponent<IProps> {
+  state = {
+    isFullscreen: false,
+  }
   renderToolItem(data: IToolItem) {
     const { icon, toolTips, type, onTap } = data || {}
     return (
@@ -43,6 +46,13 @@ class ToolBar extends PureComponent<IProps> {
         key={type}
         className="flowChart_toolBar_toolItem"
         onClick={() => {
+          debugger
+          if (type == 'FULLSCREEN') {
+            this.setState({
+              isFullscreen: !this.state.isFullscreen,
+            })
+          }
+
           onTap && onTap(type)
         }}>
         <span className="flowChart_toolBar_toolItem-tips">{toolTips}</span>
@@ -52,8 +62,11 @@ class ToolBar extends PureComponent<IProps> {
   }
   render() {
     const { toolList } = this.props
+    const { isFullscreen } = this.state || {}
     return (
-      <div className="flowChart_toolBar">{toolList?.map((item) => this.renderToolItem(item))}</div>
+      <div className={`flowChart_toolBar ${isFullscreen}`}>
+        {toolList?.map((item) => this.renderToolItem(item))}
+      </div>
     )
   }
 }
