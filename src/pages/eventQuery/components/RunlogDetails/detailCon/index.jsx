@@ -91,6 +91,7 @@ export default function logDetail(props) {
       var pos1 = Str.lastIndexOf('[')
       var pos2 = Str.lastIndexOf(']')
       var delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt)
+      let childrenData=[]
       if(pos1 > 1 && Str[pos1-1] == '[') { // 决策子流中存在节点描述为‘[200,300)’ 这种情况会导致原来的超链接方式失效
         pos1 = pos1 - 1
       }
@@ -98,11 +99,16 @@ export default function logDetail(props) {
       if (Str.match('风险域')) {
         domain = anChorStr
       }
+      if(Str.match('补齐特征') || Str.match('补齐属性') || Str.match('推送流量统计')){
+        childrenData=[]
+      }else{
+        childrenData=item.nodes?renderChildTree(item.nodes, anChorStr, 'sync') :null
+      }
       return {
         title: renderChildNode({logPrefix:item.data.logPrefix,logTime:delayTime+"ms",dataIndex:item.dataIndex+ item.data.logPrefix}),
         key: item.dataIndex+ item.data.logPrefix,
         contentId: item.dataIndex+ item.data.logPrefix,
-        children:item.nodes ? renderChildTree(item.nodes,anChorStr,'sync') : null,
+        children:childrenData,
   
       }
     })
@@ -146,7 +152,7 @@ export default function logDetail(props) {
   // 树节点点击锚点
   const onSelect = (selectedKeys, info) => {
    
-    setSelectedKeys(selectedKeys); // 更新选中的菜单项
+    //  setSelectedKeys(selectedKeys); // 更新选中的菜单项
     const selectedKey = selectedKeys[0];
    
     if (selectedKey) {
@@ -227,11 +233,12 @@ export default function logDetail(props) {
     return generateTreeData(logDetail);  
   }, [logDetail]); // 依赖项数组只包含logDetail，确保只在logDetail变化时重新计算  
 
+  // useEffect(() => {  
+  //   const initialExpandKey = treeData.map(item => item.key);  
+  //   setExpandKey(initialExpandKey);  
+  //   console.log('initialExpandKey---',initialExpandKey)
+  // }, [treeData]); // 依赖项数组只包含treeData，确保只在treeData变化时设置expandKey  
 
-  useEffect(() => {  
-    const initialExpandKey = treeData.map(item => item.key);  
-    setExpandKey(initialExpandKey);  
-  }, [treeData]); // 依赖项数组只包含treeData，确保只在treeData变化时设置expandKey  
   useEffect(() => {
    
     const targetElement = targetElementRef.current;
@@ -283,13 +290,11 @@ export default function logDetail(props) {
                   <div className='treeBox'>
                       <Tree
                         showIcon={false}
-                        expandedKeys={expandKey}
+                       //expandedKeys={expandKey}
                         treeData={treeData}
                         selectedKeys={selectedKeys}
-                      
                         onSelect={onSelect}
-
-                        onExpand={handleExpand}
+                        //onExpand={handleExpand}
                       />
                   </div>
                 )}
@@ -308,7 +313,9 @@ export default function logDetail(props) {
                   minHeight: 280,
                 }}
               >
-                 <Timeline>{logDetail?.map((item, index) => <LogDetailItem item={item} key={index} />)}</Timeline>
+                 <Timeline>
+                  {logDetail?.map((item, index) => <LogDetailItem item={item} key={index} />)}
+                  </Timeline>
               </div>
             </div>
         </div>
