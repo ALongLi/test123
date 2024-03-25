@@ -187,6 +187,7 @@ function AndOrConfig({
   logical,
   operResult: initoperResult,
   attrResult: initAttrResult,
+  mode,
   ...props
 }) {
   console.log('AndOrConfig initoperResult', initoperResult)
@@ -512,7 +513,7 @@ function AndOrConfig({
                                 showSearch
                                 dropdownStyle={{ maxHeight: 600, overflow: 'auto' }}
                                 allowClear
-                                // disabled={mode != 'edit'}
+                                disabled={mode != 'edit'}
                                 // treeNodeFilterProp="title"
                                 filterTreeNode={filterTreeNode}
                                 treeDefaultExpandAll>
@@ -530,6 +531,7 @@ function AndOrConfig({
                                     // {...customLayout}
                                     style={{ width: '100px' }}
                                     placeholder={'运算符'}
+                                    disabled={mode != 'edit'}
                                     rules={[{ required: true, message: '不能为空' }]}
                                     fieldProps={{
                                       options: filterList,
@@ -551,6 +553,7 @@ function AndOrConfig({
                                   <ProFormText
                                     style={{ width: '200px' }}
                                     placeholder={'右值'}
+                                    disabled={mode != 'edit'}
                                     rules={[{ required: true, message: '不能为空' }]}
                                     name="rightValue"
                                   />

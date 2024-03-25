@@ -63,6 +63,7 @@ export default function RuleConfig(props) {
     level,
     formRef,
     key,
+    mode,
     ...rest
   } = props
   // const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
@@ -146,6 +147,7 @@ export default function RuleConfig(props) {
                   <ProFormText
                     name="desc"
                     label="规则名称"
+                    disabled={mode !== 'edit'}
                     rules={[{ required: true, message: '不能为空' }]}
                   />
                 </Col>
@@ -391,6 +393,7 @@ export default function RuleConfig(props) {
                   <AndOrConfig
                     masterFlowNo={masterDecisionFlowNo}
                     operResult={operResult}
+                    mode={mode}
                     attrList={attrList}
                     attrResult={attrResult}
                     action={action}
@@ -414,6 +417,7 @@ export default function RuleConfig(props) {
                   style={{ width: '100px' }}
                   allowClear={false}
                   placeholder={'赋值'}
+                  disabled={mode !== 'edit'}
                   onChange={(val) => {
                     if (val === 'ASSIGN') {
                       action.setCurrentRowData({
@@ -519,6 +523,7 @@ export default function RuleConfig(props) {
                             <RuleConfig
                               {...props}
                               label=""
+                              mode={mode}
                               // key={generateid()}
                               {...nestLayout}
                               type={type}
@@ -584,6 +589,7 @@ export default function RuleConfig(props) {
                             attrList={attrList}
                             originAssignList={assignList}
                             // {...customLayout}
+                            mode={mode}
                             indicatorList={indicatorList}
                             masterDecisionFlowNo={masterDecisionFlowNo}
                             style={{ width: '100px' }}

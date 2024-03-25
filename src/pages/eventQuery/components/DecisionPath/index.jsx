@@ -21,7 +21,7 @@ import {
 } from '@/services/flow'
 import { useState } from 'react'
 
-import { useSetState } from 'ahooks'
+import { useAsyncEffect, useSetState } from 'ahooks'
 
 import LinkButton from '@/components/LinkButton'
 
@@ -31,6 +31,7 @@ import RenderTitle from './RenderTitle'
 import RuleConfig from '@/views/flow/indicator/Detail/RuleConfig'
 import ProForm from '@ant-design/pro-form'
 import { formatBackDomData } from '@/views/flow/indicator/Detail/transform'
+import { getAttrFeature, getOperators } from '@/services/graph'
 
 const segmentedOpt = [
   { label: '正式', value: 'sync' },
@@ -215,6 +216,21 @@ export default function Index(props) {
 
   const expandedKeys = [treeData?.[0]?.key, treeData?.[0]?.children?.[0]?.key]
 
+  const [operResult, setOperResult] = useState([])
+  const [attrList, setAttrList] = useState([]) //每个流下面的决策指标
+  const [attrResult, setAttrResult] = useState({}) //每个流下面的决策指标
+  useAsyncEffect(async () => {
+    const operResult = await getOperators()
+    setOperResult(operResult)
+  }, [])
+
+  useAsyncEffect(async () => {
+    const attrResult = await getAttrFeature({
+      masterDecisionFlowNo: details.masterDecisionFlowNo,
+    })
+    setAttrList(attrResult.list)
+    setAttrResult(attrResult)
+  }, [])
   const columns = [
     {
       title: '深度规则名称',
@@ -896,7 +912,10 @@ export default function Index(props) {
                   <RuleConfig
                     initialProcessConditions={''}
                     // label="配置信息"
-                    // attrList={attrList}
+                    attrList={attrList}
+                    attrResult={attrResult}
+                    operResult={operResult}
+                    mode={'view'}
                     level={1}
                     masterDecisionFlowNo={details?.masterDecisionFlowNo}
                     // assignList={currentNode.data.busiData?.assignList || []}

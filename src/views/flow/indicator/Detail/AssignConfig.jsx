@@ -32,6 +32,7 @@ function AssignConfig({
   indicatorList,
   value,
   onChange,
+  mode,
   ...props
 }) {
   // console.log('originAssignList', value)
@@ -192,6 +193,7 @@ function AssignConfig({
           <div className="table-select">
             <TreeSelect
               placeholder="请选择(特征、属性、指标)"
+              disabled={mode != 'edit'}
               onChange={(val) => handleSelectLeft(val, rowIndex, record)}
               value={val}
               showSearch
@@ -292,6 +294,7 @@ function AssignConfig({
                     defaultValue={{ value: item.leftValue }}
                     placeholder="请选择识别节点"
                     options={indicator}
+                    disabled={mode != 'edit'}
                     onChange={(val) => assignOpt('change', index, val, '', 'left')}></Select>
                 </span>
                 {/* <span className="ml10 mr10 fs18 fwb c2100C7">=</span> */}
@@ -300,6 +303,7 @@ function AssignConfig({
                     defaultValue={item?.rightType || 'script'}
                     placeholder="请选择赋值格式"
                     className="w100b"
+                    disabled={mode != 'edit'}
                     onChange={(val) => assignOpt('rightType', index, val, '', '')}>
                     <Option value="script">脚本</Option>
                     <Option value="decision_table">决策表</Option>
@@ -310,6 +314,7 @@ function AssignConfig({
                   {item.rightType != 'decision_table' ? (
                     <Input
                       placeholder="指标赋值"
+                      disabled={mode != 'edit'}
                       style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
                       defaultValue={item.rightValue}
                       onChange={(e) => assignOpt('change', index, '', e.target.value, 'right')}
@@ -320,6 +325,7 @@ function AssignConfig({
                       labelInValue
                       showSearch
                       className="w100b"
+                      disabled={mode != 'edit'}
                       // defaultValue={item.rightValue?.tableNo}
                       defaultValue={{ value: item.rightValue?.tableNo }}
                       placeholder="请选择决策表节点"
@@ -418,6 +424,7 @@ function AssignConfig({
                         className="w100b"
                         value={item.rightValue?.output}
                         placeholder="请选择出参"
+                        disabled={mode != 'edit'}
                         options={item.rightValue?.fields}
                         onChange={(val) => changeTableOutput(val, index)}></Select>
                     </Card>

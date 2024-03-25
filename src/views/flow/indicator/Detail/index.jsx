@@ -979,6 +979,7 @@ function Detail(props) {
                   formRef={formRef}
                   key={currentNode.nodeId}
                   type={'RULE'}
+                  mode="edit"
                   operResult={operResult}
                   indicatorList={indicator}
                   masterDecisionFlowNo={details?.masterDecisionFlowNo}
