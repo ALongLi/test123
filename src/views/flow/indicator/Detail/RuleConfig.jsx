@@ -35,7 +35,7 @@ const customLayout = {
     span: 2,
   },
   wrapperCol: {
-    span: 22,
+    span: 24,
   },
 }
 const nestLayout = {
@@ -121,13 +121,15 @@ export default function RuleConfig(props) {
         //
       >
         {(f, index, action, count) => {
-          const { collapsed, expressionJson, ...rest } = action.getCurrentRowData()
+          const { name, collapsed, expressionJson, assignmentNode, ...rest } =
+            action.getCurrentRowData()
           const logical = expressionJson?.logical
+          debugger
           console.log(`第${index}行数据`, action.getCurrentRowData())
           return (
             <Card
               style={{
-                border: '1px solid #ccc',
+                border: props.hilightNodes?.includes(name) ? '1px solid #f50' : '1px solid #ccc',
                 marginBottom: '10px',
               }}>
               <Row>
@@ -538,6 +540,9 @@ export default function RuleConfig(props) {
                         span={20}
                         className="assign_container"
                         style={{
+                          border: props.hilightNodes?.includes(assignmentNode?.name)
+                            ? '1px solid #f50'
+                            : 'none',
                           marginLeft: '10px',
                         }}>
                         <ProForm.Item

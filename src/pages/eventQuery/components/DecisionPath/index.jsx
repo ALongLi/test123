@@ -917,6 +917,7 @@ export default function Index(props) {
                     attrResult={attrResult}
                     operResult={operResult}
                     mode={'view'}
+                    hilightNodes={golobalNode.hilightNodes}
                     level={1}
                     masterDecisionFlowNo={details?.masterDecisionFlowNo}
                     // assignList={currentNode.data.busiData?.assignList || []}
