@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react'
-import { Col, Table, Row, Tree, Card, Modal, Tag, Radio, Segmented } from 'antd'
+import { Col, Table, Row, Tree, Card, Modal, Tag, Radio, Segmented, message } from 'antd'
 import { LeftCircleTwoTone, RightCircleTwoTone } from '@ant-design/icons'
 import { useSelector } from 'react-redux'
 
@@ -400,6 +400,7 @@ export default function Index(props) {
         debugger
         seGraphVersion(version)
         if (version == 1) {
+          message.info('该节点还未转换暂不支持查看')
         } else {
           const formatRuleNode = formatBackDomData(ruleNode || [])
 
