@@ -314,8 +314,10 @@ export default function Index(props) {
         //识别流节点不处理，
         return
       }
-      const curNode = findTreeNode(treeData, item[0], 'key')
       debugger
+      const execTreeData = treeData.filter((item) => item.execEngine == execEngine)
+
+      const curNode = findTreeNode(execTreeData, item[0], 'key')
       setNode(curNode)
       setRiskObj(curNode?.riskResult)
       setDTkey({
@@ -387,6 +389,7 @@ export default function Index(props) {
       setRiskObj(curNode?.riskResult)
       const treeNodeHelp = treeNodeType[curNode?.typeCode]
       if (curNode?.typeCode == 'DI') {
+        debugger
         const { parentFlowId, id, nodeId } = node
         // cp0054014_shibie_2丨SF
         // ;('cp0054014_shibie_2')
@@ -746,6 +749,7 @@ export default function Index(props) {
             options={segmentedOpt}
             className="segmented_content"
             onChange={(value) => {
+              debugger
               if (dtKey[value]) {
                 const curNode = findTreeNode(treeData, dtKey[value], 'key')
                 setNode(curNode)
@@ -910,18 +914,20 @@ export default function Index(props) {
                     //   '[{"name":"规则1","id":"node_68E35157","type":"assignment","expressionJson":{"conditions":[{"alias":"条件A","conditions":[{"id":"node_AED67797","leftVal":"feature-lx1","leftType":"FEATURE","valueDataType":"long","operator":"eq","rightValue":"8"}]}],"logical":"or"},"collapsed":false,"logical":"or"},{"name":"默认执行规则","id":"node_071FA86B","type":"assignment","collapsed":false}]'
                     // ),
                   }}>
-                  <RuleConfig
-                    initialProcessConditions={''}
-                    // label="配置信息"
-                    attrList={attrList}
-                    attrResult={attrResult}
-                    operResult={operResult}
-                    mode={'view'}
-                    hilightNodes={golobalNode.hilightNodes}
-                    level={1}
-                    masterDecisionFlowNo={details?.masterDecisionFlowNo}
-                    // assignList={currentNode.data.busiData?.assignList || []}
-                  />
+                  {graphVersion == 2 && (
+                    <RuleConfig
+                      initialProcessConditions={''}
+                      // label="配置信息"
+                      attrList={attrList}
+                      attrResult={attrResult}
+                      operResult={operResult}
+                      mode={'view'}
+                      hilightNodes={golobalNode.hilightNodes}
+                      level={1}
+                      masterDecisionFlowNo={details?.masterDecisionFlowNo}
+                      // assignList={currentNode.data.busiData?.assignList || []}
+                    />
+                  )}
                 </ProForm>
               )}
             </Card>
