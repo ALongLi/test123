@@ -29,7 +29,7 @@ function showLoading() {
 function hideLoading() {
   document.body.removeChild(document.getElementById('loading'))
 }
-// 开发环境调试设置
+// 开发环境调试设置本地接口调用
 const getSLAppUrl = () => {
   const { env } = getEnvMap()
   if (env == 'dev') {

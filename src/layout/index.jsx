@@ -40,7 +40,7 @@ const style = {
 }
 export default function Index() {
   const title = platform == platformEnum.NSE ? 'NSE' : platform == platformEnum.SC ? 'dms-copilot' : 'VL-NSE'
-  const subTitle=platform == platformEnum.NSE ? '新版决策引擎' : platform == platformEnum.SC ? '行智辅助管理平台' : '围栏决策引擎'
+  const subTitle = platform == platformEnum.NSE ? '新版决策引擎' : platform == platformEnum.SC ? '行智辅助管理平台' : '围栏决策引擎'
   const [form] = Form.useForm()
   const [collapsed, setCollapsed] = useState(false)
   const userInfo = useSelector(({ common }) => common?.userInfo)
@@ -76,7 +76,7 @@ export default function Index() {
     sideMenuList.forEach((item) => {
       item.label = <span className="fwb">{item.label}</span>
       const labTitle = item.label
-      if (item.key.indexOf('event-query') > -1) {
+      if (item.key.indexOf('event-query') > -1 || item.key.indexOf('app-list') > -1) {
         //事件查询没有子菜单就一级，给它加个LinkButton, 其它一级目录不加
         item.label = (
           <LinkButton
@@ -317,7 +317,7 @@ export default function Index() {
             </div>
             <img className="w20 h14" src={'/img/sidebar-toggle-light.png'} onClick={toggle} />
             <div className="df w48 h30 bgcf36a5a aic jcc cFFF ml20">{env.toUpperCase()}</div>
-           
+
             {platformEnum.NSE == platform && isCanOption(roles, ['system_tools_c:view']) && (
               <div className="w200 ml20">
                 <Select
@@ -391,7 +391,7 @@ export default function Index() {
           target={() => document.getElementById('content')}
           style={{
             bottom: '20px',
-            right:'20px'
+            right: '20px'
           }}>
           <div style={style}>
             <ArrowUpOutlined />
