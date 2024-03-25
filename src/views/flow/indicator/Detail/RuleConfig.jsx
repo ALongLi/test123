@@ -333,35 +333,31 @@ export default function RuleConfig(props) {
                     )}
 
                     {collapsed ? (
-                      <Tooltip title="展开">
-                        <RightCircleOutlined
-                          style={{
-                            marginTop: '8px',
-                            fontSize: '18px',
-                            marginRight: '18px',
-                          }}
-                          onClick={() => {
-                            action.setCurrentRowData({
-                              collapsed: !collapsed,
-                            })
-                          }}
-                        />
-                      </Tooltip>
+                      <RightCircleOutlined
+                        style={{
+                          marginTop: '8px',
+                          fontSize: '18px',
+                          marginRight: '18px',
+                        }}
+                        onClick={() => {
+                          action.setCurrentRowData({
+                            collapsed: !collapsed,
+                          })
+                        }}
+                      />
                     ) : (
-                      <Tooltip title="收起">
-                        <DownCircleOutlined
-                          style={{
-                            marginTop: '8px',
-                            fontSize: '18px',
-                            marginRight: '18px',
-                          }}
-                          onClick={() => {
-                            action.setCurrentRowData({
-                              collapsed: !collapsed,
-                            })
-                          }}
-                        />
-                      </Tooltip>
+                      <DownCircleOutlined
+                        style={{
+                          marginTop: '8px',
+                          fontSize: '18px',
+                          marginRight: '18px',
+                        }}
+                        onClick={() => {
+                          action.setCurrentRowData({
+                            collapsed: !collapsed,
+                          })
+                        }}
+                      />
                     )}
                   </Space>
                 </Col>

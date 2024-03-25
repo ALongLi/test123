@@ -389,7 +389,6 @@ export default function Index(props) {
       setRiskObj(curNode?.riskResult)
       const treeNodeHelp = treeNodeType[curNode?.typeCode]
       if (curNode?.typeCode == 'DI') {
-        debugger
         const { parentFlowId, id, nodeId } = node
         // cp0054014_shibie_2丨SF
         // ;('cp0054014_shibie_2')
@@ -400,7 +399,6 @@ export default function Index(props) {
           flowName,
         } = (await treeNodeHelp?.query(id, nodeId, parentFlowId, parentNode?.version)) || {}
 
-        debugger
         seGraphVersion(version)
         if (version == 1) {
           message.info('该节点还未转换暂不支持查看')
@@ -749,7 +747,6 @@ export default function Index(props) {
             options={segmentedOpt}
             className="segmented_content"
             onChange={(value) => {
-              debugger
               if (dtKey[value]) {
                 const curNode = findTreeNode(treeData, dtKey[value], 'key')
                 setNode(curNode)
