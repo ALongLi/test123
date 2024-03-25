@@ -25,9 +25,10 @@ import { Card } from 'antd'
 import AndOrConfig from './AndOrConfig'
 import AssignConfig from './AssignConfig'
 import { generateid } from '@/components/AndOr/utility'
-import { formatDomData } from './transform'
+import { formatDomData, generateCloneId } from './transform'
 import { useAsyncEffect } from 'ahooks'
 import { getOperators } from '@/services/graph'
+import { cloneDeep } from 'lodash-es'
 
 const customLayout = {
   labelCol: {
@@ -163,7 +164,7 @@ export default function RuleConfig(props) {
                         onClick={() => {
                           // const row = actionRef.current?.getList()
                           // console.log(row)
-                          if (count == 30) {
+                          if (count >= 30) {
                             return message.error('最多只能有30条规则')
                           }
                           if (count - 1 == index) {
@@ -269,9 +270,13 @@ export default function RuleConfig(props) {
                               fontSize: '18px',
                             }}
                             onClick={() => {
+                              if (count >= 30) {
+                                return message.error('最多只能有30条规则')
+                              }
                               const row = action?.getCurrentRowData()
-                              const key = generateid()
-                              action.add?.({ ...row, name: key, id: key }, index + 1)
+                              const cloneData = cloneDeep(row)
+                              generateCloneId(cloneData)
+                              action.add?.({ ...cloneData }, index + 1)
                             }}
                           />
                         </Tooltip>

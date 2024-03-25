@@ -123,7 +123,7 @@ function Detail(props) {
     let graphData = {},
       deciList = [],
       decisionIndicator = {}
-    details.decisionIndicatorNodes.forEach((item) => {
+    details.decisionIndicatorNodes?.forEach((item) => {
       const { name, desc } = item
       deciList.push({ key: name, label: `${desc}(${name})`, value: name })
       if (name == nodeCode) {

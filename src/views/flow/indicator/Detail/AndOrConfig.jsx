@@ -2,31 +2,19 @@ import ProForm, {
   ProFormDependency,
   ProFormList,
   ProFormSelect,
-  ProFormSwitch,
   ProFormText,
 } from '@ant-design/pro-form'
-import { Button, Col, Popconfirm, Row, Space, Tooltip, TreeSelect, message } from 'antd'
-import React, { memo, useEffect, useRef, useState } from 'react'
 import { getCookie } from '@ctrip/nfes-util'
+import { Popconfirm, Space, Tooltip, TreeSelect, message } from 'antd'
+import { memo, useRef, useState } from 'react'
 
-import { getIndexFieldsByEpNo } from '@/services/aggregate'
-import { getAuthDomainKey, getEnumMap } from '@/utils'
-import {
-  ArrowDownOutlined,
-  ArrowUpOutlined,
-  CopyOutlined,
-  DeleteOutlined,
-  PlusCircleOutlined,
-} from '@ant-design/icons'
-import { useAsyncEffect } from 'ahooks'
-import { Card } from 'antd'
-import { useSelector } from 'react-redux'
-import { getAttrFeature, getOperators } from '@/services/graph'
-import { formatOperator } from '@/components/AndOrBus'
-import { TreeNode } from 'antd/lib/tree-select'
-import { findItem } from '@/components/AndOrBus/components/Cascade'
 import { generateid } from '@/components/AndOr/utility'
-import AndOrSwitch from './AndOrSwitch'
+import { findItem } from '@/components/AndOrBus/components/Cascade'
+import { getAttrFeature } from '@/services/graph'
+import { getAuthDomainKey } from '@/utils'
+import { CopyOutlined, DeleteOutlined, PlusCircleOutlined } from '@ant-design/icons'
+import { useAsyncEffect } from 'ahooks'
+import { TreeNode } from 'antd/lib/tree-select'
 
 const customLayout = {
   labelCol: {

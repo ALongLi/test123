@@ -136,7 +136,7 @@ export function formatDomData(rootNode, initExprList = []) {
       ruleNode.assignmentNode.expression = JSON.stringify({
         assignmentStatements: expression,
       })
-      ruleNode.assignmentNode.name = 'AS_' + generateid()
+      // ruleNode.assignmentNode.name = 'AS_' + generateid()
       return ruleNode
     }
     if (type === 'RULE') {
@@ -153,6 +153,21 @@ export function formatDomData(rootNode, initExprList = []) {
   }
 }
 
+export const generateCloneId = (rootNode) => {
+  const key = generateid()
+
+  rootNode.name = key
+  rootNode.id = key
+  if (rootNode.type === 'ASSIGN') {
+    // 赋值节点·
+    rootNode.assignmentNode.name = 'AS_' + generateid()
+  }
+  if (rootNode.ruleNode) {
+    rootNode.ruleNode.forEach((item) => {
+      generateCloneId(item)
+    })
+  }
+}
 export function formatBackDomData(rootNode) {
   rootNode.forEach((ruleNode) => {
     const { name, desc, expressionJson, assignmentNode, type } = ruleNode
