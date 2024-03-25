@@ -6,7 +6,8 @@ import { Card, Table, Tabs, Button, Tag, Switch, Typography } from 'antd'
 const { Paragraph } = Typography
 import EventPath from './components/EventPath'
 import RuleDetail from './components/RuleDetail'
-import RunlogDetails from './components/RunlogDetails'
+import SynclogDetails from './components/RunlogDetails/sync'
+import AsynclogDetails from  './components/RunlogDetails/async'
 import { isCanOption } from '@/utils/member'
 import { platformEnum, platform, getFatEnv, deepClone } from '@/utils'
 import ReactJson from 'react-json-view'
@@ -53,7 +54,7 @@ export default withNavigation(({ query, roles }) => {
     body.riskFact.finalResultGroupByScene4Async = JSON.stringify(
       body?.riskFact?.finalResultGroupByScene4Async
     )
-    body.decisionFlowIndicators = body?.decisionFlowIndicators.sort(
+    body.decisionFlowIndicators = body?.decisionFlowIndicators?.sort(
       (a, b) => b.indicators.length - a.indicators.length
     )
     details = body
@@ -111,7 +112,7 @@ export default withNavigation(({ query, roles }) => {
   const cellMergeOpt = (propertyArr, featureArr, type) => {
     function propOpt() {
       let property = {}
-      propertyArr.forEach((item, index) => {
+      propertyArr?.forEach((item, index) => {
         if (!property[item.categoryName]) {
           property[item.categoryName] = {
             index,
@@ -730,18 +731,31 @@ export default withNavigation(({ query, roles }) => {
       ),
     },
     {
-      label: '日志详情',
+      label: '同步日志详情',
       key: '7',
       children: (
         <>
           {tabKey == 7 && (
-           <RunlogDetails
-              oldLink={oldLink} 
+           <SynclogDetails
               dataSource={details} 
-              sync={0}
               roles={roles} 
             
-            ></RunlogDetails>
+            ></SynclogDetails>
+          )}
+        </>
+      ),
+    },
+    {
+      label: '异步日志详情',
+      key: '8',
+      children: (
+        <>
+          {tabKey == 8 && (
+            <AsynclogDetails
+            dataSource={details}  
+            roles={roles} 
+          
+          ></AsynclogDetails>
           )}
         </>
       ),

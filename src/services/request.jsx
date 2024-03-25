@@ -29,11 +29,11 @@ function showLoading() {
 function hideLoading() {
   document.body.removeChild(document.getElementById('loading'))
 }
-// 开发环境调试设置
+// 开发环境调试设置本地接口调用
 const getSLAppUrl = () => {
   const { env } = getEnvMap()
   if (env == 'dev') {
-    return 'http://nse.fat254.qa.nt.ctripcorp.com'
+    return 'http://nse.fat78.qa.nt.ctripcorp.com'
   }
   return ''
 }
