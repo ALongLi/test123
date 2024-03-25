@@ -840,6 +840,7 @@ export default function Index(props) {
                       ? '100%'
                       : 0,
                   overflow: 'hidden',
+                  position: 'relative',
                 }}>
                 <div
                   style={{
