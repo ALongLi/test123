@@ -152,7 +152,7 @@ export default function RuleConfig(props) {
                     rules={[{ required: true, message: '不能为空' }]}
                   />
                 </Col>
-                <Col span={12}>
+                <Col>
                   <Space
                     style={{
                       color: 'rgba(0, 0, 0, 0.6)',
