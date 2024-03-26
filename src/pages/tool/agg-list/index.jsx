@@ -172,7 +172,7 @@ export default withNavigation(({ query, roles }) => {
       fieldProps: {
         allowClear: false,
       },
-      initialValue: urlState?.isBypass || bypassEnum[false]
+      initialValue: urlState?.isBypass || 'false'
     },
     {
       title: '最终分值',
@@ -576,7 +576,7 @@ export default withNavigation(({ query, roles }) => {
             checkedChildren="正式"
             unCheckedChildren="验证"
             onChange={(checked, event) => {
-              const cloneFormal = data.filter(item => item?.isVerify == checked)
+              const cloneFormal = data.filter(item => item?.isVerify != checked)
               setMirrorData(cloneFormal)
             }}
             defaultChecked />,
