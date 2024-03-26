@@ -44,7 +44,7 @@ export default withNavigation(({ query, roles }) => {
   const [urlState, setUrlState] = useUrlState({})
   const startTime = urlState?.date?.[0] || moment().add(-1, 'days')
   const endTime = urlState?.date?.[1] || moment()
-
+  const [sliderState, setSliderState] = useState(true)
   const refreshCurrentCpOptions = async (processCode) => {
     const result = await getEventPoints(processCode);
     setCurrentCpOptions(result.body || []);
@@ -184,11 +184,6 @@ export default withNavigation(({ query, roles }) => {
       },
     },
     {
-      title: '最终分值',
-      dataIndex: 'finalRiskLevel',
-      hideInSearch: true,
-    },
-    {
       title: '事件ID',
       dataIndex: 'eventId',
       hideInSearch: true,
@@ -213,6 +208,11 @@ export default withNavigation(({ query, roles }) => {
         let level_b = b.riskLevel.split(',')[0]
         return level_a - level_b
       }
+    },
+    {
+      title: '最终分值',
+      dataIndex: 'finalRiskLevel',
+      hideInSearch: true,
     },
   ]
 
@@ -514,6 +514,7 @@ export default withNavigation(({ query, roles }) => {
               }, {})
             }
             relParams.keyWordMap = dataColumn
+            setSliderState(true) //重置滑动开关
             const { body } = await getPageList(relParams)
             setUrlState(params)
             if (body?.length > 0) {
@@ -575,11 +576,13 @@ export default withNavigation(({ query, roles }) => {
             key='formal'
             checkedChildren="正式"
             unCheckedChildren="验证"
+            checked={sliderState}
             onChange={(checked, event) => {
+              setSliderState(checked)
               const cloneFormal = data.filter(item => item?.isVerify != checked)
               setMirrorData(cloneFormal)
             }}
-            defaultChecked />,
+            />,
 
           <Button
             key='adnancedFilter'
