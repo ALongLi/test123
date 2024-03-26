@@ -107,8 +107,8 @@ const RL = {
   // },
   query: async (id, ruleVersion = '', curNode) => {
     //toolbar-cla是流图中创建的节点，规则集用不到，把它删了
-    var toolbar = document.getElementById('toolbar-cla')
-    toolbar.remove()
+    // var toolbar = document.getElementById('toolbar-cla')
+    // toolbar.remove()
     let ruleNoMap = {}
     curNode.ruleResults?.forEach((item) => {
       ruleNoMap[item.name] = item
@@ -419,7 +419,7 @@ export default function Index(props) {
         if (noDomainAuth) {
           return false
         }
-        const { body } = (await treeNodeHelp?.query(curNode.id, curNode?.version)) || {}
+        const { body } = (await treeNodeHelp?.query(curNode.id, curNode?.version, curNode)) || {}
         const flowGraphJson = (body.flowGraphJson && JSON.parse(body.flowGraphJson)) || {}
         setDescObj({
           type: curNode.type,
