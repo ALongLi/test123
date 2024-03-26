@@ -223,7 +223,8 @@ function AndOrConfig({
   useAsyncEffect(async () => {
     // setOperResult(initoperResult)
     setAttrResult(initAttrResult)
-    setTreeData(initAttrResult.list || [])
+
+    setTreeData(initAttrResult?.list || [])
   }, [initAttrResult])
   // useAsyncEffect(async () => {
   //   const attrResult = await getAttrFeature({ masterDecisionFlowNo: masterFlowNo })
@@ -580,7 +581,7 @@ function AndOrConfig({
                           }}
                           onClick={() => {
                             const row = action?.getCurrentRowData()
-                            // debugger
+                            //
                             // if (row.length - 1 == index) {
                             //   // 最后一行操作
                             //   action.add?.(

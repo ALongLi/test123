@@ -1,13 +1,19 @@
 /**
  * 决策操作下拉选择项 下 table表单
- * 
+ *
  */
-import { getAllBwListNos, getDimensionsByNo,getExtDimensions,getOfflineAutoWorksheetActionFields,getOfflineBlackTypes } from '@/services/common'
+import {
+  getAllBwListNos,
+  getDimensionsByNo,
+  getExtDimensions,
+  getOfflineAutoWorksheetActionFields,
+  getOfflineBlackTypes,
+} from '@/services/common'
 import { getAllVariable, getMerchantAction } from '@/services/strategy-manage/action'
 import { getAttrFeature } from '@/services/graph'
 import { EditableProTable } from '@ant-design/pro-table'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
-import { Tag, Popover, Space,Checkbox,Input ,Form,Descriptions } from 'antd'
+import { Tag, Popover, Space, Checkbox, Input, Form, Descriptions } from 'antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { useEffect, useRef } from 'react'
 import TimeInput from './TimeInput'
@@ -17,7 +23,7 @@ import BlackList from './BlackList'
 import MerchatInput from './MerchatInput'
 import DimensionInput from './DimensionInput'
 import MutiInput from './MutiInput'
-import {WorksheetTypeEnum} from '@/config/strategyManager'
+import { WorksheetTypeEnum } from '@/config/strategyManager'
 import './index.scss'
 import Description from '@/components/AndOrBus/components/Description'
 
@@ -33,56 +39,60 @@ const Index = (props) => {
     formEmail,
     formEngine,
     formPushVar,
-    formAutoMatic,//自动定性且录黑 表单
+    formAutoMatic, //自动定性且录黑 表单
     formMerchat,
     formWorkOrder,
   } = props
-  const [extForm] = Form.useForm();
+  const [extForm] = Form.useForm()
   const editorFormRefTP = useRef()
   const editorFormRefQmq = useRef()
   const editorFormRefEmail = useRef()
   const editorFormRefCounter = useRef()
-  const { dataSourceEngine,
-      dataSourceVARIABLE,
-      dataSourceAutoMatic,//自动定性且录黑
-      dataSourceMerchant,
-      dataSourceWorkOrder } = dataSource
-  console.log("dataSourceEngine---",dataSourceEngine)
+  const {
+    dataSourceEngine,
+    dataSourceVARIABLE,
+    dataSourceAutoMatic, //自动定性且录黑
+    dataSourceMerchant,
+    dataSourceWorkOrder,
+  } = dataSource
+  console.log('dataSourceEngine---', dataSourceEngine)
   const [state, setState] = useSetState({
     bwList: [],
     varList: [],
     merchantList: [],
-    dimensionList:[], // 扩展维度的枚举
-    judgeType:'', // 自动定性且录黑 服务名称
-    judgeTypeList:[{
-      key:'judgeA',
-      value:'judgeA',
-      label:'自动定性' 
-    },{
-      key:'judgeB',
-      value:'judgeB',
-      label:'生成工单' 
-    }],
-    autoRequiredList:[],// 自动定性必填枚举值
-    autoNotRequiredList:[],// 自动定性可选枚举值
-    generateRequiredList:[],// 生成工单必填枚举值
-    generateNotRequiredList:[],//生成工单可选枚举值
-    dataSourceAutoMaticModified:[],//  自动定性且录黑 新数组
-    blackTypeList:[],// 录黑类型下拉框
-   
+    dimensionList: [], // 扩展维度的枚举
+    judgeType: '', // 自动定性且录黑 服务名称
+    judgeTypeList: [
+      {
+        key: 'judgeA',
+        value: 'judgeA',
+        label: '自动定性',
+      },
+      {
+        key: 'judgeB',
+        value: 'judgeB',
+        label: '生成工单',
+      },
+    ],
+    autoRequiredList: [], // 自动定性必填枚举值
+    autoNotRequiredList: [], // 自动定性可选枚举值
+    generateRequiredList: [], // 生成工单必填枚举值
+    generateNotRequiredList: [], //生成工单可选枚举值
+    dataSourceAutoMaticModified: [], //  自动定性且录黑 新数组
+    blackTypeList: [], // 录黑类型下拉框
   })
 
   //新建商户时初始的输入项
   const createMarchatColumns = () => {
     let columns = []
     state.merchantList.forEach((item) => {
-      columns.push({columnName:item.value,columnValue:'',columnValueType:''})
+      columns.push({ columnName: item.value, columnValue: '', columnValueType: '' })
     })
     return columns
   }
 
-   //新增
-   const paramLayout = {
+  //新增
+  const paramLayout = {
     labelCol: {
       span: 6,
     },
@@ -91,7 +101,7 @@ const Index = (props) => {
     },
   }
 
-  const columnsWorkOrder  = [
+  const columnsWorkOrder = [
     {
       title: '工单类型',
       dataIndex: 'worksheetType',
@@ -101,7 +111,7 @@ const Index = (props) => {
       formItemProps: () => {
         return {
           rules: [{ required: true, message: '此项为必填项' }],
-        };
+        }
       },
     },
     {
@@ -135,29 +145,33 @@ const Index = (props) => {
       ellipsis: true,
       readonly: true,
       editable: (text, record, index) => {
-        return false;
+        return false
       },
       render: () => {
         return <span>商户综合处理服务</span>
-      }
+      },
     },
     {
       title: '列数据',
       dataIndex: 'columns',
-      width:600,
+      width: 600,
       renderFormItem: (_, { record, recordKey, ...rest }) => {
         return (
-         <MerchatInput attrFeature={state.attrFeature} recordKey={recordKey} param={state.merchantList} />
+          <MerchatInput
+            attrFeature={state.attrFeature}
+            recordKey={recordKey}
+            param={state.merchantList}
+          />
         )
       },
       ellipsis: true,
-      render(_, { columns,action }){
+      render(_, { columns, action }) {
         return columns?.map(({ columnName, columnValue }) => {
           return (
             <>
-              <Tag  style={{marginBottom:"5px"}}>
+              <Tag style={{ marginBottom: '5px' }}>
                 <span>列名：{columnName}</span>
-                <span>值：{ columnValue}</span>
+                <span>值：{columnValue}</span>
               </Tag>
               <br />
             </>
@@ -189,7 +203,7 @@ const Index = (props) => {
       ],
     },
   ]
-// 推送实时变量
+  // 推送实时变量
   const columnsVariable = [
     {
       title: '变量表名',
@@ -201,21 +215,21 @@ const Index = (props) => {
           allowClear: false,
           options: state.varList,
           onChange: async (value) => {
-            const beginTime=new Date().getTime()
+            const beginTime = new Date().getTime()
             // 通过表名的value值 筛选出第二列所映射展示的数据
-            const table= state.varList.filter((item) => {
-              return item.value==value
+            const table = state.varList.filter((item) => {
+              return item.value == value
             })[0]
 
-            let tmpCol=[]
+            let tmpCol = []
             table?.columns?.forEach((item, index) => {
-              tmpCol.push({columnName:item.name,columnValue:'',columnValueType:''})
+              tmpCol.push({ columnName: item.name, columnValue: '', columnValueType: '' })
             })
             dataSourceVARIABLE[rowIndex].columns = tmpCol
-            dataSourceVARIABLE[rowIndex].tableName=value
+            dataSourceVARIABLE[rowIndex].tableName = value
 
-            console.log("formPushVar",formPushVar.getFieldsValue())
-            console.log("rowKey,rowIndex",rowKey, rowIndex )
+            console.log('formPushVar', formPushVar.getFieldsValue())
+            console.log('rowKey,rowIndex', rowKey, rowIndex)
             // setDataSource({
             //   dataSourceVARIABLE: [...dataSourceVARIABLE],
             // })
@@ -225,7 +239,6 @@ const Index = (props) => {
                 dataSourceVARIABLE: [...dataSourceVARIABLE],
               })
             }, 100)
-           
           },
         }
       },
@@ -239,36 +252,40 @@ const Index = (props) => {
     {
       title: '列数据',
       dataIndex: 'columns',
-      width:600,
+      width: 600,
       renderFormItem: (_, { record, recordKey, ...rest }) => {
-        let table={}
+        let table = {}
         if (record?.tableName) {
-          table= state.varList.filter((item) => {
-            return item.value==record.tableName
+          table = state.varList.filter((item) => {
+            return item.value == record.tableName
           })[0]
         }
         return (
-         <VarInput 
-            attrFeature={state.attrFeature} recordKey={recordKey} tableObj={table|| {}}  
-            columnsData = {record?.columns}
-            />
+          <VarInput
+            attrFeature={state.attrFeature}
+            recordKey={recordKey}
+            tableObj={table || {}}
+            columnsData={record?.columns}
+          />
         )
       },
       ellipsis: true,
-      render(_, { columns,action }){
-        return columns?.map(({ columnName, columnValue,splitKey }) => {
+      render(_, { columns, action }) {
+        return columns?.map(({ columnName, columnValue, splitKey }) => {
           return (
             <>
-              <Tag  style={{marginBottom:"5px"}}>
+              <Tag style={{ marginBottom: '5px' }}>
                 <span>列名：{columnName}</span>
-                <span>值：{ columnValue}</span>
-                {columnName === 'data_key' && 
-                <>
-                  <Checkbox checked={splitKey} style={{marginLeft:'5px',marginRight:'5px'}}/>
-                  <span>拆</span>
-                </>
-                }
-                
+                <span>值：{columnValue}</span>
+                {columnName === 'data_key' && (
+                  <>
+                    <Checkbox
+                      checked={splitKey}
+                      style={{ marginLeft: '5px', marginRight: '5px' }}
+                    />
+                    <span>拆</span>
+                  </>
+                )}
               </Tag>
               <br />
             </>
@@ -313,42 +330,47 @@ const Index = (props) => {
           allowClear: false,
           options: state.judgeTypeList,
           onChange: async (value) => {
-          
-            setState({judgeType:value})
-            let tmpCol=[]
-            let blackCol = [];
-            if(value === "judgeB"){
+            setState({ judgeType: value })
+            let tmpCol = []
+            let blackCol = []
+            if (value === 'judgeB') {
               // dataSourceAutoMatic[rowIndex].dataList = state.generateRequiredList
               dataSourceAutoMatic[rowIndex].blackList = state.generateNotRequiredList
               state.generateRequiredList?.forEach((item, index) => {
-                tmpCol.push({columnName:item.value,columnValue:undefined,columnValueType:undefined})
+                tmpCol.push({
+                  columnName: item.value,
+                  columnValue: undefined,
+                  columnValueType: undefined,
+                })
               })
               // state.generateNotRequiredList?.forEach((item, index) => {
               //   blackCol.push({columnName:item.value,columnValue:'',columnValueType:''})
               // })
-              
-            }else{
+            } else {
               // dataSourceAutoMatic[rowIndex].dataList = state.autoRequiredList
               dataSourceAutoMatic[rowIndex].blackList = state.autoNotRequiredList
               state.autoRequiredList?.forEach((item, index) => {
-                tmpCol.push({columnName:item.value,columnValue:undefined,columnValueType:undefined})
+                tmpCol.push({
+                  columnName: item.value,
+                  columnValue: undefined,
+                  columnValueType: undefined,
+                })
               })
               // state.autoNotRequiredList?.forEach((item, index) => {
               //   blackCol.push({columnName:item.value,columnValue:'',columnValueType:''})
               // })
-               
-
             }
-            dataSourceAutoMatic[rowIndex].judgeType=value
+            dataSourceAutoMatic[rowIndex].judgeType = value
             dataSourceAutoMatic[rowIndex].columns = tmpCol
 
-            dataSourceAutoMatic[rowIndex].blackColumns = [{ columnName: undefined, columnValue: undefined }]
+            dataSourceAutoMatic[rowIndex].blackColumns = [
+              { columnName: undefined, columnValue: undefined },
+            ]
             setTimeout(() => {
               setDataSource({
                 dataSourceAutoMatic: [...dataSourceAutoMatic],
               })
             }, 100)
-         
           },
         }
       },
@@ -374,34 +396,35 @@ const Index = (props) => {
     {
       title: '列数据(必填项)',
       dataIndex: 'columns',
-      width:400,
+      width: 400,
       renderFormItem: (_, { record, recordKey, ...rest }) => {
         return (
-         <AutoMatic 
+          <AutoMatic
             attrFeature={state.attrFeature} //特征属性指标下拉框
-            recordKey={recordKey} 
-            tableList={record?.dataList|| []}  
-            columnsData = {record?.column}
-            judgeType= {record?.judgeType}
-            blackTypeList = {state?.blackTypeList}
-            />
+            recordKey={recordKey}
+            tableList={record?.dataList || []}
+            columnsData={record?.column}
+            judgeType={record?.judgeType}
+            blackTypeList={state?.blackTypeList}
+          />
         )
       },
-      
+
       ellipsis: true,
-      render(_, { columns,action }){
-        const enumData  = state?.blackTypeList
+      render(_, { columns, action }) {
+        const enumData = state?.blackTypeList
         const enumObject = enumData.reduce((result, item) => {
-          result[item.key] = item.label;
-          return result;
-        }, {});
+          result[item.key] = item.label
+          return result
+        }, {})
         return columns?.map(({ columnName, columnValue }) => {
-          
           return (
             <>
-              <Tag  style={{marginBottom:"5px"}}>
+              <Tag style={{ marginBottom: '5px' }}>
                 <span>列名：{columnName}</span>
-                <span style={{marginLeft:'10px'}}>值：{ columnName === "blackType" ? (enumObject[columnValue]): (columnValue)}</span>        
+                <span style={{ marginLeft: '10px' }}>
+                  值：{columnName === 'blackType' ? enumObject[columnValue] : columnValue}
+                </span>
               </Tag>
               <br />
             </>
@@ -412,36 +435,38 @@ const Index = (props) => {
     {
       title: '列数据2(录黑内容)',
       dataIndex: 'blackColumns',
-      hideInTable:state.judgeType === 'judgeB' ? true : false,
+      hideInTable: state.judgeType === 'judgeB' ? true : false,
       //  hideInForm:true,
       //  hideInDescriptions:true,
-      width:500,
+      width: 500,
       renderFormItem: (_, { record, recordKey, ...rest }) => {
-        if(record?.judgeType === "judgeA"){
+        if (record?.judgeType === 'judgeA') {
           return (
-            <BlackList 
+            <BlackList
               attrFeature={state.attrFeature} //特征属性指标下拉框
-              recordKey={recordKey} 
-              tableList={state?.autoNotRequiredList|| []}  
-              columnsData = {record?.blackCol}
-              judgeType= {record?.judgeType}
-              />
+              recordKey={recordKey}
+              tableList={state?.autoNotRequiredList || []}
+              columnsData={record?.blackCol}
+              judgeType={record?.judgeType}
+            />
           )
-         
-        }else{
+        } else {
           return null
         }
       },
-      
+
       ellipsis: true,
-      render(_, { columns,action,blackColumns}){
-        console.log("columns展示---",columns,action,blackColumns)
+      render(_, { columns, action, blackColumns }) {
+        console.log('columns展示---', columns, action, blackColumns)
         return blackColumns?.map(({ columnName, columnValue }) => {
           return (
             <>
-              <Tag  style={{marginBottom:"5px"}}>
-              <span>列名：{columnName?.split('.')?.length >1 ? columnName?.split('.')[1] :  columnName} </span>
-                <span style={{marginLeft:'10px'}}>值：{ columnValue}</span>        
+              <Tag style={{ marginBottom: '5px' }}>
+                <span>
+                  列名：
+                  {columnName?.split('.')?.length > 1 ? columnName?.split('.')[1] : columnName}{' '}
+                </span>
+                <span style={{ marginLeft: '10px' }}>值：{columnValue}</span>
               </Tag>
               <br />
             </>
@@ -479,7 +504,9 @@ const Index = (props) => {
       dataIndex: 'receivers',
       formItemProps: () => {
         return {
-          rules: [{ required: true, message: '此项为必填项;请输入群ID或者工号，多个账号英文逗号隔开' }],
+          rules: [
+            { required: true, message: '此项为必填项;请输入群ID或者工号，多个账号英文逗号隔开' },
+          ],
         }
       },
       fieldProps: {
@@ -682,15 +709,15 @@ const Index = (props) => {
           onChange: async (value) => {
             // const vals =  from.getFieldsValue()
             const { body = {}, code = 0 } = await getDimensionsByNo(value)
-            const { multi = false, fields = []} = body || {}
-            console.log("bodymulti--",multi)
-            const fieldsList = [];  
-  
-            for (let i = 0; i < fields?.length; i++) {  
-              const obj = {};  
-              obj.key = 'dataMap.'+ fields[i];  
-              obj.value = '';  
-              fieldsList.push(obj);  
+            const { multi = false, fields = [] } = body || {}
+            console.log('bodymulti--', multi)
+            const fieldsList = []
+
+            for (let i = 0; i < fields?.length; i++) {
+              const obj = {}
+              obj.key = 'dataMap.' + fields[i]
+              obj.value = ''
+              fieldsList.push(obj)
             }
             if (code == '-1') {
               setState({
@@ -704,21 +731,19 @@ const Index = (props) => {
             const { dataSourceEngine } = dataSource
             dataSourceEngine[rowIndex].listNo = value
             dataSourceEngine[rowIndex].multi = multi
-            if(multi){
-           
+            if (multi) {
               dataSourceEngine[rowIndex].dataMap = fieldsList
               from.setFieldsValue({
                 [rowKey]: {
-                  dataMap: fieldsList
+                  dataMap: fieldsList,
                 },
               })
-            }else{
-            
-              dataSourceEngine[rowIndex].dataMap =  [
+            } else {
+              dataSourceEngine[rowIndex].dataMap = [
                 {
                   key: undefined,
                   value: undefined,
-                }
+                },
               ]
               from.setFieldsValue({
                 [rowKey]: {
@@ -726,12 +751,12 @@ const Index = (props) => {
                     {
                       key: undefined,
                       value: undefined,
-                    }
+                    },
                   ],
                 },
               })
             }
-              // setDataSource({
+            // setDataSource({
             //   dataSourceEngine: dataSourceEngine,
             // })
             // 此延时设置非常重要 不设置则数据展示错乱
@@ -754,7 +779,7 @@ const Index = (props) => {
       width: 300,
       fieldProps: (from, { rowKey }) => {
         const value = from.getFieldValue([rowKey]) || {}
-        console.log("111",value,rowKey)
+        console.log('111', value, rowKey)
         const isEqualsBegin = /^=/.test(value.prop)
         return {
           style: {
@@ -764,7 +789,7 @@ const Index = (props) => {
       },
       // 渲染表单项的回调 会在用户点击编辑按钮进入编辑模式时触发
       renderFormItem: (_, { record }) => {
-        console.log("record--",record)
+        console.log('record--', record)
         const { dataSourceEngine } = dataSource
         return (
           <DimensionInput
@@ -774,7 +799,7 @@ const Index = (props) => {
             key={record?.id}
             name={record?.id}
             dimensions={state[record?.listNo]}
-            isMutil ={state[record?.listNo+'_multi']} 
+            isMutil={state[record?.listNo + '_multi']}
           />
         )
       },
@@ -859,7 +884,7 @@ const Index = (props) => {
       //     rules: [{ required: true, message: '此项为必填项' }],
       //   }
       // },
-    //  ellipsis: true,
+      //  ellipsis: true,
       valueType: 'textarea',
     },
     {
@@ -877,23 +902,24 @@ const Index = (props) => {
       },
       renderFormItem: (_, { record, recordKey, ...rest }) => {
         const { dataSourceEngine } = dataSource
-          const { extDataMap = []} = record
-          const enumData  = state.dimensionList
+        const { extDataMap = [] } = record
+        const enumData = state.dimensionList
         return (
           <MutiInput
-              formEngine={formEngine}
-              newExtDataMap={extDataMap}
-              dataSourceEngine={dataSourceEngine}
-              enumData={enumData}
-              recordKey={recordKey} />
+            formEngine={formEngine}
+            newExtDataMap={extDataMap}
+            dataSourceEngine={dataSourceEngine}
+            enumData={enumData}
+            recordKey={recordKey}
+          />
         )
       },
       render(_, { extDataMap }) {
-         const enumData  = state.dimensionList
-         const enumObject = enumData.reduce((result, item) => {
-          result[item.key] = item.label;
-          return result;
-        }, {});
+        const enumData = state.dimensionList
+        const enumObject = enumData.reduce((result, item) => {
+          result[item.key] = item.label
+          return result
+        }, {})
         return extDataMap?.map(({ key, value }) => {
           return (
             <>
@@ -905,7 +931,6 @@ const Index = (props) => {
           )
         })
       },
-    
     },
 
     {
@@ -934,7 +959,8 @@ const Index = (props) => {
     },
   ]
   useUpdateEffect(() => {
-    const {dataSourceTP, dataSourceQmq, dataSourceEmail, dataSourceEngine,dataSourceAutoMatic } = dataSource
+    const { dataSourceTP, dataSourceQmq, dataSourceEmail, dataSourceEngine, dataSourceAutoMatic } =
+      dataSource
     setEditableRowKeys({
       editableKeysTP: dataSourceTP.map((item) => item.id),
     })
@@ -985,33 +1011,31 @@ const Index = (props) => {
       value: item.value,
     }))
 
-
     //变量表用到的指标特征数据 特征、属性、指标 下拉框
     const attrFeature = await getAttrFeature({ masterDecisionFlowNo: '' })
 
     // 推送引擎名单 扩展维度枚举值
-    const { body:allExtDimensions } = await getExtDimensions()
+    const { body: allExtDimensions } = await getExtDimensions()
     const dimensionList = allExtDimensions
-    const { body:allAutoWork} = await getOfflineAutoWorksheetActionFields()
-    const {body:blackTypeList} = await getOfflineBlackTypes()
-   
+    const { body: allAutoWork } = await getOfflineAutoWorksheetActionFields()
+    const { body: blackTypeList } = await getOfflineBlackTypes()
+
     setState({
       bwList,
       varList,
       merchantList,
       attrFeature,
       dimensionList,
-      autoRequiredList:allAutoWork?.autoRequired,// 自动定性必填枚举值
-      autoNotRequiredList:allAutoWork?.autoNotRequired,// 自动定性可选枚举值
-      generateRequiredList:allAutoWork?.generateRequired,// 生成工单必填枚举值
-      generateNotRequiredList:allAutoWork?.generateNotRequired,//生成工单可选枚举值
+      autoRequiredList: allAutoWork?.autoRequired, // 自动定性必填枚举值
+      autoNotRequiredList: allAutoWork?.autoNotRequired, // 自动定性可选枚举值
+      generateRequiredList: allAutoWork?.generateRequired, // 生成工单必填枚举值
+      generateNotRequiredList: allAutoWork?.generateNotRequired, //生成工单可选枚举值
       blackTypeList, // 录黑类型下拉框
-
     })
-    
+
     await dataSourceEngine.myForEach(async ({ listNo }) => {
       const { body, code } = await getDimensionsByNo(listNo)
-      console.log("调接口")
+      console.log('调接口')
       if (code == '-1') {
         setState({
           [listNo]: [],
@@ -1019,12 +1043,11 @@ const Index = (props) => {
       } else {
         setState({
           [listNo]: body?.fields || [],
-          [listNo+'_multi'] : body?.multi
+          [listNo + '_multi']: body?.multi,
         })
       }
     })
-    
-    
+
     // const res = await queryAttributeDictPageList({
     //   pageNo:1,
     //   pageSize:1000
@@ -1032,29 +1055,56 @@ const Index = (props) => {
   }, [])
   useEffect(() => {
     // dataSourceAutoMatic[rowIndex].blackList = state.generateNotRequiredList
-   
-      const dataSourceAutoMaticModified = dataSourceAutoMatic?.map(item => {
-        const filteredColumnsA = item?.columns?.filter(column => column.columnName === "judgeType" && column.columnValue === "A");
-        const filteredColumnsM = item?.columns?.filter(column => column.columnName === "judgeType" && column.columnValue === "M");
-        const filteredBlackColums = item?.columns?.filter(column =>  column.columnName.includes("blackListData"));
-        if (filteredColumnsA.length > 0) {
-            const newColumns = item?.columns?.filter(column => !(column.columnName === "judgeType" && column.columnValue === "A") && !(column.columnName.includes("blackListData")));
-            const newBlackColums = item?.columns?.filter(column => !(column.columnName === "judgeType" && column.columnValue === "A") && column.columnName.includes("blackListData"));
-            return { ...item, columns: newColumns,blackColumns:newBlackColums, judgeType: 'judgeA'};
-        } else if (filteredColumnsM.length > 0) {
-            const newColumns = item.columns.filter(column => !(column.columnName === "judgeType" && column.columnValue === "M") && !(column.columnName.includes("blackListData")));
-            const newBlackColums = item?.columns?.filter(column => !(column.columnName === "judgeType" && column.columnValue === "M") && column.columnName.includes("blackListData"));
-            return { ...item, columns: newColumns,blackColumns:newBlackColums, judgeType: 'judgeB' };
-        } else {
-            return item;
-        }
-    });
+
+    const dataSourceAutoMaticModified = dataSourceAutoMatic?.map((item) => {
+      const filteredColumnsA = item?.columns?.filter(
+        (column) => column.columnName === 'judgeType' && column.columnValue === 'A'
+      )
+      const filteredColumnsM = item?.columns?.filter(
+        (column) => column.columnName === 'judgeType' && column.columnValue === 'M'
+      )
+      const filteredBlackColums = item?.columns?.filter((column) =>
+        column.columnName.includes('blackListData')
+      )
+      if (filteredColumnsA.length > 0) {
+        const newColumns = item?.columns?.filter(
+          (column) =>
+            !(column.columnName === 'judgeType' && column.columnValue === 'A') &&
+            !column.columnName.includes('blackListData')
+        )
+        const newBlackColums = item?.columns?.filter(
+          (column) =>
+            !(column.columnName === 'judgeType' && column.columnValue === 'A') &&
+            column.columnName.includes('blackListData')
+        )
+        return { ...item, columns: newColumns, blackColumns: newBlackColums, judgeType: 'judgeA' }
+      } else if (filteredColumnsM.length > 0) {
+        const newColumns = item.columns.filter(
+          (column) =>
+            !(column.columnName === 'judgeType' && column.columnValue === 'M') &&
+            !column.columnName.includes('blackListData')
+        )
+        const newBlackColums = item?.columns?.filter(
+          (column) =>
+            !(column.columnName === 'judgeType' && column.columnValue === 'M') &&
+            column.columnName.includes('blackListData')
+        )
+        return { ...item, columns: newColumns, blackColumns: newBlackColums, judgeType: 'judgeB' }
+      } else {
+        return item
+      }
+    })
 
     setDataSource({
-      dataSourceAutoMatic:dataSourceAutoMaticModified,
+      dataSourceAutoMatic: dataSourceAutoMaticModified,
     })
-   
-    setState({judgeType:(dataSourceAutoMaticModified && dataSourceAutoMaticModified.length>0 ) ? dataSourceAutoMaticModified[0].judgeType : ''})
+
+    setState({
+      judgeType:
+        dataSourceAutoMaticModified && dataSourceAutoMaticModified.length > 0
+          ? dataSourceAutoMaticModified[0].judgeType
+          : '',
+    })
   }, [])
   return (
     <div className="action-table mt10">
@@ -1067,7 +1117,7 @@ const Index = (props) => {
             setDataSource({
               dataSourceTP: val,
             })
-            console.log("dataSourceTP",dataSource)
+            console.log('dataSourceTP', dataSource)
           }}
           headerTitle="发送TP通知"
           recordCreatorProps={{
@@ -1076,9 +1126,7 @@ const Index = (props) => {
             creatorButtonText: '新增发送TP通知',
             newRecordType: 'dataSource',
           }}
-          toolBarRender={() => [
-         
-          ]}
+          toolBarRender={() => []}
           columns={columnsTP}
           editable={{
             type: 'multiple',
@@ -1088,7 +1136,7 @@ const Index = (props) => {
               setEditableRowKeys({
                 editableKeysTP: val,
               })
-              console.log("editableKeys",editableKeys)
+              console.log('editableKeys', editableKeys)
             },
             actionRender: (row, config, defaultDom) => {
               return [defaultDom.delete || defaultDom.cancel]
@@ -1239,7 +1287,7 @@ const Index = (props) => {
               return [defaultDom.delete || defaultDom.cancel]
             },
             // onValuesChange: (record, recordList) => {
-            //   debugger
+            //
             //   setDataSource({
             //     dataSourceEngine: recordList,
             //   })
@@ -1273,7 +1321,7 @@ const Index = (props) => {
           columns={columnsVariable}
           editable={{
             type: 'multiple',
-           form: formPushVar,
+            form: formPushVar,
             editableKeys: editableKeys?.editableKeysVARIABLE,
             onChange: (val) => {
               setEditableRowKeys({
@@ -1290,59 +1338,60 @@ const Index = (props) => {
       )}
       {/* 自动定性且录黑 表格dom处理*/}
       {actionsType.includes('OFFLINE_AUTO_WORKSHEET') && (
-              <EditableProTable
-                rowKey="id"
-                //  editableFormRef={editorFormRefQmq}
-                value={dataSourceAutoMatic}
-                onChange={(val) => {
-                  setDataSource({
-                    dataSourceAutoMatic: val,
-                  })
-                }}
-                headerTitle="自动定性且录黑服务"
-              //  recordCreatorProps={false}
-                maxLength={1}
-                recordCreatorProps={{
-                  position: 'bottom',
-                  record: () => ({
+        <EditableProTable
+          rowKey="id"
+          //  editableFormRef={editorFormRefQmq}
+          value={dataSourceAutoMatic}
+          onChange={(val) => {
+            setDataSource({
+              dataSourceAutoMatic: val,
+            })
+          }}
+          headerTitle="自动定性且录黑服务"
+          //  recordCreatorProps={false}
+          maxLength={1}
+          recordCreatorProps={{
+            position: 'bottom',
+            record: () => ({
+              id: `0${Date.now()}`,
+              action: 'OFFLINE_AUTO_WORKSHEET',
+              judgeType: undefined,
 
-                      id: `0${Date.now()}`, 
-                      action: 'OFFLINE_AUTO_WORKSHEET',
-                      judgeType: undefined,
-                      
-                     blackList:[
-                      { key: undefined, value: undefined,
-                        desc: undefined, label: undefined,
-                        children: null
-                      }
-                     ],
-                    // blackColumns:[{ key: undefined, value: undefined,desc: undefined, label: undefined, }]
-                  }),
-                  // newRecordType: 'dataSource',
-                  creatorButtonText: '自动定性且录黑',
-                  newRecordType: 'dataSource',
-                }}
-                toolBarRender={() => []}
-                columns={columnsAutoMatic}
-                editable={{
-                  type: 'multiple',
-                  form: formAutoMatic,
-                  editableKeys: editableKeys?.editableKeysAutoMatic,
-                  onChange: (val) => {
-                    setEditableRowKeys({
-                      editableKeysAutoMatic: val,
-                    })
-                  },
-                  actionRender: (row, config, defaultDom) => {
-                    return [defaultDom.delete || defaultDom.cancel]
-                  },
-                }}
-                
-                controlled={true}
-                bordered
-              />
+              blackList: [
+                {
+                  key: undefined,
+                  value: undefined,
+                  desc: undefined,
+                  label: undefined,
+                  children: null,
+                },
+              ],
+              // blackColumns:[{ key: undefined, value: undefined,desc: undefined, label: undefined, }]
+            }),
+            // newRecordType: 'dataSource',
+            creatorButtonText: '自动定性且录黑',
+            newRecordType: 'dataSource',
+          }}
+          toolBarRender={() => []}
+          columns={columnsAutoMatic}
+          editable={{
+            type: 'multiple',
+            form: formAutoMatic,
+            editableKeys: editableKeys?.editableKeysAutoMatic,
+            onChange: (val) => {
+              setEditableRowKeys({
+                editableKeysAutoMatic: val,
+              })
+            },
+            actionRender: (row, config, defaultDom) => {
+              return [defaultDom.delete || defaultDom.cancel]
+            },
+          }}
+          controlled={true}
+          bordered
+        />
       )}
-        {/* 商户综合处理服务 */}
+      {/* 商户综合处理服务 */}
       {actionsType.includes('MERCHANT_DISPOSAL') && (
         <EditableProTable
           rowKey="id"
@@ -1356,7 +1405,12 @@ const Index = (props) => {
           headerTitle="商户综合处理服务"
           recordCreatorProps={{
             position: 'bottom',
-            record: () => ({ id: `0${Date.now()}`,title:'商户综合处理服务', action: 'MERCHANT_DISPOSAL',columns:createMarchatColumns() }),
+            record: () => ({
+              id: `0${Date.now()}`,
+              title: '商户综合处理服务',
+              action: 'MERCHANT_DISPOSAL',
+              columns: createMarchatColumns(),
+            }),
             // newRecordType: 'dataSource',
             creatorButtonText: '商户综合处理服务',
             newRecordType: 'dataSource',
@@ -1365,7 +1419,7 @@ const Index = (props) => {
           columns={columnsMerchat}
           editable={{
             type: 'multiple',
-           form: formMerchat,
+            form: formMerchat,
             editableKeys: editableKeys?.editableKeysMerchant,
             onChange: (val) => {
               setEditableRowKeys({
@@ -1381,8 +1435,7 @@ const Index = (props) => {
         />
       )}
 
-
-        {/* 推送工单 */}
+      {/* 推送工单 */}
       {actionsType.includes('CREATE_WORKSHEET') && (
         <EditableProTable
           rowKey="id"
@@ -1396,7 +1449,7 @@ const Index = (props) => {
           headerTitle="创建工单"
           recordCreatorProps={{
             position: 'bottom',
-            record: () => ({ id: `0${Date.now()}`, action: 'CREATE_WORKSHEET'}),
+            record: () => ({ id: `0${Date.now()}`, action: 'CREATE_WORKSHEET' }),
             // newRecordType: 'dataSource',
             creatorButtonText: '推送工单',
             newRecordType: 'dataSource',
@@ -1405,7 +1458,7 @@ const Index = (props) => {
           columns={columnsWorkOrder}
           editable={{
             type: 'multiple',
-           form: formWorkOrder,
+            form: formWorkOrder,
             editableKeys: editableKeys?.editableKeysWorkOrder,
             onChange: (val) => {
               setEditableRowKeys({

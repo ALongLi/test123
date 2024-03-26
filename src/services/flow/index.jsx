@@ -127,6 +127,7 @@ export function identiDetail(param) {
   return get({
     url: 'identificationTree/detail',
     param,
+    showMsg: 'notification',
   })
 }
 

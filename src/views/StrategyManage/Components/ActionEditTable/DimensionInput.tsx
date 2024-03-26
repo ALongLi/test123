@@ -23,19 +23,29 @@ const DimensionInput: React.FC<{
   setDataSource: any
   dataSourceEngine: any
   isMutil: boolean
-}> = ({ value, onChange, dimensions, name, formEngine, setDataSource, dataSourceEngine,isMutil }) => {
-  console.log("name---",value,formEngine.getFieldValue(name))
+}> = ({
+  value,
+  onChange,
+  dimensions,
+  name,
+  formEngine,
+  setDataSource,
+  dataSourceEngine,
+  isMutil,
+}) => {
+  console.log('name---', value, formEngine.getFieldValue(name))
   const formValue = formEngine.getFieldValue(name)
   const [optionsList, setOptionsList] = useState(
-    value?.map(({ value }) => {
-      if(value){
-        return {
-          code: value?.slice(1),
-          name: value?.slice(1),
+    value
+      ?.map(({ value }) => {
+        if (value) {
+          return {
+            code: value?.slice(1),
+            name: value?.slice(1),
+          }
         }
-      }
-
-    }).filter(Boolean) || []
+      })
+      .filter(Boolean) || []
   )
   const actionRef = useRef()
   const [inputValue, setInputValue] = useState<IDimensionParam[]>(deepClone(value) || [])
@@ -45,7 +55,7 @@ const DimensionInput: React.FC<{
         queryText: val,
         queryCategory: false,
       })
-      const { code , body = []} = res || {}
+      const { code, body = [] } = res || {}
       if (code === '0') {
         setOptionsList(body)
       } else {
@@ -64,7 +74,7 @@ const DimensionInput: React.FC<{
     onChange?.(inputValue)
   }
   useEffect(() => {
-    console.log("进入页面的value")
+    console.log('进入页面的value')
     setInputValue(value)
   }, [value])
   return (
@@ -75,9 +85,13 @@ const DimensionInput: React.FC<{
         initialValue={inputValue}
         copyIconProps={false}
         deleteIconProps={false}
-        creatorButtonProps= { formValue?.multi || isMutil ? false :{
-          creatorButtonText: '添加',
-        }}
+        creatorButtonProps={
+          formValue?.multi || isMutil
+            ? false
+            : {
+                creatorButtonText: '添加',
+              }
+        }
         // max={4}
         creatorRecord={{
           key: undefined,
@@ -89,7 +103,7 @@ const DimensionInput: React.FC<{
         // }}
       >
         {(f, index, action) => {
-        // console.log(f, index, action)
+          // console.log(f, index, action)
           return (
             <Row>
               <Col span={11}>
@@ -136,17 +150,17 @@ const DimensionInput: React.FC<{
                     // allowClear
                   >
                     {optionsList.map((item) => (
-                      <Option
-                        key={item.code}
-                        value={'$' + item.code}>{`${item.code || ''} | ${item?.name ||''}`}</Option>
+                      <Option key={item.code} value={'$' + item.code}>{`${item.code || ''} | ${
+                        item?.name || ''
+                      }`}</Option>
                     ))}
                   </Select>
                 </ProForm.Item>
               </Col>
-              {(!formValue?.multi && !isMutil ) && (
+              {!formValue?.multi && !isMutil && (
                 <Col span={1}>
-                <Tooltip title="删除维度">
-                  <DeleteOutlined
+                  <Tooltip title="删除维度">
+                    <DeleteOutlined
                       style={{
                         marginLeft: '8px',
                         marginTop: '8px',
@@ -159,9 +173,11 @@ const DimensionInput: React.FC<{
                         //     }],
                         //   },
                         //  })
-                        const findItem = dataSourceEngine.find((item: { id: string }) => item.id == name)
+                        const findItem = dataSourceEngine.find(
+                          (item: { id: string }) => item.id == name
+                        )
                         findItem.dataMap.splice(index, 1)
-                        //  debugger
+                        //
                         onChange(findItem.dataMap)
                         setTimeout(() => {
                           setDataSource({
@@ -170,12 +186,12 @@ const DimensionInput: React.FC<{
                           //  const vals =  formEngine.getFieldValue( name)
                         }, 0)
                         // action.remove?.(index)
-                      } } rev={undefined}                  />
-                </Tooltip>
-              </Col>
+                      }}
+                      rev={undefined}
+                    />
+                  </Tooltip>
+                </Col>
               )}
-              
-            
             </Row>
           )
         }}

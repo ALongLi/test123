@@ -273,7 +273,7 @@ class Calculate extends React.Component<IProp, IState> {
     const { changeNodeData, id } = data as any
     const { treeData } = this.state
     const { dataType, ruleType } = this.findItem(v, treeData) || {}
-    debugger
+
     const newLVal = v.indexOf('-') > -1 ? v.split('-')[1] : v
     // const lval=v.indexOf('-')>-1?v.split('-')[1]:v
     changeNodeData(id, {

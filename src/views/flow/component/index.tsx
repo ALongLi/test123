@@ -40,7 +40,6 @@ const Decision = () => {
 }
 
 const FlowDescView = (props: IProps) => {
-  debugger
   let dom = (<></>) as JSX.Element
   switch (props.type) {
     case FLOW_TYPE.SELECTOR:

@@ -38,6 +38,8 @@ import './index.ctc.css'
 import './index.scss'
 import RuleConfig from '../../indicator/Detail/RuleConfig'
 import { formatBackDomData } from '../../indicator/Detail/transform'
+import { useAsyncEffect } from 'ahooks'
+import { getAttrFeature, getOperators } from '@/services/graph'
 
 const initColumns = [
   {
@@ -115,7 +117,21 @@ function Detail(props) {
   })
   const [saveLoading, setSaveLoading] = useState(false)
   const [tempSaveLoading, setTempSaveLoading] = useState(false)
-  let flow = {}
+  const [operResult, setOperResult] = useState([])
+  const [attrList, setAttrList] = useState([]) //每个流下面的决策指标
+  const [attrResult, setAttrResult] = useState({}) //每个流下面的决策指标
+  useAsyncEffect(async () => {
+    const operResult = await getOperators()
+    setOperResult(operResult)
+  }, [])
+
+  useAsyncEffect(async () => {
+    const attrResult = await getAttrFeature({
+      masterDecisionFlowNo: details.masterDecisionFlowNo,
+    })
+    setAttrList(attrResult.list)
+    setAttrResult(attrResult)
+  }, [])
   const indicatorColumns = [
     {
       title: '指标规则名称',
@@ -133,7 +149,7 @@ function Detail(props) {
                 ruleVersion,
                 type: 'identificationNode',
               })
-              debugger
+
               seGraphVersion(version)
               if (version == 1) {
                 const indicatorNodes =
@@ -677,7 +693,6 @@ function Detail(props) {
     setMetricSetVisible(false)
   }
   const onClose = async () => {
-    debugger
     let data = {}
     const param = drawFormRef.current.getFieldValue()
     const nodeDataType = currentNode.data.nodeData.type
@@ -745,9 +760,9 @@ function Detail(props) {
     setVisible(false)
     setRuleSetVisible(false)
     setMetricSetVisible(false)
+    seGraphVersion(3)
   }
   const onOK = async () => {
-    debugger
     //验证form表单中项
     const {
       nodeId,
@@ -1143,8 +1158,10 @@ function Detail(props) {
             }}>
             <RuleConfig
               initialProcessConditions={''}
-              label="配置信息"
-              // attrList={attrList}
+              // label="配置信息"
+              attrList={attrList}
+              attrResult={attrResult}
+              operResult={operResult}
               level={1}
               masterDecisionFlowNo={details?.masterDecisionFlowNo}
               assignList={currentNode.data.busiData?.assignList || []}
