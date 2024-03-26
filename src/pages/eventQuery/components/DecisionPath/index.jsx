@@ -306,15 +306,14 @@ export default function Index(props) {
       },
     },
   ]
-  const onSelect = async (item) => {
+  const onSelect = async (item, execTreeData) => {
     if (item.length) {
       const prefix = item[0].split('_')
       if (['IS'].includes(prefix[0])) {
         //识别流节点不处理，
         return
       }
-
-      const execTreeData = treeData.filter((item) => item.execEngine == execEngine)
+      // const execTreeData = treeData.filter((item) => ['sync', 'bypass'].includes(item.execEngine))
 
       const curNode = findTreeNode(execTreeData, item[0], 'key')
       setNode(curNode)
@@ -345,14 +344,14 @@ export default function Index(props) {
       <>
         <Tree
           style={{ display: execEngine == 'sync' ? 'block' : 'none' }}
-          onSelect={onSelect}
+          onSelect={(val) => onSelect(val, syncdata)}
           treeData={syncdata}
           defaultExpandAll={true}
           selectedKeys={[dtKey.sync]}
         />
         <Tree
           style={{ display: execEngine == 'async' ? 'block' : 'none' }}
-          onSelect={onSelect}
+          onSelect={(val) => onSelect(val, aSyncdata)}
           treeData={aSyncdata}
           defaultExpandAll={true}
           selectedKeys={[dtKey.async]}
