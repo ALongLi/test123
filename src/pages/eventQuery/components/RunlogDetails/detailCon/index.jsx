@@ -35,9 +35,6 @@ export default function logDetail(props) {
     });
     return treeDataList;
   };
-  
- 
-
   const LogDetailItem = React.memo(({ item }) => {
     
     const renderedItems = useMemo(() => {
@@ -48,7 +45,7 @@ export default function logDetail(props) {
               key={item.dataIndex + item.data.logPrefix}
               id={item.dataIndex + item.data.logPrefix}
               className='timeLineCon'
-              onClick={(event)=>{logDetailClick(item.dataIndex+ item.data.logPrefix,event)}}
+              
           >
               <div className='timeTop'>
                   <span className='logPre'>{item.data.logPrefix}</span>
@@ -66,18 +63,9 @@ export default function logDetail(props) {
       {renderedItems}
   </div>
   });
-
-
-
   const LogDetailList = ({ nodes, domain }) => {
     return nodes.map((item, index) => <LogDetailItem item={item} key={index} />);
   };
-
-
-
-
-
-  
   // 加载一级树节点
   const renderTreeNode = (title) => {
       return <div className='titleCon'>
@@ -96,10 +84,6 @@ export default function logDetail(props) {
          <div className='titleTimes' style={{background:getTimeBack(title?.logTime),color:getTimeColor(title?.logTime)}}>{title?.logTime}</div>
       </div>;
   };
- 
-  
-  
-  
   // 导航树子节点设置
   const renderChildTree= (nodes , domain , execEngine) => {
     const treeChildNode = nodes.map((item, index) => {
