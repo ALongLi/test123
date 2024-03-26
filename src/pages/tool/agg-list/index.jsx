@@ -213,6 +213,7 @@ export default withNavigation(({ query, roles }) => {
       title: '最终分值',
       dataIndex: 'finalRiskLevel',
       hideInSearch: true,
+      align: 'center',
     },
   ]
 
