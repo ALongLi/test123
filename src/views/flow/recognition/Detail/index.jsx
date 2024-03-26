@@ -1159,7 +1159,7 @@ function Detail(props) {
             }}>
             <RuleConfig
               initialProcessConditions={''}
-              label="配置信息"
+              // label="配置信息"
               attrList={attrList}
               attrResult={attrResult}
               operResult={operResult}

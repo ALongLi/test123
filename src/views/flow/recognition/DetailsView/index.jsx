@@ -29,6 +29,8 @@ import styles from './index.module.scss'
 import ProForm from '@ant-design/pro-form'
 import RuleConfig from '../../indicator/Detail/RuleConfig'
 import { formatBackDomData } from '../../indicator/Detail/transform'
+import { useAsyncEffect } from 'ahooks'
+import { getAttrFeature, getOperators } from '@/services/graph'
 const initColumns = [
   {
     title: '规则编号',
@@ -98,7 +100,21 @@ function DetailsView(props) {
     nodeId: '',
     data: { busiData: { name: '', desc: '', expressionJson: '' } },
   })
+  const [operResult, setOperResult] = useState([])
+  const [attrList, setAttrList] = useState([]) //每个流下面的决策指标
+  const [attrResult, setAttrResult] = useState({}) //每个流下面的决策指标
+  useAsyncEffect(async () => {
+    const operResult = await getOperators()
+    setOperResult(operResult)
+  }, [])
 
+  useAsyncEffect(async () => {
+    const attrResult = await getAttrFeature({
+      masterDecisionFlowNo: details.masterDecisionFlowNo,
+    })
+    setAttrList(attrResult.list)
+    setAttrResult(attrResult)
+  }, [])
   const indicatorColumns = [
     {
       title: '指标规则名称',
@@ -679,6 +695,9 @@ function DetailsView(props) {
               layout="horizontal"
               labelAlign="right"
               submitter={false}
+              attrList={attrList}
+              attrResult={attrResult}
+              operResult={operResult}
               // onFinish={submit}
               initialValues={{
                 ...details,
