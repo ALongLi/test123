@@ -745,9 +745,9 @@ function Detail(props) {
     setVisible(false)
     setRuleSetVisible(false)
     setMetricSetVisible(false)
+    seGraphVersion(3)
   }
   const onOK = async () => {
-    debugger
     //验证form表单中项
     const {
       nodeId,
