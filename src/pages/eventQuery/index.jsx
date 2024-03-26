@@ -11,7 +11,7 @@ import moment from 'moment'
 import DecisionScore from './components/DecisionScore'
 import AuthWrapper from '@/components/AuthWrapper'
 import { getCPQuery, getPageList, getDetailByEpNo } from '@/services/event-query'
-import { resultCode, cloudOrigin } from '@/components/flow/config'
+import { resultCode, cloudOrigin, verifyOpt } from '@/components/flow/config'
 // import { getPageList } from '@/services/custom-decision'
 import useUrlState from '@/hooks/useUrlState'
 // import useUrlState from '@ahooksjs/use-url-state';
@@ -288,15 +288,26 @@ function Index(props) {
             options: cloudOrigin,
           },
         },
+        // {
+        //   title: '事件来源',
+        //   dataIndex: 'natureSource',
+        //   // width: 120,
+        //   valueType: 'select',
+        //   hideInTable: true,
+        //   fieldProps: {
+        //     options: cloudOrigin,
+        //   },
+        // },
         {
-          title: '事件来源',
-          dataIndex: 'natureSource',
-          // width: 120,
+          title: '验证请求',
+          dataIndex: 'isVerify',
           valueType: 'select',
           hideInTable: true,
+          allowClear:true,
           fieldProps: {
-            options: cloudOrigin,
+            options: verifyOpt
           },
+
         },
         {
           title: 'tags',

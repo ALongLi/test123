@@ -11,7 +11,7 @@ import { getQuery, getPageList, getAggProcesses, getEventPoints } from '@/servic
 
 import { withNavigation } from '@/components/BasePage'
 
-import { Tag, Button, Drawer, Select, Input, Space, message, Divider, Empty, Card } from 'antd'
+import { Tag, Button, Drawer, Select, Input, Space, message, Divider, Empty, Card, Switch } from 'antd'
 
 import { getFatEnv } from '@/utils/common'
 
@@ -21,6 +21,8 @@ import { isEmpty, set } from 'lodash-es'
 import { file } from 'jszip'
 import './index.scss'
 import useUrlState from '@/hooks/useUrlState'
+import DecisionScore from './DecisionScore'
+import { bo } from 'dist/assets/js/vendor-d01e7bee'
 
 
 let bypassEnum = {}
@@ -42,7 +44,7 @@ export default withNavigation(({ query, roles }) => {
   const [urlState, setUrlState] = useUrlState({})
   const startTime = urlState?.date?.[0] || moment().add(-1, 'days')
   const endTime = urlState?.date?.[1] || moment()
-  
+
   const refreshCurrentCpOptions = async (processCode) => {
     const result = await getEventPoints(processCode);
     setCurrentCpOptions(result.body || []);
@@ -66,14 +68,35 @@ export default withNavigation(({ query, roles }) => {
       valueEnum: eventPointSelectEnum,
       hideInSearch: true,
       render: (text, record) => {
-        return record?.isNewEngine ? (
-          <div>
-            {text}
-            <Tag color="red" style={{ marginLeft: '5px' }}>新</Tag>
-          </div>
-        ) : (
-          text
-        )
+        if (record?.isNewEngine && record?.isVerify) {
+          return (
+            <div>
+              {text}
+              <Tag color="red" style={{ marginLeft: '5px' }}>新</Tag>
+              <Tag color="green" style={{ marginLeft: '5px' }}>验</Tag>
+            </div>
+          )
+        } else if (record?.isNewEngine || record?.isVerify) {
+          return (
+            record?.isNewEngine ? (<div>
+              {text}
+              <Tag color="red" style={{ marginLeft: '5px' }}>新</Tag>
+            </div>) : (<div>
+              {text}
+              <Tag color="green" style={{ marginLeft: '5px' }}>验</Tag>
+            </div>)
+          )
+        } else {
+          return text
+        }
+        // return record?.isNewEngine ? (
+        //   <div>
+        //     {text}
+        //     <Tag color="red" style={{ marginLeft: '5px' }}>新</Tag>
+        //   </div>
+        // ) : (
+        //   text
+        // )
       }
     },
     {
@@ -149,7 +172,21 @@ export default withNavigation(({ query, roles }) => {
       fieldProps: {
         allowClear: false,
       },
-      initialValue: urlState?.isBypass
+      initialValue: urlState?.isBypass || bypassEnum[false]
+    },
+    {
+      title: '最终分值',
+      dataIndex: 'finalscore',
+      hideInTable: true,
+      initialValue: urlState?.finalscore,
+      renderFormItem: () => {
+        return <DecisionScore key="finalscore" />
+      },
+    },
+    {
+      title: '最终分值',
+      dataIndex: 'finalRiskLevel',
+      hideInSearch: true,
     },
     {
       title: '事件ID',
@@ -457,6 +494,8 @@ export default withNavigation(({ query, roles }) => {
               endDate: params?.date?.[1] || undefined,
               processCode: params?.processCode,
               bypass: params.isBypass,
+              minLevel: params?.finalscore?.[0] || '',
+              maxLevel: params?.finalscore?.[1] || '',
               //   current: undefined,
               //   date: undefined,
               //   pageSize: undefined,
@@ -494,8 +533,9 @@ export default withNavigation(({ query, roles }) => {
             }
 
             setData(body)
-            const clone = body.map(item => ({ ...item }))
-            setMirrorData(clone)
+            // const clone = body.map(item => ({ ...item }))
+            const cloneFormal = body.filter(item => item?.isVerify == false)
+            setMirrorData(cloneFormal)
 
             if (filters.length > 0 || !isEmpty(filterCp) || !isEmpty(filterEngine)) {
               filterConfirmnButtonRef.current.click();
@@ -531,7 +571,18 @@ export default withNavigation(({ query, roles }) => {
         }}
         tableAlertRender={false}
         toolBarRender={() => [
+          <Switch
+            key='formal'
+            checkedChildren="正式"
+            unCheckedChildren="验证"
+            onChange={(checked, event) => {
+              const cloneFormal = data.filter(item => item?.isVerify == checked)
+              setMirrorData(cloneFormal)
+            }}
+            defaultChecked />,
+
           <Button
+            key='adnancedFilter'
             icon={<FunctionOutlined
               className={
                 adnancedFilterActive ? "calculate__con_leftselect-btn-icon blink" : "calculate__con_leftselect-btn-icon"
