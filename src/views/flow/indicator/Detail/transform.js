@@ -31,7 +31,7 @@ export default function graphData2domData(targetEdges, ruleNodes, nodes, edges, 
     // 处理默认节点
     const defaulTargetEdges = edges
       .filter((edge) => edge.source.cell === targetNode.id)
-      .sort((a, b) => a.data.level - b.data.level)
+      .sort((a, b) => a.data.level - (b.data.level || 999))
     console.log('length', defaulTargetEdges.length)
 
     if (defaulTargetEdges.length == 0) return
