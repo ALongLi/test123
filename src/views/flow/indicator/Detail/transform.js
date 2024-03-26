@@ -15,7 +15,7 @@ export default function graphData2domData(targetEdges, ruleNodes, nodes, edges, 
       const assignmentStatements = JSON.parse(expression).assignmentStatements
       utils.assignList.push(assignmentStatements)
       ruleNodes.push({
-        name,
+        name: generateid(),
         desc,
         collapsed: true,
         ruleNode: [],
