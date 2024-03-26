@@ -144,7 +144,7 @@ export default function RuleConfig(props) {
                 </div>
 
                 {/* <Button type="primary"></Button> */}
-                <Col span={6}>
+                <Col span={6} style={{ minWidth: '320px' }}>
                   <ProFormText
                     name="desc"
                     label="规则名称"
