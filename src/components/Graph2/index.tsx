@@ -34,7 +34,7 @@ function Index(props) {
       if (graph) {
         graph.dispose()
       }
-      debugger
+
       //流量统计条件优化 流量的前置统计条件允许为空 对空条件进行过滤
       const graphObj = new AndOrBus({
         containerId: `${id}-container`,
@@ -75,7 +75,6 @@ function Index(props) {
 
   // 配置信息 条件表达式的数据
   const getGraphData = async () => {
-    debugger
     //流量统计条件优化 流量的前置统计条件允许为空 对空条件进行过滤
     const graphData = filterGraphData(graph.getData())
     const { isNotEmpty, message } = checkNotEmpty(graphData)

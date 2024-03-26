@@ -164,8 +164,6 @@ export const generateTree = (data, result = [], routeList = []) => {
           } else if (typeCode == 'DI') {
             newItem.nodeId = element.nodeId
             result.push(newItem)
-
-            debugger
           } else {
             result.unshift(newItem)
           }

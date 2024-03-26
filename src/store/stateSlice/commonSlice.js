@@ -1,7 +1,7 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import { getUserInfo } from '@/services/user'
 import { getContractDataType } from '@/services/cp-manager'
-import { getEventPoint, getViConfigSelectList ,getEventPointRoleMap} from '@/services/common'
+import { getEventPoint, getViConfigSelectList, getEventPointRoleMap } from '@/services/common'
 import { getTreeData } from '@/services/feature-manage'
 import { getDecisionCodeTreeData, getRuleCategoryTreeData } from '@/services/strategy-manage'
 import { getNodeTypeSelectList } from '@/services/blood-line'
@@ -337,21 +337,21 @@ export const getEnumAndEP = createAsyncThunk('common/getEnumAndEP', async () => 
     eventPoint = {
       list: [],
     },
-    eventPointRead = {} ,// CP只读列表
+    eventPointRead = {}, // CP只读列表
     eventPointWrite = {}, // CP写入列表
-    eventPointRisk = {};// 事件查询CP列表
-  const [{ body: valueEnumData }, cpNo, contractDataTypeRes,valueRoleMap] = await Promise.all([
+    eventPointRisk = {} // 事件查询CP列表
+  const [{ body: valueEnumData }, cpNo, contractDataTypeRes, valueRoleMap] = await Promise.all([
     getViConfigSelectList(),
-    getEventPoint(),// 获取接入点数据
-    
+    getEventPoint(), // 获取接入点数据
+
     getContractDataType(),
     getEventPointRoleMap(),
   ])
-  
+
   enumList = { ...valueEnumData }
-  eventPointRead = valueRoleMap?.readMap;
-  eventPointWrite = valueRoleMap?.writeMap;
-  eventPointRisk = valueRoleMap?.riskMap;
+  eventPointRead = valueRoleMap?.readMap
+  eventPointWrite = valueRoleMap?.writeMap
+  eventPointRisk = valueRoleMap?.riskMap
   if (contractDataTypeRes.code === '0') {
     Object.assign(enumList, {
       contractDataType: contractDataTypeRes.body,
@@ -361,8 +361,8 @@ export const getEnumAndEP = createAsyncThunk('common/getEnumAndEP', async () => 
     eventPoint = { ...cpNo }
   }
 
-  console.log("eventPoint接口返回的",eventPointRisk)
-  return { enumList, eventPoint,eventPointRead , eventPointWrite,eventPointRisk }
+  console.log('eventPoint接口返回的', eventPointRisk)
+  return { enumList, eventPoint, eventPointRead, eventPointWrite, eventPointRisk }
 })
 // 获取枚举值
 export const setCommonEnum = createAsyncThunk('common/setCommonEnum', async () => {
@@ -385,7 +385,6 @@ export const commonSlice = createSlice({
       state.userInfo = action.payload
     },
     setAndOr: (state, action) => {
-      debugger
       state.andOr = action.payload
     },
     setEnumList: (state, action) => {

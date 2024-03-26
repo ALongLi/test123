@@ -144,7 +144,7 @@ function DetailsView(props) {
     } else {
       const { flowName, ruleNode, treeNo } = nodeDetail
       const formatRuleNode = formatBackDomData(ruleNode || [])
-      // debugger
+      //
       formRef.current.setFieldsValue({
         ruleNode: formatRuleNode,
       })

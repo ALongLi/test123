@@ -265,7 +265,6 @@ export default function Index(props) {
             <LinkButton
               key="edit"
               onClick={async () => {
-                debugger
                 console.log(record)
                 const {
                   executeResult: { version, conditionResult },
@@ -314,7 +313,7 @@ export default function Index(props) {
         //识别流节点不处理，
         return
       }
-      debugger
+
       const execTreeData = treeData.filter((item) => item.execEngine == execEngine)
 
       const curNode = findTreeNode(execTreeData, item[0], 'key')

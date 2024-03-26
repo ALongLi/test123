@@ -73,7 +73,7 @@ export default function RuleConfig(props) {
 
   // useAsyncEffect(async () => {
   //   const operResult = await getOperators()
-  //   debugger
+  //
   //   setOperResult(operResult)
   // }, [])
   return (
@@ -144,7 +144,7 @@ export default function RuleConfig(props) {
                 </div>
 
                 {/* <Button type="primary"></Button> */}
-                <Col span={6}>
+                <Col span={6} style={{ minWidth: '320px' }}>
                   <ProFormText
                     name="desc"
                     label="规则名称"
@@ -152,7 +152,7 @@ export default function RuleConfig(props) {
                     rules={[{ required: true, message: '不能为空' }]}
                   />
                 </Col>
-                <Col span={12}>
+                <Col>
                   <Space
                     style={{
                       color: 'rgba(0, 0, 0, 0.6)',
@@ -462,7 +462,7 @@ export default function RuleConfig(props) {
                       })
                     }
                     // const values = formRef.current.getFieldsValue()
-                    // debugger
+                    //
                     // formRef.current.setFieldsValue({ ...values })
                     // if (val === 'assignment') {
                     //   action.setCurrentRowData({
