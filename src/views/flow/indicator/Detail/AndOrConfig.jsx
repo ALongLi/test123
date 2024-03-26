@@ -223,7 +223,8 @@ function AndOrConfig({
   useAsyncEffect(async () => {
     // setOperResult(initoperResult)
     setAttrResult(initAttrResult)
-    setTreeData(initAttrResult.list || [])
+    debugger
+    setTreeData(initAttrResult?.list || [])
   }, [initAttrResult])
   // useAsyncEffect(async () => {
   //   const attrResult = await getAttrFeature({ masterDecisionFlowNo: masterFlowNo })

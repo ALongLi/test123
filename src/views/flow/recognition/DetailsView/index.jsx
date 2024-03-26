@@ -112,6 +112,7 @@ function DetailsView(props) {
     const attrResult = await getAttrFeature({
       masterDecisionFlowNo: details.masterDecisionFlowNo,
     })
+    debugger
     setAttrList(attrResult.list)
     setAttrResult(attrResult)
   }, [])
@@ -695,9 +696,6 @@ function DetailsView(props) {
               layout="horizontal"
               labelAlign="right"
               submitter={false}
-              attrList={attrList}
-              attrResult={attrResult}
-              operResult={operResult}
               // onFinish={submit}
               initialValues={{
                 ...details,
@@ -707,8 +705,9 @@ function DetailsView(props) {
               }}>
               <RuleConfig
                 initialProcessConditions={''}
-                label="配置信息"
-                // attrList={attrList}
+                attrList={attrList}
+                attrResult={attrResult}
+                operResult={operResult}
                 level={1}
                 masterDecisionFlowNo={details?.masterDecisionFlowNo}
                 assignList={currentNode.data.busiData?.assignList || []}
