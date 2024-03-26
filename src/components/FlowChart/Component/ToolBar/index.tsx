@@ -46,7 +46,6 @@ class ToolBar extends PureComponent<IProps> {
         key={type}
         className="flowChart_toolBar_toolItem"
         onClick={() => {
-          debugger
           if (type == 'FULLSCREEN') {
             this.setState({
               isFullscreen: !this.state.isFullscreen,

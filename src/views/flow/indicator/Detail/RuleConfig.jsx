@@ -73,7 +73,7 @@ export default function RuleConfig(props) {
 
   // useAsyncEffect(async () => {
   //   const operResult = await getOperators()
-  //   debugger
+  //
   //   setOperResult(operResult)
   // }, [])
   return (
@@ -462,7 +462,7 @@ export default function RuleConfig(props) {
                       })
                     }
                     // const values = formRef.current.getFieldsValue()
-                    // debugger
+                    //
                     // formRef.current.setFieldsValue({ ...values })
                     // if (val === 'assignment') {
                     //   action.setCurrentRowData({

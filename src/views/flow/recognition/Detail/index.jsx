@@ -149,7 +149,7 @@ function Detail(props) {
                 ruleVersion,
                 type: 'identificationNode',
               })
-              debugger
+
               seGraphVersion(version)
               if (version == 1) {
                 const indicatorNodes =
@@ -693,7 +693,6 @@ function Detail(props) {
     setMetricSetVisible(false)
   }
   const onClose = async () => {
-    debugger
     let data = {}
     const param = drawFormRef.current.getFieldValue()
     const nodeDataType = currentNode.data.nodeData.type

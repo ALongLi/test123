@@ -112,7 +112,7 @@ function DetailsView(props) {
     const attrResult = await getAttrFeature({
       masterDecisionFlowNo: details.masterDecisionFlowNo,
     })
-    debugger
+
     setAttrList(attrResult.list)
     setAttrResult(attrResult)
   }, [])
@@ -133,7 +133,7 @@ function DetailsView(props) {
                 ruleVersion,
                 type: 'identificationNode',
               })
-              debugger
+
               seGraphVersion(version)
               if (version == 1) {
                 //决策指标节点，点击了某个具体指标，则把对应数据筛出来

@@ -68,7 +68,7 @@ const maxDepth = function (root) {
 
 function Detail(props) {
   const { details, goto, nodeDetail, query } = props
-  debugger
+
   const { type, nodeCode, indicatorRuleNo } = props.query
 
   const [form] = Form.useForm()
@@ -92,7 +92,7 @@ function Detail(props) {
 
   useAsyncEffect(async () => {
     const operResult = await getOperators()
-    debugger
+
     setOperResult(operResult)
   }, [])
   useAsyncEffect(async () => {
@@ -185,7 +185,7 @@ function Detail(props) {
       } else {
         // 新版本dom结构数据
         const { flowName, ruleNode, treeNo } = nodeDetail
-        debugger
+
         const formatRuleNode = formatBackDomData(ruleNode || [])
         formRef.current.setFieldsValue({
           indicatorRuleNo: type == 'copy' ? treeNo + '_copy' : treeNo,
@@ -346,7 +346,6 @@ function Detail(props) {
     let paramdata = {}
     switch (data.nodeData.type) {
       case NODE_TYPE.ASSIGN:
-        debugger
         paramdata = Object.assign({}, data)
         if (data.busiData.expression) {
           //expression是传给服务端用的数据格式，assignList是页面中UI层用的数据格式
@@ -407,7 +406,7 @@ function Detail(props) {
    */
   const submit = async (values) => {
     let newDetail = JSON.parse(JSON.stringify(details))
-    debugger
+
     //temporaryTag如果是暂存则传true，默认是false
     newDetail.temporaryTag = values.temporaryTag == undefined ? false : values.temporaryTag
     // details.graphVersion = 1
@@ -447,7 +446,7 @@ function Detail(props) {
         }
       }
       flowData = flowChart.getGraphData()
-      debugger
+
       console.log('flowData', flowData)
       let flowParam = {
         startNode: {},
@@ -717,7 +716,6 @@ function Detail(props) {
     }
   }
   const onOK = async () => {
-    debugger
     //验证form表单中项
     const {
       nodeId,

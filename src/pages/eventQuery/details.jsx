@@ -293,7 +293,7 @@ export default withNavigation(({ query, roles }) => {
       ...featureList,
       [type]: data,
     }
-    // debugger
+    //
     setFeatureList(fetData)
     const celldata = cellMergeOpt(null, fetData, 'feature')
     setMergeCell({ ...celldata })

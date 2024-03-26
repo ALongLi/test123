@@ -223,7 +223,7 @@ function AndOrConfig({
   useAsyncEffect(async () => {
     // setOperResult(initoperResult)
     setAttrResult(initAttrResult)
-    debugger
+
     setTreeData(initAttrResult?.list || [])
   }, [initAttrResult])
   // useAsyncEffect(async () => {
@@ -581,7 +581,7 @@ function AndOrConfig({
                           }}
                           onClick={() => {
                             const row = action?.getCurrentRowData()
-                            // debugger
+                            //
                             // if (row.length - 1 == index) {
                             //   // 最后一行操作
                             //   action.add?.(

@@ -99,7 +99,7 @@ export const getItemById = (
     parentData: null,
     index: 0,
   }
-  debugger
+
   ;(function innerRecursion(id: string, data = {}) {
     const { conditions = [] } = data as any
     for (const index in conditions) {
