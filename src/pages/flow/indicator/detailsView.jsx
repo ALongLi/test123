@@ -6,12 +6,12 @@
  * @Description: 特征编辑
  */
 import React from 'react'
-import MyBasePage,{ MyHocPage } from '@/components/BasePage'
+import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import { connect } from 'react-redux'
 import DetailsView from '@/views/flow/indicator/DetailsView'
-import { identiDetail,flowNodeDetail } from '@/services/flow'
+import { identiDetail, flowNodeDetail } from '@/services/flow'
 import { getDecisionCode } from '@/store/stateSlice/commonSlice'
-import {FlowNodeType} from '@/config/ruleTypeEnum'
+import { FlowNodeType } from '@/config/ruleTypeEnum'
 @MyHocPage
 class Index extends MyBasePage {
   static menuRule = ['nse_identification_tree:view'] //菜单权限所用字段
@@ -19,14 +19,21 @@ class Index extends MyBasePage {
     super(props)
   }
   async getInitialState() {
-    const { ruleNo = '', ruleVersion = '', nodeCode = '',indicatorRuleNo } = this.props.query || {}
-    let details = {},nodeDetail={list:[],map:{}}
+    const { ruleNo = '', ruleVersion = '', nodeCode = '', indicatorRuleNo } = this.props.query || {}
+    let details = {},
+      nodeDetail = { list: [], map: {} }
     if (ruleNo) {
       let res = await identiDetail({
         treeNo: ruleNo,
         ruleVersion,
       })
-      nodeDetail=await flowNodeDetail({nodeId:nodeCode,indicatorRuleNo,ruleNo,ruleVersion,type:'identificationNode'})
+      nodeDetail = await flowNodeDetail({
+        nodeId: nodeCode,
+        indicatorRuleNo,
+        ruleNo,
+        ruleVersion,
+        type: 'identificationNode',
+      })
       if (res.code === '0') {
         details = res.body
       }
@@ -35,7 +42,10 @@ class Index extends MyBasePage {
       details,
       nodeCode,
       indicatorRuleNo,
-      nodeDetail
+      nodeDetail: {
+        graphVersion: 2, // 2表示新版规则配置,
+        ...nodeDetail,
+      },
     })
   }
   async componentDidMount() {
@@ -50,12 +60,10 @@ class Index extends MyBasePage {
     const {
       userInfo: { roles },
     } = this.props
-    const { details, nodeCode, indicatorRuleNo,nodeDetail } = this.state
+    const { details, nodeCode, indicatorRuleNo, nodeDetail } = this.state
     return (
       <div className="main-con">
-        {
-          details && <DetailsView {...this.props} details={details} nodeDetail={ nodeDetail} />
-        }
+        {details && <DetailsView {...this.props} details={details} nodeDetail={nodeDetail} />}
       </div>
     )
   }

@@ -1,4 +1,9 @@
-import ProForm, { ProFormSelect, ProFormText, ProFormTextArea } from '@ant-design/pro-form'
+import ProForm, {
+  DrawerForm,
+  ProFormSelect,
+  ProFormText,
+  ProFormTextArea,
+} from '@ant-design/pro-form'
 import ProTable from '@ant-design/pro-table'
 import { Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space } from 'antd'
 import { useEffect, useRef, useState } from 'react'
@@ -19,6 +24,7 @@ import {
   isOpenDomain,
   getSelectorList,
   NodeDetail,
+  flowNodeDetail,
 } from '@/services/flow'
 import { checkQualified } from '@/utils/common'
 import { compareFlow } from '@/utils/flow'
@@ -30,6 +36,8 @@ import { compareNodeData, updateBusiData } from '@/utils/flow'
 import { cloneDeep } from 'lodash-es'
 import './index.ctc.css'
 import './index.scss'
+import RuleConfig from '../../indicator/Detail/RuleConfig'
+import { formatBackDomData } from '../../indicator/Detail/transform'
 
 const initColumns = [
   {
@@ -79,13 +87,16 @@ const initColumns = [
 
 function Detail(props) {
   const { details, goto, nodeDetail } = props
-  const { type, ruleNo } = props.query
-  const ruleVersion=props.query.ruleVersion || details.treeVersion //url上带了ruleversion则取之，没有的话用details中的，觪决从主流进来没有version
+  const { type, ruleNo, indicatorRuleNo } = props.query
+  const ruleVersion = props.query.ruleVersion || details.treeVersion //url上带了ruleversion则取之，没有的话用details中的，觪决从主流进来没有version
   const [form] = Form.useForm()
   const formRef = useRef()
+  const ruleFormRef = useRef()
   const drawFormRef = useRef()
   const myGraphRef = useRef()
   const [flowChart, setFlow] = useState({})
+  const [graphVersion, seGraphVersion] = useState(() => 3) //路由节点显示的状态标识,默认是3，都不显示
+
   const [enableFlowList, setEnableFlow] = useState([])
   const [visible, setVisible] = useState(false) //路由节点显示的状态标识
   const [ruleSetVisible, setRuleSetVisible] = useState(false) //规则集节点显示的状态标识
@@ -114,21 +125,38 @@ function Detail(props) {
         const id = record.indicatorRuleNo
         return (
           <a
-            onClick={() => {
-              const indicatorNodes =
-                details.decisionIndicatorNodes?.filter((item) => {
-                  return item.name == currentNode.data.busiData?.name
-                }) || []
-              const indiDetail =
-                indicatorNodes[0]?.decisionIndicatorRules.filter((item) => {
-                  return item.indicatorRuleNo == id
-                })[0] || {}
-              setChildFlowData({
-                type: FLOW_TYPE.DECISION_METRICS,
-                id,
-                details: indiDetail,
-                ext: { ruleNo, ruleVersion, nodeCode: currentNode.data.busiData.name },
+            onClick={async () => {
+              const { graphVersion: version, ruleNode } = await flowNodeDetail({
+                nodeId: currentNode.data.busiData.name,
+                indicatorRuleNo: id,
+                ruleNo,
+                ruleVersion,
+                type: 'identificationNode',
               })
+              debugger
+              seGraphVersion(version)
+              if (version == 1) {
+                const indicatorNodes =
+                  details.decisionIndicatorNodes?.filter((item) => {
+                    return item.name == currentNode.data.busiData?.name
+                  }) || []
+                const indiDetail =
+                  indicatorNodes[0]?.decisionIndicatorRules.filter((item) => {
+                    return item.indicatorRuleNo == id
+                  })[0] || {}
+                setChildFlowData({
+                  type: FLOW_TYPE.DECISION_METRICS,
+                  id,
+                  details: indiDetail,
+                  ext: { ruleNo, ruleVersion, nodeCode: currentNode.data.busiData.name },
+                })
+              } else {
+                const formatRuleNode = formatBackDomData(ruleNode || [])
+
+                ruleFormRef.current.setFieldsValue({
+                  ruleNode: formatRuleNode,
+                })
+              }
             }}>
             {id}
           </a>
@@ -237,9 +265,9 @@ function Detail(props) {
             maxLimitForPath: resultDomain.body == false ? 0 : Infinity,
           },
         },
-        onNodeDbClick: (nodeId, data) => nodeDbClick(nodeId, data,'',flow),
+        onNodeDbClick: (nodeId, data) => nodeDbClick(nodeId, data, '', flow),
         onNodeEdit: (nodeId, data) => {
-          nodeDbClick(nodeId, data,'',flow)
+          nodeDbClick(nodeId, data, '', flow)
         },
         renderNodeContent: (nodeId, data) => {
           if (NODE_TYPE.ROUTE == data.nodeData.type) {
@@ -268,7 +296,7 @@ function Detail(props) {
                         key={`indicatorList_${index}`}
                         // onClick={()=>regonclick(NODE_TYPE.RECOGNITION_SET,item.treeNo)}
                         onClick={() => {
-                          nodeDbClick(nodeId, data, item.indicatorRuleNo,flow)
+                          nodeDbClick(nodeId, data, item.indicatorRuleNo, flow)
                         }}>
                         {`${item.indicatorRuleNo}`}
                       </a>
@@ -294,7 +322,7 @@ function Detail(props) {
       setCurrentNode(nodedata)
     }
   }
-  const nodeDbClick = async (nodeId, data, nodeItemId,flow) => {
+  const nodeDbClick = async (nodeId, data, nodeItemId, flow) => {
     let rulesSetDetail = {}
     //去掉高亮
     flow.unHighlight && flow.unHighlight()
@@ -324,17 +352,17 @@ function Detail(props) {
         break
       case NODE_TYPE.DECISION_METRICS: {
         //重新取接口中的指标信息，塞到节点中
-        if(data.busiData.decisionIndicatorRules?.length>0){
+        if (data.busiData.decisionIndicatorRules?.length > 0) {
           const res = await NodeDetail({
             nodeId: data.busiData.name,
             ruleNo,
             ruleVersion,
             type: 'indicatorRule',
           })
-  
+
           data.busiData.entities = res.entities
-        }else{
-          data.busiData.entities =[]
+        } else {
+          data.busiData.entities = []
         }
 
         setCurrentNode({ nodeId, data })
@@ -537,7 +565,7 @@ function Detail(props) {
         rowIndex = index
       }
     })
-    newCurrent.data.busiData?.decisionIndicatorRules.splice(rowIndex,1)
+    newCurrent.data.busiData?.decisionIndicatorRules.splice(rowIndex, 1)
     newCurrent.data.busiData.entities.splice(rowIndex, 1)
     setCurrentNode(newCurrent)
   }
@@ -649,6 +677,7 @@ function Detail(props) {
     setMetricSetVisible(false)
   }
   const onClose = async () => {
+    debugger
     let data = {}
     const param = drawFormRef.current.getFieldValue()
     const nodeDataType = currentNode.data.nodeData.type
@@ -660,10 +689,10 @@ function Detail(props) {
         expressionJson: result.graphJSON,
       }
       originalNodeData = currentNode
-      if(result.code=='-1'){
+      if (result.code == '-1') {
         Modal.confirm({
           title: '条件校验不通过',
-          content: <span className='wsbs'>{result.message.join('\r\n')}</span>,
+          content: <span className="wsbs">{result.message.join('\r\n')}</span>,
           okText: '检查一遍',
           cancelText: '放弃修改',
           onCancel: () => {
@@ -718,6 +747,7 @@ function Detail(props) {
     setMetricSetVisible(false)
   }
   const onOK = async () => {
+    debugger
     //验证form表单中项
     const {
       nodeId,
@@ -1021,71 +1051,117 @@ function Detail(props) {
         </Form>
       </Drawer>
 
-      <Drawer
+      <DrawerForm
         title="决策指标节点详情"
         width={'70%'}
+        onFinish={onOK}
         destroyOnClose={true}
-        onClose={onClose}
-        visible={metricVisible}>
-        <Form
+        layout="horizontal"
+        labelAlign="right"
+        // onClose={onClose}
+        onVisibleChange={setMetricSetVisible}
+        formRef={drawFormRef}
+        visible={metricVisible}
+        drawerProps={{
+          destroyOnClose: true,
+          onclose: onClose,
+        }}
+        initialValues={{
+          ...currentNode.data.busiData,
+        }}>
+        {/* <Form
           hideRequiredMark
           ref={drawFormRef}
           onFinish={onOK}
           initialValues={{
             ...currentNode.data.busiData,
-          }}>
-          <div className="fwb mb10">基本信息</div>
-          {/* <Row gutter={16} className={'borderBottom1'}> */}
-          <Col span={24}>
-            <Form.Item name="name" label="节点名称">
-              <Input readOnly placeholder="节点名称自动生成" />
-            </Form.Item>
-          </Col>
-          <Col span={24} className={'borderBottom1'}>
-            <Form.Item
-              name="desc"
-              label="节点描述"
-              rules={[{ required: true, message: '请输入节点描述' }]}>
-              <Input style={{ width: '100%' }} placeholder="请输入节点描述" />
-            </Form.Item>
-          </Col>
-          {/* </Row> */}
-          <div className="fwb mb10">配置信息</div>
-          <div className="mb20">
-            <a onClick={() => assignmentOpt('add')}>新建指标规则</a>
-          </div>
-          <Col span={24}>
-            <>
-              <div className="mb20">指标规则详情</div>
-              <ProTable
-                headerTitle=""
-                rowKey="indicatorRuleNo"
-                columns={indicatorColumns}
-                manualRequest={false}
-                toolBarRender={false}
-                bordered
-                pagination={{ pageSize: 10 }}
-                rowClassName={(record, index) => {
-                  if (record.indicatorRuleNo == childFlowData.id) {
-                    return 'indicatorRow1'
-                  }
-                  return 'indicatorRow2'
-                }}
-                dataSource={currentNode.data.busiData?.entities}
-                search={false}></ProTable>
-            </>
-          </Col>
+          }}> */}
+        <div className="fwb mb10">基本信息</div>
+        {/* <Row gutter={16} className={'borderBottom1'}> */}
+        <Col span={24}>
+          <Form.Item name="name" label="节点名称">
+            <Input readOnly placeholder="节点名称自动生成" />
+          </Form.Item>
+        </Col>
+        <Col span={24} className={'borderBottom1'}>
+          <Form.Item
+            name="desc"
+            label="节点描述"
+            rules={[{ required: true, message: '请输入节点描述' }]}>
+            <Input style={{ width: '100%' }} placeholder="请输入节点描述" />
+          </Form.Item>
+        </Col>
+        {/* </Row> */}
+        <div className="fwb mb10">配置信息</div>
+        <div className="mb20">
+          <a onClick={() => assignmentOpt('add')}>新建指标规则</a>
+        </div>
+        <Col span={24}>
+          <>
+            <div className="mb20">指标规则详情</div>
+            <ProTable
+              headerTitle=""
+              rowKey="indicatorRuleNo"
+              columns={indicatorColumns}
+              manualRequest={false}
+              toolBarRender={false}
+              bordered
+              pagination={{ pageSize: 10 }}
+              rowClassName={(record, index) => {
+                if (record.indicatorRuleNo == childFlowData.id) {
+                  return 'indicatorRow1'
+                }
+                return 'indicatorRow2'
+              }}
+              dataSource={currentNode.data.busiData?.entities}
+              search={false}></ProTable>
+          </>
+        </Col>
+        {/* <ChildFlowView childFlowData={childFlowData} className="mt20" isShow={metricVisible} /> */}
+        {graphVersion == 1 && (
           <ChildFlowView childFlowData={childFlowData} className="mt20" isShow={metricVisible} />
-          <div className="jcfe mt10 df pa b0 r10">
-            <Button className="mr10" onClick={onClose}>
-              取消
-            </Button>
-            <Button type="primary" htmlType="submit">
-              确定
-            </Button>
-          </div>
-        </Form>
-      </Drawer>
+        )}
+
+        <div
+          style={{
+            height: graphVersion == 2 ? '100%' : 0,
+            overflow: 'hidden',
+          }}>
+          <ProForm
+            // form={form}
+            formRef={ruleFormRef}
+            // {...layout}
+            layout="horizontal"
+            labelAlign="right"
+            submitter={false}
+            // onFinish={submit}
+            initialValues={{
+              ...details,
+              // ruleNode: JSON.parse(
+              //   '[{"name":"规则1","id":"node_68E35157","type":"assignment","expressionJson":{"conditions":[{"alias":"条件A","conditions":[{"id":"node_AED67797","leftVal":"feature-lx1","leftType":"FEATURE","valueDataType":"long","operator":"eq","rightValue":"8"}]}],"logical":"or"},"collapsed":false,"logical":"or"},{"name":"默认执行规则","id":"node_071FA86B","type":"assignment","collapsed":false}]'
+              // ),
+            }}>
+            <RuleConfig
+              initialProcessConditions={''}
+              label="配置信息"
+              // attrList={attrList}
+              level={1}
+              masterDecisionFlowNo={details?.masterDecisionFlowNo}
+              assignList={currentNode.data.busiData?.assignList || []}
+            />
+          </ProForm>
+        </div>
+
+        {/* <div className="jcfe mt10 df pa b0 r10">
+          <Button className="mr10" onClick={onClose}>
+            取消
+          </Button>
+          <Button type="primary" htmlType="submit">
+            确定
+          </Button>
+        </div> */}
+        {/* </Form> */}
+      </DrawerForm>
     </div>
   )
 }

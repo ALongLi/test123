@@ -66,7 +66,7 @@ export default class FlowChart {
   containerId: string
   edgeManager: EdgeManager
   graphContainerRef: HTMLElement
-  toolBarContainRef:HTMLElement
+  toolBarContainRef: HTMLElement
   rootNodeId: string
   mode: string
   direction: string
@@ -80,12 +80,14 @@ export default class FlowChart {
 
     this.graphContainerRef = document.getElementById(this.containerId)
     //创建一个div容器，用来放toolbar
-    const toolbarId=this.containerId=='childFlow-strategy'?'toolbar-cla-children':'toolbar-cla'
-    const father=this.graphContainerRef.parentNode.parentNode
-    const toolbarDiv=document.createElement('div')
-    toolbarDiv.id=toolbarId
-    father.insertBefore(toolbarDiv,father.firstChild)
-    this.toolBarContainRef=toolbarDiv
+    const toolbarId =
+      this.containerId == 'childFlow-strategy' ? 'toolbar-cla-children' : 'toolbar-cla'
+    // const father = this.graphContainerRef.parentNode.parentNode
+    const father = this.graphContainerRef.parentNode
+    const toolbarDiv = document.createElement('div')
+    toolbarDiv.id = toolbarId
+    father.insertBefore(toolbarDiv, father.firstChild)
+    this.toolBarContainRef = toolbarDiv
     //toolbar创建结束
 
     this.direction = graphData.direction || Direction.Y //初始时图形的排列方向，默认以Y轴排列
@@ -219,7 +221,7 @@ export default class FlowChart {
     this._graphRef.fromJSON(graphData)
     //更新完数据，重新居中下
     this.layout.adaptive()
-    
+
     // 暂时注释，下个版本对这个方法进行优化。主要针对重新布局这块
     // isFormatLayout && this.layout.formatLayout()
     // 填充数据后 将画布做个自适应居中
@@ -283,14 +285,14 @@ export default class FlowChart {
   }
   convertTOX = () => {
     const { edges, nodes } = this.getGraphData() || {}
-    const isFull=this.graphContainerRef.className.indexOf('fullScreenCustom')>-1
+    const isFull = this.graphContainerRef.className.indexOf('fullScreenCustom') > -1
     const direction = Direction.X
     //step1:把全局变量设为横轴方向
     this.direction = direction
 
     //step2:清空原画布
     this.graphContainerRef.innerHTML = ''
-    this.toolBarContainRef.innerHTML='' //放工具栏的节点也清空
+    this.toolBarContainRef.innerHTML = '' //放工具栏的节点也清空
     this._graphRef.dispose()
 
     //step3:重新实例化画布
@@ -311,41 +313,41 @@ export default class FlowChart {
       type: this.options?.type,
     })
 
-     /*
-       step6: 
+    /*
+       step6:
        layout、verifyManager、dataManager这些不涉及初始操作，就是一些工具方法，把新创建的graphRefW传进去即可
        这一步不做的话，类里面引用的graphRef还是旧的
      */
     this.layout.graphRef = this._graphRef
     this.verifyManager.graphRef = this._graphRef
     this.dataManager.graphRef = this._graphRef
-    window._graphRef=this._graphRef
+    window._graphRef = this._graphRef
 
     //step7: 按照X轴，重新计算坐标
     nodes?.forEach((item) => {
-      const {width}=item.size
-      if(item.id==this.rootNodeId){
+      const { width } = item.size
+      if (item.id == this.rootNodeId) {
         //根节点赋一个初始坐标
-        item.position={
+        item.position = {
           x: 250,
           y: 30,
         }
       }
-      item.isCollapsed=true
+      item.isCollapsed = true
       item.ports.groups.IN.position = 'left'
       item.ports.groups.OUT.position = 'right'
-      item.tools.items[0].args.markup[0].attrs.x=70
-      item.tools.items[0].args.markup[0].attrs.y=25
+      item.tools.items[0].args.markup[0].attrs.x = 70
+      item.tools.items[0].args.markup[0].attrs.y = 25
       // y:this.flowRef.direction==Direction.X?25: -20, //沿X排布tools往下点，不然会挡住联接桩
       // x: node.getSize()?.width - 40,
     })
     edges?.forEach((item) => {
       console.log(item)
-      item.defaultLabel.attrs.fo={
+      item.defaultLabel.attrs.fo = {
         x: 30,
         y: -15,
       }
-      item.labels[0].attrs.fo={
+      item.labels[0].attrs.fo = {
         x: 30,
         y: -15,
         width: 60,
@@ -360,21 +362,21 @@ export default class FlowChart {
       nodes,
       direction,
     })
-    if(isFull){
+    if (isFull) {
       //前面的步骤清空容器，再重新渲染，会把全屏样式也一并去掉，还要加回来
       this.graphContainerRef.className = `${this.graphContainerRef.className} fullScreenCustom`
     }
   }
   convertTOY = () => {
     const { edges, nodes } = this.getGraphData() || {}
-    const isFull=this.graphContainerRef.className.indexOf('fullScreenCustom')>-1
+    const isFull = this.graphContainerRef.className.indexOf('fullScreenCustom') > -1
     const direction = Direction.Y
     //step1:把全局变量设为横轴方向
     this.direction = direction
 
     //step2:清空原画布
     this.graphContainerRef.innerHTML = ''
-    this.toolBarContainRef.innerHTML='' //放工具栏的节点也清空
+    this.toolBarContainRef.innerHTML = '' //放工具栏的节点也清空
     this._graphRef.dispose()
 
     //step3:重新实例化画布
@@ -395,36 +397,36 @@ export default class FlowChart {
       type: this.options?.type,
     })
 
-     /*
-       step6: 
+    /*
+       step6:
        layout、verifyManager、dataManager这些不涉及初始操作，就是一些工具方法，把新创建的graphRefW传进去即可
        这一步不做的话，类里面引用的graphRef还是旧的
      */
     this.layout.graphRef = this._graphRef
     this.verifyManager.graphRef = this._graphRef
     this.dataManager.graphRef = this._graphRef
-    window._graphRef=this._graphRef
+    window._graphRef = this._graphRef
 
     //step7: 按照X轴，重新计算坐标
     nodes?.forEach((item) => {
-      const {width}=item.size
-      if(item.id==this.rootNodeId){
+      const { width } = item.size
+      if (item.id == this.rootNodeId) {
         //根节点赋一个初始坐标
         const defaultWidth =
-        this.options.type == FLOW_TYPE.DECISION_FLOW
-          ? RECTANGLE_NODE_2.defaultWidth
-          : RECTANGLE_NODE.defaultWidth
+          this.options.type == FLOW_TYPE.DECISION_FLOW
+            ? RECTANGLE_NODE_2.defaultWidth
+            : RECTANGLE_NODE.defaultWidth
         const rootNodeNewX = (this.graphContainerRef?.offsetWidth - defaultWidth) / 2
-        item.position={
+        item.position = {
           x: Number(rootNodeNewX.toFixed(1)),
           y: 30,
         }
       }
-      item.isCollapsed=true
+      item.isCollapsed = true
       item.ports.groups.IN.position = 'top'
       item.ports.groups.OUT.position = 'bottom'
-      item.tools.items[0].args.markup[0].attrs.x=width-40
-      item.tools.items[0].args.markup[0].attrs.y=-20
+      item.tools.items[0].args.markup[0].attrs.x = width - 40
+      item.tools.items[0].args.markup[0].attrs.y = -20
       // y:this.flowRef.direction==Direction.X?25: -20, //沿X排布tools往下点，不然会挡住联接桩
       // x: node.getSize()?.width - 40,
     })
@@ -437,7 +439,7 @@ export default class FlowChart {
       nodes,
       direction,
     })
-    if(isFull){
+    if (isFull) {
       //前面的步骤清空容器，再重新渲染，会把全屏样式也一并去掉，还要加回来
       this.graphContainerRef.className = `${this.graphContainerRef.className} fullScreenCustom`
     }

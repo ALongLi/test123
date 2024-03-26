@@ -64,14 +64,23 @@ export function expressionCheck(param) {
   return post({
     url: 'expression/simple/check',
     param,
-    showMsg:false
+    showMsg: false,
   })
 }
+//批量检查条件表达式
+export function batchCheck(param) {
+  return post({
+    url: 'expression/simple/batchCheck',
+    param,
+    showMsg: false,
+  })
+}
+
 //测试表达式
 export function expressionTest(param) {
   return post({
     url: 'expression/simple/test',
     param,
-    showMsg:false
+    showMsg: false,
   })
 }

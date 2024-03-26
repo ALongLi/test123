@@ -1,11 +1,11 @@
 .flowChart_toolBar {
   width: 160px;
-  position:relative;
+  position: relative;
   // display: flex;
   // top: 50%;
   // padding: 10px 0;
   // margin-left: 20px;
- // margin-top: 10px;
+  // margin-top: 10px;
   margin-bottom: 10px;
   // transform: translateY(-50%);
   // flex-direction: column;
@@ -39,8 +39,8 @@
     &-tips {
       position: absolute;
       left: 0px;
-      top:30px;
-     // width: 32px;
+      top: 30px;
+      // width: 32px;
       padding: 6px;
       font-size: 12px;
       letter-spacing: 0;
@@ -67,6 +67,11 @@
   }
 }
 
+.flowChart_toolBar.true {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+}
 .flowChart_toolBar .anticon {
   vertical-align: 0.125em;
 }
