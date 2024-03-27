@@ -44,7 +44,7 @@ export default withNavigation(({ query, roles }) => {
   const [urlState, setUrlState] = useUrlState({})
   const startTime = urlState?.date?.[0] || moment().add(-1, 'days')
   const endTime = urlState?.date?.[1] || moment()
-  const [sliderState, setSliderState] = useState(true)
+  // const [sliderState, setSliderState] = useState(true)
   const refreshCurrentCpOptions = async (processCode) => {
     const result = await getEventPoints(processCode);
     setCurrentCpOptions(result.body || []);
@@ -173,6 +173,19 @@ export default withNavigation(({ query, roles }) => {
         allowClear: false,
       },
       initialValue: urlState?.isBypass || 'false'
+    },
+    {
+      title: '验证请求',
+      dataIndex: 'isVerify',
+      hideInTable: true,
+      valueEnum: {
+        'false': '正式',
+        'true': '验证'
+      },
+      fieldProps: {
+        allowClear: true,
+      },
+      initialValue: urlState?.isVerify || 'false'
     },
     {
       title: '最终分值',
@@ -497,6 +510,7 @@ export default withNavigation(({ query, roles }) => {
               bypass: params.isBypass,
               minLevel: params?.finalscore?.[0] || '',
               maxLevel: params?.finalscore?.[1] || '',
+              isVerify:params?.isVerify,
               //   current: undefined,
               //   date: undefined,
               //   pageSize: undefined,
@@ -515,7 +529,6 @@ export default withNavigation(({ query, roles }) => {
               }, {})
             }
             relParams.keyWordMap = dataColumn
-            setSliderState(true) //重置滑动开关
             const { body } = await getPageList(relParams)
             setUrlState(params)
             if (body?.length > 0) {
@@ -535,9 +548,8 @@ export default withNavigation(({ query, roles }) => {
             }
 
             setData(body)
-            // const clone = body.map(item => ({ ...item }))
-            const cloneFormal = body.filter(item => item?.isVerify == false)
-            setMirrorData(cloneFormal)
+            const clone = body.map(item => ({ ...item }))
+            setMirrorData(clone)
 
             if (filters.length > 0 || !isEmpty(filterCp) || !isEmpty(filterEngine)) {
               filterConfirmnButtonRef.current.click();
@@ -573,17 +585,17 @@ export default withNavigation(({ query, roles }) => {
         }}
         tableAlertRender={false}
         toolBarRender={() => [
-          <Switch
-            key='formal'
-            checkedChildren="正式"
-            unCheckedChildren="验证"
-            checked={sliderState}
-            onChange={(checked, event) => {
-              setSliderState(checked)
-              const cloneFormal = data.filter(item => item?.isVerify != checked)
-              setMirrorData(cloneFormal)
-            }}
-            />,
+          // <Switch
+          //   key='formal'
+          //   checkedChildren="正式"
+          //   unCheckedChildren="验证"
+          //   checked={sliderState}
+          //   onChange={(checked, event) => {
+          //     setSliderState(checked)
+          //     const cloneFormal = data.filter(item => item?.isVerify != checked)
+          //     setMirrorData(cloneFormal)
+          //   }}
+          // />,
 
           <Button
             key='adnancedFilter'

@@ -11,10 +11,12 @@ const DecisionScore: React.FC<{
   )
 
   const handleInputChange = (value: number | string, index: number) => {
-    inputValue[index] = value || ''
+    inputValue[index] = value.toString() || ''  //避免当值为0时，显示为''
     setInputValue(inputValue)
     onChange?.(inputValue)
   }
+
+  
 
   useEffect(() => {
     const formatVal = value?.length > 0 && value?.length == 2 ? value : ['', '']
@@ -27,12 +29,14 @@ const DecisionScore: React.FC<{
         <InputNumber
           style={{ width: '30%' }}
           value={inputValue?.[0]}
+          formatter={value => Number(value)} //解决inputNumber组件不显示0的问题
           onChange={(val) => handleInputChange(val, 0)}
         />
         <Button>TO</Button>
         <InputNumber
           style={{ width: '30%' }}
           value={inputValue?.[1]}
+          formatter={value => Number(value)}
           onChange={(val) => handleInputChange(val, 1)}
         />
       </Input.Group>
