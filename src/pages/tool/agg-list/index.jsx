@@ -44,7 +44,6 @@ export default withNavigation(({ query, roles }) => {
   const [urlState, setUrlState] = useUrlState({})
   const startTime = urlState?.date?.[0] || moment().add(-1, 'days')
   const endTime = urlState?.date?.[1] || moment()
-  // const [sliderState, setSliderState] = useState(true)
   const refreshCurrentCpOptions = async (processCode) => {
     const result = await getEventPoints(processCode);
     setCurrentCpOptions(result.body || []);
@@ -585,18 +584,6 @@ export default withNavigation(({ query, roles }) => {
         }}
         tableAlertRender={false}
         toolBarRender={() => [
-          // <Switch
-          //   key='formal'
-          //   checkedChildren="正式"
-          //   unCheckedChildren="验证"
-          //   checked={sliderState}
-          //   onChange={(checked, event) => {
-          //     setSliderState(checked)
-          //     const cloneFormal = data.filter(item => item?.isVerify != checked)
-          //     setMirrorData(cloneFormal)
-          //   }}
-          // />,
-
           <Button
             key='adnancedFilter'
             icon={<FunctionOutlined
