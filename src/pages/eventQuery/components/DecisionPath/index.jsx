@@ -107,8 +107,8 @@ const RL = {
   // },
   query: async (id, ruleVersion = '', curNode) => {
     //toolbar-cla是流图中创建的节点，规则集用不到，把它删了
-    var toolbar = document.getElementById('toolbar-cla')
-    toolbar.remove()
+    // var toolbar = document.getElementById('toolbar-cla')
+    // toolbar.remove()
     let ruleNoMap = {}
     curNode.ruleResults?.forEach((item) => {
       ruleNoMap[item.name] = item
@@ -306,15 +306,14 @@ export default function Index(props) {
       },
     },
   ]
-  const onSelect = async (item) => {
+  const onSelect = async (item, execTreeData) => {
     if (item.length) {
       const prefix = item[0].split('_')
       if (['IS'].includes(prefix[0])) {
         //识别流节点不处理，
         return
       }
-
-      const execTreeData = treeData.filter((item) => item.execEngine == execEngine)
+      // const execTreeData = treeData.filter((item) => ['sync', 'bypass'].includes(item.execEngine))
 
       const curNode = findTreeNode(execTreeData, item[0], 'key')
       setNode(curNode)
@@ -345,14 +344,14 @@ export default function Index(props) {
       <>
         <Tree
           style={{ display: execEngine == 'sync' ? 'block' : 'none' }}
-          onSelect={onSelect}
+          onSelect={(val) => onSelect(val, syncdata)}
           treeData={syncdata}
           defaultExpandAll={true}
           selectedKeys={[dtKey.sync]}
         />
         <Tree
           style={{ display: execEngine == 'async' ? 'block' : 'none' }}
-          onSelect={onSelect}
+          onSelect={(val) => onSelect(val, aSyncdata)}
           treeData={aSyncdata}
           defaultExpandAll={true}
           selectedKeys={[dtKey.async]}
@@ -420,7 +419,7 @@ export default function Index(props) {
         if (noDomainAuth) {
           return false
         }
-        const { body } = (await treeNodeHelp?.query(curNode.id, curNode?.version)) || {}
+        const { body } = (await treeNodeHelp?.query(curNode.id, curNode?.version, curNode)) || {}
         const flowGraphJson = (body.flowGraphJson && JSON.parse(body.flowGraphJson)) || {}
         setDescObj({
           type: curNode.type,

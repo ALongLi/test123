@@ -91,11 +91,11 @@ const Details = (props) => {
 
   // 脚本测试 --end
 
-  const  beforeunload = (e) => {
-    let confirmationMessage = '你确定离开此页面吗?';
-    e.preventDefault();
-      (e || window.event).returnValue = confirmationMessage;
-      return confirmationMessage; //为了在大多数现代浏览器上触发提示
+  const beforeunload = (e) => {
+    let confirmationMessage = '你确定离开此页面吗?'
+    e.preventDefault()
+    ;(e || window.event).returnValue = confirmationMessage
+    return confirmationMessage //为了在大多数现代浏览器上触发提示
   }
 
   useEffect(() => {
@@ -124,16 +124,16 @@ const Details = (props) => {
       }
     })()
   }, [details?.fname])
-  
-  useEffect(()=>{
-    // 拦截判断是否离开当前页面 
-    window.addEventListener('beforeunload', beforeunload);
-  
+
+  useEffect(() => {
+    // 拦截判断是否离开当前页面
+    window.addEventListener('beforeunload', beforeunload)
+
     // 组件卸载时移除监听器 防止内存泄露
-    return ()=>{
-      window.removeEventListener("beforeunload", beforeunload) 
-  }
-  },[])
+    return () => {
+      window.removeEventListener('beforeunload', beforeunload)
+    }
+  }, [])
 
   /**
    * 保存
@@ -311,8 +311,8 @@ const Details = (props) => {
                 name="fname"
                 rules={[
                   { required: true, message: '请输入特征名称' },
-                  { validator: checkQualified },
-                ]}>
+                  type === 'edit' ? null : { validator: checkQualified },
+                ].filter(Boolean)}>
                 <Input placeholder="请输入特征英文名(小写),如:feature" disabled={type === 'edit'} />
               </FormItem>
             </Col>
