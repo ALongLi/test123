@@ -11,7 +11,7 @@ import { getQuery, getPageList, getAggProcesses, getEventPoints } from '@/servic
 
 import { withNavigation } from '@/components/BasePage'
 
-import { Tag, Button, Drawer, Select, Input, Space, message, Divider, Empty, Card } from 'antd'
+import { Tag, Button, Drawer, Select, Input, Space, message, Divider, Empty, Card, Switch } from 'antd'
 
 import { getFatEnv } from '@/utils/common'
 
@@ -21,6 +21,7 @@ import { isEmpty, set } from 'lodash-es'
 import { file } from 'jszip'
 import './index.scss'
 import useUrlState from '@/hooks/useUrlState'
+import DecisionScore from './DecisionScore'
 
 
 let bypassEnum = {}
@@ -42,7 +43,6 @@ export default withNavigation(({ query, roles }) => {
   const [urlState, setUrlState] = useUrlState({})
   const startTime = urlState?.date?.[0] || moment().add(-1, 'days')
   const endTime = urlState?.date?.[1] || moment()
-  
   const refreshCurrentCpOptions = async (processCode) => {
     const result = await getEventPoints(processCode);
     setCurrentCpOptions(result.body || []);
@@ -66,14 +66,35 @@ export default withNavigation(({ query, roles }) => {
       valueEnum: eventPointSelectEnum,
       hideInSearch: true,
       render: (text, record) => {
-        return record?.isNewEngine ? (
-          <div>
-            {text}
-            <Tag color="red" style={{ marginLeft: '5px' }}>新</Tag>
-          </div>
-        ) : (
-          text
-        )
+        if (record?.isNewEngine && record?.isVerify) {
+          return (
+            <div>
+              {text}
+              <Tag color="red" style={{ marginLeft: '5px' }}>新</Tag>
+              <Tag color="green" style={{ marginLeft: '5px' }}>验</Tag>
+            </div>
+          )
+        } else if (record?.isNewEngine || record?.isVerify) {
+          return (
+            record?.isNewEngine ? (<div>
+              {text}
+              <Tag color="red" style={{ marginLeft: '5px' }}>新</Tag>
+            </div>) : (<div>
+              {text}
+              <Tag color="green" style={{ marginLeft: '5px' }}>验</Tag>
+            </div>)
+          )
+        } else {
+          return text
+        }
+        // return record?.isNewEngine ? (
+        //   <div>
+        //     {text}
+        //     <Tag color="red" style={{ marginLeft: '5px' }}>新</Tag>
+        //   </div>
+        // ) : (
+        //   text
+        // )
       }
     },
     {
@@ -149,7 +170,29 @@ export default withNavigation(({ query, roles }) => {
       fieldProps: {
         allowClear: false,
       },
-      initialValue: urlState?.isBypass
+      initialValue: urlState?.isBypass || 'false'
+    },
+    {
+      title: '验证请求',
+      dataIndex: 'isVerify',
+      hideInTable: true,
+      valueEnum: {
+        'false': '否',
+        'true': '是'
+      },
+      fieldProps: {
+        allowClear: true,
+      },
+      initialValue: urlState?.isVerify || 'false'
+    },
+    {
+      title: '最终分值',
+      dataIndex: 'finalscore',
+      hideInTable: true,
+      initialValue: urlState?.finalscore,
+      renderFormItem: () => {
+        return <DecisionScore key="finalscore" />
+      },
     },
     {
       title: '事件ID',
@@ -176,6 +219,12 @@ export default withNavigation(({ query, roles }) => {
         let level_b = b.riskLevel.split(',')[0]
         return level_a - level_b
       }
+    },
+    {
+      title: '最终分值',
+      dataIndex: 'finalRiskLevel',
+      hideInSearch: true,
+      align: 'center',
     },
   ]
 
@@ -457,6 +506,9 @@ export default withNavigation(({ query, roles }) => {
               endDate: params?.date?.[1] || undefined,
               processCode: params?.processCode,
               bypass: params.isBypass,
+              minLevel: params?.finalscore?.[0] || '',
+              maxLevel: params?.finalscore?.[1] || '',
+              isVerify:params?.isVerify,
               //   current: undefined,
               //   date: undefined,
               //   pageSize: undefined,
@@ -532,6 +584,7 @@ export default withNavigation(({ query, roles }) => {
         tableAlertRender={false}
         toolBarRender={() => [
           <Button
+            key='adnancedFilter'
             icon={<FunctionOutlined
               className={
                 adnancedFilterActive ? "calculate__con_leftselect-btn-icon blink" : "calculate__con_leftselect-btn-icon"
