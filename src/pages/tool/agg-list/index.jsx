@@ -22,7 +22,6 @@ import { file } from 'jszip'
 import './index.scss'
 import useUrlState from '@/hooks/useUrlState'
 import DecisionScore from './DecisionScore'
-import { bo } from 'dist/assets/js/vendor-d01e7bee'
 
 
 let bypassEnum = {}
