@@ -65,7 +65,7 @@ export default function Index(props) {
       console.log({ deepSnapshot: deepSnapshot })
       setTraceLogTmLnNodes(deepSnapshot?.traceLogTmLnNodes || {})
       setEventQueryRiskDetailMap(deepSnapshot?.eventQueryRiskDetailMap || {})
-      setCurrentDomain(Object.keys(deepSnapshot?.eventQueryRiskDetailMap)?.[0] || {})
+      setCurrentDomain(Object.keys(deepSnapshot?.eventQueryRiskDetailMap)?.[0] || '')
       setOpenPanels(AllPanelKey)
     })()
   }, [])
@@ -776,9 +776,9 @@ export default function Index(props) {
   }
 
   const renderRoute = () => {
-    var pos1 = currentDomain.indexOf('(')
-    var pos2 = currentDomain.indexOf(')')
-    var domain = currentDomain.substring(pos1 + 1, pos2)
+    var pos1 = currentDomain?.indexOf('(')
+    var pos2 = currentDomain?.indexOf(')')
+    var domain = currentDomain?.substring(pos1 + 1, pos2)
     var executeEngine = 'sync'
     if (currentDomain.match('观察')) {
       executeEngine = 'async'
