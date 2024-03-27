@@ -29,14 +29,12 @@ const DecisionScore: React.FC<{
         <InputNumber
           style={{ width: '30%' }}
           value={inputValue?.[0]}
-          formatter={value => Number(value)} //解决inputNumber组件不显示0的问题
           onChange={(val) => handleInputChange(val, 0)}
         />
         <Button>TO</Button>
         <InputNumber
           style={{ width: '30%' }}
           value={inputValue?.[1]}
-          formatter={value => Number(value)}
           onChange={(val) => handleInputChange(val, 1)}
         />
       </Input.Group>
