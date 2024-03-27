@@ -3,7 +3,13 @@ import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, message, Modal, Tooltip, Tag } from 'antd'
 import { batchAddRelease } from '@/services/feature-manage'
-import { getEnableFlowList, identiList, identiBatchDelete, identiEnable,getSelectorList } from '@/services/flow'
+import {
+  getEnableFlowList,
+  identiList,
+  identiBatchDelete,
+  identiEnable,
+  getSelectorList,
+} from '@/services/flow'
 import CommonStatus from '@/components/CommonStatus'
 import CommonShoping from '@/components/CommonShoping'
 import { connect } from 'react-redux'
@@ -13,7 +19,7 @@ import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
 import { runtimeStatus } from '@/utils/enum'
 function Index(props) {
-  const { goto, roles,eventPoint,eventPointRead } = props
+  const { goto, roles, eventPoint, eventPointRead } = props
   const actionRef = useRef()
   const formRef = useRef()
   const [list, setList] = useState([])
@@ -66,7 +72,7 @@ function Index(props) {
       dataIndex: 'selectorNo',
       valueType: 'select',
       width: 300,
-     
+
       fieldProps: {
         showSearch: true,
         allowClear: true,
@@ -139,7 +145,7 @@ function Index(props) {
             <AuthWrapper auth={['nse_identification_tree:view']}>
               <a
                 key="edit"
-                onClick={()=>{
+                onClick={() => {
                   window.open(`/flow/recognition/detailsView?ruleNo=${record.treeNo}`)
                 }}>
                 查看
