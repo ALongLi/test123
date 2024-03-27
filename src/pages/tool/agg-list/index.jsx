@@ -178,8 +178,8 @@ export default withNavigation(({ query, roles }) => {
       dataIndex: 'isVerify',
       hideInTable: true,
       valueEnum: {
-        'false': '正式',
-        'true': '验证'
+        'false': '否',
+        'true': '是'
       },
       fieldProps: {
         allowClear: true,
