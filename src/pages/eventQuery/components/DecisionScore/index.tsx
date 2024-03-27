@@ -10,7 +10,7 @@ const DecisionScore: React.FC<{
     value?.length > 0 && value?.length == 2 ? value : ['', '']
   )
   const handleInputChange = (value: number | string, index: number) => {
-    inputValue[index] = typeof value === 'number' ? value : value || ''
+    inputValue[index] = typeof value === 'number' ? value.toString() : value || ''
     setInputValue(inputValue)
     onChange?.(inputValue)
   }
