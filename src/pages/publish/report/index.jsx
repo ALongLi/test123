@@ -14,7 +14,7 @@ import {
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { reportColumns } from '@/model/report/table'
 import { renderGanntView } from '@/components/Chart/Gannt'
-import ReactDiffViewer from 'react-diff-viewer'
+import ReactDiffViewer from 'react-diff-viewer-esm'
 
 import DiffStat from './components'
 
