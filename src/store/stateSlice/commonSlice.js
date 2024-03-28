@@ -1,7 +1,7 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import { getUserInfo } from '@/services/user'
 import { getContractDataType } from '@/services/cp-manager'
-import { getEventPoint, getViConfigSelectList ,getEventPointRoleMap} from '@/services/common'
+import { getEventPoint, getViConfigSelectList, getEventPointRoleMap } from '@/services/common'
 import { getTreeData } from '@/services/feature-manage'
 import { getDecisionCodeTreeData, getRuleCategoryTreeData } from '@/services/strategy-manage'
 import { getNodeTypeSelectList } from '@/services/blood-line'
@@ -30,7 +30,7 @@ export const exampleInitialState = {
   // 模型
   modelList: {
     modelInputValueMap: [],
-    inputTypeMap:{}
+    inputTypeMap: {},
   },
   // 特征
   featureList: {
@@ -220,14 +220,14 @@ export const getModelInputValueTreeData = createAsyncThunk(
       try {
         let modelInputValueList = res?.body
         let inputTypeMap = {}
-        modelInputValueList.forEach(typeArray => {
+        modelInputValueList.forEach((typeArray) => {
           let type = typeArray?.key
-          typeArray?.children.forEach(rule => {
+          typeArray?.children.forEach((rule) => {
             inputTypeMap[rule?.value] = type
           })
         })
         modelList.inputTypeMap = inputTypeMap
-      } catch(e) {
+      } catch (e) {
         console.log(e)
       }
     }
@@ -237,7 +237,7 @@ export const getModelInputValueTreeData = createAsyncThunk(
 // //获取决策码
 export const getDecisionCode = createAsyncThunk('common/getDecisionCode', async () => {
   let decisionCodeList = {}
-  const res = await getDecisionCodeTreeData()// 获取决策码管理的table数据
+  const res = await getDecisionCodeTreeData() // 获取决策码管理的table数据
   if (res.code === '0') {
     let levelOneList = []
     let levelTwoList = []
@@ -337,21 +337,21 @@ export const getEnumAndEP = createAsyncThunk('common/getEnumAndEP', async () => 
     eventPoint = {
       list: [],
     },
-    eventPointRead = {} ,// CP只读列表
+    eventPointRead = {}, // CP只读列表
     eventPointWrite = {}, // CP写入列表
-    eventPointRisk = {};// 事件查询CP列表
-  const [{ body: valueEnumData }, cpNo, contractDataTypeRes,valueRoleMap] = await Promise.all([
+    eventPointRisk = {} // 事件查询CP列表
+  const [{ body: valueEnumData }, cpNo, contractDataTypeRes, valueRoleMap] = await Promise.all([
     getViConfigSelectList(),
-    getEventPoint(),// 获取接入点数据
-    
+    getEventPoint(), // 获取接入点数据
+
     getContractDataType(),
     getEventPointRoleMap(),
   ])
-  
+
   enumList = { ...valueEnumData }
-  eventPointRead = valueRoleMap?.readMap;
-  eventPointWrite = valueRoleMap?.writeMap;
-  eventPointRisk = valueRoleMap?.riskMap;
+  eventPointRead = valueRoleMap?.readMap
+  eventPointWrite = valueRoleMap?.writeMap
+  eventPointRisk = valueRoleMap?.riskMap
   if (contractDataTypeRes.code === '0') {
     Object.assign(enumList, {
       contractDataType: contractDataTypeRes.body,
@@ -361,8 +361,8 @@ export const getEnumAndEP = createAsyncThunk('common/getEnumAndEP', async () => 
     eventPoint = { ...cpNo }
   }
 
-  console.log("eventPoint接口返回的",eventPointRisk)
-  return { enumList, eventPoint,eventPointRead , eventPointWrite,eventPointRisk }
+  console.log('eventPoint接口返回的', eventPointRisk)
+  return { enumList, eventPoint, eventPointRead, eventPointWrite, eventPointRisk }
 })
 // 获取枚举值
 export const setCommonEnum = createAsyncThunk('common/setCommonEnum', async () => {
@@ -378,10 +378,14 @@ export const commonSlice = createSlice({
   name: 'common',
   initialState: {
     ...exampleInitialState,
+    andOr: 'and',
   },
   reducers: {
     setInfo: (state, action) => {
       state.userInfo = action.payload
+    },
+    setAndOr: (state, action) => {
+      state.andOr = action.payload
     },
     setEnumList: (state, action) => {
       state.enumList = action.payload
@@ -428,6 +432,7 @@ export const commonSlice = createSlice({
     },
   },
 })
-export const { setInfo, setEnumList, setEventPoint, setEnumAndEP, setAttr } = commonSlice.actions
+export const { setInfo, setEnumList, setEventPoint, setEnumAndEP, setAttr, setAndOr } =
+  commonSlice.actions
 
 export default commonSlice.reducer

@@ -65,7 +65,7 @@ export default function Index(props) {
       console.log({ deepSnapshot: deepSnapshot })
       setTraceLogTmLnNodes(deepSnapshot?.traceLogTmLnNodes || {})
       setEventQueryRiskDetailMap(deepSnapshot?.eventQueryRiskDetailMap || {})
-      setCurrentDomain(Object.keys(deepSnapshot?.eventQueryRiskDetailMap)[0])
+      setCurrentDomain(Object.keys(deepSnapshot?.eventQueryRiskDetailMap)?.[0] || '')
       setOpenPanels(AllPanelKey)
     })()
   }, [])
@@ -776,9 +776,9 @@ export default function Index(props) {
   }
 
   const renderRoute = () => {
-    var pos1 = currentDomain.indexOf('(')
-    var pos2 = currentDomain.indexOf(')')
-    var domain = currentDomain.substring(pos1 + 1, pos2)
+    var pos1 = currentDomain?.indexOf('(')
+    var pos2 = currentDomain?.indexOf(')')
+    var domain = currentDomain?.substring(pos1 + 1, pos2)
     var executeEngine = 'sync'
     if (currentDomain.match('观察')) {
       executeEngine = 'async'
@@ -954,8 +954,12 @@ export default function Index(props) {
     const dom = items.map((item, index) => {
       return <div key={index + logPrefix}>{item}</div>
     })
-    const isshow=isCanOption(props.roles, ['risk_event_feature:view'])
-    return <div className="traceLoggerBorder" style={{display: isshow?'block':null}}>{dom}</div>
+    const isshow = isCanOption(props.roles, ['risk_event_feature:view'])
+    return (
+      <div className="traceLoggerBorder" style={{ display: isshow ? 'block' : null }}>
+        {dom}
+      </div>
+    )
   }
 
   const getPanelColor = (item) => {
@@ -984,11 +988,14 @@ export default function Index(props) {
   }
 
   const onClose = (event) => {
-    if(event.currentTarget.className == 'ant-drawer-close'){
+    if (event.currentTarget.className == 'ant-drawer-close') {
       setDrawerSyncVisible(false)
       setDrawerAsyncVisible(false)
     }
-    if(document.querySelector('.ant-drawer-open .ant-drawer-content-wrapper').contains(event.target)) return;
+    if (
+      document.querySelector('.ant-drawer-open .ant-drawer-content-wrapper').contains(event.target)
+    )
+      return
     if (drawerSyncVisible == true || drawerAsyncVisible == true) {
       if (!event?.target?.className.match('LogButton')) {
         setDrawerSyncVisible(false)
@@ -1024,7 +1031,7 @@ export default function Index(props) {
                 耗时:{item.usage}ms
               </span>
               <span>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
-              </div>
+            </div>
 
             {item.data.traceLoggerData &&
               renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
@@ -1045,7 +1052,7 @@ export default function Index(props) {
                 耗时:{item.usage}ms
               </span>
               <span>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
-              </div>
+            </div>
             {item.data.traceLoggerData &&
               renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
             {item.nodes && renderTimeLine(item.nodes, domain, execEngine)}
@@ -1129,7 +1136,7 @@ export default function Index(props) {
                 耗时:{item.usage}ms
               </span>
               <span>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
-              </div>
+            </div>
             {item.data.traceLoggerData &&
               renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
             {item.nodes && renderTimeLine(item.nodes, anChorStr, 'async')}
@@ -1160,7 +1167,7 @@ export default function Index(props) {
         {traceLogTmLnNodes && renderAsyncTraceTree()}
       </div>
       <Spin spinning={loading}>
-        <div  className="testtest">
+        <div className="testtest">
           <FastRule {...props} />
           <Card
             title="深度识别"

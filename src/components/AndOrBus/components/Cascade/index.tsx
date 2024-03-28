@@ -5,7 +5,7 @@
  * @Last Modified time: 2022-03-19 17:15:00
  */
 import React from 'react'
-import { TreeSelect, Select, Input, Button, Tooltip,message } from 'antd'
+import { TreeSelect, Select, Input, Button, Tooltip, message } from 'antd'
 import { DeleteOutlined, CopyOutlined, EyeOutlined, FileTextOutlined } from '@ant-design/icons'
 import { LeftType } from '@/components/AndOr/config/nodes'
 import { TreeNode } from 'antd/lib/tree-select'
@@ -21,7 +21,7 @@ interface IProp {
   node: any
   mode?: string
   extend?: any
-  isRuleFlag:boolean
+  isRuleFlag: boolean
 }
 
 interface IState {
@@ -62,7 +62,7 @@ function renderNode(param: string) {
       ))
     : param
   return (
-    <p key={param} style={{ margin: '0',wordBreak:"break-all",wordWrap:"break-word" }}>
+    <p key={param} style={{ margin: '0', wordBreak: 'break-all', wordWrap: 'break-word' }}>
       {node}
     </p>
   )
@@ -267,31 +267,38 @@ class Calculate extends React.Component<IProp, IState> {
     const { title } = this.findItem(leftValue, treeData) || {}
     this.setState({ title })
   }
-   // 左边值变化的方法
-  handleSelectLeft = (v: string='') => {
+  // 左边值变化的方法
+  handleSelectLeft = (v = '') => {
     const { data = {} } = this.props
     const { changeNodeData, id } = data as any
     const { treeData } = this.state
     const { dataType, ruleType } = this.findItem(v, treeData) || {}
-    const newLVal=v.indexOf('-')>-1?v.split('-')[1]:v
+
+    const newLVal = v.indexOf('-') > -1 ? v.split('-')[1] : v
     // const lval=v.indexOf('-')>-1?v.split('-')[1]:v
-    changeNodeData(id, { leftValue:v, leftType: ruleType, operator: null, rightValue: '' ,
-                  offlineObj:{ "ruleType":ruleType,"ruleNo":newLVal}})
+    changeNodeData(id, {
+      leftValue: v,
+      leftType: ruleType,
+      operator: null,
+      rightValue: '',
+      offlineObj: { ruleType: ruleType, ruleNo: newLVal },
+    })
     this.setState({ operatorList: this.filterOperator(dataType), showRight: true })
   }
   // 旗子图表点击
-  handleFlagClick = (leftVal: any,flag: string) =>{
-    flag = flag ? flag : 'gray' 
+  handleFlagClick = (leftVal: any, flag: string) => {
+    flag = flag ? flag : 'gray'
     // 切换状态值
     const { data = {} } = this.props
-    const { changeNodeData, id,getNodeData } = data as any
+    const { changeNodeData, id, getNodeData } = data as any
     const { leftValue, leftType } = getNodeData(id) || {}
-    const newLVal=leftValue?.indexOf('-')>-1?leftValue?.split('-')[1]:leftValue
+    const newLVal = leftValue?.indexOf('-') > -1 ? leftValue?.split('-')[1] : leftValue
 
-
-    changeNodeData(id, {flagStatus:flag && flag === 'gray' ? 'light' : 'gray',
-              offlineObj:{ "ruleType":leftType,"ruleNo":newLVal}})
-    console.log("this.state.flagStatus",getNodeData(id),this.state,leftValue,leftType)
+    changeNodeData(id, {
+      flagStatus: flag && flag === 'gray' ? 'light' : 'gray',
+      offlineObj: { ruleType: leftType, ruleNo: newLVal },
+    })
+    console.log('this.state.flagStatus', getNodeData(id), this.state, leftValue, leftType)
   }
   // 删除按钮点击
   handleClickDel = () => {
@@ -345,8 +352,6 @@ class Calculate extends React.Component<IProp, IState> {
     changeNodeData(id, { rightValue: value })
   }
 
- 
-
   handleHandleCopy = () => {
     const { data = {} } = this.props
     const { addNode, getNodeData, id } = data as any
@@ -356,8 +361,8 @@ class Calculate extends React.Component<IProp, IState> {
   toDetailForType = () => {
     const { data = {}, extend } = this.props
     const { getNodeData, id } = data as any
-    const { leftValue='', leftType } = getNodeData(id) || {}
-    const newLVal=leftValue.indexOf('-')>-1?leftValue.split('-')[1]:leftValue
+    const { leftValue = '', leftType } = getNodeData(id) || {}
+    const newLVal = leftValue.indexOf('-') > -1 ? leftValue.split('-')[1] : leftValue
     // const { ruleType } = this.findItem(leftValue, treeSelectData) || {}
     switch (leftType) {
       case LeftType.FEATURE:
@@ -372,34 +377,34 @@ class Calculate extends React.Component<IProp, IState> {
     }
   }
 
-  handleCopyInfo=(leftValue)=>{
-    if(navigator.clipboard && window.isSecureContext){
-      navigator.clipboard.writeText(leftValue) //https下才能用
-      .then(() => {
-        message.success('复制成功');
-      })
-      .catch((error) => {
-        message.error('复制失败', error);
-      });
-    }else{
-      const textarea = document.createElement('textarea');
-      textarea.value = leftValue;
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-      message.success('复制成功');
-    }   
+  handleCopyInfo = (leftValue) => {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard
+        .writeText(leftValue) //https下才能用
+        .then(() => {
+          message.success('复制成功')
+        })
+        .catch((error) => {
+          message.error('复制失败', error)
+        })
+    } else {
+      const textarea = document.createElement('textarea')
+      textarea.value = leftValue
+      document.body.appendChild(textarea)
+      textarea.select()
+      document.execCommand('copy')
+      document.body.removeChild(textarea)
+      message.success('复制成功')
+    }
   }
-  
-  
+
   render(): React.ReactNode {
-    const { data = {}, node, mode = 'edit',isRuleFlag =  false} = this.props
+    const { data = {}, node, mode = 'edit', isRuleFlag = false } = this.props
     const { treeData } = this.state
     const style = node.prop('style')
     const { width, height, getNodeData, id } = data as any
-    const { leftValue, operator, rightValue, runtimeValue,flagStatus } = getNodeData(id) || {}
-    const flagSrc = flagStatus === 'light' ? '/static/greenFlag.svg' :  '/static/grayFlag.svg';
+    const { leftValue, operator, rightValue, runtimeValue, flagStatus } = getNodeData(id) || {}
+    const flagSrc = flagStatus === 'light' ? '/static/greenFlag.svg' : '/static/grayFlag.svg'
     // console.log(runtimeValue)
     const { operatorList, showRight, title } = this.state
     return (
@@ -426,8 +431,10 @@ class Calculate extends React.Component<IProp, IState> {
             {/* 复制输入框的信息 */}
             <Tooltip placement="top" title="复制信息">
               <Button
-                icon={<FileTextOutlined  className="calculate__con_leftselect-btn-icon" />}
-                onClick={()=>{this.handleCopyInfo(leftValue)}}></Button>
+                icon={<FileTextOutlined className="calculate__con_leftselect-btn-icon" />}
+                onClick={() => {
+                  this.handleCopyInfo(leftValue)
+                }}></Button>
             </Tooltip>
           </div>
 
@@ -479,12 +486,13 @@ class Calculate extends React.Component<IProp, IState> {
             <DeleteOutlined className="calculate__con_delicon-icon" />
           </div>
         )}
-        {isRuleFlag  && (
-          <div className="flagSvg" onClick = {()=>{this.handleFlagClick(leftValue,flagStatus)}}>
-              <img  
-              src={flagSrc} 
-              
-              />
+        {isRuleFlag && (
+          <div
+            className="flagSvg"
+            onClick={() => {
+              this.handleFlagClick(leftValue, flagStatus)
+            }}>
+            <img src={flagSrc} />
           </div>
         )}
         {mode == 'view' && runtimeValue != null && (

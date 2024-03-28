@@ -2,8 +2,11 @@ import React from 'react'
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import './index.scss'
 import './index.ctc.css'
+import { Button } from 'antd'
 interface IProps {
   type: string
+  onClick: (type: string) => void
+  showSwitch: boolean
 }
 const Start = () => {
   return <div className="base_contain">开始节点</div>
@@ -52,7 +55,7 @@ const FlowDescView = (props: IProps) => {
     case FLOW_TYPE.DECISION_FLOW:
       dom = (
         <div className="df aic">
-           <div>节点类型：</div>
+          <div>节点类型：</div>
           <Recognition />
           <DeciTree />
         </div>
@@ -61,7 +64,7 @@ const FlowDescView = (props: IProps) => {
     case FLOW_TYPE.RECOGNITION_TREE:
       dom = (
         <div className="df aic">
-           <div>节点类型：</div>
+          <div>节点类型：</div>
           <Router />
           <Default />
           <Indicator />
@@ -72,7 +75,7 @@ const FlowDescView = (props: IProps) => {
     case FLOW_TYPE.DECISION_TREE:
       dom = (
         <div className="df aic">
-           <div>节点类型：</div>
+          <div>节点类型：</div>
           <Router />
           <Default />
           <Decision />
@@ -82,7 +85,16 @@ const FlowDescView = (props: IProps) => {
     case FLOW_TYPE.DECISION_METRICS:
       dom = (
         <div className="df aic">
-           <div>节点类型：</div>
+          {props.showSwitch && (
+            <Button
+              type="primary"
+              onClick={() => props.onClick('ifelse')}
+              style={{ marginRight: '20px' }}>
+              切换为if else
+            </Button>
+          )}
+
+          <div>节点类型：</div>
           <Router />
           <Default />
           <Assign />

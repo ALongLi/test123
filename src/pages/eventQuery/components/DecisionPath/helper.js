@@ -6,6 +6,7 @@
  * @param node 找到的node 可以不传
  */
 import { generateUUID } from '@/utils'
+import { rest } from 'lodash-es'
 
 export function findTreeNode(tree, curKey, keyField, node = null) {
   tree.forEach((item) => {
@@ -25,6 +26,7 @@ let typeEnum = {
   SELECT: '选择器',
   DF: '主决策流',
   DT: '决策子流',
+  DI: '决策指标',
   IS: '识别流节点',
   RL: '深度规则集',
   DR: '深度规则',
@@ -48,10 +50,11 @@ export const generateTree = (data, result = [], routeList = []) => {
         realFlowType,
         flowId,
         nodeResults,
+        ...rest
       }) => {
         if (realFlowType == 'identificationTree') {
           // 识别树
-          const newItem = {
+          let newItem = {
             title: `识别子流（${flowId}）`,
             type: '识别子流',
             key: flowId + '丨SF',
@@ -83,8 +86,8 @@ export const generateTree = (data, result = [], routeList = []) => {
           key.startsWith('START') ||
           key.startsWith('AS_') ||
           key.startsWith('RS_') ||
-          key.startsWith('DE_') ||
-          key.startsWith('DI_')
+          key.startsWith('DE_')
+          // ||key.startsWith('DI_')
         ) {
           if (element.nodeResults) {
             generateTree(element.nodeResults, [], routeList)
@@ -99,7 +102,7 @@ export const generateTree = (data, result = [], routeList = []) => {
             routeList.push(element)
           }
         } else {
-          let hilightNodes, id, execEngine, title, version
+          let hilightNodes, id, execEngine, title, version, parentFlowId
           let typeCode = key.split('_')[0]
 
           if (element.nodeResults) {
@@ -113,6 +116,7 @@ export const generateTree = (data, result = [], routeList = []) => {
             hilightNodes = Object.keys(element?.flowResults?.[0]?.nodeResults)
             id = element.flowResults?.[0]?.flowId
             version = element.flowResults?.[0]?.flowVersion
+            parentFlowId = element.flowResults?.[0]?.parentFlowId
           }
           if (element.ruleSetResults) {
             hilightNodes = element?.ruleSetResults?.[0]?.ruleResults?.filter(
@@ -134,59 +138,64 @@ export const generateTree = (data, result = [], routeList = []) => {
             key: `${id}丨${typeCode}`,
             id,
             version,
+            parentFlowId,
             type: typeEnum[typeCode],
             typeCode,
             hilightNodes,
             riskResult: element.riskResult,
             riskDomain: element?.riskDomain,
             children: [],
-            execEngine:element.execEngine
+            execEngine: element.execEngine,
           }
-          if(typeCode=='RL'){
+          if (typeCode == 'RL') {
             //遍历到深度规则集时，把数量显示出来
-            const count=element.ruleSetResults[0]?.ruleResults?.filter((item)=>{
-              return item.riskResult!=null
+            const count = element.ruleSetResults[0]?.ruleResults?.filter((item) => {
+              return item.riskResult != null
             })
-            title+=` （命中数量:${count})`
-            newItem={
+            title += ` （命中数量:${count})`
+            newItem = {
               ...newItem,
-              title:newItem.title,
-              ruleResults:element.ruleSetResults[0]?.ruleResults || []
+              title: newItem.title,
+              ruleResults: element.ruleSetResults[0]?.ruleResults || [],
             }
           }
           if (typeCode == 'DT') {
             result.push(newItem)
+          } else if (typeCode == 'DI') {
+            newItem.nodeId = element.nodeId
+            result.push(newItem)
           } else {
             result.unshift(newItem)
           }
-          if (typeCode == 'DF') {
-            // result.push(newItem)
-          }
-          if (element.nodeResults && typeCode != 'DT') {
-            generateTree(element.nodeResults, newItem.children, routeList)
-          }
-          if (element.flowResults && typeCode != 'DT') {
-            if (typeCode == 'IS') {
-              generateTree(element.flowResults, newItem.children, routeList, newItem)
-            } else {
-              element.flowResults.forEach((flow) => {
-                generateTree(flow.nodeResults, newItem.children, routeList, newItem)
-              })
-              newItem.children.forEach((item) => {
-                item.parent = newItem.id
-              })
+
+          if (typeCode != 'DI') {
+            if (element.nodeResults && typeCode != 'DT') {
+              generateTree(element.nodeResults, newItem.children, routeList)
             }
-          }
-          if (element.ruleSetResults && typeCode != 'DT') {
-            // console.log(element.ruleSetResults[0].ruleResults)
-            generateTree(element.ruleSetResults[0].ruleResults, newItem.children, routeList)
-          }
-          if (typeCode == 'DT') {
-            if (element.flowResults) {
-              element.flowResults.forEach((flow) => {
-                // generateTree(flow.nodeResults, newItem.children,routeList)
-                generateTree(flow.nodeResults, [], routeList)
-              })
+            if (element.flowResults && typeCode != 'DT') {
+              if (typeCode == 'IS') {
+                generateTree(element.flowResults, newItem.children, routeList, newItem)
+              } else {
+                element.flowResults.forEach((flow) => {
+                  generateTree(flow.nodeResults, newItem.children, routeList, newItem)
+                })
+                newItem.children.forEach((item) => {
+                  item.parent = newItem.id
+                })
+              }
+            }
+
+            if (element.ruleSetResults && typeCode != 'DT') {
+              // console.log(element.ruleSetResults[0].ruleResults)
+              generateTree(element.ruleSetResults[0].ruleResults, newItem.children, routeList)
+            }
+            if (typeCode == 'DT') {
+              if (element.flowResults) {
+                element.flowResults.forEach((flow) => {
+                  // generateTree(flow.nodeResults, newItem.children,routeList)
+                  generateTree(flow.nodeResults, [], routeList)
+                })
+              }
             }
           }
         }

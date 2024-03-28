@@ -27,7 +27,7 @@ fs.readdirSync('node_modules/antd/es').forEach((dirname) => {
   }
 })
 
-export default ({ command }: ConfigEnv): UserConfigExport => {
+export default ({ command, mode }: ConfigEnv): UserConfigExport => {
   // const isBuild = command === 'build'
   return {
     resolve: {
@@ -102,6 +102,7 @@ export default ({ command }: ConfigEnv): UserConfigExport => {
     ],
     esbuild: {
       pure: ['debugger'],
+      drop: mode === 'production' ? ['console', 'debugger'] : [],
       loader: 'tsx',
     },
     build: {

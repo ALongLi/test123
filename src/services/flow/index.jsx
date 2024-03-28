@@ -2,13 +2,13 @@
  * 决策流相关接口
  */
 import { get, post } from '@/config/request'
- 
+
 //选择器列表接口
 export function getSelectorList(param) {
-    return post({
-      url: 'selector/list',
-      param,
-    })
+  return post({
+    url: 'selector/list',
+    param,
+  })
 }
 //选择器编辑
 export function edit(param) {
@@ -16,24 +16,24 @@ export function edit(param) {
     url: 'selector/edit',
     param,
     showMsg: false,
-    loading:true
+    loading: true,
   })
 }
 
 //选择器详情
 export function detail(param) {
-    return post({
-      url: 'selector/detail',
-      param,
-      loading:true
-    })
+  return post({
+    url: 'selector/detail',
+    param,
+    loading: true,
+  })
 }
 //选择器删除
 export function del(param) {
-    return post({
-      url: 'selector/del',
-      param,
-    })
+  return post({
+    url: 'selector/del',
+    param,
+  })
 }
 //选择器上下线
 export function enable(param) {
@@ -71,7 +71,7 @@ export function masterFlowSave(param) {
     url: 'masterDecisionFlow/save',
     param,
     showMsg: false,
-    loading:true
+    loading: true,
   })
 }
 
@@ -127,6 +127,7 @@ export function identiDetail(param) {
   return get({
     url: 'identificationTree/detail',
     param,
+    showMsg: 'notification',
   })
 }
 
@@ -138,16 +139,26 @@ export function identifTreeQueryEnable(param) {
   })
 }
 
-
 //识别树保存
 export function identiSave(param) {
   return post({
     url: 'identificationTree/save',
     param,
     showMsg: false,
-    loading:true
+    loading: true,
   })
 }
+
+//识别树保存
+export function identiRuleV2Save(param) {
+  return post({
+    url: 'identificationTree/saveDecisionIndicatorRuleV2',
+    param,
+    showMsg: false,
+    loading: true,
+  })
+}
+
 //识别树启用禁用
 export function identiEnable(param) {
   return post({
@@ -209,7 +220,7 @@ export function deciTreeSave(param) {
     url: 'decisionFlowTree/save',
     param,
     showMsg: false,
-    loading:true
+    loading: true,
   })
 }
 //决策树启用禁用
@@ -233,7 +244,7 @@ export function deciTreeBatchDelete(param) {
 export async function flowNodeDetail(param) {
   let detail = { list: [], map: {} }
   //sc上还没有，先不调
-  const result=await get({
+  const result = await get({
     url: 'front/flow/flowDetail',
     param,
     showMsg: false,
@@ -242,23 +253,26 @@ export async function flowNodeDetail(param) {
   if (result.code == '0') {
     //detail.list = result.body.nodes
     result.body.nodes.forEach((item) => {
-      detail.map[item.name]=item
+      detail.map[item.name] = item
     })
   }
-  return detail
+  return {
+    ...result.body,
+    ...detail,
+  }
 }
 
 //每个节点还要单独查一遍才能拿到的数据，比如主决策注中的识别节点，识别子流中的决策指标节点
 export async function NodeDetail(param) {
-  let detail={}
-  const result=await get({
+  let detail = {}
+  const result = await get({
     url: 'front/flow/nodeDetail',
     param,
     showMsg: false,
   })
 
   if (result.code == '0') {
-    detail=result.body
+    detail = result.body
   }
   return detail
 }

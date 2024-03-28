@@ -11,6 +11,7 @@ import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import GraphView from '@/components/Graph2'
 import {
+  flowNodeDetail,
   getEnableFlowList,
   getRuleSetDetail,
   getRuleSetList,
@@ -25,6 +26,11 @@ import ChildFlowView from '@/views/flow/component/childFlow'
 import { updateBusiData } from '@/utils/flow'
 import './index.ctc.css'
 import styles from './index.module.scss'
+import ProForm from '@ant-design/pro-form'
+import RuleConfig from '../../indicator/Detail/RuleConfig'
+import { formatBackDomData } from '../../indicator/Detail/transform'
+import { useAsyncEffect } from 'ahooks'
+import { getAttrFeature, getOperators } from '@/services/graph'
 const initColumns = [
   {
     title: '规则编号',
@@ -73,9 +79,10 @@ const initColumns = [
 
 function DetailsView(props) {
   const { details, goto, roles, nodeDetail } = props
-  const { ruleNo,type}=props.query
-  const ruleVersion=props.query.ruleVersion || details.treeVersion //url上带了ruleversion则取之，没有的话用details中的，觪决从主流进来没有version
+  const { ruleNo, type } = props.query
+  const ruleVersion = props.query.ruleVersion || details.treeVersion //url上带了ruleversion则取之，没有的话用details中的，觪决从主流进来没有version
   const actionRef = useRef()
+  const ruleFormRef = useRef()
 
   const formRef = useRef()
   const drawFormRef = useRef()
@@ -85,13 +92,30 @@ function DetailsView(props) {
   const [visible, setVisible] = useState(false) //路由节点显示的状态标识
   const [ruleSetVisible, setRuleSetVisible] = useState(false) //规则集节点显示的状态标识
   const [metricVisible, setMetricSetVisible] = useState(false) //决策指标节点显示的状态标识
+  const [graphVersion, seGraphVersion] = useState(() => 3) //路由节点显示的状态标识,默认是3，都不显示
+
   const [ruleSetList, setRuleSetList] = useState({}) //规则集
   const [childFlowData, setChildFlowData] = useState({ type: '', id: '', details: {} })
   const [currentNode, setCurrentNode] = useState({
     nodeId: '',
     data: { busiData: { name: '', desc: '', expressionJson: '' } },
   })
+  const [operResult, setOperResult] = useState([])
+  const [attrList, setAttrList] = useState([]) //每个流下面的决策指标
+  const [attrResult, setAttrResult] = useState({}) //每个流下面的决策指标
+  useAsyncEffect(async () => {
+    const operResult = await getOperators()
+    setOperResult(operResult)
+  }, [])
 
+  useAsyncEffect(async () => {
+    const attrResult = await getAttrFeature({
+      masterDecisionFlowNo: details.masterDecisionFlowNo,
+    })
+
+    setAttrList(attrResult.list)
+    setAttrResult(attrResult)
+  }, [])
   const indicatorColumns = [
     {
       title: '指标规则名称',
@@ -101,22 +125,39 @@ function DetailsView(props) {
         const id = record.indicatorRuleNo
         return (
           <a
-            onClick={() => {
-              //决策指标节点，点击了某个具体指标，则把对应数据筛出来
-              const indicatorNodes =
-                details.decisionIndicatorNodes?.filter((item) => {
-                  return item.name == currentNode.data.busiData?.name
-                }) || []
-              const indiDetail =
-                indicatorNodes[0]?.decisionIndicatorRules.filter((item) => {
-                  return item.indicatorRuleNo == id
-                })[0] || {}
-              setChildFlowData({
-                type: FLOW_TYPE.DECISION_METRICS,
-                id,
-                details: indiDetail,
-                ext: { ruleNo, ruleVersion, nodeCode: currentNode.data.busiData.name },
+            onClick={async () => {
+              const { graphVersion: version, ruleNode } = await flowNodeDetail({
+                nodeId: currentNode.data.busiData.name,
+                indicatorRuleNo: id,
+                ruleNo,
+                ruleVersion,
+                type: 'identificationNode',
               })
+
+              seGraphVersion(version)
+              if (version == 1) {
+                //决策指标节点，点击了某个具体指标，则把对应数据筛出来
+                const indicatorNodes =
+                  details.decisionIndicatorNodes?.filter((item) => {
+                    return item.name == currentNode.data.busiData?.name
+                  }) || []
+                const indiDetail =
+                  indicatorNodes[0]?.decisionIndicatorRules.filter((item) => {
+                    return item.indicatorRuleNo == id
+                  })[0] || {}
+                setChildFlowData({
+                  type: FLOW_TYPE.DECISION_METRICS,
+                  id,
+                  details: indiDetail,
+                  ext: { ruleNo, ruleVersion, nodeCode: currentNode.data.busiData.name },
+                })
+              } else {
+                const formatRuleNode = formatBackDomData(ruleNode || [])
+
+                ruleFormRef.current.setFieldsValue({
+                  ruleNode: formatRuleNode,
+                })
+              }
             }}>
             {id}
           </a>
@@ -331,6 +372,7 @@ function DetailsView(props) {
     setVisible(false)
     setRuleSetVisible(false)
     setMetricSetVisible(false)
+    seGraphVersion(3)
   }
   const onOK = async () => {
     //验证form表单中项
@@ -638,7 +680,40 @@ function DetailsView(props) {
             </>
             {/* )} */}
           </Col>
-          <ChildFlowView childFlowData={childFlowData} className="mt20" isShow={metricVisible} />
+          {graphVersion == 1 && (
+            <ChildFlowView childFlowData={childFlowData} className="mt20" isShow={metricVisible} />
+          )}
+
+          <div
+            style={{
+              height: graphVersion == 2 ? '100%' : 0,
+              overflow: 'hidden',
+            }}>
+            <ProForm
+              // form={form}
+              formRef={ruleFormRef}
+              // {...layout}
+              layout="horizontal"
+              labelAlign="right"
+              submitter={false}
+              // onFinish={submit}
+              initialValues={{
+                ...details,
+                // ruleNode: JSON.parse(
+                //   '[{"name":"规则1","id":"node_68E35157","type":"assignment","expressionJson":{"conditions":[{"alias":"条件A","conditions":[{"id":"node_AED67797","leftVal":"feature-lx1","leftType":"FEATURE","valueDataType":"long","operator":"eq","rightValue":"8"}]}],"logical":"or"},"collapsed":false,"logical":"or"},{"name":"默认执行规则","id":"node_071FA86B","type":"assignment","collapsed":false}]'
+                // ),
+              }}>
+              <RuleConfig
+                initialProcessConditions={''}
+                attrList={attrList}
+                attrResult={attrResult}
+                operResult={operResult}
+                level={1}
+                masterDecisionFlowNo={details?.masterDecisionFlowNo}
+                assignList={currentNode.data.busiData?.assignList || []}
+              />
+            </ProForm>
+          </div>
         </Form>
       </Drawer>
       <CommonHistoryList

@@ -67,3 +67,10 @@ export const cloudOrigin = [{
   label: '国内',
   value: 'CHN',
 }]
+export const verifyOpt = [{
+  label: '是',
+  value: true,
+}, {
+  label: '否',
+  value: false,
+}]
