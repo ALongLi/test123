@@ -79,10 +79,16 @@ export default class FlowChart {
     const graphData = this.options.graphData
 
     this.graphContainerRef = document.getElementById(this.containerId)
+    //先把节点清空，以防重复塞入内容
+    this.graphContainerRef.innerHTML = ''
     //创建一个div容器，用来放toolbar
     const toolbarId =
       this.containerId == 'childFlow-strategy' ? 'toolbar-cla-children' : 'toolbar-cla'
     // const father = this.graphContainerRef.parentNode.parentNode
+    if(document.getElementById(toolbarId)){
+      //节点存在的话，先删掉，防止创建多个
+      document.getElementById(toolbarId).remove()
+    }
     const father = this.graphContainerRef.parentNode
     const toolbarDiv = document.createElement('div')
     toolbarDiv.id = toolbarId
@@ -91,8 +97,6 @@ export default class FlowChart {
     //toolbar创建结束
 
     this.direction = graphData.direction || Direction.Y //初始时图形的排列方向，默认以Y轴排列
-    //先把节点清空，以防重复塞入内容
-    this.graphContainerRef.innerHTML = ''
     this.init()
   }
   private initManager() {
@@ -219,8 +223,6 @@ export default class FlowChart {
   updateGraphData = (graphData: GraphData, options?: IUpdateOption) => {
     const { isFormatLayout = true } = options || {}
     this._graphRef.fromJSON(graphData)
-    //更新完数据，重新居中下
-    this.layout.adaptive()
 
     // 暂时注释，下个版本对这个方法进行优化。主要针对重新布局这块
     // isFormatLayout && this.layout.formatLayout()
@@ -329,8 +331,8 @@ export default class FlowChart {
       if (item.id == this.rootNodeId) {
         //根节点赋一个初始坐标
         item.position = {
-          x: 250,
-          y: 30,
+          x: 50,
+          y: 100,
         }
       }
       item.isCollapsed = true
@@ -362,6 +364,7 @@ export default class FlowChart {
       nodes,
       direction,
     })
+    //this._graphRef.centerContent()
     if (isFull) {
       //前面的步骤清空容器，再重新渲染，会把全屏样式也一并去掉，还要加回来
       this.graphContainerRef.className = `${this.graphContainerRef.className} fullScreenCustom`

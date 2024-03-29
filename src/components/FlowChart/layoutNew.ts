@@ -700,7 +700,13 @@ export default class Layout {
         isFullScreen ? screen.width : parentElement?.offsetWidth,
         isFullScreen ? screen.height : parentElement?.offsetHeight
       )
-      this.graphRef.centerContent()
+      if(this.flowRef.direction==Direction.X){
+        //模向坐标跟容器对齐全，因为它是从最左侧开始
+        this.graphRef.center()
+      }else{
+        //竖上坐标跟内容视口对齐全，它是居中展示
+        this.graphRef.centerContent()
+      }
   }
   toolBarTap = (type: IToolBarType) => {
     switch (type) {

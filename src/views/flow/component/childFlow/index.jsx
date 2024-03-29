@@ -21,7 +21,9 @@ export default function ChildFlowView(props) {
     if (!id) {
       return
     }
-
+    if(childFlow){
+      childFlow._graphRef?.dispose()
+    }
     const flowchart = new FlowChart({
       containerId: 'childFlow-strategy',
       type: type,
@@ -155,6 +157,7 @@ export default function ChildFlowView(props) {
                 display: 'flex',
                 border: '1px solid #eaeaea',
                 marginTop: '10px',
+                position:'relative'
               }}>
               <div id="childFlow-strategy" style={{ flex: 1 }}></div>
             </div>
