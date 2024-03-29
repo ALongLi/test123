@@ -463,6 +463,8 @@ export default function Index(props) {
         if (treeNodeHelp.flowType) {
           if (flowObj) {
             flowObj.updateGraphData(flowGraphJson)
+            //更新完之后，再届中对齐全下
+            flowObj.layout.adaptive()
             const hilightIds = findHilightIds(flowGraphJson, curNode.hilightNodes)
             flowObj.highlight(hilightIds, { borderColor: '#fe941b' })
           } else {
