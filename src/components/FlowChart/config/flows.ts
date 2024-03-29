@@ -84,7 +84,7 @@ export const graphConfig: Partial<Options.Manual> = {
     pannable: true,
     enabled: true,
     autoResize:true,
-   // pageVisible: true,
+    //pageVisible: true,
   },
   // 对齐线
   snapline: true,

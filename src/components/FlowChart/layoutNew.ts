@@ -702,10 +702,10 @@ export default class Layout {
       )
       if(this.flowRef.direction==Direction.X){
         //模向坐标跟容器对齐全，因为它是从最左侧开始
-        this.graphRef.center()
+        this.graphRef.positionContent('top-left',{padding:{left:50,top:100}})
       }else{
         //竖上坐标跟内容视口对齐全，它是居中展示
-        this.graphRef.centerContent()
+        this.graphRef.positionContent('top',{padding:{top:20}})
       }
   }
   toolBarTap = (type: IToolBarType) => {
@@ -718,6 +718,15 @@ export default class Layout {
         break
       case IToolBarType.ADAPTIVE:
         this.adaptive()
+
+        // if(this.flowRef.direction==Direction.X){
+        //   //模向坐标跟容器对齐全，因为它是从最左侧开始
+        //  // this.graphRef.center()
+        //   this.graphRef.positionContent('top-left',{padding:{left:50,top:100}})
+        // }else{
+        //   //竖上坐标跟内容视口对齐全，它是居中展示
+        //   this.graphRef.centerContent()
+        // }
         break
       case IToolBarType.FULLSCREEN:
         this.fullScreen()
