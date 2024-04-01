@@ -16,6 +16,7 @@ export default function logDetail(props) {
   const calculateDelayTime = (createdAt, committedAt) => {
       return (new Date(committedAt).getTime() - new Date(createdAt).getTime()) || 0;
   };
+  const { TreeNode } = Tree;
   const calculateAnChorStr = (logPrefix) => {
     const pos1 = logPrefix.lastIndexOf('[');
     const pos2 = logPrefix.lastIndexOf(']');
@@ -76,7 +77,7 @@ export default function logDetail(props) {
             >{title?.logPrefix}</div>
           <div className='titleTimes' style={{background:getTimeBack(title?.logTime),color:getTimeColor(title?.logTime)}}>{title?.logTime}</div>
         </div>;
-   };
+  };
   // 加载子级树节点
   const renderChildNode = (title) => {
     return <div className='titleCon'>
@@ -189,29 +190,27 @@ export default function logDetail(props) {
   };
 
 
-   // 处理节点展开事件
-  const handleExpand = async (expandedKeys, { expanded, node }) => {
-   
-    if (expanded) {
-      const treeNode = node;
-      if (!treeNode.props.children) {
-        // 加载数据
-        setExpandKey([...expandedKeys, treeNode.props.eventKey]);
-      }
-    } else {
-      // 如果节点收起，更新展开的节点
-      setExpandKey(expandedKeys.filter((key) => key !== node.props.eventKey));
-    }
-  };
 
   const treeData = useMemo(() => {  
-    return generateTreeData(logDetail);  
+    const generatedTreeData =  generateTreeData(logDetail);  
+    // 遍历生成的树形数据，确保所有一级节点都有 children 属性  
+    function ensureChildren(nodes) {  
+      return nodes.map(node => {  
+        // 对于没有 children 的节点，为其分配一个空数组  
+        if (!node.children) {  
+          node.children = [];  
+        }  
+        // 如果节点有子节点，递归地确保这些子节点也有 children 属性  
+        if (node.children) {  
+          node.children = ensureChildren(node.children);  
+        }  
+        return node;  
+      });  
+    }  
+      
+    // 对顶级节点调用 ensureChildren 函数  
+    return ensureChildren(generatedTreeData);  
   }, [logDetail]); // 依赖项数组只包含logDetail，确保只在logDetail变化时重新计算  
-
-  useEffect(() => {  
-    const initialExpandKey = treeData.map(item => item.key);  
-    setExpandKey(initialExpandKey);  
-  }, [treeData]); // 只在treeData变化时设置expandKey  
 
   useEffect(() => {
    
@@ -249,6 +248,18 @@ export default function logDetail(props) {
   const handleCollapse = () => {
     setIsCollapsed(!isCollapsed);  
   }; 
+  // 渲染树的子节点
+  const renderTreeNodes = (data) =>
+    data.map((item) => {
+      if (item.children) {
+        return (
+          <TreeNode title={item.title} key={item.key}>
+            {renderTreeNodes(item.children)}
+          </TreeNode>
+        );
+      }
+      return <TreeNode {...item} />;
+  });
   return (
       <div className="runlog-detail" >
         <div className='detailCon'>
@@ -261,14 +272,12 @@ export default function logDetail(props) {
 
                 {!isCollapsed && (
                   <div className='treeBox'>
-                      <Tree
-                        showIcon={false}
-                        treeData={treeData}
-                        selectedKeys={selectedKeys}
-                        onSelect={onSelect} 
-                        expandedKeys={expandKey}
-                        onExpand={handleExpand}
-                      />
+                      <Tree 
+                        defaultExpandedKeys={treeData.map(item => item.key)} 
+                        onSelect={onSelect}
+                        >
+                          {renderTreeNodes(treeData)}
+                        </Tree>
                   </div>
                 )}
               </div>    
