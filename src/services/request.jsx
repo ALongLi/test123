@@ -33,7 +33,7 @@ function hideLoading() {
 const getSLAppUrl = () => {
   const { env } = getEnvMap()
   if (env == 'dev') {
-    return 'http://nse.fat1305.qa.nt.ctripcorp.com'
+    return 'http://nse.fat78.qa.nt.ctripcorp.com'
   }
   return ''
 }
