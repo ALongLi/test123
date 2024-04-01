@@ -430,6 +430,7 @@ export default function Index(props) {
         })
         if (curNode.typeCode == 'RL') {
           setDeepRules(body?.deepRules)
+          flowObj._graphRef.dispose()
           setFlowObj(null)
         }
         if (curNode.typeCode == 'DR') {
@@ -458,6 +459,7 @@ export default function Index(props) {
             graphData: JSON.stringify(conditionObj),
             highlightID: curNode.hilightNodes,
           })
+          flowObj._graphRef.dispose()
           setFlowObj(null)
         }
         if (treeNodeHelp.flowType) {
