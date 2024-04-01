@@ -161,36 +161,6 @@
       min-width: 50px;
     }
   }
-  .my-tree-node-selected{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    min-width: 200px;
-    width: 100%;
-    background-color: #0091ff;
-    color: yellow;
-    .titleText {
-      font-size: 14px;
-      font-weight: 400;
-      line-height: 14px;
-    }
-    .boldText {
-      font-size: 15px;
-      font-weight: 600;
-      line-height: 14px;
-    }
-    .titleTimes {
-      // background: #36C6D3;
-      // color:#fff;
-      font-size: 12px;
-      text-align: center;
-      padding: 0 10px;
-      line-height: 14px;
-      border-radius: 5px;
-      margin-top: 4px;
-      min-width: 50px;
-    }
-  }
   .timeLineCon {
     margin: 0;
     margin-top: 5px;
