@@ -40,6 +40,11 @@ const routeListVL = [
   {
     path: '',
     element: <LayoutPage />,
+    loader: async () => {
+      const { code, data } = await getQConfig()
+      window.domainMap = data
+      return data || null
+    },
     children: [
       {
         path: '/',

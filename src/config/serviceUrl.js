@@ -19,9 +19,14 @@ export const genFullURL = (url) => {
     (appName) => appNameMaps[appName] || appNameMaps['default'] + '/' + appName
   )
 }
-if ([platformEnum.JD, platformEnum.SC].includes(platform)) {
+if([platformEnum.JD].includes(platform)){
+  //jd
   isOldEngine = vl.isOldEngine
-  getFetchUrl = vl.getFetchUrl
+  getFetchUrl =genFullURL
+}else if([platformEnum.SC].includes(platform)) {
+  //sc
+  isOldEngine = vl.isOldEngine
+  getFetchUrl =vl.getFetchUrl
 } else {
   // nse 环境
   getFetchUrl = genFullURL

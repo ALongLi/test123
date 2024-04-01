@@ -6,6 +6,7 @@ import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
 import { excelDownload, getAuthDomainKey, getEnv, urlTypeEnum } from '@/utils'
 import { getCookie } from '@ctrip/nfes-util'
 import { getEnvMap } from '@/utils/env'
+import { platformEnum,platform } from '@/utils'
 const authDomainKey = getAuthDomainKey() //取风险域的key名
 
 //创建一个axios示例
@@ -33,7 +34,11 @@ function hideLoading() {
 const getSLAppUrl = () => {
   const { env } = getEnvMap()
   if (env == 'dev') {
-    return 'http://nse.fat1305.qa.nt.ctripcorp.com'
+    if(platform==platformEnum.JD){
+      return 'http://jd-vl.fat78.qa.nt.ctripcorp.com'
+    }else if(platform==platformEnum.NSE){
+      return 'http://nse.fat1305.qa.nt.ctripcorp.com'
+    }
   }
   return ''
 }
