@@ -13,8 +13,8 @@ import { getAllVariable, getMerchantAction } from '@/services/strategy-manage/ac
 import { getAttrFeature } from '@/services/graph'
 import { EditableProTable } from '@ant-design/pro-table'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
-import { Tag, Popover, Space, Checkbox, Input, Form, Descriptions } from 'antd'
-import { ExclamationCircleOutlined } from '@ant-design/icons'
+import { Tag, Popover, Space, Checkbox, Input, Form, Descriptions, Tooltip } from 'antd'
+import { ExclamationCircleOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import { useEffect, useRef } from 'react'
 import TimeInput from './TimeInput'
 import VarInput from './VarInput'
@@ -629,7 +629,14 @@ const Index = (props) => {
         }
       },
       fieldProps: {
-        placeholder: '请输入域账号，如：chenql,xinlin',
+        placeholder: '例：chenql,xinlin 域账号',
+        suffix: (
+          <>
+            <Tooltip title="请输入域账号，如：chenql,xinlin">
+              <InfoCircleOutlined style={{ color: 'rgba(0,0,0,.45)' }} />
+            </Tooltip>
+          </>
+        ),
       },
       ellipsis: true,
     },

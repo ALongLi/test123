@@ -168,7 +168,7 @@ function Detail(props) {
                 })
               } else {
                 const formatRuleNode = formatBackDomData(ruleNode || [])
-
+                debugger
                 ruleFormRef.current.setFieldsValue({
                   ruleNode: formatRuleNode,
                 })

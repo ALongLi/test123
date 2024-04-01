@@ -38,7 +38,7 @@ function TableList(props) {
     goto,
     roles,
     eventPoint: { list },
-    eventPointRead
+    eventPointRead,
   } = props
   const actionRef = useRef()
   const formRef = useRef()
@@ -70,7 +70,7 @@ function TableList(props) {
     {
       title: '流量描述',
       dataIndex: 'flowDesc',
-     // ellipsis: true,
+      // ellipsis: true,
     },
     {
       title: '运行状态',
@@ -82,7 +82,7 @@ function TableList(props) {
     {
       title: '统计主体',
       dataIndex: 'principal',
-    //  ellipsis: true,
+      //  ellipsis: true,
     },
     {
       title: '状态',
@@ -155,7 +155,7 @@ function TableList(props) {
       dataIndex: 'onlyViewMyself',
       hideInTable: true,
       valueType: 'radio',
-      initialValue: 'false',
+      initialValue: 'true',
       valueEnum: {
         false: { text: '全部' },
         true: { text: '只看自己' },

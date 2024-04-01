@@ -90,8 +90,15 @@ export default function LineChart({
 
       dataRef.current = graphData
     }
-  }, [graphData, dataType])
+  }, [graphData])
 
+  useEffect(() => {
+    if (graphData?.length > 0) {
+      renderChart()
+
+      dataRef.current = graphData
+    }
+  }, [dataType])
   useEffect(() => {
     chartInstanceRef.current?.clear()
     chartInstanceRef.current = null
@@ -126,7 +133,7 @@ export default function LineChart({
     if (!chartInstance) {
       chartInstance = chartInstanceRef.current = echarts.init(chartRef.current)
     }
-    // chartInstance.clear()
+    chartInstance.clear()
     //配置项(数据都来自于props)
     let options = {
       tooltip: {
@@ -236,6 +243,14 @@ export default function LineChart({
         })
       }
     })
+    chartInstance.off('restore')
+    chartInstance.on('restore', ({ batch }) => {
+      chartInstance.dispatchAction({
+        type: 'takeGlobalCursor',
+        key: 'dataZoomSelect',
+        dataZoomSelectActive: true,
+      })
+    })
     chartInstance.getZr().off('click')
     if (showTable) {
       chartInstance.getZr().on('click', function (params) {
@@ -266,7 +281,7 @@ export default function LineChart({
           if (seriesIndex) {
             //获得图表中我们想要的数据
             var xName = op.xAxis[0].data[xIndex]
-            console.log("xName---",xName)
+            console.log('xName---', xName)
             const selectedItem = graphData[seriesIndex]
             const selectedSampl = selectedItem.samplObj[xName] || []
             setSamplData(selectedSampl)
