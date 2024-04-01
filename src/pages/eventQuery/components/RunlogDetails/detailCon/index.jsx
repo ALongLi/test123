@@ -36,39 +36,41 @@ export default function logDetail(props) {
     return treeDataList;
   };
   const LogDetailItem = React.memo(({ item }) => {
-    
     const renderedItems = useMemo(() => {
-      const delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt);
-      const anChorStr = calculateAnChorStr(item.data.logPrefix);
-      return (
-          <Timeline.Item
-              key={item.dataIndex + item.data.logPrefix}
-              id={item.dataIndex + item.data.logPrefix}
-              className='timeLineCon'
-              
-          >
-              <div className='timeTop'>
-                  <span className='logPre'>{item.data.logPrefix}</span>
-                  <span className='logPre'>{'[' + item.data.ip + ']'}</span>
-                  <span className='delayTime' style={{ background: getTimeBack(delayTime), color: getTimeColor(delayTime) }}>{"耗时：" + delayTime + "ms"}</span>
-                  <span className='logPre'>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
-              </div>
-              {item.data.traceLoggerData && renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
-              {item.nodes && <LogDetailList nodes={item.nodes} domain={anChorStr} />}
-          </Timeline.Item>
-      );
+        const delayTime = calculateDelayTime(item.data.createdAt, item.data.committedAt);
+        const anChorStr = calculateAnChorStr(item.data.logPrefix);
+        return (
+            <div
+                key={item.dataIndex + item.data.logPrefix}
+                id={item.dataIndex + item.data.logPrefix}
+                className='timeLineCon'
+                
+            >
+                <div className='timeTop' >
+                    {/* <span className='titleIcon'  onClick={(e) => {
+                    logDetailClick(item.dataIndex + item.data.logPrefix,e)
+                  }}><img  src='/static/clickIcon.svg' alt='' /></span> */}
+                    <span className='logPre'>{item.data.logPrefix}</span>
+                    <span className='logPre'>{'[' + item.data.ip + ']'}</span>
+                    <span className='delayTime' style={{ background: getTimeBack(delayTime), color: getTimeColor(delayTime) }}>{"耗时：" + delayTime + "ms"}</span>
+                    <span className='logPre'>{item.data.createdAt + ' - ' + item.data.committedAt}</span>
+                </div>
+                {item.data.traceLoggerData && renderTraceLoggerDataList(item.data.traceLoggerData, item.data.logPrefix)}
+                {item.nodes && <LogDetailList nodes={item.nodes} domain={anChorStr} />}
+            </div>
+        );
     }, [item]);
-
-    return <div>
-      {renderedItems}
-  </div>
+    return (<div>{renderedItems}</div>)
   });
   const LogDetailList = ({ nodes, domain }) => {
     return nodes.map((item, index) => <LogDetailItem item={item} key={index} />);
   };
-  // 加载一级树节点
+  const getClassName = (key) => {  
+    return key === selectedKeys ? 'my-tree-node-selected' : 'titleCon'; // 根据状态返回类名  
+  };  
+  //  加载一级树节点
   const renderTreeNode = (title) => {
-      return <div className='titleCon'>
+      return <div className='titleCon' >
           <div 
               className="boldText"
             >{title?.logPrefix}</div>
@@ -151,8 +153,8 @@ export default function logDetail(props) {
   }
   // 树节点点击锚点
   const onSelect = (selectedKeys, info) => {
-   
-    //  setSelectedKeys(selectedKeys); // 更新选中的菜单项
+    // setSelectedKeys(selectedKeys); // 更新选中的菜单项
+ 
     const selectedKey = selectedKeys[0];
    
     if (selectedKey) {
@@ -178,42 +180,16 @@ export default function logDetail(props) {
 
     findExpandedKeys(treeData, targetKey);
   };
-  const expandAndScrollToNode = (treeData, targetKey) => {
-    const keys = [];
-    const findExpandedKeys = (data, key) => {
-      for (const node of data) {
-        keys.push(node.key);
-        if (node.key === key) {
-          setExpandKey(keys);
-          if (targetNodeRef.current) {
-            targetNodeRef.current.scrollIntoView({
-              behavior: 'smooth',
-              block: 'center',
-            });
-          }
-          return;
-        }
-        if (node.children) {
-          findExpandedKeys(node.children, key);
-        }
-      }
-    };
-
-    findExpandedKeys(treeData, targetKey);
-  };
   // 日志详情页 属性点击时  反向查找树节点的
   const logDetailClick = (id,event) => {
-    event.preventDefault()
-    event.stopPropagation();
    
     setSelectedKeys([id])
     expandToNode(leftTreeData,id);
-   // expandAndScrollToNode(leftTreeData,id)
-  
+
   };
 
 
-  // 处理节点展开事件
+   // 处理节点展开事件
   const handleExpand = async (expandedKeys, { expanded, node }) => {
    
     if (expanded) {
@@ -221,7 +197,6 @@ export default function logDetail(props) {
       if (!treeNode.props.children) {
         // 加载数据
         setExpandKey([...expandedKeys, treeNode.props.eventKey]);
-      
       }
     } else {
       // 如果节点收起，更新展开的节点
@@ -233,11 +208,10 @@ export default function logDetail(props) {
     return generateTreeData(logDetail);  
   }, [logDetail]); // 依赖项数组只包含logDetail，确保只在logDetail变化时重新计算  
 
-  // useEffect(() => {  
-  //   const initialExpandKey = treeData.map(item => item.key);  
-  //   setExpandKey(initialExpandKey);  
-  //   console.log('initialExpandKey---',initialExpandKey)
-  // }, [treeData]); // 依赖项数组只包含treeData，确保只在treeData变化时设置expandKey  
+  useEffect(() => {  
+    const initialExpandKey = treeData.map(item => item.key);  
+    setExpandKey(initialExpandKey);  
+  }, [treeData]); // 只在treeData变化时设置expandKey  
 
   useEffect(() => {
    
@@ -274,8 +248,7 @@ export default function logDetail(props) {
   };  
   const handleCollapse = () => {
     setIsCollapsed(!isCollapsed);  
-  };
- 
+  }; 
   return (
       <div className="runlog-detail" >
         <div className='detailCon'>
@@ -290,11 +263,11 @@ export default function logDetail(props) {
                   <div className='treeBox'>
                       <Tree
                         showIcon={false}
-                       //expandedKeys={expandKey}
                         treeData={treeData}
                         selectedKeys={selectedKeys}
-                        onSelect={onSelect}
-                        //onExpand={handleExpand}
+                        onSelect={onSelect} 
+                        expandedKeys={expandKey}
+                        onExpand={handleExpand}
                       />
                   </div>
                 )}
@@ -313,9 +286,9 @@ export default function logDetail(props) {
                   minHeight: 280,
                 }}
               >
-                 <Timeline>
+                 <div>
                   {logDetail?.map((item, index) => <LogDetailItem item={item} key={index} />)}
-                  </Timeline>
+                  </div>
               </div>
             </div>
         </div>

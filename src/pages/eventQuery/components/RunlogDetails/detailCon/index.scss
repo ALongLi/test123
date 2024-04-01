@@ -50,6 +50,10 @@
     width: auto;
     overflow: hidden;
     // width: auto;
+    .selected-node {
+      background-color: lightblue;
+      font-size: 80px;
+    }
     .headCon {
       width: 100%;
       height: 50px;
@@ -157,31 +161,69 @@
       min-width: 50px;
     }
   }
+  .my-tree-node-selected{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-width: 200px;
+    width: 100%;
+    background-color: #0091ff;
+    color: yellow;
+    .titleText {
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 14px;
+    }
+    .boldText {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 14px;
+    }
+    .titleTimes {
+      // background: #36C6D3;
+      // color:#fff;
+      font-size: 12px;
+      text-align: center;
+      padding: 0 10px;
+      line-height: 14px;
+      border-radius: 5px;
+      margin-top: 4px;
+      min-width: 50px;
+    }
+  }
   .timeLineCon {
+    margin: 0;
     margin-top: 5px;
     padding-top: 3px;
+    padding-bottom: 5px ;
+    margin-left: 5px;
     .timeTop {
       margin-bottom: 2px;
+      span{
+        text-align: center;
+        padding: 0 10px;
+        line-height: 30px;
+        margin-right: 10px;
+        display: inline-block;
+        font-size: 14px;
+      }
+      .titleIcon{
+        width: 30px;
+      
+        margin: 0;
+        padding: 0;
+        vertical-align: middle;
+        cursor: pointer;
+
+      }
       .logPre {
         background: #ccc;
         font-size: 14px;
         color: #000;
-        text-align: center;
-        padding: 0 10px;
-        line-height: 30px;
-        margin-right: 10px;
-        display: inline-block;
+        
+       
       }
-      .delayTime {
-        // background: #36C6D3;
-        font-size: 14px;
-        // color:#fff;
-        text-align: center;
-        padding: 0 10px;
-        line-height: 30px;
-        display: inline-block;
-        margin-right: 10px;
-      }
+     
     }
   }
   .timeLineChild {
