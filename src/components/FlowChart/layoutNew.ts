@@ -682,6 +682,13 @@ export default class Layout {
         //非全屏，则增加全屏样式fullScreenCustom
         rootWrap.className = `${className} fullScreenCustom`
     }
+    //x6-graph-scroller这个div要重新设下高度，因为全屏是是整个显示器宽高为基准容器，非全屏时是页面上的一个div为容器
+    for(var i=0;i<rootWrap.childNodes.length;i++){
+      if(rootWrap.childNodes[i].className.indexOf('x6-graph-scroller')>-1){
+        rootWrap.childNodes[i].style.height='100%'
+        return 
+      }
+    }
 
     // const className = el.className
     // if (className.indexOf('fullScreenCustom') > -1) {
