@@ -318,7 +318,7 @@ const TableList = () => {
               key="add"
               type="primary"
               onClick={() => {
-                goto(`/basicconfig/distributionPolicy-details`)
+                goto(`/distributionPolicy/details`)
               }}>
               新建分发策略
             </Button>,
