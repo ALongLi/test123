@@ -708,12 +708,12 @@ const routeListVL = [
                 role: ['rule_category:view'],
                 element: lazyLoad(() => import('@/pages/strategy-manage/rule-classify')),
               },
-              // {
-              //   path: 'strategy-manage/decision-point',
-              //   label: '决策分管理',
-              //   role: ['risk_level:view'],
-              //   element: lazyLoad(() => import('@/pages/strategy-manage/decision-point')),
-              // },
+              {
+                path: 'strategy-manage/decision-point',
+                label: '决策分管理',
+                role: ['risk_level:view'],
+                element: lazyLoad(() => import('@/pages/strategy-manage/decision-point')),
+              },
               // {
               //   path: 'strategy-manage/action',
               //   label: 'Action管理',
