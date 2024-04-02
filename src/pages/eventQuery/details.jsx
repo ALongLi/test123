@@ -18,7 +18,6 @@ import './index.scss'
 import './details.ctc.css'
 
 export default withNavigation(({ query, roles }) => {
-  console.log('queryu', query)
   function callback(key) {
     setTabKey(key)
   }
