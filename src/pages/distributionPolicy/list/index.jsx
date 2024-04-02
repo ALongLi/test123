@@ -213,7 +213,7 @@ const TableList = () => {
    * 编辑
    */
   const onEdit = async (record) => {
-    goto(`/basicconfig/distributionPolicy-details?id=${record?.id}`)
+    goto(`/distributionPolicy/details?id=${record?.id}`)
   }
   // 批量启用/禁用
   const handleBatchCheck = async (enable) => {

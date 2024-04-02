@@ -35,7 +35,7 @@ const getSLAppUrl = () => {
   const { env } = getEnvMap()
   if (env == 'dev') {
     if(platform==platformEnum.JD){
-      return 'http://jd-vl.fat78.qa.nt.ctripcorp.com'
+      return 'http://jd.fat78.qa.nt.ctripcorp.com'
     }else if(platform==platformEnum.NSE){
       return 'http://nse.fat1305.qa.nt.ctripcorp.com'
     }
