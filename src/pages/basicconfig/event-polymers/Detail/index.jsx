@@ -11,6 +11,7 @@ import FilterConfig from '@/pages/basicconfig/event-polymers/Detail/FilterConfig
 import { useAsyncEffect } from 'ahooks'
 import { useSearchParams } from 'react-router-dom'
 import { CodeEditor } from '@/components/CodeEditor'
+import {  platform, platformEnum } from '@/utils'
 
 const FormItem = Form.Item
 const layout = {
@@ -171,7 +172,8 @@ function Detail(props) {
               </FormItem>
             </Col>
           </Row>
-          <Row>
+
+          {platform != platformEnum.JD && <Row>
             <Col span={24}>
               <FormItem
                 label="高级过滤:"
@@ -204,7 +206,7 @@ function Detail(props) {
                   showFooter={false}></CodeEditor>
               </FormItem>
             </Col>
-          </Row>
+          </Row>}
         </Card>
         <div className="details_footer">
           <Space size={'large'}>
