@@ -20,7 +20,10 @@ import {
   Spin,
   Switch,
   Tabs,
+  notification,
 } from 'antd'
+
+import ProForm, { ProFormText, ProFormSelect, ProFormTextArea } from '@ant-design/pro-form'
 import { CodeEditor } from '@/components/CodeEditor'
 import { compile, parse } from '@/services/script'
 import { useSelector } from 'react-redux'
@@ -28,6 +31,8 @@ import { save, getDetail } from '@/services/post-routing'
 import { ModalTest } from '@/components/ScriptTest/index'
 import TabItem from '@/pages/basicconfig/eventpoint/editNormalizeRule/components/TabItem'
 import { useAsyncEffect, useSetState } from 'ahooks'
+import { getAllScenesInCp } from '@/services/cp-manager/attrbute-script'
+import de from 'dist/assets/js/index-2699c087'
 // import './index.less'
 const FormItem = Form.Item
 const { Option } = Select
@@ -50,16 +55,16 @@ const scriptLayout = {
 function Index(props) {
   const {
     goto,
-    query: { epNo },
+    query: { epNo, type, ruleNo },
   } = props
   const eventPointSelect = useSelector(({ common }) => common?.eventPointWrite?.writeList)
   const [form] = Form.useForm()
   const formRef = useRef()
   const [details, setDetails] = useState({
     epNo,
-    enable: false,
-    id: undefined,
   })
+  const [scenes, setScenes] = useState({ list: [], map: {} })
+
   const [historyLists, setHistoryLists] = useState([])
   const [loading, setLoading] = useState(true)
   // 脚本测试
@@ -74,10 +79,12 @@ function Index(props) {
   const [inputParams, setInputParams] = useState([])
   // 脚本测试 --end
   useAsyncEffect(async () => {
-    if (epNo) {
+    if (ruleNo) {
       let res = await getDetail({
-        epNo,
+        ruleNo,
       })
+      handleScenesInCp(res.body.epNo)
+
       if (res.code === '0') {
         form.setFieldsValue({
           ...details,
@@ -100,7 +107,22 @@ function Index(props) {
     }
     setLoading(false)
   }, [])
+  const handleScenesInCp = async (epNo) => {
+    const res = await getAllScenesInCp({ epNo })
+    const { body = [] } = res
+    if (res.code == '0') {
+      let newObj = {}
+      body.forEach((item) => {
+        newObj[item?.key] = item?.key + '-' + item?.value
 
+        item.label = item.value
+        item.value = item.key
+      })
+      console.log('newObj--', newObj)
+      console.log('list--', body)
+      setScenes({ list: body, map: newObj })
+    }
+  }
   /**
    *编译
    * @param {String} value  编辑器输入得内容
@@ -175,8 +197,8 @@ function Index(props) {
   const onSubmit = async () => {
     let vals = await form.validateFields()
     let res = await save({
+      ...details,
       ...vals,
-      id: details?.id,
     })
     if (res.code === '0') {
       message.success('保存成功')
@@ -184,90 +206,162 @@ function Index(props) {
     }
   }
   return (
-    <div className="main-con">
-      <Spin spinning={loading}>
-        <Card title="后置路由">
-          <Form
-            form={form}
-            formRef={formRef}
-            {...layout}
-            layout="horizontal"
-            initialValues={{
-              ...details,
-            }}
-            labelAlign="right">
-            <Row>
-              <Col span={24}>
-                <FormItem
-                  label="接入点:"
-                  name="epNo"
-                  rules={[{ required: true, message: '请选择' }]}>
-                  <Select
-                    placeholder="请选择"
-                    showSearch
-                    style={{ width: '100%' }}
-                    allowClear
-                    disabled={epNo}>
-                    {eventPointSelect?.map((v) => {
-                      return (
-                        <Option key={v.key} value={v.code}>
-                          {v.desc}
-                        </Option>
-                      )
-                    })}
-                  </Select>
-                </FormItem>
-              </Col>
-              <Col span={24}>
-                <FormItem label="是否启用" name="enable" valuePropName="checked">
-                  <Switch checkedChildren="开启" unCheckedChildren="关闭" />
-                </FormItem>
-              </Col>
-              <Col span={24}>
-                <FormItem
-                  label="脚本"
-                  name="content"
-                  rules={[{ required: true, message: '请输入' }]}
-                  {...scriptLayout}
-                  wrapperCol={{
-                    span: 22,
-                  }}>
-                  <CodeEditor
-                    side={false}
-                    ruleNo={epNo}
-                    historyType="postRoute"
-                    originalScript={details?.content}
-                    onTest={onTest}
-                    onCompile={onCompile}></CodeEditor>
-                </FormItem>
-              </Col>
-            </Row>
-            <div className="details_footer">
-              <Space size={'large'}>
-                <Button type="primary" onClick={onSubmit}>
-                  保存
-                </Button>
-                <Button
-                  onClick={() => {
-                    goto('/post-routing')
-                  }}>
-                  返回列表页
-                </Button>
-              </Space>
-            </div>
-          </Form>
+    <div>
+      <ProForm
+        form={form}
+        formRef={formRef}
+        {...layout}
+        layout="horizontal"
+        labelAlign="right"
+        submitter={false}
+        onFinish={onSubmit}
+        initialValues={{
+          ...details,
+          comment: '',
+        }}>
+        <Card title="基础信息">
+          <Row>
+            <Col span={24}>
+              <ProFormText
+                name="ruleNo"
+                label="后置路由名称"
+                placeholder="请输入"
+                rules={[{ required: true, message: '请输入' }]}
+                disabled={type === 'edit'}
+              />
+            </Col>
+            <Col span={24}>
+              <FormItem label="接入点:" name="epNo" rules={[{ required: true, message: '请选择' }]}>
+                <Select
+                  placeholder="请选择"
+                  showSearch
+                  style={{ width: '100%' }}
+                  allowClear
+                  disabled={type === 'view' || type === 'edit'}
+                  onChange={async (value) => {
+                    // const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:'',ruleType:''})
+                    const res = await getAllScenesInCp({ epNo: value })
+                    const { body = [] } = res
+                    if (res.code == '0') {
+                      let newObj = {}
+                      body.forEach((item) => {
+                        newObj[item?.key] = item?.key + '-' + item?.value
+
+                        item.label = item.value
+                        item.value = item.key
+                      })
+                      console.log('newObj--', newObj)
+                      console.log('list--', body)
+                      setScenes({ list: body, map: newObj })
+                    }
+
+                    // console.log("list--",list,map)
+                    // setScenes({list,map})
+                  }}
+                  // disabled={epNo}
+                >
+                  {eventPointSelect?.map((v) => {
+                    return (
+                      <Option key={v.key} value={v.code}>
+                        {v.desc}
+                      </Option>
+                    )
+                  })}
+                </Select>
+              </FormItem>
+            </Col>
+
+            <Col span={24}>
+              <ProFormSelect
+                name="sceneCodes"
+                label="场景"
+                placeholder="请选择"
+                fieldProps={{
+                  mode: 'multiple',
+                  options: scenes.list,
+                  // fieldNames: { label: 'value', value: 'key' },
+                }}
+              />
+            </Col>
+          </Row>
         </Card>
-        {epNo && (
-          <Card title="历史记录">
-            <Tabs items={historyLists} type="card"></Tabs>
-          </Card>
-        )}
-        <ModalTest
-          visible={isModalVisible}
-          setVisible={setIsModalVisible}
-          scriptInfo={scriptInfo}
-          inputParams={inputParams}></ModalTest>
-      </Spin>
+        <Card title="配置信息">
+          <Row>
+            <Col span={24}>
+              <FormItem
+                label="脚本:"
+                name="scriptContent"
+                rules={[{ required: true, message: '请输入实现逻辑' }]}
+                {...scriptLayout}
+                wrapperCol={{
+                  span: 22,
+                }}>
+                <CodeEditor
+                  side={false}
+                  originalScript={details?.scriptContent}
+                  // historyList={historyList}
+                  historyType="postRoute"
+                  ruleNo={details?.ruleNo}
+                  onTest={onTest}
+                  onCompile={onCompile}></CodeEditor>
+              </FormItem>
+            </Col>
+            {type == 'edit' && (
+              <Col span={24}>
+                <ProFormTextArea
+                  label="变更描述:"
+                  name="comment"
+                  placeholder="请输入变更描述"
+                  rules={[{ required: true, message: '请输入变更描述' }]}
+                  rows={4}
+                  maxLength={256}
+                />
+              </Col>
+            )}
+          </Row>
+        </Card>
+        <div className="details_footer">
+          <Space size={'large'}>
+            <Button type="primary" htmlType="submit" id="btnSubmit">
+              保存
+            </Button>
+            <Button
+              onClick={() => {
+                goto('/post-routing')
+              }}>
+              返回列表页
+            </Button>
+          </Space>
+        </div>
+      </ProForm>
+      {/**
+       *
+       * 详细说明可以查看 http://nseconfig.backend.fat254.qa.nt.ctripcorp.com/swagger-ui/#/%E8%84%9A%E6%9C%AC%E7%9B%B8%E5%85%B3%E6%8E%A5%E5%8F%A3/parseUsingPOST
+       * visible 控制模态框显示隐藏变量
+       * setVisible  控制模态框显示隐藏方法,取消时,内部会调用 setVisible(false),关闭
+       * scriptInfo 脚本信息
+       * {
+       *  "sceneType": "Attribute",
+       * "scriptBody": "string",
+       * "scriptNo": "string",
+       * "scriptType": "JAVA"
+       * }
+       *
+       * inputParams 入参信息
+       *
+       * [
+       *  {
+       *   "dataType": "BOOLEAN",
+       *   "paramName": "string",
+       *   "value": "string"
+       *  }
+       *  ]
+       */}
+      <ModalTest
+        visible={isModalVisible}
+        setVisible={setIsModalVisible}
+        scriptInfo={scriptInfo}
+        inputParams={inputParams}></ModalTest>
     </div>
   )
 }

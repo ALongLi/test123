@@ -1,8 +1,8 @@
 /*
  发布单相关的工具方法
 */
-import {getConfigInfosec} from '@/config/website'
-import { getEnv,platformEnum,platform } from '@/utils'
+import { getConfigInfosec } from '@/config/website'
+import { getEnv, platformEnum, platform } from '@/utils'
 //发布单状态变更时，需要传入事件ID，朝君说她用有
 export const getReleaseOrderEvent = (status) => {
   let publishEvent = ''
@@ -11,10 +11,10 @@ export const getReleaseOrderEvent = (status) => {
       publishEvent = 'CLICK_OFFLINE_VERIFICATION_COMPELETED' //离线验证完成
       break
     case 'OFFLINE_FAIL':
-      publishEvent='ClICK_OFFLINE_VERIFICATION_TO_FAIL'  //离线验证终止
+      publishEvent = 'ClICK_OFFLINE_VERIFICATION_TO_FAIL' //离线验证终止
       break
     case 'START_BYPASS':
-      publishEvent = 'START_BYPASS_VERIFICATION'  //开始旁路验证
+      publishEvent = 'START_BYPASS_VERIFICATION' //开始旁路验证
       break
     case 'VERIFIED':
       publishEvent = 'CLICK_BYPASS_VERIFICATION_TO_PASS' //旁路验证通过
@@ -23,14 +23,14 @@ export const getReleaseOrderEvent = (status) => {
       publishEvent = 'CLICK_BYPASS_VERIFICATION_TO_FAIL' //旁路验证失败
       break
     case 'BYPASS_STOP':
-      publishEvent='BYPASS_VERIFICATION_STOP'
+      publishEvent = 'BYPASS_VERIFICATION_STOP'
       break
     case 'CANCELED':
     case 'DISCARDED':
       publishEvent = 'STOP_RELEASE' //发布终止
       break
     case 'PENDING':
-      publishEvent='BYPASS_SUBMIT_PUBLISH_APPLY'   //旁路提交上线申请
+      publishEvent = 'BYPASS_SUBMIT_PUBLISH_APPLY' //旁路提交上线申请
       break
     case 'READY_TO_PUBLISH':
       publishEvent = 'APPLY_FOR_ONLINE' //申请上线
@@ -101,19 +101,19 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
       'SCENE_CONTRACT',
       'NSE_MERGE_DATA',
       'PUSH_ACTION',
-      'DECISION_CUT_FLOW'
+      'DECISION_CUT_FLOW',
+      'POST_ROUTE',
     ].includes(ruleCartType)
   ) {
-    if(ruleCartType === 'PUSH_ACTION'){
+    if (ruleCartType === 'PUSH_ACTION') {
       linkUrl = `${urlConfig[ruleCartType]}?actionNo=${ruleNo}&ruleVersion=${ruleVersion}`
-    }else{
+    } else {
       linkUrl = `${urlConfig[ruleCartType]}?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
     }
-    
-  }else {
+  } else {
     linkUrl = `${urlConfig[ruleCartType]}/${ruleNo}/${ruleVersion}`
   }
-  linkUrl = isLink ? `/${linkUrl}` :`${getConfigInfosec(env)}/${linkUrl}`
+  linkUrl = isLink ? `/${linkUrl}` : `${getConfigInfosec(env)}/${linkUrl}`
   return linkUrl
 }
 
@@ -121,11 +121,11 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
 export function isPublishMenu() {
   return location.pathname.indexOf('publish') > -1
 }
- 
+
 /*
   页面id获取该页面所需要的发布单状态
   发布管理
-  1.待申请页需要的状态为： 待发布 
+  1.待申请页需要的状态为： 待发布
   2.待审批列表：pending
   3.待复审列表：second_pending
   3.待上线:PASSED
@@ -145,36 +145,45 @@ export function getStatusByPage(type, allStatus) {
   let flag = []
   switch (type) {
     case 'releaseHis':
-      flag=['READY_TO_PUBLISH','CANCELED','PENDING','SECOND_PENDING','REJECTED','DISCARDED','PASSED','PUBLISHED','CHECK_PASSED']
-      break;
+      flag = [
+        'READY_TO_PUBLISH',
+        'CANCELED',
+        'PENDING',
+        'SECOND_PENDING',
+        'REJECTED',
+        'DISCARDED',
+        'PASSED',
+        'PUBLISHED',
+        'CHECK_PASSED',
+      ]
+      break
     case 'bypassTask':
-      flag = ['VERIFYING', 'VERIFIED','OFFLINE_VERIFYING','OFFLINE_VERIFIED']
-      break;
+      flag = ['VERIFYING', 'VERIFIED', 'OFFLINE_VERIFYING', 'OFFLINE_VERIFIED']
+      break
   }
-  const respon=allStatus.filter((item) => {
+  const respon = allStatus.filter((item) => {
     return flag.includes(item.name)
   })
   return respon
 }
 //根据状态跳不同链接
-export function gotoPublishUrl(status,releaseOrderNo){
-  let url=''
-  if(["VERIFYING", "VERIFIED", "VERIFY_CANCEL"].includes(status)){
+export function gotoPublishUrl(status, releaseOrderNo) {
+  let url = ''
+  if (['VERIFYING', 'VERIFIED', 'VERIFY_CANCEL'].includes(status)) {
     //旁路验证任务
-    url=`/bypass/task?releaseOrderNo=${releaseOrderNo}`
-  }else if(["READY_TO_PUBLISH"].includes(status)){
+    url = `/bypass/task?releaseOrderNo=${releaseOrderNo}`
+  } else if (['READY_TO_PUBLISH'].includes(status)) {
     //待上线
-    url=`/publish/toOnline?releaseOrderNo=${releaseOrderNo}`
-  }else if(["PENDING", "SECOND_PENDING"].includes(status)){
+    url = `/publish/toOnline?releaseOrderNo=${releaseOrderNo}`
+  } else if (['PENDING', 'SECOND_PENDING'].includes(status)) {
     //待审核
-    url=`/publish/approve?releaseOrderNo=${releaseOrderNo}`
-  }else if(["PASSED"].includes(status)){
+    url = `/publish/approve?releaseOrderNo=${releaseOrderNo}`
+  } else if (['PASSED'].includes(status)) {
     //待发布
-    url=`/publish/release?releaseOrderNo=${releaseOrderNo}`
-  }else {
+    url = `/publish/release?releaseOrderNo=${releaseOrderNo}`
+  } else {
     //其它状态都发布历史
-    url=`/publish/releaseHis?releaseOrderNo=${releaseOrderNo}`
+    url = `/publish/releaseHis?releaseOrderNo=${releaseOrderNo}`
   }
   return url
 }
-
