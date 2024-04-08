@@ -243,6 +243,7 @@ function AssignConfig({
   }, [indicatorList])
 
   useAsyncEffect(async () => {
+    debugger
     const list = []
     setAssignList(value || [])
     await value?.myForEach(async (item) => {
@@ -292,6 +293,7 @@ function AssignConfig({
                     showSearch
                     className="w100b"
                     defaultValue={{ value: item.leftValue }}
+                    value={item.leftValue}
                     placeholder="请选择识别节点"
                     options={indicator}
                     disabled={mode != 'edit'}
@@ -301,6 +303,7 @@ function AssignConfig({
                 <span className="ml10 mr8 w15b">
                   <Select
                     defaultValue={item?.rightType || 'script'}
+                    value={item?.rightType || 'script'}
                     placeholder="请选择赋值格式"
                     className="w100b"
                     disabled={mode != 'edit'}
@@ -317,6 +320,7 @@ function AssignConfig({
                       disabled={mode != 'edit'}
                       style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
                       defaultValue={item.rightValue}
+                      value={item.rightValue}
                       onChange={(e) => assignOpt('change', index, '', e.target.value, 'right')}
                     />
                   ) : (
@@ -328,6 +332,7 @@ function AssignConfig({
                       disabled={mode != 'edit'}
                       // defaultValue={item.rightValue?.tableNo}
                       defaultValue={{ value: item.rightValue?.tableNo }}
+                      value={{ value: item.rightValue?.tableNo }}
                       placeholder="请选择决策表节点"
                       onSearch={handleSearch}
                       options={decisionTableList}
