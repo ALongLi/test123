@@ -1,5 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { Card, Row, Space, Col, Button, Modal, Cascader, Tooltip, notification, Collapse, message } from 'antd'
+import {
+  Card,
+  Row,
+  Space,
+  Col,
+  Button,
+  Modal,
+  Cascader,
+  Tooltip,
+  notification,
+  Collapse,
+  message,
+} from 'antd'
 const { Panel } = Collapse
 import styles from './index.module.scss'
 import ProDescriptions from '@ant-design/pro-descriptions'
@@ -63,7 +75,7 @@ const DetailsView = (props) => {
   }
 
   useEffect(() => {
-    ; (async () => {
+    ;(async () => {
       formRef.current.setFieldsValue({ ...details })
     })()
   }, [details?.modelName])
@@ -87,23 +99,23 @@ const DetailsView = (props) => {
     const copyContent = copyValueArr[1]
     // 复制
     if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(copyContent) //https下才能用
+      navigator.clipboard
+        .writeText(copyContent) //https下才能用
         .then(() => {
-          message.success('复制成功');
+          message.success('复制成功')
         })
         .catch((error) => {
-          message.error('复制失败', error);
-        });
+          message.error('复制失败', error)
+        })
     } else {
-      const textarea = document.createElement('textarea');
-      textarea.value = copyContent;
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-      message.success('复制成功');
+      const textarea = document.createElement('textarea')
+      textarea.value = copyContent
+      document.body.appendChild(textarea)
+      textarea.select()
+      document.execCommand('copy')
+      document.body.removeChild(textarea)
+      message.success('复制成功')
     }
-
   }
 
   return (
@@ -175,49 +187,64 @@ const DetailsView = (props) => {
           }>
           <Row>
             <Col span={24}>
-              <Collapse defaultActiveKey={details?.inputs?.length < 20 ? '1' : ''} className='mb20'>
+              <Collapse defaultActiveKey={details?.inputs?.length < 20 ? '1' : ''} className="mb20">
                 <Panel header="入参明细" key="1">
                   <ProFormList
-                    label="入参配置"
                     name="inputs"
                     alwaysShowItemLabel
                     copyIconProps={false}
                     deleteIconProps={false}
-                    creatorButtonProps={false}>
+                    creatorButtonProps={false}
+                    labelCol={{
+                      span: 0,
+                    }}
+                    wrapperCol={{
+                      span: 24,
+                    }}>
                     {(f, index, action) => {
                       return (
                         <ProForm.Group key="intputGroup">
-                          <Row>
+                          <Row
+                            style={{
+                              justifyContent: 'space-between',
+                              alignItems: 'baseline',
+                              //width: '90%',
+                            }}>
                             <Col span={6}>
                               <ProFormText
                                 disabled={true}
                                 name="key"
                                 width="md"
-                                label="模型入参名称"
+                                label="模型入参名"
                                 {...paramLayout}
                               />
                             </Col>
-                            <Col span={6}>
-                              <div style={{ display: 'flex' }}>
+                            <Col span={8}>
+                              <div>
                                 <ProForm.Item
                                   width="md"
                                   name="valueSelect"
-                                  label="引擎参数名称"
-                                  {...paramLayout}>
+                                  label="引擎参数名"
+                                  className="engineClassName"
+                                  {...paramLayout}
+                                  addonAfter={
+                                    <Button  
+                                      icon={<FileTextOutlined />} 
+                                      onClick={() => copyToPaste(index)} 
+                                      style={{ border: 'none', color: '#1890ff',marginLeft:'-8px'}}
+                                    />}
+                                  >
                                   <Cascader
+                                    style={{ width: '100%' }}
                                     options={modelInputValueMap || []}
                                     allowClear={false}
                                     disabled={true}
                                     className={styles.antCascaderPickerDisabled}
                                   />
                                 </ProForm.Item>
-                                <Button
-                                  icon={<FileTextOutlined />}
-                                  onClick={() => copyToPaste(index)}
-                                  style={{ zIndex: 999, border: 'none', color: '#1890ff', marginLeft: '4px' }} />
                               </div>
                             </Col>
-                            <Col span={6}>
+                            <Col span={5}>
                               <ProFormText
                                 width="md"
                                 disabled={true}
@@ -226,7 +253,7 @@ const DetailsView = (props) => {
                                 {...paramLayout}
                               />
                             </Col>
-                            <Col span={6}>
+                            <Col span={4}>
                               <ProFormSelect
                                 disabled={true}
                                 options={dataTypeSelect}
@@ -250,12 +277,17 @@ const DetailsView = (props) => {
               <Collapse defaultActiveKey={details?.outputs?.length < 20 ? '1' : ''}>
                 <Panel header="出参明细" key="1">
                   <ProFormList
-                    label="出参配置"
                     name="outputs"
                     alwaysShowItemLabel
                     copyIconProps={false}
                     deleteIconProps={false}
-                    creatorButtonProps={false}>
+                    creatorButtonProps={false}
+                    labelCol={{
+                      span: 0,
+                    }}
+                    wrapperCol={{
+                      span: 24,
+                    }}>
                     <ProForm.Group key="outputsGroup">
                       <Row>
                         <Col span={8}>

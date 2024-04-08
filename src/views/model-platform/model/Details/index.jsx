@@ -339,13 +339,19 @@ const Details = (props) => {
                 forceRender={true}>
                 <Panel header="入参明细" key="1">
                   <ProFormList
-                    label="入参配置"
                     name="inputs"
                     alwaysShowItemLabel
                     copyIconProps={false}
                     deleteIconProps={false}
                     creatorButtonProps={false}
-                    actionRef={actionRef}>
+                    actionRef={actionRef}
+                    labelCol={{
+                      span: 0,
+                    }}
+                    wrapperCol={{
+                      span: 24,
+                    }}
+                    >
                     {(f, index, action) => {
                       console.log(f, index, action)
                       const row = actionRef.current?.get(index)
@@ -355,24 +361,26 @@ const Details = (props) => {
                             style={{
                               justifyContent: 'space-between',
                               alignItems: 'baseline',
-                              width: '90%',
+                              //width: '90%',
                             }}>
                             <Col span={6}>
                               <ProFormText
                                 disabled={details?.inputs[index]?.source == 'manual' ? false : true} //手动添加的参数可改，导入文件添加的不可改
                                 name="key"
                                 width="md"
-                                label="模型入参名称"
+                                label="模型入参名"
                                 rules={[{ required: true, message: '请输入模型入参名称' }]}
                                 {...paramLayout}
                               />
                             </Col>
-                            <Col span={7}>
+                            <Col span={8}>
                               <ProForm.Item
                                 width="md"
                                 name="valueSelect"
-                                label="引擎参数名称"
+                                label="引擎参数名"
+                                className='engineClassName'
                                 allowClear
+                                {...paramLayout}
                                 addonAfter={
                                   <Button  
                                     icon={<FileTextOutlined />} 
@@ -384,7 +392,7 @@ const Details = (props) => {
                                   showSearch: true,
                                 }}>
                                 <Cascader
-                                  style={{ width: '250px' }}
+                                  style={{ width: '100%' }}
                                   options={modelInputValueMap || []}
                                   showSearch={{ filter }}
                                 />
@@ -400,7 +408,7 @@ const Details = (props) => {
                                 {...paramLayout}
                               />
                             </Col>
-                            <Col span={5}>
+                            <Col span={4}>
                               <ProFormSelect
                                 options={dataTypeSelect}
                                 width="md"
@@ -448,17 +456,23 @@ const Details = (props) => {
                 defaultActiveKey={(type == 'add' || details?.outputs?.length) < 20 ? '1' : ''}>
                 <Panel header="出参明细" key="1">
                   <ProFormList
-                    label="出参配置"
                     name="outputs"
                     alwaysShowItemLabel
                     copyIconProps={false}
                     deleteIconProps={false}
-                    creatorButtonProps={false}>
+                    creatorButtonProps={false}
+                    labelCol={{
+                      span: 0,
+                    }}
+                    wrapperCol={{
+                      span: 24,
+                    }}
+                    >
                     {(f, index, action) => {
                       const row = actionRef.current?.get(index)
                       return (
                         <ProForm.Group key="outputsGroup">
-                          <Row style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
+                          <Row span={24} style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
                             <Col span={7}>
                               <ProFormText
                                 disabled={true}

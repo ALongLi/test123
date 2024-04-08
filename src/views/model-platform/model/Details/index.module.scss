@@ -17,10 +17,17 @@
     .fmDetails_footer_left {
       flex: 1 1;
     }
+
   }
 }
 :global{
   .ant-cascader-menu-item {
     max-width:500px;
+  }
+}
+:global{
+  .engineClassName .ant-form-item-control-input{
+    width: 100%;
+    max-width: 230px;
   }
 }
