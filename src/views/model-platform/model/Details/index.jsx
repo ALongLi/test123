@@ -25,7 +25,7 @@ import ProForm, {
   ProFormTextArea,
   ProFormUploadButton,
 } from '@ant-design/pro-form'
-import { DeleteTwoTone, QuestionCircleOutlined, EyeOutlined, FileTextOutlined } from '@ant-design/icons'
+import { DeleteTwoTone, QuestionCircleOutlined, EyeOutlined, FileTextOutlined,CopyTwoTone } from '@ant-design/icons'
 import { downloadNSEFFileWithUrl } from '@/utils/file'
 import { getNSEFetchUrl } from '@/config'
 import { getEnv } from '@/utils'
@@ -226,6 +226,10 @@ const Details = (props) => {
     //     })
     //   }
     // })
+    if(!copyValueArr){
+      message.error('复制失败,引擎参数名为空');
+      return
+    }
     let copyContent = copyValueArr[1]
     // 复制
     if(navigator.clipboard && window.isSecureContext){
@@ -382,17 +386,20 @@ const Details = (props) => {
                                 allowClear
                                 {...paramLayout}
                                 addonAfter={
-                                  <Button  
-                                    icon={<FileTextOutlined />} 
-                                    onClick={() => copyToPaste(index)} 
-                                    style={{ border: 'none', color: '#1890ff',marginLeft:'-8px'}}
-                                  />}
+                                  <CopyTwoTone className='ml-8 pt5' onClick={() => copyToPaste(index)}  />
+                                
+                                }
+                                  // <Button  
+                                  //   icon={<FileTextOutlined />} 
+                                  //   onClick={() => copyToPaste(index)} 
+                                  //   style={{ border: 'none', color: '#1890ff',marginLeft:'-8px'}}
+                                  // />}
                                 rules={[{ required: true, message: '引擎参数名称' }]}
                                 fieldProps={{
                                   showSearch: true,
                                 }}>
                                 <Cascader
-                                  style={{ width: '100%' }}
+                                  style={{ width: '230px' }}
                                   options={modelInputValueMap || []}
                                   showSearch={{ filter }}
                                 />

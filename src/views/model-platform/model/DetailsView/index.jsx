@@ -28,7 +28,7 @@ import CommonHistoryList from '@/components/CommonHistoryList'
 import { isCanOption } from '@/utils/member'
 import TestModal from '../Modal/TestModal'
 import './index.ctc.css'
-import { FileTextOutlined } from '@ant-design/icons'
+import { FileTextOutlined,CopyTwoTone } from '@ant-design/icons'
 const layout = {
   labelCol: {
     span: 2,
@@ -228,14 +228,11 @@ const DetailsView = (props) => {
                                   className="engineClassName"
                                   {...paramLayout}
                                   addonAfter={
-                                    <Button  
-                                      icon={<FileTextOutlined />} 
-                                      onClick={() => copyToPaste(index)} 
-                                      style={{ border: 'none', color: '#1890ff',marginLeft:'-8px'}}
-                                    />}
+                                    <CopyTwoTone className='ml-8 pt5' onClick={() => copyToPaste(index)}  />
+                                  }
                                   >
                                   <Cascader
-                                    style={{ width: '100%' }}
+                                    style={{ width: '230px' }}
                                     options={modelInputValueMap || []}
                                     allowClear={false}
                                     disabled={true}
