@@ -387,13 +387,7 @@ const Details = (props) => {
                                 {...paramLayout}
                                 addonAfter={
                                   <CopyTwoTone className='ml-8 pt5' onClick={() => copyToPaste(index)}  />
-                                
                                 }
-                                  // <Button  
-                                  //   icon={<FileTextOutlined />} 
-                                  //   onClick={() => copyToPaste(index)} 
-                                  //   style={{ border: 'none', color: '#1890ff',marginLeft:'-8px'}}
-                                  // />}
                                 rules={[{ required: true, message: '引擎参数名称' }]}
                                 fieldProps={{
                                   showSearch: true,
