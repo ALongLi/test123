@@ -19,8 +19,8 @@ import CommonShoping from '@/components/CommonShoping'
 import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
 function TableList(props) {
-  console.log("props--",props)
-  const { goto, eventPointSelect, roles,eventPointRead,eventPointWrite } = props
+  console.log('props--', props)
+  const { goto, eventPointSelect, roles, eventPointRead, eventPointWrite } = props
   const actionRef = useRef()
   const formRef = useRef()
   const eventPointSelectMap = getNewEnumMap(eventPointRead?.readList)
@@ -111,7 +111,7 @@ function TableList(props) {
     {
       title: '操作',
       key: 'option',
-      width: 220,
+      width: 160,
       valueType: 'option',
       fixed: 'right',
       align: 'left',

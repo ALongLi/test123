@@ -21,6 +21,7 @@ import { withNavigation } from '@/components/BasePage'
 import { isCanOption } from '@/utils/member'
 import { applyEnable } from '@/services/cp-manager'
 import { batchAddRelease } from '@/services/feature-manage'
+import { runtimeStatus } from '@/utils/enum'
 const TableList = () => {
   // const { goto, query } = props
   const goto = useNavigate()
@@ -53,6 +54,12 @@ const TableList = () => {
       },
 
       valueEnum: eventPointSelectEnum,
+    },
+    {
+      title: '运行状态',
+      dataIndex: 'runtimeStatus',
+      hideInTable: true,
+      valueEnum: runtimeStatus,
     },
     {
       title: '状态',

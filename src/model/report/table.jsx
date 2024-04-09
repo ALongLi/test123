@@ -1,5 +1,5 @@
-import { Space, Button,Tooltip } from 'antd'
-import { QuestionCircleOutlined } from '@ant-design/icons';
+import { Space, Button, Tooltip } from 'antd'
+import { QuestionCircleOutlined } from '@ant-design/icons'
 import './table.ctc.css'
 import { getEnv } from '@/utils'
 import { getConfigInfosec } from '@/config/website'
@@ -53,7 +53,10 @@ export const reportColumns = (req, isNSETarNO) => {
     {
       title: (
         <Tooltip title="旁路验证时间段内的所有请求">
-          <span>总量<QuestionCircleOutlined className='ml3' /></span>
+          <span>
+            总量
+            <QuestionCircleOutlined className="ml3" />
+          </span>
         </Tooltip>
       ),
       dataIndex: 'totalCount',
@@ -62,20 +65,30 @@ export const reportColumns = (req, isNSETarNO) => {
       },
     },
     {
-      title:(
+      title: (
         <Tooltip title="旁路验证时间段内生产执行结果同旁路验证执行结果不一致;(包括决策分、决策结果、决策码任意存在差异，则都会标记为差异)">
-          <span>差异量<QuestionCircleOutlined className='ml3' /></span>
+          <span>
+            差异量
+            <QuestionCircleOutlined className="ml3" />
+          </span>
         </Tooltip>
       ),
       dataIndex: 'diffCount',
       render: (text) => {
-        return <span className="fwb cFF0000">{text}</span>
+        return (
+          <span className="fwb " style={{ color: text == 0 ? '' : 'red' }}>
+            {text}
+          </span>
+        )
       },
     },
     {
       title: (
         <Tooltip title="生产执行结果，决策分>=200以上的请求/总请求">
-          <span>生产拒绝率<QuestionCircleOutlined className='ml3' /></span>
+          <span>
+            生产拒绝率
+            <QuestionCircleOutlined className="ml3" />
+          </span>
         </Tooltip>
       ),
       dataIndex: 'onlineRejectRate',
@@ -84,20 +97,32 @@ export const reportColumns = (req, isNSETarNO) => {
       },
     },
     {
-      title:  (
+      title: (
         <Tooltip title="旁路执行结果,决策分>=200以上的请求/总请求">
-          <span>旁路拒绝率<QuestionCircleOutlined className='ml3' /></span>
+          <span>
+            旁路拒绝率
+            <QuestionCircleOutlined className="ml3" />
+          </span>
         </Tooltip>
       ),
       dataIndex: 'bypassRejectRate',
-      render: (bypassRejectRate) => {
-        return <span className="fwb cFF0000">{bypassRejectRate}</span>
+      render: (text, { onlineRejectRate, bypassRejectRate }) => {
+        return (
+          <span
+            className="fwb "
+            style={{ color: onlineRejectRate == bypassRejectRate ? '' : 'red' }}>
+            {bypassRejectRate}
+          </span>
+        )
       },
     },
     {
-      title:(
+      title: (
         <Tooltip title="在差异量中一分钟抽样一笔">
-          <span>差异抽样<QuestionCircleOutlined className='ml3' /></span>
+          <span>
+            差异抽样
+            <QuestionCircleOutlined className="ml3" />
+          </span>
         </Tooltip>
       ),
       key: 'action',
@@ -121,16 +146,21 @@ export const reportColumns = (req, isNSETarNO) => {
         {
           title: (
             <Tooltip title="区别于default的异常个数(服务查询异常，参数异常等)">
-              <span>异常个数<QuestionCircleOutlined className='ml3' /></span>
+              <span>
+                异常个数
+                <QuestionCircleOutlined className="ml3" />
+              </span>
             </Tooltip>
           ),
           dataIndex: 'expCount',
-          
         },
         {
           title: (
             <Tooltip title="异常个数对应的事件数去重">
-              <span>异常事件数<QuestionCircleOutlined className='ml3' /></span>
+              <span>
+                异常事件数
+                <QuestionCircleOutlined className="ml3" />
+              </span>
             </Tooltip>
           ),
           dataIndex: 'expEventCount',
@@ -138,7 +168,10 @@ export const reportColumns = (req, isNSETarNO) => {
         {
           title: (
             <Tooltip title="异常事件中一分钟抽样一笔">
-              <span>异常事抽样<QuestionCircleOutlined className='ml3' /></span>
+              <span>
+                异常事抽样
+                <QuestionCircleOutlined className="ml3" />
+              </span>
             </Tooltip>
           ),
           key: 'action',

@@ -2712,6 +2712,26 @@ const routeListNSE = [
             role: ['nse_feature:view'],
           },
           {
+            path: 'feature/completion',
+            label: '特征补齐',
+            element: lazyLoad(() => import('@/pages/feature-manage/feature-completion')),
+            role: ['nse_feature:view'],
+          },
+          {
+            path: 'feature/completion/details',
+            label: '特征补齐编辑',
+            element: lazyLoad(() => import('@/pages/feature-manage/feature-completion/details')),
+            role: ['nse_feature:view'],
+          },
+          {
+            path: 'feature/completion/detailsView',
+            label: '特征补齐详情',
+            element: lazyLoad(() =>
+              import('@/pages/feature-manage/feature-completion/detailsView')
+            ),
+            role: ['nse_feature:view'],
+          },
+          {
             path: 'func',
             label: '函数管理',
             element: lazyLoad(() => import('@/pages/func')),

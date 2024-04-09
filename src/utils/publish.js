@@ -103,6 +103,7 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
       'PUSH_ACTION',
       'DECISION_CUT_FLOW',
       'POST_ROUTE',
+      'FEATURE_MAKEUP',
     ].includes(ruleCartType)
   ) {
     if (ruleCartType === 'PUSH_ACTION') {

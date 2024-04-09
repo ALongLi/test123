@@ -14,7 +14,7 @@ import { deepClone, generateUUID } from '@/utils'
 import { connect } from 'react-redux'
 import { getFeatureList } from '@/services/feature-manage'
 import { getFuzzyFeature } from '@/services/cp-manager/contract-manage'
-import {getAllRiskDomains} from '@/services/common'
+import { getAllRiskDomains } from '@/services/common'
 
 // import { useSetState } from 'ahooks'
 import './index.scss'
@@ -23,7 +23,7 @@ import './index.ctc.css'
 const { Option } = Select
 
 let timeid = null
- const getFeatureAsync = (list) => {
+const getFeatureAsync = (list) => {
   let newList = list?.map((items, i) => {
     let newAsyncSupplyScenes = {}
     items?.asyncSupplyScenes?.forEach((item) => {
@@ -62,7 +62,7 @@ const transformFeature = (list) => {
       asyncSupplyScenes,
       featureCode: item.featureCode,
       featureDataType: item.featureDataType,
-      featureName:item.featureName
+      featureName: item.featureName,
     }
   })
   return newList || []
@@ -75,27 +75,33 @@ const EditTable = (props) => {
     scenesList: { scenesListEnum = {} },
     tableRef,
   } = props
+  console.log('scenesListEnum', scenesListEnum)
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const actionRef = useRef()
   const formRef = useRef()
-  const inputRef=useRef()
+  const inputRef = useRef()
   const [tableForm] = Form.useForm()
   const [featureObj, setFeatureList] = useState({ list: [], map: {} })
   const [isModalOpen, setModalOpen] = useState(false)
   const [editableKeys, setEditableRowKeys] = useState([])
-  const [allDomain,setAllDomain]=useState([])
-  const [currentDomain, setCurrentDomain] = useState({ code:props.currentDomain.code, isEdit:true }) //风险域切换及是否可编辑，默认选中当前风险域
+  const [allDomain, setAllDomain] = useState([])
+  const [currentDomain, setCurrentDomain] = useState({
+    code: props.currentDomain.code,
+    isEdit: true,
+  }) //风险域切换及是否可编辑，默认选中当前风险域
   const [dataSource, setDataSource] = useState(() => {
     //处理返回的详情数据，用于表格的显示
-    let newInfo={}
+    let newInfo = {}
+
     for (let prop in featureInfos) {
-      const {editAble,riskDomainDesc,features}=featureInfos[prop]
-      newInfo[prop]= {
+      const { editAble, riskDomainDesc, features } = featureInfos[prop]
+      newInfo[prop] = {
         editAble,
-        features:getFeatureAsync(features),
-        riskDomainDesc
+        features: getFeatureAsync(features),
+        riskDomainDesc,
       }
     }
+    debugger
     return newInfo
   })
   useEffect(() => {
@@ -104,14 +110,19 @@ const EditTable = (props) => {
       let feature = { list: [], map: {} }
       result.data?.forEach((item) => {
         feature.map[item.fname] = item
-        feature.list.push({ label: `${item.fname}(${item.dataType})(${item.desc})`, value: item.fname,featureName:item.fname,featureDataType:item.dataType })
+        feature.list.push({
+          label: `${item.fname}(${item.dataType})(${item.desc})`,
+          value: item.fname,
+          featureName: item.fname,
+          featureDataType: item.dataType,
+        })
       })
       setFeatureList(feature)
 
       const riskdomain = await getAllRiskDomains()
       if (riskdomain.code == '0') {
         setAllDomain(riskdomain.body)
-      }   
+      }
     })()
   }, [])
 
@@ -122,9 +133,14 @@ const EditTable = (props) => {
       width: 150,
       valueType: 'select',
       render: (val, row) => {
-        const type = row.featureDataType!=undefined ? `(${row.featureDataType})` : '';
-        const name = row.featureName!=undefined ? `(${row.featureName})` : '';
-        return <a href={`/feature-manage/feature/detailsView?ruleNo=${row.featureCode}`} target="_blank">{`${row.featureCode || ''}${type}${name}`}</a>
+        const type = row.featureDataType != undefined ? `(${row.featureDataType})` : ''
+        const name = row.featureName != undefined ? `(${row.featureName})` : ''
+        return (
+          <a
+            href={`/feature-manage/feature/detailsView?ruleNo=${row.featureCode}`}
+            target="_blank"
+            rel="noreferrer">{`${row.featureCode || ''}${type}${name}`}</a>
+        )
       },
       fieldProps: (from, { rowKey, rowIndex }) => {
         return {
@@ -133,35 +149,42 @@ const EditTable = (props) => {
           options: dataSource[currentDomain.code]['features'][rowIndex]?.['options'] || [],
           //options:featureObj.list,
           onSearch: (value) => {
-            const run = debounce(async () => {
-              const result = await getFuzzyFeature({ riskDomain: currentDomain.code, text: value })
-              if (result.code == '0') {
-                const options = result.body.map((item) => {
-                  return {
-                    label: `${item.fName}(${item.dataType})(${item.desc})`,
-                    value: item.fName,
-                    featureName: item.fName,
-                    featureDataType: item.dataType
-                  }
+            const run = debounce(
+              async () => {
+                const result = await getFuzzyFeature({
+                  riskDomain: currentDomain.code,
+                  text: value,
                 })
-                const newData = deepClone(dataSource)
-                newData[currentDomain.code]['features'][rowIndex]['options'] = options
-                setDataSource(newData)
-              }
-              
-            }, 1000, value)
+                if (result.code == '0') {
+                  const options = result.body.map((item) => {
+                    return {
+                      label: `${item.fName}(${item.dataType})(${item.desc})`,
+                      value: item.fName,
+                      featureName: item.fName,
+                      featureDataType: item.dataType,
+                    }
+                  })
+                  const newData = deepClone(dataSource)
+                  newData[currentDomain.code]['features'][rowIndex]['options'] = options
+                  setDataSource(newData)
+                }
+              },
+              1000,
+              value
+            )
             run()
           },
           onChange: (value, option) => {
             const newData = deepClone(dataSource)
             newData[currentDomain.code]['features'][rowIndex]['featureCode'] = option.value
             newData[currentDomain.code]['features'][rowIndex]['featureName'] = option.featureName
-            newData[currentDomain.code]['features'][rowIndex]['featureDataType'] =  option.featureDataType
+            newData[currentDomain.code]['features'][rowIndex]['featureDataType'] =
+              option.featureDataType
             setDataSource(newData)
-          }
+          },
         }
-    }
-    }
+      },
+    },
   ]
   const debounce = (func, wait, param) => {
     return function () {
@@ -175,8 +198,8 @@ const EditTable = (props) => {
   }
   //全选
   const checkAll = (e, dataIndex) => {
-     const newData=deepClone(dataSource)
-    const {editAble,features=[],riskDomainDesc}= dataSource[currentDomain.code]
+    const newData = deepClone(dataSource)
+    const { editAble, features = [], riskDomainDesc } = dataSource[currentDomain.code]
     const newdataSource = features.map((item) => {
       const rowKey = item?.id || ''
       tableForm.setFieldsValue({
@@ -191,8 +214,8 @@ const EditTable = (props) => {
     })
     newData[currentDomain.code] = {
       editAble,
-      features:newdataSource,
-      riskDomainDesc
+      features: newdataSource,
+      riskDomainDesc,
     }
     setDataSource(newData)
   }
@@ -218,7 +241,7 @@ const EditTable = (props) => {
       title: title,
       dataIndex: dataIndex,
       render: (_, row) => {
-        return row[dataIndex] == true ? <span className='fwb'>true</span> : <span>false</span>
+        return row[dataIndex] == true ? <span className="fwb">true</span> : <span>false</span>
       },
       valueType: 'switch',
       width: 100,
@@ -264,8 +287,7 @@ const EditTable = (props) => {
         let data = deepClone(dataSource)
         selectedRowKeys.forEach((rowKey) => {
           const feat = data[currentDomain.code].features?.filter((item) => item.id !== rowKey)
-          data[currentDomain.code].features=feat
-
+          data[currentDomain.code].features = feat
         })
         setDataSource(data)
         setSelectedRowKeys([])
@@ -286,7 +308,7 @@ const EditTable = (props) => {
     let record = []
     newImport.forEach((item, index) => {
       const id = `0${Date.now()}-${index}`
-      record.push({id,featureCode:item})
+      record.push({ id, featureCode: item })
     })
     data[currentDomain.code].features.push(...record)
     setDataSource(data)
@@ -297,27 +319,28 @@ const EditTable = (props) => {
   }
   useImperativeHandle(tableRef, () => ({
     getData: () => {
-      let features={}
+      debugger
+      let features = {}
       const result = checkFeature()
       if (result.code == '-1') {
         Modal.error({
           title: '特征名不可为空',
-          content: <div className='wsbs'>{result.errTitle.join('\n\r')}</div>
+          content: <div className="wsbs">{result.errTitle.join('\n\r')}</div>,
         })
         return result
       }
 
       for (let prop in dataSource) {
-        features[prop]= transformFeature(dataSource[prop].features)
+        features[prop] = transformFeature(dataSource[prop].features)
       }
       return features
-    }
+    },
   }))
   const checkFeature = () => {
     let errTitle = []
     for (let prop in dataSource) {
-      const propVal=dataSource[prop]
-      for (let i = 0; i < propVal.features.length; i++){
+      const propVal = dataSource[prop]
+      for (let i = 0; i < propVal.features.length; i++) {
         if (!propVal.features[i].featureCode) {
           errTitle.push(`风险域:${dataSource[prop].riskDomainDesc},特征名有空值`)
           break
@@ -327,34 +350,37 @@ const EditTable = (props) => {
     if (errTitle.length > 0) {
       return {
         code: '-1',
-        errTitle
+        errTitle,
       }
     }
     return {
-      code:'0'
+      code: '0',
     }
   }
   const renderDomain = () => {
     const list = allDomain.map((item) => {
-      const {key,value}=item
+      const { key, value } = item
       return (
-        <Button key={key} className='mr5 mb5' style={currentDomain.code==key?{background:'#1890ff',color:'#fff'}:null} onClick={() => {
-          setCurrentDomain({ code: key, isEdit: featureInfos[key].editAble })
-          //切换风险域后把选中的key和编辑的key清空，不然会有问题
-          setEditableRowKeys([])
-          setSelectedRowKeys([])
-    
-        }}>
+        <Button
+          key={key}
+          className="mr5 mb5"
+          style={currentDomain.code == key ? { background: '#1890ff', color: '#fff' } : null}
+          onClick={() => {
+            setCurrentDomain({ code: key, isEdit: featureInfos[key].editAble })
+            //切换风险域后把选中的key和编辑的key清空，不然会有问题
+            setEditableRowKeys([])
+            setSelectedRowKeys([])
+          }}>
           {value}
         </Button>
       )
     })
-    return <div className='domainListBorder'>{list}</div>
+    return <div className="domainListBorder">{list}</div>
   }
   return (
     <div className="editTableInput">
       <Card title={title}>
-      {renderDomain()}
+        {renderDomain()}
         {currentDomain.isEdit && (
           <div className="mb10 df jcsb pl20 pr20">
             <div>
@@ -374,23 +400,25 @@ const EditTable = (props) => {
             </div>
           </div>
         )}
-        {currentDomain.code!='' && (
+        {currentDomain.code != '' && (
           <EditableProTable
-            className='pl20 pr20'
+            className="pl20 pr20"
             rowSelection={
-              currentDomain.isEdit?{
-                selectedRowKeys,
-                onChange: (selectedRowKeys) => {
-                  setSelectedRowKeys(selectedRowKeys)
-                },
-              }:false
+              currentDomain.isEdit
+                ? {
+                    selectedRowKeys,
+                    onChange: (selectedRowKeys) => {
+                      setSelectedRowKeys(selectedRowKeys)
+                    },
+                  }
+                : false
             }
             scroll={{
               x: 600 + Object.keys(scenesListEnum)?.length * 100,
             }}
             bordered
             actionRef={actionRef}
-           // editableFormRef={formRef}
+            // editableFormRef={formRef}
             value={dataSource[currentDomain.code].features}
             // onChange={(val) => {
             // }}
@@ -406,8 +434,9 @@ const EditTable = (props) => {
               onChange: setEditableRowKeys,
               //实时保存
               onValuesChange: (record, recordList) => {
-                const data=deepClone(dataSource)
-                data[currentDomain.code].features=recordList
+                debugger
+                const data = deepClone(dataSource)
+                data[currentDomain.code].features = recordList
                 setDataSource(data)
               },
               actionRender: (row, config, defaultDom) => {
@@ -424,12 +453,8 @@ const EditTable = (props) => {
         onOk={handleOk}
         onCancel={handleCancel}
         width={600}
-        destroyOnClose
-      >
-        <TextArea
-          ref={inputRef}
-          rows={4}
-        />
+        destroyOnClose>
+        <TextArea ref={inputRef} rows={4} />
       </Modal>
     </div>
   )
@@ -439,6 +464,6 @@ function mapStateToProps(state) {
     enumList: { attributeDataTypeSelect, contractDataType },
     userInfo: { currentDomain },
   } = state.common
-  return { attributeDataTypeSelect, contractDataType,currentDomain }
+  return { attributeDataTypeSelect, contractDataType, currentDomain }
 }
 export default connect(mapStateToProps)(EditTable)

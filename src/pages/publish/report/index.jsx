@@ -1,8 +1,8 @@
 import React from 'react'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import ProTable from '@ant-design/pro-table'
-import { getEnv, uniqueArr, urlTypeEnum,platform,platformEnum } from '@/utils'
-import { Radio,Table } from 'antd'
+import { getEnv, uniqueArr, urlTypeEnum, platform, platformEnum } from '@/utils'
+import { Radio, Table } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'
 import {
   SelectView,
@@ -37,7 +37,9 @@ export default class Index extends MyBasePage {
   isRenderEchart = false
   state = {
     reportData: {},
+    sceneReportData: {},
     radioValue: 'CTRIP',
+    divideRadioValue: 'TIME',
   }
   constructor(props) {
     super(props)
@@ -58,7 +60,7 @@ export default class Index extends MyBasePage {
     if (reportData.associatedReleaseTars?.length > 0) {
       //这段逻辑是甘特图显示的数据，除了关联发布单，还要把当前发布单信息也加到数组里
       let epNos = []
-      const { associatedReleaseTars,verifyStartTime,verifyEndTime,releaseTarNo } =reportData
+      const { associatedReleaseTars, verifyStartTime, verifyEndTime, releaseTarNo } = reportData
       associatedReleaseTars.forEach((item) => {
         epNos = epNos.concat(item.epNos)
       })
@@ -68,11 +70,15 @@ export default class Index extends MyBasePage {
         releaseTarNo,
         epNos: uniqueArr(epNos),
       })
-      reportData.associatedReleaseTars=associatedReleaseTars
+      reportData.associatedReleaseTars = associatedReleaseTars
     }
     this.setState({
       reportData,
       rpColummns,
+    })
+    const sceneReportData = await this.queryReportByScene()
+    this.setState({
+      sceneReportData,
     })
   }
   componentDidUpdate = () => {
@@ -199,9 +205,12 @@ export default class Index extends MyBasePage {
   queryReport = async () => {
     let result = {}
     if (/^RO\w+/.test(this.releaseTarNo)) {
-      const url = platformEnum.SC == platform ? 'configs/bypass/report/query/' + this.releaseTarNo : 'bypass_monitor/configs/bypass/report/query/' + this.releaseTarNo;
+      const url =
+        platformEnum.SC == platform
+          ? 'configs/bypass/report/query/' + this.releaseTarNo
+          : 'bypass_monitor/configs/bypass/report/query/' + this.releaseTarNo
       result = await this.fetchData({
-        url:url,
+        url: url,
         method: 'GET',
       })
     } else {
@@ -209,6 +218,20 @@ export default class Index extends MyBasePage {
         url: 'bypass_monitor/configs/bypass/report/query/' + this.releaseTarNo,
         method: 'GET',
         urlType: urlTypeEnum.OLD,
+      })
+    }
+    if (result.code == '0') {
+      return result.body
+    }
+    return {}
+  }
+  queryReportByScene = async () => {
+    let result = {}
+    if (/^RO\w+/.test(this.releaseTarNo)) {
+      const url = 'bypass_monitor/configs/bypass/report/query_scene/' + this.releaseTarNo
+      result = await this.fetchData({
+        url: url,
+        method: 'GET',
       })
     }
     if (result.code == '0') {
@@ -227,7 +250,6 @@ export default class Index extends MyBasePage {
     const datalist =
       radioValue == 'CTRIP' ? reportData.reportItems || [] : reportData.tripReportItems || []
     datalist.forEach((item, index) => {
-
       item.epItems.forEach((epnoItem, epNoIndex) => {
         const {
           epNo,
@@ -247,12 +269,12 @@ export default class Index extends MyBasePage {
         const reportItem = {
           key: index + '_' + epNo,
           verifyTime: `${item.startReportTime} <b>至</b> ${item.endReportTime}`,
-          startReportTime:item.startReportTime,
+          startReportTime: item.startReportTime,
           endReportTime: item.endReportTime,
-           //这个对像是用来标记，是否需要合并单元格， 表格中旁路验证时间段会有多个请求，要把时间段合并
+          //这个对像是用来标记，是否需要合并单元格， 表格中旁路验证时间段会有多个请求，要把时间段合并
           mergeFirstObj: {
             list: item.epItems.length,
-            index:epNoIndex
+            index: epNoIndex,
           },
           version: item.version,
           epNo: `${epNo}-${eventPoint.map[epNo]}`,
@@ -268,6 +290,7 @@ export default class Index extends MyBasePage {
         newReportData.push(reportItem)
       })
     })
+    debugger
     return newReportData
   }
   //甘特图显示
@@ -333,11 +356,16 @@ export default class Index extends MyBasePage {
       radioValue: radioValue,
     })
   }
-
+  divideRadioChange = async (event) => {
+    const radioValue = event.target.value
+    this.setState({
+      divideRadioValue: radioValue,
+    })
+  }
   render() {
-    const { rpColummns, radioValue,reportData } = this.state
+    const { rpColummns, radioValue, divideRadioValue, reportData } = this.state
     const reportList = this.genTableData()
-    const isNSE = /^RO\w+/.test(this.releaseTarNo)   //是否是新引擎的发布单 
+    const isNSE = /^RO\w+/.test(this.releaseTarNo) //是否是新引擎的发布单
     return (
       <div className="bgcffffff p24">
         <>
@@ -364,26 +392,43 @@ export default class Index extends MyBasePage {
         <div className="p10 diffBorder">
           {platformEnum.NSE == platform && isNSE && (
             //nse站点且是新引擎发布单才有切换按钮
-            <div className="mb10">
-              <span className="fs16 mr10 fwb c1890ff">平台:</span>
-              <Radio.Group
-                onChange={this.radioChange}
-                defaultValue={radioValue}
-                buttonStyle="solid">
-                <Radio.Button value="CTRIP">CTRIP</Radio.Button>
-                <Radio.Button value="TRIP">TRIP</Radio.Button>
-              </Radio.Group>
+            <div className="df mb10">
+              <div className="mb10">
+                <span className="fs16 mr10 fwb c1890ff">平台:</span>
+                <Radio.Group
+                  onChange={this.radioChange}
+                  defaultValue={radioValue}
+                  buttonStyle="solid">
+                  <Radio.Button value="CTRIP">CTRIP</Radio.Button>
+                  <Radio.Button value="TRIP">TRIP</Radio.Button>
+                </Radio.Group>
+              </div>
+              <div className="mb10 ml100">
+                <span className="fs16 mr10 fwb c1890ff">划分依据:</span>
+                <Radio.Group
+                  onChange={this.divideRadioChange}
+                  defaultValue={divideRadioValue}
+                  buttonStyle="solid">
+                  <Radio.Button value="TIME">时间</Radio.Button>
+                  <Radio.Button value="SCENE">场景</Radio.Button>
+                </Radio.Group>
+              </div>
             </div>
           )}
-          <ProTableView
-            toolBarRender={false}
-            bordered 
-            columns={rpColummns?.list}
-           // dataSource={reportList.length > 0 ? this.createNewArr(reportList) : reportList} test
-           dataSource={ reportList}
-            onRowClick={this.onRowClick}
-          />
-          {isNSE && <DiffStat platform={radioValue} />}
+
+          {divideRadioValue == 'TIME' && (
+            <>
+              <ProTableView
+                toolBarRender={false}
+                bordered
+                columns={rpColummns?.list}
+                // dataSource={reportList.length > 0 ? this.createNewArr(reportList) : reportList} test
+                dataSource={reportList}
+                onRowClick={this.onRowClick}
+              />
+              {isNSE && <DiffStat platform={radioValue} />}
+            </>
+          )}
         </div>
       </div>
     )

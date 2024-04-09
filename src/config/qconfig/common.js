@@ -26,6 +26,7 @@ export const common = {
     'PUSH_ACTION',
     'DECISION_CUT_FLOW',
     'POST_ROUTE',
+    'FEATURE_MAKEUP',
   ],
   //#购物车中用到的类型
   ruleRootUrl: {
@@ -43,6 +44,7 @@ export const common = {
     DATA_VIEW: 'feature-manage/data-view/detailsView',
     FUNCTION: 'feature-manage/func/detailsView',
     POST_ROUTE: 'post-routing/detailsView',
+    FEATURE_MAKEUP: 'feature-manage/feature/completion/detailsView',
     FEATURE: 'feature-manage/feature/detailsView',
     CUSTOM_DECISION: 'strategy-manage/custom-decision/detailsView',
     FAST_RULE: 'strategy-manage/rule-speed/detailsView',
@@ -107,6 +109,7 @@ export const common = {
     PUSH_ACTION: 'strategy-manage/push-action/detailsView',
     DECISION_CUT_FLOW: 'tool/cutflow-rules/detailsView',
     POST_ROUTE: 'post-routing/detailsView',
+    FEATURE_MAKEUP: 'feature-manage/feature/completion/detailsView',
   },
   historyPublishUrl: { D_FLOW: 'configs/rule/release/view' },
   //#diff时类型对应的名称=

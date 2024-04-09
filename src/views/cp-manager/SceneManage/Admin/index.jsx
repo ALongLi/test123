@@ -5,15 +5,28 @@
  * @LastEditors: zhenwangYang
  * @Description: 后台配置
  */
-import React ,{ useEffect, useRef, useState } from 'react'
-import { Form, Card,Checkbox, Row, Col, Select, Input, Space, Button, message, InputNumber } from 'antd'
+import React, { useEffect, useRef, useState } from 'react'
+import {
+  Form,
+  Card,
+  Checkbox,
+  Row,
+  Col,
+  Select,
+  Input,
+  Space,
+  Button,
+  message,
+  InputNumber,
+} from 'antd'
 import { connect } from 'react-redux'
 import { saveSceneSetting } from '@/services/cp-manager'
 import { checkQualifiedCp } from '@/utils/common'
+import { ProFormSwitch } from '@ant-design/pro-form'
 
 import CommonHistoryList from '@/views/cp-manager/Components/SceneHistoryList'
 import { isCanOption } from '@/utils/member'
-import { platformEnum,platform } from '@/utils'
+import { platformEnum, platform } from '@/utils'
 const FormItem = Form.Item
 const layout = {
   labelCol: {
@@ -37,7 +50,7 @@ const { Option } = Select
 const Details = (props) => {
   const { details, eventPointSelect, type, goto, roles } = props
   const isView = type === 'view'
-  const [ruleEnable, setRuleEnable] = useState(details?.isCompleteAllAttributes ||  false)
+  const [ruleEnable, setRuleEnable] = useState(details?.isCompleteAllAttributes || false)
   const [form] = Form.useForm()
   /**
    * 保存
@@ -51,7 +64,7 @@ const Details = (props) => {
     let res = await saveSceneSetting({
       ...values,
       id: details?.id,
-      isCompleteAllAttributes:ruleEnable
+      isCompleteAllAttributes: ruleEnable,
     })
     // Loading.hide()
     if (res.code === '0') {
@@ -69,7 +82,7 @@ const Details = (props) => {
         initialValues={{
           ...details,
           isDefaultScenes: details?.isDefaultScenes == true,
-          isCompleteAllAttributes:details?.isCompleteAllAttributes
+          isCompleteAllAttributes: details?.isCompleteAllAttributes,
         }}>
         <Card title="功能信息">
           <Row gutter={16}>
@@ -159,23 +172,41 @@ const Details = (props) => {
                   />
                 </FormItem>
               </Col>
-              
             )}
             <Col span={8}>
-            
-              <FormItem
-                label="补齐全量属性"
-                name="isCompleteAllAttributes"
-  
-                >
-                <Checkbox 
-                 disabled={isView}
-                  checked={ruleEnable} onChange={() => setRuleEnable(!ruleEnable)}>
+              <FormItem label="补齐全量属性" name="isCompleteAllAttributes">
+                <Checkbox
+                  disabled={isView}
+                  checked={ruleEnable}
+                  onChange={() => setRuleEnable(!ruleEnable)}>
                   启用
                 </Checkbox>
               </FormItem>
             </Col>
-            <Col span={8}></Col>
+            <Col span={8}>
+              {/* <FormItem
+                label="血缘一键补齐"
+                name="isCompleteBloodline"
+                tooltip="开启后，cp点下有血缘关联的特征，无需审批，自动加入特征补齐列表">
+                <Checkbox
+                  disabled={isView}
+                  checked={ruleEnable}
+                  onChange={() => setRuleEnable(!ruleEnable)}>
+                  启用
+                </Checkbox>
+              </FormItem> */}
+              <ProFormSwitch
+                name="rwProxy"
+                layout="vertical"
+                label="血缘一键补齐"
+                tooltip="开启后，cp点下有血缘关联的特征，无需审批，自动加入特征补齐列表"
+                rules={[{ required: true, message: '请选择' }]}
+                fieldProps={{
+                  checkedChildren: '是',
+                  unCheckedChildren: '否',
+                }}
+              />
+            </Col>
             {type === 'edit' && (
               <Col span={16}>
                 <FormItem
