@@ -671,22 +671,22 @@ export default class Layout {
   }
   fullScreen() {
     const el = document.getElementById(this.flowRef.containerId)
-    const parentElement=el?.parentElement?.parentElement?.parentElement
     const toolbarEl=this.flowRef.toolBarContainRef
-    const className = el.className
+    const rootWrap=toolbarEl.parentElement
+    const className=rootWrap.className
     if (className.indexOf('fullScreenCustom') > -1) {
       //当前是全屏状态，则去掉样式fullScreenCustom
-      el.className = className.replace('fullScreenCustom', '')
-      toolbarEl.className = toolbarEl.className.replace('toolBarScrrenCustom', '')
-       // 切换全屏后，容器的大小会变 所以需要重置下，否则计算的居中会有错乱
-       this.flowRef
-       .getGraphRef()
-       ?.resize(parentElement.offsetWidth,parentElement.offsetHeight)
-      
-    } else {
-      //非全屏，则增加全屏样式fullScreenCustom
-      el.className = `${className} fullScreenCustom`
-      toolbarEl.className = `${toolbarEl.className} toolBarScrrenCustom`
+      rootWrap.className = className.replace('fullScreenCustom', '')
+    }else {
+        //非全屏，则增加全屏样式fullScreenCustom
+        rootWrap.className = `${className} fullScreenCustom`
+    }
+    //x6-graph-scroller这个div要重新设下高度，因为全屏是是整个显示器宽高为基准容器，非全屏时是页面上的一个div为容器
+    for(var i=0;i<rootWrap.childNodes.length;i++){
+      if(rootWrap.childNodes[i].className.indexOf('x6-graph-scroller')>-1){
+        rootWrap.childNodes[i].style.height='100%'
+        return 
+      }
     }
   }
   adaptive() {
@@ -700,7 +700,13 @@ export default class Layout {
         isFullScreen ? screen.width : parentElement?.offsetWidth,
         isFullScreen ? screen.height : parentElement?.offsetHeight
       )
-      this.graphRef.centerContent()
+      if(this.flowRef.direction==Direction.X){
+        //模向坐标跟容器对齐全，因为它是从最左侧开始
+        this.graphRef.positionContent('top-left',{padding:{left:50,top:100}})
+      }else{
+        //竖上坐标跟内容视口对齐全，它是居中展示
+        this.graphRef.positionContent('top',{padding:{top:20}})
+      }
   }
   toolBarTap = (type: IToolBarType) => {
     switch (type) {
@@ -712,6 +718,15 @@ export default class Layout {
         break
       case IToolBarType.ADAPTIVE:
         this.adaptive()
+
+        // if(this.flowRef.direction==Direction.X){
+        //   //模向坐标跟容器对齐全，因为它是从最左侧开始
+        //  // this.graphRef.center()
+        //   this.graphRef.positionContent('top-left',{padding:{left:50,top:100}})
+        // }else{
+        //   //竖上坐标跟内容视口对齐全，它是居中展示
+        //   this.graphRef.centerContent()
+        // }
         break
       case IToolBarType.FULLSCREEN:
         this.fullScreen()

@@ -442,6 +442,7 @@ export default function Index(props) {
         })
         if (curNode.typeCode == 'RL') {
           setDeepRules(body?.deepRules)
+          flowObj._graphRef.dispose()
           setFlowObj(null)
         }
         if (curNode.typeCode == 'DR') {
@@ -470,11 +471,14 @@ export default function Index(props) {
             graphData: JSON.stringify(conditionObj),
             highlightID: curNode.hilightNodes,
           })
+          flowObj._graphRef.dispose()
           setFlowObj(null)
         }
         if (treeNodeHelp.flowType) {
           if (flowObj) {
             flowObj.updateGraphData(flowGraphJson)
+            //更新完之后，再居中对齐全下
+            flowObj.layout.adaptive()
             const hilightIds = findHilightIds(flowGraphJson, curNode.hilightNodes)
             flowObj.highlight(hilightIds, { borderColor: '#fe941b' })
           } else {
