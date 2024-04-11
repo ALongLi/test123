@@ -2715,21 +2715,25 @@ const routeListNSE = [
             path: 'feature/completion',
             label: '特征补齐',
             element: lazyLoad(() => import('@/pages/feature-manage/feature-completion')),
-            role: ['nse_feature:view'],
+            role: ['feature_makeup:view'],
           },
           {
             path: 'feature/completion/details',
             label: '特征补齐编辑',
+            hidden: true,
+
             element: lazyLoad(() => import('@/pages/feature-manage/feature-completion/details')),
-            role: ['nse_feature:view'],
+            role: ['feature_makeup:edit'],
           },
           {
             path: 'feature/completion/detailsView',
             label: '特征补齐详情',
+            hidden: true,
+
             element: lazyLoad(() =>
               import('@/pages/feature-manage/feature-completion/detailsView')
             ),
-            role: ['nse_feature:view'],
+            role: ['feature_makeup:view'],
           },
           {
             path: 'func',

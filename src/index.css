@@ -84,7 +84,7 @@ body {
   padding: 24px !important;
 }
 .h-screen .anticon {
-  vertical-align: 0.125em;
+  /* vertical-align: 0.125em; */
 }
 .batch {
   position: absolute;
@@ -254,7 +254,7 @@ body {
 }
 /*a标签如果禁用状态，禁卡触发点击事件pointer-events: none*/
 a[disabled] {
-  color: rgba(0,0,0,.25);
+  color: rgba(0, 0, 0, 0.25);
   cursor: not-allowed;
-  pointer-events: none; 
+  pointer-events: none;
 }

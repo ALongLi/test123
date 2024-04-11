@@ -1,12 +1,23 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { Space, Button, Tooltip } from 'antd'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 // import ProTable from '@ant-design/pro-table'
-// import './table.ctc.css'
+import '../index.ctc.css'
 import { getEnv } from '@/utils'
 import { getConfigInfosec } from '@/config/website'
 import ProTable from '@ant-design/pro-table'
-export default function SceneTable(props) {
+// import ProTable from '@ant-design/pro-table'
+export default function SceneTable({
+  sceneReportData,
+  sceneSummaryReport,
+  sceneTripReportData,
+  sceneTripSummaryReport,
+  radioValue,
+  onErrorSampleClick,
+  onSceneSampleClick,
+  onSampleClick,
+  ...props
+}) {
   const list = [
     {
       title: '旁路验证时间',
@@ -43,7 +54,7 @@ export default function SceneTable(props) {
     },
     {
       title: '场景',
-      dataIndex: 'epNo',
+      dataIndex: 'scene',
     },
     {
       title: (
@@ -126,7 +137,9 @@ export default function SceneTable(props) {
           <Space size="middle">
             {record.diffItems.length > 0 && (
               <Button type="primary" size="small">
-                <a className="lookrow">查看</a>
+                <a className="lookrow" onClick={() => onSampleClick(record)}>
+                  查看
+                </a>
               </Button>
             )}
           </Space>
@@ -135,31 +148,33 @@ export default function SceneTable(props) {
     },
     {
       title: (
-        <Tooltip title="区别于default的异常个数(服务查询异常，参数异常等)">
-          <span>
-            场景差异量
-            <QuestionCircleOutlined className="ml3" />
-          </span>
-        </Tooltip>
+        // <Tooltip title="区别于default的异常个数(服务查询异常，参数异常等)">
+        <span>
+          场景差异量
+          {/* <QuestionCircleOutlined className="ml3" /> */}
+        </span>
+        //</Tooltip>
       ),
-      dataIndex: 'expCount',
+      dataIndex: 'sceneDiffCount',
     },
     {
       title: (
-        <Tooltip title="异常事件中一分钟抽样一笔">
-          <span>
-            场景差异抽样
-            <QuestionCircleOutlined className="ml3" />
-          </span>
-        </Tooltip>
+        // <Tooltip title="异常事件中一分钟抽样一笔">
+        <span>
+          场景差异抽样
+          {/* <QuestionCircleOutlined className="ml3" /> */}
+        </span>
+        // </Tooltip>
       ),
       key: 'action',
       render: (record) => (
         <div className="w40">
           <Space size="middle">
-            {record?.expEventCount > 0 && (
+            {record?.sceneDiffCount > 0 && (
               <Button type="primary" size="small">
-                <a className="errorEvent">查看</a>
+                <a className="errorEvent" onClick={() => onSceneSampleClick(record)}>
+                  查看
+                </a>
               </Button>
             )}
           </Space>
@@ -203,7 +218,9 @@ export default function SceneTable(props) {
           <Space size="middle">
             {record?.expEventCount > 0 && (
               <Button type="primary" size="small">
-                <a className="errorEvent">查看</a>
+                <a className="errorEvent" onClick={() => onErrorSampleClick(record)}>
+                  查看
+                </a>
               </Button>
             )}
           </Space>
@@ -212,9 +229,34 @@ export default function SceneTable(props) {
     },
   ]
 
+  const [dataSources, setDataSources] = useState([])
+  const [summaryData, setSummaryData] = useState([])
+  useEffect(() => {
+    if (radioValue == 'CTRIP') {
+      setDataSources(sceneReportData)
+      setSummaryData(sceneSummaryReport)
+    } else {
+      setDataSources(sceneTripReportData)
+      setSummaryData(sceneTripSummaryReport)
+    }
+  }, [radioValue])
   return (
     <>
-      <ProTable></ProTable>
+      <ProTable
+        columns={list}
+        dataSource={summaryData}
+        rowKey="key"
+        pagination={false}
+        options={false}
+        search={false}></ProTable>
+      <ProTable
+        columns={list}
+        headerTitle="时间分段结果"
+        dataSource={dataSources}
+        rowKey="id"
+        pagination={false}
+        options={false}
+        search={false}></ProTable>
     </>
   )
 }

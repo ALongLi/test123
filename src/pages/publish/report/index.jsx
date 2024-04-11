@@ -2,7 +2,7 @@ import React from 'react'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import ProTable from '@ant-design/pro-table'
 import { getEnv, uniqueArr, urlTypeEnum, platform, platformEnum } from '@/utils'
-import { Radio, Table } from 'antd'
+import { Button, Radio, Table } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'
 import {
   SelectView,
@@ -15,11 +15,15 @@ import {
 import { reportColumns } from '@/model/report/table'
 import { renderGanntView } from '@/components/Chart/Gannt'
 import ReactDiffViewer from 'react-diff-viewer-esm'
+const env = getEnv()
 
 import DiffStat from './components'
 
 import './index.less'
 import './index.ctc.css'
+import SceneTable from './components/SceneTable'
+import { getConfigInfosec } from '@/config'
+import ByPassRes from './components/ByPassRes'
 
 @MyHocPage
 export default class Index extends MyBasePage {
@@ -29,6 +33,7 @@ export default class Index extends MyBasePage {
   pageId = '1111'
   MyModalRef = React.createRef()
   MyErrorEventRef = React.createRef()
+  MySceneModalRef = React.createRef()
   releaseTarNo = this.props.query.releaseOrderNo
   verifyStartTime = ''
   verifyEndTime = ''
@@ -37,9 +42,12 @@ export default class Index extends MyBasePage {
   isRenderEchart = false
   state = {
     reportData: {},
-    sceneReportData: {},
     radioValue: 'CTRIP',
     divideRadioValue: 'TIME',
+    sceneReportData: [],
+    sceneSummaryReport: [],
+    sceneTripReportData: [],
+    sceneTripSummaryReport: [],
   }
   constructor(props) {
     super(props)
@@ -76,10 +84,7 @@ export default class Index extends MyBasePage {
       reportData,
       rpColummns,
     })
-    const sceneReportData = await this.queryReportByScene()
-    this.setState({
-      sceneReportData,
-    })
+    await this.queryReportByScene()
   }
   componentDidUpdate = () => {
     if (!this.isRenderEchart) {
@@ -99,6 +104,24 @@ export default class Index extends MyBasePage {
       })
       this.MyErrorEventRef.current.show()
     }
+  }
+  onErrorSampleClick = async (record, event) => {
+    this.setState({
+      expEventSamples: record.expEventSamples,
+    })
+    this.MyErrorEventRef.current.show()
+  }
+  onSampleClick = async (record, event) => {
+    this.setState({
+      diffItems: record.diffItems,
+    })
+    this.MyModalRef.current.show()
+  }
+  onSceneSampleClick = async (record, event) => {
+    this.setState({
+      diffItems: record.sceneDiffSamples,
+    })
+    this.MySceneModalRef.current.show()
   }
   onRowLikeDiff = async (record, event) => {
     if (event.target.className != 'lookrow') {
@@ -172,6 +195,93 @@ export default class Index extends MyBasePage {
       </ModalView>
     )
   }
+  renderSceneEventModal = () => {
+    const { leftDiff, rightDiff } = this.state
+    const { rpColummns, diffItems = [] } = this.state
+    return (
+      <ModalView
+        title={'场景差异详情'}
+        width={'60%'}
+        isButtonShow={false}
+        ref={this.MySceneModalRef}
+        onModalClose={() => this.MySceneModalRef.current.hide()}>
+        <ProTableView
+          columns={[
+            {
+              title: '抽样时间',
+              dataIndex: 'requestTime',
+            },
+            {
+              title: '生产事件ID',
+              dataIndex: 'orginEventId',
+              width: 150,
+              render: (text, record) => {
+                const url =
+                  record.newEngine == false
+                    ? `${getConfigInfosec(env)}/event/${text}`
+                    : `/event-query/detailsView?eventId=${text}&actionKey=5`
+                return (
+                  <a href={url} target="_blank" rel="noreferrer">
+                    {text}
+                  </a>
+                )
+              },
+            },
+            {
+              title: '旁路事件ID',
+              dataIndex: 'bypassEventId',
+              width: 150,
+              render: (text, record) => {
+                const url =
+                  record.newEngine == false
+                    ? `${getConfigInfosec(env)}/event/${text}`
+                    : `/event-query/detailsView?eventId=${text}&actionKey=5`
+                return (
+                  <a href={url} target="_blank" rel="noreferrer">
+                    {text}
+                  </a>
+                )
+              },
+            },
+            {
+              title: '场景(生产)',
+              dataIndex: 'originScene',
+            },
+            {
+              title: '场景(旁路)',
+              dataIndex: 'bypassScene',
+            },
+            {
+              title: '差异明细',
+              dataIndex: '',
+              render: (_, text) => {
+                return (
+                  <Button type="primary" size="small">
+                    <a className="lookrow">查看</a>
+                  </Button>
+                )
+              },
+            },
+          ]}
+          toolBarRender={false}
+          dataSource={diffItems}
+          pagination={{ pageSize: 5 }}
+          onRowClick={this.onRowLikeDiff}
+        />
+        {leftDiff && rightDiff && (
+          <div className="mt20 diffBorder ofa mah600">
+            <ReactDiffViewer
+              showDiffOnly={false}
+              leftTitle={'生产版本'}
+              rightTitle={'旁路版本'}
+              oldValue={JSON.stringify(leftDiff, null, 4)}
+              newValue={JSON.stringify(rightDiff, null, 4)}
+            />
+          </div>
+        )}
+      </ModalView>
+    )
+  }
   onModalClose = () => {
     this.setState({
       leftDiff: '',
@@ -226,18 +336,77 @@ export default class Index extends MyBasePage {
     return {}
   }
   queryReportByScene = async () => {
-    let result = {}
-    if (/^RO\w+/.test(this.releaseTarNo)) {
-      const url = 'bypass_monitor/configs/bypass/report/query_scene/' + this.releaseTarNo
-      result = await this.fetchData({
-        url: url,
-        method: 'GET',
-      })
-    }
-    if (result.code == '0') {
-      return result.body
-    }
+    const url = 'bypass_monitor/configs/bypass/report/query_scene/' + this.releaseTarNo
+    const { body } = await this.fetchData({
+      url: url,
+      method: 'GET',
+    })
+    this.genSceneTableData(body)
     return {}
+  }
+  listFlat = (datalist) => {
+    const { eventPoint } = this.props
+    if (!datalist) return []
+    const newReportData = []
+
+    datalist.forEach((item, index) => {
+      item.epItems.forEach((epnoItem, epNoIndex) => {
+        const {
+          epNo,
+          totalCount,
+          diffCount,
+          diffItems,
+          expCount,
+          expEventCount,
+          expEventSamples,
+          onlineRejectRate,
+          bypassRejectRate,
+        } = epnoItem
+        diffItems.forEach((diffitem, diffindex) => {
+          diffitem.key = `diff_${diffindex}`
+        })
+        this.epNos.push(epNo)
+        const reportItem = {
+          ...epnoItem,
+          key: index + '_' + epNo,
+          verifyTime: `${item.startReportTime} <b>至</b> ${item.endReportTime}`,
+          startReportTime: item.startReportTime,
+          endReportTime: item.endReportTime,
+          //这个对像是用来标记，是否需要合并单元格， 表格中旁路验证时间段会有多个请求，要把时间段合并
+          mergeFirstObj: {
+            list: item.epItems.length,
+            index: epNoIndex,
+          },
+          version: item.version,
+          epNo: `${epNo}-${eventPoint.map[epNo]}`,
+          totalCount,
+          diffCount,
+          diffItems,
+          expCount,
+          expEventCount,
+          expEventSamples,
+          onlineRejectRate,
+          bypassRejectRate,
+        }
+        newReportData.push(reportItem)
+      })
+    })
+    return newReportData
+  }
+  genSceneTableData = (data) => {
+    const { eventPoint } = this.props
+    const { reportItems, summaryReportItems, tripReportItems, tripSummaryReportItems } = data
+    const sceneReportData = this.listFlat(reportItems)
+    const sceneSummaryReport = this.listFlat([summaryReportItems].filter(Boolean))
+    const sceneTripReportData = this.listFlat(tripReportItems)
+    const sceneTripSummaryReport = this.listFlat([tripSummaryReportItems].filter(Boolean))
+
+    this.setState({
+      sceneReportData,
+      sceneSummaryReport,
+      sceneTripReportData,
+      sceneTripSummaryReport,
+    })
   }
   genTableData = () => {
     const { eventPoint } = this.props
@@ -363,7 +532,18 @@ export default class Index extends MyBasePage {
     })
   }
   render() {
-    const { rpColummns, radioValue, divideRadioValue, reportData } = this.state
+    const {
+      rpColummns,
+      radioValue,
+      divideRadioValue,
+      reportData,
+      sceneReportData,
+      sceneSummaryReport,
+      sceneTripReportData,
+      sceneTripSummaryReport,
+    } = this.state
+    const ep = this.props.eventPoint.map
+    debugger
     const reportList = this.genTableData()
     const isNSE = /^RO\w+/.test(this.releaseTarNo) //是否是新引擎的发布单
     return (
@@ -388,7 +568,8 @@ export default class Index extends MyBasePage {
         </>
         {this.renderModalView()}
         {this.renderErrorEventModal()}
-
+        {this.renderSceneEventModal()}
+        <ByPassRes reportData={reportData} eventPoint={ep} />
         <div className="p10 diffBorder">
           {platformEnum.NSE == platform && isNSE && (
             //nse站点且是新引擎发布单才有切换按钮
@@ -427,6 +608,21 @@ export default class Index extends MyBasePage {
                 onRowClick={this.onRowClick}
               />
               {isNSE && <DiffStat platform={radioValue} />}
+            </>
+          )}
+          {divideRadioValue == 'SCENE' && (
+            <>
+              <SceneTable
+                sceneReportData={sceneReportData}
+                sceneSummaryReport={sceneSummaryReport}
+                sceneTripReportData={sceneTripReportData}
+                sceneTripSummaryReport={sceneTripSummaryReport}
+                radioValue={radioValue}
+                onErrorSampleClick={this.onErrorSampleClick}
+                onSceneSampleClick={this.onSceneSampleClick}
+                onSampleClick={this.onSampleClick}
+                dataSource={reportData.sceneReportData}
+              />
             </>
           )}
         </div>
