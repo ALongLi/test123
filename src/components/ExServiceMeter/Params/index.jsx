@@ -22,7 +22,8 @@ const Params = (props) => {
     map,
     defaultLayout = true,
     localOpt = false,
-    checkEmpty
+    checkEmpty,
+    showAbnormal,
   } = props
   const formItemLayout = getDefaultLayout(layout)
   let formItemLayoutWithOutLabel = getDefaultLayoutWithOutLabel(formItemLayout)
@@ -30,7 +31,7 @@ const Params = (props) => {
 
   const checkList = (rule, val, callback) => {
     if (checkEmpty == false) {
-      return  Promise.resolve()
+      return Promise.resolve()
     }
     if (!val || val.length === 0) {
       return Promise.reject('参数值为必填！')
@@ -85,6 +86,7 @@ const Params = (props) => {
                       field={field}
                       index={index}
                       localOpt={localOpt}
+                      showAbnormal={showAbnormal}
                     />
                   </Form.Item>
 

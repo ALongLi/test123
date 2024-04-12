@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
-import { Button, Space, Card, Table, Modal, message } from 'antd'
+import { Button, Space, Card, Table, Modal, message, Input, Select } from 'antd'
 import { CodeEditor } from '@/components/CodeEditor'
 import styles from './index.module.scss'
 import CommonHistoryList from '@/components/CommonHistoryList'
@@ -162,6 +162,24 @@ const DetailsView = () => {
               title: '参数类型',
               dataIndex: 'dataType',
               ellipsis: true,
+            },
+            {
+              title: '异常值',
+              dataIndex: 'illegalValues',
+              render: (text, { illegalValues }, index) => {
+                console.log('text', { illegalValues }, index)
+                return illegalValues?.map((item, index) => {
+                  return (
+                    <Input.Group compact key={`${item.key}`}>
+                      <Select defaultValue={item.illegalValueType || 'common'} disabled>
+                        <Select.Option value="common">常规</Select.Option>
+                        <Select.Option value="regex">正则</Select.Option>
+                      </Select>
+                      <Input style={{ width: '50%' }} defaultValue={item.value} disabled />
+                    </Input.Group>
+                  )
+                })
+              },
             },
           ]}
         />

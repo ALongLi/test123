@@ -196,7 +196,7 @@ const Details = (props) => {
                 </Checkbox>
               </FormItem> */}
               <ProFormSwitch
-                name="rwProxy"
+                name="isCompleteAllFeatures"
                 layout="vertical"
                 label="血缘一键补齐"
                 tooltip="开启后，cp点下有血缘关联的特征，无需审批，自动加入特征补齐列表"

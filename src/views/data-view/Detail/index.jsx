@@ -13,7 +13,7 @@ import {
   notification,
 } from 'antd'
 const { warning } = Modal
-import { MinusCircleOutlined } from '@ant-design/icons'
+import { DeleteOutlined, MinusCircleOutlined, PlusCircleOutlined } from '@ant-design/icons'
 import ProForm, {
   ProFormText,
   ProFormSelect,
@@ -79,7 +79,23 @@ export default function Detail(props) {
     publishStatus = details?.publishStatus || false
   }
   const [form] = Form.useForm()
-  const [inputParam, setInputParam] = useState([])
+  const [inputParam, setInputParam] = useState([
+    {
+      key: `paramName_${new Date().getTime()}`,
+      paramName: '',
+      dataType: '',
+      paramValue: '',
+      paramDesc: '',
+      illegalValues: [
+        {
+          key: 'illegalValuesAdd' + Date.now(),
+
+          value: '',
+          illegalValueType: 'common',
+        },
+      ],
+    },
+  ])
   const [outputParam, setOutPutParam] = useState([])
   // const [dataTypeEnum, setDataTypeEnum] = useState({ map: {}, list: [] })
   const [scopeTypeEnum, setScopeTypeEnum] = useState({ map: {}, list: [] })
@@ -111,6 +127,14 @@ export default function Detail(props) {
       if (type != 'add') {
         details.inputParameter.map((item, index) => {
           item.key = `input_${index}`
+          item.illegalValues = item.illegalValues || [
+            {
+              key: 'illegalValuesAdd' + Date.now(),
+
+              value: '',
+              illegalValueType: 'common',
+            },
+          ]
         })
         details.outputMapping?.map((item, index) => {
           item.key = `output_${index}`
@@ -252,18 +276,23 @@ export default function Detail(props) {
       render: !publishStatus
         ? (value, record, rowIndex) => {
             return (
-              <Input
-                id={'paramName_' + rowIndex}
-                defaultValue={record.paramName}
-                onChange={(e) =>
-                  fieldChange({
-                    fieldType: 'paramName',
-                    value: e.target.value,
-                    rowIndex,
-                    paramType: 'input',
-                  })
-                }
-              />
+              <>
+                <span className="required_flag"></span>
+                <Input
+                  id={'paramName_' + rowIndex}
+                  className="required_flag"
+                  defaultValue={record.paramName}
+                  style={{ width: '90%', marginLeft: '10px' }}
+                  onChange={(e) =>
+                    fieldChange({
+                      fieldType: 'paramName',
+                      value: e.target.value,
+                      rowIndex,
+                      paramType: 'input',
+                    })
+                  }
+                />
+              </>
             )
           }
         : '',
@@ -411,6 +440,85 @@ export default function Detail(props) {
         )
       },
     },
+    {
+      title: '异常值',
+      dataIndex: 'illegalValues',
+      render: (value, record, rowIndex) => {
+        const illegalValues = record.illegalValues || [{}]
+        // const illegalValues = [{}, {}]
+        const count = illegalValues.length
+        // const count = 2
+
+        return illegalValues.map((item, index) => {
+          return (
+            <Input.Group compact key={`${item.key}`}>
+              <Select
+                defaultValue={item.illegalValueType || 'common'}
+                onChange={(value) =>
+                  fieldChange({
+                    fieldType: 'illegalValueType',
+                    value,
+                    rowIndex,
+                    paramType: 'illegalValues',
+                    index,
+                  })
+                }>
+                <Select.Option value="common">常规</Select.Option>
+                <Select.Option value="regex">正则</Select.Option>
+              </Select>
+              <Input
+                style={{ width: '50%' }}
+                defaultValue={item.value}
+                onChange={(e) =>
+                  fieldChange({
+                    fieldType: 'value',
+                    value: e.target.value,
+                    rowIndex,
+                    paramType: 'illegalValues',
+                    index,
+                  })
+                }
+              />
+              {index == count - 1 ? (
+                <PlusCircleOutlined
+                  style={{
+                    marginTop: '8px',
+                    marginLeft: '10px',
+                    color: '#007eff',
+                  }}
+                  onClick={() =>
+                    fieldChange({
+                      fieldType: '',
+                      value,
+                      rowIndex,
+                      paramType: 'illegalValuesAdd',
+                      index,
+                    })
+                  }
+                />
+              ) : (
+                <DeleteOutlined
+                  style={{
+                    marginTop: '8px',
+                    marginLeft: '10px',
+                    color: '#007eff',
+                  }}
+                  onClick={() =>
+                    fieldChange({
+                      fieldType: '',
+                      value,
+                      rowIndex,
+                      paramType: 'illegalValuesDel',
+                      index,
+                    })
+                  }
+                />
+              )}
+            </Input.Group>
+          )
+        })
+      },
+    },
   ]
   !publishStatus &&
     fieldColumns.push({
@@ -484,7 +592,8 @@ export default function Detail(props) {
         )
       },
     })
-  const fieldChange = ({ fieldType, value, rowIndex, paramType }) => {
+  const fieldChange = ({ fieldType, value, rowIndex, paramType, index }) => {
+    debugger
     if (paramType == 'input') {
       // inputParam[rowIndex][type] = value
       let oldValue = inputParam[rowIndex][fieldType]
@@ -536,6 +645,37 @@ export default function Detail(props) {
       }
     } else if (paramType == 'output') {
       outputParam[rowIndex][fieldType] = value
+    } else if (paramType == 'illegalValues') {
+      // 文件里的异常值
+      if (inputParam[rowIndex].illegalValues) {
+        inputParam[rowIndex].illegalValues[index][fieldType] = value
+      } else {
+      }
+
+      const cloneparams = cloneDeep(inputParam)
+      setInputParam(cloneparams)
+    } else if (paramType == 'illegalValuesAdd') {
+      // 增加异常值
+      inputParam[rowIndex].illegalValues.push({
+        key: 'illegalValuesAdd' + Date.now(),
+        illegalValueType: 'common',
+        value: '',
+      })
+
+      const cloneparams = cloneDeep(inputParam)
+      setInputParam(cloneparams)
+    } else if (paramType == 'illegalValuesDel') {
+      debugger
+      // 增加异常值
+      // inputParam[rowIndex].illegalValues.push({
+      //   illegalValueType: 'common',
+      //   value: '',
+      // })
+      // const newInput = JSON.parse(JSON.stringify(inputParam))
+      inputParam[rowIndex].illegalValues.splice(index, 1)
+      // setInputParam(newInput)
+      const cloneparams = cloneDeep(inputParam)
+      setInputParam(cloneparams)
     }
   }
   const addParam = (paramType) => {
