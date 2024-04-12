@@ -35,7 +35,7 @@ const getSLAppUrl = () => {
   if (env == 'dev') {
     return 'http://nse.fat78.qa.nt.ctripcorp.com'
   }
-  return 'http://nse.fat1305.qa.nt.ctripcorp.com'
+  return ''
 }
 // 设置拦截器
 service.interceptors.request.use(
