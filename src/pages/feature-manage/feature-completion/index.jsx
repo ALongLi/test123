@@ -46,6 +46,7 @@ function Index(props) {
       fieldProps: {
         showSearch: true,
         allowClear: true,
+        mode: 'multiple',
       },
       render(text, { epNo, epName }) {
         return eventPointSelect.selectMap[epNo]
