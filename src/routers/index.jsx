@@ -20,17 +20,13 @@ import {
   MonitorOutlined,
   AlignCenterOutlined,
   BankOutlined,
-  BlockOutlined
+  BlockOutlined,
 } from '@ant-design/icons'
 import { Spin } from 'antd'
 import React, { lazy, Suspense } from 'react'
 import { useRoutes } from 'react-router-dom'
-import {getAggProcesses } from '@/services/agg-list'
-import {lazyLoad} from './lazyload'
-
-
-
-
+import { getAggProcesses } from '@/services/agg-list'
+import { lazyLoad } from './lazyload'
 
 const hideByPlatform = (platforms = []) => {
   return platforms.includes(platform)
@@ -69,7 +65,7 @@ const routeListVL = [
         key: 'fact-monitor',
         icon: <MonitorOutlined />,
         label: '业务监控',
-        role: ['biz_monitor:view','attr_monitor:view', 'biz_monitor_bypass:view'],
+        role: ['biz_monitor:view', 'attr_monitor:view', 'biz_monitor_bypass:view'],
         path: '',
         children: [
           {
@@ -356,6 +352,19 @@ const routeListVL = [
             label: '模型详情',
             hidden: true,
             element: lazyLoad(() => import('@/pages/model-platform/model/detailsView')),
+            role: ['nse_model:view'],
+          },
+          {
+            path: 'model/auto-model-file',
+            label: '自动迭代模型下载',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/model-platform/auto-model')),
+            role: ['nse_model:view'],
+          },
+          {
+            path: 'model/history-model-file',
+            label: '历史模型下载',
+            element: lazyLoad(() => import('@/pages/model-platform/history-model')),
             role: ['nse_model:view'],
           },
         ],
@@ -692,7 +701,7 @@ const routeListVL = [
 
           {
             label: '公共配置',
-            role: ['decision_code:view', 'nse_rule_action:view','risk_level:view'],
+            role: ['decision_code:view', 'nse_rule_action:view', 'risk_level:view'],
             path: '',
             key: 'strategy-common',
             children: [
@@ -2343,7 +2352,7 @@ const routeListNSE = [
         path: 'app-list',
         label: '事件聚合查询',
         role: ['agg_query:view', 'agg_query_bypass:view'],
-        icon:<BlockOutlined />,
+        icon: <BlockOutlined />,
         element: lazyLoad(() => import('@/pages/tool/agg-list')),
       },
       {
@@ -2398,7 +2407,7 @@ const routeListNSE = [
             label: '属性监控-详情',
             element: lazyLoad(() => import('@/pages/fact-monitor/attribute/details')),
             hidden: true,
-            role: ['attr_monitor:edit','attr_monitor:view'],
+            role: ['attr_monitor:edit', 'attr_monitor:view'],
           },
           {
             path: 'fact-monitor/dashboard/manager',
@@ -3025,7 +3034,12 @@ const routeListNSE = [
 
           {
             label: '公共配置',
-            role: ['decision_code:view', 'nse_rule_action:view','risk_level:view','nse_push_action:view'],
+            role: [
+              'decision_code:view',
+              'nse_rule_action:view',
+              'risk_level:view',
+              'nse_push_action:view',
+            ],
             path: '',
             key: 'strategy-common',
             children: [
@@ -3071,9 +3085,8 @@ const routeListNSE = [
                 path: 'strategy-manage/action',
                 label: 'Action管理',
                 role: ['nse_rule_action:view'],
-                element: lazyLoad(() => import('@/pages/strategy-manage/action'))
+                element: lazyLoad(() => import('@/pages/strategy-manage/action')),
               },
-              
             ],
           },
         ],
@@ -3186,7 +3199,7 @@ const routeListNSE = [
         label: '在线数据产品',
         path: '',
         key: 'data-product',
-        role: ['counter_data_flow:view', 'nse_decision_table:view','list_manage:view'],
+        role: ['counter_data_flow:view', 'nse_decision_table:view', 'list_manage:view'],
         children: [
           {
             path: 'decision-table',
@@ -3290,7 +3303,7 @@ const routeListNSE = [
                 path: 'bwgraph',
                 label: '名单图谱',
                 hidden: true,
-               
+
                 element: lazyLoad(() => import('@/pages/bwgraph')),
               },
             ],
@@ -3361,7 +3374,7 @@ const routeListNSE = [
             hidden: true,
             element: lazyLoad(() => import('@/pages/tool/CutFlow/details')),
           },
-          {  
+          {
             path: 'vertification-rule',
             label: '脚本检查规则',
             role: ['nse_dynamic_config_script:view'],
@@ -3374,20 +3387,20 @@ const routeListNSE = [
             hidden: true,
             element: lazyLoad(() => import('@/pages/tool/vertification-rule/details')),
           },
-          {  
+          {
             path: 'vertification-log',
             label: '脚本检查规则日志',
             role: ['nse_dynamic_config_script:view'],
             element: lazyLoad(() => import('@/pages/tool/vertification-log')),
           },
-          {  
+          {
             path: 'vertification-log/details',
             label: '脚本检查规则日志',
             role: ['nse_dynamic_config_script:view'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/tool/vertification-log/details')),
           },
-          {  
+          {
             path: 'feature-commontool',
             label: '特征(不分风险域)',
             role: ['system_tools_d:view'],
@@ -3495,14 +3508,14 @@ const routeListNSE = [
           {
             path: 'config/details',
             label: '策略熔断配置详情',
-            hidden:true,
+            hidden: true,
             role: ['rule_circuit_break:view'],
             element: lazyLoad(() => import('@/pages/circuit-break/config/details')),
           },
           {
             path: 'config/sample',
             label: '策略熔断采样',
-            hidden:true,
+            hidden: true,
             role: ['rule_circuit_break:edit'],
             element: lazyLoad(() => import('@/pages/circuit-break/config/sample')),
           },
