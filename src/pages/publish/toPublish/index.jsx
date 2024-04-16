@@ -523,10 +523,13 @@ class Index extends MyBasePage {
       })
       return
     }
-    if(uniqueArr(ruleCartTypeList).length>1){
+    const sceneList= ruleCartTypeList.filter((item)=>{
+      return item=='SCENE_CONTRACT'
+    })
+    if(uniqueArr(ruleCartTypeList).length>1 && sceneList.length>0){
       WarningView({
         title: '警告:验证提醒',
-        content: <div className="mt20">因发布依赖限制,场景只能单独发布，请检查配置</div>,
+        content: <div className="mt20">因发布依赖限制，场景只能单独发布，请检查配置</div>,
       })
       return
     }
