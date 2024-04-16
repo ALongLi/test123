@@ -12,7 +12,7 @@ import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { deleteById, getList } from '@/services/post-routing'
 import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
-import { getEnumMap ,getNewEnumMap} from '@/utils/common'
+import { getEnumMap, getNewEnumMap } from '@/utils/common'
 import AuthWrapper from '@/components/AuthWrapper'
 const TableList = () => {
   // const { goto, query } = props
@@ -21,7 +21,7 @@ const TableList = () => {
   const formRef = useRef()
   const eventPointSelect = useSelector(({ common }) => common?.eventPointRead)
   const eventPointSelectEnum = getNewEnumMap(eventPointSelect?.readList)
-  
+
   const initColumns = [
     {
       title: '接入点',
@@ -30,15 +30,14 @@ const TableList = () => {
       fieldProps: {
         showSearch: true,
         allowClear: true,
-       
       },
       render(text, { epNo, epName }) {
         return eventPointSelect.selectMap[epNo]
       },
-     
+
       valueEnum: eventPointSelectEnum,
     },
-   
+
     {
       title: '状态',
       dataIndex: 'enable',
@@ -132,7 +131,7 @@ const TableList = () => {
    * 编辑
    */
   const onEdit = async (record) => {
-    goto(`/post-routing/details?epNo=${record?.epNo}`)
+    goto(`/post-router/details?epNo=${record?.epNo}`)
   }
   return (
     <>
@@ -162,15 +161,15 @@ const TableList = () => {
           labelWidth: 80,
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            <AuthWrapper key="add" auth={['post_route:edit']}>
-              <Button
-                type="primary"
-                onClick={() => {
-                  goto(`/post-routing/details`)
-                }}>
-                新建
-              </Button>
-            </AuthWrapper>,
+            // <AuthWrapper key="add" auth={['post_route:edit']}>
+            //   <Button
+            //     type="primary"
+            //     onClick={() => {
+            //       goto(`/post-routing/details`)
+            //     }}>
+            //     新建
+            //   </Button>
+            // </AuthWrapper>,
           ],
         }}
         manualRequest={false}

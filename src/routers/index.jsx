@@ -3028,34 +3028,34 @@ const routeListNSE = [
             key: 'post-routing',
             children: [
               {
-                path: 'post-routing',
+                path: 'post-router',
                 label: '后置路由规则(旧)',
                 role: ['post_route:view'],
                 element: lazyLoad(() => import('@/pages/post-routing')),
               },
               {
-                path: 'post-routing/details',
+                path: 'post-router/details',
                 label: '后置路由-详情',
                 role: ['post_route:view'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/post-routing/details')),
               },
               {
-                path: 'post-router',
+                path: 'post-routing',
                 label: '后置路由规则',
                 role: ['post_route:view'],
                 element: lazyLoad(() => import('@/pages/post-router')),
               },
 
               {
-                path: 'post-router/details',
+                path: 'post-routing/details',
                 label: '后置路由-详情',
                 role: ['post_route:view'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/post-router/details')),
               },
               {
-                path: 'post-router/detailsView',
+                path: 'post-routing/detailsView',
                 label: '后置路由-详情',
                 role: ['post_route:view'],
                 hidden: true,

@@ -18,17 +18,16 @@ import './index.scss'
 const Details = (props) => {
   const { details, roles } = props
   const featureAsyncRef = useRef()
-  const [featureAsync, setFeatureAsync] =useState({feature:[],scenes:{}})
+  const [featureAsync, setFeatureAsync] = useState({ feature: [], scenes: {} })
 
   useEffect(() => {
-    ; (async () => {
-      let scenes={scenesListEnum:{},defaultValue:[]}
+    ;(async () => {
+      let scenes = { scenesListEnum: {}, defaultValue: [] }
       if (details.epNo) {
-       scenes = await getAllScenesInCpFun(details.epNo)
+        scenes = await getAllScenesInCpFun(details.epNo)
       }
-      setFeatureAsync({ feature:details.features || {},scenes })
+      setFeatureAsync({ feature: details.features || {}, scenes })
     })()
-
   }, [])
   const getAllScenesInCpFun = async (epNo) => {
     let res = await getAllScenesInCp({
@@ -83,7 +82,7 @@ const Details = (props) => {
         <CommonHistoryList
           historyType="CONTRACT_ATTRIBUTES"
           ruleNo={details?.configNo}
-          editAuth={isCanOption(roles, ['contract_attributes:edit'])}
+          editAuth={false}
         />
       </div>
     </div>
