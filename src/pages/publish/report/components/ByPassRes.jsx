@@ -63,23 +63,24 @@ export default function ByPassRes({ reportData, eventPoint }) {
       <Card title="旁路验证结论" style={{ marginBottom: '20px' }}>
         {renderResult()}
 
-        {scoreDistributions?.map((item, index) => {
-          const { epNo, bypassLevelMap, onlineLevelMap } = item
-          const epName = `${epNo}-${eventPoint?.[epNo]}`
+        {diffCount > 0 &&
+          scoreDistributions?.map((item, index) => {
+            const { epNo, bypassLevelMap, onlineLevelMap } = item
+            const epName = `${epNo}-${eventPoint?.[epNo]}`
 
-          return (
-            <Row key={epNo} justify="space-around" align="middle">
-              <Col span={12}>
-                {/* 生产事件-{epName} */}
-                <PieChart data={onlineLevelMap} height={400} epName={epName} title="生产事件" />
-              </Col>
-              <Col span={12}>
-                {/* 旁路事件-{epName} */}
-                <PieChart data={bypassLevelMap} height={400} epName={epName} title="旁路事件" />
-              </Col>
-            </Row>
-          )
-        })}
+            return (
+              <Row key={epNo} justify="space-around" align="middle">
+                <Col span={12}>
+                  {/* 生产事件-{epName} */}
+                  <PieChart data={onlineLevelMap} height={400} epName={epName} title="生产事件" />
+                </Col>
+                <Col span={12}>
+                  {/* 旁路事件-{epName} */}
+                  <PieChart data={bypassLevelMap} height={400} epName={epName} title="旁路事件" />
+                </Col>
+              </Row>
+            )
+          })}
       </Card>
     </>
   )
