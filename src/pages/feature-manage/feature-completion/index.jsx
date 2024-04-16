@@ -40,6 +40,11 @@ function Index(props) {
   // 批量上下线 --end
   const initColumns = [
     {
+      title: '补齐特征名称',
+      dataIndex: 'configNo',
+      hideInSearch: true,
+    },
+    {
       title: 'CP点',
       // width: 250,
       dataIndex: 'epNos',

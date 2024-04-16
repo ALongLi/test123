@@ -68,7 +68,6 @@ const Details = (props) => {
     const scenesRes = await getAllScenesInCpFun(epNo)
     setScenes(scenesRes)
     setDetails(body)
-    debugger
   }, [])
   return (
     <div className="cpDetails">
