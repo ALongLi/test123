@@ -72,7 +72,7 @@ class Index extends MyBasePage {
     current: 1,
     pageSize: 10,
     totalCount: 0,
-    lastParam: {} //保存上一次查询参数
+    lastParam: {}, //保存上一次查询参数
   }
   env = getEnv()
   constructor(props) {
@@ -110,12 +110,12 @@ class Index extends MyBasePage {
     this.setState({
       cartQuery: shoppingCart,
       newRuleGroup,
-      totalCount
+      totalCount,
     })
   }
   cartQuery = async (selectParam, cur = 1, pageSize = 10) => {
     const { ruleRootUrl, urlForLink } = qconfigData.common
-    console.log("发布单props",this.props)
+    console.log('发布单props', this.props)
     const {
       eventPoint,
       eventPointRead,
@@ -137,7 +137,7 @@ class Index extends MyBasePage {
       // 不分页查询
       const cart = await this.fetchData({
         url: 'configs/rule/shopping-cart/query',
-        param: { ...param, pageNo: 1, pageSize: 1000,epNos: param?.epNos ? [param.epNos] : [] },
+        param: { ...param, pageNo: 1, pageSize: 1000, epNos: param?.epNos ? [param.epNos] : [] },
         urlType: urlTypeEnum.OLD,
       })
       shoppingCart.body = cart.body
@@ -147,7 +147,7 @@ class Index extends MyBasePage {
       this.setState({ lastParam: { ...param } })
       const cart = await this.fetchData({
         url: 'configs/rule/shopping-cart/query',
-        param: { ...param, pageNo: cur, pageSize, epNos: param?.epNos ? [param.epNos] : [], },
+        param: { ...param, pageNo: cur, pageSize, epNos: param?.epNos ? [param.epNos] : [] },
       })
       shoppingCart.body = cart.body.data
       totalCount = cart.body.totalCount
@@ -176,9 +176,11 @@ class Index extends MyBasePage {
   }
 
   search = async (param = this.selectParam, newCur = 1, newPageSize = 10) => {
-    const { publishRedux: { publishType } } = this.props
+    const {
+      publishRedux: { publishType },
+    } = this.props
     if (publishType == '1') {
-      const { shoppingCart:cartQuery } = await this.cartQuery()
+      const { shoppingCart: cartQuery } = await this.cartQuery()
       this.setState({
         cartQuery,
         searchType: 'search',
@@ -188,25 +190,23 @@ class Index extends MyBasePage {
       this.setState({
         cartQuery: shoppingCart,
         searchType: 'search',
-        totalCount
+        totalCount,
       })
     }
   }
 
   //处理当前页数
   handlePageStatus = async (newCur, newPageSize) => {
-    this.setState({ current: newCur, pageSize: newPageSize });
+    this.setState({ current: newCur, pageSize: newPageSize })
     // 切换后重新请求
     await this.search(this.state.lastParam, newCur, newPageSize)
-  };
+  }
 
   //点击搜索按钮时--需要把currentPage变为1
   handleSearch = async () => {
-    this.setState({ current: 1 });
+    this.setState({ current: 1 })
     await this.search(this.selectParam, 1, this.state.pageSize)
   }
-
-
 
   addFileId = async (reportFile, addModel) => {
     const {
@@ -352,7 +352,9 @@ class Index extends MyBasePage {
   }
   destroy = async () => {
     this.releaseTarName = this.releaseDesc = this.releaseVerifyRemark = ''
-    const { publishRedux: { publishType } } = this.props
+    const {
+      publishRedux: { publishType },
+    } = this.props
     if (publishType == '1') {
       const { shoppingCart: cartQuery } = await this.cartQuery()
       this.setState({
@@ -362,9 +364,12 @@ class Index extends MyBasePage {
         selectedBypDataSource: 'REALTIME_FLOW',
         reportFile: {},
       })
-
     } else {
-      const { shoppingCart, totalCount } = await this.cartQuery(this.selectParam, 1, this.state.pageSize)
+      const { shoppingCart, totalCount } = await this.cartQuery(
+        this.selectParam,
+        1,
+        this.state.pageSize
+      )
       this.setState({
         offlineType: '0',
         selectedBypPass: '3',
@@ -377,7 +382,7 @@ class Index extends MyBasePage {
     }
     this.ProTableRef.current.destroy()
   }
- // 批量删除
+  // 批量删除
   onDel = async () => {
     const { selectedRowKeys } = this.ProTableRef.current.state
     if (selectedRowKeys.length < 1) {
@@ -453,24 +458,30 @@ class Index extends MyBasePage {
     }
   }
   onEnumChange = (value, type) => {
-    console.log("value--",value,type)
+    console.log('value--', value, type)
     this.selectParam[type] = value
   }
   onPublishTypChange = async (value) => {
     const { dispatch } = this.props
     await dispatch(setPublishEnum(value))
-    const { publishRedux: { publishType } } = this.props
+    const {
+      publishRedux: { publishType },
+    } = this.props
     if (publishType == '1') {
       let { shoppingCart: cartQuery } = await this.cartQuery()
       this.setState({
         cartQuery,
       })
     } else {
-      let { shoppingCart, totalCount } = await this.cartQuery(this.selectParam, 1, this.state.pageSize)
+      let { shoppingCart, totalCount } = await this.cartQuery(
+        this.selectParam,
+        1,
+        this.state.pageSize
+      )
       this.setState({
         cartQuery: shoppingCart,
         totalCount,
-        current: 1
+        current: 1,
       })
     }
   }
@@ -524,7 +535,12 @@ class Index extends MyBasePage {
     // 2023-4-18 契约属性异步补齐、业务契约配置在创建发布单时,数据来源默认选：无需流量，仅更新配置（新增枚举），旁路配置默认选
     //2024-02-19 1.8.2新增切流规则 默认跳过旁路
     let isNoopFlow = newCartList?.every((item) => {
-      return ['RISK_CONTRACT', 'CONTRACT_ATTRIBUTES','DECISION_CUT_FLOW'].includes(item?.ruleCartType)
+      return [
+        'RISK_CONTRACT',
+        'CONTRACT_ATTRIBUTES',
+        'DECISION_CUT_FLOW',
+        'FEATURE_MAKEUP',
+      ].includes(item?.ruleCartType)
     })
     this.setState({
       shoppingCart: newCartList,
@@ -551,7 +567,7 @@ class Index extends MyBasePage {
     return true
   }
   checkPlatform() {
-    console.log("thisstate---", this.state)
+    console.log('thisstate---', this.state)
     const { selectedBypPass, shoppingCart, isNoopFlow } = this.state
     let isctrip = false,
       isqunar = false,
@@ -732,8 +748,7 @@ class Index extends MyBasePage {
             <Radio.Group
               onChange={(e) => this.onOfflineTypeChange(e.target.value)}
               value={offlineBypass}
-              disabled={isNoopFlow}
-              >
+              disabled={isNoopFlow}>
               <Radio value={'0'}>跳过离线验证</Radio>
               <Radio value={'1'}>离线验证</Radio>
             </Radio.Group>
@@ -751,7 +766,7 @@ class Index extends MyBasePage {
       eventPointWrite,
       publishRedux: { publishType, commEnum = {} },
     } = this.props
-    console.log("thisprops2Nse",this.props)
+    console.log('thisprops2Nse', this.props)
     return (
       <>
         <div className="p24 bgcfff search">
@@ -811,7 +826,10 @@ class Index extends MyBasePage {
                 </div>
               </div>
               <div className="mt30 tac borderTSearch">
-                <Button type="primary" icon={<SearchOutlined />} onClick={() => this.handleSearch()}>
+                <Button
+                  type="primary"
+                  icon={<SearchOutlined />}
+                  onClick={() => this.handleSearch()}>
                   搜索
                 </Button>
               </div>
@@ -900,31 +918,34 @@ class Index extends MyBasePage {
               </Button>
             </AuthWrapper>
           </div>
-          {publishType == '0' && <PageQueryProTableView
-            columns={shoppingCartColumns.nse}
-            pagination={{
-              showSizeChanger: true,
-            }}
-            ref={this.ProTableRef}
-            onRowClick={this.onRowClick}
-            dataSource={cartQuery.body || []}
-            rowSelection={true}
-            current={current}
-            pageSize={pageSize}
-            handlePageStatus={this.handlePageStatus}
-            totalCount={totalCount}
-          />}
-          {publishType == '1' && <ProTableView
-            columns={shoppingCartColumns.old}
-            pagination={{
-              showSizeChanger: true,
-            }}
-            ref={this.ProTableRef}
-            onRowClick={this.onRowClick}
-            dataSource={cartQuery?.body || []}
-            rowSelection={true}
-          />
-          }
+          {publishType == '0' && (
+            <PageQueryProTableView
+              columns={shoppingCartColumns.nse}
+              pagination={{
+                showSizeChanger: true,
+              }}
+              ref={this.ProTableRef}
+              onRowClick={this.onRowClick}
+              dataSource={cartQuery.body || []}
+              rowSelection={true}
+              current={current}
+              pageSize={pageSize}
+              handlePageStatus={this.handlePageStatus}
+              totalCount={totalCount}
+            />
+          )}
+          {publishType == '1' && (
+            <ProTableView
+              columns={shoppingCartColumns.old}
+              pagination={{
+                showSizeChanger: true,
+              }}
+              ref={this.ProTableRef}
+              onRowClick={this.onRowClick}
+              dataSource={cartQuery?.body || []}
+              rowSelection={true}
+            />
+          )}
         </div>
       </>
     )
