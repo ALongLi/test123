@@ -479,7 +479,8 @@ class Index extends MyBasePage {
     const { cartQuery } = this.state
     let isctrip = false,
       isqunar = false,
-      teamList = []
+      teamList = [],
+      ruleCartTypeList=[]
     if (selectedRowKeys.length < 1) {
       WarningView({
         title: '请先选择规则编号',
@@ -503,6 +504,7 @@ class Index extends MyBasePage {
             isqunar = true
           }
           teamList.push(item.team || 'BASE')
+          ruleCartTypeList.push(item.ruleCartType)
           return
         }
       })
@@ -518,6 +520,16 @@ class Index extends MyBasePage {
       WarningView({
         title: '警告:验证提醒',
         content: <div className="mt20">一个旁路验证任务只允许验证同一团队的规则，不允许跨团队</div>,
+      })
+      return
+    }
+    const sceneList= ruleCartTypeList.filter((item)=>{
+      return item=='SCENE_CONTRACT'
+    })
+    if(uniqueArr(ruleCartTypeList).length>1 && sceneList.length>0){
+      WarningView({
+        title: '警告:验证提醒',
+        content: <div className="mt20">因发布依赖限制，场景只能单独发布，请检查配置</div>,
       })
       return
     }

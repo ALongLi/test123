@@ -175,7 +175,11 @@ const Details = (props) => {
                 </Checkbox>
               </FormItem>
             </Col>
-            <Col span={8}></Col>
+            {platform == platformEnum.NSE && (
+              <Col span={8}>
+              </Col>
+            )}
+            
             {type === 'edit' && (
               <Col span={16}>
                 <FormItem

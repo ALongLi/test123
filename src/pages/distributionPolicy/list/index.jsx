@@ -61,8 +61,8 @@ const TableList = () => {
       hideInSearch: true,
       render: (_, record) => (
         <Space>
-          <Tag style={{width:50,textAlign:'center'}} color={'#096dd9'}>{record?.filedNum}</Tag>
-          <Tag style={{width:50,textAlign:'center'}} color={'#ff4d4f'}>{record?.indexedFieldNum}</Tag>
+          <Tag style={{ width: 50, textAlign: 'center' }} color={'#096dd9'}>{record?.filedNum}</Tag>
+          <Tag style={{ width: 50, textAlign: 'center' }} color={'#ff4d4f'}>{record?.indexedFieldNum}</Tag>
         </Space>
       ),
     },
@@ -90,6 +90,7 @@ const TableList = () => {
         allowClear: true,
       },
       hideInTable: true,
+      hideInSearch: platform == platformEnum.JD,
       valueEnum: {
         true: { text: '是' },
         false: { text: '否 ' },
@@ -120,6 +121,7 @@ const TableList = () => {
         allowClear: true,
       },
       hideInTable: platform != platformEnum.NSE,
+      hideInSearch: platform == platformEnum.JD,
       valueEnum: {
         1: { text: '按月分区' },
         2: { text: '滚动索引' },
@@ -133,50 +135,50 @@ const TableList = () => {
         </Space>
       ),
     }]
-    initColumns.push(...[{
-      title: '最后修改人',
-      dataIndex: 'updateUserId',
-      hideInSearch: true,
-    },
-    {
-      title: '最后修改时间',
-      dataIndex: 'updateAt',
-      hideInSearch: true,
-    },
-    {
-      title: '操作',
-      key: 'option',
-      width: 150,
-      valueType: 'option',
-      fixed: 'right',
-      align: 'center',
-      render: (_, record) => [
-        <div
-          key="edit"
-          // className={record.enabled ? 'disabled' : ''}
-        >
-          <a
-            onClick={() => {
-              onEdit(record)
-            }}>
-            编辑
-          </a>
-        </div>,
+  initColumns.push(...[{
+    title: '最后修改人',
+    dataIndex: 'updateUserId',
+    hideInSearch: true,
+  },
+  {
+    title: '最后修改时间',
+    dataIndex: 'updateAt',
+    hideInSearch: true,
+  },
+  {
+    title: '操作',
+    key: 'option',
+    width: 150,
+    valueType: 'option',
+    fixed: 'right',
+    align: 'center',
+    render: (_, record) => [
+      <div
+        key="edit"
+      // className={record.enabled ? 'disabled' : ''}
+      >
         <a
-          key="look"
           onClick={() => {
-            onDelete(record)
+            onEdit(record)
           }}>
-          删除
-        </a>,
-      ],
-    },
+          编辑
+        </a>
+      </div>,
+      <a
+        key="look"
+        onClick={() => {
+          onDelete(record)
+        }}>
+        删除
+      </a>,
+    ],
+  },
   ])
 
   const otherColumn = [
-    
+
   ]
- 
+
   const reload = () => {
     actionRef.current.reload()
   }
@@ -213,7 +215,7 @@ const TableList = () => {
    * 编辑
    */
   const onEdit = async (record) => {
-    goto(`/basicconfig/distributionPolicy-details?id=${record?.id}`)
+    goto(`/distributionPolicy/details?id=${record?.id}`)
   }
   // 批量启用/禁用
   const handleBatchCheck = async (enable) => {
@@ -316,7 +318,7 @@ const TableList = () => {
               key="add"
               type="primary"
               onClick={() => {
-                goto(`/basicconfig/distributionPolicy-details`)
+                goto(`/distributionPolicy/details`)
               }}>
               新建分发策略
             </Button>,

@@ -960,7 +960,6 @@ function Detail(props) {
                   width: '100%',
                   height: '500px',
                   flex: 1,
-                  display: 'flex',
                   display: graphVersion == 1 ? 'flex' : 'none',
 
                   border: '1px solid #eaeaea',
