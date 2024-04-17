@@ -405,7 +405,6 @@ export default withNavigation(({ query, roles }) => {
       key: '1',
       children: (
         <>
-          <ReactJson src={genRequestInfo()} style={{ wordBreak: 'break-all' }} />
           <div className="df mt10">
             <Paragraph
               className="mr10 fs14 fwb"
@@ -420,6 +419,7 @@ export default withNavigation(({ query, roles }) => {
               复制报文(含属性和特征)
             </Paragraph>
           </div>
+          <ReactJson src={genRequestInfo()} style={{ wordBreak: 'break-all' }} />
         </>
       ),
     },
