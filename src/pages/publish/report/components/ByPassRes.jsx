@@ -10,7 +10,7 @@ export default function ByPassRes({ reportData, eventPoint }) {
   // const epName = `${epNo}-${eventPoint.map[epNo]}`
   const diffRate = (diffCount / totalCount) * 100
   const renderResult = () => {
-    if (totalCount >= 100 && diffCount == 0 && onlineRejectRate == bypassRejectRate) {
+    if (totalCount > 100 && diffCount == 0 && onlineRejectRate == bypassRejectRate) {
       return (
         <div>
           <span style={{ color: 'green' }}>旁路验证无问题：</span>
@@ -18,7 +18,7 @@ export default function ByPassRes({ reportData, eventPoint }) {
         </div>
       )
     }
-    if (totalCount < 100 && diffCount == 0) {
+    if (totalCount <= 100 && diffCount == 0) {
       return (
         <div>
           <span style={{ color: 'rgb(255,102,0)' }}>需关注：</span>
