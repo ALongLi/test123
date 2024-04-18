@@ -1,53 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 
 import * as echarts from 'echarts'
-import { List, Modal, Table, Typography, message } from 'antd'
-// import { getFatEnv } from '@/utils/common'
 
-export default function PieChart({ graphData, height, data, epName, title }) {
-  // if (fatEnv) {
-  //   oldLink = `http://configs.infosec.${fatEnv}.qa.nt.ctripcorp.com/event/`
-  // } else {
-  //   oldLink = `http://configs.infosec.ctripcorp.com/event/`
-  // }
+export default function PieChart({ height, data, epName, title }) {
   const chartRef = useRef()
   const chartInstanceRef = useRef()
-  const dataRef = useRef()
-
-  // 每当props改变的时候就会实时重新渲染
-  useEffect(() => {
-    if (graphData?.length > 0) {
-      if (dataRef.current?.length > 0 && chartInstanceRef.current) {
-        let chartInstance = chartInstanceRef.current
-
-        if (chartInstance) {
-          chartInstance.setOption({
-            xAxis: {
-              data: graphData[0]?.xData,
-            },
-            series: graphData?.map((item) => ({
-              name: item.name,
-              type: 'line',
-              showSymbol: false,
-              data: item.yData,
-            })),
-          })
-        }
-      } else {
-        renderChart()
-      }
-
-      dataRef.current = graphData
-    }
-  }, [graphData])
 
   useEffect(() => {
     renderChart()
   }, [])
-  // useEffect(() => {
-  //   chartInstanceRef.current?.clear()
-  //   chartInstanceRef.current = null
-  // }, [bypass, date])
 
   useEffect(() => {
     window.addEventListener('resize', handleResize)
@@ -67,17 +28,6 @@ export default function PieChart({ graphData, height, data, epName, title }) {
     chartInstance.clear()
     //配置项(数据都来自于props)
     let options = {
-      color: [
-        '#5470c6',
-        '#91cc75',
-        '#fac858',
-        '#ee6666',
-        '#73c0de',
-        '#3ba272',
-        '#fc8452',
-        '#9a60b4',
-        '#ea7ccc',
-      ],
       title: {
         text: title + '-' + epName,
         left: 'center',
@@ -125,13 +75,6 @@ export default function PieChart({ graphData, height, data, epName, title }) {
           radius: '70%',
           center: ['25%', '50%'],
 
-          // data: [
-          //   { value: 1048, name: 'Search Engine' },
-          //   { value: 735, name: 'Direct' },
-          //   { value: 580, name: 'Email' },
-          //   { value: 484, name: 'Union Ads' },
-          //   { value: 300, name: 'Video Ads' },
-          // ],
           data,
           emphasis: {
             itemStyle: {
