@@ -148,23 +148,23 @@ export default function SceneTable({
     },
     {
       title: (
-        // <Tooltip title="区别于default的异常个数(服务查询异常，参数异常等)">
-        <span>
-          场景差异量
-          {/* <QuestionCircleOutlined className="ml3" /> */}
-        </span>
-        //</Tooltip>
+        <Tooltip title="旁路验证时间段内生产执行结果同旁路验证执行场景不一致">
+          <span>
+            场景差异量
+            <QuestionCircleOutlined className="ml3" />
+          </span>
+        </Tooltip>
       ),
       dataIndex: 'sceneDiffCount',
     },
     {
       title: (
-        // <Tooltip title="异常事件中一分钟抽样一笔">
-        <span>
-          场景差异抽样
-          {/* <QuestionCircleOutlined className="ml3" /> */}
-        </span>
-        // </Tooltip>
+        <Tooltip title="在场景差异量中一分钟抽样一笔">
+          <span>
+            场景差异抽样
+            <QuestionCircleOutlined className="ml3" />
+          </span>
+        </Tooltip>
       ),
       key: 'action',
       render: (record) => (
