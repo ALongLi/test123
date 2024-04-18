@@ -168,7 +168,7 @@ function Index(props) {
   const handleBatchAddRelease = async () => {
     const param = selectedRowKeys.map((item) => {
       return {
-        ruleCartType: 'FUNCTION',
+        ruleCartType: 'FEATURE_MAKEUP',
         ruleNo: item,
       }
     })
