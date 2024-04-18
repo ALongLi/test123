@@ -27,7 +27,9 @@ export default function ByPassRes({ reportData, eventPoint }) {
       )
     }
     if (diffCount > 0) {
-      const difference = Math.abs(parseFloat(onlineRejectRate) - parseFloat(bypassRejectRate))
+      const difference = Math.abs(
+        parseFloat(onlineRejectRate) - parseFloat(bypassRejectRate)
+      ).toFixed(2)
 
       return (
         <div>
