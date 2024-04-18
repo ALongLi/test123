@@ -20,7 +20,7 @@ import { getFeatureMakeupDetail } from '@/services/feature-manage/completion'
 
 const Details = (props) => {
   const {
-    query: { ruleNo },
+    query: { ruleNo, ruleVersion },
   } = props
 
   const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
@@ -62,6 +62,7 @@ const Details = (props) => {
   useAsyncEffect(async () => {
     const { body } = await getFeatureMakeupDetail({
       configNo: ruleNo,
+      ruleVersion,
     })
 
     const { epNo, features } = body
