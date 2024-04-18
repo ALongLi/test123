@@ -34,7 +34,8 @@ export default function ByPassRes({ reportData, eventPoint }) {
           <span style={{ color: 'rgb(255,102,0)' }}>需关注：</span>
           生产与旁路共有 <span style={{ color: 'rgb(255,102,0)' }}>{diffCount}</span>
           笔差异，占总量的
-          <span style={{ color: diffRate > 10 ? 'rgb(255,102,0)' : 'inherit', marginRight: '5px' }}>
+          <span
+            style={{ color: diffRate >= 10 ? 'rgb(255,102,0)' : 'inherit', marginRight: '5px' }}>
             {diffRate}%
           </span>
           ;
