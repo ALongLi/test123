@@ -8,7 +8,7 @@ export default function ByPassRes({ reportData, eventPoint }) {
     reportData
   console.log('scoreDistributions', scoreDistributions)
   // const epName = `${epNo}-${eventPoint.map[epNo]}`
-  const diffRate = (diffCount / totalCount) * 100
+  const diffRate = ((diffCount / totalCount) * 100).toFixed(2)
   const renderResult = () => {
     if (totalCount > 100 && diffCount == 0 && onlineRejectRate == bypassRejectRate) {
       return (
