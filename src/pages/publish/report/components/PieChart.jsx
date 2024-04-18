@@ -68,16 +68,15 @@ export default function PieChart({ graphData, height, data, epName, title }) {
     //配置项(数据都来自于props)
     let options = {
       color: [
-        '#3398DB',
-        '#FF9900',
-        '#1E90FF',
-        '#FF00FF',
-        '#00CED1',
-        '#FFD700',
-        '#8B4513',
-        '#FF1493',
-        '#008080',
-        '#FFA07A',
+        '#5470c6',
+        '#91cc75',
+        '#fac858',
+        '#ee6666',
+        '#73c0de',
+        '#3ba272',
+        '#fc8452',
+        '#9a60b4',
+        '#ea7ccc',
       ],
       title: {
         text: title + '-' + epName,
