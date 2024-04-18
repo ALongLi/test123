@@ -112,8 +112,7 @@ function Index(props) {
    */
   const onSubmit = async () => {
     let vals = await form.validateFields()
-    const data = featureAsyncRef.current.getData()
-
+    const data = await featureAsyncRef.current.getData()
     let res = await saveFeatureMakeup({
       ...details,
       ...vals,

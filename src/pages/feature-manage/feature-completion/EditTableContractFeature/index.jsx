@@ -76,6 +76,7 @@ const EditTable = (props) => {
     type,
     scenesList: { scenesListEnum = {} },
     tableRef,
+    currentDomain,
   } = props
 
   console.log(scenesListEnum)
@@ -88,10 +89,7 @@ const EditTable = (props) => {
   const [isModalOpen, setModalOpen] = useState(false)
   const [editableKeys, setEditableRowKeys] = useState([])
   const [allDomain, setAllDomain] = useState([])
-  const [currentDomain, setCurrentDomain] = useState({
-    code: props.currentDomain.code,
-    isEdit: true,
-  }) //风险域切换及是否可编辑，默认选中当前风险域
+
   const [dataSource, setDataSource] = useState(() => {
     // //处理返回的详情数据，用于表格的显示
     // let newInfo = {}
@@ -187,6 +185,11 @@ const EditTable = (props) => {
             newData[rowIndex]['featureDataType'] = option.featureDataType
             setDataSource(newData)
           },
+        }
+      },
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
         }
       },
     },
@@ -319,8 +322,9 @@ const EditTable = (props) => {
     setModalOpen(false)
   }
   useImperativeHandle(tableRef, () => ({
-    getData: () => {
+    getData: async () => {
       // let features = {}
+      const res = await tableForm.validateFields()
       debugger
       const result = checkFeature()
       if (result.code == '-1') {
@@ -394,6 +398,7 @@ const EditTable = (props) => {
             scroll={{
               x: 600 + Object.keys(scenesListEnum)?.length * 100,
             }}
+            // name="editable-table"
             bordered
             actionRef={actionRef}
             // editableFormRef={formRef}
