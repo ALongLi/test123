@@ -266,9 +266,6 @@ function Index(props) {
                       console.log('list--', body)
                       setScenes({ list: body, map: newObj })
                     }
-
-                    // console.log("list--",list,map)
-                    // setScenes({list,map})
                   }}
                   // disabled={epNo}
                 >
@@ -288,9 +285,10 @@ function Index(props) {
                 name="sceneCodes"
                 label="场景"
                 placeholder="请选择"
+                valueEnum={scenes.map}
                 fieldProps={{
                   mode: 'multiple',
-                  options: scenes.list,
+                  // options: scenes.list,
                   // fieldNames: { label: 'value', value: 'key' },
                 }}
               />

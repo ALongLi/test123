@@ -303,9 +303,10 @@ function Index(props) {
                 label="场景"
                 placeholder="请选择"
                 disabled
+                valueEnum={scenes.map}
                 fieldProps={{
                   mode: 'multiple',
-                  options: scenes.list,
+                  // options: scenes.list,
                   // fieldNames: { label: 'value', value: 'key' },
                 }}
               />
