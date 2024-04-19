@@ -277,7 +277,7 @@ export default function Detail(props) {
         ? (value, record, rowIndex) => {
             return (
               <>
-                <span className="required_flag"></span>
+                {/* <span className="required_flag"></span> */}
                 <Input
                   id={'paramName_' + rowIndex}
                   className="required_flag"
