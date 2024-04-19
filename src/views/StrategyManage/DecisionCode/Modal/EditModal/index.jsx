@@ -44,7 +44,7 @@ function CreateForm(props) {
     await onSubmit({
       // ...demandFormValues,
       ...fieldsValue,
-      code:demandFormValues?.code
+      code: demandFormValues?.code,
     })
   }
 
@@ -75,14 +75,17 @@ function CreateForm(props) {
               disabled={type === 'update'}
             />
           </FormItem>
-          <FormItem name="name" label="分类名称" rules={[{ required: true, message: '请输入分类名称！' }]}>
+          <FormItem
+            name="name"
+            label="分类名称"
+            rules={[{ required: true, message: '请输入分类名称！' }]}>
             <Input placeholder="请输入分类名称"></Input>
           </FormItem>
-          <FormItem
-            name="desc"
-            label="描述"
-            rules={[{ required: true, message: '请输入描述！' }]}>
+          <FormItem name="desc" label="描述" rules={[{ required: true, message: '请输入描述！' }]}>
             <TextArea placeholder="请输入描述" rows={4} maxLength={256} />
+          </FormItem>
+          <FormItem name="externalDesc" label="对外描述">
+            <TextArea placeholder="请输入" rows={4} maxLength={256} />
           </FormItem>
         </Form>
       </>
@@ -128,7 +131,7 @@ function CreateForm(props) {
 }
 function mapStateToProps(state) {
   const {
-    decisionCodeList: { levelTwoListNew:levelTwoList },
+    decisionCodeList: { levelTwoListNew: levelTwoList },
   } = state.common
   return {
     levelTwoList,
