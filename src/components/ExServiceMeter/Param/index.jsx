@@ -46,15 +46,13 @@ export const Param = (props) => {
   //   defaultMeterParamDataTypeOptions
   // )
   let [paramName, setParamName] = useState(value.paramName || '')
-  const {
-    illegalValues = [
-      {
-        illegalValueType: 'common',
-        value: '',
-      },
-    ],
-  } = value
-  illegalValues.forEach((element) => {
+  const illegalValues = value?.illegalValues || [
+    {
+      illegalValueType: 'common',
+      value: '',
+    },
+  ]
+  illegalValues?.forEach((element) => {
     element.key = element.key || 'illegalValues' + Date.now()
   })
   // useEffect(() => {
@@ -106,7 +104,7 @@ export const Param = (props) => {
               alignItems: 'center',
               flexWrap: 'wrap',
             }}>
-            {illegalValues.map((item, i, arr) => {
+            {illegalValues?.map((item, i, arr) => {
               const count = arr.length
               return (
                 <>
