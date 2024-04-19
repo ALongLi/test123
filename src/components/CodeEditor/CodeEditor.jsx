@@ -429,14 +429,17 @@ export default function CodeEditor(props) {
     openModal: false,
   })
   const [editorOpt, setEditorOpt] = useLocalStorageState('codeEditorOpt', {
-    defaultValue: {},
+    defaultValue: {
+      theme: 'myCoolTheme',
+      fontSize: 14,
+    },
     theme: 'myCoolTheme',
   })
   const mergeOptions = Object.assign(
     {},
     defaultOption,
     options,
-    { language, theme, fontSize: 14 },
+    { language, fontSize: 14 },
     editorOpt
   )
   if (theme) {
@@ -968,7 +971,7 @@ export default function CodeEditor(props) {
                 <div className="btn-group ml8">
                   <Select
                     id="themeValue"
-                    defaultValue={theme || editorOpt.theme}
+                    defaultValue={theme || mergeOptions.theme}
                     style={{ width: 120 }}
                     onChange={handleThemeChange}>
                     <Option value="vs-light">vs-light</Option>
