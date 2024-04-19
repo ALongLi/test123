@@ -100,6 +100,7 @@ function Index(props) {
         form.setFieldsValue({
           ...details,
           ...res.body,
+          sceneCodes: res.body.sceneCodes || [],
         })
         setDetails({
           ...details,

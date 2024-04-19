@@ -40,7 +40,7 @@ export const Param = (props) => {
     { key: 'LONG', value: 'LONG', desc: 'LONG' },
     { key: 'BOOLEAN', value: 'BOOLEAN', desc: 'BOOLEAN' },
     { key: 'Map', value: 'MAP', desc: 'MAP' },
-    { key: 'FIX', value: 'FIX', desc: 'MAP' },
+    // { key: 'FIX', value: 'FIX', desc: 'FIX' },
   ]
   // let [meterParamDataTypeOptions, setMeterParamDataTypeOptions] = useState(
   //   defaultMeterParamDataTypeOptions
