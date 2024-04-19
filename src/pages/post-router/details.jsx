@@ -33,6 +33,7 @@ import TabItem from '@/pages/basicconfig/eventpoint/editNormalizeRule/components
 import { useAsyncEffect, useSetState } from 'ahooks'
 import { getAllScenesInCp } from '@/services/cp-manager/attrbute-script'
 import de from 'dist/assets/js/index-2699c087'
+import { getEditorData } from '@/services/feature-manage'
 // import './index.less'
 const FormItem = Form.Item
 const { Option } = Select
@@ -65,6 +66,8 @@ function Index(props) {
   })
   const [scenes, setScenes] = useState({ list: [], map: {} })
 
+  // 辑器所有数据 - 特征、函数、数据视图,属性
+  const [dataSource, setDataSource] = useState([[], [], [], []])
   const [historyLists, setHistoryLists] = useState([])
   const [loading, setLoading] = useState(true)
   // 脚本测试
@@ -79,6 +82,14 @@ function Index(props) {
   const [inputParams, setInputParams] = useState([])
   // 脚本测试 --end
   useAsyncEffect(async () => {
+    let res = await getEditorData({
+      dvScopeTypes: ['FEATURE', 'ATTRIBUTE_AND_FEATURE'],
+      fname: '',
+    })
+    if (res.code === '0') {
+      const { dataViews = [], features = [], functions = [], attributeDicts = [] } = res.body
+      setDataSource([dataViews, functions, features, attributeDicts])
+    }
     if (ruleNo) {
       let res = await getDetail({
         ruleNo,
@@ -297,7 +308,7 @@ function Index(props) {
                   span: 22,
                 }}>
                 <CodeEditor
-                  side={false}
+                  side={{ dataSource: dataSource, width: 404 }}
                   originalScript={details?.scriptContent}
                   // historyList={historyList}
                   historyType="postRoute"
