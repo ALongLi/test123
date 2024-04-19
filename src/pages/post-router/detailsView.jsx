@@ -60,7 +60,7 @@ const scriptLayout = {
 function Index(props) {
   const {
     goto,
-    query: { ruleNo, type, epNo },
+    query: { ruleNo, type, ruleVersion },
   } = props
   const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
 
@@ -93,6 +93,7 @@ function Index(props) {
     if (ruleNo) {
       let res = await getDetail({
         ruleNo,
+        ruleVersion,
       })
       handleScenesInCp(res.body.epNo)
 

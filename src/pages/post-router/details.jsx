@@ -56,7 +56,7 @@ const scriptLayout = {
 function Index(props) {
   const {
     goto,
-    query: { epNo, type, ruleNo },
+    query: { epNo, type, ruleNo, ruleVersion },
   } = props
   const eventPointSelect = useSelector(({ common }) => common?.eventPointWrite?.writeList)
   const [form] = Form.useForm()
@@ -93,6 +93,7 @@ function Index(props) {
     if (ruleNo) {
       let res = await getDetail({
         ruleNo,
+        ruleVersion,
       })
       handleScenesInCp(res.body.epNo)
 
