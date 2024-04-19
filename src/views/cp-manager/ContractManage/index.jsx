@@ -18,9 +18,9 @@ import CommonStatus from '@/components/CommonStatus'
 import CommonShoping from '@/components/CommonShoping'
 import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
-import { useLoaderData } from 'react-router-dom'
+import { useLoaderData, useRouteLoaderData } from 'react-router-dom'
 function TableList(props) {
-  const { featureMakeup } = useLoaderData()
+  const { featureMakeup } = useRouteLoaderData('contract-manage')
   console.log('props--', props)
   const { goto, eventPointSelect, roles, eventPointRead, eventPointWrite } = props
   const actionRef = useRef()

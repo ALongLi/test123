@@ -419,7 +419,7 @@ const EditTable = (props) => {
             bordered
             actionRef={actionRef}
             // editableFormRef={formRef}
-            value={dataSource[currentDomain.code].features}
+            value={dataSource[currentDomain.code]?.features || []}
             // onChange={(val) => {
             // }}
             rowKey="id"

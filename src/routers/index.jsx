@@ -2419,6 +2419,12 @@ const routeListNSE = [
           'complex_attribute:view',
         ],
         key: 'cp-manager',
+        id: 'contract-manage',
+        loader: async () => {
+          const { code, data } = await getQConfig('switch')
+          window.switchConfig = data
+          return data || null
+        },
         children: [
           {
             path: '',
@@ -2437,11 +2443,6 @@ const routeListNSE = [
                 label: '契约概览',
                 role: ['contract_attributes:view'],
                 element: lazyLoad(() => import('@/pages/cp-manager/contract-manage')),
-                loader: async () => {
-                  const { code, data } = await getQConfig('switch')
-                  window.switchConfig = data
-                  return data || null
-                },
               },
               {
                 path: 'cp-manager/contract-manage/detailsView',
