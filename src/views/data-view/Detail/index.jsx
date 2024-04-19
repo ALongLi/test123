@@ -688,6 +688,14 @@ export default function Detail(props) {
         dataType: '',
         paramValue: '',
         paramDesc: '',
+        illegalValues: [
+          {
+            key: 'illegalValuesAdd' + Date.now(),
+
+            value: '',
+            illegalValueType: 'common',
+          },
+        ],
       })
       setInputParam(newInput)
       //改了入参，清空视图预览，需重新生成
