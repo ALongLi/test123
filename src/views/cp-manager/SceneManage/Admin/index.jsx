@@ -184,18 +184,7 @@ const Details = (props) => {
               </FormItem>
             </Col>
             <Col span={8}>
-              {/* <FormItem
-                label="血缘一键补齐"
-                name="isCompleteBloodline"
-                tooltip="开启后，cp点下有血缘关联的特征，无需审批，自动加入特征补齐列表">
-                <Checkbox
-                  disabled={isView}
-                  checked={ruleEnable}
-                  onChange={() => setRuleEnable(!ruleEnable)}>
-                  启用
-                </Checkbox>
-              </FormItem> */}
-              <ProFormSwitch
+              {/* <ProFormSwitch
                 name="isCompleteAllFeatures"
                 layout="vertical"
                 label="血缘一键补齐"
@@ -205,7 +194,7 @@ const Details = (props) => {
                   checkedChildren: '是',
                   unCheckedChildren: '否',
                 }}
-              />
+              /> */}
             </Col>
             {type === 'edit' && (
               <Col span={16}>
