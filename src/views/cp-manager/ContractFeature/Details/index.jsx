@@ -51,7 +51,6 @@ const Details = (props) => {
 
   const submit = async (values) => {
     const data = featureAsyncRef.current.getData()
-    debugger
     if (data.code == '-1') {
       return
     }

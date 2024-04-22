@@ -425,7 +425,7 @@ const EditTable = (props) => {
               },
             }}
             pagination={{
-              pageSize: 20,
+              // pageSize: 40,
               showSizeChanger: true,
               pageSizeOptions: ['20', '50', '100', '200', '500', '1000'],
             }}
