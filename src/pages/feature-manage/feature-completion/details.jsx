@@ -22,6 +22,7 @@ import {
   Tabs,
   notification,
 } from 'antd'
+import { DownDetails } from '@/services/common'
 
 import ProForm, { ProFormSwitch, ProFormSelect, ProFormTextArea } from '@ant-design/pro-form'
 import { compile, parse } from '@/services/script'
@@ -121,6 +122,29 @@ function Index(props) {
     if (res.code === '0') {
       message.success('保存成功')
       goto('/feature-manage/feature/completion')
+    } else if (res.code == '-4') {
+      Modal.info({
+        title: '特征导入校验不通过',
+        content: (
+          <div>
+            <span>{`总条数:${res.body.totalCnt}，校验成功:${res.body.successCnt}`}</span>
+            <div>
+              查看错误信息:
+              <a
+                onClick={() => {
+                  DownDetails({ fileId: res.body.fileId })
+                }}>
+                下载
+              </a>
+            </div>
+          </div>
+        ),
+      })
+    } else {
+      Modal.error({
+        title: '系统异常',
+        content: res.message,
+      })
     }
   }
 
