@@ -625,7 +625,18 @@ const Index = (props) => {
       dataIndex: 'receivers',
       formItemProps: () => {
         return {
-          rules: [{ required: true, message: '此项为必填项' }],
+          rules: [
+            { required: true, message: '此项为必填项' },
+            {
+              validator: async (_, val, callback, msg = '输入域账号@前内容') => {
+                if (val?.includes('@')) {
+                  return Promise.reject(new Error(msg))
+                } else {
+                  return Promise.resolve()
+                }
+              },
+            },
+          ],
         }
       },
       fieldProps: {
