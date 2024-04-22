@@ -170,3 +170,12 @@ export async function batchAddRelease(param) {
     showMsg: true,
   })
 }
+//待发布清单-批量更新风险域
+export async function batchUpdatDomain(param) {
+  return request({
+    url: 'feature/batchUpdateDomain',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}

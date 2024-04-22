@@ -5,18 +5,20 @@ import {
   applyEnable,
   deleteFastRule,
   getRuleCategoryList,
+  batchCopy,
 } from '@/services/strategy-manage/rule-speed'
 import { isCanOption } from '@/utils/member'
-import { getNewEnumMap} from '@/utils'
+import { getNewEnumMap } from '@/utils'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Modal, TreeSelect } from 'antd'
+import { Button, message, Modal, TreeSelect, Table } from 'antd'
 import React, { useCallback, useRef, useState } from 'react'
 import { connect } from 'react-redux'
 import Apply from '../Modal/Apply'
 
 import LinkButton from '@/components/LinkButton'
 import { runtimeStatus } from '@/utils/enum'
+import TransDomain from '@/components/TranserDomain'
 import './index.scss'
 export const getEnumMap = (enumMap = []) => {
   let newEnumMap = {}
@@ -35,7 +37,7 @@ function TableList(props) {
     roles,
     treeData,
     eventPoint: { list },
-    eventPointRead
+    eventPointRead,
   } = props
   const actionRef = useRef()
   const formRef = useRef()
@@ -47,6 +49,7 @@ function TableList(props) {
   // 批量上下线 --end
   // const treeDataEnumMap = getEnumMap(treeData)
   const eventPointMap = getEnumMap(eventPointRead?.readList)
+  const [transerDomainOpen, setTranserOpen] = useState(false)
   const initColumns = [
     {
       title: '接入点',
@@ -108,21 +111,21 @@ function TableList(props) {
       title: '规则分类',
       dataIndex: 'categoryPath',
       hideInSearch: true,
-     // ellipsis: true,
+      // ellipsis: true,
     },
 
     {
       title: '规则风险域',
       dataIndex: 'riskDomain',
       hideInSearch: true,
-      width:100
+      width: 100,
       //ellipsis: true,
     },
     {
       title: '创建人',
       dataIndex: 'createUserName',
       hideInSearch: true,
-      width:80
+      width: 80,
       // hideInTable: true,
     },
     {
@@ -135,7 +138,7 @@ function TableList(props) {
     {
       title: '更新人',
       dataIndex: 'updateUserName',
-      width:80
+      width: 80,
       // hideInSearch: true,
     },
     {
@@ -158,7 +161,7 @@ function TableList(props) {
           arr.push(
             <a
               key="view"
-              onClick={()=>{
+              onClick={() => {
                 window.open(`/strategy-manage/rule-speed/detailsView?ruleNo=${record.ruleNo}`)
               }}>
               查看
@@ -293,6 +296,73 @@ function TableList(props) {
     actionRef.current.reload()
   }, [])
 
+  //迁移风险域
+  const ruleTranfser = () => {
+    setTranserOpen(true)
+  }
+  // 首字母排序函数
+  const sortByFirstChar = (a, b) => {
+    if (a.status.substr(0, 1) < b.status.substr(0, 1)) {
+      return -1
+    }
+    if (a.status.substr(0, 1) > b.status.substr(0, 1)) {
+      return 1
+    }
+    return 0
+  }
+  const transDomainHandle = async (param) => {
+    const { targetDomain, nameSuffix } = param
+    const result = await batchCopy({
+      ruleNos: selectedRowKeys,
+      nameSuffix,
+      riskDomain: targetDomain,
+    })
+    const successTotal = result.body.filter((item) => {
+      return item.status == 'succ'
+    })
+    const failTotal = result.body.length - successTotal.length
+    Modal.warning({
+      title: '复制结果',
+      width: '35%',
+      content: (
+        <div>
+          <div>
+            成功数:{successTotal.length},失败数:{failTotal}
+          </div>
+          <Table
+            style={{ wordBreak: 'break-all' }}
+            bordered
+            columns={[
+              {
+                key: 'ruleNo',
+                dataIndex: 'ruleNo',
+                title: '规则名',
+              },
+              {
+                key: 'message',
+                dataIndex: 'message',
+                title: '结果',
+              },
+              {
+                key: 'status',
+                dataIndex: 'status',
+                title: '状态',
+                width: '100px',
+                sorter: (a, b) => sortByFirstChar(a, b),
+              },
+            ]}
+            dataSource={result.body}
+          />
+        </div>
+      ),
+      onOk: () => {
+        reload()
+        setSelectedRowKeys([])
+        setTranserOpen(false)
+      },
+    })
+  }
+
   return (
     <>
       <ProTable
@@ -348,6 +418,14 @@ function TableList(props) {
           if (isCanOption(roles, ['nse_fast_rule:edit'])) {
             arr.push(
               ...[
+                <Button
+                  type="primary"
+                  id="btnShare"
+                  key="share"
+                  onClick={ruleTranfser}
+                  disabled={selectedRowKeys.length === 0}>
+                  批量复制到其它风险域
+                </Button>,
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
                   批量申请上线
                 </Button>,
@@ -387,6 +465,12 @@ function TableList(props) {
         batchType={batchType}
         setBatchVisible={setBatchVisible}
         handleBatchONOFF={handleBatchONOFF}
+      />
+      <TransDomain
+        isModalOpen={transerDomainOpen}
+        handleCancel={() => setTranserOpen(false)}
+        handleOk={(param) => transDomainHandle(param)}
+        type={'fastRule'}
       />
     </>
   )

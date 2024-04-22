@@ -6,15 +6,17 @@ import {
   applyEnable,
   deleteFastRule,
   getRuleCategoryList,
+  batchCopy
 } from '@/services/strategy-manage/rule-depth'
 import { runtimeStatus } from '@/utils/enum'
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Modal, Select, TreeSelect } from 'antd'
+import { Button, message, Modal, Select, TreeSelect,Table } from 'antd'
 import React, { useCallback, useRef, useState } from 'react'
 import { connect } from 'react-redux'
 import Apply from '../../RuleSpeed/Modal/Apply'
+import TransDomain from '@/components/TranserDomain'
 import './index.scss'
 import {
   batchAddRuleToSet,
@@ -54,6 +56,7 @@ function TableList(props) {
   const [deepRuleList, setDeepRuleList] = useState([])
   const [deepListDetail, setDeepListDetail] = useState([])
   const [deepSelectVal, setDeepSelectVal] = useState([])
+  const [transerDomainOpen, setTranserOpen] = useState(false)
   // 批量上下线 --end
   // const treeDataEnumMap = getEnumMap(treeData)
   // const eventPointMap = getEnumMap(list)
@@ -373,6 +376,74 @@ function TableList(props) {
     }
   }, [])
 
+
+  //迁移风险域
+  const ruleTranfser = () => {
+    setTranserOpen(true)
+  }
+  // 首字母排序函数
+  const sortByFirstChar = (a, b) => {
+    if (a.status.substr(0, 1) < b.status.substr(0, 1)) {
+      return -1
+    }
+    if (a.status.substr(0, 1) > b.status.substr(0, 1)) {
+      return 1
+    }
+    return 0
+  }
+  const transDomainHandle = async (param) => {
+    const { targetDomain, nameSuffix } = param
+    const result = await batchCopy({
+      ruleNos: selectedRowKeys,
+      nameSuffix,
+      riskDomain: targetDomain,
+    })
+    const successTotal = result.body.filter((item) => {
+      return item.status == 'succ'
+    })
+    const failTotal = result.body.length - successTotal.length
+    Modal.warning({
+      title: '复制结果',
+      width: '35%',
+      content: (
+        <div>
+          <div>
+            成功数:{successTotal.length},失败数:{failTotal}
+          </div>
+          <Table
+            style={{ wordBreak: 'break-all' }}
+            bordered
+            columns={[
+              {
+                key: 'ruleNo',
+                dataIndex: 'ruleNo',
+                title: '规则名',
+              },
+              {
+                key: 'message',
+                dataIndex: 'message',
+                title: '结果',
+              },
+              {
+                key: 'status',
+                dataIndex: 'status',
+                title: '状态',
+                width: '100px',
+                sorter: (a, b) => sortByFirstChar(a, b),
+              },
+            ]}
+            dataSource={result.body}
+          />
+        </div>
+      ),
+      onOk: () => {
+        reload()
+        setSelectedRowKeys([])
+        setTranserOpen(false)
+      },
+    })
+  }
+
   return (
     <>
       <ProTable
@@ -427,6 +498,14 @@ function TableList(props) {
           if (isCanOption(roles, ['nse_deep_rule:edit'])) {
             arr.push(
               ...[
+                <Button
+                type="primary"
+                id="btnShare"
+                key="share"
+                onClick={ruleTranfser}
+                disabled={selectedRowKeys.length === 0}>
+                批量复制到其它风险域
+              </Button>,
                 <Button
                   key="show"
                   disabled={selectedRowKeys.length === 0}
@@ -510,6 +589,12 @@ function TableList(props) {
           </div>
         </div>
       </Modal>
+      <TransDomain
+        isModalOpen={transerDomainOpen}
+        handleCancel={() => setTranserOpen(false)}
+        handleOk={(param) => transDomainHandle(param)}
+        type={'fastRule'}
+      />
     </>
   )
 }

@@ -6,6 +6,7 @@ import {
   getFeatureList,
   deleteFeature,
   share,
+  batchUpdatDomain,
   batchAddRelease,
   applyEnable,
 } from '@/services/feature-manage'
@@ -17,7 +18,7 @@ import CommonStatus from '@/components/CommonStatus'
 import CommonShoping from '@/components/CommonShoping'
 import LinkButton from '@/components/LinkButton'
 import Apply from '@/components/Apply'
-
+import TransDomain from '@/components/TranserDomain'
 import './index.scss'
 import { runtimeStatus } from '@/utils/enum'
 // const getEnumMap = (enumMap = []) => {
@@ -41,6 +42,7 @@ function TableList(props) {
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
+  const [transerDomainOpen, setTranserOpen] = useState(false)
   // 批量上下线 --end
   // const treeDataEnumMap = getEnumMap(treeData)
   const initColumns = [
@@ -169,7 +171,7 @@ function TableList(props) {
             <a
               key="view"
               href={`/feature-manage/feature/detailsView?ruleNo=${record.fname}`}
-              target='_blank'
+              target="_blank"
               rel="noreferrer"
               id="btnFeatureDetail">
               查看
@@ -285,9 +287,9 @@ function TableList(props) {
   /**
    * 共享
    */
-  const handleShare = useCallback(() => {
+  const handleShare = useCallback((type) => {
     Modal.confirm({
-      title: '确认共享特征吗？',
+      title:type=='unshare'?'确认不共享特征吗?':'确认共享特征吗？',
       icon: <ExclamationCircleOutlined />,
       content: '',
       okText: '确认',
@@ -295,9 +297,10 @@ function TableList(props) {
       onOk: async () => {
         let res = await share({
           fnames: selectedRowKeys,
+          share:type=='share'?true:false
         })
         if (res.code === '0') {
-          message.success(res?.message || '共享成功')
+          message.success(res?.message)
           actionRef.current.reload()
           setSelectedRowKeys([])
         } else if (res.code == 1) {
@@ -322,10 +325,29 @@ function TableList(props) {
   const reload = useCallback(() => {
     actionRef.current.reload()
   }, [])
-
-  // useEffect(() => {
-  //   actionRef.current.reload()
-  // }, [currentDomain.code])
+  //迁移风险域
+  const ruleTranfser = () => {
+    setTranserOpen(true)
+  }
+  const transDomainHandle = async (param) => {
+    const { targetDomain, share } = param
+    const result = await batchUpdatDomain({
+      fnames: selectedRowKeys,
+      share,
+      targetRiskDomain: targetDomain,
+    })
+    Modal.warning({
+      title: '迁移结果',
+      content: result.message,
+      onOk: () => {
+        if (result.code == '0') {
+          reload()
+          setSelectedRowKeys([])
+          setTranserOpen(false)
+        }
+      },
+    })
+  }
 
   return (
     <>
@@ -379,23 +401,38 @@ function TableList(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_rename_task:view'])) { 
+          if (isCanOption(roles, ['nse_rename_task:view'])) {
             arr.push(
-                <Button key="show" id="btnRenameFeature" disabled={selectedRowKeys.length === 0} onClick={() => {
-                  const ids=selectedRowKeys instanceof Array?encodeURIComponent(selectedRowKeys.join(',')):selectedRowKeys
-                   goto(`/feature-manage/rename/details?ids=${ids}`)
-                 }}
-                >
+              <Button
+                key="show"
+                id="btnRenameFeature"
+                disabled={selectedRowKeys.length === 0}
+                onClick={() => {
+                  const ids =
+                    selectedRowKeys instanceof Array
+                      ? encodeURIComponent(selectedRowKeys.join(','))
+                      : selectedRowKeys
+                  goto(`/feature-manage/rename/details?ids=${ids}`)
+                }}>
                 特征批量替换
-              </Button>)
+              </Button>
+            )
           }
           if (isCanOption(roles, ['nse_feature:edit'])) {
             arr.push(
               ...[
-                <Button key="show" id="btnBatchOnline" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
+                <Button
+                  key="show"
+                  id="btnBatchOnline"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={handleOnline}>
                   批量申请上线
                 </Button>,
-                <Button key="out" id="btnBatchOffline" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
+                <Button
+                  key="out"
+                  id="btnBatchOffline"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={handleOffline}>
                   批量申请下线
                 </Button>,
                 <Button
@@ -410,9 +447,25 @@ function TableList(props) {
                   type="primary"
                   id="btnShare"
                   key="share"
-                  onClick={handleShare}
+                  onClick={()=>handleShare('share')}
                   disabled={selectedRowKeys.length === 0}>
                   共享
+                </Button>,
+                <Button
+                  type="primary"
+                  id="btnShare"
+                  key="share"
+                  onClick={()=>handleShare('unshare')}
+                  disabled={selectedRowKeys.length === 0}>
+                  取消共享
+                </Button>,
+                <Button
+                  type="primary"
+                  id="btnShare"
+                  key="share"
+                  onClick={ruleTranfser}
+                  disabled={selectedRowKeys.length === 0}>
+                  批量迁移风险域
                 </Button>,
                 <Button
                   type="primary"
@@ -428,7 +481,11 @@ function TableList(props) {
           }
           if (isCanOption(roles, ['nse_feature:delete'])) {
             arr.push(
-              <Button key="del" id="btnBatchDel" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
+              <Button
+                key="del"
+                id="btnBatchDel"
+                disabled={selectedRowKeys.length === 0}
+                onClick={onDelete}>
                 批量删除
               </Button>
             )
@@ -454,6 +511,12 @@ function TableList(props) {
         batchType={batchType}
         setBatchVisible={setBatchVisible}
         handleBatchONOFF={handleBatchONOFF}
+      />
+      <TransDomain
+        isModalOpen={transerDomainOpen}
+        handleCancel={() => setTranserOpen(false)}
+        handleOk={(param) => transDomainHandle(param)}
+        type="feature"
       />
       {/* <BloodLine fname={fname} bloodVisible={bloodVisible} setBloodVisible={setBloodVisible} /> */}
     </>

@@ -89,3 +89,13 @@ export async function getDeepRuleRelationData(param) {
     showMsg: true,
   })
 }
+// 深度规则-批量复制到其它风险域
+export async function batchCopy(param) {
+  return request({
+    url: 'deepRule/batchCopy',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}
+
