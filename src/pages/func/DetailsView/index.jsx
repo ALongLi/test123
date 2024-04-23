@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { Button, Space, Card, Table, Modal, message, Input, Select } from 'antd'
 import { CodeEditor } from '@/components/CodeEditor'
-import styles from './index.module.scss'
 import CommonHistoryList from '@/components/CommonHistoryList'
 import { useSetState } from 'ahooks'
 import { ModalTest } from '@/components/ScriptTest/index'
@@ -204,8 +203,7 @@ const DetailsView = () => {
         ruleNo={details?.funcName}
         editAuth={workDomain == 'common' && isCanOption(roles, ['nse_feature_function:edit'])}
       />
-      <div className={styles.fmDetails_footer}>
-        <div className={styles.fmDetails_footer_left}></div>
+      <div className="details_footer">
         <Space size={'large'}>
           <Button
             type="primary"
