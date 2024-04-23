@@ -71,7 +71,6 @@ export const generateTree = (data, result = [], routeList = []) => {
           if (nodeResults) {
             generateTree(nodeResults, newItem.children, routeList)
           }
-        } else {
         }
       }
     )
@@ -86,20 +85,46 @@ export const generateTree = (data, result = [], routeList = []) => {
           key.startsWith('START') ||
           key.startsWith('AS_') ||
           key.startsWith('RS_') ||
-          key.startsWith('DE_')
-          // ||key.startsWith('DI_')
+          key.startsWith('DE_') ||
+          key.startsWith('DI_')
         ) {
-          if (element.nodeResults) {
-            generateTree(element.nodeResults, [], routeList)
-          }
-          if (element.flowResults) {
-            generateTree(element.flowResults[0].nodeResults, [], routeList)
-          }
-          if (element.ruleSetResults) {
-            generateTree(element.ruleSetResults[0].ruleResults, [], routeList)
-          }
-          if (key.startsWith('RO_')) {
-            routeList.push(element)
+          if (key.startsWith('DI_')) {
+            debugger
+            element.flowResults.forEach(({ nodeResults, parentFlowId, flowId, ...flow }) => {
+              let hilightNodes, version
+              let typeCode
+
+              if (nodeResults) {
+                hilightNodes = Object.keys(nodeResults)
+                version = flow?.flowVersion
+                typeCode = 'DI'
+              }
+              let newItem = {
+                title: `${typeEnum[typeCode]}(${flowId})`,
+                key: `${flowId}丨${typeCode}`,
+                id: flowId,
+                version,
+                parentFlowId,
+                type: typeEnum[typeCode],
+                typeCode,
+                hilightNodes,
+              }
+              newItem.nodeId = element.nodeId
+              result.push(newItem)
+            })
+          } else {
+            if (element.nodeResults) {
+              generateTree(element.nodeResults, [], routeList)
+            }
+            if (element.flowResults) {
+              generateTree(element.flowResults[0].nodeResults, [], routeList)
+            }
+            if (element.ruleSetResults) {
+              generateTree(element.ruleSetResults[0].ruleResults, [], routeList)
+            }
+            if (key.startsWith('RO_')) {
+              routeList.push(element)
+            }
           }
         } else {
           let hilightNodes, id, execEngine, title, version, parentFlowId
@@ -162,6 +187,7 @@ export const generateTree = (data, result = [], routeList = []) => {
           if (typeCode == 'DT') {
             result.push(newItem)
           } else if (typeCode == 'DI') {
+            debugger
             newItem.nodeId = element.nodeId
             result.push(newItem)
           } else {
@@ -197,6 +223,7 @@ export const generateTree = (data, result = [], routeList = []) => {
                 })
               }
             }
+          } else {
           }
         }
       }

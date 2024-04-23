@@ -1,9 +1,10 @@
 /**
  * 自定义决策相关接口
  */
-import { get, post,requestNSEBlob as requestBlob } from './request'
-import {convertListToMap} from '@/utils/common'
-
+import { get, post, requestNSEBlob as requestBlob } from './request'
+import { convertListToMap } from '@/utils/common'
+import { APPID_JD, APPID_NSE } from '@/config/appid'
+import { platformEnum, platform } from '@/utils'
 // 属性字典-枚举值
 export function getViConfigSelectList(data) {
   return get({
@@ -11,7 +12,6 @@ export function getViConfigSelectList(data) {
     data,
   })
 }
-
 
 //接入点转成对像格式，传入数据示例:[{"code":"CP0001001","name":"支付适配"}])
 export function formatToEnum(dataArr = []) {
@@ -55,27 +55,27 @@ export function formatToEnumNew(dataArr = []) {
   const map = {},
     selectMap = {}
   if (dataArr.length < 1) {
-    return {map, selectMap}
+    return { map, selectMap }
   }
 
   dataArr.forEach((item) => {
     map[item.code] = item.name
     selectMap[item.code] = item.code + '-' + item.name
   })
-  return {map, selectMap}
+  return { map, selectMap }
 }
 // 获取权限下CP点列表
 export async function getEventPointRoleMap() {
-  const readList = [];
-  const writeList = [];
-  const riskList = [];
+  const readList = []
+  const writeList = []
+  const riskList = []
   const { body: eventRolesMap } = await get({
     url: 'common/getEventPointRoleMap?ignoreEnabled=false&roles=bizRuleW&roles=bizRuleR&roles=riskEventR',
     data: {},
   })
-  const  readMapList = formatToEnumNew(eventRolesMap?.bizRuleR)
-  const  writeMapList = formatToEnumNew(eventRolesMap?.bizRuleW)
-  const  riskEventList = formatToEnumNew(eventRolesMap?.riskEventR)
+  const readMapList = formatToEnumNew(eventRolesMap?.bizRuleR)
+  const writeMapList = formatToEnumNew(eventRolesMap?.bizRuleW)
+  const riskEventList = formatToEnumNew(eventRolesMap?.riskEventR)
   eventRolesMap?.bizRuleR &&
     eventRolesMap?.bizRuleR.forEach((item) => {
       readList.push({
@@ -94,7 +94,7 @@ export async function getEventPointRoleMap() {
         desc: `${item.code}-${item.name}`,
       })
     })
- eventRolesMap?.riskEventR &&
+  eventRolesMap?.riskEventR &&
     eventRolesMap?.riskEventR.forEach((item) => {
       riskList.push({
         key: item.code,
@@ -103,11 +103,11 @@ export async function getEventPointRoleMap() {
         desc: `${item.code}-${item.name}`,
       })
     })
-  console.log("readMap,",{...readMapList,readList})
+  console.log('readMap,', { ...readMapList, readList })
   return {
-    readMap:{...readMapList,readList},
-    writeMap:{...writeMapList,writeList},
-    riskMap:{...riskEventList,riskList},
+    readMap: { ...readMapList, readList },
+    writeMap: { ...writeMapList, writeList },
+    riskMap: { ...riskEventList, riskList },
   }
 }
 //  获取用户信息
@@ -175,35 +175,45 @@ export function getOfflineAutoWorksheetActionFields() {
 
 // 获取blackType 下拉枚举
 
-export function getOfflineBlackTypes(){
+export function getOfflineBlackTypes() {
   return get({
     url: 'common/getOfflineBlackTypes',
   })
 }
 
-export async function getAllScenesForCPS(param){
-  let list=[],map={}
-  const res=await post({
-    url:'common/getAllScenesInCps',
-    data:param
+export async function getAllScenesForCPS(param) {
+  let list = [],
+    map = {}
+  const res = await post({
+    url: 'common/getAllScenesInCps',
+    data: param,
   })
-  if(res.code=='0' && res.body.length>0){
-    list=res.body
-    map=convertListToMap('value','label',list)
+  if (res.code == '0' && res.body.length > 0) {
+    list = res.body
+    map = convertListToMap('value', 'label', list)
   }
   return {
     list,
-    map
+    map,
   }
 }
 // 获取接入点
 export function getQConfig(property = 'domain') {
+  let appID = ''
+  if (platform == platformEnum.JD) {
+    appID = APPID_JD
+  } else if (platform == platformEnum.NSE) {
+    appID = APPID_NSE
+  }
+  appID = APPID_JD
+
   return get({
     url: 'slef/qconfig',
     method: 'GET',
     params: {
       fileName: property,
       fileType: 'json',
+      appID,
     },
   })
 }

@@ -28,6 +28,7 @@ const Index = {
   element: lazyLoad(() => import('@/pages/index')),
   hidden: true,
 }
+
 const EventQuery = [
   {
     path: 'event-query',
@@ -119,6 +120,11 @@ const routeListVL = [
   {
     path: '',
     element: <LayoutPage />,
+    loader: async () => {
+      const { code, data } = await getQConfig()
+      window.domainMap = data
+      return data || null
+    },
     children: [
       {
         path: '/',
@@ -430,6 +436,19 @@ const routeListVL = [
             label: '模型详情',
             hidden: true,
             element: lazyLoad(() => import('@/pages/model-platform/model/detailsView')),
+            role: ['nse_model:view'],
+          },
+          {
+            path: 'model/auto-model-file',
+            label: '自动迭代模型下载',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/model-platform/auto-model')),
+            role: ['nse_model:view'],
+          },
+          {
+            path: 'model/history-model-file',
+            label: '历史模型下载',
+            element: lazyLoad(() => import('@/pages/model-platform/history-model')),
             role: ['nse_model:view'],
           },
         ],
@@ -782,12 +801,12 @@ const routeListVL = [
                 role: ['rule_category:view'],
                 element: lazyLoad(() => import('@/pages/strategy-manage/rule-classify')),
               },
-              // {
-              //   path: 'strategy-manage/decision-point',
-              //   label: '决策分管理',
-              //   role: ['risk_level:view'],
-              //   element: lazyLoad(() => import('@/pages/strategy-manage/decision-point')),
-              // },
+              {
+                path: 'strategy-manage/decision-point',
+                label: '决策分管理',
+                role: ['risk_level:view'],
+                element: lazyLoad(() => import('@/pages/strategy-manage/decision-point')),
+              },
               // {
               //   path: 'strategy-manage/action',
               //   label: 'Action管理',

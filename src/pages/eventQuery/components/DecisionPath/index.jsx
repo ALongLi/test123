@@ -170,6 +170,7 @@ export default function Index(props) {
   // const [details, setDetail] = useState(props.details)
   propertiesMap = properties
   const ruleFormRef = useRef()
+  const treeDataRef = useRef()
   const [graphVersion, seGraphVersion] = useState(() => 3) //路由节点显示的状态标识,默认是3，都不显示
 
   const [descObj, setDescObj] = useState({})
@@ -224,13 +225,24 @@ export default function Index(props) {
     setOperResult(operResult)
   }, [])
 
-  useAsyncEffect(async () => {
+  // useAsyncEffect(async () => {
+  //   console.log('details', details)
+  //   const { syncdata, aSyncdata } = treeDataRef.current
+  //   debugger
+  //   const attrResult = await getAttrFeature({
+  //     masterDecisionFlowNo: details.masterDecisionFlowNo,
+  //   })
+  //   setAttrList(attrResult.list)
+  //   setAttrResult(attrResult)
+  // }, [])
+
+  const handleAttrFeature = async (masterDecisionFlowNo) => {
     const attrResult = await getAttrFeature({
-      masterDecisionFlowNo: details.masterDecisionFlowNo,
+      masterDecisionFlowNo: masterDecisionFlowNo,
     })
     setAttrList(attrResult.list)
     setAttrResult(attrResult)
-  }, [])
+  }
   const columns = [
     {
       title: '深度规则名称',
@@ -727,6 +739,11 @@ export default function Index(props) {
     //设置左侧菜单默认选中项
     const syncdata = curTreeData.filter((item) => ['sync', 'bypass'].includes(item.execEngine))
     const aSyncdata = curTreeData.filter((item) => item.execEngine == 'async')
+    treeDataRef.current = {
+      syncdata,
+      aSyncdata,
+    }
+    handleAttrFeature(syncdata[0]?.children?.[0]?.id)
     setDTkey({
       sync: syncdata[0]?.key,
       async: aSyncdata[0]?.key,
@@ -751,6 +768,7 @@ export default function Index(props) {
             onChange={(value) => {
               if (dtKey[value]) {
                 const curNode = findTreeNode(treeData, dtKey[value], 'key')
+                debugger
                 setNode(curNode)
                 setRiskObj(curNode?.riskResult)
               }

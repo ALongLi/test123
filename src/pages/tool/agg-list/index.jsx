@@ -22,7 +22,7 @@ import { file } from 'jszip'
 import './index.scss'
 import useUrlState from '@/hooks/useUrlState'
 import DecisionScore from './DecisionScore'
-
+import { platform, platformEnum } from '@/utils'
 
 let bypassEnum = {}
 export default withNavigation(({ query, roles }) => {
@@ -176,6 +176,7 @@ export default withNavigation(({ query, roles }) => {
       title: '验证请求',
       dataIndex: 'isVerify',
       hideInTable: true,
+      hideInSearch: platform == platformEnum.JD ,
       valueEnum: {
         'false': '否',
         'true': '是'
@@ -508,7 +509,7 @@ export default withNavigation(({ query, roles }) => {
               bypass: params.isBypass,
               minLevel: params?.finalscore?.[0] || '',
               maxLevel: params?.finalscore?.[1] || '',
-              isVerify:params?.isVerify,
+              isVerify: params?.isVerify,
               //   current: undefined,
               //   date: undefined,
               //   pageSize: undefined,
