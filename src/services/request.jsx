@@ -91,7 +91,7 @@ service.interceptors.response.use(
       data,
       config: { showMsg = false, loading = false, responseType },
     } = res
-    debugger
+
     if (responseType === 'blob') {
       // excel下载
       const contentDisposition = res.headers['content-disposition']
