@@ -11,7 +11,7 @@ import { getCookie, querystring } from '@ctrip/nfes-util'
 import { getAuthDomainKey } from '@/utils'
 import { compile } from '@/services/script'
 import { view } from '@/services/func'
-import { useSearchParams, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 
 const DetailsView = () => {
@@ -32,13 +32,12 @@ const DetailsView = () => {
     ruleVersion: querystring('ruleVersion', location.href),
   })
   const [inputParams, setInputParams] = useState([])
-  let [searchParams] = useSearchParams()
 
   useEffect(() => {
     ;(async () => {
       let { body } = await view({
-        ruleNo: searchParams.get('ruleNo'),
-        ruleVersion: searchParams.get('ruleVersion'),
+        ruleNo: scriptInfo.ruleNo,
+        ruleVersion: scriptInfo.ruleVersion,
       })
       setDetails(body)
       setInputParams(body?.inputs)
