@@ -465,6 +465,7 @@ export function msgTip(status = 0, msg) {
 
 //特征批量替换需要用到的详情地址
 export function getLinkForRename(type, ruleNo, ruleVersion) {
+  debugger
   let url = ''
   switch (type) {
     case FlowNodeType.FEATURE:
@@ -491,21 +492,25 @@ export function getLinkForRename(type, ruleNo, ruleVersion) {
     case FlowNodeType.MODEL:
       url = `/model-platform/model/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
       break
+    case 'FEATURE_MAKEUP':
+      url = `/feature-manage/feature/completion/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+      break
+    case 'POST_ROUTE':
+      url = `/post-routing/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+      break
     case FlowNodeType.PUSH_ACTION:
-        url = `/strategy-manage/push-action/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
-        break
+      url = `/strategy-manage/push-action/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+      break
   }
   return url
 }
 
-
 export function convertObjToQuery(obj) {
-  let str=''
+  let str = ''
   for (var item in obj) {
-    if (obj[item]!=undefined) {
-      str+=`${item}=${obj[item]}&`
+    if (obj[item] != undefined) {
+      str += `${item}=${obj[item]}&`
     }
-
   }
   return str
 }
