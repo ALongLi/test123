@@ -205,7 +205,6 @@ export function getQConfig(property = 'domain') {
   } else if (platform == platformEnum.NSE) {
     appID = APPID_NSE
   }
-  appID = APPID_JD
 
   return get({
     url: 'slef/qconfig',
