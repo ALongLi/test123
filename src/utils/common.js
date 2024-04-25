@@ -491,10 +491,10 @@ export function getLinkForRename(type, ruleNo, ruleVersion) {
     case FlowNodeType.MODEL:
       url = `/model-platform/model/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
       break
-    case 'featureMakeup':
+    case 'FEATURE_MAKEUP':
       url = `/feature-manage/feature/completion/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
       break
-    case 'postRoute':
+    case 'POST_ROUTE':
       url = `/post-routing/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
       break
     case FlowNodeType.PUSH_ACTION:
