@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
-import { Button, Space, Card, Modal, message } from 'antd'
+import { Button, Space, Card, Modal, message, Table } from 'antd'
 import { connect } from 'react-redux'
 import { getEnumMap } from '../../FeatureClassify/TableList'
 import { CodeEditor } from '@/components/CodeEditor'
@@ -13,6 +13,7 @@ import styles from './index.module.scss'
 import { useSetState } from 'ahooks'
 import { isCanOption } from '@/utils/member'
 import { querystring } from '@ctrip/nfes-util'
+import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
 const DetailsView = (props) => {
   const { featureEnum, goto, details, roles, query } = props
   const actionRef = useRef()
@@ -139,7 +140,35 @@ const DetailsView = (props) => {
               title: '默认值',
               dataIndex: 'defaultValue',
             },
-
+            {
+              title: '特征异常值',
+              dataIndex: 'illegalValues',
+              render: (item) => {
+                const columns = [
+                  {
+                    title: '异常值类型',
+                    dataIndex: 'illegalValueType',
+                    render: (item) => {
+                      return illegalValuesOptions.filter((ele) => ele.value === item)?.[0]?.[
+                        'label'
+                      ]
+                    },
+                  },
+                  {
+                    title: '异常值',
+                    dataIndex: 'value',
+                  },
+                ]
+                return (
+                  <Table
+                    dataSource={item}
+                    columns={columns}
+                    style={{
+                      width: '50%',
+                    }}></Table>
+                )
+              },
+            },
             {
               title: '备注信息',
               dataIndex: 'remark',

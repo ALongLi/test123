@@ -1,8 +1,8 @@
 /* eslint-disable no-prototype-builtins */
 /**
  * 决策子流详情--决策节点详情弹窗
- * 
- * 
+ *
+ *
  */
 import React, { useState, useEffect, useRef } from 'react'
 import {
@@ -30,6 +30,7 @@ import {
   ExclamationCircleOutlined,
   DeleteTwoTone,
   PlusCircleTwoTone,
+  InfoCircleOutlined,
 } from '@ant-design/icons'
 const { Option } = Select
 const { TextArea } = Input
@@ -122,11 +123,11 @@ function Detail(props) {
     judgeTypeList:[{
       key:'judgeA',
       value:'judgeA',
-      label:'自动定性' 
+      label:'自动定性'
     },{
       key:'judgeB',
       value:'judgeB',
-      label:'生成工单' 
+      label:'生成工单'
     }],
     autoRequiredList:[],// 自动定性必填枚举值
     autoNotRequiredList:[],// 自动定性可选枚举值
@@ -140,7 +141,7 @@ function Detail(props) {
     console.log("value--",value)
     const { body = [] } = await getEpNoByFlowNo({ flowNo: value })
     console.log("bodyCP点--",body)
-    
+
     setSelectNos(body[0])
   }
   const nestedColumns = [
@@ -164,7 +165,7 @@ function Detail(props) {
   // 有效期的单位列表（多字符的单位）
   const  unitList = ['MI', 'mi', 'HH', 'hh'];
 const expandedRowRender = (record) => (
-  
+
   <ProTable
     columns={nestedColumns}
     dataSource={record}
@@ -186,7 +187,7 @@ const riskLevelContent = (
 )
   useEffect(() => {
     ;(async () => {
-      
+
       // 选择器
       let select = {}
       const result = await getSelectorList()
@@ -265,17 +266,17 @@ const riskLevelContent = (
   useEffect(() => {
     ;(async () => {
       if(details && details?.epNos  && details?.epNos?.length > 0 || selectNos){
-        
+
           const res = await getDetailByEpNo({epNo:details?.epNos?.[0] || selectNos})
-          const {code,body} = res || {code:'',body:{}}        
+          const {code,body} = res || {code:'',body:{}}
           console.log("res--",res)
-  
+
           if(code == '0'){
             const {id,descriptions} = body || {id:'',desription:[]}
             setDecisionTable(descriptions)
             setRiskLevelConfigId(id)
           }
-        } 
+        }
      })()
   }, [details,selectNos])
   const nodeDbClick = async (nodeId, data, flow) => {
@@ -460,7 +461,7 @@ const riskLevelContent = (
                     // 对象的唯一属性相同
                     return item.columnValue === obj.columnValue;
                   });
-    
+
                   // 如果找不到相同对象，则将新对象添加到数组中
                   if (existingIndex === -1) {
                     subjectJson?.columns.push(obj);
@@ -469,15 +470,15 @@ const riskLevelContent = (
                     console.log('对象已存在，无需重复添加');
                   }
               }
-    
-              if(judgeType === 'judgeB'){ 
+
+              if(judgeType === 'judgeB'){
                 addObject( {
                   "columnName":"judgeType",
                   "columnValue":"M",
                   "columnValueType":"RAW"
                 })
               }else if(judgeType === 'judgeA'){
-                
+
                 addObject({
                     "columnName":"judgeType",
                     "columnValue":"A",
@@ -553,7 +554,7 @@ const riskLevelContent = (
   }
   const onCloseForOK = async () => {
     // 暂时注释
-    setVisible(false) 
+    setVisible(false)
     setDeciVisible(false)
   }
   const onClose = async () => {
@@ -671,7 +672,7 @@ const riskLevelContent = (
       case ACTIONS_TYPE.OFFLINE_AUTO_WORKSHEET:
         subjectJson = { judgeType: '', columns: [],blackColumns:[] }
         break
-      
+
     }
 
     newdata.data.busiData.actions.push({ action, subjectJson })
@@ -692,14 +693,14 @@ const riskLevelContent = (
         // 引擎名单库更改名单库选择
         const { body, code } = await getDimensionsByNo(itemVal)
         const { multi = false, fields = []} = body || {}
-        const fieldsList = [];  
-  
-        for (let i = 0; i < fields?.length; i++) {  
-          const obj = {};  
-          obj.key = 'dataMap.'+ fields[i];  
-          obj.value = '';  
-          fieldsList.push(obj);  
-        }  
+        const fieldsList = [];
+
+        for (let i = 0; i < fields?.length; i++) {
+          const obj = {};
+          obj.key = 'dataMap.'+ fields[i];
+          obj.value = '';
+          fieldsList.push(obj);
+        }
         if (code == '-1') {
           setState({
             [itemVal]: [],
@@ -711,14 +712,14 @@ const riskLevelContent = (
         }
         if(body?.multi){
            // 维度处理 更改名单库 维度初始值为空
-          newdata.data.busiData.actions[rowIndex].dataMap = fieldsList 
-          newdata.data.busiData.actions[rowIndex].multi = true 
+          newdata.data.busiData.actions[rowIndex].dataMap = fieldsList
+          newdata.data.busiData.actions[rowIndex].multi = true
         }else{
            // 维度处理 更改名单库 维度初始值为空
           newdata.data.busiData.actions[rowIndex].dataMap = [{ key: '', value: '' }]
           newdata.data.busiData.actions[rowIndex].multi = false
         }
-       
+
       }
       let ttlVal = newdata.data.busiData.actions[rowIndex].subjectJson['ttl']
       let ttlUnitVal = newdata.data.busiData.actions[rowIndex].subjectJson['ttlUnit'] || 'd'
@@ -784,32 +785,32 @@ const riskLevelContent = (
             tmpCol.push({columnName:item.value,columnValue:'',columnValueType:''})
           })
           newdata.data.busiData.actions[rowIndex].subjectJson['blackColumns'] = []
-         
+
         }else {
-            
+
           state.autoRequiredList?.forEach((item, index) => {
             tmpCol.push({columnName:item.value,columnValue:'',columnValueType:''})
-          })    
+          })
           newdata.data.busiData.actions[rowIndex].subjectJson['blackColumns'] = [{ columnName: '', columnValue: '' }]
         }
 
         setState({
           blackColumnsList:blackCol
         })
-        
-      
+
+
         newdata.data.busiData.actions[rowIndex].subjectJson[key] = itemVal
         newdata.data.busiData.actions[rowIndex].subjectJson['columns'] = tmpCol
-       
 
-        
+
+
       } else if (key == 'columnValue') {
         newdata.data.busiData.actions[rowIndex].subjectJson.columns[columnsIndex]['columnValue'] =
           itemVal.value
         newdata.data.busiData.actions[rowIndex].subjectJson.columns[columnsIndex][
           'columnValueType'
         ] = itemVal.ruleType
-      } 
+      }
       else if (key == 'blackRemark') {
         newdata.data.busiData.actions[rowIndex].subjectJson.columns[columnsIndex]['columnValue'] =
           itemVal?.target?.value;
@@ -841,12 +842,12 @@ const riskLevelContent = (
     }
     setCurrentNode(newdata)
   }
-  
+
   // 录黑第三列加减项处理
   const actionBlackList = (type, rowIndex, dataMapIndex, key, itemVal) => {
     let newdata = Object.assign({}, currentNode)
     console.log("newdata.data.busiData.actions",newdata.data,rowIndex)
-    
+
     if (type == 'addBlackColum') {
       // 增加一个录黑
       newdata.data.busiData.actions[rowIndex].subjectJson?.blackColumns?.insert(dataMapIndex + 1, {
@@ -903,8 +904,8 @@ const riskLevelContent = (
     setCurrentNode(newdata)
   }
   const renderActions =  (actions = []) => {
-    
-   
+
+
     const actionDom = actions.map( (item, index) => {
       let dom = <></>
       switch (item.action) {
@@ -990,7 +991,12 @@ const riskLevelContent = (
                 <Input
                   className="mb5"
                   addonBefore="收件人"
-                  placeholder="请输入域账号，如：chenql,xinlin"
+                  placeholder="如：chenql域账号"
+                  suffix={
+                    <Tooltip title="请输入域账号，如：chenql,xinlin">
+                      <InfoCircleOutlined style={{ color: 'rgba(0,0,0,.45)' }} />
+                    </Tooltip>
+                  }
                   defaultValue={item.subjectJson.receivers}
                   onChange={(e) => actionOpt('change', index, 'receivers', e.target.value)}
                 />
@@ -1048,7 +1054,7 @@ const riskLevelContent = (
             </div>
           )
           break
-          
+
         // 推送引擎名单dom处理
         case ACTIONS_TYPE.PUSH_ENGINE_LIST: {
           console.log('item引擎名单数据回显', item)
@@ -1151,7 +1157,7 @@ const riskLevelContent = (
                                 />
                               </>
                           )}
-                          
+
                         </div>
                       )
                     })}
@@ -1370,7 +1376,7 @@ const riskLevelContent = (
             item.subjectJson = {columns: newColumns,blackColumns:[], judgeType: 'judgeB'}
           }
          console.log("item---",item)
-      
+
           dom = (
             <div className="df mb20" key={`${ACTIONS_TYPE.OFFLINE_AUTO_WORKSHEET}_${index}`}>
               <div className="w17b pr10 tar">操作{index + 1}:</div>
@@ -1392,25 +1398,25 @@ const riskLevelContent = (
                   <span className="leftTitle">列数据(必填项)</span>
                   <div className="w100b infoBorderColor p5">
                     {item.subjectJson['columns']?.map((columnsItem, columnIndex) => {
-                     
+
                       return (
                         <div
                           key={`${item.subjectJson.judgeType}-${columnsItem?.columnName}-${columnIndex}`}
                           className="df">
                           <Select
                             placeholder="请选择"
-                          
+
                             disabled
                             style={{ width: '250px' }}
                             defaultValue={columnsItem?.columnName}
-                           
+
                           />
                           <div className="w250 ml3">
                             {(columnsItem?.columnName === 'blackRemark' ||
-                             columnsItem?.columnName === 'riskLevel' 
+                             columnsItem?.columnName === 'riskLevel'
                             ) ? (
-                              <Input 
-                            
+                              <Input
+
                                   placeholder={`${(columnsItem?.columnName === 'blackRemark')? '黑名单备注':'黑名单分值如195、196'}`}
                                   onChange={(val) =>
                                     actionAutoMactic('change', index, columnIndex, 'blackRemark', val)
@@ -1421,14 +1427,14 @@ const riskLevelContent = (
                               <Select
                               style={{ width: '100%' }}
                               placeholder="请选择录黑类型"
-                              onChange={(code,val) => 
+                              onChange={(code,val) =>
                                   actionAutoMactic('change', index, columnIndex, 'blackType', code)
-                                  
+
                                 }
                                 defaultValue={enumObject[columnsItem?.columnValue]}
                               >
-                            
-                              
+
+
                                 {state?.blackTypeList?.map((colItem) => (
                                   <Option key={colItem.key} value={colItem.value}>
                                     { colItem.label}
@@ -1445,7 +1451,7 @@ const riskLevelContent = (
                                 }
                               />
                             )}
-                           
+
                           </div>
                         </div>
                       )
@@ -1458,13 +1464,13 @@ const riskLevelContent = (
                      <div className="df mb5">
                      <div className="leftTitle" style={{width:'200px'}}>录黑内容</div>
                      <div
-                      
+
                        className="w100b infoBorderColor p5"
                        >
                        {item.subjectJson['blackColumns']?.map((columnsItem, columnIndex) => {
-                         
+
                          return (
-                           <div 
+                           <div
                              key={`${item.subjectJson.judgeType}-${columnsItem.columnName}-${columnIndex}`}
                              className="df"
                              >
@@ -1473,17 +1479,17 @@ const riskLevelContent = (
                                showSearch
                                defaultValue={columnsItem.columnName}
                                style={{ width: '180px' }}
-                               onChange={(val) => 
+                               onChange={(val) =>
                                 actionAutoMactic('change', index, columnIndex, 'blackColumnName', val)}
                                >
                                {state.autoNotRequiredList?.map((colItem) => (
-                              
+
                                  <Option key={colItem.key} value={colItem.value}>
                                    { colItem.label}
                                  </Option>
                                ))}
                              </Select>
-                            
+
                              <div className="w250 ml3">
                                <LeftInput
                                  style={{ width: '100%' }}
@@ -1507,14 +1513,14 @@ const riskLevelContent = (
                                   onClick={() => actionBlackList('delBlackColum', index, columnIndex)}
                                 />
                               )}
-                            
+
                            </div>
                          )
                        })}
                      </div>
                    </div>
                  )}
-               
+
               </div>
               <DeleteTwoTone
                 twoToneColor="#F90000"
@@ -1574,7 +1580,7 @@ const riskLevelContent = (
             </div>
           )
           break
-      
+
         default:
           dom = ''
           break
@@ -1604,7 +1610,7 @@ const riskLevelContent = (
         })
         return
       }
-    } 
+    }
     // 决策操作处理
     else if (NODE_TYPE.DECISION == nodeData.type) {
       //决策节点的处理 决策操作处理
@@ -1664,14 +1670,14 @@ const riskLevelContent = (
               }
           }
 
-          if(judgeType === 'judgeB'){ 
+          if(judgeType === 'judgeB'){
             addObject( {
               "columnName":"judgeType",
               "columnValue":"M",
               "columnValueType":"RAW"
             })
           }else if(judgeType === 'judgeA'){
-            
+
             addObject({
                 "columnName":"judgeType",
                 "columnValue":"A",
@@ -1736,7 +1742,7 @@ const riskLevelContent = (
       //决策节点的处理
       const { desc, result, riskLevel, codes } = param
       const actions = busiData.actions
-      
+
       flowChart.updateNodeData(nodeId, {
         name: param.name ? param.name : `${NODE_NAME_TYPE.DECISION}_${Date.now()}`,
         desc,
@@ -1828,7 +1834,7 @@ const riskLevelContent = (
                     // valueEnum={selectorMap}
                     name="selectorNo"
                     disabled={true}
-                  
+
                   />
                 </Col>
               </>
@@ -2006,7 +2012,7 @@ const riskLevelContent = (
                   )
                 })}
               </Radio.Group>
-              </Form.Item> 
+              </Form.Item>
           ) :(
             <Form.Item
               label="决策结果:"
@@ -2021,13 +2027,13 @@ const riskLevelContent = (
                   )
                 })}
               </Radio.Group>
-              </Form.Item> 
+              </Form.Item>
           )}
             {/* <Form.Item
               name="result"
               label="决策结果"
               rules={[{ required: true, message: '请输入决策结果' }]}>
-                
+
               <Radio.Group options={ resultCode}></Radio.Group>
             </Form.Item> */}
           </Col>
@@ -2037,7 +2043,7 @@ const riskLevelContent = (
               label="决策分"
               rules={[
                 { required: true, message: '请输入决策分' },
-                
+
               ]}>
               <Input
                 placeholder="请输入决策分"
@@ -2105,7 +2111,7 @@ const riskLevelContent = (
                />
              </Form.Item>
             )}
-           
+
           </Col>
           <Col span={24}>
             <Form.Item name="codes" label="决策码">

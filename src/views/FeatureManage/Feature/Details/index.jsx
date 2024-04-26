@@ -34,6 +34,8 @@ import { useSetState } from 'ahooks'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 
 import { querystring } from '@ctrip/nfes-util'
+import ProForm, { ProFormList, ProFormSelect, ProFormText } from '@ant-design/pro-form'
+import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
 // import CommonHistoryList from '@/components/CommonHistoryList'
 // import SelectTable from '../../Components/SelectTable'
 const FormItem = Form.Item
@@ -47,16 +49,16 @@ const layout = {
     sm: { span: 10 },
   },
 }
-// const formItemLayout = {
-//   labelCol: {
-//     xs: { span: 2 },
-//     sm: { span: 4 },
-//   },
-//   wrapperCol: {
-//     xs: { span: 10 },
-//     sm: { span: 16 },
-//   },
-// }
+const layoutillegalValues = {
+  labelCol: {
+    xs: { span: 4 },
+    lg: { span: 2 },
+  },
+  wrapperCol: {
+    xs: { span: 18 },
+    lg: { span: 22 },
+  },
+}
 const formItemLayout2 = {
   labelCol: {
     xs: { span: 3 },
@@ -292,7 +294,10 @@ const Details = (props) => {
 
   return (
     <div className={styles.fmDetails}>
-      <Form
+      <ProForm
+        layout="horizontal"
+        labelAlign="right"
+        submitter={false}
         form={form}
         {...layout}
         onFinish={() => {
@@ -390,14 +395,60 @@ const Details = (props) => {
                 </FormItem>
               </Col>
             )}
-            {/* <Col span={24}>
-              <FormItem
-                label="特征风险域:"
-                name="riskDomain"
-                rules={[{ required: true, message: '请输入特征风险域' }]}>
-                <Input placeholder="请输入特征风险域" />
+            <Col span={24}>
+              <FormItem label="特征异常值" {...layoutillegalValues}>
+                <ProFormList
+                  className="propError"
+                  name="illegalValues"
+                  creatorButtonProps={{
+                    creatorButtonText: '新建',
+                    icon: false,
+                    type: 'link',
+                    style: { width: 'unset' },
+                  }}
+                  min={1}
+                  copyIconProps={false}
+                  deleteIconProps={{ tooltipText: '删除' }}
+                  itemRender={({ listDom, action }) => (
+                    <div
+                      style={{
+                        display: 'inline-flex',
+                        marginInlineEnd: 25,
+                      }}>
+                      {listDom}
+                      {action}
+                    </div>
+                  )}>
+                  <Input.Group compact>
+                    <ProFormSelect
+                      key="useMode"
+                      initialValue="common"
+                      options={illegalValuesOptions}
+                      width="xs"
+                      name={['illegalValueType']}
+                      allowClear={false}
+                      rules={[
+                        {
+                          required: true,
+                          message: '请选择',
+                        },
+                      ]}
+                    />
+                    <ProFormText
+                      allowClear={false}
+                      width="xs"
+                      name={['value']}
+                      rules={[
+                        {
+                          required: true,
+                          message: '请输入',
+                        },
+                      ]}
+                    />
+                  </Input.Group>
+                </ProFormList>
               </FormItem>
-            </Col> */}
+            </Col>
             <Col span={24}>
               <FormItem label="备注信息:" name="remark">
                 <TextArea placeholder="请输入备注" rows={4} maxLength={256} />
@@ -467,7 +518,7 @@ const Details = (props) => {
             </Button>
           </Space>
         </div>
-      </Form>
+      </ProForm>
       <ModalTest
         visible={isModalVisible}
         setVisible={setIsModalVisible}

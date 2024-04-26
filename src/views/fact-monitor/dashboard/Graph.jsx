@@ -1,4 +1,4 @@
-import { getGraphData,getDefInfo } from '@/services/fact-monitor/dashboard'
+import { getGraphData, getDefInfo } from '@/services/fact-monitor/dashboard'
 import { Card, DatePicker, Input, Select, Space, Button } from 'antd'
 import { chunk } from 'lodash-es'
 import moment from 'moment'
@@ -22,7 +22,7 @@ export default function Graph(props) {
     const searchParams = new URL(location.href).searchParams
     const id = searchParams.get('id') || ''
 
-    const { body:basicInfo } = await getDefInfo({id})
+    const { body: basicInfo } = await getDefInfo({ id })
 
     const label = searchParams.get('label') || basicInfo?.name || ''
     nameRef.current = label
@@ -43,7 +43,7 @@ export default function Graph(props) {
       graphItem.yDataChunk = chunk(yData, 60)
     })
     graphDataRef.current = body
-    setGraphData(body?.filter((item) => item.dataType == 'basic'))
+    setGraphData(body?.filter((item) => item.dataType == 'basic' || item.dataType == type))
   }
   const bypassChange = () => {
     let newbypass = bypass
@@ -81,7 +81,7 @@ export default function Graph(props) {
             </Button> */}
           </Space>
         }>
-        {[platformEnum.NSE,platformEnum.JD].includes(platform) && (
+        {[platformEnum.NSE, platformEnum.JD].includes(platform) && (
           <div className="tar mb10">
             <span className="mr10 c0a70e3 fwb">当前状态:{bypass == 0 ? '生产' : '旁路'}</span>{' '}
             <Button onClick={bypassChange}>{bypass == 0 ? '切换至旁路' : '切换至生产'}</Button>
@@ -109,11 +109,10 @@ export default function Graph(props) {
                   const filterData = graphDataRef.current?.filter(
                     (item) => item.dataType == 'basic' || item.dataType == val
                   )
-                  console.log('clickfilterData----',filterData)
-                  console.log('graphDataRef----',graphDataRef.current)
+                  console.log('clickfilterData----', filterData)
+                  console.log('graphDataRef----', graphDataRef.current)
                   setGraphData(filterData)
                   setType(val)
-                  
                 }}></Select>
             </Input.Group>
 

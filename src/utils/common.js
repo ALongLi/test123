@@ -491,21 +491,25 @@ export function getLinkForRename(type, ruleNo, ruleVersion) {
     case FlowNodeType.MODEL:
       url = `/model-platform/model/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
       break
+    case 'FEATURE_MAKEUP':
+      url = `/feature-manage/feature/completion/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+      break
+    case 'POST_ROUTE':
+      url = `/post-routing/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+      break
     case FlowNodeType.PUSH_ACTION:
-        url = `/strategy-manage/push-action/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
-        break
+      url = `/strategy-manage/push-action/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+      break
   }
   return url
 }
 
-
 export function convertObjToQuery(obj) {
-  let str=''
+  let str = ''
   for (var item in obj) {
-    if (obj[item]!=undefined) {
-      str+=`${item}=${obj[item]}&`
+    if (obj[item] != undefined) {
+      str += `${item}=${obj[item]}&`
     }
-
   }
   return str
 }

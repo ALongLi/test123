@@ -81,7 +81,7 @@ function CreateForm(props) {
    */
   const submit = async () => {
     const fieldsValue = await demandForm.validateFields()
-    const { complexAttrs, attributeType,code } = fieldsValue
+    const { complexAttrs, attributeType, code } = fieldsValue
     let formatValue = {}
     if (code && attributeType == 'Complex') {
       formatValue = complexAttrs
@@ -123,17 +123,20 @@ function CreateForm(props) {
     if (val) {
       const formparams = demandForm.getFieldsValue()
       if (val && formparams.attributeType == 'Complex' && type == 'add') {
-        let formatObj= val
+        let formatObj = val
           .sort((a, b) => a.localeCompare(b))
-          .reduce((previous, current) => {
-            previous.name += attribuMap[current].split('丨')[1].trim() + '_'
-            previous.code += current + '_'
-            return previous
-          }, {code:'',name:''})
-        formatObj.name= formatObj.name.substring(0,  formatObj.name.length - 1)
-        formatObj.code= formatObj.code.substring(0,  formatObj.code.length - 1)
-        const {name,code}=formatObj
-        demandForm.setFieldsValue({ name,code })
+          .reduce(
+            (previous, current) => {
+              previous.name += attribuMap[current].split('丨')[1].trim() + '_'
+              previous.code += current + '_'
+              return previous
+            },
+            { code: '', name: '' }
+          )
+        formatObj.name = formatObj.name.substring(0, formatObj.name.length - 1)
+        formatObj.code = formatObj.code.substring(0, formatObj.code.length - 1)
+        const { name, code } = formatObj
+        demandForm.setFieldsValue({ name, code })
       }
     }
   }
@@ -246,15 +249,14 @@ function CreateForm(props) {
                       placeholder="请输入属性名称搜索选择！"
                       disabled={type === 'view' || type === 'edit'}
                       options={attributList}
-                      mode="multiple"
-                    ></Select>
+                      mode="multiple"></Select>
                   </FormItem>
                 )
               }
             }}
           </ProFormDependency>
           <FormItem name="code" label="属性名称" rules={[{ required: true, message: '请输入！' }]}>
-            <Input placeholder="请输入"    disabled={type === 'view' || type === 'edit'}></Input>
+            <Input placeholder="请输入" disabled={type === 'view' || type === 'edit'}></Input>
           </FormItem>
           <FormItem name="name" label="属性描述" rules={[{ required: true, message: '请输入！' }]}>
             <Input placeholder="请输入" disabled={type === 'view'}></Input>
@@ -272,7 +274,8 @@ function CreateForm(props) {
                   <Select
                     allowClear
                     placeholder="请选择"
-                    disabled={type === 'view' || type === 'edit' || attributeType == 'Complex'}>
+                    // disabled={type === 'view' || type === 'edit' || attributeType == 'Complex'}
+                  >
                     {attributeDataTypeSelect?.map((item) => (
                       <Option value={item.key} key={item.key}>
                         {item.value}

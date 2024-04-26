@@ -24,7 +24,7 @@ import {
 import { CodeEditor } from '@/components/CodeEditor'
 import { compile, parse } from '@/services/script'
 import { useSelector } from 'react-redux'
-import { save, getDetail } from '@/services/post-routing'
+import { save, getDetail } from '@/services/post-router'
 import { ModalTest } from '@/components/ScriptTest/index'
 import TabItem from '@/pages/basicconfig/eventpoint/editNormalizeRule/components/TabItem'
 import { useAsyncEffect, useSetState } from 'ahooks'
@@ -249,7 +249,7 @@ function Index(props) {
                 </Button>
                 <Button
                   onClick={() => {
-                    goto('/post-routing')
+                    goto('/post-router')
                   }}>
                   返回列表页
                 </Button>

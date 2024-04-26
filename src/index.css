@@ -84,7 +84,17 @@ body {
   padding: 24px !important;
 }
 .h-screen .anticon {
-  vertical-align: 0.125em;
+  /* vertical-align: 0.125em; */
+}
+
+.required_flag::before {
+  display: inline-block;
+  margin-right: 4px;
+  color: #ff4d4f;
+  font-size: 14px;
+  font-family: SimSun, sans-serif;
+  line-height: 1;
+  content: '*';
 }
 .batch {
   position: absolute;
@@ -254,7 +264,7 @@ body {
 }
 /*a标签如果禁用状态，禁卡触发点击事件pointer-events: none*/
 a[disabled] {
-  color: rgba(0,0,0,.25);
+  color: rgba(0, 0, 0, 0.25);
   cursor: not-allowed;
-  pointer-events: none; 
+  pointer-events: none;
 }

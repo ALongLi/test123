@@ -1,36 +1,120 @@
-import ErrorBoundary from '@/components/ErrorBoundary'
-import Loading from '@/components/Loading'
 import LayoutPage from '@/layout'
 import { getQConfig } from '@/services/common'
-import { getEnv, platform, platformEnum } from '@/utils'
+import { platform, platformEnum } from '@/utils'
 import {
   AimOutlined,
+  AlignCenterOutlined,
+  BankOutlined,
+  BlockOutlined,
   BranchesOutlined,
+  CheckSquareOutlined,
   DotChartOutlined,
+  FileMarkdownOutlined,
   FunctionOutlined,
   MacCommandOutlined,
   MenuOutlined,
+  MonitorOutlined,
   SendOutlined,
-  CheckSquareOutlined,
   TabletOutlined,
   ToolOutlined,
   UsergroupAddOutlined,
   WarningOutlined,
-  FileMarkdownOutlined,
-  MonitorOutlined,
-  AlignCenterOutlined,
-  BankOutlined,
-  BlockOutlined,
 } from '@ant-design/icons'
-import { Spin } from 'antd'
-import React, { lazy, Suspense } from 'react'
 import { useRoutes } from 'react-router-dom'
-import { getAggProcesses } from '@/services/agg-list'
 import { lazyLoad } from './lazyload'
 
-const hideByPlatform = (platforms = []) => {
-  return platforms.includes(platform)
+const Index = {
+  path: '/',
+  element: lazyLoad(() => import('@/pages/index')),
+  hidden: true,
 }
+
+const EventQuery = [
+  {
+    path: 'event-query',
+    label: '事件查询',
+    role: ['risk_event:view', 'risk_event_bypass:view'],
+    icon: <MacCommandOutlined />,
+    element: lazyLoad(() => import('@/pages/eventQuery')),
+  },
+  {
+    path: 'event-query/detailsView',
+    label: '事件查询详情',
+    role: ['risk_event:view', 'risk_event_bypass:view'],
+    hidden: true,
+    element: lazyLoad(() => import('@/pages/eventQuery/details')),
+  },
+]
+
+const FactMonitor = {
+  key: 'fact-monitor',
+  icon: <MonitorOutlined />,
+  label: '业务监控',
+  role: ['biz_monitor:view', 'biz_monitor_bypass:view'],
+  path: '',
+  children: [
+    {
+      path: 'fact-monitor/dashboard',
+      label: '我的关注',
+      role: ['biz_monitor:view', 'biz_monitor_bypass:view'],
+      element: lazyLoad(() => import('@/pages/fact-monitor/dashboard')),
+      // element: <Dashboard />,
+    },
+    {
+      path: 'fact-monitor/definition',
+      label: '业务监控',
+      element: lazyLoad(() => import('@/pages/fact-monitor/definition')),
+      role: ['biz_monitor:view', 'biz_monitor_bypass:view'],
+    },
+    {
+      path: 'fact-monitor/dashboard/graph',
+      label: '业务监控-图表',
+      element: lazyLoad(() => import('@/pages/fact-monitor/dashboard/graph')),
+      hidden: true,
+      role: ['biz_monitor:view', 'biz_monitor_bypass:view'],
+    },
+    {
+      path: 'fact-monitor/definition/details',
+      label: '业务监控-详情',
+      element: lazyLoad(() => import('@/pages/fact-monitor/definition/details')),
+      hidden: true,
+      role: ['biz_monitor:edit'],
+    },
+    {
+      path: 'fact-monitor/attribute',
+      label: '属性监控',
+      element: lazyLoad(() => import('@/pages/fact-monitor/attribute')),
+      role: ['attr_monitor:view'],
+    },
+    {
+      path: 'fact-monitor/dashboard/attrGraph',
+      label: '属性监控-图表',
+      element: lazyLoad(() => import('@/pages/fact-monitor/dashboard/attrGraph')),
+      hidden: true,
+      role: ['attr_monitor:view'],
+    },
+    {
+      path: 'fact-monitor/attribute/details',
+      label: '属性监控-详情',
+      element: lazyLoad(() => import('@/pages/fact-monitor/attribute/details')),
+      hidden: true,
+      role: ['attr_monitor:edit', 'attr_monitor:view'],
+    },
+    {
+      path: 'fact-monitor/dashboard/manager',
+      element: lazyLoad(() => import('@/pages/fact-monitor/dashboard/manager')),
+      label: '管理仪表盘',
+      role: ['biz_monitor:view', 'biz_monitor_bypass:view'],
+    },
+    {
+      path: 'fact-monitor/alert-log',
+      element: lazyLoad(() => import('@/pages/fact-monitor/alert-log')),
+      label: '告警日志',
+      role: ['biz_monitor:view', 'biz_monitor_bypass:view'],
+    },
+  ],
+}
+
 // JD菜单页
 const routeListVL = [
   {
@@ -2329,25 +2413,9 @@ const routeListNSE = [
       return data || null
     },
     children: [
-      {
-        path: '/',
-        element: lazyLoad(() => import('@/pages/index')),
-        hidden: true,
-      },
-      {
-        path: 'event-query',
-        label: '事件查询',
-        role: ['risk_event:view', 'risk_event_bypass:view'],
-        icon: <MacCommandOutlined />,
-        element: lazyLoad(() => import('@/pages/eventQuery')),
-      },
-      {
-        path: 'event-query/detailsView',
-        label: '事件查询详情',
-        role: ['risk_event:view', 'risk_event_bypass:view'],
-        hidden: true,
-        element: lazyLoad(() => import('@/pages/eventQuery/details')),
-      },
+      Index,
+      ...EventQuery,
+
       {
         path: 'app-list',
         label: '事件聚合查询',
@@ -2355,74 +2423,7 @@ const routeListNSE = [
         icon: <BlockOutlined />,
         element: lazyLoad(() => import('@/pages/tool/agg-list')),
       },
-      {
-        key: 'fact-monitor',
-        icon: <MonitorOutlined />,
-        label: '业务监控',
-        role: ['biz_monitor:view', 'biz_monitor_bypass:view'],
-        path: '',
-        children: [
-          {
-            path: 'fact-monitor/dashboard',
-            label: '我的关注',
-            role: ['biz_monitor:view', 'biz_monitor_bypass:view'],
-            element: lazyLoad(() => import('@/pages/fact-monitor/dashboard')),
-            // element: <Dashboard />,
-          },
-          {
-            path: 'fact-monitor/definition',
-            label: '业务监控',
-            element: lazyLoad(() => import('@/pages/fact-monitor/definition')),
-            role: ['biz_monitor:view', 'biz_monitor_bypass:view'],
-          },
-          {
-            path: 'fact-monitor/dashboard/graph',
-            label: '业务监控-图表',
-            element: lazyLoad(() => import('@/pages/fact-monitor/dashboard/graph')),
-            hidden: true,
-            role: ['biz_monitor:view', 'biz_monitor_bypass:view'],
-          },
-          {
-            path: 'fact-monitor/definition/details',
-            label: '业务监控-详情',
-            element: lazyLoad(() => import('@/pages/fact-monitor/definition/details')),
-            hidden: true,
-            role: ['biz_monitor:edit'],
-          },
-          {
-            path: 'fact-monitor/attribute',
-            label: '属性监控',
-            element: lazyLoad(() => import('@/pages/fact-monitor/attribute')),
-            role: ['attr_monitor:view'],
-          },
-          {
-            path: 'fact-monitor/dashboard/attrGraph',
-            label: '属性监控-图表',
-            element: lazyLoad(() => import('@/pages/fact-monitor/dashboard/attrGraph')),
-            hidden: true,
-            role: ['attr_monitor:view'],
-          },
-          {
-            path: 'fact-monitor/attribute/details',
-            label: '属性监控-详情',
-            element: lazyLoad(() => import('@/pages/fact-monitor/attribute/details')),
-            hidden: true,
-            role: ['attr_monitor:edit', 'attr_monitor:view'],
-          },
-          {
-            path: 'fact-monitor/dashboard/manager',
-            element: lazyLoad(() => import('@/pages/fact-monitor/dashboard/manager')),
-            label: '管理仪表盘',
-            role: ['biz_monitor:view', 'biz_monitor_bypass:view'],
-          },
-          {
-            path: 'fact-monitor/alert-log',
-            element: lazyLoad(() => import('@/pages/fact-monitor/alert-log')),
-            label: '告警日志',
-            role: ['biz_monitor:view', 'biz_monitor_bypass:view'],
-          },
-        ],
-      },
+      FactMonitor,
       {
         icon: <AlignCenterOutlined />,
         label: '接入点管理',
@@ -2437,6 +2438,12 @@ const routeListNSE = [
           'complex_attribute:view',
         ],
         key: 'cp-manager',
+        id: 'contract-manage',
+        loader: async () => {
+          const { code, data } = await getQConfig('switch')
+          window.switchConfig = data
+          return data || null
+        },
         children: [
           {
             path: '',
@@ -2730,6 +2737,30 @@ const routeListNSE = [
             role: ['nse_feature:view'],
           },
           {
+            path: 'feature/completion',
+            label: '特征补齐',
+            element: lazyLoad(() => import('@/pages/feature-manage/feature-completion')),
+            role: ['feature_makeup:view'],
+          },
+          {
+            path: 'feature/completion/details',
+            label: '特征补齐编辑',
+            hidden: true,
+
+            element: lazyLoad(() => import('@/pages/feature-manage/feature-completion/details')),
+            role: ['feature_makeup:edit'],
+          },
+          {
+            path: 'feature/completion/detailsView',
+            label: '特征补齐详情',
+            hidden: true,
+
+            element: lazyLoad(() =>
+              import('@/pages/feature-manage/feature-completion/detailsView')
+            ),
+            role: ['feature_makeup:view'],
+          },
+          {
             path: 'func',
             label: '函数管理',
             element: lazyLoad(() => import('@/pages/func')),
@@ -3017,17 +3048,38 @@ const routeListNSE = [
             key: 'post-routing',
             children: [
               {
-                path: 'post-routing',
-                label: '后置路由规则',
+                path: 'post-router',
+                label: '后置路由规则(旧)',
                 role: ['post_route:view'],
                 element: lazyLoad(() => import('@/pages/post-routing')),
               },
+              {
+                path: 'post-router/details',
+                label: '后置路由-详情',
+                role: ['post_route:view'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/post-routing/details')),
+              },
+              {
+                path: 'post-routing',
+                label: '后置路由规则',
+                role: ['post_route:view'],
+                element: lazyLoad(() => import('@/pages/post-router')),
+              },
+
               {
                 path: 'post-routing/details',
                 label: '后置路由-详情',
                 role: ['post_route:view'],
                 hidden: true,
-                element: lazyLoad(() => import('@/pages/post-routing/details')),
+                element: lazyLoad(() => import('@/pages/post-router/details')),
+              },
+              {
+                path: 'post-routing/detailsView',
+                label: '后置路由-详情',
+                role: ['post_route:view'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/post-router/detailsView')),
               },
             ],
           },
@@ -3412,60 +3464,60 @@ const routeListNSE = [
         icon: <AimOutlined />,
         label: '基础配置',
         // role: ['base_configs:view'],
-        path: 'basicconfig',
+        path: '',
         children: [
           {
-            path: 'event/polymers',
+            path: 'basicconfig/event/polymers',
             label: '事件聚合配置',
             role: ['agg_query:config'],
             element: lazyLoad(() => import('@/pages/basicconfig/event-polymers')),
           },
           {
-            path: 'event/polymers/details',
+            path: 'basicconfig/event/polymers/details',
             label: '事件聚合配置-详情',
             role: ['agg_query:config'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/basicconfig/event-polymers/Detail')),
           },
           {
-            path: 'list',
+            path: 'basicconfig/list',
             label: '数据分发策略',
             role: ['data_dispatcher:view'],
             element: lazyLoad(() => import('@/pages/distributionPolicy/list')),
           },
           {
-            path: 'distributionPolicy-details',
+            path: '/distributionPolicy/details',
             label: '数据分发策略详情',
             // role: [],
             hidden: true,
             element: lazyLoad(() => import('@/pages/distributionPolicy/details')),
           },
           {
-            path: 'eventpoint',
+            path: 'basicconfig/eventpoint',
             label: '接入点管理',
             role: ['base_configs:view'],
             element: lazyLoad(() => import('@/pages/basicconfig/eventpoint/eventpoint')),
           },
           {
-            path: 'detail',
+            path: 'basicconfig/detail',
             label: '接入点管理-详情',
             hidden: true,
             element: lazyLoad(() => import('@/pages/basicconfig/eventpoint/detail')),
           },
           {
-            path: 'eventpoint/more',
+            path: 'basicconfig/eventpoint/more',
             label: '接入点配置',
             hidden: true,
             element: lazyLoad(() => import('@/pages/basicconfig/eventpoint/more')),
           },
           {
-            path: 'editNormalizeRule',
+            path: 'basicconfig/editNormalizeRule',
             label: '接入点数据标准化规则',
             hidden: true,
             element: lazyLoad(() => import('@/pages/basicconfig/eventpoint/editNormalizeRule')),
           },
           {
-            path: 'actionlog',
+            path: 'basicconfig/actionlog',
             label: '接入配置操作日志',
             role: ['base_configs:view'],
             element: lazyLoad(() => import('@/pages/basicconfig/actionlog/actionlog')),

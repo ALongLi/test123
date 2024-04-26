@@ -96,6 +96,7 @@ function Detail(props) {
   const submit = useLockFn(async (values) => {
     const type = querystring('type', location.href)
     values.inputs = values.inputs || []
+    debugger
     let res
     if (type == 'edit') {
       res = await edit({
@@ -261,19 +262,25 @@ function Detail(props) {
         <Card title="配置信息">
           <Row>
             <Col span={24}>
-              <FormItem
+              <ProForm.Item
                 label="入参配置:"
                 name="fname"
                 {...customLayout}
                 wrapperCol={{
                   span: 22,
                 }}>
-                <Params name="inputs" defaultLayout={false} localOpt={true} checkEmpty={false} />
-              </FormItem>
+                <Params
+                  name="inputs"
+                  defaultLayout={false}
+                  localOpt={true}
+                  checkEmpty={false}
+                  showAbnormal
+                />
+              </ProForm.Item>
             </Col>
 
             <Col span={24}>
-              <FormItem
+              <ProForm.Item
                 label="实现逻辑:"
                 name="scriptBody"
                 rules={[{ required: true, message: '请输入实现逻辑' }]}
@@ -289,7 +296,7 @@ function Detail(props) {
                   ruleNo={details?.funcName}
                   onTest={onTest}
                   onCompile={onCompile}></CodeEditor>
-              </FormItem>
+              </ProForm.Item>
             </Col>
             {type == 'edit' && (
               <Col span={24}>
