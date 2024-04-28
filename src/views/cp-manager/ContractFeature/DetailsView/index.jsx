@@ -14,21 +14,23 @@ import { connect } from 'react-redux'
 import { getAllScenesInCp } from '@/services/cp-manager/contract-manage'
 import EditTableFeatureView from '../../Components/EditTableContractFeatureView'
 import './index.scss'
+import { useLoaderData, useRouteLoaderData } from 'react-router-dom'
 
 const Details = (props) => {
   const { details, roles } = props
   const featureAsyncRef = useRef()
-  const [featureAsync, setFeatureAsync] =useState({feature:[],scenes:{}})
+  const { featureMakeup } = useRouteLoaderData('contract-manage')
+
+  const [featureAsync, setFeatureAsync] = useState({ feature: [], scenes: {} })
 
   useEffect(() => {
-    ; (async () => {
-      let scenes={scenesListEnum:{},defaultValue:[]}
+    ;(async () => {
+      let scenes = { scenesListEnum: {}, defaultValue: [] }
       if (details.epNo) {
-       scenes = await getAllScenesInCpFun(details.epNo)
+        scenes = await getAllScenesInCpFun(details.epNo)
       }
-      setFeatureAsync({ feature:details.features || {},scenes })
+      setFeatureAsync({ feature: details.features || {}, scenes })
     })()
-
   }, [])
   const getAllScenesInCpFun = async (epNo) => {
     let res = await getAllScenesInCp({
@@ -83,7 +85,8 @@ const Details = (props) => {
         <CommonHistoryList
           historyType="CONTRACT_ATTRIBUTES"
           ruleNo={details?.configNo}
-          editAuth={isCanOption(roles, ['contract_attributes:edit'])}
+          // editAuth={featureMakeup}
+          editAuth={isCanOption(roles, ['contract_attributes:edit']) && featureMakeup}
         />
       </div>
     </div>

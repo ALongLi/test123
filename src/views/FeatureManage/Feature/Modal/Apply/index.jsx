@@ -10,7 +10,7 @@ const layout = {
     span: 18,
   },
 }
-function Index(props) {
+function Apply(props) {
   const {
     batchType,
     batchVisible,
@@ -19,8 +19,8 @@ function Index(props) {
     // selectedRowKeys,
     // setSelectedRowKeys,
     handleBatchONOFF,
-    bloodCheck, 
-    bloodTest
+    bloodCheck,
+    bloodTest,
   } = props
   const formRef = useRef()
   useEffect(() => {
@@ -30,7 +30,7 @@ function Index(props) {
   }, [])
 
   const handleChange = (visible) => {
-    if(visible) {
+    if (visible) {
       formRef?.current?.resetFields()
     }
     setBatchVisible(visible)
@@ -48,25 +48,31 @@ function Index(props) {
       {...layout}
       layout="horizontal"
       labelAlign="left">
-        {batchType == 'offline'&& bloodTest==true ? 
-          <>
-            <Table
-              columns={[
+      {batchType == 'offline' && bloodTest == true ? (
+        <>
+          <Table
+            columns={[
               {
                 title: '检验结果',
                 dataIndex: 'msg',
-              },{
+              },
+              {
                 title: '操作',
                 key: 'action',
                 render: (_, record) => (
-                  <a href={`/feature-manage/blood-line/list?ruleNo=${record.ruleNo}&nodeType=${record.nodeType}`}>详情</a>
+                  <a
+                    href={`/feature-manage/blood-line/list?ruleNo=${record.ruleNo}&nodeType=${record.nodeType}`}>
+                    详情
+                  </a>
                 ),
-              },]}
-              dataSource={bloodCheck}
-              pagination={false}
-            />
-            <div style={{margin:'20px 10px'}}>请仔细核查无误再操作下线!</div>
-          </>:null}
+              },
+            ]}
+            dataSource={bloodCheck}
+            pagination={false}
+          />
+          <div style={{ margin: '20px 10px' }}>请仔细核查无误再操作下线!</div>
+        </>
+      ) : null}
       <ProFormTextArea
         width="xl"
         label="变更日志"
@@ -76,4 +82,4 @@ function Index(props) {
     </ModalForm>
   )
 }
-export default Index
+export default Apply

@@ -68,7 +68,7 @@ const Details = (props) => {
     if (res.code === '0') {
       message.success('操作成功')
       goto('/cp-manager/contract-manage')
-    } else if (res.code == '-2') {
+    } else if (res.code == '-4') {
       Modal.info({
         title: '特征导入校验不通过',
         content: (

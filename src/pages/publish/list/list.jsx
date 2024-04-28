@@ -9,7 +9,7 @@ import {
   platform as siteType,
   urlTypeEnum,
 } from '@/utils'
-import { Button, Input, message, Radio, Spin,Table } from 'antd'
+import { Button, Input, message, Radio, Spin, Table } from 'antd'
 import { querystring } from '@ctrip/nfes-util'
 const { TextArea } = Input
 import { SearchOutlined, MenuUnfoldOutlined } from '@ant-design/icons'
@@ -37,7 +37,7 @@ import { connect } from 'react-redux'
 import { setPublishEnum, setPublishType } from '@/store/stateSlice/publish'
 import AuthWrapper from '@/components/AuthWrapper'
 import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
-import DiffEditor  from '@/components/CodeEditor/DiffEditor'
+import DiffEditor from '@/components/CodeEditor/DiffEditor'
 import './list.less'
 import './list.ctc.css'
 
@@ -93,7 +93,7 @@ class List extends MyBasePage {
     current: 1,
     pageSize: 10,
     totalCount: 0,
-    lastParam: {} //保存上一次
+    lastParam: {}, //保存上一次
   }
   // constructor(props) {
   //   super(props)
@@ -156,7 +156,7 @@ class List extends MyBasePage {
       publishColummns,
       selectParam,
       statusForSearch,
-      totalCount
+      totalCount,
     })
   }
   getReleaseTarList = async (selectParam, cur = 1, pageSize = 10) => {
@@ -176,13 +176,19 @@ class List extends MyBasePage {
     })
     if (!this.isByPassList && searchParam['status']?.length == 0) {
       //从旁路验证任务进入的，默认只查验证中、旁路验证完成、旁路验证取消、离线验证中、离线验证完成五种状态
-      param['status'] = ['VERIFYING', 'VERIFIED', 'VERIFY_CANCEL', 'OFFLINE_VERIFYING', 'OFFLINE_VERIFIED']
+      param['status'] = [
+        'VERIFYING',
+        'VERIFIED',
+        'VERIFY_CANCEL',
+        'OFFLINE_VERIFYING',
+        'OFFLINE_VERIFIED',
+      ]
     }
 
     //防止以下情况：点击搜索，切换搜索条件但不点击搜索，点击页码时把搜索条件带入;
-    if(!(Object.keys(searchParam).length == 1 && searchParam?.releaseTarNo)){ 
+    if (!(Object.keys(searchParam).length == 1 && searchParam?.releaseTarNo)) {
       //releaseTarNo特殊，点击查看时也会调用同一接口
-      this.setState({ lastParam: { ...param} })
+      this.setState({ lastParam: { ...param } })
     }
 
     let releaseTar = {}
@@ -190,7 +196,13 @@ class List extends MyBasePage {
     if (publishType == '1') {
       const list = await this.fetchData({
         url: 'configs/rule/release-tar/queryPage',
-        param: { ...param, source: 'list',pageNo: cur, pageSize,epNos: param?.epNos ? [param.epNos] : [] },
+        param: {
+          ...param,
+          source: 'list',
+          pageNo: cur,
+          pageSize,
+          epNos: param?.epNos ? [param.epNos] : [],
+        },
         urlType: urlTypeEnum.OLD,
       })
       releaseTar.body = list?.body?.data
@@ -198,7 +210,13 @@ class List extends MyBasePage {
     } else {
       const list = await this.fetchData({
         url: 'configs/rule/release_order/list',
-        param: { ...param, source: 'list', pageNo: cur, pageSize,epNos: param?.epNos ? [param.epNos] : [] },
+        param: {
+          ...param,
+          source: 'list',
+          pageNo: cur,
+          pageSize,
+          epNos: param?.epNos ? [param.epNos] : [],
+        },
       })
       releaseTar.body = list.body.data
       totalCount = list.body.totalCount
@@ -266,6 +284,7 @@ class List extends MyBasePage {
         item['teamdesc'] = item.team ? ruleGroupMap[team] : ''
         item.importType = item.type
         const isLink = urlForLink.includes(ruleCartType)
+        debugger
         item['linkUrl'] = getPublishUrl(ruleRootUrl, item, isLink)
       })
     }
@@ -537,7 +556,11 @@ class List extends MyBasePage {
   }
   destroy = async () => {
     this['releaseVerifyRemark'] = this['desc'] = ''
-    const { releaseTar, totalCount } = await this.getReleaseTarList(this.state.selectParam, 1, this.state.pageSize)
+    const { releaseTar, totalCount } = await this.getReleaseTarList(
+      this.state.selectParam,
+      1,
+      this.state.pageSize
+    )
     this.setState({
       selectedBypPass: '3',
       desc: '',
@@ -545,7 +568,7 @@ class List extends MyBasePage {
       reportFile: {},
       selectedBypDataSource: 'REALTIME_FLOW',
       totalCount,
-      current:1, //关闭后重新请求，页码更新
+      current: 1, //关闭后重新请求，页码更新
     })
   }
 
@@ -651,17 +674,17 @@ class List extends MyBasePage {
       loading: false,
     })
     if (result.code == '0') {
-      let { rightValue, leftValue,scenesScriptDiff } = result.body
+      let { rightValue, leftValue, scenesScriptDiff } = result.body
       leftValue = leftValue || {}
       for (let key in rightValue) {
-        if (['ruleContent','content','valueScript','scriptBody'].includes(key)) {
+        if (['ruleContent', 'content', 'valueScript', 'scriptBody'].includes(key)) {
           //scriptBody要走codeEdit组件
           diffList.push(
-              <DiffEditor original={leftValue[key]} modified={rightValue[key]}></DiffEditor>
+            <DiffEditor original={leftValue[key]} modified={rightValue[key]}></DiffEditor>
           )
           break
         }
-        
+
         let past = ''
         let current =
           typeof rightValue[key] == 'object'
@@ -695,25 +718,33 @@ class List extends MyBasePage {
       // />
       // </div>
       // )
-      if(scenesScriptDiff && scenesScriptDiff.length>0){
+      if (scenesScriptDiff && scenesScriptDiff.length > 0) {
         //只有场景下有多个脚本框，庆安搞出来的玩意，V1.8
-        const colums= [ {
-          title: 'sceneCodes',
-          dataIndex: 'sceneCodes',
-        },
-        {
-          title: 'value',
-          dataIndex: 'age',
-          render:(value,record)=>{
-            return <ReactDiffViewer
-              leftTitle={`left`}
-              rightTitle={`right`}
-              oldValue={record.left || ''}
-              newValue={record.right || ''}
-            />
-          }
-        }]
-        const table= <div className='mt20'><Table columns={colums} dataSource={scenesScriptDiff} bordered pagination={false} /></div>
+        const colums = [
+          {
+            title: 'sceneCodes',
+            dataIndex: 'sceneCodes',
+          },
+          {
+            title: 'value',
+            dataIndex: 'age',
+            render: (value, record) => {
+              return (
+                <ReactDiffViewer
+                  leftTitle={`left`}
+                  rightTitle={`right`}
+                  oldValue={record.left || ''}
+                  newValue={record.right || ''}
+                />
+              )
+            },
+          },
+        ]
+        const table = (
+          <div className="mt20">
+            <Table columns={colums} dataSource={scenesScriptDiff} bordered pagination={false} />
+          </div>
+        )
         diffList.push(table)
       }
       ModalView.show({
@@ -741,11 +772,15 @@ class List extends MyBasePage {
         title: '状态更新',
         content: <div className="mt20">验收通过</div>,
       })
-      const { releaseTar, totalCount } = await this.getReleaseTarList(this.state.selectParam, 1, this.state.pageSize)
+      const { releaseTar, totalCount } = await this.getReleaseTarList(
+        this.state.selectParam,
+        1,
+        this.state.pageSize
+      )
       this.setState({
         releaseTar,
         totalCount,
-        current: 1 //刷新页码,
+        current: 1, //刷新页码,
       })
     }
   }
@@ -814,7 +849,10 @@ class List extends MyBasePage {
             <Button type="primary" onClick={() => this.onByPass('OFFLINE_FAIL')}>
               终止离线验证
             </Button>
-            <Button type="primary" onClick={() => this.onByPass('OFFLINE_SUCCESS')} className="ml10">
+            <Button
+              type="primary"
+              onClick={() => this.onByPass('OFFLINE_SUCCESS')}
+              className="ml10">
               离线验证完成
             </Button>
           </div>
@@ -1049,23 +1087,23 @@ class List extends MyBasePage {
           defaultFileList={
             currentTar.reportFileId
               ? [
-                {
-                  key: currentTar.reportFileId,
-                  uid: currentTar.reportFileId,
-                  name: currentTar.reportFileName,
-                  status: 'done',
-                  downloadUrl:
-                    publishType == '0'
-                      ? getFetchUrl(
-                        this.env,
-                        `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
-                      )
-                      : getFetchUrlOld(
-                        this.env,
-                        `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`
-                      ),
-                },
-              ]
+                  {
+                    key: currentTar.reportFileId,
+                    uid: currentTar.reportFileId,
+                    name: currentTar.reportFileName,
+                    status: 'done',
+                    downloadUrl:
+                      publishType == '0'
+                        ? getFetchUrl(
+                            this.env,
+                            `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
+                          )
+                        : getFetchUrlOld(
+                            this.env,
+                            `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`
+                          ),
+                  },
+                ]
               : []
           }
           showUploadButton={currentTar.releaseVerifyRemark ? false : true} //currentTar.releaseVerifyRemark有值说明已经提交上线申请了，就不能再上传报告
@@ -1326,17 +1364,19 @@ class List extends MyBasePage {
               </div>
               {
                 //离线验证状态的不展示时间(因为此时还没有)
-                currentTar.status != 'OFFLINE_VERIFYING' &&
-                <div className="mb10">
-                  <span className="fwb fs15 w140 dib">旁路时间：</span>
-                  {currentTar.verifyStartTime ? (
-                    <span className="fwb">
-                      {currentTar.verifyStartTime}&nbsp;&nbsp;至&nbsp;&nbsp;{currentTar.verifyEndTime}
-                    </span>
-                  ) : (
-                    <span className="fwb c00860D">跳过旁路</span>
-                  )}
-                </div>
+                currentTar.status != 'OFFLINE_VERIFYING' && (
+                  <div className="mb10">
+                    <span className="fwb fs15 w140 dib">旁路时间：</span>
+                    {currentTar.verifyStartTime ? (
+                      <span className="fwb">
+                        {currentTar.verifyStartTime}&nbsp;&nbsp;至&nbsp;&nbsp;
+                        {currentTar.verifyEndTime}
+                      </span>
+                    ) : (
+                      <span className="fwb c00860D">跳过旁路</span>
+                    )}
+                  </div>
+                )
               }
 
               {this.renderByPassResult()}
@@ -1415,32 +1455,36 @@ class List extends MyBasePage {
               </div>
               {
                 //离线验证状态的不展示时间(因为此时还没有)
-                currentTar.status != 'OFFLINE_VERIFYING' &&
-                <div className="mb10">
-                  <span className="fwb fs15 w140 dib">旁路时间：</span>
-                  {currentTar.verifyStartTime ? (
-                    <span className="fwb">
-                      {currentTar.verifyStartTime}&nbsp;&nbsp;至&nbsp;&nbsp;{currentTar.verifyEndTime}
-                    </span>
-                  ) : (
-                    <span className="fwb c00860D">跳过旁路</span>
-                  )}
-                </div>
+                currentTar.status != 'OFFLINE_VERIFYING' && (
+                  <div className="mb10">
+                    <span className="fwb fs15 w140 dib">旁路时间：</span>
+                    {currentTar.verifyStartTime ? (
+                      <span className="fwb">
+                        {currentTar.verifyStartTime}&nbsp;&nbsp;至&nbsp;&nbsp;
+                        {currentTar.verifyEndTime}
+                      </span>
+                    ) : (
+                      <span className="fwb c00860D">跳过旁路</span>
+                    )}
+                  </div>
+                )
               }
 
               {
                 //离线任务完成，此时把旁路时间选项放出来
-                currentTar.status == 'OFFLINE_VERIFIED' && <div className="df mb10">
-                  <div className="fwb w140 fs15">旁路配置：</div>
-                  <SelectView
-                    option={byPassConfig}
-                    style={{ width: 200 }}
-                    // defaultValue={selectedBypPass}
-                    value={selectedBypPass}
-                    onChange={(val) => this.onByPassChange(val)}
-                  />
-                  <span className="ml10 cFF0000">设置时间后会接入生产流量</span>
-                </div>
+                currentTar.status == 'OFFLINE_VERIFIED' && (
+                  <div className="df mb10">
+                    <div className="fwb w140 fs15">旁路配置：</div>
+                    <SelectView
+                      option={byPassConfig}
+                      style={{ width: 200 }}
+                      // defaultValue={selectedBypPass}
+                      value={selectedBypPass}
+                      onChange={(val) => this.onByPassChange(val)}
+                    />
+                    <span className="ml10 cFF0000">设置时间后会接入生产流量</span>
+                  </div>
+                )
               }
 
               {this.renderByPassResult()}
@@ -1474,35 +1518,38 @@ class List extends MyBasePage {
       },
     })
   }
-  search = async (param = this.state.selectParam,newCur = 1, newPageSize = 10) => {
+  search = async (param = this.state.selectParam, newCur = 1, newPageSize = 10) => {
     const { releaseTar, totalCount } = await this.getReleaseTarList(param, newCur, newPageSize)
     this.setState({
       releaseTar,
-      totalCount
-
+      totalCount,
     })
   }
   //处理当前页数
   handlePageStatus = async (newCur, newPageSize) => {
-    this.setState({ current: newCur, pageSize: newPageSize });
+    this.setState({ current: newCur, pageSize: newPageSize })
     // 切换后重新请求
-    await this.search(this.state.lastParam,newCur, newPageSize)
-  };
+    await this.search(this.state.lastParam, newCur, newPageSize)
+  }
 
   //点击搜索按钮时--需要把currentPage变为1
   handleSearch = async () => {
-    this.setState({ current: 1 });
-    await this.search(this.state.selectParam,1,this.state.pageSize)
+    this.setState({ current: 1 })
+    await this.search(this.state.selectParam, 1, this.state.pageSize)
   }
 
   onPublishTypChange = async (value) => {
     const { dispatch } = this.props
     await dispatch(setPublishEnum(value))
-    let { releaseTar, totalCount } = await this.getReleaseTarList(this.state.selectParam,1,this.state.pageSize)
+    let { releaseTar, totalCount } = await this.getReleaseTarList(
+      this.state.selectParam,
+      1,
+      this.state.pageSize
+    )
     this.setState({
       releaseTar,
       totalCount,
-      current:1
+      current: 1,
     })
   }
   setColumnShow = (columnState) => {
@@ -1522,7 +1569,7 @@ class List extends MyBasePage {
       statusForSearch,
       current,
       pageSize,
-      totalCount
+      totalCount,
     } = this.state
     const {
       eventPoint,
@@ -1636,7 +1683,7 @@ class List extends MyBasePage {
             handlePageStatus={this.handlePageStatus}
             totalCount={totalCount}
             pagination={{
-              showSizeChanger: true
+              showSizeChanger: true,
             }}
           />
         </div>

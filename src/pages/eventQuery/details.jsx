@@ -16,6 +16,7 @@ import { resultCode } from '@/components/flow/config'
 // const { TabPane } = Tabs
 import './index.scss'
 import './details.ctc.css'
+import { CodeEditor } from '@/components/CodeEditor'
 
 export default withNavigation(({ query, roles }) => {
   function callback(key) {
@@ -405,7 +406,6 @@ export default withNavigation(({ query, roles }) => {
       key: '1',
       children: (
         <>
-          <ReactJson src={genRequestInfo()} style={{ wordBreak: 'break-all' }} />
           <div className="df mt10">
             <Paragraph
               className="mr10 fs14 fwb"
@@ -420,6 +420,7 @@ export default withNavigation(({ query, roles }) => {
               复制报文(含属性和特征)
             </Paragraph>
           </div>
+          <ReactJson src={genRequestInfo()} style={{ wordBreak: 'break-all' }} />
         </>
       ),
     },
@@ -550,7 +551,33 @@ export default withNavigation(({ query, roles }) => {
                   title: '特征值',
                   dataIndex: 'value',
                   width: '35%',
+                  valueType: 'jsonCode',
+
                   render: (text) => text?.toString(),
+                  // render: (text) => {
+                  //   try {
+                  //     const parseObject = JSON.parse(text)
+                  //     const code = JSON.stringify(parseObject, null, 2)
+                  //     if (typeof parseObject === 'object' && parseObject !== null) {
+                  //       return (
+                  //         <div style={{ height: '300px', overflowY: 'auto' }}>
+                  //           <CodeEditor
+                  //             side={false}
+                  //             value={code}
+                  //             showFooter={false}
+                  //             showHead={false}
+                  //             height="300"
+                  //             theme="vs-light"
+                  //             language="json"
+                  //           />
+                  //         </div>
+                  //       )
+                  //     }
+                  //     return text?.toString()
+                  //   } catch (error) {
+                  //     return text?.toString()
+                  //   }
+                  // },
                 },
 
                 {

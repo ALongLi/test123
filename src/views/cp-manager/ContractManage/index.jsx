@@ -18,9 +18,11 @@ import CommonStatus from '@/components/CommonStatus'
 import CommonShoping from '@/components/CommonShoping'
 import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
+import { useLoaderData, useRouteLoaderData } from 'react-router-dom'
 function TableList(props) {
-  console.log("props--",props)
-  const { goto, eventPointSelect, roles,eventPointRead,eventPointWrite } = props
+  const { featureMakeup } = useRouteLoaderData('contract-manage')
+  console.log('props--', props)
+  const { goto, eventPointSelect, roles, eventPointRead, eventPointWrite } = props
   const actionRef = useRef()
   const formRef = useRef()
   const eventPointSelectMap = getNewEnumMap(eventPointRead?.readList)
@@ -111,7 +113,7 @@ function TableList(props) {
     {
       title: '操作',
       key: 'option',
-      width: 220,
+      width: 160,
       valueType: 'option',
       fixed: 'right',
       align: 'left',
@@ -127,16 +129,19 @@ function TableList(props) {
               </LinkButton>
             </Space>
           </AuthWrapper>,
-          <AuthWrapper auth={['contract_attributes:view']} key="view">
-            <Space>
-              <LinkButton
-                key="view"
-                href={`/cp-manager/contract-feature/detailsView?ruleNo=${record?.code}`}
-                goto={goto}>
-                查看特征
-              </LinkButton>
-            </Space>
-          </AuthWrapper>,
+          featureMakeup ? (
+            <AuthWrapper auth={['contract_attributes:view']} key="view">
+              <Space>
+                <LinkButton
+                  key="view"
+                  href={`/cp-manager/contract-feature/detailsView?ruleNo=${record?.code}`}
+                  goto={goto}>
+                  查看特征
+                </LinkButton>
+              </Space>
+            </AuthWrapper>
+          ) : null,
+
           <AuthWrapper auth={['contract_attributes:edit']} key="shopping">
             <Space>
               <CommonShoping
@@ -148,7 +153,7 @@ function TableList(props) {
               />
             </Space>
           </AuthWrapper>,
-        ]
+        ].filter(Boolean)
       },
     },
   ]

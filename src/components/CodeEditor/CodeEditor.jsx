@@ -395,7 +395,7 @@ export default function CodeEditor(props) {
     },
     showHead = true,
     height = 400,
-    theme = 'myCoolTheme',
+    theme = '',
     language = 'java',
     side,
     originalScript = '',
@@ -403,9 +403,9 @@ export default function CodeEditor(props) {
     historyType = 'feature',
     target = '',
     ruleNo = '', // 规则号如果存在就发起请求，否则用 historyList
-    sceneNos= [],// 场景码  标准属性场景脚本使用
+    sceneNos = [], // 场景码  标准属性场景脚本使用
   } = props
-  console.log("props", props)
+  console.log('props', props)
   const { dataSource } = side
 
   const [curDataSource, setCurDataSource] = useState(dataSource?.[0] || [])
@@ -429,15 +429,22 @@ export default function CodeEditor(props) {
     openModal: false,
   })
   const [editorOpt, setEditorOpt] = useLocalStorageState('codeEditorOpt', {
-    defaultValue: {},
+    defaultValue: {
+      theme: 'myCoolTheme',
+      fontSize: 14,
+    },
+    theme: 'myCoolTheme',
   })
   const mergeOptions = Object.assign(
     {},
     defaultOption,
     options,
-    { language, theme, fontSize: 14 },
+    { language, fontSize: 14 },
     editorOpt
   )
+  if (theme) {
+    mergeOptions.theme = theme
+  }
   const editorDidMount = (editor) => {
     try {
       props?.editorDidMount && props?.editorDidMount(editor, monaco)
@@ -454,7 +461,7 @@ export default function CodeEditor(props) {
     const editorInstance = monaco.editor.create(editorRef.current, {
       value,
       ...mergeOptions,
-      theme: 'myCoolTheme',
+      // theme: 'myCoolTheme',
     })
 
     setEditor(editorInstance)
@@ -505,8 +512,8 @@ export default function CodeEditor(props) {
       })
       console.log('脚本历史', body)
     }
-    if(sceneNos && sceneNos.length>0){
-      const { body:scenesList} = await request({
+    if (sceneNos && sceneNos.length > 0) {
+      const { body: scenesList } = await request({
         url: `standardAttribute/sceneScriptList`,
         method: 'GET',
         showMsg: true,
@@ -518,7 +525,7 @@ export default function CodeEditor(props) {
       setDiffState({
         tableDataSouce: scenesList || [],
       })
-      console.log("脚本历史场景码", scenesList)
+      console.log('脚本历史场景码', scenesList)
     }
     // setHistoryList(data?.body || [])
   }, [ruleNo])
@@ -964,7 +971,7 @@ export default function CodeEditor(props) {
                 <div className="btn-group ml8">
                   <Select
                     id="themeValue"
-                    defaultValue={theme}
+                    defaultValue={theme || mergeOptions.theme}
                     style={{ width: 120 }}
                     onChange={handleThemeChange}>
                     <Option value="vs-light">vs-light</Option>

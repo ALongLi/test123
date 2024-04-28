@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
-import { Button, Space, Card, Table, Modal, message } from 'antd'
+import { Button, Space, Card, Table, Modal, message, Input, Select } from 'antd'
 import { CodeEditor } from '@/components/CodeEditor'
-import styles from './index.module.scss'
 import CommonHistoryList from '@/components/CommonHistoryList'
 import { useSetState } from 'ahooks'
 import { ModalTest } from '@/components/ScriptTest/index'
@@ -11,7 +10,7 @@ import { getCookie, querystring } from '@ctrip/nfes-util'
 import { getAuthDomainKey } from '@/utils'
 import { compile } from '@/services/script'
 import { view } from '@/services/func'
-import { useSearchParams, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 
 const DetailsView = () => {
@@ -32,13 +31,12 @@ const DetailsView = () => {
     ruleVersion: querystring('ruleVersion', location.href),
   })
   const [inputParams, setInputParams] = useState([])
-  let [searchParams] = useSearchParams()
 
   useEffect(() => {
     ;(async () => {
       let { body } = await view({
-        ruleNo: searchParams.get('ruleNo'),
-        ruleVersion: searchParams.get('ruleVersion'),
+        ruleNo: scriptInfo.ruleNo,
+        ruleVersion: scriptInfo.ruleVersion,
       })
       setDetails(body)
       setInputParams(body?.inputs)
@@ -163,6 +161,24 @@ const DetailsView = () => {
               dataIndex: 'dataType',
               ellipsis: true,
             },
+            {
+              title: '异常值',
+              dataIndex: 'illegalValues',
+              render: (text, { illegalValues }, index) => {
+                console.log('text', { illegalValues }, index)
+                return illegalValues?.map((item, index) => {
+                  return (
+                    <Input.Group compact key={`${item.key}`}>
+                      <Select defaultValue={item.illegalValueType || 'common'} disabled>
+                        <Select.Option value="common">常规</Select.Option>
+                        <Select.Option value="regex">正则</Select.Option>
+                      </Select>
+                      <Input style={{ width: '50%' }} defaultValue={item.value} disabled />
+                    </Input.Group>
+                  )
+                })
+              },
+            },
           ]}
         />
       </Card>
@@ -187,8 +203,7 @@ const DetailsView = () => {
         ruleNo={details?.funcName}
         editAuth={workDomain == 'common' && isCanOption(roles, ['nse_feature_function:edit'])}
       />
-      <div className={styles.fmDetails_footer}>
-        <div className={styles.fmDetails_footer_left}></div>
+      <div className="details_footer">
         <Space size={'large'}>
           <Button
             type="primary"

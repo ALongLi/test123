@@ -24,7 +24,9 @@ export const common = {
     'COMPLEX_ATTRIBUTE',
     'SYSTEM_ATTRIBUTE',
     'PUSH_ACTION',
-    'DECISION_CUT_FLOW'
+    'DECISION_CUT_FLOW',
+    'POST_ROUTE',
+    'FEATURE_MAKEUP',
   ],
   //#购物车中用到的类型
   ruleRootUrl: {
@@ -41,6 +43,8 @@ export const common = {
     D_FLOW: 'configs/rule/archive/view',
     DATA_VIEW: 'feature-manage/data-view/detailsView',
     FUNCTION: 'feature-manage/func/detailsView',
+    POST_ROUTE: 'post-routing/detailsView',
+    FEATURE_MAKEUP: 'feature-manage/feature/completion/detailsView',
     FEATURE: 'feature-manage/feature/detailsView',
     CUSTOM_DECISION: 'strategy-manage/custom-decision/detailsView',
     FAST_RULE: 'strategy-manage/rule-speed/detailsView',
@@ -60,9 +64,9 @@ export const common = {
     CONTRACT_ATTRIBUTES: 'cp-manager/contract-manage/detailsView',
     COMPLEX_ATTRIBUTE: 'cp-manager/attrbute-complex/detailsView',
     SCENE_CONTRACT: 'cp-manager/scene-manage/detailsView',
-    SYSTEM_ATTRIBUTE:'cp-manager/attrbute-system/detailsView',
-    PUSH_ACTION:'strategy-manage/push-action/detailsView',
-    DECISION_CUT_FLOW:'tool/cutflow-rules/detailsView'
+    SYSTEM_ATTRIBUTE: 'cp-manager/attrbute-system/detailsView',
+    PUSH_ACTION: 'strategy-manage/push-action/detailsView',
+    DECISION_CUT_FLOW: 'tool/cutflow-rules/detailsView',
   },
   //#发布单中用到的类型
   ruleRootPublishUrl: {
@@ -101,9 +105,11 @@ export const common = {
     CONTRACT_ATTRIBUTES: 'cp-manager/contract-manage/detailsView',
     COMPLEX_ATTRIBUTE: 'cp-manager/attrbute-complex/detailsView',
     SCENE_CONTRACT: 'cp-manager/scene-manage/detailsView',
-    SYSTEM_ATTRIBUTE:'cp-manager/attrbute-system/detailsView',
-    PUSH_ACTION:'strategy-manage/push-action/detailsView',
-    DECISION_CUT_FLOW:'tool/cutflow-rules/detailsView'
+    SYSTEM_ATTRIBUTE: 'cp-manager/attrbute-system/detailsView',
+    PUSH_ACTION: 'strategy-manage/push-action/detailsView',
+    DECISION_CUT_FLOW: 'tool/cutflow-rules/detailsView',
+    POST_ROUTE: 'post-routing/detailsView',
+    FEATURE_MAKEUP: 'feature-manage/feature/completion/detailsView',
   },
   historyPublishUrl: { D_FLOW: 'configs/rule/release/view' },
   //#diff时类型对应的名称=
