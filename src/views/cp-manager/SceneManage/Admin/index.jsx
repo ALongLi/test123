@@ -5,28 +5,27 @@
  * @LastEditors: zhenwangYang
  * @Description: 后台配置
  */
-import React, { useEffect, useRef, useState } from 'react'
+import { saveSceneSetting } from '@/services/cp-manager'
+import { ProFormSwitch } from '@ant-design/pro-form'
 import {
-  Form,
+  Button,
   Card,
   Checkbox,
-  Row,
   Col,
-  Select,
+  Form,
   Input,
-  Space,
-  Button,
-  message,
   InputNumber,
+  message,
+  Row,
+  Select,
+  Space,
 } from 'antd'
+import { useState } from 'react'
 import { connect } from 'react-redux'
-import { saveSceneSetting } from '@/services/cp-manager'
-import { checkQualifiedCp } from '@/utils/common'
-import { ProFormSwitch } from '@ant-design/pro-form'
 
-import CommonHistoryList from '@/views/cp-manager/Components/SceneHistoryList'
+import { platform, platformEnum } from '@/utils'
 import { isCanOption } from '@/utils/member'
-import { platformEnum, platform } from '@/utils'
+import CommonHistoryList from '@/views/cp-manager/Components/SceneHistoryList'
 const FormItem = Form.Item
 const layout = {
   labelCol: {
@@ -185,7 +184,17 @@ const Details = (props) => {
             </Col>
 
             {platform == platformEnum.NSE && <Col span={8}></Col>}
-
+            <Col span={8}>
+              <ProFormSwitch
+                name="isCompleteAllFeatures"
+                layout="vertical"
+                label="验证流量转发"
+                fieldProps={{
+                  checkedChildren: '启用',
+                  unCheckedChildren: '停用',
+                }}
+              />
+            </Col>
             {type === 'edit' && (
               <Col span={16}>
                 <FormItem
