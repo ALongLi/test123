@@ -53,8 +53,9 @@ function Index(props) {
   const [cpQuery, setCPQuery] = useState([])
   const [byPass, setBypass] = useState(0)
   const [urlState, setUrlState] = useUrlState({})
-  const startTime = urlState?.dateRange?.[0] || moment().startOf('day').format('YYYY-MM-DD HH:mm:ss') // 当天0点的时间格式
-  const endTime = urlState?.dateRange?.[1] || moment().endOf('day').format('YYYY-MM-DD HH:mm:ss')  //当天24点的时间格式
+  const startTime =
+    urlState?.dateRange?.[0] || moment().startOf('day').format('YYYY-MM-DD HH:mm:ss') // 当天0点的时间格式
+  const endTime = urlState?.dateRange?.[1] || moment().endOf('day').format('YYYY-MM-DD HH:mm:ss') //当天24点的时间格式
   const [riskDomain, setRiskDomain] = useState(urlState?.riskDomain || '')
   const [columnsStateMap, setColumnsStateMap] = useLocalStorageState('customDecisionColumnsState', {
     name: {
@@ -66,18 +67,17 @@ function Index(props) {
   let bypassInitValue = urlState?.bypass
   const getByPassType = () => {
     if (platform == platformEnum.NSE) {
-      bypassInitValue = bypassInitValue || '0'  //nse默认0
+      bypassInitValue = bypassInitValue || '0' //nse默认0
       return {
-        '0': '正式',
-        '1': '旁路',
-        '2': '场景迁移',
+        0: '正式',
+        1: '旁路',
+        2: '场景迁移',
       }
-
     } else if (platform == platformEnum.JD) {
-      bypassInitValue = bypassInitValue || '0'  //VL默认0
+      bypassInitValue = bypassInitValue || '0' //VL默认0
       return {
-        '0': '正式',
-        '1': '旁路',
+        0: '正式',
+        1: '旁路',
       }
     } else if (platform == platformEnum.SC) {
       //sc, bypassInitValue默认值还要分权限
@@ -121,7 +121,10 @@ function Index(props) {
           if (value) {
             const res = await getDetailByEpNo(value)
             if (res.code == '0') {
-              const decisionList = res?.body?.descriptions.map(item => ({ value: item.code, label: item.name }))
+              const decisionList = res?.body?.descriptions.map((item) => ({
+                value: item.code,
+                label: item.name,
+              }))
               setDecisionResult(decisionList)
             }
           }
@@ -183,7 +186,6 @@ function Index(props) {
       title: riskDomain ? '风险域决策码' : '决策码',
       dataIndex: 'decisionCode',
       initialValue: urlState?.decisionCode,
-
     },
     {
       title: riskDomain ? '风险域决策分' : '总决策分',
@@ -218,17 +220,23 @@ function Index(props) {
       title: riskDomain ? '风险域规则决策分' : '规则决策分',
       dataIndex: 'ruleRisklevel',
       initialValue: urlState?.ruleRisklevel,
+      ellipsis: true,
       renderFormItem: () => {
         return <DecisionScore key="ruleRisklevel" />
       },
-      render: (_, record) => {
-        const arr = record?.ruleRisklevel?.split(',')
-        return arr.map((item, i) => (
-          <p key={i} style={{ margin: 0 }}>
-            {item}
-          </p>
-        ))
-      },
+      // render: (_, record) => {
+      //   const arr = record?.ruleRisklevel?.split(',')
+      //   return (
+      //     <span className="ant-typography ant-typography-ellipsis ant-typography-single-line ant-typography-ellipsis-single-line">
+      //       {record?.ruleRisklevel}
+      //     </span>
+      //   )
+      //   return arr.map((item, i) => (
+      //     <p key={i} style={{ margin: 0 }}>
+      //       {item}
+      //     </p>
+      //   ))
+      // },
     },
     {
       title: riskDomain ? '风险域决策结果' : '决策结果',
@@ -249,7 +257,7 @@ function Index(props) {
       initialValue: bypassInitValue,
       width: 150,
       hideInTable: true,
-      valueEnum: byPassType
+      valueEnum: byPassType,
     },
     {
       title: '时间',
@@ -303,11 +311,10 @@ function Index(props) {
           dataIndex: 'isVerify',
           valueType: 'select',
           hideInTable: true,
-          allowClear:true,
+          allowClear: true,
           fieldProps: {
-            options: verifyOpt
+            options: verifyOpt,
           },
-
         },
         {
           title: 'tags',
@@ -359,18 +366,16 @@ function Index(props) {
       render: (_, record) => [
         <AuthWrapper key="view" auth={['risk_event:view', 'risk_event_bypass:view']}>
           <a
-            className='clickDetail'
+            className="clickDetail"
             onClick={() => {
               // 点击过的变色
               const newClickState = { ...recordClickState }
               newClickState[record.eventId].clickState = true
               setRecordClickState(newClickState)
-              
 
               onView(record)
             }}
-            style={recordClickState[record?.eventId].clickState == true ? { color: 'red' } : null}
-          >
+            style={recordClickState[record?.eventId].clickState == true ? { color: 'red' } : null}>
             查看详情
           </a>
         </AuthWrapper>,
@@ -412,7 +417,7 @@ function Index(props) {
           <span>
             {value} ({label})
             {props.isSensitive ? (
-              <Tooltip className='ml5' title="敏感字段不显示">
+              <Tooltip className="ml5" title="敏感字段不显示">
                 <QuestionCircleTwoTone />
               </Tooltip>
             ) : (
@@ -431,18 +436,20 @@ function Index(props) {
   })
   let initColumns = [...staticColumns, ...queryColumns, ...tableColumns, ...lastColumns].filter(
     Boolean
-  )  // 过滤掉所有false类型的元素 null  undefined  false等 但是不过滤{}、[]
+  ) // 过滤掉所有false类型的元素 null  undefined  false等 但是不过滤{}、[]
   useEffect(() => {
-    ; (async () => {
+    ;(async () => {
       if (urlState?.eventPoint) {
         const res = await getDetailByEpNo(urlState?.eventPoint)
         if (res.code == '0') {
-          const decisionList = res?.body?.descriptions.map(item => ({ value: item.code, label: item.name }))
+          const decisionList = res?.body?.descriptions.map((item) => ({
+            value: item.code,
+            label: item.name,
+          }))
           setDecisionResult(decisionList)
         }
         const { body } = await getCPQuery(urlState?.eventPoint)
         setCPQuery(body)
-
       }
     })()
   }, [])
@@ -463,7 +470,7 @@ function Index(props) {
   //   };
 
   // })
- 
+
   /**
    * 查看
    * @param {object} record
@@ -534,11 +541,11 @@ function Index(props) {
           beforeSearchSubmit={(params) => {
             //统一去除空格
             for (const item of Object.keys(params)) {
-              if (typeof params[item] === "string") {
-                params[item] = params[item].trim();
+              if (typeof params[item] === 'string') {
+                params[item] = params[item].trim()
               }
             }
-            return params;
+            return params
           }}
           onReset={() => {
             formRef?.current?.resetFields()
@@ -592,7 +599,7 @@ function Index(props) {
               // setCount(count + 1)
 
               const newStateObj = {}
-              body?.eventQueryList.map(item => {
+              body?.eventQueryList.map((item) => {
                 newStateObj[item?.eventId] = { clickState: false }
               })
               setRecordClickState({ ...newStateObj })

@@ -25,7 +25,13 @@ import ProForm, {
   ProFormTextArea,
   ProFormUploadButton,
 } from '@ant-design/pro-form'
-import { DeleteTwoTone, QuestionCircleOutlined, EyeOutlined, FileTextOutlined,CopyTwoTone } from '@ant-design/icons'
+import {
+  DeleteTwoTone,
+  QuestionCircleOutlined,
+  EyeOutlined,
+  FileTextOutlined,
+  CopyTwoTone,
+} from '@ant-design/icons'
 import { downloadNSEFFileWithUrl } from '@/utils/file'
 import { getNSEFetchUrl } from '@/config'
 import { getEnv } from '@/utils'
@@ -129,7 +135,7 @@ const Details = (props) => {
   }
 
   useEffect(() => {
-    ; (async () => {
+    ;(async () => {
       if (details && details.modelName) {
         details.modelName = type === 'copy' ? `${details?.modelName}_copy` : details?.modelName
         formRef.current.setFieldsValue({ ...details })
@@ -226,30 +232,30 @@ const Details = (props) => {
     //     })
     //   }
     // })
-    if(!copyValueArr){
-      message.error('复制失败,引擎参数名为空');
+    if (!copyValueArr) {
+      message.error('复制失败,引擎参数名为空')
       return
     }
     let copyContent = copyValueArr[1]
     // 复制
-    if(navigator.clipboard && window.isSecureContext){
-      navigator.clipboard.writeText(copyContent) //https下才能用
-      .then(() => {
-        message.success('复制成功');
-      })
-      .catch((error) => {
-        message.error('复制失败', error);
-      });
-    }else{
-      const textarea = document.createElement('textarea');
-      textarea.value = copyContent;
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-      message.success('复制成功');
-    }   
-    
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard
+        .writeText(copyContent) //https下才能用
+        .then(() => {
+          message.success('复制成功')
+        })
+        .catch((error) => {
+          message.error('复制失败', error)
+        })
+    } else {
+      const textarea = document.createElement('textarea')
+      textarea.value = copyContent
+      document.body.appendChild(textarea)
+      textarea.select()
+      document.execCommand('copy')
+      document.body.removeChild(textarea)
+      message.success('复制成功')
+    }
   }
 
   return (
@@ -354,8 +360,7 @@ const Details = (props) => {
                     }}
                     wrapperCol={{
                       span: 24,
-                    }}
-                    >
+                    }}>
                     {(f, index, action) => {
                       console.log(f, index, action)
                       const row = actionRef.current?.get(index)
@@ -382,11 +387,14 @@ const Details = (props) => {
                                 width="md"
                                 name="valueSelect"
                                 label="引擎参数名"
-                                className='engineClassName'
+                                className="engineClassName"
                                 allowClear
                                 {...paramLayout}
                                 addonAfter={
-                                  <CopyTwoTone className='ml-8 pt5' onClick={() => copyToPaste(index)}  />
+                                  <CopyTwoTone
+                                    className="ml-8 pt5"
+                                    onClick={() => copyToPaste(index)}
+                                  />
                                 }
                                 rules={[{ required: true, message: '引擎参数名称' }]}
                                 fieldProps={{
@@ -394,6 +402,18 @@ const Details = (props) => {
                                 }}>
                                 <Cascader
                                   style={{ width: '230px' }}
+                                  onChange={(value) => {
+                                    if (value && value.length > 0) {
+                                      const selectItem =
+                                        modelInputValueMap
+                                          .filter((item) => value[0] == item.value)[0]
+                                          .children.filter((item) => value[1] == item.value)[0] ||
+                                        {}
+
+                                      //
+                                      action.setCurrentRowData({ desc: selectItem.desc })
+                                    }
+                                  }}
                                   options={modelInputValueMap || []}
                                   showSearch={{ filter }}
                                 />
@@ -467,13 +487,14 @@ const Details = (props) => {
                     }}
                     wrapperCol={{
                       span: 24,
-                    }}
-                    >
+                    }}>
                     {(f, index, action) => {
                       const row = actionRef.current?.get(index)
                       return (
                         <ProForm.Group key="outputsGroup">
-                          <Row span={24} style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
+                          <Row
+                            span={24}
+                            style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
                             <Col span={7}>
                               <ProFormText
                                 disabled={true}
