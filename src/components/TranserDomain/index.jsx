@@ -88,8 +88,6 @@ export default function Index(props) {
                       return <Radio disabled={childItem.code==userInfo.currentDomain.code} value={childItem.code}>{childItem.title}</Radio>
                     })}
                   </Radio.Group>
-
-                  {/* <CheckboxGroup options={genOptions(item.children)} value={checkedList[item.code] || []} onChange={(list)=>onGroupChange(list,item.code)} /> */}
                 </div>
               </div>
             )
