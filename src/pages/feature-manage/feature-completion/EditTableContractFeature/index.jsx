@@ -208,12 +208,12 @@ const EditTable = (props) => {
   const checkAll = (e, dataIndex) => {
     const newData = deepClone(dataSource)
     const newdataSource = newData.map((item) => {
-      const rowKey = item?.id || ''
-      tableForm.setFieldsValue({
-        [rowKey]: {
-          [dataIndex]: e.target.checked,
-        },
-      })
+      // const rowKey = item?.id || ''
+      // tableForm.setFieldsValue({
+      //   [rowKey]: {
+      //     [dataIndex]: e.target.checked,
+      //   },
+      // })
       return {
         ...item,
         [dataIndex]: e.target.checked,
@@ -325,7 +325,6 @@ const EditTable = (props) => {
     getData: async () => {
       // let features = {}
       const res = await tableForm.validateFields()
-      debugger
       const result = checkFeature()
       if (result.code == '-1') {
         Modal.error({
