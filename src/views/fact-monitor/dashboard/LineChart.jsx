@@ -311,7 +311,7 @@ export default function LineChart({
           columns={columns}></Table>
       )}
 
-      <Modal title="抽样" visible={isModalOpen} onOk={handleOk} onCancel={handleCancel}>
+      <Modal title="抽样" open={isModalOpen} onOk={handleOk} onCancel={handleCancel}>
         <List
           header={<div>事件</div>}
           dataSource={samplData}

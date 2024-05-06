@@ -100,7 +100,7 @@ function Import(props) {
   return (
     <Modal
       title="批量录入"
-      visible={importVisible}
+      open={importVisible}
       footer={null}
       onCancel={() => {
         setImportVisible(false)

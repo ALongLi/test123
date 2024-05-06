@@ -477,7 +477,7 @@ function TableList(props) {
       <Modal
         title="批量添加到深度规则集"
         width={'60%'}
-        visible={rulesVisible}
+        open={rulesVisible}
         onOk={addRulesBatch}
         destroyOnClose={true}
         onCancel={cancelRules}>

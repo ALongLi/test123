@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef } from 'react'
  import { connect } from 'react-redux'
  import { testModel } from '@/services/model-platform'
  import ProForm, { ProFormTextArea, ModalForm } from '@ant-design/pro-form'
- 
+
  const { Panel } = Collapse
 
  const formItemLayout = {
@@ -11,7 +11,7 @@ import React, { useState, useEffect, useRef } from 'react'
      span: 24,
    },
  }
- 
+
  const TestModal = (props) => {
    const { form, testModalVisible, setTestModalVisible } = props
    const modalForm = useRef()
@@ -19,7 +19,7 @@ import React, { useState, useEffect, useRef } from 'react'
    const [testResult, setTestResult] = useState('')
    const [testInputs, setTestInputs] = useState('')
    const [tips, setTips] = useState([])
- 
+
    const submit = async (values) => {
      const fileId = form?.current?.getFieldValue('fileId')
      const fileName = form?.current?.getFieldValue('fileName')
@@ -34,7 +34,7 @@ import React, { useState, useEffect, useRef } from 'react'
        message.error('文件不可为空！')
        return
      }
- 
+
      let res = await testModel({
       fileId,
       fileName,
@@ -78,7 +78,7 @@ import React, { useState, useEffect, useRef } from 'react'
     },
   ]
 
- 
+
    return (
      <>
        <ModalForm
@@ -100,7 +100,7 @@ import React, { useState, useEffect, useRef } from 'react'
        </ModalForm>
        <Modal
          title="测试结果"
-         visible={isModalOpen}
+         open={isModalOpen}
          width={1000}
          onOk={() => setIsModalOpen(false)}
          onCancel={() => setIsModalOpen(false)}>

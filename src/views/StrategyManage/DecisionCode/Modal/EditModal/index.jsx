@@ -6,7 +6,7 @@
  * @Description: 决策码管理
  */
 import React, { useState, useMemo, useEffect } from 'react'
-import { Form, Button, Modal, Input, Select, TreeSelect } from 'antd'
+import { Form, Button, Modal, Input, Select, TreeSelect, Radio } from 'antd'
 // import { generateDemandId, saveDemandInfo, submitDemandInfo } from '@/services/bench'
 // import { PlusOutlined } from '@ant-design/icons'
 import { connect } from 'react-redux'
@@ -87,6 +87,25 @@ function CreateForm(props) {
           <FormItem name="externalDesc" label="对外描述">
             <TextArea placeholder="请输入" rows={4} maxLength={256} />
           </FormItem>
+          <Form.Item label="信息分级">
+            <Radio.Group>
+              <Radio value="apple"> 公共 </Radio>
+              <Radio value="pear"> 内部 </Radio>
+              <Radio value="pears"> 秘密</Radio>
+            </Radio.Group>
+          </Form.Item>
+          <FormItem name="linkName" label="联系人名称">
+            <Input placeholder="请输入"></Input>
+          </FormItem>
+          <FormItem name="linkEmail" label="联系人邮箱">
+            <Input placeholder="请输入"></Input>
+          </FormItem>
+          <FormItem name="linkIQ" label="联系人IQ链接">
+            <Input placeholder="请输入"></Input>
+          </FormItem>
+          <FormItem name="tips" label="处理提示">
+            <Input placeholder="请输入风控处理提示"></Input>
+          </FormItem>
         </Form>
       </>
     )
@@ -115,7 +134,7 @@ function CreateForm(props) {
       bodyStyle={{ padding: '32px 20px' }}
       destroyOnClose={true}
       maskClosable={false}
-      visible={createModalVisible}
+      open={createModalVisible}
       wrapClassName={styles.createModal}
       title={'决策码管理'}
       onCancel={() => {

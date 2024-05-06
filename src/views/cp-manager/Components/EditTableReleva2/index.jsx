@@ -333,7 +333,7 @@ const EditTable = (props) => {
         destroyOnClose={true}
         width={'75%'}
         title="编辑条件"
-        visible={isModalVisible}
+        open={isModalVisible}
         onOk={handleOk}
         onCancel={handleCancel}>
         <GraphView

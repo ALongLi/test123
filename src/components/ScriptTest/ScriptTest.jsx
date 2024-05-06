@@ -334,8 +334,8 @@ export default function ModalTest(props) {
       dataIndex: 'meetExpectation',
       width: '80px',
       ellipsis: true,
-      render: (_,{meetExpectation}) => {
-        if (meetExpectation ) {
+      render: (_, { meetExpectation }) => {
+        if (meetExpectation) {
           return <span>符合</span>
         }
         return <span>不符合</span>
@@ -625,7 +625,7 @@ export default function ModalTest(props) {
         title="测试历史"
         width={'80%'}
         style={{ maxWidth: '80%' }}
-        visible={testHisBody.visible}
+        open={testHisBody.visible}
         onCancel={cancelTestHis}
         zIndex={1100}
         footer={[

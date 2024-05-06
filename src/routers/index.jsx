@@ -2649,23 +2649,21 @@ const routeListNSE = [
           {
             path: 'cp-manager/attribute/completion',
             label: '属性补齐',
-            element: lazyLoad(() => import('@/pages/feature-manage/feature-completion')),
+            element: lazyLoad(() => import('@/pages/cp-manager/attr-completion')),
             role: ['feature_makeup:view'],
           },
           {
             path: 'cp-manager/attribute/completion/details',
             label: '属性补齐编辑',
             hidden: true,
-            element: lazyLoad(() => import('@/pages/feature-manage/feature-completion/details')),
+            element: lazyLoad(() => import('@/pages/cp-manager/attr-completion/details')),
             role: ['feature_makeup:edit'],
           },
           {
             path: 'cp-manager/attribute/completion/detailsView',
             label: '属性补齐详情',
             hidden: true,
-            element: lazyLoad(() =>
-              import('@/pages/feature-manage/feature-completion/detailsView')
-            ),
+            element: lazyLoad(() => import('@/pages/cp-manager/attr-completion/detailsView')),
             role: ['feature_makeup:view'],
           },
         ],
@@ -3069,12 +3067,13 @@ const routeListNSE = [
             path: '',
             key: 'post-routing',
             children: [
-              {
-                path: 'post-router',
-                label: '后置路由规则(旧)',
-                role: ['post_route:view'],
-                element: lazyLoad(() => import('@/pages/post-routing')),
-              },
+              // 五一后下线
+              // {
+              //   path: 'post-router',
+              //   label: '后置路由规则(旧)',
+              //   role: ['post_route:view'],
+              //   element: lazyLoad(() => import('@/pages/post-routing')),
+              // },
               {
                 path: 'post-router/details',
                 label: '后置路由-详情',

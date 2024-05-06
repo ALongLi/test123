@@ -39,8 +39,14 @@ const style = {
   fontWeight: 'bold',
 }
 export default function Index() {
-  const title = platform == platformEnum.NSE ? 'NSE' : platform == platformEnum.SC ? 'dms-copilot' : 'VL-NSE'
-  const subTitle = platform == platformEnum.NSE ? '新版决策引擎' : platform == platformEnum.SC ? '行智辅助管理平台' : '围栏决策引擎'
+  const title =
+    platform == platformEnum.NSE ? 'NSE' : platform == platformEnum.SC ? 'dms-copilot' : 'VL-NSE'
+  const subTitle =
+    platform == platformEnum.NSE
+      ? '新版决策引擎'
+      : platform == platformEnum.SC
+      ? '行智辅助管理平台'
+      : '围栏决策引擎'
   const [form] = Form.useForm()
   const [collapsed, setCollapsed] = useState(false)
   const userInfo = useSelector(({ common }) => common?.userInfo)
@@ -182,20 +188,44 @@ export default function Index() {
       //let children=[]
       const children = item.children.map((childItem) => {
         return (
-          <Menu.Item key={`${childItem?.code}-${childItem?.title}`}>
-            <div className="w60" style={{ wordBreak: 'keep-all' }}>
-              {childItem.title}
-            </div>
-          </Menu.Item>
+          // <Menu.Item key={`${childItem?.code}-${childItem?.title}`}>
+          //   <div className="w60" style={{ wordBreak: 'keep-all' }}>
+          //     {childItem.title}
+          //   </div>
+          // </Menu.Item>
+          {
+            key: `${childItem?.code}-${childItem?.title}`,
+            label: (
+              <div className="w60" style={{ wordBreak: 'keep-all' }}>
+                {childItem.title}
+              </div>
+            ),
+            // type: 'group',
+          }
         )
       })
       riskDomain.push(
-        <Menu.ItemGroup key={item.code} title={item.title}>
-          {children}
-        </Menu.ItemGroup>
+        // <Menu.ItemGroup key={item.code} title={item.title}>
+        //   {children}
+        // </Menu.ItemGroup>
+
+        {
+          key: item.code,
+          children,
+          label: item.title,
+          type: 'group',
+        }
       )
     })
-    return <Menu onClick={authDomainsChange}>{riskDomain}</Menu>
+
+    // const itemGroup = {
+    //   key: item.code,
+    //   children,
+    //   label: item.title,
+    //   type:'group',
+    // }
+    return riskDomain
+    // return <Menu onClick={authDomainsChange}>{riskDomain}</Menu>
   }
 
   const dropMenu = (
@@ -298,6 +328,103 @@ export default function Index() {
       ]}
     />
   )
+
+  const dropMenuItem = [
+    {
+      key: '1',
+      icon: <SettingFilled />,
+      label: <Link to="/user/profile">个人资料</Link>,
+    },
+    {
+      key: '2',
+      icon: <EyeInvisibleOutlined />,
+      label: (
+        <ModalForm
+          title="修改密码"
+          trigger={<a>修改密码</a>}
+          form={form}
+          autoFocusFirstInput
+          modalProps={{
+            destroyOnClose: true,
+            onCancel: () => console.log('run'),
+          }}
+          submitTimeout={2000}
+          onFinish={async (values) => {
+            const { code } = await modifyPassword(values)
+            console.log(values.name)
+            if (code != -1) {
+              form.resetFields()
+              message.success('修改成功，请重新登录')
+              return true
+            }
+          }}>
+          <ProFormText.Password
+            name="oldPassword"
+            label="旧密码"
+            placeholder={'请输入旧密码'}
+            rules={[
+              {
+                required: true,
+                message: '请输入旧密码',
+              },
+            ]}
+          />
+
+          <ProFormText.Password
+            name="newPassword"
+            label="新密码"
+            dependencies={['oldPassword']}
+            placeholder={'请输入新密码'}
+            rules={[
+              {
+                required: true,
+                message: '请输入新密码！',
+              },
+              //密码强度正则，最少6位，包括至少1个大写字母，1个小写字母，1个数字，1个特殊字符 var pPattern = /^.*(?=.{6,})(?=.*\d)(?=.*[A-Z])(?=.*[a-z])(?=.*[!@#$%^&*? ]).*$/;
+              ({ getFieldValue }) => ({
+                validator(_, value) {
+                  const pPattern = /^.*(?=.{6,})(?=.*\d)(?=.*[A-Za-z]).*$/
+                  if (getFieldValue('oldPassword') == value) {
+                    return Promise.reject(new Error('新密码不能与旧密码一样!'))
+                  } else if (pPattern.test(value)) {
+                    return Promise.resolve()
+                  } else {
+                    return Promise.reject(new Error('最少6位，至少包含英文字母和数字!'))
+                  }
+                },
+              }),
+            ]}
+          />
+
+          <ProFormText.Password
+            name="confirmPassword"
+            label="确认密码"
+            dependencies={['newPassword']}
+            placeholder={'请再次输入新密码！'}
+            rules={[
+              {
+                required: true,
+                message: '请再次输入新密码！',
+              },
+              ({ getFieldValue }) => ({
+                validator(_, value) {
+                  if (!value || getFieldValue('newPassword') === value) {
+                    return Promise.resolve()
+                  }
+                  return Promise.reject(new Error('两次输入密码不匹配!'))
+                },
+              }),
+            ]}
+          />
+        </ModalForm>
+      ),
+    },
+    {
+      key: '4',
+      icon: <ExportOutlined />,
+      label: <a onClick={() => logOut()}>退出登录</a>,
+    },
+  ]
   return (
     <>
       <section className=" h-screen layout">
@@ -312,9 +439,7 @@ export default function Index() {
             <div className="cFFFFFF mr10 fs20 fwb" style={{ fontStyle: 'italic' }}>
               {title}
             </div>
-            <div className="cFFFFFF mr10 fs14 mr20 pt3">
-              {subTitle}
-            </div>
+            <div className="cFFFFFF mr10 fs14 mr20 pt3">{subTitle}</div>
             <img className="w20 h14" src={'/img/sidebar-toggle-light.png'} onClick={toggle} />
             <div className="df w48 h30 bgcf36a5a aic jcc cFFF ml20">{env.toUpperCase()}</div>
 
@@ -333,7 +458,10 @@ export default function Index() {
 
             <div className="pa df r50 aic jcc">
               {userInfo.currentDomain?.title ? (
-                <Dropdown overlay={renderRiskDomain()} placement="bottomRight">
+                <Dropdown
+                  // overlay={renderRiskDomain()}
+                  menu={{ items: renderRiskDomain(), onClick: authDomainsChange }}
+                  placement="bottomRight">
                   <div className="cFFFFFF mr20 fwb">
                     <RightCircleTwoTone className="fs16" />
                     <span className="ml5">切换当前风险域：</span>
@@ -349,7 +477,7 @@ export default function Index() {
                   <CaretDownFilled className="fs11" />
                 </div>
               )}
-              <Dropdown overlay={dropMenu} placement="bottomRight">
+              <Dropdown menu={{ items: dropMenuItem }} placement="bottomRight">
                 <div className="fs14 cFFFFFF mr10 flex items-center">
                   {userInfo.userName}
                   <img
@@ -391,7 +519,7 @@ export default function Index() {
           target={() => document.getElementById('content')}
           style={{
             bottom: '20px',
-            right: '20px'
+            right: '20px',
           }}>
           <div style={style}>
             <ArrowUpOutlined />

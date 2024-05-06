@@ -459,7 +459,7 @@ export default function Diffstat(props) {
       <Modal
         width={1200}
         title="抽样"
-        visible={modalVisible}
+        open={modalVisible}
         maskClosable={false}
         onOk={() => {
           //
@@ -473,7 +473,7 @@ export default function Diffstat(props) {
           <Table
             dataSource={sampleDataSource}
             columns={sampleColumns}
-            pagination={{pageSize:10}}
+            pagination={{ pageSize: 10 }}
             bordered></Table>
         </div>
       </Modal>

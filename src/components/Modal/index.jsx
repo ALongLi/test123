@@ -54,7 +54,7 @@ class ModalView extends Component {
         <Modal
           title={title}
           width={width}
-          visible={this.state.isShow}
+          open={this.state.isShow}
           destroyOnClose={true}
           onCancel={this.onClose}
           onOk={this.onOk}

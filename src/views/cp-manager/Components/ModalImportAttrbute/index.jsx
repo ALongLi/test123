@@ -1,5 +1,5 @@
 /* eslint-disable react/no-unknown-property */
-import React , { useState }from 'react'
+import React, { useState } from 'react'
 import { Modal, Form, Select, Button } from 'antd'
 import Uploader from '../Uploader'
 const FormItem = Form.Item
@@ -30,7 +30,7 @@ function Import(props) {
     eventPointSelect,
     params: { url, linkUrl, linkTitle: LINK_TITLE },
   } = props
-  const [chooseCP,setChooseCP] = useState('')
+  const [chooseCP, setChooseCP] = useState('')
   const normFile = (e) => {
     if (Array.isArray(e)) {
       return e
@@ -40,7 +40,7 @@ function Import(props) {
   return (
     <Modal
       title="导入属性"
-      visible={importVisible}
+      open={importVisible}
       footer={null}
       onCancel={() => {
         setImportVisible(false)
@@ -51,22 +51,15 @@ function Import(props) {
         initialValues={{
           type: 'upload',
         }}>
-        <FormItem
-          label="CP点:"
-          name="epNo"
-          rules={[{ required: true, message: '请选择接入点' }]}
-          >
+        <FormItem label="CP点:" name="epNo" rules={[{ required: true, message: '请选择接入点' }]}>
           <Select
             placeholder="请选择接入点"
             showSearch
             style={{ width: '100%' }}
             allowClear
-          
-            onChange={ (value)=>{
-             
+            onChange={(value) => {
               setChooseCP(value)
-            }}
-            >
+            }}>
             {eventPointSelect?.map((v) => {
               return (
                 <Option key={v.key} value={v.key}>
@@ -96,7 +89,12 @@ function Import(props) {
           valuePropName="fileList"
           getValueFromEvent={normFile}
           extra="">
-          <Uploader url={url} params={{epNo:chooseCP}} reload={reload} setImportVisible={setImportVisible} />
+          <Uploader
+            url={url}
+            params={{ epNo: chooseCP }}
+            reload={reload}
+            setImportVisible={setImportVisible}
+          />
         </Form.Item>
       </Form>
     </Modal>

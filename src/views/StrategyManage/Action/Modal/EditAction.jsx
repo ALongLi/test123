@@ -105,7 +105,7 @@ function CreateForm(props) {
         // initialValues={{
         //   ...demandFormValues,
         // }}
-        >
+      >
         <FormItem
           name="actionName"
           label="Action名称"
@@ -140,7 +140,7 @@ function CreateForm(props) {
             editable={{
               type: 'multiple',
               actionRender: (row, config, defaultDoms) => {
-                return [defaultDoms.cancel];
+                return [defaultDoms.cancel]
               },
               // actionRender: (row, config, defaultDom) => {
               //   return [defaultDom.save, defaultDom.cancel]
@@ -175,7 +175,7 @@ function CreateForm(props) {
       bodyStyle={{ padding: '32px 20px' }}
       destroyOnClose={true}
       maskClosable={true}
-      visible={createModalVisible}
+      open={createModalVisible}
       wrapClassName={styles.createModal}
       title={'Action'}
       onCancel={() => {

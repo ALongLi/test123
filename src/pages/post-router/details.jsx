@@ -34,6 +34,7 @@ import { useAsyncEffect, useSetState } from 'ahooks'
 import { getAllScenesInCp } from '@/services/cp-manager/attrbute-script'
 import de from 'dist/assets/js/index-2699c087'
 import { getEditorData } from '@/services/feature-manage'
+import { checkQualified } from '@/utils/common'
 // import './index.less'
 const FormItem = Form.Item
 const { Option } = Select
@@ -239,7 +240,7 @@ function Index(props) {
                 name="ruleNo"
                 label="后置路由名称"
                 placeholder="请输入"
-                rules={[{ required: true, message: '请输入' }]}
+                rules={[{ required: true, message: '请输入' }, { validator: checkQualified }]}
                 disabled={type === 'edit'}
               />
             </Col>

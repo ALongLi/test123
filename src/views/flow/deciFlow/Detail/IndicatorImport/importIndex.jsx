@@ -3,13 +3,11 @@ import { Modal, Form, Select, Button } from 'antd'
 import MergeDataUploader from './uploaderIndex'
 import { getNSEFetchUrl } from '@/config'
 import { getEnv, getSSOKey, getAuthDomainKey, isServer } from '@/utils'
-import { Space, Typography } from 'antd';
+import { Space, Typography } from 'antd'
 
-const { Text, Link } = Typography;
+const { Text, Link } = Typography
 const FormItem = Form.Item
-const typeOptions = [
-
-]
+const typeOptions = []
 const formItemLayout = {
   labelCol: {
     span: 6,
@@ -21,18 +19,17 @@ const formItemLayout = {
 
 /**
  * 获取模板的url
- * @param {url} u 
- * @returns 
+ * @param {url} u
+ * @returns
  */
 const getTemplateUrl = (u) => {
-  let env = getEnv({});
-  return getNSEFetchUrl(u);
+  let env = getEnv({})
+  return getNSEFetchUrl(u)
 }
 
 function IndicatorImport(props) {
-  const { importVisible, setImportVisible, reload,flowNo } = props
+  const { importVisible, setImportVisible, reload, flowNo } = props
   const normFile = (e) => {
-    
     if (Array.isArray(e)) {
       return e
     }
@@ -41,19 +38,17 @@ function IndicatorImport(props) {
   return (
     <Modal
       title="指标导入"
-      visible={importVisible}
+      open={importVisible}
       footer={null}
       onCancel={() => {
         setImportVisible(false)
       }}>
-      
       <Form
         name="import"
         {...formItemLayout}
         initialValues={{
           type: 'upload',
         }}>
-
         <FormItem
           shouldUpdate={(prevValues, currentValues) => prevValues.type !== currentValues.type}
           noStyle>
@@ -63,13 +58,9 @@ function IndicatorImport(props) {
               case 'upload':
                 return (
                   <>
-                  
                     <FormItem label="文件模板" name="template">
                       <Button type="link">
-                        <a
-                          href={'/static/指标导入模板.xlsx'}>
-                          下载
-                        </a>
+                        <a href={'/static/指标导入模板.xlsx'}>下载</a>
                       </Button>
                     </FormItem>
                     <Form.Item
@@ -78,7 +69,11 @@ function IndicatorImport(props) {
                       valuePropName="fileList"
                       getValueFromEvent={normFile}
                       extra="">
-                      <MergeDataUploader url={"masterDecisionFlow/batchImportIndicator"} params={{"flowNo":flowNo}} setImportVisible={setImportVisible} />
+                      <MergeDataUploader
+                        url={'masterDecisionFlow/batchImportIndicator'}
+                        params={{ flowNo: flowNo }}
+                        setImportVisible={setImportVisible}
+                      />
                     </Form.Item>
                   </>
                 )
@@ -89,7 +84,9 @@ function IndicatorImport(props) {
           }}
         </FormItem>
       </Form>
-      <Text type="danger"><div> 提示：请先将最新的修改保存后再使用该功能。</div></Text>
+      <Text type="danger">
+        <div> 提示：请先将最新的修改保存后再使用该功能。</div>
+      </Text>
     </Modal>
   )
 }

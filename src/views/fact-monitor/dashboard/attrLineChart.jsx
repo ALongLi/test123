@@ -13,7 +13,7 @@ export default function LineChart({
   date,
   type = 'small',
   id
-}) {  
+}) {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [sampleData, setSampleData] = useState([])
   const [sampleTimeDes,setSampleTimeDes] = useState("")
@@ -55,43 +55,43 @@ export default function LineChart({
     chartInstance.setOption({
       tooltip: {
         trigger: 'axis',
-        
+
         position: function (point, params, dom, rect, size) {
           // 鼠标坐标和提示框位置的参考坐标系是：以外层div的左上角那一点为原点，x轴向右，y轴向下
           // 提示框位置
           var x = 0; // x坐标位置
           var y = 0; // y坐标位置
-        
+
           // 当前鼠标位置
           var pointX = point[0];
           var pointY = point[1];
-        
+
           // 外层div大小
           // var viewWidth = size.viewSize[0];
           // var viewHeight = size.viewSize[1];
-        
+
           // 提示框大小
           var boxWidth = size.contentSize[0];
           var boxHeight = size.contentSize[1];
-        
+
           // boxWidth > pointX 说明鼠标左边放不下提示框
           if (boxWidth > pointX) {
             x = 5;
           } else { // 左边放的下
             x = pointX - boxWidth;
           }
-        
+
           // boxHeight > pointY 说明鼠标上边放不下提示框
           if (boxHeight > pointY) {
             y = 5;
           } else { // 上边放得下
             y = pointY - boxHeight;
           }
-        
+
           return [x, y];
         }
 
-      }, 
+      },
       toolbox: {
         show: type == 'large' ? true : false,
         feature: {
@@ -107,7 +107,7 @@ export default function LineChart({
           },
         },
       },
-     
+
       xAxis: {
         type: 'category',
         boundaryGap: false,
@@ -118,18 +118,18 @@ export default function LineChart({
           formatter: (data) => data.substring(11, 16),
         },
       },
-      
+
        yAxis: {
         type: 'value',
       },
-      
+
       legend: {
         data: filteredLineData?.sort((a, b) => {
           if (a.visible === b.visible) return 0;  // 如果两者都是 true 或 false，则保持原有顺序
           if (a.visible) return -1;  // 如果a是true而b是false，则a排在b前面
           return 1;  // 如果a是false而b是true，则b排在a前面
       }).map((item) => item.attrCode),
-       
+
         selected: filteredLineData?.reduce((acc, cur) => {
           acc[cur.attrCode] = cur.visible
           return acc
@@ -151,8 +151,8 @@ export default function LineChart({
       })),
     },{
       notMerge: true,})
-   
-    
+
+
   };
   const columns = [
     {
@@ -165,7 +165,7 @@ export default function LineChart({
       title: '汇总',
       dataIndex: 'dayTotal',
       key: 'dayTotal',
-     
+
     },
   ]
 
@@ -221,16 +221,16 @@ export default function LineChart({
           chartInstance.setOption(option)
         }
       } else {
-        
+
         renderChart()
       }
-    
 
-      
+
+
     }
   }, [graphData, dataType])
 
-  
+
   useEffect(() => {
     chartInstanceRef.current?.clear()
     chartInstanceRef.current = null
@@ -255,19 +255,19 @@ export default function LineChart({
     let res = await getAttrSampleData({
        'attrCode':attrCode,
       "bypass": bypass,
-       "id": id, 
+       "id": id,
        "sampleTime": sampleTime
     })
     const {code, body= {}} =  res || {}
     if (res.code == "0") {
-      
+
       setSampleTimeDes(body?.sampleTime)
       setSampleData(body?.samples)
-      setSampleColums(body?.samples?.length + 1) 
+      setSampleColums(body?.samples?.length + 1)
       if(body?.samples && body?.samples?.length >0){
         showModal()
       }
-      
+
     } else {
       message.error(res.message)
     }
@@ -296,39 +296,39 @@ export default function LineChart({
     let options = {
       tooltip: {
         trigger: 'axis',
-        
+
         position: function (point, params, dom, rect, size) {
           // 鼠标坐标和提示框位置的参考坐标系是：以外层div的左上角那一点为原点，x轴向右，y轴向下
           // 提示框位置
           var x = 0; // x坐标位置
           var y = 0; // y坐标位置
-        
+
           // 当前鼠标位置
           var pointX = point[0];
           var pointY = point[1];
-        
+
           // 外层div大小
           // var viewWidth = size.viewSize[0];
           // var viewHeight = size.viewSize[1];
-        
+
           // 提示框大小
           var boxWidth = size.contentSize[0];
           var boxHeight = size.contentSize[1];
-        
+
           // boxWidth > pointX 说明鼠标左边放不下提示框
           if (boxWidth > pointX) {
             x = 5;
           } else { // 左边放的下
             x = pointX - boxWidth;
           }
-        
+
           // boxHeight > pointY 说明鼠标上边放不下提示框
           if (boxHeight > pointY) {
             y = 5;
           } else { // 上边放得下
             y = pointY - boxHeight;
           }
-        
+
           return [x, y];
         }
 
@@ -451,12 +451,12 @@ export default function LineChart({
           }
           //点击拐点
           else if (params?.topTarget?.type === 'Line') {
-          
+
             console.log("arams?.target?.parent?.parent---",params?.target?.parent?.parent,params?.target?.parent?.parent?.__ecComponentInfo?.index)
             seriesIndex = params?.target?.parent?.parent?.__ecComponentInfo?.index !== undefined ? params?.target?.parent?.parent?.__ecComponentInfo?.index : params?.target?.parent?.parent?.parent?.__ecComponentInfo?.index
           }
 
-          var op = chartInstance.getOption()  
+          var op = chartInstance.getOption()
           //获得图表中我们想要的数据
           var xTime = op?.xAxis?.[0]?.data[xIndex]
           var sampleTime = new Date(xTime).getTime()
@@ -464,7 +464,7 @@ export default function LineChart({
           if(xCode && sampleTime){
             getSampleData(xCode, sampleTime)
           }
-         
+
         }
       })
     }
@@ -481,7 +481,7 @@ export default function LineChart({
   const handlePageChange = (page) => {
     setCurrentPage(page);
   };
-  
+
   const handlePageSizeChange = (current, size) => {
     setCurrentPage(1); // 切换每页展示条数时，重置到第一页
     setPageSize(size);
@@ -519,21 +519,21 @@ export default function LineChart({
       )}
 
       <Modal title="异常抽样"
-         visible={isModalOpen} 
-         onOk={handleOk} 
+         open={isModalOpen}
+         onOk={handleOk}
          onCancel={handleCancel}
          width='80%'
          >
         <Descriptions layout="vertical" bordered column={sampleColums}>
-          <Descriptions.Item 
+          <Descriptions.Item
               label="抽样时间"
             >
               {sampleTimeDes}
           </Descriptions.Item>
           {sampleData.map((sample, index) => (
-            <Descriptions.Item  
+            <Descriptions.Item
                 key={index} label={sample.expType}
-             
+
               >
               <List>
                 {sample.expSamples.map((expSample, expIndex) => (
@@ -547,7 +547,7 @@ export default function LineChart({
             </Descriptions.Item>
           ))}
         </Descriptions>
-           
+
       </Modal>
     </>
   )

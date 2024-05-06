@@ -343,7 +343,7 @@ function CreateForm(props) {
         bodyStyle={{ padding: '32px 20px' }}
         destroyOnClose={true}
         maskClosable={false}
-        visible={createModalVisible}
+        open={createModalVisible}
         wrapClassName={styles.createModal}
         title={'属性字典'}
         onCancel={() => {

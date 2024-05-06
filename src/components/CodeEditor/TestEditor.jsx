@@ -11,7 +11,6 @@ export default (props) => {
   // const formRef = useRef()
   const [editor, setEditor] = useState()
 
-
   const editorDidMount = (editor, monaco) => {
     setEditor(editor)
   }
@@ -29,7 +28,7 @@ export default (props) => {
 
   return (
     <Modal
-      visible={testEditorVisible}
+      open={testEditorVisible}
       width="800px"
       title="脚本测试"
       onOk={handleOk}
