@@ -5,20 +5,22 @@
  * @LastEditors:Zhenwang Yang
  * @Description: 数据分发策略
  */
-import React, { useState, useRef } from 'react'
-import ProTable from '@ant-design/pro-table'
-import { Button, message, Space, Table, Modal, Tag } from 'antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
+import ProTable from '@ant-design/pro-table'
+import { Button, message, Modal, Space, Table } from 'antd'
+import { useRef, useState } from 'react'
 // import useUrlState from '@ahooksjs/use-url-state'
-import { deleteById, getList, handleEnable } from '@/services/distributionPolicy'
-import { useNavigate } from 'react-router-dom'
-import { useSelector } from 'react-redux'
+import { forwardDel, forwardEnable, forwardList } from '@/services/vertification-forward'
 import { getEnumMap } from '@/utils/common'
-import { platform, platformEnum } from '@/utils'
+import { isCanOption } from '@/utils/member'
+import { useSelector } from 'react-redux'
+import { useNavigate } from 'react-router-dom'
 // const open_status = []
 // const close_status = []
 const TableList = () => {
   // const { goto, query } = props
+  const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
+
   const goto = useNavigate()
   const actionRef = useRef()
   const formRef = useRef()
@@ -30,48 +32,31 @@ const TableList = () => {
     {
       title: '接入点',
       // width: 250,
-      dataIndex: 'epNos',
-      fieldProps: {
-        showSearch: true,
-        allowClear: true,
-      },
-      hideInTable: true,
-      valueEnum: eventPointSelectEnum,
-    },
-    {
-      title: '接入点',
-      // width: 250,
       dataIndex: 'epNo',
       fieldProps: {
         showSearch: true,
         allowClear: true,
       },
-      render: (text, record) => (
-        <Space>
-          {text}
-          {record.core && <Tag color="#cd201f">核心</Tag>}
-        </Space>
-      ),
-      hideInSearch: true,
+      // hideInTable: true,
       valueEnum: eventPointSelectEnum,
     },
 
     {
-      title: '是否转发trip验证流量',
-      dataIndex: 'core',
+      title: '状态',
+      dataIndex: 'enable',
       fieldProps: {
         allowClear: true,
       },
-      hideInTable: true,
+      hideInSearch: true,
       valueEnum: {
-        true: { text: '是' },
-        false: { text: '否 ' },
+        true: { text: '启用' },
+        false: { text: '禁用' },
       },
     },
 
     {
       title: '创建人',
-      dataIndex: 'updateUserId',
+      dataIndex: 'createUserName',
     },
     {
       title: '创建时间',
@@ -80,7 +65,7 @@ const TableList = () => {
     },
     {
       title: '更新人',
-      dataIndex: 'updateUserId',
+      dataIndex: 'updateUserName',
     },
     {
       title: '更新时间',
@@ -95,6 +80,13 @@ const TableList = () => {
       fixed: 'right',
       align: 'center',
       render: (_, record) => [
+        <a
+          key="look"
+          onClick={() => {
+            goto(`/tool/vertification-forward/details?id=${record?.id}&type=view`)
+          }}>
+          查看
+        </a>,
         <div
           key="edit"
           // className={record.enabled ? 'disabled' : ''}
@@ -106,13 +98,13 @@ const TableList = () => {
             编辑
           </a>
         </div>,
-        <a
-          key="look"
-          onClick={() => {
-            onDelete(record)
-          }}>
-          删除
-        </a>,
+        // <a
+        //   key="del"
+        //   onClick={() => {
+        //     onDelete(record)
+        //   }}>
+        //   删除
+        // </a>,
       ],
     },
   ]
@@ -134,11 +126,12 @@ const TableList = () => {
       okText: '确认',
       cancelText: '取消',
       onOk: async (close) => {
-        let res = await deleteById({
-          id: record?.id,
+        let res = await forwardDel({
+          nos: selectedRowKeys,
         })
         if (res.code === '0') {
           message.success(res?.message || '删除成功')
+          setSelectedRowKeys([])
           reload()
         } else if (res.code == 1) {
           message.warning(res?.message)
@@ -155,11 +148,11 @@ const TableList = () => {
    * 编辑
    */
   const onEdit = async (record) => {
-    goto(`/distributionPolicy/details?id=${record?.id}`)
+    goto(`/tool/vertification-forward/details?id=${record?.id}`)
   }
   // 批量启用/禁用
   const handleBatchCheck = async (enable) => {
-    let res = await handleEnable({
+    let res = await forwardEnable({
       comment: '',
       enable,
       nos: selectedRowKeys,
@@ -185,54 +178,55 @@ const TableList = () => {
           onChange: setSelectedRowKeys,
           defaultSelectedRowKeys: [],
         }}
-        tableAlertRender={({ selectedRowKeys, selectedRows, onCleanSelected }) => {
-          const open_num = selectedRows?.reduce((pre, item) => (item?.enabled ? pre + 1 : pre), 0)
-          const close_num = selectedRows?.reduce((pre, item) => (!item?.enabled ? pre + 1 : pre), 0)
-          return (
-            <div style={{ display: 'flex' }}>
-              <Space size={24} style={{ flex: 1 }}>
-                <span>已选 {selectedRowKeys.length} 项</span>
-                <span>{`已启用数量: ${open_num} 个`}</span>
-                <span>{`未启用数量: ${close_num} 个`}</span>
-              </Space>
-              <Space size={24}>
-                <a style={{ marginInlineStart: 8 }} onClick={onCleanSelected}>
-                  取消选择
-                </a>
-                <a
-                  style={{ marginInlineStart: 8 }}
-                  disabled={close_num === 0}
-                  onClick={async () => {
-                    let arr = []
-                    selectedRows.forEach((item) => {
-                      if (!item?.enabled) {
-                        arr.push(item.id)
-                      }
-                    })
-                    setSelectedRowKeys(arr)
-                    await handleBatchCheck(true)
-                  }}>
-                  批量启用
-                </a>
-                <a
-                  style={{ marginInlineStart: 8 }}
-                  disabled={open_num === 0}
-                  onClick={async () => {
-                    let arr = []
-                    selectedRows.forEach((item) => {
-                      if (item?.enabled) {
-                        arr.push(item.id)
-                      }
-                    })
-                    setSelectedRowKeys(arr)
-                    await handleBatchCheck(false)
-                  }}>
-                  批量禁用
-                </a>
-              </Space>
-            </div>
-          )
-        }}
+        // tableAlertRender={({ selectedRowKeys, selectedRows, onCleanSelected }) => {
+        //   const open_num = selectedRows?.reduce((pre, item) => (item?.enabled ? pre + 1 : pre), 0)
+        //   const close_num = selectedRows?.reduce((pre, item) => (!item?.enabled ? pre + 1 : pre), 0)
+        //   return (
+        //     <div style={{ display: 'flex' }}>
+        //       <Space size={24} style={{ flex: 1 }}>
+        //         <span>已选 {selectedRowKeys.length} 项</span>
+        //         <span>{`已启用数量: ${open_num} 个`}</span>
+        //         <span>{`未启用数量: ${close_num} 个`}</span>
+        //       </Space>
+        //       <Space size={24}>
+        //         <a style={{ marginInlineStart: 8 }} onClick={onCleanSelected}>
+        //           取消选择
+        //         </a>
+        //         <a
+        //           style={{ marginInlineStart: 8 }}
+        //           disabled={close_num === 0}
+        //           onClick={async () => {
+        //             let arr = []
+        //             selectedRows.forEach((item) => {
+        //               if (!item?.enabled) {
+        //                 arr.push(item.id)
+        //               }
+        //             })
+        //             setSelectedRowKeys(arr)
+        //             await handleBatchCheck(true)
+        //           }}>
+        //           批量启用
+        //         </a>
+        //         <a
+        //           style={{ marginInlineStart: 8 }}
+        //           disabled={open_num === 0}
+        //           onClick={async () => {
+        //             let arr = []
+        //             selectedRows.forEach((item) => {
+        //               if (item?.enabled) {
+        //                 arr.push(item.id)
+        //               }
+        //             })
+        //             setSelectedRowKeys(arr)
+        //             await handleBatchCheck(false)
+        //           }}>
+        //           批量禁用
+        //         </a>
+        //       </Space>
+        //     </div>
+        //   )
+        // }}
+        tableAlertRender={false}
         tableAlertOptionRender={false}
         request={async (params) => {
           const relParams = {
@@ -241,7 +235,7 @@ const TableList = () => {
             pageNo: params.current,
             current: undefined,
           }
-          const { body } = await getList(relParams)
+          const { body } = await forwardList(relParams)
           return {
             data: body?.data || [],
             success: true,
@@ -265,7 +259,45 @@ const TableList = () => {
         }}
         // scroll={{ x: 1500 }}
         manualRequest={false}
-        toolBarRender={false}
+        toolBarRender={() => {
+          let arr = []
+          if (isCanOption(roles, ['nse_feature_function:edit'])) {
+            arr.push(
+              ...[
+                <Button
+                  id="btnBatchOnline"
+                  key="show"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={async () => {
+                    await handleBatchCheck(true)
+                  }}>
+                  批量启用
+                </Button>,
+                <Button
+                  id="btnBatchOffline"
+                  key="out"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={async () => {
+                    await handleBatchCheck(false)
+                  }}>
+                  批量禁用
+                </Button>,
+              ]
+            )
+          }
+          if (isCanOption(roles, ['nse_feature_function:delete'])) {
+            arr.push(
+              <Button
+                id="btnBatchDel"
+                key="del"
+                disabled={selectedRowKeys.length === 0}
+                onClick={onDelete}>
+                批量删除
+              </Button>
+            )
+          }
+          return arr
+        }}
       />
     </>
   )

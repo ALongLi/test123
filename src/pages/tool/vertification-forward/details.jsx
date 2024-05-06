@@ -5,15 +5,20 @@ import ProForm, {
   ProFormText,
   ProFormSelect,
   ProFormList,
+  ProFormTextArea,
+  ProFormDependency,
 } from '@ant-design/pro-form'
-import { publishTypeEnum } from '@/config/vertificationRule'
 import { withNavigation } from '@/components/BasePage'
-import { getSelect, updateConfig, addConfig, getConfigDetail } from '@/services/vertification-rule'
+import { updateConfig, addConfig, getConfigDetail } from '@/services/vertification-rule'
+import { useSelector } from 'react-redux'
+import { getEnumMap } from '@/utils'
+import { forwardSave, getDetail } from '@/services/vertification-forward'
+import { useAsyncEffect } from 'ahooks'
 
 const layout = {
-  // labelCol: {
-  //   span: 3,
-  // },
+  labelCol: {
+    flex: '100px',
+  },
   wrapperCol: {
     span: 10,
   },
@@ -22,52 +27,40 @@ const layout = {
 function Details({ goto, query }) {
   const [form] = Form.useForm()
   const formRef = useRef()
-  const { ruleNo, type } = query
-  const [applyScopeData, setApplyScopeData] = useState({})
-  const [curApplyScope, setCurApplyScope] = useState('nse')
+  const { id, type } = query
 
-  useEffect(() => {
-    ;(async function fetchData() {
-      const { body: resNse } = await getSelect({ source: 'nse' })
-      const { body: resAntifruad } = await getSelect({ source: 'antifraud' })
-      setApplyScopeData({ nse: resNse, antifraud: resAntifruad })
-    })()
-  }, [])
+  const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
+
+  const eventPointSelectEnum = getEnumMap(eventPointSelect)
 
   /**
    * 保存
    * @param {Object} values
    */
   const submit = async (values) => {
-    values.blacklist = values?.blacklist?.map((item) => item?.blacklistItem) || []
-    values.whitelist = values?.whitelist?.map((item) => item?.whitelistItem) || []
-    // 去重
-    values.blacklist = Array.from(new Set(values.blacklist))
-    values.whitelist = Array.from(new Set(values.whitelist))
-    // 黑白名单不能重复
-    let getData = true
-    values?.whitelist?.length != 0 && values?.blacklist?.length != 0
-      ? values?.whitelist?.some((item) => {
-          if (values.blacklist.includes(item)) {
-            getData = false
-            message.error('黑白名单存在重复')
-            return true
-          }
-        })
-      : null
-    if (getData == true) {
-      const { code, message: msg } = ruleNo
-        ? await updateConfig({ ...values, ruleNo })
-        : await addConfig(values)
-      if (code === '0') {
-        message.success(msg)
-        goto(`/tool/vertification-rule`)
-      } else {
-        message.success(msg)
-      }
+    const { code, message: msg } = await forwardSave({
+      ...values,
+      id,
+      uidPaths: values?.uidPaths?.map((item) => item.name) || null,
+    })
+
+    if (code === '0') {
+      message.success(msg)
+      goto(`/tool/vertification-forward`)
     }
   }
-
+  useAsyncEffect(async () => {
+    if (query?.id) {
+      let res = await getDetail(id)
+      if (res.code === '0') {
+        // form.resetFields()
+        form.setFieldsValue({
+          ...res?.body,
+          uidPaths: res?.body?.uidPaths?.map((item) => ({ name: item })) || null,
+        })
+      }
+    }
+  }, [id])
   return (
     <div>
       <ProForm
@@ -76,68 +69,81 @@ function Details({ goto, query }) {
         {...layout}
         layout="horizontal"
         labelAlign="right"
+        labelWrap={true}
         submitter={false}
         onFinish={submit}
-        request={
-          ruleNo
-            ? async () => {
-                const res = await getConfigDetail({ ruleNo })
-                res.body.blacklist = res?.body?.blacklist.map((item) => ({ blacklistItem: item }))
-                res.body.whitelist = res?.body?.whitelist.map((item) => ({ whitelistItem: item }))
-                return res.body
-              }
-            : {}
-        }>
+        initialValues={{
+          allForward: false,
+          enable: false,
+          uidForward: false,
+          reqBrand: false,
+        }}>
         <Card title="验证流量配置">
           <ProFormSelect
             label="cp点"
             width="md"
-            name="source"
-            valueEnum={publishTypeEnum.list}
-            onChange={(value) => {
-              formRef?.current?.resetFields(['applyScope'])
-              setCurApplyScope(value)
-            }}
+            name="epNo"
+            valueEnum={eventPointSelectEnum}
+            // onChange={(value) => {
+            //   formRef?.current?.resetFields(['applyScope'])
+            //   setCurApplyScope(value)
+            // }}
             disabled={type == 'view'}
             rules={[{ required: true, message: '这是必填项' }]}
           />
 
-          <ProFormSwitch
-            name="applyScope"
-            label="是否全量转发"
-            rules={[{ required: true, message: '这是必填项' }]}
-            disabled={type == 'view'}
-            initialValue={ruleNo ? '' : true}
-          />
-
-          <ProFormList
-            name="whitelist"
-            label="uid取值路径"
-            creatorButtonProps={{
-              position: 'bottom',
-              creatorButtonText: '添加一行数据',
-              disabled: type == 'view',
-            }}>
-            {() => {
-              return (
-                <>
-                  <ProFormText
-                    width="xl"
-                    name="whitelistItem"
-                    disabled={type == 'view'}
-                    rules={[{ required: true, message: '这是必填项' }]}
-                  />
-                </>
-              )
-            }}
-          </ProFormList>
+          <ProFormSwitch name="allForward" label="是否全量转发" disabled={type == 'view'} />
           <ProFormSwitch
             name="enable"
-            label="cp点是否支持reqBrand"
-            rules={[{ required: true, message: '这是必填项' }]}
-            disabled={type == 'view'}
-            initialValue={ruleNo ? '' : true}
+            label="状态"
+            checkedChildren="开启"
+            unCheckedChildren="关闭"
           />
+
+          <ProFormSwitch
+            name="uidForward"
+            label="uid转发"
+
+            // initialValue={id ? '' : true}
+          />
+          <ProFormDependency name={['uidForward']}>
+            {({ uidForward }) => {
+              if (uidForward) {
+                return (
+                  <ProFormList
+                    name="uidPaths"
+                    label="uid取值路径"
+                    rules={[{ required: true, message: '这是必填项' }]}
+                    creatorButtonProps={{
+                      position: 'bottom',
+                      creatorButtonText: '添加一行数据',
+                      disabled: type == 'view',
+                    }}>
+                    {() => {
+                      return (
+                        <>
+                          <ProFormText
+                            width="xl"
+                            name="name"
+                            disabled={type == 'view'}
+                            rules={[{ required: true, message: '这是必填项' }]}
+                          />
+                        </>
+                      )
+                    }}
+                  </ProFormList>
+                )
+              }
+            }}
+          </ProFormDependency>
+
+          <ProFormSwitch
+            name="reqBrand"
+            label="cp点是否支持reqBrand"
+            disabled={type == 'view'}
+            // initialValue={id ? '' : true}
+          />
+          <ProFormTextArea label="描述" name="desc" />
         </Card>
         <div className="details_footer">
           <Space size={'large'}>
@@ -148,7 +154,7 @@ function Details({ goto, query }) {
             )}
             <Button
               onClick={() => {
-                goto('/tool/vertification-rule')
+                goto('/tool/vertification-forward')
               }}>
               返回列表页
             </Button>
