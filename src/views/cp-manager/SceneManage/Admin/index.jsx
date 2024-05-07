@@ -183,10 +183,10 @@ const Details = (props) => {
               </FormItem>
             </Col>
 
-            {platform == platformEnum.NSE && <Col span={8}></Col>}
+            {/* {platform == platformEnum.NSE && <Col span={8}></Col>} */}
             <Col span={8}>
               <ProFormSwitch
-                name="isCompleteAllFeatures"
+                name="isForwardVerifyFlow"
                 layout="vertical"
                 label="验证流量转发"
                 fieldProps={{
@@ -195,6 +195,24 @@ const Details = (props) => {
                 }}
               />
             </Col>
+            {platform == platformEnum.NSE && (
+              <Col span={8}>
+                <FormItem
+                  label="旁路流量比例"
+                  name="bypassFlowRatio"
+                  rules={[{ required: true, message: '请输入' }]}>
+                  <InputNumber
+                    placeholder="请输入"
+                    min={0}
+                    max={100}
+                    formatter={(value) => `${value}%`}
+                    parser={(value) => value.replace('%', '')}
+                    style={{ width: '100%' }}
+                    disabled={isView}
+                  />
+                </FormItem>
+              </Col>
+            )}
             {type === 'edit' && (
               <Col span={16}>
                 <FormItem
