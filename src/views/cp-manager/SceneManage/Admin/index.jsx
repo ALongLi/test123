@@ -189,6 +189,7 @@ const Details = (props) => {
                 name="isForwardVerifyFlow"
                 layout="vertical"
                 label="验证流量转发"
+                disabled={isView}
                 fieldProps={{
                   checkedChildren: '启用',
                   unCheckedChildren: '停用',
