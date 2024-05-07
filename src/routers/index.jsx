@@ -3047,12 +3047,13 @@ const routeListNSE = [
             path: '',
             key: 'post-routing',
             children: [
-              {
-                path: 'post-router',
-                label: '后置路由规则(旧)',
-                role: ['post_route:view'],
-                element: lazyLoad(() => import('@/pages/post-routing')),
-              },
+              // 下线旧的后置路由
+              // {
+              //   path: 'post-router',
+              //   label: '后置路由规则(旧)',
+              //   role: ['post_route:view'],
+              //   element: lazyLoad(() => import('@/pages/post-routing')),
+              // },
               {
                 path: 'post-router/details',
                 label: '后置路由-详情',
@@ -3480,7 +3481,7 @@ const routeListNSE = [
             element: lazyLoad(() => import('@/pages/basicconfig/event-polymers/Detail')),
           },
           {
-            path: 'basicconfig/list',
+            path: 'distributionPolicy/list',
             label: '数据分发策略',
             role: ['data_dispatcher:view'],
             element: lazyLoad(() => import('@/pages/distributionPolicy/list')),
