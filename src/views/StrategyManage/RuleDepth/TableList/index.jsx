@@ -437,9 +437,13 @@ function TableList(props) {
         </div>
       ),
       onOk: () => {
-        reload()
-        setSelectedRowKeys([])
-        setTranserOpen(false)
+        if(failTotal==0){
+          //全部复制成功，刷下列表页
+          reload()
+          setSelectedRowKeys([])
+          setTranserOpen(false)
+        }
+
       },
     })
   }

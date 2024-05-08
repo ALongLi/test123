@@ -356,9 +356,13 @@ function TableList(props) {
         </div>
       ),
       onOk: () => {
-        reload()
-        setSelectedRowKeys([])
-        setTranserOpen(false)
+        if(failTotal==0){
+          //全部成功了，则重新刷新下列表页
+          reload()
+          setSelectedRowKeys([])
+          setTranserOpen(false)
+        }
+     
       },
     })
   }

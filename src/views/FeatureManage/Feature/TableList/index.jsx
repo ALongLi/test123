@@ -20,6 +20,7 @@ import LinkButton from '@/components/LinkButton'
 import Apply from '@/components/Apply'
 import TransDomain from '@/components/TranserDomain'
 import './index.scss'
+import './index.ctc.css'
 import { runtimeStatus } from '@/utils/enum'
 // const getEnumMap = (enumMap = []) => {
 //   let newEnumMap = {}
@@ -287,30 +288,35 @@ function TableList(props) {
   /**
    * 共享
    */
-  const handleShare = useCallback((type) => {
-    Modal.confirm({
-      title:type=='unshare'?'确认不共享特征吗?':'确认共享特征吗？',
-      icon: <ExclamationCircleOutlined />,
-      content: '',
-      okText: '确认',
-      cancelText: '取消',
-      onOk: async () => {
-        let res = await share({
-          fnames: selectedRowKeys,
-          share:type=='share'?true:false
-        })
-        if (res.code === '0') {
-          message.success(res?.message)
-          actionRef.current.reload()
-          setSelectedRowKeys([])
-        } else if (res.code == 1) {
-          message.warning(res?.message)
-          setSelectedRowKeys([])
-          reload()
-        }
-      },
-    })
-  }, [selectedRowKeys])
+  const handleShare = useCallback(
+    (type) => {
+      Modal.confirm({
+        title: type == 'unshare' ? '确认不共享特征吗?' : '确认共享特征吗？',
+        icon: <ExclamationCircleOutlined />,
+        content: '',
+        okText: '确认',
+        cancelText: '取消',
+        onOk: async () => {
+          let res = await share({
+            fnames: selectedRowKeys,
+            share: type == 'share' ? true : false,
+          })
+
+          Modal.warning({
+            title: '操作结果',
+            content: <div>{res?.message}</div>,
+            onOk: () => {
+              if (res.code == '0') {
+                reload()
+                setSelectedRowKeys([])
+              }
+            },
+          })
+        },
+      })
+    },
+    [selectedRowKeys]
+  )
   const handleOnline = useCallback(() => {
     setBatchType('online')
     setBatchVisible(true)
@@ -338,7 +344,7 @@ function TableList(props) {
     })
     Modal.warning({
       title: '迁移结果',
-      content: result.message,
+      content: <div className='wsbs wbba'>{result.message}</div>,
       onOk: () => {
         if (result.code == '0') {
           reload()
@@ -447,7 +453,7 @@ function TableList(props) {
                   type="primary"
                   id="btnShare"
                   key="share"
-                  onClick={()=>handleShare('share')}
+                  onClick={() => handleShare('share')}
                   disabled={selectedRowKeys.length === 0}>
                   共享
                 </Button>,
@@ -455,7 +461,7 @@ function TableList(props) {
                   type="primary"
                   id="btnShare"
                   key="share"
-                  onClick={()=>handleShare('unshare')}
+                  onClick={() => handleShare('unshare')}
                   disabled={selectedRowKeys.length === 0}>
                   取消共享
                 </Button>,

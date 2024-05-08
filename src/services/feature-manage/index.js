@@ -176,6 +176,6 @@ export async function batchUpdatDomain(param) {
     url: 'feature/batchUpdateDomain',
     method: 'POST',
     param,
-    showMsg: true,
+    showMsg: false,
   })
 }
