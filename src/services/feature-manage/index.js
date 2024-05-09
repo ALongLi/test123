@@ -26,7 +26,7 @@ export async function share(param) {
     url: 'feature/share',
     method: 'POST',
     param,
-    showMsg: true,
+    showMsg: false,
   })
 }
 // 特征-保存
