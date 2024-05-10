@@ -200,7 +200,7 @@ const Details = (props) => {
               <Col span={8}>
                 <FormItem
                   label="旁路流量比例"
-                  name="bypassFlowRatio"
+                  name="bypassRatio"
                   rules={[{ required: true, message: '请输入' }]}>
                   <InputNumber
                     placeholder="请输入"

@@ -16,7 +16,7 @@ import {
   batchAddRelease,
   enableBasicInfo,
 } from '@/services/cp-manager'
-import { getEnumMap,getNewEnumMap } from '@/utils'
+import { getEnumMap, getNewEnumMap } from '@/utils'
 // import { isCanOption } from '@/utils/member'
 import { connect } from 'react-redux'
 import CommonStatus from '@/components/CommonStatus'
@@ -26,8 +26,7 @@ import { runtimeStatus } from '@/utils/enum'
 import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
 function TableList(props) {
-  const { goto, eventPointSelect, riskDomainSelect, eventPointRead,
-  eventPointWrite } = props
+  const { goto, eventPointSelect, riskDomainSelect, eventPointRead, eventPointWrite } = props
   const actionRef = useRef()
   const formRef = useRef()
   const eventPointSelectMap = getNewEnumMap(eventPointRead?.readList)
@@ -121,6 +120,24 @@ function TableList(props) {
       ellipsis: true,
     },
     {
+      title: '旁路流量比例',
+      dataIndex: 'bypassRatio',
+      hideInSearch: true,
+      ellipsis: true,
+    },
+    {
+      title: '验证流量转发',
+      dataIndex: 'isForwardVerifyFlow',
+      hideInSearch: true,
+      ellipsis: true,
+      valueType: 'select',
+      valueEnum: {
+        true: '启用',
+        false: '停用',
+      },
+    },
+
+    {
       title: '状态',
       dataIndex: 'draftEnable',
       hideInSearch: true,
@@ -147,7 +164,7 @@ function TableList(props) {
       hideInSearch: true,
       valueType: 'dateTime',
       sorter: (a, b) => a.updateAt - b.updateAt,
-     // ellipsis: true,
+      // ellipsis: true,
     },
     {
       title: '修改人',
