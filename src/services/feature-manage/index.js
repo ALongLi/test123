@@ -26,7 +26,7 @@ export async function share(param) {
     url: 'feature/share',
     method: 'POST',
     param,
-    showMsg: true,
+    showMsg: false,
   })
 }
 // 特征-保存
@@ -168,5 +168,14 @@ export async function batchAddRelease(param) {
     method: 'POST',
     param,
     showMsg: true,
+  })
+}
+//待发布清单-批量更新风险域
+export async function batchUpdatDomain(param) {
+  return request({
+    url: 'feature/batchUpdateDomain',
+    method: 'POST',
+    param,
+    showMsg: false,
   })
 }

@@ -90,3 +90,14 @@ export async function getDetailByEpNo(param) {
     showMsg: true,
   })
 }
+
+// 批量复制到其它风险域
+export async function batchCopy(param) {
+  return request({
+    url: 'fastRule/batchCopy',
+    method: 'post',
+    param,
+    showMsg: true,
+  })
+}
+
