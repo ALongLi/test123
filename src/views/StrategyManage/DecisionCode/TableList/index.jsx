@@ -92,6 +92,12 @@ function TableList(props) {
       width: 200,
     },
     {
+      title: '联系人名称',
+      dataIndex: 'contactName',
+      hideInSearch: true,
+      ellipsis: true,
+    },
+    {
       title: '创建人',
       dataIndex: 'createUserName',
       hideInSearch: true,
