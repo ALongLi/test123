@@ -60,7 +60,7 @@ function TableList(props) {
   // 批量上下线 --end
   // const treeDataEnumMap = getEnumMap(treeData)
   // const eventPointMap = getEnumMap(list)
-
+//test
   const rulesColumns = [
     {
       title: '深度规则集名称',
