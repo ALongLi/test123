@@ -404,7 +404,7 @@ function TableList(props) {
     const failTotal = result.body.length - successTotal.length
     Modal.warning({
       title: '复制结果',
-      width: '35%',
+      width: '40%',
       content: (
         <div>
           <div>
