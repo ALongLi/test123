@@ -83,6 +83,7 @@ function Details({ goto, query }) {
             label="cp点"
             width="md"
             name="epNo"
+            showSearch
             valueEnum={eventPointSelectEnum}
             // onChange={(value) => {
             //   formRef?.current?.resetFields(['applyScope'])
