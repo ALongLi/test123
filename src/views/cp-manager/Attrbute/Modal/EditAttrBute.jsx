@@ -274,7 +274,8 @@ function CreateForm(props) {
                   <Select
                     allowClear
                     placeholder="请选择"
-                    disabled={type === 'view' || type === 'edit' || attributeType == 'Complex'}>
+                    // disabled={type === 'view' || type === 'edit' || attributeType == 'Complex'}
+                  >
                     {attributeDataTypeSelect?.map((item) => (
                       <Option value={item.key} key={item.key}>
                         {item.value}

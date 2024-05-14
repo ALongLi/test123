@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
-import { Button, message, Modal } from 'antd'
+import { Button, message, Modal, Table } from 'antd'
 import {
   queryAttributeDictPageList,
   saveAttributeDict,
@@ -59,7 +59,7 @@ function TableList(props) {
     {
       title: '属性描述',
       dataIndex: 'name',
-     // ellipsis: true,
+      // ellipsis: true,
     },
     {
       title: '数据类型',
@@ -146,7 +146,7 @@ function TableList(props) {
               删除
             </a>,
           ])
-        }else if (
+        } else if (
           attributeType == 'System' &&
           isCanOption(roles, ['attribute_dict_complex:edit'])
         ) {
@@ -238,13 +238,40 @@ function TableList(props) {
    * 修改保存
    */
   const onSubmit = async (values) => {
-    const res = await saveAttributeDict(values)
-    if (res.code === '0') {
-      setCreateModalVisible(false)
-      actionRef.current.reload()
-      message.success('保存成功')
+    const { code, body, message: msg } = await saveAttributeDict(values)
+    if (code === '0') {
+      if (body.success) {
+        setCreateModalVisible(false)
+        actionRef.current.reload()
+        message.success('保存成功')
+      } else {
+        // 保存失败，有依赖属性
+        const { tableResults } = body
+        const { tableName, columnNames, rows } = tableResults[0]
+        const columns =
+          columnNames?.map((name, index) => {
+            return {
+              title: name,
+              dataIndex: name,
+              key: index,
+              render: (text, record) => {
+                return record?.[index]
+              },
+            }
+          }) || []
+        const data = []
+        Modal.info({
+          closable: true,
+          width: '60%',
+          content: (
+            <div>
+              <Table columns={columns} dataSource={rows} />
+            </div>
+          ),
+        })
+      }
     } else {
-      message.error(res.message)
+      message.error(msg)
     }
   }
   /**
