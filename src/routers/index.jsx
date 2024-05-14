@@ -2649,6 +2649,7 @@ const routeListNSE = [
           {
             path: 'cp-manager/attribute/completion',
             label: '属性补齐',
+            hidden: true,
             element: lazyLoad(() => import('@/pages/cp-manager/attr-completion')),
             role: ['feature_makeup:view'],
           },
