@@ -240,28 +240,24 @@ function TableList(props) {
   const onSubmit = async (values) => {
     const { code, body, message: msg } = await saveAttributeDict(values)
     if (code === '0') {
-      if (body.success) {
-        setCreateModalVisible(false)
-        actionRef.current.reload()
-        message.success('保存成功')
-      } else {
-        // 保存失败，有依赖属性
-        const { tableResults } = body
-        const { tableName, columnNames, rows } = tableResults[0]
-        const columns =
-          columnNames?.map((name, index) => {
-            return {
-              title: name,
-              dataIndex: name,
-              key: index,
-              render: (text, record) => {
-                return record?.[index]
-              },
-            }
-          }) || []
-        const data = []
+      // 保存失败，有依赖属性
+      const { tableResults, headMessage } = body
+      const { tableName, columnNames, rows } = tableResults[0]
+      const columns =
+        columnNames?.map((name, index) => {
+          return {
+            title: name,
+            dataIndex: name,
+            key: index,
+            render: (text, record) => {
+              return record?.[index]
+            },
+          }
+        }) || []
+      if (rows.length > 0) {
         Modal.info({
           closable: true,
+          title: headMessage,
           width: '60%',
           content: (
             <div>
@@ -269,6 +265,13 @@ function TableList(props) {
             </div>
           ),
         })
+      }
+
+      if (body.success) {
+        setCreateModalVisible(false)
+        actionRef.current.reload()
+        message.success('保存成功')
+      } else {
       }
     } else {
       message.error(msg)
