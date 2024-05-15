@@ -242,19 +242,20 @@ function TableList(props) {
     if (code === '0') {
       // 保存失败，有依赖属性
       const { tableResults, headMessage } = body
-      const { tableName, columnNames, rows } = tableResults[0]
-      const columns =
-        columnNames?.map((name, index) => {
-          return {
-            title: name,
-            dataIndex: name,
-            key: index,
-            render: (text, record) => {
-              return record?.[index]
-            },
-          }
-        }) || []
-      if (rows.length > 0) {
+
+      if (tableResults.length > 0) {
+        const { tableName, columnNames, rows } = tableResults[0] || {}
+        const columns =
+          columnNames?.map((name, index) => {
+            return {
+              title: name,
+              dataIndex: name,
+              key: index,
+              render: (text, record) => {
+                return record?.[index]
+              },
+            }
+          }) || []
         Modal.info({
           closable: true,
           title: headMessage,
