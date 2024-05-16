@@ -260,7 +260,7 @@ function TableList(props) {
       // Modal.confirm({
       const flag = await asyncModal({
         title: '数据类型变更确认',
-        content: '数据类型变更有风险，确认要继续吗？',
+        content: '检测到您本次提交的数据类型有变更，请确认此次变更？',
       })
       if (!flag) return
     }
