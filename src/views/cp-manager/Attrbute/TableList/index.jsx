@@ -14,6 +14,23 @@ import { isCanOption } from '@/utils/member'
 import { connect } from 'react-redux'
 import EditUser from '../Modal/EditAttrBute'
 import AddUser from '../Modal/AddAttrBute'
+
+function asyncModal({ title, content }) {
+  return new Promise(function (resolve) {
+    Modal.confirm({
+      title,
+      content,
+      okText: '确定',
+      cancelText: '取消',
+      onOk: async () => {
+        resolve(true)
+      },
+      onCancel: () => {
+        resolve(false)
+      },
+    })
+  })
+}
 function TableList(props) {
   const {
     attributeDataTypeSelect,
@@ -238,6 +255,15 @@ function TableList(props) {
    * 修改保存
    */
   const onSubmit = async (values) => {
+    if (demandFormValues.dataType && values.dataType != demandFormValues.dataType) {
+      // 更改了数据类型，需要弹框确认
+      // Modal.confirm({
+      const flag = await asyncModal({
+        title: '数据类型变更确认',
+        content: '数据类型变更有风险，确认要继续吗？',
+      })
+      if (!flag) return
+    }
     const { code, body, message: msg } = await saveAttributeDict(values)
     if (code === '0') {
       // 保存失败，有依赖属性
