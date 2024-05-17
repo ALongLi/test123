@@ -133,7 +133,7 @@ export default function LineChart({
     if (!chartInstance) {
       chartInstance = chartInstanceRef.current = echarts.init(chartRef.current)
     }
-    chartInstance.clear()
+    // chartInstance.clear()
     //配置项(数据都来自于props)
     let options = {
       tooltip: {

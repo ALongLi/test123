@@ -288,7 +288,16 @@ function TableList(props) {
           width: '60%',
           content: (
             <div>
-              <Table columns={columns} dataSource={rows} />
+              <ProTable
+                columns={columns}
+                dataSource={rows}
+                search={false}
+                options={false}
+                rowKey="id"
+                pagination={{
+                  hideOnSinglePage: false,
+                }}
+              />
             </div>
           ),
         })
