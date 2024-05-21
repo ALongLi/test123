@@ -100,9 +100,13 @@ export default function LineChart({
     }
   }, [dataType])
   useEffect(() => {
-    // chartInstanceRef.current?.clear()
+    chartInstanceRef.current?.clear()
     chartInstanceRef.current = null
-  }, [bypass, date])
+  }, [date])
+  useEffect(() => {
+    chartInstanceRef.current?.dispose()
+    chartInstanceRef.current = null
+  }, [bypass])
   const handleKeyDown = (event) => {
     // ctrl
     if (event.keyCode == 17) {
@@ -130,6 +134,7 @@ export default function LineChart({
   const renderChart = () => {
     //echart初始化容器
     let chartInstance = chartInstanceRef.current
+    debugger
     if (!chartInstance) {
       chartInstance = chartInstanceRef.current = echarts.init(chartRef.current)
     }
