@@ -8,7 +8,7 @@
 import React from 'react'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import { getEnv } from '@/utils'
-export {getConfigInfosec} from '@/config/website'
+export { getConfigInfosec } from '@/config/website'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { Button, message, Select, Modal, Spin } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'
@@ -16,7 +16,7 @@ import { SelectBox, ConfirmView, ProTableView } from '@/components/index'
 
 import { eventPointListColumns } from '@/model/basicconfig/eventPointTable'
 import { isCanOption } from '@/utils/member'
-import {getFetchUrlOld} from '@/config/serviceUrl'
+import { getFetchUrlOld } from '@/config/serviceUrl'
 
 import './eventpoint.scss'
 import './eventpoint.ctc.css'
@@ -179,7 +179,11 @@ class EventPoint extends MyBasePage {
 
   deleteByEpNo = async (epNo) => {
     // Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
-    let result = await this.fetchData({ url: `ep/deleteEventPoint/${epNo}`, method: 'GET',loading:true })
+    let result = await this.fetchData({
+      url: `ep/deleteEventPoint/${epNo}`,
+      method: 'GET',
+      loading: true,
+    })
     // Loading.hide()
     if (result.code === '0') {
       message.success('接入点已禁用')
@@ -220,7 +224,7 @@ class EventPoint extends MyBasePage {
         title="接入点下有启用的规则，不可禁用 ！"
         cancelText="关闭"
         okText="确定"
-        visible={isInfoModalVisible}
+        open={isInfoModalVisible}
         onOk={this.closeDisableInfoModal}
         onCancel={this.closeDisableInfoModal}
         width={1000}>

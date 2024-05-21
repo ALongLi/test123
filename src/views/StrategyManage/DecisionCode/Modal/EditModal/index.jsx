@@ -6,7 +6,7 @@
  * @Description: 决策码管理
  */
 import React, { useState, useMemo, useEffect } from 'react'
-import { Form, Button, Modal, Input, Select, TreeSelect } from 'antd'
+import { Form, Button, Modal, Input, Select, TreeSelect, Radio } from 'antd'
 // import { generateDemandId, saveDemandInfo, submitDemandInfo } from '@/services/bench'
 // import { PlusOutlined } from '@ant-design/icons'
 import { connect } from 'react-redux'
@@ -87,6 +87,38 @@ function CreateForm(props) {
           <FormItem name="externalDesc" label="对外描述">
             <TextArea placeholder="请输入" rows={4} maxLength={256} />
           </FormItem>
+          <Form.Item label="信息分级" name="informationLevel">
+            <Radio.Group>
+              <Radio value="Common"> 公共 </Radio>
+              <Radio value="Internal"> 内部 </Radio>
+              <Radio value="Secret"> 秘密</Radio>
+            </Radio.Group>
+          </Form.Item>
+          <FormItem name="contactName" label="联系人名称">
+            <Input placeholder="请输入"></Input>
+          </FormItem>
+          <FormItem name="contactEmail" label="联系人邮箱">
+            <Input placeholder="请输入"></Input>
+          </FormItem>
+          <FormItem
+            name="contactIQ"
+            label="联系人IQ链接"
+            rules={[
+              {
+                validator(_, value) {
+                  if (!value || /^https?:\/\/.+/.test(value)) {
+                    return Promise.resolve()
+                  } else {
+                    return Promise.reject(new Error('请输入正确的IQ链接!'))
+                  }
+                },
+              },
+            ]}>
+            <Input placeholder="请输入"></Input>
+          </FormItem>
+          <FormItem name="handlingTip" label="处理提示">
+            <Input placeholder="请输入风控处理提示"></Input>
+          </FormItem>
         </Form>
       </>
     )
@@ -115,7 +147,7 @@ function CreateForm(props) {
       bodyStyle={{ padding: '32px 20px' }}
       destroyOnClose={true}
       maskClosable={false}
-      visible={createModalVisible}
+      open={createModalVisible}
       wrapClassName={styles.createModal}
       title={'决策码管理'}
       onCancel={() => {

@@ -34,15 +34,15 @@ const layout = {
       sm: { span: 23 },
     },
   }
-  
+
   const handleOk = () => {
     if(type === "view"){
       Modal.destroyAll();
       return
     }
     const items = metricRef.current.getData()
-  
-    
+
+
     form.validateFields().then((values) => {
       const  monitorData = {
             "condition": convertExpressionToStr(values?.identifyCondition),
@@ -50,7 +50,7 @@ const layout = {
         }
         onSave(monitorData); // Save data when the user clicks "OK"
         Modal.destroyAll(); // Close the modal
-      
+
     });
 
   };
@@ -60,13 +60,13 @@ const layout = {
       {modalVisible &&
           <Modal
             title="监控条件与统计指标"
-            visible={true} // Assuming the modal is always visible
+            open={true} // Assuming the modal is always visible
             onOk={handleOk}
             width='90%'
             forceRender
             onCancel={() => Modal.destroyAll()} // Close the modal when the user clicks "Cancel"
           >
-            <Form 
+            <Form
               form={form}
               initialValues={{
                 identifyCondition: editedData?.condition ? convertStrToExpression(editedData?.condition) :  customMonitor?.condition ? convertStrToExpression(customMonitor?.condition) :  {"expr":"","conditions":[]},
@@ -83,7 +83,7 @@ const layout = {
                   enumData={enumData}
                   metricRef={metricRef}
                   type={type}
-                  
+
                 />
               </Card>
             </Form>

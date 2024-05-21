@@ -51,7 +51,7 @@ function TableList(props) {
   const [bloodCheck, setBloodCheck] = useState([])
   const [exportPar,setExportPar] = useState({})
   // 批量上下线 --end
-  
+
   //批量添加场景
   const [scenesAddVisible,setScenesAddVisible] = useState(false)
   console.log("eventPointSelectMap--",eventPointSelectMap,eventPointSelect)
@@ -288,7 +288,7 @@ function TableList(props) {
     setBatchVisible(true)
   }, [])
 
-  
+
   const handleOffline = async() => {
     setBatchType('offline')
     let { body, code, message: msg } = await confirmDisable(selectedRowKeys)
@@ -326,7 +326,7 @@ function TableList(props) {
    * 批量添加场景
    */
     const onSubmit = async (values) => {
-     
+
       const res = await batchImportScene(values)
       const {code , body,cusRenderType} = res || {}
       const { success = false,tableResults = [] } = body || {}
@@ -340,7 +340,7 @@ function TableList(props) {
           setTipsTable(tableResults)
           setIsTipTable(true)
         }
-       
+
       }else{
         reload()
         // message.error(res?.message || '添加失败')
@@ -433,12 +433,12 @@ function TableList(props) {
                   onClick={() => {
                     exportExcel(exportPar)
                   }}
-                
+
                   >
                   导出全部
                 </Button>
                 <Button
-                 
+
                   type="primary"
                   onClick={handleAddScenes}>
                   批量添加场景
@@ -489,20 +489,20 @@ function TableList(props) {
         onSubmit={onSubmit}
         onCancel={() => {
           setScenesAddVisible(false)
-          
+
         }}
       />
        <Modal
         title="场景批量导入结果"
-        visible={isTipTable}
+        open={isTipTable}
         onCancel={handleTipsModal}
         footer={null}
       >
          <div
         style={{
           maxHeight:'60vh' ,
-          overflow: 'auto', 
-          padding: '10px',  
+          overflow: 'auto',
+          padding: '10px',
         }}
       >
         {tipTable?.map((table, index) => (

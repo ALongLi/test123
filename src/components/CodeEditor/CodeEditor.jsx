@@ -1067,7 +1067,7 @@ export default function CodeEditor(props) {
       <Modal
         title={diffState.showTable ? '提交历史' : '比较'}
         width={'90vw'}
-        visible={diffState.openModal}
+        open={diffState.openModal}
         wrapClassName="modal-wrap"
         onOk={() => {
           setDiffState({ openModal: false })

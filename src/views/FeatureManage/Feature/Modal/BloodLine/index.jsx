@@ -76,7 +76,7 @@ function BloodLine(props) {
   return (
     <Modal
       title={`血缘关系 - ${fname}`}
-      visible={bloodVisible}
+      open={bloodVisible}
       footer={null}
       width={1000}
       onCancel={() => {

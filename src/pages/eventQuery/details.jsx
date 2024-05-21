@@ -794,6 +794,11 @@ export default withNavigation(({ query, roles }) => {
                 )
               })}
             </span>
+            {details.riskFact?.ext?.timeout && (
+              <Tag key="timeout" color={'#d6261d'}>
+                请求超时
+              </Tag>
+            )}
           </div>
           {platformEnum.NSE == platform && (
             <Button

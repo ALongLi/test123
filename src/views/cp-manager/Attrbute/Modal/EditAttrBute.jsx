@@ -274,8 +274,7 @@ function CreateForm(props) {
                   <Select
                     allowClear
                     placeholder="请选择"
-                    // disabled={type === 'view' || type === 'edit' || attributeType == 'Complex'}
-                  >
+                    disabled={type === 'view' || type === 'edit' || attributeType == 'Complex'}>
                     {attributeDataTypeSelect?.map((item) => (
                       <Option value={item.key} key={item.key}>
                         {item.value}
@@ -343,7 +342,7 @@ function CreateForm(props) {
         bodyStyle={{ padding: '32px 20px' }}
         destroyOnClose={true}
         maskClosable={false}
-        visible={createModalVisible}
+        open={createModalVisible}
         wrapClassName={styles.createModal}
         title={'属性字典'}
         onCancel={() => {

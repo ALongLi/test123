@@ -133,7 +133,7 @@ export default function LineChart({
     if (!chartInstance) {
       chartInstance = chartInstanceRef.current = echarts.init(chartRef.current)
     }
-    chartInstance.clear()
+    // chartInstance.clear()
     //配置项(数据都来自于props)
     let options = {
       tooltip: {
@@ -311,7 +311,7 @@ export default function LineChart({
           columns={columns}></Table>
       )}
 
-      <Modal title="抽样" visible={isModalOpen} onOk={handleOk} onCancel={handleCancel}>
+      <Modal title="抽样" open={isModalOpen} onOk={handleOk} onCancel={handleCancel}>
         <List
           header={<div>事件</div>}
           dataSource={samplData}

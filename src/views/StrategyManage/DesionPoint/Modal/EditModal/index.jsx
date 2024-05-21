@@ -35,7 +35,7 @@ function CreateForm(props) {
    const [dataSourceDes,setDataSourceDes] = useState([])
 
   const [ formTable] = Form.useForm()
-  
+
   // 详情页回显
   useEffect(() => {
     if(demandFormValues && demandFormValues?.descriptions && type === 'edit'){
@@ -53,9 +53,9 @@ function CreateForm(props) {
       setDataSourceDes(updatedDemandFormValues?.descriptions)
     }
     // // 为每个描述对象添加 id 属性
-   
-  
-   
+
+
+
   }, [ demandFormValues,form,type])
   /**
    * 提交
@@ -64,7 +64,7 @@ function CreateForm(props) {
   const submit = async () => {
     const fieldsValue = await form.validateFields()
     const  tableValue = await formTable.validateFields()
-    
+
     // await formTable.validateFields()
     if(!fieldsValue?.descriptions  || fieldsValue?.descriptions?.length == 0){
       Modal.error({
@@ -207,7 +207,7 @@ function CreateForm(props) {
                   })}
                 </Select>
               </FormItem>
-        
+
           <FormItem
             name="remark"
             label="备注"
@@ -224,19 +224,19 @@ function CreateForm(props) {
                 rowKey="id"
                 editableFormRef={editorFormRefTP}
                 value={dataSourceDes}
-                
+
                 onChange={(val) => {
                    setDataSourceDes(val)
-                 
+
                 }}
-               
+
                 recordCreatorProps={{
                   position: 'bottom',
                   newRecordType: 'dataSource',
                   record: () => ({ id: `0${Date.now()}` }),
                   creatorButtonText: '新增分数说明项',
                 }}
-              
+
                 columns={columnsDesicion}
                 editable={{
                   type: 'multiple',
@@ -244,7 +244,7 @@ function CreateForm(props) {
                   editableKeys: editableKeys,// 哪些项是可编辑的项
                   onChange: (val) => {
                     setEditableKeys(val)
-                   
+
                   },
                   actionRender: (row, config, defaultDom) => {
                     return [defaultDom.delete || defaultDom.cancel]
@@ -282,7 +282,7 @@ function CreateForm(props) {
       bodyStyle={{ padding: '10px 10px' }}
       destroyOnClose={true}
       maskClosable={false}
-      visible={createModalVisible}
+      open={createModalVisible}
       wrapClassName={styles.createModal}
       title={'决策分管理'}
       onCancel={() => {

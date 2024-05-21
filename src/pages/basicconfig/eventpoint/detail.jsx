@@ -22,7 +22,7 @@ import {
 } from '@/components/index'
 
 import { eventPointListColumns } from '@/model/basicconfig/eventPointTable'
-import {getCpPre} from '@/config/cpConfig'
+import { getCpPre } from '@/config/cpConfig'
 
 import './detail.scss'
 import './detail.ctc.css'
@@ -56,7 +56,7 @@ export default class CreateEventPoint extends MyBasePage {
     forbiddenDES: true,
     forbiddenFactProperty: true,
   }
-  cpPrefix=getCpPre()
+  cpPrefix = getCpPre()
   state = {
     actionType: 'add',
     bizRoleGroupCheckBox: [],
@@ -248,7 +248,7 @@ export default class CreateEventPoint extends MyBasePage {
         title="接入点下有启用的规则，不可禁用 ！"
         cancelText="关闭"
         okText="确定"
-        visible={isInfoModalVisible}
+        open={isInfoModalVisible}
         onOk={this.closeDisableInfoModal}
         onCancel={this.closeDisableInfoModal}
         width={1000}>
@@ -285,7 +285,12 @@ export default class CreateEventPoint extends MyBasePage {
                 <Input
                   addonBefore={actionType === 'add' ? this.cpPrefix : ''}
                   disabled={actionType === 'edit'}
-                  onChange={(e) => this.onEventPointParamChange(actionType === 'add' ? this.cpPrefix + e.target.value : e.target.value, 'epNo')}
+                  onChange={(e) =>
+                    this.onEventPointParamChange(
+                      actionType === 'add' ? this.cpPrefix + e.target.value : e.target.value,
+                      'epNo'
+                    )
+                  }
                 />
               </Form.Item>
 

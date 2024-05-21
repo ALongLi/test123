@@ -1,13 +1,13 @@
 /**
  * 血缘关系 列表页
- * 
+ *
  */
 // import { SelectView } from '@/components/index'
-import { getBloodLine,queryAssociateFlow } from '@/services/blood-line'
+import { getBloodLine, queryAssociateFlow } from '@/services/blood-line'
 import { getEnumMap } from '@/utils'
 import { getDetailLink } from '@/utils/common'
 import { Link } from 'react-router-dom'
-import { Button, Col, Form, Input, Row, Select,Modal,Tree } from 'antd'
+import { Button, Col, Form, Input, Row, Select, Modal, Tree } from 'antd'
 import ProTable from '@ant-design/pro-table'
 import { useCallback, useEffect, useState } from 'react'
 import './index.scss'
@@ -19,12 +19,12 @@ export default function Index(props) {
   const [outVos, setOutVos] = useState([])
   let typeEnum = getEnumMap(nodeTypeSelect, 'desc')
   console.log({ nodeTypeSelect })
-  const [currentInVos, setCurrentInVos] = useState(inVos)// 依赖 表格数据
+  const [currentInVos, setCurrentInVos] = useState(inVos) // 依赖 表格数据
   const [currentOutVos, setCurrentOutVos] = useState(inVos) // 被依赖 表格数据
   const [searchParams, setSearchParams] = useState(query)
-  const [modalVisible, setModalVisible] = useState(false);
-  const { TreeNode } = Tree;
-  const [bloodData, setBloodData] = useState([]);
+  const [modalVisible, setModalVisible] = useState(false)
+  const { TreeNode } = Tree
+  const [bloodData, setBloodData] = useState([])
   useEffect(() => {
     if (searchParams?.nodeType && searchParams?.ruleNo) {
       getBloodLine(searchParams).then((response) => {
@@ -38,9 +38,9 @@ export default function Index(props) {
       })
     }
   }, [searchParams])
-const  getRandomInt= (min, max) =>{
-  return Math.floor(Math.random() * (max - min + 1)) + min;
-}
+  const getRandomInt = (min, max) => {
+    return Math.floor(Math.random() * (max - min + 1)) + min
+  }
   const searchVos = useCallback((vos, setVos, params = {}) => {
     let newVos =
       params?.type && params?.type?.length > 0
@@ -48,52 +48,43 @@ const  getRandomInt= (min, max) =>{
         : vos
     setVos(newVos)
   }, [])
-  const RenderTreeNodes = (data) => (
-    data.map((item,index) => {
-      const title = `${item.data.typeDesc}-${item.data.nodeType}-${item.data.nodeName}`;
-  // 判断是否需要高亮显示
-  const isHighlighted = item.data.containTarget === true;
-   // 定义样式对象
-   const nodeStyle = isHighlighted ? { backgroundColor: 'yellow', fontWeight: 'bold' } : {};
-
+  const RenderTreeNodes = (data) =>
+    data.map((item, index) => {
+      const title = `${item.data.typeDesc}-${item.data.nodeType}-${item.data.nodeName}`
+      // 判断是否需要高亮显示
+      const isHighlighted = item.data.containTarget === true
+      // 定义样式对象
+      const nodeStyle = isHighlighted ? { backgroundColor: 'yellow', fontWeight: 'bold' } : {}
 
       if (item.parents) {
         return (
-          <TreeNode title={title} key={`${item.key}`+'_'+getRandomInt(1,100)+'_'+`${item.data.nodeName}`}
-          style={nodeStyle} 
-          >
-             {RenderTreeNodes(item.parents)}
+          <TreeNode
+            title={title}
+            key={`${item.key}` + '_' + getRandomInt(1, 100) + '_' + `${item.data.nodeName}`}
+            style={nodeStyle}>
+            {RenderTreeNodes(item.parents)}
           </TreeNode>
-        );
+        )
       }
-      return <TreeNode title={title} key={item.key} style={nodeStyle} 
-     
-      />;
+      return <TreeNode title={title} key={item.key} style={nodeStyle} />
     })
-  );
-  const CustomTree = ({ data }) => (
-    <Tree defaultExpandAll>
-      {RenderTreeNodes(data)}
-    </Tree>
-  );
-  
-  const openBloodModal =  async (type, name) =>{
-    console.log("type, name",type, name)
+  const CustomTree = ({ data }) => <Tree defaultExpandAll>{RenderTreeNodes(data)}</Tree>
+
+  const openBloodModal = async (type, name) => {
+    console.log('type, name', type, name)
     const bloodAssociate = await queryAssociateFlow({
-      "nodeType": type,
-      "ruleNo": name
+      nodeType: type,
+      ruleNo: name,
     })
-    console.log("bloodAssociate--",bloodAssociate)
+    console.log('bloodAssociate--', bloodAssociate)
     const { body } = bloodAssociate || {}
     setBloodData(body)
-    setModalVisible(true);
-
+    setModalVisible(true)
   }
-  
 
   const handleCloseModal = () => {
-    setModalVisible(false);
-  };
+    setModalVisible(false)
+  }
 
   const columns = [
     {
@@ -117,7 +108,6 @@ const  getRandomInt= (min, max) =>{
       title: '更新人',
       dataIndex: 'updateUserName',
       hideInSearch: true,
-     
     },
     {
       title: '操作',
@@ -126,19 +116,26 @@ const  getRandomInt= (min, max) =>{
       hideInSearch: true,
       width: 300,
       render: (_, record) => {
-        let arr = record?.associateFlow ? [
-          <Link key="view" to={getDetailLink(record.type, record.name)}>
-            <a target="_blank">查看</a>
-          </Link>,
-        <Button 
-          key='open' type='text' 
-          style={{"color":'#57ABFF'}}
-          onClick={()=>{openBloodModal(record.type, record.name)}}
-        >
-            查看决策流血缘</Button>
-        ] : [ <Link key="view" to={getDetailLink(record.type, record.name)}>
-        <a target="_blank">查看</a>
-      </Link>,]
+        let arr = record?.associateFlow
+          ? [
+              <Link key="view" to={getDetailLink(record.type, record.name)}>
+                <a target="_blank">查看</a>
+              </Link>,
+              <Button
+                key="open"
+                type="text"
+                style={{ color: '#57ABFF' }}
+                onClick={() => {
+                  openBloodModal(record.type, record.name)
+                }}>
+                查看决策流血缘
+              </Button>,
+            ]
+          : [
+              <Link key="view" to={getDetailLink(record.type, record.name)}>
+                <a target="_blank">查看</a>
+              </Link>,
+            ]
         return arr
       },
     },
@@ -221,22 +218,15 @@ const  getRandomInt= (min, max) =>{
         dataSource={currentOutVos}
         onSubmit={(params) => searchVos(outVos, setCurrentOutVos, params)}
       />
-      <Modal
-        title="决策流血缘关系"
-        visible={modalVisible}
-        onCancel={handleCloseModal}
-        footer={null}
-      >
+      <Modal title="决策流血缘关系" open={modalVisible} onCancel={handleCloseModal} footer={null}>
         <div
-        style={{
-          maxHeight:'60vh' ,
-          overflow: 'auto', 
-          padding: '16px',  
-        }}
-      >
-         <CustomTree data={bloodData} />
-      </div>
-       
+          style={{
+            maxHeight: '60vh',
+            overflow: 'auto',
+            padding: '16px',
+          }}>
+          <CustomTree data={bloodData} />
+        </div>
       </Modal>
     </>
   )

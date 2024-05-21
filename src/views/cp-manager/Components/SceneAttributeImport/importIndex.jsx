@@ -39,7 +39,7 @@ function SceneAttributeImport(props) {
   return (
     <Modal
       title="场景属性导入"
-      visible={importVisible}
+      open={importVisible}
       footer={null}
       onCancel={() => {
         setImportVisible(false)

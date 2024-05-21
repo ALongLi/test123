@@ -17,7 +17,7 @@ import {
   prepareCopyData,
   applyEnable,
 } from '@/services/cp-manager'
-import { getEnumMap, getNewEnumMap,platformEnum, platform } from '@/utils'
+import { getEnumMap, getNewEnumMap, platformEnum, platform } from '@/utils'
 import { isCanOption } from '@/utils/member'
 import { connect } from 'react-redux'
 import CommonStatus from '@/components/CommonStatus'
@@ -27,7 +27,7 @@ import { runtimeStatus } from '@/utils/enum'
 import AuthWrapper from '@/components/AuthWrapper'
 
 function TableList(props) {
-  const { goto, eventPointSelect, eventPointRead,riskDomainSelect, roles } = props
+  const { goto, eventPointSelect, eventPointRead, riskDomainSelect, roles } = props
   const actionRef = useRef()
   const formRef = useRef()
   const eventPointSelectMap = getNewEnumMap(eventPointRead?.readList)
@@ -56,6 +56,24 @@ function TableList(props) {
         )}
       </Menu>
     )
+    if (isCanOption(roles, ['scene_contract:delete ']) && record?.canDel) {
+      return [
+        {
+          key: 'delete',
+          label: (
+            <a
+              key="delete"
+              onClick={() => {
+                onDelete(record.id)
+              }}>
+              删除
+            </a>
+          ),
+        },
+      ]
+    } else {
+      return []
+    }
     return menu
   }
 
@@ -221,7 +239,12 @@ function TableList(props) {
                 reload={reload}
                 ruleNo={record?.sceneCode}
               />
-              <Dropdown overlay={getMenu(record)} key="more">
+              <Dropdown
+                menu={{
+                  items: getMenu(record),
+                }}
+                // overlay={getMenu(record)}
+                key="more">
                 <a key="more">
                   <EllipsisOutlined />
                 </a>
