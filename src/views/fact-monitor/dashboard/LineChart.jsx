@@ -100,7 +100,7 @@ export default function LineChart({
     }
   }, [dataType])
   useEffect(() => {
-    chartInstanceRef.current?.clear()
+    // chartInstanceRef.current?.clear()
     chartInstanceRef.current = null
   }, [bypass, date])
   const handleKeyDown = (event) => {
