@@ -243,35 +243,36 @@ function AssignConfig({
   }, [indicatorList])
 
   useAsyncEffect(async () => {
-    debugger
     const list = []
     setAssignList(value || [])
-    await value?.myForEach(async (item) => {
-      const { rightType, rightValue } = item
-      if (rightType == 'decision_table') {
-        const valObj = typeof rightValue == 'string' ? JSON.parse(rightValue || '{}') : rightValue
-        // const valObj = rightValue
-        const { tableNo, tableDesc } = valObj
-        if (tableNo) {
-          const { body } = await detail({
-            // decisionName: val,
-            decisionName: tableNo,
-            version: '',
-          })
-          const { fields } = body
-          valObj.fields = fields.map((item) => ({
-            ...item,
-            value: item.name,
-            label: item.desc ? `${item.name}(${item.desc}) - ${item.dataType}` : item.name,
-          }))
-          item.rightValue = valObj
-          list.filter((item) => item.value == tableNo).length == 0
-            ? list.push({ value: tableNo, label: `${tableNo}(${tableDesc || ''})` })
-            : null
+    if (Array.isArray(value) && value.length > 0) {
+      await value?.myForEach(async (item) => {
+        const { rightType, rightValue } = item
+        if (rightType == 'decision_table') {
+          const valObj = typeof rightValue == 'string' ? JSON.parse(rightValue || '{}') : rightValue
+          // const valObj = rightValue
+          const { tableNo, tableDesc } = valObj
+          if (tableNo) {
+            const { body } = await detail({
+              // decisionName: val,
+              decisionName: tableNo,
+              version: '',
+            })
+            const { fields } = body
+            valObj.fields = fields.map((item) => ({
+              ...item,
+              value: item.name,
+              label: item.desc ? `${item.name}(${item.desc}) - ${item.dataType}` : item.name,
+            }))
+            item.rightValue = valObj
+            list.filter((item) => item.value == tableNo).length == 0
+              ? list.push({ value: tableNo, label: `${tableNo}(${tableDesc || ''})` })
+              : null
+          }
         }
-      }
-    })
-    setDecisionTableList(list)
+      })
+      setDecisionTableList(list)
+    }
   }, [value])
 
   return (
