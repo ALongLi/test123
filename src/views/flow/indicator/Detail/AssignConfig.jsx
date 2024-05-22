@@ -244,8 +244,8 @@ function AssignConfig({
 
   useAsyncEffect(async () => {
     const list = []
-    setAssignList(value || [])
     if (Array.isArray(value) && value.length > 0) {
+      setAssignList(value || [])
       await value?.myForEach(async (item) => {
         const { rightType, rightValue } = item
         if (rightType == 'decision_table') {
