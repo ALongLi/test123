@@ -805,7 +805,7 @@ export default withNavigation(({ query, roles }) => {
                 }}
                 key="timeout"
                 color={'#d6261d'}>
-                请求超时
+                超时事件
               </Tag>
             )}
 
