@@ -8,7 +8,7 @@ function index(props) {
   }
 
   return (
-    <Modal title="明细数据" visible={isModalVisible} footer={null} onCancel={handleCancel}>
+    <Modal title="明细数据" open={isModalVisible} footer={null} onCancel={handleCancel}>
       <ProDescriptions title="" column={2}>
         {data.map((item, i) => {
           return (

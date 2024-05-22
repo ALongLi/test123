@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
-import { Button, message, Modal } from 'antd'
+import { Button, message, Modal, Table } from 'antd'
 import {
   queryAttributeDictPageList,
   saveAttributeDict,
@@ -14,6 +14,23 @@ import { isCanOption } from '@/utils/member'
 import { connect } from 'react-redux'
 import EditUser from '../Modal/EditAttrBute'
 import AddUser from '../Modal/AddAttrBute'
+
+function asyncModal({ title, content }) {
+  return new Promise(function (resolve) {
+    Modal.confirm({
+      title,
+      content,
+      okText: '确定',
+      cancelText: '取消',
+      onOk: async () => {
+        resolve(true)
+      },
+      onCancel: () => {
+        resolve(false)
+      },
+    })
+  })
+}
 function TableList(props) {
   const {
     attributeDataTypeSelect,
@@ -59,7 +76,7 @@ function TableList(props) {
     {
       title: '属性描述',
       dataIndex: 'name',
-     // ellipsis: true,
+      // ellipsis: true,
     },
     {
       title: '数据类型',
@@ -146,7 +163,7 @@ function TableList(props) {
               删除
             </a>,
           ])
-        }else if (
+        } else if (
           attributeType == 'System' &&
           isCanOption(roles, ['attribute_dict_complex:edit'])
         ) {
@@ -238,13 +255,62 @@ function TableList(props) {
    * 修改保存
    */
   const onSubmit = async (values) => {
-    const res = await saveAttributeDict(values)
-    if (res.code === '0') {
-      setCreateModalVisible(false)
-      actionRef.current.reload()
-      message.success('保存成功')
+    if (demandFormValues.dataType && values.dataType != demandFormValues.dataType) {
+      // 更改了数据类型，需要弹框确认
+      // Modal.confirm({
+      const flag = await asyncModal({
+        title: '数据类型变更确认',
+        content: '检测到您本次提交的数据类型有变更，请确认此次变更？',
+      })
+      if (!flag) return
+    }
+    const { code, body, message: msg } = await saveAttributeDict(values)
+    if (code === '0') {
+      // 保存失败，有依赖属性
+      const { tableResults, headMessage } = body
+
+      if (tableResults.length > 0) {
+        const { tableName, columnNames, rows } = tableResults[0] || {}
+        const columns =
+          columnNames?.map((name, index) => {
+            return {
+              title: name,
+              dataIndex: name,
+              key: index,
+              render: (text, record) => {
+                return record?.[index]
+              },
+            }
+          }) || []
+        Modal.info({
+          closable: true,
+          title: headMessage,
+          width: '60%',
+          content: (
+            <div>
+              <ProTable
+                columns={columns}
+                dataSource={rows}
+                search={false}
+                options={false}
+                rowKey="id"
+                pagination={{
+                  hideOnSinglePage: false,
+                }}
+              />
+            </div>
+          ),
+        })
+      }
+
+      if (body.success) {
+        setCreateModalVisible(false)
+        actionRef.current.reload()
+        message.success('保存成功')
+      } else {
+      }
     } else {
-      message.error(res.message)
+      message.error(msg)
     }
   }
   /**

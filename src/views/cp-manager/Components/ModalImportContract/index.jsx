@@ -60,7 +60,7 @@ function Import(props) {
   return (
     <Modal
       title="导入在线契约"
-      visible={importVisible}
+      open={importVisible}
       onOk={handleSubmit}
       width={900}
       destroyOnClose

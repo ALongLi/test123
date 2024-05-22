@@ -12,7 +12,7 @@ function index(props) {
   return (
     <Modal
       title="明细数据"
-      visible={isModalVisible}
+      open={isModalVisible}
       footer={null}
       onCancel={handleCancel}
       width={1000}>

@@ -126,7 +126,7 @@ function CreateForm(props) {
       bodyStyle={{ padding: '32px 20px' }}
       destroyOnClose={true}
       maskClosable={false}
-      visible={createModalVisible}
+      open={createModalVisible}
       wrapClassName={styles.createModal}
       title={'规则分类字典'}
       onCancel={() => {

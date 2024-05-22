@@ -86,7 +86,8 @@ function CreateForm(props) {
         <Button type="primary" onClick={submit} id="btnSave">
           保存
         </Button>
-        <Button id="btnClose"
+        <Button
+          id="btnClose"
           onClick={() => {
             setCreateModalVisible(false)
           }}>
@@ -103,7 +104,7 @@ function CreateForm(props) {
       bodyStyle={{ padding: '32px 20px' }}
       destroyOnClose={true}
       maskClosable={false}
-      visible={createModalVisible}
+      open={createModalVisible}
       title={'特征分类字典'}
       onCancel={() => {
         onCancel()

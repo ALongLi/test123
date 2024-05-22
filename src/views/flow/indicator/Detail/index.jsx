@@ -989,11 +989,9 @@ function Detail(props) {
         <div className={'fmDetails_footer'}>
           <div className={'fmDetails_footer_left'}></div>
           <Space>
-            {graphVersion == 1 && (
-              <Button type="primary" onClick={tempSubmit}>
-                暂存
-              </Button>
-            )}
+            <Button type="primary" onClick={tempSubmit}>
+              暂存
+            </Button>
 
             <Button type="primary" htmlType="submit">
               保存

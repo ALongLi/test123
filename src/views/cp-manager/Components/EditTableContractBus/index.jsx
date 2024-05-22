@@ -564,7 +564,7 @@ const EditTable = (props) => {
         <Modal
           width={1000}
           title="取值脚本"
-          visible={scriptVisible}
+          open={scriptVisible}
           footer={null}
           maskClosable={false}
           onOk={() => {

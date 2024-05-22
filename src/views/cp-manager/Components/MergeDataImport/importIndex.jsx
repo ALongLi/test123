@@ -1,11 +1,11 @@
 import React from 'react'
-import { Modal, Form,  Button } from 'antd'
+import { Modal, Form, Button } from 'antd'
 import MergeDataUploader from './uploaderIndex'
 import { getNSEFetchUrl } from '@/config'
 import { getEnv } from '@/utils'
-import {  Typography } from 'antd';
+import { Typography } from 'antd'
 
-const { Text, } = Typography;
+const { Text } = Typography
 const FormItem = Form.Item
 
 const formItemLayout = {
@@ -19,16 +19,16 @@ const formItemLayout = {
 
 /**
  * 获取模板的url
- * @param {url} u 
- * @returns 
+ * @param {url} u
+ * @returns
  */
 const getTemplateUrl = (u) => {
-  let env = getEnv({});
-  return getNSEFetchUrl(u);
+  let env = getEnv({})
+  return getNSEFetchUrl(u)
 }
 
 function MergeDataImport(props) {
-  const { importVisible, setImportVisible, reload,sceneCode } = props
+  const { importVisible, setImportVisible, reload, sceneCode } = props
   const normFile = (e) => {
     console.log('Upload event:', e)
     if (Array.isArray(e)) {
@@ -39,19 +39,17 @@ function MergeDataImport(props) {
   return (
     <Modal
       title="数据合并导入"
-      visible={importVisible}
+      open={importVisible}
       footer={null}
       onCancel={() => {
         setImportVisible(false)
       }}>
-      
       <Form
         name="import"
         {...formItemLayout}
         initialValues={{
           type: 'upload',
         }}>
-
         <FormItem
           shouldUpdate={(prevValues, currentValues) => prevValues.type !== currentValues.type}
           noStyle>
@@ -61,11 +59,10 @@ function MergeDataImport(props) {
               case 'upload':
                 return (
                   <>
-                  
                     <FormItem label="文件模板" name="template">
                       <Button type="link">
                         <a
-                          href={getTemplateUrl("static/数据合并导入模板.xlsx")}
+                          href={getTemplateUrl('static/数据合并导入模板.xlsx')}
                           download="文件模板">
                           下载
                         </a>
@@ -77,7 +74,11 @@ function MergeDataImport(props) {
                       valuePropName="fileList"
                       getValueFromEvent={normFile}
                       extra="">
-                      <MergeDataUploader url={"sceneContract/batchImportMergeData"} params={{"sceneCode":sceneCode}} setImportVisible={setImportVisible} />
+                      <MergeDataUploader
+                        url={'sceneContract/batchImportMergeData'}
+                        params={{ sceneCode: sceneCode }}
+                        setImportVisible={setImportVisible}
+                      />
                     </Form.Item>
                   </>
                 )
@@ -88,7 +89,9 @@ function MergeDataImport(props) {
           }}
         </FormItem>
       </Form>
-      <Text type="danger"><div> 提示：请先将最新的修改保存后再使用该功能。</div></Text>
+      <Text type="danger">
+        <div> 提示：请先将最新的修改保存后再使用该功能。</div>
+      </Text>
     </Modal>
   )
 }

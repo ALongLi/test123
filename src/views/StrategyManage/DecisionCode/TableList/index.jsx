@@ -92,6 +92,12 @@ function TableList(props) {
       width: 200,
     },
     {
+      title: '联系人名称',
+      dataIndex: 'contactName',
+      hideInSearch: true,
+      ellipsis: true,
+    },
+    {
       title: '创建人',
       dataIndex: 'createUserName',
       hideInSearch: true,
@@ -125,7 +131,7 @@ function TableList(props) {
         if (isCanOption(roles, ['decision_code:edit'])) {
           arr.push(
             <a
-              class="edit"
+              className="edit"
               key="edit"
               disabled={
                 !record.parentCode ||
@@ -143,7 +149,7 @@ function TableList(props) {
         if (isCanOption(roles, ['decision_code:delete'])) {
           arr.push(
             <a
-              class="delete"
+              className="delete"
               key="delete"
               disabled={
                 !record.parentCode ||

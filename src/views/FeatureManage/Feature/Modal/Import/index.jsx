@@ -69,7 +69,7 @@ function Import(props) {
   return (
     <Modal
       title="导入特征"
-      visible={importVisible}
+      open={importVisible}
       footer={null}
       onCancel={() => {
         setImportVisible(false)

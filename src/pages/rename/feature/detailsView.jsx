@@ -6,7 +6,7 @@ import { ExclamationCircleOutlined } from '@ant-design/icons'
 
 import { getDetail, asyncUpdate, getFieldStatus, ruleCompare } from '@/services/rename'
 import { getNodeTypeSelectList } from '@/services/common'
-import {getReleaseStatus} from '@/services/publish/enum'
+import { getReleaseStatus } from '@/services/publish/enum'
 import { useSelector } from 'react-redux'
 import { useAsyncEffect } from 'ahooks'
 import './detailsView.scss'
@@ -16,7 +16,7 @@ import Loading, { showLoading, hideLoading } from '@/components/SpinLoading'
 import ProTable from '@ant-design/pro-table'
 import { convertListToMap, getLinkForRename } from '@/utils/common'
 import { common } from '@/config/qconfig/common'
-import {gotoPublishUrl} from '@/utils/publish'
+import { gotoPublishUrl } from '@/utils/publish'
 import { withNavigation, MyHocPage } from '@/components/BasePage'
 
 const renameType = [
@@ -41,7 +41,7 @@ function Details({ roles, query, goto }) {
   const { taskNo, type } = query
   const onRuleDiff = async (record) => {
     let diffList = []
-    const diffDesc =common.diffDesc
+    const diffDesc = common.diffDesc
     const { ruleNo, oldVersion, newVersion, historyType } = record
     const param = {
       ruleNo,
@@ -123,7 +123,7 @@ function Details({ roles, query, goto }) {
         const { historyType, ruleNo, oldVersion } = record
         const url = getLinkForRename(historyType, ruleNo, oldVersion)
         return (
-          <a href={url} target="_blank">
+          <a href={url} target="_blank" rel="noreferrer">
             {_}
           </a>
         )
@@ -136,7 +136,7 @@ function Details({ roles, query, goto }) {
         const { historyType, ruleNo, newVersion } = record
         const url = getLinkForRename(historyType, ruleNo, newVersion)
         return (
-          <a href={url} target="_blank">
+          <a href={url} target="_blank" rel="noreferrer">
             {_}
           </a>
         )
@@ -152,7 +152,7 @@ function Details({ roles, query, goto }) {
       dataIndex: 'releaseOrderNo',
       render: (_, record) => {
         return (
-          <a href={`/bypass/list?releaseOrderNo=${_}`} target="_blank">
+          <a href={`/bypass/list?releaseOrderNo=${_}`} target="_blank" rel="noreferrer">
             {_}
           </a>
         )
@@ -197,7 +197,7 @@ function Details({ roles, query, goto }) {
         const { historyType, ruleNo, oldVersion } = record
         const url = getLinkForRename(historyType, ruleNo, oldVersion)
         return (
-          <a href={url} target="_blank">
+          <a href={url} target="_blank" rel="noreferrer">
             {_}
           </a>
         )
@@ -210,7 +210,7 @@ function Details({ roles, query, goto }) {
         const { historyType, ruleNo, newVersion } = record
         const url = getLinkForRename(historyType, ruleNo, newVersion)
         return (
-          <a href={url} target="_blank">
+          <a href={url} target="_blank" rel="noreferrer">
             {_}
           </a>
         )
@@ -220,9 +220,9 @@ function Details({ roles, query, goto }) {
       title: '发布单号',
       dataIndex: 'releaseOrderNo',
       render: (_, record) => {
-        const publistUrl=gotoPublishUrl(record.status,record.releaseOrderNo)
+        const publistUrl = gotoPublishUrl(record.status, record.releaseOrderNo)
         return (
-            <a href={publistUrl} target="_blank">
+          <a href={publistUrl} target="_blank" rel="noreferrer">
             {_}
           </a>
         )
@@ -231,9 +231,9 @@ function Details({ roles, query, goto }) {
     {
       title: '发布状态',
       dataIndex: 'status',
-      render:(val)=>{
+      render: (val) => {
         return <span>{statusType[val]}</span>
-      }
+      },
     },
     {
       title: '警告信息',
@@ -259,8 +259,8 @@ function Details({ roles, query, goto }) {
       //没有传递特征名，
       return
     }
-    const releaseStatus=await getReleaseStatus()
-    if(releaseStatus.code=='0'){
+    const releaseStatus = await getReleaseStatus()
+    if (releaseStatus.code == '0') {
       const statusType = convertListToMap('name', 'desc', releaseStatus.body)
       setStatusType(statusType)
     }
@@ -363,7 +363,7 @@ function Details({ roles, query, goto }) {
       {Object.keys(details).length > 0 && (
         <>
           <Card title="特征批量替换" headStyle={{ fontWeight: 'bold' }}>
-            <div className='fs18 mb10 fwb c008000'>任务编号:{ taskNo}</div>
+            <div className="fs18 mb10 fwb c008000">任务编号:{taskNo}</div>
             <div className="fs18 mb10 fwb c008000">
               当前任务状态:{details.status && fieldStatus.map?.[details.status]}
             </div>
@@ -386,7 +386,7 @@ function Details({ roles, query, goto }) {
             width={'70%'}
             footer={null}
             title="差异详情"
-            visible={isOpen}
+            open={isOpen}
             onCancel={() => setIsOpen(false)}>
             {modalContent}
           </Modal>
@@ -396,4 +396,3 @@ function Details({ roles, query, goto }) {
   )
 }
 export default MyHocPage(Details)
- 

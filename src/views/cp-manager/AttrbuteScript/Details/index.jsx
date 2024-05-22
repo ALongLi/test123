@@ -6,9 +6,27 @@
  * @Description: 属性管理
  */
 import React, { useState, useEffect } from 'react'
-import { Form, Card, Row, Col, Select, Input, Space, Button, message, Modal,Collapse,Tooltip } from 'antd'
+import {
+  Form,
+  Card,
+  Row,
+  Col,
+  Select,
+  Input,
+  Space,
+  Button,
+  message,
+  Modal,
+  Collapse,
+  Tooltip,
+} from 'antd'
 import { querystring } from '@ctrip/nfes-util'
-import { PlusOutlined, ExclamationCircleOutlined,RightOutlined,DeleteOutlined  } from '@ant-design/icons'
+import {
+  PlusOutlined,
+  ExclamationCircleOutlined,
+  RightOutlined,
+  DeleteOutlined,
+} from '@ant-design/icons'
 import { connect } from 'react-redux'
 import { getEnumList } from '@/utils/common'
 import { debounce } from '@/utils'
@@ -16,7 +34,7 @@ import { compile, parse } from '@/services/script'
 import { CodeEditor } from '@/components/CodeEditor'
 import { ModalTest } from '@/components/ScriptTest/index'
 import { useSetState } from 'ahooks'
-import { save, getEditorData,getAllScenesInCp } from '@/services/cp-manager/attrbute-script'
+import { save, getEditorData, getAllScenesInCp } from '@/services/cp-manager/attrbute-script'
 import { getAllScenesForCPS } from '@/services/common'
 import { fuzzyQueryAttribute } from '@/services/cp-manager'
 import ProForm, { ProFormText, ProFormList, ProFormSelect } from '@ant-design/pro-form'
@@ -73,7 +91,7 @@ const Details = (props) => {
     attributeType === 'Single' ? '/cp-manager/attrbute-script' : '/cp-manager/attrbute-complex'
   // 辑器所有数据 - 属性、函数、数据视图,属性
   const [dataSource, setDataSource] = useState([[], [], [], []])
-  const [scenes,setScenes]=useState({list:[],map:{}})
+  const [scenes, setScenes] = useState({ list: [], map: {} })
   // const [scenesCode,setScenesCode]=useState([])
   const [form] = Form.useForm()
   // 脚本测试
@@ -124,26 +142,25 @@ const Details = (props) => {
       let res = await getEditorData({
         dvScopeTypes: ['ATTRIBUTE', 'ATTRIBUTE_AND_FEATURE'],
       })
-  
+
       if (res.code === '0') {
         const { dataViews = [], features = [], functions = [], attributeDicts = [] } = res.body
         setDataSource([dataViews, functions, features, attributeDicts])
       }
-    
 
-      const resScenes= await getAllScenesInCp({ epNo:details?.epNo})
-      const {body = []} = resScenes
+      const resScenes = await getAllScenesInCp({ epNo: details?.epNo })
+      const { body = [] } = resScenes
       if (resScenes.code == '0') {
         let newObj = {}
         body.forEach((item) => {
-          newObj[item?.key] =item?.key+'-'+item?.value
+          newObj[item?.key] = item?.key + '-' + item?.value
         })
-        console.log("newObj1--",newObj)
-        console.log("list1--",body)
-        setScenes({list:body,map:newObj})
+        console.log('newObj1--', newObj)
+        console.log('list1--', body)
+        setScenes({ list: body, map: newObj })
       }
-      
-    //  const { list,map} = await getAllScenesForCPS({epNos:[details?.epNo],ruleNo:'',ruleType:''})
+
+      //  const { list,map} = await getAllScenesForCPS({epNos:[details?.epNo],ruleNo:'',ruleType:''})
       // console.log("list--",list,map)
       // setScenes({list,map})
     })()
@@ -255,14 +272,14 @@ const Details = (props) => {
       })
     }
   }
-  const MyCustomDeleteIcon = (props) => {  
-    // 自定义删除图标组件  
-    return (  
-      <Button type="text" {...props} style={{ color: 'red', marginLeft: 8 }}>  
-        <RightOutlined />  
-      </Button>  
-    );  
-  };  
+  const MyCustomDeleteIcon = (props) => {
+    // 自定义删除图标组件
+    return (
+      <Button type="text" {...props} style={{ color: 'red', marginLeft: 8 }}>
+        <RightOutlined />
+      </Button>
+    )
+  }
   return (
     <div className="attr-details">
       <ProForm
@@ -287,24 +304,23 @@ const Details = (props) => {
                   placeholder="请选择"
                   showSearch
                   disabled={type === 'view' || type === 'edit'}
-                  onChange={ async(value)=>{
+                  onChange={async (value) => {
                     // const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:'',ruleType:''})
-                     const res= await getAllScenesInCp({ epNo:value})
-                     const {body = []} = res
-                     if (res.code == '0') {
-                       let newObj = {}
-                       body.forEach((item) => {
-                         newObj[item?.key] =item?.key+'-'+item?.value
-                       })
-                       console.log("newObj--",newObj)
-                       console.log("list--",body)
-                       setScenes({list:body,map:newObj})
-                     }
-                  
-                     // console.log("list--",list,map)
-                     // setScenes({list,map})
-                   }}
-                  >
+                    const res = await getAllScenesInCp({ epNo: value })
+                    const { body = [] } = res
+                    if (res.code == '0') {
+                      let newObj = {}
+                      body.forEach((item) => {
+                        newObj[item?.key] = item?.key + '-' + item?.value
+                      })
+                      console.log('newObj--', newObj)
+                      console.log('list--', body)
+                      setScenes({ list: body, map: newObj })
+                    }
+
+                    // console.log("list--",list,map)
+                    // setScenes({list,map})
+                  }}>
                   {eventPointWrite?.writeList?.map((item) => {
                     return (
                       <Option key={item.key} value={item.key}>
@@ -457,140 +473,118 @@ const Details = (props) => {
           </Row>
         </Card>
         <Card title="脚本信息">
-        
-          
-        <Collapse  className='mb20'  defaultActiveKey='1' style={{ marginBottom: '20px' }}>
-          <Panel header="default脚本" key="1">
-            <FormItem
-              label=""
-              name="valueScript"
-              {...formItemLayout2}
-              rules={[{ required: true, message: '请输入脚本信息' }]}>
-              <CodeEditor
-                side={{
-                  dataSource: dataSource,
-                  width: 404,
-                  showTags: [true, true, false, true, false],
-                }}
-                onCompile={onCompile}
-                onTest={onTest}
-                historyType="STANDARD_ATTRIBUTE"
-                originalScript={details?.valueScript}
-                ruleNo={details?.code}
-              />
-            </FormItem>
+          <Collapse className="mb20" defaultActiveKey="1" style={{ marginBottom: '20px' }}>
+            <Panel header="default脚本" key="1">
+              <FormItem
+                label=""
+                name="valueScript"
+                {...formItemLayout2}
+                rules={[{ required: true, message: '请输入脚本信息' }]}>
+                <CodeEditor
+                  side={{
+                    dataSource: dataSource,
+                    width: 404,
+                    showTags: [true, true, false, true, false],
+                  }}
+                  onCompile={onCompile}
+                  onTest={onTest}
+                  historyType="STANDARD_ATTRIBUTE"
+                  originalScript={details?.valueScript}
+                  ruleNo={details?.code}
+                />
+              </FormItem>
             </Panel>
           </Collapse>
 
-         
-            <FormItem label=""  {...formItemLayout2} >
-            
-                <ProFormList
-                  className="propCodeList"
-                  name="scenesGroupConfigures"
-                  creatorButtonProps={{
-                    creatorButtonText: '添加场景脚本',
-                    icon: <PlusOutlined />,
-                    type: 'Button',
-                    style: {background:'#1890FF',color:'#fff',width:'200px',marginTop:'20px'},
-                  }}
-                 
-                  // min={1}
-                  copyIconProps={false}
-                   deleteIconProps={false}
-                  // deleteIconProps={{tooltipText: '删除' }}
-                 >
-                    {(f, index, action) => {
-                      console.log("详情回显", f, index, action)
-                      return (
-                        <>
-                          <Row
-                             style={{
-                             
-                              alignItems: 'baseline',
-                              width: '90%',
-                              marginTop:'20px',
-                              marginBottom:'10px',
-                              
+          <FormItem label="" {...formItemLayout2}>
+            <ProFormList
+              className="propCodeList"
+              name="scenesGroupConfigures"
+              creatorButtonProps={{
+                creatorButtonText: '添加场景脚本',
+                icon: <PlusOutlined />,
+                type: 'Button',
+                style: { background: '#1890FF', color: '#fff', width: '200px', marginTop: '20px' },
+              }}
+              // min={1}
+              copyIconProps={false}
+              deleteIconProps={false}
+              // deleteIconProps={{tooltipText: '删除' }}
+            >
+              {(f, index, action) => {
+                console.log('详情回显', f, index, action)
+                return (
+                  <>
+                    <Row
+                      style={{
+                        alignItems: 'baseline',
+                        width: '90%',
+                        marginTop: '20px',
+                        marginBottom: '10px',
+                      }}>
+                      <Col span={12}>
+                        <ProFormSelect
+                          name="sceneCodes"
+                          label="场景"
+                          className="select"
+                          mode="multiple"
+                          showSearch
+                          valueEnum={scenes?.map}
+                        />
+                      </Col>
+                      <Col span={6}>
+                        <Tooltip title="删除场景脚本">
+                          <DeleteOutlined
+                            style={{
+                              marginLeft: '10px',
+                              marginTop: '8px',
                             }}
-                           >
-                            <Col span={12}>
-                             <ProFormSelect
-                                name="sceneCodes"
-                                label="场景"
-                                className="select"
-                                mode="multiple"
-                                showSearch
-                                valueEnum={scenes?.map}
-                                
-                              />
-                            </Col>
-                            <Col span={6}>
-                              <Tooltip title="删除场景脚本">
-                                <DeleteOutlined
-                                    style={{
-                                      marginLeft: '10px',
-                                      marginTop: '8px',
-                                    }}
-                                    onClick={() => {
-                                      action.remove?.(index)
-                                    } }/>
-                              </Tooltip>
-                            </Col>
-                            
-                            
-                          </Row>
-                          
-                           <Collapse  className='mb20'>
-                              <Panel header="场景脚本信息" key="1">
-                                <ProFormText
-                                    name="valueScript"
-                                  
-                                  >
-                                    <CodeEditor
-                                      side={{
-                                        dataSource: dataSource,
-                                        width: 404,
-                                        showTags: [true, true, false, true, false],
-                                      }}
-                                      style={{width:'100%'}}
-                                      onCompile={onCompile}
-                                      onTest={onTest}
-                                      historyType="STANDARD_ATTRIBUTE"
-                                      sceneNos={details?.scenesGroupConfigures?.[index]?.sceneCodes}
-                                      originalScript={details?.scenesGroupConfigures?.[index]?.valueScript}
-                                      ruleNo={details?.code}
-                                    />
-                                </ProFormText>
-                                </Panel>
-                            </Collapse>
-                          
-                        </>
-                      )
-                     
-                    }}
-                  
-                </ProFormList>
-                
-            </FormItem>
+                            onClick={() => {
+                              action.remove?.(index)
+                            }}
+                          />
+                        </Tooltip>
+                      </Col>
+                    </Row>
 
-            
+                    <Collapse className="mb20">
+                      <Panel header="场景脚本信息" key="1">
+                        <ProFormText name="valueScript">
+                          <CodeEditor
+                            side={{
+                              dataSource: dataSource,
+                              width: 404,
+                              showTags: [true, true, false, true, false],
+                            }}
+                            style={{ width: '100%' }}
+                            onCompile={onCompile}
+                            onTest={onTest}
+                            historyType="STANDARD_ATTRIBUTE"
+                            sceneNos={details?.scenesGroupConfigures?.[index]?.sceneCodes}
+                            originalScript={details?.scenesGroupConfigures?.[index]?.valueScript}
+                            ruleNo={details?.code}
+                          />
+                        </ProFormText>
+                      </Panel>
+                    </Collapse>
+                  </>
+                )
+              }}
+            </ProFormList>
+          </FormItem>
 
-          
-          
-              {type === 'edit' && (
-                <Row gutter={16}>
-                  <Col span={24}>
-                    <FormItem
-                      label="变更描述"
-                      name="comment"
-                      rules={[{ required: true, message: '请输入变更描述' }]}>
-                      <TextArea placeholder="请输入备注" rows={4} maxLength={256} />
-                    </FormItem>
-                  </Col>
-                </Row>
-              )}
-           
+          {type === 'edit' && (
+            <Row gutter={16}>
+              <Col span={24}>
+                <FormItem
+                  label="变更描述"
+                  name="comment"
+                  rules={[{ required: true, message: '请输入变更描述' }]}>
+                  <TextArea placeholder="请输入备注" rows={4} maxLength={256} />
+                </FormItem>
+              </Col>
+            </Row>
+          )}
         </Card>
 
         <div className="details_footer">

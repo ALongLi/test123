@@ -449,7 +449,7 @@ const EditTable = (props) => {
       </Card>
       <Modal
         title="特征批量导入"
-        visible={isModalOpen}
+        open={isModalOpen}
         onOk={handleOk}
         onCancel={handleCancel}
         width={600}

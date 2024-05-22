@@ -15,6 +15,7 @@ import { getAuthDomainKey } from '@/utils'
 import { CopyOutlined, DeleteOutlined, PlusCircleOutlined } from '@ant-design/icons'
 import { useAsyncEffect } from 'ahooks'
 import { TreeNode } from 'antd/lib/tree-select'
+import { cloneDeep } from 'lodash-es'
 
 const customLayout = {
   labelCol: {
@@ -34,6 +35,7 @@ Array.prototype.myForEach = async function (callback, thisArg) {
 const debounce = (func, wait) => {
   let timeout
   return function (...args) {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
     const context = this
     clearTimeout(timeout)
     timeout = setTimeout(() => {
@@ -581,17 +583,6 @@ function AndOrConfig({
                           }}
                           onClick={() => {
                             const row = action?.getCurrentRowData()
-                            //
-                            // if (row.length - 1 == index) {
-                            //   // 最后一行操作
-                            //   action.add?.(
-                            //     {
-                            //       conditions: [{}],
-                            //     },
-                            //     index
-                            //   )
-                            // } else {
-                            // }
                             action.add?.(
                               {
                                 id: generateid(),
@@ -607,7 +598,24 @@ function AndOrConfig({
                           }}
                         />
                       </Tooltip>
-
+                      <Tooltip title="复制">
+                        <CopyOutlined
+                          style={{
+                            marginTop: '-14px',
+                            fontSize: '18px',
+                            display: 'block',
+                          }}
+                          onClick={() => {
+                            const row = action?.getCurrentRowData()
+                            const cloneData = cloneDeep(row)
+                            cloneData.id = generateid()
+                            cloneData?.conditions?.forEach((item) => {
+                              item.id = generateid()
+                            })
+                            action.add?.({ ...cloneData }, index + 1)
+                          }}
+                        />
+                      </Tooltip>
                       <Tooltip title="删除">
                         <Popconfirm
                           key="delete"

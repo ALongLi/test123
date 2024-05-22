@@ -162,7 +162,7 @@ export default function index(props) {
       <Modal
         width={width}
         title="取值脚本"
-        visible={scriptVisible}
+        open={scriptVisible}
         maskClosable={false}
         onOk={() => {
           if (isOk) {

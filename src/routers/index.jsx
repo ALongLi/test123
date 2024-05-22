@@ -2646,6 +2646,27 @@ const routeListNSE = [
             role: ['attribute_dict:view'],
             element: lazyLoad(() => import('@/pages/cp-manager/attribute')),
           },
+          {
+            path: 'cp-manager/attribute/completion',
+            label: '属性补齐',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/cp-manager/attr-completion')),
+            role: ['feature_makeup:view'],
+          },
+          {
+            path: 'cp-manager/attribute/completion/details',
+            label: '属性补齐编辑',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/cp-manager/attr-completion/details')),
+            role: ['feature_makeup:edit'],
+          },
+          {
+            path: 'cp-manager/attribute/completion/detailsView',
+            label: '属性补齐详情',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/cp-manager/attr-completion/detailsView')),
+            role: ['feature_makeup:view'],
+          },
         ],
       },
       {

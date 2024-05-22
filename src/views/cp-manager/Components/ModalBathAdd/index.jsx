@@ -56,7 +56,7 @@ function Index(props) {
       bodyStyle={{ padding: '32px 20px' }}
       destroyOnClose={true}
       maskClosable={false}
-      visible={addModalVisible}
+      open={addModalVisible}
       title={'批量添加缓存字段'}
       zIndex={1001}
       onCancel={() => {

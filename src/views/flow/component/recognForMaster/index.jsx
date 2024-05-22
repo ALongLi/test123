@@ -123,7 +123,7 @@ export default function RecognFlowForMaster(props) {
   // }
   // )
   useEffect(() => {
-    ; (async () => {
+    ;(async () => {
       if (visible == true && id) {
         const res = await identiDetail({
           treeNo: id,
@@ -134,7 +134,7 @@ export default function RecognFlowForMaster(props) {
         }
       }
     })()
-    },[props.nodeClickData])
+  }, [props.nodeClickData])
   useEffect(() => {
     if (visible == true) {
       setRegModalVisible(true)
@@ -198,7 +198,6 @@ export default function RecognFlowForMaster(props) {
         }
       }, 500)
     }
- 
   }, [props.nodeClickData])
 
   const indicatorHandle = async (name, indicatorRuleNo) => {
@@ -266,7 +265,7 @@ export default function RecognFlowForMaster(props) {
         break
       case NODE_TYPE.DECISION_METRICS:
         //重新取接口中的指标信息，塞到节点中
-        console.log('details---',details)
+        console.log('details---', details)
         indicatorNodes = details.decisionIndicatorNodes?.filter((item) => {
           return item.name == data.busiData?.name
         })
@@ -312,7 +311,7 @@ export default function RecognFlowForMaster(props) {
       <Modal
         title={'识别子流'}
         width={'80%'}
-        visible={regModalVisible}
+        open={regModalVisible}
         // visible={true}
         destroyOnClose={true}
         onCancel={() => setRegModalVisible(false)}
@@ -494,7 +493,7 @@ export default function RecognFlowForMaster(props) {
       <Modal
         title={'决策指标节点'}
         width={'65%'}
-        visible={indiModalVisible}
+        open={indiModalVisible}
         // visible={true}
         destroyOnClose={true}
         onCancel={() => setIndiModalVisible(false)}>

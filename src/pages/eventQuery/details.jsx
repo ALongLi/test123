@@ -795,22 +795,40 @@ export default withNavigation(({ query, roles }) => {
               })}
             </span>
           </div>
-          {platformEnum.NSE == platform && (
-            <Button
-              type="primary"
-              onClick={() => {
-                const fatEnv = getFatEnv()
-                if (fatEnv) {
-                  window.open(
-                    `http://configs.infosec.${fatEnv}.qa.nt.ctripcorp.com/event/${query.eventId}`
-                  )
-                } else {
-                  window.open(`http://configs.infosec.ctripcorp.com/event/${query.eventId}`)
-                }
-              }}>
-              查看旧版
-            </Button>
-          )}
+          <div>
+            {details.riskFact?.ext?.timeout && (
+              <Tag
+                style={{
+                  height: '24px',
+                  lineHeight: '24px',
+                  fontSize: '14px',
+                }}
+                key="timeout"
+                color={'#d6261d'}>
+                超时事件
+              </Tag>
+            )}
+
+            {platformEnum.NSE == platform && (
+              <>
+                <Button
+                  type="primary"
+                  size="small"
+                  onClick={() => {
+                    const fatEnv = getFatEnv()
+                    if (fatEnv) {
+                      window.open(
+                        `http://configs.infosec.${fatEnv}.qa.nt.ctripcorp.com/event/${query.eventId}`
+                      )
+                    } else {
+                      window.open(`http://configs.infosec.ctripcorp.com/event/${query.eventId}`)
+                    }
+                  }}>
+                  查看旧版
+                </Button>
+              </>
+            )}
+          </div>
         </h3>
         <div className="con-bg event-detail">
           <Tabs defaultActiveKey={actionKey} onChange={callback} items={items}></Tabs>
