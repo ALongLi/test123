@@ -145,7 +145,7 @@ const EditTable = (props) => {
             rel="noreferrer">{`${row.featureCode || ''}${type}${name}`}</a>
         )
       },
-      fieldProps: (from, { rowKey, rowIndex }) => {
+      fieldProps: (from, { rowKey, rowIndex, entry }) => {
         return {
           showSearch: true,
           allowClear: false,
@@ -170,6 +170,11 @@ const EditTable = (props) => {
                   })
                   const newData = deepClone(dataSource)
                   newData[rowIndex]['options'] = options
+                  newData.forEach((item) => {
+                    if (item.id === entry.id) {
+                      item.options = options
+                    }
+                  })
                   setDataSource(newData)
                 }
               },
@@ -180,9 +185,13 @@ const EditTable = (props) => {
           },
           onChange: (value, option) => {
             const newData = deepClone(dataSource)
-            newData[rowIndex]['featureCode'] = option.value
-            newData[rowIndex]['featureName'] = option.featureName
-            newData[rowIndex]['featureDataType'] = option.featureDataType
+            newData.forEach((item) => {
+              if (item.id === entry.id) {
+                item.featureCode = option.value
+                item.featureName = option.featureName
+                item.featureDataType = option.featureDataType
+              }
+            })
             setDataSource(newData)
           },
         }
