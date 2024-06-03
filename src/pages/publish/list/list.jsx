@@ -608,7 +608,7 @@ class List extends MyBasePage {
     if (className == 'updaterow') {
       this.setState(
         {
-          currentTar: result.body[0],
+          currentTar: releaseTar.body[0],
         },
         () => {
           ConfirmView({
@@ -628,9 +628,10 @@ class List extends MyBasePage {
     }
     // cancelAudit 取消审核
     if (className == 'cancelAudit') {
+      console.log("releaseTar---",releaseTar)
       this.setState(
         {
-          currentTar: result.body[0],
+          currentTar: releaseTar.body[0],
         },
         () => {
           ConfirmView({
