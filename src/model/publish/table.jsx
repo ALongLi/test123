@@ -132,8 +132,10 @@ import './table.less'
                 <Button type="primary" size="small">
                   <a className="cancelAudit">终止发布</a>
                 </Button>
+                
               )
             }
+            
           </Space>
         </div>
       ),
@@ -148,6 +150,14 @@ import './table.less'
             <Button type="primary" size="small">
               <a className="lookrow">查看</a>
             </Button>
+            {
+              record.statusDesc === '待审核' && (
+                <Button type="primary" size="small">
+                  <a className="cancelAudit"> 取消审核</a>
+                </Button>
+                
+              )
+            }
           </Space>
         </div>
       ),

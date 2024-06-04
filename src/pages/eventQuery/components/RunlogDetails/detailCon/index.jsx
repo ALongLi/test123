@@ -210,7 +210,7 @@ export default function logDetail(props) {
       
     // 对顶级节点调用 ensureChildren 函数  
     return ensureChildren(generatedTreeData);  
-  }, [logDetail]); // 依赖项数组只包含logDetail，确保只在logDetail变化时重新计算  
+  }, []); // 依赖项数组只包含logDetail，确保只在logDetail变化时重新计算 （可能有白屏问题。待优化）
 
   useEffect(() => {
    
@@ -238,7 +238,7 @@ export default function logDetail(props) {
     }
   }, [targetElementRef, marginElementRef]);
   const leftSiderStyle = {  
-    width: isCollapsed ? '30px' : 'auto', // 你可以根据需要调整这些值  
+    width: isCollapsed ? '30px' : 'auto', 
     transition: 'width 0.3s ease', // 添加过渡效果  
   };   
   const rightConStyle = {  

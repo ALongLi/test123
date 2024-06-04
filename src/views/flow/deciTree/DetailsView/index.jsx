@@ -161,8 +161,8 @@ function DetailsView(props) {
             ...colItem,
             label:
               colItem.name == 'data_key'
-                ? `${colItem.comment || colItem.name}(主键)`
-                : colItem.comment || colItem.name,
+                ? `${colItem.name || colItem.comment }(主键)`
+                :  colItem.name || colItem.comment,
             value: colItem.name,
           }
         }),

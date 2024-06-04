@@ -61,7 +61,8 @@ const checkBoxChange = (val: CheckboxChangeEvent, index: number) =>{
                         onChange={(val) => handSelectName(val, index)}>
                         {columns?.map((colItem: { name: React.Key; comment: any }) => (
                           <Option key={colItem.name} value={colItem.name}>
-                            {colItem.comment || colItem.name}
+                            { colItem.name || colItem.comment }
+                           
                             {value[index].columnName == 'data_key'?'(主键)':''}
                           </Option>
                         ))}
