@@ -60,17 +60,38 @@ export const unit = {
   month: '月',
   year: '年',
 }
-export const cloudOrigin = [{
-  label: '海外',
-  value: 'SIN',
-}, {
-  label: '国内',
-  value: 'CHN',
-}]
-export const verifyOpt = [{
-  label: '是',
-  value: true,
-}, {
-  label: '否',
-  value: false,
-}]
+export const cloudOrigin = [
+  {
+    label: '海外',
+    value: 'SIN',
+  },
+  {
+    label: '国内',
+    value: 'CHN',
+  },
+]
+export const verifyOpt = [
+  {
+    label: '是',
+    value: true,
+  },
+  {
+    label: '否',
+    value: false,
+  },
+]
+
+export const sourcePlatOpt = [
+  {
+    label: 'Ctrip',
+    value: 'Ctrip',
+  },
+  {
+    label: 'Trip',
+    value: 'Trip',
+  },
+  {
+    label: 'Travix',
+    value: 'Travix',
+  },
+]

@@ -11,7 +11,7 @@ import moment from 'moment'
 import DecisionScore from './components/DecisionScore'
 import AuthWrapper from '@/components/AuthWrapper'
 import { getCPQuery, getPageList, getDetailByEpNo } from '@/services/event-query'
-import { resultCode, cloudOrigin, verifyOpt } from '@/components/flow/config'
+import { resultCode, cloudOrigin, verifyOpt,sourcePlatOpt } from '@/components/flow/config'
 // import { getPageList } from '@/services/custom-decision'
 import useUrlState from '@/hooks/useUrlState'
 // import useUrlState from '@ahooksjs/use-url-state';
@@ -314,6 +314,16 @@ function Index(props) {
           allowClear: true,
           fieldProps: {
             options: verifyOpt,
+          },
+        },
+        {
+          title: '请求来源',
+          dataIndex: 'sourcePlatform',
+          // width: 120,
+          valueType: 'select',
+          hideInTable: true,
+          fieldProps: {
+            options: sourcePlatOpt,
           },
         },
         {
