@@ -318,12 +318,20 @@ function Index(props) {
         },
         {
           title: '请求来源',
-          dataIndex: 'sourcePlatform',
+          dataIndex: 'requestChannel',
           // width: 120,
           valueType: 'select',
           hideInTable: true,
           fieldProps: {
             options: sourcePlatOpt,
+          },
+          formItemProps: {
+            rules: [
+              {
+                required: true,
+                message: '此项为必选项',
+              },
+            ],
           },
         },
         {
