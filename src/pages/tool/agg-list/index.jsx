@@ -526,6 +526,7 @@ export default withNavigation(({ query, roles }) => {
               endDate: params?.date?.[1] || undefined,
               processCode: params?.processCode,
               bypass: params.isBypass,
+              requestChannel:params.requestChannel,
               minLevel: params?.finalscore?.[0] || '',
               maxLevel: params?.finalscore?.[1] || '',
               isVerify: params?.isVerify,
