@@ -18,6 +18,7 @@ import { getFatEnv } from '@/utils/common'
 import { BoldOutlined, FunctionOutlined } from '@ant-design/icons'
 import { right } from '@antv/x6/lib/registry/port-layout/line'
 import { isEmpty, set } from 'lodash-es'
+import { sourcePlatOpt } from '@/components/flow/config'
 import { file } from 'jszip'
 import './index.scss'
 import useUrlState from '@/hooks/useUrlState'
@@ -193,6 +194,24 @@ export default withNavigation(({ query, roles }) => {
       initialValue: urlState?.finalscore,
       renderFormItem: () => {
         return <DecisionScore key="finalscore" />
+      },
+    },
+    {
+      title: '请求来源',
+      dataIndex: 'requestChannel',
+      // width: 120,
+      valueType: 'select',
+      hideInTable: true,
+      fieldProps: {
+        options: sourcePlatOpt,
+      },
+      formItemProps: {
+        rules: [
+          {
+            required: true,
+            message: '此项为必选项',
+          },
+        ],
       },
     },
     {
