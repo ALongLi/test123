@@ -583,7 +583,7 @@ export default class Index extends MyBasePage {
         {this.renderModalView()}
         {this.renderErrorEventModal()}
         {this.renderSceneEventModal()}
-        <ByPassRes reportData={reportData} eventPoint={ep} />
+        <ByPassRes reportData={reportData} eventPoint={ep}    radioValue={radioValue} />
         <div className="p10 diffBorder">
           {platformEnum.NSE == platform && isNSE && (
             //nse站点且是新引擎发布单才有切换按钮

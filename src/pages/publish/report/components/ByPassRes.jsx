@@ -3,9 +3,30 @@ import { Card, Col, Popover, Row } from 'antd'
 import React from 'react'
 import PieChart from './PieChart'
 
-export default function ByPassRes({ reportData, eventPoint }) {
-  const { totalCount, diffCount, onlineRejectRate, bypassRejectRate, scoreDistributions } =
-    reportData
+export default function ByPassRes({ reportData, eventPoint,radioValue }) {
+  // const { totalCount, diffCount, onlineRejectRate, bypassRejectRate, scoreDistributions } =
+  //   reportData
+  let totalCount,diffCount,onlineRejectRate,bypassRejectRate,scoreDistributions
+  if(radioValue=='CTRIP'){
+    totalCount=reportData.totalCount
+    diffCount=reportData.diffCount
+    onlineRejectRate=reportData.onlineRejectRate
+    bypassRejectRate=reportData.bypassRejectRate
+    scoreDistributions=reportData.scoreDistributions
+  }else if(radioValue=='TRIP'){
+    totalCount=reportData.tripTotalCount
+    diffCount=reportData.tripDiffCount
+    onlineRejectRate=reportData.tripOnlineRejectRate
+    bypassRejectRate=reportData.tripBypassRejectRate
+    scoreDistributions=reportData.tripScoreDistributions
+  }else if(radioValue=='TRAVIX'){
+    totalCount=reportData.travixTotalCount
+    diffCount=reportData.travixDiffCount
+    onlineRejectRate=reportData.travixOnlineRejectRate
+    bypassRejectRate=reportData.travixBypassRejectRate
+    scoreDistributions=reportData.travixScoreDistributions
+  }
+  
   console.log('scoreDistributions', scoreDistributions)
   // const epName = `${epNo}-${eventPoint.map[epNo]}`
   const diffRate = ((diffCount / totalCount) * 100).toFixed(2)
@@ -75,11 +96,11 @@ export default function ByPassRes({ reportData, eventPoint }) {
               <Row key={epNo} justify="space-around" align="middle">
                 <Col span={12}>
                   {/* 生产事件-{epName} */}
-                  <PieChart data={onlineLevelMap} height={400} epName={epName} title="生产事件" />
+                  <PieChart data={onlineLevelMap} height={400} epName={epName} title="生产事件" radioValue={radioValue} />
                 </Col>
                 <Col span={12}>
                   {/* 旁路事件-{epName} */}
-                  <PieChart data={bypassLevelMap} height={400} epName={epName} title="旁路事件" />
+                  <PieChart data={bypassLevelMap} height={400} epName={epName} title="旁路事件" radioValue={radioValue} />
                 </Col>
               </Row>
             )
