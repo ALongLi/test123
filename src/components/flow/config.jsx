@@ -62,12 +62,20 @@ export const unit = {
 }
 export const cloudOrigin = [
   {
-    label: '海外',
-    value: 'SIN',
+    label: '国内请求-Ctrip',
+    value: 'CHN-Ctrip',
   },
   {
-    label: '国内',
-    value: 'CHN',
+    label: '国内请求-Trip',
+    value: 'CHN-Trip',
+  },
+  {
+    label: '海外请求-Trip',
+    value: 'SIN-Trip',
+  },
+  {
+    label: '海外请求-Travix',
+    value: 'SIN-Travix',
   },
 ]
 export const verifyOpt = [
