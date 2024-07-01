@@ -60,17 +60,56 @@ export const unit = {
   month: '月',
   year: '年',
 }
-export const cloudOrigin = [{
-  label: '海外',
-  value: 'SIN',
-}, {
-  label: '国内',
-  value: 'CHN',
-}]
-export const verifyOpt = [{
-  label: '是',
-  value: true,
-}, {
-  label: '否',
-  value: false,
-}]
+export const requestOrigin = [
+  {
+    label: '国内请求-Ctrip',
+    value: 'CHN-Ctrip',
+  },
+  {
+    label: '国内请求-Trip',
+    value: 'CHN-Trip',
+  },
+  {
+    label: '海外请求-Trip',
+    value: 'SIN-Trip',
+  },
+  {
+    label: '海外请求-Travix',
+    value: 'SIN-Travix',
+  },
+]
+export const cloudOrigin = [
+  {
+    label: '海外',
+    value: 'SIN',
+  },
+  {
+    label: '国内',
+    value: 'CHN',
+  },
+]
+export const verifyOpt = [
+  {
+    label: '是',
+    value: true,
+  },
+  {
+    label: '否',
+    value: false,
+  },
+]
+
+export const sourcePlatOpt = [
+  {
+    label: 'Ctrip',
+    value: 'Ctrip',
+  },
+  {
+    label: 'Trip',
+    value: 'Trip',
+  },
+  {
+    label: 'Travix',
+    value: 'Travix',
+  },
+]

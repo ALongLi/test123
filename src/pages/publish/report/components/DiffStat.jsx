@@ -189,6 +189,7 @@ export default function Diffstat(props) {
                 releaseTarNo,
                 ruleNo: ruleName,
                 // ruleNo:"lxy_rule",
+                platform,
                 ruleType,
                 scenesNo,
               })
@@ -312,6 +313,7 @@ export default function Diffstat(props) {
                 releaseTarNo,
                 ruleNo: ruleName,
                 // ruleNo:"lxy_rule",
+                platform,
                 ruleType,
                 scenesNo,
               })

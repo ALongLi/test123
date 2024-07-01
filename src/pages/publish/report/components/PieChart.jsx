@@ -2,13 +2,17 @@ import { useEffect, useRef } from 'react'
 
 import * as echarts from 'echarts'
 
-export default function PieChart({ height, data, epName, title }) {
+export default function PieChart({ height, data, epName, title,radioValue }) {
   const chartRef = useRef()
   const chartInstanceRef = useRef()
 
   useEffect(() => {
-    renderChart()
-  }, [])
+    if(epName){
+      //cp点取到后再渲染
+      renderChart()
+    }
+   
+  }, [epName,radioValue])
 
   useEffect(() => {
     window.addEventListener('resize', handleResize)
