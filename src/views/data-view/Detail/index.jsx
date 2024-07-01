@@ -690,7 +690,7 @@ export default function Detail(props) {
       if (fieldType == 'dataBloodLineType') {
         // 血缘类型
         inputParam.forEach((item) => {
-          item.dataBloodLineType = false
+          item.dataBloodLineType = undefined
         })
         inputParam[rowIndex]['dataBloodLineType'] = value
       }
