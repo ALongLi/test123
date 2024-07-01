@@ -8,10 +8,7 @@ import { getConfigInfosec } from '@/config/website'
 import ProTable from '@ant-design/pro-table'
 // import ProTable from '@ant-design/pro-table'
 export default function SceneTable({
-  sceneReportData,
-  sceneSummaryReport,
-  sceneTripReportData,
-  sceneTripSummaryReport,
+  sceneData,
   radioValue,
   onErrorSampleClick,
   onSceneSampleClick,
@@ -233,11 +230,14 @@ export default function SceneTable({
   const [summaryData, setSummaryData] = useState([])
   useEffect(() => {
     if (radioValue == 'CTRIP') {
-      setDataSources(sceneReportData)
-      setSummaryData(sceneSummaryReport)
-    } else {
-      setDataSources(sceneTripReportData)
-      setSummaryData(sceneTripSummaryReport)
+      setDataSources(sceneData.sceneCtripReportData)
+      setSummaryData(sceneData.sceneCtripSummaryReport)
+    } else if(radioValue=='TRIP'){
+      setDataSources(sceneData.sceneTripReportData)
+      setSummaryData(sceneData.sceneTripSummaryReport)
+    }else if(radioValue=='TRAVIX'){
+      setDataSources(sceneData.sceneTravixReportData)
+      setSummaryData(sceneData.sceneTravixSummaryReport)
     }
   }, [radioValue])
   return (

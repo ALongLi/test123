@@ -44,10 +44,16 @@ export default class Index extends MyBasePage {
     reportData: {},
     radioValue: 'CTRIP',
     divideRadioValue: 'TIME',
-    sceneReportData: [],
-    sceneSummaryReport: [],
-    sceneTripReportData: [],
-    sceneTripSummaryReport: [],
+    sceneData:{
+      sceneCtripReportData: [],
+      sceneCtripSummaryReport: [],
+      sceneTripReportData: [],
+      sceneTripSummaryReport: [],
+      sceneTravixReportData: [],
+      sceneTravixSummaryReport: [],
+
+    }
+
   }
   constructor(props) {
     super(props)
@@ -395,17 +401,24 @@ export default class Index extends MyBasePage {
   }
   genSceneTableData = (data) => {
     const { eventPoint } = this.props
-    const { reportItems, summaryReportItems, tripReportItems, tripSummaryReportItems } = data
-    const sceneReportData = this.listFlat(reportItems)
-    const sceneSummaryReport = this.listFlat([summaryReportItems].filter(Boolean))
+    const { reportItems, summaryReportItems, tripReportItems, tripSummaryReportItems,travixReportItems,travixSummaryReportItems } = data
+    const sceneCtripReportData = this.listFlat(reportItems)
+    const sceneCtripSummaryReport = this.listFlat([summaryReportItems].filter(Boolean))
     const sceneTripReportData = this.listFlat(tripReportItems)
     const sceneTripSummaryReport = this.listFlat([tripSummaryReportItems].filter(Boolean))
+    const sceneTravixReportData = this.listFlat(travixReportItems)
+    const sceneTravixSummaryReport = this.listFlat([travixSummaryReportItems].filter(Boolean))
 
     this.setState({
-      sceneReportData,
-      sceneSummaryReport,
-      sceneTripReportData,
-      sceneTripSummaryReport,
+      sceneData:{
+        sceneCtripReportData,
+        sceneCtripSummaryReport,
+        sceneTripReportData,
+        sceneTripSummaryReport,
+        sceneTravixReportData,
+        sceneTravixSummaryReport,
+      }
+
     })
   }
   genTableData = () => {
@@ -416,8 +429,14 @@ export default class Index extends MyBasePage {
     }
     const newReportData = []
     //平台是CTRIP则取reportItems中数据，平台是TRIP取 tripReportItems数据
-    const datalist =
-      radioValue == 'CTRIP' ? reportData.reportItems || [] : reportData.tripReportItems || []
+    let datalist = []
+    if (radioValue == 'CTRIP') {
+      datalist = reportData.reportItems
+    } else if (radioValue == 'TRIP') {
+      datalist = reportData.tripReportItems
+    } else if (radioValue == 'TRAVIX') {
+      datalist = reportData.travixReportItems
+    }
     datalist.forEach((item, index) => {
       item.epItems.forEach((epnoItem, epNoIndex) => {
         const {
@@ -459,7 +478,6 @@ export default class Index extends MyBasePage {
         newReportData.push(reportItem)
       })
     })
-    debugger
     return newReportData
   }
   //甘特图显示
@@ -537,13 +555,9 @@ export default class Index extends MyBasePage {
       radioValue,
       divideRadioValue,
       reportData,
-      sceneReportData,
-      sceneSummaryReport,
-      sceneTripReportData,
-      sceneTripSummaryReport,
+      sceneData
     } = this.state
     const ep = this.props.eventPoint.map
-    debugger
     const reportList = this.genTableData()
     const isNSE = /^RO\w+/.test(this.releaseTarNo) //是否是新引擎的发布单
     return (
@@ -569,7 +583,7 @@ export default class Index extends MyBasePage {
         {this.renderModalView()}
         {this.renderErrorEventModal()}
         {this.renderSceneEventModal()}
-        <ByPassRes reportData={reportData} eventPoint={ep} />
+        <ByPassRes reportData={reportData} eventPoint={ep}    radioValue={radioValue} />
         <div className="p10 diffBorder">
           {platformEnum.NSE == platform && isNSE && (
             //nse站点且是新引擎发布单才有切换按钮
@@ -582,6 +596,7 @@ export default class Index extends MyBasePage {
                   buttonStyle="solid">
                   <Radio.Button value="CTRIP">CTRIP</Radio.Button>
                   <Radio.Button value="TRIP">TRIP</Radio.Button>
+                  <Radio.Button value="TRAVIX">TRAVIX</Radio.Button>
                 </Radio.Group>
               </div>
               <div className="mb10 ml100">
@@ -613,10 +628,7 @@ export default class Index extends MyBasePage {
           {divideRadioValue == 'SCENE' && (
             <>
               <SceneTable
-                sceneReportData={sceneReportData}
-                sceneSummaryReport={sceneSummaryReport}
-                sceneTripReportData={sceneTripReportData}
-                sceneTripSummaryReport={sceneTripSummaryReport}
+               sceneData={sceneData}
                 radioValue={radioValue}
                 onErrorSampleClick={this.onErrorSampleClick}
                 onSceneSampleClick={this.onSceneSampleClick}

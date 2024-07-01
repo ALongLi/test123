@@ -11,7 +11,7 @@ import moment from 'moment'
 import DecisionScore from './components/DecisionScore'
 import AuthWrapper from '@/components/AuthWrapper'
 import { getCPQuery, getPageList, getDetailByEpNo } from '@/services/event-query'
-import { resultCode, cloudOrigin, verifyOpt } from '@/components/flow/config'
+import { resultCode, cloudOrigin, verifyOpt,sourcePlatOpt,requestOrigin } from '@/components/flow/config'
 // import { getPageList } from '@/services/custom-decision'
 import useUrlState from '@/hooks/useUrlState'
 // import useUrlState from '@ahooksjs/use-url-state';
@@ -143,6 +143,24 @@ function Index(props) {
       initialValue: urlState?.eventPoint,
       valueEnum: eventPointRiskEnum,
       hideInTable: true,
+    },
+    {
+      title: '请求渠道',
+      dataIndex: 'sourceChannel',
+      // width: 120,
+      valueType: 'select',
+      hideInTable: true,
+      fieldProps: {
+        options: requestOrigin,
+      },
+      formItemProps: {
+        rules: [
+          {
+            required: true,
+            message: '此项为必选项',
+          },
+        ],
+      },
     },
     {
       title: '风险域',
@@ -279,16 +297,6 @@ function Index(props) {
         {
           title: '决策区域',
           dataIndex: 'riskDecision',
-          // width: 120,
-          valueType: 'select',
-          hideInTable: true,
-          fieldProps: {
-            options: cloudOrigin,
-          },
-        },
-        {
-          title: '请求渠道',
-          dataIndex: 'sourceChannel',
           // width: 120,
           valueType: 'select',
           hideInTable: true,
@@ -563,6 +571,8 @@ function Index(props) {
                   pageNo: params.current,
                   pageSize: params.pageSize,
                 },
+                sourceChannel:params.sourceChannel.split('-')[0],
+                requestChannel:params.sourceChannel.split('-')[1],
                 bypass: params.bypass == '1' ? true : false,
                 minLevel: params?.risklevel?.[0] || '',
                 maxLevel: params?.risklevel?.[1] || '',
