@@ -162,6 +162,19 @@ const DetailsView = () => {
               ellipsis: true,
             },
             {
+              title: '血缘类型',
+              dataIndex: 'dataBloodLineType',
+              ellipsis: true,
+              valueType: 'select',
+              render: (text, { dataBloodLineType }, index) => {
+                const enumData = {
+                  DecisionTable: '决策表',
+                  Model: '模型名称',
+                }
+                return enumData[dataBloodLineType]
+              },
+            },
+            {
               title: '异常值',
               dataIndex: 'illegalValues',
               render: (text, { illegalValues }, index) => {

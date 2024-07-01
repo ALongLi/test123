@@ -252,7 +252,7 @@ function Index(props) {
             </Button>
             <Button
               onClick={() => {
-                goto('/post-routing')
+                goto('/feature-manage/feature/completion')
               }}>
               返回列表页
             </Button>

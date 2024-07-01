@@ -41,6 +41,7 @@ import BatchInputModal from '../Modal/BatchInputModal'
 import TestModal from '../Modal/TestModal'
 import './index.ctc.css'
 import { CopySelect } from '@/components/CopySelect'
+import { debounce } from 'lodash-es'
 const { confirm, warning, info, error, success } = Modal
 
 const layout = {
@@ -378,6 +379,36 @@ const Details = (props) => {
                                 name="key"
                                 width="md"
                                 label="模型入参名"
+                                onChange={debounce(
+                                  ({ target: { value } }) => {
+                                    if (value) {
+                                      let selectItem,
+                                        type = 'feature'
+                                      // 特征"feature"
+                                      selectItem = modelInputValueMap[0].children.filter(
+                                        (item) => value == item.value
+                                      )[0]
+
+                                      if (!selectItem) {
+                                        // 属性"attribute"
+                                        type = 'attribute'
+                                        selectItem = modelInputValueMap[1].children.filter(
+                                          (item) => value == item.value
+                                        )[0]
+                                      }
+                                      if (selectItem) {
+                                        // 找到了
+                                        action.setCurrentRowData({
+                                          desc: selectItem.desc,
+                                          valueSelect: [type, selectItem.value],
+                                        })
+                                      }
+                                      //
+                                    }
+                                  },
+                                  500,
+                                  { leading: false }
+                                )}
                                 rules={[{ required: true, message: '请输入模型入参名称' }]}
                                 {...paramLayout}
                               />

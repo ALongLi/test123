@@ -67,6 +67,16 @@ export function expressionCheck(param) {
     showMsg: false,
   })
 }
+
+//测试表达式
+export function conditionTest(param) {
+  return post({
+    url: 'expression/conditionTest',
+    param,
+    showMsg: false,
+  })
+}
+
 //批量检查条件表达式
 export function batchCheck(param) {
   return post({

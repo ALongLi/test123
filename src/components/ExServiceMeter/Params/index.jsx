@@ -37,6 +37,10 @@ const Params = (props) => {
       return Promise.reject('参数值为必填！')
     }
     let paramNames = val.filter((val) => val && val.paramName).map((val) => val.paramName)
+    let paramDataBloodLineType = val.map((val) => val.dataBloodLineType).filter(Boolean)
+    if (paramDataBloodLineType.length > 1) {
+      return Promise.reject('参数血缘类型只能选择一个！')
+    }
     let paramNameSet = new Set(paramNames)
     if (paramNameSet.size != paramNames.length) {
       return Promise.reject('参数名不可重复！')
@@ -61,7 +65,15 @@ const Params = (props) => {
             {
               validator: checkList,
             },
-          ]}>
+          ]}
+          // rules={[
+          //   {
+          //     validator: async (rule, value) => {
+          //       debugger
+          //     },
+          //   },
+          // ]}
+        >
           {(fields, { add, remove }, { errors }) => (
             <>
               {fields.map((field, index) => (

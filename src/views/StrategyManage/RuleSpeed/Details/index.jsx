@@ -91,6 +91,8 @@ const Details = (props) => {
     type = 'add',
     eventPoint: { list },
     eventPointWrite,
+    ruleNo,
+    ruleVersion,
   } = props
   const [form] = Form.useForm()
   const myGraphRef = useRef()
@@ -467,6 +469,9 @@ const Details = (props) => {
             ref={myGraphRef}
             graphRef={myGraphRef}
             id="graph-strategy"
+            configNo={ruleNo}
+            configVersion={ruleVersion}
+            configType="fastRule"
             graphData={state.details?.conditionExpression || ''}
             highlightID={[]}
             isRuleFlag

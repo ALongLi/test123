@@ -1,12 +1,34 @@
-import React, { useState, useEffect, useImperativeHandle, memo } from 'react'
-import { Button } from 'antd'
+import React, { useState, useEffect, useImperativeHandle, memo, useRef, useReducer } from 'react'
+import { Button, Modal, Radio } from 'antd'
 import { WarningView } from '@/components/index'
-import { getOperators, expressionCheck, getAttrFeature } from '@/services/graph'
+import { getOperators, expressionCheck, getAttrFeature, conditionTest } from '@/services/graph'
 import AndOrBus from '@/components/AndOrBus'
 import { filterGraphData, getData, subtrfixGraphData, extractLightOfflineObjs } from './util'
 import './index.scss'
 import './index.ctc.css'
-function Index(props) {
+import { SafetyOutlined } from '@ant-design/icons'
+import { EditableProTable } from '@ant-design/pro-table'
+import { cloneDeep } from 'lodash-es'
+
+const defaultData = [
+  {
+    id: Date.now().toString(),
+    params: ``,
+  },
+]
+
+function isEqual(prevProps: any, nextProps: any) {
+  if (
+    prevProps.graphData === nextProps.graphData &&
+    prevProps.highlightID === nextProps.highlightID
+  ) {
+    return true
+  } else {
+    return false
+  }
+}
+
+const GraphView = memo((props) => {
   const {
     id,
     className = 'graph_default',
@@ -17,10 +39,128 @@ function Index(props) {
     attrFeature = {},
     mode = 'edit',
     isRuleFlag = false,
+    configNo = '',
+    configVersion = '',
+    configType = '',
   } = props
+  const actionRef = useRef()
+  const testGraphDataRef = useRef()
+
+  const [inputParams, setInputParams] = useState(`{
+
+      }`)
+  const [testType, setTestType] = useState(1)
+
   const [operatorVal, setOperator] = useState({ map: {}, list: [] })
   const [attrFeatureVal, setAttrFeature] = useState({ map: {}, list: [] })
+  const [isModalOpen, setIsModalOpen] = useState(false)
+
+  const data = cloneDeep(defaultData)
+
+  const [editableKeys, setEditableRowKeys] = useState(() => data.map((item) => item.id))
+  const [dataSource, setDataSource] = useState(data)
+  const [, forceUpdate] = useReducer((x) => x + 1, 0)
+
   const [graph, setGraph] = useState(null)
+
+  const columns = [
+    {
+      title: '序号',
+      dataIndex: 'index',
+      width: '100px',
+      editable: false,
+      render: (_, row, index) => index + 1,
+    },
+    {
+      title: testType == 1 ? '入参' : '报文参数',
+      dataIndex: 'params',
+
+      tooltip: '请粘贴报文',
+      valueType: 'code',
+      width: '250px',
+    },
+    {
+      title: '输出结果',
+      dataIndex: 'result',
+      width: '100px',
+      editable: false,
+      render: (_, row, index) => _,
+    },
+    {
+      title: 'traceLog',
+      dataIndex: 'scriptBody',
+      // valueType: 'jsonCode',
+      // valueType: 'textarea',
+      ellipsis: true,
+      // width: 150,
+      renderFormItem: (item, { defaultRender, recordKey, type }) => {
+        debugger
+        // console.log('item', item)
+        if (type === 'form') {
+          return (
+            item?.entry?.traceLog && (
+              <Button
+                size="small"
+                type="primary"
+                onClick={() => {
+                  // setResBody(JSON.stringify(item?.entry?.traceLog, null, 2))
+                  // setResBodyVisible(true)
+                  const { highlightID, originParams } = item.entry
+                  const submitGraphData = testGraphDataRef.current
+                  const propertiesMap = JSON.parse(originParams)
+                  submitGraphData.conditions.forEach((item) => {
+                    item.conditions.forEach((item2) => {
+                      const { id, leftValue, leftType } = item2
+                      if (highlightID.includes(id)) {
+                        // 高亮的id，运行了，找到运行时的值
+                        item2.runtimeValue = propertiesMap?.[leftValue]
+                        //
+                      }
+                    })
+                  })
+                  Modal.info({
+                    width: 1200,
+                    icon: null,
+                    title: 'traceLog',
+                    content: (
+                      <>
+                        <GraphView
+                          {...props}
+                          id={props.id + recordKey}
+                          mode="view"
+                          graphData={JSON.stringify(submitGraphData)}
+                          highlightID={highlightID}
+                          isRuleFlag={false}
+                        />
+                      </>
+                    ),
+                  })
+                }}>
+                点击查看
+              </Button>
+            )
+          )
+        }
+        return defaultRender(item)
+      },
+    },
+    {
+      title: '操作',
+      valueType: 'option',
+      width: '120px',
+
+      render: (text, record, _, action) => [
+        <a
+          key="editable"
+          onClick={() => {
+            action?.startEditable?.(record.id)
+          }}>
+          编辑
+        </a>,
+      ],
+    },
+  ]
+
   useEffect(() => {
     ;(async () => {
       const operResult = await getOperators()
@@ -161,6 +301,84 @@ function Index(props) {
     }
     return { isNotEmpty }
   }
+
+  const handleTest = async () => {
+    const { code, message } = await getGraphData()
+    if (code === '0') {
+      // 校验成功，打开测试弹窗
+      const graphData = filterGraphData(graph.getData())
+      const submitGraphData = subtrfixGraphData(graphData)
+      testGraphDataRef.current = submitGraphData
+      // 提取入参
+      const params = {}
+      submitGraphData.conditions.forEach((element) => {
+        element.conditions.forEach((childItem) => {
+          const { leftValue = '', operator = '', rightValue = '' } = childItem
+          params[leftValue] = ''
+        })
+      })
+
+      const initData = [
+        {
+          id: Date.now().toString(),
+          params: JSON.stringify(params, null, 2),
+        },
+      ]
+      setEditableRowKeys(initData.map((item) => item.id))
+      setDataSource(initData)
+      setInputParams(JSON.stringify(params, null, 2))
+      showModal()
+    } else {
+      WarningView({
+        title: '校验结果',
+        // content: <div className="wsbs">{code === '0' ? '校验通过' : message?.join('\r\n')}</div>,
+        content: <div className="wsbs">{code === '0' ? '校验通过' : message}</div>,
+      })
+    }
+  }
+  const showModal = () => {
+    setIsModalOpen(true)
+  }
+
+  const handleOk = async () => {
+    // const graphData = filterGraphData(graph.getData())
+    const submitGraphData = testGraphDataRef.current
+
+    const { code, body } = await conditionTest({
+      configNo,
+      configType,
+      configVersion,
+      data: dataSource.map(({ params }) => params),
+      dataType: testType,
+      expr: JSON.stringify(submitGraphData),
+    })
+    if (code === '0') {
+      dataSource.forEach((item, index) => {
+        const resItem = body[index]
+        item.result = '' + resItem.finalResult
+        item.originParams = item.params
+        item.traceLog = resItem.conditionResults
+        item.highlightID = Object.keys(resItem.conditionResults)
+      })
+    }
+    setDataSource(cloneDeep(dataSource))
+    // setIsModalOpen(false)
+  }
+
+  const handleCancel = () => {
+    setIsModalOpen(false)
+  }
+
+  const handleTestChange = ({ target: { value } }) => {
+    console.log('radio4 checked', value)
+    setTestType(value)
+    const newDataSource = dataSource.map((item) => {
+      item.params = ''
+      return item
+    })
+    setDataSource([])
+    forceUpdate()
+  }
   return (
     <>
       <div id={`${id}-container`} className={className}></div>
@@ -169,20 +387,73 @@ function Index(props) {
           <Button type="primary" className="mr10" onClick={allCheck}>
             条件校验
           </Button>
+          <Button id="testBtn" icon={<SafetyOutlined />} onClick={handleTest}>
+            测试
+          </Button>
         </div>
       )}
+      <Modal
+        title="测试脚本"
+        width={1200}
+        open={isModalOpen}
+        okText="测试"
+        onOk={handleOk}
+        onCancel={handleCancel}>
+        <div style={{ height: '70vh', overflowY: 'auto' }}>
+          <Radio.Group
+            options={[
+              { label: '入参测试', value: 1 },
+              { label: '报文测试', value: 2 },
+            ]}
+            onChange={handleTestChange}
+            value={testType}
+            optionType="button"
+            buttonStyle="solid"
+          />
+          <EditableProTable
+            columns={columns}
+            rowKey="id"
+            actionRef={actionRef}
+            value={dataSource}
+            onChange={setDataSource}
+            recordCreatorProps={{
+              newRecordType: 'dataSource',
+              record: () => ({
+                ...defaultData,
+                id: Date.now().toString(),
+                params: testType === 1 ? inputParams : '',
+              }),
+              creatorButtonText: '添加测试case',
+            }}
+            rowClassName={(record, index) => {
+              return 'scrictTest_Row'
+            }}
+            toolBarRender={false}
+            // scroll={{
+            //   x: 1500,
+            // }}
+            editable={{
+              type: 'multiple',
+              editableKeys,
+              actionRender: (row, config, defaultDoms) => {
+                return [
+                  <>
+                    <a onClick={() => handleCopy(row)}>复制</a>
+                  </>,
+                  defaultDoms.delete,
+                ]
+              },
+              onValuesChange: (record, recordList) => {
+                // console.log(recordList, 'recordList')
+                setDataSource(recordList)
+                // onChange(recordList)
+              },
+              onChange: setEditableRowKeys,
+            }}
+          />
+        </div>
+      </Modal>
     </>
   )
-}
-
-function isEqual(prevProps: any, nextProps: any) {
-  if (
-    prevProps.graphData === nextProps.graphData &&
-    prevProps.highlightID === nextProps.highlightID
-  ) {
-    return true
-  } else {
-    return false
-  }
-}
-export default memo(Index, isEqual)
+}, isEqual)
+export default GraphView
