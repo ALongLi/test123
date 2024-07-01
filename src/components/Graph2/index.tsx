@@ -1,14 +1,21 @@
 import React, { useState, useEffect, useImperativeHandle, memo, useRef, useReducer } from 'react'
-import { Button, Modal, Radio } from 'antd'
+import { Button, Modal, Radio, Table } from 'antd'
 import { WarningView } from '@/components/index'
-import { getOperators, expressionCheck, getAttrFeature, conditionTest } from '@/services/graph'
+import {
+  getOperators,
+  expressionCheck,
+  getAttrFeature,
+  conditionTest,
+  conditionTestHis,
+} from '@/services/graph'
 import AndOrBus from '@/components/AndOrBus'
 import { filterGraphData, getData, subtrfixGraphData, extractLightOfflineObjs } from './util'
 import './index.scss'
 import './index.ctc.css'
 import { SafetyOutlined } from '@ant-design/icons'
 import { EditableProTable } from '@ant-design/pro-table'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep, rest } from 'lodash-es'
+import { useSetState } from 'ahooks'
 
 const defaultData = [
   {
@@ -60,8 +67,9 @@ const GraphView = memo((props) => {
   const [editableKeys, setEditableRowKeys] = useState(() => data.map((item) => item.id))
   const [dataSource, setDataSource] = useState(data)
   const [, forceUpdate] = useReducer((x) => x + 1, 0)
-
   const [graph, setGraph] = useState(null)
+
+  const [testHisBody, setTestHisBody] = useSetState({ visible: false, data: [] })
 
   const columns = [
     {
@@ -94,7 +102,6 @@ const GraphView = memo((props) => {
       ellipsis: true,
       // width: 150,
       renderFormItem: (item, { defaultRender, recordKey, type }) => {
-        debugger
         // console.log('item', item)
         if (type === 'form') {
           return (
@@ -105,15 +112,16 @@ const GraphView = memo((props) => {
                 onClick={() => {
                   // setResBody(JSON.stringify(item?.entry?.traceLog, null, 2))
                   // setResBodyVisible(true)
-                  const { highlightID, originParams } = item.entry
+                  const { highlightID, testParameters } = item.entry
                   const submitGraphData = testGraphDataRef.current
-                  const propertiesMap = JSON.parse(originParams)
+                  debugger
+                  // const propertiesMap = JSON.parse(originParams)
                   submitGraphData.conditions.forEach((item) => {
                     item.conditions.forEach((item2) => {
                       const { id, leftValue, leftType } = item2
                       if (highlightID.includes(id)) {
                         // 高亮的id，运行了，找到运行时的值
-                        item2.runtimeValue = propertiesMap?.[leftValue]
+                        item2.runtimeValue = testParameters?.[leftValue]
                         //
                       }
                     })
@@ -161,6 +169,103 @@ const GraphView = memo((props) => {
     },
   ]
 
+  const testHisColumns = [
+    {
+      title: '序号',
+      dataIndex: 'index',
+      width: '100px',
+      editable: false,
+      render: (_, row, index) => index + 1,
+    },
+    {
+      title: '测试类型',
+      dataIndex: 'dataType',
+      width: '100px',
+      editable: false,
+      render: (_, row, index) => (_ == 1 ? '入参' : '报文参数'),
+    },
+    {
+      title: '请求参数',
+      dataIndex: 'data',
+      tooltip: '请粘贴报文',
+      valueType: 'code',
+      width: '250px',
+    },
+    {
+      title: '输出结果',
+      dataIndex: 'result',
+      width: '100px',
+      editable: false,
+      render: (_, { result }, index) => {
+        return '' + result.finalResult
+      },
+    },
+    {
+      title: 'traceLog',
+      dataIndex: 'scriptBody',
+      // valueType: 'jsonCode',
+      // valueType: 'textarea',
+      ellipsis: true,
+      // width: 150,
+
+      render: (_, { expr, result, id, ...rest }, index) => {
+        debugger
+        return (
+          <Button
+            size="small"
+            type="primary"
+            onClick={() => {
+              // setResBody(JSON.stringify(item?.entry?.traceLog, null, 2))
+              // setResBodyVisible(true)
+              const { conditionResults, testParameters } = result
+              const highlightID = Object.keys(conditionResults)
+              const submitGraphData = JSON.parse(expr)
+              // const propertiesMap = JSON.parse(originParams)
+              submitGraphData.conditions.forEach((item) => {
+                item.conditions.forEach((item2) => {
+                  const { id, leftValue, leftType } = item2
+                  if (highlightID.includes(id)) {
+                    // 高亮的id，运行了，找到运行时的值
+                    item2.runtimeValue = testParameters?.[leftValue]
+                    //
+                  }
+                })
+              })
+              Modal.info({
+                width: 1200,
+                icon: null,
+                zIndex: 1300,
+                title: 'traceLog',
+                content: (
+                  <>
+                    <GraphView
+                      {...props}
+                      id={props.id + id}
+                      mode="view"
+                      graphData={JSON.stringify(submitGraphData)}
+                      highlightID={highlightID}
+                      isRuleFlag={false}
+                    />
+                  </>
+                ),
+              })
+            }}>
+            点击查看
+          </Button>
+        )
+      },
+    },
+    {
+      title: '操作时间',
+      dataIndex: 'updateAt',
+      valueType: 'code',
+    },
+    {
+      title: '操作人',
+      dataIndex: 'updateUserName',
+      valueType: 'code',
+    },
+  ]
   useEffect(() => {
     ;(async () => {
       const operResult = await getOperators()
@@ -356,7 +461,7 @@ const GraphView = memo((props) => {
       dataSource.forEach((item, index) => {
         const resItem = body[index]
         item.result = '' + resItem.finalResult
-        item.originParams = item.params
+        item.testParameters = resItem.testParameters
         item.traceLog = resItem.conditionResults
         item.highlightID = Object.keys(resItem.conditionResults)
       })
@@ -379,6 +484,18 @@ const GraphView = memo((props) => {
     setDataSource([])
     forceUpdate()
   }
+
+  const getTestHistory = async () => {
+    if (!configNo) {
+      message.error('无规则编号，请检查')
+      return
+    }
+    const result = await conditionTestHis({ configNo, configType })
+    if (result.code == '0') {
+      setTestHisBody({ visible: true, data: result.body })
+      // setVisible(false)
+    }
+  }
   return (
     <>
       <div id={`${id}-container`} className={className}></div>
@@ -393,7 +510,12 @@ const GraphView = memo((props) => {
         </div>
       )}
       <Modal
-        title="测试脚本"
+        title={
+          <div className="modalTest_header_title">
+            <div>测试脚本</div>
+            <a onClick={getTestHistory}>测试历史</a>
+          </div>
+        }
         width={1200}
         open={isModalOpen}
         okText="测试"
@@ -452,6 +574,30 @@ const GraphView = memo((props) => {
             }}
           />
         </div>
+      </Modal>
+
+      <Modal
+        title="测试历史"
+        width={'80%'}
+        style={{ maxWidth: '80%' }}
+        open={testHisBody.visible}
+        okButtonProps={{ style: { display: 'none' } }}
+        onCancel={() => {
+          setTestHisBody({ visible: false, data: [] })
+        }}
+        zIndex={1100}
+        // footer={[
+        //   <Button key="back" onClick={cancelTestHis}>
+        //     关闭
+        //   </Button>,
+        // ]}
+      >
+        <Table
+          headerTitle=""
+          rowKey="indicatorRuleNo"
+          columns={testHisColumns}
+          bordered
+          dataSource={testHisBody.data}></Table>
       </Modal>
     </>
   )

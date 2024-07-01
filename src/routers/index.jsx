@@ -2853,6 +2853,12 @@ const routeListNSE = [
             role: ['nse_feature:view', 'nse_feature_function:view', 'nse_data_view:view'],
           },
           {
+            path: 'data-blood/list',
+            label: '数据血缘',
+            element: lazyLoad(() => import('@/pages/feature-manage/data-blood/list')),
+            role: ['nse_feature:view', 'nse_feature_function:view', 'nse_data_view:view'],
+          },
+          {
             path: 'feature-classify',
             label: '特征分类管理',
             element: lazyLoad(() => import('@/pages/feature-manage/feature-classify')),

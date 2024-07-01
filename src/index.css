@@ -269,3 +269,8 @@ a[disabled] {
   cursor: not-allowed;
   pointer-events: none;
 }
+.modalTest_header_title {
+  display: flex;
+  justify-content: space-between;
+  padding-right: 50px;
+}
