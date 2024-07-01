@@ -11,7 +11,13 @@ import moment from 'moment'
 import DecisionScore from './components/DecisionScore'
 import AuthWrapper from '@/components/AuthWrapper'
 import { getCPQuery, getPageList, getDetailByEpNo } from '@/services/event-query'
-import { resultCode, cloudOrigin, verifyOpt,sourcePlatOpt,requestOrigin } from '@/components/flow/config'
+import {
+  resultCode,
+  cloudOrigin,
+  verifyOpt,
+  sourcePlatOpt,
+  requestOrigin,
+} from '@/components/flow/config'
 // import { getPageList } from '@/services/custom-decision'
 import useUrlState from '@/hooks/useUrlState'
 // import useUrlState from '@ahooksjs/use-url-state';
@@ -150,8 +156,12 @@ function Index(props) {
       // width: 120,
       valueType: 'select',
       hideInTable: true,
+      initialValue: urlState?.sourceChannel || localStorage.getItem('sourceChannel') || 'CHN-Trip',
       fieldProps: {
         options: requestOrigin,
+        onChange: async (value) => {
+          localStorage.setItem('sourceChannel', value)
+        },
       },
       formItemProps: {
         rules: [
@@ -571,8 +581,8 @@ function Index(props) {
                   pageNo: params.current,
                   pageSize: params.pageSize,
                 },
-                sourceChannel:params.sourceChannel.split('-')[0],
-                requestChannel:params.sourceChannel.split('-')[1],
+                sourceChannel: params.sourceChannel.split('-')[0],
+                requestChannel: params.sourceChannel.split('-')[1],
                 bypass: params.bypass == '1' ? true : false,
                 minLevel: params?.risklevel?.[0] || '',
                 maxLevel: params?.risklevel?.[1] || '',
