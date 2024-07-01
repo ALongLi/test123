@@ -188,6 +188,7 @@ const GraphView = memo((props) => {
       title: '请求参数',
       dataIndex: 'data',
       tooltip: '请粘贴报文',
+      ellipsis: true,
       valueType: 'code',
       width: '250px',
     },
@@ -209,7 +210,6 @@ const GraphView = memo((props) => {
       // width: 150,
 
       render: (_, { expr, result, id, ...rest }, index) => {
-        debugger
         return (
           <Button
             size="small"
