@@ -480,7 +480,7 @@ export default function Detail(props) {
                 value: 'Maxx',
               },
             ]}
-            value={record.dataBloodLineType || ''}
+            value={record.dataBloodLineType || undefined}
             disabled={publishStatus}
             onChange={(val) =>
               fieldChange({
