@@ -481,7 +481,9 @@ export default function Detail(props) {
               },
             ]}
             value={record.dataBloodLineType || undefined}
-            disabled={publishStatus}
+            disabled={
+              publishStatus && inputParam.filter((item) => item.dataBloodLineType).length > 0
+            }
             onChange={(val) =>
               fieldChange({
                 fieldType: 'dataBloodLineType',
