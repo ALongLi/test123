@@ -104,7 +104,10 @@ export default class Index extends MyBasePage {
         diffItems: record.diffItems,
       })
       this.MyModalRef.current.show()
-    } else if (event.target.className == 'errorEvent') {
+
+    } 
+    // 查看按钮点击事件
+    else if (event.target.className == 'errorEvent') {
       this.setState({
         expEventSamples: record.expEventSamples,
       })
@@ -611,7 +614,8 @@ export default class Index extends MyBasePage {
               </div>
             </div>
           )}
-
+          
+            {/* 旁路验证报告 */}
           {divideRadioValue == 'TIME' && (
             <>
               <ProTableView

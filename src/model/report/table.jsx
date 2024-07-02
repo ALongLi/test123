@@ -4,6 +4,7 @@ import './table.ctc.css'
 import { getEnv } from '@/utils'
 import { getConfigInfosec } from '@/config/website'
 
+// 旁路验证报告的表格项
 export const reportColumns = (req, isNSETarNO) => {
   const env = getEnv(req)
   const list = [
@@ -180,7 +181,40 @@ export const reportColumns = (req, isNSETarNO) => {
               <Space size="middle">
                 {record?.expEventCount > 0 && (
                   <Button type="primary" size="small">
-                    <a className="errorEvent">查看</a>
+                    <a className="errorEvent">查看11</a>
+                  </Button>
+                )}
+              </Space>
+            </div>
+          ),
+        },
+        {
+          title: (
+            <Tooltip title="异常个数对应的事件数去重">
+              <span>
+                异常事件数22
+                <QuestionCircleOutlined className="ml3" />
+              </span>
+            </Tooltip>
+          ),
+          dataIndex: 'expEventCount',
+        },
+        {
+          title: (
+            <Tooltip title="异常事件中一分钟抽样一笔">
+              <span>
+                异常事抽样22
+                <QuestionCircleOutlined className="ml3" />
+              </span>
+            </Tooltip>
+          ),
+          key: 'action',
+          render: (record) => (
+            <div className="w40">
+              <Space size="middle">
+                {record?.expEventCount > 0 && (
+                  <Button type="primary" size="small">
+                    <a className="errorEvent">查看11</a>
                   </Button>
                 )}
               </Space>
