@@ -3,7 +3,7 @@
  *
  */
 // import { SelectView } from '@/components/index'
-import { getBloodLine, queryAssociateFlow } from '@/services/blood-line'
+import { getBloodLine, getDataBloodLine, queryAssociateFlow } from '@/services/blood-line'
 import { getEnumMap } from '@/utils'
 import { getDetailLink } from '@/utils/common'
 import { Link } from 'react-router-dom'
@@ -18,23 +18,21 @@ export default function Index(props) {
   const [outVos, setOutVos] = useState([])
   let typeEnum = getEnumMap(nodeTypeSelect, 'desc')
   console.log({ nodeTypeSelect })
-  const [currentOutVos, setCurrentOutVos] = useState(inVos) // 被依赖 表格数据
-  const [searchParams, setSearchParams] = useState(query)
+  const [currentOutVos, setCurrentOutVos] = useState([]) // 被依赖 表格数据
   const [modalVisible, setModalVisible] = useState(false)
   const { TreeNode } = Tree
   const [bloodData, setBloodData] = useState([])
-  useEffect(() => {
-    if (searchParams?.nodeType && searchParams?.ruleNo) {
-      getBloodLine(searchParams).then((response) => {
-        if (response?.code === '0') {
-          let { inVos: newInVos = [], outVos: newOutVos = [] } = response?.body || {}
-          setInVos(newInVos)
-          setOutVos(newOutVos)
-          setCurrentOutVos(newOutVos)
-        }
-      })
-    }
-  }, [searchParams])
+  // useEffect(() => {
+  //   if (searchParams?.nodeType && searchParams?.ruleNo) {
+  //     getBloodLine(searchParams).then((response) => {
+  //       if (response?.code === '0') {
+  //         let { inVos: newInVos = [], outVos: newOutVos = [] } = response?.body || {}
+  //         setOutVos(newOutVos)
+  //         setCurrentOutVos(newOutVos)
+  //       }
+  //     })
+  //   }
+  // }, [searchParams])
   const getRandomInt = (min, max) => {
     return Math.floor(Math.random() * (max - min + 1)) + min
   }
@@ -144,11 +142,17 @@ export default function Index(props) {
         name="blood_line_search"
         className="ant-advanced-search-form"
         initialValues={query}
-        onFinish={(params) => setSearchParams(params)}>
+        onFinish={async (params) => {
+          const { code, body } = await getDataBloodLine(params)
+          if (code === '0') {
+            setOutVos(body)
+            setCurrentOutVos(body)
+          }
+        }}>
         <Row gutter={24}>
           <Col span={8} key="nodeTypeCol">
             <Form.Item
-              name="nodeType"
+              name="dataType"
               label="类别"
               rules={[
                 {
@@ -184,7 +188,7 @@ export default function Index(props) {
           </Col>
           <Col span={8} key="ruleNoCol">
             <Form.Item
-              name="ruleNo"
+              name="dataName"
               label="名称"
               rules={[
                 {

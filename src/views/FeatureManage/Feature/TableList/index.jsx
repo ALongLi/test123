@@ -1,7 +1,7 @@
 import React, { useState, useRef, useCallback } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
-import { Button, message, Modal, TreeSelect } from 'antd'
+import { Alert, Button, message, Modal, Select, TreeSelect } from 'antd'
 import {
   getFeatureList,
   deleteFeature,
@@ -13,7 +13,7 @@ import {
 import { isCanOption } from '@/utils/member'
 import Import from '../Modal/Import'
 // import BloodLine from '../Modal/BloodLine'
-import { connect } from 'react-redux'
+import { connect, useSelector } from 'react-redux'
 import CommonStatus from '@/components/CommonStatus'
 import CommonShoping from '@/components/CommonShoping'
 import LinkButton from '@/components/LinkButton'
@@ -22,6 +22,9 @@ import TransDomain from '@/components/TranserDomain'
 import './index.scss'
 import './index.ctc.css'
 import { runtimeStatus } from '@/utils/enum'
+import ProForm, { ModalForm, ProFormSelect } from '@ant-design/pro-form'
+import { getAllScenesInCp } from '@/services/cp-manager/contract-manage'
+import { batchMakeUp } from '@/services/feature-manage/completion'
 // const getEnumMap = (enumMap = []) => {
 //   let newEnumMap = {}
 //   enumMap.forEach((item) => {
@@ -37,6 +40,9 @@ function TableList(props) {
   const { goto, roles, treeData } = props
   const actionRef = useRef()
   const formRef = useRef()
+  const eventPointSelect = useSelector(({ common }) => common?.eventPointWrite?.writeList)
+  const [scenes, setScenes] = useState({})
+
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [importVisible, setImportVisible] = useState(false)
   // const [bloodVisible, setBloodVisible] = useState(false)
@@ -344,7 +350,7 @@ function TableList(props) {
     })
     Modal.warning({
       title: '迁移结果',
-      content: <div className='wsbs wbba'>{result.message}</div>,
+      content: <div className="wsbs wbba">{result.message}</div>,
       onOk: () => {
         if (result.code == '0') {
           reload()
@@ -355,6 +361,30 @@ function TableList(props) {
     })
   }
 
+  const getAllScenesInCpFun = async (epNo) => {
+    let res = await getAllScenesInCp({
+      epNo,
+    })
+    let scenesListEnum = {}
+    let defaultValue = []
+    if (res.code === '0') {
+      res.body?.forEach((item) => {
+        scenesListEnum[item?.key] = {
+          text: `${item?.key}-${item?.value}`,
+          disabled: item?.extra?.isDefault,
+        }
+        item?.extra?.isDefault && defaultValue.push(item?.key)
+      })
+      // setScenesList({
+      //   scenesListEnum,
+      //   defaultValue,
+      // })
+    }
+    return {
+      scenesListEnum,
+      defaultValue,
+    }
+  }
   return (
     <>
       <ProTable
@@ -407,6 +437,83 @@ function TableList(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
+          if (isCanOption(roles, ['feature_makeup:edit'])) {
+            arr.push(
+              <ModalForm
+                title="特征批量补齐"
+                layout="horizontal"
+                trigger={
+                  <Button
+                    key="btnMakeupFeature"
+                    id="btnMakeupFeature"
+                    disabled={selectedRowKeys.length === 0}>
+                    特征批量补齐
+                  </Button>
+                }
+                // form={form}
+                autoFocusFirstInput
+                modalProps={{
+                  destroyOnClose: true,
+                  onCancel: () => console.log('run'),
+                }}
+                submitTimeout={2000}
+                onFinish={async (values) => {
+                  // selectedRowKeys
+                  const { code, body } = await batchMakeUp({
+                    ...values,
+                    features: selectedRowKeys,
+                  })
+                  if (code === '0') {
+                    message.success('操作成功')
+                    return true
+                  }
+                }}>
+                <Alert
+                  message="确认批量添加特征补齐至待发布清单？"
+                  type="warning"
+                  showIcon
+                  className="mb20"
+                />
+
+                <ProForm.Item
+                  label="接入点"
+                  name="epNo"
+                  rules={[{ required: true, message: '请选择' }]}>
+                  <Select
+                    placeholder="请选择"
+                    showSearch
+                    style={{ width: '100%' }}
+                    allowClear
+                    onChange={async (value) => {
+                      // const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:'',ruleType:''})
+                      const scenes = await getAllScenesInCpFun(value)
+                      setScenes(scenes)
+                      // console.log("list--",list,map)
+                      // setScenes({list,map})
+                    }}
+                    // disabled={epNo}
+                  >
+                    {eventPointSelect?.map((v) => {
+                      return (
+                        <Select.Option key={v.key} value={v.code}>
+                          {v.desc}
+                        </Select.Option>
+                      )
+                    })}
+                  </Select>
+                </ProForm.Item>
+                <ProFormSelect
+                  name="scenes"
+                  valueEnum={scenes.scenesListEnum}
+                  allowClear={false}
+                  label="场景"
+                  mode="multiple"
+                  multiple
+                  rules={[{ required: true, message: '不能为空' }]}
+                />
+              </ModalForm>
+            )
+          }
           if (isCanOption(roles, ['nse_rename_task:view'])) {
             arr.push(
               <Button

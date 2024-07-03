@@ -17,12 +17,12 @@ import { Button, Select, Space, message } from 'antd'
 import { EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons'
 import useUrlState from '@/hooks/useUrlState'
 
-const Grid = ({ goto,roles }) => {
+const Grid = ({ goto, roles }) => {
   const [items, setItems] = useState([])
 
   const [now, setNow] = useState(Date.now())
   const [urlState, setUrlState] = useUrlState({})
-  const byPassFlag=roles.includes('biz_monitor:view')?0:1  //有业务监控正式权限bypass传0,否则传1
+  const byPassFlag = roles.includes('biz_monitor:view') ? 'normal' : 'bypass' //有业务监控正式权限bypass传normal,否则传bypass
   const [state, setState] = useSetState({
     opt: [],
     defaultValue: '',
@@ -87,12 +87,12 @@ const Grid = ({ goto,roles }) => {
     } = body
     const selectOpt = [
       {
-        label: '共享仪表盘',
-        options: sharedDashboards,
-      },
-      {
         label: '关注仪表盘',
         options: watchDashboards,
+      },
+      {
+        label: '共享仪表盘',
+        options: sharedDashboards,
       },
       {
         label: '我的仪表盘',
@@ -108,7 +108,6 @@ const Grid = ({ goto,roles }) => {
       widgetsInDashboard.map((item) => ({ ...item, id: item.key }))
       setItems(widgetsInDashboard.map((item) => ({ ...item, id: item.key })))
     }
-   
   }
   useAsyncEffect(async () => {
     handleDashboard()

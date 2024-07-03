@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 
+import { getGraphSample } from '@/services/fact-monitor/dashboard'
+import { List, message, Modal, Table, Typography } from 'antd'
 import * as echarts from 'echarts'
-import { List, Modal, Table, Typography, message } from 'antd'
 // import { getFatEnv } from '@/utils/common'
 
 export default function LineChart({
@@ -134,7 +135,6 @@ export default function LineChart({
   const renderChart = () => {
     //echart初始化容器
     let chartInstance = chartInstanceRef.current
-    debugger
     if (!chartInstance) {
       chartInstance = chartInstanceRef.current = echarts.init(chartRef.current)
     }
@@ -258,7 +258,7 @@ export default function LineChart({
     })
     chartInstance.getZr().off('click')
     if (showTable) {
-      chartInstance.getZr().on('click', function (params) {
+      chartInstance.getZr().on('click', async function (params) {
         var pointInPixel = [params.offsetX, params.offsetY]
         if (chartInstance.containPixel('grid', pointInPixel)) {
           var pointInGrid = chartInstance.convertFromPixel({ seriesIndex: 0 }, pointInPixel)
@@ -287,10 +287,30 @@ export default function LineChart({
             //获得图表中我们想要的数据
             var xName = op.xAxis[0].data[xIndex]
             console.log('xName---', xName)
+            const searchParams = new URL(location.href).searchParams
+            const id = searchParams.get('id') || ''
+
+            // formal  正式
+            // bypass 旁路
+
             const selectedItem = graphData[seriesIndex]
-            const selectedSampl = selectedItem.samplObj[xName] || []
-            setSamplData(selectedSampl)
-            showModal()
+            const { seriesName, dataType } = selectedItem
+
+            if (dataType != 'basic') {
+              message.error('此图表类型不支持抽样')
+              return
+            }
+            const { code, body } = await getGraphSample({
+              id,
+              flowType: bypass,
+              sampleTime: xName,
+              seriesName,
+            })
+            // const selectedSampl = selectedItem.samplObj[xName] || []
+            if (code == 0) {
+              setSamplData(body.samples)
+              showModal()
+            }
           }
         }
       })
