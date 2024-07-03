@@ -14,7 +14,7 @@ export default function Graph(props) {
   const [graphData, setGraphData] = useState([])
   const [date, setDate] = useState(moment(Date.now()).format('YYYY-MM-DD'))
   const [type, setType] = useState('basic')
-  const [bypass, setByPass] = useState(props.query?.bypass || 'normal')
+  const [bypass, setByPass] = useState(props.query?.bypass || 'formal')
   const graphDataRef = useRef()
   const nameRef = useRef()
 
@@ -90,7 +90,7 @@ export default function Graph(props) {
               options={[
                 {
                   label: '正式',
-                  value: 'normal',
+                  value: 'formal',
                 },
                 {
                   label: '验证',

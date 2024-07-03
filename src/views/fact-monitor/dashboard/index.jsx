@@ -22,7 +22,7 @@ const Grid = ({ goto, roles }) => {
 
   const [now, setNow] = useState(Date.now())
   const [urlState, setUrlState] = useUrlState({})
-  const byPassFlag = roles.includes('biz_monitor:view') ? 'normal' : 'bypass' //有业务监控正式权限bypass传normal,否则传bypass
+  const byPassFlag = roles.includes('biz_monitor:view') ? 'formal' : 'bypass' //有业务监控正式权限bypass传formal,否则传bypass
   const [state, setState] = useSetState({
     opt: [],
     defaultValue: '',
