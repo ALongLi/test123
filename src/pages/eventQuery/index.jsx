@@ -159,6 +159,7 @@ function Index(props) {
       initialValue: urlState?.sourceChannel || localStorage.getItem('sourceChannel') || 'CHN-Trip',
       fieldProps: {
         options: requestOrigin,
+        allowClear: false,
         onChange: async (value) => {
           localStorage.setItem('sourceChannel', value)
         },
