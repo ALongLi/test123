@@ -78,6 +78,7 @@ export default function Detail(props) {
   if (type != 'copy') {
     publishStatus = details?.publishStatus || false
   }
+  const dataBloodLineTypeDisabledRef = useRef(false)
   const [form] = Form.useForm()
   const [inputParam, setInputParam] = useState([
     {
@@ -139,6 +140,11 @@ export default function Detail(props) {
         details.outputMapping?.map((item, index) => {
           item.key = `output_${index}`
         })
+        inputParam.filter((item) => item.dataBloodLineType).length
+
+        dataBloodLineTypeDisabledRef.current =
+          inputParam.filter((item) => item.dataBloodLineType).length > 0
+
         setInputParam(details.inputParameter)
         setOutPutParam(details.outputMapping || [])
         // setScopeForDVType(details.dvType)
@@ -481,9 +487,7 @@ export default function Detail(props) {
               },
             ]}
             value={record.dataBloodLineType || undefined}
-            disabled={
-              publishStatus && inputParam.filter((item) => item.dataBloodLineType).length > 0
-            }
+            disabled={publishStatus && dataBloodLineTypeDisabledRef.current}
             onChange={(val) =>
               fieldChange({
                 fieldType: 'dataBloodLineType',
