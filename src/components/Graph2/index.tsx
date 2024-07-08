@@ -83,7 +83,7 @@ const GraphView = memo((props) => {
       title: testType == 1 ? '入参' : '报文参数',
       dataIndex: 'params',
 
-      tooltip: '请粘贴报文',
+      tooltip: testType == 1 ? '' : '请粘贴报文',
       valueType: 'code',
       width: '250px',
     },
