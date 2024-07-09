@@ -202,7 +202,6 @@ const Details = (props) => {
 
   // 接入点选择下拉
   const handleEpNoChange = async (vals) => {
-    debugger
     if (vals) {
       setSelectNos(vals)
       getSaveSelectOptionFun(vals)

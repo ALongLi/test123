@@ -654,7 +654,6 @@ export default function Detail(props) {
       },
     })
   const fieldChange = ({ fieldType, value, rowIndex, paramType, index }) => {
-    debugger
     if (paramType == 'input') {
       // inputParam[rowIndex][type] = value
       let oldValue = inputParam[rowIndex][fieldType]
@@ -718,6 +717,7 @@ export default function Detail(props) {
       if (inputParam[rowIndex].illegalValues) {
         inputParam[rowIndex].illegalValues[index][fieldType] = value
       } else {
+        //
       }
 
       const cloneparams = cloneDeep(inputParam)
@@ -733,7 +733,6 @@ export default function Detail(props) {
       const cloneparams = cloneDeep(inputParam)
       setInputParam(cloneparams)
     } else if (paramType == 'illegalValuesDel') {
-      debugger
       // 增加异常值
       // inputParam[rowIndex].illegalValues.push({
       //   illegalValueType: 'common',
