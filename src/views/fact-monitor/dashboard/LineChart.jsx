@@ -259,6 +259,7 @@ export default function LineChart({
     chartInstance.getZr().off('click')
     if (showTable) {
       chartInstance.getZr().on('click', async function (params) {
+        debugger
         var pointInPixel = [params.offsetX, params.offsetY]
         if (chartInstance.containPixel('grid', pointInPixel)) {
           var pointInGrid = chartInstance.convertFromPixel({ seriesIndex: 0 }, pointInPixel)
@@ -283,7 +284,7 @@ export default function LineChart({
           //     break
           //   }
           // }
-          if (seriesIndex) {
+          if (seriesIndex !== undefined) {
             //获得图表中我们想要的数据
             var xName = op.xAxis[0].data[xIndex]
             console.log('xName---', xName)
