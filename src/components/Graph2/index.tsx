@@ -474,6 +474,20 @@ const GraphView = memo((props) => {
     setIsModalOpen(false)
   }
 
+  const handleCopy = (row) => {
+    const id = Date.now().toString()
+    const cloneRow = cloneDeep(row)
+    const data = [
+      ...dataSource,
+      {
+        ...cloneRow,
+        id,
+      },
+    ]
+    setDataSource(data)
+    setEditableRowKeys([...editableKeys, id])
+    // onChange(data)
+  }
   const handleTestChange = ({ target: { value } }) => {
     console.log('radio4 checked', value)
     setTestType(value)
