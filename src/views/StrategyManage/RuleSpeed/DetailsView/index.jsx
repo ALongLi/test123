@@ -76,6 +76,15 @@ const DetailsView = (props) => {
               },
             },
             {
+              title: '场景',
+              dataIndex: 'scenes',
+              render: (item) => {
+                return item?.map((v) => {
+                  return <Tag key={v}>{v}</Tag>
+                })
+              },
+            },
+            {
               title: '规则名称',
               dataIndex: 'ruleNo',
               copyable: true,
