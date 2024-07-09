@@ -299,11 +299,14 @@ const Details = (props) => {
   // 快速规则保存
   const handleSubmit = async (values) => {
     const graphData = await myGraphRef.current.getGraphData()
+    if (Array.isArray(values?.epNos)) {
+      values.epNos = values?.epNos?.join()
+    }
     if (graphData?.code === '0') {
       let res = await saveFastRule({
         ...values,
         id: type === 'edit' ? details?.id : null,
-        epNos: values?.epNos?.join(),
+        // epNos: values?.epNos?.join(),
         decisionCodes: values?.decisionCodes?.join(),
         conditionExpression: graphData?.graphJSON, // 配置信息条件配置提交
         offlineKeyRules: graphData?.offlineKeyRules,
