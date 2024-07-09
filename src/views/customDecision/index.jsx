@@ -5,11 +5,11 @@ import { Button, message, Modal } from 'antd'
 import { batchAddRelease } from '@/services/feature-manage'
 import CommonStatus from '@/components/CommonStatus'
 import CommonShoping from '@/components/CommonShoping'
-import {getAllScenesForCPS} from '@/services/common'
+import { getAllScenesForCPS } from '@/services/common'
 import Apply from '../FeatureManage/Feature/Modal/Apply'
 import { isCanOption } from '@/utils/member'
 import { useSelector } from 'react-redux'
-import { getEnumMap ,getNewEnumMap} from '@/utils'
+import { getEnumMap, getNewEnumMap } from '@/utils'
 
 import { useLocalStorageState } from 'ahooks'
 
@@ -19,7 +19,7 @@ import LinkButton from '@/components/LinkButton'
 import { getPageList, enableDecision, deleteDecision } from '@/services/custom-decision'
 import { runtimeStatus } from '@/utils/enum'
 export default function Index(props) {
-  const { goto, roles,eventPointRead} = props
+  const { goto, roles, eventPointRead } = props
 
   const actionRef = useRef()
   const formRef = useRef()
@@ -32,7 +32,7 @@ export default function Index(props) {
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
-  const [scenes,setScenes]=useState({list:[],map:{}})
+  const [scenes, setScenes] = useState({ list: [], map: {} })
 
   const [columnsStateMap, setColumnsStateMap] = useLocalStorageState('customDecisionColumnsState', {
     name: {
@@ -60,19 +60,24 @@ export default function Index(props) {
       fieldProps: {
         showSearch: true,
         allowClear: true,
-        options:scenes.list,
-        onSearch:async(val)=>{
-          const { list,map} = await getAllScenesForCPS({epNos:[],ruleNo:'',ruleType:'',queryText:val})
-          setScenes({list,map})
-        }
+        options: scenes.list,
+        onSearch: async (val) => {
+          const { list, map } = await getAllScenesForCPS({
+            epNos: [],
+            ruleNo: '',
+            ruleType: '',
+            queryText: val,
+          })
+          setScenes({ list, map })
+        },
       },
-      hideInTable:true
+      hideInTable: true,
     },
     {
       title: '场景英文名',
       dataIndex: 'sceneCodes',
-      width:200,
-      hideInSearch:true,
+      width: 200,
+      hideInSearch: true,
       render: (_, record) => {
         return record.sceneCodes?.map((item) => {
           return <div key={item}>{item}</div>
@@ -82,12 +87,12 @@ export default function Index(props) {
     {
       title: '自定义决策结果编号',
       dataIndex: 'code',
-      width:100
+      width: 100,
     },
     {
       title: '自定义决策结果名称',
       dataIndex: 'name',
-      width:100,
+      width: 100,
       hideInSearch: true,
     },
     {
@@ -115,7 +120,7 @@ export default function Index(props) {
       title: '创建人',
       dataIndex: 'createUserName',
       hideInSearch: true,
-      width:100
+      width: 100,
       // hideInTable: true,
     },
     {
@@ -123,13 +128,18 @@ export default function Index(props) {
       dataIndex: 'createAt',
       hideInSearch: true,
       valueType: 'dateTime',
-      width:100
+      width: 100,
       // hideInTable: true,
+    },
+    {
+      title: '脚本内容',
+      dataIndex: 'scriptBody',
+      hideInTable: true,
     },
     {
       title: '更新人',
       dataIndex: 'updateUserName',
-      width:100
+      width: 100,
     },
     {
       title: '更新时间',
@@ -137,7 +147,7 @@ export default function Index(props) {
       hideInSearch: true,
       valueType: 'dateTime',
       sorter: (a, b) => a.updateAt - b.updateAt,
-      width:100
+      width: 100,
     },
     {
       title: '操作',
@@ -150,7 +160,7 @@ export default function Index(props) {
         <AuthWrapper key="view" auth={['custom_decision:view']}>
           <a
             className="view"
-            target='_blank'
+            target="_blank"
             rel="noreferrer"
             href={`/strategy-manage/custom-decision/detailsView?ruleNo=${record.code}`}>
             查看

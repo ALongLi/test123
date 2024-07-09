@@ -487,6 +487,7 @@ export default function Detail(props) {
               },
             ]}
             value={record.dataBloodLineType || undefined}
+            allowClear
             disabled={publishStatus && dataBloodLineTypeDisabledRef.current}
             onChange={(val) =>
               fieldChange({
