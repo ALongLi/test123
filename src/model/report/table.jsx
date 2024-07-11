@@ -51,6 +51,7 @@ export const reportColumns = (req, isNSETarNO) => {
       title: '接入点',
       dataIndex: 'epNo',
     },
+ 
     {
       title: (
         <Tooltip title="旁路验证时间段内的所有请求">
@@ -181,23 +182,24 @@ export const reportColumns = (req, isNSETarNO) => {
               <Space size="middle">
                 {record?.expEventCount > 0 && (
                   <Button type="primary" size="small">
-                    <a className="errorEvent">查看11</a>
+                    <a className="errorEvent">查看</a>
                   </Button>
                 )}
               </Space>
             </div>
           ),
         },
+       
         {
           title: (
             <Tooltip title="异常个数对应的事件数去重">
               <span>
-                异常事件数22
+                异常事件数2222
                 <QuestionCircleOutlined className="ml3" />
               </span>
             </Tooltip>
           ),
-          dataIndex: 'expEventCount',
+          dataIndex:'resultValidateFailCount',
         },
         {
           title: (
@@ -212,9 +214,9 @@ export const reportColumns = (req, isNSETarNO) => {
           render: (record) => (
             <div className="w40">
               <Space size="middle">
-                {record?.expEventCount > 0 && (
+                {record?.resultValidateFailCount > 0 && (
                   <Button type="primary" size="small">
-                    <a className="errorEvent">查看11</a>
+                    <a className="resultEvent">查看22</a>
                   </Button>
                 )}
               </Space>
@@ -317,6 +319,33 @@ export const reportColumns = (req, isNSETarNO) => {
       },
     },
   ]
+
+  const resultErrDetail = [
+    {
+      title: '抽样时间',
+      dataIndex: 'requestTime',
+    },
+    {
+      title: '异常事事件ID',
+      dataIndex: 'bypassEventId',
+      render: (text) => {
+        return (
+          <a href={`/event-query/detailsView?eventId=${text}`} target="_blank" rel="noreferrer">
+            {text}
+          </a>
+        )
+      },
+    },
+    {
+      title: '异常错误',
+      dataIndex: 'errors',
+      // render: (text) => {
+      //   return (
+      //     text?.join(',')
+      //   )
+      // },
+    },
+  ]
   const detailForTarNo = [
     {
       title: '旁路开始时间',
@@ -385,5 +414,6 @@ export const reportColumns = (req, isNSETarNO) => {
     detailForTarNo,
     ganntForDesc,
     eventErrDetail,
+    resultErrDetail
   }
 }
