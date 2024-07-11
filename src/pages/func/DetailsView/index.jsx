@@ -168,7 +168,7 @@ const DetailsView = () => {
               valueType: 'select',
               render: (text, { dataBloodLineType }, index) => {
                 const enumData = {
-                  DecisionTable: '决策表',
+                  DecisionTable: '决策表名称',
                   Model: '模型名称',
                 }
                 return enumData[dataBloodLineType]
