@@ -135,6 +135,7 @@ const GraphView = memo((props) => {
                   Modal.info({
                     width: 1200,
                     icon: null,
+                    zIndex: 1001,
                     title: 'traceLog',
                     content: (
                       <>
@@ -240,7 +241,7 @@ const GraphView = memo((props) => {
               Modal.info({
                 width: 1200,
                 icon: null,
-                zIndex: 1300,
+                zIndex: 1001,
                 title: 'traceLog',
                 content: (
                   <>
@@ -539,6 +540,7 @@ const GraphView = memo((props) => {
           </div>
         }
         width={1200}
+        zIndex={999}
         open={isModalOpen}
         okText="测试"
         onOk={handleOk}
@@ -608,7 +610,7 @@ const GraphView = memo((props) => {
         onCancel={() => {
           setTestHisBody({ visible: false, data: [] })
         }}
-        zIndex={1100}
+        zIndex={1000}
         // footer={[
         //   <Button key="back" onClick={cancelTestHis}>
         //     关闭
