@@ -156,6 +156,7 @@ export default function Detail(props) {
     scriptNo: '',
     scriptType: 'JAVA',
     ruleNo: type == 'edit' ? querystring('ruleNo', location.href) : '',
+
     ruleVersion: querystring('ruleVersion', location.href),
   })
 
