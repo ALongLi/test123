@@ -140,11 +140,9 @@ export default function Detail(props) {
         details.outputMapping?.map((item, index) => {
           item.key = `output_${index}`
         })
-        inputParam.filter((item) => item.dataBloodLineType).length
 
         dataBloodLineTypeDisabledRef.current =
-          inputParam.filter((item) => item.dataBloodLineType).length > 0
-
+          details?.inputParameter.filter((item) => item.dataBloodLineType).length > 0
         setInputParam(details.inputParameter)
         setOutPutParam(details.outputMapping || [])
         // setScopeForDVType(details.dvType)
