@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useImperativeHandle, memo, useRef, useReducer } from 'react'
-import { Button, Modal, Radio, Table } from 'antd'
+import { Button, Form, Modal, Radio, Table } from 'antd'
 import { WarningView } from '@/components/index'
 import {
   getOperators,
@@ -52,6 +52,7 @@ const GraphView = memo((props) => {
   } = props
   const actionRef = useRef()
   const testGraphDataRef = useRef()
+  const [form] = Form.useForm()
 
   const [inputParams, setInputParams] = useState(`{
 
@@ -86,6 +87,11 @@ const GraphView = memo((props) => {
       tooltip: testType == 1 ? '' : '请粘贴报文',
       valueType: 'code',
       width: '250px',
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
     },
     {
       title: '输出结果',
@@ -408,6 +414,7 @@ const GraphView = memo((props) => {
   }
 
   const handleTest = async () => {
+    await form.validateFields()
     const { code, message } = await getGraphData()
     if (code === '0') {
       // 校验成功，打开测试弹窗
@@ -447,6 +454,7 @@ const GraphView = memo((props) => {
 
   const handleOk = async () => {
     // const graphData = filterGraphData(graph.getData())
+    await form.validateFields()
     const submitGraphData = testGraphDataRef.current
 
     const { code, body } = await conditionTest({
@@ -571,6 +579,7 @@ const GraphView = memo((props) => {
             editable={{
               type: 'multiple',
               editableKeys,
+              form,
               actionRender: (row, config, defaultDoms) => {
                 return [
                   <>

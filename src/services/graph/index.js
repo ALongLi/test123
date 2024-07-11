@@ -73,7 +73,7 @@ export function conditionTest(param) {
   return post({
     url: 'expression/conditionTest',
     param,
-    showMsg: false,
+    showMsg: true,
   })
 }
 
