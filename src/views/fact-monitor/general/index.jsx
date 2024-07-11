@@ -112,7 +112,7 @@ function Index(props) {
               <LinkButton
                 key="look"
                 goto={goto}
-                href={`/fact-monitor/dashboard/general/graph?id=${record.id}&bypass=0`}>
+                href={`/fact-monitor/dashboard/general/graph?id=${record.id}&bypass=formal`}>
                 图表(正式)
               </LinkButton>
             </AuthWrapper>
@@ -120,7 +120,7 @@ function Index(props) {
               <LinkButton
                 key="look"
                 goto={goto}
-                href={`/fact-monitor/dashboard/general/graph?id=${record.id}&bypass=1`}>
+                href={`/fact-monitor/dashboard/general/graph?id=${record.id}&bypass=bypass`}>
                 图表(旁路)
               </LinkButton>
             </AuthWrapper>
