@@ -414,7 +414,6 @@ const GraphView = memo((props) => {
   }
 
   const handleTest = async () => {
-    await form.validateFields()
     const { code, message } = await getGraphData()
     if (code === '0') {
       // 校验成功，打开测试弹窗
@@ -436,6 +435,7 @@ const GraphView = memo((props) => {
           params: JSON.stringify(params, null, 2),
         },
       ]
+      setTestType(1)
       setEditableRowKeys(initData.map((item) => item.id))
       setDataSource(initData)
       setInputParams(JSON.stringify(params, null, 2))
