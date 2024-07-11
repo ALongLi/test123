@@ -33,7 +33,7 @@ import './index.scss'
    message: "操作成功！"
  }
 
- 测试环境示例：http://front.risk.fat254.qa.nt.ctripcorp.com/feature-manage/graphTest
+ 测试环境示例：http://front.risk.fat78.qa.nt.ctripcorp.com/feature-manage/graphTest
 */
 
 @MyHocPage

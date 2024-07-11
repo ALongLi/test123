@@ -4,9 +4,9 @@ const fatMatch = href.match(/[a-z]+\.(\w+)\.qa\.nt\.ctripcorp\.com/)
 let fatEnv = fatMatch?.[1] || 'fat4058'
 export const getConfigInfosec = (env) => {
     let site = {
-      dev: `http://configs.infosec.fat254.qa.nt.ctripcorp.com`,
-      // fat: `http://configs.infosec.fat254.qa.nt.ctripcorp.com`,
-      fat: `http://configs.infosec.${fatEnv || 'fat254'}.qa.nt.ctripcorp.com`,
+      dev: `http://configs.infosec.fat78.qa.nt.ctripcorp.com`,
+      // fat: `http://configs.infosec.fat78.qa.nt.ctripcorp.com`,
+      fat: `http://configs.infosec.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com`,
       uat: `http://configs.infosec.fat78.qa.nt.ctripcorp.com`,
       pro: 'http://configs.infosec.ctripcorp.com',
     }
@@ -16,7 +16,7 @@ export const getConfigInfosec = (env) => {
   //NSE站点
   export const getNSESite = (env) => {
     let site = {
-      dev: `http://nse.${fatEnv || 'fat254'}.qa.nt.ctripcorp.com/`,
+      dev: `http://nse.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com/`,
       fat: `http://nse.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com/`,
       uat: `http://nse.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com/`,
       pro: 'http://nse.risk.ctripcorp.com/',
