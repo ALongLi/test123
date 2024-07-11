@@ -5,7 +5,6 @@ import { Metric } from '@/components/FactMonitor/Metric'
 import { Expression } from '@/components/index'
 import { getMonitorEnums, saveDefinition } from '@/services/fact-monitor/general'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
-// import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import './details.ctc.css'
 import styles from './details.module.scss'
 import { QuestionCircleOutlined } from '@ant-design/icons'
@@ -94,11 +93,11 @@ const Details = (props) => {
     // Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
     const result = await saveDefinition(param)
     warning({
-      title: `保存业务监控`,
+      title: `保存通用监控`,
       content: <>{result.code == '0' ? '操作成功' : result.message}</>,
       afterClose: () => {
         if (result.code == '0') {
-          goto(`/fact-monitor/definition`)
+          goto(`/fact-monitor/general`)
         }
       },
     })
@@ -143,10 +142,10 @@ const Details = (props) => {
             </Col>
             <Col span={24}>
               <FormItem
-                label="业务监控名称:"
+                label="通用监控名称:"
                 name="name"
-                rules={[{ required: true, message: '请输入业务监控名称' }]}>
-                <Input placeholder="请输入业务监控名称" />
+                rules={[{ required: true, message: '请输入通用监控名称' }]}>
+                <Input placeholder="请输入通用监控名称" />
               </FormItem>
             </Col>
             <Col span={24}>
@@ -248,7 +247,7 @@ const Details = (props) => {
             </Button>
             <Button
               onClick={() => {
-                goto('/fact-monitor/definition')
+                goto('/fact-monitor/general')
               }}>
               返回列表页
             </Button>

@@ -134,7 +134,6 @@ export default function LineChart({
   const renderChart = () => {
     //echart初始化容器
     let chartInstance = chartInstanceRef.current
-    debugger
     if (!chartInstance) {
       chartInstance = chartInstanceRef.current = echarts.init(chartRef.current)
     }

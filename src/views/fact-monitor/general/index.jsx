@@ -112,7 +112,7 @@ function Index(props) {
               <LinkButton
                 key="look"
                 goto={goto}
-                href={`/fact-monitor/dashboard/graph?id=${record.id}&bypass=0`}>
+                href={`/fact-monitor/dashboard/general/graph?id=${record.id}&bypass=0`}>
                 图表(正式)
               </LinkButton>
             </AuthWrapper>
@@ -120,7 +120,7 @@ function Index(props) {
               <LinkButton
                 key="look"
                 goto={goto}
-                href={`/fact-monitor/dashboard/graph?id=${record.id}&bypass=1`}>
+                href={`/fact-monitor/dashboard/general/graph?id=${record.id}&bypass=1`}>
                 图表(旁路)
               </LinkButton>
             </AuthWrapper>
@@ -137,13 +137,13 @@ function Index(props) {
               <LinkButton
                 key="copy"
                 goto={goto}
-                href={`/fact-monitor/definition/details?type=copy&id=${record.id}`}>
+                href={`/fact-monitor/general/details?type=copy&id=${record.id}`}>
                 <span className="mr10">拷贝</span>
               </LinkButton>
               <LinkButton
                 key="edit"
                 goto={goto}
-                href={`/fact-monitor/definition/details?type=edit&id=${record.id}`}>
+                href={`/fact-monitor/general/details?type=edit&id=${record.id}`}>
                 修改
               </LinkButton>
             </AuthWrapper>
@@ -258,39 +258,7 @@ function Index(props) {
       },
     })
   }
-  /**
-   * 批量添加到待验证清单
-   */
-  // const handleAdd = async () => {
-  //   const param = selectedRowKeys.map((item) => {
-  //     return {
-  //       ruleCartType: 'FLOW_SELECTOR',
-  //       ruleNo: item,
-  //     }
-  //   })
-  //   Modal.confirm({
-  //     title: '确认添加到仪表盘吗',
-  //     icon: <ExclamationCircleOutlined />,
-  //     content: '',
-  //     okText: '确认',
-  //     cancelText: '取消',
-  //     onOk: async (close) => {
-  //       let res = await add(param)
-  //       if (res.code === '0') {
-  //         message.success(`批量添加到待验证清单成功${res.body}`)
-  //         setSelectedRowKeys([])
-  //         reload()
-  //       } else if (res.code == 1) {
-  //         message.warning(res?.message)
-  //         actionRef.current.reload()
-  //         setSelectedRowKeys([])
-  //       } else {
-  //         close()
-  //       }
-  //     },
-  //     // centered: true,
-  //   })
-  // }
+ 
   return (
     <>
       <ProTable

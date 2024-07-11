@@ -8,14 +8,14 @@
 import React from 'react'
 import BasePage, { MyHocPage } from '@/components/BasePage'
 
-import TableList from '@/views/fact-monitor/dashboard/Graph'
+import TableList from '@/views/fact-monitor/dashboard/generalGraph'
 @MyHocPage
 class Index extends BasePage {
   constructor(props) {
     super(props)
   }
   async componentDidMount() {
-    const title = '图标详情|风控决策引擎'
+    const title = '图表详情|风控决策引擎'
     return {
       title,
     }
