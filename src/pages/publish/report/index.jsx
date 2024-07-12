@@ -1,29 +1,21 @@
-import React from 'react'
+import { ModalView, ProTableView } from '@/components/antdView'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
-import ProTable from '@ant-design/pro-table'
-import { getEnv, uniqueArr, urlTypeEnum, platform, platformEnum } from '@/utils'
-import { Button, Radio, Table } from 'antd'
-import { SearchOutlined } from '@ant-design/icons'
-import {
-  SelectView,
-  ModalView,
-  ConfirmView,
-  WarningView,
-  ProTableView,
-} from '@/components/antdView'
+import { getEnv, platform, platformEnum, uniqueArr, urlTypeEnum } from '@/utils'
+import { Button, Radio } from 'antd'
+import React from 'react'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
-import { reportColumns } from '@/model/report/table'
 import { renderGanntView } from '@/components/Chart/Gannt'
+import { reportColumns } from '@/model/report/table'
 import ReactDiffViewer from 'react-diff-viewer-esm'
 const env = getEnv()
 
 import DiffStat from './components'
 
-import './index.less'
-import './index.ctc.css'
-import SceneTable from './components/SceneTable'
 import { getConfigInfosec } from '@/config'
 import ByPassRes from './components/ByPassRes'
+import SceneTable from './components/SceneTable'
+import './index.ctc.css'
+import './index.less'
 
 @MyHocPage
 export default class Index extends MyBasePage {
@@ -44,16 +36,14 @@ export default class Index extends MyBasePage {
     reportData: {},
     radioValue: 'CTRIP',
     divideRadioValue: 'TIME',
-    sceneData:{
+    sceneData: {
       sceneCtripReportData: [],
       sceneCtripSummaryReport: [],
       sceneTripReportData: [],
       sceneTripSummaryReport: [],
       sceneTravixReportData: [],
       sceneTravixSummaryReport: [],
-
-    }
-
+    },
   }
   constructor(props) {
     super(props)
@@ -401,7 +391,14 @@ export default class Index extends MyBasePage {
   }
   genSceneTableData = (data) => {
     const { eventPoint } = this.props
-    const { reportItems, summaryReportItems, tripReportItems, tripSummaryReportItems,travixReportItems,travixSummaryReportItems } = data
+    const {
+      reportItems,
+      summaryReportItems,
+      tripReportItems,
+      tripSummaryReportItems,
+      travixReportItems,
+      travixSummaryReportItems,
+    } = data
     const sceneCtripReportData = this.listFlat(reportItems)
     const sceneCtripSummaryReport = this.listFlat([summaryReportItems].filter(Boolean))
     const sceneTripReportData = this.listFlat(tripReportItems)
@@ -410,15 +407,14 @@ export default class Index extends MyBasePage {
     const sceneTravixSummaryReport = this.listFlat([travixSummaryReportItems].filter(Boolean))
 
     this.setState({
-      sceneData:{
+      sceneData: {
         sceneCtripReportData,
         sceneCtripSummaryReport,
         sceneTripReportData,
         sceneTripSummaryReport,
         sceneTravixReportData,
         sceneTravixSummaryReport,
-      }
-
+      },
     })
   }
   genTableData = () => {
@@ -531,7 +527,7 @@ export default class Index extends MyBasePage {
             toolBarRender={false}
             columns={rpColummns?.ganntForDesc}
             dataSource={associatedReleaseTars}
-            pagination={{ pageSize: 4 }}
+            pagination={{ pageSize: 4, showSizeChanger: true }}
           />
         </div>
       </div>
@@ -550,13 +546,7 @@ export default class Index extends MyBasePage {
     })
   }
   render() {
-    const {
-      rpColummns,
-      radioValue,
-      divideRadioValue,
-      reportData,
-      sceneData
-    } = this.state
+    const { rpColummns, radioValue, divideRadioValue, reportData, sceneData } = this.state
     const ep = this.props.eventPoint.map
     const reportList = this.genTableData()
     const isNSE = /^RO\w+/.test(this.releaseTarNo) //是否是新引擎的发布单
@@ -583,7 +573,7 @@ export default class Index extends MyBasePage {
         {this.renderModalView()}
         {this.renderErrorEventModal()}
         {this.renderSceneEventModal()}
-        <ByPassRes reportData={reportData} eventPoint={ep}    radioValue={radioValue} />
+        <ByPassRes reportData={reportData} eventPoint={ep} radioValue={radioValue} />
         <div className="p10 diffBorder">
           {platformEnum.NSE == platform && isNSE && (
             //nse站点且是新引擎发布单才有切换按钮
@@ -620,6 +610,9 @@ export default class Index extends MyBasePage {
                 columns={rpColummns?.list}
                 // dataSource={reportList.length > 0 ? this.createNewArr(reportList) : reportList} test
                 dataSource={reportList}
+                pagination={{
+                  showSizeChanger: true,
+                }}
                 onRowClick={this.onRowClick}
               />
               {isNSE && <DiffStat platform={radioValue} />}
@@ -628,7 +621,7 @@ export default class Index extends MyBasePage {
           {divideRadioValue == 'SCENE' && (
             <>
               <SceneTable
-               sceneData={sceneData}
+                sceneData={sceneData}
                 radioValue={radioValue}
                 onErrorSampleClick={this.onErrorSampleClick}
                 onSceneSampleClick={this.onSceneSampleClick}
