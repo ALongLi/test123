@@ -38,6 +38,7 @@ import './index.ctc.css'
 import LoadingButton from '@/components/LoadingButton'
 import { platform, platformEnum } from '@/utils'
 import { getSaveSelectOption } from '@/services/cp-manager/data-merge'
+import { getAllScenesForCPS } from '@/services/common'
 const FormItem = Form.Item
 const { warning } = Modal
 const layout = {
@@ -217,20 +218,23 @@ const Details = (props) => {
   }
 
   const getSaveSelectOptionFun = async (epNo) => {
-    let res = await getSaveSelectOption({
-      epNo,
-    })
-    if (res.code === '0') {
-      const scenes =
-        res?.body?.scenes?.map((item) => {
-          return {
-            label: `${item?.key}-${item?.label}`,
-            value: item?.key,
-          }
-        }) || []
+    // let res = await getSaveSelectOption({
+    //   epNo,
+    // })
+    const { list, map } = await getAllScenesForCPS({ epNos: [epNo] })
 
-      setSceneOpt(scenes)
-    }
+    // if (res.code === '0') {
+    //   const scenes =
+    //     res?.body?.scenes?.map((item) => {
+    //       return {
+    //         label: `${item?.key}-${item?.label}`,
+    //         value: item?.key,
+    //       }
+    //     }) || []
+
+    //   setSceneOpt(list)
+    // }
+    setSceneOpt(list)
   }
 
   // 决策信息--决策操作下拉框选择
