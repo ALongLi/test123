@@ -192,10 +192,10 @@ export const reportColumns = (req, isNSETarNO) => {
        
         {
           title: (
-            <Tooltip title="异常个数对应的事件数去重">
+            <Tooltip>
               <span>
-                异常事件数2222
-                <QuestionCircleOutlined className="ml3" />
+                 结果校验不通过量
+                {/* <QuestionCircleOutlined className="ml3" /> */}
               </span>
             </Tooltip>
           ),
@@ -203,10 +203,10 @@ export const reportColumns = (req, isNSETarNO) => {
         },
         {
           title: (
-            <Tooltip title="异常事件中一分钟抽样一笔">
+            <Tooltip>
               <span>
-                异常事抽样22
-                <QuestionCircleOutlined className="ml3" />
+                结果校验抽样
+                {/* <QuestionCircleOutlined className="ml3" /> */}
               </span>
             </Tooltip>
           ),
@@ -216,7 +216,7 @@ export const reportColumns = (req, isNSETarNO) => {
               <Space size="middle">
                 {record?.resultValidateFailCount > 0 && (
                   <Button type="primary" size="small">
-                    <a className="resultEvent">查看22</a>
+                    <a className="resultEvent">查看</a>
                   </Button>
                 )}
               </Space>
@@ -326,7 +326,7 @@ export const reportColumns = (req, isNSETarNO) => {
       dataIndex: 'requestTime',
     },
     {
-      title: '异常事事件ID',
+      title: '生产eventID',
       dataIndex: 'bypassEventId',
       render: (text) => {
         return (
@@ -337,13 +337,13 @@ export const reportColumns = (req, isNSETarNO) => {
       },
     },
     {
-      title: '异常错误',
+      title: '校验详情',
       dataIndex: 'errors',
-      // render: (text) => {
-      //   return (
-      //     text?.join(',')
-      //   )
-      // },
+      render: (text) => {
+        return (
+          text?.join(',')
+        )
+      },
     },
   ]
   const detailForTarNo = [

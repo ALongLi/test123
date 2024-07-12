@@ -127,6 +127,12 @@ export default class Index extends MyBasePage {
     })
     this.MyErrorEventRef.current.show()
   }
+  onEventSampleClick = async (record, event) => {
+    this.setState({
+      resultValidateSamples: record.resultValidateSamples,
+    })
+    this.MyResultEventRef.current.show()
+  }
   onSampleClick = async (record, event) => {
     this.setState({
       diffItems: record.diffItems,
@@ -433,7 +439,8 @@ export default class Index extends MyBasePage {
   }
   genSceneTableData = (data) => {
     const { eventPoint } = this.props
-    const { reportItems, summaryReportItems, tripReportItems, tripSummaryReportItems,travixReportItems,travixSummaryReportItems } = data
+    console.log("data---",data)
+    const { reportItems, summaryReportItems, tripReportItems, tripSummaryReportItems,travixReportItems,travixSummaryReportItems } = data || {}
     const sceneCtripReportData = this.listFlat(reportItems)
     const sceneCtripSummaryReport = this.listFlat([summaryReportItems].filter(Boolean))
     const sceneTripReportData = this.listFlat(tripReportItems)
@@ -670,6 +677,7 @@ export default class Index extends MyBasePage {
                 radioValue={radioValue}
                 onErrorSampleClick={this.onErrorSampleClick}
                 onSceneSampleClick={this.onSceneSampleClick}
+                onEventSampleClick={this.onEventSampleClick}
                 onSampleClick={this.onSampleClick}
                 dataSource={reportData.sceneReportData}
               />
