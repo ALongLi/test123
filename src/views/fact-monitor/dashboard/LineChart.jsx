@@ -101,7 +101,7 @@ export default function LineChart({
     }
   }, [dataType])
   useEffect(() => {
-    chartInstanceRef.current?.clear()
+    chartInstanceRef.current?.dispose()
     chartInstanceRef.current = null
   }, [date])
   useEffect(() => {
