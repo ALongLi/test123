@@ -154,7 +154,9 @@ const Details = (props) => {
       return newList.map((item) => {
         let oldItem = currentMap[item.key]
 
-        item.valueSelect = oldItem?.valueSelect ? oldItem.valueSelect : []
+        item.valueSelect = oldItem?.valueSelect
+          ? oldItem.valueSelect
+          : [item?.valueType, item?.value].filter(Boolean)
         //source:即来源类型置，为null是文件导入
         return oldItem && oldItem.dataType === item.dataType ? { ...oldItem, source: null } : item
       })
