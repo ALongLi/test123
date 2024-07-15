@@ -221,7 +221,7 @@ const Details = (props) => {
     // let res = await getSaveSelectOption({
     //   epNo,
     // })
-    const { list, map } = await getAllScenesForCPS({ epNos: [epNo] })
+    const { list, map } = await getAllScenesForCPS({ epNos: [epNo], enabled: true })
 
     // if (res.code === '0') {
     //   const scenes =
