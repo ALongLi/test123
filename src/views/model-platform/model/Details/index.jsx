@@ -97,6 +97,7 @@ const Details = (props) => {
         if (res.code === '0' && res.success) {
           info.file.fileId = res?.body?.fileId
           const inputs = fillNewWithOld(formRef.current.getFieldValue('inputs'), res?.body?.inputs)
+          debugger
           const outputs = fillNewWithOld(
             formRef.current.getFieldValue('outputs'),
             res?.body?.outputs
@@ -161,7 +162,14 @@ const Details = (props) => {
         return oldItem && oldItem.dataType === item.dataType ? { ...oldItem, source: null } : item
       })
     } else {
-      return newList
+      return newList.map((item) => {
+        //source:即来源类型置，为null是文件导入
+        return {
+          ...item,
+          valueSelect: [item?.valueType, item?.value].filter(Boolean),
+          source: null,
+        }
+      })
     }
   }
 
