@@ -229,12 +229,15 @@ export default function SceneTable({
       title: (
         <Tooltip>
           <span>
-             结果校验不通过量
+          旁路结果校验不通过量
             {/* <QuestionCircleOutlined className="ml3" /> */}
           </span>
         </Tooltip>
       ),
       dataIndex:'resultValidateFailCount',
+      render:(record) => (
+        <span style={{color:'red'}}>{record?.resultValidateFailCount}</span>
+      )
     },
     {
       title: (

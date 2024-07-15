@@ -194,12 +194,16 @@ export const reportColumns = (req, isNSETarNO) => {
           title: (
             <Tooltip>
               <span>
-                 结果校验不通过量
+                 旁路结果校验不通过量
                 {/* <QuestionCircleOutlined className="ml3" /> */}
               </span>
             </Tooltip>
           ),
-          dataIndex:'resultValidateFailCount',
+          key: 'resultValidateFailCount',
+        
+          render:(record) => (
+            <div style={{color:'#ff0033'}}>{record?.resultValidateFailCount}</div>
+          )
         },
         {
           title: (
