@@ -66,7 +66,7 @@ const content = (
   </div>
 )
 const Details = (props) => {
-  const { details, goto, treeData, treeDataDecision, type = 'add' } = props
+  const { details, goto, treeData, treeDataDecision, type = 'add', ruleNo, ruleVersion } = props
   const [form] = Form.useForm()
   const myGraphRef = useRef()
   // action决策配置
@@ -121,7 +121,7 @@ const Details = (props) => {
     if (dataSourceMerchant.length > 0) {
       arr.push('MERCHANT_DISPOSAL')
     }
-    
+
     return arr
   })
   const handleChange = (vals) => {
@@ -129,36 +129,35 @@ const Details = (props) => {
   }
   const [state, setState] = useSetState({
     details: [],
-   
- })
+  })
   useEffect(() => {
-    console.log("details--",details)
-    const {offlineKeyRules= [],conditionExpression = ''} = details || {}
-    if(details){
-      const  conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : null
-      const conditionsArr = conditionExpressionObj? conditionExpressionObj?.conditions : [];
-      if(offlineKeyRules && offlineKeyRules?.length > 0){
-         // 循环遍历 offlineKeyRules 数组
+    console.log('details--', details)
+    const { offlineKeyRules = [], conditionExpression = '' } = details || {}
+    if (details) {
+      const conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : null
+      const conditionsArr = conditionExpressionObj ? conditionExpressionObj?.conditions : []
+      if (offlineKeyRules && offlineKeyRules?.length > 0) {
+        // 循环遍历 offlineKeyRules 数组
         offlineKeyRules?.forEach((rule) => {
           // 在 conditionsArr 下的 conditions 数组中查找匹配条件的对象
           conditionsArr?.forEach((conditionGroup) => {
             conditionGroup?.conditions?.forEach((condition) => {
               if (rule?.ruleNo === condition?.leftValue && rule?.ruleType === condition?.leftType) {
                 // 匹配成功，给条件对象添加 flagStatus 属性
-                condition.flagStatus = "light";
+                condition.flagStatus = 'light'
               }
-            });
-          });
-        });
+            })
+          })
+        })
       }
-     
-      if(conditionExpressionObj){
-        conditionExpressionObj.conditions = conditionsArr;
+
+      if (conditionExpressionObj) {
+        conditionExpressionObj.conditions = conditionsArr
         details.conditionExpression = JSON.stringify(conditionExpressionObj)
       }
     }
     setState({
-      details
+      details,
     })
   }, [])
   // action决策配置 --end
@@ -209,7 +208,6 @@ const Details = (props) => {
     // 自动定性且录黑 保存提交
     if (actionsType.includes('OFFLINE_AUTO_WORKSHEET')) {
       await formAutoMatic.validateFields()
-     
     }
     if (actionsType.includes('MERCHANT_DISPOSAL')) {
       await formMerchat.validateFields()
@@ -250,7 +248,7 @@ const Details = (props) => {
         id: type === 'edit' ? details?.id : null,
         epNos: values?.epNos?.join(),
         conditionExpression: graphData?.graphJSON,
-        offlineKeyRules:graphData?.offlineKeyRules,
+        offlineKeyRules: graphData?.offlineKeyRules,
         actions: actionsToParams(dataSource, actionsType),
       })
       if (res.code === '0') {
@@ -325,6 +323,9 @@ const Details = (props) => {
             graphRef={myGraphRef}
             ref={myGraphRef}
             id="graph-strategy"
+            configNo={ruleNo}
+            configVersion={ruleVersion}
+            configType="deepRule"
             graphData={state.details?.conditionExpression || ''}
             highlightID={[]}
             isRuleFlag
