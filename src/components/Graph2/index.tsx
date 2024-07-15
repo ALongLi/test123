@@ -337,14 +337,17 @@ const GraphView = memo((props) => {
         graphJSON: '',
       }
     }
-    const { isCheck, valErr } = await checkExpressVal(graphData)
-    if (!isCheck) {
-      return {
-        code: '-1',
-        message: valErr,
-        graphJSON: '',
+    if (configType !== 'counter') {
+      const { isCheck, valErr } = await checkExpressVal(graphData)
+      if (!isCheck) {
+        return {
+          code: '-1',
+          message: valErr,
+          graphJSON: '',
+        }
       }
     }
+
     const result = await expressionCheck({ ...graphData })
     const submitGraphData = subtrfixGraphData(graphData)
     const offlineKeyRules = extractLightOfflineObjs(graphData)

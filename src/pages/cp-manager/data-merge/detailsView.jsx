@@ -28,14 +28,23 @@ class Index extends Component {
     }
     this.setState({
       details,
+      ruleNo,
+      ruleVersion,
     })
   }
   render() {
     const { goto } = this.props
-    const { details } = this.state
+    const { details, ruleNo, ruleVersion } = this.state
     return (
       <div className="main-con">
-        {details && <View goto={goto} details={details} type={'view'}></View>}
+        {details && (
+          <View
+            goto={goto}
+            details={details}
+            ruleNo={ruleNo}
+            ruleVersion={ruleVersion}
+            type={'view'}></View>
+        )}
       </div>
     )
   }
