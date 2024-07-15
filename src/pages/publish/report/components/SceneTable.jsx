@@ -234,9 +234,10 @@ export default function SceneTable({
           </span>
         </Tooltip>
       ),
-      dataIndex:'resultValidateFailCount',
+      key: 'resultValidateFailCount',
+        
       render:(record) => (
-        <span style={{color:'red'}}>{record?.resultValidateFailCount}</span>
+        <div style={{color:'#ff0033'}}>{record?.resultValidateFailCount}</div>
       )
     },
     {
