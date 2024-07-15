@@ -337,16 +337,16 @@ const GraphView = memo((props) => {
         graphJSON: '',
       }
     }
-    if (configType !== 'counter') {
-      const { isCheck, valErr } = await checkExpressVal(graphData)
-      if (!isCheck) {
-        return {
-          code: '-1',
-          message: valErr,
-          graphJSON: '',
-        }
+    // if (configType !== 'counter') {
+    const { isCheck, valErr } = await checkExpressVal(graphData)
+    if (!isCheck) {
+      return {
+        code: '-1',
+        message: valErr,
+        graphJSON: '',
       }
     }
+    // }
 
     const result = await expressionCheck({ ...graphData })
     const submitGraphData = subtrfixGraphData(graphData)
@@ -374,11 +374,14 @@ const GraphView = memo((props) => {
         const { leftValue = '', operator = '', rightValue = '', leftType = '' } = childItem
         if (!leftValue && !operator && !rightValue) return
         //左值数据类型
-        if (!attrResult?.map[leftValue]) {
-          isCheck = false
-          emptyLeftMsg.push(`左值:${leftValue}不存在`)
-          return
+        if (configType !== 'counter') {
+          if (!attrResult?.map[leftValue]) {
+            isCheck = false
+            emptyLeftMsg.push(`左值:${leftValue}不存在`)
+            return
+          }
         }
+
         const dataType = attrResult?.map[leftValue].dataType
         const rules = operatorVal?.map[operator].rules[dataType]
         rules?.forEach((item) => {
