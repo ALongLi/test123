@@ -417,7 +417,13 @@ export default function ModalTest(props) {
     forceUpdate()
     const { ruleNo, ruleVersion } = scriptInfo
     const paramGroupList = dataSource.map((item) => ({
-      paramDtoList: testType === 1 ? item.paramDtoList : [],
+      paramDtoList:
+        testType === 1
+          ? item.paramDtoList
+          : item.paramDtoList?.map((item) => ({
+              ...item,
+              value: '',
+            })),
       contextParams: item.contextParams,
       expectedResult: item.expectedResult,
       testPlatform: item.testPlatform,
