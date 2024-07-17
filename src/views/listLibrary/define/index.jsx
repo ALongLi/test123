@@ -98,11 +98,10 @@ function TableList(props) {
           text: '否',
         },
       },
-      
+
       filters: true,
       onFilter: true,
-      render: (_, { multi }) => multi? <span>是</span> : <span>否</span>
-      
+      render: (_, { multi }) => (multi ? <span>是</span> : <span>否</span>),
     },
     {
       title: '规则配置编号',
@@ -114,13 +113,37 @@ function TableList(props) {
     {
       title: '状态',
       dataIndex: 'status',
-      // hideInSearch: true,
+      hideInTable: true,
       sorter: (a, b) => a.status.localeCompare(b.status, 'zh-CN'),
+      valueType: 'select',
       valueEnum: {
-        0: '禁用',
-        1: '启用',
+        0: {
+          text: '禁用',
+          status: 'Error',
+        },
+        1: {
+          text: '启用',
+          status: 'Success',
+        },
       },
       width: 80,
+    },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      hideInSearch: true,
+      valueType: 'select',
+      width: 80,
+      valueEnum: {
+        禁用: {
+          text: '禁用',
+          status: 'Error',
+        },
+        启用: {
+          text: '启用',
+          status: 'Success',
+        },
+      },
     },
     {
       title: '代理写',
