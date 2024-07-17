@@ -2781,27 +2781,27 @@ const routeListNSE = [
             ),
             role: ['feature_makeup:view'],
           },
-          {
-            path: 'attr/completion',
-            label: '属性补齐',
-            element: lazyLoad(() => import('@/pages/feature-manage/attr-completion')),
-            role: ['feature_makeup:view'],
-          },
-          {
-            path: 'attr/completion/details',
-            label: '属性补齐编辑',
-            hidden: true,
+          // {
+          //   path: 'attr/completion',
+          //   label: '属性补齐',
+          //   element: lazyLoad(() => import('@/pages/feature-manage/attr-completion')),
+          //   role: ['feature_makeup:view'],
+          // },
+          // {
+          //   path: 'attr/completion/details',
+          //   label: '属性补齐编辑',
+          //   hidden: true,
 
-            element: lazyLoad(() => import('@/pages/feature-manage/attr-completion/details')),
-            role: ['feature_makeup:edit'],
-          },
-          {
-            path: 'attr/completion/detailsView',
-            label: '属性补齐详情',
-            hidden: true,
-            element: lazyLoad(() => import('@/pages/feature-manage/attr-completion/detailsView')),
-            role: ['feature_makeup:view'],
-          },
+          //   element: lazyLoad(() => import('@/pages/feature-manage/attr-completion/details')),
+          //   role: ['feature_makeup:edit'],
+          // },
+          // {
+          //   path: 'attr/completion/detailsView',
+          //   label: '属性补齐详情',
+          //   hidden: true,
+          //   element: lazyLoad(() => import('@/pages/feature-manage/attr-completion/detailsView')),
+          //   role: ['feature_makeup:view'],
+          // },
 
           {
             path: 'func',

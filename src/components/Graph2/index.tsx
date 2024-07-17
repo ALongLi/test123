@@ -57,7 +57,7 @@ const GraphView = memo((props) => {
   const [inputParams, setInputParams] = useState(`{
 
       }`)
-  const [testType, setTestType] = useState(1)
+  const [testType, setTestType] = useState(2)
 
   const [operatorVal, setOperator] = useState({ map: {}, list: [] })
   const [attrFeatureVal, setAttrFeature] = useState({ map: {}, list: [] })
@@ -439,10 +439,10 @@ const GraphView = memo((props) => {
       const initData = [
         {
           id: Date.now().toString(),
-          params: JSON.stringify(params, null, 2),
+          params: testType === 1 ? JSON.stringify(params, null, 2) : '',
         },
       ]
-      setTestType(1)
+      // setTestType(2)
       setEditableRowKeys(initData.map((item) => item.id))
       setDataSource(initData)
       setInputParams(JSON.stringify(params, null, 2))
