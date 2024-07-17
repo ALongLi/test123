@@ -1,8 +1,8 @@
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Modal, Space, Tag } from 'antd'
+import { Button, message, Modal, Popconfirm, Space, Tag } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 
-import { operate, queryList } from '@/services/bwlist'
+import { delList, operate, queryList } from '@/services/bwlist'
 import { msgTip } from '@/utils/common'
 import { ExclamationCircleFilled, MenuUnfoldOutlined } from '@ant-design/icons'
 import { corpEnum } from './Enum'
@@ -231,30 +231,44 @@ function TableList(props) {
         <div className="w40">
           <Space size="middle">
             {bwScenesConfigEdit && (
-              <Button type="primary" size="small" className="bgcF1C40F bdcF1C40F">
-                <a
-                  className="lookrow"
-                  name="edit"
-                  onClick={() => {
-                    sessionStorage.setItem('listItem', JSON.stringify(record))
-                    window.open('/bwlist/bwlist/edit?type=edit')
-                  }}>
-                  编辑
-                </a>
-              </Button>
-            )}
-            <Button type="primary" size="small">
               <a
                 className="lookrow"
-                name="check"
+                name="edit"
                 onClick={() => {
                   sessionStorage.setItem('listItem', JSON.stringify(record))
-
-                  goto('/bwlist/bwlist/edit?type=view')
+                  window.open('/bwlist/bwlist/edit?type=edit')
                 }}>
-                查看
+                编辑
               </a>
-            </Button>
+            )}
+            <a
+              className="lookrow"
+              name="check"
+              onClick={() => {
+                sessionStorage.setItem('listItem', JSON.stringify(record))
+
+                goto('/bwlist/bwlist/edit?type=view')
+              }}>
+              查看
+            </a>
+
+            {record.status == '禁用' && (
+              <Popconfirm
+                key="delete"
+                title={`确认删除吗?`}
+                okText="确定"
+                cancelText="取消"
+                onConfirm={async () => {
+                  const res = await delList({
+                    listNo: record.listNo,
+                    id: record.id,
+                  })
+                  requestDataSource()
+                  // onDelete(record.id)
+                }}>
+                <a key="del">删除</a>
+              </Popconfirm>
+            )}
           </Space>
         </div>
       ),

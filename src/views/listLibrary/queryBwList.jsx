@@ -232,11 +232,37 @@ function TableList(props) {
       //   2: '有效(待更新)',
       // },
       sorter: (a, b) => a.status.localeCompare(b.status, 'zh-CN'),
-      render: (status) => (
-        <span className="">
-          {status == '1' ? (
-            '无效'
-          ) : status == '2' ? (
+      // render: (status) => (
+      //   <span className="">
+      //     {status == '1' ? (
+      //       '无效'
+      //     ) : status == '2' ? (
+      //       <>
+      //         有效
+      //         <Tooltip title="已过期,状态待更新,每天凌晨0点刷新一次">
+      //           <QuestionCircleOutlined
+      //             style={{
+      //               marginLeft: '5px',
+      //             }}
+      //           />
+      //         </Tooltip>
+      //       </>
+      //     ) : (
+      //       '有效'
+      //     )}
+      //   </span>
+      // ),
+      valueEnum: {
+        1: {
+          text: '无效',
+          status: 'Error',
+        },
+        0: {
+          text: '有效',
+          status: 'Success',
+        },
+        2: {
+          text: (
             <>
               有效
               <Tooltip title="已过期,状态待更新,每天凌晨0点刷新一次">
@@ -247,11 +273,36 @@ function TableList(props) {
                 />
               </Tooltip>
             </>
-          ) : (
-            '有效'
-          )}
-        </span>
-      ),
+          ),
+          status: 'Success',
+        },
+        3: {
+          text: '未启用',
+          status: 'Warning',
+        },
+      },
+      // render: (status) => {
+      //   if (status == '1') {
+      //     return <span className="wbba wsbs">无效</span>
+      //   } else if (status == '2') {
+      //     return (
+      //       <>
+      //         有效
+      //         <Tooltip title="已过期,状态待更新,每天凌晨0点刷新一次">
+      //           <QuestionCircleOutlined
+      //             style={{
+      //               marginLeft: '5px',
+      //             }}
+      //           />
+      //         </Tooltip>
+      //       </>
+      //     )
+      //   } else if (status == '0') {
+      //     return <span className="">有效</span>
+      //   } else {
+      //     return <span className="">未启用</span>
+      //   }
+      // },
     },
     {
       title: '状态',
