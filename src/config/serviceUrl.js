@@ -19,14 +19,14 @@ export const genFullURL = (url) => {
     (appName) => appNameMaps[appName] || appNameMaps['default'] + '/' + appName
   )
 }
-if([platformEnum.JD].includes(platform)){
+if ([platformEnum.JD].includes(platform)) {
   //jd
   isOldEngine = vl.isOldEngine
-  getFetchUrl =genFullURL
-}else if([platformEnum.SC].includes(platform)) {
+  getFetchUrl = genFullURL
+} else if ([platformEnum.SC].includes(platform)) {
   //sc
   isOldEngine = vl.isOldEngine
-  getFetchUrl =vl.getFetchUrl
+  getFetchUrl = vl.getFetchUrl
 } else {
   // nse 环境
   getFetchUrl = genFullURL
@@ -36,9 +36,10 @@ if([platformEnum.JD].includes(platform)){
 export { getFetchUrl, isOldEngine }
 //获取接口请求地址：用于老的configs上的接口
 export const getFetchUrlOld = (_env, url) => {
+  debugger
   const { env, fatEnv } = getEnvMap()
   let domain = {
-    dev: `http://configs.background.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com`,
+    dev: `http://configs.background.${fatEnv || 'fat254'}.qa.nt.ctripcorp.com`,
     // dev: `http://configs.background.fat1305.qa.nt.ctripcorp.com`, //sso
     fat: `http://configs.background.${fatEnv || 'fat254'}.qa.nt.ctripcorp.com`,
     [env]: `http://configs.background.${fatEnv || 'fat254'}.qa.nt.ctripcorp.com`,
