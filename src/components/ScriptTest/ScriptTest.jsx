@@ -480,6 +480,7 @@ export default function ModalTest(props) {
     setEditableRowKeys([id])
 
     setVisible(false)
+    setTestType(2)
   }
 
   const handleResCancel = () => {

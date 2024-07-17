@@ -487,6 +487,7 @@ const GraphView = memo((props) => {
 
   const handleCancel = () => {
     setIsModalOpen(false)
+    setTestType(2)
   }
 
   const handleCopy = (row) => {
