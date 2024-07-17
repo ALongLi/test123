@@ -45,7 +45,6 @@ const fieldsColumns = [
 ]
 function DetailsView(props) {
   const { details, goto, roles, nodeDetail,eventPoint  } = props
-  console.log('details',details,'eventPoint',eventPoint)
   const actionRef = useRef()
 console.log("this.props--",props)
   const drawFormRef = useRef()
@@ -349,7 +348,7 @@ console.log("this.props--",props)
               title: 'CP点',
               dataIndex: 'epNos',
               render: (text) => {
-                return text?.map((item) => <><Tag key={item}>{eventPoint?.selectMap[item]}</Tag></>)
+                return text?.map((item) => <><Tag key={item}>{eventPoint?.selectMap?eventPoint?.selectMap[item]:null}</Tag></>)
               },
             },
             {
