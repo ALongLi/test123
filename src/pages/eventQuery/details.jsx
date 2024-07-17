@@ -2,7 +2,7 @@ import { withNavigation } from '@/components/BasePage'
 import React, { useState } from 'react'
 import { view } from '@/services/event-query'
 import { useAsyncEffect } from 'ahooks'
-import { Card, Table, Tabs, Button, Tag, Switch, Typography } from 'antd'
+import { Card, Table, Tabs, Button, Tag, Switch, Typography,message } from 'antd'
 const { Paragraph } = Typography
 import EventPath from './components/EventPath'
 import RuleDetail from './components/RuleDetail'
@@ -17,6 +17,7 @@ import { resultCode } from '@/components/flow/config'
 import './index.scss'
 import './details.ctc.css'
 import { CodeEditor } from '@/components/CodeEditor'
+import { handleCopyInfo } from '@/utils/expression'
 
 export default withNavigation(({ query, roles }) => {
   function callback(key) {
@@ -400,6 +401,34 @@ export default withNavigation(({ query, roles }) => {
     setMergeCell({ ...celldata })
   }
 
+  // 修改reactjson组件中默认的复制的逻辑--改成不带引号
+  const handleCopy=(copyitem)=>{
+    const copyContent=copyitem['src']
+    handleCopyInfo(copyContent)
+  }
+
+  // 复制功能
+  const handleCopyInfo = (leftValue) => {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard
+        .writeText(leftValue) //https下才能用
+        .then(() => {
+          message.success('复制成功')
+        })
+        .catch((error) => {
+          message.error('复制失败', error)
+        })
+    } else {
+      const textarea = document.createElement('textarea')
+      textarea.value = leftValue
+      document.body.appendChild(textarea)
+      textarea.select()
+      document.execCommand('copy')
+      document.body.removeChild(textarea)
+      message.success('复制成功')
+    }
+  }
+
   const items = [
     {
       label: '接入请求',
@@ -420,7 +449,7 @@ export default withNavigation(({ query, roles }) => {
               复制报文(含属性和特征)
             </Paragraph>
           </div>
-          <ReactJson src={genRequestInfo()} style={{ wordBreak: 'break-all' }} />
+          <ReactJson src={genRequestInfo()} style={{ wordBreak: 'break-all' }} enableClipboard={(copy)=>handleCopy(copy)}/>
         </>
       ),
     },
