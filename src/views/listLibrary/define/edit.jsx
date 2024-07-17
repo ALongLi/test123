@@ -39,6 +39,7 @@ import { EditableProTable } from '@ant-design/pro-table'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import MultiDemension from '../component/MultiDimension'
 import './edit.scss'
+import { uniqBy } from 'lodash-es'
 // import { useSearchParams } from 'react-router-dom'
 
 const FormItem = Form.Item
@@ -81,6 +82,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
     // rwProxy: 0,
     corp: '0',
     ...listItem,
+    external: false,
     // multi: listItem.multi == true ? 'multi' : 'single',
     rwProxy: Number(listItem.rwProxy || 0),
     source: type ? '' + listItem.sourceId : '',
@@ -177,15 +179,35 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
           }
         }
         console.log('body---', body, dimensionBody)
+
         setDetails({
           originNameList: body || [],
           dimensionList: dimensionList || [],
         })
-        setBaseDimension(dimensionList || [])
-        form.setFieldsValue({
-          propertyOptions: dimensionList,
-        })
-        setEditableRowKeys(dimensionList.map((item) => item.value))
+        if (['5', '6', '8'].includes(sourceId)) {
+          setBaseDimension(dimensionList || [])
+          form.setFieldsValue({
+            propertyOptions: dimensionList,
+          })
+          setEditableRowKeys(dimensionList.map((item) => item.value))
+        } else {
+          const dimensionList = dimensionNew.map((item) => ({
+            ...item,
+            value: item.localCode,
+          }))
+
+          setBaseDimension(dimensionList || [])
+          form.setFieldsValue({
+            propertyOptions: dimensionList,
+          })
+          setEditableRowKeys(dimensionList.map((item) => item.value))
+          debugger
+          // setBaseDimension(dimensionList || [])
+          // form.setFieldsValue({
+          //   propertyOptions: dimensionList,
+          // })
+          // setEditableRowKeys(dimensionList.map((item) => item.value))
+        }
       }
     )
   }
@@ -226,35 +248,36 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
     }
   }
   const propertyCols = [
-    {
-      title: ['5', '6', '8'].includes(bwLibTypeRef.current) ? '原始维度' : '本地维度',
-      dataIndex: 'label',
-      editable: false,
-      render: (text, { flag }) => (flag ? <Tag color="#3b5999">{text}</Tag> : text),
-    },
     ['5', '6', '8'].includes(bwLibTypeRef.current)
       ? {
-          title: '本地维度',
-          dataIndex: 'localCode',
-          renderFormItem: ({ entry }) => {
-            let { flag, localCode } = entry
-            return localDimension[localCode]
-            // return (
-            //   <ProFormSelect
-            //     rules={[{ required: true, message: '请选择' }]}
-            //     valueEnum={localDimension}
-            //     value={localCode}
-            //     defaultValue={localCode}
-            //     fieldProps={{
-            //       showSearch:true
-            //     }}
-
-            //     disabled={flag}
-            //   />
-            // )
-          },
+          title: ['5', '6', '8'].includes(bwLibTypeRef.current) ? '原始维度' : '本地维度',
+          dataIndex: 'label',
+          editable: false,
+          render: (text, { flag }) => (flag ? <Tag color="#3b5999">{text}</Tag> : text),
         }
       : null,
+
+    {
+      title: '本地维度',
+      dataIndex: 'localCode',
+      renderFormItem: ({ entry }) => {
+        let { flag, localCode } = entry
+        return localDimension[localCode]
+        // return (
+        //   <ProFormSelect
+        //     rules={[{ required: true, message: '请选择' }]}
+        //     valueEnum={localDimension}
+        //     value={localCode}
+        //     defaultValue={localCode}
+        //     fieldProps={{
+        //       showSearch:true
+        //     }}
+
+        //     disabled={flag}
+        //   />
+        // )
+      },
+    },
     {
       title: '查询维度',
       dataIndex: 'newCode',
@@ -336,7 +359,17 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
           columns={propertyCols}
           value={baseDimension}
           onChange={setBaseDimension}
-          recordCreatorProps={false}
+          recordCreatorProps={
+            ['5', '6', '8'].includes(bwLibTypeRef.current)
+              ? false
+              : {
+                  newRecordType: 'dataSource',
+                  record: () => ({
+                    value: Date.now().toString(),
+                    flag: '',
+                  }),
+                }
+          }
           //  name="table"
           size="small"
           scroll={{ y: 300 }}
@@ -443,17 +476,31 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
     if (flag) {
       params.expression = flag
     }
-    const newQueryDimension = queryDimension.map((item) => {
-      const matches = item.label.match(/\(([^)]+)\)/) // 使用正则表达式匹配括号内的内容
-      const localDesc = matches ? matches[1] : '' // 取匹配到的括号内的内容作为localDesc的值
-      return {
-        ...item,
-        localDesc: localDesc,
-      }
-    })
+    if (['5', '6', '8'].includes(rest.source)) {
+      const newQueryDimension = queryDimension.map((item) => {
+        const matches = item.label.match(/\(([^)]+)\)/) // 使用正则表达式匹配括号内的内容
+        const localDesc = matches ? matches[1] : '' // 取匹配到的括号内的内容作为localDesc的值
+        return {
+          ...item,
+          localDesc: localDesc,
+        }
+      })
 
-    console.log('queryDimension---', queryDimension, newQueryDimension)
-    params['queryDimension'] = newQueryDimension
+      console.log('queryDimension---', queryDimension, newQueryDimension)
+      params['queryDimension'] = newQueryDimension
+    } else {
+      const newQueryDimension = uniqBy(queryDimension, 'newCode').map((item) => {
+        return {
+          ...item,
+          value: item.localCode,
+          originCode: item.localCode,
+        }
+      })
+
+      console.log('queryDimension---', queryDimension, newQueryDimension)
+      params['queryDimension'] = newQueryDimension
+    }
+
     // if (multi == 'single') {
     //   const queryDimension = propertyOptions.filter((item) => item.newCode)
     //   const flagItem = queryDimension?.filter(({ flag }) => flag)?.[0]
@@ -474,6 +521,8 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
     //   params['queryDimension'] = res.data
     //   params['multi'] = true
     // }
+
+    // return false
     console.log('params---', params)
     if (type === 'edit') {
       const { code, message: msg } = await editBWList(params)

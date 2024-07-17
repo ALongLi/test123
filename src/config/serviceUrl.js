@@ -36,7 +36,6 @@ if ([platformEnum.JD].includes(platform)) {
 export { getFetchUrl, isOldEngine }
 //获取接口请求地址：用于老的configs上的接口
 export const getFetchUrlOld = (_env, url) => {
-  debugger
   const { env, fatEnv } = getEnvMap()
   let domain = {
     dev: `http://configs.background.${fatEnv || 'fat254'}.qa.nt.ctripcorp.com`,
