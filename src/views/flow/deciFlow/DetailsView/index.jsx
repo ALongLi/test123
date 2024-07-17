@@ -45,6 +45,7 @@ const fieldsColumns = [
 ]
 function DetailsView(props) {
   const { details, goto, roles, nodeDetail,eventPoint  } = props
+  console.log('details',details,'eventPoint',eventPoint)
   const actionRef = useRef()
 console.log("this.props--",props)
   const drawFormRef = useRef()
