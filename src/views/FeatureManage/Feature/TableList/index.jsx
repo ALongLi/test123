@@ -438,81 +438,80 @@ function TableList(props) {
         toolBarRender={() => {
           let arr = []
           if (isCanOption(roles, ['feature_makeup:edit'])) {
-            arr.push(
-              <ModalForm
-                title="特征批量补齐"
-                layout="horizontal"
-                trigger={
-                  <Button
-                    key="btnMakeupFeature"
-                    id="btnMakeupFeature"
-                    disabled={selectedRowKeys.length === 0}>
-                    特征批量补齐
-                  </Button>
-                }
-                // form={form}
-                autoFocusFirstInput
-                modalProps={{
-                  destroyOnClose: true,
-                  onCancel: () => console.log('run'),
-                }}
-                submitTimeout={2000}
-                onFinish={async (values) => {
-                  // selectedRowKeys
-                  const { code, body } = await batchMakeUp({
-                    ...values,
-                    features: selectedRowKeys,
-                  })
-                  if (code === '0') {
-                    message.success('操作成功')
-                    return true
-                  }
-                }}>
-                <Alert
-                  message="确认批量添加特征补齐至待发布清单？"
-                  type="warning"
-                  showIcon
-                  className="mb20"
-                />
-
-                <ProForm.Item
-                  label="接入点"
-                  name="epNo"
-                  rules={[{ required: true, message: '请选择' }]}>
-                  <Select
-                    placeholder="请选择"
-                    showSearch
-                    style={{ width: '100%' }}
-                    allowClear
-                    onChange={async (value) => {
-                      // const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:'',ruleType:''})
-                      const scenes = await getAllScenesInCpFun(value)
-                      setScenes(scenes)
-                      // console.log("list--",list,map)
-                      // setScenes({list,map})
-                    }}
-                    // disabled={epNo}
-                  >
-                    {eventPointSelect?.map((v) => {
-                      return (
-                        <Select.Option key={v.key} value={v.code}>
-                          {v.desc}
-                        </Select.Option>
-                      )
-                    })}
-                  </Select>
-                </ProForm.Item>
-                <ProFormSelect
-                  name="scenes"
-                  valueEnum={scenes.scenesListEnum}
-                  allowClear={false}
-                  label="场景"
-                  mode="multiple"
-                  multiple
-                  rules={[{ required: true, message: '不能为空' }]}
-                />
-              </ModalForm>
-            )
+            // arr.push(
+            //   <ModalForm
+            //     title="特征批量补齐"
+            //     layout="horizontal"
+            //     trigger={
+            //       <Button
+            //         key="btnMakeupFeature"
+            //         id="btnMakeupFeature"
+            //         disabled={selectedRowKeys.length === 0}>
+            //         特征批量补齐
+            //       </Button>
+            //     }
+            //     // form={form}
+            //     autoFocusFirstInput
+            //     modalProps={{
+            //       destroyOnClose: true,
+            //       onCancel: () => console.log('run'),
+            //     }}
+            //     submitTimeout={2000}
+            //     onFinish={async (values) => {
+            //       // selectedRowKeys
+            //       const { code, body } = await batchMakeUp({
+            //         ...values,
+            //         features: selectedRowKeys,
+            //       })
+            //       if (code === '0') {
+            //         message.success('操作成功')
+            //         return true
+            //       }
+            //     }}>
+            //     <Alert
+            //       message="确认批量添加特征补齐至待发布清单？"
+            //       type="warning"
+            //       showIcon
+            //       className="mb20"
+            //     />
+            //     <ProForm.Item
+            //       label="接入点"
+            //       name="epNo"
+            //       rules={[{ required: true, message: '请选择' }]}>
+            //       <Select
+            //         placeholder="请选择"
+            //         showSearch
+            //         style={{ width: '100%' }}
+            //         allowClear
+            //         onChange={async (value) => {
+            //           // const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:'',ruleType:''})
+            //           const scenes = await getAllScenesInCpFun(value)
+            //           setScenes(scenes)
+            //           // console.log("list--",list,map)
+            //           // setScenes({list,map})
+            //         }}
+            //         // disabled={epNo}
+            //       >
+            //         {eventPointSelect?.map((v) => {
+            //           return (
+            //             <Select.Option key={v.key} value={v.code}>
+            //               {v.desc}
+            //             </Select.Option>
+            //           )
+            //         })}
+            //       </Select>
+            //     </ProForm.Item>
+            //     <ProFormSelect
+            //       name="scenes"
+            //       valueEnum={scenes.scenesListEnum}
+            //       allowClear={false}
+            //       label="场景"
+            //       mode="multiple"
+            //       multiple
+            //       rules={[{ required: true, message: '不能为空' }]}
+            //     />
+            //   </ModalForm>
+            // )
           }
           if (isCanOption(roles, ['nse_rename_task:view'])) {
             arr.push(
