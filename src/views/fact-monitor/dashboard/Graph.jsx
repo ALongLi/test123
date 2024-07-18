@@ -1,5 +1,5 @@
 import { getGraphData, getDefInfo } from '@/services/fact-monitor/dashboard'
-import { Card, DatePicker, Input, Select, Space, Button } from 'antd'
+import { Card, DatePicker, Input, Select, Space, Button, Segmented } from 'antd'
 import { chunk } from 'lodash-es'
 import moment from 'moment'
 import { useEffect, useRef, useState } from 'react'
@@ -14,7 +14,7 @@ export default function Graph(props) {
   const [graphData, setGraphData] = useState([])
   const [date, setDate] = useState(moment(Date.now()).format('YYYY-MM-DD'))
   const [type, setType] = useState('basic')
-  const [bypass, setByPass] = useState(parseInt(props.query?.bypass || 0))
+  const [bypass, setByPass] = useState(props.query?.bypass || 'formal')
   const graphDataRef = useRef()
   const nameRef = useRef()
 
@@ -29,7 +29,7 @@ export default function Graph(props) {
     const { body } = await getGraphData({
       id: id,
       date,
-      bypass,
+      flowType: bypass,
     })
     body.forEach((graphItem) => {
       const xData = graphItem.data.map((item) => moment(item[0]).format('YYYY-MM-DD HH:mm:ss'))
@@ -61,7 +61,7 @@ export default function Graph(props) {
     clearInterval(timer)
     timer = setInterval(() => {
       handleGraphData(bypass)
-    }, 1000 * 6)
+    }, 1000 * 60)
     return () => {
       clearInterval(timer)
     }
@@ -83,8 +83,29 @@ export default function Graph(props) {
         }>
         {[platformEnum.NSE, platformEnum.JD].includes(platform) && (
           <div className="tar mb10">
-            <span className="mr10 c0a70e3 fwb">当前状态:{bypass == 0 ? '生产' : '旁路'}</span>{' '}
-            <Button onClick={bypassChange}>{bypass == 0 ? '切换至旁路' : '切换至生产'}</Button>
+            {/* <span className="mr10 c0a70e3 fwb">当前状态:{bypass == 0 ? '生产' : '旁路'}</span> */}
+            {/* <Button onClick={bypassChange}>{bypass == 0 ? '切换至旁路' : '切换至生产'}</Button> */}
+            <Segmented
+              value={bypass}
+              options={[
+                {
+                  label: '正式',
+                  value: 'formal',
+                },
+                {
+                  label: '验证',
+                  value: 'verify',
+                },
+                {
+                  label: '旁路',
+                  value: 'bypass',
+                },
+              ]}
+              onChange={(value) => {
+                setByPass(value)
+                handleGraphData(value)
+              }}
+            />
           </div>
         )}
 

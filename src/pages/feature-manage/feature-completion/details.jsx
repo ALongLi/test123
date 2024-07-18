@@ -5,33 +5,16 @@
  * @LastEditors:Zhenwang Yang
  * @Description: 后置路由-详情
  */
-import React, { useState, useRef } from 'react'
 import { MyHocPage } from '@/components/BasePage'
-import {
-  Form,
-  Card,
-  Row,
-  Col,
-  message,
-  Modal,
-  Select,
-  Space,
-  Button,
-  Spin,
-  Switch,
-  Tabs,
-  notification,
-} from 'antd'
 import { DownDetails } from '@/services/common'
+import { Button, Card, Col, Form, message, Modal, Row, Select, Space } from 'antd'
+import { useRef, useState } from 'react'
 
-import ProForm, { ProFormSwitch, ProFormSelect, ProFormTextArea } from '@ant-design/pro-form'
-import { compile, parse } from '@/services/script'
-import { useSelector } from 'react-redux'
-import { save, getDetail } from '@/services/post-routing'
-import { ModalTest } from '@/components/ScriptTest/index'
-import TabItem from '@/pages/basicconfig/eventpoint/editNormalizeRule/components/TabItem'
-import { useAsyncEffect, useSetState } from 'ahooks'
 import { getAllScenesInCp } from '@/services/cp-manager/attrbute-script'
+import { getFeatureMakeupDetail, saveFeatureMakeup } from '@/services/feature-manage/completion'
+import ProForm, { ProFormTextArea } from '@ant-design/pro-form'
+import { useAsyncEffect } from 'ahooks'
+import { useSelector } from 'react-redux'
 import EditTableContractFeature from './EditTableContractFeature'
 // import './index.less'
 const FormItem = Form.Item
@@ -44,9 +27,6 @@ const layout = {
     span: 10,
   },
 }
-import { getCookie } from '@ctrip/nfes-util'
-import { getAuthDomainKey } from '@/utils'
-import { getFeatureMakeupDetail, saveFeatureMakeup } from '@/services/feature-manage/completion'
 
 function Index(props) {
   const {
@@ -54,13 +34,9 @@ function Index(props) {
     query: { epNo, type, ruleNo, ruleVersion },
   } = props
   const eventPointSelect = useSelector(({ common }) => common?.eventPointWrite?.writeList)
-  const authDomainKey = getAuthDomainKey() //取风险域的key名
-  const authDomain = getCookie(authDomainKey)
-  const workDomain = authDomain && JSON.parse(decodeURIComponent(authDomain)).code
   const [form] = Form.useForm()
   const formRef = useRef()
   const featureAsyncRef = useRef()
-  const [featureAsync, setFeatureAsync] = useState({ feature: [], scenes: {} })
   const [editableKeys, setEditableRowKeys] = useState([])
   const [details, setDetails] = useState({
     epNo,
@@ -73,8 +49,7 @@ function Index(props) {
         configNo: ruleNo,
         ruleVersion,
       })
-      handleScenesInCp(body.epNo)
-      debugger
+      // handleScenesInCp(body.epNo)
       if (code === '0') {
         form.setFieldsValue({
           ...details,
@@ -199,7 +174,6 @@ function Index(props) {
                   onChange={async (value) => {
                     // const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:'',ruleType:''})
                     const scenes = await getAllScenesInCpFun(value)
-
                     setScenes(scenes)
 
                     // console.log("list--",list,map)
@@ -278,7 +252,7 @@ function Index(props) {
             </Button>
             <Button
               onClick={() => {
-                goto('/post-routing')
+                goto('/feature-manage/feature/completion')
               }}>
               返回列表页
             </Button>

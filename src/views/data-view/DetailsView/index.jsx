@@ -178,6 +178,35 @@ const DetailsView = (props) => {
               dataIndex: 'paramDesc',
             },
             {
+              title: '血缘类型',
+              dataIndex: 'dataBloodLineType',
+              valueType: 'select',
+              fieldProps: {
+                options: [
+                  {
+                    label: 'counter名称',
+                    value: 'Counter',
+                  },
+                  {
+                    label: '名单名称',
+                    value: 'BWList',
+                  },
+                  {
+                    label: '决策表名称',
+                    value: 'DecisionTable',
+                  },
+                  {
+                    label: '模型名称',
+                    value: 'Model',
+                  },
+                  {
+                    label: 'maxx名称',
+                    value: 'Maxx',
+                  },
+                ],
+              },
+            },
+            {
               title: '异常值',
               dataIndex: 'illegalValues',
               render: (text, { illegalValues }, index) => {

@@ -41,6 +41,7 @@ import BatchInputModal from '../Modal/BatchInputModal'
 import TestModal from '../Modal/TestModal'
 import './index.ctc.css'
 import { CopySelect } from '@/components/CopySelect'
+import { debounce } from 'lodash-es'
 const { confirm, warning, info, error, success } = Modal
 
 const layout = {
@@ -96,6 +97,7 @@ const Details = (props) => {
         if (res.code === '0' && res.success) {
           info.file.fileId = res?.body?.fileId
           const inputs = fillNewWithOld(formRef.current.getFieldValue('inputs'), res?.body?.inputs)
+          debugger
           const outputs = fillNewWithOld(
             formRef.current.getFieldValue('outputs'),
             res?.body?.outputs
@@ -153,12 +155,21 @@ const Details = (props) => {
       return newList.map((item) => {
         let oldItem = currentMap[item.key]
 
-        item.valueSelect = oldItem?.valueSelect ? oldItem.valueSelect : []
+        item.valueSelect = oldItem?.valueSelect
+          ? oldItem.valueSelect
+          : [item?.valueType, item?.value].filter(Boolean)
         //source:即来源类型置，为null是文件导入
         return oldItem && oldItem.dataType === item.dataType ? { ...oldItem, source: null } : item
       })
     } else {
-      return newList
+      return newList.map((item) => {
+        //source:即来源类型置，为null是文件导入
+        return {
+          ...item,
+          valueSelect: [item?.valueType, item?.value].filter(Boolean),
+          source: null,
+        }
+      })
     }
   }
 
@@ -378,6 +389,36 @@ const Details = (props) => {
                                 name="key"
                                 width="md"
                                 label="模型入参名"
+                                onChange={debounce(
+                                  ({ target: { value } }) => {
+                                    if (value) {
+                                      let selectItem,
+                                        type = 'feature'
+                                      // 特征"feature"
+                                      selectItem = modelInputValueMap[0].children.filter(
+                                        (item) => value == item.value
+                                      )[0]
+
+                                      if (!selectItem) {
+                                        // 属性"attribute"
+                                        type = 'attribute'
+                                        selectItem = modelInputValueMap[1].children.filter(
+                                          (item) => value == item.value
+                                        )[0]
+                                      }
+                                      if (selectItem) {
+                                        // 找到了
+                                        action.setCurrentRowData({
+                                          desc: selectItem.desc,
+                                          valueSelect: [type, selectItem.value],
+                                        })
+                                      }
+                                      //
+                                    }
+                                  },
+                                  500,
+                                  { leading: false }
+                                )}
                                 rules={[{ required: true, message: '请输入模型入参名称' }]}
                                 {...paramLayout}
                               />

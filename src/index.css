@@ -83,7 +83,8 @@ body {
 .ant-card-body {
   padding: 24px !important;
 }
-.h-screen .anticon {
+.h-screen span.anticon {
+  display: inline-flex !important;
   /* vertical-align: 0.125em; */
 }
 
@@ -267,4 +268,9 @@ a[disabled] {
   color: rgba(0, 0, 0, 0.25);
   cursor: not-allowed;
   pointer-events: none;
+}
+.modalTest_header_title {
+  display: flex;
+  justify-content: space-between;
+  padding-right: 50px;
 }

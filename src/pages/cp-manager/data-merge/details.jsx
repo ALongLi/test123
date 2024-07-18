@@ -28,6 +28,8 @@ class Index extends Component {
     }
     this.setState({
       details,
+      ruleNo,
+      ruleVersion,
     })
   }
   render() {
@@ -37,12 +39,19 @@ class Index extends Component {
       eventPointRead,
       eventPointWrite,
     } = this.props
-    const { details } = this.state
+    const { details, ruleNo, ruleVersion } = this.state
     return (
       <div className="main-con">
-        {details && <TableList goto={goto} details={details} type={type}
-          eventPointRead={eventPointRead}
-          eventPointWrite={eventPointWrite}></TableList>}
+        {details && (
+          <TableList
+            goto={goto}
+            details={details}
+            type={type}
+            ruleNo={ruleNo}
+            ruleVersion={ruleVersion}
+            eventPointRead={eventPointRead}
+            eventPointWrite={eventPointWrite}></TableList>
+        )}
       </div>
     )
   }

@@ -268,12 +268,17 @@ function Detail(props) {
                 {...customLayout}
                 wrapperCol={{
                   span: 22,
-                }}>
+                }}
+                rules={[
+                  {
+                    validator: async (rule, value) => {},
+                  },
+                ]}>
                 <Params
                   name="inputs"
                   defaultLayout={false}
                   localOpt={true}
-                  checkEmpty={false}
+                  checkEmpty={true}
                   showAbnormal
                 />
               </ProForm.Item>

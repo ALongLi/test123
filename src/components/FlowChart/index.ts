@@ -85,7 +85,7 @@ export default class FlowChart {
     const toolbarId =
       this.containerId == 'childFlow-strategy' ? 'toolbar-cla-children' : 'toolbar-cla'
     // const father = this.graphContainerRef.parentNode.parentNode
-    if(document.getElementById(toolbarId)){
+    if (document.getElementById(toolbarId)) {
       //节点存在的话，先删掉，防止创建多个
       document.getElementById(toolbarId).remove()
     }
@@ -222,6 +222,17 @@ export default class FlowChart {
   /** 更新画布数据 */
   updateGraphData = (graphData: GraphData, options?: IUpdateOption) => {
     const { isFormatLayout = true } = options || {}
+
+    this._graphRef.direction = graphData.direction //更新画布方向
+    const connecting = connectingConfig(graphData.direction || this.direction)
+    // this._graphRef.connecting.set({
+    //   ...this._graphRef.connecting,
+    //   ...connecting,
+    // })
+    this._graphRef.connecting = {
+      ...this._graphRef.connecting,
+      ...connecting,
+    }
     this._graphRef.fromJSON(graphData)
 
     // 暂时注释，下个版本对这个方法进行优化。主要针对重新布局这块
