@@ -28,6 +28,8 @@ class Index extends Component {
     }
     this.setState({
       details,
+      ruleNo,
+      ruleVersion,
     })
   }
   render() {
@@ -35,10 +37,18 @@ class Index extends Component {
       userInfo: { roles },
       goto,
     } = this.props
-    const { details } = this.state
+    const { details, ruleNo, ruleVersion } = this.state
     return (
       <div className="main-con">
-        {details && <DetailsView goto={goto} roles={roles} details={details}></DetailsView>}
+        {details && (
+          <DetailsView
+            goto={goto}
+            roles={roles}
+            details={details}
+            ruleNo={ruleNo}
+            ruleVersion={ruleVersion}
+          />
+        )}
       </div>
     )
   }

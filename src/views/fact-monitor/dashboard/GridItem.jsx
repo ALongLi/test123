@@ -25,7 +25,7 @@ const GridItem = ({ item, canEdit, dashboardId, handleDashboard, now, goto, bypa
       const { body } = await getGraphData({
         id: item.id,
         duration: 60,
-        bypass,
+        flowType: bypass,
       })
       body.forEach((graphItem) => {
         const xData = graphItem.data.map((item) => moment(item[0]).format('YYYY-MM-DD HH:mm:ss'))

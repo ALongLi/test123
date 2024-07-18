@@ -5,22 +5,22 @@
  * @LastEditors: zhenwangYang
  * @Description: 契约管理-契约属性概览
  */
-import React, { useState, useRef, useCallback } from 'react'
-import ProTable from '@ant-design/pro-table'
-import { ExclamationCircleOutlined } from '@ant-design/icons'
-import { Button, message, Modal, Space, Tag } from 'antd'
-import { queryPageList, deleteById, applyEnable } from '@/services/cp-manager/contract-manage'
-import { batchAddRelease } from '@/services/cp-manager'
-import { getNewEnumMap } from '@/utils'
-import { connect } from 'react-redux'
-import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
-import CommonStatus from '@/components/CommonStatus'
-import CommonShoping from '@/components/CommonShoping'
 import AuthWrapper from '@/components/AuthWrapper'
+import CommonShoping from '@/components/CommonShoping'
+import CommonStatus from '@/components/CommonStatus'
 import LinkButton from '@/components/LinkButton'
-import { useLoaderData, useRouteLoaderData } from 'react-router-dom'
+import { batchAddRelease } from '@/services/cp-manager'
+import { applyEnable, deleteById, queryPageList } from '@/services/cp-manager/contract-manage'
+import { getNewEnumMap } from '@/utils'
+import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
+import ProTable from '@ant-design/pro-table'
+import { Button, message, Modal, Space, Tag } from 'antd'
+import { useCallback, useRef, useState } from 'react'
+import { connect } from 'react-redux'
+import { useRouteLoaderData } from 'react-router-dom'
 function TableList(props) {
-  const { featureMakeup } = useRouteLoaderData('contract-manage')
+  const { featureMakeup, attrMakeup } = useRouteLoaderData('contract-manage')
   console.log('props--', props)
   const { goto, eventPointSelect, roles, eventPointRead, eventPointWrite } = props
   const actionRef = useRef()

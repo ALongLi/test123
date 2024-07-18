@@ -67,14 +67,14 @@ export default class Layout {
       needPickOutEdge = [...needPickOutEdge, ...other]
     })
     const needPickOutEdgeId = this.flowRef.dataManager.transNode2NodeId(needPickOutEdge)
-    const newEdges= edges?.filter((item) => {
+    const newEdges = edges?.filter((item) => {
       return !needPickOutEdgeId.includes(item.id)
     })
     //返回结构：edges格式化时用到的线，如有多个父节点，只保留第一条线，
     //needPickOutEdge,节点其它父节点的线
     return {
-      edges:newEdges,
-      needPickOutEdge
+      edges: newEdges,
+      needPickOutEdge,
     }
   }
   /**
@@ -421,8 +421,8 @@ export default class Layout {
     this.isFormating = true
     this.showAllNodes()
     let graphData = this.flowRef.getGraphData()
-    const {edges,needPickOutEdge} = this.initEdge(graphData?.edges)
-    graphData.edges=edges
+    const { edges, needPickOutEdge } = this.initEdge(graphData?.edges)
+    graphData.edges = edges
     graphData = this.getFormatPositionYData(this.flowRef.rootNodeId, graphData)
     graphData = this.getFormatLayoutXData(this.flowRef.rootNodeId, graphData)
     graphData = this.getFormatParentPositionXToCenterData(graphData)
@@ -433,7 +433,7 @@ export default class Layout {
     this.updateGraphNodePosition(graphData?.nodes)
     //格式化时只保留第一条线，因为有多条线的时候节点会乱
     //格式化完，再把线加上，不然线会丢失
-    needPickOutEdge.forEach((edge)=>{
+    needPickOutEdge.forEach((edge) => {
       edges.push(edge)
     })
     this.isFormating = false
@@ -446,15 +446,15 @@ export default class Layout {
   formatLayoutForX() {
     this.showAllNodes()
     let graphData = this.flowRef.getGraphData()
-    const {edges,needPickOutEdge} = this.initEdge(graphData?.edges)
-    graphData.edges=edges
+    const { edges, needPickOutEdge } = this.initEdge(graphData?.edges)
+    graphData.edges = edges
     graphData = this.getFormatLayoutXData_COORD_X(this.flowRef.rootNodeId, graphData)
     const { x, y } = this?.getRootNodePosition() || {}
     //graphData = this.getTranslateNodeToTargetData(graphData, { x, y })
     //this.updateGraphNodePosition(graphData?.nodes)
     //格式化时只保留第一条线，因为有多条线的时候节点会乱
     //格式化完，再把线加上，不然线会丢失
-    needPickOutEdge.forEach((edge)=>{
+    needPickOutEdge.forEach((edge) => {
       edges.push(edge)
     })
     this.graphRef.clearCells()
@@ -462,10 +462,10 @@ export default class Layout {
     this.formatFreeNode()
   }
   //格式化之前，把节点都显示出来，隐藏状态的节点拿不到它的尺寸
-  showAllNodes(){
-    let graphData = this.flowRef.getGraphData()
-    graphData.nodes.forEach((item)=>{
-      const cell=this.graphRef.getCellById(item.id)
+  showAllNodes() {
+    const graphData = this.flowRef.getGraphData()
+    graphData.nodes.forEach((item) => {
+      const cell = this.graphRef.getCellById(item.id)
       cell.show()
     })
   }
@@ -553,7 +553,7 @@ export default class Layout {
   }
   forLayoutWhenAddNodeForX(nodeId: string) {
     if (nodeId === this.flowRef.rootNodeId) return
-    let graphData = this.flowRef.getGraphData()
+    const graphData = this.flowRef.getGraphData()
     const currentNode = this.flowRef.dataManager.getCellById(nodeId)
     const currentSize = this.flowRef.nodeManager.getNodeBBoxSize(nodeId)
     const fatherNode = this.flowRef.nodeManager.getParentNode(nodeId)
@@ -573,16 +573,16 @@ export default class Layout {
     })
     const first2 = first1?.map((item) => {
       const { position } = item
-      let yVal = position.y  + this.layoutMargin.y + currentSize?.height
+      let yVal = position.y + this.layoutMargin.y + currentSize?.height
       if (fatherNode[0]?.getProp().position.y == y) {
         //添加第一个路由节点，此时跟父级节点在同一个Y轴上，此时它后续节点只要加个layout.y即可， 不然加太多页面不好看
-         yVal = position.y + 20
+        yVal = position.y + 20
       }
       return {
         ...item,
         position: {
           x: position.x,
-          y: yVal
+          y: yVal,
         },
       }
     })
@@ -592,7 +592,7 @@ export default class Layout {
     if (fatherNode[0]) {
       //最后再更新下父节点，主要目的是更新下显示的数字
       const data = fatherNode[0]?.getData()
-      this.flowRef.nodeManager.updateNodeData(fatherNode[0].id,data.busiData)
+      this.flowRef.nodeManager.updateNodeData(fatherNode[0].id, data.busiData)
     }
   }
   /**
@@ -603,8 +603,8 @@ export default class Layout {
   formatLayoutWhenAddNode(nodeId: string) {
     if (nodeId === this.flowRef.rootNodeId) return
     let graphData = this.flowRef.getGraphData()
-    const {edges,needPickOutEdge} = this.initEdge(graphData?.edges)
-    graphData.edges=edges
+    const { edges, needPickOutEdge } = this.initEdge(graphData?.edges)
+    graphData.edges = edges
     const { x, y } = this.getRootNodePosition()
     const [parentNode] = this.flowRef.dataManager.getParentNode(nodeId, { graphData }) || []
     graphData = this.getFormatAtNodeTreeRightNodesData(nodeId, graphData, parentNode?.id)
@@ -671,42 +671,43 @@ export default class Layout {
   }
   fullScreen() {
     const el = document.getElementById(this.flowRef.containerId)
-    const toolbarEl=this.flowRef.toolBarContainRef
-    const rootWrap=toolbarEl.parentElement
-    const className=rootWrap.className
+    const toolbarEl = this.flowRef.toolBarContainRef
+    const rootWrap = toolbarEl.parentElement
+    const className = rootWrap.className
     if (className.indexOf('fullScreenCustom') > -1) {
       //当前是全屏状态，则去掉样式fullScreenCustom
       rootWrap.className = className.replace('fullScreenCustom', '')
-    }else {
-        //非全屏，则增加全屏样式fullScreenCustom
-        rootWrap.className = `${className} fullScreenCustom`
+    } else {
+      //非全屏，则增加全屏样式fullScreenCustom
+      rootWrap.className = `${className} fullScreenCustom`
     }
     //x6-graph-scroller这个div要重新设下高度，因为全屏是是整个显示器宽高为基准容器，非全屏时是页面上的一个div为容器
-    for(var i=0;i<rootWrap.childNodes.length;i++){
-      if(rootWrap.childNodes[i].className.indexOf('x6-graph-scroller')>-1){
-        rootWrap.childNodes[i].style.height='100%'
-        return 
+    for (let i = 0; i < rootWrap.childNodes.length; i++) {
+      if (rootWrap.childNodes[i].className.indexOf('x6-graph-scroller') > -1) {
+        rootWrap.childNodes[i].style.height = '100%'
+        return
       }
     }
   }
   adaptive() {
     const graphContainerRef = this.flowRef.graphContainerRef
     const isFullScreen = isFull(this.flowRef.graphContainerRef)
-    const parentElement=graphContainerRef?.parentElement?.parentElement?.parentElement
+    const parentElement = graphContainerRef?.parentElement?.parentElement?.parentElement
     // 切换全屏后，容器的大小会变 所以需要重置下，否则计算的居中位置 视觉上有误差
-      this.flowRef
+    this.flowRef
       .getGraphRef()
       ?.resize(
         isFullScreen ? screen.width : parentElement?.offsetWidth,
         isFullScreen ? screen.height : parentElement?.offsetHeight
       )
-      if(this.flowRef.direction==Direction.X){
-        //模向坐标跟容器对齐全，因为它是从最左侧开始
-        this.graphRef.positionContent('top-left',{padding:{left:50,top:100}})
-      }else{
-        //竖上坐标跟内容视口对齐全，它是居中展示
-        this.graphRef.positionContent('top',{padding:{top:20}})
-      }
+    debugger
+    if (this.graphRef.direction == Direction.X) {
+      //模向坐标跟容器对齐全，因为它是从最左侧开始
+      this.graphRef.positionContent('top-left', { padding: { left: 30, top: 100 } })
+    } else {
+      //竖上坐标跟内容视口对齐全，它是居中展示
+      this.graphRef.positionContent('top', { padding: { top: 20 } })
+    }
   }
   toolBarTap = (type: IToolBarType) => {
     switch (type) {

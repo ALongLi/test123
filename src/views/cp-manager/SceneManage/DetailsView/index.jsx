@@ -47,7 +47,15 @@ const { Option } = Select
 const { TextArea } = Input
 
 const Details = (props) => {
-  const { details, eventPointSelect, eventPointRead,eventPointWrite, type = 'view', teamRiskDomainSelect, roles } = props
+  const {
+    details,
+    eventPointSelect,
+    eventPointRead,
+    eventPointWrite,
+    type = 'view',
+    teamRiskDomainSelect,
+    roles,
+  } = props
   const [form] = Form.useForm()
   return (
     <div>
@@ -123,7 +131,7 @@ const Details = (props) => {
                 {...formItemLayout2}
                 rules={[{ required: true, message: '请选择风险域!' }]}>
                 <Checkbox.Group disabled={type === 'view'}>
-                  {teamRiskDomainSelect.map((item, i) => {
+                  {teamRiskDomainSelect?.map((item, i) => {
                     return (
                       <div key={i} className="item_row">
                         <span className="item_lable">{item.teamName}:</span>

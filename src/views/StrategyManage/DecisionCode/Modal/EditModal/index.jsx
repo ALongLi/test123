@@ -84,9 +84,10 @@ function CreateForm(props) {
           <FormItem name="desc" label="描述" rules={[{ required: true, message: '请输入描述！' }]}>
             <TextArea placeholder="请输入描述" rows={4} maxLength={256} />
           </FormItem>
-          <FormItem name="externalDesc" label="对外描述">
+          {/* 22年加的，现在策略和offline都不用这个，你改完我测一下就好，不需要qa */}
+          {/* <FormItem name="externalDesc" label="对外描述">
             <TextArea placeholder="请输入" rows={4} maxLength={256} />
-          </FormItem>
+          </FormItem> */}
           <Form.Item label="信息分级" name="informationLevel">
             <Radio.Group>
               <Radio value="Common"> 公共 </Radio>

@@ -27,6 +27,16 @@ export async function saveFeatureMakeup(param) {
     url: 'featureMakeup/edit',
     method: 'POST',
     param,
+    showMsg: true,
+  })
+}
+
+// 特征-batchMakeUp
+export async function batchMakeUp(param) {
+  return request({
+    url: 'featureMakeup/batchMakeUp',
+    method: 'POST',
+    param,
     showMsg: false,
   })
 }

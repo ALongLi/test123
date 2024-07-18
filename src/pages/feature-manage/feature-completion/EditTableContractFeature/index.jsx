@@ -5,23 +5,28 @@
  * @LastEditors: zhenwangYang
  * @Description: 契约-入参信息
  */
-import React, { useRef, useEffect, useState, useImperativeHandle, useLayoutEffect } from 'react'
-import { EditableProTable } from '@ant-design/pro-table'
-import { Form, Card, Switch, Checkbox, Button, Select, Modal, Input } from 'antd'
-const { TextArea } = Input
-import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
-import { deepClone, generateUUID } from '@/utils'
-import { connect } from 'react-redux'
-import { getFeatureList } from '@/services/feature-manage'
-import { getFuzzyFeature } from '@/services/cp-manager/contract-manage'
 import { getAllRiskDomains } from '@/services/common'
+import { getFuzzyFeature } from '@/services/cp-manager/contract-manage'
+import { getFeatureList } from '@/services/feature-manage'
+import { deepClone } from '@/utils'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
+import { EditableProTable } from '@ant-design/pro-table'
+import { Button, Card, Checkbox, Form, Modal, Space } from 'antd'
+import { useEffect, useImperativeHandle, useRef, useState } from 'react'
+import { connect } from 'react-redux'
 
 // import { useSetState } from 'ahooks'
-import './index.scss'
+import { ModalForm, ProFormSelect, ProFormTextArea } from '@ant-design/pro-form'
 import './index.ctc.css'
-import { dvDataSource } from '@/views/data-view/operate'
-
-const { Option } = Select
+import './index.scss'
+const layout = {
+  labelCol: {
+    flex: '80px',
+  },
+  wrapperCol: {
+    span: 18,
+  },
+}
 
 let timeid = null
 const getFeatureAsync = (list) => {
@@ -83,10 +88,8 @@ const EditTable = (props) => {
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const actionRef = useRef()
   const formRef = useRef()
-  const inputRef = useRef()
   const [tableForm] = Form.useForm()
   const [featureObj, setFeatureList] = useState({ list: [], map: {} })
-  const [isModalOpen, setModalOpen] = useState(false)
   const [editableKeys, setEditableRowKeys] = useState([])
   const [allDomain, setAllDomain] = useState([])
 
@@ -307,9 +310,20 @@ const EditTable = (props) => {
       },
     })
   }
-  const handleOk = () => {
-    let importVal = inputRef.current.resizableTextArea.textArea.value.split('\n')
-    //let importVal = importFeatVal.split('\n')
+  const handleOk = (values) => {
+    const { featureCodes, type, sceneNos = [] } = values
+    // let importVal = inputRef.current.resizableTextArea.textArea.value.split('\n')
+
+    const checkScene = sceneNos.reduce((acc, cur) => {
+      if (type == '1') {
+        acc['asyncSupplyScenes-' + cur] = true
+      } else {
+        acc['asyncSupplyScenes-' + cur] = false
+      }
+      return acc
+    }, {})
+
+    let importVal = featureCodes.split('\n')
     let newImport = []
     importVal.forEach((item) => {
       item = item.replace(/[ ]+/g, '')
@@ -317,18 +331,35 @@ const EditTable = (props) => {
         newImport.push(item)
       }
     })
-    const data = deepClone(dataSource)
-    let record = []
-    newImport.forEach((item, index) => {
-      const id = `0${Date.now()}-${index}`
-      record.push({ id, featureCode: item })
-    })
-    data.push(...record)
-    setDataSource(data)
-    setModalOpen(false)
+    //let importVal = importFeatVal.split('\n')
+    if (type == '1') {
+      // 导入
+      const data = deepClone(dataSource)
+      let record = []
+      newImport.forEach((item, index) => {
+        const id = `0${Date.now()}-${index}`
+        record.push({ id, featureCode: item, ...checkScene, asyncSupplyScenes: sceneNos })
+      })
+      data.push(...record)
+      setDataSource(data)
+    } else {
+      //删除，选中的场景改为false
+      const data = deepClone(dataSource)
+      const newData = data.map((item) => {
+        if (newImport.includes(item.featureCode)) {
+          return {
+            ...item,
+            ...checkScene,
+          }
+        }
+        return item
+      })
+      setDataSource(newData)
+    }
   }
-  const handleCancel = () => {
-    setModalOpen(false)
+
+  const onCancel = () => {
+    formRef.current.resetFields()
   }
   useImperativeHandle(tableRef, () => ({
     getData: async () => {
@@ -373,21 +404,64 @@ const EditTable = (props) => {
       <Card title={title}>
         {type != 'look' && (
           <div className="mb10 df jcsb pl20 pr20">
-            <div>
+            <Space>
               <Button type="primary" target="_blank" onClick={onAdd}>
                 添加
               </Button>
-              <Button
+              <ModalForm
+                title={'特征批量操作?'}
+                formRef={formRef}
+                width="700px"
+                trigger={<Button type="primary">批量操作</Button>}
+                onFinish={async (val) => {
+                  await handleOk(val)
+                  return true
+                }}
+                modalProps={{
+                  onCancel: onCancel,
+                }}
+                {...layout}
+                layout="horizontal"
+                labelAlign="left">
+                <ProFormSelect
+                  name="sceneNos"
+                  valueEnum={scenesListEnum}
+                  allowClear={false}
+                  label="场景"
+                  mode="multiple"
+                  multiple
+                  rules={[{ required: true, message: '不能为空' }]}
+                />
+
+                <ProFormSelect
+                  name="type"
+                  initialValue="1"
+                  valueEnum={{
+                    1: '导入',
+                    0: '删除',
+                  }}
+                  allowClear={false}
+                  label="操作类型"
+                  rules={[{ required: true, message: '不能为空' }]}
+                />
+                <ProFormTextArea
+                  width="xl"
+                  label="特征名"
+                  name="featureCodes"
+                  rules={[{ required: true, message: '请输入' }]}
+                />
+              </ModalForm>
+              {/* <Button
                 className="ml10"
                 type="primary"
                 target="_blank"
                 onClick={() => setModalOpen(true)}>
                 批量导入
-              </Button>
-              <Button className="ml10" type="primary" target="_blank" onClick={onDelete}>
+              </Button> */}
+              <Button type="primary" target="_blank" onClick={onDelete}>
                 批量删除
               </Button>
-            </div>
+            </Space>
           </div>
         )}
         {
@@ -440,7 +514,7 @@ const EditTable = (props) => {
           />
         }
       </Card>
-      <Modal
+      {/* <Modal
         title="特征批量导入"
         open={isModalOpen}
         onOk={handleOk}
@@ -448,7 +522,7 @@ const EditTable = (props) => {
         width={600}
         destroyOnClose>
         <TextArea ref={inputRef} rows={4} />
-      </Modal>
+      </Modal> */}
     </div>
   )
 }

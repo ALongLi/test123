@@ -9,6 +9,7 @@ import ProTable from '@ant-design/pro-table'
 import { useCallback, useRef, useState } from 'react'
 import EditorForm from './Form'
 import AuthWrapper from '@/components/AuthWrapper'
+import { getAllRiskDomains } from '@/services/common'
 
 export default function Manager({ goto }) {
   const actionRef = useRef()
@@ -21,11 +22,23 @@ export default function Manager({ goto }) {
   })
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [userList, setUserList] = useState([])
+  const [riskDomainEnum, setRiskDomainEnum] = useState({})
 
   const initColumns = [
     {
       title: '名称',
       dataIndex: 'name',
+    },
+    {
+      title: '风险域',
+      dataIndex: 'riskDomain',
+      valueEnum: riskDomainEnum,
+      hideInSearch: true,
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+      },
+      ellipsis: true,
     },
     {
       title: '创建人',
@@ -124,6 +137,18 @@ export default function Manager({ goto }) {
     const { body } = await getMonitorEnum()
     setUserList(body.allUser)
   }, [])
+
+  // 获取详情
+  useAsyncEffect(async () => {
+    const { code, body: authDomains } = await getAllRiskDomains()
+
+    const newAuthDomains = {}
+    authDomains?.map((item) => {
+      newAuthDomains[item?.key] = item?.key + '-' + item?.value
+    })
+    setRiskDomainEnum(newAuthDomains)
+  }, [])
+
   return (
     <>
       <ProTable
@@ -232,6 +257,7 @@ export default function Manager({ goto }) {
         }}
         rowData={modalState.rowData}
         type={modalState.type}
+        riskDomainEnum={riskDomainEnum}
         reload={reload}></EditorForm>
     </>
   )

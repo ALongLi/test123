@@ -6,7 +6,7 @@
  * @Description: 快速规则详情
  */
 import React from 'react'
-import BasePage,{ MyHocPage } from '@/components/BasePage'
+import BasePage, { MyHocPage } from '@/components/BasePage'
 import { connect } from 'react-redux'
 import DetailsView from '@/views/StrategyManage/RuleSpeed/DetailsView'
 import { getRuleCategory, getDecisionCode } from '@/store/stateSlice/commonSlice'
@@ -51,7 +51,9 @@ class Index extends BasePage {
     }
     this.setState({
       details,
-      title
+      title,
+      ruleNo,
+      ruleVersion,
     })
     if (ruleCategoryList?.treeData?.length === 0) {
       await dispatch(getRuleCategory())
@@ -68,10 +70,18 @@ class Index extends BasePage {
     const {
       userInfo: { roles },
     } = this.props
-    const { details } = this.state
+    const { details, ruleNo, ruleVersion } = this.state
     return (
       <div className="main-con">
-        {details && <DetailsView goto={this.props.goto} roles={roles} details={details} />}
+        {details && (
+          <DetailsView
+            goto={this.props.goto}
+            roles={roles}
+            details={details}
+            ruleNo={ruleNo}
+            ruleVersion={ruleVersion}
+          />
+        )}
       </div>
     )
   }

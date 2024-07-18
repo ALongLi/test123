@@ -43,7 +43,16 @@ splitStrategyList.forEach((item) => {
   }
 })
 const DetailsView = (props) => {
-  const { goto, details, roles, counterTimeEnum, counterTypeEnum, counterTimeEnum2 } = props
+  const {
+    goto,
+    details,
+    roles,
+    counterTimeEnum,
+    counterTypeEnum,
+    counterTimeEnum2,
+    ruleNo,
+    ruleVersion,
+  } = props
   const [form] = Form.useForm()
   const counterTimeEnumMap = getEnumMap(counterTimeEnum)
   const counterTimeEnumMap2 = getEnumMap(counterTimeEnum2)
@@ -287,6 +296,9 @@ const DetailsView = (props) => {
             ref={myGraphRef}
             graphRef={myGraphRef}
             id="graph-strategy"
+            configNo={ruleNo}
+            configVersion={ruleVersion}
+            configType="counter"
             graphData={details?.dataFlowRule || ''}
             highlightID={[]}
             type={'counter'}
