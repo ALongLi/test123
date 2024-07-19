@@ -4,7 +4,11 @@ import { useEffect, useRef, useState } from 'react'
 
 import { delList, operate, queryList } from '@/services/bwlist'
 import { msgTip } from '@/utils/common'
-import { ExclamationCircleFilled, MenuUnfoldOutlined } from '@ant-design/icons'
+import {
+  ExclamationCircleFilled,
+  ExclamationCircleOutlined,
+  MenuUnfoldOutlined,
+} from '@ant-design/icons'
 import { corpEnum } from './Enum'
 import { useLocalStorageState } from 'ahooks'
 const { confirm } = Modal
@@ -253,21 +257,27 @@ function TableList(props) {
             </a>
 
             {record.status == '禁用' && (
-              <Popconfirm
-                key="delete"
-                title={`确认删除吗?`}
-                okText="确定"
-                cancelText="取消"
-                onConfirm={async () => {
-                  const res = await delList({
-                    listNo: record.listNo,
-                    id: record.id,
+              <a
+                key="del"
+                onClick={() => {
+                  Modal.confirm({
+                    title: '确认删除吗?',
+                    icon: <ExclamationCircleOutlined />,
+                    content: '',
+                    async onOk() {
+                      const res = await delList({
+                        listNo: record.listNo,
+                        id: record.id,
+                      })
+                      requestDataSource()
+                    },
+                    onCancel() {
+                      console.log('Cancel')
+                    },
                   })
-                  requestDataSource()
-                  // onDelete(record.id)
                 }}>
-                <a key="del">删除</a>
-              </Popconfirm>
+                删除
+              </a>
             )}
           </Space>
         </div>
