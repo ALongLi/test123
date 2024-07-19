@@ -261,9 +261,10 @@ function TableList(props) {
                 key="del"
                 onClick={() => {
                   Modal.confirm({
-                    title: '确认删除吗?',
+                    title: '危险操作，请仔细确认！',
                     icon: <ExclamationCircleOutlined />,
-                    content: '',
+                    content:
+                      '该操作会删除名单库定义以及场景配置下该名单库相关内容，同时清除名单数据！',
                     async onOk() {
                       const res = await delList({
                         listNo: record.listNo,
