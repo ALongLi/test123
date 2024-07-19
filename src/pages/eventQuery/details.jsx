@@ -439,17 +439,19 @@ export default withNavigation(({ query, roles }) => {
             <Paragraph
               className="mr10 fs14 fwb"
               style={{ color: '#0909e1' }}
-              copyable={{ text: JSON.stringify(genRequestInfo()) }}>
+               copyable={{ text: JSON.stringify(genRequestInfo()) }}
+              >
               复制报文
             </Paragraph>
             <Paragraph
               className="mr10  fs14 fwb"
               style={{ color: '#0909e1' }}
-              copyable={{ text: JSON.stringify(genRequestAndProp()) }}>
+               copyable={{ text: JSON.stringify(genRequestAndProp()) }}
+              >
               复制报文(含属性和特征)
             </Paragraph>
           </div>
-          <ReactJson src={genRequestInfo()} style={{ wordBreak: 'break-all' }} enableClipboard={(copy)=>handleCopy(copy)}/>
+          <ReactJson src={genRequestInfo()} style={{ wordBreak: 'break-all' }}/>
         </>
       ),
     },

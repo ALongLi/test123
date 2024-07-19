@@ -539,15 +539,18 @@ const GraphView = memo((props) => {
           </Button>
         </div>
       )}
+
       <Modal
         title={
           <div className="modalTest_header_title">
             <div>测试脚本</div>
-            <a onClick={getTestHistory}>测试历史</a>
+            {configNo && <a onClick={getTestHistory}>测试历史</a>}
           </div>
         }
+        //  getContainer={<div id='customer_router_check'></div>}
+        className="testtest"
         width={1200}
-        zIndex={999}
+        zIndex={1000}
         open={isModalOpen}
         okText="测试"
         onOk={handleOk}
@@ -607,7 +610,6 @@ const GraphView = memo((props) => {
           />
         </div>
       </Modal>
-
       <Modal
         title="测试历史"
         width={'80%'}
