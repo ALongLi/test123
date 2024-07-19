@@ -534,9 +534,12 @@ const GraphView = memo((props) => {
           <Button type="primary" className="mr10" onClick={allCheck}>
             条件校验
           </Button>
-          <Button id="testBtn" icon={<SafetyOutlined />} onClick={handleTest}>
-            测试
-          </Button>
+
+          {configType && (
+            <Button id="testBtn" icon={<SafetyOutlined />} onClick={handleTest}>
+              测试
+            </Button>
+          )}
         </div>
       )}
 
