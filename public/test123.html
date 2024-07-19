@@ -1,0 +1,69 @@
+<html>
+
+<body>
+    <div id="mian_div">
+        <li id="time_li">time</li>
+        <li>geekbang</li>
+    </div>
+
+    <p id="demo">强制布局demo</p>
+    <button onclick="foo()">添加新元素111</button>
+
+    <script>
+        // function foo() {
+        //     let main_div = document.getElementById("mian_div")
+        //     let new_node = document.createElement("li")
+        //     let textnode = document.createTextNode("time.geekbang")
+        //     new_node.appendChild(textnode);
+        //     document.getElementById("mian_div").appendChild(new_node);
+        //     //由于要获取到offsetHeight，
+        //     //但是此时的offsetHeight还是老的数据，
+        //     //所以需要立即执行布局操作
+        //     console.log(main_div.offsetHeight)
+        // }
+
+        function foo() {
+            let time_li = document.getElementById("time_li")
+            for (let i = 0; i < 100; i++) {
+                let main_div = document.getElementById("mian_div")
+                let new_node = document.createElement("li")
+                let textnode = document.createTextNode("time.geekbang")
+                new_node.appendChild(textnode);
+                 new_node.offsetHeight = time_li.offsetHeight;
+                document.getElementById("mian_div").appendChild(new_node);
+            }
+        }
+
+        // foo()
+        // function foo(){
+        //     console.log('1111')
+        // }
+        // function Bromise(executor) {
+        //     var onResolve_ = null
+        //     var onReject_ = null
+        //     //模拟实现resolve和then，暂不支持rejcet
+        //     this.then = function (onResolve, onReject) {
+        //         onResolve_ = onResolve
+        //     };
+        //     function resolve(value) {
+        //         setTimeout(() => {
+        //             onResolve_(value)
+        //         }, 0)
+        //     }
+        //     executor(resolve, null);
+        // }
+        // function executor(resolve, reject) {
+        //     resolve(100)
+        // }
+        // //将Promise改成我们自己的Bromsie
+        // let demo = new Bromise(executor)
+
+        // function onResolve(value) {
+        //     console.log(value)
+        // }
+        // demo.then(onResolve)
+
+    </script>
+</body>
+
+</html>

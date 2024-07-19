@@ -348,7 +348,7 @@ console.log("this.props--",props)
               title: 'CP点',
               dataIndex: 'epNos',
               render: (text) => {
-                return text?.map((item) => <><Tag key={item}>{eventPoint?.selectMap?eventPoint?.selectMap[item]:null}</Tag></>)
+                return text?.map((item) => <><Tag key={item}>{eventPoint?.selectMap?.[item]}</Tag></>)
               },
             },
             {
