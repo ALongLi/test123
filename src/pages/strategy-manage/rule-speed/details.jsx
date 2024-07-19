@@ -33,6 +33,8 @@ class Index extends BasePage {
     this.setState({
       details,
       type,
+      ruleNo,
+      ruleVersion,
     })
     if (ruleCategoryList?.treeData?.length === 0) {
       await dispatch(getRuleCategory())
@@ -48,7 +50,7 @@ class Index extends BasePage {
       eventPointRead,
       eventPointWrite,
     } = this.props
-    const { type, details } = this.state
+    const { type, details, ruleNo, ruleVersion } = this.state
     return (
       <div className="main-con">
         {details && (
@@ -57,6 +59,8 @@ class Index extends BasePage {
             roles={roles}
             type={type}
             details={details}
+            ruleNo={ruleNo}
+            ruleVersion={ruleVersion}
             eventPointRead={eventPointRead}
             eventPointWrite={eventPointWrite}
             eventPoint={eventPoint}

@@ -86,6 +86,11 @@ const TableList = () => {
         return <CommonStatus record={record} />
       },
     },
+    {
+      title: '脚本内容',
+      dataIndex: 'scriptBody',
+      hideInTable: true,
+    },
     // {
     //   title: '状态',
     //   dataIndex: 'enable',

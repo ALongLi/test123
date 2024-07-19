@@ -31,7 +31,7 @@ export const defaultOption = {
   relatedActions: [],
 }
 const Details = (props) => {
-  const { details, eventPointSelect, type, goto, roles } = props
+  const { details, eventPointSelect, type, goto, roles, ruleNo, ruleVersion } = props
   const [form] = Form.useForm()
   const myGraphRef = useRef()
   // 缓存-数据合并
@@ -80,7 +80,7 @@ const Details = (props) => {
       setInputDataSource({
         fields,
         scenes,
-        relatedActions
+        relatedActions,
       })
     }
   }
@@ -115,6 +115,8 @@ const Details = (props) => {
           inputDataSource={inputDataSource}
           goto={goto}
           details={details}
+          ruleNo={ruleNo}
+          ruleVersion={ruleVersion}
           form={form}
           myGraphRef={myGraphRef}></FormReleva>
       </Form>

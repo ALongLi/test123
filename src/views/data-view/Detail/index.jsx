@@ -78,6 +78,7 @@ export default function Detail(props) {
   if (type != 'copy') {
     publishStatus = details?.publishStatus || false
   }
+  const dataBloodLineTypeDisabledRef = useRef(false)
   const [form] = Form.useForm()
   const [inputParam, setInputParam] = useState([
     {
@@ -139,6 +140,9 @@ export default function Detail(props) {
         details.outputMapping?.map((item, index) => {
           item.key = `output_${index}`
         })
+
+        dataBloodLineTypeDisabledRef.current =
+          details?.inputParameter.filter((item) => item.dataBloodLineType).length > 0
         setInputParam(details.inputParameter)
         setOutPutParam(details.outputMapping || [])
         // setScopeForDVType(details.dvType)
@@ -152,6 +156,7 @@ export default function Detail(props) {
     scriptNo: '',
     scriptType: 'JAVA',
     ruleNo: type == 'edit' ? querystring('ruleNo', location.href) : '',
+
     ruleVersion: querystring('ruleVersion', location.href),
   })
 
@@ -441,6 +446,61 @@ export default function Detail(props) {
       },
     },
     {
+      title: '血缘类型',
+      dataIndex: 'dataBloodLineType',
+      width: 120,
+      hideInSearch: true,
+      // options: dataTypeEnum.list,
+      // valueEnum: dataTypeEnum.list,
+      // Counter, BWList, DecisionTable, Model, Maxx
+
+      render: (value, record, rowIndex) => {
+        return (
+          <Select
+            id={'dataType_' + rowIndex}
+            defaultValue={record.dataBloodLineType}
+            options={[
+              // {
+              //   label: '不记录',
+              //   value: '',
+              // },
+              {
+                label: 'counter名称',
+                value: 'Counter',
+              },
+              {
+                label: '名单名称',
+                value: 'BWList',
+              },
+              {
+                label: '决策表名称',
+                value: 'DecisionTable',
+              },
+              {
+                label: '模型名称',
+                value: 'Model',
+              },
+              {
+                label: 'maxx名称',
+                value: 'Maxx',
+              },
+            ]}
+            value={record.dataBloodLineType || undefined}
+            allowClear
+            disabled={publishStatus && dataBloodLineTypeDisabledRef.current}
+            onChange={(val) =>
+              fieldChange({
+                fieldType: 'dataBloodLineType',
+                value: val,
+                rowIndex,
+                paramType: 'input',
+              })
+            }
+          />
+        )
+      },
+    },
+    {
       title: '异常值',
       dataIndex: 'illegalValues',
       render: (value, record, rowIndex) => {
@@ -593,7 +653,6 @@ export default function Detail(props) {
       },
     })
   const fieldChange = ({ fieldType, value, rowIndex, paramType, index }) => {
-    debugger
     if (paramType == 'input') {
       // inputParam[rowIndex][type] = value
       let oldValue = inputParam[rowIndex][fieldType]
@@ -633,6 +692,13 @@ export default function Detail(props) {
       } else {
         inputParam[rowIndex][fieldType] = value
       }
+      if (fieldType == 'dataBloodLineType') {
+        // 血缘类型
+        inputParam.forEach((item) => {
+          item.dataBloodLineType = undefined
+        })
+        inputParam[rowIndex]['dataBloodLineType'] = value
+      }
       // if (type == 'paramValue') {
       //   inputParam[rowIndex]['value'] = value
       // }
@@ -640,7 +706,7 @@ export default function Detail(props) {
       setInputParam(cloneparams)
 
       //改了入参，清空视图预览，需重新生成, (描述改了不需要清空)
-      if (fieldType != 'paramDesc') {
+      if (!(fieldType == 'paramDesc' || fieldType == 'dataBloodLineType')) {
         formRef.current.setFieldsValue({ dvPreview: '' })
       }
     } else if (paramType == 'output') {
@@ -650,6 +716,7 @@ export default function Detail(props) {
       if (inputParam[rowIndex].illegalValues) {
         inputParam[rowIndex].illegalValues[index][fieldType] = value
       } else {
+        //
       }
 
       const cloneparams = cloneDeep(inputParam)
@@ -665,7 +732,6 @@ export default function Detail(props) {
       const cloneparams = cloneDeep(inputParam)
       setInputParam(cloneparams)
     } else if (paramType == 'illegalValuesDel') {
-      debugger
       // 增加异常值
       // inputParam[rowIndex].illegalValues.push({
       //   illegalValueType: 'common',

@@ -331,6 +331,14 @@ export const getInfo = createAsyncThunk('common/getInfo', async () => {
   if (administrator) roles.push('administrator')
   return userData
 })
+
+const waitTime = (time = 2000) => {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve(true)
+    }, time)
+  })
+}
 // 获取枚举值和cp点
 export const getEnumAndEP = createAsyncThunk('common/getEnumAndEP', async () => {
   let enumList = {},
@@ -362,6 +370,9 @@ export const getEnumAndEP = createAsyncThunk('common/getEnumAndEP', async () => 
   }
 
   console.log('eventPoint接口返回的', eventPointRisk)
+  // 模拟接口返回时间晚
+  // await waitTime(5000)
+
   return { enumList, eventPoint, eventPointRead, eventPointWrite, eventPointRisk }
 })
 // 获取枚举值

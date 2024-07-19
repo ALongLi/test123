@@ -95,6 +95,25 @@ export const Param = (props) => {
 
       {showAbnormal && (
         <>
+          <span style={{ width: '5%', marginRight: '1%' }}>血缘类型</span>
+          <Select
+            style={{ width: '7%', marginRight: '1%' }}
+            options={[
+              {
+                label: '决策表名称',
+                value: 'DecisionTable',
+              },
+              {
+                label: '模型名称',
+                value: 'Model',
+              },
+            ]}
+            defaultValue={value && value.dataBloodLineType ? value.dataBloodLineType : ''}
+            allowClear
+            onChange={(val) => {
+              onInputValueChange(val, 'dataBloodLineType', value, onChange, setShow)
+            }}
+          />
           {/* <div style={{ width: '5%', marginRight: '1%', display: 'inline-block' }}>异常值</div> */}
           <div
             style={{

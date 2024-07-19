@@ -6,7 +6,7 @@
  * @Description: 深度规则详情
  */
 import React from 'react'
-import BasePage,{ MyHocPage } from '@/components/BasePage'
+import BasePage, { MyHocPage } from '@/components/BasePage'
 import { connect } from 'react-redux'
 import DetailsView from '@/views/StrategyManage/RuleDepth/Details'
 import { getRuleCategory, getDecisionCode } from '@/store/stateSlice/commonSlice'
@@ -32,7 +32,9 @@ class Index extends BasePage {
     }
     this.setState({
       details,
-      type
+      ruleNo,
+      ruleVersion,
+      type,
     })
     if (ruleCategoryList?.treeData?.length === 0) {
       await dispatch(getRuleCategory())
@@ -45,10 +47,20 @@ class Index extends BasePage {
     const {
       userInfo: { roles },
     } = this.props
-    const { details, type } = this.state
+    const { details, type, ruleNo, ruleVersion } = this.state
+
     return (
       <div className="main-con">
-        {details &&  <DetailsView goto={this.props.goto} roles={roles} details={details} type={type} />}
+        {details && (
+          <DetailsView
+            goto={this.props.goto}
+            roles={roles}
+            details={details}
+            type={type}
+            ruleNo={ruleNo}
+            ruleVersion={ruleVersion}
+          />
+        )}
       </div>
     )
   }

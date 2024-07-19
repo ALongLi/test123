@@ -5,7 +5,7 @@
  * @LastEditors: zhenwangYang
  * @Description: 契约管理-契约属性概览
  */
-import React, { useState, useRef,useEffect } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import { Form, Card, Row, Col, Select, Space, Button, message, Input, Modal } from 'antd'
 // import { ExclamationCircleOutlined } from '@ant-design/icons'
 import EditTableContract from '../../Components/EditTableContractAttr'
@@ -33,7 +33,7 @@ const { Option } = Select
  * @param {*} list
  * @returns 详情时转化值 用于将后端返回的属性数据转化为UI展示
  */
-export const getAttributes = (list,attributeDataTypeSelectMap={}) => {
+export const getAttributes = (list, attributeDataTypeSelectMap = {}) => {
   let newList = list?.map((items, i) => {
     let newAsyncSupplyScenes = {}
     items?.asyncSupplyScenes.forEach((item) => {
@@ -104,12 +104,17 @@ const transformFeature = (list) => {
   return newList || []
 }
 const Details = (props) => {
-  const { details, eventPointSelect, eventPointWrite, type, goto,attributeDataTypeSelect } = props
+  const { details, eventPointSelect, eventPointWrite, type, goto, attributeDataTypeSelect } = props
   const attributeDataTypeSelectMap = getEnumMap(attributeDataTypeSelect)
   const [form] = Form.useForm()
   // 契约-入参信息(基础属性)
   const inputTableRefBasic = useRef()
-  const [attributes, setAttributes] = useState({basicAttributes:[],extendAttributes:[],complexAttributes:[],scenesList:{}})
+  const [attributes, setAttributes] = useState({
+    basicAttributes: [],
+    extendAttributes: [],
+    complexAttributes: [],
+    scenesList: {},
+  })
   // 契约-入参信息(扩展属性)
   const inputTableRefExtend = useRef()
   // 契约-入参信息(拼接属性)
@@ -120,23 +125,25 @@ const Details = (props) => {
     complexAttributesKeys: [],
   })
   useEffect(() => {
-    ; (async () => {
-      let scenesList={scenesListEnum:{},defaultValue:[]}
+    ;(async () => {
+      let scenesList = { scenesListEnum: {}, defaultValue: [] }
       if (details.epNo) {
         scenesList = await getAllScenesInCpFun(details.epNo)
       }
-      const basicAttributes = getAttributes(details?.basicAttributes, attributeDataTypeSelectMap) || []
-      const extendAttributes = getAttributes(details.extendAttributes, attributeDataTypeSelectMap) || []
-      const complexAttributes = getAttributes(details.complexAttributes, attributeDataTypeSelectMap) || []
-      
+      const basicAttributes =
+        getAttributes(details?.basicAttributes, attributeDataTypeSelectMap) || []
+      const extendAttributes =
+        getAttributes(details.extendAttributes, attributeDataTypeSelectMap) || []
+      const complexAttributes =
+        getAttributes(details.complexAttributes, attributeDataTypeSelectMap) || []
+
       setAttributes({
         basicAttributes,
         extendAttributes,
         complexAttributes,
-        scenesList
+        scenesList,
       })
     })()
-
   }, [])
   /**
    * 保存或者暂存
@@ -167,7 +174,7 @@ const Details = (props) => {
       ],
       id: details?.id,
       configNo: details?.configNo,
-      featureItems:details.features || [],
+      featureItems: details.features || [],
     })
     hideLoading()
     if (res.code === '0') {
@@ -183,11 +190,11 @@ const Details = (props) => {
   const getAllScenesInCpFun = async (epNo) => {
     let res = await getAllScenesInCp({
       epNo,
+      time: '2021-12-31 23:59:59',
     })
     let scenesListEnum = {}
     let defaultValue = []
     if (res.code === '0') {
-
       res.body?.forEach((item) => {
         scenesListEnum[item?.key] = {
           text: `${item?.key}-${item?.value}`,
@@ -196,7 +203,7 @@ const Details = (props) => {
         item?.extra?.isDefault && defaultValue.push(item?.key)
       })
     }
-    return {scenesListEnum,defaultValue}
+    return { scenesListEnum, defaultValue }
   }
   return (
     <div className="cm-details">
@@ -232,8 +239,8 @@ const Details = (props) => {
           title="契约-入参信息(基础属性)"
           tableRef={inputTableRefBasic}
           dataSource={attributes.basicAttributes}
-          setDataSource={(value) => { 
-            setAttributes({...attributes,basicAttributes:value})
+          setDataSource={(value) => {
+            setAttributes({ ...attributes, basicAttributes: value })
           }}
           type={type}
           setEditableRowKeys={(val) => {
@@ -249,8 +256,8 @@ const Details = (props) => {
           title="契约-入参信息(扩展属性)"
           tableRef={inputTableRefExtend}
           dataSource={attributes.extendAttributes}
-          setDataSource={(value) => { 
-            setAttributes({...attributes,extendAttributes:value})
+          setDataSource={(value) => {
+            setAttributes({ ...attributes, extendAttributes: value })
           }}
           type={type}
           setEditableRowKeys={(val) => {
@@ -266,8 +273,8 @@ const Details = (props) => {
           title="契约-入参信息(拼接属性)"
           tableRef={inputTableRefComplex}
           dataSource={attributes.complexAttributes}
-          setDataSource={(value) => { 
-            setAttributes({...attributes,complexAttributes:value})
+          setDataSource={(value) => {
+            setAttributes({ ...attributes, complexAttributes: value })
           }}
           type={type}
           setEditableRowKeys={(val) => {
@@ -314,9 +321,9 @@ const Details = (props) => {
 }
 function mapStateToProps(state) {
   const {
-    enumList: { eventPointSelect, teamRiskDomainSelect,attributeDataTypeSelect },
+    enumList: { eventPointSelect, teamRiskDomainSelect, attributeDataTypeSelect },
     userInfo: { roles },
   } = state.common
-  return { eventPointSelect, teamRiskDomainSelect, roles,attributeDataTypeSelect }
+  return { eventPointSelect, teamRiskDomainSelect, roles, attributeDataTypeSelect }
 }
 export default connect(mapStateToProps)(Details)

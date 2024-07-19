@@ -5,9 +5,9 @@ import { Form } from 'antd'
 import { useRef, useState } from 'react'
 // import ProCard from '@ant-design/pro-card'
 
-export default ({ rowData, visible, type, onCancel, reload }) => {
+export default ({ rowData, visible, type, onCancel, reload, riskDomainEnum }) => {
   const formItemLayout = {
-    labelCol: { span: 4 },
+    labelCol: { flex: '80px' },
     wrapperCol: { span: 17 },
   }
 
@@ -22,6 +22,7 @@ export default ({ rowData, visible, type, onCancel, reload }) => {
   useAsyncEffect(async () => {
     if (visible) {
       const { body } = await queryAllDefinition()
+
       setDefinitionList(body)
       if (type == 'edit') {
         const { body: detail } = await getDetail(rowData?.id)
@@ -73,6 +74,7 @@ export default ({ rowData, visible, type, onCancel, reload }) => {
           }
         }}>
         <ProFormText name="name" label="名称" />
+
         <ProFormSelect
           name="widgets"
           showSearch
@@ -80,6 +82,8 @@ export default ({ rowData, visible, type, onCancel, reload }) => {
           options={definitionList}
           label="图表"
         />
+
+        <ProFormSelect name="riskDomain" showSearch valueEnum={riskDomainEnum} label="风险域" />
       </ModalForm>
     </>
   )

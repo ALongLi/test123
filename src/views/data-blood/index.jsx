@@ -1,0 +1,238 @@
+/**
+ * 血缘关系 列表页
+ *
+ */
+// import { SelectView } from '@/components/index'
+import { getBloodLine, getDataBloodLine, queryAssociateFlow } from '@/services/blood-line'
+import { getEnumMap } from '@/utils'
+import { getDetailLink } from '@/utils/common'
+import { Link } from 'react-router-dom'
+import { Button, Col, Form, Input, Row, Select, Modal, Tree } from 'antd'
+import ProTable from '@ant-design/pro-table'
+import { useCallback, useEffect, useState } from 'react'
+import './index.scss'
+
+export default function Index(props) {
+  const { query = {}, nodeTypeSelect = [] } = props
+  const [inVos, setInVos] = useState([])
+  const [outVos, setOutVos] = useState([])
+  let typeEnum = getEnumMap(nodeTypeSelect, 'desc')
+  console.log({ nodeTypeSelect })
+  const [currentOutVos, setCurrentOutVos] = useState([]) // 被依赖 表格数据
+  const [modalVisible, setModalVisible] = useState(false)
+  const { TreeNode } = Tree
+  const [bloodData, setBloodData] = useState([])
+  // useEffect(() => {
+  //   if (searchParams?.nodeType && searchParams?.ruleNo) {
+  //     getBloodLine(searchParams).then((response) => {
+  //       if (response?.code === '0') {
+  //         let { inVos: newInVos = [], outVos: newOutVos = [] } = response?.body || {}
+  //         setOutVos(newOutVos)
+  //         setCurrentOutVos(newOutVos)
+  //       }
+  //     })
+  //   }
+  // }, [searchParams])
+  const getRandomInt = (min, max) => {
+    return Math.floor(Math.random() * (max - min + 1)) + min
+  }
+  const searchVos = useCallback((vos, setVos, params = {}) => {
+    let newVos =
+      params?.type && params?.type?.length > 0
+        ? vos.filter((vo) => params.type.includes(vo.type))
+        : vos
+    setVos(newVos)
+  }, [])
+  const RenderTreeNodes = (data) =>
+    data.map((item, index) => {
+      const title = `${item.data.typeDesc}-${item.data.nodeType}-${item.data.nodeName}`
+      // 判断是否需要高亮显示
+      const isHighlighted = item.data.containTarget === true
+      // 定义样式对象
+      const nodeStyle = isHighlighted ? { backgroundColor: 'yellow', fontWeight: 'bold' } : {}
+
+      if (item.parents) {
+        return (
+          <TreeNode
+            title={title}
+            key={`${item.key}` + '_' + getRandomInt(1, 100) + '_' + `${item.data.nodeName}`}
+            style={nodeStyle}>
+            {RenderTreeNodes(item.parents)}
+          </TreeNode>
+        )
+      }
+      return <TreeNode title={title} key={item.key} style={nodeStyle} />
+    })
+  const CustomTree = ({ data }) => <Tree defaultExpandAll>{RenderTreeNodes(data)}</Tree>
+
+  const openBloodModal = async (type, name) => {
+    console.log('type, name', type, name)
+    const bloodAssociate = await queryAssociateFlow({
+      nodeType: type,
+      ruleNo: name,
+    })
+    console.log('bloodAssociate--', bloodAssociate)
+    const { body } = bloodAssociate || {}
+    setBloodData(body)
+    setModalVisible(true)
+  }
+
+  const handleCloseModal = () => {
+    setModalVisible(false)
+  }
+
+  const columns = [
+    {
+      title: '类别',
+      dataIndex: 'type',
+      valueType: 'select',
+      valueEnum: typeEnum,
+      width: 400,
+      fieldProps: {
+        showSearch: true,
+        mode: 'multiple',
+      },
+    },
+    {
+      title: '名称',
+      dataIndex: 'name',
+      hideInSearch: true,
+      width: 600,
+    },
+    {
+      title: '更新人',
+      dataIndex: 'updateUserName',
+      hideInSearch: true,
+    },
+    {
+      title: '操作',
+      key: 'option',
+      valueType: 'option',
+      hideInSearch: true,
+      width: 300,
+      render: (_, record) => {
+        let arr = record?.associateFlow
+          ? [
+              <Link key="view" to={getDetailLink(record.type, record.name)}>
+                <a target="_blank">查看</a>
+              </Link>,
+              <Button
+                key="open"
+                type="text"
+                style={{ color: '#57ABFF' }}
+                onClick={() => {
+                  openBloodModal(record.type, record.name)
+                }}>
+                查看决策流血缘
+              </Button>,
+            ]
+          : [
+              <Link key="view" to={getDetailLink(record.type, record.name)}>
+                <a target="_blank">查看</a>
+              </Link>,
+            ]
+        return arr
+      },
+    },
+  ]
+
+  return (
+    <>
+      <Form
+        name="blood_line_search"
+        className="ant-advanced-search-form"
+        initialValues={query}
+        onFinish={async (params) => {
+          const { code, body } = await getDataBloodLine(params)
+          if (code === '0') {
+            setOutVos(body)
+            setCurrentOutVos(body)
+          }
+        }}>
+        <Row gutter={24}>
+          <Col span={8} key="nodeTypeCol">
+            <Form.Item
+              name="dataType"
+              label="类别"
+              rules={[
+                {
+                  required: true,
+                  message: '请选择类别！',
+                },
+              ]}>
+              <Select
+                options={[
+                  {
+                    label: 'counter名称',
+                    value: 'Counter',
+                  },
+                  {
+                    label: '名单名称',
+                    value: 'BWList',
+                  },
+                  {
+                    label: '决策表名称',
+                    value: 'DecisionTable',
+                  },
+                  {
+                    label: '模型名称',
+                    value: 'Model',
+                  },
+                  {
+                    label: 'maxx名称',
+                    value: 'Maxx',
+                  },
+                ]}></Select>
+              {/* <SelectView option={nodeTypeSelect}></SelectView> */}
+            </Form.Item>
+          </Col>
+          <Col span={8} key="ruleNoCol">
+            <Form.Item
+              name="dataName"
+              label="名称"
+              rules={[
+                {
+                  required: true,
+                  message: '请输入名称！',
+                },
+              ]}>
+              <Input />
+            </Form.Item>
+          </Col>
+        </Row>
+        <Row>
+          <Col span={24} style={{ textAlign: 'center', marginTop: '20px' }}>
+            <Button type="primary" htmlType="submit">
+              搜索
+            </Button>
+          </Col>
+        </Row>
+      </Form>
+
+      <ProTable
+        headerTitle="被依赖"
+        columns={columns}
+        rowKey="name"
+        pagination={{
+          pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
+        }}
+        search={{
+          filterType: 'light',
+        }}
+        options={{ setting: true, reload: true, density: true }}
+        dataSource={currentOutVos}
+        onSubmit={(params) => searchVos(outVos, setCurrentOutVos, params)}
+      />
+      <Modal title="决策流血缘关系" open={modalVisible} onCancel={handleCloseModal} footer={null}>
+        <div
+          style={{
+            maxHeight: '60vh',
+            overflow: 'auto',
+            padding: '16px',
+          }}>
+          <CustomTree data={bloodData} />
+        </div>
+      </Modal>
+    </>
+  )
+}

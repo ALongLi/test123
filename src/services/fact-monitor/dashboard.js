@@ -82,63 +82,59 @@ export function queryAllDefinition() {
 export function getDetail(id) {
   return get({
     url: `monitor/biz-monitor/dashboard/detail`,
-    param: {id},
+    param: { id },
   })
 }
-
 
 /**
  * 业务监控的所有枚举
  */
- export function getMonitorEnum() {
+export function getMonitorEnum() {
   return get({
     url: `monitor/biz-monitor/common/getAllBizMonitorEnums`,
     param: {},
   })
 }
 
-
 /**
  * 业务监控 - 我的关注仪表盘
  */
- export function dashboard(id) {
+export function dashboard(id) {
   return get({
     url: `monitor/biz-monitor/watch/dashboard`,
-    param: {id},
+    param: { id },
   })
 }
-
 
 /**
  * 关注仪表盘
  * @param {string} id - 仪表盘id
  */
- export function addWatch(id) {
+export function addWatch(id) {
   return post({
     url: `monitor/biz-monitor/watch/dashboard/addWatch`,
-    param: {ids:[id]},
+    param: { ids: [id] },
   })
 }
-
 
 /**
  * 取消关注仪表盘
  * @param {string} id - 仪表盘id
  */
- export function removeWatch(id) {
+export function removeWatch(id) {
   return post({
     url: `monitor/biz-monitor/watch/dashboard/removeWatch`,
-    param: {ids:[id]},
+    param: { ids: [id] },
   })
 }
 /**
  * 共享仪表盘
  * @param {string} id - 仪表盘id
  */
- export function share(id) {
+export function share(id) {
   return post({
     url: `monitor/biz-monitor/watch/dashboard/share`,
-    param: {ids:[id]},
+    param: { ids: [id] },
   })
 }
 
@@ -146,10 +142,10 @@ export function getDetail(id) {
  * 取消共享仪表盘
  * @param {string} id - 仪表盘id
  */
- export function cancelShare(id) {
+export function cancelShare(id) {
   return post({
     url: `monitor/biz-monitor/watch/dashboard/cancelShare`,
-    param: {ids:[id]},
+    param: { ids: [id] },
   })
 }
 
@@ -157,13 +153,12 @@ export function getDetail(id) {
  * 设为默认仪表盘
  * @param {string} id - 仪表盘id
  */
- export function setDefault(id) {
+export function setDefault(id) {
   return get({
     url: `monitor/biz-monitor/watch/dashboard/default`,
-    param: {id},
+    param: { id },
   })
 }
-
 
 /**
  * 图数据
@@ -173,13 +168,12 @@ export function getDetail(id) {
  * @param {string} param.date - 日期
  * @param {string} param.bypass - 旁路
  */
- export function getGraphData(param) {
+export function getGraphData(param) {
   return post({
     url: `monitor/biz-monitor/graph/data`,
     param,
   })
 }
-
 
 /**
  * 图数据排序
@@ -187,17 +181,15 @@ export function getDetail(id) {
  * @param {string[]} definitionIds  - 业务监控id集合
  * @returns
  */
- export function graphSort(dashboardId,definitionIds) {
+export function graphSort(dashboardId, definitionIds) {
   return post({
     url: `monitor/biz-monitor/dashboard/d-sort`,
-    param:{
+    param: {
       dashboardId,
-      definitionIds
+      definitionIds,
     },
   })
 }
-
-
 
 /**
  * 图数据  属性监控
@@ -230,11 +222,16 @@ export function getAttrBasicInfo(params) {
   })
 }
 
-
-
 export function getDefInfo(params) {
   return get({
     url: `monitor/biz-monitor/definition/getBasicInfo`,
     params,
+  })
+}
+
+export function getGraphSample(data) {
+  return post({
+    url: `monitor/biz-monitor/graph/sample`,
+    data,
   })
 }

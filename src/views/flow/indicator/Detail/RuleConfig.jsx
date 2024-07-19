@@ -128,7 +128,7 @@ export default function RuleConfig(props) {
           return (
             <Card
               style={{
-                border: props.hilightNodes?.includes(name) ? '1px solid #f50' : '1px solid #ccc',
+                border: props.hilightNodes?.includes(name) ? '1px solid #f50' : '1px solid #eee',
                 marginBottom: '10px',
               }}>
               <Row>
