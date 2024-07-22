@@ -469,6 +469,7 @@ const GraphView = memo((props) => {
       configType,
       configVersion,
       data: dataSource.map(({ params }) => params),
+      masterFlowNo,
       dataType: testType,
       expr: JSON.stringify(submitGraphData),
     })
