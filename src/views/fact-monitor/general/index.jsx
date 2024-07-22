@@ -108,7 +108,7 @@ function Index(props) {
       render: (_, record) => {
         return [
           <>
-            <AuthWrapper auth={['biz_monitor:view']}>
+            <AuthWrapper auth={['generic_monitor:view']}>
               <LinkButton
                 key="look"
                 goto={goto}
@@ -116,7 +116,7 @@ function Index(props) {
                 图表(正式)
               </LinkButton>
             </AuthWrapper>
-            <AuthWrapper auth={['biz_monitor_bypass:view']}>
+            <AuthWrapper auth={['generic_monitor:view']}>
               <LinkButton
                 key="look"
                 goto={goto}
@@ -133,7 +133,7 @@ function Index(props) {
                 复制
               </a>
             </AuthWrapper> */}
-            <AuthWrapper auth={['biz_monitor:edit']}>
+            <AuthWrapper auth={['generic_monitor:edit']}>
               <LinkButton
                 key="copy"
                 goto={goto}
@@ -147,7 +147,7 @@ function Index(props) {
                 修改
               </LinkButton>
             </AuthWrapper>
-            <AuthWrapper auth={['biz_monitor:delete']}>
+            <AuthWrapper auth={['generic_monitor:delete']}>
               <LinkButton key="del">
                 <span className="cFF005A" onClick={() => onDelete('single', record.id)}>
                   删除
@@ -296,7 +296,7 @@ function Index(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = []
-            if (isCanOption(roles, ['biz_monitor:edit'])) {
+            if (isCanOption(roles, ['generic_monitor:edit'])) {
               arr.push(
                 ...[
                   ...dom.reverse(),
@@ -326,7 +326,7 @@ function Index(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['biz_monitor:edit'])) {
+          if (isCanOption(roles, ['generic_monitor:edit'])) {
             arr.push(
               ...[
                 <Button
@@ -351,7 +351,7 @@ function Index(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['biz_monitor:delete'])) {
+          if (isCanOption(roles, ['generic_monitor:delete'])) {
             arr.push(
               <Button
                 danger
