@@ -11,7 +11,19 @@ import { getQuery, getPageList, getAggProcesses, getEventPoints } from '@/servic
 
 import { withNavigation } from '@/components/BasePage'
 
-import { Tag, Button, Drawer, Select, Input, Space, message, Divider, Empty, Card, Switch } from 'antd'
+import {
+  Tag,
+  Button,
+  Drawer,
+  Select,
+  Input,
+  Space,
+  message,
+  Divider,
+  Empty,
+  Card,
+  Switch,
+} from 'antd'
 
 import { getFatEnv } from '@/utils/common'
 
@@ -33,7 +45,7 @@ export default withNavigation(({ query, roles }) => {
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
   const [cpQuery, setCPQuery] = useState([])
-  const [currentCpOptions, setCurrentCpOptions] = useState([]);
+  const [currentCpOptions, setCurrentCpOptions] = useState([])
   // 聚合查询配置
   const [aggProcessesEnum, setAggProcessesEnum] = useState({})
   const [columnsStateMap, setColumnsStateMap] = useLocalStorageState('customDecisionColumnsState', {
@@ -45,14 +57,13 @@ export default withNavigation(({ query, roles }) => {
   const startTime = urlState?.date?.[0] || moment().add(-1, 'days')
   const endTime = urlState?.date?.[1] || moment()
   const refreshCurrentCpOptions = async (processCode) => {
-    const result = await getEventPoints(processCode);
-    setCurrentCpOptions(result.body || []);
+    const result = await getEventPoints(processCode)
+    setCurrentCpOptions(result.body || [])
   }
 
   const clearFilters = () => {
-    setFilters([]);
+    setFilters([])
   }
-
 
   if (roles.includes('agg_query:view')) {
     bypassEnum[false] = '正式'
@@ -71,19 +82,29 @@ export default withNavigation(({ query, roles }) => {
           return (
             <div>
               {text}
-              <Tag color="red" style={{ marginLeft: '5px' }}>新</Tag>
-              <Tag color="green" style={{ marginLeft: '5px' }}>验</Tag>
+              <Tag color="red" style={{ marginLeft: '5px' }}>
+                新
+              </Tag>
+              <Tag color="green" style={{ marginLeft: '5px' }}>
+                验
+              </Tag>
             </div>
           )
         } else if (record?.isNewEngine || record?.isVerify) {
-          return (
-            record?.isNewEngine ? (<div>
+          return record?.isNewEngine ? (
+            <div>
               {text}
-              <Tag color="red" style={{ marginLeft: '5px' }}>新</Tag>
-            </div>) : (<div>
+              <Tag color="red" style={{ marginLeft: '5px' }}>
+                新
+              </Tag>
+            </div>
+          ) : (
+            <div>
               {text}
-              <Tag color="green" style={{ marginLeft: '5px' }}>验</Tag>
-            </div>)
+              <Tag color="green" style={{ marginLeft: '5px' }}>
+                验
+              </Tag>
+            </div>
           )
         } else {
           return text
@@ -96,7 +117,7 @@ export default withNavigation(({ query, roles }) => {
         // ) : (
         //   text
         // )
-      }
+      },
     },
     {
       title: '聚合查询配置',
@@ -110,8 +131,8 @@ export default withNavigation(({ query, roles }) => {
           const { body, code } = await getQuery(value)
           if (code === '0') {
             setCPQuery(body || [])
-            refreshCurrentCpOptions(value);
-            clearAllFilters();
+            refreshCurrentCpOptions(value)
+            clearAllFilters()
           }
         },
       },
@@ -125,7 +146,7 @@ export default withNavigation(({ query, roles }) => {
       },
       valueEnum: aggProcessesEnum,
       hideInTable: true,
-      initialValue: urlState?.processCode
+      initialValue: urlState?.processCode,
     },
     {
       title: '时间',
@@ -138,7 +159,7 @@ export default withNavigation(({ query, roles }) => {
       },
       render: (_, record) => {
         return record?.date ? moment(record?.date).format('YYYY-MM-DD HH:mm:ss') : '-'
-      }
+      },
     },
     {
       title: '时间区间',
@@ -171,21 +192,21 @@ export default withNavigation(({ query, roles }) => {
       fieldProps: {
         allowClear: false,
       },
-      initialValue: urlState?.isBypass || 'false'
+      initialValue: urlState?.isBypass || 'false',
     },
     {
       title: '验证请求',
       dataIndex: 'isVerify',
       hideInTable: true,
-      hideInSearch: platform == platformEnum.JD ,
+      hideInSearch: platform == platformEnum.JD,
       valueEnum: {
-        'false': '否',
-        'true': '是'
+        false: '否',
+        true: '是',
       },
       fieldProps: {
         allowClear: true,
       },
-      initialValue: urlState?.isVerify || 'false'
+      initialValue: urlState?.isVerify || 'false',
     },
     {
       title: '最终分值',
@@ -202,8 +223,13 @@ export default withNavigation(({ query, roles }) => {
       // width: 120,
       valueType: 'select',
       hideInTable: true,
+      initialValue: localStorage.getItem('sourceChannel') || 'Ctrip',
       fieldProps: {
         options: sourcePlatOpt,
+        allowClear: false,
+        onChange: async (value) => {
+          localStorage.setItem('requestChannel', value)
+        },
       },
       formItemProps: {
         rules: [
@@ -238,7 +264,7 @@ export default withNavigation(({ query, roles }) => {
         let level_a = a.riskLevel.split(',')[0]
         let level_b = b.riskLevel.split(',')[0]
         return level_a - level_b
-      }
+      },
     },
     {
       title: '最终分值',
@@ -257,11 +283,7 @@ export default withNavigation(({ query, roles }) => {
       fixed: 'right',
       align: 'left',
       render: (_, record) => [
-        <a
-          key="view"
-          href={onView(record)}
-          target="_blank"
-        >
+        <a key="view" href={onView(record)} target="_blank" rel="noreferrer">
           查看详情
         </a>,
       ],
@@ -286,7 +308,7 @@ export default withNavigation(({ query, roles }) => {
   }, [])
   useEffect(() => {
     if (query?.processCode) {
-      ; (async () => {
+      ;(async () => {
         const { body, code } = await getQuery(query?.processCode)
         if (code === '0') {
           setCPQuery(body || [])
@@ -322,88 +344,86 @@ export default withNavigation(({ query, roles }) => {
     }
   }
 
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false)
 
-  const [keys, setKeys] = useState([]);
-  const [filters, setFilters] = useState([]);
-  const [data, setData] = useState([]);
-  const [mirroData, setMirrorData] = useState([]);
+  const [keys, setKeys] = useState([])
+  const [filters, setFilters] = useState([])
+  const [data, setData] = useState([])
+  const [mirroData, setMirrorData] = useState([])
 
-  const [filterCp, setFilterCp] = useState([]);
-  const [filterEngine, setFilterEngine] = useState('');
+  const [filterCp, setFilterCp] = useState([])
+  const [filterEngine, setFilterEngine] = useState('')
 
-  const [adnancedFilterActive, setAdnancedFilterActive] = useState(false);
+  const [adnancedFilterActive, setAdnancedFilterActive] = useState(false)
 
   useEffect(() => {
-    updateAdvancedFilterActive();
-  }, [filterCp, filterEngine, filters]);
+    updateAdvancedFilterActive()
+  }, [filterCp, filterEngine, filters])
 
   const clearAllFilters = () => {
-    setFilters([]);
-    setFilterCp([]);
-    setFilterEngine('');
-  };
+    setFilters([])
+    setFilterCp([])
+    setFilterEngine('')
+  }
 
   const showDrawer = () => {
-    setOpen(true);
-  };
-
+    setOpen(true)
+  }
 
   const advancedFilter = () => {
-    showDrawer();
+    showDrawer()
   }
 
   const addFilter = () => {
-    setFilters(prevFilters => [...prevFilters, { key: '', value: '' }]);
-  };
+    setFilters((prevFilters) => [...prevFilters, { key: '', value: '' }])
+  }
 
-  const deleteFilter = index => {
-    setFilters(prevFilters => prevFilters.filter((filter, i) => i !== index));
-  };
+  const deleteFilter = (index) => {
+    setFilters((prevFilters) => prevFilters.filter((filter, i) => i !== index))
+  }
 
   const updateAdvancedFilterActive = () => {
     if (isEmpty(filterCp) && isEmpty(filterEngine) && isEmpty(filters)) {
-      setAdnancedFilterActive(false);
+      setAdnancedFilterActive(false)
     } else {
-      setAdnancedFilterActive(true);
+      setAdnancedFilterActive(true)
     }
-  };
+  }
 
   const handleConfirm = () => {
-    const effectiveFilters = filters.filter(filter => filter.key && filter.value);
-    let c = 0;
+    const effectiveFilters = filters.filter((filter) => filter.key && filter.value)
+    let c = 0
     if (!isEmpty(filterCp)) {
-      effectiveFilters.push({ key: 'epNo', value: filterCp });
-      c++;
+      effectiveFilters.push({ key: 'epNo', value: filterCp })
+      c++
     }
 
     if (!isEmpty(filterEngine)) {
-      effectiveFilters.push({ key: 'isNewEngine', value: filterEngine });
-      c++;
+      effectiveFilters.push({ key: 'isNewEngine', value: filterEngine })
+      c++
     }
 
     if (effectiveFilters.length - c !== filters.length) {
       message.warn('过滤器字段不能为空！本次过滤无效！')
-      return;
+      return
     }
     if (effectiveFilters.length === 0) {
-      setMirrorData(data);
-      setOpen(false);
-      return;
+      setMirrorData(data)
+      setOpen(false)
+      return
     }
-    const filteredData = data?.filter(row =>
-      effectiveFilters.every(filter => {
-
+    const filteredData = data?.filter((row) =>
+      effectiveFilters.every((filter) => {
         if (filter.key == 'epNo') {
-          return filter.value?.includes(row.contentMap[filter.key]);
+          return filter.value?.includes(row.contentMap[filter.key])
         }
 
-        return row.contentMap[filter.key] == filter.value;
+        return row.contentMap[filter.key] == filter.value
       })
-    );
-    setMirrorData(filteredData);
-    setOpen(false);
-  };
+    )
+    setMirrorData(filteredData)
+    setOpen(false)
+  }
 
   return (
     <>
@@ -412,7 +432,7 @@ export default withNavigation(({ query, roles }) => {
           width={600}
           title="高级过滤面板"
           onClose={() => {
-            setOpen(false);
+            setOpen(false)
           }}
           open={open}
           placement={'right'}
@@ -421,24 +441,26 @@ export default withNavigation(({ query, roles }) => {
             <div style={{ display: 'flex', 'justify-content': 'flex-end' }}>
               <Button onClick={addFilter}>Add Filter</Button>
               <span style={{ marginLeft: 16 }} />
-              <Button onClick={handleConfirm} ref={filterConfirmnButtonRef} type="primary">Confirm</Button>
-              <Button onClick={clearAllFilters} style={{ marginLeft: 8 }} type='danger'>Clear All</Button>
+              <Button onClick={handleConfirm} ref={filterConfirmnButtonRef} type="primary">
+                Confirm
+              </Button>
+              <Button onClick={clearAllFilters} style={{ marginLeft: 8 }} type="danger">
+                Clear All
+              </Button>
             </div>
-          }
-        >
-          <Card title="基本条件" bordered={true} >
-            <Space key='cpf' style={{ margin: '5px' }}>
+          }>
+          <Card title="基本条件" bordered={true}>
+            <Space key="cpf" style={{ margin: '5px' }}>
               <label>聚合CP&nbsp;&nbsp;&nbsp;：</label>
-              <Select style={{ width: '260px' }}
+              <Select
+                style={{ width: '260px' }}
                 value={filterCp}
                 allowClear
                 showSearch
                 mode="multiple"
-                onChange={
-                  value => {
-                    setFilterCp(value)
-                  }
-                }>
+                onChange={(value) => {
+                  setFilterCp(value)
+                }}>
                 {currentCpOptions.map((option, index) => (
                   <Option key={option} value={option} showSearch showArrow>
                     {eventPointSelectEnum[option]?.text}
@@ -447,28 +469,33 @@ export default withNavigation(({ query, roles }) => {
               </Select>
             </Space>
 
-            <Space key='newEngine' style={{ margin: '5px' }}>
+            <Space key="newEngine" style={{ margin: '5px' }}>
               <label>执行引擎：</label>
-              <Select style={{ width: '160px' }} value={filterEngine} allowClear onChange={
-                value => {
+              <Select
+                style={{ width: '160px' }}
+                value={filterEngine}
+                allowClear
+                onChange={(value) => {
                   setFilterEngine(value)
-                }
-              }>
-                <Option value="true">
-                  NSE
-                </Option>
+                }}>
+                <Option value="true">NSE</Option>
                 <Option value="false">
                   反欺诈
-                  <Tag color="green" style={{ marginLeft: '5px' }}>旧版事件</Tag>
+                  <Tag color="green" style={{ marginLeft: '5px' }}>
+                    旧版事件
+                  </Tag>
                 </Option>
               </Select>
             </Space>
           </Card>
 
           <Card title="内容过滤器" bordered={true} style={{ marginTop: '20px' }}>
-
-            {filters.length === 0 && <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description='此处还没有任何过滤器，点击下方按钮进行添加' />}
-
+            {filters.length === 0 && (
+              <Empty
+                image={Empty.PRESENTED_IMAGE_SIMPLE}
+                description="此处还没有任何过滤器，点击下方按钮进行添加"
+              />
+            )}
 
             {filters.map((filter, index) => (
               <Space key={index} style={{ margin: '5px' }}>
@@ -477,13 +504,14 @@ export default withNavigation(({ query, roles }) => {
                   showArrow
                   style={{ width: 160 }}
                   value={filter.key}
-                  onChange={value =>
-                    setFilters(prevFilters =>
-                      prevFilters.map((filter, i) => (i === index ? { ...filter, key: value } : filter))
+                  onChange={(value) =>
+                    setFilters((prevFilters) =>
+                      prevFilters.map((filter, i) =>
+                        i === index ? { ...filter, key: value } : filter
+                      )
                     )
-                  }
-                >
-                  {keys.map(key => (
+                  }>
+                  {keys.map((key) => (
                     <Select.Option key={key} value={key}>
                       {key}
                     </Select.Option>
@@ -492,8 +520,8 @@ export default withNavigation(({ query, roles }) => {
                 <strong>=</strong>
                 <Input
                   value={filter.value}
-                  onChange={e =>
-                    setFilters(prevFilters =>
+                  onChange={(e) =>
+                    setFilters((prevFilters) =>
                       prevFilters.map((filter, i) =>
                         i === index ? { ...filter, value: e.target.value } : filter
                       )
@@ -505,7 +533,6 @@ export default withNavigation(({ query, roles }) => {
             ))}
           </Card>
         </Drawer>
-
       </>
       <ProTable
         headerTitle=""
@@ -526,7 +553,7 @@ export default withNavigation(({ query, roles }) => {
               endDate: params?.date?.[1] || undefined,
               processCode: params?.processCode,
               bypass: params.isBypass,
-              requestChannel:params.requestChannel,
+              requestChannel: params.requestChannel,
               minLevel: params?.finalscore?.[0] || '',
               maxLevel: params?.finalscore?.[1] || '',
               isVerify: params?.isVerify,
@@ -552,12 +579,12 @@ export default withNavigation(({ query, roles }) => {
             setUrlState(params)
             if (body?.length > 0) {
               const localKeys = []
-              body.forEach(row => {
+              body.forEach((row) => {
                 const contentJson = JSON.parse(row.content)
                 row.contentMap = contentJson
                 row.contentMap.epNo = row.epNo
                 row.contentMap.isNewEngine = row.isNewEngine + ''
-                Object.keys(contentJson).forEach(key => {
+                Object.keys(contentJson).forEach((key) => {
                   if (!localKeys.includes(key)) {
                     localKeys.push(key)
                   }
@@ -567,11 +594,11 @@ export default withNavigation(({ query, roles }) => {
             }
 
             setData(body)
-            const clone = body.map(item => ({ ...item }))
+            const clone = body.map((item) => ({ ...item }))
             setMirrorData(clone)
 
             if (filters.length > 0 || !isEmpty(filterCp) || !isEmpty(filterEngine)) {
-              filterConfirmnButtonRef.current.click();
+              filterConfirmnButtonRef.current.click()
             }
             return {
               data: mirroData,
@@ -605,16 +632,19 @@ export default withNavigation(({ query, roles }) => {
         tableAlertRender={false}
         toolBarRender={() => [
           <Button
-            key='adnancedFilter'
-            icon={<FunctionOutlined
-              className={
-                adnancedFilterActive ? "calculate__con_leftselect-btn-icon blink" : "calculate__con_leftselect-btn-icon"
-              }
-            />}
-            onClick={advancedFilter}
-          >
+            key="adnancedFilter"
+            icon={
+              <FunctionOutlined
+                className={
+                  adnancedFilterActive
+                    ? 'calculate__con_leftselect-btn-icon blink'
+                    : 'calculate__con_leftselect-btn-icon'
+                }
+              />
+            }
+            onClick={advancedFilter}>
             AdvancedFilter
-          </Button>
+          </Button>,
         ]}
         options={{
           search: false,

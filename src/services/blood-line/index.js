@@ -24,6 +24,16 @@ export async function getBloodLine(param) {
   })
 }
 
+// 查询数据血缘详情，dataType - 节点类型，dataName - 节点编号
+export async function getDataBloodLine(param) {
+  return request({
+    url: `databloodline/query`,
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}
+
 // 查询血缘关联决策流
 export async function queryAssociateFlow(param) {
   return request({

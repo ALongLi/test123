@@ -62,8 +62,15 @@ function TableList(props) {
         showSearch: true,
         allowClear: true,
       },
-      width: 200,
+      width: 150,
       ellipsis: true,
+    },
+    {
+      title: '场景',
+      dataIndex: 'scenes',
+      render: (_, record) => {
+        return <p className="wsbs">{record?.scenes?.join('\n\r')}</p>
+      },
     },
     {
       title: '规则名称',
@@ -356,13 +363,12 @@ function TableList(props) {
         </div>
       ),
       onOk: () => {
-        if(failTotal==0){
+        if (failTotal == 0) {
           //全部成功了，则重新刷新下列表页
           reload()
           setSelectedRowKeys([])
           setTranserOpen(false)
         }
-     
       },
     })
   }

@@ -62,6 +62,7 @@ const FlowDescView = (props: IProps) => {
       break
     case FLOW_TYPE.RECOGNITION_TREE:
     case 'IS':
+    case 'SF':
       dom = (
         <div className="df aic">
           <div>节点类型：</div>
@@ -73,7 +74,7 @@ const FlowDescView = (props: IProps) => {
       )
       break
     case FLOW_TYPE.DECISION_TREE:
-    case "DT":
+    case 'DT':
       dom = (
         <div className="df aic">
           <div>节点类型：</div>

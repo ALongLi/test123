@@ -9,9 +9,9 @@ import {
   getMonitorEnums,
 } from '@/services/fact-monitor/definition'
 import { isCanOption } from '@/utils/member'
-import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
+import { DownOutlined, ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Modal } from 'antd'
+import { Button, Dropdown, message, Modal, Space } from 'antd'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { connect } from 'react-redux'
 import Apply from './Modal/Apply'
@@ -101,38 +101,64 @@ function Index(props) {
     {
       title: '操作',
       key: 'option',
-      width: 300,
+      width: 200,
       valueType: 'option',
       fixed: 'right',
       align: 'left',
       render: (_, record) => {
         return [
           <>
-            <AuthWrapper auth={['biz_monitor:view']}>
-              <LinkButton
-                key="look"
-                goto={goto}
-                href={`/fact-monitor/dashboard/graph?id=${record.id}&bypass=formal`}>
-                图表(正式)
-              </LinkButton>
-            </AuthWrapper>
-            <AuthWrapper auth={['biz_monitor_bypass:view']}>
-              <LinkButton
-                key="look"
-                goto={goto}
-                href={`/fact-monitor/dashboard/graph?id=${record.id}&bypass=bypass`}>
-                图表(旁路)
-              </LinkButton>
-            </AuthWrapper>
-            {/* <AuthWrapper auth={['nse_data_view:edit']}>
-              <a
-                key="copy"
-                onClick={() => {
-                  goto(`/flow/selector/details?type=copy&ruleNo=${record.selectorNo}`)
-                }}>
-                复制
+            <Dropdown
+              menu={{
+                items: [
+                  {
+                    label: (
+                      <AuthWrapper auth={['biz_monitor:view']}>
+                        <LinkButton
+                          key="look"
+                          goto={goto}
+                          href={`/fact-monitor/dashboard/graph?id=${record.id}&bypass=formal`}>
+                          图表(正式)
+                        </LinkButton>
+                      </AuthWrapper>
+                    ),
+                    key: '0',
+                  },
+                  {
+                    label: (
+                      <AuthWrapper auth={['biz_monitor_bypass:view']}>
+                        <LinkButton
+                          key="look"
+                          goto={goto}
+                          href={`/fact-monitor/dashboard/graph?id=${record.id}&bypass=verify`}>
+                          图表(验证)
+                        </LinkButton>
+                      </AuthWrapper>
+                    ),
+                    key: '0',
+                  },
+                  {
+                    label: (
+                      <AuthWrapper auth={['biz_monitor_bypass:view']}>
+                        <LinkButton
+                          key="look"
+                          goto={goto}
+                          href={`/fact-monitor/dashboard/graph?id=${record.id}&bypass=bypass`}>
+                          图表(旁路)
+                        </LinkButton>
+                      </AuthWrapper>
+                    ),
+                    key: '0',
+                  },
+                ],
+              }}>
+              <a onClick={(e) => e.preventDefault()}>
+                <Space.Compact>
+                  图表
+                  <DownOutlined />
+                </Space.Compact>
               </a>
-            </AuthWrapper> */}
+            </Dropdown>
             <AuthWrapper auth={['biz_monitor:edit']}>
               <LinkButton
                 key="copy"

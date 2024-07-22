@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
-import { Card, Form, Select, InputNumber, Col, Row, Button, Modal,message,Space } from 'antd'
+import { Card, Form, Select, InputNumber, Col, Row, Button, Modal, message, Space } from 'antd'
 import GraphView from '@/components/Graph2'
-import { formatAndOrLeft,handleCopyInfo } from '@/utils/expression'
+import { formatAndOrLeft, handleCopyInfo } from '@/utils/expression'
 import ModalBathAdd from '../ModalBathAdd'
 import { batchAddCachedFields } from '@/services/cp-manager/data-merge'
 import './index.scss'
@@ -33,17 +33,19 @@ function Index(props) {
     details: { mergeDataNo = '', conditionExpression = '' },
     goto,
     type,
+    ruleNo,
+    ruleVersion,
   } = props
   const isView = type === 'view'
   // 批量添加缓存字段
   const [addModalVisible, setAddModalVisible] = useState(false)
   const [leftSource, setLeftSource] = useState({})
-const [relatedActionChecked,setRelatedActionChecked] = useState("")
+  const [relatedActionChecked, setRelatedActionChecked] = useState('')
   useEffect(() => {
     let relevaData = formatAndOrLeft(fields)
     setLeftSource(relevaData)
   }, [fields])
-    useEffect(()=>{
+  useEffect(() => {
     const { relatedAction } = props.details
     setRelatedActionChecked(relatedAction)
   }, [props.details])
@@ -86,31 +88,28 @@ const [relatedActionChecked,setRelatedActionChecked] = useState("")
       })
     }
   }
-const relatedActionSelect = (value)=>{
-   // const { label } = option  || {}
+  const relatedActionSelect = (value) => {
+    // const { label } = option  || {}
     setRelatedActionChecked(value)
   }
   // 清空下拉选择时的回调
-  const relatedActionClear = () =>{
-    setRelatedActionChecked("")
+  const relatedActionClear = () => {
+    setRelatedActionChecked('')
   }
   // 复制关联行为选中的字段
-  const copyRelatedAction = () =>{
-    if(relatedActionChecked && relatedActionChecked != ""){
+  const copyRelatedAction = () => {
+    if (relatedActionChecked && relatedActionChecked != '') {
       handleCopyInfo(relatedActionChecked)
-    }else{
+    } else {
       message.destroy()
-      message.warning("请选择关联行为")
+      message.warning('请选择关联行为')
     }
-    
   }
   return (
     <Card title={title}>
       <Row gutter={24}>
         <Col span={24}>
-          <FormItem
-            label="场景英文名"
-            name="sceneCodes">
+          <FormItem label="场景英文名" name="sceneCodes">
             <Select
               disabled={isView}
               placeholder="本CP点下所有场景,支持多选"
@@ -138,29 +137,29 @@ const relatedActionSelect = (value)=>{
           </FormItem>
         </Col>
         <Col span={24}>
-        <FormItem label="关联行为">
-          <FormItem
-            name="relatedAction"
-            rules={[
-              {
-                required: true,
-                message: '请选择关联行为',
-              },
-            ]}>
-            <Select
-              disabled={isView || type === 'edit'}
-              style={{width:400}}
-              allowClear
+          <FormItem label="关联行为">
+            <FormItem
+              name="relatedAction"
+              rules={[
+                {
+                  required: true,
+                  message: '请选择关联行为',
+                },
+              ]}>
+              <Select
+                disabled={isView || type === 'edit'}
+                style={{ width: 400 }}
+                allowClear
                 placeholder="请选择关联行为"
                 showSearch
-                optionFilterProp ="label"
+                optionFilterProp="label"
                 options={relatedActions}
                 onSelect={relatedActionSelect}
-                onClear={relatedActionClear}
-              >
-             </Select>
+                onClear={relatedActionClear}></Select>
             </FormItem>
-            <Button type='primary'  onClick={copyRelatedAction}>复制</Button>
+            <Button type="primary" onClick={copyRelatedAction}>
+              复制
+            </Button>
           </FormItem>
         </Col>
         <Col span={24}>
@@ -212,6 +211,9 @@ const relatedActionSelect = (value)=>{
               ref={myGraphRef}
               graphRef={myGraphRef}
               id="graph-strategy-event"
+              configNo={ruleNo}
+              configVersion={ruleVersion}
+              configType="mergeData"
               graphData={conditionExpression}
               attrFeature={leftSource}
               highlightID={[]}

@@ -1,12 +1,41 @@
-import React, { useState, useEffect, useImperativeHandle, memo } from 'react'
-import { Button } from 'antd'
+import React, { useState, useEffect, useImperativeHandle, memo, useRef, useReducer } from 'react'
+import { Button, Form, message, Modal, Radio, Table } from 'antd'
 import { WarningView } from '@/components/index'
-import { getOperators, expressionCheck, getAttrFeature } from '@/services/graph'
+import {
+  getOperators,
+  expressionCheck,
+  getAttrFeature,
+  conditionTest,
+  conditionTestHis,
+} from '@/services/graph'
 import AndOrBus from '@/components/AndOrBus'
 import { filterGraphData, getData, subtrfixGraphData, extractLightOfflineObjs } from './util'
 import './index.scss'
 import './index.ctc.css'
-function Index(props) {
+import { SafetyOutlined } from '@ant-design/icons'
+import { EditableProTable } from '@ant-design/pro-table'
+import { cloneDeep, rest } from 'lodash-es'
+import { useSetState } from 'ahooks'
+
+const defaultData = [
+  {
+    id: Date.now().toString(),
+    params: ``,
+  },
+]
+
+function isEqual(prevProps: any, nextProps: any) {
+  if (
+    prevProps.graphData === nextProps.graphData &&
+    prevProps.highlightID === nextProps.highlightID
+  ) {
+    return true
+  } else {
+    return false
+  }
+}
+
+const GraphView = memo((props) => {
   const {
     id,
     className = 'graph_default',
@@ -17,10 +46,233 @@ function Index(props) {
     attrFeature = {},
     mode = 'edit',
     isRuleFlag = false,
+    configNo = '',
+    configVersion = '',
+    configType = '',
   } = props
+  const actionRef = useRef()
+  const testGraphDataRef = useRef()
+  const [form] = Form.useForm()
+
+  const [inputParams, setInputParams] = useState(`{
+
+      }`)
+  const [testType, setTestType] = useState(2)
+
   const [operatorVal, setOperator] = useState({ map: {}, list: [] })
   const [attrFeatureVal, setAttrFeature] = useState({ map: {}, list: [] })
+  const [isModalOpen, setIsModalOpen] = useState(false)
+
+  const data = cloneDeep(defaultData)
+
+  const [editableKeys, setEditableRowKeys] = useState(() => data.map((item) => item.id))
+  const [dataSource, setDataSource] = useState(data)
+  const [, forceUpdate] = useReducer((x) => x + 1, 0)
   const [graph, setGraph] = useState(null)
+
+  const [testHisBody, setTestHisBody] = useSetState({ visible: false, data: [] })
+
+  const columns = [
+    {
+      title: '序号',
+      dataIndex: 'index',
+      width: '100px',
+      editable: false,
+      render: (_, row, index) => index + 1,
+    },
+    {
+      title: testType == 1 ? '入参' : '报文参数',
+      dataIndex: 'params',
+
+      tooltip: testType == 1 ? '' : '请粘贴报文',
+      valueType: 'code',
+      width: '250px',
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+    },
+    {
+      title: '输出结果',
+      dataIndex: 'result',
+      width: '100px',
+      editable: false,
+      render: (_, row, index) => _,
+    },
+    {
+      title: 'traceLog',
+      dataIndex: 'scriptBody',
+      // valueType: 'jsonCode',
+      // valueType: 'textarea',
+      ellipsis: true,
+      // width: 150,
+      renderFormItem: (item, { defaultRender, recordKey, type }) => {
+        // console.log('item', item)
+        if (type === 'form') {
+          return (
+            item?.entry?.traceLog && (
+              <Button
+                size="small"
+                type="primary"
+                onClick={() => {
+                  // setResBody(JSON.stringify(item?.entry?.traceLog, null, 2))
+                  // setResBodyVisible(true)
+                  const { highlightID, testParameters } = item.entry
+                  const submitGraphData = testGraphDataRef.current
+                  debugger
+                  // const propertiesMap = JSON.parse(originParams)
+                  submitGraphData.conditions.forEach((item) => {
+                    item.conditions.forEach((item2) => {
+                      const { id, leftValue, leftType } = item2
+                      if (highlightID.includes(id)) {
+                        // 高亮的id，运行了，找到运行时的值
+                        item2.runtimeValue = testParameters?.[leftValue]
+                        //
+                      }
+                    })
+                  })
+                  Modal.info({
+                    width: 1200,
+                    icon: null,
+                    zIndex: 1001,
+                    title: 'traceLog',
+                    content: (
+                      <>
+                        <GraphView
+                          {...props}
+                          id={props.id + recordKey}
+                          mode="view"
+                          graphData={JSON.stringify(submitGraphData)}
+                          highlightID={highlightID}
+                          isRuleFlag={false}
+                        />
+                      </>
+                    ),
+                  })
+                }}>
+                点击查看
+              </Button>
+            )
+          )
+        }
+        return defaultRender(item)
+      },
+    },
+    {
+      title: '操作',
+      valueType: 'option',
+      width: '120px',
+
+      render: (text, record, _, action) => [
+        <a
+          key="editable"
+          onClick={() => {
+            action?.startEditable?.(record.id)
+          }}>
+          编辑
+        </a>,
+      ],
+    },
+  ]
+
+  const testHisColumns = [
+    {
+      title: '序号',
+      dataIndex: 'index',
+      width: '100px',
+      editable: false,
+      render: (_, row, index) => index + 1,
+    },
+    {
+      title: '测试类型',
+      dataIndex: 'dataType',
+      width: '100px',
+      editable: false,
+      render: (_, row, index) => (_ == 1 ? '入参' : '报文参数'),
+    },
+    {
+      title: '请求参数',
+      dataIndex: 'data',
+      tooltip: '请粘贴报文',
+      ellipsis: true,
+      valueType: 'code',
+      width: '250px',
+    },
+    {
+      title: '输出结果',
+      dataIndex: 'result',
+      width: '100px',
+      editable: false,
+      render: (_, { result }, index) => {
+        return '' + result.finalResult
+      },
+    },
+    {
+      title: 'traceLog',
+      dataIndex: 'scriptBody',
+      // valueType: 'jsonCode',
+      // valueType: 'textarea',
+      ellipsis: true,
+      // width: 150,
+
+      render: (_, { expr, result, id, ...rest }, index) => {
+        return (
+          <Button
+            size="small"
+            type="primary"
+            onClick={() => {
+              // setResBody(JSON.stringify(item?.entry?.traceLog, null, 2))
+              // setResBodyVisible(true)
+              const { conditionResults, testParameters } = result
+              const highlightID = Object.keys(conditionResults)
+              const submitGraphData = JSON.parse(expr)
+              // const propertiesMap = JSON.parse(originParams)
+              submitGraphData.conditions.forEach((item) => {
+                item.conditions.forEach((item2) => {
+                  const { id, leftValue, leftType } = item2
+                  if (highlightID.includes(id)) {
+                    // 高亮的id，运行了，找到运行时的值
+                    item2.runtimeValue = testParameters?.[leftValue]
+                    //
+                  }
+                })
+              })
+              Modal.info({
+                width: 1200,
+                icon: null,
+                zIndex: 1001,
+                title: 'traceLog',
+                content: (
+                  <>
+                    <GraphView
+                      {...props}
+                      id={props.id + id}
+                      mode="view"
+                      graphData={JSON.stringify(submitGraphData)}
+                      highlightID={highlightID}
+                      isRuleFlag={false}
+                    />
+                  </>
+                ),
+              })
+            }}>
+            点击查看
+          </Button>
+        )
+      },
+    },
+    {
+      title: '操作时间',
+      dataIndex: 'updateAt',
+      valueType: 'code',
+    },
+    {
+      title: '操作人',
+      dataIndex: 'updateUserName',
+      valueType: 'code',
+    },
+  ]
   useEffect(() => {
     ;(async () => {
       const operResult = await getOperators()
@@ -85,6 +337,7 @@ function Index(props) {
         graphJSON: '',
       }
     }
+    // if (configType !== 'counter') {
     const { isCheck, valErr } = await checkExpressVal(graphData)
     if (!isCheck) {
       return {
@@ -93,6 +346,8 @@ function Index(props) {
         graphJSON: '',
       }
     }
+    // }
+
     const result = await expressionCheck({ ...graphData })
     const submitGraphData = subtrfixGraphData(graphData)
     const offlineKeyRules = extractLightOfflineObjs(graphData)
@@ -119,11 +374,14 @@ function Index(props) {
         const { leftValue = '', operator = '', rightValue = '', leftType = '' } = childItem
         if (!leftValue && !operator && !rightValue) return
         //左值数据类型
-        if (!attrResult?.map[leftValue]) {
-          isCheck = false
-          emptyLeftMsg.push(`左值:${leftValue}不存在`)
-          return
+        if (configType !== 'counter') {
+          if (!attrResult?.map[leftValue]) {
+            isCheck = false
+            emptyLeftMsg.push(`左值:${leftValue}不存在`)
+            return
+          }
         }
+
         const dataType = attrResult?.map[leftValue].dataType
         const rules = operatorVal?.map[operator].rules[dataType]
         rules?.forEach((item) => {
@@ -161,6 +419,113 @@ function Index(props) {
     }
     return { isNotEmpty }
   }
+
+  const handleTest = async () => {
+    const { code, message } = await getGraphData()
+    if (code === '0') {
+      // 校验成功，打开测试弹窗
+      const graphData = filterGraphData(graph.getData())
+      const submitGraphData = subtrfixGraphData(graphData)
+      testGraphDataRef.current = submitGraphData
+      // 提取入参
+      const params = {}
+      submitGraphData.conditions.forEach((element) => {
+        element.conditions.forEach((childItem) => {
+          const { leftValue = '', operator = '', rightValue = '' } = childItem
+          params[leftValue] = ''
+        })
+      })
+
+      const initData = [
+        {
+          id: Date.now().toString(),
+          params: testType === 1 ? JSON.stringify(params, null, 2) : '',
+        },
+      ]
+      // setTestType(2)
+      setEditableRowKeys(initData.map((item) => item.id))
+      setDataSource(initData)
+      setInputParams(JSON.stringify(params, null, 2))
+      showModal()
+    } else {
+      WarningView({
+        title: '校验结果',
+        // content: <div className="wsbs">{code === '0' ? '校验通过' : message?.join('\r\n')}</div>,
+        content: <div className="wsbs">{code === '0' ? '校验通过' : message}</div>,
+      })
+    }
+  }
+  const showModal = () => {
+    setIsModalOpen(true)
+  }
+
+  const handleOk = async () => {
+    // const graphData = filterGraphData(graph.getData())
+    await form.validateFields()
+    const submitGraphData = testGraphDataRef.current
+
+    const { code, body } = await conditionTest({
+      configNo,
+      configType,
+      configVersion,
+      data: dataSource.map(({ params }) => params),
+      dataType: testType,
+      expr: JSON.stringify(submitGraphData),
+    })
+    if (code === '0') {
+      dataSource.forEach((item, index) => {
+        const resItem = body[index]
+        item.result = '' + resItem.finalResult
+        item.testParameters = resItem.testParameters
+        item.traceLog = resItem.conditionResults
+        item.highlightID = Object.keys(resItem.conditionResults)
+      })
+    }
+    setDataSource(cloneDeep(dataSource))
+    // setIsModalOpen(false)
+  }
+
+  const handleCancel = () => {
+    setIsModalOpen(false)
+    setTestType(2)
+  }
+
+  const handleCopy = (row) => {
+    const id = Date.now().toString()
+    const cloneRow = cloneDeep(row)
+    const data = [
+      ...dataSource,
+      {
+        ...cloneRow,
+        id,
+      },
+    ]
+    setDataSource(data)
+    setEditableRowKeys([...editableKeys, id])
+    // onChange(data)
+  }
+  const handleTestChange = ({ target: { value } }) => {
+    console.log('radio4 checked', value)
+    setTestType(value)
+    const newDataSource = dataSource.map((item) => {
+      item.params = ''
+      return item
+    })
+    setDataSource([])
+    forceUpdate()
+  }
+
+  const getTestHistory = async () => {
+    if (!configNo) {
+      message.error('无规则编号，请检查')
+      return
+    }
+    const result = await conditionTestHis({ configNo, configType })
+    if (result.code == '0') {
+      setTestHisBody({ visible: true, data: result.body })
+      // setVisible(false)
+    }
+  }
   return (
     <>
       <div id={`${id}-container`} className={className}></div>
@@ -169,20 +534,104 @@ function Index(props) {
           <Button type="primary" className="mr10" onClick={allCheck}>
             条件校验
           </Button>
+          <Button id="testBtn" icon={<SafetyOutlined />} onClick={handleTest}>
+            测试
+          </Button>
         </div>
       )}
+      <Modal
+        title={
+          <div className="modalTest_header_title">
+            <div>测试脚本</div>
+            <a onClick={getTestHistory}>测试历史</a>
+          </div>
+        }
+        width={1200}
+        zIndex={999}
+        open={isModalOpen}
+        okText="测试"
+        onOk={handleOk}
+        onCancel={handleCancel}>
+        <div style={{ height: '70vh', overflowY: 'auto' }}>
+          <Radio.Group
+            options={[
+              { label: '入参测试', value: 1 },
+              { label: '报文测试', value: 2 },
+            ]}
+            onChange={handleTestChange}
+            value={testType}
+            optionType="button"
+            buttonStyle="solid"
+          />
+          <EditableProTable
+            columns={columns}
+            rowKey="id"
+            actionRef={actionRef}
+            value={dataSource}
+            onChange={setDataSource}
+            recordCreatorProps={{
+              newRecordType: 'dataSource',
+              record: () => ({
+                ...defaultData,
+                id: Date.now().toString(),
+                params: testType === 1 ? inputParams : '',
+              }),
+              creatorButtonText: '添加测试case',
+            }}
+            rowClassName={(record, index) => {
+              return 'scrictTest_Row'
+            }}
+            toolBarRender={false}
+            // scroll={{
+            //   x: 1500,
+            // }}
+            editable={{
+              type: 'multiple',
+              editableKeys,
+              form,
+              actionRender: (row, config, defaultDoms) => {
+                return [
+                  <>
+                    <a onClick={() => handleCopy(row)}>复制</a>
+                  </>,
+                  defaultDoms.delete,
+                ]
+              },
+              onValuesChange: (record, recordList) => {
+                // console.log(recordList, 'recordList')
+                setDataSource(recordList)
+                // onChange(recordList)
+              },
+              onChange: setEditableRowKeys,
+            }}
+          />
+        </div>
+      </Modal>
+
+      <Modal
+        title="测试历史"
+        width={'80%'}
+        style={{ maxWidth: '80%' }}
+        open={testHisBody.visible}
+        okButtonProps={{ style: { display: 'none' } }}
+        onCancel={() => {
+          setTestHisBody({ visible: false, data: [] })
+        }}
+        zIndex={1000}
+        // footer={[
+        //   <Button key="back" onClick={cancelTestHis}>
+        //     关闭
+        //   </Button>,
+        // ]}
+      >
+        <Table
+          headerTitle=""
+          rowKey="indicatorRuleNo"
+          columns={testHisColumns}
+          bordered
+          dataSource={testHisBody.data}></Table>
+      </Modal>
     </>
   )
-}
-
-function isEqual(prevProps: any, nextProps: any) {
-  if (
-    prevProps.graphData === nextProps.graphData &&
-    prevProps.highlightID === nextProps.highlightID
-  ) {
-    return true
-  } else {
-    return false
-  }
-}
-export default memo(Index, isEqual)
+}, isEqual)
+export default GraphView

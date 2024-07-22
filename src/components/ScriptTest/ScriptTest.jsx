@@ -61,6 +61,8 @@ import './ScriptTest.scss'
 export default function ModalTest(props) {
   const { inputParams, scriptInfo = {}, width = '1200px', titleExtra = {} } = props
   const { visible, setVisible } = props
+  const [testType, setTestType] = useState(2)
+
   const defaultData = [
     {
       id: Date.now().toString(),
@@ -173,10 +175,11 @@ export default function ModalTest(props) {
           </>
         )
       },
+      hideInTable: testType === 2,
     },
 
     {
-      title: scriptInfo.dvType === 'MODEL' ? '模型输入参数' : '上下文参数',
+      title: scriptInfo.dvType === 'MODEL' ? '模型输入参数' : '上下文参数（报文）',
       dataIndex: 'contextParams',
       initialValue:
         scriptInfo.dvType === 'MODEL'
@@ -325,7 +328,7 @@ export default function ModalTest(props) {
     },
 
     {
-      title: '上下文参数',
+      title: '上下文参数（报文）',
       dataIndex: 'contextParams',
       width: '150px',
     },
@@ -414,7 +417,13 @@ export default function ModalTest(props) {
     forceUpdate()
     const { ruleNo, ruleVersion } = scriptInfo
     const paramGroupList = dataSource.map((item) => ({
-      paramDtoList: item.paramDtoList,
+      paramDtoList:
+        testType === 1
+          ? item.paramDtoList
+          : item.paramDtoList?.map((item) => ({
+              ...item,
+              value: '',
+            })),
       contextParams: item.contextParams,
       expectedResult: item.expectedResult,
       testPlatform: item.testPlatform,
@@ -471,6 +480,7 @@ export default function ModalTest(props) {
     setEditableRowKeys([id])
 
     setVisible(false)
+    setTestType(2)
   }
 
   const handleResCancel = () => {
@@ -523,6 +533,16 @@ export default function ModalTest(props) {
     setVisible(true)
     setTestHisBody(false)
   }
+  const handleTestChange = ({ target: { value } }) => {
+    console.log('radio4 checked', value)
+    setTestType(value)
+    const newDataSource = dataSource.map((item) => {
+      item.params = ''
+      return item
+    })
+    setDataSource([])
+    forceUpdate()
+  }
   return (
     <>
       <Modal
@@ -553,6 +573,16 @@ export default function ModalTest(props) {
             测试
           </Button>,
         ]}>
+        <Radio.Group
+          options={[
+            { label: '入参测试', value: 1 },
+            { label: '报文测试', value: 2 },
+          ]}
+          onChange={handleTestChange}
+          value={testType}
+          optionType="button"
+          buttonStyle="solid"
+        />
         <div style={{ height: '70vh', overflowY: 'auto' }}>
           <EditableProTable
             columns={columns}
@@ -563,7 +593,7 @@ export default function ModalTest(props) {
             recordCreatorProps={{
               newRecordType: 'dataSource',
               record: () => ({
-                ...defaultData,
+                ...defaultData[0],
                 id: Date.now().toString(),
                 paramDtoList: cloneDeep(inputParams),
               }),

@@ -1,9 +1,9 @@
 /***
  * 快速识别--快速规则--快速规则编辑
- * strategy-manage/rule-speed/details?type= 
+ * strategy-manage/rule-speed/details?type=
  */
 
-import React, { useState, useRef,useEffect } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import {
   Form,
   Card,
@@ -20,12 +20,12 @@ import {
   Popover,
   InputNumber,
   Modal,
-  Table
+  Table,
 } from 'antd'
 import { connect } from 'react-redux'
 import ProTable from '@ant-design/pro-table'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
-import { saveFastRule,getDetailByEpNo } from '@/services/strategy-manage/rule-speed'
+import { saveFastRule, getDetailByEpNo } from '@/services/strategy-manage/rule-speed'
 import { checkQualified } from '@/utils/common'
 import GraphView from '@/components/Graph2'
 import ActionEditTable from '../../Components/ActionEditTable'
@@ -36,7 +36,9 @@ import { paramsToActions, actionsToParams } from '../../utils'
 import styles from './index.module.scss'
 import './index.ctc.css'
 import LoadingButton from '@/components/LoadingButton'
-import {platform, platformEnum } from '@/utils'
+import { platform, platformEnum } from '@/utils'
+import { getSaveSelectOption } from '@/services/cp-manager/data-merge'
+import { getAllScenesForCPS } from '@/services/common'
 const FormItem = Form.Item
 const { warning } = Modal
 const layout = {
@@ -62,7 +64,6 @@ const formItemLayout2 = {
 const { Option } = Select
 const { TextArea } = Input
 
-
 // const content = (
 //   <div>
 //     <p>通过:0-80,90-99</p>
@@ -71,7 +72,6 @@ const { TextArea } = Input
 //     <p>核身:81-89</p>
 //   </div>
 // )
-
 
 export const resDecision = [
   {
@@ -91,7 +91,9 @@ const Details = (props) => {
     treeDataDecision,
     type = 'add',
     eventPoint: { list },
-    eventPointWrite
+    eventPointWrite,
+    ruleNo,
+    ruleVersion,
   } = props
   const [form] = Form.useForm()
   const myGraphRef = useRef()
@@ -122,7 +124,6 @@ const Details = (props) => {
       dataSourceMerchant,
       dataSourceWorkOrder,
       dataSourceAutoMatic = [],
-      
     } = dataSource
     if (dataSourceTP.length > 0) {
       arr.push('SEND_TRIPPAL')
@@ -153,12 +154,11 @@ const Details = (props) => {
     return arr
   })
 
-  const [selectNos,setSelectNos] = useState('')
-  const [riskLevelConfigId,setRiskLevelConfigId] = useState('');
-  const [saveLoading,setSaveLoading] = useState(false)
+  const [selectNos, setSelectNos] = useState('')
+  const [riskLevelConfigId, setRiskLevelConfigId] = useState('')
+  const [sceneOpt, setSceneOpt] = useState([])
 
-  const [decisionTable,setDecisionTable] = useState([]);
-
+  const [decisionTable, setDecisionTable] = useState([])
 
   const nestedColumns = [
     {
@@ -177,47 +177,67 @@ const Details = (props) => {
     //   title: '备注',
     //   dataIndex: 'remark',
     // },
-  ];
-const expandedRowRender = (record) => (
-  
-  <ProTable
-    columns={nestedColumns}
-    dataSource={record}
-    search={false}
-    options={false}
-    pagination={false}
-    headerTitle={false}
-    rowKey={(record) => record?.levelRange}
-  />
-);
-const content = (
-  decisionTable?.length > 0? expandedRowRender(decisionTable) :
-  <div>
-    <p>通过:0-80,90-99</p>
-    <p>拒绝:200及以上</p>
-    <p>人工审核:100-199</p>
-    <p>核身:81-89</p>
-  </div>
-)
+  ]
+  const expandedRowRender = (record) => (
+    <ProTable
+      columns={nestedColumns}
+      dataSource={record}
+      search={false}
+      options={false}
+      pagination={false}
+      headerTitle={false}
+      rowKey={(record) => record?.levelRange}
+    />
+  )
+  const content =
+    decisionTable?.length > 0 ? (
+      expandedRowRender(decisionTable)
+    ) : (
+      <div>
+        <p>通过:0-80,90-99</p>
+        <p>拒绝:200及以上</p>
+        <p>人工审核:100-199</p>
+        <p>核身:81-89</p>
+      </div>
+    )
 
-// 接入点选择下拉
-const handleEpNoChange= async (vals) => {
-
-  if(vals?.length > 0){
-    setSelectNos(vals[0])
-    const res = await getDetailByEpNo({epNo:vals[0]})
-    const {code,body} = res || {code:'',body:{}}
-    if(code == '0'){
-      const {id,descriptions} = body || {id:'',desription:[]}
-      setDecisionTable(descriptions)
-      setRiskLevelConfigId(id)
-     // setContent(expandedRowRender(desription))
+  // 接入点选择下拉
+  const handleEpNoChange = async (vals) => {
+    if (vals) {
+      setSelectNos(vals)
+      getSaveSelectOptionFun(vals)
+      const res = await getDetailByEpNo({ epNo: vals })
+      const { code, body } = res || { code: '', body: {} }
+      if (code == '0') {
+        const { id, descriptions } = body || { id: '', desription: [] }
+        setDecisionTable(descriptions)
+        setRiskLevelConfigId(id)
+        // setContent(expandedRowRender(desription))
+      }
     }
   }
-  
-}
 
-// 决策信息--决策操作下拉框选择
+  const getSaveSelectOptionFun = async (epNo) => {
+    // let res = await getSaveSelectOption({
+    //   epNo,
+    // })
+    const { list, map } = await getAllScenesForCPS({ epNos: [epNo], enabled: true })
+
+    // if (res.code === '0') {
+    //   const scenes =
+    //     res?.body?.scenes?.map((item) => {
+    //       return {
+    //         label: `${item?.key}-${item?.label}`,
+    //         value: item?.key,
+    //       }
+    //     }) || []
+
+    //   setSceneOpt(list)
+    // }
+    setSceneOpt(list)
+  }
+
+  // 决策信息--决策操作下拉框选择
   const handleChange = (vals) => {
     setActionsType(vals)
   }
@@ -270,7 +290,7 @@ const handleEpNoChange= async (vals) => {
       await formMerchat.validateFields()
     }
     if (actionsType.includes('CREATE_WORKSHEET')) {
-      await  formWorkOrder.validateFields()
+      await formWorkOrder.validateFields()
     }
     // 自动定性且录黑服务
     if (actionsType.includes('OFFLINE_AUTO_WORKSHEET')) {
@@ -282,16 +302,19 @@ const handleEpNoChange= async (vals) => {
   // 快速规则保存
   const handleSubmit = async (values) => {
     const graphData = await myGraphRef.current.getGraphData()
+    if (Array.isArray(values?.epNos)) {
+      values.epNos = values?.epNos?.join()
+    }
     if (graphData?.code === '0') {
       let res = await saveFastRule({
         ...values,
         id: type === 'edit' ? details?.id : null,
-        epNos: values?.epNos?.join(),
+        // epNos: values?.epNos?.join(),
         decisionCodes: values?.decisionCodes?.join(),
-        conditionExpression: graphData?.graphJSON,// 配置信息条件配置提交
-        offlineKeyRules:graphData?.offlineKeyRules,
+        conditionExpression: graphData?.graphJSON, // 配置信息条件配置提交
+        offlineKeyRules: graphData?.offlineKeyRules,
         actions: actionsToParams(dataSource, actionsType),
-        riskLevelConfigId:riskLevelConfigId
+        riskLevelConfigId: riskLevelConfigId,
       })
       if (res.code === '0') {
         message.success('保存成功')
@@ -307,57 +330,51 @@ const handleEpNoChange= async (vals) => {
   }
   const [state, setState] = useSetState({
     details: [],
-   
- })
+  })
   useEffect(() => {
-   
-    const {offlineKeyRules= [],conditionExpression = '',epNos= []} = details || {}
-    if(details){
-      const  conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : {}
-      const conditionsArr = conditionExpressionObj? conditionExpressionObj?.conditions : [];
-      if(offlineKeyRules && offlineKeyRules?.length > 0){
+    const { offlineKeyRules = [], conditionExpression = '', epNos = [] } = details || {}
+    if (details) {
+      const conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : {}
+      const conditionsArr = conditionExpressionObj ? conditionExpressionObj?.conditions : []
+      if (offlineKeyRules && offlineKeyRules?.length > 0) {
         // 循环遍历 offlineKeyRules 数组
         offlineKeyRules?.forEach((rule) => {
           // 在 conditionsArr 下的 conditions 数组中查找匹配条件的对象
-        
+
           conditionsArr?.forEach((conditionGroup) => {
             conditionGroup?.conditions?.forEach((condition) => {
-            
               if (rule?.ruleNo === condition?.leftValue && rule?.ruleType === condition?.leftType) {
                 // 匹配成功，给条件对象添加 flagStatus 属性
-                condition.flagStatus = "light";
+                condition.flagStatus = 'light'
               }
-            });
-          });
-        });
+            })
+          })
+        })
       }
-     
-     
-      if(conditionExpressionObj){
-        conditionExpressionObj.conditions = conditionsArr;
+
+      if (conditionExpressionObj) {
+        conditionExpressionObj.conditions = conditionsArr
         details.conditionExpression = JSON.stringify(conditionExpressionObj)
       }
-      
     }
     setState({
-      details
+      details,
     })
   }, [])
   useEffect(() => {
     ;(async () => {
-      if(details && details?.epNos  && details?.epNos?.length > 0){
-        
-          const res = await getDetailByEpNo({epNo:details?.epNos[0]})
-          const {code,body} = res || {code:'',body:{}}        
-        
-  
-          if(code == '0'){
-            const {id,descriptions} = body || {id:'',desription:[]}
-            setDecisionTable(descriptions)
-            setRiskLevelConfigId(id)
-          }
-        } 
-     })()
+      if (details && details?.epNos && details?.epNos?.length > 0) {
+        getSaveSelectOptionFun(details?.epNos[0])
+        const res = await getDetailByEpNo({ epNo: details?.epNos[0] })
+        const { code, body } = res || { code: '', body: {} }
+
+        if (code == '0') {
+          const { id, descriptions } = body || { id: '', desription: [] }
+          setDecisionTable(descriptions)
+          setRiskLevelConfigId(id)
+        }
+      }
+    })()
   }, [details])
 
   return (
@@ -370,6 +387,7 @@ const handleEpNoChange= async (vals) => {
           ...details,
           comment: '',
           decisionCodes: details?.decisionCodes || [],
+          scenes: details?.scenes || [],
           // actions: details?.actions || [],
         }}>
         <Card title="基础信息">
@@ -384,7 +402,7 @@ const handleEpNoChange= async (vals) => {
                   showSearch
                   style={{ width: '100%' }}
                   allowClear
-                  mode="multiple"
+                  // mode="multiple"
                   disabled={type === 'edit'}
                   onChange={handleEpNoChange}>
                   {eventPointWrite?.writeList?.map((v) => {
@@ -397,6 +415,18 @@ const handleEpNoChange= async (vals) => {
                 </Select>
               </FormItem>
             </Col>
+            <Col span={24}>
+              <FormItem label="场景:" name="scenes">
+                <Select
+                  placeholder="不选默认为全部"
+                  showSearch
+                  style={{ width: '100%' }}
+                  allowClear
+                  mode="multiple"
+                  options={sceneOpt}></Select>
+              </FormItem>
+            </Col>
+
             <Col span={24}>
               <FormItem
                 label="规则名称:"
@@ -445,6 +475,9 @@ const handleEpNoChange= async (vals) => {
             ref={myGraphRef}
             graphRef={myGraphRef}
             id="graph-strategy"
+            configNo={ruleNo}
+            configVersion={ruleVersion}
+            configType="fastRule"
             graphData={state.details?.conditionExpression || ''}
             highlightID={[]}
             isRuleFlag
@@ -452,22 +485,22 @@ const handleEpNoChange= async (vals) => {
           {/* </FormItem> */}
         </Card>
         <Card title="决策信息">
-         { decisionTable && decisionTable?.length > 0 ? (
-           <FormItem
+          {decisionTable && decisionTable?.length > 0 ? (
+            <FormItem
               label="决策结果:"
               name="decisionType"
               rules={[{ required: true, message: '请选择决策结果' }]}>
               <Radio.Group>
                 {decisionTable?.map((v) => {
                   return (
-                    <Radio value={v.code} key={v.code + v.name }>
+                    <Radio value={v.code} key={v.code + v.name}>
                       {v.name}
                     </Radio>
                   )
                 })}
               </Radio.Group>
             </FormItem>
-          ) :(
+          ) : (
             <FormItem
               label="决策结果:"
               name="decisionType"
@@ -475,7 +508,7 @@ const handleEpNoChange= async (vals) => {
               <Radio.Group>
                 {resDecision?.map((v) => {
                   return (
-                    <Radio value={v.code} key={v.code + v.name }>
+                    <Radio value={v.code} key={v.code + v.name}>
                       {v.name}
                     </Radio>
                   )
@@ -483,7 +516,7 @@ const handleEpNoChange= async (vals) => {
               </Radio.Group>
             </FormItem>
           )}
-         
+
           <FormItem label="决策分:">
             <Space>
               <FormItem
@@ -492,13 +525,12 @@ const handleEpNoChange= async (vals) => {
                 noStyle>
                 <InputNumber placeholder="请输入决策分" min={0} />
               </FormItem>
-              <Popover content={ content} title="分值说明">
+              <Popover content={content} title="分值说明">
                 <ExclamationCircleOutlined />
               </Popover>
-             
             </Space>
           </FormItem>
-          
+
           <FormItem
             name="decisionCodes"
             rules={[{ required: false, message: '请选择决策码' }]}

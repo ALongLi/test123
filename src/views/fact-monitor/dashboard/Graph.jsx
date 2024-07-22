@@ -61,7 +61,7 @@ export default function Graph(props) {
     clearInterval(timer)
     timer = setInterval(() => {
       handleGraphData(bypass)
-    }, 1000 * 6)
+    }, 1000 * 60)
     return () => {
       clearInterval(timer)
     }

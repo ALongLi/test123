@@ -101,7 +101,7 @@ export default function LineChart({
     }
   }, [dataType])
   useEffect(() => {
-    chartInstanceRef.current?.clear()
+    chartInstanceRef.current?.dispose()
     chartInstanceRef.current = null
   }, [date])
   useEffect(() => {
@@ -259,7 +259,6 @@ export default function LineChart({
     chartInstance.getZr().off('click')
     if (showTable) {
       chartInstance.getZr().on('click', async function (params) {
-        
         var pointInPixel = [params.offsetX, params.offsetY]
         if (chartInstance.containPixel('grid', pointInPixel)) {
           var pointInGrid = chartInstance.convertFromPixel({ seriesIndex: 0 }, pointInPixel)
