@@ -88,11 +88,13 @@ export default function ByPassRes({ reportData, eventPoint,radioValue }) {
   return (
     <>
       <Card title="旁路验证结论" style={{ marginBottom: '20px' }}>
+        <div style={{display:'flex'}}>
+          {renderResult()}
+          {parseInt(resultValidateFailRate) > 0 && (
+            <div style={{color:'#ff0015',marginLeft:'10px',fontWeight:600}}>{`旁路结果校验不通过率${resultValidateFailRate}`}</div>
+          )}
+        </div>
         
-        {renderResult()}
-        {parseInt(resultValidateFailRate) > 0 && (
-           <div style={{color:'#ff0015',margin:'10px 0 5px',fontWeight:600,fontSize:'16px'}}>{`旁路结果校验不通过率${resultValidateFailRate}`}</div>
-         )}
         {diffCount > 0 &&
           scoreDistributions?.map((item, index) => {
             const { epNo, bypassLevelMap, onlineLevelMap } = item
