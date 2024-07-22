@@ -69,8 +69,8 @@ const maxDepth = function (root) {
 function Detail(props) {
   const { details, goto, nodeDetail, query } = props
 
-  const { type, nodeCode, indicatorRuleNo } = props.query
-
+  const { type, nodeCode, indicatorRuleNo, ruleNo } = props.query
+  const ruleVersion = props.query.ruleVersion || details.treeVersion //url上带了ruleversion则取之，没有的话用details中的，觪决从主流进来没有version
   const [form] = Form.useForm()
   const formRef = useRef()
   const drawFormRef = useRef()
@@ -1042,6 +1042,9 @@ function Detail(props) {
           <Col span={24}>
             <GraphView
               graphRef={myGraphRef}
+              configNo={ruleNo}
+              configVersion={ruleVersion}
+              configType="flowNode"
               masterFlowNo={details.masterDecisionFlowNo}
               id="graph-strategy"
               graphData={currentNode.data.busiData.expressionJson}
