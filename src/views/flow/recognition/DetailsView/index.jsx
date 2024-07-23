@@ -531,6 +531,9 @@ function DetailsView(props) {
             <GraphView
               graphRef={myGraphRef}
               id="graph-strategy"
+              configNo={ruleNo}
+              configVersion={ruleVersion}
+              configType="flowNode"
               masterFlowNo={details.masterDecisionFlowNo}
               graphData={currentNode.data.busiData.expressionJson}
               highlightID={[]}

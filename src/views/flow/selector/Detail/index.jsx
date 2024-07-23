@@ -1,34 +1,24 @@
-import React, { useState, useEffect, useRef } from 'react'
-import { Form, Card, Row, Col, Space, Button, Modal, Drawer, Input, DatePicker, Select } from 'antd'
-import { PlusOutlined } from '@ant-design/icons'
-
-const { Option } = Select
-
-const { warning } = Modal
-import ProForm, {
-  ProFormText,
-  ProFormSelect,
-  ProFormTextArea,
-  ProFormCheckbox,
-} from '@ant-design/pro-form'
-import ProTable from '@ant-design/pro-table'
+import ProForm, { ProFormSelect, ProFormText, ProFormTextArea } from '@ant-design/pro-form'
+import { Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space } from 'antd'
+import { useEffect, useRef, useState } from 'react'
 import { connect } from 'react-redux'
 
-import { querystring } from '@ctrip/nfes-util'
+const { warning } = Modal
+
 // import SceneLog from '../../Components/SceneLog'
-import { detail, edit, getEnableFlowList, masterFlowDetail } from '@/services/flow'
 import { getAllScenesForCPS } from '@/services/common'
+import { edit, getEnableFlowList, masterFlowDetail } from '@/services/flow'
 import { checkQualified } from '@/utils/common'
 
 import FlowChart from '@/components/FlowChart'
-import GraphView from '@/components/Graph2'
 import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
+import GraphView from '@/components/Graph2'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
-import { NODE_NAME_TYPE, layout, customLayout, layoutLong } from '@/views/config/dataType'
+import { compareNodeData, updateBusiData } from '@/utils/flow'
+import { layout, NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 import ChildFlowView from '@/views/flow/component/childFlow'
-import { compareNodeData, updateBusiData } from '@/utils/flow'
 import './index.ctc.css'
 import './index.scss'
 
@@ -39,7 +29,10 @@ const limitForPathConfig = {
 }
 
 function Detail(props) {
-  const { details, goto, type, eventPoint,eventPointWrite, currentDomain, nodeDetail } = props
+  const { details, goto, type, eventPoint, eventPointWrite, currentDomain, nodeDetail } = props
+
+  const { ruleNo } = props.query
+  const ruleVersion = props.query.ruleVersion || details.treeVersion //url上带了ruleversion则取之，没有的话用details中的，觪决从主流进来没有version
   const [form] = Form.useForm()
   const formRef = useRef()
   const drawFormRef = useRef()
@@ -55,11 +48,11 @@ function Detail(props) {
     nodeId: '',
     data: { busiData: { name: '', desc: '', expressionJson: '' } },
   })
-  console.log("eventPointWrite",eventPointWrite)
+  console.log('eventPointWrite', eventPointWrite)
   useEffect(() => {
     ;(async () => {
       if (details?.epNos && details?.epNos.length > 0) {
-        const masterFlow =await getEnableFlowList({ epNo: details?.epNos?.join() })
+        const masterFlow = await getEnableFlowList({ epNo: details?.epNos?.join() })
         if (masterFlow.code == '0' && masterFlow.body) {
           masterFlow.body.forEach((item) => {
             item.label = `${item.key}(${item.desc})`
@@ -68,7 +61,7 @@ function Detail(props) {
         }
 
         const { list, map } = await getAllScenesForCPS({
-          enabled:true,
+          enabled: true,
           epNos: details.epNos,
           ruleNo: details.selectorNo || '',
           ruleType: 'FLOW_SELECTOR',
@@ -393,7 +386,7 @@ function Detail(props) {
         onFinish={submit}
         initialValues={{
           ...details,
-          sceneCodes:details.sceneCodes || [],
+          sceneCodes: details.sceneCodes || [],
           comment: '',
         }}>
         <Card title="基础信息(选择器)">
@@ -409,10 +402,10 @@ function Detail(props) {
                 rules={[{ required: true, message: '请输入接入点' }]}
                 onChange={async (value) => {
                   const executeType = formRef.current.getFieldValue('executeType')
-                  console.log("executeType--",executeType)
+                  console.log('executeType--', executeType)
                   const { list, map } = await getAllScenesForCPS({
-                    enabled:true,
-                    epNos:[value],
+                    enabled: true,
+                    epNos: [value],
                     ruleNo: details?.selectorNo || '',
                     ruleType: 'FLOW_SELECTOR',
                     executeType: executeType,
@@ -421,7 +414,7 @@ function Detail(props) {
                   formRef?.current?.setFieldsValue({
                     sceneCodes: [],
                   })
-                  const masterFlow =await getEnableFlowList({ epNo: value })
+                  const masterFlow = await getEnableFlowList({ epNo: value })
                   if (masterFlow.code == '0' && masterFlow.body) {
                     masterFlow?.body?.forEach((item) => {
                       item.label = `${item.key}(${item.desc})`
@@ -465,7 +458,7 @@ function Detail(props) {
                   const eps = formRef.current.getFieldValue('epNos')
                   const epNos = typeof eps == 'object' ? eps : [eps]
                   const { list, map } = await getAllScenesForCPS({
-                    enabled:true,
+                    enabled: true,
                     epNos,
                     ruleNo: details.selectorNo || '',
                     ruleType: 'FLOW_SELECTOR',
@@ -587,6 +580,9 @@ function Detail(props) {
             <GraphView
               graphRef={myGraphRef}
               id="graph-strategy"
+              configNo={ruleNo}
+              configVersion={ruleVersion}
+              configType="flowNode"
               graphData={currentNode.data.busiData.expressionJson}
               highlightID={[]}
               className="mih500 graphBorder w100b"
