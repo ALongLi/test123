@@ -247,6 +247,7 @@ class Calculate extends React.Component<IProp, IState> {
   }
 
   filterOperator = (dataType: string): Array<any> => {
+    debugger
     const { operatorData } = this.props
     const operatorList = operatorData.filter((v) => {
       const { dataTypes } = v
@@ -399,7 +400,7 @@ class Calculate extends React.Component<IProp, IState> {
   }
 
   render(): React.ReactNode {
-    const { data = {}, node, mode = 'edit', isRuleFlag = false } = this.props
+    const { data = {}, node, mode = 'edit', isRuleFlag = false, operatorData } = this.props
     const { treeData } = this.state
     const style = node.prop('style')
     const { width, height, getNodeData, id } = data as any
@@ -467,7 +468,7 @@ class Calculate extends React.Component<IProp, IState> {
             allowClear
             value={operator}
             disabled={mode != 'edit'}
-            options={operatorList}></Select>
+            options={mode == 'edit' ? operatorList : operatorData}></Select>
         </div>
 
         <div className="calculate__con_rightvalue" style={showRight ? style : {}}>
