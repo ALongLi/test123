@@ -49,7 +49,8 @@ import { useAsyncEffect } from 'ahooks'
 
 function DetailsView(props) {
   const { details, goto, nodeDetail } = props
-  const { nodeCode, indicatorRuleNo } = props.query
+  const { nodeCode, indicatorRuleNo, type, ruleNo } = props.query
+  const ruleVersion = props.query.ruleVersion || details.treeVersion //url上带了ruleversion则取之，没有的话用details中的，觪决从主流进来没有version
   const actionRef = useRef()
   const formRef = useRef()
 
@@ -398,6 +399,9 @@ function DetailsView(props) {
             <GraphView
               graphRef={myGraphRef}
               id="graph-strategy"
+              configNo={ruleNo}
+              configVersion={ruleVersion}
+              configType="flowNode"
               masterFlowNo={details.masterDecisionFlowNo}
               graphData={currentNode.data.busiData.expressionJson}
               highlightID={[]}

@@ -168,7 +168,6 @@ function Detail(props) {
                 })
               } else {
                 const formatRuleNode = formatBackDomData(ruleNode || [])
-                debugger
                 ruleFormRef.current.setFieldsValue({
                   ruleNode: formatRuleNode,
                 })
@@ -967,6 +966,9 @@ function Detail(props) {
             <GraphView
               graphRef={myGraphRef}
               id="graph-strategy"
+              configNo={ruleNo}
+              configVersion={ruleVersion}
+              configType="flowNode"
               masterFlowNo={formRef.current?.getFieldValue('masterDecisionFlowNo')}
               graphData={currentNode.data.busiData.expressionJson}
               highlightID={[]}
