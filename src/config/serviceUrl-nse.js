@@ -8,8 +8,8 @@ export const getFetchUrl = (url) => {
   let nseDomain = {
     //dev: 'http://nseconfig.backend.risk.ctripcorp.com',
     dev: `http://nseconfig.backend.${fatEnv}.qa.nt.ctripcorp.com`,
-    fat: `http://nseconfig.backend.${fatEnv || 'fat254'}.qa.nt.ctripcorp.com`,
-    [env]: `http://nseconfig.backend.${fatEnv || 'fat254'}.qa.nt.ctripcorp.com`,
+    fat: `http://nseconfig.backend.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com`,
+    [env]: `http://nseconfig.backend.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com`,
     uat: 'http://nseconfig.backend.uat.qa.nt.ctripcorp.com',
     pro: 'http://nseconfig.backend.risk.ctripcorp.com',
   }

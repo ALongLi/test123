@@ -4,7 +4,7 @@ import cloneDeep from 'lodash/cloneDeep'
 import { getEnv } from './env'
 import { FlowNodeType } from '@/config/ruleTypeEnum'
 
-//获取fat环境 fat78,fat254等
+//获取fat环境 fat78,fat78等
 export function getFatEnv() {
   let fatEnv = ''
   const href = window.location.href

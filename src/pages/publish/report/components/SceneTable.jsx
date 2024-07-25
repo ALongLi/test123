@@ -12,6 +12,7 @@ export default function SceneTable({
   radioValue,
   onErrorSampleClick,
   onSceneSampleClick,
+  onEventSampleClick,
   onSampleClick,
   ...props
 }) {
@@ -218,6 +219,42 @@ export default function SceneTable({
                 <a className="errorEvent" onClick={() => onErrorSampleClick(record)}>
                   查看
                 </a>
+              </Button>
+            )}
+          </Space>
+        </div>
+      ),
+    },
+    {
+      title: (
+        <Tooltip>
+          <span>
+          旁路结果校验不通过量
+            {/* <QuestionCircleOutlined className="ml3" /> */}
+          </span>
+        </Tooltip>
+      ),
+      key: 'resultValidateFailCount',
+      render:(record) => (
+        <span className="fwb" style={{color:'#ff0033'}}>{record?.resultValidateFailCount}</span>
+      )
+    },
+    {
+      title: (
+        <Tooltip>
+          <span>
+            结果校验抽样
+            {/* <QuestionCircleOutlined className="ml3" /> */}
+          </span>
+        </Tooltip>
+      ),
+      key: 'action',
+      render: (record) => (
+        <div className="w40">
+          <Space size="middle">
+            {record?.resultValidateFailCount > 0 && (
+              <Button type="primary" size="small">
+                <a className="resultEvent" onClick={() => onEventSampleClick(record)}>查看</a>
               </Button>
             )}
           </Space>
