@@ -144,6 +144,10 @@ function Details({ goto, query }) {
             disabled={type == 'view'}
             // initialValue={id ? '' : true}
           />
+            <ProFormSwitch
+            name="udlForward"
+            label="udl转发"
+          />
           <ProFormTextArea label="描述" name="desc" />
         </Card>
         <div className="details_footer">
