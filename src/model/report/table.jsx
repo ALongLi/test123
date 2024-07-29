@@ -330,7 +330,7 @@ export const reportColumns = (req, isNSETarNO) => {
       dataIndex: 'requestTime',
     },
     {
-      title: '生产eventID',
+      title: '旁路eventID',
       dataIndex: 'bypassEventId',
       render: (text) => {
         return (

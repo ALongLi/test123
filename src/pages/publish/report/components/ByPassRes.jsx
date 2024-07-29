@@ -90,7 +90,7 @@ export default function ByPassRes({ reportData, eventPoint,radioValue }) {
       <Card title="旁路验证结论" style={{ marginBottom: '20px' }}>
         <div style={{display:'flex'}}>
           {renderResult()}
-          {parseInt(resultValidateFailRate) > 0 && (
+          {parseFloat(resultValidateFailRate) > 0 && (
             <div style={{color:'#ff0015',marginLeft:'10px',fontWeight:600}}>{`旁路结果校验不通过率${resultValidateFailRate}`}</div>
           )}
         </div>
