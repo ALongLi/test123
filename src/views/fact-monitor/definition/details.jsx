@@ -110,7 +110,6 @@ const Details = (props) => {
         onFinish={submit}
         initialValues={{
           ...details,
-          enabled: true, //enabled这字段也不知道干啥用的，世硕说要传
           identifyCondition: convertStrToExpression(details?.condition),
         }}>
         <Card title="基础信息">
