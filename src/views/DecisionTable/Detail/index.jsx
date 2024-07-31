@@ -75,6 +75,7 @@ export default function Detail(props) {
       valueEnum: {
         SINGLE: '单值',
         REGION: '区间',
+        REGEX:'正则'
       },
     },
     {

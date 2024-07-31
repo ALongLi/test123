@@ -99,12 +99,13 @@ function Details({ goto, query }) {
             label="状态"
             checkedChildren="开启"
             unCheckedChildren="关闭"
+            disabled={type == 'view'}
           />
 
           <ProFormSwitch
             name="uidForward"
             label="uid转发"
-
+            disabled={type == 'view'}
             // initialValue={id ? '' : true}
           />
           <ProFormDependency name={['uidForward']}>
@@ -143,6 +144,11 @@ function Details({ goto, query }) {
             label="cp点是否支持reqBrand"
             disabled={type == 'view'}
             // initialValue={id ? '' : true}
+          />
+            <ProFormSwitch
+            name="udlForward"
+            label="udl转发"
+            disabled={type == 'view'}
           />
           <ProFormTextArea label="描述" name="desc" />
         </Card>
