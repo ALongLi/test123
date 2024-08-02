@@ -40,6 +40,7 @@ import { ExclamationCircleOutlined } from '@ant-design/icons'
 import MultiDemension from '../component/MultiDimension'
 import './edit.scss'
 import { uniqBy } from 'lodash-es'
+import { cloneDeep } from 'lodash-es'
 // import { useSearchParams } from 'react-router-dom'
 
 const FormItem = Form.Item
@@ -93,6 +94,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
   //   return listItem.multi == true ? 'multi' : 'single'
   // })
   const [localDimension, setLocalDimension] = useState(() => [])
+  const [localDimensionMap, setLocalDimensionMap] = useState(() => [])
   const [baseDimension, setBaseDimension] = useState(() => [])
   const [extDimension, setExtDimension] = useState(() => [
     {
@@ -141,13 +143,16 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
   // scenesFileds
   useAsyncEffect(async () => {
     const { body } = await getLocalField2()
+
+    setLocalDimensionMap(cloneDeep(body))
+    const result = {}
     for (const key in body) {
       if (Object.hasOwnProperty.call(body, key)) {
         const element = body[key]
-        body[key] = `${key}(${element})`
+        result[key] = `${key}(${element})`
       }
     }
-    setLocalDimension(body)
+    setLocalDimension(result)
     const res = await getQuery2Local()
     query2LocalRef.current = res.body || {}
     if (type) {
@@ -201,7 +206,6 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
             propertyOptions: dimensionList,
           })
           setEditableRowKeys(dimensionList.map((item) => item.value))
-          debugger
           // setBaseDimension(dimensionList || [])
           // form.setFieldsValue({
           //   propertyOptions: dimensionList,
@@ -482,7 +486,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
         const localDesc = matches ? matches[1] : '' // 取匹配到的括号内的内容作为localDesc的值
         return {
           ...item,
-          localDesc: localDesc,
+          localDesc: localDimensionMap[item.localCode],
         }
       })
 

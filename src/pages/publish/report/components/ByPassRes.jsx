@@ -6,28 +6,31 @@ import PieChart from './PieChart'
 export default function ByPassRes({ reportData, eventPoint,radioValue }) {
   // const { totalCount, diffCount, onlineRejectRate, bypassRejectRate, scoreDistributions } =
   //   reportData
-  let totalCount,diffCount,onlineRejectRate,bypassRejectRate,scoreDistributions
+  let totalCount,diffCount,onlineRejectRate,bypassRejectRate,scoreDistributions,resultValidateFailRate
   if(radioValue=='CTRIP'){
     totalCount=reportData.totalCount
     diffCount=reportData.diffCount
     onlineRejectRate=reportData.onlineRejectRate
     bypassRejectRate=reportData.bypassRejectRate
     scoreDistributions=reportData.scoreDistributions
+    resultValidateFailRate = reportData.resultValidateFailRate
   }else if(radioValue=='TRIP'){
     totalCount=reportData.tripTotalCount
     diffCount=reportData.tripDiffCount
     onlineRejectRate=reportData.tripOnlineRejectRate
     bypassRejectRate=reportData.tripBypassRejectRate
     scoreDistributions=reportData.tripScoreDistributions
+    resultValidateFailRate = reportData.tripResultValidateFailRate
   }else if(radioValue=='TRAVIX'){
     totalCount=reportData.travixTotalCount
     diffCount=reportData.travixDiffCount
     onlineRejectRate=reportData.travixOnlineRejectRate
     bypassRejectRate=reportData.travixBypassRejectRate
     scoreDistributions=reportData.travixScoreDistributions
+    resultValidateFailRate = reportData.travixResultValidateFailRate
   }
   
-  console.log('scoreDistributions', scoreDistributions)
+  console.log('resultValidateFailRate', resultValidateFailRate)
   // const epName = `${epNo}-${eventPoint.map[epNo]}`
   const diffRate = ((diffCount / totalCount) * 100).toFixed(2)
   const renderResult = () => {
@@ -85,8 +88,13 @@ export default function ByPassRes({ reportData, eventPoint,radioValue }) {
   return (
     <>
       <Card title="旁路验证结论" style={{ marginBottom: '20px' }}>
-        {renderResult()}
-
+        <div style={{display:'flex'}}>
+          {renderResult()}
+          {parseFloat(resultValidateFailRate) > 0 && (
+            <div style={{color:'#ff0015',marginLeft:'10px',fontWeight:600}}>{`旁路结果校验不通过率${resultValidateFailRate}`}</div>
+          )}
+        </div>
+        
         {diffCount > 0 &&
           scoreDistributions?.map((item, index) => {
             const { epNo, bypassLevelMap, onlineLevelMap } = item

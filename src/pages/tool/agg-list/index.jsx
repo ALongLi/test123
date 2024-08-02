@@ -223,7 +223,7 @@ export default withNavigation(({ query, roles }) => {
       // width: 120,
       valueType: 'select',
       hideInTable: true,
-      initialValue: localStorage.getItem('sourceChannel') || 'Ctrip',
+      initialValue: localStorage.getItem('requestChannel') || 'Ctrip',
       fieldProps: {
         options: sourcePlatOpt,
         allowClear: false,

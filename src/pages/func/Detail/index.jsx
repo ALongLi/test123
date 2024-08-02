@@ -334,7 +334,7 @@ function Detail(props) {
       </ProForm>
       {/**
        *
-       * 详细说明可以查看 http://nseconfig.backend.fat254.qa.nt.ctripcorp.com/swagger-ui/#/%E8%84%9A%E6%9C%AC%E7%9B%B8%E5%85%B3%E6%8E%A5%E5%8F%A3/parseUsingPOST
+       * 详细说明可以查看 http://nseconfig.backend.fat78.qa.nt.ctripcorp.com/swagger-ui/#/%E8%84%9A%E6%9C%AC%E7%9B%B8%E5%85%B3%E6%8E%A5%E5%8F%A3/parseUsingPOST
        * visible 控制模态框显示隐藏变量
        * setVisible  控制模态框显示隐藏方法,取消时,内部会调用 setVisible(false),关闭
        * scriptInfo 脚本信息

@@ -4,6 +4,7 @@ import './table.ctc.css'
 import { getEnv } from '@/utils'
 import { getConfigInfosec } from '@/config/website'
 
+// 旁路验证报告的表格项
 export const reportColumns = (req, isNSETarNO) => {
   const env = getEnv(req)
   const list = [
@@ -50,6 +51,7 @@ export const reportColumns = (req, isNSETarNO) => {
       title: '接入点',
       dataIndex: 'epNo',
     },
+ 
     {
       title: (
         <Tooltip title="旁路验证时间段内的所有请求">
@@ -187,6 +189,44 @@ export const reportColumns = (req, isNSETarNO) => {
             </div>
           ),
         },
+       
+        {
+          title: (
+            <Tooltip>
+              <span>
+                 旁路结果校验不通过量
+                {/* <QuestionCircleOutlined className="ml3" /> */}
+              </span>
+            </Tooltip>
+          ),
+          key: 'resultValidateFailCount',
+        
+          render:(record) => (
+            <span className="fwb" style={{color:'#ff0033'}}>{record?.resultValidateFailCount}</span>
+          )
+        },
+        {
+          title: (
+            <Tooltip>
+              <span>
+                结果校验抽样
+                {/* <QuestionCircleOutlined className="ml3" /> */}
+              </span>
+            </Tooltip>
+          ),
+          key: 'action',
+          render: (record) => (
+            <div className="w40">
+              <Space size="middle">
+                {record?.resultValidateFailCount > 0 && (
+                  <Button type="primary" size="small">
+                    <a className="resultEvent">查看</a>
+                  </Button>
+                )}
+              </Space>
+            </div>
+          ),
+        },
       ]
     )
   }
@@ -283,6 +323,33 @@ export const reportColumns = (req, isNSETarNO) => {
       },
     },
   ]
+
+  const resultErrDetail = [
+    {
+      title: '抽样时间',
+      dataIndex: 'requestTime',
+    },
+    {
+      title: '旁路eventID',
+      dataIndex: 'bypassEventId',
+      render: (text) => {
+        return (
+          <a href={`/event-query/detailsView?eventId=${text}`} target="_blank" rel="noreferrer">
+            {text}
+          </a>
+        )
+      },
+    },
+    {
+      title: '校验详情',
+      dataIndex: 'errors',
+      render: (text) => {
+        return (
+          text?.join(',')
+        )
+      },
+    },
+  ]
   const detailForTarNo = [
     {
       title: '旁路开始时间',
@@ -351,5 +418,6 @@ export const reportColumns = (req, isNSETarNO) => {
     detailForTarNo,
     ganntForDesc,
     eventErrDetail,
+    resultErrDetail
   }
 }

@@ -50,7 +50,7 @@ const FactMonitor = {
   key: 'fact-monitor',
   icon: <MonitorOutlined />,
   label: '业务监控',
-  role: ['biz_monitor:view', 'biz_monitor_bypass:view'],
+  role: ['biz_monitor:view', 'biz_monitor_bypass:view','generic_monitor:view'],
   path: '',
   children: [
     {
@@ -79,6 +79,26 @@ const FactMonitor = {
       element: lazyLoad(() => import('@/pages/fact-monitor/definition/details')),
       hidden: true,
       role: ['biz_monitor:edit'],
+    },
+    {
+      path: 'fact-monitor/general',
+      label: '通用监控',
+      element: lazyLoad(() => import('@/pages/fact-monitor/general')),
+      role: ['generic_monitor:view'],
+    },
+    {
+      path: 'fact-monitor/dashboard/general/graph',
+      label: '通用监控-图表',
+      element: lazyLoad(() => import('@/pages/fact-monitor/dashboard/generalGraph')),
+      hidden: true,
+      role: ['generic_monitor:view'],
+    },
+    {
+      path: 'fact-monitor/general/details',
+      label: '通用监控-详情',
+      element: lazyLoad(() => import('@/pages/fact-monitor/general/details')),
+      hidden: true,
+      role: ['generic_monitor:edit'],
     },
     {
       path: 'fact-monitor/attribute',

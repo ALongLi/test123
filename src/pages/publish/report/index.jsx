@@ -26,6 +26,7 @@ export default class Index extends MyBasePage {
   MyModalRef = React.createRef()
   MyErrorEventRef = React.createRef()
   MySceneModalRef = React.createRef()
+  MyResultEventRef = React.createRef()
   releaseTarNo = this.props.query.releaseOrderNo
   verifyStartTime = ''
   verifyEndTime = ''
@@ -94,11 +95,20 @@ export default class Index extends MyBasePage {
         diffItems: record.diffItems,
       })
       this.MyModalRef.current.show()
-    } else if (event.target.className == 'errorEvent') {
+
+    } 
+    // 查看按钮点击事件 旁路报告
+    else if (event.target.className == 'errorEvent') {
       this.setState({
         expEventSamples: record.expEventSamples,
       })
       this.MyErrorEventRef.current.show()
+    }
+    else if (event.target.className == 'resultEvent') {
+      this.setState({
+        resultValidateSamples: record.resultValidateSamples,
+      })
+      this.MyResultEventRef.current.show()
     }
   }
   onErrorSampleClick = async (record, event) => {
@@ -106,6 +116,12 @@ export default class Index extends MyBasePage {
       expEventSamples: record.expEventSamples,
     })
     this.MyErrorEventRef.current.show()
+  }
+  onEventSampleClick = async (record, event) => {
+    this.setState({
+      resultValidateSamples: record.resultValidateSamples,
+    })
+    this.MyResultEventRef.current.show()
   }
   onSampleClick = async (record, event) => {
     this.setState({
@@ -186,6 +202,24 @@ export default class Index extends MyBasePage {
           columns={rpColummns?.eventErrDetail}
           toolBarRender={false}
           dataSource={expEventSamples}
+          pagination={{ pageSize: 10 }}
+        />
+      </ModalView>
+    )
+  }
+  renderResultEventModal = () => {
+    const { rpColummns, diffItems = [], resultValidateSamples = [] } = this.state
+    return (
+      <ModalView
+        title={'异常事件详情结果'}
+        width={'40%'}
+        isButtonShow={false}
+        ref={this.MyResultEventRef}
+        onModalClose={() => this.MyResultEventRef.current.hide()}>
+        <ProTableView
+          columns={rpColummns?.resultErrDetail}
+          toolBarRender={false}
+          dataSource={resultValidateSamples}
           pagination={{ pageSize: 10 }}
         />
       </ModalView>
@@ -355,6 +389,8 @@ export default class Index extends MyBasePage {
           expCount,
           expEventCount,
           expEventSamples,
+          resultValidateFailCount,
+          resultValidateSamples,
           onlineRejectRate,
           bypassRejectRate,
         } = epnoItem
@@ -381,6 +417,8 @@ export default class Index extends MyBasePage {
           expCount,
           expEventCount,
           expEventSamples,
+          resultValidateFailCount,
+          resultValidateSamples,
           onlineRejectRate,
           bypassRejectRate,
         }
@@ -443,6 +481,8 @@ export default class Index extends MyBasePage {
           expCount,
           expEventCount,
           expEventSamples,
+          resultValidateFailCount,
+          resultValidateSamples,
           onlineRejectRate,
           bypassRejectRate,
         } = epnoItem
@@ -468,6 +508,8 @@ export default class Index extends MyBasePage {
           expCount,
           expEventCount,
           expEventSamples,
+          resultValidateFailCount,
+          resultValidateSamples,
           onlineRejectRate,
           bypassRejectRate,
         }
@@ -573,7 +615,8 @@ export default class Index extends MyBasePage {
         {this.renderModalView()}
         {this.renderErrorEventModal()}
         {this.renderSceneEventModal()}
-        <ByPassRes reportData={reportData} eventPoint={ep} radioValue={radioValue} />
+        {this.renderResultEventModal()}
+        <ByPassRes reportData={reportData} eventPoint={ep}    radioValue={radioValue} />
         <div className="p10 diffBorder">
           {platformEnum.NSE == platform && isNSE && (
             //nse站点且是新引擎发布单才有切换按钮
@@ -601,7 +644,8 @@ export default class Index extends MyBasePage {
               </div>
             </div>
           )}
-
+          
+            {/* 旁路验证报告 */}
           {divideRadioValue == 'TIME' && (
             <>
               <ProTableView
@@ -625,6 +669,7 @@ export default class Index extends MyBasePage {
                 radioValue={radioValue}
                 onErrorSampleClick={this.onErrorSampleClick}
                 onSceneSampleClick={this.onSceneSampleClick}
+                onEventSampleClick={this.onEventSampleClick}
                 onSampleClick={this.onSampleClick}
                 dataSource={reportData.sceneReportData}
               />

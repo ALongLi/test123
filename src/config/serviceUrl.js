@@ -40,8 +40,8 @@ export const getFetchUrlOld = (_env, url) => {
   let domain = {
     dev: `http://configs.background.${fatEnv || 'fat254'}.qa.nt.ctripcorp.com`,
     // dev: `http://configs.background.fat1305.qa.nt.ctripcorp.com`, //sso
-    fat: `http://configs.background.${fatEnv || 'fat254'}.qa.nt.ctripcorp.com`,
-    [env]: `http://configs.background.${fatEnv || 'fat254'}.qa.nt.ctripcorp.com`,
+    fat: `http://configs.background.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com`,
+    [env]: `http://configs.background.${fatEnv || 'fat78'}.qa.nt.ctripcorp.com`,
     // fat: `http://configs.background.fat1305.qa.nt.ctripcorp.com`, //sso
     uat: 'http://configs.background.uat.qa.nt.ctripcorp.com',
     pro: 'http://configs.background.risk.ctripcorp.com',
