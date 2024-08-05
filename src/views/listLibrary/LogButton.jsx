@@ -85,6 +85,19 @@ export default function LogButton({ record, ...props }) {
       valueEnum: sourceEnum,
     },
     {
+      title: '操作人',
+      dataIndex: 'opUserName',
+    },
+    {
+      title: '操作内容',
+      dataIndex: 'opDetail',
+    },
+    {
+      title: '数据来源',
+      dataIndex: 'source',
+      valueEnum: sourceEnum,
+    },
+    {
       title: '开始时间',
       dataIndex: 'startValidDate',
     },
