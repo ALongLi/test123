@@ -20,6 +20,7 @@ import {
 import { useAsyncEffect, useSetState } from 'ahooks'
 import ManualEntry from './ManualEntry'
 import Import from './component/Import'
+import LogButton from './LogButton'
 const { confirm } = Modal
 
 function TableList(props) {
@@ -405,7 +406,8 @@ function TableList(props) {
                   <a className="delete">禁用</a>
                 </Button>
               )}
-              <Button type="primary" size="small">
+              <LogButton record={record}></LogButton>
+              {/* <Button type="primary" size="small">
                 <a
                   target="blank"
                   href={`${getConfigInfosec(getEnv())}/bwlist/${record['id']}/log?bwNo=${
@@ -413,7 +415,7 @@ function TableList(props) {
                   }`}>
                   查看
                 </a>
-              </Button>
+              </Button> */}
               {relationId && (
                 <Button type="primary" size="small">
                   <a

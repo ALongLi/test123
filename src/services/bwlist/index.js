@@ -297,6 +297,17 @@ export function downloadTemplate(listNo) {
   return requestNSEBlob(opts)
 }
 
+export function bwLog(id, bwNo) {
+  let opts = {
+    url: `bw/log`,
+    showMsg: true,
+    method: 'GET',
+    urlType: 'old',
+    param: { bwNo, id },
+  }
+  return request(opts)
+}
+
 export function importDetails(fileId) {
   let opts = {
     url: `bw/downloadImportResult`,
