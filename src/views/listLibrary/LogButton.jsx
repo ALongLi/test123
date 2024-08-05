@@ -56,7 +56,7 @@ export default function LogButton({ record, ...props }) {
     },
     {
       title: '类型',
-      dataIndex: 'operator',
+      dataIndex: 'keyType',
     },
     {
       title: '值',
