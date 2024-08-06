@@ -157,10 +157,10 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
     setLocalDimension(result)
     const res = await getQuery2Local()
     query2LocalRef.current = res.body || {}
-    actionRef.current?.addEditRecord?.({
-      value: Date.now().toString(),
-      flag: '',
-    })
+    // actionRef.current?.addEditRecord?.({
+    //   value: Date.now().toString(),
+    //   flag: '',
+    // })
     if (type) {
       const { sourceId, originName, dimensionNew } = listItem
       getDataBySource(sourceId, originName, dimensionNew)
@@ -195,6 +195,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
           originNameList: body || [],
           dimensionList: dimensionList || [],
         })
+        debugger
         if (['5', '6', '8'].includes(sourceId)) {
           setBaseDimension(dimensionList || [])
           form.setFieldsValue({
@@ -207,11 +208,26 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
             value: item.localCode,
           }))
 
-          setBaseDimension(dimensionList || [])
-          form.setFieldsValue({
-            propertyOptions: dimensionList,
-          })
-          setEditableRowKeys(dimensionList.map((item) => item.value))
+          if (dimensionList.length > 0) {
+            setBaseDimension(dimensionList || [])
+            form.setFieldsValue({
+              propertyOptions: dimensionList,
+            })
+            setEditableRowKeys(dimensionList.map((item) => item.value))
+          } else {
+            const list = [
+              {
+                value: Date.now().toString(),
+                flag: '',
+              },
+            ]
+            setBaseDimension(list || [])
+            form.setFieldsValue({
+              propertyOptions: list,
+            })
+            setEditableRowKeys(list.map((item) => item.value))
+          }
+
           // setBaseDimension(dimensionList || [])
           // form.setFieldsValue({
           //   propertyOptions: dimensionList,
