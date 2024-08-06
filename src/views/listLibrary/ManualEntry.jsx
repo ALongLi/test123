@@ -96,7 +96,7 @@ export default ({ inputListNo, resetDataSource, bwEnumObj }) => {
       }}
       submitTimeout={2000}
       initialValues={{
-        startValidDate: Date.now(),
+        startValidDate: moment(),
       }}
       onFinish={async (values) => {
         // await waitTime(2000)
@@ -208,7 +208,13 @@ export default ({ inputListNo, resetDataSource, bwEnumObj }) => {
           options: enctyType,
         }}
       />
-      <ProFormDatePicker name="startValidDate" label="生效日期" />
+      <ProFormDatePicker
+        name="startValidDate"
+        label="生效日期"
+        fieldProps={{
+          format: 'YYYY-MM-DD',
+        }}
+      />
 
       <ProForm.Item name="endValidDate" label="有效期">
         <DatePicker
