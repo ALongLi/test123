@@ -67,6 +67,8 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
   console.log('sourceList', sourceList, listItem)
   const [form] = Form.useForm()
   const formRef = useRef()
+  const actionRef = useRef()
+
   const multiRef = useRef()
   const query2LocalRef = useRef()
   const bwLibTypeRef = useRef('local')
@@ -135,7 +137,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
     //   value: listItem['defineFrom'],
     // },
   ])
-  const [editableKeys, setEditableRowKeys] = useState(() => [])
+  const [editableKeys, setEditableRowKeys] = useState(() => ['alli'])
   const [extEditableKeys, setExtEditableKeys] = useState(() =>
     extDimension.map((item) => item.code)
   )
@@ -155,6 +157,10 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
     setLocalDimension(result)
     const res = await getQuery2Local()
     query2LocalRef.current = res.body || {}
+    actionRef.current?.addEditRecord?.({
+      value: Date.now().toString(),
+      flag: '',
+    })
     if (type) {
       const { sourceId, originName, dimensionNew } = listItem
       getDataBySource(sourceId, originName, dimensionNew)
@@ -252,14 +258,25 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
     }
   }
   const propertyCols = [
-    ['5', '6', '8'].includes(bwLibTypeRef.current)
-      ? {
-          title: ['5', '6', '8'].includes(bwLibTypeRef.current) ? '原始维度' : '本地维度',
-          dataIndex: 'label',
-          editable: false,
-          render: (text, { flag }) => (flag ? <Tag color="#3b5999">{text}</Tag> : text),
+    {
+      title: '查询维度',
+      dataIndex: 'newCode',
+      renderFormItem: ({ entry }) => {
+        let { flag } = entry
+        if (flag == '') {
+          flag = 'default'
         }
-      : null,
+        return (
+          <ProFormSelect
+            rules={[{ required: true, message: '请选择' }]}
+            valueEnum={scenesFileds[flag]}
+            fieldProps={{
+              showSearch: true,
+            }}
+          />
+        )
+      },
+    },
 
     {
       title: '本地维度',
@@ -282,25 +299,14 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
         // )
       },
     },
-    {
-      title: '查询维度',
-      dataIndex: 'newCode',
-      renderFormItem: ({ entry }) => {
-        let { flag } = entry
-        if (flag == '') {
-          flag = 'default'
+    ['5', '6', '8'].includes(bwLibTypeRef.current)
+      ? {
+          title: ['5', '6', '8'].includes(bwLibTypeRef.current) ? '原始维度' : '本地维度',
+          dataIndex: 'label',
+          editable: false,
+          render: (text, { flag }) => (flag ? <Tag color="#3b5999">{text}</Tag> : text),
         }
-        return (
-          <ProFormSelect
-            rules={[{ required: true, message: '请选择' }]}
-            valueEnum={scenesFileds[flag]}
-            fieldProps={{
-              showSearch: true,
-            }}
-          />
-        )
-      },
-    },
+      : null,
   ].filter(Boolean)
 
   const extDimensionCols = [
@@ -360,6 +366,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
         <EditableProTable
           rowKey="value"
           // controlled={true}
+          actionRef={actionRef}
           columns={propertyCols}
           value={baseDimension}
           onChange={setBaseDimension}
@@ -636,12 +643,41 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
                 rules={[{ required: true, message: '请选择' }]}
                 valueEnum={corpEnum}
               />
-            </Col>{' '}
+            </Col>
+
+            <ProFormDependency name={['source']}>
+              {({ source }) => {
+                // getOriginNameList(source)
+                // getQueryDimension(source)
+
+                if (['6', '8', '5'].includes(source)) {
+                  return (
+                    <Col span={24}>
+                      <ProFormSwitch
+                        name="rwProxy"
+                        layout="vertical"
+                        label="代理读写"
+                        tooltip="开启后，支持与原始名单库的双写同步（OFFLINE支付名单库仅支持单向同步）"
+                        rules={[{ required: true, message: '请选择' }]}
+                        fieldProps={{
+                          checkedChildren: '是',
+                          unCheckedChildren: '否',
+                        }}
+                      />
+                    </Col>
+                  )
+                } else {
+                  return null
+                }
+              }}
+            </ProFormDependency>
+
             <Col span={24}>
               <ProFormSwitch
-                name="rwProxy"
+                name="external"
                 layout="vertical"
-                label="代理读写"
+                label="是否对外"
+                tooltip="供风控外部人员对名单数据进行录入和查看"
                 rules={[{ required: true, message: '请选择' }]}
                 fieldProps={{
                   checkedChildren: '是',
@@ -656,22 +692,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
               /> */}
             </Col>
             <Col span={24}>
-              <ProFormSwitch
-                name="external"
-                layout="vertical"
-                label="是否对外"
-                rules={[{ required: true, message: '请选择' }]}
-                fieldProps={{
-                  checkedChildren: '是',
-                  unCheckedChildren: '否',
-                }}
-              />
-              {/* <ProFormSelect
-                name="source"
-                label="数据是否上云"
-                showSearch
-                valueEnum={{}}
-              /> */}
+              <ProFormText name="externalDesc" label="对外提示" placeholder="请输入" />
             </Col>
             <Col span={24}>
               <ProFormSelect
