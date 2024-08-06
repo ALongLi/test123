@@ -692,7 +692,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
               /> */}
             </Col>
             <Col span={24}>
-              <ProFormText name="externalDesc" label="对外提示" placeholder="请输入" />
+              <ProFormText name="extTips" label="对外提示" placeholder="请输入" />
             </Col>
             <Col span={24}>
               <ProFormSelect
