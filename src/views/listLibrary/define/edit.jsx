@@ -684,16 +684,24 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
                   unCheckedChildren: '否',
                 }}
               />
-              {/* <ProFormSelect
-                name="source"
-                label="数据是否上云"
-                showSearch
-                valueEnum={{}}
-              /> */}
             </Col>
-            <Col span={24}>
-              <ProFormText name="extTips" label="对外提示" placeholder="请输入" />
-            </Col>
+            <ProFormDependency name={['external']}>
+              {({ external }) => {
+                // getOriginNameList(source)
+                // getQueryDimension(source)
+
+                if (external) {
+                  return (
+                    <Col span={24}>
+                      <ProFormText name="extTips" label="对外提示" placeholder="请输入" />
+                    </Col>
+                  )
+                } else {
+                  return null
+                }
+              }}
+            </ProFormDependency>
+
             <Col span={24}>
               <ProFormSelect
                 name="libraryType"
