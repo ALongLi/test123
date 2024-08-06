@@ -125,7 +125,7 @@ export function delList(param) {
 export function operate(param) {
   let opts = {
     url: 'bw/changeBWListStatus',
-    showMsg: true,
+    showMsg: false,
     urlType: 'old',
 
     param,
