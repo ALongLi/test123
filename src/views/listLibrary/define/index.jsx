@@ -1,6 +1,7 @@
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal, Popconfirm, Space, Tag } from 'antd'
 import { useEffect, useRef, useState } from 'react'
+import AuthWrapper from '@/components/AuthWrapper'
 
 import { delList, operate, queryList } from '@/services/bwlist'
 import { msgTip } from '@/utils/common'
@@ -257,28 +258,33 @@ function TableList(props) {
             </a>
 
             {record.status == '禁用' && (
-              <a
-                key="del"
-                onClick={() => {
-                  Modal.confirm({
-                    title: '危险操作，请仔细确认！',
-                    icon: <ExclamationCircleOutlined />,
-                    content:
-                      '该操作会删除名单库定义以及场景配置下该名单库相关内容，同时清除名单数据！',
-                    async onOk() {
-                      const res = await delList({
-                        listNo: record.listNo,
-                        id: record.id,
-                      })
-                      requestDataSource()
-                    },
-                    onCancel() {
-                      console.log('Cancel')
-                    },
-                  })
-                }}>
-                删除
-              </a>
+              <AuthWrapper auth={['list_library:delete']}>
+                <a
+                  key="del"
+                  onClick={() => {
+                    Modal.confirm({
+                      title: '危险操作，请仔细确认！',
+                      icon: <ExclamationCircleOutlined />,
+                      content:
+                        '该操作会删除名单库定义以及场景配置下该名单库相关内容，同时清除名单数据！',
+                      async onOk() {
+                        const { code, message: msg } = await delList({
+                          listNo: record.listNo,
+                          id: record.id,
+                        })
+                        if (code == 0) {
+                          message.success(msg)
+                        }
+                        requestDataSource()
+                      },
+                      onCancel() {
+                        console.log('Cancel')
+                      },
+                    })
+                  }}>
+                  删除
+                </a>
+              </AuthWrapper>
             )}
           </Space>
         </div>
