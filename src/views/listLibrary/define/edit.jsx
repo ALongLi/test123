@@ -492,7 +492,10 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
       ...rest,
       id: listItem?.id || '',
       ...extDimensionMap,
-      rwProxy: Number(rwProxy),
+      rwProxy: 0,
+    }
+    if (rwProxy) {
+      params.rwProxy = Number(rwProxy)
     }
     // 维度提交 全部按照单维度的形式提交  后面根据复合维度是否勾选进行拼接
     console.log('propertyOptions---', propertyOptions)
