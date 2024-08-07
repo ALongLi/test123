@@ -79,11 +79,11 @@ export default function LogButton({ record, ...props }) {
       dataIndex: 'operate',
       valueEnum: operateEnum,
     },
-    {
-      title: '数据来源',
-      dataIndex: 'source',
-      valueEnum: sourceEnum,
-    },
+    // {
+    //   title: '数据来源',
+    //   dataIndex: 'source',
+    //   valueEnum: sourceEnum,
+    // },
     {
       title: '操作人',
       dataIndex: 'opUserName',
@@ -117,13 +117,6 @@ export default function LogButton({ record, ...props }) {
     globalData.current = history
     setDataSource(history)
     setOpen(true)
-    // Modal.info({
-    //   closable: true,
-    //   icon: null,
-    //   title: '名单更新日志',
-    //   width: '80%',
-    //   content: <div></div>,
-    // })
   }
   return (
     <>
