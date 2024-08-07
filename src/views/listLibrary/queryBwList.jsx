@@ -381,7 +381,7 @@ function TableList(props) {
         return (
           <div className="w40">
             <Space size="middle">
-              {bwScenesQueryRule && record.status == '0' && (
+              {bwScenesQueryRule && (record.status == '0' || record.status == '3') && (
                 <Button
                   type="danger"
                   size="small"
