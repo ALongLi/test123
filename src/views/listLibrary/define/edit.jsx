@@ -318,10 +318,9 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
     ['5', '6', '8'].includes(bwLibTypeRef.current)
       ? {
           title: ['5', '6', '8'].includes(bwLibTypeRef.current) ? '原始维度' : '本地维度',
-          dataIndex: 'originCode',
+          dataIndex: 'label',
           editable: false,
-          render: (text, { flag }) =>
-            flag ? <Tag color="#3b5999">{localDimension[text]}</Tag> : localDimension[text],
+          render: (text, { flag }) => (flag ? <Tag color="#3b5999">{text}</Tag> : text),
         }
       : null,
   ].filter(Boolean)
