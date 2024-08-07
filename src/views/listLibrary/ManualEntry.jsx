@@ -213,6 +213,10 @@ export default ({ inputListNo, resetDataSource, bwEnumObj }) => {
         label="生效日期"
         fieldProps={{
           format: 'YYYY-MM-DD',
+          disabledDate: (currentDate) => {
+            // 小于今天
+            return currentDate && currentDate < moment().startOf('day')
+          },
         }}
       />
 
