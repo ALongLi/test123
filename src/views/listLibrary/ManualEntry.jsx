@@ -101,6 +101,10 @@ export default ({ inputListNo, resetDataSource, bwEnumObj }) => {
       onFinish={async (values) => {
         // await waitTime(2000)
         console.log(values)
+        if (values.startValidDate == moment().format('YYYY-MM-DD')) {
+          values.startValidDate = moment().format('YYYY-MM-DD HH:mm:ss')
+        }
+        debugger
         const { code, message: msg } = await inputBWList(values)
 
         if (code == -2) {
