@@ -26,6 +26,7 @@ import { setCookie } from '@ctrip/nfes-util'
 import './index.ctc.css'
 import './index.less'
 import { modifyPassword } from '@/services/user'
+import multiplePlatformText from '@/config/multiplePlatformText'
 const { Header, Sider, Content } = Layout
 const style = {
   height: 40,
@@ -39,14 +40,9 @@ const style = {
   fontWeight: 'bold',
 }
 export default function Index() {
-  const title =
-    platform == platformEnum.NSE ? 'NSE' : platform == platformEnum.SC ? 'dms-copilot' : 'VL-NSE'
-  const subTitle =
-    platform == platformEnum.NSE
-      ? '新版决策引擎'
-      : platform == platformEnum.SC
-      ? '行智辅助管理平台'
-      : '围栏决策引擎'
+  const title = multiplePlatformText[platform].title
+  const subTitle = multiplePlatformText[platform].subTitle
+
   const [form] = Form.useForm()
   const [collapsed, setCollapsed] = useState(false)
   const userInfo = useSelector(({ common }) => common?.userInfo)
