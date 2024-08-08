@@ -509,10 +509,11 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
     if (['5', '6', '8'].includes(rest.source)) {
       const newQueryDimension = queryDimension.map((item) => {
         const matches = item.label.match(/\(([^)]+)\)/) // 使用正则表达式匹配括号内的内容
-        const localDesc = matches ? matches[1] : '' // 取匹配到的括号内的内容作为localDesc的值
+        const originDesc = matches ? matches[1] : '' // 取匹配到的括号内的内容作为localDesc的值
         return {
           ...item,
           localDesc: localDimensionMap[item.localCode],
+          originDesc,
         }
       })
 
