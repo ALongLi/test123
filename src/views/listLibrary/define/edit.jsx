@@ -203,17 +203,17 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
           })
           setEditableRowKeys(dimensionList.map((item) => item.value))
         } else {
-          const dimensionList = dimensionNew.map((item) => ({
-            ...item,
-            value: item.localCode,
-          }))
-
-          if (dimensionList.length > 0) {
-            setBaseDimension(dimensionList || [])
+          // const dimensionList = dimensionNew.map((item) => ({
+          //   ...item,
+          //   value: item.localCode,
+          // }))
+          const filterList = dimensionList.filter((item) => item.newCode)
+          if (filterList.length > 0) {
+            setBaseDimension(filterList || [])
             form.setFieldsValue({
-              propertyOptions: dimensionList,
+              propertyOptions: filterList,
             })
-            setEditableRowKeys(dimensionList.map((item) => item.value))
+            setEditableRowKeys(filterList.map((item) => item.value))
           } else {
             const list = [
               {
@@ -634,6 +634,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
                         label="原始名单库"
                         onChange={async (originName) => {
                           const res = await getQueryDimension(source, originName)
+                          debugger
                           const dimensionList = dimensionMap2List(res.body)
                           setBaseDimension(dimensionList || [])
                           form.setFieldsValue({
