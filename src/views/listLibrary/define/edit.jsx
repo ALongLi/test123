@@ -363,7 +363,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
           originCode: sourceFiledKey,
           newCode: matchItem?.newCode || '',
           localCode: matchItem?.localCode || '',
-
+          originDesc: dimensionBody[sourceFiledKey].desc,
           // dataField: sourceFiledKey,
           label: `${sourceFiledKey}(${dimensionBody[sourceFiledKey].desc})`,
           // dataFidleName: dimensionBody[sourceFiledKey].desc,
@@ -506,6 +506,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
     if (flag) {
       params.expression = flag
     }
+    debugger
     if (['5', '6', '8'].includes(rest.source)) {
       const newQueryDimension = queryDimension.map((item) => {
         const matches = item.label.match(/\(([^)]+)\)/) // 使用正则表达式匹配括号内的内容
@@ -530,7 +531,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
       console.log('queryDimension---', queryDimension, newQueryDimension)
       params['queryDimension'] = newQueryDimension
     }
-
+    debugger
     // if (multi == 'single') {
     //   const queryDimension = propertyOptions.filter((item) => item.newCode)
     //   const flagItem = queryDimension?.filter(({ flag }) => flag)?.[0]
@@ -634,7 +635,6 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
                         label="原始名单库"
                         onChange={async (originName) => {
                           const res = await getQueryDimension(source, originName)
-                          debugger
                           const dimensionList = dimensionMap2List(res.body)
                           setBaseDimension(dimensionList || [])
                           form.setFieldsValue({
