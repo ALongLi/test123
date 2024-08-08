@@ -506,7 +506,6 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
     if (flag) {
       params.expression = flag
     }
-    debugger
     if (['5', '6', '8'].includes(rest.source)) {
       const newQueryDimension = queryDimension.map((item) => {
         const matches = item.label.match(/\(([^)]+)\)/) // 使用正则表达式匹配括号内的内容
@@ -525,13 +524,15 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
           ...item,
           value: item.localCode,
           originCode: item.localCode,
+
+          localDesc: localDimensionMap[item.localCode],
+          originDesc: localDimensionMap[item.localCode],
         }
       })
 
       console.log('queryDimension---', queryDimension, newQueryDimension)
       params['queryDimension'] = newQueryDimension
     }
-    debugger
     // if (multi == 'single') {
     //   const queryDimension = propertyOptions.filter((item) => item.newCode)
     //   const flagItem = queryDimension?.filter(({ flag }) => flag)?.[0]
