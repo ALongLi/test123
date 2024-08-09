@@ -208,12 +208,16 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
           //   value: item.localCode,
           // }))
           const filterList = dimensionList.filter((item) => item.newCode)
-          if (filterList.length > 0) {
-            setBaseDimension(filterList || [])
+          if (dimensionNew.length > 0) {
+            const dimensionList = dimensionNew.map((item) => ({
+              ...item,
+              value: item.localCode,
+            }))
+            setBaseDimension(dimensionList || [])
             form.setFieldsValue({
-              propertyOptions: filterList,
+              propertyOptions: dimensionList,
             })
-            setEditableRowKeys(filterList.map((item) => item.value))
+            setEditableRowKeys(dimensionList.map((item) => item.value))
           } else {
             const list = [
               {
