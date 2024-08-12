@@ -47,6 +47,11 @@ function getPlatform() {
     //围栏测试C侧：http://jd.fat78.qa.nt.ctripcorp.com/
     return platformEnum.JD
   }
+  if (hostname.indexOf('tenant') > -1) {
+    //租户测试：http://rsk.front.fws.qa.nt.ctripcorp.com，
+    //租户生产：http://nse.risk.cfjd.com
+    return platformEnum.TENANT
+  }
   return platformEnum.NSE
 }
 export function excelDownload(data, filename) {
