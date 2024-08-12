@@ -195,8 +195,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
           originNameList: body || [],
           dimensionList: dimensionList || [],
         })
-        debugger
-        if (['5', '6', '8'].includes(sourceId)) {
+        if (['5', '6', '8'].includes('' + sourceId)) {
           setBaseDimension(dimensionList || [])
           form.setFieldsValue({
             propertyOptions: dimensionList,
