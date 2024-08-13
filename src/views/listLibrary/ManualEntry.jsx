@@ -224,27 +224,18 @@ export default ({ inputListNo, resetDataSource, bwEnumObj }) => {
         }}
       />
 
-      <ProForm.Item name="endValidDate" label="有效期">
-        <DatePicker
-          onBlur={close}
-          onFocus={open}
-          ref={picker}
-          inputReadOnly
-          open={isOpen}
-          value={value}
-          showToday={false}
-          onChange={handleChange}
-          // renderExtraFooter={() => (
-          //   <Button size="small" onClick={handleFeatureTime}>
-          //     未来三天
-          //   </Button>
-          // )}
-          renderExtraFooter={() => [
+      <ProFormDatePicker
+        name="endValidDate"
+        label={'有效期'}
+        fieldProps={{
+          renderExtraFooter: () => [
             <Tag
               key="date"
               color="blue"
               onClick={() => {
-                setDateValue(moment().add(1, 'days'))
+                form?.setFieldsValue({
+                  endValidDate: moment().add(1, 'days'),
+                })
               }}>
               一天
             </Tag>,
@@ -252,7 +243,9 @@ export default ({ inputListNo, resetDataSource, bwEnumObj }) => {
               key="month"
               color="blue"
               onClick={() => {
-                setDateValue(moment().add(1, 'months'))
+                form?.setFieldsValue({
+                  endValidDate: moment().add(1, 'months'),
+                })
               }}>
               一月
             </Tag>,
@@ -260,7 +253,9 @@ export default ({ inputListNo, resetDataSource, bwEnumObj }) => {
               key="quarters"
               color="blue"
               onClick={() => {
-                setDateValue(moment().add(1, 'quarters'))
+                form?.setFieldsValue({
+                  endValidDate: moment().add(1, 'quarters'),
+                })
               }}>
               一季
             </Tag>,
@@ -268,14 +263,15 @@ export default ({ inputListNo, resetDataSource, bwEnumObj }) => {
               key="year"
               color="blue"
               onClick={() => {
-                setDateValue(moment().add(1, 'years'))
+                form?.setFieldsValue({
+                  endValidDate: moment().add(1, 'years'),
+                })
               }}>
               一年
             </Tag>,
-          ]}
-        />
-      </ProForm.Item>
-
+          ],
+        }}
+      />
       {state.showFlag && (
         <ProFormSelect
           name="flag"
