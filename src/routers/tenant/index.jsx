@@ -1,18 +1,10 @@
 import LayoutPage from '@/layout'
 import { getQConfig } from '@/services/common'
 import {
-  AimOutlined,
   AlignCenterOutlined,
-  BankOutlined,
-  BranchesOutlined,
   CheckSquareOutlined,
-  FunctionOutlined,
   MenuOutlined,
   SendOutlined,
-  TabletOutlined,
-  ToolOutlined,
-  UsergroupAddOutlined,
-  WarningOutlined,
 } from '@ant-design/icons'
 import { IndexRouteItem } from '../common'
 import { lazyLoad } from '../lazyload'
@@ -57,7 +49,14 @@ const tenantRouteList = [
             path: 'data/source',
             label: '数据源管理',
             role: ['FP29185'],
-            element: lazyLoad(() => import('@/pages/cp-manager/cp-info/details')),
+            element: lazyLoad(() => import('@/pages/tenant/dataSource')),
+          },
+          {
+            path: 'data/source/detail',
+            label: '数据源管理-配置',
+            role: ['FP29186'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/tenant/dataSource/detail')),
           },
           {
             path: 'function/module',
