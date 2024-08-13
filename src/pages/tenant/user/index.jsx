@@ -2,30 +2,80 @@ import ProTable from '@ant-design/pro-table'
 import { Button, Popconfirm } from 'antd'
 import React, { useRef, useState } from 'react'
 
-import { del, getPageList } from '@/services/email'
+import { del } from '@/services/email'
 import EditorForm from './Form'
 
 import { MyHocPage } from '@/components/BasePage'
 import { PlusOutlined } from '@ant-design/icons'
+import { delTenant, getPageList } from '@/services/tenant/user'
+import AuthWrapper from '@/components/AuthWrapper'
 
 function TableList() {
   const actionRef = useRef()
   const formRef = useRef()
   const [editModalVisit, setEditModalVisit] = useState(false)
-  const [editRowData] = useState({})
+  const [editRowData, setEditRowData] = useState({})
   const initColumns = [
     {
-      title: '邮件组名称',
-      dataIndex: 'groupName',
+      title: '租户码',
+      dataIndex: 'code',
       // hideInSearch: true,
     },
 
     {
-      title: '邮件组地址',
-      dataIndex: 'groupEmail',
+      title: '租户简称',
+      dataIndex: 'abbreviation',
       hideInSearch: true,
     },
-
+    {
+      title: '租户名称',
+      dataIndex: 'name',
+    },
+    {
+      title: '管理员',
+      dataIndex: 'administrator',
+    },
+    {
+      title: '租户描述',
+      dataIndex: 'desc',
+      hideInSearch: true,
+    },
+    {
+      title: '支持站点',
+      dataIndex: 'sites',
+      render: (sites) => {
+        return sites.join(',')
+      },
+      hideInSearch: true,
+    },
+    {
+      title: '状态',
+      dataIndex: 'enable',
+      valueEnum: {
+        false: { text: '禁用', status: 'Error' },
+        true: { text: '启用', status: 'Success' },
+      },
+    },
+    {
+      title: '创建人',
+      dataIndex: 'createUserName',
+      hideInSearch: true,
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'createAt',
+      hideInSearch: true,
+    },
+    {
+      title: '更新人',
+      dataIndex: 'updateUserName',
+      hideInSearch: true,
+    },
+    {
+      title: '更新时间',
+      dataIndex: 'updateAt',
+      hideInSearch: true,
+    },
     {
       title: '操作',
       key: 'option',
@@ -33,16 +83,29 @@ function TableList() {
       fixed: 'right',
       align: 'center',
       render: (_, record) => [
-        <Popconfirm
-          key="delete"
-          title={`确认删除吗?`}
-          okText="确定"
-          cancelText="取消"
-          onConfirm={() => {
-            onDel(record)
-          }}>
-          <a key="del">删除</a>
-        </Popconfirm>,
+        <AuthWrapper key="edit" auth="FP29183">
+          <a
+            onClick={() => {
+              record.modalType = 'edit'
+              setEditRowData(record)
+              setEditModalVisit(true)
+              // onEdit(record)
+            }}>
+            编辑
+          </a>
+        </AuthWrapper>,
+        <AuthWrapper key="delete" auth="FP29184">
+          <Popconfirm
+            key="delete"
+            title={`确认删除吗?`}
+            okText="确定"
+            cancelText="取消"
+            onConfirm={() => {
+              onDel(record)
+            }}>
+            <a key="del">删除</a>
+          </Popconfirm>
+        </AuthWrapper>,
       ],
     },
   ]
@@ -52,7 +115,7 @@ function TableList() {
   }
 
   const onDel = async (record) => {
-    await del(record.id)
+    await delTenant(record.code)
     reload()
   }
 
@@ -94,15 +157,20 @@ function TableList() {
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
 
-            <Button
-              icon={<PlusOutlined />}
-              key="create"
-              type="primary"
-              onClick={() => {
-                setEditModalVisit(true)
-              }}>
-              新建
-            </Button>,
+            <AuthWrapper key="add" auth="FP29183">
+              <Button
+                icon={<PlusOutlined />}
+                key="create"
+                type="primary"
+                onClick={() => {
+                  setEditRowData({
+                    modalType: 'create',
+                  })
+                  setEditModalVisit(true)
+                }}>
+                新建
+              </Button>
+            </AuthWrapper>,
           ],
         }}
         manualRequest={false}
@@ -124,7 +192,6 @@ function TableList() {
         visible={editModalVisit}
         onVisibleChange={setEditModalVisit}
         tableRowData={editRowData}
-        title={'新增'}
         reload={reload}></EditorForm>
     </>
   )

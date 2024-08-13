@@ -9,7 +9,7 @@ export function getPageList(data) {
 }
 
 // 新增保存
-export function save(data) {
+export function saveTenant(data) {
   return post({
     url: 'tenant/save',
     data,
@@ -17,7 +17,7 @@ export function save(data) {
 }
 
 // 删除
-export function del(code) {
+export function delTenant(code) {
   return get({
     url: `tenant/delete`,
     params: {
@@ -28,7 +28,7 @@ export function del(code) {
 }
 
 // 详情
-export function detail(code) {
+export function tenantDetail(code) {
   return get({
     url: `tenant/detail`,
     params: {
