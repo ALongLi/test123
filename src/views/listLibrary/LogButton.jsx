@@ -89,7 +89,7 @@ export default function LogButton({ record, ...props }) {
       dataIndex: 'opUserName',
     },
     {
-      title: '操作内容',
+      title: '录入描述',
       dataIndex: 'opDetail',
     },
     {
