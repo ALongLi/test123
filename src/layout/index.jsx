@@ -454,26 +454,31 @@ export default function Index() {
             )}
 
             <div className="pa df r50 aic jcc">
-              {userInfo.currentDomain?.title ? (
-                <Dropdown
-                  // overlay={renderRiskDomain()}
-                  menu={{ items: renderRiskDomain(), onClick: authDomainsChange }}
-                  placement="bottomRight">
-                  <div className="cFFFFFF mr20 fwb">
-                    <RightCircleTwoTone className="fs16" />
-                    <span className="ml5">切换当前风险域：</span>
-                    <span className="fwb">{`${userInfo.currentDomain?.title}(${userInfo.currentDomain?.code})`}</span>
-                    <CaretDownFilled className="fs11" />
-                  </div>
-                </Dropdown>
-              ) : (
-                <div className="cFFFFFF mr20 fwb">
-                  <RightCircleTwoTone className="fs16" />
-                  <span className="ml5">切换当前风险域：</span>
-                  <span className="fwb">没有风险域权限</span>
-                  <CaretDownFilled className="fs11" />
-                </div>
+              {platformEnum.TENANT == platform ? null : (
+                <>
+                  {userInfo.currentDomain?.title ? (
+                    <Dropdown
+                      // overlay={renderRiskDomain()}
+                      menu={{ items: renderRiskDomain(), onClick: authDomainsChange }}
+                      placement="bottomRight">
+                      <div className="cFFFFFF mr20 fwb">
+                        <RightCircleTwoTone className="fs16" />
+                        <span className="ml5">切换当前风险域：</span>
+                        <span className="fwb">{`${userInfo.currentDomain?.title}(${userInfo.currentDomain?.code})`}</span>
+                        <CaretDownFilled className="fs11" />
+                      </div>
+                    </Dropdown>
+                  ) : (
+                    <div className="cFFFFFF mr20 fwb">
+                      <RightCircleTwoTone className="fs16" />
+                      <span className="ml5">切换当前风险域：</span>
+                      <span className="fwb">没有风险域权限</span>
+                      <CaretDownFilled className="fs11" />
+                    </div>
+                  )}
+                </>
               )}
+
               <Dropdown menu={{ items: dropMenuItem }} placement="bottomRight">
                 <div className="fs14 cFFFFFF mr10 flex items-center">
                   {userInfo.userName}

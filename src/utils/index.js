@@ -52,6 +52,8 @@ function getPlatform() {
     //租户生产：http://nse.risk.cfjd.com
     return platformEnum.TENANT
   }
+  return platformEnum.TENANT
+
   return platformEnum.NSE
 }
 export function excelDownload(data, filename) {

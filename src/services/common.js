@@ -111,9 +111,9 @@ export async function getEventPointRoleMap() {
   }
 }
 //  获取用户信息
-export function getUserInfo(data) {
+export function getTenantUserInfo(data) {
   return get({
-    url: 'user/info',
+    url: 'auth/user-info?sysCode=SYS00816',
     data,
   })
 }
@@ -199,7 +199,7 @@ export async function getAllScenesForCPS(param) {
 }
 // 获取接入点
 export function getQConfig(property = 'domain') {
-  let appID = ''
+  let appID = APPID_NSE
   if (platform == platformEnum.JD) {
     appID = APPID_JD
   } else if (platform == platformEnum.NSE) {

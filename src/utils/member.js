@@ -8,11 +8,11 @@ export function logOut() {
   //   getFetchUrl('', 'http://test.xy.qa.nt.ctripcorp.com:8080/logout') + `?service=${location.href}`
 
   const logoutUrl = getFetchUrl('logout') + `?service=${location.href}`
-   location.href = logoutUrl
+  location.href = logoutUrl
 }
 
 export function getUserImg(accountId) {
-  if (platformEnum.NSE == platform) {
+  if (platformEnum.NSE == platform || platformEnum.TENANT == platform) {
     let val = md5('CTRIP888_' + accountId.toUpperCase())
     return `https://download2.ctrip.com/ChengguanjiaRes/avatar/${val}`
   } else {
