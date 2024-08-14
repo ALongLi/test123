@@ -5,6 +5,7 @@ import { get, post, requestNSEBlob as requestBlob } from './request'
 import { convertListToMap } from '@/utils/common'
 import { APPID_JD, APPID_NSE } from '@/config/appid'
 import { platformEnum, platform } from '@/utils'
+import multiplePlatformText from '@/config/multiplePlatformText'
 // 属性字典-枚举值
 export function getViConfigSelectList(data) {
   return get({
@@ -199,13 +200,12 @@ export async function getAllScenesForCPS(param) {
 }
 // 获取接入点
 export function getQConfig(property = 'domain') {
-  let appID = APPID_NSE
-  if (platform == platformEnum.JD) {
-    appID = APPID_JD
-  } else if (platform == platformEnum.NSE) {
-    appID = APPID_NSE
-  }
-
+  let appID = multiplePlatformText[platform].appId
+  // if (platform == platformEnum.JD) {
+  //   appID = APPID_JD
+  // } else if (platform == platformEnum.NSE) {
+  //   appID = APPID_NSE
+  // }
   return get({
     url: 'slef/qconfig',
     method: 'GET',

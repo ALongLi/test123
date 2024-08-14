@@ -52,9 +52,12 @@ function getPlatform() {
     //租户生产：http://nse.risk.cfjd.com
     return platformEnum.TENANT
   }
+  if (hostname.indexOf('nse') > -1) {
+    //nse测试：http://nse.fat1305.qa.nt.ctripcorp.com/
+    //nse生产：http://nse.risk.ctripcorp.com/
+    return platformEnum.NSE
+  }
   return platformEnum.TENANT
-
-  return platformEnum.NSE
 }
 export function excelDownload(data, filename) {
   const blob = new Blob([data], { type: 'application/octet-stream' })

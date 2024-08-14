@@ -1,14 +1,17 @@
 const multiplePlatformText = {
   nse: {
+    appId: '100040417',
     title: 'NSE',
     subTitle: '新版决策引擎',
   },
   tenant: {
+    appId: '100057650',
     title: 'tenant',
     subTitle: '租户管理平台',
     platform: 'Plataforma',
   },
   jd: {
+    appId: '100047523',
     title: 'VL-NSE',
     subTitle: '围栏决策引擎',
     platform: 'Plataforma',
