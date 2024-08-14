@@ -41,7 +41,7 @@ module.exports = async function (ctx) {
       html
         .replace('SERVERLESS_INJECT_PUBLIC_PATH', `SERVERLESS_INJECT_PUBLIC_PATH = '${assetsPath}'`)
         // .replace(antdLink, '')
-        .replace('// SITE_ENV', ` window.SITE_ENV  = '${ctx.subEnv}'`)
+        .replace('// SITE_ENV', ` window.SITE_ENV  = '${subEnv}'`)
         .replace(/\/assets\//g, `${assetsPath}assets/`)
     )
   }
