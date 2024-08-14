@@ -201,6 +201,7 @@ export async function getAllScenesForCPS(param) {
 // 获取接入点
 export function getQConfig(property = 'domain') {
   let appID = multiplePlatformText[platform].appId
+  appID = APPID_NSE
   // if (platform == platformEnum.JD) {
   //   appID = APPID_JD
   // } else if (platform == platformEnum.NSE) {
