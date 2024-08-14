@@ -1,6 +1,5 @@
 import { getFetchUrl } from '@/config/serviceUrl'
 import md5 from 'js-md5'
-import { getEnv } from './env'
 import { platformEnum, platform } from '@/utils'
 
 export function logOut() {
