@@ -37,20 +37,6 @@ function Detail({ goto, query }) {
   const [checkboxMap, setCheckboxMap] = useState({ riskDomain: {}, userGroup: {} })
 
   useAsyncEffect(async () => {
-    const dataGourpByCategory = groupBy(
-      [
-        {
-          site: 'trip',
-          kafakaTopic: 'trip_topic',
-        },
-        {
-          site: 'ctrip',
-          kafakaTopic: 'ctrip_topic',
-        },
-      ],
-      ({ site }) => site
-    )
-    debugger
     const { userId } = query
     const { body } = await getCheckInfo(userId)
     // form.setFieldsValue(body)
@@ -104,68 +90,31 @@ function Detail({ goto, query }) {
           comment: '',
           selectCCC: 'G001',
         }}>
-        <Card title="数据源管理">
-          <Row>
-            <Col span={24}>
-              <ProFormText
-                name="userId"
-                label="用户名"
-                placeholder="请输入"
-                rules={[{ required: true, message: '请输入' }]}
-                disabled={type === 'edit'}
-              />
-            </Col>
-
-            <Col span={24}>
-              <ProFormText
-                name="userName"
-                label="姓名"
-                placeholder="请输入"
-                rules={[{ required: true, message: '请输入' }]}
-              />
-            </Col>
-
-            <Col span={24}>
-              <ProFormText name="mobile" label="手机" placeholder="请输入" />
-            </Col>
-
-            <Col span={24}>
-              <ProFormText
-                name="email"
-                label="邮箱"
-                placeholder="请输入"
-                rules={[{ required: true, message: '请输入' }]}
-              />
-            </Col>
-            <Col span={24}>
-              <FormItem label="风险域" name="riskDomainCheck" {...customLayout}>
-                <Checkbox.Group>
-                  <Row>
-                    {checkboxMap?.riskDomain?.options?.map((item) => (
-                      <Col span={6} className="mb-1" key={item.value}>
-                        <Checkbox value={item.value}>{item.label}</Checkbox>
-                      </Col>
-                    ))}
-                  </Row>
-                </Checkbox.Group>
-              </FormItem>
-            </Col>
-
-            <Col span={24}>
-              <FormItem label="所属角色" name="userGroupCheck" {...customLayout}>
-                <Checkbox.Group>
-                  <Row>
-                    {checkboxMap?.userGroup?.options?.map((item) => (
-                      <Col span={6} className="mb-1" key={item.value}>
-                        {/* 普通用户不能分配系统管理员权限组 */}
-                        <Checkbox value={item.value}>{item.label}</Checkbox>
-                      </Col>
-                    ))}
-                  </Row>
-                </Checkbox.Group>
-              </FormItem>
-            </Col>
-          </Row>
+        <Card title="数据源管理" className="data_source_form_card">
+          <ProForm.Group title="Kafaka(CTRIP)">
+            <Row>
+              <Col span={24}>
+                <ProFormText
+                  name={['Ctrip', 'kafakaTopic']}
+                  label="topic"
+                  placeholder="请输入"
+                  rules={[{ required: true, message: '请输入' }]}
+                />
+              </Col>
+            </Row>
+          </ProForm.Group>
+          <ProForm.Group title="Kafaka(TRIP)">
+            <Row>
+              <Col span={24}>
+                <ProFormText
+                  name={['Trip', 'kafakaTopic']}
+                  label="topic"
+                  placeholder="请输入"
+                  rules={[{ required: true, message: '请输入' }]}
+                />
+              </Col>
+            </Row>
+          </ProForm.Group>
         </Card>
         <div className="details_footer">
           <Space size={'large'}>

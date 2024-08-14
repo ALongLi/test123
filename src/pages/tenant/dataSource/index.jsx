@@ -18,6 +18,7 @@ function TableList({ goto }) {
     {
       title: '租户码',
       dataIndex: 'code',
+      hideInSearch: true,
     },
 
     {
@@ -138,24 +139,7 @@ function TableList({ goto }) {
           // labelWidth: '120',
           labelWidth: 'auto',
           collapseRender: false,
-          optionRender: (searchConfig, formProps, dom) => [
-            ...dom.reverse(),
-
-            <AuthWrapper key="add" auth="FP29183">
-              <Button
-                icon={<PlusOutlined />}
-                key="create"
-                type="primary"
-                onClick={() => {
-                  setEditRowData({
-                    modalType: 'create',
-                  })
-                  setEditModalVisit(true)
-                }}>
-                新建
-              </Button>
-            </AuthWrapper>,
-          ],
+          optionRender: (searchConfig, formProps, dom) => [...dom.reverse()],
         }}
         manualRequest={false}
         scroll={{

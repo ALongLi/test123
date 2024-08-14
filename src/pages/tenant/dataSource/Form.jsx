@@ -138,3 +138,33 @@ export default (props) => {
     </>
   )
 }
+
+{
+  /* <Card title="数据源管理">
+<ProForm.Group title="Kafaka(CTRIP)">
+  <Row>
+    <Col span={24}>
+      <ProFormText
+        name={['Ctrip', 'kafakaTopic']}
+        label="topic"
+        placeholder="请输入"
+        rules={[{ required: true, message: '请输入' }]}
+        disabled={type === 'edit'}
+      />
+    </Col>
+  </Row>
+</ProForm.Group>
+<ProForm.Group title="Kafaka(TRIP)">
+  <Row>
+    <Col span={24}>
+      <ProFormText
+        name={['Trip', 'kafakaTopic']}
+        label="topic"
+        placeholder="请输入"
+        rules={[{ required: true, message: '请输入' }]}
+        disabled={type === 'edit'}
+      />
+    </Col>
+  </Row>
+</ProForm.Group> */
+}

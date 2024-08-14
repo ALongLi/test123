@@ -274,3 +274,12 @@ a[disabled] {
   justify-content: space-between;
   padding-right: 50px;
 }
+
+.data_source_form_card {
+  .ant-pro-form-group-container {
+    min-width: 100% !important;
+    div.ant-space-item {
+      min-width: 100% !important;
+    }
+  }
+}

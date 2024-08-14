@@ -19,7 +19,7 @@ function TableList() {
     {
       title: '租户码',
       dataIndex: 'code',
-      // hideInSearch: true,
+      hideInSearch: true,
     },
 
     {
