@@ -9,17 +9,17 @@ export function getPageList(data) {
 }
 
 // 新增保存
-export function save(data) {
+export function saveDataSource(data) {
   return post({
-    url: 'tenant/dataSource/save',
+    url: 'tenant/datasource/save',
     data,
   })
 }
 
 // 详情
-export function detail(tenantCode) {
+export function detailDataSource(tenantCode) {
   return get({
-    url: `tenant/dataSource/detail`,
+    url: `tenant/datasource/detail`,
     params: {
       tenantCode,
     },

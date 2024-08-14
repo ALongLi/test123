@@ -5,7 +5,7 @@ const multiplePlatformText = {
   },
   tenant: {
     title: 'tenant',
-    subTitle: '租户决策引擎',
+    subTitle: '租户管理平台',
     platform: 'Plataforma',
   },
   jd: {

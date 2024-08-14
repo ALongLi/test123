@@ -3,8 +3,9 @@ import { getQConfig } from '@/services/common'
 import {
   AlignCenterOutlined,
   CheckSquareOutlined,
-  MenuOutlined,
+  FunctionOutlined,
   SendOutlined,
+  UsergroupAddOutlined,
 } from '@ant-design/icons'
 import { IndexRouteItem } from '../common'
 import { lazyLoad } from '../lazyload'
@@ -27,7 +28,7 @@ const tenantRouteList = [
         element: lazyLoad(() => import('@/pages/user/profile')),
       },
       {
-        icon: <AlignCenterOutlined />,
+        icon: <UsergroupAddOutlined />,
         label: '租户管理',
         path: 'tenant',
         // role: ['FP29113', 'FP29182'],
@@ -67,7 +68,7 @@ const tenantRouteList = [
         ],
       },
       {
-        icon: <MenuOutlined />,
+        icon: <FunctionOutlined />,
         label: '函数与视图管理',
         path: 'feature-manage',
         // role: ['nse_model:view'],

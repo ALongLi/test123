@@ -1,15 +1,11 @@
-import { Button, Card, Checkbox, Col, Form, message, Row, Space } from 'antd'
-import React, { useRef, useState } from 'react'
-import { useSelector } from 'react-redux'
-import ProForm, { ProFormSwitch, ProFormText, ProFormSelect } from '@ant-design/pro-form'
+import ProForm, { ProFormText } from '@ant-design/pro-form'
+import { Button, Card, Col, Form, message, Row, Space } from 'antd'
+import { useRef } from 'react'
 
 import { withNavigation } from '@/components/BasePage'
-import { getCheckInfo, save, update } from '@/services/user'
+import { detailDataSource, saveDataSource } from '@/services/tenant/dataSource'
 import { useAsyncEffect } from 'ahooks'
-import { useLocation } from 'react-router-dom'
-import { groupBy } from 'lodash-es'
 
-const FormItem = Form.Item
 const layout = {
   labelCol: {
     span: 2,
@@ -28,23 +24,13 @@ const customLayout = {
 }
 function Detail({ goto, query }) {
   const [form] = Form.useForm()
-  let location = useLocation()
-  const userInfo = useSelector(({ common }) => common?.userInfo)
   const formRef = useRef()
 
-  const { type } = query
-  const [details] = useState(() => location?.state || {})
-  const [checkboxMap, setCheckboxMap] = useState({ riskDomain: {}, userGroup: {} })
+  const { code: tenantCode } = query
 
   useAsyncEffect(async () => {
-    const { userId } = query
-    const { body } = await getCheckInfo(userId)
-    // form.setFieldsValue(body)
-    setCheckboxMap(body)
-    form.setFieldsValue({
-      userGroupCheck: body.userGroup.defaultValue,
-      riskDomainCheck: body.riskDomain.defaultValue,
-    })
+    const { body } = await detailDataSource(tenantCode)
+    form.setFieldsValue(body)
   }, [])
 
   /**
@@ -54,24 +40,12 @@ function Detail({ goto, query }) {
   const submit = async (values) => {
     const params = {
       ...values,
-      riskDomainCheckBoxGroup: {
-        checkedValues: values.riskDomainCheck,
-      },
-      userGroupCheckBoxGroup: {
-        checkedValues: values.userGroupCheck,
-      },
+      tenantCode,
     }
-    delete params.riskDomainCheck
-    delete params.userGroupCheck
-    let res
-    if (type == 'edit') {
-      res = await update(params)
-    } else {
-      res = await save(params)
-    }
-    if (res.code === '0') {
-      message.success('保存成功')
-      goto('/user')
+    const { code, message: msg } = await saveDataSource(params)
+    if (code === '0') {
+      message.success(msg)
+      goto('/tenant/data/source')
     }
   }
 
@@ -85,17 +59,13 @@ function Detail({ goto, query }) {
         labelAlign="right"
         submitter={false}
         onFinish={submit}
-        initialValues={{
-          ...details,
-          comment: '',
-          selectCCC: 'G001',
-        }}>
+        initialValues={{}}>
         <Card title="数据源管理" className="data_source_form_card">
           <ProForm.Group title="Kafaka(CTRIP)">
             <Row>
               <Col span={24}>
                 <ProFormText
-                  name={['Ctrip', 'kafakaTopic']}
+                  name={['eventKafkaTopicMap', 'Ctrip', 'topic']}
                   label="topic"
                   placeholder="请输入"
                   rules={[{ required: true, message: '请输入' }]}
@@ -107,7 +77,7 @@ function Detail({ goto, query }) {
             <Row>
               <Col span={24}>
                 <ProFormText
-                  name={['Trip', 'kafakaTopic']}
+                  name={['eventKafkaTopicMap', 'Trip', 'topic']}
                   label="topic"
                   placeholder="请输入"
                   rules={[{ required: true, message: '请输入' }]}
@@ -123,7 +93,7 @@ function Detail({ goto, query }) {
             </Button>
             <Button
               onClick={() => {
-                goto('/user')
+                goto('/tenant/data/source')
               }}>
               返回列表页
             </Button>
