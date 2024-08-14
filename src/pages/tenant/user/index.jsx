@@ -9,11 +9,13 @@ import { MyHocPage } from '@/components/BasePage'
 import { PlusOutlined } from '@ant-design/icons'
 import { delTenant, getPageList } from '@/services/tenant/user'
 import AuthWrapper from '@/components/AuthWrapper'
+import FxModuleForm from './fxModuleForm'
 
 function TableList() {
   const actionRef = useRef()
   const formRef = useRef()
   const [editModalVisit, setEditModalVisit] = useState(false)
+  const [fxModuleFormOpen, setFxModuleFormOpen] = useState(false)
   const [editRowData, setEditRowData] = useState({})
   const initColumns = [
     {
@@ -83,6 +85,17 @@ function TableList() {
       fixed: 'right',
       align: 'center',
       render: (_, record) => [
+        <AuthWrapper key="fxModule" auth="FP29183">
+          <a
+            onClick={() => {
+              record.modalType = 'edit'
+              setEditRowData(record)
+              setFxModuleFormOpen(true)
+              // onEdit(record)
+            }}>
+            功能权限分配
+          </a>
+        </AuthWrapper>,
         <AuthWrapper key="edit" auth="FP29183">
           <a
             onClick={() => {
@@ -196,6 +209,13 @@ function TableList() {
         onVisibleChange={setEditModalVisit}
         tableRowData={editRowData}
         reload={reload}></EditorForm>
+
+      <FxModuleForm
+        key="FxModuleForm"
+        visible={fxModuleFormOpen}
+        onVisibleChange={setFxModuleFormOpen}
+        tableRowData={editRowData}
+        reload={reload}></FxModuleForm>
     </>
   )
 }

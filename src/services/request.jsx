@@ -39,7 +39,7 @@ const getSLAppUrl = () => {
     } else if (platform == platformEnum.NSE) {
       return 'http://nse.fat1022.qa.nt.ctripcorp.com'
     } else if (platform == platformEnum.TENANT) {
-      return 'http://nse.fat1022.qa.nt.ctripcorp.com'
+      return 'http://tenant.fat78.qa.nt.ctripcorp.com'
     }
     return 'http://jd.fat78.qa.nt.ctripcorp.com'
   }

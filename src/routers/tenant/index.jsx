@@ -262,5 +262,18 @@ const tenantRouteList = [
       },
     ],
   },
+  {
+    path: '403',
+    name: '无权限',
+    hidden: true,
+    element: lazyLoad(() => import('@/pages/forbidden')),
+  },
+  {
+    path: '*',
+    name: 'No Match',
+    hidden: true,
+    key: '*',
+    element: lazyLoad(() => import('@/pages/noMatch')),
+  },
 ]
 export default tenantRouteList

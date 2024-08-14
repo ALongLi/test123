@@ -1,0 +1,111 @@
+import { getFcModuleEnum } from '@/services/tenant/common'
+import { saveTenant, tenantDetail } from '@/services/tenant/user'
+import ProForm, {
+  ModalForm,
+  ProFormCheckbox,
+  ProFormText,
+  ProFormTextArea,
+} from '@ant-design/pro-form'
+import { useAsyncEffect } from 'ahooks'
+import { Checkbox, Col, Form, message, Row } from 'antd'
+import { useRef, useState } from 'react'
+// import ProCard from '@ant-design/pro-card'
+
+const formItemLayout = {
+  labelCol: { span: 4 },
+  wrapperCol: { span: 17 },
+}
+export default function FxModuleForm(props) {
+  const [fxModuleList, setFxModuleList] = useState([])
+
+  let { tableRowData, visible } = props
+  let { modalType } = tableRowData
+  const formRef = useRef()
+  const [modalForm] = Form.useForm()
+
+  // 详情数据
+  const [detail, setDetail] = useState({})
+
+  const onCancel = () => {
+    modalForm.resetFields()
+    formRef.current.resetFields()
+  }
+  useAsyncEffect(async () => {
+    const { body } = await getFcModuleEnum()
+
+    setFxModuleList(body)
+  }, [])
+  useAsyncEffect(async () => {
+    if (visible) {
+      if (modalType == 'edit') {
+        const { body, code, message: msg } = await tenantDetail(tableRowData.code)
+        if (code != 0) {
+          message.error(msg)
+        }
+        let data = body || {}
+        // let data = {}
+        setDetail(data)
+
+        modalForm.setFieldsValue({
+          ...data,
+        })
+      } else {
+        modalForm.resetFields()
+        // modalForm.setFieldsValue({})
+      }
+    }
+  }, [visible])
+
+  return (
+    <>
+      <ModalForm
+        title={'租户功能权限配置'}
+        visible={props.visible}
+        onVisibleChange={props.onVisibleChange}
+        // initialValues={detail}
+        formRef={formRef}
+        form={modalForm}
+        width="600px"
+        key="modalAddAndEdit"
+        {...formItemLayout}
+        layout="horizontal"
+        labelAlign="left"
+        modalProps={{
+          onCancel: onCancel,
+        }}
+        onFinish={async (values) => {
+          try {
+            // await form.validateFields()
+            let { code } = await saveTenant({
+              ...detail,
+              ...values,
+            })
+
+            if (code == 0) {
+              message.success('提交成功')
+              props.reload()
+              return true
+            }
+          } catch (errorInfo) {
+            console.log('Failed:', errorInfo)
+          }
+        }}>
+        <Row>
+          <Col span={24}>
+            <ProForm.Item label="功能模块" name="functionModules">
+              <Checkbox.Group>
+                <Row>
+                  {fxModuleList?.map((item) => (
+                    <Col span={24} key={item.name}>
+                      <Checkbox value={item.name}>{item.desc}</Checkbox>
+                    </Col>
+                  ))}
+                </Row>
+              </Checkbox.Group>
+            </ProForm.Item>
+          </Col>
+        </Row>
+      </ModalForm>
+    </>
+  )
+}
