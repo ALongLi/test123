@@ -18,21 +18,11 @@ function TableList({ goto }) {
 
   const initColumns = [
     {
-      title: '权限组编号',
-      dataIndex: 'userGroupNo',
-      hideInSearch: true,
+      title: '权限项',
+      dataIndex: 'accessGroupNum',
+      hideInTable: true,
       width: 100,
       // hideInSearch: true,
-    },
-    {
-      title: '权限组名称',
-      dataIndex: 'userGroupName',
-      hideInSearch: true,
-    },
-    {
-      title: '权限组描述',
-      dataIndex: 'userGroupDesc',
-      hideInSearch: true,
     },
     {
       hideInTable: true,
@@ -46,6 +36,70 @@ function TableList({ goto }) {
       },
       // valueEnum: resultCode
     },
+    {
+      title: '创建人',
+      dataIndex: 'createUserName',
+      hideInTable: true,
+    },
+   
+    {
+      title: '更新人',
+      dataIndex: 'upDaterName',
+      hideInTable: true,
+    },
+    
+   
+    
+    {
+      title: '功能权限组',
+      dataIndex: 'accessGroupMap',
+     
+      hideInSearch: true,
+      render: (_, record) => {
+        const { accessGroupMap } = record
+        const accessGroupMapList =convertObjectToKeyValueArray(record.accessGroupMap) 
+        return <>
+          {accessGroupMapList.map(({ key, value }) => {
+            return <div >{key + value}</div>
+          })}
+        </>
+      },
+    },
+    {
+      title: '权限项',
+      dataIndex: 'eventPointMap',
+      hideInSearch: true,
+      render: (_, record) => {
+        const { eventPointMap } = record
+        const eventPointMapList =convertObjectToKeyValueArray(record.eventPointMap) 
+        return <>
+          {eventPointMapList.map(({ key, value }) => {
+            return <div >{key + value}</div>
+          })}
+        </>
+      },
+    },
+    {
+      title: '创建人',
+      dataIndex: 'createUserName',
+      hideInSearch: true,
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'createTime',
+      hideInSearch: true,
+    },
+    {
+      title: '更新人',
+      dataIndex: 'updateUserName',
+      hideInSearch: true,
+    },
+    {
+      title: '更新时间',
+      dataIndex: 'updateTime',
+      hideInSearch: true,
+    },
+
     {
       title: '操作',
       key: 'option',
@@ -81,7 +135,14 @@ function TableList({ goto }) {
       ],
     },
   ]
-
+  function convertObjectToKeyValueArray(obj) {  
+    // 使用 Object.entries() 方法将对象的键值对转换为数组  
+    // 然后使用 map 方法将每个键值对转换为一个包含 key 和 value 属性的新对象  
+    return Object.entries(obj).map(([key, value]) => ({  
+      key,  
+      value  
+    }));  
+  }  
   const reload = () => {
     actionRef.current.reload()
   }
@@ -125,7 +186,8 @@ function TableList({ goto }) {
           }
 
           delete relParams.current
-          const { body } = await getUserGroupList(relParams)
+          const { body } = await getAccessGroupList(relParams)
+
           return {
             data: body?.data || [],
             success: true,
