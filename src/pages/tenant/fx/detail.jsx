@@ -38,13 +38,17 @@ function Detail({ goto, query }) {
     body.forEach((item) => {
       if (item.module) {
         item.disabled = true
-        checkedCodes.push(item.code)
+        if (item.module === moduleCode) {
+          checkedCodes.push(item.code)
+        }
       }
       if (item.children) {
         item.children.forEach((child) => {
           if (child.module) {
             child.disabled = true
-            checkedCodes.push(child.code)
+            if (child.module === moduleCode) {
+              checkedCodes.push(child.code)
+            }
           }
         })
       }
