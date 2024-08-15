@@ -5,7 +5,26 @@ import { useRef } from 'react'
 import { withNavigation } from '@/components/BasePage'
 import { detailDataSource, saveDataSource } from '@/services/tenant/dataSource'
 import { useAsyncEffect } from 'ahooks'
+import ProFormTree from '@/components/ProFormTree'
 
+const treeData = [
+  {
+    title: 'parent',
+    id: '0',
+    children: [
+      {
+        title: 'child 1',
+        id: '0-0',
+        disabled: true,
+      },
+      {
+        title: 'child 2',
+        id: '0-1',
+        disableCheckbox: true,
+      },
+    ],
+  },
+]
 const layout = {
   labelCol: {
     span: 2,
@@ -61,30 +80,13 @@ function Detail({ goto, query }) {
         onFinish={submit}
         initialValues={{}}>
         <Card title={fxModuleName} className="data_source_form_card">
-          <ProForm.Group title="Kafaka(CTRIP)">
-            <Row>
-              <Col span={24}>
-                <ProFormText
-                  name={['eventKafkaTopicMap', 'Ctrip', 'topic']}
-                  label="topic"
-                  placeholder="请输入"
-                  rules={[{ required: true, message: '请输入' }]}
-                />
-              </Col>
-            </Row>
-          </ProForm.Group>
-          <ProForm.Group title="Kafaka(TRIP)">
-            <Row>
-              <Col span={24}>
-                <ProFormText
-                  name={['eventKafkaTopicMap', 'Trip', 'topic']}
-                  label="topic"
-                  placeholder="请输入"
-                  rules={[{ required: true, message: '请输入' }]}
-                />
-              </Col>
-            </Row>
-          </ProForm.Group>
+          <Row gutter={16}>
+            <Col span={24}>
+              <ProForm.Item name="menuIds" label="菜单功能配置">
+                <ProFormTree treeData={treeData}></ProFormTree>
+              </ProForm.Item>
+            </Col>
+          </Row>
         </Card>
         <div className="details_footer">
           <Space size={'large'}>

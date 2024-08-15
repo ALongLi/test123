@@ -9,7 +9,7 @@ import { MyHocPage } from '@/components/BasePage'
 import { PlusOutlined } from '@ant-design/icons'
 import { delTenant, getPageList } from '@/services/tenant/user'
 import AuthWrapper from '@/components/AuthWrapper'
-import FxModuleForm from './fxModuleForm'
+import FxModuleForm from './FxModuleForm'
 
 function TableList() {
   const actionRef = useRef()
