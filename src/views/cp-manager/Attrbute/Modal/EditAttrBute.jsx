@@ -7,6 +7,7 @@ import { useAsyncEffect } from 'ahooks'
 import styles from './EditAttrBute.module.scss'
 import { ProFormDependency } from '@ant-design/pro-form'
 import { queryAllAttributes } from '@/services/cp-manager'
+import { platform, platformEnum } from '@/utils'
 const FormItem = Form.Item
 const { Option } = Select
 const formLayout = {
@@ -192,17 +193,19 @@ function CreateForm(props) {
                   ))}
                 </Select>
               </FormItem>
-              <Tooltip title="添加属性">
-                <Button
-                  key="button"
-                  icon={<PlusOutlined />}
-                  type="primary"
-                  onClick={() => {
-                    setAttrVisible(true)
-                  }}>
-                  添加
-                </Button>
-              </Tooltip>
+              {platform == platformEnum.TENANT ? null : (
+                <Tooltip title="添加属性">
+                  <Button
+                    key="button"
+                    icon={<PlusOutlined />}
+                    type="primary"
+                    onClick={() => {
+                      setAttrVisible(true)
+                    }}>
+                    添加
+                  </Button>
+                </Tooltip>
+              )}
             </Space>
           </FormItem>
 
@@ -215,23 +218,32 @@ function CreateForm(props) {
               placeholder="请选择属性类型"
               disabled={type === 'view' || type === 'edit'}
               onChange={attributeTypeChange}
-              options={[
-                {
-                  label: '单属性',
-                  value: 'Single',
-                  disabled: !roles?.includes('attribute_dict:edit'),
-                },
-                {
-                  label: '拼接属性',
-                  value: 'Complex',
-                  disabled: !roles?.includes('attribute_dict_complex:edit'),
-                },
-                {
-                  label: '系统属性',
-                  value: 'System',
-                  disabled: !roles?.includes('attribute_dict_complex:edit'),
-                },
-              ].filter(Boolean)}></Select>
+              options={
+                platform == platformEnum.TENANT
+                  ? [
+                      {
+                        label: '系统属性',
+                        value: 'System',
+                      },
+                    ]
+                  : [
+                      {
+                        label: '单属性',
+                        value: 'Single',
+                        disabled: !roles?.includes('attribute_dict:edit'),
+                      },
+                      {
+                        label: '拼接属性',
+                        value: 'Complex',
+                        disabled: !roles?.includes('attribute_dict_complex:edit'),
+                      },
+                      {
+                        label: '系统属性',
+                        value: 'System',
+                        disabled: !roles?.includes('attribute_dict_complex:edit'),
+                      },
+                    ].filter(Boolean)
+              }></Select>
           </FormItem>
 
           <ProFormDependency name={['attributeType']}>

@@ -138,30 +138,30 @@ const tenantRouteList = [
         // },
         children: [
           {
-            path: 'cp-manager/attrbute-system',
-            label: '系统属性管理',
-            // role: ['system_attribute:view'],
-            element: lazyLoad(() => import('@/pages/cp-manager/attrbute-system')),
-          },
-          {
             path: 'cp-manager/attrbute-system/detailsView',
             label: '系统属性管理-查看',
-            // role: ['system_attribute:view'],
+            role: ['FP30609'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/cp-manager/attrbute-system/detailsView')),
           },
           {
             path: 'cp-manager/attrbute-system/details',
             label: '系统属性管理-详情',
-            // role: ['system_attribute:view'],
+            role: ['FP30609'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/cp-manager/attrbute-system/details')),
           },
           {
             path: 'cp-manager/attribute',
             label: '属性字典',
-            // role: ['attribute_dict:view'],
+            role: ['FP30606', 'FP30604'],
             element: lazyLoad(() => import('@/pages/cp-manager/attribute')),
+          },
+          {
+            path: 'cp-manager/attrbute-system',
+            label: '系统属性管理',
+            role: ['FP30609', 'FP30603'],
+            element: lazyLoad(() => import('@/pages/cp-manager/attrbute-system')),
           },
           // {
           //   path: 'cp-manager/attribute/completion',
@@ -190,31 +190,25 @@ const tenantRouteList = [
         icon: <CheckSquareOutlined />,
         label: '旁路验证',
         path: 'bypass',
-        role: [],
+        // role: [],
         children: [
           {
             path: 'toPublish',
             label: '待验证清单',
-            // role: [],
+            role: ['FP30643'],
             element: lazyLoad(() => import('@/pages/publish/toPublish')),
           },
           {
             path: 'task',
             label: '旁路验证任务',
-            // role: [],
+            role: ['FP30646'],
             element: lazyLoad(() => import('@/pages/publish/list/list')),
           },
           {
             path: 'list',
             label: '旁路验证记录',
-            // role: [],
+            role: ['FP30648'],
             element: lazyLoad(() => import('@/pages/publish/list/list')),
-          },
-          {
-            path: 'bypass-verify',
-            label: '旁路验证',
-            // role: [],
-            element: lazyLoad(() => import('@/pages/tool/BypassVerify')),
           },
         ],
       },
@@ -229,35 +223,35 @@ const tenantRouteList = [
           {
             path: 'toOnline',
             label: '待上线',
-            // role: [],
+            role: ['FP30657'],
             element: lazyLoad(() => import('@/pages/publish/release')),
           },
           {
             path: 'approve',
             label: '待审核',
-            // role: [],
+            role: ['FP30660'],
             element: lazyLoad(() => import('@/pages/publish/approve')),
           },
           {
             path: 'release',
             label: '待发布',
-            // role: [],
+            role: ['FP30665'],
             element: lazyLoad(() => import('@/pages/publish/release')),
           },
           {
             path: 'releaseHis',
             label: '发布历史',
-            // role: [],
+            role: ['FP30666'],
             element: lazyLoad(() => import('@/pages/publish/release')),
           },
 
-          {
-            path: 'report',
-            label: '旁路报告',
-            // role: [],
-            hidden: true,
-            element: lazyLoad(() => import('@/pages/publish/report')),
-          },
+          // {
+          //   path: 'report',
+          //   label: '旁路报告',
+          //   // role: [],
+          //   hidden: true,
+          //   element: lazyLoad(() => import('@/pages/publish/report')),
+          // },
         ],
       },
     ],
@@ -277,3 +271,42 @@ const tenantRouteList = [
   },
 ]
 export default tenantRouteList
+
+// //旁路验证
+// SHOPPING_CART_ADD("shopping_cart:add", "加入待验证清单", "FP30641"),
+
+// SHOPPING_CART_DELETE("shopping_cart:delete", "删除待验证清单", "FP30642"),
+
+// SHOPPING_CART_VIEW("shopping_cart:view", "待验证清单列表", "FP30643"),
+
+// RELEASE_ORDER_BYPASS_VERIFY_CREATE("release_order_bypass_verify:create", "创建旁路验证任务", "FP30644"),
+
+// RELEASE_ORDER_BYPASS_VERIFY_LIST_VIEW("release_order_bypass_verify_list:view", "旁路验证任务列表", "FP30646"),
+
+// RELEASE_ORDER_BYPASS_VERIFY_HISTORY_VIEW("release_order_bypass_verify_history:view", "旁路验证记录列表", "FP30648"),
+
+// RELEASE_ORDER_BYPASS_VERIFY_APPLY("release_order_bypass_verify:apply", "旁路验证通过/终止", "FP30650"),
+
+// RELEASE_ORDER_WAIT_ONLINE_ADD("release_order_wait_online:add", "加入待上线清单", "FP30651"),
+
+// RELEASE_ORDER_REPORT_UP("release_order_report:up", "上线申请报告上传", "FP30652"),
+
+// RELEASE_ORDER_REPORT_DOWN("release_order_report:down", "上线申请报告下载", "FP30653"),
+
+// RELEASE_BYPASS_REPORT_VIEW("release_bypass_report:view", "旁路报告查看", "FP30655"),
+
+// //发布管理
+
+// RELEASE_ORDER_WAIT_ONLINE_VIEW("release_order_wait_online:view", "待上线清单列表", "FP30657"),
+
+// RELEASE_ORDER_ONLINE_APPLY("release_order_online:apply", "上线申请", "FP30659"),
+
+// RELEASE_ORDER_WAIT_APPLY_VIEW("release_order_wait_apply:view", "待审核列表", "FP30660"),
+
+// RELEASE_ORDER_APPLY("release_order:apply", "发布单审核", "FP30662"),
+
+// RELEASE_ORDER_PUBLISH_APPLY("release_order_publish:apply", "发布单发布", "FP30664"),
+
+// RELEASE_ORDER_WAIT_PUBLISH_VIEW("release_order_wait_publish:view", "待发布清单列表", "FP30665"),
+
+// RELEASE_ORDER_LIST_VIEW("release_order_list:view", "发布记录", "FP30666")

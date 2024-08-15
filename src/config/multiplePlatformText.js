@@ -7,7 +7,7 @@ const multiplePlatformText = {
   tenant: {
     appId: '100057650',
     title: 'tenant',
-    subTitle: '租户管理平台',
+    subTitle: '决策引擎管理平台',
     platform: 'Plataforma',
   },
   jd: {

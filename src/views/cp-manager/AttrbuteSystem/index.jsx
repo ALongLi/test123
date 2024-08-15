@@ -39,7 +39,7 @@ function TableList(props) {
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
-  const [bloodCheck,setBloodCheck] = useState([])
+  const [bloodCheck, setBloodCheck] = useState([])
   // 批量上下线 --end
   const initColumns = [
     {
@@ -50,7 +50,7 @@ function TableList(props) {
     {
       title: '属性描述',
       dataIndex: 'attributeName',
-     // ellipsis: true,
+      // ellipsis: true,
     },
     {
       title: '运行状态',
@@ -88,7 +88,7 @@ function TableList(props) {
       dataIndex: 'createAt',
       hideInSearch: true,
       valueType: 'dateTime',
-     // ellipsis: true,
+      // ellipsis: true,
     },
     {
       title: '更新时间',
@@ -96,7 +96,7 @@ function TableList(props) {
       hideInSearch: true,
       valueType: 'dateTime',
       sorter: (a, b) => a.updateAt - b.updateAt,
-     // ellipsis: true,
+      // ellipsis: true,
     },
     {
       title: '更新人',
@@ -112,7 +112,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = [
-          <AuthWrapper auth={['system_attribute:view']} key="view">
+          <AuthWrapper auth={['system_attribute:view', 'FP30609']} key="view">
             <LinkButton
               key="view"
               href={`/cp-manager/attrbute-system/detailsView?ruleNo=${record?.code}`}
@@ -120,7 +120,7 @@ function TableList(props) {
               查看
             </LinkButton>
           </AuthWrapper>,
-          <AuthWrapper auth={['system_attribute:edit']} key="copy">
+          <AuthWrapper auth={['system_attribute:edit', 'FP30610']} key="copy">
             <Space>
               <LinkButton
                 key="copy"
@@ -242,16 +242,23 @@ function TableList(props) {
     setBatchType('online')
     setBatchVisible(true)
   }, [])
-  const handleOffline =async() => {
+  const handleOffline = async () => {
     setBatchType('offline')
-    let {body,code,message:msg} = await confirmDisable(selectedRowKeys)
-    if(code=='0'){
-      const checkinfo=[]
-      body.map(item => checkinfo.push({ key: item.ruleNo, ruleNo: item.extra.attributeCode, msg: item.msg, nodeType: item.extra.nodeType }))
+    let { body, code, message: msg } = await confirmDisable(selectedRowKeys)
+    if (code == '0') {
+      const checkinfo = []
+      body.map((item) =>
+        checkinfo.push({
+          key: item.ruleNo,
+          ruleNo: item.extra.attributeCode,
+          msg: item.msg,
+          nodeType: item.extra.nodeType,
+        })
+      )
       setBloodCheck(checkinfo)
       setBatchVisible(true)
-    }else{
-      message.error('血缘检查失败'+msg)
+    } else {
+      message.error('血缘检查失败' + msg)
     }
   }
   const onSelectChange = (selectedRowKeys) => {
@@ -290,7 +297,7 @@ function TableList(props) {
               icon={<PlusOutlined />}
               key="submit"
               type="primary"
-              disabled={!isCanOption(roles, ['system_attribute:edit'])}
+              disabled={!isCanOption(roles, ['system_attribute:edit', 'FP30610'])}
               onClick={() => {
                 goto(`/cp-manager/attrbute-system/details?type=add`)
               }}>
@@ -309,14 +316,14 @@ function TableList(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = [
-            <AuthWrapper key="handle" auth={['system_attribute:delete']}>
+            <AuthWrapper key="handle" auth={['system_attribute:delete', 'FP30611']}>
               <Space>
                 <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                   批量删除
                 </Button>
               </Space>
             </AuthWrapper>,
-            <AuthWrapper key="handle2" auth={['system_attribute:edit']}>
+            <AuthWrapper key="handle2" auth={['system_attribute:edit', 'FP30610']}>
               <Space>
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
                   批量申请上线
@@ -353,7 +360,8 @@ function TableList(props) {
         bloodTest={true}
         setBatchVisible={setBatchVisible}
         handleBatchONOFF={handleBatchONOFF}
-        bloodCheck={bloodCheck}/>
+        bloodCheck={bloodCheck}
+      />
     </>
   )
 }

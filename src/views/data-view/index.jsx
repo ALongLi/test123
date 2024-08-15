@@ -5,7 +5,7 @@ import CommonStatus from '@/components/CommonStatus'
 import LinkButton from '@/components/LinkButton'
 import { del, getViewList, opt, viewDvType } from '@/services/data-view'
 import { batchAddRelease } from '@/services/feature-manage'
-import { getAuthDomainKey } from '@/utils'
+import { getAuthDomainKey, platform, platformEnum } from '@/utils'
 import { runtimeStatus } from '@/utils/enum'
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
@@ -108,26 +108,28 @@ function Index(props) {
       render: (_, record) => {
         return [
           <>
-            <AuthWrapper auth={['nse_data_view:view']}>
+            <AuthWrapper auth={['nse_data_view:view', 'FP29180']}>
               <a
                 id="linkDetail"
-                target='_blank'
+                target="_blank"
                 rel="noreferrer"
                 key="edit"
                 href={`/feature-manage/data-view/detailsView?ruleNo=${record.dvName}`}>
                 查看
               </a>
             </AuthWrapper>
-            <AuthWrapper auth={['nse_data_view:edit']} workDomainAuth={workDomain == 'common'}>
+            <AuthWrapper
+              auth={['nse_data_view:edit', 'FP29181']}
+              workDomainAuth={workDomain == 'common' || platform == platformEnum.TENANT}>
               <LinkButton
-              id="linkCopy"
+                id="linkCopy"
                 key="copy"
                 href={`/feature-manage/data-view/details?type=copy&ruleNo=${record.dvName}`}
                 goto={goto}>
                 复制
               </LinkButton>
             </AuthWrapper>
-            <AuthWrapper auth={['nse_data_view:edit']}>
+            <AuthWrapper auth={['nse_data_view:edit', 'FP29181']}>
               <CommonShoping
                 record={record}
                 key="shopping"
@@ -314,17 +316,17 @@ function Index(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = []
-            if (isCanOption(roles, ['nse_data_view:edit', 'nse_data_view:view'])) {
-              if (workDomain == 'common') {
+            if (isCanOption(roles, ['nse_data_view:edit', 'nse_data_view:view', 'FP29181'])) {
+              if (workDomain == 'common' || platform == platformEnum.TENANT) {
                 arr.push(
                   ...[
                     ...dom.reverse(),
                     <Button
-                    id="btnAdd"
+                      id="btnAdd"
                       icon={<PlusOutlined />}
                       key="add"
                       type="primary"
-                      disabled={!isCanOption(roles, ['nse_data_view:edit'])}
+                      disabled={!isCanOption(roles, ['nse_data_view:edit', 'FP29181'])}
                       onClick={() => {
                         goto(`/feature-manage/data-view/details?type=add`)
                       }}>
@@ -350,17 +352,28 @@ function Index(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_data_view:edit']) && workDomain == 'common') {
+          if (
+            isCanOption(roles, ['nse_data_view:edit', 'FP29181']) &&
+            (workDomain == 'common' || platform == platformEnum.TENANT)
+          ) {
             arr.push(
               ...[
-                <Button id="btnBatchOnline" key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
+                <Button
+                  id="btnBatchOnline"
+                  key="show"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={handleOnline}>
                   批量申请上线
                 </Button>,
-                <Button id="btnBatchOffline" key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
+                <Button
+                  id="btnBatchOffline"
+                  key="out"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={handleOffline}>
                   批量申请下线
                 </Button>,
                 <Button
-                id="btnBatchPublish"
+                  id="btnBatchPublish"
                   key="add"
                   disabled={selectedRowKeys.length === 0}
                   onClick={handleBatchAddRelease}>
@@ -369,9 +382,16 @@ function Index(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['nse_data_view:delete']) && workDomain == 'common') {
+          if (
+            isCanOption(roles, ['nse_data_view:delete', 'FP30601']) &&
+            (workDomain == 'common' || platform == platformEnum.TENANT)
+          ) {
             arr.push(
-              <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete} id="btnBatchDel">
+              <Button
+                key="del"
+                disabled={selectedRowKeys.length === 0}
+                onClick={onDelete}
+                id="btnBatchDel">
                 批量删除
               </Button>
             )

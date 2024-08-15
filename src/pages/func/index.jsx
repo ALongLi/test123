@@ -11,7 +11,7 @@ import React, { useCallback, useRef, useState } from 'react'
 
 import { isCanOption } from '@/components/AuthWrapper'
 import { withNavigation } from '@/components/BasePage'
-import { getAuthDomainKey } from '@/utils'
+import { getAuthDomainKey, platform, platformEnum } from '@/utils'
 import { runtimeStatus } from '@/utils/enum'
 import { getCookie } from '@ctrip/nfes-util'
 import { useSelector } from 'react-redux'
@@ -87,23 +87,24 @@ function Index(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_feature_function:view'])) {
+        if (isCanOption(roles, ['nse_feature_function:view', 'FP29178'])) {
           arr.push(
             <a
               id="btnDetail"
               href={`/feature-manage/func/detailsView?ruleNo=${record.funcName}`}
-              target='_blank'
+              target="_blank"
               rel="noreferrer">
               查看
             </a>
           )
         }
-        if (isCanOption(roles, ['nse_feature_function:edit'])) {
-          if (workDomain == 'common') {
+        if (isCanOption(roles, ['nse_feature_function:edit', 'FP29179'])) {
+          // 租户管理没有风险域
+          if (workDomain == 'common' || platform == platformEnum.TENANT) {
             arr.push(
               ...[
                 <LinkButton
-                id="btnCopy"
+                  id="btnCopy"
                   key="copy"
                   href={`/feature-manage/func/details?type=copy&ruleNo=${record.funcName}`}
                   goto={goto}>
@@ -268,17 +269,23 @@ function Index(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = []
-            if (isCanOption(roles, ['nse_feature_function:edit', 'nse_feature_function:view'])) {
-              if (workDomain == 'common') {
+            if (
+              isCanOption(roles, [
+                'nse_feature_function:edit',
+                'nse_feature_function:view',
+                'FP29179',
+              ])
+            ) {
+              if (workDomain == 'common' || platform == platformEnum.TENANT) {
                 arr.push(
                   ...[
                     ...dom.reverse(),
                     <Button
-                    id="btnAdd"
+                      id="btnAdd"
                       icon={<PlusOutlined />}
                       key="add"
                       type="primary"
-                      disabled={!isCanOption(roles, ['nse_feature_function:edit'])}
+                      disabled={!isCanOption(roles, ['nse_feature_function:edit', 'FP29179'])}
                       onClick={() => {
                         goto(`/feature-manage/func/details?type=add`)
                       }}>
@@ -314,17 +321,28 @@ function Index(props) {
         // )}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_feature_function:edit']) && workDomain == 'common') {
+          if (
+            isCanOption(roles, ['nse_feature_function:edit', 'FP29179']) &&
+            (workDomain == 'common' || platform == platformEnum.TENANT)
+          ) {
             arr.push(
               ...[
-                <Button id="btnBatchOnline" key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
+                <Button
+                  id="btnBatchOnline"
+                  key="show"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={handleOnline}>
                   批量申请上线
                 </Button>,
-                <Button id="btnBatchOffline" key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
+                <Button
+                  id="btnBatchOffline"
+                  key="out"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={handleOffline}>
                   批量申请下线
                 </Button>,
                 <Button
-                 id="btnBatchPulish"
+                  id="btnBatchPulish"
                   key="add"
                   disabled={selectedRowKeys.length === 0}
                   onClick={handleBatchAddRelease}>
@@ -333,9 +351,16 @@ function Index(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['nse_feature_function:delete']) && workDomain == 'common') {
+          if (
+            isCanOption(roles, ['nse_feature_function:delete', 'FP30600']) &&
+            (workDomain == 'common' || platform == platformEnum.TENANT)
+          ) {
             arr.push(
-              <Button id="btnBatchDel" key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
+              <Button
+                id="btnBatchDel"
+                key="del"
+                disabled={selectedRowKeys.length === 0}
+                onClick={onDelete}>
                 批量删除
               </Button>
             )
