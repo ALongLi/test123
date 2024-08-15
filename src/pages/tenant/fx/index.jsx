@@ -61,7 +61,12 @@ function TableList({ goto }) {
         <AuthWrapper key="edit" auth="FP29186">
           <a
             onClick={() => {
-              goto(`/tenant/data/source/detail?type=edit&code=${record.code}`)
+              const fxModuleName = fxModuleList.filter(
+                (item) => item.name === record.functionModule
+              )[0]?.desc
+              goto(
+                `/tenant/function/module/detail?fxModuleName=${fxModuleName}&moduleCode=${record.functionModule}`
+              )
               // onEdit(record)
             }}>
             编辑

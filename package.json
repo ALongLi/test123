@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "homepage": ".",
+  "packageManager": "pnpm@9.7.0",
   "scripts": {
     "start": "vite --force",
     "dev": "vite",

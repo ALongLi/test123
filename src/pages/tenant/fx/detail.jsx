@@ -26,7 +26,7 @@ function Detail({ goto, query }) {
   const [form] = Form.useForm()
   const formRef = useRef()
 
-  const { code: tenantCode } = query
+  const { code: tenantCode, moduleCode, fxModuleName } = query
 
   useAsyncEffect(async () => {
     const { body } = await detailDataSource(tenantCode)
@@ -60,7 +60,7 @@ function Detail({ goto, query }) {
         submitter={false}
         onFinish={submit}
         initialValues={{}}>
-        <Card title="数据源管理" className="data_source_form_card">
+        <Card title={fxModuleName} className="data_source_form_card">
           <ProForm.Group title="Kafaka(CTRIP)">
             <Row>
               <Col span={24}>
