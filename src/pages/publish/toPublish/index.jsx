@@ -491,7 +491,7 @@ class Index extends MyBasePage {
     let isctrip = false,
       isqunar = false,
       teamList = [],
-      ruleCartTypeList=[]
+      ruleCartTypeList = []
     if (selectedRowKeys.length < 1) {
       WarningView({
         title: '请先选择规则编号',
@@ -534,10 +534,10 @@ class Index extends MyBasePage {
       })
       return
     }
-    const sceneList= ruleCartTypeList.filter((item)=>{
-      return item=='SCENE_CONTRACT'
+    const sceneList = ruleCartTypeList.filter((item) => {
+      return item == 'SCENE_CONTRACT'
     })
-    if(uniqueArr(ruleCartTypeList).length>1 && sceneList.length>0){
+    if (uniqueArr(ruleCartTypeList).length > 1 && sceneList.length > 0) {
       WarningView({
         title: '警告:验证提醒',
         content: <div className="mt20">因发布依赖限制，场景只能单独发布，请检查配置</div>,
@@ -919,12 +919,12 @@ class Index extends MyBasePage {
         </div>
         <div className="content bgcfff mt30">
           <div className="tar pr20 pt10">
-            <AuthWrapper auth={['release_order_bypass_verify:create']}>
+            <AuthWrapper auth={['release_order_bypass_verify:create', 'FP30644']}>
               <Button type="primary" className="mr10" onClick={() => this.onCreate()}>
                 创建旁路验证任务单
               </Button>
             </AuthWrapper>
-            <AuthWrapper auth={['shopping_cart:delete']}>
+            <AuthWrapper auth={['shopping_cart:delete', 'FP30642']}>
               <Button type="primary" danger onClick={() => this.onDel()}>
                 批量删除
               </Button>

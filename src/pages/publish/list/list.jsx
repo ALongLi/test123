@@ -30,7 +30,6 @@ import { byPassConfig, byPassConfigMap, dataSourceSelectArr, publishTypeOpt } fr
 import { publishColumns } from '@/model/publish/table'
 import { publishColumns as shoppingColumns } from '@/model/shoppingCart/table'
 import { filterRuleGroup } from '@/model/common'
-import { isCanOption } from '@/utils/member'
 import { getReleaseOrderEvent, getPublishUrl, getStatusByPage } from '@/utils/publish'
 import ReactDiffViewer from 'react-diff-viewer-esm'
 import { connect } from 'react-redux'
@@ -628,7 +627,7 @@ class List extends MyBasePage {
     }
     // cancelAudit 取消审核
     if (className == 'cancelAudit') {
-      console.log("releaseTar---",releaseTar)
+      console.log('releaseTar---', releaseTar)
       this.setState(
         {
           currentTar: releaseTar.body[0],
@@ -844,7 +843,7 @@ class List extends MyBasePage {
     const { currentTar } = this.state
     if (currentTar.status == 'OFFLINE_VERIFYING') {
       return (
-        <AuthWrapper auth={['release_order_bypass_verify:apply']}>
+        <AuthWrapper auth={['release_order_bypass_verify:apply', 'FP30650']}>
           <div className="mt20 tar">
             {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
             <Button type="primary" onClick={() => this.onByPass('OFFLINE_FAIL')}>
@@ -862,7 +861,7 @@ class List extends MyBasePage {
     }
     if (currentTar.status == 'OFFLINE_VERIFIED') {
       return (
-        <AuthWrapper auth={['release_order_bypass_verify:apply']}>
+        <AuthWrapper auth={['release_order_bypass_verify:apply', 'FP30650']}>
           <div className="mt20 tar">
             {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
             <Button type="primary" onClick={() => this.onByPass('DISCARDED')}>
@@ -877,7 +876,7 @@ class List extends MyBasePage {
     }
     if (currentTar.status == 'VERIFYING' && currentTar.verifyStartTime) {
       return (
-        <AuthWrapper auth={['release_order_bypass_verify:apply']}>
+        <AuthWrapper auth={['release_order_bypass_verify:apply', 'FP30650']}>
           <div className="mt20 tar">
             {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
             <Button type="primary" onClick={() => this.onByPass('VERIFY_FAIL')}>
