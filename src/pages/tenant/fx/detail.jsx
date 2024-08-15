@@ -1,36 +1,19 @@
 import ProForm, { ProFormText } from '@ant-design/pro-form'
 import { Button, Card, Col, Form, message, Row, Space } from 'antd'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 
 import { withNavigation } from '@/components/BasePage'
 import { detailDataSource, saveDataSource } from '@/services/tenant/dataSource'
 import { useAsyncEffect } from 'ahooks'
 import ProFormTree from '@/components/ProFormTree'
+import { fxDetail, saveFx } from '@/services/tenant/fx'
 
-const treeData = [
-  {
-    title: 'parent',
-    id: '0',
-    children: [
-      {
-        title: 'child 1',
-        id: '0-0',
-        disabled: true,
-      },
-      {
-        title: 'child 2',
-        id: '0-1',
-        disableCheckbox: true,
-      },
-    ],
-  },
-]
 const layout = {
   labelCol: {
     span: 2,
   },
   wrapperCol: {
-    span: 10,
+    span: 6,
   },
 }
 const customLayout = {
@@ -45,26 +28,47 @@ function Detail({ goto, query }) {
   const [form] = Form.useForm()
   const formRef = useRef()
 
-  const { code: tenantCode, moduleCode, fxModuleName } = query
+  const { moduleCode, fxModuleName } = query
+  const [treeData, setTreeData] = useState([])
 
   useAsyncEffect(async () => {
-    const { body } = await detailDataSource(tenantCode)
-    form.setFieldsValue(body)
+    const { body } = await fxDetail(moduleCode)
+
+    const checkedCodes = []
+    body.forEach((item) => {
+      if (item.module) {
+        item.disabled = true
+        checkedCodes.push(item.code)
+      }
+      if (item.children) {
+        item.children.forEach((child) => {
+          if (child.module) {
+            child.disabled = true
+            checkedCodes.push(child.code)
+          }
+        })
+      }
+    })
+    setTreeData(body)
+    form.setFieldsValue({
+      menuModules: checkedCodes,
+    })
   }, [])
 
   /**
    * 保存
    * @param {Object} values
    */
-  const submit = async (values) => {
+  const submit = async ({ menuModules }) => {
     const params = {
-      ...values,
-      tenantCode,
+      menuModules: menuModules?.map((code) => ({ code })) || [],
+      module: moduleCode,
     }
-    const { code, message: msg } = await saveDataSource(params)
+    const { code, message: msg } = await saveFx(params)
+
     if (code === '0') {
       message.success(msg)
-      goto('/tenant/data/source')
+      goto('/tenant/function/module')
     }
   }
 
@@ -82,7 +86,7 @@ function Detail({ goto, query }) {
         <Card title={fxModuleName} className="data_source_form_card">
           <Row gutter={16}>
             <Col span={24}>
-              <ProForm.Item name="menuIds" label="菜单功能配置">
+              <ProForm.Item name="menuModules" label="菜单功能配置">
                 <ProFormTree treeData={treeData}></ProFormTree>
               </ProForm.Item>
             </Col>

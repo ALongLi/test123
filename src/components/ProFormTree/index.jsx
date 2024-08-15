@@ -1,8 +1,8 @@
-import { Checkbox, Col, Row, Tree } from 'antd'
+import { Badge, Checkbox, Col, Row, Tag, Tooltip, Tree } from 'antd'
 import React from 'react'
 
 const getAllIds = (tree) =>
-  tree.flatMap((node) => [node.id, ...(node.children ? getAllIds(node.children) : [])])
+  tree.flatMap((node) => [node.code, ...(node.children ? getAllIds(node.children) : [])])
 export default function ProFormTree({ onChange, value, treeData }) {
   const [expandedKeys, setExpandedKeys] = React.useState([])
   // const [checkedKeys, setCheckedKeys] = React.useState(() => res.data.checkedKeys)
@@ -21,7 +21,7 @@ export default function ProFormTree({ onChange, value, treeData }) {
           <Checkbox
             onChange={(e) => {
               if (e.target.checked) {
-                setExpandedKeys(treeData.map((item) => item.id))
+                setExpandedKeys(treeData.map((item) => item.code))
               } else {
                 setExpandedKeys([])
               }
@@ -29,7 +29,7 @@ export default function ProFormTree({ onChange, value, treeData }) {
             展开/收起
           </Checkbox>
         </Col>
-        <Col span={8}>
+        {/* <Col span={8}>
           <Checkbox
             onChange={(e) => {
               if (e.target.checked) {
@@ -43,7 +43,7 @@ export default function ProFormTree({ onChange, value, treeData }) {
             }}>
             全选/全不选
           </Checkbox>
-        </Col>
+        </Col> */}
       </Row>
       <Tree
         checkable
@@ -56,9 +56,25 @@ export default function ProFormTree({ onChange, value, treeData }) {
         }}
         onSelect={onSelect}
         onCheck={onCheck}
+        blockNode
+        titleRender={({ desc, type }) => {
+          return (
+            <>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span>{desc}</span>
+                <div>
+                  <span className="ant-tree-title-badge" style={{ marginRight: '20px !important' }}>
+                    <Badge color={'green'} />
+                  </span>
+                  <Tag color="blue">{type == 'MODULE' ? '模块' : '菜单'}</Tag>
+                </div>
+              </div>
+            </>
+          )
+        }}
         fieldNames={{
-          // title: 'label',
-          key: 'id',
+          title: 'desc',
+          key: 'code',
           // children: 'children',
         }}
         treeData={treeData}

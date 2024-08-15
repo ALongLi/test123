@@ -283,3 +283,7 @@ a[disabled] {
     }
   }
 }
+
+.ant-tree-title-badge {
+  margin-right: 20px !important;
+}

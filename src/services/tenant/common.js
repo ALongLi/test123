@@ -8,14 +8,6 @@ export function getPageList(data) {
   })
 }
 
-// 新增保存
-export function saveFx(data) {
-  return post({
-    url: 'tenant/function/module//save',
-    data,
-  })
-}
-
 // 功能模块下拉框
 export function getFcModuleEnum() {
   return get({

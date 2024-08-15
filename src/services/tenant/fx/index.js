@@ -11,15 +11,16 @@ export function getPageList(data) {
 // 新增保存
 export function saveFx(data) {
   return post({
-    url: 'tenant/function/module//save',
+    url: 'tenant/function/module/save',
     data,
+    showMsg: true,
   })
 }
 
 // 详情
 export function fxDetail(code) {
   return get({
-    url: `tenant/function/module//detail`,
+    url: `tenant/function/module/detail`,
     params: {
       code,
     },
