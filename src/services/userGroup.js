@@ -43,3 +43,26 @@ export function del(userGroupNo) {
     showMsg: true,
   })
 }
+export function getAccessGroupList(params) {
+  return get({
+    url: 'access-manage/access-group/list',
+    params,
+  })
+}
+
+// 获取下拉框枚举值  查询所有权限组 
+export function getAllAccessGroup(params) {
+  return get({
+    url: 'access-manage/access-group/all',
+    params,
+  })
+}
+
+
+// 获取租户可勾选的权限  权限管理列表
+export function getTenantAccess(params) {
+  return get({
+    url: 'access-manage/tenant-access/view',
+    params,
+  })
+}

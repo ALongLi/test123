@@ -3701,6 +3701,12 @@ const routeListNSE = [
             element: lazyLoad(() => import('@/pages/perm')),
           },
           {
+            path: 'accessGroup',
+            label: '权限组管理',
+            // role: 'nse_auth_mnt:role',
+            element: lazyLoad(() => import('@/pages/access-manage/access-group')),
+          },
+          {
             path: 'user/log',
             label: '操作日志',
             role: 'nse_auth_mnt_log:view',
