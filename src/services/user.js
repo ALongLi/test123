@@ -3,8 +3,9 @@
  */
 import { get, post } from './request'
 import { getUserImg } from '@/utils/member'
-import { getAuthDomainKey } from '@/utils'
+import { getAuthDomainKey, platform, platformEnum } from '@/utils'
 import { getCookie, setCookie } from '@ctrip/nfes-util'
+import { getTenantUserInfo } from './common'
 
 //  获取表格列表
 export function getPageList(data) {
@@ -25,53 +26,63 @@ export function getAllUserOption() {
 export async function getUserInfo(data) {
   let userInfo = {}
   let currentDomain = {}
-  const authDomainKey = getAuthDomainKey() //取风险域的key名
-  currentDomain = getCookie(authDomainKey)
-  if (currentDomain) {
-    currentDomain = JSON.parse(decodeURIComponent(currentDomain))
-  } else {
-    currentDomain = { code: '', title: '' }
-  }
-  const userdata = await get({
-    url: 'user/info',
-    data,
-  })
-  if (userdata.code == '0') {
-    let isCheckDomain = false
-    userInfo = userdata.body
-    //取用户头像
-    userInfo.userImg = getUserImg(userInfo.employeeNo)
-    userInfo?.authDomainTree?.forEach((item) => {
-      item.children?.forEach((childrenItem) => {
-        if (childrenItem.code == currentDomain.code) {
-          //检查下cookie中的值是否在风险域列表中
-          isCheckDomain = true
-          currentDomain.title = childrenItem.title
-        }
-      })
-    })
-    if (userInfo.authDomainTree.length == 0) {
-      //用户没配分风险域
-      userInfo.currentDomain = { code: '', title: '' }
-    } else if (userInfo.authDomainTree.length > 0 && isCheckDomain) {
-      //用户有风险域，且cookie中的值在列表中，用cookie中的值
-      userInfo.currentDomain = currentDomain
-    } else {
-      //用户有风险域，但cookie中的值不在列表中，用数组中第一条
-      userInfo.currentDomain = {
-        code: userInfo.authDomainTree[0].children[0].code,
-        title: userInfo.authDomainTree[0].children[0].title,
-      }
+  if (platform === platformEnum.TENANT) {
+    const { body, code } = await getTenantUserInfo(data)
+    if (code === '0') {
+      userInfo = body
+      userInfo.userImg = getUserImg(userInfo.employeeNo)
+      userInfo.roles = body.permissions.map(({ code }) => code)
     }
-
-    setCookie(
-      authDomainKey,
-      JSON.stringify(userInfo.currentDomain),
-      new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 7),
-      '/',
-      ''
-    )
     return userInfo
+  } else {
+    const authDomainKey = getAuthDomainKey() //取风险域的key名
+    currentDomain = getCookie(authDomainKey)
+    if (currentDomain) {
+      currentDomain = JSON.parse(decodeURIComponent(currentDomain))
+    } else {
+      currentDomain = { code: '', title: '' }
+    }
+    const userdata = await get({
+      url: 'user/info',
+      data,
+    })
+    if (userdata.code == '0') {
+      let isCheckDomain = false
+      userInfo = userdata.body
+      //取用户头像
+      userInfo.userImg = getUserImg(userInfo.employeeNo)
+      userInfo?.authDomainTree?.forEach((item) => {
+        item.children?.forEach((childrenItem) => {
+          if (childrenItem.code == currentDomain.code) {
+            //检查下cookie中的值是否在风险域列表中
+            isCheckDomain = true
+            currentDomain.title = childrenItem.title
+          }
+        })
+      })
+      if (userInfo.authDomainTree.length == 0) {
+        //用户没配分风险域
+        userInfo.currentDomain = { code: '', title: '' }
+      } else if (userInfo.authDomainTree.length > 0 && isCheckDomain) {
+        //用户有风险域，且cookie中的值在列表中，用cookie中的值
+        userInfo.currentDomain = currentDomain
+      } else {
+        //用户有风险域，但cookie中的值不在列表中，用数组中第一条
+        userInfo.currentDomain = {
+          code: userInfo.authDomainTree[0].children[0].code,
+          title: userInfo.authDomainTree[0].children[0].title,
+        }
+      }
+
+      setCookie(
+        authDomainKey,
+        JSON.stringify(userInfo.currentDomain),
+        new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 7),
+        '/',
+        ''
+      )
+      return userInfo
+    }
   }
 }
 

@@ -10,7 +10,7 @@ export const isCanOption = (userRoles, pageRole) => {
   return [...userRoles].some((role) => pageRole?.includes(role))
 }
 
-export default function Index(props) {
+export default function AuthWrapper(props) {
   const { auth, children, workDomainAuth = true } = props
   const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
 

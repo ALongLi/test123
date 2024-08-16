@@ -26,6 +26,7 @@ import { setCookie } from '@ctrip/nfes-util'
 import './index.ctc.css'
 import './index.less'
 import { modifyPassword } from '@/services/user'
+import multiplePlatformText from '@/config/multiplePlatformText'
 const { Header, Sider, Content } = Layout
 const style = {
   height: 40,
@@ -39,14 +40,9 @@ const style = {
   fontWeight: 'bold',
 }
 export default function Index() {
-  const title =
-    platform == platformEnum.NSE ? 'NSE' : platform == platformEnum.SC ? 'dms-copilot' : 'VL-NSE'
-  const subTitle =
-    platform == platformEnum.NSE
-      ? '新版决策引擎'
-      : platform == platformEnum.SC
-      ? '行智辅助管理平台'
-      : '围栏决策引擎'
+  const title = multiplePlatformText[platform].title
+  const subTitle = multiplePlatformText[platform].subTitle
+
   const [form] = Form.useForm()
   const [collapsed, setCollapsed] = useState(false)
   const userInfo = useSelector(({ common }) => common?.userInfo)
@@ -60,7 +56,7 @@ export default function Index() {
   const [defaultSelectedKeys, setDefaultSelectedKeys] = useState(uselocation.pathname)
   const routes = matchRoutes(routeList, uselocation.pathname) // 返回匹配到的路由数组对象，每一个对象都是一个路由对象
   const lastRoute = routes[routes.length - 1]
-  document.title = `${lastRoute?.route?.label || ''} 风控决策引擎`
+  document.title = `${lastRoute?.route?.label || ''} ${subTitle}`
   if (lastRoute.route?.role && roles?.length > 0) {
     if (!isCanOption(roles, lastRoute.route?.role)) {
       navigate('/403', { replace: true })
@@ -458,26 +454,31 @@ export default function Index() {
             )}
 
             <div className="pa df r50 aic jcc">
-              {userInfo.currentDomain?.title ? (
-                <Dropdown
-                  // overlay={renderRiskDomain()}
-                  menu={{ items: renderRiskDomain(), onClick: authDomainsChange }}
-                  placement="bottomRight">
-                  <div className="cFFFFFF mr20 fwb">
-                    <RightCircleTwoTone className="fs16" />
-                    <span className="ml5">切换当前风险域：</span>
-                    <span className="fwb">{`${userInfo.currentDomain?.title}(${userInfo.currentDomain?.code})`}</span>
-                    <CaretDownFilled className="fs11" />
-                  </div>
-                </Dropdown>
-              ) : (
-                <div className="cFFFFFF mr20 fwb">
-                  <RightCircleTwoTone className="fs16" />
-                  <span className="ml5">切换当前风险域：</span>
-                  <span className="fwb">没有风险域权限</span>
-                  <CaretDownFilled className="fs11" />
-                </div>
+              {platformEnum.TENANT == platform ? null : (
+                <>
+                  {userInfo.currentDomain?.title ? (
+                    <Dropdown
+                      // overlay={renderRiskDomain()}
+                      menu={{ items: renderRiskDomain(), onClick: authDomainsChange }}
+                      placement="bottomRight">
+                      <div className="cFFFFFF mr20 fwb">
+                        <RightCircleTwoTone className="fs16" />
+                        <span className="ml5">切换当前风险域：</span>
+                        <span className="fwb">{`${userInfo.currentDomain?.title}(${userInfo.currentDomain?.code})`}</span>
+                        <CaretDownFilled className="fs11" />
+                      </div>
+                    </Dropdown>
+                  ) : (
+                    <div className="cFFFFFF mr20 fwb">
+                      <RightCircleTwoTone className="fs16" />
+                      <span className="ml5">切换当前风险域：</span>
+                      <span className="fwb">没有风险域权限</span>
+                      <CaretDownFilled className="fs11" />
+                    </div>
+                  )}
+                </>
               )}
+
               <Dropdown menu={{ items: dropMenuItem }} placement="bottomRight">
                 <div className="fs14 cFFFFFF mr10 flex items-center">
                   {userInfo.userName}

@@ -11,7 +11,7 @@ import { ModalTest } from '@/components/ScriptTest/index'
 
 import { isCanOption } from '@/utils/member'
 import { getCookie, querystring } from '@ctrip/nfes-util'
-import { getAuthDomainKey } from '@/utils'
+import { getAuthDomainKey, platform, platformEnum } from '@/utils'
 import { compile } from '@/services/script'
 import { runModeEnum, valueTypeEnum } from '../operate'
 const DetailsView = (props) => {
@@ -282,7 +282,10 @@ const DetailsView = (props) => {
       <CommonHistoryList
         historyType="DATA_VIEW"
         ruleNo={details?.dvName}
-        editAuth={workDomain == 'common' && isCanOption(roles, ['nse_data_view:edit'])}
+        editAuth={
+          (workDomain == 'common' || platform == platformEnum.TENANT) &&
+          isCanOption(roles, ['nse_data_view:edit', 'FP30601'])
+        }
       />
       <div className={styles.fmDetails_footer}>
         <div className={styles.fmDetails_footer_left}></div>

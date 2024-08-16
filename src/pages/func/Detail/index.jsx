@@ -20,6 +20,7 @@ import { useAsyncEffect, useSetState, useLockFn } from 'ahooks'
 import { getDetail } from '@/services/feature-manage'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { withNavigation } from '@/components/BasePage'
+import ProFormBeforeText from '@/components/ProFormBeforeText'
 
 const FormItem = Form.Item
 const layout = {
@@ -96,7 +97,6 @@ function Detail(props) {
   const submit = useLockFn(async (values) => {
     const type = querystring('type', location.href)
     values.inputs = values.inputs || []
-    debugger
     let res
     if (type == 'edit') {
       res = await edit({
@@ -107,6 +107,7 @@ function Detail(props) {
         ...values,
       })
     }
+    // return
     if (res.code === '0') {
       message.success('保存成功')
       goto('/feature-manage/func')
@@ -218,7 +219,7 @@ function Detail(props) {
         <Card title="基础信息">
           <Row>
             <Col span={24}>
-              <ProFormText
+              <ProFormBeforeText
                 name="funcName"
                 label="函数名称"
                 placeholder="请输入函数名称"

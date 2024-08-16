@@ -308,6 +308,7 @@ function TableList(props) {
         actionRef.current.reload()
         message.success('保存成功')
       } else {
+        //
       }
     } else {
       message.error(msg)
@@ -361,7 +362,9 @@ function TableList(props) {
           labelWidth: 'auto',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = [...dom.reverse()]
-            if (isCanOption(roles, ['attribute_dict:edit', 'attribute_dict_complex:edit'])) {
+            if (
+              isCanOption(roles, ['attribute_dict:edit', 'attribute_dict_complex:edit', 'FP30607'])
+            ) {
               arr.push(
                 <Button
                   icon={<PlusOutlined />}

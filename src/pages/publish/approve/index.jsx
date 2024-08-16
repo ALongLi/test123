@@ -1,6 +1,13 @@
 import React from 'react'
 
-import { ModalView, ProTableView, PageQueryProTableView, SelectView, UploadFile, WarningView } from '@/components/antdView'
+import {
+  ModalView,
+  ProTableView,
+  PageQueryProTableView,
+  SelectView,
+  UploadFile,
+  WarningView,
+} from '@/components/antdView'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import { detailColumn, detailForNSEColumn, approvelistColumn } from '@/model/approve/table'
 import { filterRuleGroup } from '@/model/common'
@@ -12,11 +19,11 @@ import { isCanOption } from '@/utils/member'
 import { getPublishUrl, getReleaseOrderEvent } from '@/utils/publish'
 import { SearchOutlined } from '@ant-design/icons'
 import { querystring } from '@ctrip/nfes-util'
-import { Button, Input, Spin,Table } from 'antd'
+import { Button, Input, Spin, Table } from 'antd'
 import ReactDiffViewer from 'react-diff-viewer-esm'
 import { connect } from 'react-redux'
 import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
-import DiffEditor  from '@/components/CodeEditor/DiffEditor'
+import DiffEditor from '@/components/CodeEditor/DiffEditor'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 const { TextArea } = Input
 
@@ -63,7 +70,7 @@ class Index extends MyBasePage {
     current: 1,
     pageSize: 10,
     totalCount: 0,
-    lastParam: {} //保存上一次
+    lastParam: {}, //保存上一次
   }
   constructor(props) {
     super(props)
@@ -109,9 +116,9 @@ class Index extends MyBasePage {
       param.status = ['PENDING', 'SECOND_PENDING']
     }
     //防止以下情况：点击搜索，切换搜索条件但不点击搜索，点击页码时把搜索条件带入;
-    if(!(Object.keys(searchParam).length == 1 && searchParam?.releaseTarNo)){ 
+    if (!(Object.keys(searchParam).length == 1 && searchParam?.releaseTarNo)) {
       //releaseTarNo特殊，点击查看时也会调用同一接口
-      this.setState({ lastParam: { ...param} })
+      this.setState({ lastParam: { ...param } })
     }
 
     let releaseTar = {}
@@ -119,7 +126,13 @@ class Index extends MyBasePage {
     if (publishType == '1') {
       const list = await this.fetchData({
         url: 'configs/rule/release-tar/queryPage',
-        param: { ...param, source: 'approve',pageNo: cur, pageSize,epNos: param?.epNos ? [param.epNos] : [] },
+        param: {
+          ...param,
+          source: 'approve',
+          pageNo: cur,
+          pageSize,
+          epNos: param?.epNos ? [param.epNos] : [],
+        },
         urlType: urlTypeEnum.OLD,
       })
       releaseTar.body = list?.body?.data
@@ -127,7 +140,13 @@ class Index extends MyBasePage {
     } else {
       const list = await this.fetchData({
         url: 'configs/rule/release_order/list',
-        param: { ...param, source: 'approve', pageNo: cur, pageSize,epNos: param?.epNos ? [param.epNos] : [] },
+        param: {
+          ...param,
+          source: 'approve',
+          pageNo: cur,
+          pageSize,
+          epNos: param?.epNos ? [param.epNos] : [],
+        },
       })
       releaseTar.body = list?.body?.data
       totalCount = list?.body?.totalCount
@@ -171,7 +190,7 @@ class Index extends MyBasePage {
       newRuleGroup,
       qconfigData,
       reptColumns,
-      totalCount 
+      totalCount,
     })
   }
   onAudit = async (status, type) => {
@@ -262,13 +281,17 @@ class Index extends MyBasePage {
         param[key] = this.selectParam[key]
       }
     })
-    const { releaseTar, totalCount } = await this.getReleaseTarList(this.selectParam, 1, this.state.pageSize)
+    const { releaseTar, totalCount } = await this.getReleaseTarList(
+      this.selectParam,
+      1,
+      this.state.pageSize
+    )
     this.selectedRows = []
     this.setState({
       releaseTar,
       selectedRowKeys: [],
       totalCount,
-      current:1, //关闭后重新请求，页码更新
+      current: 1, //关闭后重新请求，页码更新
     })
   }
   onRowClick = async (record, event) => {
@@ -351,13 +374,13 @@ class Index extends MyBasePage {
       loading: false,
     })
     if (result.code == '0') {
-      let { rightValue, leftValue,scenesScriptDiff } = result.body
+      let { rightValue, leftValue, scenesScriptDiff } = result.body
       leftValue = leftValue || {}
       for (let key in rightValue) {
-        if (['ruleContent','content','valueScript','scriptBody'].includes(key)) {
+        if (['ruleContent', 'content', 'valueScript', 'scriptBody'].includes(key)) {
           //scriptBody要走codeEdit组件
           diffList.push(
-              <DiffEditor original={leftValue[key]} modified={rightValue[key]}></DiffEditor>
+            <DiffEditor original={leftValue[key]} modified={rightValue[key]}></DiffEditor>
           )
           break
         }
@@ -382,25 +405,33 @@ class Index extends MyBasePage {
           </div>
         )
       }
-      if(scenesScriptDiff && scenesScriptDiff.length>0){
+      if (scenesScriptDiff && scenesScriptDiff.length > 0) {
         //只有场景下有多个脚本框，庆安搞出来的玩意，V1.8
-        const colums= [ {
-          title: 'sceneCodes',
-          dataIndex: 'sceneCodes',
-        },
-        {
-          title: 'value',
-          dataIndex: 'age',
-          render:(value,record)=>{
-            return <ReactDiffViewer
-              leftTitle={`left`}
-              rightTitle={`right`}
-              oldValue={record.left || ''}
-              newValue={record.right || ''}
-            />
-          }
-        }]
-        const table= <div className='mt20'><Table columns={colums} dataSource={scenesScriptDiff} bordered pagination={false} /></div>
+        const colums = [
+          {
+            title: 'sceneCodes',
+            dataIndex: 'sceneCodes',
+          },
+          {
+            title: 'value',
+            dataIndex: 'age',
+            render: (value, record) => {
+              return (
+                <ReactDiffViewer
+                  leftTitle={`left`}
+                  rightTitle={`right`}
+                  oldValue={record.left || ''}
+                  newValue={record.right || ''}
+                />
+              )
+            },
+          },
+        ]
+        const table = (
+          <div className="mt20">
+            <Table columns={colums} dataSource={scenesScriptDiff} bordered pagination={false} />
+          </div>
+        )
         diffList.push(table)
       }
       ModalView.show({
@@ -570,7 +601,7 @@ class Index extends MyBasePage {
         title={'发布单详情'}
         width={'60%'}
         ref={this.MyModalRef}
-        isButtonShow={isCanOption(this.props.userInfo.roles, ['release_order:apply'])}
+        isButtonShow={isCanOption(this.props.userInfo.roles, ['release_order:apply', 'FP30662'])}
         okText={okText}
         cancelText={cancelText}
         onOk={() => this.onAudit(eventStatus)}
@@ -636,26 +667,26 @@ class Index extends MyBasePage {
     }
     this.selectParam[type] = value
   }
-  search = async (param = this.selectParam,newCur = 1, newPageSize = 10) => {
+  search = async (param = this.selectParam, newCur = 1, newPageSize = 10) => {
     const { releaseTar, totalCount } = await this.getReleaseTarList(param, newCur, newPageSize)
     this.setState({
       releaseTar,
       searchType: 'search',
-      totalCount
+      totalCount,
     })
   }
 
   //处理当前页数
   handlePageStatus = async (newCur, newPageSize) => {
-    this.setState({ current: newCur, pageSize: newPageSize });
+    this.setState({ current: newCur, pageSize: newPageSize })
     // 切换后重新请求
-    await this.search(this.state.lastParam,newCur, newPageSize)
+    await this.search(this.state.lastParam, newCur, newPageSize)
   }
 
   //点击搜索按钮时--需要把currentPage变为1
   handleSearch = async () => {
-    this.setState({ current: 1 });
-    await this.search(this.selectParam,1,this.state.pageSize)
+    this.setState({ current: 1 })
+    await this.search(this.selectParam, 1, this.state.pageSize)
   }
 
   globalSearch = (val) => {
@@ -694,11 +725,15 @@ class Index extends MyBasePage {
   onPublishTypChange = async (value) => {
     const { dispatch } = this.props
     await dispatch(setPublishEnum(value))
-    let { releaseTar, totalCount } = await this.getReleaseTarList(this.selectParam,1,this.state.pageSize)
+    let { releaseTar, totalCount } = await this.getReleaseTarList(
+      this.selectParam,
+      1,
+      this.state.pageSize
+    )
     this.setState({
       releaseTar,
       totalCount,
-      current:1
+      current: 1,
     })
   }
   renderDOM() {
@@ -712,7 +747,7 @@ class Index extends MyBasePage {
       newRuleGroup,
       current,
       pageSize,
-      totalCount
+      totalCount,
     } = this.state
     const {
       eventPoint,
@@ -813,7 +848,7 @@ class Index extends MyBasePage {
             handlePageStatus={this.handlePageStatus}
             totalCount={totalCount}
             pagination={{
-              showSizeChanger: true
+              showSizeChanger: true,
             }}
           />
         </div>
@@ -823,8 +858,7 @@ class Index extends MyBasePage {
 
   render() {
     const { loading } = this.state
-    const { eventPoint, publishRedux, eventPointRead,
-      eventPointWrite } = this.props
+    const { eventPoint, publishRedux, eventPointRead, eventPointWrite } = this.props
 
     return (
       <div>

@@ -7,7 +7,7 @@ import { useSetState } from 'ahooks'
 import { ModalTest } from '@/components/ScriptTest/index'
 import { isCanOption } from '@/utils/member'
 import { getCookie, querystring } from '@ctrip/nfes-util'
-import { getAuthDomainKey } from '@/utils'
+import { getAuthDomainKey, platform, platformEnum } from '@/utils'
 import { compile } from '@/services/script'
 import { view } from '@/services/func'
 import { useNavigate } from 'react-router-dom'
@@ -214,7 +214,10 @@ const DetailsView = () => {
       <CommonHistoryList
         historyType="FUNCTION"
         ruleNo={details?.funcName}
-        editAuth={workDomain == 'common' && isCanOption(roles, ['nse_feature_function:edit'])}
+        editAuth={
+          (workDomain == 'common' || platform == platformEnum.TENANT) &&
+          isCanOption(roles, ['nse_feature_function:edit', 'FP29179'])
+        }
       />
       <div className="details_footer">
         <Space size={'large'}>

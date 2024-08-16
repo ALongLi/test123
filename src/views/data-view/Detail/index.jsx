@@ -71,6 +71,7 @@ const scriptLayout = {
 let allDvType = {}
 
 import { runModeEnum, valueTypeEnum } from '../operate'
+import ProFormBeforeText from '@/components/ProFormBeforeText'
 
 export default function Detail(props) {
   const { details, goto, type } = props
@@ -945,7 +946,7 @@ export default function Detail(props) {
         <Card title="基础信息">
           <Row>
             <Col span={24}>
-              <ProFormText
+              <ProFormBeforeText
                 name="dvName"
                 label="视图名称"
                 disabled={type == 'edit' ? true : false}
