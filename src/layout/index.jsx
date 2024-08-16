@@ -56,7 +56,7 @@ export default function Index() {
   const [defaultSelectedKeys, setDefaultSelectedKeys] = useState(uselocation.pathname)
   const routes = matchRoutes(routeList, uselocation.pathname) // 返回匹配到的路由数组对象，每一个对象都是一个路由对象
   const lastRoute = routes[routes.length - 1]
-  document.title = `${lastRoute?.route?.label || ''} 风控决策引擎`
+  document.title = `${lastRoute?.route?.label || ''} ${subTitle}`
   if (lastRoute.route?.role && roles?.length > 0) {
     if (!isCanOption(roles, lastRoute.route?.role)) {
       navigate('/403', { replace: true })

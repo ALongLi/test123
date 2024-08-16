@@ -8,6 +8,7 @@ import styles from './EditAttrBute.module.scss'
 import { ProFormDependency } from '@ant-design/pro-form'
 import { queryAllAttributes } from '@/services/cp-manager'
 import { platform, platformEnum } from '@/utils'
+import ProFormBeforeText from '@/components/ProFormBeforeText'
 const FormItem = Form.Item
 const { Option } = Select
 const formLayout = {
@@ -267,9 +268,13 @@ function CreateForm(props) {
               }
             }}
           </ProFormDependency>
-          <FormItem name="code" label="属性名称" rules={[{ required: true, message: '请输入！' }]}>
-            <Input placeholder="请输入" disabled={type === 'view' || type === 'edit'}></Input>
-          </FormItem>
+          <ProFormBeforeText
+            name="code"
+            label="属性名称"
+            rules={[{ required: true, message: '请输入！' }]}
+            disabled={type === 'view' || type === 'edit'}>
+            {/* <Input placeholder="请输入" disabled={type === 'view' || type === 'edit'}></Input> */}
+          </ProFormBeforeText>
           <FormItem name="name" label="属性描述" rules={[{ required: true, message: '请输入！' }]}>
             <Input placeholder="请输入" disabled={type === 'view'}></Input>
           </FormItem>
