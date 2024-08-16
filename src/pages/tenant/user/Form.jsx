@@ -22,9 +22,7 @@ export default (props) => {
   ])
 
   // 详情数据
-  const [detail, setDetail] = useState({
-    sourceType: 'cp',
-  })
+  const [detail, setDetail] = useState({})
 
   const onCancel = () => {
     modalForm.resetFields()
@@ -43,8 +41,8 @@ export default (props) => {
         setDetail(data)
 
         setSitesList(
-          data.sites.map((item) => {
-            return { label: item, value: item, disabled: true }
+          sitesList.map((item) => {
+            return { ...item, disabled: data.sites.includes(item.value) }
           })
         )
         modalForm.setFieldsValue({
@@ -77,7 +75,10 @@ export default (props) => {
         onFinish={async (values) => {
           try {
             // await form.validateFields()
-            let { code } = await saveTenant(values)
+            let { code } = await saveTenant({
+              ...detail,
+              ...values,
+            })
 
             if (code == 0) {
               message.success('提交成功')

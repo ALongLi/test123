@@ -1,5 +1,5 @@
 import ProTable from '@ant-design/pro-table'
-import { Button, Popconfirm } from 'antd'
+import { Button, message, Popconfirm } from 'antd'
 import React, { useRef, useState } from 'react'
 
 import { del } from '@/services/email'
@@ -7,13 +7,15 @@ import EditorForm from './Form'
 
 import { MyHocPage } from '@/components/BasePage'
 import { PlusOutlined } from '@ant-design/icons'
-import { delTenant, getPageList } from '@/services/tenant/user'
+import { delTenant, enableTenant, getPageList } from '@/services/tenant/user'
 import AuthWrapper from '@/components/AuthWrapper'
 import FxModuleForm from './FxModuleForm'
 
 function TableList() {
   const actionRef = useRef()
   const formRef = useRef()
+  const [selectedRowKeys, setSelectedRowKeys] = useState([])
+
   const [editModalVisit, setEditModalVisit] = useState(false)
   const [fxModuleFormOpen, setFxModuleFormOpen] = useState(false)
   const [editRowData, setEditRowData] = useState({})
@@ -139,7 +141,7 @@ function TableList() {
     <>
       <ProTable
         headerTitle=""
-        rowKey="id"
+        rowKey="code"
         actionRef={actionRef}
         formRef={formRef}
         form={{
@@ -193,7 +195,28 @@ function TableList() {
         scroll={{
           x: 1500,
         }}
+        rowSelection={{
+          selectedRowKeys,
+          onChange: setSelectedRowKeys,
+        }}
         tableAlertRender={false}
+        toolBarRender={() => [
+          <Button
+            id="btnBatchOnline"
+            key="show"
+            disabled={selectedRowKeys.length === 0}
+            onClick={async () => {
+              const { code, message: msg } = await enableTenant({
+                codes: selectedRowKeys,
+              })
+              if (code == 0) {
+                message.success(msg)
+                reload()
+              }
+            }}>
+            启用
+          </Button>,
+        ]}
         options={{
           search: false,
           show: false,
