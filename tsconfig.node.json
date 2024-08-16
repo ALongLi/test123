@@ -5,5 +5,11 @@
     "moduleResolution": "node",
     "allowSyntheticDefaultImports": true
   },
-  "include": ["vite.config.ts", "functions/**/*.ts", "functions/**/*.js", "plugin/**/*.ts"]
+  "include": [
+    "vite.config.ts",
+    "functions/**/*.ts",
+    "functions/**/*.js",
+    "plugin/**/*.ts",
+    "plugin/zip.mts"
+  ]
 }
