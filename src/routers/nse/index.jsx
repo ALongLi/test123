@@ -1299,7 +1299,14 @@ const nseRouteList = [
             path: 'permission',
             label: '角色管理',
             role: 'nse_auth_mnt:role',
-            element: lazyLoad(() => import('@/pages/perm')),
+            // element: lazyLoad(() => import('@/pages/perm')),
+            element: lazyLoad(() => import('@/pages/access-manage/role-manage')),
+          },
+          {
+            path: 'accessGroup',
+            label: '权限组管理',
+            // role: 'nse_auth_mnt:role',
+            element: lazyLoad(() => import('@/pages/access-manage/access-group')),
           },
           {
             path: 'user/log',
@@ -1315,6 +1322,12 @@ const nseRouteList = [
             element: lazyLoad(() => import('@/pages/perm/detail')),
           },
         ],
+      },
+      {
+        path: 'access/application',
+        label: '权限申请页（临时）',
+        // hidden: true,
+        element: lazyLoad(() => import('@/pages/access-manage/access-application')),
       },
       {
         path: '403',
