@@ -90,7 +90,12 @@ export default (props) => {
         }}>
         <Row>
           <Col span={24}>
-            <ProFormText name="code" label="租户编码" placeholder="租户编码自动生成" disabled />
+            <ProFormText
+              name="code"
+              label="租户编码"
+              placeholder="租户编码若不填，则自动生成"
+              disabled={modalType == 'edit'}
+            />
           </Col>
           <Col span={24}>
             <ProFormText

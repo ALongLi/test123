@@ -13,6 +13,7 @@ export function saveTenant(data) {
   return post({
     url: 'tenant/save',
     data,
+    showMsg: true,
   })
 }
 
