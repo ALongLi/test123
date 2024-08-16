@@ -201,21 +201,23 @@ function TableList() {
         }}
         tableAlertRender={false}
         toolBarRender={() => [
-          <Button
-            id="btnBatchOnline"
-            key="show"
-            disabled={selectedRowKeys.length === 0}
-            onClick={async () => {
-              const { code, message: msg } = await enableTenant({
-                codes: selectedRowKeys,
-              })
-              if (code == 0) {
-                message.success(msg)
-                reload()
-              }
-            }}>
-            启用
-          </Button>,
+          <AuthWrapper key="enableTenant" auth="FP29183">
+            <Button
+              id="btnBatchOnline"
+              key="show"
+              disabled={selectedRowKeys.length === 0}
+              onClick={async () => {
+                const { code, message: msg } = await enableTenant({
+                  codes: selectedRowKeys,
+                })
+                if (code == 0) {
+                  message.success(msg)
+                  reload()
+                }
+              }}>
+              启用
+            </Button>
+          </AuthWrapper>,
         ]}
         options={{
           search: false,

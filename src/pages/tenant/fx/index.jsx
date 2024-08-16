@@ -14,7 +14,6 @@ function TableList({ goto }) {
 
   useAsyncEffect(async () => {
     const { body } = await getFcModuleEnum()
-    debugger
     setFxModuleList(body)
   }, [])
 
