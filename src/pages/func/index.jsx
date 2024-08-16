@@ -11,7 +11,7 @@ import { useCallback, useRef, useState } from 'react'
 
 import { isCanOption } from '@/components/AuthWrapper'
 import { withNavigation } from '@/components/BasePage'
-import { platform, platformEnum } from '@/utils'
+import { isTeant, platform, platformEnum } from '@/utils'
 import { getWorkDomain } from '@/utils/common'
 import { runtimeStatus } from '@/utils/enum'
 import { useSelector } from 'react-redux'
@@ -99,7 +99,7 @@ function Index(props) {
         }
         if (isCanOption(roles, ['nse_feature_function:edit', 'FP29179'])) {
           // 租户管理没有风险域
-          if (workDomain == 'common' || platform == platformEnum.TENANT) {
+          if (workDomain == 'common' || isTeant) {
             arr.push(
               ...[
                 <LinkButton
@@ -275,7 +275,7 @@ function Index(props) {
                 'FP29179',
               ])
             ) {
-              if (workDomain == 'common' || platform == platformEnum.TENANT) {
+              if (workDomain == 'common' || isTeant) {
                 arr.push(
                   ...[
                     ...dom.reverse(),
@@ -322,7 +322,7 @@ function Index(props) {
           let arr = []
           if (
             isCanOption(roles, ['nse_feature_function:edit', 'FP29179']) &&
-            (workDomain == 'common' || platform == platformEnum.TENANT)
+            (workDomain == 'common' || isTeant)
           ) {
             arr.push(
               ...[
@@ -352,7 +352,7 @@ function Index(props) {
           }
           if (
             isCanOption(roles, ['nse_feature_function:delete', 'FP30600']) &&
-            (workDomain == 'common' || platform == platformEnum.TENANT)
+            (workDomain == 'common' || isTeant)
           ) {
             arr.push(
               <Button
