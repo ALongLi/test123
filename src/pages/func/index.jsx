@@ -7,13 +7,13 @@ import { deleteFeatureFunction, enableFeatureFunction, getFuncList } from '@/ser
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal } from 'antd'
-import React, { useCallback, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 
 import { isCanOption } from '@/components/AuthWrapper'
 import { withNavigation } from '@/components/BasePage'
-import { getAuthDomainKey, platform, platformEnum } from '@/utils'
+import { platform, platformEnum } from '@/utils'
+import { getWorkDomain } from '@/utils/common'
 import { runtimeStatus } from '@/utils/enum'
-import { getCookie } from '@ctrip/nfes-util'
 import { useSelector } from 'react-redux'
 
 function Index(props) {
@@ -23,8 +23,7 @@ function Index(props) {
   const formRef = useRef()
 
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const authDomainKey = getAuthDomainKey() //取风险域的key名
-  const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey))).code
+  const workDomain = getWorkDomain()
 
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
