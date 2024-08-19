@@ -1,10 +1,15 @@
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Modal, Space, Tag } from 'antd'
+import { Button, message, Modal, Popconfirm, Space, Tag } from 'antd'
 import { useEffect, useRef, useState } from 'react'
+import AuthWrapper from '@/components/AuthWrapper'
 
-import { operate, queryList } from '@/services/bwlist'
+import { delList, operate, queryList } from '@/services/bwlist'
 import { msgTip } from '@/utils/common'
-import { ExclamationCircleFilled, MenuUnfoldOutlined } from '@ant-design/icons'
+import {
+  ExclamationCircleFilled,
+  ExclamationCircleOutlined,
+  MenuUnfoldOutlined,
+} from '@ant-design/icons'
 import { corpEnum } from './Enum'
 import { useLocalStorageState } from 'ahooks'
 const { confirm } = Modal
@@ -98,11 +103,10 @@ function TableList(props) {
           text: '否',
         },
       },
-      
+
       filters: true,
       onFilter: true,
-      render: (_, { multi }) => multi? <span>是</span> : <span>否</span>
-      
+      render: (_, { multi }) => (multi ? <span>是</span> : <span>否</span>),
     },
     {
       title: '规则配置编号',
@@ -114,13 +118,37 @@ function TableList(props) {
     {
       title: '状态',
       dataIndex: 'status',
-      // hideInSearch: true,
+      hideInTable: true,
       sorter: (a, b) => a.status.localeCompare(b.status, 'zh-CN'),
+      valueType: 'select',
       valueEnum: {
-        0: '禁用',
-        1: '启用',
+        0: {
+          text: '禁用',
+          status: 'Error',
+        },
+        1: {
+          text: '启用',
+          status: 'Success',
+        },
       },
       width: 80,
+    },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      hideInSearch: true,
+      valueType: 'select',
+      width: 80,
+      valueEnum: {
+        禁用: {
+          text: '禁用',
+          status: 'Error',
+        },
+        启用: {
+          text: '启用',
+          status: 'Success',
+        },
+      },
     },
     {
       title: '代理写',
@@ -208,30 +236,56 @@ function TableList(props) {
         <div className="w40">
           <Space size="middle">
             {bwScenesConfigEdit && (
-              <Button type="primary" size="small" className="bgcF1C40F bdcF1C40F">
-                <a
-                  className="lookrow"
-                  name="edit"
-                  onClick={() => {
-                    sessionStorage.setItem('listItem', JSON.stringify(record))
-                    window.open('/bwlist/bwlist/edit?type=edit')
-                  }}>
-                  编辑
-                </a>
-              </Button>
-            )}
-            <Button type="primary" size="small">
               <a
                 className="lookrow"
-                name="check"
+                name="edit"
                 onClick={() => {
                   sessionStorage.setItem('listItem', JSON.stringify(record))
-
-                  goto('/bwlist/bwlist/edit?type=view')
+                  window.open('/bwlist/bwlist/edit?type=edit')
                 }}>
-                查看
+                编辑
               </a>
-            </Button>
+            )}
+            <a
+              className="lookrow"
+              name="check"
+              onClick={() => {
+                sessionStorage.setItem('listItem', JSON.stringify(record))
+
+                goto('/bwlist/bwlist/edit?type=view')
+              }}>
+              查看
+            </a>
+
+            {record.status == '禁用' && (
+              <AuthWrapper auth={['list_library:delete']}>
+                <a
+                  key="del"
+                  onClick={() => {
+                    Modal.confirm({
+                      title: '危险操作，请仔细确认！',
+                      icon: <ExclamationCircleOutlined />,
+                      content:
+                        '该操作会删除名单库定义以及场景配置下该名单库相关内容，同时清除名单数据！',
+                      async onOk() {
+                        const { code, message: msg } = await delList({
+                          listNo: record.listNo,
+                          id: record.id,
+                        })
+                        if (code == 0) {
+                          message.success(msg)
+                        }
+                        requestDataSource()
+                      },
+                      onCancel() {
+                        console.log('Cancel')
+                      },
+                    })
+                  }}>
+                  删除
+                </a>
+              </AuthWrapper>
+            )}
           </Space>
         </div>
       ),

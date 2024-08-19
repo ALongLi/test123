@@ -44,8 +44,8 @@ export async function getBWEnum() {
 }
 //获取NSE名单库枚举接口 需要用config
 export async function getBWNSEEnum(result) {
- const body = result?.body
- // const body = await getEmun()
+  const body = result?.body
+  // const body = await getEmun()
   let businsee = [],
     riskLabel = [],
     riskScene = []
@@ -111,10 +111,21 @@ export function queryList(param) {
   return request(opts)
 }
 
+export function delList(param) {
+  let opts = {
+    url: 'bw/deleteBWList',
+    showMsg: true,
+    urlType: 'old',
+    method: 'GET',
+    param,
+  }
+  return request(opts)
+}
+
 export function operate(param) {
   let opts = {
     url: 'bw/changeBWListStatus',
-    showMsg: true,
+    showMsg: false,
     urlType: 'old',
 
     param,
@@ -281,11 +292,21 @@ export function downloadTemplate(listNo) {
     showMsg: true,
     method: 'GET',
     urlType: 'old',
-    param: {listNo},
+    param: { listNo },
   }
   return requestNSEBlob(opts)
 }
 
+export function bwLog(id, bwNo) {
+  let opts = {
+    url: `bw/log`,
+    showMsg: true,
+    method: 'GET',
+    urlType: 'old',
+    param: { bwNo, id },
+  }
+  return request(opts)
+}
 
 export function importDetails(fileId) {
   let opts = {
