@@ -50,6 +50,7 @@ export default (props) => {
           ...data,
         })
       } else {
+        setDetail({})
         setSitesList(defaultSites)
         modalForm.resetFields()
         // modalForm.setFieldsValue({})
