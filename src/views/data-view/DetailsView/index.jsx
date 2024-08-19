@@ -1,26 +1,26 @@
-import React, { useEffect, useRef, useState } from 'react'
+import { CodeEditor } from '@/components/CodeEditor'
+import CommonHistoryList from '@/components/CommonHistoryList'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import ProTable from '@ant-design/pro-table'
-import { Button, Space, Card, Table, Modal, message, Input, Select } from 'antd'
-import CommonHistoryList from '@/components/CommonHistoryList'
-import { CodeEditor } from '@/components/CodeEditor'
+import { Button, Card, Input, message, Modal, Select, Space, Table } from 'antd'
+import { useEffect, useRef, useState } from 'react'
 import styles from './index.module.scss'
 
-import { useSetState } from 'ahooks'
 import { ModalTest } from '@/components/ScriptTest/index'
+import { useSetState } from 'ahooks'
 
-import { isCanOption } from '@/utils/member'
-import { getCookie, querystring } from '@ctrip/nfes-util'
-import { getAuthDomainKey, platform, platformEnum } from '@/utils'
 import { compile } from '@/services/script'
+import { platform, platformEnum } from '@/utils'
+import { getWorkDomain } from '@/utils/common'
+import { isCanOption } from '@/utils/member'
+import { querystring } from '@ctrip/nfes-util'
 import { runModeEnum, valueTypeEnum } from '../operate'
 const DetailsView = (props) => {
   const { featureEnum, goto, details, roles } = props
 
   const actionRef = useRef()
   const [isModalVisible, setIsModalVisible] = useState(false)
-  const authDomainKey = getAuthDomainKey() //取风险域的key名
-  const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey))).code
+  const workDomain = getWorkDomain() //取当前登录用户的风险域
   const [dvType, setDvType] = useState(details?.dvType)
   const [scriptInfo, setScriptInfo] = useSetState({
     sceneType: 'View',

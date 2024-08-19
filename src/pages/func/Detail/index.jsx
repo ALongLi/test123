@@ -272,7 +272,9 @@ function Detail(props) {
                 }}
                 rules={[
                   {
-                    validator: async (rule, value) => {},
+                    validator: async (rule, value) => {
+                      //
+                    },
                   },
                 ]}>
                 <Params

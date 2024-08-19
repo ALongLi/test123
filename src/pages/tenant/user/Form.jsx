@@ -6,6 +6,10 @@ import { B } from 'dist/assets/js/lodash-b85193e9'
 import { useEffect, useRef, useState } from 'react'
 // import ProCard from '@ant-design/pro-card'
 
+const defaultSites = [
+  { label: 'Ctrip', value: 'Ctrip' },
+  { label: 'Trip', value: 'Trip' },
+]
 export default (props) => {
   const formItemLayout = {
     labelCol: { span: 4 },
@@ -16,10 +20,7 @@ export default (props) => {
   let { modalType } = tableRowData
   const formRef = useRef()
   const [modalForm] = Form.useForm()
-  const [sitesList, setSitesList] = useState([
-    { label: 'Ctrip', value: 'Ctrip' },
-    { label: 'Trip', value: 'Trip' },
-  ])
+  const [sitesList, setSitesList] = useState(defaultSites)
 
   // 详情数据
   const [detail, setDetail] = useState({})
@@ -49,6 +50,7 @@ export default (props) => {
           ...data,
         })
       } else {
+        setSitesList(defaultSites)
         modalForm.resetFields()
         // modalForm.setFieldsValue({})
       }
