@@ -83,9 +83,16 @@ export default function DetailsView(props) {
                 title: '参数类型',
                 dataIndex: 'paramType',
                 render: (text) => {
-                  return text === 'SINGLE' ? '单值' : '区间'
+                  let title = ''
+                  if (text === 'SINGLE') {
+                    title = '单值'
+                  } else if (text == 'REGION') {
+                    title = '区间'
+                  } else if ((text = 'REGEX')) {
+                    title = '正则'
+                  }
+                  return title
                 },
-
                 ellipsis: true,
               },
             ]}

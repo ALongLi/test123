@@ -43,6 +43,8 @@ export default function LineChart({
       title: '名称',
       dataIndex: 'name',
       key: 'name',
+      width:'150px',
+      fixed: 'left',
     },
     ...timeColumn,
     {

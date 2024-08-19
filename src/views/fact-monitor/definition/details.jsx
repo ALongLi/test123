@@ -46,7 +46,6 @@ const Details = (props) => {
   } = props
   const [enumData, setEnumData] = useState({})
   const [form] = Form.useForm()
-  const [ruleEnable, setRuleEnable] = useState(type == 'add' ? false : details.enabled)
   const metricRef = useRef(null)
   useEffect(() => {
     ;(async () => {
@@ -81,7 +80,7 @@ const Details = (props) => {
     const param = {
       condition,
       epNos,
-      enabled: ruleEnable,
+      enabled,
       desc,
       name,
       ruleGroup,
@@ -91,7 +90,6 @@ const Details = (props) => {
     if (type == 'edit') {
       param.id = id
     }
-    // Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
     const result = await saveDefinition(param)
     warning({
       title: `保存业务监控`,
@@ -102,7 +100,6 @@ const Details = (props) => {
         }
       },
     })
-    // Loading.hide()
   }
 
   return (
@@ -113,10 +110,7 @@ const Details = (props) => {
         onFinish={submit}
         initialValues={{
           ...details,
-          enabled: true, //enabled这字段也不知道干啥用的，世硕说要传
-          // newCondition:['copy','edit'].includes(type)?JSON.parse(details.condition):{}
           identifyCondition: convertStrToExpression(details?.condition),
-          // indicator:[]
         }}>
         <Card title="基础信息">
           <Row gutter={16}>
@@ -166,8 +160,8 @@ const Details = (props) => {
               </FormItem>
             </Col>
             <Col span={24}>
-              <FormItem label="状态:" name="enabled">
-                <Checkbox checked={ruleEnable} onChange={() => setRuleEnable(!ruleEnable)}>
+              <FormItem label="状态:" name="enabled" valuePropName="checked">
+                <Checkbox>
                   启用
                 </Checkbox>
               </FormItem>
