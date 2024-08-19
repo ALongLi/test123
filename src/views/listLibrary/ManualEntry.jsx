@@ -1,14 +1,15 @@
 import { getListLibraryInfo, inputBWList } from '@/services/bwlist'
-import { PlusOutlined,ExclamationCircleOutlined } from '@ant-design/icons'
+import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import ProForm, {
   DrawerForm,
+  ProFormDatePicker,
   ProFormDependency,
   ProFormSelect,
   ProFormText,
   ProFormTextArea,
 } from '@ant-design/pro-form'
 import { useSetState } from 'ahooks'
-import { Button, Card, Col, DatePicker, Form, message, Row, Tag,Modal } from 'antd'
+import { Button, Card, Col, DatePicker, Form, message, Row, Tag, Modal } from 'antd'
 import moment from 'moment'
 import { useRef, useState } from 'react'
 import { enctyType } from './define/Enum'
@@ -88,16 +89,23 @@ export default ({ inputListNo, resetDataSource, bwEnumObj }) => {
       layout="horizontal"
       labelWrap
       labelAlign="left"
-      trigger={<Button  type="primary">人工录入</Button>}
+      trigger={<Button type="primary">人工录入</Button>}
       autoFocusFirstInput
       drawerProps={{
         destroyOnClose: true,
       }}
       submitTimeout={2000}
+      initialValues={{
+        startValidDate: moment(),
+      }}
       onFinish={async (values) => {
         // await waitTime(2000)
         console.log(values)
-        const { code,message:msg } = await inputBWList(values)
+        if (values.startValidDate == moment().format('YYYY-MM-DD')) {
+          values.startValidDate = moment().format('YYYY-MM-DD HH:mm:ss')
+        }
+        debugger
+        const { code, message: msg } = await inputBWList(values)
 
         if (code == -2) {
           // 更改了敏感类型如加密方式，二次确认更改
@@ -108,7 +116,7 @@ export default ({ inputListNo, resetDataSource, bwEnumObj }) => {
             okText: '确认',
             cancelText: '取消',
             onOk: async (close) => {
-              const { code,message:msg } = await inputBWList({...values, ensured: true,})
+              const { code, message: msg } = await inputBWList({ ...values, ensured: true })
               if (code === '0') {
                 message.success('操作成功')
               }
@@ -145,9 +153,7 @@ export default ({ inputListNo, resetDataSource, bwEnumObj }) => {
                       return (
                         <Col key={item.code} span={24}>
                           <ProFormText
-                            labelCol={
-                              { span: 8 }
-                            }
+                            labelCol={{ span: 8 }}
                             key={item.code}
                             name={['dimension', item.code]}
                             label={item.desc}
@@ -206,28 +212,30 @@ export default ({ inputListNo, resetDataSource, bwEnumObj }) => {
           options: enctyType,
         }}
       />
+      <ProFormDatePicker
+        name="startValidDate"
+        label="生效日期"
+        fieldProps={{
+          format: 'YYYY-MM-DD',
+          disabledDate: (currentDate) => {
+            // 小于今天
+            return currentDate && currentDate < moment().startOf('day')
+          },
+        }}
+      />
 
-      <ProForm.Item name="endValidDate" label="有效期">
-        <DatePicker
-          onBlur={close}
-          onFocus={open}
-          ref={picker}
-          inputReadOnly
-          open={isOpen}
-          value={value}
-          showToday={false}
-          onChange={handleChange}
-          // renderExtraFooter={() => (
-          //   <Button size="small" onClick={handleFeatureTime}>
-          //     未来三天
-          //   </Button>
-          // )}
-          renderExtraFooter={() => [
+      <ProFormDatePicker
+        name="endValidDate"
+        label={'有效期'}
+        fieldProps={{
+          renderExtraFooter: () => [
             <Tag
               key="date"
               color="blue"
               onClick={() => {
-                setDateValue(moment().add(1, 'days'))
+                form?.setFieldsValue({
+                  endValidDate: moment().add(1, 'days'),
+                })
               }}>
               一天
             </Tag>,
@@ -235,7 +243,9 @@ export default ({ inputListNo, resetDataSource, bwEnumObj }) => {
               key="month"
               color="blue"
               onClick={() => {
-                setDateValue(moment().add(1, 'months'))
+                form?.setFieldsValue({
+                  endValidDate: moment().add(1, 'months'),
+                })
               }}>
               一月
             </Tag>,
@@ -243,7 +253,9 @@ export default ({ inputListNo, resetDataSource, bwEnumObj }) => {
               key="quarters"
               color="blue"
               onClick={() => {
-                setDateValue(moment().add(1, 'quarters'))
+                form?.setFieldsValue({
+                  endValidDate: moment().add(1, 'quarters'),
+                })
               }}>
               一季
             </Tag>,
@@ -251,14 +263,15 @@ export default ({ inputListNo, resetDataSource, bwEnumObj }) => {
               key="year"
               color="blue"
               onClick={() => {
-                setDateValue(moment().add(1, 'years'))
+                form?.setFieldsValue({
+                  endValidDate: moment().add(1, 'years'),
+                })
               }}>
               一年
             </Tag>,
-          ]}
-        />
-      </ProForm.Item>
-
+          ],
+        }}
+      />
       {state.showFlag && (
         <ProFormSelect
           name="flag"

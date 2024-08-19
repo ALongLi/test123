@@ -1,6 +1,20 @@
-import { Button, Card, Checkbox,Col, Form, message, Row, Select,Space, Tag, Modal, Radio,Tooltip } from 'antd'
+import {
+  Button,
+  Card,
+  Checkbox,
+  Col,
+  Form,
+  message,
+  Row,
+  Select,
+  Space,
+  Tag,
+  Modal,
+  Radio,
+  Tooltip,
+} from 'antd'
 import React, { useRef, useState } from 'react'
-import {QuestionCircleOutlined} from  '@ant-design/icons';
+import { QuestionCircleOutlined } from '@ant-design/icons'
 import ProForm, {
   ProFormDependency,
   ProFormSelect,
@@ -12,7 +26,7 @@ import ProForm, {
 // import './index.scss'
 
 import { useAsyncEffect, useSetState } from 'ahooks'
-import { corpEnum, enctyType,splitType } from './Enum'
+import { corpEnum, enctyType, splitType } from './Enum'
 import {
   addBWList,
   editBWList,
@@ -25,6 +39,8 @@ import { EditableProTable } from '@ant-design/pro-table'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import MultiDemension from '../component/MultiDimension'
 import './edit.scss'
+import { uniqBy } from 'lodash-es'
+import { cloneDeep } from 'lodash-es'
 // import { useSearchParams } from 'react-router-dom'
 
 const FormItem = Form.Item
@@ -48,9 +64,11 @@ const customLayout = {
 }
 const { Option } = Select
 function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
-  console.log("sourceList",sourceList,listItem)
+  console.log('sourceList', sourceList, listItem)
   const [form] = Form.useForm()
   const formRef = useRef()
+  const actionRef = useRef()
+
   const multiRef = useRef()
   const query2LocalRef = useRef()
   const bwLibTypeRef = useRef('local')
@@ -63,11 +81,12 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
     enabled: true,
     listName: '',
     listNo: '',
-    split:'',
+    split: '',
     // rwProxy: 0,
     corp: '0',
+    external: false,
     ...listItem,
-   // multi: listItem.multi == true ? 'multi' : 'single',
+    // multi: listItem.multi == true ? 'multi' : 'single',
     rwProxy: Number(listItem.rwProxy || 0),
     source: type ? '' + listItem.sourceId : '',
     originListNo: type ? listItem.originName : '',
@@ -77,6 +96,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
   //   return listItem.multi == true ? 'multi' : 'single'
   // })
   const [localDimension, setLocalDimension] = useState(() => [])
+  const [localDimensionMap, setLocalDimensionMap] = useState(() => [])
   const [baseDimension, setBaseDimension] = useState(() => [])
   const [extDimension, setExtDimension] = useState(() => [
     {
@@ -117,7 +137,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
     //   value: listItem['defineFrom'],
     // },
   ])
-  const [editableKeys, setEditableRowKeys] = useState(() => [])
+  const [editableKeys, setEditableRowKeys] = useState(() => ['alli'])
   const [extEditableKeys, setExtEditableKeys] = useState(() =>
     extDimension.map((item) => item.code)
   )
@@ -125,15 +145,22 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
   // scenesFileds
   useAsyncEffect(async () => {
     const { body } = await getLocalField2()
+
+    setLocalDimensionMap(cloneDeep(body))
+    const result = {}
     for (const key in body) {
       if (Object.hasOwnProperty.call(body, key)) {
         const element = body[key]
-        body[key] = `${key}(${element})`
+        result[key] = `${key}(${element})`
       }
     }
-    setLocalDimension(body)
+    setLocalDimension(result)
     const res = await getQuery2Local()
     query2LocalRef.current = res.body || {}
+    // actionRef.current?.addEditRecord?.({
+    //   value: Date.now().toString(),
+    //   flag: '',
+    // })
     if (type) {
       const { sourceId, originName, dimensionNew } = listItem
       getDataBySource(sourceId, originName, dimensionNew)
@@ -162,16 +189,54 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
             body[key] = `${key}(${element})`
           }
         }
-        console.log("body---",body,dimensionBody)
+        console.log('body---', body, dimensionBody)
+
         setDetails({
           originNameList: body || [],
           dimensionList: dimensionList || [],
         })
-        setBaseDimension(dimensionList || [])
-        form.setFieldsValue({
-          propertyOptions: dimensionList,
-        })
-        setEditableRowKeys(dimensionList.map((item) => item.value))
+        if (['5', '6', '8'].includes('' + sourceId)) {
+          setBaseDimension(dimensionList || [])
+          form.setFieldsValue({
+            propertyOptions: dimensionList,
+          })
+          setEditableRowKeys(dimensionList.map((item) => item.value))
+        } else {
+          // const dimensionList = dimensionNew.map((item) => ({
+          //   ...item,
+          //   value: item.localCode,
+          // }))
+          const filterList = dimensionList.filter((item) => item.newCode)
+          if (dimensionNew.length > 0) {
+            const dimensionList = dimensionNew.map((item) => ({
+              ...item,
+              value: item.localCode,
+            }))
+            setBaseDimension(dimensionList || [])
+            form.setFieldsValue({
+              propertyOptions: dimensionList,
+            })
+            setEditableRowKeys(dimensionList.map((item) => item.value))
+          } else {
+            const list = [
+              {
+                value: Date.now().toString(),
+                flag: '',
+              },
+            ]
+            setBaseDimension(list || [])
+            form.setFieldsValue({
+              propertyOptions: list,
+            })
+            setEditableRowKeys(list.map((item) => item.value))
+          }
+
+          // setBaseDimension(dimensionList || [])
+          // form.setFieldsValue({
+          //   propertyOptions: dimensionList,
+          // })
+          // setEditableRowKeys(dimensionList.map((item) => item.value))
+        }
       }
     )
   }
@@ -202,46 +267,16 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
   // }
   const setMultiStatus = () => {
     const multiVal = formRef.current.getFieldValue('multi')
-    console.log("multiVal000",multiVal)
+    console.log('multiVal000', multiVal)
     if (multiVal) {
-      console.log("multiVal111",multiVal)
+      console.log('multiVal111', multiVal)
       setMultiDime(true)
     } else {
-      console.log("multiVal222",multiVal)
+      console.log('multiVal222', multiVal)
       setMultiDime(false)
-      
     }
   }
   const propertyCols = [
-    {
-      title: ['5', '6', '8'].includes(bwLibTypeRef.current) ? '原始维度' : '本地维度',
-      dataIndex: 'label',
-      editable: false,
-      render: (text, { flag }) => (flag ? <Tag color="#3b5999">{text}</Tag> : text),
-    },
-    ['5', '6', '8'].includes(bwLibTypeRef.current)
-      ? {
-          title: '本地维度',
-          dataIndex: 'localCode',
-          renderFormItem: ({ entry }) => {
-            let { flag, localCode } = entry
-            return localDimension[localCode]
-            // return (
-            //   <ProFormSelect
-            //     rules={[{ required: true, message: '请选择' }]}
-            //     valueEnum={localDimension}
-            //     value={localCode}
-            //     defaultValue={localCode}
-            //     fieldProps={{
-            //       showSearch:true
-            //     }}
-
-            //     disabled={flag}
-            //   />
-            // )
-          },
-        }
-      : null,
     {
       title: '查询维度',
       dataIndex: 'newCode',
@@ -261,6 +296,36 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
         )
       },
     },
+
+    {
+      title: '本地维度',
+      dataIndex: 'localCode',
+      renderFormItem: ({ entry }) => {
+        let { flag, localCode } = entry
+        return localDimension[localCode]
+        // return (
+        //   <ProFormSelect
+        //     rules={[{ required: true, message: '请选择' }]}
+        //     valueEnum={localDimension}
+        //     value={localCode}
+        //     defaultValue={localCode}
+        //     fieldProps={{
+        //       showSearch:true
+        //     }}
+
+        //     disabled={flag}
+        //   />
+        // )
+      },
+    },
+    ['5', '6', '8'].includes(bwLibTypeRef.current)
+      ? {
+          title: ['5', '6', '8'].includes(bwLibTypeRef.current) ? '原始维度' : '本地维度',
+          dataIndex: 'label',
+          editable: false,
+          render: (text, { flag }) => (flag ? <Tag color="#3b5999">{text}</Tag> : text),
+        }
+      : null,
   ].filter(Boolean)
 
   const extDimensionCols = [
@@ -301,7 +366,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
           originCode: sourceFiledKey,
           newCode: matchItem?.newCode || '',
           localCode: matchItem?.localCode || '',
-
+          originDesc: dimensionBody[sourceFiledKey].desc,
           // dataField: sourceFiledKey,
           label: `${sourceFiledKey}(${dimensionBody[sourceFiledKey].desc})`,
           // dataFidleName: dimensionBody[sourceFiledKey].desc,
@@ -320,10 +385,21 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
         <EditableProTable
           rowKey="value"
           // controlled={true}
+          actionRef={actionRef}
           columns={propertyCols}
           value={baseDimension}
           onChange={setBaseDimension}
-          recordCreatorProps={false}
+          recordCreatorProps={
+            ['5', '6', '8'].includes(bwLibTypeRef.current)
+              ? false
+              : {
+                  newRecordType: 'dataSource',
+                  record: () => ({
+                    value: Date.now().toString(),
+                    flag: '',
+                  }),
+                }
+          }
           //  name="table"
           size="small"
           scroll={{ y: 300 }}
@@ -388,7 +464,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
     //       />
     //     </FormItem>
     //   )
-    // } 
+    // }
     // else if (dimenType == 'multi') {
     //   const dimensionList = []
     //   for (var item in scenesFileds['default']) {
@@ -412,35 +488,55 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
    * @param {Object} values
    */
   const submit = async (values) => {
-    console.log("提交的value---", values)
+    console.log('提交的value---', values)
     const { propertyOptions, extDimension, rwProxy, ...rest } = values
     const extDimensionMap = Object.fromEntries(extDimension.map(({ code, value }) => [code, value]))
     let params = {
       ...rest,
       id: listItem?.id || '',
       ...extDimensionMap,
-      rwProxy: Number(rwProxy),
+      rwProxy: 0,
+    }
+    if (rwProxy) {
+      params.rwProxy = Number(rwProxy)
     }
     // 维度提交 全部按照单维度的形式提交  后面根据复合维度是否勾选进行拼接
-    console.log("propertyOptions---",propertyOptions)
+    console.log('propertyOptions---', propertyOptions)
     const queryDimension = propertyOptions.filter((item) => item.newCode)
     const flagItem = queryDimension?.filter(({ flag }) => flag)?.[0]
     const flag = flagItem?.flag ? flagItem?.newCode : ''
-    
+
     if (flag) {
       params.expression = flag
     }
-    const newQueryDimension = queryDimension.map(item => {
-      const matches = item.label.match(/\(([^)]+)\)/);  // 使用正则表达式匹配括号内的内容
-      const localDesc = matches ? matches[1] : '';  // 取匹配到的括号内的内容作为localDesc的值
-      return {
+    if (['5', '6', '8'].includes(rest.source)) {
+      const newQueryDimension = queryDimension.map((item) => {
+        const matches = item.label.match(/\(([^)]+)\)/) // 使用正则表达式匹配括号内的内容
+        const originDesc = matches ? matches[1] : '' // 取匹配到的括号内的内容作为localDesc的值
+        return {
           ...item,
-          localDesc: localDesc,
-      };
-  });
+          localDesc: localDimensionMap[item.localCode],
+          originDesc,
+        }
+      })
 
-    console.log("queryDimension---",queryDimension,newQueryDimension)
-    params['queryDimension'] = newQueryDimension
+      console.log('queryDimension---', queryDimension, newQueryDimension)
+      params['queryDimension'] = newQueryDimension
+    } else {
+      const newQueryDimension = uniqBy(queryDimension, 'newCode').map((item) => {
+        return {
+          ...item,
+          value: item.localCode,
+          originCode: item.localCode,
+
+          localDesc: localDimensionMap[item.localCode],
+          originDesc: localDimensionMap[item.localCode],
+        }
+      })
+
+      console.log('queryDimension---', queryDimension, newQueryDimension)
+      params['queryDimension'] = newQueryDimension
+    }
     // if (multi == 'single') {
     //   const queryDimension = propertyOptions.filter((item) => item.newCode)
     //   const flagItem = queryDimension?.filter(({ flag }) => flag)?.[0]
@@ -461,7 +557,9 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
     //   params['queryDimension'] = res.data
     //   params['multi'] = true
     // }
-    console.log("params---",params)
+
+    // return false
+    console.log('params---', params)
     if (type === 'edit') {
       const { code, message: msg } = await editBWList(params)
       if (code == -2) {
@@ -570,25 +668,65 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
                 rules={[{ required: true, message: '请选择' }]}
                 valueEnum={corpEnum}
               />
-            </Col>{' '}
+            </Col>
+
+            <ProFormDependency name={['source']}>
+              {({ source }) => {
+                // getOriginNameList(source)
+                // getQueryDimension(source)
+
+                if (['6', '8', '5'].includes(source)) {
+                  return (
+                    <Col span={24}>
+                      <ProFormSwitch
+                        name="rwProxy"
+                        layout="vertical"
+                        label="代理读写"
+                        tooltip="开启后，支持与原始名单库的双写同步（OFFLINE支付名单库仅支持单向同步）"
+                        rules={[{ required: true, message: '请选择' }]}
+                        fieldProps={{
+                          checkedChildren: '是',
+                          unCheckedChildren: '否',
+                        }}
+                      />
+                    </Col>
+                  )
+                } else {
+                  return null
+                }
+              }}
+            </ProFormDependency>
+
             <Col span={24}>
               <ProFormSwitch
-                name="rwProxy"
+                name="external"
                 layout="vertical"
-                label="代理读写"
+                label="是否对外"
+                tooltip="供风控外部人员对名单数据进行录入和查看"
                 rules={[{ required: true, message: '请选择' }]}
                 fieldProps={{
                   checkedChildren: '是',
                   unCheckedChildren: '否',
                 }}
               />
-              {/* <ProFormSelect
-                name="source"
-                label="数据是否上云"
-                showSearch
-                valueEnum={{}}
-              /> */}
             </Col>
+            <ProFormDependency name={['external']}>
+              {({ external }) => {
+                // getOriginNameList(source)
+                // getQueryDimension(source)
+
+                if (external) {
+                  return (
+                    <Col span={24}>
+                      <ProFormText name="extTips" label="对外提示" placeholder="请输入" />
+                    </Col>
+                  )
+                } else {
+                  return null
+                }
+              }}
+            </ProFormDependency>
+
             <Col span={24}>
               <ProFormSelect
                 name="libraryType"
@@ -639,11 +777,12 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
                 rules={[{ required: true, message: '请选择' }]}
                 fieldProps={{
                   options: enctyType,
-              
                 }}
-                addonAfter={   <Tooltip title="加密类型仅针对身份证维度和手机号维度，邮箱和护照维度系统只支持神盾加密">
-               <QuestionCircleOutlined />
-              </Tooltip> }
+                addonAfter={
+                  <Tooltip title="加密类型仅针对身份证维度和手机号维度，邮箱和护照维度系统只支持神盾加密">
+                    <QuestionCircleOutlined />
+                  </Tooltip>
+                }
               />
             </Col>
           </Row>
@@ -671,37 +810,37 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
             <Col span={24}>
               <ProFormSelect name="riskScene" label="风险场景" valueEnum={bwEnumObj?.body?.['1']} />
             </Col>
-             
+
             <Col span={24}>
               {/* <FormItem label="维度:" name="multi">
-                <Checkbox 
-                  checked={multiDime} 
+                <Checkbox
+                  checked={multiDime}
                   disabled={type === "view"}
-                  onPressEnter={(e)=>e.preventDefault()} 
+                  onPressEnter={(e)=>e.preventDefault()}
                   onChange={() => setMultiDime(!multiDime)}>
                   复合维度
                 </Checkbox>
 
-             
+
               </FormItem> */}
-                 <ProFormCheckbox
-                    onChange={setMultiStatus}
-                  //  onChange={() => setMultiDime(!multiDime)}
-                    name="multi"
-                    disabled={type=='edit'}
-                    label={'复合维度'}
-                  />
+              <ProFormCheckbox
+                onChange={setMultiStatus}
+                //  onChange={() => setMultiDime(!multiDime)}
+                name="multi"
+                disabled={type == 'edit'}
+                label={'复合维度'}
+              />
             </Col>
             {multiDime && (
               <Col span={24}>
-              {/* <FormItem label="维度分隔符:" name="split">
+                {/* <FormItem label="维度分隔符:" name="split">
                 <Select
                   placeholder="维度分隔符"
                   showSearch
                   style={{ width: '20%' }}
                   defaultValue={'|&|'}
-                
-            
+
+
                  >
                   {splitType.map((v) => {
                     return (
@@ -712,30 +851,29 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
                   })}
                 </Select>
               </FormItem> */}
-              <ProFormSelect
-                name="split"
-                label="维度分隔符"
-                disabled={type=='edit'}
-                // rules={[{ required: true, message: '请选择' }]}
-                fieldProps={{
-                  options: splitType,
-              
-                }}
-                style={{ width: '20%' }}
+                <ProFormSelect
+                  name="split"
+                  label="维度分隔符"
+                  disabled={type == 'edit'}
+                  // rules={[{ required: true, message: '请选择' }]}
+                  fieldProps={{
+                    options: splitType,
+                  }}
+                  style={{ width: '20%' }}
                 />
-            </Col>
+              </Col>
             )}
-            
+
             {/* 只有来源是通用来显示复合纬度 */}
             {/* <Col span={24} className="">
               <FormItem label="基础维度:" {...customLayout} name="multi">
                 <Radio.Group onChange={onChange} disabled={type=='edit'}>
                   <Radio value={'single'}>单维度</Radio>
                   {
-                    
+
                     form.getFieldsValue().source == '13' && <Radio value={'multi'}>复合维度</Radio>
                   }
-                
+
                 </Radio.Group>
               </FormItem>
             </Col> */}

@@ -1,7 +1,7 @@
 const hostname = window.location.origin
 const href = window.location.href
 const fatMatch = href.match(/[a-z]+\.(\w+)\.qa\.nt\.ctripcorp\.com/)
-let fatEnv = fatMatch?.[1] || 'fat78'
+let fatEnv = fatMatch?.[1] || 'fat254'
 
 export const getEnv = (req = {}) => {
   let hostname = ''
