@@ -142,6 +142,14 @@ export function getAllRiskDomains(data) {
   })
 }
 
+//  获取租户Topic枚举
+export function getTenantTopicTypeList(data) {
+  return get({
+    url: 'common/tenantTopicType',
+    data,
+  })
+}
+
 //获取NSE中所有规则类型
 export function getNodeTypeSelectList(data) {
   return get({
