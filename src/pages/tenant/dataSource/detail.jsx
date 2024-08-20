@@ -61,7 +61,7 @@ function Detail({ goto, query }) {
         onFinish={submit}
         initialValues={{}}>
         <Card title="数据源管理" className="data_source_form_card">
-          <ProForm.Group title="Kafaka(CTRIP)">
+          <ProForm.Group title="Kafka(CTRIP)">
             <Row>
               <Col span={24}>
                 <ProFormText
@@ -73,7 +73,7 @@ function Detail({ goto, query }) {
               </Col>
             </Row>
           </ProForm.Group>
-          <ProForm.Group title="Kafaka(TRIP)">
+          <ProForm.Group title="Kafka(TRIP)">
             <Row>
               <Col span={24}>
                 <ProFormText

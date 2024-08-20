@@ -165,7 +165,7 @@ function TableList(props) {
           ])
         } else if (
           attributeType == 'System' &&
-          isCanOption(roles, ['attribute_dict_complex:edit'])
+          isCanOption(roles, ['attribute_dict_complex:edit', 'FP30607'])
         ) {
           // 拼接属性
           menu = menu.concat([

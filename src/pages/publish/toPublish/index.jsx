@@ -1,6 +1,13 @@
 import React from 'react'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
-import { getEnv, platformEnum, platform as siteType, uniqueArr, urlTypeEnum } from '@/utils'
+import {
+  getEnv,
+  platformEnum,
+  platform as siteType,
+  uniqueArr,
+  urlTypeEnum,
+  isTeant,
+} from '@/utils'
 
 import { Button, Input, Radio, Select } from 'antd'
 const { TextArea } = Input
@@ -799,15 +806,17 @@ class Index extends MyBasePage {
           {publishType == '0' && (
             <>
               <div className="df mt30">
-                <div className="df aic searchItem w30b">
-                  <label className="w20b tar">接入点</label>
-                  <div className="w80b pl10 pr10">
-                    <SelectView
-                      option={eventPointRead?.readList}
-                      onChange={(val) => this.onEnumChange(val, 'epNos')}
-                    />
+                {!isTeant && (
+                  <div className="df aic searchItem w30b">
+                    <label className="w20b tar">接入点</label>
+                    <div className="w80b pl10 pr10">
+                      <SelectView
+                        option={eventPointRead?.readList}
+                        onChange={(val) => this.onEnumChange(val, 'epNos')}
+                      />
+                    </div>
                   </div>
-                </div>
+                )}
                 <div className="df aic searchItem w30b">
                   <label className="w20b tar">规则类型 </label>
                   <div className="w80b pl10 pr10">

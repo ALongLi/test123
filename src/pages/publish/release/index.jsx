@@ -8,9 +8,10 @@ import {
   urlTypeEnum,
   platformEnum,
   platform as siteType,
+  isTeant,
 } from '@/utils'
 
-import { Button, Input, message, Radio, Spin, Table } from 'antd'
+import { Button, Input, message, Radio, Spin, Table, Space } from 'antd'
 import { querystring } from '@ctrip/nfes-util'
 const { TextArea } = Input
 import { SearchOutlined, MenuUnfoldOutlined } from '@ant-design/icons'
@@ -1302,40 +1303,49 @@ class List extends MyBasePage {
     return (
       <>
         <div className="p24 bgcfff search">
-          <div className="df">
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">发布类型</label>
-              <div className="w80b pl10 pr10">
-                <SelectView
-                  option={publishTypeOpt}
-                  defaultValue={publishType}
-                  onChange={(val) => this.onPublishTypChange(val)}
-                />
+          {!isTeant && (
+            <>
+              <div className="df">
+                <div className="df aic searchItem w30b">
+                  <label className="w20b tar">发布类型</label>
+                  <div className="w80b pl10 pr10">
+                    <SelectView
+                      option={publishTypeOpt}
+                      defaultValue={publishType}
+                      onChange={(val) => this.onPublishTypChange(val)}
+                    />
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-          <div className="df mt30">
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">接入点</label>
-              <div className="w80b pl10 pr10">
-                <SelectView
-                  value={epNo}
-                  option={eventPointRead?.readList}
-                  onChange={(val) => this.onEnumChange(val, 'epNos')}
-                />
-              </div>
-            </div>
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">所属团队 </label>
-              <div className="w80b pl10 pr10">
-                <SelectView
-                  value={team}
-                  option={newRuleGroup}
-                  onChange={(val) => this.onEnumChange(val, 'team')}
-                />
-              </div>
-            </div>
-            <div className="df aic searchItem w30b">
+            </>
+          )}
+          <div className="df " style={{ flexWrap: 'wrap' }}>
+            {!isTeant && (
+              <>
+                <div className="df aic searchItem w30b mt-[20px]">
+                  <label className="w20b tar">接入点</label>
+                  <div className="w80b pl10 pr10">
+                    <SelectView
+                      value={epNo}
+                      option={eventPointRead?.readList}
+                      onChange={(val) => this.onEnumChange(val, 'epNos')}
+                    />
+                  </div>
+                </div>
+                <div className="df aic searchItem w30b mt-[20px]">
+                  <label className="w20b tar">所属团队 </label>
+                  <div className="w80b pl10 pr10">
+                    <SelectView
+                      value={team}
+                      option={newRuleGroup}
+                      onChange={(val) => this.onEnumChange(val, 'team')}
+                    />
+                  </div>
+                </div>
+              </>
+            )}
+
+            <div className="df aic searchItem w30b mt-[20px]">
               <label className="w22b tar">{this.pageTitle}名称 </label>
               <div className="w78b pl10 pr10">
                 <Input
@@ -1344,10 +1354,9 @@ class List extends MyBasePage {
                 />
               </div>
             </div>
-          </div>
-          <div className="df mt20">
+
             {this.pageFlag == 'releaseHis' && (
-              <div className="df aic searchItem w30b">
+              <div className="df aic searchItem w30b mt-[20px]">
                 <label className="w22b tar">{this.pageTitle}状态 </label>
                 <div className="w78b pl10 pr10">
                   <SelectView
@@ -1360,7 +1369,7 @@ class List extends MyBasePage {
               </div>
             )}
 
-            <div className="df aic searchItem w30b">
+            <div className="df aic searchItem w30b mt-[20px]">
               <label className="w22b tar">{this.pageTitle}编号 </label>
               <div className="w78b pl10 pr10">
                 <Input
@@ -1370,6 +1379,7 @@ class List extends MyBasePage {
               </div>
             </div>
           </div>
+
           <div className="df mt30">
             <div className="df aic searchItem w30b">
               <label className="w20b tar">查看范围</label>

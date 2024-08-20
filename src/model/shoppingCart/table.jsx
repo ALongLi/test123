@@ -1,6 +1,7 @@
 import { Space, Button } from 'antd'
 import AuthWrapper from '@/components/AuthWrapper'
 import './table.ctc.css'
+import { isTeant } from '@/utils/index'
 //export const shoppingList = (req, anyRule) => {
 const columns = [
   {
@@ -88,14 +89,17 @@ const columnsNSE = [
       const text = epNosDesc.length > 0 && epNosDesc.join('\n\r')
       return <span className="wspre">{text}</span>
     },
+    hideInTable: isTeant,
   },
   {
     title: '风险域',
     dataIndex: 'riskDomain',
+    hideInTable: isTeant,
   },
   {
     title: '所属团队',
     dataIndex: 'teamdesc',
+    hideInTable: isTeant,
   },
   {
     title: '变更描述',
@@ -223,6 +227,7 @@ const nsePublishColumns = [
       const text = epNosDesc.length > 0 && epNosDesc.join('\n\r')
       return <span className="wbba wsbs">{text}</span>
     },
+    hideInTable: isTeant,
   },
   {
     title: '所属平台',
@@ -231,10 +236,12 @@ const nsePublishColumns = [
   {
     title: '所属团队',
     dataIndex: 'teamdesc',
+    hideInTable: isTeant,
   },
   {
     title: '风险域',
     dataIndex: 'riskDomain',
+    hideInTable: isTeant,
   },
   {
     title: '变更描述',
@@ -324,4 +331,5 @@ const publishColumns = {
   old: oldPublishColumns,
   nse: nsePublishColumns,
 }
+debugger
 export { detail, shoppingCartColumns, publishColumns }
