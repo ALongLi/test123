@@ -1073,6 +1073,7 @@ class List extends MyBasePage {
     const {
       publishRedux: { publishType },
     } = this.props
+    // 涉及getFetchUrl 的需要删除第一个参数。统一处理
     const uploadView = (
       <div className="mt10  df">
         <div className="fwb w140 fs15">
@@ -1096,7 +1097,6 @@ class List extends MyBasePage {
                     downloadUrl:
                       publishType == '0'
                         ? getFetchUrl(
-                            this.env,
                             `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
                           )
                         : getFetchUrlOld(
