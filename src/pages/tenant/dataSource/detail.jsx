@@ -127,7 +127,6 @@ function Detail({ goto, query }) {
                       name={['tenantSiteMap', 'Ctrip', 'allEventConfig', 'backUpTopic', 'topic']}
                       label="正式备份topic"
                       placeholder="请输入"
-                      rules={[{ required: true, message: '请输入' }]}
                     />
                   </Col>
                   <Col span={8}>
@@ -142,7 +141,6 @@ function Detail({ goto, query }) {
                           value: 'name',
                         },
                       }}
-                      rules={[{ required: true, message: '请输入' }]}
                     />
                   </Col>
                 </Row>
@@ -205,7 +203,6 @@ function Detail({ goto, query }) {
                       name={['tenantSiteMap', 'Trip', 'allEventConfig', 'backUpTopic', 'topic']}
                       label="正式备份topic"
                       placeholder="请输入"
-                      rules={[{ required: true, message: '请输入' }]}
                     />
                   </Col>
                   <Col span={8}>
@@ -220,7 +217,6 @@ function Detail({ goto, query }) {
                           value: 'name',
                         },
                       }}
-                      rules={[{ required: true, message: '请输入' }]}
                     />
                   </Col>
                 </Row>
