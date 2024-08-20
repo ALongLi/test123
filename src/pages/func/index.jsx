@@ -99,37 +99,41 @@ function Index(props) {
         }
         if (isCanOption(roles, ['nse_feature_function:edit', 'FP29179'])) {
           // 租户管理没有风险域
-          if (workDomain == 'common' || isTeant) {
-            arr.push(
-              ...[
-                <LinkButton
-                  id="btnCopy"
-                  key="copy"
-                  href={`/feature-manage/func/details?type=copy&ruleNo=${record.funcName}`}
-                  goto={goto}>
-                  复制
-                </LinkButton>,
-                <CommonShoping
-                  record={record}
-                  key="shopping"
-                  ruleCartType={'FUNCTION'}
-                  reload={reload}
-                  ruleNo={record?.funcName}
-                />,
-              ]
-            )
+          if (record.isGlobal) {
+            // 系统函数策略平台不能操作
           } else {
-            arr.push(
-              ...[
-                <CommonShoping
-                  record={record}
-                  key="shopping"
-                  ruleCartType={'FUNCTION'}
-                  reload={reload}
-                  ruleNo={record?.funcName}
-                />,
-              ]
-            )
+            if (workDomain == 'common' || isTeant) {
+              arr.push(
+                ...[
+                  <LinkButton
+                    id="btnCopy"
+                    key="copy"
+                    href={`/feature-manage/func/details?type=copy&ruleNo=${record.funcName}`}
+                    goto={goto}>
+                    复制
+                  </LinkButton>,
+                  <CommonShoping
+                    record={record}
+                    key="shopping"
+                    ruleCartType={'FUNCTION'}
+                    reload={reload}
+                    ruleNo={record?.funcName}
+                  />,
+                ]
+              )
+            } else {
+              arr.push(
+                ...[
+                  <CommonShoping
+                    record={record}
+                    key="shopping"
+                    ruleCartType={'FUNCTION'}
+                    reload={reload}
+                    ruleNo={record?.funcName}
+                  />,
+                ]
+              )
+            }
           }
         }
         return arr

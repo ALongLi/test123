@@ -240,7 +240,8 @@ class Index extends MyBasePage {
       publishRedux: { publishType },
     } = this.props
     const { selectedRowKeys } = this.ProTableRef.current.state
-    const { selectedBypPass, selectedBypDataSource, reportFile, offlineBypass } = this.state
+    const { selectedBypPass, selectedBypDataSource, reportFile, offlineBypass, selectedTenantIds } =
+      this.state
     const { releaseTarName, releaseDesc, releaseVerifyRemark, isCanFetch } = this
     let errTitle = []
     if (this.checkPlatform() == false) {
@@ -288,6 +289,9 @@ class Index extends MyBasePage {
       releaseVerifyRemark,
       ids: selectedRowKeys,
       dataSource: selectedBypDataSource,
+    }
+    if (isTeant) {
+      addModel['tenantIds'] = selectedTenantIds
     }
     if (offlineBypass == '0') {
       //跳过离线验证
@@ -347,6 +351,11 @@ class Index extends MyBasePage {
     })
     //数据来源切换时清空下旁路验证小结
     this['releaseVerifyRemark'] = ''
+  }
+  onTenantChange = (val) => {
+    this.setState({
+      selectedTenantIds: val,
+    })
   }
   onOfflineTypeChange = (val) => {
     this.setState({
@@ -660,11 +669,26 @@ class Index extends MyBasePage {
     })
   }
   renderPublishParam = () => {
-    const { offlineBypass, selectedBypDataSource, isNoopFlow, selectedBypPass } = this.state
+    const { offlineBypass, selectedBypDataSource, isNoopFlow, selectedBypPass, selectedTenantIds } =
+      this.state
     //选了离线验证，隐藏其它参数
     if (offlineBypass == '1') return <></>
     return (
       <>
+        {isTeant && (
+          <div className="df mb10 aic mt20">
+            <div className="fwb w120 fs15">数据来源租户：</div>
+            <SelectBox
+              allowClear={false}
+              options={dataSourceSelectArr}
+              style={{ width: 200 }}
+              // defaultValue={selectedBypDataSource}
+              value={selectedTenantIds}
+              disabled={isNoopFlow}
+              onChange={(val) => this.onTenantChange(val)}
+            />
+          </div>
+        )}
         <div className="df mb10 aic mt20">
           <div className="fwb w120 fs15">数据来源：</div>
           <SelectBox

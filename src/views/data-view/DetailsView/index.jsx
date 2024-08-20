@@ -238,23 +238,26 @@ const DetailsView = (props) => {
           options={false}
         />
       </Card>
-      <Card
-        title="脚本信息"
-        bordered={false}
-        style={{
-          marginTop: '20px',
-        }}>
-        <CodeEditor
-          side={false}
-          value={details?.script}
-          onTest={onTest}
-          onCompile={onCompile}
-          originalScript={details?.script}
-          historyType="DATA_VIEW"
-          // historyList={historyList}
-          ruleNo={details?.dvName}
-        />
-      </Card>
+      {!details?.isGlobal && (
+        <Card
+          title="脚本信息"
+          bordered={false}
+          style={{
+            marginTop: '20px',
+          }}>
+          <CodeEditor
+            side={false}
+            value={details?.script}
+            onTest={onTest}
+            onCompile={onCompile}
+            originalScript={details?.script}
+            historyType="DATA_VIEW"
+            // historyList={historyList}
+            ruleNo={details?.dvName}
+          />
+        </Card>
+      )}
+
       <Card title="视图预览" bordered={false}>
         <div>{details?.dvPreview}</div>
       </Card>
@@ -284,7 +287,8 @@ const DetailsView = (props) => {
         ruleNo={details?.dvName}
         editAuth={
           (workDomain == 'common' || platform == platformEnum.TENANT) &&
-          isCanOption(roles, ['nse_data_view:edit', 'FP30601'])
+          isCanOption(roles, ['nse_data_view:edit', 'FP29181']) &&
+          !details?.isGlobal
         }
       />
       <div className={styles.fmDetails_footer}>

@@ -119,26 +119,30 @@ function Index(props) {
                 查看
               </a>
             </AuthWrapper>
-            <AuthWrapper
-              auth={['nse_data_view:edit', 'FP29181']}
-              workDomainAuth={workDomain == 'common' || platform == platformEnum.TENANT}>
-              <LinkButton
-                id="linkCopy"
-                key="copy"
-                href={`/feature-manage/data-view/details?type=copy&ruleNo=${record.dvName}`}
-                goto={goto}>
-                复制
-              </LinkButton>
-            </AuthWrapper>
-            <AuthWrapper auth={['nse_data_view:edit', 'FP29181']}>
-              <CommonShoping
-                record={record}
-                key="shopping"
-                ruleCartType={'DATA_VIEW'}
-                reload={reload}
-                ruleNo={record?.dvName}
-              />
-            </AuthWrapper>
+            {!record.isGlobal && (
+              <>
+                <AuthWrapper
+                  auth={['nse_data_view:edit', 'FP29181']}
+                  workDomainAuth={workDomain == 'common' || platform == platformEnum.TENANT}>
+                  <LinkButton
+                    id="linkCopy"
+                    key="copy"
+                    href={`/feature-manage/data-view/details?type=copy&ruleNo=${record.dvName}`}
+                    goto={goto}>
+                    复制
+                  </LinkButton>
+                </AuthWrapper>
+                <AuthWrapper auth={['nse_data_view:edit', 'FP29181']}>
+                  <CommonShoping
+                    record={record}
+                    key="shopping"
+                    ruleCartType={'DATA_VIEW'}
+                    reload={reload}
+                    ruleNo={record?.dvName}
+                  />
+                </AuthWrapper>
+              </>
+            )}
           </>,
         ]
         // let arr = []

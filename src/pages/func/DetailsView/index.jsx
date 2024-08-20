@@ -195,28 +195,32 @@ const DetailsView = () => {
           ]}
         />
       </Card>
-      <Card
-        title="脚本信息"
-        bordered={false}
-        style={{
-          marginTop: '20px',
-        }}>
-        <CodeEditor
-          side={false}
-          value={details?.scriptBody}
-          onTest={onTest}
-          originalScript={details?.scriptBody}
-          historyType="FUNCTION"
-          ruleNo={details?.funcName}
-          onCompile={onCompile}
-        />
-      </Card>
+      {!details.isGlobal && (
+        <Card
+          title="脚本信息"
+          bordered={false}
+          style={{
+            marginTop: '20px',
+          }}>
+          <CodeEditor
+            side={false}
+            value={details?.scriptBody}
+            onTest={onTest}
+            originalScript={details?.scriptBody}
+            historyType="FUNCTION"
+            ruleNo={details?.funcName}
+            onCompile={onCompile}
+          />
+        </Card>
+      )}
+
       <CommonHistoryList
         historyType="FUNCTION"
         ruleNo={details?.funcName}
         editAuth={
           (workDomain == 'common' || platform == platformEnum.TENANT) &&
-          isCanOption(roles, ['nse_feature_function:edit', 'FP29179'])
+          isCanOption(roles, ['nse_feature_function:edit', 'FP29179']) &&
+          !details?.isGlobal
         }
       />
       <div className="details_footer">
