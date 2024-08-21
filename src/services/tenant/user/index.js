@@ -24,6 +24,7 @@ export function delTenant(code) {
     params: {
       code,
     },
+    shoMsg: true,
     data: {},
   })
 }
