@@ -1,7 +1,6 @@
 import { platform, platformEnum } from '@/utils'
 import ProForm from '@ant-design/pro-form'
-import { Badge, Checkbox, Col, Input, Row, Tag, Tooltip, Tree } from 'antd'
-import React from 'react'
+import { Input } from 'antd'
 
 function BeforeText({ onChange, value, ...props }) {
   const addonBefore = props?.addonBefore

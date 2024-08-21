@@ -43,6 +43,7 @@ import { uploadFileWithUrl } from '@/utils/file'
 import AuthWrapper from '@/components/AuthWrapper'
 import './index.ctc.css'
 import { async } from '@antv/x6/lib/registry/marker/async'
+import { getTenants } from '@/services/common'
 let qconfigData = {}
 @MyHocPage
 class Index extends MyBasePage {
@@ -65,6 +66,7 @@ class Index extends MyBasePage {
   isCanFetch = true //防抖功能用
   state = {
     reportFile: {},
+    tenantList: [],
     selectedBypPass: '3',
     newRuleGroup: [],
     selectedBypDataSource: 'REALTIME_FLOW',
@@ -114,10 +116,12 @@ class Index extends MyBasePage {
     } catch (e) {
       console.log(e)
     }
+    const { body } = await getTenants()
     this.setState({
       cartQuery: shoppingCart,
       newRuleGroup,
       totalCount,
+      tenantList: body,
     })
   }
   cartQuery = async (selectParam, cur = 1, pageSize = 10) => {
@@ -291,7 +295,7 @@ class Index extends MyBasePage {
       dataSource: selectedBypDataSource,
     }
     if (isTeant) {
-      addModel['tenantIds'] = selectedTenantIds
+      addModel['relatedTenantIds'] = selectedTenantIds
     }
     if (offlineBypass == '0') {
       //跳过离线验证
@@ -669,8 +673,14 @@ class Index extends MyBasePage {
     })
   }
   renderPublishParam = () => {
-    const { offlineBypass, selectedBypDataSource, isNoopFlow, selectedBypPass, selectedTenantIds } =
-      this.state
+    const {
+      offlineBypass,
+      selectedBypDataSource,
+      isNoopFlow,
+      selectedBypPass,
+      selectedTenantIds,
+      tenantList,
+    } = this.state
     //选了离线验证，隐藏其它参数
     if (offlineBypass == '1') return <></>
     return (
@@ -678,10 +688,12 @@ class Index extends MyBasePage {
         {isTeant && (
           <div className="df mb10 aic mt20">
             <div className="fwb w120 fs15">数据来源租户：</div>
-            <SelectBox
+
+            <Select
               allowClear={false}
-              options={dataSourceSelectArr}
+              options={tenantList}
               style={{ width: 200 }}
+              fieldNames={{ label: 'value', value: 'key' }}
               // defaultValue={selectedBypDataSource}
               value={selectedTenantIds}
               disabled={isNoopFlow}
