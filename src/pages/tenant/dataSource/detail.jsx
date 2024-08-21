@@ -9,18 +9,15 @@ import { getTenantTopicTypeList } from '@/services/common'
 
 const layout = {
   labelCol: {
-    span: 6,
-  },
-  wrapperCol: {
-    span: 18,
+    flex: '100px',
   },
 }
 const customLayout = {
   labelCol: {
-    span: 2,
+    flex: '60px',
   },
   wrapperCol: {
-    span: 20,
+    span: 18,
   },
 }
 function Detail({ goto, query }) {
@@ -64,7 +61,7 @@ function Detail({ goto, query }) {
       <ProForm
         form={form}
         formRef={formRef}
-        // {...layout}
+        {...layout}
         layout="horizontal"
         labelAlign="right"
         submitter={false}
