@@ -157,6 +157,14 @@ export function getTenants(data) {
   })
 }
 
+//  获取租户数据源平台枚举
+export function getTenantSites(data) {
+  return get({
+    url: 'common/tenantSites',
+    data,
+  })
+}
+
 //获取NSE中所有规则类型
 export function getNodeTypeSelectList(data) {
   return get({

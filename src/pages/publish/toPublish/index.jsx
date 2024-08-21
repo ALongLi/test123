@@ -693,6 +693,7 @@ class Index extends MyBasePage {
               allowClear={false}
               options={tenantList}
               style={{ width: 200 }}
+              mode="multiple"
               fieldNames={{ label: 'value', value: 'key' }}
               // defaultValue={selectedBypDataSource}
               value={selectedTenantIds}

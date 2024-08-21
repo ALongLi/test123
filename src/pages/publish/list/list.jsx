@@ -583,6 +583,7 @@ class List extends MyBasePage {
 
     let { releaseTar, totalCount } = await this.getReleaseTarList({ releaseTarNo })
     if (className == 'lookrow') {
+      debugger
       const url =
         platformEnum.SC == siteType
           ? `configs/bypass/report/report_exist/${releaseTarNo}`

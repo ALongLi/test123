@@ -1,8 +1,8 @@
+import { getTenantSites } from '@/services/common'
 import { saveTenant, tenantDetail } from '@/services/tenant/user'
 import { ModalForm, ProFormCheckbox, ProFormText, ProFormTextArea } from '@ant-design/pro-form'
 import { useAsyncEffect } from 'ahooks'
 import { Button, Col, Form, message, Row } from 'antd'
-import { B } from 'dist/assets/js/lodash-b85193e9'
 import { useEffect, useRef, useState } from 'react'
 // import ProCard from '@ant-design/pro-card'
 
@@ -15,12 +15,12 @@ export default (props) => {
     labelCol: { span: 4 },
     wrapperCol: { span: 17 },
   }
-
+  const sitesRef = useRef([])
   let { tableRowData, visible } = props
   let { modalType } = tableRowData
   const formRef = useRef()
   const [modalForm] = Form.useForm()
-  const [sitesList, setSitesList] = useState(defaultSites)
+  const [sitesList, setSitesList] = useState([])
 
   // 详情数据
   const [detail, setDetail] = useState({})
@@ -30,6 +30,15 @@ export default (props) => {
     formRef.current.resetFields()
   }
 
+  useAsyncEffect(async () => {
+    const { body, code, message: msg } = await getTenantSites()
+    const sitesList = body.map((item) => ({
+      label: item.name,
+      value: item.name,
+    }))
+    sitesRef.current = sitesList
+    setSitesList(sitesList)
+  }, [])
   useAsyncEffect(async () => {
     if (visible) {
       if (modalType == 'edit') {
@@ -51,7 +60,7 @@ export default (props) => {
         })
       } else {
         setDetail({})
-        setSitesList(defaultSites)
+        setSitesList(sitesRef.current)
         modalForm.resetFields()
         // modalForm.setFieldsValue({})
       }
