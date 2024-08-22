@@ -312,6 +312,9 @@ function TableList(props) {
         rowSelection={{
           selectedRowKeys,
           onChange: onSelectChange,
+          getCheckboxProps: (record) => ({
+            disabled: record.isGlobal,
+          }),
         }}
         tableAlertRender={false}
         toolBarRender={() => {
