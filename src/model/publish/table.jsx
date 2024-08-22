@@ -284,10 +284,12 @@ const detailForNSE = [
   {
     title: '所属平台',
     dataIndex: 'platform',
+    hideInTable: isTeant,
   },
   {
     title: '所属团队',
     dataIndex: 'teamdesc',
+    hideInTable: isTeant,
   },
   {
     title: '操作人',
