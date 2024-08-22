@@ -47,7 +47,7 @@ const list = [
       const text = epNosDesc.length > 0 && epNosDesc.join('\n\r')
       return <span className="wbba wsbs dib w150">{text}</span>
     },
-    hideInTable: isTeant,
+    // hideInTable: isTeant,
   },
   {
     title: '血缘依赖接入点',
