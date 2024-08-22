@@ -238,11 +238,11 @@ function CreateForm(props) {
                         value: 'Complex',
                         disabled: !roles?.includes('attribute_dict_complex:edit'),
                       },
-                      {
-                        label: '系统属性',
-                        value: 'System',
-                        disabled: !roles?.includes('attribute_dict_complex:edit'),
-                      },
+                      // {
+                      //   label: '系统属性',
+                      //   value: 'System',
+                      //   disabled: !roles?.includes('attribute_dict_complex:edit'),
+                      // },
                     ].filter(Boolean)
               }></Select>
           </FormItem>

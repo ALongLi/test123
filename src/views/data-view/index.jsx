@@ -353,6 +353,9 @@ function Index(props) {
         rowSelection={{
           selectedRowKeys,
           onChange: onSelectChange,
+          getCheckboxProps: (record) => ({
+            disabled: record.isGlobal,
+          }),
         }}
         tableAlertRender={false}
         toolBarRender={() => {

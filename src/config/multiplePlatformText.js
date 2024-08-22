@@ -9,7 +9,7 @@ const multiplePlatformText = {
     appId: '100057650',
     title: 'tenant',
     subTitle: '决策引擎管理平台',
-    headBackground: '#0的422',
+    headBackground: '#0d422', // '#3B3F51', '#0d422'
   },
   jd: {
     appId: '100047523',
