@@ -1277,10 +1277,11 @@ const nseRouteList = [
         label: '权限管理',
         children: [
           {
-            path: 'user',
+            path: 'access-manage/user-manage',
             label: '用户管理',
             role: 'nse_auth_mnt:user_mnt',
-            element: lazyLoad(() => import('@/pages/user')),
+            // element: lazyLoad(() => import('@/pages/user')),
+            element: lazyLoad(() => import('@/pages/access-manage/user-manage')),
           },
           {
             path: 'user/profile',
