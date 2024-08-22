@@ -4,7 +4,7 @@ import * as path from 'path'
 import fs from 'fs'
 import monacoEditorPlugin from 'vite-plugin-monaco-editor'
 import styleImport, { AntdResolve } from 'vite-plugin-style-import' // 由于 vite 本身已按需导入了组件库，因此仅样式不是按需导入的，因此只需按需导入样式即可。
-import zipPlugin from './plugin/zip'
+import zipPlugin from './plugin/zip.mjs'
 
 // import basicSsl from '@vitejs/plugin-basic-ssl'
 

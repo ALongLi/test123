@@ -105,12 +105,30 @@ function TableList(props) {
     {
       title: '在线状态',
       dataIndex: 'status',
+      hideInTable: true,
       valueEnum: {
         0: '禁用',
         1: '启用',
       },
       width: 100,
       sorter: (a, b) => a.status.localeCompare(b.status, 'zh-CN'),
+    },
+    {
+      title: '在线状态',
+      dataIndex: 'status',
+      hideInSearch: true,
+      valueType: 'select',
+      width: 100,
+      valueEnum: {
+        禁用: {
+          text: '禁用',
+          status: 'Error',
+        },
+        启用: {
+          text: '启用',
+          status: 'Success',
+        },
+      },
     },
     {
       title: '查询维度',
