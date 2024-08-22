@@ -121,21 +121,23 @@ function TableList(props) {
             </LinkButton>
           </AuthWrapper>,
           <AuthWrapper auth={['system_attribute:edit', 'FP30610']} key="copy">
-            <Space>
-              <LinkButton
-                key="copy"
-                goto={goto}
-                href={`/cp-manager/attrbute-system/details?ruleNo=${record?.code}&type=copy`}>
-                复制
-              </LinkButton>
-              <CommonShoping
-                record={record}
-                key="shopping"
-                ruleCartType={'SYSTEM_ATTRIBUTE'}
-                reload={reload}
-                ruleNo={record?.code}
-              />
-            </Space>
+            {!record.isGlobal && (
+              <Space>
+                <LinkButton
+                  key="copy"
+                  goto={goto}
+                  href={`/cp-manager/attrbute-system/details?ruleNo=${record?.code}&type=copy`}>
+                  复制
+                </LinkButton>
+                <CommonShoping
+                  record={record}
+                  key="shopping"
+                  ruleCartType={'SYSTEM_ATTRIBUTE'}
+                  reload={reload}
+                  ruleNo={record?.code}
+                />
+              </Space>
+            )}
           </AuthWrapper>,
         ]
         return arr

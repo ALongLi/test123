@@ -114,7 +114,7 @@ function TableList(props) {
       fixed: 'right',
       align: 'left',
       render: (_, record) => {
-        const { attributeType } = record
+        const { attributeType, isGlobal } = record
         let menu = [
           <a
             key="view"
@@ -165,6 +165,7 @@ function TableList(props) {
           ])
         } else if (
           attributeType == 'System' &&
+          !isGlobal &&
           isCanOption(roles, ['attribute_dict_complex:edit', 'FP30607'])
         ) {
           // 拼接属性
