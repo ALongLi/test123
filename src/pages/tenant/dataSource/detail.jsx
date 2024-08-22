@@ -74,7 +74,7 @@ function Detail({ goto, query }) {
                 <Row>
                   <Col span={8} offset={1}>
                     <ProFormText
-                      name={['tenantSiteMap', 'Ctrip', 'allEventConfig', 'bypassTopic', 'topic']}
+                      name={['tenantSiteMap', 'CTRIP', 'allEventConfig', 'bypassTopic', 'topic']}
                       label="旁路topic"
                       placeholder="请输入"
                       rules={[{ required: true, message: '请输入' }]}
@@ -82,7 +82,7 @@ function Detail({ goto, query }) {
                   </Col>
                   <Col span={8}>
                     <ProFormSelect
-                      name={['tenantSiteMap', 'Ctrip', 'allEventConfig', 'bypassTopic', 'type']}
+                      name={['tenantSiteMap', 'CTRIP', 'allEventConfig', 'bypassTopic', 'type']}
                       label="类型"
                       placeholder="请输入"
                       fieldProps={{
@@ -98,7 +98,7 @@ function Detail({ goto, query }) {
                   {/* <Col span={7}></Col> */}
                   <Col span={8} offset={1}>
                     <ProFormText
-                      name={['tenantSiteMap', 'Ctrip', 'allEventConfig', 'mainTopic', 'topic']}
+                      name={['tenantSiteMap', 'CTRIP', 'allEventConfig', 'mainTopic', 'topic']}
                       label="正式主topic"
                       placeholder="请输入"
                       rules={[{ required: true, message: '请输入' }]}
@@ -106,7 +106,7 @@ function Detail({ goto, query }) {
                   </Col>
                   <Col span={8}>
                     <ProFormSelect
-                      name={['tenantSiteMap', 'Ctrip', 'allEventConfig', 'mainTopic', 'type']}
+                      name={['tenantSiteMap', 'CTRIP', 'allEventConfig', 'mainTopic', 'type']}
                       label="类型"
                       placeholder="请输入"
                       fieldProps={{
@@ -121,14 +121,14 @@ function Detail({ goto, query }) {
                   </Col>
                   <Col span={8} offset={1}>
                     <ProFormText
-                      name={['tenantSiteMap', 'Ctrip', 'allEventConfig', 'backUpTopic', 'topic']}
+                      name={['tenantSiteMap', 'CTRIP', 'allEventConfig', 'backUpTopic', 'topic']}
                       label="正式备份topic"
                       placeholder="请输入"
                     />
                   </Col>
                   <Col span={8}>
                     <ProFormSelect
-                      name={['tenantSiteMap', 'Ctrip', 'allEventConfig', 'backUpTopic', 'type']}
+                      name={['tenantSiteMap', 'CTRIP', 'allEventConfig', 'backUpTopic', 'type']}
                       label="类型"
                       placeholder="请输入"
                       fieldProps={{
@@ -150,7 +150,7 @@ function Detail({ goto, query }) {
                   {/* <Col span={1}></Col> */}
                   <Col span={8} offset={1}>
                     <ProFormText
-                      name={['tenantSiteMap', 'Trip', 'allEventConfig', 'bypassTopic', 'topic']}
+                      name={['tenantSiteMap', 'TRIP', 'allEventConfig', 'bypassTopic', 'topic']}
                       label="旁路topic"
                       placeholder="请输入"
                       rules={[{ required: true, message: '请输入' }]}
@@ -158,7 +158,7 @@ function Detail({ goto, query }) {
                   </Col>
                   <Col span={8}>
                     <ProFormSelect
-                      name={['tenantSiteMap', 'Trip', 'allEventConfig', 'bypassTopic', 'type']}
+                      name={['tenantSiteMap', 'TRIP', 'allEventConfig', 'bypassTopic', 'type']}
                       label="类型"
                       placeholder="请输入"
                       fieldProps={{
@@ -174,7 +174,7 @@ function Detail({ goto, query }) {
                   {/* <Col span={7}></Col> */}
                   <Col span={8} offset={1}>
                     <ProFormText
-                      name={['tenantSiteMap', 'Trip', 'allEventConfig', 'mainTopic', 'topic']}
+                      name={['tenantSiteMap', 'TRIP', 'allEventConfig', 'mainTopic', 'topic']}
                       label="正式主topic"
                       placeholder="请输入"
                       rules={[{ required: true, message: '请输入' }]}
@@ -182,7 +182,7 @@ function Detail({ goto, query }) {
                   </Col>
                   <Col span={8}>
                     <ProFormSelect
-                      name={['tenantSiteMap', 'Trip', 'allEventConfig', 'mainTopic', 'type']}
+                      name={['tenantSiteMap', 'TRIP', 'allEventConfig', 'mainTopic', 'type']}
                       label="类型"
                       placeholder="请输入"
                       fieldProps={{
@@ -197,14 +197,14 @@ function Detail({ goto, query }) {
                   </Col>
                   <Col span={8} offset={1}>
                     <ProFormText
-                      name={['tenantSiteMap', 'Trip', 'allEventConfig', 'backUpTopic', 'topic']}
+                      name={['tenantSiteMap', 'TRIP', 'allEventConfig', 'backUpTopic', 'topic']}
                       label="正式备份topic"
                       placeholder="请输入"
                     />
                   </Col>
                   <Col span={8}>
                     <ProFormSelect
-                      name={['tenantSiteMap', 'Trip', 'allEventConfig', 'backUpTopic', 'type']}
+                      name={['tenantSiteMap', 'TRIP', 'allEventConfig', 'backUpTopic', 'type']}
                       label="类型"
                       placeholder="请输入"
                       fieldProps={{
@@ -240,41 +240,3 @@ function Detail({ goto, query }) {
 }
 
 export default withNavigation(Detail)
-
-const data = {
-  eventKafkaTopicMap: {
-    Ctrip: {
-      allEventConfig: {
-        backUpTopic: {
-          topic: 'test',
-          type: 'KAFKA',
-        },
-        bypassTopic: {
-          topic: 'test',
-          type: 'KAFKA',
-        },
-        mainTopic: {
-          topic: 'test',
-          type: 'KAFKA',
-        },
-      },
-    },
-    Trip: {
-      allEventConfig: {
-        backUpTopic: {
-          topic: 'test',
-          type: 'KAFKA',
-        },
-        bypassTopic: {
-          topic: 'test',
-          type: 'KAFKA',
-        },
-        mainTopic: {
-          topic: 'test',
-          type: 'KAFKA',
-        },
-      },
-    },
-  },
-  tenantCode: 'f69438',
-}
