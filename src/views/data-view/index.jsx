@@ -5,22 +5,23 @@ import CommonStatus from '@/components/CommonStatus'
 import LinkButton from '@/components/LinkButton'
 import { del, getViewList, opt, viewDvType } from '@/services/data-view'
 import { batchAddRelease } from '@/services/feature-manage'
-import { getAuthDomainKey, platform, platformEnum } from '@/utils'
+import { platform, platformEnum } from '@/utils'
+import { getWorkDomain } from '@/utils/common'
 import { runtimeStatus } from '@/utils/enum'
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
-import { getCookie } from '@ctrip/nfes-util'
 import { useAsyncEffect } from 'ahooks'
 import { Button, message, Modal } from 'antd'
-import React, { useCallback, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 function Index(props) {
   const { goto, roles } = props
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const authDomainKey = getAuthDomainKey() //取风险域的key名
-  const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey))).code
+  const workDomain = getWorkDomain()
+
+  // const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey))).code
 
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
@@ -118,26 +119,30 @@ function Index(props) {
                 查看
               </a>
             </AuthWrapper>
-            <AuthWrapper
-              auth={['nse_data_view:edit', 'FP29181']}
-              workDomainAuth={workDomain == 'common' || platform == platformEnum.TENANT}>
-              <LinkButton
-                id="linkCopy"
-                key="copy"
-                href={`/feature-manage/data-view/details?type=copy&ruleNo=${record.dvName}`}
-                goto={goto}>
-                复制
-              </LinkButton>
-            </AuthWrapper>
-            <AuthWrapper auth={['nse_data_view:edit', 'FP29181']}>
-              <CommonShoping
-                record={record}
-                key="shopping"
-                ruleCartType={'DATA_VIEW'}
-                reload={reload}
-                ruleNo={record?.dvName}
-              />
-            </AuthWrapper>
+            {!record.isGlobal && (
+              <>
+                <AuthWrapper
+                  auth={['nse_data_view:edit', 'FP29181']}
+                  workDomainAuth={workDomain == 'common' || platform == platformEnum.TENANT}>
+                  <LinkButton
+                    id="linkCopy"
+                    key="copy"
+                    href={`/feature-manage/data-view/details?type=copy&ruleNo=${record.dvName}`}
+                    goto={goto}>
+                    复制
+                  </LinkButton>
+                </AuthWrapper>
+                <AuthWrapper auth={['nse_data_view:edit', 'FP29181']}>
+                  <CommonShoping
+                    record={record}
+                    key="shopping"
+                    ruleCartType={'DATA_VIEW'}
+                    reload={reload}
+                    ruleNo={record?.dvName}
+                  />
+                </AuthWrapper>
+              </>
+            )}
           </>,
         ]
         // let arr = []

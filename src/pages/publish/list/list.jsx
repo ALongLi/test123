@@ -8,6 +8,7 @@ import {
   platformEnum,
   platform as siteType,
   urlTypeEnum,
+  isTeant,
 } from '@/utils'
 import { Button, Input, message, Radio, Spin, Table } from 'antd'
 import { querystring } from '@ctrip/nfes-util'
@@ -1596,16 +1597,20 @@ class List extends MyBasePage {
           )}
 
           <div className="df mt30">
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">接入点</label>
-              <div className="w80b pl10 pr10">
-                <SelectView
-                  value={epNo}
-                  option={eventPointRead?.readList}
-                  onChange={(val) => this.onEnumChange(val, 'epNos')}
-                />
+            {/* 租户管理不显示接入点 */}
+            {!isTeant && (
+              <div className="df aic searchItem w30b">
+                <label className="w20b tar">接入点</label>
+                <div className="w80b pl10 pr10">
+                  <SelectView
+                    value={epNo}
+                    option={eventPointRead?.readList}
+                    onChange={(val) => this.onEnumChange(val, 'epNos')}
+                  />
+                </div>
               </div>
-            </div>
+            )}
+
             <div className="df aic searchItem w30b">
               <label className="w22b tar">{this.pageTitle}名称 </label>
               <div className="w78b pl10 pr10">

@@ -1,36 +1,44 @@
+import { getTenantSites } from '@/services/common'
 import { saveTenant, tenantDetail } from '@/services/tenant/user'
 import { ModalForm, ProFormCheckbox, ProFormText, ProFormTextArea } from '@ant-design/pro-form'
 import { useAsyncEffect } from 'ahooks'
 import { Button, Col, Form, message, Row } from 'antd'
-import { B } from 'dist/assets/js/lodash-b85193e9'
 import { useEffect, useRef, useState } from 'react'
 // import ProCard from '@ant-design/pro-card'
 
+const defaultSites = [
+  { label: 'Ctrip', value: 'Ctrip' },
+  { label: 'Trip', value: 'Trip' },
+]
 export default (props) => {
   const formItemLayout = {
     labelCol: { span: 4 },
     wrapperCol: { span: 17 },
   }
-
+  const sitesRef = useRef([])
   let { tableRowData, visible } = props
   let { modalType } = tableRowData
   const formRef = useRef()
   const [modalForm] = Form.useForm()
-  const [sitesList, setSitesList] = useState([
-    { label: 'Ctrip', value: 'Ctrip' },
-    { label: 'Trip', value: 'Trip' },
-  ])
+  const [sitesList, setSitesList] = useState([])
 
   // 详情数据
-  const [detail, setDetail] = useState({
-    sourceType: 'cp',
-  })
+  const [detail, setDetail] = useState({})
 
   const onCancel = () => {
     modalForm.resetFields()
     formRef.current.resetFields()
   }
 
+  useAsyncEffect(async () => {
+    const { body, code, message: msg } = await getTenantSites()
+    const sitesList = body.map((item) => ({
+      label: item.name,
+      value: item.name,
+    }))
+    sitesRef.current = sitesList
+    setSitesList(sitesList)
+  }, [])
   useAsyncEffect(async () => {
     if (visible) {
       if (modalType == 'edit') {
@@ -43,14 +51,16 @@ export default (props) => {
         setDetail(data)
 
         setSitesList(
-          data.sites.map((item) => {
-            return { label: item, value: item, disabled: true }
+          sitesList.map((item) => {
+            return { ...item, disabled: data.sites.includes(item.value) }
           })
         )
         modalForm.setFieldsValue({
           ...data,
         })
       } else {
+        setDetail({})
+        setSitesList(sitesRef.current)
         modalForm.resetFields()
         // modalForm.setFieldsValue({})
       }
@@ -77,7 +87,10 @@ export default (props) => {
         onFinish={async (values) => {
           try {
             // await form.validateFields()
-            let { code } = await saveTenant(values)
+            let { code } = await saveTenant({
+              ...detail,
+              ...values,
+            })
 
             if (code == 0) {
               message.success('提交成功')
@@ -90,7 +103,12 @@ export default (props) => {
         }}>
         <Row>
           <Col span={24}>
-            <ProFormText name="code" label="租户编码" placeholder="租户编码自动生成" disabled />
+            <ProFormText
+              name="code"
+              label="租户编码"
+              placeholder="租户编码若不填，则自动生成"
+              disabled={modalType == 'edit'}
+            />
           </Col>
           <Col span={24}>
             <ProFormText

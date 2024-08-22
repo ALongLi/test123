@@ -1,6 +1,13 @@
 import React from 'react'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
-import { getEnv, platformEnum, platform as siteType, uniqueArr, urlTypeEnum } from '@/utils'
+import {
+  getEnv,
+  platformEnum,
+  platform as siteType,
+  uniqueArr,
+  urlTypeEnum,
+  isTeant,
+} from '@/utils'
 
 import { Button, Input, Radio, Select } from 'antd'
 const { TextArea } = Input
@@ -36,6 +43,7 @@ import { uploadFileWithUrl } from '@/utils/file'
 import AuthWrapper from '@/components/AuthWrapper'
 import './index.ctc.css'
 import { async } from '@antv/x6/lib/registry/marker/async'
+import { getTenants } from '@/services/common'
 let qconfigData = {}
 @MyHocPage
 class Index extends MyBasePage {
@@ -58,6 +66,7 @@ class Index extends MyBasePage {
   isCanFetch = true //防抖功能用
   state = {
     reportFile: {},
+    tenantList: [],
     selectedBypPass: '3',
     newRuleGroup: [],
     selectedBypDataSource: 'REALTIME_FLOW',
@@ -107,10 +116,12 @@ class Index extends MyBasePage {
     } catch (e) {
       console.log(e)
     }
+    const { body } = await getTenants()
     this.setState({
       cartQuery: shoppingCart,
       newRuleGroup,
       totalCount,
+      tenantList: body,
     })
   }
   cartQuery = async (selectParam, cur = 1, pageSize = 10) => {
@@ -233,7 +244,8 @@ class Index extends MyBasePage {
       publishRedux: { publishType },
     } = this.props
     const { selectedRowKeys } = this.ProTableRef.current.state
-    const { selectedBypPass, selectedBypDataSource, reportFile, offlineBypass } = this.state
+    const { selectedBypPass, selectedBypDataSource, reportFile, offlineBypass, selectedTenantIds } =
+      this.state
     const { releaseTarName, releaseDesc, releaseVerifyRemark, isCanFetch } = this
     let errTitle = []
     if (this.checkPlatform() == false) {
@@ -281,6 +293,9 @@ class Index extends MyBasePage {
       releaseVerifyRemark,
       ids: selectedRowKeys,
       dataSource: selectedBypDataSource,
+    }
+    if (isTeant) {
+      addModel['relatedTenantIds'] = selectedTenantIds
     }
     if (offlineBypass == '0') {
       //跳过离线验证
@@ -340,6 +355,11 @@ class Index extends MyBasePage {
     })
     //数据来源切换时清空下旁路验证小结
     this['releaseVerifyRemark'] = ''
+  }
+  onTenantChange = (val) => {
+    this.setState({
+      selectedTenantIds: val,
+    })
   }
   onOfflineTypeChange = (val) => {
     this.setState({
@@ -653,11 +673,35 @@ class Index extends MyBasePage {
     })
   }
   renderPublishParam = () => {
-    const { offlineBypass, selectedBypDataSource, isNoopFlow, selectedBypPass } = this.state
+    const {
+      offlineBypass,
+      selectedBypDataSource,
+      isNoopFlow,
+      selectedBypPass,
+      selectedTenantIds,
+      tenantList,
+    } = this.state
     //选了离线验证，隐藏其它参数
     if (offlineBypass == '1') return <></>
     return (
       <>
+        {isTeant && (
+          <div className="df mb10 aic mt20">
+            <div className="fwb w120 fs15">数据来源租户：</div>
+
+            <Select
+              allowClear={false}
+              options={tenantList}
+              style={{ width: 200 }}
+              mode="multiple"
+              fieldNames={{ label: 'value', value: 'key' }}
+              // defaultValue={selectedBypDataSource}
+              value={selectedTenantIds}
+              disabled={isNoopFlow}
+              onChange={(val) => this.onTenantChange(val)}
+            />
+          </div>
+        )}
         <div className="df mb10 aic mt20">
           <div className="fwb w120 fs15">数据来源：</div>
           <SelectBox
@@ -799,15 +843,17 @@ class Index extends MyBasePage {
           {publishType == '0' && (
             <>
               <div className="df mt30">
-                <div className="df aic searchItem w30b">
-                  <label className="w20b tar">接入点</label>
-                  <div className="w80b pl10 pr10">
-                    <SelectView
-                      option={eventPointRead?.readList}
-                      onChange={(val) => this.onEnumChange(val, 'epNos')}
-                    />
+                {!isTeant && (
+                  <div className="df aic searchItem w30b">
+                    <label className="w20b tar">接入点</label>
+                    <div className="w80b pl10 pr10">
+                      <SelectView
+                        option={eventPointRead?.readList}
+                        onChange={(val) => this.onEnumChange(val, 'epNos')}
+                      />
+                    </div>
                   </div>
-                </div>
+                )}
                 <div className="df aic searchItem w30b">
                   <label className="w20b tar">规则类型 </label>
                   <div className="w80b pl10 pr10">

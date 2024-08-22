@@ -7,13 +7,13 @@ import { deleteFeatureFunction, enableFeatureFunction, getFuncList } from '@/ser
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal } from 'antd'
-import React, { useCallback, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 
 import { isCanOption } from '@/components/AuthWrapper'
 import { withNavigation } from '@/components/BasePage'
-import { getAuthDomainKey, platform, platformEnum } from '@/utils'
+import { isTeant, platform, platformEnum } from '@/utils'
+import { getWorkDomain } from '@/utils/common'
 import { runtimeStatus } from '@/utils/enum'
-import { getCookie } from '@ctrip/nfes-util'
 import { useSelector } from 'react-redux'
 
 function Index(props) {
@@ -23,8 +23,7 @@ function Index(props) {
   const formRef = useRef()
 
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const authDomainKey = getAuthDomainKey() //取风险域的key名
-  const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey))).code
+  const workDomain = getWorkDomain()
 
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
@@ -100,37 +99,41 @@ function Index(props) {
         }
         if (isCanOption(roles, ['nse_feature_function:edit', 'FP29179'])) {
           // 租户管理没有风险域
-          if (workDomain == 'common' || platform == platformEnum.TENANT) {
-            arr.push(
-              ...[
-                <LinkButton
-                  id="btnCopy"
-                  key="copy"
-                  href={`/feature-manage/func/details?type=copy&ruleNo=${record.funcName}`}
-                  goto={goto}>
-                  复制
-                </LinkButton>,
-                <CommonShoping
-                  record={record}
-                  key="shopping"
-                  ruleCartType={'FUNCTION'}
-                  reload={reload}
-                  ruleNo={record?.funcName}
-                />,
-              ]
-            )
+          if (record.isGlobal) {
+            // 系统函数策略平台不能操作
           } else {
-            arr.push(
-              ...[
-                <CommonShoping
-                  record={record}
-                  key="shopping"
-                  ruleCartType={'FUNCTION'}
-                  reload={reload}
-                  ruleNo={record?.funcName}
-                />,
-              ]
-            )
+            if (workDomain == 'common' || isTeant) {
+              arr.push(
+                ...[
+                  <LinkButton
+                    id="btnCopy"
+                    key="copy"
+                    href={`/feature-manage/func/details?type=copy&ruleNo=${record.funcName}`}
+                    goto={goto}>
+                    复制
+                  </LinkButton>,
+                  <CommonShoping
+                    record={record}
+                    key="shopping"
+                    ruleCartType={'FUNCTION'}
+                    reload={reload}
+                    ruleNo={record?.funcName}
+                  />,
+                ]
+              )
+            } else {
+              arr.push(
+                ...[
+                  <CommonShoping
+                    record={record}
+                    key="shopping"
+                    ruleCartType={'FUNCTION'}
+                    reload={reload}
+                    ruleNo={record?.funcName}
+                  />,
+                ]
+              )
+            }
           }
         }
         return arr
@@ -276,7 +279,7 @@ function Index(props) {
                 'FP29179',
               ])
             ) {
-              if (workDomain == 'common' || platform == platformEnum.TENANT) {
+              if (workDomain == 'common' || isTeant) {
                 arr.push(
                   ...[
                     ...dom.reverse(),
@@ -323,7 +326,7 @@ function Index(props) {
           let arr = []
           if (
             isCanOption(roles, ['nse_feature_function:edit', 'FP29179']) &&
-            (workDomain == 'common' || platform == platformEnum.TENANT)
+            (workDomain == 'common' || isTeant)
           ) {
             arr.push(
               ...[
@@ -353,7 +356,7 @@ function Index(props) {
           }
           if (
             isCanOption(roles, ['nse_feature_function:delete', 'FP30600']) &&
-            (workDomain == 'common' || platform == platformEnum.TENANT)
+            (workDomain == 'common' || isTeant)
           ) {
             arr.push(
               <Button

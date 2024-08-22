@@ -13,7 +13,7 @@ import { detailColumn, detailForNSEColumn, approvelistColumn } from '@/model/app
 import { filterRuleGroup } from '@/model/common'
 import { reportColumns } from '@/model/report/table'
 import { setPublishEnum } from '@/store/stateSlice/publish'
-import { getEnv, platform as siteType, platformEnum, urlTypeEnum } from '@/utils'
+import { getEnv, isTeant, platform as siteType, platformEnum, urlTypeEnum } from '@/utils'
 import { publishTypeOpt, dataSourceSelectArr } from '@/config/bypass'
 import { isCanOption } from '@/utils/member'
 import { getPublishUrl, getReleaseOrderEvent } from '@/utils/publish'
@@ -310,7 +310,7 @@ class Index extends MyBasePage {
         urlType: urlTypeEnum.OLD,
       })
       report = await this.fetchData({
-        url: `configs/bypass/report/query/${releaseTarNo}`,
+        url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
         method: 'GET',
         urlType: urlTypeEnum.OLD,
       })
@@ -321,7 +321,7 @@ class Index extends MyBasePage {
         param: { releaseTarNo, source: 'approve', status: [status] },
       })
       report = await this.fetchData({
-        url: `configs/bypass/report/query/${releaseTarNo}`,
+        url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
         method: 'GET',
       })
       result.body = list.body.data
@@ -772,40 +772,44 @@ class Index extends MyBasePage {
               </div>
             </div>
           )}
-          <div className="df mt30">
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">接入点</label>
-              <div className="w80b pl10 pr10">
-                <SelectView
-                  option={eventPointRead?.readList}
-                  onChange={(val) => this.onEnumChange(val, 'epNos')}
-                />
+          <div className="df " style={{ flexWrap: 'wrap' }}>
+            {!isTeant && (
+              <div className="df aic searchItem w30b mt-[20px]">
+                <label className="w20b tar">接入点</label>
+                <div className="w80b pl10 pr10">
+                  <SelectView
+                    option={eventPointRead?.readList}
+                    onChange={(val) => this.onEnumChange(val, 'epNos')}
+                  />
+                </div>
               </div>
-            </div>
-            <div className="df aic searchItem w30b">
+            )}
+
+            <div className="df aic searchItem w30b mt-[20px]">
               <label className="w20b tar">发布单名称 </label>
               <div className="w80b pl10 pr10">
                 <Input onChange={(e) => this.onEnumChange(e.target.value, 'releaseTarName')} />
               </div>
             </div>
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">所属团队 </label>
-              <div className="w80b pl10 pr10">
-                <SelectView
-                  option={newRuleGroup}
-                  onChange={(val) => this.onEnumChange(val, 'team')}
-                />
+            {!isTeant && (
+              <div className="df aic searchItem w30b mt-[20px]">
+                <label className="w20b tar">所属团队 </label>
+                <div className="w80b pl10 pr10">
+                  <SelectView
+                    option={newRuleGroup}
+                    onChange={(val) => this.onEnumChange(val, 'team')}
+                  />
+                </div>
               </div>
-            </div>
-          </div>
-          <div className="df mt20">
-            <div className="df aic searchItem w30b">
+            )}
+
+            <div className="df aic searchItem w30b mt-[20px]">
               <label className="w20b tar">发布单编号 </label>
               <div className="w80b pl10 pr10">
                 <Input onChange={(e) => this.onEnumChange(e.target.value, 'releaseTarNo')} />
               </div>
             </div>
-            <div className="df aic searchItem w30b">
+            <div className="df aic searchItem w30b mt-[20px]">
               <label className="w20b tar">发布单状态 </label>
               <div className="w80b pl10 pr10">
                 <SelectView

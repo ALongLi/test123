@@ -119,7 +119,6 @@ export function getTenantUserInfo(data) {
   })
 }
 // 获取所有引擎名单库编号
-
 export function getAllBwListNos(param) {
   return get({
     url: 'common/getNewAllBwListNos',
@@ -138,6 +137,30 @@ export function getDimensionsByNo(listNo) {
 export function getAllRiskDomains(data) {
   return get({
     url: 'common/getAllRiskDomains',
+    data,
+  })
+}
+
+//  获取租户Topic枚举
+export function getTenantTopicTypeList(data) {
+  return get({
+    url: 'common/tenantTopicType',
+    data,
+  })
+}
+
+//  获取启用租户
+export function getTenants(data) {
+  return get({
+    url: 'common/allTenants',
+    data,
+  })
+}
+
+//  获取租户数据源平台枚举
+export function getTenantSites(data) {
+  return get({
+    url: 'common/tenantSites',
     data,
   })
 }

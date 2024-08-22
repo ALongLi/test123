@@ -13,6 +13,7 @@ export function saveTenant(data) {
   return post({
     url: 'tenant/save',
     data,
+    showMsg: true,
   })
 }
 
@@ -23,6 +24,7 @@ export function delTenant(code) {
     params: {
       code,
     },
+    shoMsg: true,
     data: {},
   })
 }

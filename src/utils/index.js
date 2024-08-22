@@ -28,6 +28,7 @@ export const urlTypeEnum = {
   NSE: 'nse',
 }
 export const platform = getPlatform()
+export const isTeant = platform == platformEnum.TENANT
 
 function getPlatform() {
   const hostname = location.host
