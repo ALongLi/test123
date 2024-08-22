@@ -1,7 +1,7 @@
 import { Button, Card, Checkbox, Col, Form, message, Row, Space } from 'antd'
 import React, { useRef, useState } from 'react'
 
-import ProForm, { ProFormText } from '@ant-design/pro-form'
+import ProForm, { ProFormText, ProFormTextArea } from '@ant-design/pro-form'
 
 import { withNavigation } from '@/components/BasePage'
 import { getCheckInfo, save, update } from '@/services/userGroup'
@@ -111,36 +111,34 @@ function Detail({ goto, query }) {
             <Col span={24}>
               <ProFormText
                 name="userGroupNo"
-                label="权限组编号"
-                placeholder="请输入"
-                fieldProps={{
-                  addonBefore: 'G',
-                }}
-                rules={[{ required: true, message: '请输入' }]}
+                label="用户名"
+                placeholder="请输入用户名"
+                
+                rules={[{ required: true, message: '请输入用户名' }]}
                 disabled={type === 'edit'}
-              />
-            </Col>
-
-            <Col span={24}>
-              <ProFormText
-                name="userGroupName"
-                label="权限组名称"
-                placeholder="请输入"
-                rules={[{ required: true, message: '请输入' }]}
               />
             </Col>
             <Col span={24}>
               <ProFormText
                 name="userGroupDesc"
-                label="权限组描述"
-                placeholder="请输入"
-                rules={[{ required: true, message: '请输入' }]}
+                label="姓名"
+                placeholder="请输入姓名"
+                rules={[{ required: true, message: '请输入姓名' }]}
               />
             </Col>
+            <Col span={24}>
+              <ProFormText
+                name="userGroupName"
+                label="邮箱"
+                placeholder="请输入邮箱"
+                rules={[{ required: true, message: '请输入邮箱' }]}
+              />
+            </Col>
+            
           </Row>
         </Card>
 
-        <Card title="功能权限">
+        <Card title="角色信息">
           <Row>
             {checkboxMap?.roleList?.map((roleGroup, index) => (
               <Col span={24} key={roleGroup.value}>
@@ -159,7 +157,24 @@ function Detail({ goto, query }) {
             ))}
           </Row>
         </Card>
-        <Card title="数据权限">
+        <Card title="申请原因">
+          <Row>
+              <Col span={24}>
+                <ProFormTextArea
+                  name="desc"
+                  label="申请原因"
+                  placeholder="请输入申请原因"
+                  
+                  rules={[{ required: true, message: '请输入申请原因' }]}
+                
+                />
+              </Col>
+              
+              
+            </Row>
+
+        </Card>
+        {/* <Card title="数据权限">
           <Row>
             {checkboxMap?.bizList?.map((bizGroup, index) => (
               <Col span={24} key={bizGroup.value}>
@@ -185,18 +200,16 @@ function Detail({ goto, query }) {
               </Col>
             ))}
           </Row>
-        </Card>
-        <div className="details_footer">
+        </Card> */}
+        <div 
+          lassName="details_footer"
+          style={{display:'flex',justifyContent:'center'}}
+          >
           <Space size={'large'}>
             <Button type="primary" htmlType="submit">
-              保存
+              提交申请
             </Button>
-            <Button
-              onClick={() => {
-                goto(-1)
-              }}>
-              返回列表页
-            </Button>
+           
           </Space>
         </div>
       </ProForm>

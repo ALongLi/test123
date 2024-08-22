@@ -1315,6 +1315,12 @@ const nseRouteList = [
             element: lazyLoad(() => import('@/pages/user/log')),
           },
           {
+            path: 'access/application',
+            label: '权限申请页（临时）',
+            // hidden: true,
+            element: lazyLoad(() => import('@/pages/access-manage/access-application')),
+          },
+          {
             path: 'permission/edit',
             label: '角色编辑',
             hidden: true,
@@ -1323,12 +1329,7 @@ const nseRouteList = [
           },
         ],
       },
-      {
-        path: 'access/application',
-        label: '权限申请页（临时）',
-        // hidden: true,
-        element: lazyLoad(() => import('@/pages/access-manage/access-application')),
-      },
+     
       {
         path: '403',
         name: '无权限',
