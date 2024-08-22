@@ -39,10 +39,8 @@ const style = {
   fontSize: 20,
   fontWeight: 'bold',
 }
+const { title, subTitle, headBackground } = multiplePlatformText[platform]
 export default function Index() {
-  const title = multiplePlatformText[platform].title
-  const subTitle = multiplePlatformText[platform].subTitle
-
   const [form] = Form.useForm()
   const [collapsed, setCollapsed] = useState(false)
   const userInfo = useSelector(({ common }) => common?.userInfo)
@@ -429,7 +427,7 @@ export default function Index() {
           className="header h-14"
           style={{
             height: '54px',
-            background: platform == platformEnum.SC ? '#0049B0' : '#0049B0',
+            background: headBackground,
             position: 'fixed',
           }}>
           <div className="pl20 pr20 df h100b aic ml-4">
