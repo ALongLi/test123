@@ -331,5 +331,4 @@ const publishColumns = {
   old: oldPublishColumns,
   nse: nsePublishColumns,
 }
-debugger
 export { detail, shoppingCartColumns, publishColumns }

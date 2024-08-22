@@ -32,10 +32,9 @@ const list = [
   {
     title: '来源租户',
     width: 200,
-    dataIndex: 'dataSource',
-    render: (dataSource) => {
-      // (dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量')
-      return dataSourceSelectArr.filter((item) => item?.value === dataSource)?.[0]?.desc || '-'
+    dataIndex: 'relatedTenantIds',
+    render: (value) => {
+      return Array.isArray(value) ? value?.join(',') : value
     },
     hideInTable: !isTeant,
   },
