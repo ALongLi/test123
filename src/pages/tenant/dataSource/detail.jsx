@@ -69,7 +69,7 @@ function Detail({ goto, query }) {
         initialValues={{}}>
         <Card title="数据源管理" className="data_source_form_card">
           <Card title="ALLEvent配置" bordered={false}>
-            {sites.includes('Ctrip') && (
+            {sites.includes('CTRIP') && (
               <ProForm.Group title="ALLEvent(CTRIP)">
                 <Row>
                   <Col span={8} offset={1}>
@@ -144,7 +144,7 @@ function Detail({ goto, query }) {
               </ProForm.Group>
             )}
 
-            {sites.includes('Trip') && (
+            {sites.includes('TRIP') && (
               <ProForm.Group title="ALLEvent(TRIP)">
                 <Row>
                   {/* <Col span={1}></Col> */}
