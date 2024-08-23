@@ -476,8 +476,10 @@ export default function Index() {
                   )}
                 </>
               )}
-
-              <Dropdown menu={{ items: dropMenuItem }} placement="bottomRight">
+              {/* 管理平台只有退出登陆 */}
+              <Dropdown
+                menu={{ items: platformEnum.TENANT == platform ? [dropMenuItem[2]] : dropMenuItem }}
+                placement="bottomRight">
                 <div className="fs14 cFFFFFF mr10 flex items-center">
                   {userInfo.userName}
                   <img
