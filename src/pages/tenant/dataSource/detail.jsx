@@ -40,6 +40,7 @@ function Detail({ goto, query }) {
 
   const { code: tenantCode } = query
   const [sitesList, setSitesList] = useState([])
+  const [allTenantConfig, setAllTenantConfig] = useState([])
   const [activeKey, setActiveKey] = useState('')
   const [formChangeFlag, setFormChangeFlag] = useState(false)
 
@@ -49,13 +50,16 @@ function Detail({ goto, query }) {
       label: item.name,
       key: item.name,
     }))
-    setActiveKey(sitesList[0].key)
+    const { body: tenantBody } = await detailTenantConfig(tenantCode)
+    const { tenantConfig } = tenantBody
+
+    const initActiveKey = sitesList[0].key
+    form.setFieldsValue({
+      params: tenantConfig[initActiveKey] || [],
+    })
+    setAllTenantConfig(tenantConfig)
+    setActiveKey(initActiveKey)
     setSitesList(sitesList)
-  }, [])
-  useAsyncEffect(async () => {
-    const { body } = await detailTenantConfig(tenantCode)
-    const { tenantSiteMap, sites } = body
-    // form.setFieldsValue(body)
   }, [])
 
   // useAsyncEffect(async () => {
@@ -95,7 +99,6 @@ function Detail({ goto, query }) {
         initialValues={{}}
         validateTrigger="onChange"
         onValuesChange={(changedValues, allValues) => {
-          console.log(changedValues, allValues)
           setFormChangeFlag(true)
           form.validateFields()
         }}>
@@ -116,11 +119,16 @@ function Detail({ goto, query }) {
                   },
                   onCancel: () => {
                     setFormChangeFlag(false)
-                    form.resetFields() // 清空表单
+                    form.setFieldsValue({
+                      params: allTenantConfig[value] || [],
+                    })
                     setActiveKey(value)
                   },
                 })
               } else {
+                form.setFieldsValue({
+                  params: allTenantConfig[value] || [{}],
+                })
                 setActiveKey(value)
               }
             }}
@@ -169,7 +177,6 @@ function Detail({ goto, query }) {
             }}
             alwaysShowItemLabel>
             {(f, index, action) => {
-              console.log(f, index, action)
               return (
                 <>
                   <Row gutter={[16, 16]}>
@@ -198,9 +205,7 @@ function Detail({ goto, query }) {
                                 }}
                                 onClick={() => {
                                   // const row = actionRef.current?.getList()
-                                  // console.log(row)
 
-                                  // 最后一行操作
                                   action.add?.({ key: '', value: '' }, index + 1)
                                 }}
                               />
@@ -273,28 +278,3 @@ function Detail({ goto, query }) {
 }
 
 export default withNavigation(Detail)
-
-const data = {
-  sites: [
-    {
-      params: [
-        {
-          key: 'test',
-          value: 'test',
-        },
-      ],
-      site: 'CTRIP',
-    },
-    {
-      backUpTopic: 'test',
-      site: 'TRIP',
-      params: [
-        {
-          test: 'test',
-          test1: 'test',
-        },
-      ],
-    },
-  ],
-  tenantCode: 'f69438',
-}
