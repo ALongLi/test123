@@ -50,22 +50,22 @@ function Detail({ goto, query }) {
       label: item.name,
       key: item.name,
     }))
-    const { body: tenantBody } = await detailTenantConfig(tenantCode)
-    const { tenantConfig } = tenantBody
 
     const initActiveKey = sitesList[0].key
-    form.setFieldsValue({
-      params: tenantConfig[initActiveKey] || [],
-    })
-    setAllTenantConfig(tenantConfig)
+
+    getDetail(initActiveKey)
     setActiveKey(initActiveKey)
     setSitesList(sitesList)
   }, [])
 
-  // useAsyncEffect(async () => {
-  //   const { body } = await getTenantTopicTypeList()
-  //   setTopicType(body)
-  // }, [])
+  const getDetail = async (siteName) => {
+    const { body: tenantBody } = await detailTenantConfig(tenantCode)
+    const { tenantConfig } = tenantBody
+    form.setFieldsValue({
+      params: tenantConfig[siteName] || [],
+    })
+    setAllTenantConfig(tenantConfig)
+  }
 
   /**
    * 保存
@@ -82,6 +82,8 @@ function Detail({ goto, query }) {
     if (code === '0') {
       message.success(msg)
       setFormChangeFlag(false)
+
+      getDetail(activeKey)
       // goto('/tenant/data/source')
     }
   }
