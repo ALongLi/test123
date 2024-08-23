@@ -1,11 +1,30 @@
-import ProForm, { ProFormText, ProFormSelect } from '@ant-design/pro-form'
-import { Button, Card, Col, Form, message, Row, Space } from 'antd'
+import ProForm, {
+  ProFormText,
+  ProFormSelect,
+  ProFormDependency,
+  ProFormList,
+} from '@ant-design/pro-form'
+import {
+  Button,
+  Card,
+  Col,
+  Form,
+  message,
+  Modal,
+  Popconfirm,
+  Row,
+  Space,
+  Tabs,
+  Tooltip,
+} from 'antd'
 import { useRef, useState } from 'react'
 
 import { withNavigation } from '@/components/BasePage'
 import { detailDataSource, saveDataSource } from '@/services/tenant/dataSource'
 import { useAsyncEffect } from 'ahooks'
-import { getTenantTopicTypeList } from '@/services/common'
+import { getTenantSites, getTenantTopicTypeList } from '@/services/common'
+import { CopyOutlined, DeleteOutlined, PlusCircleOutlined } from '@ant-design/icons'
+import { cloneDeep } from 'lodash-es'
 
 const layout = {
   labelCol: {
@@ -25,20 +44,29 @@ function Detail({ goto, query }) {
   const formRef = useRef()
 
   const { code: tenantCode } = query
-
-  const [topicType, setTopicType] = useState([])
-  const [sites, setSites] = useState([])
-  useAsyncEffect(async () => {
-    const { body } = await detailDataSource(tenantCode)
-    const { tenantSiteMap, sites } = body
-    setSites(sites)
-    form.setFieldsValue(body)
-  }, [])
+  const [sitesList, setSitesList] = useState([])
+  const [activeKey, setActiveKey] = useState('')
+  const [formChangeFlag, setFormChangeFlag] = useState(false)
 
   useAsyncEffect(async () => {
-    const { body } = await getTenantTopicTypeList()
-    setTopicType(body)
+    const { body, code, message: msg } = await getTenantSites()
+    const sitesList = body.map((item) => ({
+      label: item.name,
+      key: item.name,
+    }))
+    setActiveKey(sitesList[0].key)
+    setSitesList(sitesList)
   }, [])
+  useAsyncEffect(async () => {
+    // const { body } = await detailDataSource(tenantCode)
+    // const { tenantSiteMap, sites } = body
+    // form.setFieldsValue(body)
+  }, [])
+
+  // useAsyncEffect(async () => {
+  //   const { body } = await getTenantTopicTypeList()
+  //   setTopicType(body)
+  // }, [])
 
   /**
    * 保存
@@ -46,13 +74,19 @@ function Detail({ goto, query }) {
    */
   const submit = async (values) => {
     const params = {
-      ...values,
+      tenantConfigs: [
+        {
+          site: activeKey,
+          params: values.params,
+        },
+      ],
       tenantCode,
     }
     const { code, message: msg } = await saveDataSource(params)
     if (code === '0') {
       message.success(msg)
-      goto('/tenant/data/source')
+      setFormChangeFlag(false)
+      // goto('/tenant/data/source')
     }
   }
 
@@ -66,160 +100,166 @@ function Detail({ goto, query }) {
         labelAlign="right"
         submitter={false}
         onFinish={submit}
-        initialValues={{}}>
-        <Card title="数据源管理" className="data_source_form_card">
-          <Card title="ALLEvent配置" bordered={false}>
-            {sites.includes('CTRIP') && (
-              <ProForm.Group title="ALLEvent(CTRIP)">
-                <Row>
-                  <Col span={8} offset={1}>
-                    <ProFormText
-                      name={['tenantSiteMap', 'CTRIP', 'allEventConfig', 'bypassTopic', 'topic']}
-                      label="旁路topic"
-                      placeholder="请输入"
-                      rules={[{ required: true, message: '请输入' }]}
-                    />
-                  </Col>
-                  <Col span={8}>
-                    <ProFormSelect
-                      name={['tenantSiteMap', 'CTRIP', 'allEventConfig', 'bypassTopic', 'type']}
-                      label="类型"
-                      placeholder="请输入"
-                      fieldProps={{
-                        options: topicType,
-                        fieldNames: {
-                          label: 'desc',
-                          value: 'name',
-                        },
-                      }}
-                      rules={[{ required: true, message: '请输入' }]}
-                    />
-                  </Col>
-                  {/* <Col span={7}></Col> */}
-                  <Col span={8} offset={1}>
-                    <ProFormText
-                      name={['tenantSiteMap', 'CTRIP', 'allEventConfig', 'mainTopic', 'topic']}
-                      label="正式主topic"
-                      placeholder="请输入"
-                      rules={[{ required: true, message: '请输入' }]}
-                    />
-                  </Col>
-                  <Col span={8}>
-                    <ProFormSelect
-                      name={['tenantSiteMap', 'CTRIP', 'allEventConfig', 'mainTopic', 'type']}
-                      label="类型"
-                      placeholder="请输入"
-                      fieldProps={{
-                        options: topicType,
-                        fieldNames: {
-                          label: 'desc',
-                          value: 'name',
-                        },
-                      }}
-                      rules={[{ required: true, message: '请输入' }]}
-                    />
-                  </Col>
-                  <Col span={8} offset={1}>
-                    <ProFormText
-                      name={['tenantSiteMap', 'CTRIP', 'allEventConfig', 'backUpTopic', 'topic']}
-                      label="正式备份topic"
-                      placeholder="请输入"
-                    />
-                  </Col>
-                  <Col span={8}>
-                    <ProFormSelect
-                      name={['tenantSiteMap', 'CTRIP', 'allEventConfig', 'backUpTopic', 'type']}
-                      label="类型"
-                      placeholder="请输入"
-                      fieldProps={{
-                        options: topicType,
-                        fieldNames: {
-                          label: 'desc',
-                          value: 'name',
-                        },
-                      }}
-                    />
-                  </Col>
-                </Row>
-              </ProForm.Group>
-            )}
+        initialValues={{}}
+        onValuesChange={(changedValues, allValues) => {
+          console.log(changedValues, allValues)
+          setFormChangeFlag(true)
+        }}>
+        <Card title="配置管理" className="">
+          <Tabs
+            defaultActiveKey="1"
+            activeKey={activeKey}
+            style={{ marginBottom: 32 }}
+            items={sitesList}
+            onChange={(value) => {
+              debugger
+              if (formChangeFlag) {
+                // 表单值发生变化，清空表单
+                Modal.confirm({
+                  title: '表单值发生变化',
+                  content: '表单值发生变化，请保存后再切换站点？',
+                  onOk: () => {
+                    setFormChangeFlag(false)
+                  },
+                  onCancel: () => {
+                    setFormChangeFlag(false)
+                    form.resetFields() // 清空表单
+                    setActiveKey(value)
+                  },
+                })
+              } else {
+                setActiveKey(value)
+              }
+            }}
+          />
 
-            {sites.includes('TRIP') && (
-              <ProForm.Group title="ALLEvent(TRIP)">
-                <Row>
-                  {/* <Col span={1}></Col> */}
-                  <Col span={8} offset={1}>
-                    <ProFormText
-                      name={['tenantSiteMap', 'TRIP', 'allEventConfig', 'bypassTopic', 'topic']}
-                      label="旁路topic"
-                      placeholder="请输入"
-                      rules={[{ required: true, message: '请输入' }]}
-                    />
-                  </Col>
-                  <Col span={8}>
-                    <ProFormSelect
-                      name={['tenantSiteMap', 'TRIP', 'allEventConfig', 'bypassTopic', 'type']}
-                      label="类型"
-                      placeholder="请输入"
-                      fieldProps={{
-                        options: topicType,
-                        fieldNames: {
-                          label: 'desc',
-                          value: 'name',
-                        },
-                      }}
-                      rules={[{ required: true, message: '请输入' }]}
-                    />
-                  </Col>
-                  {/* <Col span={7}></Col> */}
-                  <Col span={8} offset={1}>
-                    <ProFormText
-                      name={['tenantSiteMap', 'TRIP', 'allEventConfig', 'mainTopic', 'topic']}
-                      label="正式主topic"
-                      placeholder="请输入"
-                      rules={[{ required: true, message: '请输入' }]}
-                    />
-                  </Col>
-                  <Col span={8}>
-                    <ProFormSelect
-                      name={['tenantSiteMap', 'TRIP', 'allEventConfig', 'mainTopic', 'type']}
-                      label="类型"
-                      placeholder="请输入"
-                      fieldProps={{
-                        options: topicType,
-                        fieldNames: {
-                          label: 'desc',
-                          value: 'name',
-                        },
-                      }}
-                      rules={[{ required: true, message: '请输入' }]}
-                    />
-                  </Col>
-                  <Col span={8} offset={1}>
-                    <ProFormText
-                      name={['tenantSiteMap', 'TRIP', 'allEventConfig', 'backUpTopic', 'topic']}
-                      label="正式备份topic"
-                      placeholder="请输入"
-                    />
-                  </Col>
-                  <Col span={8}>
-                    <ProFormSelect
-                      name={['tenantSiteMap', 'TRIP', 'allEventConfig', 'backUpTopic', 'type']}
-                      label="类型"
-                      placeholder="请输入"
-                      fieldProps={{
-                        options: topicType,
-                        fieldNames: {
-                          label: 'desc',
-                          value: 'name',
-                        },
-                      }}
-                    />
-                  </Col>
+          <ProFormList
+            name={'params'}
+            label="配置信息"
+            initialValue={[
+              {
+                key: '',
+                value: '',
+                remark: '',
+              },
+            ]}
+            // itemContainerRender={(doms) => {
+            //   return <ProForm.Group>{doms}</ProForm.Group>
+            // }}
+            rules={[
+              {
+                validator(rule, value, callback) {
+                  if (value.length > 0) {
+                    const keys = value.map((item) => item.key)
+                    if (new Set(keys).size !== keys.length) {
+                      callback('key值不能重复')
+                    } else {
+                      callback()
+                    }
+                  } else {
+                    callback()
+                  }
+                },
+              },
+            ]}
+            itemRender={({ listDom, action, ...rest }) => {
+              return (
+                <Row align="bottom">
+                  <Col span={24}>{listDom}</Col>
+                  {/* <Col span={2}>{action}</Col> */}
                 </Row>
-              </ProForm.Group>
-            )}
-          </Card>
+              )
+            }}
+            creatorButtonProps={{
+              position: 'bottom',
+              creatorButtonText: '添加一行配置',
+            }}
+            alwaysShowItemLabel>
+            {(f, index, action) => {
+              console.log(f, index, action)
+              return (
+                <>
+                  <Row gutter={[16, 16]}>
+                    <Col span={7}>
+                      <ProFormText name="key" label={`key`} />
+                    </Col>
+                    <Col span={7}>
+                      <ProFormText name="value" key="value" label="value" />
+                    </Col>
+                    <Col span={7}>
+                      <ProFormText name="remark" key="remark" label="备注" />
+                    </Col>
+                    <Col>
+                      <Space
+                        style={{
+                          color: 'rgba(0, 0, 0, 0.6)',
+                          marginLeft: '8px',
+                        }}>
+                        {
+                          <>
+                            <Tooltip title="新增一条">
+                              <PlusCircleOutlined
+                                style={{
+                                  fontSize: '18px',
+                                  marginTop: '8px',
+                                }}
+                                onClick={() => {
+                                  // const row = actionRef.current?.getList()
+                                  // console.log(row)
+
+                                  // 最后一行操作
+                                  action.add?.({ key: '', value: '' }, index + 1)
+                                }}
+                              />
+                            </Tooltip>
+                            {
+                              <>
+                                <Tooltip title="复制">
+                                  <CopyOutlined
+                                    style={{
+                                      marginTop: '8px',
+                                      fontSize: '18px',
+                                    }}
+                                    onClick={() => {
+                                      const row = action?.getCurrentRowData()
+                                      const cloneData = cloneDeep(row)
+                                      action.add?.({ ...cloneData }, index + 1)
+                                    }}
+                                  />
+                                </Tooltip>
+
+                                {/* 二层后面的删除必须有if default */}
+
+                                {
+                                  <Tooltip title="删除">
+                                    <Popconfirm
+                                      key="delete"
+                                      title={`确认删除吗?`}
+                                      okText="确定"
+                                      cancelText="取消"
+                                      onConfirm={async () => {
+                                        action.remove?.(index)
+                                      }}>
+                                      <DeleteOutlined
+                                        style={{
+                                          marginTop: '8px',
+                                          fontSize: '18px',
+                                        }}
+                                      />
+                                    </Popconfirm>
+                                  </Tooltip>
+                                }
+                              </>
+                            }
+                          </>
+                        }
+                      </Space>
+                    </Col>
+                  </Row>
+                </>
+              )
+            }}
+          </ProFormList>
         </Card>
         <div className="details_footer">
           <Space size={'large'}>
@@ -228,7 +268,7 @@ function Detail({ goto, query }) {
             </Button>
             <Button
               onClick={() => {
-                goto('/tenant/data/source')
+                goto('/tenant/config')
               }}>
               返回列表页
             </Button>
@@ -240,3 +280,28 @@ function Detail({ goto, query }) {
 }
 
 export default withNavigation(Detail)
+
+const data = {
+  sites: [
+    {
+      params: [
+        {
+          key: 'test',
+          value: 'test',
+        },
+      ],
+      site: 'CTRIP',
+    },
+    {
+      backUpTopic: 'test',
+      site: 'TRIP',
+      params: [
+        {
+          test: 'test',
+          test1: 'test',
+        },
+      ],
+    },
+  ],
+  tenantCode: 'f69438',
+}

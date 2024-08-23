@@ -85,7 +85,7 @@ function TableList({ goto }) {
         <AuthWrapper key="edit" auth="FP29186">
           <a
             onClick={() => {
-              goto(`/tenant/data/source/detail?type=edit&code=${record.code}`)
+              goto(`/tenant/config/detail?type=edit&code=${record.code}&sites=${record.sites}`)
               // onEdit(record)
             }}>
             编辑
