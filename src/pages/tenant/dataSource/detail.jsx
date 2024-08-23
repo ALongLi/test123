@@ -1,9 +1,4 @@
-import ProForm, {
-  ProFormText,
-  ProFormSelect,
-  ProFormDependency,
-  ProFormList,
-} from '@ant-design/pro-form'
+import ProForm, { ProFormList, ProFormText } from '@ant-design/pro-form'
 import {
   Button,
   Card,
@@ -20,10 +15,10 @@ import {
 import { useRef, useState } from 'react'
 
 import { withNavigation } from '@/components/BasePage'
-import { detailDataSource, saveDataSource } from '@/services/tenant/dataSource'
-import { useAsyncEffect } from 'ahooks'
-import { getTenantSites, getTenantTopicTypeList } from '@/services/common'
+import { getTenantSites } from '@/services/common'
+import { detailTenantConfig, saveTenantConfig } from '@/services/tenant/user/index'
 import { CopyOutlined, DeleteOutlined, PlusCircleOutlined } from '@ant-design/icons'
+import { useAsyncEffect } from 'ahooks'
 import { cloneDeep } from 'lodash-es'
 
 const layout = {
@@ -58,8 +53,8 @@ function Detail({ goto, query }) {
     setSitesList(sitesList)
   }, [])
   useAsyncEffect(async () => {
-    // const { body } = await detailDataSource(tenantCode)
-    // const { tenantSiteMap, sites } = body
+    const { body } = await detailTenantConfig(tenantCode)
+    const { tenantSiteMap, sites } = body
     // form.setFieldsValue(body)
   }, [])
 
@@ -79,7 +74,7 @@ function Detail({ goto, query }) {
       },
       tenantCode,
     }
-    const { code, message: msg } = await saveDataSource(params)
+    const { code, message: msg } = await saveTenantConfig(params)
     if (code === '0') {
       message.success(msg)
       setFormChangeFlag(false)

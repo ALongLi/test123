@@ -47,3 +47,22 @@ export function enableTenant(data) {
     data,
   })
 }
+
+// 新增保存
+export function saveTenantConfig(data) {
+  return post({
+    url: 'tenant/saveTenantConfig',
+    data,
+  })
+}
+
+// 详情
+export function detailTenantConfig(tenantCode) {
+  return get({
+    url: `tenant/detailTenantConfig`,
+    params: {
+      tenantCode,
+    },
+    data: {},
+  })
+}

@@ -1,13 +1,11 @@
 import ProTable from '@ant-design/pro-table'
-import { Button, Popconfirm } from 'antd'
-import React, { useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 
 import EditorForm from './Form'
 
-import { MyHocPage } from '@/components/BasePage'
-import { PlusOutlined } from '@ant-design/icons'
-import { delTenant, getPageList } from '@/services/tenant/user'
 import AuthWrapper from '@/components/AuthWrapper'
+import { MyHocPage } from '@/components/BasePage'
+import { delTenant, getPageList } from '@/services/tenant/user'
 
 function TableList({ goto }) {
   const actionRef = useRef()
