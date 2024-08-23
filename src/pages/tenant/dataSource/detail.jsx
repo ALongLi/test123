@@ -74,12 +74,9 @@ function Detail({ goto, query }) {
    */
   const submit = async (values) => {
     const params = {
-      tenantConfigs: [
-        {
-          site: activeKey,
-          params: values.params,
-        },
-      ],
+      tenantConfig: {
+        [activeKey]: values.params,
+      },
       tenantCode,
     }
     const { code, message: msg } = await saveDataSource(params)
@@ -101,9 +98,11 @@ function Detail({ goto, query }) {
         submitter={false}
         onFinish={submit}
         initialValues={{}}
+        validateTrigger="onChange"
         onValuesChange={(changedValues, allValues) => {
           console.log(changedValues, allValues)
           setFormChangeFlag(true)
+          form.validateFields()
         }}>
         <Card title="配置管理" className="">
           <Tabs
@@ -112,7 +111,6 @@ function Detail({ goto, query }) {
             style={{ marginBottom: 32 }}
             items={sitesList}
             onChange={(value) => {
-              debugger
               if (formChangeFlag) {
                 // 表单值发生变化，清空表单
                 Modal.confirm({
@@ -187,7 +185,7 @@ function Detail({ goto, query }) {
                       <ProFormText name="value" key="value" label="value" />
                     </Col>
                     <Col span={7}>
-                      <ProFormText name="remark" key="remark" label="备注" />
+                      <ProFormText name="desc" key="remark" label="备注" />
                     </Col>
                     <Col>
                       <Space
