@@ -74,7 +74,8 @@ function Detail({ goto, query }) {
     const { body: tenantBody } = await detailTenantConfig(tenantCode)
     const { tenantConfig } = tenantBody
     form.setFieldsValue({
-      params: tenantConfig[siteName] || [],
+      // params: tenantConfig[siteName] || [],
+      params: tenantConfig[siteName]?.length > 0 ? tenantConfig[siteName] : [{}],
     })
     setAllTenantConfig(tenantConfig)
   }

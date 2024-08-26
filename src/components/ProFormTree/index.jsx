@@ -3,6 +3,12 @@ import React from 'react'
 
 const getAllIds = (tree) =>
   tree.flatMap((node) => [node.code, ...(node.children ? getAllIds(node.children) : [])])
+
+const typeMap = {
+  MODULE: '模块',
+  MENU: '菜单',
+  BUTTON: '按钮',
+}
 export default function ProFormTree({ onChange, value, treeData }) {
   const [expandedKeys, setExpandedKeys] = React.useState([])
   // const [checkedKeys, setCheckedKeys] = React.useState(() => res.data.checkedKeys)
@@ -57,23 +63,23 @@ export default function ProFormTree({ onChange, value, treeData }) {
         onSelect={onSelect}
         onCheck={onCheck}
         blockNode
-        titleRender={({ desc, type }) => {
+        titleRender={({ zhName, type, ...rest }) => {
           return (
             <>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span>{desc}</span>
+                <span>{zhName}</span>
                 <div>
                   <span className="ant-tree-title-badge" style={{ marginRight: '20px !important' }}>
                     <Badge color={'green'} />
                   </span>
-                  <Tag color="blue">{type == 'MODULE' ? '模块' : '菜单'}</Tag>
+                  <Tag color="blue">{typeMap[type]}</Tag>
                 </div>
               </div>
             </>
           )
         }}
         fieldNames={{
-          title: 'desc',
+          title: 'zhName',
           key: 'code',
           // children: 'children',
         }}

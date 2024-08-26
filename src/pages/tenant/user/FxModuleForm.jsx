@@ -1,6 +1,7 @@
 import ProFormTree from '@/components/ProFormTree/index'
 import { getFcModuleEnum } from '@/services/tenant/common'
 import { saveTenant, tenantDetail } from '@/services/tenant/user'
+import { getAccessTree, getTenantAccess, saveTenantAccess } from '@/services/userGroup'
 import ProForm, {
   ModalForm,
   ProFormCheckbox,
@@ -36,14 +37,28 @@ export default function FxModuleForm(props) {
     const { body } = await getFcModuleEnum()
 
     setFxModuleList(body)
+    getAccessTree
+  }, [])
+
+  useAsyncEffect(async () => {
+    const { body } = await getAccessTree()
+
+    setTreeData(body)
   }, [])
   useAsyncEffect(async () => {
     if (visible) {
       if (modalType == 'edit') {
-        const { body, code, message: msg } = await tenantDetail(tableRowData.code)
+        const {
+          body,
+          code,
+          message: msg,
+        } = await getTenantAccess({
+          tenantId: tableRowData.code,
+        })
         if (code != 0) {
           message.error(msg)
         }
+        debugger
         let data = body || {}
         // let data = {}
         setDetail(data)
@@ -78,13 +93,14 @@ export default function FxModuleForm(props) {
         onFinish={async (values) => {
           try {
             // await form.validateFields()
-            let { code } = await saveTenant({
+            let { code } = await saveTenantAccess({
               ...detail,
               ...values,
+              tenantId: tableRowData.code,
             })
 
             if (code == 0) {
-              message.success('提交成功')
+              message.success('保存成功')
               props.reload()
               return true
             }
@@ -93,7 +109,7 @@ export default function FxModuleForm(props) {
           }
         }}>
         <Row>
-          <Col span={24}>
+          {/* <Col span={24}>
             <ProForm.Item label="功能模块" name="functionModules">
               <Checkbox.Group>
                 <Row>
@@ -105,9 +121,9 @@ export default function FxModuleForm(props) {
                 </Row>
               </Checkbox.Group>
             </ProForm.Item>
-          </Col>
+          </Col> */}
           <Col span={24}>
-            <ProForm.Item name="menuModules" label="菜单功能配置">
+            <ProForm.Item name="accessIds" label="功能权限配置">
               <ProFormTree treeData={treeData}></ProFormTree>
             </ProForm.Item>
           </Col>

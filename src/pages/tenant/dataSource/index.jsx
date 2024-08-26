@@ -20,23 +20,10 @@ function TableList({ goto }) {
     },
 
     {
-      title: '租户简称',
-      dataIndex: 'abbreviation',
-      hideInSearch: true,
-    },
-    {
       title: '租户名称',
       dataIndex: 'name',
     },
-    {
-      title: '管理员',
-      dataIndex: 'administrator',
-    },
-    {
-      title: '租户描述',
-      dataIndex: 'desc',
-      hideInSearch: true,
-    },
+
     {
       title: '支持站点',
       dataIndex: 'sites',
@@ -46,12 +33,13 @@ function TableList({ goto }) {
       hideInSearch: true,
     },
     {
-      title: '状态',
+      title: '租户状态',
       dataIndex: 'enable',
       valueEnum: {
         false: { text: '禁用', status: 'Error' },
         true: { text: '启用', status: 'Success' },
       },
+      hideInSearch: true,
     },
     // {
     //   title: '创建人',
