@@ -16,10 +16,11 @@ import { useRef, useState } from 'react'
 
 import { withNavigation } from '@/components/BasePage'
 import { getTenantSites } from '@/services/common'
-import { detailTenantConfig, saveTenantConfig } from '@/services/tenant/user/index'
+import { detailTenantConfig, saveTenantConfig, tenantDetail } from '@/services/tenant/user/index'
 import { CopyOutlined, DeleteOutlined, PlusCircleOutlined } from '@ant-design/icons'
 import { useAsyncEffect } from 'ahooks'
 import { cloneDeep } from 'lodash-es'
+import ProDescriptions from '@ant-design/pro-descriptions'
 
 const layout = {
   labelCol: {
@@ -40,6 +41,7 @@ function Detail({ goto, query }) {
 
   const { code: tenantCode } = query
   const [sitesList, setSitesList] = useState([])
+  const [detail, setDetail] = useState([])
   const [allTenantConfig, setAllTenantConfig] = useState([])
   const [activeKey, setActiveKey] = useState('')
   const [formChangeFlag, setFormChangeFlag] = useState(false)
@@ -56,6 +58,16 @@ function Detail({ goto, query }) {
     getDetail(initActiveKey)
     setActiveKey(initActiveKey)
     setSitesList(sitesList)
+  }, [])
+
+  useAsyncEffect(async () => {
+    const { body, code, message: msg } = await tenantDetail(tenantCode)
+    if (code != 0) {
+      message.error(msg)
+    }
+    let data = body || {}
+    // let data = {}
+    setDetail(data)
   }, [])
 
   const getDetail = async (siteName) => {
@@ -105,6 +117,23 @@ function Detail({ goto, query }) {
           form.validateFields()
         }}>
         <Card title="配置管理" className="">
+          <ProDescriptions
+            dataSource={detail}
+            columns={[
+              {
+                title: '租户码',
+                dataIndex: 'code',
+              },
+              {
+                title: '租户简称',
+                dataIndex: 'abbreviation',
+              },
+              {
+                title: '租户名称',
+                dataIndex: 'name',
+              },
+            ]}></ProDescriptions>
+
           <Tabs
             defaultActiveKey="1"
             activeKey={activeKey}
