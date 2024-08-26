@@ -63,7 +63,7 @@ const tenantRouteList = [
             path: 'function/module',
             label: '功能模块',
             role: ['FP29187'],
-            hidden: true,
+            // hidden: true,
             element: lazyLoad(() => import('@/pages/tenant/fx')),
           },
           {

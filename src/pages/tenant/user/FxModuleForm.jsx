@@ -1,3 +1,4 @@
+import ProFormTree from '@/components/ProFormTree/index'
 import { getFcModuleEnum } from '@/services/tenant/common'
 import { saveTenant, tenantDetail } from '@/services/tenant/user'
 import ProForm, {
@@ -22,6 +23,7 @@ export default function FxModuleForm(props) {
   let { modalType } = tableRowData
   const formRef = useRef()
   const [modalForm] = Form.useForm()
+  const [treeData, setTreeData] = useState([])
 
   // 详情数据
   const [detail, setDetail] = useState({})
@@ -102,6 +104,11 @@ export default function FxModuleForm(props) {
                   ))}
                 </Row>
               </Checkbox.Group>
+            </ProForm.Item>
+          </Col>
+          <Col span={24}>
+            <ProForm.Item name="menuModules" label="菜单功能配置">
+              <ProFormTree treeData={treeData}></ProFormTree>
             </ProForm.Item>
           </Col>
         </Row>
