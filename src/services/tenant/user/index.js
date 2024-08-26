@@ -53,6 +53,7 @@ export function saveTenantConfig(data) {
   return post({
     url: 'tenant/saveTenantConfig',
     data,
+    showMsg: true,
   })
 }
 

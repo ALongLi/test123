@@ -183,10 +183,29 @@ function Detail({ goto, query }) {
                 <>
                   <Row gutter={[16, 16]}>
                     <Col span={7}>
-                      <ProFormText name="key" label={`key`} />
+                      <ProFormText
+                        name="key"
+                        label={`key`}
+                        rules={[
+                          {
+                            required: true,
+                            message: '不能为空',
+                          },
+                        ]}
+                      />
                     </Col>
                     <Col span={7}>
-                      <ProFormText name="value" key="value" label="value" />
+                      <ProFormText
+                        name="value"
+                        key="value"
+                        label="value"
+                        rules={[
+                          {
+                            required: true,
+                            message: '不能为空',
+                          },
+                        ]}
+                      />
                     </Col>
                     <Col span={7}>
                       <ProFormText name="desc" key="remark" label="备注" />
