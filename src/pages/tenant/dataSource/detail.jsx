@@ -179,9 +179,11 @@ function Detail({ goto, query }) {
             }}
             alwaysShowItemLabel>
             {(f, index, action) => {
+              const row = action?.getCurrentRowData()
+
               return (
                 <>
-                  <Row gutter={[16, 16]}>
+                  <Row gutter={[16, 16]} key={index}>
                     <Col span={7}>
                       <ProFormText
                         name="key"
@@ -191,6 +193,16 @@ function Detail({ goto, query }) {
                             required: true,
                             message: '不能为空',
                           },
+                          // {
+                          //   validator(rule, value, callback) {
+                          //     debugger
+                          //     if (value.length > 0) {
+                          //       callback()
+                          //     } else {
+                          //       callback()
+                          //     }
+                          //   },
+                          // },
                         ]}
                       />
                     </Col>
@@ -240,7 +252,6 @@ function Detail({ goto, query }) {
                                       fontSize: '18px',
                                     }}
                                     onClick={() => {
-                                      const row = action?.getCurrentRowData()
                                       const cloneData = cloneDeep(row)
                                       action.add?.({ ...cloneData }, index + 1)
                                     }}
