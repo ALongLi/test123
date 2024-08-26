@@ -4,7 +4,10 @@ import React, { useRef, useState } from 'react'
 import ProForm, { ProFormText } from '@ant-design/pro-form'
 
 import { withNavigation } from '@/components/BasePage'
-import { getCheckInfo, save, update,getTenantAccess,getAccessTree } from '@/services/userGroup'
+import { getCheckInfo, save, update,
+  getTenantAccess,getAccessTree,
+  saveAccessGroup 
+} from '@/services/userGroup'
 import { useAsyncEffect } from 'ahooks'
 import { useLocation } from 'react-router-dom'
 
@@ -114,8 +117,7 @@ function Detail({ goto, query }) {
         onFinish={submit}
         initialValues={{
           ...details,
-          userGroupNo: details.userGroupNo?.substring(1),
-          comment: '',
+          
         }}>
         <Card title="基础信息">
           <Row>
@@ -150,53 +152,44 @@ function Detail({ goto, query }) {
             </Col>
           </Row>
         </Card>
+        <Card title="功能权限项">
+          {accessGroupMap?.map((groupItem, index) =>{
 
-        <Card title="功能权限">
-          <Row>
-            {checkboxMap?.roleList?.map((roleGroup, index) => (
-              <Col span={24} key={roleGroup.value}>
-                <FormItem label={roleGroup.label} name={roleGroup.value} {...customLayout}>
-                  <Checkbox.Group>
-                    <Row>
-                      {roleGroup?.options?.map((item) => (
-                        <Col span={6} className="mb-1" key={item.value}>
-                          <Checkbox value={item.value}>{item.label}</Checkbox>
+            return (
+              <Card
+               title={groupItem?.zhName}
+               key={groupItem?.code}
+            >
+
+               {groupItem?.children?.map((item, index) => {
+                return (
+                  <FormItem label={item.zhName} name={item.code} {...customLayout}>
+                    <Checkbox.Group>
+                    
+                    <Row  key={index}>
+                      {item?.children?.map((child) => (
+                        <Col span={6} className="mb-1" key={child.code}>
+                          <Checkbox value={child.code}>{child.zhName}</Checkbox>
                         </Col>
                       ))}
                     </Row>
-                  </Checkbox.Group>
-                </FormItem>
-              </Col>
-            ))}
-          </Row>
+        
+                   </Checkbox.Group>
+                  </FormItem>
+                )
+
+               })}
+               
+             
+
+            </Card>
+            )
+          })}
+            
         </Card>
-        <Card title="数据权限">
-          <Row>
-            {checkboxMap?.bizList?.map((bizGroup, index) => (
-              <Col span={24} key={bizGroup.value}>
-                <FormItem label={bizGroup.label} name={bizGroup.value} {...customLayout}>
-                  <Checkbox.Group>
-                    <Row>
-                      {
-                        //QA说： 页面上名单库用value显示更直观，其它的用label显示
-                        ['scenesNoS','listNoU'].includes(bizGroup.value)? bizGroup?.options?.map((item) => (
-                          <Col span={6} className="mb-1" key={item.value}>
-                            <Checkbox value={item.value}>{item.value}</Checkbox>
-                          </Col>
-                        )):bizGroup?.options?.map((item) => (
-                          <Col span={6} className="mb-1" key={item.value}>
-                            <Checkbox value={item.value}>{item.label}</Checkbox>
-                          </Col>
-                        ))
-                      }
-                  
-                    </Row>
-                  </Checkbox.Group>
-                </FormItem>
-              </Col>
-            ))}
-          </Row>
-        </Card>
+
+
+      
         <div className="details_footer">
           <Space size={'large'}>
             <Button type="primary" htmlType="submit">

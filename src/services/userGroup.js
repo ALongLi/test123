@@ -83,6 +83,15 @@ export function getAccessTree(params) {
     params,
   })
 }
+// 保存权限组数据
+export function saveAccessGroup(data) {
+  return post({
+    url: 'access-group/save',
+    data,
+    showMsg: 'notification',
+  })
+}
+
 
 
 // 角色管理 列表
