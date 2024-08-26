@@ -15,7 +15,7 @@ function BeforeText({ onChange, value, ...props }) {
 }
 
 export default function ProFormBeforeText({ fieldProps = {}, ...props }) {
-  fieldProps.addonBefore = platform == platformEnum.TENANT ? 'sys_' : fieldProps.addonBefore
+  fieldProps.addonBefore = platform == platformEnum.TENANT ? 'sys_' : fieldProps.addonBefore || ''
   return (
     <>
       <ProForm.Item {...props}>

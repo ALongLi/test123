@@ -1,13 +1,11 @@
 import ProTable from '@ant-design/pro-table'
-import { Button, Popconfirm } from 'antd'
-import React, { useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 
 import EditorForm from './Form'
 
-import { MyHocPage } from '@/components/BasePage'
-import { PlusOutlined } from '@ant-design/icons'
-import { delTenant, getPageList } from '@/services/tenant/user'
 import AuthWrapper from '@/components/AuthWrapper'
+import { MyHocPage } from '@/components/BasePage'
+import { delTenant, getPageList } from '@/services/tenant/user'
 
 function TableList({ goto }) {
   const actionRef = useRef()
@@ -85,7 +83,7 @@ function TableList({ goto }) {
         <AuthWrapper key="edit" auth="FP29186">
           <a
             onClick={() => {
-              goto(`/tenant/data/source/detail?type=edit&code=${record.code}`)
+              goto(`/tenant/config/detail?type=edit&code=${record.code}&sites=${record.sites}`)
               // onEdit(record)
             }}>
             编辑
