@@ -52,32 +52,32 @@ function TableList({ goto }) {
     
     {
       title: '功能权限组',
-      dataIndex: 'accessGroupMap',
+      dataIndex: 'accessGroupNameZh',
      
       hideInSearch: true,
-      render: (_, record) => {
-        const { accessGroupMap } = record
-        const accessGroupMapList =convertObjectToKeyValueArray(record.accessGroupMap) 
-        return <>
-          {accessGroupMapList.map(({ key, value }) => {
-            return <div >{key + value}</div>
-          })}
-        </>
-      },
+      // render: (_, record) => {
+      //   const { accessGroupMap } = record
+      //   const accessGroupMapList =convertObjectToKeyValueArray(record.accessGroupMap) 
+      //   return <>
+      //     {accessGroupMapList.map(({ key, value }) => {
+      //       return <div >{key + value}</div>
+      //     })}
+      //   </>
+      // },
     },
     {
       title: '权限项',
-      dataIndex: 'eventPointMap',
+      dataIndex: 'accessGroupNum',
       hideInSearch: true,
-      render: (_, record) => {
-        const { eventPointMap } = record
-        const eventPointMapList =convertObjectToKeyValueArray(record.eventPointMap) 
-        return <>
-          {eventPointMapList.map(({ key, value }) => {
-            return <div >{key + value}</div>
-          })}
-        </>
-      },
+      // render: (_, record) => {
+      //   const { eventPointMap } = record
+      //   const eventPointMapList =convertObjectToKeyValueArray(record.eventPointMap) 
+      //   return <>
+      //     {eventPointMapList.map(({ key, value }) => {
+      //       return <div >{key + value}</div>
+      //     })}
+      //   </>
+      // },
     },
     {
       title: '创建人',
@@ -152,10 +152,11 @@ function TableList({ goto }) {
       pageNo: 1,
       pageSize: 1000,
     })
-    const { body:groupList } = await getAccessGroupList({
-      pageNo: 1,
-      pageSize: 20,
-    })
+    // const { body:groupList } = await getAccessGroupList({
+    //   pageNo: 1,
+    //   pageSize: 20,
+    // })
+    // 下拉选项
     const userGroupList = body.data?.map(({ userGroupName, userGroupNo }) => ({
       label: userGroupNo + ' - ' + userGroupName,
       value: userGroupNo,
