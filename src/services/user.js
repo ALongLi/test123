@@ -31,7 +31,7 @@ export async function getUserInfo(data) {
     if (code === '0') {
       userInfo = body
       userInfo.userImg = getUserImg(userInfo.employeeNo)
-      userInfo.roles = body.permissions.map(({ code }) => code)
+      userInfo.roles = body.permissions.map(({ code }) => code) || []
     }
     return userInfo
   } else {
