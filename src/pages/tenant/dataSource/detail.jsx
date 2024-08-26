@@ -98,7 +98,7 @@ function Detail({ goto, query }) {
         labelAlign="right"
         submitter={false}
         onFinish={submit}
-        initialValues={{}}
+        // initialValues={}
         validateTrigger="onChange"
         onValuesChange={(changedValues, allValues) => {
           setFormChangeFlag(true)
@@ -122,14 +122,14 @@ function Detail({ goto, query }) {
                   onCancel: () => {
                     setFormChangeFlag(false)
                     form.setFieldsValue({
-                      params: allTenantConfig[value] || [],
+                      params: allTenantConfig[value].length > 0 ? allTenantConfig[value] : [{}],
                     })
                     setActiveKey(value)
                   },
                 })
               } else {
                 form.setFieldsValue({
-                  params: allTenantConfig[value] || [{}],
+                  params: allTenantConfig[value].length > 0 ? allTenantConfig[value] : [{}],
                 })
                 setActiveKey(value)
               }
