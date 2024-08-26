@@ -117,7 +117,7 @@ function Detail({ goto, query }) {
                   title: '表单值发生变化',
                   content: '表单值发生变化，请保存后再切换站点？',
                   onOk: () => {
-                    setFormChangeFlag(false)
+                    // setFormChangeFlag(false)
                   },
                   onCancel: () => {
                     setFormChangeFlag(false)
