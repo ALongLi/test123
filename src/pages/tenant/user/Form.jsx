@@ -85,6 +85,11 @@ export default (props) => {
           onCancel: onCancel,
         }}
         onFinish={async (values) => {
+          for (const item of Object.keys(values)) {
+            if (typeof values[item] === 'string') {
+              values[item] = values[item].trim()
+            }
+          }
           try {
             // await form.validateFields()
             let { code } = await saveTenant({
