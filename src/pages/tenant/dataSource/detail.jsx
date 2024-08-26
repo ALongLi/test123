@@ -122,14 +122,14 @@ function Detail({ goto, query }) {
                   onCancel: () => {
                     setFormChangeFlag(false)
                     form.setFieldsValue({
-                      params: allTenantConfig[value].length > 0 ? allTenantConfig[value] : [{}],
+                      params: allTenantConfig[value]?.length > 0 ? allTenantConfig[value] : [{}],
                     })
                     setActiveKey(value)
                   },
                 })
               } else {
                 form.setFieldsValue({
-                  params: allTenantConfig[value].length > 0 ? allTenantConfig[value] : [{}],
+                  params: allTenantConfig[value]?.length > 0 ? allTenantConfig[value] : [{}],
                 })
                 setActiveKey(value)
               }
