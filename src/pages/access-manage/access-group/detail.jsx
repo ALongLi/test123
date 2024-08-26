@@ -150,7 +150,7 @@ function Detail({ goto, query }) {
                              
                            >
                               <Checkbox value={item.code}
-                               style={{fontWeight:600,fontSize:16,marginBottom:15}}
+                               style={{fontSize:16,marginBottom:15}}
                               >{item.zhName}</Checkbox>
                               {/* <div>
                                 <Row>
