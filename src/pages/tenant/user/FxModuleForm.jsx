@@ -58,7 +58,6 @@ export default function FxModuleForm(props) {
         if (code != 0) {
           message.error(msg)
         }
-        debugger
         let data = body || {}
         // let data = {}
         setDetail(data)
