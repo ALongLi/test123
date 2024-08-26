@@ -56,7 +56,8 @@ function Detail({ goto, query }) {
    */
   const submit = async (values) => {
     console.log("values---提交",values)
-
+    const { accessGroupNum, accessGroupDesc,accessGroupNameZh,...groupCheckMap } = values
+    console.log("groupCheckMap",groupCheckMap)
     // const { userGroupNo, userGroupName,userGroupDesc } = values
     // const params = {
     //   userGroupNo: 'G' + userGroupNo,
@@ -135,26 +136,52 @@ function Detail({ goto, query }) {
                bordered={false}
                style={{marginBottom:20}}
             >
-             
-               {groupItem?.children?.map((item, index) => {
-                return (
-                  <FormItem label={item.zhName} name={item.code} {...customLayout}>
-                    <Checkbox.Group>
+               <FormItem  
+                     name={groupItem?.code} 
+                     {...customLayout}>
+                 <Checkbox.Group>
+                  {groupItem?.children?.map((item, index) => {
+                    return (
+                  
+                        <Row  key={index} gutter={[20,20]}
+                           style={{marginBottom:30}}
+                        >
+                           <Col span={6} className="mb-1" key={item.code}
+                             
+                           >
+                              <Checkbox value={item.code}
+                               style={{fontWeight:600,fontSize:16,marginBottom:15}}
+                              >{item.zhName}</Checkbox>
+                              {/* <div>
+                                <Row>
+                              {item?.children?.map((child) => (
+                                <Col span={8} className="mb-1" key={child.code}>
+                                  <Checkbox value={child.code}>{child.zhName}</Checkbox>
+                                </Col>
+                              ))}
+                              </Row>
+                              </div> */}
+                            </Col>
+                            <Col span={18} 
+                               className="mb-1"
+                           >
+                               <Row>
+                              {item?.children?.map((child) => (
+                                <Col span={8} className="mb-1" key={child.code}>
+                                  <Checkbox value={child.code}>{child.zhName}</Checkbox>
+                                </Col>
+                              ))}
+                              </Row>
+                           </Col>
+                        
+                        </Row>
+            
                     
-                    <Row  key={index}>
-                      {item?.children?.map((child) => (
-                        <Col span={6} className="mb-1" key={child.code}>
-                          <Checkbox value={child.code}>{child.zhName}</Checkbox>
-                        </Col>
-                      ))}
-                    </Row>
-        
-                   </Checkbox.Group>
-                  </FormItem>
-                )
+                    )
 
                })}
-               
+                </Checkbox.Group>
+               </FormItem>
              
 
             </Card>
