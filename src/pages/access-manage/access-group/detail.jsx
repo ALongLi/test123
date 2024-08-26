@@ -38,29 +38,8 @@ function Detail({ goto, query }) {
   console.log('details', details)
   const [accessIdList, setAccessIdList] = useState([])
   const [accessGroupMap,setAccessGroupMap] = useState([])
-  const [checkboxMap, setCheckboxMap] = useState({ bizList: [], roleList: [] })
-
-  useAsyncEffect(async () => {
-    console.log("query---",query)
-    const { userGroupNo } = query
-    const { body } = await getCheckInfo(userGroupNo)
-
-    // form.setFieldsValue(body)
-    setCheckboxMap(body)
-    body.bizList.forEach((item) => {
-      form.setFieldsValue({
-        [item.value]: item.defaultValue,
-      })
-    })
-    body.roleList.map((item) => {
-      form.setFieldsValue({
-        [item.value]: item.defaultValue,
-      })
-    })
- 
-  }, [])
-
-
+  
+  // 初始化进入页面  获取权限组列表
   useAsyncEffect(async () => {
     const { body:accessIdBody } = await getTenantAccess({
       tenantId
@@ -76,33 +55,26 @@ function Detail({ goto, query }) {
    * @param {Object} values
    */
   const submit = async (values) => {
-    // checkboxMap.bizListFormKey
-    checkboxMap.bizList.map((item) => {
-      item.options = []
-      item.checkedValues = values[item.value] || []
-    })
-    checkboxMap.roleList.map((item) => {
-      item.options = []
-      item.checkedValues = values[item.value] || []
-    })
-    const { userGroupNo, userGroupName,userGroupDesc } = values
-    const params = {
-      userGroupNo: 'G' + userGroupNo,
-      userGroupName,
-      bizCheckBox: checkboxMap.bizList,
-      roleCheckBox: checkboxMap.roleList,
-      userGroupDesc
-    }
-    let res
-    if (type == 'edit') {
-      res = await update(params)
-    } else {
-      res = await save(params)
-    }
-    if (res.code === '0') {
-      message.success('保存成功')
-      goto(-1)
-    }
+    console.log("values---提交",values)
+
+    // const { userGroupNo, userGroupName,userGroupDesc } = values
+    // const params = {
+    //   userGroupNo: 'G' + userGroupNo,
+    //   userGroupName,
+    //   bizCheckBox: checkboxMap.bizList,
+    //   roleCheckBox: checkboxMap.roleList,
+    //   userGroupDesc
+    // }
+    // let res
+    // if (type == 'edit') {
+    //   res = await update(params)
+    // } else {
+    //   res = await save(params)
+    // }
+    // if (res.code === '0') {
+    //   message.success('保存成功')
+    //   goto(-1)
+    // }
   }
 
   return (
@@ -117,13 +89,14 @@ function Detail({ goto, query }) {
         onFinish={submit}
         initialValues={{
           ...details,
+          accessGroupNum: details.accessGroupNum?.substring(1),
           
         }}>
         <Card title="基础信息">
           <Row>
             <Col span={24}>
               <ProFormText
-                name="userGroupNo"
+                name="accessGroupNum"
                 label="权限组编号"
                 placeholder="请输入"
                 fieldProps={{
@@ -136,7 +109,7 @@ function Detail({ goto, query }) {
 
             <Col span={24}>
               <ProFormText
-                name="userGroupName"
+                name="accessGroupNameZh"
                 label="权限组名称"
                 placeholder="请输入"
                 rules={[{ required: true, message: '请输入' }]}
@@ -144,7 +117,7 @@ function Detail({ goto, query }) {
             </Col>
             <Col span={24}>
               <ProFormText
-                name="userGroupDesc"
+                name="accessGroupDesc"
                 label="权限组描述"
                 placeholder="请输入"
                 rules={[{ required: true, message: '请输入' }]}
@@ -159,8 +132,10 @@ function Detail({ goto, query }) {
               <Card
                title={groupItem?.zhName}
                key={groupItem?.code}
+               bordered={false}
+               style={{marginBottom:20}}
             >
-
+             
                {groupItem?.children?.map((item, index) => {
                 return (
                   <FormItem label={item.zhName} name={item.code} {...customLayout}>
