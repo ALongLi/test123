@@ -13,6 +13,6 @@ if (platformEnum.SC == platform) {
   routeList = tenantRouteList
 } else {
   routeList = nseRouteList
-}
+ }
 
 export { routeList }

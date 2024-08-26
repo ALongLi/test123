@@ -1277,10 +1277,11 @@ const nseRouteList = [
         label: '权限管理',
         children: [
           {
-            path: 'user',
+            path: 'access-manage/user-manage',
             label: '用户管理',
             role: 'nse_auth_mnt:user_mnt',
-            element: lazyLoad(() => import('@/pages/user')),
+            // element: lazyLoad(() => import('@/pages/user')),
+            element: lazyLoad(() => import('@/pages/access-manage/user-manage')),
           },
           {
             path: 'user/profile',
@@ -1299,13 +1300,26 @@ const nseRouteList = [
             path: 'permission',
             label: '角色管理',
             role: 'nse_auth_mnt:role',
-            element: lazyLoad(() => import('@/pages/perm')),
+            // element: lazyLoad(() => import('@/pages/perm')),
+            element: lazyLoad(() => import('@/pages/access-manage/role-manage')),
+          },
+          {
+            path: 'accessGroup',
+            label: '权限组管理',
+            // role: 'nse_auth_mnt:role',
+            element: lazyLoad(() => import('@/pages/access-manage/access-group')),
           },
           {
             path: 'user/log',
             label: '操作日志',
             role: 'nse_auth_mnt_log:view',
             element: lazyLoad(() => import('@/pages/user/log')),
+          },
+          {
+            path: 'access/application',
+            label: '权限申请页（临时）',
+            // hidden: true,
+            element: lazyLoad(() => import('@/pages/access-manage/access-application')),
           },
           {
             path: 'permission/edit',
@@ -1316,6 +1330,7 @@ const nseRouteList = [
           },
         ],
       },
+     
       {
         path: '403',
         name: '无权限',
