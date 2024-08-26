@@ -113,7 +113,7 @@ function TableList({ goto }) {
               onClick={() => {
                 // record.modalType = 'edit'
                 // record.role_id = record.role_assign_list.map((item) => item.id)[0]
-                goto(`/user/edit?type=edit&userId=${record.userId}`, {
+                goto(`/accessGroup/edit?type=edit&userId=${record.tenantId}`, {
                   state: record,
                 })
                 // onEdit(record)
@@ -135,19 +135,7 @@ function TableList({ goto }) {
           </AuthWrapper>,
         ]
 
-        arr.push(
-          <AuthWrapper key="reset" auth="nse_auth_mnt:reset_pw">
-            <Popconfirm
-              title={`确认重置吗?`}
-              okText="确定"
-              cancelText="取消"
-              onConfirm={() => {
-                onReset(record)
-              }}>
-              <a key="">重置密码</a>
-            </Popconfirm>
-          </AuthWrapper>
-        )
+       
         return arr
       },
     },

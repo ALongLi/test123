@@ -110,9 +110,8 @@ function TableList({ goto }) {
         <AuthWrapper key="edit" auth="nse_auth_mnt:role">
           <a
             onClick={() => {
-              // record.modalType = 'edit'
-              // record.role_id = record.role_assign_list.map((item) => item.id)[0]
-              goto(`/permission/edit?type=edit&userGroupNo=${record.userGroupNo}`, {
+             
+              goto(`/accessGroup/edit?type=edit&tenantId=${record.tenantId}`, {
                 state: record,
               })
               // onEdit(record)
@@ -207,7 +206,7 @@ function TableList({ goto }) {
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
             <AuthWrapper key="delete" auth="nse_auth_mnt:role">
-              <LinkButton key="create" href={`/permission/edit?type=add`} goto={goto}>
+              <LinkButton key="create" href={`/accessGroup/edit?type=add`} goto={goto}>
                 <Button icon={<PlusOutlined />} key="create" type="primary">
                   新建
                 </Button>

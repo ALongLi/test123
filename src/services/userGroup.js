@@ -69,13 +69,21 @@ export function getAllAccessGroup(params) {
 }
 
 
-// 获取租户的accessID 权限列表id 通过这个id 去过滤
+// 获取租户的accessID 权限列表id 通过这个id 去过滤tree下的权限列表
 export function getTenantAccess(params) {
   return get({
     url: 'access-manage/tenant-access/view',
     params,
   })
 }
+// 获取数结构的所有权限列表 tree
+export function getAccessTree(params) {
+  return get({
+    url: 'access-manage/access-detail/tree',
+    params,
+  })
+}
+
 
 // 角色管理 列表
 

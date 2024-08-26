@@ -4,7 +4,7 @@ import React, { useRef, useState } from 'react'
 import ProForm, { ProFormText } from '@ant-design/pro-form'
 
 import { withNavigation } from '@/components/BasePage'
-import { getCheckInfo, save, update } from '@/services/userGroup'
+import { getCheckInfo, save, update,getTenantAccess,getAccessTree } from '@/services/userGroup'
 import { useAsyncEffect } from 'ahooks'
 import { useLocation } from 'react-router-dom'
 
@@ -30,14 +30,18 @@ function Detail({ goto, query }) {
   let location = useLocation()
   const formRef = useRef()
 
-  const { type } = query
+  const { type,tenantId } = query
   const [details, setDetails] = useState(() => location?.state || {})
   console.log('details', details)
+  const [accessIdList, setAccessIdList] = useState([])
+  const [accessGroupMap,setAccessGroupMap] = useState([])
   const [checkboxMap, setCheckboxMap] = useState({ bizList: [], roleList: [] })
 
   useAsyncEffect(async () => {
+    console.log("query---",query)
     const { userGroupNo } = query
     const { body } = await getCheckInfo(userGroupNo)
+
     // form.setFieldsValue(body)
     setCheckboxMap(body)
     body.bizList.forEach((item) => {
@@ -50,13 +54,20 @@ function Detail({ goto, query }) {
         [item.value]: item.defaultValue,
       })
     })
-    // form.setFieldsValue({
-    //   userGroupCheck: ['G902', 'G002'],
-    //   // userGroupCheck: body.userGroup.defaultValue,
-    //   riskDomainCheck: body.riskDomain.defaultValue,
-    // })
+ 
   }, [])
 
+
+  useAsyncEffect(async () => {
+    const { body:accessIdBody } = await getTenantAccess({
+      tenantId
+    })
+    const  {accessIds} = accessIdBody || {}
+    setAccessIdList(accessIds)
+    const { body:accessTree } = await getAccessTree()
+    setAccessGroupMap(accessTree);
+    
+  }, [])
   /**
    * 保存
    * @param {Object} values
