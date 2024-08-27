@@ -134,7 +134,7 @@ function Detail({ goto, query }) {
                title={groupItem?.zhName}
                key={groupItem?.code}
                bordered={false}
-               style={{marginBottom:20}}
+              
             >
                <FormItem  
                      name={groupItem?.code} 
@@ -144,7 +144,7 @@ function Detail({ goto, query }) {
                     return (
                   
                         <Row  key={index} gutter={[20,20]}
-                           style={{marginBottom:30}}
+                           style={{marginBottom:10}}
                         >
                            <Col span={6} className="mb-1" key={item.code}
                              
