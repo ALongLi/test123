@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react'
 // import { applyEnable } from '@/services/feature-manage'
 import { ModalForm, ProFormTextArea } from '@ant-design/pro-form'
 import { Table } from 'antd'
+import { isTeant } from '@/utils/index'
 const layout = {
   labelCol: {
     span: 4,
@@ -56,17 +57,20 @@ function Apply(props) {
                 title: '检验结果',
                 dataIndex: 'msg',
               },
-              {
-                title: '操作',
-                key: 'action',
-                render: (_, record) => (
-                  <a
-                    href={`/feature-manage/blood-line/list?ruleNo=${record.ruleNo}&nodeType=${record.nodeType}`}>
-                    详情
-                  </a>
-                ),
-              },
-            ]}
+              // 管理平台没血缘关系页面，先隐藏
+              isTeant
+                ? null
+                : {
+                    title: '操作',
+                    key: 'action',
+                    render: (_, record) => (
+                      <a
+                        href={`/feature-manage/blood-line/list?ruleNo=${record.ruleNo}&nodeType=${record.nodeType}`}>
+                        详情
+                      </a>
+                    ),
+                  },
+            ].filter(Boolean)}
             dataSource={bloodCheck}
             pagination={false}
           />
