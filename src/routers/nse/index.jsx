@@ -1317,9 +1317,11 @@ const nseRouteList = [
             // role: 'nse_auth_mnt:role',
             element: lazyLoad(() => import('@/pages/access-manage/access-group')),
           },
+         
           {
             path: 'accessGroup/edit',
             label: '权限组管理|编辑',
+            hidden: true,
             // role: 'nse_auth_mnt:role',
             element: lazyLoad(() => import('@/pages/access-manage/access-group/detail.jsx')),
           },
@@ -1336,8 +1338,15 @@ const nseRouteList = [
             element: lazyLoad(() => import('@/pages/access-manage/access-application')),
           },
           {
-            path: 'permission/edit',
-            label: '角色编辑',
+            path: 'role',
+            label: '角色管理旧',
+            //role: 'nse_auth_mnt:role',
+            element: lazyLoad(() => import('@/pages/perm')),
+           
+          },
+          {
+            path: 'role/edit',
+            label: '角色编辑（旧）',
             hidden: true,
             role: 'nse_auth_mnt:role',
             element: lazyLoad(() => import('@/pages/perm/detail')),

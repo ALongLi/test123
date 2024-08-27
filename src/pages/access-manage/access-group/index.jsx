@@ -2,7 +2,7 @@ import ProTable from '@ant-design/pro-table'
 import { Button, Popconfirm } from 'antd'
 import React, { useRef, useState } from 'react'
 
-import { del, getPageList as getUserGroupList,getAccessGroupList } from '@/services/userGroup'
+import { del, getPageList as getUserGroupList,getAllAccessGroup,getAccessGroupList } from '@/services/userGroup'
 
 import AuthWrapper from '@/components/AuthWrapper'
 import { MyHocPage } from '@/components/BasePage'
@@ -15,7 +15,7 @@ function TableList({ goto }) {
   const formRef = useRef()
 
   const [userGroupList, setUserGroupList] = useState([])
-
+  
   const initColumns = [
     {
       title: '权限项',
@@ -27,7 +27,7 @@ function TableList({ goto }) {
     {
       hideInTable: true,
       title: '权限组',
-      dataIndex: 'userGroupNo',
+      dataIndex: 'accessGroupNum',
       valueType: 'select',
       fieldProps: {
         options: userGroupList,
@@ -147,18 +147,15 @@ function TableList({ goto }) {
   }
 
   useAsyncEffect(async () => {
-    const { body } = await getUserGroupList({
-      pageNo: 1,
-      pageSize: 1000,
+
+    const { body:groupList } = await getAllAccessGroup({
+      tenantId:'rsk_binbinyu'
     })
-    // const { body:groupList } = await getAccessGroupList({
-    //   pageNo: 1,
-    //   pageSize: 20,
-    // })
+    
     // 下拉选项
-    const userGroupList = body.data?.map(({ userGroupName, userGroupNo }) => ({
-      label: userGroupNo + ' - ' + userGroupName,
-      value: userGroupNo,
+    const userGroupList = groupList?.map(({ accessGroupNameZh, accessGroupNum }) => ({
+      label: accessGroupNum + ' - ' + accessGroupNameZh,
+      value: accessGroupNum,
     }))
     setUserGroupList(userGroupList)
   }, [])
