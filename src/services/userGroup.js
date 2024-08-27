@@ -86,7 +86,7 @@ export function getAccessTree(params) {
 // 保存权限组数据
 export function saveAccessGroup(data) {
   return post({
-    url: 'access-group/save',
+    url: 'access-manage/access-group/save',
     data,
     showMsg: 'notification',
   })

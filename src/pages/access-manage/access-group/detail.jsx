@@ -36,6 +36,7 @@ function Detail({ goto, query }) {
   const { type,tenantId } = query
   const [details, setDetails] = useState(() => location?.state || {})
   console.log('details', details)
+
   const [accessIdList, setAccessIdList] = useState([])
   const [accessGroupMap,setAccessGroupMap] = useState([])
   
@@ -50,6 +51,22 @@ function Detail({ goto, query }) {
     setAccessGroupMap(accessTree);
     
   }, [])
+
+  // 处理提交的code
+  function findAliasByCode(tree, code) {  
+    for (const item of tree) {  
+        if (item.code === code) {  
+            return item.alias;  
+        }  
+        if (item.children && item.children.length > 0) {  
+            const alias = findAliasByCode(item.children, code);  
+            if (alias !== undefined) {  
+                return alias;  
+            }  
+        }  
+    }  
+    return undefined;  
+}  
   /**
    * 保存
    * @param {Object} values
@@ -58,6 +75,40 @@ function Detail({ goto, query }) {
     console.log("values---提交",values)
     const { accessGroupNum, accessGroupDesc,accessGroupNameZh,...groupCheckMap } = values
     console.log("groupCheckMap",groupCheckMap)
+
+    let paramsMap = {};  
+    for (const key in groupCheckMap) {  
+       console.log("key---",key)
+      for (const code of groupCheckMap[key]) {  
+
+          const alias = findAliasByCode(accessGroupMap, code);  
+          if (alias !== undefined) {  
+            paramsMap[code] = alias;  
+          }  
+      }  
+      // 同时也将顶层key的alias加入，如果groupCheckMap中有对应的顶层key  
+      if (groupCheckMap.hasOwnProperty(key) && findAliasByCode(accessGroupMap, key) !== undefined) {  
+        paramsMap[key] = findAliasByCode(accessGroupMap, key);  
+      }  
+    } 
+
+  console.log("paramsCheckMap---",paramsMap)
+   const params = {
+      id: type == 'edit' ? details?.id : undefined,
+       tenantId: tenantId,
+      accessGroupNum: 'G' + accessGroupNum,
+      accessGroupDesc,
+      accessGroupNameZh,
+      accessGroupMap:paramsMap
+    }
+    console.log("params--入参",params)
+    const  res = await saveAccessGroup(params)
+  
+    if (res.code === '0') {
+      message.success('保存成功')
+      // goto(-1)
+    }
+    
     // const { userGroupNo, userGroupName,userGroupDesc } = values
     // const params = {
     //   userGroupNo: 'G' + userGroupNo,
