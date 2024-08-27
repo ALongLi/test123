@@ -184,6 +184,7 @@ const approvelistColumn = [
       const text = epNosDesc.length > 0 && epNosDesc.join('\n\r')
       return <span className="wspre">{text}</span>
     },
+    hideInTable: isTeant,
   },
   {
     title: '旁路时长(分钟)',
