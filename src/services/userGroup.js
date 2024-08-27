@@ -98,8 +98,8 @@ export function saveAccessGroup(data) {
 
 export function getRoleList(params) {
   return post({
-    url: 'access-manage/role/edit',
-    data,
+    url: 'access-manage/role/list',
+    params,
     showMsg: true,
   })
 }
@@ -107,7 +107,7 @@ export function getRoleList(params) {
 export function roleEdit(params) {
   return post({
     url: 'access-manage/role/edit',
-    data,
+    params,
     showMsg: true,
   })
  

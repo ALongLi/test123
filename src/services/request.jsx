@@ -46,12 +46,13 @@ const getSLAppUrl = () => {
 // 设置拦截器
 service.interceptors.request.use(
   (config) => {
+    console.log('requestNSE', config) 
     const { method, url, urlType = '', data, param, params, loading = false } = config
     //urlType:有部分接口部署在这个域名上,http://configs.background.fat1305.qa.nt.ctripcorp.com，这个域名上的接口不需要加风险域
     //传值urlType：old即调老接口，不传都走nse的接口
     if (loading) showLoading()
     const originUrl = config.url
-
+    console.log("originUrl11111",originUrl)
     const env = getEnv()
     if (method === 'post') {
       // 兼容老写法,不能直接用assign,param如果是一个数组，直接被序列化成了对像
@@ -79,7 +80,13 @@ service.interceptors.request.use(
       const authDomain = getCookie(authDomainKey)
       const workDomain = authDomain && JSON.parse(decodeURIComponent(authDomain)).code
       config.headers['user-work-domain'] = workDomain
+      console.log("1111",originUrl)
+    
       config.url = getFetchUrl(url, env)
+      if(originUrl?.includes('access-manage')){
+          config.headers['rsk_tenant_token'] = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ0ZW5hbnRJZCI6InJza19iaW5iaW55dSIsInVzZXJJZCI6ImJpbmJpbnl1IiwidGltZXN0YW1wIjoxNzI0NzM4NjcyNzA5fQ.Lf_pei_g1Jf0eF2ujoMJ33sg5C3GgOE4evwrvf_y1V4'
+         config.headers['rsk_tenant_id'] = 'rsk_binbinyu'
+      }
     } else {
       config.url = getFetchUrlOld(env, url)
     }

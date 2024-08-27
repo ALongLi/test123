@@ -2,7 +2,7 @@ import ProTable from '@ant-design/pro-table'
 import { Button, Popconfirm } from 'antd'
 import React, { useRef, useState } from 'react'
 
-import { del, getPageList as getUserGroupList } from '@/services/userGroup'
+import { del, getPageList as getUserGroupList ,getRoleList} from '@/services/userGroup'
 
 import AuthWrapper from '@/components/AuthWrapper'
 import { MyHocPage } from '@/components/BasePage'
@@ -110,16 +110,23 @@ function TableList({ goto }) {
     actionRef.current.reload()
   }
 
-  useAsyncEffect(async () => {
-    const { body } = await getUserGroupList({
+  // useAsyncEffect(async () => {
+  //   const { body } = await getUserGroupList({
+  //     pageNo: 1,
+  //     pageSize: 1000,
+  //   })
+  //   const userGroupList = body.data?.map(({ userGroupName, userGroupNo }) => ({
+  //     label: userGroupNo + ' - ' + userGroupName,
+  //     value: userGroupNo,
+  //   }))
+  //   setUserGroupList(userGroupList)
+  // }, [])
+    useAsyncEffect(async () => {
+    const { body } = await getRoleList({
       pageNo: 1,
-      pageSize: 1000,
+      pageSize: 20,
     })
-    const userGroupList = body.data?.map(({ userGroupName, userGroupNo }) => ({
-      label: userGroupNo + ' - ' + userGroupName,
-      value: userGroupNo,
-    }))
-    setUserGroupList(userGroupList)
+   
   }, [])
 
   const onDel = async (record) => {
@@ -145,12 +152,12 @@ function TableList({ goto }) {
           }
 
           delete relParams.current
-          const { body } = await getUserGroupList(relParams)
-          return {
-            data: body?.data || [],
-            success: true,
-            total: body?.totalCount || 0,
-          }
+          const { body } = await getRoleList(relParams)
+          // return {
+          //   data: body?.data || [],
+          //   success: true,
+          //   total: body?.totalCount || 0,
+          // }
         }}
         columns={initColumns}
         pagination={{
