@@ -87,7 +87,7 @@ function Detail({ goto, query }) {
     }
     if (res.code === '0') {
       message.success('保存成功')
-      goto(-1)
+      goto('/accessManage/accessGroup')
     }
   }
 

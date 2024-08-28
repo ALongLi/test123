@@ -2,7 +2,7 @@ import ProTable from '@ant-design/pro-table'
 import { Button, Popconfirm } from 'antd'
 import React, { useRef, useState } from 'react'
 
-import { del, getPageList as getUserGroupList ,getRoleList} from '@/services/userGroup'
+import { del,getAllRoleGroup,getAllAccessGroup,getRoleList} from '@/services/userGroup'
 
 import AuthWrapper from '@/components/AuthWrapper'
 import { MyHocPage } from '@/components/BasePage'
@@ -14,7 +14,10 @@ function TableList({ goto }) {
   const actionRef = useRef()
   const formRef = useRef()
 
+  // 权限组下拉
   const [userGroupList, setUserGroupList] = useState([])
+  // 角色下拉
+  const [roleGroupList, setRoleGroupList] = useState([])
 
   const initColumns = [
     {
@@ -40,7 +43,7 @@ function TableList({ goto }) {
       dataIndex: 'roleId',
       valueType: 'select',
       fieldProps: {
-        options: userGroupList,
+        options: roleGroupList,
         showSearch: true,
         // fieldNames: { label: 'userGroupName', value: 'userGroupNo' },
       },
@@ -110,18 +113,21 @@ function TableList({ goto }) {
     actionRef.current.reload()
   }
 
-  // useAsyncEffect(async () => {
-  //   const { body } = await getUserGroupList({
-  //     pageNo: 1,
-  //     pageSize: 1000,
-  //   })
-  //   const userGroupList = body.data?.map(({ userGroupName, userGroupNo }) => ({
-  //     label: userGroupNo + ' - ' + userGroupName,
-  //     value: userGroupNo,
-  //   }))
-  //   setUserGroupList(userGroupList)
-  // }, [])
+  
     useAsyncEffect(async () => {
+
+      const { body:groupList } = await getAllAccessGroup({
+        tenantId:'rsk_binbinyu'
+      })
+      const { body:roleGroupList } = await getAllAccessGroup({
+        tenantId:'rsk_binbinyu'
+      })
+      // 下拉选项
+      const userGroupList = groupList?.map(({ accessGroupNameZh, accessGroupNum }) => ({
+        label: accessGroupNum + ' - ' + accessGroupNameZh,
+        value: accessGroupNum,
+      }))
+      setUserGroupList(userGroupList)
     const { body } = await getRoleList({
       pageNo: 1,
       pageSize: 20,

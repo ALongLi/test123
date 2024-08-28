@@ -94,21 +94,33 @@ export function saveAccessGroup(data) {
 
 
 
+
+
+
 // 角色管理 列表
 
-export function getRoleList(params) {
+export function getRoleList(data) {
   return post({
     url: 'access-manage/role/list',
-    params,
+    data,
     showMsg: true,
   })
 }
+// 获取下拉框枚举值  查询所有角色 列表
+export function getAllRoleGroup(params) {
+  return get({
+    url: 'access-manage/role/all',
+    params,
+  })
+}
+
+
 // 角色编辑
-export function roleEdit(params) {
+export function saveRoleEdit(params) {
   return post({
     url: 'access-manage/role/edit',
     params,
-    showMsg: true,
+    showMsg: 'notification',
   })
  
 }
