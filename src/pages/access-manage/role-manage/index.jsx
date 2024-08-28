@@ -119,9 +119,9 @@ function TableList({ goto }) {
       const { body:groupList } = await getAllAccessGroup({
         tenantId:'rsk_binbinyu'
       })
-      const { body:roleGroupList } = await getAllAccessGroup({
-        tenantId:'rsk_binbinyu'
-      })
+      // const { body:roleGroupList } = await getRoleList({
+      //   tenantId:'rsk_binbinyu'
+      // })
       // 下拉选项
       const userGroupList = groupList?.map(({ accessGroupNameZh, accessGroupNum }) => ({
         label: accessGroupNum + ' - ' + accessGroupNameZh,
@@ -177,7 +177,7 @@ function TableList({ goto }) {
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
             <AuthWrapper key="delete" auth="nse_auth_mnt:role">
-              <LinkButton key="create" href={`/permission/edit?type=add`} goto={goto}>
+              <LinkButton key="create" href={`/accessManage/roleList/edit?type=add`} goto={goto}>
                 <Button icon={<PlusOutlined />} key="create" type="primary">
                   新建
                 </Button>

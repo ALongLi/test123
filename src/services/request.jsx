@@ -54,7 +54,6 @@ service.interceptors.request.use(
     //传值urlType：old即调老接口，不传都走nse的接口
     if (loading) showLoading()
     const originUrl = config.url
-    console.log("originUrl11111",originUrl)
     const env = getEnv()
     if (method === 'post') {
       // 兼容老写法,不能直接用assign,param如果是一个数组，直接被序列化成了对像
@@ -81,9 +80,7 @@ service.interceptors.request.use(
       //新引擎接口，还要加上user-work-domain
       const authDomain = getCookie(authDomainKey)
       const workDomain = authDomain && JSON.parse(decodeURIComponent(authDomain)).code
-      config.headers['user-work-domain'] = workDomain
-      console.log("1111",originUrl)
-    
+      config.headers['user-work-domain'] = workDomain    
       config.url = getFetchUrl(url, env)
       if(originUrl?.includes('access-manage')){
           config.headers['rsk_tenant_token'] = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ0ZW5hbnRJZCI6InJza19iaW5iaW55dSIsInVzZXJJZCI6ImJpbmJpbnl1IiwidGltZXN0YW1wIjoxNzI0NzM4NjcyNzA5fQ.Lf_pei_g1Jf0eF2ujoMJ33sg5C3GgOE4evwrvf_y1V4'

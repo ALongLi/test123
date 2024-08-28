@@ -106,27 +106,10 @@ function Detail({ goto, query }) {
   
     if (res.code === '0') {
       message.success('保存成功')
-      // goto(-1)
+      goto(-1)
     }
     
-    // const { userGroupNo, userGroupName,userGroupDesc } = values
-    // const params = {
-    //   userGroupNo: 'G' + userGroupNo,
-    //   userGroupName,
-    //   bizCheckBox: checkboxMap.bizList,
-    //   roleCheckBox: checkboxMap.roleList,
-    //   userGroupDesc
-    // }
-    // let res
-    // if (type == 'edit') {
-    //   res = await update(params)
-    // } else {
-    //   res = await save(params)
-    // }
-    // if (res.code === '0') {
-    //   message.success('保存成功')
-    //   goto(-1)
-    // }
+    
   }
 
   return (

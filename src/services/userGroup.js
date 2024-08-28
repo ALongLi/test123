@@ -117,6 +117,12 @@ export function getAllRoleGroup(params) {
   })
 }
 
+export function getAllDomains(params) {
+  return get({
+    url: 'common/getAllDomains',
+    params,
+  })
+}
 
 // 角色编辑
 export function saveRoleEdit(params) {
