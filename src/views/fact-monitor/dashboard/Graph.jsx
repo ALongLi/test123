@@ -1,8 +1,9 @@
+import { useEffect, useRef, useState } from 'react'
 import { getGraphData, getDefInfo } from '@/services/fact-monitor/dashboard'
 import { Card, DatePicker, Input, Select, Space, Button, Segmented } from 'antd'
 import { chunk } from 'lodash-es'
 import moment from 'moment'
-import { useEffect, useRef, useState } from 'react'
+import AuthWrapper from '@/components/AuthWrapper'
 import LineChart from './LineChart'
 import './Graph.ctc.css'
 import { platform, platformEnum } from '@/utils'
@@ -79,11 +80,13 @@ export default function Graph(props) {
             </Button> */}
           </Space>
         }>
-        <div className="tar mb10">
-          <Button target="_blank" href={`/fact-monitor/definition/details?type=edit&id=${id}`}>
-            编辑图表
-          </Button>
-        </div>
+        <AuthWrapper auth={['biz_monitor:edit']}>
+          <div className="tar mb10">
+            <Button target="_blank" href={`/fact-monitor/definition/details?type=edit&id=${id}`}>
+              编辑图表
+            </Button>
+          </div>
+        </AuthWrapper>
         {[platformEnum.NSE, platformEnum.JD].includes(platform) && (
           <div className="tar mb10">
             {/* <span className="mr10 c0a70e3 fwb">当前状态:{bypass == 0 ? '生产' : '旁路'}</span> */}
