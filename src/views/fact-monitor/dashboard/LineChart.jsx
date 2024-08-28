@@ -258,62 +258,29 @@ export default function LineChart({
         dataZoomSelectActive: true,
       })
     })
-    chartInstance.getZr().off('click')
+    // chartInstance.getZr().off('click')
     if (showTable) {
-      chartInstance.getZr().on('click', async function (params) {
-        var pointInPixel = [params.offsetX, params.offsetY]
-        if (chartInstance.containPixel('grid', pointInPixel)) {
-          var pointInGrid = chartInstance.convertFromPixel({ seriesIndex: 0 }, pointInPixel)
-          var xIndex = pointInGrid[0]
-          let seriesIndex
-          if (params.topTarget.type === 'ec-polyline') {
-            seriesIndex = params.topTarget.parent.parent.__ecComponentInfo.index
-          }
-          //点击拐点
-          else if (params.topTarget.type === 'Line') {
-            seriesIndex = params?.target?.parent?.parent?.__ecComponentInfo?.index
-          }
-
-          var op = chartInstance.getOption()
-          // const legendData = op.legend[0].data
-          // const legendSelectMap = op.legend[0].selected
-          // let legendSelected
-          // for (var i = 0; i < legendData.length; i++) {
-          //   if (legendSelectMap[legendData[i]] == true) {
-          //     //获取当前选中的图例的数据
-          //     legendSelected = legendData[i]
-          //     break
-          //   }
-          // }
-          if (seriesIndex !== undefined) {
-            //获得图表中我们想要的数据
-            var xName = op.xAxis[0].data[xIndex]
-            console.log('xName---', xName)
-            const searchParams = new URL(location.href).searchParams
-            const id = searchParams.get('id') || ''
-
-            // formal  正式
-            // bypass 旁路
-
-            const selectedItem = graphData[seriesIndex]
-            const { seriesName, dataType } = selectedItem
-
-            if (dataType != 'basic') {
-              message.error('此图表类型不支持抽样')
-              return
-            }
-            const { code, body } = await getGraphSample({
-              id,
-              flowType: bypass,
-              sampleTime: xName,
-              seriesName,
-            })
-            // const selectedSampl = selectedItem.samplObj[xName] || []
-            if (code == 0) {
-              setSamplData(body.samples)
-              showModal()
-            }
-          }
+      chartInstance.on('click', async function (params) {
+        //获得图表中我们想要的数据
+        const searchParams = new URL(location.href).searchParams
+        const id = searchParams.get('id') || ''
+       // params.seriesIndex 就是点击的点所在的线的索引
+        var seriesIndex = params.seriesIndex
+        const selectedItem = graphData[seriesIndex]
+        const { seriesName, dataType } = selectedItem
+        if (dataType != 'basic') {
+          message.error('此图表类型不支持抽样')
+          return
+        }
+        const { code, body } = await getGraphSample({
+          id,
+          flowType: bypass,
+          sampleTime: params.name,
+          seriesName,
+        })
+        if (code == 0) {
+          setSamplData(body.samples)
+          showModal()
         }
       })
     }

@@ -17,11 +17,9 @@ export default function Graph(props) {
   const [bypass, setByPass] = useState(props.query?.bypass || 'formal')
   const graphDataRef = useRef()
   const nameRef = useRef()
-
+  const searchParams = new URL(location.href).searchParams
+  const id = searchParams.get('id') || ''
   const handleGraphData = async (bypass) => {
-    const searchParams = new URL(location.href).searchParams
-    const id = searchParams.get('id') || ''
-
     const { body: basicInfo } = await getDefInfo({ id })
 
     const label = searchParams.get('label') || basicInfo?.name || ''
@@ -81,6 +79,11 @@ export default function Graph(props) {
             </Button> */}
           </Space>
         }>
+        <div className="tar mb10">
+          <Button target="_blank" href={`/fact-monitor/definition/details?type=edit&id=${id}`}>
+            编辑图表
+          </Button>
+        </div>
         {[platformEnum.NSE, platformEnum.JD].includes(platform) && (
           <div className="tar mb10">
             {/* <span className="mr10 c0a70e3 fwb">当前状态:{bypass == 0 ? '生产' : '旁路'}</span> */}
