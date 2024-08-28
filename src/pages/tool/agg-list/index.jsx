@@ -404,7 +404,7 @@ export default withNavigation(({ query, roles }) => {
     }
 
     if (effectiveFilters.length - c !== filters.length) {
-      message.warn('过滤器字段不能为空！本次过滤无效！')
+      message.warning('过滤器字段不能为空！本次过滤无效！')
       return
     }
     if (effectiveFilters.length === 0) {

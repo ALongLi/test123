@@ -934,7 +934,7 @@ function Detail(props) {
         width={'70%'}
         destroyOnClose={true}
         onClose={onClose}
-        visible={visible}
+        open={visible}
         // bodyStyle={{ paddingBottom: 80 }}
         // extra={
         // }
@@ -991,7 +991,7 @@ function Detail(props) {
         width={'40%'}
         destroyOnClose={true}
         onClose={onClose}
-        visible={ruleSetVisible}>
+        open={ruleSetVisible}>
         <Form
           hideRequiredMark
           {...layoutLong}
