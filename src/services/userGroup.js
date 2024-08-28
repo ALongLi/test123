@@ -44,13 +44,9 @@ export function del(userGroupNo) {
   })
 }
 
-
-
-
-
 /**
- * 新权限系统接口 
-*/
+ * 新权限系统接口
+ */
 
 //权限组管理
 export function getAccessGroupList(params) {
@@ -60,7 +56,7 @@ export function getAccessGroupList(params) {
   })
 }
 
-// 获取下拉框枚举值  查询所有权限组 
+// 获取下拉框枚举值  查询所有权限组
 export function getAllAccessGroup(params) {
   return get({
     url: 'access-manage/access-group/all',
@@ -68,12 +64,20 @@ export function getAllAccessGroup(params) {
   })
 }
 
-
 // 获取租户的accessID 权限列表id 通过这个id 去过滤tree下的权限列表
 export function getTenantAccess(params) {
   return get({
     url: 'access-manage/tenant-access/view',
     params,
+  })
+}
+
+// 租户权限保存
+export function saveTenantAccess(data) {
+  return post({
+    url: 'access-manage/tenant-access/save',
+    data,
+    showMsg: true,
   })
 }
 // 获取数结构的所有权限列表 tree
@@ -91,7 +95,6 @@ export function saveAccessGroup(data) {
     showMsg: 'notification',
   })
 }
-
 
 
 
@@ -122,5 +125,4 @@ export function saveRoleEdit(params) {
     params,
     showMsg: 'notification',
   })
- 
 }

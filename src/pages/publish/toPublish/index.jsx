@@ -116,12 +116,16 @@ class Index extends MyBasePage {
     } catch (e) {
       console.log(e)
     }
-    const { body } = await getTenants()
+    if (isTeant) {
+      const { body } = await getTenants()
+      this.setState({
+        tenantList: body,
+      })
+    }
     this.setState({
       cartQuery: shoppingCart,
       newRuleGroup,
       totalCount,
-      tenantList: body,
     })
   }
   cartQuery = async (selectParam, cur = 1, pageSize = 10) => {

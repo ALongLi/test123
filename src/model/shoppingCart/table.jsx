@@ -308,6 +308,7 @@ const nseDetailForCart = [
   {
     title: '所属团队',
     dataIndex: 'teamdesc',
+    hideInTable: isTeant,
   },
   {
     title: '操作人',

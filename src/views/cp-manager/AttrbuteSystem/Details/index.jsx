@@ -10,7 +10,7 @@ import { Form, Card, Row, Col, Select, Input, Space, Button, message, Modal } fr
 import { querystring } from '@ctrip/nfes-util'
 import { connect } from 'react-redux'
 import { checkQualified, getEnumList } from '@/utils/common'
-import { debounce } from '@/utils'
+import { debounce, isTeant } from '@/utils'
 import { compile, parse } from '@/services/script'
 import { CodeEditor } from '@/components/CodeEditor'
 import { ModalTest } from '@/components/ScriptTest/index'
@@ -18,7 +18,7 @@ import { useSetState } from 'ahooks'
 import { getEditorData } from '@/services/feature-manage'
 import { save } from '@/services/cp-manager/attrbute-system'
 import { fuzzyQueryAttribute } from '@/services/cp-manager'
-import ProForm,{ ProFormText, ProFormList, ProFormSelect } from '@ant-design/pro-form'
+import ProForm, { ProFormText, ProFormList, ProFormSelect } from '@ant-design/pro-form'
 import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
 import './index.scss'
 const FormItem = Form.Item
@@ -66,7 +66,7 @@ const Details = (props) => {
     attributeCategorySelect,
   } = props
   const attributeDataTypeSelectOptions = getEnumList(attributeDataTypeSelect)
-  const gotoUrl ='/cp-manager/attrbute-system'
+  const gotoUrl = '/cp-manager/attrbute-system'
   // 辑器所有数据 - 属性、函数、数据视图,属性
   const [dataSource, setDataSource] = useState([[], [], [], []])
   const [form] = Form.useForm()
@@ -251,16 +251,8 @@ const Details = (props) => {
         <Card title="基础信息">
           <Row gutter={16}>
             <Col span={24}>
-              <FormItem
-                label="属性分类"
-                name=""
-                >
-                <Select
-                  placeholder="请选择"
-                  showSearch
-                  defaultValue={'系统属性'}
-                  disabled>
-                </Select>
+              <FormItem label="属性分类" name="">
+                <Select placeholder="请选择" showSearch defaultValue={'系统属性'} disabled></Select>
               </FormItem>
 
               <FormItem
@@ -414,7 +406,9 @@ const Details = (props) => {
               side={{
                 dataSource: dataSource,
                 width: 404,
-                showTags: [true, true, false, true, false],
+                showTags: isTeant
+                  ? [false, true, false, false, false]
+                  : [true, true, false, true, false], //系统属性不能调系统属性，去掉这两列
               }}
               onCompile={onCompile}
               onTest={onTest}

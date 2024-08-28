@@ -54,7 +54,7 @@ const tenantRouteList = [
           },
           {
             path: 'config/detail',
-            label: '数据源管理-配置',
+            label: '配置管理',
             role: ['FP29186'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/tenant/dataSource/detail')),

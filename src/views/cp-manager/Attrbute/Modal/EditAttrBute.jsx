@@ -7,7 +7,7 @@ import { useAsyncEffect } from 'ahooks'
 import styles from './EditAttrBute.module.scss'
 import { ProFormDependency } from '@ant-design/pro-form'
 import { queryAllAttributes } from '@/services/cp-manager'
-import { platform, platformEnum } from '@/utils'
+import { isTeant, platform, platformEnum } from '@/utils'
 import ProFormBeforeText from '@/components/ProFormBeforeText'
 const FormItem = Form.Item
 const { Option } = Select
@@ -41,6 +41,16 @@ function CreateForm(props) {
   const [attribuMap, setAttribuMap] = useState([])
 
   useEffect(() => {
+    //     attributeType
+    // :
+    // "System"
+    // categoryCode
+    // :
+    // "system"
+    if (isTeant) {
+      demandFormValues.attributeType = 'System'
+      demandFormValues.categoryCode = 'system'
+    }
     demandForm.setFieldsValue({
       ...demandFormValues,
     })

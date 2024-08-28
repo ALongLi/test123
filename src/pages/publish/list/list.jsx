@@ -1596,10 +1596,10 @@ class List extends MyBasePage {
             </div>
           )}
 
-          <div className="df mt30">
+          <div className="df " style={{ flexWrap: 'wrap' }}>
             {/* 租户管理不显示接入点 */}
             {!isTeant && (
-              <div className="df aic searchItem w30b">
+              <div className="df aic searchItem w30b mt-[20px]">
                 <label className="w20b tar">接入点</label>
                 <div className="w80b pl10 pr10">
                   <SelectView
@@ -1611,7 +1611,7 @@ class List extends MyBasePage {
               </div>
             )}
 
-            <div className="df aic searchItem w30b">
+            <div className="df aic searchItem w30b mt-[20px]">
               <label className="w22b tar">{this.pageTitle}名称 </label>
               <div className="w78b pl10 pr10">
                 <Input
@@ -1620,19 +1620,20 @@ class List extends MyBasePage {
                 />
               </div>
             </div>
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">所属团队 </label>
-              <div className="w80b pl10 pr10">
-                <SelectView
-                  value={team}
-                  option={newRuleGroup}
-                  onChange={(val) => this.onEnumChange(val, 'team')}
-                />
+            {!isTeant && (
+              <div className="df aic searchItem w30b mt-[20px]">
+                <label className="w20b tar">所属团队 </label>
+                <div className="w80b pl10 pr10">
+                  <SelectView
+                    value={team}
+                    option={newRuleGroup}
+                    onChange={(val) => this.onEnumChange(val, 'team')}
+                  />
+                </div>
               </div>
-            </div>
-          </div>
-          <div className="df mt20">
-            <div className="df aic searchItem w30b">
+            )}
+
+            <div className="df aic searchItem w30b mt-[20px]">
               <label className="w22b tar">{this.pageTitle}编号 </label>
               <div className="w78b pl10 pr10">
                 <Input
@@ -1641,7 +1642,7 @@ class List extends MyBasePage {
                 />
               </div>
             </div>
-            <div className="df aic searchItem w30b">
+            <div className="df aic searchItem w30b mt-[20px]">
               <label className="w22b tar">{this.pageTitle}状态 </label>
               <div className="w78b pl10 pr10">
                 <SelectView
@@ -1653,6 +1654,7 @@ class List extends MyBasePage {
               </div>
             </div>
           </div>
+
           <div className="df mt30">
             <div className="df aic searchItem w30b">
               <label className="w20b tar">查看范围</label>

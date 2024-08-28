@@ -164,9 +164,6 @@ function TableList() {
           }
         }}
         columns={initColumns}
-        pagination={{
-          pageSize: 100,
-        }}
         search={{
           defaultCollapsed: false,
           // labelWidth: '120',
