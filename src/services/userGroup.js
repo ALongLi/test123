@@ -116,7 +116,7 @@ export function getAllRoleGroup(params) {
     params,
   })
 }
-
+// 获取所有风险域
 export function getAllDomains(params) {
   return get({
     url: 'common/getAllDomains',
@@ -124,11 +124,21 @@ export function getAllDomains(params) {
   })
 }
 
+
 // 角色编辑
-export function saveRoleEdit(params) {
+export function saveRoleEdit(data) {
   return post({
     url: 'access-manage/role/edit',
-    params,
+    data,
     showMsg: 'notification',
   })
 }
+// 角色新增
+export function saveRoleAdd(data) {
+  return post({
+    url: 'access-manage/role/add',
+    data,
+    showMsg: 'notification',
+  })
+}
+

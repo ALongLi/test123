@@ -4,7 +4,7 @@ import React, { useRef, useState } from 'react'
 import ProForm, { ProFormText } from '@ant-design/pro-form'
 
 import { withNavigation } from '@/components/BasePage'
-import { getCheckInfo, save, update,getAllAccessGroup,getAllDomains } from '@/services/userGroup'
+import { saveRoleAdd, saveRoleEdit,getAllAccessGroup,getAllDomains } from '@/services/userGroup'
 import { useAsyncEffect } from 'ahooks'
 import { useLocation } from 'react-router-dom'
 import { data } from 'autoprefixer'
@@ -71,25 +71,51 @@ function Detail({ goto, query }) {
     // 存数据权限的list
     setDataGroupList(dataGroupBody)
 
-
-
-
-    const { userGroupNo } = query
-    const { body } = await getCheckInfo(userGroupNo)
-    // form.setFieldsValue(body)
-    setCheckboxMap(body)
-    body.bizList.forEach((item) => {
-      form.setFieldsValue({
-        [item.value]: item.defaultValue,
-      })
-    })
-    body.roleList.map((item) => {
-      form.setFieldsValue({
-        [item.value]: item.defaultValue,
-      })
-    })
-    console.log("checkboxMap---",body)
   }, [])
+
+  // 处理权限组
+  function buildParamsFunc(functionIds, accessGroupList) {  
+    console.log("accessGroupList",accessGroupList,functionIds)
+    if(!accessGroupList || !functionIds || accessGroupList?.length <=0 || functionIds?.length <=0){
+      return {};
+    }
+    
+    const filteredList = accessGroupList?.filter(item => functionIds?.includes(item.accessGroupNum));  
+  
+    
+    const paramsFunc = Object.fromEntries(filteredList?.map(item => [item.accessGroupNum, item.accessGroupNameZh]));  
+  
+    return paramsFunc;  
+}
+// 处理数据权限
+  function mapRiskDomainsToNames(allowViewRiskDomain, dataGroupList) {  
+    if(!allowViewRiskDomain || !dataGroupList || allowViewRiskDomain?.length <=0 || dataGroupList?.length <=0){
+      return {};
+    }
+    const paramRiskDomain = {};
+    // 遍历 allowViewRiskDomain 中的每个 code  
+    allowViewRiskDomain.forEach(code => {  
+        let found = false; // 标记是否找到匹配的 domainCode  
+
+        // 遍历 dataGroupList 查找匹配的 domainCode  
+        for (const group of dataGroupList) {  
+            for (const domain of group.domainVos) {  
+                if (domain.domainCode === code) {  
+                    // 如果找到匹配，将 code 和对应的 domainName 存储在 paramRiskDomain 中  
+                    paramRiskDomain[code] = domain.domainName;  
+                    found = true; // 标记为已找到  
+                    break; // 找到匹配后跳出内层循环  
+                }  
+            }  
+
+            if (found) {  
+                break; // 如果已经找到匹配的 code，跳出外层循环  
+            }  
+        }  
+    });  
+
+    return paramRiskDomain; // 返回映射后的对象  
+  } 
 
   /**
    * 保存
@@ -97,36 +123,40 @@ function Detail({ goto, query }) {
    */
   const submit = async (values) => {
     console.log("values--",values)
-    const {functionIds,allowViewRiskDomain,
+    const {roleNo,roleName,roleDesc,roleReviewer,functionIds,allowViewRiskDomain,
             allowEditRiskDomain,allowPublishRiskDomain} = values || {}
-      
-    // checkboxMap.bizListFormKey
-    // checkboxMap.bizList.map((item) => {
-    //   item.options = []
-    //   item.checkedValues = values[item.value] || []
-    // })
-    // checkboxMap.roleList.map((item) => {
-    //   item.options = []
-    //   item.checkedValues = values[item.value] || []
-    // })
-    // const { userGroupNo, userGroupName,userGroupDesc } = values
-    // const params = {
-    //   userGroupNo: 'R' + userGroupNo,
-    //   userGroupName,
-    //   bizCheckBox: checkboxMap.bizList,
-    //   roleCheckBox: checkboxMap.roleList,
-    //   userGroupDesc
-    // }
-    // let res
-    // if (type == 'edit') {
-    //   res = await update(params)
-    // } else {
-    //   res = await save(params)
-    // }
-    // if (res.code === '0') {
-    //   message.success('保存成功')
-    //   goto('/accessManage/accessGroup')
-    // }
+         
+  const paramsFunctionIds = buildParamsFunc(functionIds, accessGroupList);  
+  console.log('paramsFunctionIds--',paramsFunctionIds)
+   const paramRiskDomainView = mapRiskDomainsToNames(allowViewRiskDomain, dataGroupList);
+   const paramRiskDomainEdit = mapRiskDomainsToNames(allowEditRiskDomain, dataGroupList);
+   const paramRiskDomainPublish = mapRiskDomainsToNames(allowPublishRiskDomain, dataGroupList);
+   console.log('paramRiskDomainView--',paramRiskDomainView)
+   console.log('paramRiskDomainEdit--',paramRiskDomainEdit)
+   console.log('paramRiskDomainPublish--',paramRiskDomainPublish)
+ const params = {
+       roleNo: 'R' + roleNo,
+       roleName,
+       roleDesc,
+       roleReviewer:{
+        "TR035314":"俞彬彬"
+       },
+       functionIds:paramsFunctionIds,
+       allowViewRiskDomain:paramRiskDomainView,
+       allowEditRiskDomain:paramRiskDomainEdit,
+       allowPublishRiskDomain:paramRiskDomainPublish
+    }
+    let res
+    if (type == 'edit') {
+      res = await saveRoleEdit(params)
+    } else {
+      res = await saveRoleAdd(params)
+    }
+    if (res.code === '0') {
+      message.success('保存成功')
+      goto('/accessManage/accessGroup')
+    }
+    
   }
 
   return (
