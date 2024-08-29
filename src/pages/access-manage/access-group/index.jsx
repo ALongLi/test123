@@ -1,8 +1,8 @@
 import ProTable from '@ant-design/pro-table'
-import { Button, Popconfirm } from 'antd'
+import { Button, Popconfirm, Space, Tag } from 'antd'
 import React, { useRef, useState } from 'react'
 
-import { del, getPageList as getUserGroupList,getAllAccessGroup,getAccessGroupList } from '@/services/userGroup'
+import { del, getAllAccessGroup,getAccessGroupList ,getAccessTree} from '@/services/userGroup'
 
 import AuthWrapper from '@/components/AuthWrapper'
 import { MyHocPage } from '@/components/BasePage'
@@ -15,7 +15,11 @@ function TableList({ goto }) {
   const formRef = useRef()
 
   const [userGroupList, setUserGroupList] = useState([])
-  
+  // 所有权限组Tree
+  const [accessGroupMapTree,setAccessGroupMapTree] = useState([])
+ // 所有权限组 平铺展示array
+ const  [accessGroupMapArray,setAccessGroupMapArray] = useState([])
+
   const initColumns = [
     {
       title: '权限项',
@@ -55,29 +59,41 @@ function TableList({ goto }) {
       dataIndex: 'accessGroupNameZh',
      
       hideInSearch: true,
-      // render: (_, record) => {
-      //   const { accessGroupMap } = record
-      //   const accessGroupMapList =convertObjectToKeyValueArray(record.accessGroupMap) 
-      //   return <>
-      //     {accessGroupMapList.map(({ key, value }) => {
-      //       return <div >{key + value}</div>
-      //     })}
-      //   </>
-      // },
+      render: (_, record) => {
+        const { accessGroupNameZh,accessGroupNum } = record
+       
+        return (
+            <>
+            <span>
+              {accessGroupNameZh}
+              {accessGroupNum && (
+                <Tag style={{ marginLeft: '8px' }} >
+                  {accessGroupNum}
+                </Tag>
+              )}
+            </span>
+            </>
+        )
+      },
     },
     {
       title: '权限项',
       dataIndex: 'accessGroupNum',
       hideInSearch: true,
-      // render: (_, record) => {
-      //   const { eventPointMap } = record
-      //   const eventPointMapList =convertObjectToKeyValueArray(record.eventPointMap) 
-      //   return <>
-      //     {eventPointMapList.map(({ key, value }) => {
-      //       return <div >{key + value}</div>
-      //     })}
-      //   </>
-      // },
+      width:400,
+      render: (_, record) => {
+        const { accessGroupMap } = record
+        const accessTreeList = accessGroupMapArray?.filter(item => accessGroupMap?.hasOwnProperty(item.code));  
+        console.log("accessTreeList--",accessTreeList)
+        return (
+          <>
+           {accessTreeList?.map((item,index) => {
+              return <Tag key={index} style={{ marginLeft: '2px' ,marginBottom:'10px'}}>{item.zhName}</Tag>
+            
+            })}
+          </>
+        )
+      },
     },
     {
       title: '创建人',
@@ -107,33 +123,87 @@ function TableList({ goto }) {
       fixed: 'right',
       align: 'center',
       render: (_, record) => [
-        <AuthWrapper key="edit" auth="nse_auth_mnt:role">
-          <a
-            onClick={() => {
-             
-              goto(`/accessGroup/edit?type=edit&tenantId=${record.tenantId}`, {
-                state: record,
-              })
-              // onEdit(record)
-            }}>
-            编辑
-          </a>
-        </AuthWrapper>,
-        <AuthWrapper key="delete" auth="nse_auth_mnt:role">
-          <Popconfirm
-            key="delete"
-            title={`确认删除吗?`}
-            okText="确定"
-            cancelText="取消"
-            onConfirm={() => {
-              onDel(record)
-            }}>
-            <a key="del">删除</a>
-          </Popconfirm>
-        </AuthWrapper>,
+        <a
+        onClick={() => {
+         
+          goto(`/accessGroup/edit?type=edit&tenantId=${record.tenantId}`, {
+            state: record,
+          })
+          // onEdit(record)
+        }}>
+        编辑
+      </a>,
+         <Popconfirm
+         key="delete"
+         title={`确认删除吗?`}
+         okText="确定"
+         cancelText="取消"
+         onConfirm={() => {
+           onDel(record)
+         }}>
+         <a key="del">删除</a>
+       </Popconfirm>
       ],
     },
   ]
+
+
+  // 将tree平铺
+  function flattenList(list) {  
+    let result = [];  
+  
+    // 递归函数来遍历每个元素及其子元素  
+    function traverse(items) {  
+        for (let item of items) {  
+            // 添加当前项的code和zhName到结果数组  
+            result.push({ code: item.code, zhName: item.zhName });  
+  
+            // 如果当前项有子元素，则递归遍历这些子元素  
+            if (item.children && item.children.length > 0) {  
+                traverse(item.children);  
+            }  
+        }  
+    }  
+  
+    // 开始遍历给定的list  
+    traverse(list);  
+  
+    // 返回结果数组  
+    return result;  
+}  
+
+  // 处理权限项的展示  通过code找到对应的权限zhName
+  // function mapCodesToZhNames(accessGroupMap, list) {  
+  //   const zhNameList = [];  
+  
+  //   // 辅助函数，用于递归查找zhName  
+  //   function findZhName(code, list) {  
+  //       for (const item of list) {  
+  //        // console.log("item.data.code---",item)
+  //           if (item?.data?.code === code) {  
+  //               return item.data.zhName;  
+  //           } 
+  //           if (item?.children && item?.children.length > 0) {  
+  //               const result = findZhName(code, item.children);  
+  //               if (result) {  
+  //                   return result;  
+  //               }  
+  //           }  
+  //       }  
+  //       return null; // 如果没有找到，返回null  
+  //   }  
+  
+  //   // 遍历accessGroupMap，查找并映射zhName  
+  //   for (const code in accessGroupMap) {  
+  //     console.log("code---",code)
+  //       const zhName = findZhName(code, list);  
+  //       if (zhName) {  
+  //           zhNameList.push({ code, zhName });  
+  //       }  
+  //   }  
+  
+  //   return zhNameList;  
+  // }  
   function convertObjectToKeyValueArray(obj) {  
     // 使用 Object.entries() 方法将对象的键值对转换为数组  
     // 然后使用 map 方法将每个键值对转换为一个包含 key 和 value 属性的新对象  
@@ -158,6 +228,11 @@ function TableList({ goto }) {
       value: accessGroupNum,
     }))
     setUserGroupList(userGroupList)
+
+    const { body:accessTree } = await getAccessTree()
+    const treeArray = flattenList(accessTree)
+    setAccessGroupMapTree(accessTree);
+    setAccessGroupMapArray(treeArray)
   }, [])
 
   const onDel = async (record) => {

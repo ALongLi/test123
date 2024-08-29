@@ -212,7 +212,7 @@ function Detail({ goto, query }) {
             </Button>
             <Button
               onClick={() => {
-                goto(-1)
+                goto('/access-manage/user-manage')
               }}>
               返回列表页
             </Button>
