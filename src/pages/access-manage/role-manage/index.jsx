@@ -81,7 +81,7 @@ function TableList({ goto }) {
           <>
              {Array.isArray(idMapObjects) ? (
               <Space size={[8, 10]} wrap>
-                {idMapObjects.map((item) => (
+                {idMapObjects.map((item,index) => (
                   <span key={item.key}>
                     {item.value}
                     <Tag style={{ marginLeft: '8px' }}>{item.key}</Tag>
@@ -108,7 +108,7 @@ function TableList({ goto }) {
           <>
              {Array.isArray(idMapObjects) ? (
               <Space size={[8, 10]} wrap>
-                {idMapObjects.map((item) => (
+                {idMapObjects.map((item,index) => (
                   <span key={item.key}>
                     {item.value}
                     {index != idMapObjects.length-1 && '、'}

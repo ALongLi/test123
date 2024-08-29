@@ -226,9 +226,8 @@ function TableList({ goto }) {
           <AuthWrapper key="edit" auth="nse_auth_mnt:user_mnt">
             <a
               onClick={() => {
-                // record.modalType = 'edit'
-                // record.role_id = record.role_assign_list.map((item) => item.id)[0]
-                goto(`/accessGroup/edit?type=edit&userId=${record.tenantId}`, {
+                
+                goto(`/access-manage/user-manage/edit?type=edit&userId=${record.userId}`, {
                   state: record,
                 })
                 // onEdit(record)

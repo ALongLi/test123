@@ -118,8 +118,7 @@ function Detail({ goto, query }) {
         onFinish={submit}
         initialValues={{
           ...details,
-          roleNo: details.roleNo?.substring(1),
-          comment: '',
+          userNo:details?.updateUserId
         }}>
         <Card title="基础信息">
           <Row>
@@ -141,7 +140,19 @@ function Detail({ goto, query }) {
                 rules={[{ required: true, message: '请输入' }]}
               />
             </Col>
-
+            <Col span={24}>
+              <FormItem label="系统管理员:" name="enabled">
+                <Checkbox 
+                  // checked={ruleEnable} 
+                  // disabled={type === "view"}
+                  // onPressEnter={(e)=>e.preventDefault()} 
+                  // onChange={() => setRuleEnable(!ruleEnable)}
+                  
+                  >
+                  
+                </Checkbox>
+              </FormItem>
+            </Col>
           </Row>
         </Card>
 
