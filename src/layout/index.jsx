@@ -7,9 +7,10 @@ import {
   RightCircleTwoTone,
   SettingFilled,
   ArrowUpOutlined,
+  UsergroupAddOutlined
 } from '@ant-design/icons'
 import { ModalForm, ProFormText } from '@ant-design/pro-form'
-import { Dropdown, Layout, Menu, message, Modal, Form, Select, BackTop } from 'antd'
+import { Dropdown, Layout, Menu, message, Modal, Form, Select, BackTop,Button } from 'antd'
 const { Option } = Select
 import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
@@ -489,6 +490,25 @@ export default function Index() {
                   />
                 </div>
               </Dropdown>
+              
+              <LinkButton
+                key="edit"
+                href={`access-manage/user-manage/edit?type=add&tenantId=rsk_binbinyu`}
+                onClick={() => {
+                  navigate(`access-manage/user-manage/edit?type=add&tenantId=rsk_binbinyu`)
+                }}
+                style={{cursor: 'pointer' }}
+               
+              >
+              
+               
+               <UsergroupAddOutlined
+                 title='权限申请'
+               style={{ fontSize: '25px'  }}/>
+              
+            
+              </LinkButton>
+
             </div>
           </div>
         </Header>
