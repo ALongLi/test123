@@ -44,7 +44,7 @@ function TableList({ goto }) {
     {
       hideInTable: true,
       title: '权限组',
-      dataIndex: 'userGroupNo',
+      dataIndex: 'functionGroupId',
       valueType: 'select',
       fieldProps: {
         options: userGroupList,
@@ -56,10 +56,11 @@ function TableList({ goto }) {
    
     {
       title: '更新人',
-      dataIndex: 'upDaterName',
+      dataIndex: 'updateUserId',
       hideInTable: true,
     },
    
+
     {
       title: '姓名',
       dataIndex: 'userName',
@@ -69,11 +70,11 @@ function TableList({ goto }) {
           <>
             <span>
               {_}
-              {administrator && (
+              {/* {administrator && (
                 <Tag style={{ marginLeft: '8px' }} color="red">
                   管理员
                 </Tag>
-              )}
+              )} */}
             </span>
           </>
         )
@@ -81,10 +82,20 @@ function TableList({ goto }) {
     },
     {
       title: '角色',
-      dataIndex: 'role',
+      dataIndex: 'roles',
+      hideInSearch: true,
+
+    },
+    {
+      title: '功能权限组',
+      dataIndex: 'functionAccess',
       hideInSearch: true,
     },
-
+    {
+      title: '数据权限',
+      dataIndex: 'allowViewRiskDomain',
+      hideInSearch: true,
+    },
     
     // {
     //   title: '所属权限组',
@@ -112,7 +123,7 @@ function TableList({ goto }) {
     // },
     {
       title: '手机',
-      dataIndex: 'mobile',
+      dataIndex: 'phoneNum',
       hideInSearch: true,
     },
     {
@@ -120,7 +131,26 @@ function TableList({ goto }) {
       dataIndex: 'email',
       hideInSearch: true,
     },
-
+    {
+      title: '创建人',
+      dataIndex: 'createUserId',
+      hideInSearch: true,
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'createTime',
+      hideInSearch: true,
+    },
+    {
+      title: '更新人',
+      dataIndex: 'updateUserId',
+      hideInSearch: true,
+    },
+    {
+      title: '更新时间',
+      dataIndex: 'updateTime',
+      hideInSearch: true,
+    },
     {
       title: '操作',
       key: 'option',
