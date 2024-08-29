@@ -3,7 +3,7 @@ import { Button, message, Popconfirm, Space, Tag } from 'antd'
 import React, { useRef, useState } from 'react'
 
 import { del, getPageList, resetPassword } from '@/services/user'
-import { getAllRoleGroup,getAllAccessGroup, } from '@/services/userGroup'
+import { getAllRoleGroup,getAllAccessGroup,getUserList,deleteUser } from '@/services/userGroup'
 
 import AuthWrapper from '@/components/AuthWrapper'
 import { MyHocPage } from '@/components/BasePage'
@@ -213,10 +213,9 @@ function TableList({ goto }) {
             pageNo: params.current,
             pageSize: params.pageSize,
           }
-          params?.userGroupNoList &&
-            (relParams.userGroupNoList = [params?.userGroupNoList].filter(Boolean))
+        
           delete relParams.current
-          const { body } = await getPageList(relParams)
+          const { body } = await getUserList(relParams)
 
           return {
             data: body?.data || [],
