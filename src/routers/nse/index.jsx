@@ -1277,24 +1277,18 @@ const nseRouteList = [
         label: '权限管理',
         children: [
           {
-            path: 'access-manage/user-manage',
-            label: '用户管理',
-            role: 'nse_auth_mnt:user_mnt',
-            // element: lazyLoad(() => import('@/pages/user')),
-            element: lazyLoad(() => import('@/pages/access-manage/user-manage')),
+            path: 'accessManage/accessGroup',
+            label: '权限组管理',
+            // role: 'nse_auth_mnt:role',
+            element: lazyLoad(() => import('@/pages/access-manage/access-group')),
           },
+         
           {
-            path: 'user/profile',
-            label: '个人中心',
+            path: 'accessGroup/edit',
+            label: '权限组管理|编辑',
             hidden: true,
-            element: lazyLoad(() => import('@/pages/user/profile')),
-          },
-          {
-            path: 'user/edit',
-            label: '用户编辑',
-            hidden: true,
-            role: 'nse_auth_mnt:user_mnt',
-            element: lazyLoad(() => import('@/pages/user/detail')),
+            // role: 'nse_auth_mnt:role',
+            element: lazyLoad(() => import('@/pages/access-manage/access-group/detail.jsx')),
           },
           {
             path: 'accessManage/roleList',
@@ -1311,19 +1305,20 @@ const nseRouteList = [
             // element: lazyLoad(() => import('@/pages/perm')),
             element: lazyLoad(() => import('@/pages/access-manage/role-manage/detail.jsx')),
           },
+        
           {
-            path: 'accessManage/accessGroup',
-            label: '权限组管理',
-            // role: 'nse_auth_mnt:role',
-            element: lazyLoad(() => import('@/pages/access-manage/access-group')),
+            path: 'access-manage/user-manage',
+            label: '用户管理',
+            role: 'nse_auth_mnt:user_mnt',
+            // element: lazyLoad(() => import('@/pages/user')),
+            element: lazyLoad(() => import('@/pages/access-manage/user-manage')),
           },
-         
           {
-            path: 'accessGroup/edit',
-            label: '权限组管理|编辑',
+            path: 'user/edit',
+            label: '用户编辑',
             hidden: true,
-            // role: 'nse_auth_mnt:role',
-            element: lazyLoad(() => import('@/pages/access-manage/access-group/detail.jsx')),
+            role: 'nse_auth_mnt:user_mnt',
+            element: lazyLoad(() => import('@/pages/user/detail')),
           },
           {
             path: 'user/log',
@@ -1331,26 +1326,43 @@ const nseRouteList = [
             role: 'nse_auth_mnt_log:view',
             element: lazyLoad(() => import('@/pages/user/log')),
           },
+
+
           {
-            path: 'access/application',
-            label: '权限申请页（临时）',
-            // hidden: true,
-            element: lazyLoad(() => import('@/pages/access-manage/access-application')),
-          },
-          {
-            path: 'role',
-            label: '角色管理旧',
-            //role: 'nse_auth_mnt:role',
-            element: lazyLoad(() => import('@/pages/perm')),
-           
-          },
-          {
-            path: 'role/edit',
-            label: '角色编辑（旧）',
+            path: 'user/profile',
+            label: '个人中心',
             hidden: true,
-            role: 'nse_auth_mnt:role',
-            element: lazyLoad(() => import('@/pages/perm/detail')),
+            element: lazyLoad(() => import('@/pages/user/profile')),
           },
+          {
+            path: 'user/edit',
+            label: '用户编辑',
+            hidden: true,
+            role: 'nse_auth_mnt:user_mnt',
+            element: lazyLoad(() => import('@/pages/user/detail')),
+          },
+         
+          
+          // {
+          //   path: 'access/application',
+          //   label: '权限申请页（临时）',
+          //   // hidden: true,
+          //   element: lazyLoad(() => import('@/pages/access-manage/access-application')),
+          // },
+          // {
+          //   path: 'role',
+          //   label: '角色管理旧',
+          //   //role: 'nse_auth_mnt:role',
+          //   element: lazyLoad(() => import('@/pages/perm')),
+           
+          // },
+          // {
+          //   path: 'role/edit',
+          //   label: '角色编辑（旧）',
+          //   hidden: true,
+          //   role: 'nse_auth_mnt:role',
+          //   element: lazyLoad(() => import('@/pages/perm/detail')),
+          // },
         ],
       },
      

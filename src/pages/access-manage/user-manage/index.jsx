@@ -3,7 +3,7 @@ import { Button, message, Popconfirm, Space, Tag } from 'antd'
 import React, { useRef, useState } from 'react'
 
 import { del, getPageList, resetPassword } from '@/services/user'
-import { getPageList as getUserGroupList } from '@/services/userGroup'
+import { getAllRoleGroup,getAllAccessGroup, } from '@/services/userGroup'
 
 import AuthWrapper from '@/components/AuthWrapper'
 import { MyHocPage } from '@/components/BasePage'
@@ -17,7 +17,11 @@ function TableList({ goto }) {
   const actionRef = useRef()
   const formRef = useRef()
 
+
+  // 权限组下拉
   const [userGroupList, setUserGroupList] = useState([])
+  // 角色下拉
+  const [roleGroupList, setRoleGroupList] = useState([])
 
   const initColumns = [
     {
@@ -25,12 +29,22 @@ function TableList({ goto }) {
       dataIndex: 'userId',
       // hideInSearch: true,
     },
-   
+    {
+      hideInTable: true,
+      title: '角色',
+      dataIndex: 'roleId',
+      valueType: 'select',
+      fieldProps: {
+        options: roleGroupList,
+        showSearch: true,
+        // fieldNames: { label: 'userGroupName', value: 'userGroupNo' },
+      },
+      // valueEnum: resultCode
+    },
     {
       hideInTable: true,
       title: '权限组',
-      dataIndex: 'userGroupNoList',
-
+      dataIndex: 'userGroupNo',
       valueType: 'select',
       fieldProps: {
         options: userGroupList,
@@ -39,6 +53,13 @@ function TableList({ goto }) {
       },
       // valueEnum: resultCode
     },
+   
+    {
+      title: '更新人',
+      dataIndex: 'upDaterName',
+      hideInTable: true,
+    },
+   
     {
       title: '姓名',
       dataIndex: 'userName',
@@ -61,34 +82,34 @@ function TableList({ goto }) {
     {
       title: '角色',
       dataIndex: 'role',
-      // hideInSearch: true,
+      hideInSearch: true,
     },
 
     
-    {
-      title: '所属权限组',
-      dataIndex: '',
-      hideInSearch: true,
-      width: '50%',
-      render: (_, row) => {
-        return (
-          <>
-            {Array.isArray(row.userGroupList) ? (
-              <Space size={[8, 10]} wrap>
-                {row.userGroupList.map((item) => (
-                  <span key={item.userGroupNo}>
-                    {item.userGroupName}
-                    <Tag style={{ marginLeft: '8px' }}>{item.userGroupNo}</Tag>
-                  </span>
-                ))}
-              </Space>
-            ) : (
-              _
-            )}
-          </>
-        )
-      },
-    },
+    // {
+    //   title: '所属权限组',
+    //   dataIndex: '',
+    //   hideInSearch: true,
+    //   width: '50%',
+    //   render: (_, row) => {
+    //     return (
+    //       <>
+    //         {Array.isArray(row.userGroupList) ? (
+    //           <Space size={[8, 10]} wrap>
+    //             {row.userGroupList.map((item) => (
+    //               <span key={item.userGroupNo}>
+    //                 {item.userGroupName}
+    //                 <Tag style={{ marginLeft: '8px' }}>{item.userGroupNo}</Tag>
+    //               </span>
+    //             ))}
+    //           </Space>
+    //         ) : (
+    //           _
+    //         )}
+    //       </>
+    //     )
+    //   },
+    // },
     {
       title: '手机',
       dataIndex: 'mobile',
@@ -146,15 +167,25 @@ function TableList({ goto }) {
   }
 
   useAsyncEffect(async () => {
-    const { body } = await getUserGroupList({
-      pageNo: 1,
-      pageSize: 1000,
-    })
-    const userGroupList = body.data?.map(({ userGroupName, userGroupNo }) => ({
-      label: userGroupNo + ' - ' + userGroupName,
-      value: userGroupNo,
-    }))
-    setUserGroupList(userGroupList)
+    const { body:groupList } = await getAllAccessGroup({
+        tenantId:'rsk_binbinyu'
+      })
+      const { body:roleGroup } = await getAllRoleGroup({
+        tenantId:'rsk_binbinyu'
+      })
+      // 权限组下拉选项
+      const userGroupList = groupList?.map(({ accessGroupNameZh, accessGroupNum }) => ({
+        label: accessGroupNum + ' - ' + accessGroupNameZh,
+        value: accessGroupNum,
+      }))
+      const idMapArray = Object.entries(roleGroup);  
+      const idMapObjects = idMapArray.map(([value, label]) => ({ 
+        value, 
+        label:value + ' - ' + label
+      }));  
+
+      setUserGroupList(userGroupList)
+      setRoleGroupList(idMapObjects)
   }, [])
 
   const onDel = async (record) => {
