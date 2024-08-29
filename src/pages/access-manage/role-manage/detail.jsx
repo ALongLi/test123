@@ -56,8 +56,6 @@ function Detail({ goto, query }) {
  
  ]
 
-  const [checkboxMap, setCheckboxMap] = useState({ bizList: [], roleList: [] })
-
   useAsyncEffect(async () => {
     const { body:accessGroupBody } = await getAllAccessGroup(
       {

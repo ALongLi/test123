@@ -235,13 +235,11 @@ function TableList({ goto }) {
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
 
-            <AuthWrapper key="edit" auth="nse_auth_mnt:user_mnt">
-              <LinkButton key="create" href={`/user/edit?type=add`} goto={goto}>
-                <Button icon={<PlusOutlined />} key="create" type="primary">
-                  新建
-                </Button>
-              </LinkButton>
-            </AuthWrapper>,
+            <LinkButton key="create" href={`/access-manage/user-manage/edit?type=add`} goto={goto}>
+              <Button icon={<PlusOutlined />} key="create" type="primary">
+                新建
+              </Button>
+            </LinkButton>
           ],
         }}
         manualRequest={false}

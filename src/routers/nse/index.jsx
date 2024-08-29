@@ -1314,11 +1314,11 @@ const nseRouteList = [
             element: lazyLoad(() => import('@/pages/access-manage/user-manage')),
           },
           {
-            path: 'user/edit',
+            path: 'access-manage/user-manage/edit',
             label: '用户编辑',
             hidden: true,
-            role: 'nse_auth_mnt:user_mnt',
-            element: lazyLoad(() => import('@/pages/user/detail')),
+            // role: 'nse_auth_mnt:user_mnt',
+            element: lazyLoad(() => import('@/pages/access-manage/user-manage/detail.jsx')),
           },
           {
             path: 'user/log',
@@ -1334,15 +1334,15 @@ const nseRouteList = [
             hidden: true,
             element: lazyLoad(() => import('@/pages/user/profile')),
           },
-          {
-            path: 'user/edit',
-            label: '用户编辑',
-            hidden: true,
-            role: 'nse_auth_mnt:user_mnt',
-            element: lazyLoad(() => import('@/pages/user/detail')),
-          },
+    
          
-          
+          // {
+          //   path: 'user/edit',
+          //   label: '用户编辑',
+          //   hidden: true,
+          //   role: 'nse_auth_mnt:user_mnt',
+          //   element: lazyLoad(() => import('@/pages/user/detail')),
+          // },
           // {
           //   path: 'access/application',
           //   label: '权限申请页（临时）',

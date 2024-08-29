@@ -1,0 +1,171 @@
+import { Button, Card, Checkbox, Col, Form, message, Row, Space } from 'antd'
+import React, { useRef, useState } from 'react'
+
+import ProForm, { ProFormText } from '@ant-design/pro-form'
+
+import { withNavigation } from '@/components/BasePage'
+import { saveRoleAdd, saveRoleEdit ,
+  getAllRoleGroup,
+
+} from '@/services/userGroup'
+import { useAsyncEffect } from 'ahooks'
+import { useLocation } from 'react-router-dom'
+import { data } from 'autoprefixer'
+
+const FormItem = Form.Item
+const layout = {
+  labelCol: {
+    span: 3,
+  },
+  wrapperCol: {
+    span: 10,
+  },
+}
+const customLayout = {
+  labelCol: {
+    span: 3,
+  },
+  wrapperCol: {
+    span: 20,
+  },
+}
+function Detail({ goto, query }) {
+  const [form] = Form.useForm()
+  let location = useLocation()
+  const formRef = useRef()
+
+  const { type } = query
+  const [details, setDetails] = useState(() => location?.state || {})
+  console.log('details', details)
+
+
+
+    // 角色下拉
+    const [roleGroupList, setRoleGroupList] = useState([])
+
+ 
+
+  useAsyncEffect(async () => {
+   
+    const { body:roleGroup } = await getAllRoleGroup({
+      tenantId:'rsk_binbinyu'
+    })
+    const idMapArray = Object.entries(roleGroup);  
+      const idMapObjects = idMapArray.map(([value, label]) => ({ 
+        value, 
+        label
+      }));  
+
+    setRoleGroupList(idMapObjects)
+  }, [])
+
+  // 处理权限组
+  function buildParamsFunc(functionIds, accessGroupList) {  
+    console.log("accessGroupList",accessGroupList,functionIds)
+    if(!accessGroupList || !functionIds || accessGroupList?.length <=0 || functionIds?.length <=0){
+      return {};
+    }
+    
+    const filteredList = accessGroupList?.filter(item => functionIds?.includes(item.accessGroupNum));  
+  
+    
+    const paramsFunc = Object.fromEntries(filteredList?.map(item => [item.accessGroupNum, item.accessGroupNameZh]));  
+  
+    return paramsFunc;  
+}
+
+
+  /**
+   * 保存
+   * @param {Object} values
+   */
+  const submit = async (values) => {
+    console.log("values--",values)
+    const {roleNo,roleName,roleDesc,roleReviewer,functionIds,allowViewRiskDomain,
+            allowEditRiskDomain,allowPublishRiskDomain} = values || {}
+         
+  
+    
+  }
+
+  return (
+    <div>
+      <ProForm
+        form={form}
+        formRef={formRef}
+        {...layout}
+        layout="horizontal"
+        labelAlign="right"
+        submitter={false}
+        onFinish={submit}
+        initialValues={{
+          ...details,
+          roleNo: details.roleNo?.substring(1),
+          comment: '',
+        }}>
+        <Card title="基础信息">
+          <Row>
+            
+
+            <Col span={24}>
+              <ProFormText
+                name="userNo"
+                label="用户名"
+                placeholder="请输入"
+                rules={[{ required: true, message: '请输入' }]}
+              />
+            </Col>
+            <Col span={24}>
+              <ProFormText
+                name="userName"
+                label="姓名"
+                placeholder="请输入"
+                rules={[{ required: true, message: '请输入' }]}
+              />
+            </Col>
+            
+          </Row>
+        </Card>
+
+        <Card title="角色信息">
+          <Row>
+             <Col span={2}></Col>
+             <Col  span={22}>
+                <FormItem {...customLayout}  name='functionIds'>
+                   <Checkbox.Group>
+                      <Row>
+                        {roleGroupList?.map((accessItem, index) => (
+                          <Col span={4} className="mb-1" key={accessItem.value}>
+                            <Checkbox value={accessItem.value}>{accessItem.label}</Checkbox>
+                          </Col>
+                        ))}
+                      </Row>
+              
+                   </Checkbox.Group>
+
+                </FormItem>
+             </Col>
+          </Row>
+        </Card>
+
+       
+       
+        <div className="details_footer">
+          <Space size={'large'}>
+            <Button type="primary" htmlType="submit">
+              保存
+            </Button>
+            <Button
+              onClick={() => {
+                goto(-1)
+              }}>
+              返回列表页
+            </Button>
+          </Space>
+        </div>
+      </ProForm>
+    </div>
+  )
+}
+
+export default withNavigation(Detail)
