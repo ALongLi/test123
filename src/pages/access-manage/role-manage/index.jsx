@@ -1,5 +1,5 @@
 import ProTable from '@ant-design/pro-table'
-import { Button, Popconfirm } from 'antd'
+import { Button, Popconfirm,Tag ,Space} from 'antd'
 import React, { useRef, useState } from 'react'
 
 import { del,getAllRoleGroup,getAllAccessGroup,getRoleList} from '@/services/userGroup'
@@ -20,23 +20,6 @@ function TableList({ goto }) {
   const [roleGroupList, setRoleGroupList] = useState([])
 
   const initColumns = [
-    {
-      title: '权限组编号',
-      dataIndex: 'userGroupNo',
-      hideInSearch: true,
-      width: 100,
-      // hideInSearch: true,
-    },
-    {
-      title: '权限组名称',
-      dataIndex: 'userGroupName',
-      hideInSearch: true,
-    },
-    {
-      title: '权限组描述',
-      dataIndex: 'userGroupDesc',
-      hideInSearch: true,
-    },
     {
       hideInTable: true,
       title: '角色',
@@ -72,7 +55,100 @@ function TableList({ goto }) {
       dataIndex: 'upDaterName',
       hideInTable: true,
     },
-    
+
+
+    {
+      title: '角色',
+      dataIndex: 'roleId',
+      hideInSearch: true,
+      width: 100,
+      render: (_, record) => {
+        return (
+          <div>{record?.roleName} <Tag color='green'>{record?.roleId}</Tag></div>
+        )
+     }
+    },
+    {
+      title: '功能权限组',
+      dataIndex: 'functionGroupInfos',
+      hideInSearch: true,
+      width: 100,
+      render: (text, record) => {
+        const idMapArray = Object.entries(record?.functionGroupInfos);  
+        const idMapObjects = idMapArray.map(([key, value]) => ({ key, value }));  
+        console.log("idMapObjects---",idMapObjects)
+        return (
+          <>
+             {Array.isArray(idMapObjects) ? (
+              <Space size={[8, 10]} wrap>
+                {idMapObjects.map((item) => (
+                  <span key={item.key}>
+                    {item.value}
+                    <Tag style={{ marginLeft: '8px' }}>{item.key}</Tag>
+                  </span>
+                ))}
+              </Space>
+            ) : (
+              _
+            )}
+          </>
+        )
+     }
+    },
+    {
+      title: '数据权限',
+      dataIndex: 'allowViewRiskDomain',
+      hideInSearch: true,
+      width: 300,
+      render: (text, record) => {
+        const idMapArray = Object.entries(record?.allowViewRiskDomain);  
+        const idMapObjects = idMapArray.map(([key, value]) => ({ key, value }));  
+        console.log("idMapObjects---",idMapObjects)
+        return (
+          <>
+             {Array.isArray(idMapObjects) ? (
+              <Space size={[8, 10]} wrap>
+                {idMapObjects.map((item) => (
+                  <span key={item.key}>
+                    {item.value}
+                   {'、'}
+                  </span>
+                ))}
+              </Space>
+            ) : (
+              _
+            )}
+          </>
+        )
+     }
+    },
+    {
+      title: '审批人',
+      dataIndex: 'reviewerIds',
+      hideInSearch: true,
+      width: 100,
+      render: (text, record) => {
+        const idMapArray = Object.entries(record?.reviewerIds);  
+        const idMapObjects = idMapArray.map(([key, value]) => ({ key, value }));  
+        console.log("idMapObjects---",idMapObjects)
+        return (
+          <>
+             {Array.isArray(idMapObjects) ? (
+              <Space size={[8, 10]} wrap>
+                {idMapObjects.map((item) => (
+                  <span key={item.key}>
+                    {item.value}
+                    <Tag style={{ marginLeft: '8px' }}>{item.key}</Tag>
+                  </span>
+                ))}
+              </Space>
+            ) : (
+              _
+            )}
+          </>
+        )
+     }
+    },
     {
       title: '操作',
       key: 'option',
@@ -128,10 +204,7 @@ function TableList({ goto }) {
       //   value: accessGroupNum,
       // }))
       // setUserGroupList(userGroupList)
-    const { body } = await getRoleList({
-      pageNo: 1,
-      pageSize: 20,
-    })
+  
    
   }, [])
 
@@ -159,11 +232,11 @@ function TableList({ goto }) {
 
           delete relParams.current
           const { body } = await getRoleList(relParams)
-          // return {
-          //   data: body?.data || [],
-          //   success: true,
-          //   total: body?.totalCount || 0,
-          // }
+          return {
+            data: body?.data || [],
+            success: true,
+            total: body?.totalCount || 0,
+          }
         }}
         columns={initColumns}
         pagination={{
