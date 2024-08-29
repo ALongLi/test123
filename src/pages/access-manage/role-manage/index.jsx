@@ -192,19 +192,25 @@ function TableList({ goto }) {
   
     useAsyncEffect(async () => {
 
-      // const { body:groupList } = await getAllAccessGroup({
-      //   tenantId:'rsk_binbinyu'
-      // })
-      const { body:roleGroupList } = await getAllRoleGroup({
+      const { body:groupList } = await getAllAccessGroup({
         tenantId:'rsk_binbinyu'
       })
-      // 下拉选项
-      // const userGroupList = groupList?.map(({ accessGroupNameZh, accessGroupNum }) => ({
-      //   label: accessGroupNum + ' - ' + accessGroupNameZh,
-      //   value: accessGroupNum,
-      // }))
-      // setUserGroupList(userGroupList)
-  
+      const { body:roleGroup } = await getAllRoleGroup({
+        tenantId:'rsk_binbinyu'
+      })
+      // 权限组下拉选项
+      const userGroupList = groupList?.map(({ accessGroupNameZh, accessGroupNum }) => ({
+        label: accessGroupNum + ' - ' + accessGroupNameZh,
+        value: accessGroupNum,
+      }))
+      const idMapArray = Object.entries(roleGroup);  
+      const idMapObjects = idMapArray.map(([value, label]) => ({ 
+        value, 
+        label:value + ' - ' + label
+      }));  
+
+      setUserGroupList(userGroupList)
+      setRoleGroupList(idMapObjects)
    
   }, [])
 
