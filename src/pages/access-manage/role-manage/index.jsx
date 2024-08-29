@@ -116,18 +116,18 @@ function TableList({ goto }) {
   
     useAsyncEffect(async () => {
 
-      const { body:groupList } = await getAllAccessGroup({
-        tenantId:'rsk_binbinyu'
-      })
-      // const { body:roleGroupList } = await getRoleList({
+      // const { body:groupList } = await getAllAccessGroup({
       //   tenantId:'rsk_binbinyu'
       // })
+      const { body:roleGroupList } = await getAllRoleGroup({
+        tenantId:'rsk_binbinyu'
+      })
       // 下拉选项
-      const userGroupList = groupList?.map(({ accessGroupNameZh, accessGroupNum }) => ({
-        label: accessGroupNum + ' - ' + accessGroupNameZh,
-        value: accessGroupNum,
-      }))
-      setUserGroupList(userGroupList)
+      // const userGroupList = groupList?.map(({ accessGroupNameZh, accessGroupNum }) => ({
+      //   label: accessGroupNum + ' - ' + accessGroupNameZh,
+      //   value: accessGroupNum,
+      // }))
+      // setUserGroupList(userGroupList)
     const { body } = await getRoleList({
       pageNo: 1,
       pageSize: 20,

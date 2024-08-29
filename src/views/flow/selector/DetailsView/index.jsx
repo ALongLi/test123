@@ -14,7 +14,7 @@ import { NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 import FlowChart from '@/components/FlowChart'
 import ChildFlowView from '@/views/flow/component/childFlow'
-import {updateBusiData } from '@/utils/flow'
+import { updateBusiData } from '@/utils/flow'
 
 import './index.ctc.css'
 import './index.module.scss'
@@ -74,7 +74,7 @@ function DetailsView(props) {
       },
     })
     setFlow(flow)
-    updateBusiData(flow,nodeDetail)
+    updateBusiData(flow, nodeDetail)
   }, [])
 
   const nodeDbClick = async (nodeId, data, flow) => {
@@ -183,9 +183,9 @@ function DetailsView(props) {
             {
               title: '场景',
               dataIndex: 'sceneCodes',
-              render:(value)=>{
+              render: (value) => {
                 return <span>{value?.join(',')}</span>
-              }
+              },
             },
             {
               title: '选择器描述',
@@ -227,7 +227,7 @@ function DetailsView(props) {
         width={'70%'}
         destroyOnClose={true}
         onClose={onClose}
-        visible={visible}>
+        open={visible}>
         <Form
           ref={drawFormRef}
           onFinish={onOK}
@@ -274,7 +274,7 @@ function DetailsView(props) {
         width={'70%'}
         destroyOnClose={true}
         onClose={onClose}
-        visible={flowVisible}>
+        open={flowVisible}>
         <Form
           hideRequiredMark
           ref={drawFormRef}

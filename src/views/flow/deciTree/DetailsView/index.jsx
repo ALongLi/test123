@@ -868,7 +868,7 @@ function DetailsView(props) {
         width={'70%'}
         destroyOnClose={true}
         onClose={onClose}
-        visible={visible}
+        open={visible}
         // bodyStyle={{ paddingBottom: 80 }}
         // extra={
         // }
@@ -922,7 +922,7 @@ function DetailsView(props) {
         width={'50%'}
         destroyOnClose={true}
         onClose={onClose}
-        visible={deciVisible}>
+        open={deciVisible}>
         <Form
           ref={drawFormRef}
           onFinish={onOK}

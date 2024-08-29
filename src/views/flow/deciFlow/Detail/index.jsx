@@ -37,7 +37,7 @@ import FlowDescView from '@/views/flow/component'
 import ChildFlowView from '@/views/flow/component/childFlow'
 import { compareNodeData,updateBusiData } from '@/utils/flow'
 import IndicatorImport from './IndicatorImport/importIndex'
-import { getNewEnumMap } from '@/utils' 
+import { getNewEnumMap } from '@/utils'
 import './index.ctc.css'
 import './index.scss'
 
@@ -782,7 +782,7 @@ function Detail(props) {
         width={'70%'}
         destroyOnClose={true}
         onClose={onClose}
-        visible={visible}>
+        open={visible}>
         <Form
           hideRequiredMark
           ref={drawFormRef}
@@ -846,7 +846,7 @@ function Detail(props) {
         width={'70%'}
         destroyOnClose={true}
         onClose={onClose}
-        visible={recogniVisible}>
+        open={recogniVisible}>
         <Form
           hideRequiredMark
           ref={drawFormRef}

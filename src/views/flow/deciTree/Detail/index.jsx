@@ -1918,7 +1918,7 @@ const riskLevelContent = (
         width={'70%'}
         destroyOnClose={true}
         onClose={onClose}
-        visible={visible}
+        open={visible}
         // bodyStyle={{ paddingBottom: 80 }}
         // extra={
         // }
@@ -1972,7 +1972,7 @@ const riskLevelContent = (
         width={'50%'}
         destroyOnClose={true}
         onClose={onClose}
-        visible={deciVisible}>
+        open={deciVisible}>
         <Form
           ref={drawFormRef}
           onFinish={onOK}

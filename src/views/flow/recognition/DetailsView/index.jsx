@@ -499,7 +499,7 @@ function DetailsView(props) {
         width={'70%'}
         destroyOnClose={true}
         onClose={onClose}
-        visible={visible}
+        open={visible}
         // bodyStyle={{ paddingBottom: 80 }}
         // extra={
         // }
@@ -556,7 +556,7 @@ function DetailsView(props) {
         width={'40%'}
         destroyOnClose={true}
         onClose={onClose}
-        visible={ruleSetVisible}>
+        open={ruleSetVisible}>
         <Form
           hideRequiredMark
           {...layoutLong}
@@ -635,7 +635,7 @@ function DetailsView(props) {
         width={'70%'}
         destroyOnClose={true}
         onClose={onClose}
-        visible={metricVisible}>
+        open={metricVisible}>
         <Form
           hideRequiredMark
           ref={drawFormRef}

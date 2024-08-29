@@ -13,13 +13,13 @@ import { isCanOption } from '@/utils/member'
 import { NODE_NAME_TYPE } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 import ProDescriptions from '@ant-design/pro-descriptions'
-import { Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space, Spin,Tag } from 'antd'
+import { Button, Card, Col, Drawer, Form, Input, Modal, Row, Select, Space, Spin, Tag } from 'antd'
 import FlowChart from '@/components/FlowChart'
 import ProTable from '@ant-design/pro-table'
 import { connect } from 'react-redux'
 import RecognFlowForMaster from '@/views/flow/component/recognForMaster'
 import ChildFlowView from '@/views/flow/component/childFlow'
-import {updateBusiData } from '@/utils/flow'
+import { updateBusiData } from '@/utils/flow'
 import './index.ctc.css'
 // import './index.module.scss'
 import styles from './index.module.scss'
@@ -44,9 +44,9 @@ const fieldsColumns = [
   },
 ]
 function DetailsView(props) {
-  const { details, goto, roles, nodeDetail,eventPoint  } = props
+  const { details, goto, roles, nodeDetail, eventPoint } = props
   const actionRef = useRef()
-console.log("this.props--",props)
+  console.log('this.props--', props)
   const drawFormRef = useRef()
   const [flowChart, setFlow] = useState({})
   const [visible, setVisible] = useState(false) //决策树显示的状态标识
@@ -178,7 +178,7 @@ console.log("this.props--",props)
       },
     })
     setFlow(flow)
-    updateBusiData(flow,nodeDetail)
+    updateBusiData(flow, nodeDetail)
   }, [])
 
   const onView = async () => {
@@ -348,14 +348,22 @@ console.log("this.props--",props)
               title: 'CP点',
               dataIndex: 'epNos',
               render: (text) => {
-                return text?.map((item) => <><Tag key={item}>{eventPoint?.selectMap?.[item]}</Tag></>)
+                return text?.map((item) => (
+                  <>
+                    <Tag key={item}>{eventPoint?.selectMap?.[item]}</Tag>
+                  </>
+                ))
               },
             },
             {
               title: '选择器名称',
               dataIndex: 'selectorNos',
               render: (text) => {
-                return text?.map((item) => <><Tag key={item}>{item}</Tag></>)
+                return text?.map((item) => (
+                  <>
+                    <Tag key={item}>{item}</Tag>
+                  </>
+                ))
               },
             },
             {
@@ -397,7 +405,7 @@ console.log("this.props--",props)
         width={'70%'}
         destroyOnClose={true}
         onClose={onClose}
-        visible={visible}>
+        open={visible}>
         <Form
           hideRequiredMark
           ref={drawFormRef}
@@ -432,7 +440,7 @@ console.log("this.props--",props)
                 placeholder="Please select an owner"
                 showSearch
                 options={deciTreeList}></Select>
-              
+
               <span className="ml10 mb24">
                   <a className="mr5" onClick={onView}>
                     查看
@@ -477,7 +485,7 @@ console.log("this.props--",props)
         width={'70%'}
         destroyOnClose={true}
         onClose={onClose}
-        visible={recogniVisible}>
+        open={recogniVisible}>
         <Form
           hideRequiredMark
           ref={drawFormRef}

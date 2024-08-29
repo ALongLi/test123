@@ -154,7 +154,7 @@ function Detail({ goto, query }) {
     }
     if (res.code === '0') {
       message.success('保存成功')
-      goto('/accessManage/accessGroup')
+      goto(-1)
     }
     
   }
