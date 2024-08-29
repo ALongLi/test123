@@ -1,7 +1,7 @@
 import { Button, Card, Checkbox, Col, Form, message, Row, Space } from 'antd'
 import React, { useRef, useState } from 'react'
 
-import ProForm, { ProFormText } from '@ant-design/pro-form'
+import ProForm, { ProFormText,ProFormTextArea } from '@ant-design/pro-form'
 
 import { withNavigation } from '@/components/BasePage'
 import { saveUserAdd, saveUserEdit ,
@@ -165,8 +165,25 @@ function Detail({ goto, query }) {
              </Col>
           </Row>
         </Card>
+        {type ==  'application' &&(
+        <Card title="申请原因">
+          <Row>
+              <Col span={24}>
+                <ProFormTextArea
+                  name="desc"
+                  label="申请原因"
+                  placeholder="请输入申请原因"
+                  
+                  rules={[{ required: true, message: '请输入申请原因' }]}
+                
+                />
+              </Col>
+              
+              
+            </Row>
 
-       
+        </Card>
+      )}
        
         <div className="details_footer">
           <Space size={'large'}>
