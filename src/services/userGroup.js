@@ -142,3 +142,38 @@ export function saveRoleAdd(data) {
   })
 }
 
+
+//用户管理
+
+export function getUserList(data) {
+  return post({
+    url: 'access-manage/user-access/list',
+    data,
+    showMsg: true,
+  })
+}
+
+
+// 用户编辑
+export function saveUserEdit(data) {
+  return post({
+    url: 'access-manage/user-access/edit',
+    data,
+    showMsg: 'notification',
+  })
+}
+// 用户新增
+export function saveUserAdd(data) {
+  return post({
+    url: 'access-manage/user-access/add',
+    data,
+    showMsg: 'notification',
+  })
+}
+// 用户删除
+export function deleteUser(params) {
+  return get({
+    url: 'access-manage/user-access/del',
+    params,
+  })
+}
