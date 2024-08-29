@@ -166,23 +166,23 @@ function Detail({ goto, query }) {
           </Row>
         </Card>
         {type ==  'application' &&(
-        <Card title="申请原因">
-          <Row>
-              <Col span={24}>
-                <ProFormTextArea
-                  name="desc"
-                  label="申请原因"
-                  placeholder="请输入申请原因"
+          <Card title="申请原因">
+            <Row>
+                <Col span={24}>
+                  <ProFormTextArea
+                    name="desc"
+                    label="申请原因"
+                    placeholder="请输入申请原因"
+                    
+                    rules={[{ required: true, message: '请输入申请原因' }]}
                   
-                  rules={[{ required: true, message: '请输入申请原因' }]}
+                  />
+                </Col>
                 
-                />
-              </Col>
-              
-              
-            </Row>
+                
+              </Row>
 
-        </Card>
+          </Card>
       )}
        
         <div className="details_footer">
