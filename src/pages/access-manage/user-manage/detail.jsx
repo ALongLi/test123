@@ -34,8 +34,9 @@ function Detail({ goto, query }) {
   let location = useLocation()
   const formRef = useRef()
 
-  const { type } = query
+  const { type,tenantId } = query
   const [details, setDetails] = useState(() => location?.state || {})
+  const [isAdmin, setIsAdmin] = useState(details.isAdmin === "true" ? true : false)
   console.log('details', details)
 
 
@@ -48,7 +49,7 @@ function Detail({ goto, query }) {
   useAsyncEffect(async () => {
    
     const { body:roleGroup } = await getAllRoleGroup({
-      tenantId:'rsk_binbinyu'
+      tenantId:tenantId
     })
     const idMapArray = Object.entries(roleGroup);  
       const idMapObjects = idMapArray.map(([value, label]) => ({ 
@@ -81,14 +82,15 @@ function Detail({ goto, query }) {
    */
   const submit = async (values) => {
     console.log("values--",values)
-    const {userName,userNo,roleIds
+    const {userName,userId,roleIds
     } = values || {}
 
     const  roleParam = buildParamsFunc(roleIds, roleGroupList)
 
     console.log("roleParam",roleParam)
     const params = {
-      userNo,
+      tenantId:type === 'add' ? tenantId : undefined,
+      userId,
       userName,
       roleIds:roleParam
 
@@ -102,7 +104,10 @@ function Detail({ goto, query }) {
     }
     if (res.code === '0') {
       message.success('保存成功')
-      goto(-1)
+      if(type == 'edit'){
+        goto('/access-manage/user-manage')
+      }
+      
     }
   }
 
@@ -118,7 +123,7 @@ function Detail({ goto, query }) {
         onFinish={submit}
         initialValues={{
           ...details,
-          userNo:details?.updateUserId
+          userId:details?.userId || details?.updateUserId
         }}>
         <Card title="基础信息">
           <Row>
@@ -126,7 +131,7 @@ function Detail({ goto, query }) {
 
             <Col span={24}>
               <ProFormText
-                name="userNo"
+                name="userId"
                 label="用户名"
                 placeholder="请输入"
                 rules={[{ required: true, message: '请输入' }]}
@@ -140,19 +145,23 @@ function Detail({ goto, query }) {
                 rules={[{ required: true, message: '请输入' }]}
               />
             </Col>
-            <Col span={24}>
-              <FormItem label="系统管理员:" name="enabled">
-                <Checkbox 
-                  // checked={ruleEnable} 
-                  // disabled={type === "view"}
-                  // onPressEnter={(e)=>e.preventDefault()} 
-                  // onChange={() => setRuleEnable(!ruleEnable)}
+            {type === 'edit' && (
+               <Col span={24}>
+                <FormItem label="系统管理员:" name="adminFlag">
+                  <Checkbox 
+                    checked={isAdmin} 
                   
-                  >
-                  
-                </Checkbox>
-              </FormItem>
-            </Col>
+                    onPressEnter={(e)=>e.preventDefault()} 
+                    onChange={() => setIsAdmin(!isAdmin)}
+                    
+                    >
+                    
+                  </Checkbox>
+                </FormItem>
+             </Col>
+
+            )}
+           
           </Row>
         </Card>
 
@@ -176,7 +185,7 @@ function Detail({ goto, query }) {
              </Col>
           </Row>
         </Card>
-        {type ==  'application' &&(
+        {type ==  'add' &&(
           <Card title="申请原因">
             <Row>
                 <Col span={24}>

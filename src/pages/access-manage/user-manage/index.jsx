@@ -39,7 +39,6 @@ function TableList({ goto }) {
         showSearch: true,
         // fieldNames: { label: 'userGroupName', value: 'userGroupNo' },
       },
-      // valueEnum: resultCode
     },
     {
       hideInTable: true,
@@ -51,7 +50,7 @@ function TableList({ goto }) {
         showSearch: true,
         // fieldNames: { label: 'userGroupName', value: 'userGroupNo' },
       },
-      // valueEnum: resultCode
+      
     },
    
     {
@@ -65,16 +64,16 @@ function TableList({ goto }) {
       title: '姓名',
       dataIndex: 'userName',
       hideInSearch: true,
-      render: (_, { administrator }) => {
+      render: (_, { isAdmin}) => {
         return (
           <>
             <span>
               {_}
-              {/* {administrator && (
+              {isAdmin === 'true' && (
                 <Tag style={{ marginLeft: '8px' }} color="red">
                   管理员
                 </Tag>
-              )} */}
+              )}
             </span>
           </>
         )
@@ -161,30 +160,7 @@ function TableList({ goto }) {
      }
     },
     
-    // {
-    //   title: '所属权限组',
-    //   dataIndex: '',
-    //   hideInSearch: true,
-    //   width: '50%',
-    //   render: (_, row) => {
-    //     return (
-    //       <>
-    //         {Array.isArray(row.userGroupList) ? (
-    //           <Space size={[8, 10]} wrap>
-    //             {row.userGroupList.map((item) => (
-    //               <span key={item.userGroupNo}>
-    //                 {item.userGroupName}
-    //                 <Tag style={{ marginLeft: '8px' }}>{item.userGroupNo}</Tag>
-    //               </span>
-    //             ))}
-    //           </Space>
-    //         ) : (
-    //           _
-    //         )}
-    //       </>
-    //     )
-    //   },
-    // },
+    
     {
       title: '手机',
       dataIndex: 'phoneNum',
@@ -282,7 +258,7 @@ function TableList({ goto }) {
   }, [])
 
   const onDel = async (record) => {
-    await del(record.userId)
+    await deleteUser({id:record.id})
     reload()
   }
   const onReset = async (record) => {
@@ -328,7 +304,7 @@ function TableList({ goto }) {
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
 
-            <LinkButton key="create" href={`/access-manage/user-manage/edit?type=add`} goto={goto}>
+            <LinkButton key="create" href={`/access-manage/user-manage/edit?type=add&tenantId=rsk_binbinyu`} goto={goto}>
               <Button icon={<PlusOutlined />} key="create" type="primary">
                 新建
               </Button>
