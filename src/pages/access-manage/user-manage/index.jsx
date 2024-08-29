@@ -84,6 +84,9 @@ function TableList({ goto }) {
       title: '角色',
       dataIndex: 'roles',
       hideInSearch: true,
+      render: (_, { roles }) => {
+        console.log("roles")
+      }
 
     },
     {
