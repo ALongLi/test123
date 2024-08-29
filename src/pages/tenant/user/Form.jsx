@@ -146,6 +146,7 @@ export default (props) => {
             <ProFormText
               name="administrator"
               label="管理员"
+              disabled={modalType == 'edit'}
               placeholder="请输入管理员邮箱前缀"
               rules={[{ required: true, message: '不能为空' }]}
             />
