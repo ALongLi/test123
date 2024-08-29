@@ -85,7 +85,24 @@ function TableList({ goto }) {
       dataIndex: 'roles',
       hideInSearch: true,
       render: (_, { roles }) => {
-        console.log("roles")
+        console.log("roles--",roles)
+        return(
+          <>
+           {Array.isArray(roles) ? (
+              <Space size={[8, 10]} wrap>
+                {roles.map((item) => (
+                  <span key={item.roleId}>
+                    {item.roleName}
+                    <Tag style={{ marginLeft: '10px',color:'green' }}>{item.roleId}</Tag>
+                  </span>
+                ))}
+              </Space>
+            ) : (
+              _
+            )}
+           
+          </>
+        )
       }
 
     },
@@ -93,11 +110,55 @@ function TableList({ goto }) {
       title: '功能权限组',
       dataIndex: 'functionAccess',
       hideInSearch: true,
+      render: (text, record) => {
+        const idMapArray = Object.entries(record?.functionAccess);  
+        const idMapObjects = idMapArray.map(([key, value]) => ({ key, value }));  
+        console.log("idMapObjects---",idMapObjects)
+        return (
+          <>
+             {Array.isArray(idMapObjects) ? (
+              <Space size={[8, 10]} wrap>
+                {idMapObjects.map((item) => (
+                  <span key={item.key}>
+                    {item.value}
+                    <Tag style={{ marginLeft: '8px' }}>{item.key}</Tag>
+                  </span>
+                ))}
+              </Space>
+            ) : (
+              _
+            )}
+          </>
+        )
+     }
     },
+   
     {
       title: '数据权限',
       dataIndex: 'allowViewRiskDomain',
       hideInSearch: true,
+      width: 300,
+      render: (text, record) => {
+        const idMapArray = Object.entries(record?.allowViewRiskDomain);  
+        const idMapObjects = idMapArray.map(([key, value]) => ({ key, value }));  
+        console.log("idMapObjects---",idMapObjects)
+        return (
+          <>
+             {Array.isArray(idMapObjects) ? (
+              <Space size={[8, 10]} wrap>
+                {idMapObjects.map((item,index) => (
+                  <span key={item.key}>
+                    {item.value}
+                   {index != idMapObjects.length-1 && '、'}
+                  </span>
+                ))}
+              </Space>
+            ) : (
+              _
+            )}
+          </>
+        )
+     }
     },
     
     // {

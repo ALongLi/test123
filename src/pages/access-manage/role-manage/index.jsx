@@ -111,7 +111,7 @@ function TableList({ goto }) {
                 {idMapObjects.map((item) => (
                   <span key={item.key}>
                     {item.value}
-                   {'、'}
+                    {index != idMapObjects.length-1 && '、'}
                   </span>
                 ))}
               </Space>
