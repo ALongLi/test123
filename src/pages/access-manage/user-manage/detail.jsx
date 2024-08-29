@@ -4,7 +4,7 @@ import React, { useRef, useState } from 'react'
 import ProForm, { ProFormText } from '@ant-design/pro-form'
 
 import { withNavigation } from '@/components/BasePage'
-import { saveRoleAdd, saveRoleEdit ,
+import { saveUserAdd, saveUserEdit ,
   getAllRoleGroup,
 
 } from '@/services/userGroup'
@@ -66,10 +66,10 @@ function Detail({ goto, query }) {
       return {};
     }
     
-    const filteredList = accessGroupList?.filter(item => functionIds?.includes(item.accessGroupNum));  
+    const filteredList = accessGroupList?.filter(item => functionIds?.includes(item.value));  
   
     
-    const paramsFunc = Object.fromEntries(filteredList?.map(item => [item.accessGroupNum, item.accessGroupNameZh]));  
+    const paramsFunc = Object.fromEntries(filteredList?.map(item => [item.value, item.label]));  
   
     return paramsFunc;  
 }
@@ -81,11 +81,29 @@ function Detail({ goto, query }) {
    */
   const submit = async (values) => {
     console.log("values--",values)
-    const {roleNo,roleName,roleDesc,roleReviewer,functionIds,allowViewRiskDomain,
-            allowEditRiskDomain,allowPublishRiskDomain} = values || {}
-         
-  
-    
+    const {userName,userNo,roleIds
+    } = values || {}
+
+    const  roleParam = buildParamsFunc(roleIds, roleGroupList)
+
+    console.log("roleParam",roleParam)
+    const params = {
+      userNo,
+      userName,
+      roleIds:roleParam
+
+
+    }
+    let res
+    if (type == 'edit') {
+      res = await saveUserEdit(params)
+    } else {
+      res = await saveUserAdd(params)
+    }
+    if (res.code === '0') {
+      message.success('保存成功')
+      goto(-1)
+    }
   }
 
   return (
@@ -123,7 +141,7 @@ function Detail({ goto, query }) {
                 rules={[{ required: true, message: '请输入' }]}
               />
             </Col>
-            
+
           </Row>
         </Card>
 
@@ -131,7 +149,7 @@ function Detail({ goto, query }) {
           <Row>
              <Col span={2}></Col>
              <Col  span={22}>
-                <FormItem {...customLayout}  name='functionIds'>
+                <FormItem {...customLayout}  name='roleIds'>
                    <Checkbox.Group>
                       <Row>
                         {roleGroupList?.map((accessItem, index) => (
