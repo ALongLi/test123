@@ -59,7 +59,7 @@ function Detail({ goto, query }) {
   useAsyncEffect(async () => {
     const { body:accessGroupBody } = await getAllAccessGroup(
       {
-        tenantId:'rsk_binbinyu'
+        tenantId:'finance'
       }
     )
     // 存权限组的list

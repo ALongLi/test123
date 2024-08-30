@@ -237,10 +237,10 @@ function TableList({ goto }) {
 
   useAsyncEffect(async () => {
     const { body:groupList } = await getAllAccessGroup({
-        tenantId:'rsk_binbinyu'
+        tenantId:'finance'
       })
       const { body:roleGroup } = await getAllRoleGroup({
-        tenantId:'rsk_binbinyu'
+        tenantId:'finance'
       })
       // 权限组下拉选项
       const userGroupList = groupList?.map(({ accessGroupNameZh, accessGroupNum }) => ({
@@ -304,7 +304,7 @@ function TableList({ goto }) {
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
 
-            <LinkButton key="create" href={`/access-manage/user-manage/edit?type=add&tenantId=rsk_binbinyu`} goto={goto}>
+            <LinkButton key="create" href={`/access-manage/user-manage/edit?type=add&tenantId=finance`} goto={goto}>
               <Button icon={<PlusOutlined />} key="create" type="primary">
                 新建
               </Button>

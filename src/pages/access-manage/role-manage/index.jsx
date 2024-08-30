@@ -193,10 +193,10 @@ function TableList({ goto }) {
     useAsyncEffect(async () => {
 
       const { body:groupList } = await getAllAccessGroup({
-        tenantId:'rsk_binbinyu'
+        tenantId:'finance'
       })
       const { body:roleGroup } = await getAllRoleGroup({
-        tenantId:'rsk_binbinyu'
+        tenantId:'finance'
       })
       // 权限组下拉选项
       const userGroupList = groupList?.map(({ accessGroupNameZh, accessGroupNum }) => ({

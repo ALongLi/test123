@@ -220,7 +220,7 @@ function TableList({ goto }) {
   useAsyncEffect(async () => {
 
     const { body:groupList } = await getAllAccessGroup({
-      tenantId:'rsk_binbinyu'
+      tenantId:'finance'
     })
     
     // 下拉选项

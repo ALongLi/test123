@@ -493,9 +493,9 @@ export default function Index() {
               
               <LinkButton
                 key="edit"
-                href={`access-manage/user-manage/edit?type=add&tenantId=rsk_binbinyu`}
+                href={`access-manage/user-manage/edit?type=add&tenantId=finance`}
                 onClick={() => {
-                  navigate(`access-manage/user-manage/edit?type=add&tenantId=rsk_binbinyu`)
+                  navigate(`access-manage/user-manage/edit?type=add&tenantId=finance`)
                 }}
                 style={{cursor: 'pointer' }}
                

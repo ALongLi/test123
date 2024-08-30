@@ -43,7 +43,7 @@ function Detail({ goto, query }) {
   // 初始化进入页面  获取权限组列表
   useAsyncEffect(async () => {
     const { body:accessIdBody } = await getTenantAccess({
-      tenantId: tenantId?tenantId:'rsk_binbinyu'
+      tenantId: tenantId?tenantId:'finance'
     })
     const  {accessIds} = accessIdBody || {}
     setAccessIdList(accessIds)
@@ -95,7 +95,7 @@ function Detail({ goto, query }) {
   console.log("paramsCheckMap---",paramsMap)
    const params = {
       id: type == 'edit' ? details?.id : undefined,
-       tenantId: tenantId?tenantId:'rsk_binbinyu' ,
+       tenantId: tenantId?tenantId:'finance' ,
       accessGroupNum: 'G' + accessGroupNum,
       accessGroupDesc,
       accessGroupNameZh,
