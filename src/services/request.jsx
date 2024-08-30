@@ -80,14 +80,14 @@ service.interceptors.request.use(
       //新引擎接口，还要加上user-work-domain
       const authDomain = getCookie(authDomainKey)
       const workDomain = authDomain && JSON.parse(decodeURIComponent(authDomain)).code
-      config.headers['user-work-domain'] = workDomain    
-      config.url = getFetchUrl(url, env)
-      if(originUrl?.includes('access-manage')){
+      config.headers['user-work-domain'] = workDomain
+      config.url = getFetchUrl(url, urlType)
+      if (originUrl?.includes('access-manage')) {
         //   config.headers['rsk_tenant_token'] = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ0ZW5hbnRJZCI6InJza19iaW5iaW55dSIsInVzZXJJZCI6ImJpbmJpbnl1IiwidGltZXN0YW1wIjoxNzI0NzM4NjcyNzA5fQ.Lf_pei_g1Jf0eF2ujoMJ33sg5C3GgOE4evwrvf_y1V4'
         //  config.headers['rsk_tenant_id'] = 'finance'
-        config.headers['rsk_tenant_token'] = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ0ZW5hbnRJZCI6ImZpbmFuY2UiLCJ1c2VySWQiOiJiaW5iaW55dSIsInRpbWVzdGFtcCI6MTcyNTAwODY1OTcyNn0.a_eopcw4H5IqlFXrPdu07kbM9i2YEf6OONmQIpwtCz8'
+        config.headers['rsk_tenant_token'] =
+          'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ0ZW5hbnRJZCI6ImZpbmFuY2UiLCJ1c2VySWQiOiJiaW5iaW55dSIsInRpbWVzdGFtcCI6MTcyNTAwODY1OTcyNn0.a_eopcw4H5IqlFXrPdu07kbM9i2YEf6OONmQIpwtCz8'
         config.headers['rsk_tenant_id'] = 'finance'
-
       }
     } else {
       // config.url = getFetchUrlOld(env, url)
