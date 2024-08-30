@@ -58,15 +58,16 @@ export default class ActionLog extends MyBasePage {
       url: 'ep/getActionLogList',
       param: { ...this.searchParam },
       pageSize: 1000,
+      urlType: 'old',
     })
     this.setState({
       loading: false,
     })
-    if (bizRoleGroup.code === '0' && bizRoleGroup.body?.data) {
-      bizRoleGroup.body?.data?.forEach((item, index) => {
+    if (bizRoleGroup.code === '0' && bizRoleGroup.body?.actionLogDetailEntityList) {
+      bizRoleGroup.body?.actionLogDetailEntityList?.forEach((item, index) => {
         item.key = `actionLog_${index}`
       })
-      return bizRoleGroup.body.data
+      return bizRoleGroup.body.actionLogDetailEntityList
     }
     return []
   }

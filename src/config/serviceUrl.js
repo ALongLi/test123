@@ -9,11 +9,14 @@ let getFetchUrl, isOldEngine
  * @param {*} url
  * @returns
  */
-export const genFullURL = (url) => {
+export const genFullURL = (url, urlType) => {
   const appNameMaps = window.domainMap
   // console.log("url--",url,appNameMaps)
   // http开头完整路径直接返回
   if (url.startsWith('http')) return url
+  if (urlType) {
+    return appNameMaps[urlType] + '/' + url
+  }
   return url.replace(
     /\/{0,1}[a-z_-]+/,
     (appName) => appNameMaps[appName] || appNameMaps['default'] + '/' + appName
