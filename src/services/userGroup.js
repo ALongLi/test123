@@ -156,6 +156,12 @@ export function deleteRole(params) {
     params,
   })
 }
+export function getEmpInfo(params) {
+  return get({
+    url: 'role/query-emp-info',
+    params,
+  })
+}
 
 
 
