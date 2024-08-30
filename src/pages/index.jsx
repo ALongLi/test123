@@ -3,9 +3,12 @@ import { Result } from 'antd'
 import { SmileOutlined } from '@ant-design/icons'
 import { platform, platformEnum } from '@/utils'
 import multiplePlatformText from '@/config/multiplePlatformText'
+import {getTenantGenerate} from '@/services/tenant/tenAndUser'
 
 export default class Index extends Component {
-  // componentDidMount() {}
+ async componentDidMount() {
+    const result=await getTenantGenerate({tenantId:'finance'})
+  }
 
   render() {
     const resultTitle = multiplePlatformText[platform].subTitle || 'Welcome to CloudWeb'
