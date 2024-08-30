@@ -2,7 +2,8 @@ import ProTable from '@ant-design/pro-table'
 import { Button, Popconfirm, Space, Tag } from 'antd'
 import React, { useRef, useState } from 'react'
 
-import { del, getAllAccessGroup,getAccessGroupList ,getAccessTree} from '@/services/userGroup'
+import { del, getAllAccessGroup,getAccessGroupList ,
+  getAccessTree,delAccessGroup} from '@/services/userGroup'
 
 import AuthWrapper from '@/components/AuthWrapper'
 import { MyHocPage } from '@/components/BasePage'
@@ -236,7 +237,7 @@ function TableList({ goto }) {
   }, [])
 
   const onDel = async (record) => {
-    await del(record.userGroupNo)
+    await delAccessGroup({id:record.id})
     reload()
   }
 

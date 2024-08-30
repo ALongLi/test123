@@ -89,9 +89,11 @@ function Detail({ goto, query }) {
 
     console.log("roleParam",roleParam)
     const params = {
+      id: type === 'edit' ? details?.id : undefined,
       tenantId:type === 'add' ? tenantId : undefined,
       userId,
       userName,
+      adminFlag:type === 'edit' ? isAdmin? 'true' : 'false' : undefined, 
       roleIds:roleParam
 
 

@@ -95,6 +95,14 @@ export function saveAccessGroup(data) {
     showMsg: 'notification',
   })
 }
+// 删除权限组
+export function delAccessGroup(params) {
+  return post({
+    url: 'access-manage/access-group/del',
+    params,
+    showMsg: true,
+  })
+}
 
 
 
