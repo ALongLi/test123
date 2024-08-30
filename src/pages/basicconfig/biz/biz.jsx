@@ -73,7 +73,7 @@ export default class Biz extends MyBasePage {
   }
 
   getBizList = async () => {
-    let bizRes = await this.fetchData({ url: 'biz/getBizList', method: 'GET' })
+    let bizRes = await this.fetchData({ url: 'biz/getBizList', method: 'GET', urlType: 'old' })
     bizRes.body.bizList.map((item) => {
       item.key = item.bizNo
     })
@@ -135,7 +135,7 @@ export default class Biz extends MyBasePage {
     let addModel = this.saveBizParam
     let saveUrl = modalViewType === 'add' ? 'biz/addBiz' : 'biz/updateBiz'
     let title = modalViewType === 'add' ? '业务线添加' : '业务线修改'
-    const result = await this.fetchData({ url: saveUrl, param: addModel })
+    const result = await this.fetchData({ url: saveUrl, param: addModel, urlType: 'old' })
     WarningView({
       title: title,
       content: (
@@ -184,7 +184,7 @@ export default class Biz extends MyBasePage {
   }
 
   deleteByBizNo = async (bizNo) => {
-    let result = await this.fetchData({ url: `biz/delete/${bizNo}`, method: 'GET' })
+    let result = await this.fetchData({ url: `biz/delete/${bizNo}`, method: 'GET', urlType: 'old' })
     if (result.code == '0') {
       message.success('业务线已删除')
     } else {

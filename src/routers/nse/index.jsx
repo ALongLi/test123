@@ -1206,6 +1206,12 @@ const nseRouteList = [
             role: ['base_configs:view'],
             element: lazyLoad(() => import('@/pages/basicconfig/actionlog/actionlog')),
           },
+          {
+            path: 'basicconfig/biz',
+            label: '业务线',
+            role: ['base_configs:view'],
+            element: lazyLoad(() => import('@/pages/basicconfig/biz/biz')),
+          },
         ],
       },
       {
@@ -1282,7 +1288,7 @@ const nseRouteList = [
             // role: 'nse_auth_mnt:role',
             element: lazyLoad(() => import('@/pages/access-manage/access-group')),
           },
-         
+
           {
             path: 'accessGroup/edit',
             label: '权限组管理|编辑',
@@ -1301,11 +1307,11 @@ const nseRouteList = [
             path: 'accessManage/roleList/edit',
             label: '角色编辑',
             hidden: true,
-           // role: 'nse_auth_mnt:role',
+            // role: 'nse_auth_mnt:role',
             // element: lazyLoad(() => import('@/pages/perm')),
             element: lazyLoad(() => import('@/pages/access-manage/role-manage/detail.jsx')),
           },
-        
+
           {
             path: 'access-manage/user-manage',
             label: '用户管理',
@@ -1327,15 +1333,13 @@ const nseRouteList = [
             element: lazyLoad(() => import('@/pages/user/log')),
           },
 
-
           {
             path: 'user/profile',
             label: '个人中心',
             hidden: true,
             element: lazyLoad(() => import('@/pages/user/profile')),
           },
-    
-         
+
           // {
           //   path: 'user/edit',
           //   label: '用户编辑',
@@ -1354,7 +1358,7 @@ const nseRouteList = [
           //   label: '角色管理旧',
           //   //role: 'nse_auth_mnt:role',
           //   element: lazyLoad(() => import('@/pages/perm')),
-           
+
           // },
           // {
           //   path: 'role/edit',
@@ -1365,7 +1369,7 @@ const nseRouteList = [
           // },
         ],
       },
-     
+
       {
         path: '403',
         name: '无权限',
