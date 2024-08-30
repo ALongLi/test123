@@ -168,9 +168,11 @@ function Detail({ goto, query }) {
         submitter={false}
         onFinish={submit}
         initialValues={{
-          ...details,
-          roleNo: details.roleNo?.substring(1),
-          comment: '',
+         // ...details,
+         
+         roleName: details.roleName,
+          roleNo: details.roleId?.substring(1),
+       
         }}>
         <Card title="基础信息">
           <Row>
@@ -252,13 +254,7 @@ function Detail({ goto, query }) {
                           </Row>
                         ))}
                       </Checkbox.Group>
-                    {/* <Row>
-                      {dataGroupList?.map((dataGroup, index) => () => (
-                        <Col>{dataGroup?.teamName}</Col>
-                      
-                      ))}
-                      
-                    </Row> */}
+                   
                 </FormItem>
               </Col>
             ))}
