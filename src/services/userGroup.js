@@ -149,6 +149,14 @@ export function saveRoleAdd(data) {
     showMsg: 'notification',
   })
 }
+// 角色删除
+export function deleteRole(params) {
+  return get({
+    url: 'access-manage/role/del',
+    params,
+  })
+}
+
 
 
 //用户管理

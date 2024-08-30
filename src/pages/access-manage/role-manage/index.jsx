@@ -2,7 +2,7 @@ import ProTable from '@ant-design/pro-table'
 import { Button, Popconfirm,Tag ,Space} from 'antd'
 import React, { useRef, useState } from 'react'
 
-import { del,getAllRoleGroup,getAllAccessGroup,getRoleList} from '@/services/userGroup'
+import { deleteRole,getAllRoleGroup,getAllAccessGroup,getRoleList} from '@/services/userGroup'
 
 import AuthWrapper from '@/components/AuthWrapper'
 import { MyHocPage } from '@/components/BasePage'
@@ -161,7 +161,7 @@ function TableList({ goto }) {
             onClick={() => {
               // record.modalType = 'edit'
               // record.role_id = record.role_assign_list.map((item) => item.id)[0]
-              goto(`/permission/edit?type=edit&userGroupNo=${record.userGroupNo}`, {
+              goto(`/accessManage/roleList/edit?type=edit&roleId=${record.roleId}`, {
                 state: record,
               })
               // onEdit(record)
@@ -215,7 +215,7 @@ function TableList({ goto }) {
   }, [])
 
   const onDel = async (record) => {
-    await del(record.userGroupNo)
+    await deleteRole({id:record.id})
     reload()
   }
 
