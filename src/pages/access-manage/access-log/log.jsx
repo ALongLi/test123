@@ -1,7 +1,9 @@
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Popconfirm, Space, Tag } from 'antd'
 import React, { useRef, useState } from 'react'
-import {getUserOperLog } from '@/services/user'
+import { getAccessLog
+
+} from '@/services/userGroup'
 
 import { MyHocPage } from '@/components/BasePage'
 
@@ -21,20 +23,20 @@ function TableList({ goto }) {
       dataIndex: 'opUserId',
       hideInSearch:true
     },
-    {
-      title: '中文姓名',
-      dataIndex: 'opUserName',
-      hideInSearch: true
-    },
+    // {
+    //   title: '中文姓名',
+    //   dataIndex: 'opUserName',
+    //   hideInSearch: true
+    // },
     {
       title: '操作内容',
-      dataIndex: 'opContent',
+      dataIndex: 'data',
       hideInSearch: true,
       width:'60%'
     },
     {
       title: '操作时间',
-      dataIndex: 'opTime',
+      dataIndex: 'createTime',
       hideInSearch: true
     }
   ]
@@ -58,7 +60,7 @@ function TableList({ goto }) {
             pageSize: params.pageSize,
           }
           delete relParams.current
-          const { body } = await getUserOperLog(relParams)
+          const { body } = await getAccessLog(relParams)
 
           return {
             data: body?.data || [],

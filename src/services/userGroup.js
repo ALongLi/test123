@@ -199,3 +199,13 @@ export function deleteUser(params) {
     params,
   })
 }
+
+// 获取日志
+
+export function getAccessLog(params) {
+  return get({
+    url: 'access-manage/tenant-access-oplog/list',
+    params,
+  })
+}
+
