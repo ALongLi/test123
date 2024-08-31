@@ -104,8 +104,14 @@ function TableList({ goto }) {
       hideInSearch: true,
       width: 300,
       render: (text, record) => {
-        const idMapArray = Object.entries(record?.allowViewRiskDomain);  
+        const allRiskDomain = {
+          ...record?.allowViewRiskDomain,
+          ...record?.allowEditRiskDomain,
+          ...record?.allowPublishRiskDomain
+        }
+        const idMapArray = Object.entries(allRiskDomain);  
         const idMapObjects = idMapArray.map(([key, value]) => ({ key, value }));  
+       
         console.log("idMapObjects---",idMapObjects)
         return (
           <>

@@ -2,7 +2,8 @@ import { Button, Card, Checkbox, Col, Form, message, Row, Space } from 'antd'
 import React, { useRef, useState } from 'react'
 
 import ProForm, { ProFormText,ProFormTextArea } from '@ant-design/pro-form'
-
+import { useParams } from 'react-router-dom'
+import { useSelector } from 'react-redux'
 import { withNavigation } from '@/components/BasePage'
 import { saveUserAdd, saveUserEdit ,
   getAllRoleGroup,
@@ -31,13 +32,17 @@ const customLayout = {
 }
 function Detail({ goto, query }) {
   const [form] = Form.useForm()
+  const userInfo = useSelector(({ common }) => common?.userInfo)
+  const { tenantId } = useParams()
   let location = useLocation()
   const formRef = useRef()
-
-  const { type,tenantId } = query
+  
+  const { type  } = query
   const [details, setDetails] = useState(() => location?.state || {})
   const [isAdmin, setIsAdmin] = useState(details.isAdmin === "true" ? true : false)
-  console.log('details', details)
+  console.log('details', details,userInfo,tenantId,type)
+
+
 
 
 
@@ -90,7 +95,7 @@ function Detail({ goto, query }) {
     console.log("roleParam",roleParam)
     const params = {
       id: type === 'edit' ? details?.id : undefined,
-      tenantId:type === 'add' ? tenantId : undefined,
+      tenantId:type != 'edit' ? tenantId : undefined,
       userId,
       userName,
       adminFlag:type === 'edit' ? isAdmin? 'true' : 'false' : undefined, 
@@ -125,18 +130,18 @@ function Detail({ goto, query }) {
         onFinish={submit}
         initialValues={{
           ...details,
-          userId:details?.userId || details?.updateUserId,
+          userId:details && JSON.stringify(details) != '{}'? details?.userId  : userInfo?.account ,
+          userName:details && JSON.stringify(details) != '{}'? details?.userName  : userInfo?.userName ,
           roleIds:(details?.roles && details?.roles?.length >0) ? details?.roles.map(role => role.roleId) : []
         }}>
         <Card title="基础信息">
           <Row>
-            
-
             <Col span={24}>
               <ProFormText
                 name="userId"
                 label="用户名"
                 placeholder="请输入"
+                disabled = {type !== 'edit'}
                 rules={[{ required: true, message: '请输入' }]}
               />
             </Col>
@@ -144,6 +149,7 @@ function Detail({ goto, query }) {
               <ProFormText
                 name="userName"
                 label="姓名"
+                disabled = {type !== 'edit'}
                 placeholder="请输入"
                 rules={[{ required: true, message: '请输入' }]}
               />
@@ -188,7 +194,7 @@ function Detail({ goto, query }) {
              </Col>
           </Row>
         </Card>
-        {type ==  'add' &&(
+        {type !==  'edit' &&(
           <Card title="申请原因">
             <Row>
                 <Col span={24}>

@@ -1327,6 +1327,13 @@ const nseRouteList = [
             element: lazyLoad(() => import('@/pages/access-manage/user-manage/detail.jsx')),
           },
           {
+            path: 'access-manage/user-manage/:tenantId',
+            label: '用户权限申请',
+            hidden: true,
+            // role: 'nse_auth_mnt:user_mnt',
+            element: lazyLoad(() => import('@/pages/access-manage/user-manage/detail.jsx')),
+          },
+          {
             path: 'access-manage/access-log',
             label: '操作日志',
             element: lazyLoad(() => import('@/pages/access-manage/access-log/log.jsx')),
