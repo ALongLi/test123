@@ -194,7 +194,14 @@ function Detail({ goto, query }) {
          // ...details,
          
          roleName: details.roleName,
-          roleNo: details.roleId?.substring(1),
+         roleDesc: details.roleDesc,
+         roleNo: details.roleId?.substring(1),
+        roleReviewer: details?.reviewerIds ? `${Object.keys(details?.reviewerIds)[0]}-${details?.reviewerIds[Object.keys(details?.reviewerIds)[0]]}` : '',
+        "functionIds": details?.functionGroupInfos ? Object.keys(details?.functionGroupInfos):[],
+        "allowViewRiskDomain": details?.allowViewRiskDomain ? Object.keys(details?.allowViewRiskDomain) : [],
+        "allowEditRiskDomain": details?.allowEditRiskDomain ? Object.keys(details?.allowEditRiskDomain) : [],
+        "allowPublishRiskDomain": details?.allowPublishRiskDomain ? Object.keys(details?.allowPublishRiskDomain) : [],
+       
        
         }}>
         <Card title="基础信息">

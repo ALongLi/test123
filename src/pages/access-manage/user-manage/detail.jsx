@@ -125,7 +125,8 @@ function Detail({ goto, query }) {
         onFinish={submit}
         initialValues={{
           ...details,
-          userId:details?.userId || details?.updateUserId
+          userId:details?.userId || details?.updateUserId,
+          roleIds:(details?.roles && details?.roles?.length >0) ? details?.roles.map(role => role.roleId) : []
         }}>
         <Card title="基础信息">
           <Row>

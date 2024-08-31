@@ -39,6 +39,7 @@ function Detail({ goto, query }) {
 
   const [accessIdList, setAccessIdList] = useState([])
   const [accessGroupMap,setAccessGroupMap] = useState([])
+  const [showAccessMap,setShowAccessMap] = useState([])
   
   // 初始化进入页面  获取权限组列表
   useAsyncEffect(async () => {
@@ -49,9 +50,48 @@ function Detail({ goto, query }) {
     setAccessIdList(accessIds)
     const { body:accessTree } = await getAccessTree()
     setAccessGroupMap(accessTree);
+
+    const showAccessList = filterAccessList(accessTree, accessIds)
+    console.log("showAccessList",showAccessList)
+    setShowAccessMap(showAccessList)
     
   }, [])
 
+  // 过滤展示的权限组
+  function filterAccessList(arr, accessIds) {  
+    const filtered = [];  
+  
+    // 递归函数，用于过滤元素及其子元素  
+    function filterRecursive(items) {  
+        const filteredItems = [];  
+  
+        for (const item of items) {  
+            // 检查当前元素是否在accessIds中  
+            if (accessIds.includes(item.code)) {  
+                // 如果在，则保留，并递归过滤其子元素  
+                if (item.children && item.children.length > 0) {  
+                    item.children = filterRecursive(item.children);  
+                }  
+                filteredItems.push(item);  
+            } else if (item.children && item.children.length > 0) {  
+                // 如果当前元素不在accessIds中，但子元素可能有符合条件的，则递归过滤子元素  
+                // 并检查过滤后的子元素数组是否为空，如果不为空，则保留父元素（空壳）  
+                const filteredChildren = filterRecursive(item.children);  
+                if (filteredChildren.length > 0) {  
+                    // 复制当前元素（不包含原始children），并设置新的filteredChildren  
+                    const newItem = { ...item };  
+                    newItem.children = filteredChildren;  
+                    filteredItems.push(newItem);  
+                }  
+            }  
+        }  
+  
+        return filteredItems;  
+    }  
+  
+    // 调用递归函数  
+    return filterRecursive(arr);  
+}  
   // 处理提交的code
   function findAliasByCode(tree, code) {  
     for (const item of tree) {  
@@ -161,7 +201,7 @@ function Detail({ goto, query }) {
           </Row>
         </Card>
         <Card title="功能权限项">
-          {accessGroupMap?.map((groupItem, index) =>{
+          {showAccessMap?.map((groupItem, index) =>{
 
             return (
               <Card

@@ -323,11 +323,7 @@ function TableList({ goto }) {
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
 
-            <LinkButton key="create" href={`/access-manage/user-manage/edit?type=add&tenantId=finance`} goto={goto}>
-              <Button icon={<PlusOutlined />} key="create" type="primary">
-                新建
-              </Button>
-            </LinkButton>
+          
           ],
         }}
         manualRequest={false}
