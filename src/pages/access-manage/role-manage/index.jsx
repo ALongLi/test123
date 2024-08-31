@@ -13,7 +13,10 @@ import { useAsyncEffect } from 'ahooks'
 function TableList({ goto }) {
   const actionRef = useRef()
   const formRef = useRef()
+ // all 权限组数据
+  const  [allGroupList, setAllGroupList] = useState([])
 
+  
   // 权限组下拉
   const [userGroupList, setUserGroupList] = useState([])
   // 角色下拉
@@ -35,7 +38,7 @@ function TableList({ goto }) {
     {
       hideInTable: true,
       title: '权限组',
-      dataIndex: 'userGroupNo',
+      dataIndex: 'functionGroupId',
       valueType: 'select',
       fieldProps: {
         options: userGroupList,
@@ -198,6 +201,7 @@ function TableList({ goto }) {
       const { body:roleGroup } = await getAllRoleGroup({
         tenantId:'finance'
       })
+      setAllGroupList(groupList)
       // 权限组下拉选项
       const userGroupList = groupList?.map(({ accessGroupNameZh, accessGroupNum }) => ({
         label: accessGroupNum + ' - ' + accessGroupNameZh,
@@ -208,7 +212,7 @@ function TableList({ goto }) {
         value, 
         label:value + ' - ' + label
       }));  
-
+      console.log("userGroupList---",userGroupList)
       setUserGroupList(userGroupList)
       setRoleGroupList(idMapObjects)
    
@@ -232,10 +236,17 @@ function TableList({ goto }) {
         request={async (params) => {
           const relParams = {
             ...params,
+           
             pageNo: params.current,
             pageSize: params.pageSize,
           }
-
+          const  foundItem = allGroupList.find(item => item.accessGroupNum === relParams?.functionGroupId);
+          console.log("foundItem",foundItem)
+          const functionGroupObj = {};  
+          if (foundItem) {  
+            functionGroupObj[foundItem.accessGroupNum] = foundItem.accessGroupNameZh;  
+          }
+          relParams.functionGroupId = functionGroupObj
           delete relParams.current
           const { body } = await getRoleList(relParams)
           return {

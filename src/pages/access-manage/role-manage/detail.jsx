@@ -1,13 +1,14 @@
-import { Button, Card, Checkbox, Col, Form, message, Row, Space } from 'antd'
+import { Button, Card, Checkbox, Col, Form, message, Row, Space,Input,Select } from 'antd'
 import React, { useRef, useState } from 'react'
 
 import ProForm, { ProFormText } from '@ant-design/pro-form'
 
 import { withNavigation } from '@/components/BasePage'
-import { saveRoleAdd, saveRoleEdit,getAllAccessGroup,getAllDomains } from '@/services/userGroup'
+import { saveRoleAdd, saveRoleEdit,getAllAccessGroup,getAllDomains,getEmpInfo } from '@/services/userGroup'
 import { useAsyncEffect } from 'ahooks'
 import { useLocation } from 'react-router-dom'
 import { data } from 'autoprefixer'
+import { async } from '@antv/x6/lib/registry/marker/async'
 
 const FormItem = Form.Item
 const layout = {
@@ -39,6 +40,10 @@ function Detail({ goto, query }) {
 
   // 数据权限列表
   const [dataGroupList,setDataGroupList] = useState([])
+
+  // 角色审批人列表
+
+  const  [list,setList] = useState([])
  // 查看 编辑 发布
  const  TYPELIST = [
    {
@@ -115,6 +120,22 @@ function Detail({ goto, query }) {
     return paramRiskDomain; // 返回映射后的对象  
   } 
 
+
+  const handleEnter = async(e) => {  
+    e.preventDefault()
+   
+    const  accountName = e?.target?.value;
+    console.log('Enter键被按下',accountName);  
+    const {body: accountInfo} = await getEmpInfo({account: accountName});
+    const  {name,account,empCode} = accountInfo;
+    if(name && account && empCode){
+      form?.setFieldValue('roleReviewer', `${empCode}-${account}(${name})`);
+    }else{
+      message.error('未找到该用户');
+    }
+    
+  };  
+
   /**
    * 保存
    * @param {Object} values
@@ -129,15 +150,17 @@ function Detail({ goto, query }) {
    const paramRiskDomainView = mapRiskDomainsToNames(allowViewRiskDomain, dataGroupList);
    const paramRiskDomainEdit = mapRiskDomainsToNames(allowEditRiskDomain, dataGroupList);
    const paramRiskDomainPublish = mapRiskDomainsToNames(allowPublishRiskDomain, dataGroupList);
-   console.log('paramRiskDomainView--',paramRiskDomainView)
-   console.log('paramRiskDomainEdit--',paramRiskDomainEdit)
-   console.log('paramRiskDomainPublish--',paramRiskDomainPublish)
+ 
+   const  roleReviewerList = roleReviewer?.split('-')
+   console.log("roleReviewerList",roleReviewerList)
+  
+
  const params = {
        roleNo: 'R' + roleNo,
        roleName,
        roleDesc,
        roleReviewer:{
-        "TR035314":"俞彬彬"
+        [roleReviewerList[0]]: roleReviewerList[1],
        },
        functionIds:paramsFunctionIds,
        allowViewRiskDomain:paramRiskDomainView,
@@ -206,12 +229,36 @@ function Detail({ goto, query }) {
               />
             </Col>
             <Col span={24}>
-              <ProFormText
+             <FormItem 
+              label="角色审批人:" name="roleReviewer"
+              rules={[{ required: true, message: '请输入' }]}
+              >
+                 <Input placeholder="请输入域账户名,按enter确认"      
+                  onPressEnter={handleEnter} />
+                 {/* <Select
+                  placeholder="请选择接入点"
+                  showSearch
+                  style={{ width: '100%' }}
+                  allowClear
+                  onPressEnter={handleEnter}
+                 
+                 >
+                  {list.map((v) => {
+                    return (
+                      <Option key={v.key} value={v.code}>
+                        {v.desc}
+                      </Option>
+                    )
+                  })}
+                </Select> */}
+             </FormItem>
+              {/* <ProFormText
                 name="roleReviewer"
                 label="角色审批人"
                 placeholder="请输入"
+                onPressEnter={handleEnter}  
                 rules={[{ required: true, message: '请输入' }]}
-              />
+              /> */}
             </Col>
           </Row>
         </Card>

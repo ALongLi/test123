@@ -158,7 +158,7 @@ export function deleteRole(params) {
 }
 export function getEmpInfo(params) {
   return get({
-    url: 'role/query-emp-info',
+    url: 'access-manage/role/query-emp-info',
     params,
   })
 }

@@ -16,6 +16,9 @@ console.log('platform', platform)
 function TableList({ goto }) {
   const actionRef = useRef()
   const formRef = useRef()
+ // all 权限组数据
+ const  [allGroupList, setAllGroupList] = useState([])
+ const [allRoleList, setAllRoleList] = useState([])
 
 
   // 权限组下拉
@@ -239,9 +242,11 @@ function TableList({ goto }) {
     const { body:groupList } = await getAllAccessGroup({
         tenantId:'finance'
       })
+      setAllGroupList(groupList)
       const { body:roleGroup } = await getAllRoleGroup({
         tenantId:'finance'
       })
+      setAllRoleList(roleGroup)
       // 权限组下拉选项
       const userGroupList = groupList?.map(({ accessGroupNameZh, accessGroupNum }) => ({
         label: accessGroupNum + ' - ' + accessGroupNameZh,
@@ -282,7 +287,21 @@ function TableList({ goto }) {
             pageNo: params.current,
             pageSize: params.pageSize,
           }
-        
+          if(relParams?.functionGroupId){
+            const  foundItem = allGroupList.find(item => item.accessGroupNum === relParams?.functionGroupId);
+            console.log("foundItem",foundItem)
+            const functionGroupObj = {};  
+            if (foundItem) {  
+              functionGroupObj[foundItem.accessGroupNum] = foundItem.accessGroupNameZh;  
+            }
+            relParams.functionGroupId = functionGroupObj
+          }
+          if(relParams?.roleId){
+            const  roleObj = {}
+            roleObj[relParams?.roleId] = allRoleList[relParams?.roleId]
+            relParams.roleId = roleObj
+          }
+         
           delete relParams.current
           const { body } = await getUserList(relParams)
 

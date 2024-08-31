@@ -24,15 +24,14 @@ function TableList({ goto }) {
   const initColumns = [
     {
       title: '权限项',
-      dataIndex: 'accessGroupNum',
+      dataIndex: 'accessDetailsId',
       hideInTable: true,
       width: 100,
-      // hideInSearch: true,
     },
     {
       hideInTable: true,
       title: '权限组',
-      dataIndex: 'accessGroupNum',
+      dataIndex: 'groupName',
       valueType: 'select',
       fieldProps: {
         options: userGroupList,
@@ -43,13 +42,13 @@ function TableList({ goto }) {
     },
     {
       title: '创建人',
-      dataIndex: 'createUserName',
+      dataIndex: 'createUserId',
       hideInTable: true,
     },
    
     {
       title: '更新人',
-      dataIndex: 'upDaterName',
+      dataIndex: 'upDateUserId',
       hideInTable: true,
     },
     
@@ -254,6 +253,7 @@ function TableList({ goto }) {
         request={async (params) => {
           const relParams = {
             ...params,
+            // tenantId:'finance',
             pageNo: params.current,
             pageSize: params.pageSize,
           }
