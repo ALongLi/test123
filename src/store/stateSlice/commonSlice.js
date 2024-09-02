@@ -5,13 +5,29 @@ import { getEventPoint, getViConfigSelectList, getEventPointRoleMap } from '@/se
 import { getTreeData } from '@/services/feature-manage'
 import { getDecisionCodeTreeData, getRuleCategoryTreeData } from '@/services/strategy-manage'
 import { getNodeTypeSelectList } from '@/services/blood-line'
+import { getAuthDomainKey } from '@/utils'
+import { getCookie } from '@ctrip/nfes-util'
+import {
+  getTenantGenerate,
+  getTenantList,
+  domainList,
+  domainGenerate,
+} from '@/services/tenant/tenAndUser'
 import { getModelInputValueTreeDataMap } from '@/services/model-platform'
+const authDomainKey = getAuthDomainKey() //取风险域的key名
 export const exampleInitialState = {
   // 用户信息
   userInfo: {
     roles: [],
     bizRoles: [],
     authDomains: [],
+  },
+  //租户和风险域名相关值
+  tenantDomain: {
+    rsk_tenant_token: '',
+    rsk_tenant_id: '',
+    rsk_domain_token: '',
+    rsk_domain_id: '',
   },
   // 枚举值
   enumList: {
@@ -331,6 +347,50 @@ export const getInfo = createAsyncThunk('common/getInfo', async () => {
   if (administrator) roles.push('administrator')
   return userData
 })
+export const tenantAndDomain = createAsyncThunk('user/tenant/list', async () => {
+  let map = { tenantList: [] }
+  const result = await getTenantList()
+  if (result.code == '0' && result.body.length > 0) {
+    try{
+
+  
+    map['tenantList'] = result.body
+    const lastTent = map['tenantList'].filter((item) => {
+      return (item.lastLoginTenant ==true)
+    })
+    const tent = lastTent.length > 0 ? lastTent[0] : result.body[0] //上次切换过租户则依然用上次的，否则取数组中第一个
+    const tenToken = await getTenantGenerate({ tenantId: tent.tenantId })
+    //取风险域列表
+    const domainlist = await domainList({}, { rsk_tenant_token: tenToken.body, rsk_tenant_id: tent.tenantId })
+    const authDomain = getCookie(authDomainKey)
+    const workDomain = authDomain && JSON.parse(decodeURIComponent(authDomain)).code
+    const lastDomain=domainlist.body.filter((item)=>{
+      return item.domainId==workDomain
+    })
+    const domain=lastDomain.length>0?lastDomain[0]:domainlist.body[0]
+    const domainToken=await domainGenerate({domainId:domain.domainId,},{ rsk_tenant_token: tenToken.body, rsk_tenant_id: tent.tenantId })
+    window.tenantAndDomain={
+      rsk_tenant_token: tenToken.body,
+      rsk_tenant_id:tent.tenantId,
+      rsk_domain_token:domainToken.body,
+      rsk_domain_id:domain.domainId,
+    }
+    return {
+      rsk_tenant_token: tenToken.body,
+      rsk_tenant_id:tent.tenantId,
+      rsk_tenant_name:tent.tenantName,
+      rsk_domain_token:domainToken.body,
+      rsk_domain_id:domain.domainId,
+      rsk_domain_name:domain.domainName,
+      tenantList:result.body,
+      domainList:domainlist.body
+    }
+  }catch(e){
+    console.log('tenand---',e)
+  }
+  }
+  
+})
 
 const waitTime = (time = 2000) => {
   return new Promise((resolve) => {
@@ -392,6 +452,9 @@ export const commonSlice = createSlice({
     andOr: 'and',
   },
   reducers: {
+    setTenant: (state, action) => {
+      state.tenantAndDomain = action.payload
+    },
     setInfo: (state, action) => {
       state.userInfo = action.payload
     },
@@ -434,6 +497,9 @@ export const commonSlice = createSlice({
     [getInfo.fulfilled]: (state, action) => {
       state.userInfo = action.payload
     },
+    [tenantAndDomain.fulfilled]: (state, action) => {
+      state.tenantDomain = action.payload
+    },
     [getEnumAndEP.fulfilled]: (state, action) => {
       state.eventPoint = action.payload.eventPoint
       state.enumList = action.payload.enumList
@@ -443,7 +509,7 @@ export const commonSlice = createSlice({
     },
   },
 })
-export const { setInfo, setEnumList, setEventPoint, setEnumAndEP, setAttr, setAndOr } =
+export const { setTenant, setInfo, setEnumList, setEventPoint, setEnumAndEP, setAttr, setAndOr } =
   commonSlice.actions
 
 export default commonSlice.reducer

@@ -1,4 +1,4 @@
-import { getEnumAndEP, getInfo } from '@/store/stateSlice/commonSlice'
+import { getEnumAndEP, getInfo, tenantAndDomain } from '@/store/stateSlice/commonSlice'
 import {
   CaretDownFilled,
   ExclamationCircleOutlined,
@@ -7,10 +7,10 @@ import {
   RightCircleTwoTone,
   SettingFilled,
   ArrowUpOutlined,
-  UsergroupAddOutlined
+  UsergroupAddOutlined,
 } from '@ant-design/icons'
 import { ModalForm, ProFormText } from '@ant-design/pro-form'
-import { Dropdown, Layout, Menu, message, Modal, Form, Select, BackTop,Button } from 'antd'
+import { Dropdown, Layout, Menu, message, Modal, Form, Select, BackTop, Button } from 'antd'
 const { Option } = Select
 import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
@@ -23,6 +23,7 @@ import { filterMenuRoutes, getAuthDomainKey, getEnv, platform, platformEnum } fr
 import LinkButton from '@/components/LinkButton'
 import { getOpenSite } from '@/config/website'
 import { getDefaultImg, logOut } from '@/utils/member'
+import { getTenantGenerate, domainGenerate } from '@/services/tenant/tenAndUser'
 import { setCookie } from '@ctrip/nfes-util'
 import './index.ctc.css'
 import './index.less'
@@ -44,7 +45,13 @@ const { title, subTitle, headBackground } = multiplePlatformText[platform]
 export default function Index() {
   const [form] = Form.useForm()
   const [collapsed, setCollapsed] = useState(false)
-  const userInfo = useSelector(({ common }) => common?.userInfo)
+  const { userInfo, tenantDomain } = useSelector(({ common }) => {
+    const { userInfo, tenantDomain } = common
+    return {
+      userInfo,
+      tenantDomain,
+    }
+  })
   const { roles } = userInfo
   let uselocation = useLocation()
   const navigate = useNavigate()
@@ -131,9 +138,13 @@ export default function Index() {
   }
   // 获取用户信息和应用全局初始化
   useEffect(() => {
+    dispatch(tenantAndDomain())
+  }, [])
+
+  useEffect(() => {
     dispatch(getInfo())
     dispatch(getEnumAndEP())
-  }, [])
+  }, [window.tenantAndDomain])
 
   useEffect(() => {
     setDefaultSelectedKeys(uselocation.pathname)
@@ -154,7 +165,7 @@ export default function Index() {
       content: '风险域切换后刷新当前页面',
       okText: '确认',
       cancelText: '取消',
-      onOk: (close) => {
+      onOk: async (close) => {
         setCookie(
           authDomainKey,
           JSON.stringify(domainObj),
@@ -162,7 +173,35 @@ export default function Index() {
           '/',
           ''
         )
-
+        //切换风险域时重新调下接口
+        const result = await domainGenerate(
+          { domainId: authDomain[0] },
+        )
+        const matchArr = location.href.match(
+          /flow|feature-manage|detailsView|details|strategy-manage|type=add/g
+        )
+        if (matchArr && matchArr.length == 2) {
+          //  在查看或者编辑页面切换风险域 移除 url 种最后 detailsView 或 details
+          const hrefArr = location.href.split('/')
+          hrefArr.pop()
+          location.href = hrefArr.join('/')
+        } else {
+          location.reload()
+        }
+        close()
+      },
+    })
+  }
+  const authTenantChange = ({ key }) => {
+    Modal.confirm({
+      title: '确认切换租户吗？',
+      icon: <ExclamationCircleOutlined />,
+      content: '租户切换后刷新当前页面',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async (close) => {
+        //切换风险域时重新调下接口
+        const tenToken = await getTenantGenerate({ tenantId: key })
         const matchArr = location.href.match(
           /flow|feature-manage|detailsView|details|strategy-manage|type=add/g
         )
@@ -179,49 +218,22 @@ export default function Index() {
     })
   }
   const renderRiskDomain = () => {
-    let riskDomain = []
-    userInfo?.authDomainTree?.forEach((item) => {
-      //let children=[]
-      const children = item.children.map((childItem) => {
-        return (
-          // <Menu.Item key={`${childItem?.code}-${childItem?.title}`}>
-          //   <div className="w60" style={{ wordBreak: 'keep-all' }}>
-          //     {childItem.title}
-          //   </div>
-          // </Menu.Item>
-          {
-            key: `${childItem?.code}-${childItem?.title}`,
-            label: (
-              <div className="w60" style={{ wordBreak: 'keep-all' }}>
-                {childItem.title}
-              </div>
-            ),
-            // type: 'group',
-          }
-        )
-      })
-      riskDomain.push(
-        // <Menu.ItemGroup key={item.code} title={item.title}>
-        //   {children}
-        // </Menu.ItemGroup>
-
-        {
-          key: item.code,
-          children,
-          label: item.title,
-          type: 'group',
-        }
-      )
+    const riskDomain = tenantDomain.domainList?.map((item) => {
+      return {
+        key: `${item.domainId}-${item.domainName}`,
+        label: item.domainName,
+      }
     })
-
-    // const itemGroup = {
-    //   key: item.code,
-    //   children,
-    //   label: item.title,
-    //   type:'group',
-    // }
     return riskDomain
-    // return <Menu onClick={authDomainsChange}>{riskDomain}</Menu>
+  }
+  const renderTenand = () => {
+    const tenand = tenantDomain.tenantList?.map((item) => {
+      return {
+        key: item.tenantId,
+        label: item.tenantName,
+      }
+    })
+    return tenand
   }
 
   const dropMenu = (
@@ -455,22 +467,46 @@ export default function Index() {
             <div className="pa df r50 aic jcc">
               {platformEnum.TENANT == platform ? null : (
                 <>
-                  {userInfo.currentDomain?.title ? (
-                    <Dropdown
-                      // overlay={renderRiskDomain()}
-                      menu={{ items: renderRiskDomain(), onClick: authDomainsChange }}
-                      placement="bottomRight">
-                      <div className="cFFFFFF mr20 fwb">
-                        <RightCircleTwoTone className="fs16" />
-                        <span className="ml5">切换当前风险域：</span>
-                        <span className="fwb">{`${userInfo.currentDomain?.title}(${userInfo.currentDomain?.code})`}</span>
-                        <CaretDownFilled className="fs11" />
-                      </div>
-                    </Dropdown>
+                  {tenantDomain['rsk_tenant_id'] ? (
+                    <>
+                      <Dropdown
+                        // overlay={renderRiskDomain()}
+                        menu={{ items: renderTenand(), onClick: authTenantChange }}
+                        placement="bottomRight">
+                        <div className="cFFFFFF mr20 fwb">
+                          <RightCircleTwoTone className="fs16" />
+                          <span className="ml5">当前租户：</span>
+                          <span className="fwb">{tenantDomain['rsk_tenant_name']}</span>
+                          <CaretDownFilled className="fs11" />
+                        </div>
+                      </Dropdown>
+                    </>
                   ) : (
                     <div className="cFFFFFF mr20 fwb">
                       <RightCircleTwoTone className="fs16" />
-                      <span className="ml5">切换当前风险域：</span>
+                      <span className="ml5">切换租户：</span>
+                      <span className="fwb">没有租户</span>
+                      <CaretDownFilled className="fs11" />
+                    </div>
+                  )}
+                  {tenantDomain['rsk_domain_id'] ? (
+                    <>
+                      <Dropdown
+                        // overlay={renderRiskDomain()}
+                        menu={{ items: renderRiskDomain(), onClick: authDomainsChange }}
+                        placement="bottomRight">
+                        <div className="cFFFFFF mr20 fwb">
+                          <RightCircleTwoTone className="fs16" />
+                          <span className="ml5">当前风险域：</span>
+                          <span className="fwb">{`${tenantDomain['rsk_domain_name']}`}</span>
+                          <CaretDownFilled className="fs11" />
+                        </div>
+                      </Dropdown>
+                    </>
+                  ) : (
+                    <div className="cFFFFFF mr20 fwb">
+                      <RightCircleTwoTone className="fs16" />
+                      <span className="ml5">当前风险域：</span>
                       <span className="fwb">没有风险域权限</span>
                       <CaretDownFilled className="fs11" />
                     </div>
@@ -490,25 +526,16 @@ export default function Index() {
                   />
                 </div>
               </Dropdown>
-              
+
               <LinkButton
                 key="edit"
                 href={`access-manage/user-manage/:finance`}
                 onClick={() => {
                   navigate(`access-manage/user-manage/:finance`)
                 }}
-                style={{cursor: 'pointer' }}
-               
-              >
-              
-               
-               <UsergroupAddOutlined
-                 title='权限申请'
-               style={{ fontSize: '25px'  }}/>
-              
-            
+                style={{ cursor: 'pointer' }}>
+                <UsergroupAddOutlined title="权限申请" style={{ fontSize: '25px' }} />
               </LinkButton>
-
             </div>
           </div>
         </Header>
