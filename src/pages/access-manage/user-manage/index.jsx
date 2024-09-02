@@ -102,7 +102,9 @@ function TableList({ goto }) {
                       <Tag color="green">{item?.status}</Tag>
                     ) : item?.status =='待审批'? (
                       <Tag color="gray">{item?.status}</Tag>
-                    ) :  <Tag color="red">{item?.status}</Tag>}
+                    ) :  item?.status ? (
+                      <Tag color="red">{item?.status}</Tag>
+                    ):null}
                   
                   </span>
                 ))}
