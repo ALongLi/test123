@@ -135,6 +135,15 @@ export default (props) => {
           </Col>
           <Col span={24}>
             <ProFormText
+              name="signatureKey"
+              label="加签key"
+              disabled={modalType == 'edit'}
+              placeholder="请输入"
+              rules={[{ required: true, message: '不能为空' }]}
+            />
+          </Col>
+          <Col span={24}>
+            <ProFormText
               name="name"
               label="租户名称"
               disabled={modalType == 'edit'}
