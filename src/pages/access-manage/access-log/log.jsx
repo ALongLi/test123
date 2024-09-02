@@ -15,30 +15,31 @@ function TableList({ goto }) {
   const initColumns = [
     {
       title: '用户名',
-      dataIndex: 'opUser',
+      dataIndex: 'createUserId',
       hideInTable:true
     },
     {
       title: '用户名',
-      dataIndex: 'opUserId',
+      dataIndex: 'createUserId',
       hideInSearch:true
     },
-    // {
-    //   title: '中文姓名',
-    //   dataIndex: 'opUserName',
-    //   hideInSearch: true
-    // },
+    {
+      title: '中文姓名',
+      dataIndex: 'createUserName',
+      hideInSearch: true
+    },
+    {
+      title: '操作时间',
+      dataIndex: 'createTime',
+      hideInSearch: true
+    },
     {
       title: '操作内容',
       dataIndex: 'data',
       hideInSearch: true,
       width:'60%'
     },
-    {
-      title: '操作时间',
-      dataIndex: 'createTime',
-      hideInSearch: true
-    }
+  
   ]
 
  
