@@ -4,6 +4,7 @@ import {
   AlignCenterOutlined,
   CheckSquareOutlined,
   FunctionOutlined,
+  MacCommandOutlined,
   SendOutlined,
   UsergroupAddOutlined,
 } from '@ant-design/icons'
@@ -254,6 +255,20 @@ const tenantRouteList = [
           //   element: lazyLoad(() => import('@/pages/publish/report')),
           // },
         ],
+      },
+      {
+        path: 'distributionPolicy/list',
+        label: '数据分发策略',
+        role: ['FP30666'],
+        element: lazyLoad(() => import('@/pages/distributionPolicy/list')),
+        icon: <MacCommandOutlined />,
+      },
+      {
+        path: '/distributionPolicy/details',
+        label: '数据分发策略详情',
+        // role: [],
+        hidden: true,
+        element: lazyLoad(() => import('@/pages/distributionPolicy/details')),
       },
     ],
   },

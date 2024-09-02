@@ -21,23 +21,31 @@ function TableList({ goto }) {
     {
       title: '用户名',
       dataIndex: 'createUserId',
+      width: 100,
+
       hideInSearch:true
     },
     {
       title: '中文姓名',
       dataIndex: 'createUserName',
+      width: 100,
       hideInSearch: true
     },
     {
       title: '操作时间',
       dataIndex: 'createTime',
+      width: 100,
       hideInSearch: true
     },
     {
       title: '操作内容',
       dataIndex: 'data',
       hideInSearch: true,
-      width:'60%'
+      width: '60%',
+      render: (_, record) => {
+         // 否则，允许文本换行展示  
+         return <div style={{ whiteSpace: 'pre-wrap',wordBreak: 'break-all' }}>{record?.data}</div>;  
+      }
     },
   
   ]

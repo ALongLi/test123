@@ -64,7 +64,7 @@ function TableList({ goto }) {
       title: '角色',
       dataIndex: 'roleId',
       hideInSearch: true,
-      width: 100,
+      width: 120,
       render: (_, record) => {
         return (
           <div>{record?.roleName} <Tag color='green'>{record?.roleId}</Tag></div>
@@ -75,7 +75,7 @@ function TableList({ goto }) {
       title: '功能权限组',
       dataIndex: 'functionGroupInfos',
       hideInSearch: true,
-      width: 100,
+      width: 200,
       render: (text, record) => {
         const idMapArray = Object.entries(record?.functionGroupInfos);  
         const idMapObjects = idMapArray.map(([key, value]) => ({ key, value }));  
@@ -87,7 +87,7 @@ function TableList({ goto }) {
                 {idMapObjects.map((item,index) => (
                   <span key={item.key}>
                     {item.value}
-                    <Tag style={{ marginLeft: '8px' }}>{item.key}</Tag>
+                    <Tag style={{ marginLeft: '8px' }} color='blue'>{item.key}</Tag>
                   </span>
                 ))}
               </Space>
@@ -135,7 +135,7 @@ function TableList({ goto }) {
       title: '审批人',
       dataIndex: 'reviewerIds',
       hideInSearch: true,
-      width: 100,
+      width: 150,
       render: (text, record) => {
         const idMapArray = Object.entries(record?.reviewerIds);  
         const idMapObjects = idMapArray.map(([key, value]) => ({ key, value }));  
@@ -165,19 +165,30 @@ function TableList({ goto }) {
       fixed: 'right',
       align: 'center',
       render: (_, record) => [
-        <AuthWrapper key="edit" auth="nse_auth_mnt:role">
-          <a
-            onClick={() => {
-              // record.modalType = 'edit'
-              // record.role_id = record.role_assign_list.map((item) => item.id)[0]
-              goto(`/accessManage/roleList/edit?type=edit&roleId=${record.roleId}`, {
-                state: record,
-              })
-              // onEdit(record)
-            }}>
-            编辑
-          </a>
-        </AuthWrapper>,
+        // <AuthWrapper key="edit" auth="nse_auth_mnt:role">
+        //   <a
+        //     onClick={() => {
+        //       // record.modalType = 'edit'
+        //       // record.role_id = record.role_assign_list.map((item) => item.id)[0]
+        //       goto(`/accessManage/roleList/edit?type=edit&roleId=${record.roleId}`, {
+        //         state: record,
+        //       })
+        //       // onEdit(record)
+        //     }}>
+        //     编辑
+        //   </a>
+        // </AuthWrapper>,
+        <a
+        onClick={() => {
+          // record.modalType = 'edit'
+          // record.role_id = record.role_assign_list.map((item) => item.id)[0]
+          goto(`/accessManage/roleList/edit?type=edit&roleId=${record.roleId}`, {
+            state: record,
+          })
+          // onEdit(record)
+        }}>
+        编辑
+      </a>,
         <AuthWrapper key="delete" auth="nse_auth_mnt:role">
           <Popconfirm
             key="delete"
@@ -246,7 +257,7 @@ function TableList({ goto }) {
             pageNo: params.current,
             pageSize: params.pageSize,
           }
-          const  foundItem = allGroupList.find(item => item.accessGroupNum === relParams?.functionGroupId);
+          const  foundItem = allGroupList?.find(item => item.accessGroupNum === relParams?.functionGroupId);
           console.log("foundItem",foundItem)
           const functionGroupObj = {};  
           if (foundItem) {  

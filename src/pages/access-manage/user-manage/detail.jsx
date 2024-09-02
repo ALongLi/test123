@@ -11,8 +11,6 @@ import { saveUserAdd, saveUserEdit ,
 } from '@/services/userGroup'
 import { useAsyncEffect } from 'ahooks'
 import { useLocation } from 'react-router-dom'
-import { data } from 'autoprefixer'
-
 const FormItem = Form.Item
 const layout = {
   labelCol: {
@@ -54,7 +52,7 @@ function Detail({ goto, query }) {
   useAsyncEffect(async () => {
    
     const { body:roleGroup } = await getAllRoleGroup({
-      tenantId:tenantId
+      tenantId:type=== 'edit' ? 'finance' :  tenantId,
     })
     const idMapArray = Object.entries(roleGroup);  
       const idMapObjects = idMapArray.map(([value, label]) => ({ 

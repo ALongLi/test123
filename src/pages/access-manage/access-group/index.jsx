@@ -2,7 +2,7 @@ import ProTable from '@ant-design/pro-table'
 import { Button, Popconfirm, Space, Tag } from 'antd'
 import React, { useRef, useState } from 'react'
 
-import { del, getAllAccessGroup,getAccessGroupList ,
+import { getAllAccessGroup,getAccessGroupList ,
   getAccessTree,delAccessGroup} from '@/services/userGroup'
 
 import AuthWrapper from '@/components/AuthWrapper'
@@ -51,9 +51,6 @@ function TableList({ goto }) {
       dataIndex: 'upDateUserId',
       hideInTable: true,
     },
-    
-   
-    
     {
       title: '功能权限组',
       dataIndex: 'accessGroupNameZh',
@@ -67,7 +64,9 @@ function TableList({ goto }) {
             <span>
               {accessGroupNameZh}
               {accessGroupNum && (
-                <Tag style={{ marginLeft: '8px' }} >
+                <Tag style={{ marginLeft: '8px' }}
+                  color='blue'
+                >
                   {accessGroupNum}
                 </Tag>
               )}
@@ -80,7 +79,7 @@ function TableList({ goto }) {
       title: '权限项',
       dataIndex: 'accessGroupNum',
       hideInSearch: true,
-      width:400,
+      width:'50%',
       render: (_, record) => {
         const { accessGroupMap } = record
         const accessTreeList = accessGroupMapArray?.filter(item => accessGroupMap?.hasOwnProperty(item.code));  

@@ -27,7 +27,7 @@ import DistributeCondition from '../components/DistributeCondition'
 import { getDetail, createOrUpdate } from '@/services/distributionPolicy'
 import { useAsyncEffect } from 'ahooks'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { platform, platformEnum } from '@/utils'
+import { isTeant, platform, platformEnum } from '@/utils'
 
 const FormItem = Form.Item
 const { TextArea } = Input
@@ -246,7 +246,7 @@ const Index = () => {
                   <Switch checkedChildren="开启" unCheckedChildren="关闭" />
                 </FormItem>
               </Col>
-              {platform == platformEnum.NSE && (
+              {isTeant && (
                 <>
                   <Col span={24}>
                     <FormItem label="是否为核心" name="core" valuePropName="checked">

@@ -85,7 +85,11 @@ export default function Index() {
     sideMenuList.forEach((item) => {
       item.label = <span className="fwb">{item.label}</span>
       const labTitle = item.label
-      if (item.key.indexOf('event-query') > -1 || item.key.indexOf('app-list') > -1) {
+      if (
+        item.key.indexOf('event-query') > -1 ||
+        item.key.indexOf('app-list') > -1 ||
+        !item.children
+      ) {
         //事件查询没有子菜单就一级，给它加个LinkButton, 其它一级目录不加
         item.label = (
           <LinkButton
@@ -529,9 +533,9 @@ export default function Index() {
 
               <LinkButton
                 key="edit"
-                href={`access-manage/user-manage/:finance`}
+                href={`access-manage/user-manage/finance`}
                 onClick={() => {
-                  navigate(`access-manage/user-manage/:finance`)
+                  navigate(`access-manage/user-manage/finance`)
                 }}
                 style={{ cursor: 'pointer' }}>
                 <UsergroupAddOutlined title="权限申请" style={{ fontSize: '25px' }} />

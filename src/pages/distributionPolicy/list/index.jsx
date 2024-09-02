@@ -14,7 +14,7 @@ import { deleteById, getList, handleEnable } from '@/services/distributionPolicy
 import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { getEnumMap } from '@/utils/common'
-import { platform, platformEnum } from '@/utils'
+import { isTeant, platform, platformEnum } from '@/utils'
 // const open_status = []
 // const close_status = []
 const TableList = () => {
@@ -61,8 +61,12 @@ const TableList = () => {
       hideInSearch: true,
       render: (_, record) => (
         <Space>
-          <Tag style={{ width: 50, textAlign: 'center' }} color={'#096dd9'}>{record?.filedNum}</Tag>
-          <Tag style={{ width: 50, textAlign: 'center' }} color={'#ff4d4f'}>{record?.indexedFieldNum}</Tag>
+          <Tag style={{ width: 50, textAlign: 'center' }} color={'#096dd9'}>
+            {record?.filedNum}
+          </Tag>
+          <Tag style={{ width: 50, textAlign: 'center' }} color={'#ff4d4f'}>
+            {record?.indexedFieldNum}
+          </Tag>
         </Space>
       ),
     },
@@ -81,7 +85,7 @@ const TableList = () => {
         return `${record?.storageDays}天`
       },
       hideInSearch: true,
-      hideInTable: platform != platformEnum.NSE
+      hideInTable: platform != platformEnum.NSE,
     },
     {
       title: '核心',
@@ -90,7 +94,7 @@ const TableList = () => {
         allowClear: true,
       },
       hideInTable: true,
-      hideInSearch: platform == platformEnum.JD,
+      hideInSearch: !isTeant,
       valueEnum: {
         true: { text: '是' },
         false: { text: '否 ' },
@@ -103,7 +107,7 @@ const TableList = () => {
         allowClear: true,
       },
       hideInSearch: true,
-      hideInTable: platform != platformEnum.NSE,
+      hideInTable: !isTeant,
       valueEnum: {
         true: { text: '是' },
         false: { text: '否 ' },
@@ -120,8 +124,8 @@ const TableList = () => {
       fieldProps: {
         allowClear: true,
       },
-      hideInTable: platform != platformEnum.NSE,
-      hideInSearch: platform == platformEnum.JD,
+      hideInTable: !isTeant,
+      hideInSearch: !isTeant,
       valueEnum: {
         1: { text: '按月分区' },
         2: { text: '滚动索引' },
@@ -134,50 +138,52 @@ const TableList = () => {
           {record?.indexType === '混合索引' ? <Tag color={'#d151d3'}>混合索引</Tag> : null}
         </Space>
       ),
-    }]
-  initColumns.push(...[{
-    title: '最后修改人',
-    dataIndex: 'updateUserId',
-    hideInSearch: true,
-  },
-  {
-    title: '最后修改时间',
-    dataIndex: 'updateAt',
-    hideInSearch: true,
-  },
-  {
-    title: '操作',
-    key: 'option',
-    width: 150,
-    valueType: 'option',
-    fixed: 'right',
-    align: 'center',
-    render: (_, record) => [
-      <div
-        key="edit"
-      // className={record.enabled ? 'disabled' : ''}
-      >
-        <a
-          onClick={() => {
-            onEdit(record)
-          }}>
-          编辑
-        </a>
-      </div>,
-      <a
-        key="look"
-        onClick={() => {
-          onDelete(record)
-        }}>
-        删除
-      </a>,
-    ],
-  },
-  ])
-
-  const otherColumn = [
-
+    },
   ]
+  initColumns.push(
+    ...[
+      {
+        title: '最后修改人',
+        dataIndex: 'updateUserId',
+        hideInSearch: true,
+      },
+      {
+        title: '最后修改时间',
+        dataIndex: 'updateAt',
+        hideInSearch: true,
+      },
+      {
+        title: '操作',
+        key: 'option',
+        width: 150,
+        valueType: 'option',
+        fixed: 'right',
+        align: 'center',
+        render: (_, record) => [
+          <div
+            key="edit"
+            // className={record.enabled ? 'disabled' : ''}
+          >
+            <a
+              onClick={() => {
+                onEdit(record)
+              }}>
+              编辑
+            </a>
+          </div>,
+          <a
+            key="look"
+            onClick={() => {
+              onDelete(record)
+            }}>
+            删除
+          </a>,
+        ],
+      },
+    ]
+  )
+
+  const otherColumn = []
 
   const reload = () => {
     actionRef.current.reload()
@@ -300,7 +306,6 @@ const TableList = () => {
             epNos: params?.epNos ? [params.epNos] : [],
             pageNo: params.current,
             current: undefined,
-
           }
           const { body } = await getList(relParams)
           return {
@@ -314,14 +319,16 @@ const TableList = () => {
           labelWidth: 80,
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            <Button
-              key="add"
-              type="primary"
-              onClick={() => {
-                goto(`/distributionPolicy/details`)
-              }}>
-              新建分发策略
-            </Button>,
+            isTeant ? null : (
+              <Button
+                key="add"
+                type="primary"
+                onClick={() => {
+                  goto(`/distributionPolicy/details`)
+                }}>
+                新建分发策略
+              </Button>
+            ),
           ],
         }}
         // scroll={{ x: 1500 }}

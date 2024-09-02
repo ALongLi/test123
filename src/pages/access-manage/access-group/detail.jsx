@@ -1,10 +1,10 @@
 import { Button, Card, Checkbox, Col, Form, message, Row, Space } from 'antd'
-import React, { useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 
 import ProForm, { ProFormText } from '@ant-design/pro-form'
 
 import { withNavigation } from '@/components/BasePage'
-import { getCheckInfo, save, update,
+import {
   getTenantAccess,getAccessTree,
   saveAccessGroup 
 } from '@/services/userGroup'
@@ -40,7 +40,10 @@ function Detail({ goto, query }) {
   const [accessIdList, setAccessIdList] = useState([])
   const [accessGroupMap,setAccessGroupMap] = useState([])
   const [showAccessMap,setShowAccessMap] = useState([])
-  
+  const [editDetail, setEditDetail] = useState({})
+  const param1 = details?.accessGroupMap || {}
+
+ 
   // 初始化进入页面  获取权限组列表
   useAsyncEffect(async () => {
     const { body:accessIdBody } = await getTenantAccess({
@@ -54,8 +57,44 @@ function Detail({ goto, query }) {
     const showAccessList = filterAccessList(accessTree, accessIds)
     console.log("showAccessList",showAccessList)
     setShowAccessMap(showAccessList)
+
+  
+    const result = {};
+    accessTree.forEach((rootNode) => traverseTree(rootNode, rootNode.code, result));
+   
+  console.log("result--",result);
+
+   form.setFieldsValue({
+     ...details,
+    ...result,
+    accessGroupNum: details.accessGroupNum?.substring(1),
+   })
+
     
   }, [])
+
+
+
+// 处理详情回显code
+function traverseTree(node, parent, result) {
+  if (!node) return;
+
+  // Update the param1 with the outermost parentCode
+  if (node.code in param1) {
+    param1[node.code] = parent;
+    if (!result[parent]) {
+      result[parent] = [];
+    }
+    result[parent].push(node.code);
+  }
+
+  // Recursively traverse child nodes
+  if (node.children) {
+    node.children.forEach((child) => traverseTree(child, parent || node.code, result));
+  }
+}
+
+ 
 
   // 过滤展示的权限组
   function filterAccessList(arr, accessIds) {  
@@ -162,11 +201,12 @@ function Detail({ goto, query }) {
         labelAlign="right"
         submitter={false}
         onFinish={submit}
-        initialValues={{
-          ...details,
-          accessGroupNum: details.accessGroupNum?.substring(1),
+        // initialValues={{
+        //   ...editDetail,
+        //   accessGroupNum: details.accessGroupNum?.substring(1),
           
-        }}>
+        // }}
+        >
         <Card title="基础信息">
           <Row>
             <Col span={24}>
