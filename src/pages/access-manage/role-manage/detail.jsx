@@ -155,6 +155,7 @@ function Detail({ goto, query }) {
    console.log("roleReviewerList",roleReviewerList)
   
 
+  // 提交入参
  const params = {
        id:type === 'edit' ? details?.id : undefined,
        roleNo: 'R' + roleNo,

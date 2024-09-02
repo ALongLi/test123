@@ -75,7 +75,7 @@ function Detail({ goto, query }) {
 
 
 
-// Function to traverse the tree and populate the result object
+// 处理详情回显code
 function traverseTree(node, parent, result) {
   if (!node) return;
 
