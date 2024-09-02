@@ -7,10 +7,10 @@ import {
   RightCircleTwoTone,
   SettingFilled,
   ArrowUpOutlined,
-  UsergroupAddOutlined
+  UsergroupAddOutlined,
 } from '@ant-design/icons'
 import { ModalForm, ProFormText } from '@ant-design/pro-form'
-import { Dropdown, Layout, Menu, message, Modal, Form, Select, BackTop,Button } from 'antd'
+import { Dropdown, Layout, Menu, message, Modal, Form, Select, BackTop, Button } from 'antd'
 const { Option } = Select
 import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
@@ -78,7 +78,11 @@ export default function Index() {
     sideMenuList.forEach((item) => {
       item.label = <span className="fwb">{item.label}</span>
       const labTitle = item.label
-      if (item.key.indexOf('event-query') > -1 || item.key.indexOf('app-list') > -1) {
+      if (
+        item.key.indexOf('event-query') > -1 ||
+        item.key.indexOf('app-list') > -1 ||
+        !item.children
+      ) {
         //事件查询没有子菜单就一级，给它加个LinkButton, 其它一级目录不加
         item.label = (
           <LinkButton
@@ -490,25 +494,16 @@ export default function Index() {
                   />
                 </div>
               </Dropdown>
-              
+
               <LinkButton
                 key="edit"
                 href={`access-manage/user-manage/finance`}
                 onClick={() => {
                   navigate(`access-manage/user-manage/finance`)
                 }}
-                style={{cursor: 'pointer' }}
-               
-              >
-              
-               
-               <UsergroupAddOutlined
-                 title='权限申请'
-               style={{ fontSize: '25px'  }}/>
-              
-            
+                style={{ cursor: 'pointer' }}>
+                <UsergroupAddOutlined title="权限申请" style={{ fontSize: '25px' }} />
               </LinkButton>
-
             </div>
           </div>
         </Header>
