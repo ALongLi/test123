@@ -86,6 +86,7 @@ function TableList({ goto }) {
       title: '角色',
       dataIndex: 'roles',
       hideInSearch: true,
+      width: 300,
       render: (_, { roles }) => {
         console.log("roles--",roles)
         return(
@@ -96,6 +97,12 @@ function TableList({ goto }) {
                   <span key={item.roleId}>
                     {item.roleName}
                     <Tag style={{ marginLeft: '10px',color:'green' }}>{item.roleId}</Tag>
+                    {item?.status =='审批通过' ? (
+                      <Tag color="green">{item?.status}</Tag>
+                    ) : (
+                      <Tag color="red">{item?.status}</Tag>
+                    )}
+                  
                   </span>
                 ))}
               </Space>
@@ -169,16 +176,16 @@ function TableList({ goto }) {
     },
     
     
-    {
-      title: '手机',
-      dataIndex: 'phoneNum',
-      hideInSearch: true,
-    },
-    {
-      title: '邮箱',
-      dataIndex: 'email',
-      hideInSearch: true,
-    },
+    // {
+    //   title: '手机',
+    //   dataIndex: 'phoneNum',
+    //   hideInSearch: true,
+    // },
+    // {
+    //   title: '邮箱',
+    //   dataIndex: 'email',
+    //   hideInSearch: true,
+    // },
     {
       title: '创建人',
       dataIndex: 'createUserId',
