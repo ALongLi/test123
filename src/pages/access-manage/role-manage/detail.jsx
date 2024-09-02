@@ -156,6 +156,7 @@ function Detail({ goto, query }) {
   
 
  const params = {
+       id:details?.id || undefined,
        roleNo: 'R' + roleNo,
        roleName,
        roleDesc,
