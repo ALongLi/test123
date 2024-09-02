@@ -165,19 +165,30 @@ function TableList({ goto }) {
       fixed: 'right',
       align: 'center',
       render: (_, record) => [
-        <AuthWrapper key="edit" auth="nse_auth_mnt:role">
-          <a
-            onClick={() => {
-              // record.modalType = 'edit'
-              // record.role_id = record.role_assign_list.map((item) => item.id)[0]
-              goto(`/accessManage/roleList/edit?type=edit&roleId=${record.roleId}`, {
-                state: record,
-              })
-              // onEdit(record)
-            }}>
-            编辑
-          </a>
-        </AuthWrapper>,
+        // <AuthWrapper key="edit" auth="nse_auth_mnt:role">
+        //   <a
+        //     onClick={() => {
+        //       // record.modalType = 'edit'
+        //       // record.role_id = record.role_assign_list.map((item) => item.id)[0]
+        //       goto(`/accessManage/roleList/edit?type=edit&roleId=${record.roleId}`, {
+        //         state: record,
+        //       })
+        //       // onEdit(record)
+        //     }}>
+        //     编辑
+        //   </a>
+        // </AuthWrapper>,
+        <a
+        onClick={() => {
+          // record.modalType = 'edit'
+          // record.role_id = record.role_assign_list.map((item) => item.id)[0]
+          goto(`/accessManage/roleList/edit?type=edit&roleId=${record.roleId}`, {
+            state: record,
+          })
+          // onEdit(record)
+        }}>
+        编辑
+      </a>,
         <AuthWrapper key="delete" auth="nse_auth_mnt:role">
           <Popconfirm
             key="delete"

@@ -42,8 +42,9 @@ function Detail({ goto, query }) {
   const [dataGroupList,setDataGroupList] = useState([])
 
   // 角色审批人列表
+  const [rolePreviewList, setRolePreviewList] = useState([])
+  const [rolePreviewValue, setRolePreviewValue] = useState([]);
 
-  const  [list,setList] = useState([])
  // 查看 编辑 发布
  const  TYPELIST = [
    {
@@ -121,20 +122,20 @@ function Detail({ goto, query }) {
   } 
 
 
-  const handleEnter = async(e) => {  
-    e.preventDefault()
+  // const handleEnter = async(e) => {  
+  //   e.preventDefault()
    
-    const  accountName = e?.target?.value;
-    console.log('Enter键被按下',accountName);  
-    const {body: accountInfo} = await getEmpInfo({account: accountName});
-    const  {name,account,empCode} = accountInfo;
-    if(name && account && empCode){
-      form?.setFieldValue('roleReviewer', `${empCode}-${account}(${name})`);
-    }else{
-      message.error('未找到该用户');
-    }
+  //   const  accountName = e?.target?.value;
+  //   console.log('Enter键被按下',accountName);  
+  //   const {body: accountInfo} = await getEmpInfo({account: accountName});
+  //   const  {name,account,empCode} = accountInfo;
+  //   if(name && account && empCode){
+  //     form?.setFieldValue('roleReviewer', `${empCode}-${account}(${name})`);
+  //   }else{
+  //     message.error('未找到该用户');
+  //   }
     
-  };  
+  // };  
 
   /**
    * 保存
@@ -151,24 +152,32 @@ function Detail({ goto, query }) {
    const paramRiskDomainEdit = mapRiskDomainsToNames(allowEditRiskDomain, dataGroupList);
    const paramRiskDomainPublish = mapRiskDomainsToNames(allowPublishRiskDomain, dataGroupList);
  
-   const  roleReviewerList = roleReviewer?.split('-')
-   console.log("roleReviewerList",roleReviewerList)
+  // 使用 reduce 方法来构建对象  
+  const roleObj = roleReviewer?.reduce((acc, curr) => {  
+    // 分割当前字符串为两部分，使用 '-' 作为分隔符  
+    const [key, value] = curr.split('-');  
+   
+    acc[key] = value;  
+    // 返回累加器以便下一次迭代  
+    return acc;  
+  }, {}); 
+//   
+    console.log("roleReviewerList",roleObj)
   
 
-  // 提交入参
+//   // 提交入参
  const params = {
        id:type === 'edit' ? details?.id : undefined,
        roleNo: 'R' + roleNo,
        roleName,
        roleDesc,
-       roleReviewer:{
-        [roleReviewerList[0]]: roleReviewerList[1],
-       },
+       roleReviewer:roleObj,
        functionIds:paramsFunctionIds,
        allowViewRiskDomain:paramRiskDomainView,
        allowEditRiskDomain:paramRiskDomainEdit,
        allowPublishRiskDomain:paramRiskDomainPublish
     }
+    console.log("params---",params)
     let res
     if (type == 'edit') {
       res = await saveRoleEdit(params)
@@ -181,7 +190,49 @@ function Detail({ goto, query }) {
     }
     
   }
+  const fetchRoleReview = (value, callback) => {
+    let timeout = null;
+    let currentValue = '';
+    if (timeout) {
+      clearTimeout(timeout);
+      timeout = null;
+    }
+    currentValue = value;
+  
+    const getRoleName = async() => {
+      const {body: accountInfo} = await getEmpInfo({account: value});
+      const  {name,account,empCode} = accountInfo;
+      if(name && account && empCode){
+        const  data = [
+          {
+            value: empCode + '-' + account + '(' + name + ')',
+            text: empCode + '-' + account + '(' + name + ')',
+          }
+        ]
+        callback(data);
+      }
+     
+    
+      
+      
+    };
+  
+    timeout = setTimeout(getRoleName, 300);
+  };
+  const handleSearch =  (newValue) => {
+    if (newValue) {
+      console.log("newValue",newValue)
+   
+      fetchRoleReview(newValue, setRolePreviewList);
+    } else {
+      setRolePreviewList([]);
+    }
+  };
 
+  const handleChange = (newValue) => {
+    
+    setRolePreviewValue(newValue);
+  };
   return (
     <div>
       <ProForm
@@ -193,12 +244,13 @@ function Detail({ goto, query }) {
         submitter={false}
         onFinish={submit}
         initialValues={{
-         // ...details,
+         ...details,
          
          roleName: details.roleName,
          roleDesc: details.roleDesc,
          roleNo: details.roleId?.substring(1),
-         roleReviewer: details?.reviewerIds ? `${Object.keys(details?.reviewerIds)[0]}-${details?.reviewerIds[Object.keys(details?.reviewerIds)[0]]}` : '',
+         roleReviewer: details?.reviewerIds ? Object.keys(details?.reviewerIds).map(key => `${key}-${details?.reviewerIds[key]}`) : [], 
+        
         "functionIds": details?.functionGroupInfos ? Object.keys(details?.functionGroupInfos):[],
         "allowViewRiskDomain": details?.allowViewRiskDomain ? Object.keys(details?.allowViewRiskDomain) : [],
         "allowEditRiskDomain": details?.allowEditRiskDomain ? Object.keys(details?.allowEditRiskDomain) : [],
@@ -237,37 +289,46 @@ function Detail({ goto, query }) {
                 rules={[{ required: true, message: '请输入' }]}
               />
             </Col>
-            <Col span={24}>
+            {/* <Col span={24}>
              <FormItem 
               label="角色审批人:" name="roleReviewer"
               rules={[{ required: true, message: '请输入' }]}
               >
                  <Input placeholder="请输入域账户名,按enter确认"      
                   onPressEnter={handleEnter} />
-                 {/* <Select
-                  placeholder="请选择接入点"
+                
+             </FormItem>
+             
+            </Col> */}
+            <Col span={24}>
+             <FormItem 
+              label="角色审批人:" name="roleReviewer"
+              rules={[{ required: true, message: '请输入' }]}
+              >
+                
+                 <Select
+                  placeholder="请输入域账户名搜索"
                   showSearch
+                  value={rolePreviewValue}
                   style={{ width: '100%' }}
                   allowClear
-                  onPressEnter={handleEnter}
+                  defaultActiveFirstOption={false}
+                  showArrow={false}
+                  filterOption={false}
+                  notFoundContent={null}
+                  onSearch={handleSearch}
+                  onChange={handleChange}
+                  mode="tags"
+                  options={(rolePreviewList || []).map(d => ({
+                    value: d.value,
+                    label: d.text,
+                  }))}
                  
                  >
-                  {list.map((v) => {
-                    return (
-                      <Option key={v.key} value={v.code}>
-                        {v.desc}
-                      </Option>
-                    )
-                  })}
-                </Select> */}
+                 
+                </Select>
              </FormItem>
-              {/* <ProFormText
-                name="roleReviewer"
-                label="角色审批人"
-                placeholder="请输入"
-                onPressEnter={handleEnter}  
-                rules={[{ required: true, message: '请输入' }]}
-              /> */}
+             
             </Col>
           </Row>
         </Card>
