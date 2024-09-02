@@ -1,0 +1,173 @@
+import { getTenantSites } from '@/services/common'
+import { saveTenant, tenantDetail } from '@/services/tenant/user'
+import { ModalForm, ProFormCheckbox, ProFormText, ProFormTextArea } from '@ant-design/pro-form'
+import { useAsyncEffect } from 'ahooks'
+import { Button, Col, Form, message, Row } from 'antd'
+import { useEffect, useRef, useState } from 'react'
+// import ProCard from '@ant-design/pro-card'
+
+const defaultSites = [
+  { label: 'Ctrip', value: 'Ctrip' },
+  { label: 'Trip', value: 'Trip' },
+]
+export default (props) => {
+  const formItemLayout = {
+    labelCol: { span: 4 },
+    wrapperCol: { span: 17 },
+  }
+  const sitesRef = useRef([])
+  let { tableRowData, visible } = props
+  let { modalType } = tableRowData
+  const formRef = useRef()
+  const [modalForm] = Form.useForm()
+  const [sitesList, setSitesList] = useState([])
+
+  // 详情数据
+  const [detail, setDetail] = useState({})
+
+  const onCancel = () => {
+    modalForm.resetFields()
+    formRef.current.resetFields()
+  }
+
+  useAsyncEffect(async () => {
+    const { body, code, message: msg } = await getTenantSites()
+    const sitesList = body.map((item) => ({
+      label: item.name,
+      value: item.name,
+    }))
+    sitesRef.current = sitesList
+    setSitesList(sitesList)
+  }, [])
+  useAsyncEffect(async () => {
+    if (visible) {
+      if (modalType == 'edit') {
+        const { body, code, message: msg } = await tenantDetail(tableRowData.code)
+        if (code != 0) {
+          message.error(msg)
+        }
+        let data = body || {}
+        // let data = {}
+        setDetail(data)
+
+        setSitesList(
+          sitesList.map((item) => {
+            return { ...item, disabled: data.sites.includes(item.value) }
+          })
+        )
+        modalForm.setFieldsValue({
+          ...data,
+        })
+      } else {
+        setDetail({})
+        setSitesList(sitesRef.current)
+        modalForm.resetFields()
+        // modalForm.setFieldsValue({})
+      }
+    }
+  }, [visible])
+
+  return (
+    <>
+      <ModalForm
+        title={modalType == 'edit' ? '编辑租户' : '新增租户'}
+        visible={props.visible}
+        onVisibleChange={props.onVisibleChange}
+        // initialValues={detail}
+        formRef={formRef}
+        form={modalForm}
+        width="600px"
+        key="modalAddAndEdit"
+        {...formItemLayout}
+        layout="horizontal"
+        labelAlign="left"
+        modalProps={{
+          onCancel: onCancel,
+        }}
+        onFinish={async (values) => {
+          for (const item of Object.keys(values)) {
+            if (typeof values[item] === 'string') {
+              values[item] = values[item].trim()
+            }
+          }
+          try {
+            // await form.validateFields()
+            let { code } = await saveTenant({
+              ...detail,
+              ...values,
+            })
+
+            if (code == 0) {
+              message.success('提交成功')
+              props.reload()
+              return true
+            }
+          } catch (errorInfo) {
+            console.log('Failed:', errorInfo)
+          }
+        }}>
+        <Row>
+          <Col span={24}>
+            <ProFormText
+              name="code"
+              label="租户编码"
+              placeholder="租户编码若不填，则自动生成"
+              disabled={modalType == 'edit'}
+            />
+          </Col>
+          <Col span={24}>
+            <ProFormText
+              name="abbreviation"
+              label="租户简称"
+              disabled={modalType == 'edit'}
+              placeholder="请输入租户简称，如酒店HTL,用于CP前缀"
+              rules={[{ required: true, message: '不能为空' }]}
+            />
+          </Col>
+          <Col span={24}>
+            <ProFormText
+              name="signatureVerificationKey"
+              label="验签key"
+              disabled={modalType == 'edit'}
+              placeholder="请输入"
+              rules={[{ required: true, message: '不能为空' }]}
+            />
+          </Col>
+          <Col span={24}>
+            <ProFormText
+              name="signatureKey"
+              label="加签key"
+              disabled={modalType == 'edit'}
+              placeholder="请输入"
+              rules={[{ required: true, message: '不能为空' }]}
+            />
+          </Col>
+          <Col span={24}>
+            <ProFormText
+              name="name"
+              label="租户名称"
+              disabled={modalType == 'edit'}
+              placeholder="请输入"
+              rules={[{ required: true, message: '不能为空' }]}
+            />
+          </Col>
+          <Col span={24}>
+            <ProFormText
+              name="administrator"
+              label="管理员"
+              disabled={modalType == 'edit'}
+              placeholder="请输入管理员邮箱前缀"
+              rules={[{ required: true, message: '不能为空' }]}
+            />
+          </Col>
+          <Col span={24}>
+            <ProFormTextArea name="desc" label="租户描述" placeholder="请输入" />
+          </Col>
+          <Col span={24}>
+            <ProFormCheckbox.Group name="sites" label="支持站点" options={sitesList} />
+          </Col>
+        </Row>
+      </ModalForm>
+    </>
+  )
+}

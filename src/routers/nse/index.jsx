@@ -1212,6 +1212,13 @@ const nseRouteList = [
             role: ['base_configs:view'],
             element: lazyLoad(() => import('@/pages/basicconfig/biz/biz')),
           },
+
+          {
+            path: 'risk/domain',
+            label: '风险域管理',
+            element: lazyLoad(() => import('@/pages/basicconfig/riskDomain')),
+            role: ['nse_feature:view'],
+          },
         ],
       },
       {
