@@ -99,9 +99,9 @@ function TableList({ goto }) {
                     <Tag style={{ marginLeft: '10px',color:'green' }}>{item.roleId}</Tag>
                     {item?.status =='审批通过' ? (
                       <Tag color="green">{item?.status}</Tag>
-                    ) : (
-                      <Tag color="red">{item?.status}</Tag>
-                    )}
+                    ) : item?.status =='待审批'? (
+                      <Tag color="gray">{item?.status}</Tag>
+                    ) :  <Tag color="red">{item?.status}</Tag>}
                   
                   </span>
                 ))}
