@@ -2,7 +2,7 @@ import ProTable from '@ant-design/pro-table'
 import { Button, Popconfirm, Space, Tag } from 'antd'
 import React, { useRef, useState } from 'react'
 
-import { del, getAllAccessGroup,getAccessGroupList ,
+import { getAllAccessGroup,getAccessGroupList ,
   getAccessTree,delAccessGroup} from '@/services/userGroup'
 
 import AuthWrapper from '@/components/AuthWrapper'
@@ -67,7 +67,9 @@ function TableList({ goto }) {
             <span>
               {accessGroupNameZh}
               {accessGroupNum && (
-                <Tag style={{ marginLeft: '8px' }} >
+                <Tag style={{ marginLeft: '8px' }}
+                  color='blue'
+                >
                   {accessGroupNum}
                 </Tag>
               )}

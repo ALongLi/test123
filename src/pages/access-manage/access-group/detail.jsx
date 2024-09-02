@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import ProForm, { ProFormText } from '@ant-design/pro-form'
 
 import { withNavigation } from '@/components/BasePage'
-import { getCheckInfo, save, update,
+import {
   getTenantAccess,getAccessTree,
   saveAccessGroup 
 } from '@/services/userGroup'

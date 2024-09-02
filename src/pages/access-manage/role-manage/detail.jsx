@@ -7,8 +7,7 @@ import { withNavigation } from '@/components/BasePage'
 import { saveRoleAdd, saveRoleEdit,getAllAccessGroup,getAllDomains,getEmpInfo } from '@/services/userGroup'
 import { useAsyncEffect } from 'ahooks'
 import { useLocation } from 'react-router-dom'
-import { data } from 'autoprefixer'
-import { async } from '@antv/x6/lib/registry/marker/async'
+
 
 const FormItem = Form.Item
 const layout = {

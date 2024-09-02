@@ -2,7 +2,7 @@ import ProTable from '@ant-design/pro-table'
 import { Button, message, Popconfirm, Space, Tag } from 'antd'
 import React, { useRef, useState } from 'react'
 
-import { del, getPageList, resetPassword } from '@/services/user'
+import { getPageList, resetPassword } from '@/services/user'
 import { getAllRoleGroup,getAllAccessGroup,getUserList,deleteUser } from '@/services/userGroup'
 
 import AuthWrapper from '@/components/AuthWrapper'
@@ -67,6 +67,7 @@ function TableList({ goto }) {
       title: '姓名',
       dataIndex: 'userName',
       hideInSearch: true,
+      width: 200,
       render: (_, { isAdmin}) => {
         return (
           <>
@@ -119,10 +120,11 @@ function TableList({ goto }) {
       title: '功能权限组',
       dataIndex: 'functionAccess',
       hideInSearch: true,
+      width: 300,
       render: (text, record) => {
         const idMapArray = Object.entries(record?.functionAccess);  
         const idMapObjects = idMapArray.map(([key, value]) => ({ key, value }));  
-        console.log("idMapObjects---",idMapObjects)
+       
         return (
           <>
              {Array.isArray(idMapObjects) ? (
@@ -130,7 +132,7 @@ function TableList({ goto }) {
                 {idMapObjects.map((item) => (
                   <span key={item.key}>
                     {item.value}
-                    <Tag style={{ marginLeft: '8px' }}>{item.key}</Tag>
+                    <Tag style={{ marginLeft: '8px' }} color='blue'>{item.key}</Tag>
                   </span>
                 ))}
               </Space>
@@ -155,7 +157,7 @@ function TableList({ goto }) {
         }
         const idMapArray = Object.entries(allRiskDomain);  
         const idMapObjects = idMapArray.map(([key, value]) => ({ key, value }));  
-        console.log("idMapObjects---",idMapObjects)
+       
         return (
           <>
              {Array.isArray(idMapObjects) ? (
@@ -279,7 +281,7 @@ function TableList({ goto }) {
     reload()
   }
   const onReset = async (record) => {
-    await resetPassword(record.userId)
+   
     message.success('重置成功')
     reload()
   }
