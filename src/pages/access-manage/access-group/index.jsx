@@ -51,9 +51,6 @@ function TableList({ goto }) {
       dataIndex: 'upDateUserId',
       hideInTable: true,
     },
-    
-   
-    
     {
       title: '功能权限组',
       dataIndex: 'accessGroupNameZh',
@@ -82,7 +79,7 @@ function TableList({ goto }) {
       title: '权限项',
       dataIndex: 'accessGroupNum',
       hideInSearch: true,
-      width:400,
+      width:'50%',
       render: (_, record) => {
         const { accessGroupMap } = record
         const accessTreeList = accessGroupMapArray?.filter(item => accessGroupMap?.hasOwnProperty(item.code));  
