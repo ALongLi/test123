@@ -156,7 +156,7 @@ function Detail({ goto, query }) {
   
 
  const params = {
-       id:details?.id || undefined,
+       id:type === 'edit' ? details?.id : undefined,
        roleNo: 'R' + roleNo,
        roleName,
        roleDesc,
