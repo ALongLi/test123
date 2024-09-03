@@ -1153,20 +1153,20 @@ const nseRouteList = [
           {
             path: 'basicconfig/event/polymers',
             label: '事件聚合配置',
-            role: ['agg_query:config'],
+            role: ['administrator','agg_query:config'],
             element: lazyLoad(() => import('@/pages/basicconfig/event-polymers')),
           },
           {
             path: 'basicconfig/event/polymers/details',
             label: '事件聚合配置-详情',
-            role: ['agg_query:config'],
+            role: ['administrator','agg_query:config'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/basicconfig/event-polymers/Detail')),
           },
           {
             path: 'distributionPolicy/list',
             label: '数据分发策略',
-            role: ['data_dispatcher:view'],
+            role: ['administrator','data_dispatcher:view'],
             element: lazyLoad(() => import('@/pages/distributionPolicy/list')),
           },
           {
@@ -1179,7 +1179,7 @@ const nseRouteList = [
           {
             path: 'basicconfig/eventpoint',
             label: '接入点管理',
-            role: ['base_configs:view'],
+            role: ['administrator','base_configs:view'],
             element: lazyLoad(() => import('@/pages/basicconfig/eventpoint/eventpoint')),
           },
           {
@@ -1203,13 +1203,13 @@ const nseRouteList = [
           {
             path: 'basicconfig/actionlog',
             label: '接入配置操作日志',
-            role: ['base_configs:view'],
+            role: ['administrator','base_configs:view'],
             element: lazyLoad(() => import('@/pages/basicconfig/actionlog/actionlog')),
           },
           {
             path: 'basicconfig/biz',
             label: '业务线',
-            role: ['base_configs:view'],
+            role: ['administrator','base_configs:view'],
             element: lazyLoad(() => import('@/pages/basicconfig/biz/biz')),
           },
 
@@ -1217,7 +1217,7 @@ const nseRouteList = [
             path: 'risk/domain',
             label: '风险域管理',
             element: lazyLoad(() => import('@/pages/basicconfig/riskDomain')),
-            role: ['nse_feature:view'],
+            role: ['administrator','nse_feature:view'],
           },
         ],
       },
@@ -1292,7 +1292,7 @@ const nseRouteList = [
           {
             path: 'accessManage/accessGroup',
             label: '权限组管理',
-            role: 'M00000082',
+            role: ['administrator','M00000082'],
             element: lazyLoad(() => import('@/pages/access-manage/access-group')),
           },
 
@@ -1306,7 +1306,7 @@ const nseRouteList = [
           {
             path: 'accessManage/roleList',
             label: '角色管理',
-            role: 'M00000081',
+            role:  ['administrator','M00000081'],
             // element: lazyLoad(() => import('@/pages/perm')),
             element: lazyLoad(() => import('@/pages/access-manage/role-manage')),
           },
@@ -1314,7 +1314,7 @@ const nseRouteList = [
             path: 'accessManage/roleList/edit',
             label: '角色编辑',
             hidden: true,
-             role: 'B00000221',
+             role:  ['administrator','B00000221'],
             // element: lazyLoad(() => import('@/pages/perm')),
             element: lazyLoad(() => import('@/pages/access-manage/role-manage/detail.jsx')),
           },
@@ -1322,7 +1322,7 @@ const nseRouteList = [
           {
             path: 'access-manage/user-manage',
             label: '用户管理',
-            role: 'M00000080',
+            role:  ['administrator','M00000080'],
             // element: lazyLoad(() => import('@/pages/user')),
             element: lazyLoad(() => import('@/pages/access-manage/user-manage')),
           },
@@ -1330,7 +1330,7 @@ const nseRouteList = [
             path: 'access-manage/user-manage/edit',
             label: '用户编辑',
             hidden: true,
-             role: 'B00000218',
+            role:  ['administrator', 'B00000218'],
             element: lazyLoad(() => import('@/pages/access-manage/user-manage/detail.jsx')),
           },
           {
@@ -1344,7 +1344,7 @@ const nseRouteList = [
             path: 'access-manage/access-log',
             label: '操作日志',
             element: lazyLoad(() => import('@/pages/access-manage/access-log/log.jsx')),
-             role: 'M00000083',
+            role:  ['administrator', 'M00000083'],
             // element: lazyLoad(() => import('@/pages/user/log')),
           },
 

@@ -12,6 +12,7 @@ import { PlusOutlined } from '@ant-design/icons'
 import { useAsyncEffect } from 'ahooks'
 import { platform } from '@/utils'
 
+import { useSelector } from 'react-redux'
 console.log('platform', platform)
 function TableList({ goto }) {
   const actionRef = useRef()
