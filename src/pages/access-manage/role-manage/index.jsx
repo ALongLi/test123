@@ -168,34 +168,22 @@ function TableList({ goto }) {
       fixed: 'right',
       align: 'center',
       render: (_, record) => [
-        // <AuthWrapper key="edit" auth="nse_auth_mnt:role">
-        //   <a
-        //     onClick={() => {
-        //       // record.modalType = 'edit'
-        //       // record.role_id = record.role_assign_list.map((item) => item.id)[0]
-        //       goto(`/accessManage/roleList/edit?type=edit&roleId=${record.roleId}`, {
-        //         state: record,
-        //       })
-        //       // onEdit(record)
-        //     }}>
-        //     编辑
-        //   </a>
-        // </AuthWrapper>,
-        <a
-        onClick={() => {
-          // record.modalType = 'edit'
-          // record.role_id = record.role_assign_list.map((item) => item.id)[0]
-          goto(`/accessManage/roleList/edit?type=edit&roleId=${record.roleId}`, {
-            state: record,
-          })
-          // onEdit(record)
-        }}>
-        编辑
-      </a>,
-        // <AuthWrapper key="delete" auth="nse_auth_mnt:role">
-          
-        // </AuthWrapper>,
-        <Popconfirm
+        <AuthWrapper key="edit" auth="B00000221">
+          <a
+            onClick={() => {
+              // record.modalType = 'edit'
+              // record.role_id = record.role_assign_list.map((item) => item.id)[0]
+              goto(`/accessManage/roleList/edit?type=edit&roleId=${record.roleId}`, {
+                state: record,
+              })
+              // onEdit(record)
+            }}>
+            编辑
+          </a>
+        </AuthWrapper>,
+       
+        <AuthWrapper key="delete" auth="B00000222">
+             <Popconfirm
             key="delete"
             title={`确认删除吗?`}
             okText="确定"
@@ -205,6 +193,8 @@ function TableList({ goto }) {
             }}>
             <a key="del">删除</a>
           </Popconfirm>
+        </AuthWrapper>,
+       
       ],
     },
   ]
@@ -288,14 +278,14 @@ function TableList({ goto }) {
           collapseRender: false,
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            // <AuthWrapper key="delete" auth="nse_auth_mnt:role">
-             
-            // </AuthWrapper>,
-            <LinkButton key="create" href={`/accessManage/roleList/edit?type=add`} goto={goto}>
-            <Button icon={<PlusOutlined />} key="create" type="primary">
-              新建
-            </Button>
-          </LinkButton>
+            <AuthWrapper key="delete" auth="B00000221">
+               <LinkButton key="create" href={`/accessManage/roleList/edit?type=add`} goto={goto}>
+                  <Button icon={<PlusOutlined />} key="create" type="primary">
+                    新建
+                  </Button>
+                </LinkButton>
+            </AuthWrapper>,
+           
           ],
         }}
         manualRequest={false}

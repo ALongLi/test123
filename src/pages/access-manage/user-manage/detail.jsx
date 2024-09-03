@@ -74,7 +74,7 @@ function Detail({ goto, query }) {
     setRoleGroupList(idMapObjects)
 
    
-  }, [])
+  }, [rsk_tenant_id,tenantId])
 
   // 处理权限组
   function buildParamsFunc(functionIds, accessGroupList) {  

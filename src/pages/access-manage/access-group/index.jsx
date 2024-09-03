@@ -125,6 +125,7 @@ function TableList({ goto }) {
       fixed: 'right',
       align: 'center',
       render: (_, record) => [
+        <AuthWrapper key="edit" auth="B00000224">
         <a
         onClick={() => {
          
@@ -135,6 +136,8 @@ function TableList({ goto }) {
         }}>
         编辑
       </a>,
+      </AuthWrapper>,
+      <AuthWrapper key="delete" auth="B00000225">
          <Popconfirm
          key="delete"
          title={`确认删除吗?`}
@@ -145,6 +148,7 @@ function TableList({ goto }) {
          }}>
          <a key="del">删除</a>
        </Popconfirm>
+       </AuthWrapper>,
       ],
     },
   ]
@@ -280,14 +284,14 @@ function TableList({ goto }) {
           collapseRender: false,
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            // <AuthWrapper key="delete" auth="nse_auth_mnt:role">
-              
-            // </AuthWrapper>,
-            <LinkButton key="create" href={`/accessGroup/edit?type=add`} goto={goto}>
-                <Button icon={<PlusOutlined />} key="create" type="primary">
-                  新建
-                </Button>
-              </LinkButton>
+            <AuthWrapper key="delete" auth="B00000224">
+                 <LinkButton key="create" href={`/accessGroup/edit?type=add`} goto={goto}>
+                  <Button icon={<PlusOutlined />} key="create" type="primary">
+                    新建
+                  </Button>
+                </LinkButton>
+            </AuthWrapper>,
+           
           ],
         }}
         manualRequest={false}

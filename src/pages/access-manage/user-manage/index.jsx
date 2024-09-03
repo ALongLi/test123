@@ -223,50 +223,31 @@ function TableList({ goto }) {
       align: 'center',
       render: (_, record) => {
         const arr = [
-          // <AuthWrapper key="edit" auth="nse_auth_mnt:user_mnt">
-          //   <a
-          //     onClick={() => {
+          <AuthWrapper key="edit" auth="B00000218">
+            <a
+              onClick={() => {
                 
-          //       goto(`/access-manage/user-manage/edit?type=edit&userId=${record.userId}`, {
-          //         state: record,
-          //       })
-          //       // onEdit(record)
-          //     }}>
-          //     编辑
-          //   </a>
-          // </AuthWrapper>,
-          // <AuthWrapper key="delete" auth="nse_auth_mnt:user_mnt">
-          //   <Popconfirm
-          //     key="delete"
-          //     title={`确认删除吗?`}
-          //     okText="确定"
-          //     cancelText="取消"
-          //     onConfirm={() => {
-          //       onDel(record)
-          //     }}>
-          //     <a key="del">删除</a>
-          //   </Popconfirm>
-          // </AuthWrapper>,
-                      <a
-                      onClick={() => {
-                        
-                        goto(`/access-manage/user-manage/edit?type=edit&userId=${record.userId}`, {
-                          state: record,
-                        })
-                        // onEdit(record)
-                      }}>
-                      编辑
-                    </a>,
-                    <Popconfirm
-                    key="delete"
-                    title={`确认删除吗?`}
-                    okText="确定"
-                    cancelText="取消"
-                    onConfirm={() => {
-                      onDel(record)
-                    }}>
-                    <a key="del">删除</a>
-                  </Popconfirm>
+                goto(`/access-manage/user-manage/edit?type=edit&userId=${record.userId}`, {
+                  state: record,
+                })
+                // onEdit(record)
+              }}>
+              编辑
+            </a>
+          </AuthWrapper>,
+          <AuthWrapper key="delete" auth="B00000219">
+            <Popconfirm
+              key="delete"
+              title={`确认删除吗?`}
+              okText="确定"
+              cancelText="取消"
+              onConfirm={() => {
+                onDel(record)
+              }}>
+              <a key="del">删除</a>
+            </Popconfirm>
+          </AuthWrapper>,
+                      
           
         ]
 
