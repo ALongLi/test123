@@ -49,7 +49,12 @@ function Detail({ goto, query }) {
 
     // 角色下拉
     const [roleGroupList, setRoleGroupList] = useState([])
-
+    form.setFieldsValue({
+      ...details,
+      userId:details && details?.userId ? details?.userId  : userInfo?.account ,
+      userName:details && details?.userName ? details?.userName  : userInfo?.userName ,
+      roleIds:(details?.roles && details?.roles?.length >0) ? details?.roles.map(role => role.roleId) : []
+    })
  
 
   useAsyncEffect(async () => {
@@ -68,12 +73,7 @@ function Detail({ goto, query }) {
     //   }));  
 
     setRoleGroupList(idMapObjects)
-    form.setFieldsValue({
-      ...details,
-      userId:details && details?.userId ? details?.userId  : userInfo?.account ,
-      userName:details && details?.userName ? details?.userName  : userInfo?.userName ,
-      roleIds:(details?.roles && details?.roles?.length >0) ? details?.roles.map(role => role.roleId) : []
-    })
+
    
   }, [])
 
@@ -140,12 +140,12 @@ function Detail({ goto, query }) {
         labelAlign="right"
         submitter={false}
         onFinish={submit}
-        initialValues={{
-          ...details,
-          userId:details && details?.userId ? details?.userId  : userInfo?.account ,
-          userName:details && details?.userName ? details?.userName  : userInfo?.userName ,
-          roleIds:(details?.roles && details?.roles?.length >0) ? details?.roles.map(role => role.roleId) : []
-        }}
+        // initialValues={{
+        //   ...details,
+        //   userId:details && details?.userId ? details?.userId  : userInfo?.account ,
+        //   userName:details && details?.userName ? details?.userName  : userInfo?.userName ,
+        //   roleIds:(details?.roles && details?.roles?.length >0) ? details?.roles.map(role => role.roleId) : []
+        // }}
         
         >
         <Card title="基础信息">
