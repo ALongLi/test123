@@ -146,6 +146,10 @@ export default function Index() {
   }, [])
 
   useEffect(() => {
+    if(!window.tenantAndDomain){
+      //tenantAndDomain不存在，说明绑定租户和风险域还没完成
+      return 
+    }
     dispatch(getInfo())
     dispatch(getEnumAndEP())
   }, [window.tenantAndDomain])
