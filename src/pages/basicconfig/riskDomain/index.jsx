@@ -8,7 +8,7 @@ import { MyHocPage } from '@/components/BasePage'
 import { PlusOutlined } from '@ant-design/icons'
 import { delTenant, enableTenant, getPageList } from '@/services/tenant/user'
 import AuthWrapper from '@/components/AuthWrapper'
-import { getRiskDomain } from '@/services/common'
+import { delRiskDomain, getRiskDomain } from '@/services/common'
 
 function TableList() {
   const actionRef = useRef()
@@ -69,8 +69,8 @@ function TableList() {
           </a>
         </AuthWrapper>,
 
-        <AuthWrapper key="delete" auth="FP29184">
-          {record.subRiskDomains?.length === 0 && (
+        <AuthWrapper key="delete" auth={['nse_feature:edit']}>
+          {!record.subRiskDomains && (
             <Popconfirm
               key="delete"
               title={`确认删除吗?`}
@@ -91,8 +91,8 @@ function TableList() {
     actionRef.current.reload()
   }
 
-  const onDel = async (record) => {
-    await delTenant(record.code)
+  const onDel = async ({ domainCategoryId }) => {
+    await delRiskDomain([domainCategoryId])
     reload()
   }
   const expandedRowRender = (record) => {
@@ -177,7 +177,7 @@ function TableList() {
           density: false,
           fullScreen: true,
           setting: true,
-          reload: false,
+          reload: true,
         }}></ProTable>
 
       <EditorForm

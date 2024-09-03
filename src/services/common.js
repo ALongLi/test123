@@ -272,10 +272,11 @@ export function saveRiskDomain(data) {
 }
 
 // 删除风险域分类
-export function delRiskDomain(data) {
-  const { id, name, desc, level } = data
+export function delRiskDomain(ids) {
   return post({
     url: 'riskDomainCategory/delete',
-    data: data,
+    data: {
+      ids,
+    },
   })
 }
