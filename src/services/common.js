@@ -243,20 +243,31 @@ export function getQConfig(property = 'domain') {
 // 获取风险域
 export function getRiskDomain() {
   return get({
-    url: 'common/riskDomain/query',
+    url: 'riskDomain/query',
   })
 }
 
 // 保存风险域
 export function saveRiskDomain(data) {
-  const { id, name, desc, level } = data
-  let url = 'common/riskDomainCategory/save'
+  const { level, domainCategoryName, categoryId, name, code, desc, domainCategoryId } = data
+
+  let url = 'riskDomainCategory/save',
+    values = {
+      id: domainCategoryId,
+      desc,
+      name: domainCategoryName,
+    }
   if (level == 2) {
-    url = 'common/riskDomain/save'
+    url = 'riskDomain/save'
+    values = {
+      categoryId,
+      name,
+      code,
+    }
   }
   return post({
     url,
-    data: data,
+    data: values,
   })
 }
 
@@ -264,7 +275,7 @@ export function saveRiskDomain(data) {
 export function delRiskDomain(data) {
   const { id, name, desc, level } = data
   return post({
-    url: 'common/riskDomainCategory/delete',
+    url: 'riskDomainCategory/delete',
     data: data,
   })
 }
