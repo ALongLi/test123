@@ -9,10 +9,13 @@ import { MyHocPage } from '@/components/BasePage'
 import LinkButton from '@/components/LinkButton'
 import { PlusOutlined } from '@ant-design/icons'
 import { useAsyncEffect } from 'ahooks'
-
+import { useSelector } from 'react-redux'
 function TableList({ goto }) {
   const actionRef = useRef()
   const formRef = useRef()
+  const tenantDomain = useSelector(({ common }) => common?.tenantDomain)
+  console.log("tenantDomain--",tenantDomain)
+  const {rsk_tenant_id} = tenantDomain || {}
  // all 权限组数据
   const  [allGroupList, setAllGroupList] = useState([])
 
@@ -189,8 +192,10 @@ function TableList({ goto }) {
         }}>
         编辑
       </a>,
-        <AuthWrapper key="delete" auth="nse_auth_mnt:role">
-          <Popconfirm
+        // <AuthWrapper key="delete" auth="nse_auth_mnt:role">
+          
+        // </AuthWrapper>,
+        <Popconfirm
             key="delete"
             title={`确认删除吗?`}
             okText="确定"
@@ -200,7 +205,6 @@ function TableList({ goto }) {
             }}>
             <a key="del">删除</a>
           </Popconfirm>
-        </AuthWrapper>,
       ],
     },
   ]
@@ -213,10 +217,10 @@ function TableList({ goto }) {
     useAsyncEffect(async () => {
 
       const { body:groupList } = await getAllAccessGroup({
-        tenantId:'finance'
+        tenantId:rsk_tenant_id
       })
       const { body:roleGroup } = await getAllRoleGroup({
-        tenantId:'finance'
+        tenantId:rsk_tenant_id
       })
       setAllGroupList(groupList)
       // 权限组下拉选项
@@ -224,12 +228,13 @@ function TableList({ goto }) {
         label: accessGroupNum + ' - ' + accessGroupNameZh,
         value: accessGroupNum,
       }))
-      const idMapArray = Object.entries(roleGroup);  
-      const idMapObjects = idMapArray.map(([value, label]) => ({ 
-        value, 
-        label:value + ' - ' + label
+      // const idMapArray = Object.entries(roleGroup);  
+      const idMapObjects = roleGroup?.map(({id, roleName,roleId}) => ({ 
+        value:id, 
+        label:roleId + ' - ' + roleName
       }));  
       console.log("userGroupList---",userGroupList)
+      console.log("idMapObjects--",idMapObjects)
       setUserGroupList(userGroupList)
       setRoleGroupList(idMapObjects)
    
@@ -283,13 +288,14 @@ function TableList({ goto }) {
           collapseRender: false,
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            <AuthWrapper key="delete" auth="nse_auth_mnt:role">
-              <LinkButton key="create" href={`/accessManage/roleList/edit?type=add`} goto={goto}>
-                <Button icon={<PlusOutlined />} key="create" type="primary">
-                  新建
-                </Button>
-              </LinkButton>
-            </AuthWrapper>,
+            // <AuthWrapper key="delete" auth="nse_auth_mnt:role">
+             
+            // </AuthWrapper>,
+            <LinkButton key="create" href={`/accessManage/roleList/edit?type=add`} goto={goto}>
+            <Button icon={<PlusOutlined />} key="create" type="primary">
+              新建
+            </Button>
+          </LinkButton>
           ],
         }}
         manualRequest={false}

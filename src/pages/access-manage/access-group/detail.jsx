@@ -10,6 +10,7 @@ import {
 } from '@/services/userGroup'
 import { useAsyncEffect } from 'ahooks'
 import { useLocation } from 'react-router-dom'
+import { useSelector } from 'react-redux'
 
 const FormItem = Form.Item
 const layout = {
@@ -33,21 +34,21 @@ function Detail({ goto, query }) {
   let location = useLocation()
   const formRef = useRef()
 
-  const { type,tenantId } = query
+  const { type } = query
   const [details, setDetails] = useState(() => location?.state || {})
   console.log('details', details)
-
+  const tenantDomain = useSelector(({ common }) => common?.tenantDomain)
   const [accessIdList, setAccessIdList] = useState([])
   const [accessGroupMap,setAccessGroupMap] = useState([])
   const [showAccessMap,setShowAccessMap] = useState([])
   const [editDetail, setEditDetail] = useState({})
   const param1 = details?.accessGroupMap || {}
-
+  const {rsk_tenant_id} = tenantDomain || {}
  
   // 初始化进入页面  获取权限组列表
   useAsyncEffect(async () => {
     const { body:accessIdBody } = await getTenantAccess({
-      tenantId: tenantId?tenantId:'finance'
+      tenantId: rsk_tenant_id
     })
     const  {accessIds} = accessIdBody || {}
     setAccessIdList(accessIds)
@@ -174,7 +175,7 @@ function traverseTree(node, parent, result) {
   console.log("paramsCheckMap---",paramsMap)
    const params = {
       id: type == 'edit' ? details?.id : undefined,
-       tenantId: tenantId?tenantId:'finance' ,
+       tenantId: rsk_tenant_id ,
       accessGroupNum: 'G' + accessGroupNum,
       accessGroupDesc,
       accessGroupNameZh,

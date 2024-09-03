@@ -31,6 +31,8 @@ const customLayout = {
 function Detail({ goto, query }) {
   const [form] = Form.useForm()
   const userInfo = useSelector(({ common }) => common?.userInfo)
+  const tenantDomain = useSelector(({ common }) => common?.tenantDomain)
+  const {rsk_tenant_id} = tenantDomain || {}
   const { tenantId } = useParams()
   let location = useLocation()
   const formRef = useRef()
@@ -52,13 +54,17 @@ function Detail({ goto, query }) {
   useAsyncEffect(async () => {
    
     const { body:roleGroup } = await getAllRoleGroup({
-      tenantId:type=== 'edit' ? 'finance' :  tenantId,
+      tenantId:type=== 'edit' ? rsk_tenant_id :  tenantId,
     })
-    const idMapArray = Object.entries(roleGroup);  
-      const idMapObjects = idMapArray.map(([value, label]) => ({ 
-        value, 
-        label
-      }));  
+    const idMapObjects = roleGroup?.map(({id, roleName,roleId}) => ({ 
+      value:id, 
+      label:roleId + ' - ' + roleName
+    }));  
+    // const idMapArray = Object.entries(roleGroup);  
+    //   const idMapObjects = idMapArray.map(([value, label]) => ({ 
+    //     value, 
+    //     label
+    //   }));  
 
     setRoleGroupList(idMapObjects)
   }, [])

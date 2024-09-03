@@ -9,18 +9,21 @@ import AuthWrapper from '@/components/AuthWrapper'
 import { MyHocPage } from '@/components/BasePage'
 import LinkButton from '@/components/LinkButton'
 import { PlusOutlined } from '@ant-design/icons'
+import { useSelector } from 'react-redux'
 import { useAsyncEffect } from 'ahooks'
 
 function TableList({ goto }) {
   const actionRef = useRef()
   const formRef = useRef()
+  const tenantDomain = useSelector(({ common }) => common?.tenantDomain)
 
   const [userGroupList, setUserGroupList] = useState([])
   // 所有权限组Tree
   const [accessGroupMapTree,setAccessGroupMapTree] = useState([])
  // 所有权限组 平铺展示array
  const  [accessGroupMapArray,setAccessGroupMapArray] = useState([])
-
+  console.log("tenantDomain--",tenantDomain)
+  const {rsk_tenant_id} = tenantDomain || {}
   const initColumns = [
     {
       title: '权限项',
@@ -218,7 +221,7 @@ function TableList({ goto }) {
   useAsyncEffect(async () => {
 
     const { body:groupList } = await getAllAccessGroup({
-      tenantId:'finance'
+      tenantId:tenantDomain?.rsk_tenant_id
     })
     
     // 下拉选项
@@ -252,7 +255,7 @@ function TableList({ goto }) {
         request={async (params) => {
           const relParams = {
             ...params,
-            // tenantId:'finance',
+           
             pageNo: params.current,
             pageSize: params.pageSize,
           }
@@ -277,13 +280,14 @@ function TableList({ goto }) {
           collapseRender: false,
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            <AuthWrapper key="delete" auth="nse_auth_mnt:role">
-              <LinkButton key="create" href={`/accessGroup/edit?type=add`} goto={goto}>
+            // <AuthWrapper key="delete" auth="nse_auth_mnt:role">
+              
+            // </AuthWrapper>,
+            <LinkButton key="create" href={`/accessGroup/edit?type=add`} goto={goto}>
                 <Button icon={<PlusOutlined />} key="create" type="primary">
                   新建
                 </Button>
               </LinkButton>
-            </AuthWrapper>,
           ],
         }}
         manualRequest={false}

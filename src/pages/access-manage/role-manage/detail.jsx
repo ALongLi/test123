@@ -7,7 +7,7 @@ import { withNavigation } from '@/components/BasePage'
 import { saveRoleAdd, saveRoleEdit,getAllAccessGroup,getAllDomains,getEmpInfo } from '@/services/userGroup'
 import { useAsyncEffect } from 'ahooks'
 import { useLocation } from 'react-router-dom'
-
+import { useSelector } from 'react-redux'
 
 const FormItem = Form.Item
 const layout = {
@@ -30,10 +30,11 @@ function Detail({ goto, query }) {
   const [form] = Form.useForm()
   let location = useLocation()
   const formRef = useRef()
-
+  const tenantDomain = useSelector(({ common }) => common?.tenantDomain)
   const { type } = query
   const [details, setDetails] = useState(() => location?.state || {})
   console.log('details', details)
+  const {rsk_tenant_id} = tenantDomain || {}
   // 功能权限组列表
   const  [accessGroupList,setAccessGroupList] = useState([])
 
@@ -64,7 +65,7 @@ function Detail({ goto, query }) {
   useAsyncEffect(async () => {
     const { body:accessGroupBody } = await getAllAccessGroup(
       {
-        tenantId:'finance'
+        tenantId:rsk_tenant_id
       }
     )
     // 存权限组的list
@@ -83,10 +84,10 @@ function Detail({ goto, query }) {
       return {};
     }
     
-    const filteredList = accessGroupList?.filter(item => functionIds?.includes(item.accessGroupNum));  
+    const filteredList = accessGroupList?.filter(item => functionIds?.includes(item.id));  
   
     
-    const paramsFunc = Object.fromEntries(filteredList?.map(item => [item.accessGroupNum, item.accessGroupNameZh]));  
+    const paramsFunc = Object.fromEntries(filteredList?.map(item => [item.id, item.accessGroupNameZh]));  
   
     return paramsFunc;  
 }
@@ -340,8 +341,8 @@ function Detail({ goto, query }) {
                    <Checkbox.Group>
                       <Row>
                         {accessGroupList?.map((accessItem, index) => (
-                          <Col span={4} className="mb-1" key={accessItem.accessGroupNum}>
-                            <Checkbox value={accessItem.accessGroupNum}>{accessItem.accessGroupNameZh}</Checkbox>
+                          <Col span={4} className="mb-1" key={accessItem.id}>
+                            <Checkbox value={accessItem.id}>{accessItem.accessGroupNameZh}</Checkbox>
                           </Col>
                         ))}
                       </Row>
