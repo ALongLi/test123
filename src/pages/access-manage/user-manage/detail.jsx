@@ -30,8 +30,9 @@ const customLayout = {
 }
 function Detail({ goto, query }) {
   const [form] = Form.useForm()
-  const userInfo = useSelector(({ common }) => common?.userInfo)
-  const tenantDomain = useSelector(({ common }) => common?.tenantDomain)
+
+
+  const {userInfo, tenantDomain} = useSelector(({ common }) => common)
   const {rsk_tenant_id} = tenantDomain || {}
   const { tenantId } = useParams()
   let location = useLocation()
@@ -67,6 +68,13 @@ function Detail({ goto, query }) {
     //   }));  
 
     setRoleGroupList(idMapObjects)
+
+    form.setFieldsValue({
+      ...details,
+      userId:details && details?.userId ? details?.userId  : userInfo?.account ,
+      userName:details && details?.userName ? details?.userName  : userInfo?.userName ,
+      roleIds:(details?.roles && details?.roles?.length >0) ? details?.roles.map(role => role.roleId) : []
+    })
   }, [])
 
   // 处理权限组
@@ -132,12 +140,14 @@ function Detail({ goto, query }) {
         labelAlign="right"
         submitter={false}
         onFinish={submit}
-        initialValues={{
-          ...details,
-          userId:details && details?.userId ? details?.userId  : userInfo?.account ,
-          userName:details && details?.userName ? details?.userName  : userInfo?.userName ,
-          roleIds:(details?.roles && details?.roles?.length >0) ? details?.roles.map(role => role.roleId) : []
-        }}>
+        // initialValues={{
+        //   ...details,
+        //   userId:details && details?.userId ? details?.userId  : userInfo?.account ,
+        //   userName:details && details?.userName ? details?.userName  : userInfo?.userName ,
+        //   roleIds:(details?.roles && details?.roles?.length >0) ? details?.roles.map(role => role.roleId) : []
+        // }}
+        
+        >
         <Card title="基础信息">
           <Row>
             <Col span={24}>

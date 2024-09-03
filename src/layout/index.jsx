@@ -485,7 +485,7 @@ export default function Index() {
             <div className="pa df r50 aic jcc">
               {platformEnum.TENANT == platform ? null : (
                 <>
-                  {tenantDomain['rsk_tenant_id'] ? (
+                  {tenantDomain && tenantDomain['rsk_tenant_id'] ? (
                     <>
                       <Dropdown
                         // overlay={renderRiskDomain()}
@@ -507,7 +507,7 @@ export default function Index() {
                       <CaretDownFilled className="fs11" />
                     </div>
                   )}
-                  {tenantDomain['rsk_domain_id'] ? (
+                  {tenantDomain && tenantDomain['rsk_domain_id'] ? (
                     <>
                       <Dropdown
                         // overlay={renderRiskDomain()}

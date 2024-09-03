@@ -34,7 +34,7 @@ function Detail({ goto, query }) {
   const { type } = query
   const [details, setDetails] = useState(() => location?.state || {})
   console.log('details', details)
-  const {rsk_tenant_id} = tenantDomain || {}
+  const {rsk_tenant_id = ''} = tenantDomain || {}
   // 功能权限组列表
   const  [accessGroupList,setAccessGroupList] = useState([])
 
@@ -74,6 +74,20 @@ function Detail({ goto, query }) {
     console.log("dataGroupBody",dataGroupBody)
     // 存数据权限的list
     setDataGroupList(dataGroupBody)
+
+    form.setFieldValue({
+      ...details,
+         
+      roleName: details.roleName,
+      roleDesc: details.roleDesc,
+      roleNo: details.roleId?.substring(1),
+      roleReviewer: details?.reviewerIds ? Object.keys(details?.reviewerIds).map(key => `${key}-${details?.reviewerIds[key]}`) : [], 
+     
+     "functionIds": details?.functionGroupInfos ? Object.keys(details?.functionGroupInfos):[],
+     "allowViewRiskDomain": details?.allowViewRiskDomain ? Object.keys(details?.allowViewRiskDomain) : [],
+     "allowEditRiskDomain": details?.allowEditRiskDomain ? Object.keys(details?.allowEditRiskDomain) : [],
+     "allowPublishRiskDomain": details?.allowPublishRiskDomain ? Object.keys(details?.allowPublishRiskDomain) : [],
+    })
 
   }, [])
 
@@ -243,21 +257,22 @@ function Detail({ goto, query }) {
         labelAlign="right"
         submitter={false}
         onFinish={submit}
-        initialValues={{
-         ...details,
+        // initialValues={{
+        //  ...details,
          
-         roleName: details.roleName,
-         roleDesc: details.roleDesc,
-         roleNo: details.roleId?.substring(1),
-         roleReviewer: details?.reviewerIds ? Object.keys(details?.reviewerIds).map(key => `${key}-${details?.reviewerIds[key]}`) : [], 
+        //  roleName: details.roleName,
+        //  roleDesc: details.roleDesc,
+        //  roleNo: details.roleId?.substring(1),
+        //  roleReviewer: details?.reviewerIds ? Object.keys(details?.reviewerIds).map(key => `${key}-${details?.reviewerIds[key]}`) : [], 
         
-        "functionIds": details?.functionGroupInfos ? Object.keys(details?.functionGroupInfos):[],
-        "allowViewRiskDomain": details?.allowViewRiskDomain ? Object.keys(details?.allowViewRiskDomain) : [],
-        "allowEditRiskDomain": details?.allowEditRiskDomain ? Object.keys(details?.allowEditRiskDomain) : [],
-        "allowPublishRiskDomain": details?.allowPublishRiskDomain ? Object.keys(details?.allowPublishRiskDomain) : [],
+        // "functionIds": details?.functionGroupInfos ? Object.keys(details?.functionGroupInfos):[],
+        // "allowViewRiskDomain": details?.allowViewRiskDomain ? Object.keys(details?.allowViewRiskDomain) : [],
+        // "allowEditRiskDomain": details?.allowEditRiskDomain ? Object.keys(details?.allowEditRiskDomain) : [],
+        // "allowPublishRiskDomain": details?.allowPublishRiskDomain ? Object.keys(details?.allowPublishRiskDomain) : [],
        
        
-        }}>
+        // }}
+        >
         <Card title="基础信息">
           <Row>
             <Col span={24}>
