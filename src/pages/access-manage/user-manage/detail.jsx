@@ -1,5 +1,5 @@
 import { Button, Card, Checkbox, Col, Form, message, Row, Space } from 'antd'
-import React, { useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 
 import ProForm, { ProFormText,ProFormTextArea } from '@ant-design/pro-form'
 import { useParams } from 'react-router-dom'
@@ -58,7 +58,7 @@ function Detail({ goto, query }) {
       tenantId:type=== 'edit' ? rsk_tenant_id :  tenantId,
     })
     const idMapObjects = roleGroup?.map(({id, roleName,roleId}) => ({ 
-      value:id, 
+      value:roleId, 
       label:roleId + ' - ' + roleName
     }));  
     // const idMapArray = Object.entries(roleGroup);  
@@ -68,13 +68,13 @@ function Detail({ goto, query }) {
     //   }));  
 
     setRoleGroupList(idMapObjects)
-
     form.setFieldsValue({
       ...details,
       userId:details && details?.userId ? details?.userId  : userInfo?.account ,
       userName:details && details?.userName ? details?.userName  : userInfo?.userName ,
       roleIds:(details?.roles && details?.roles?.length >0) ? details?.roles.map(role => role.roleId) : []
     })
+   
   }, [])
 
   // 处理权限组
@@ -140,12 +140,12 @@ function Detail({ goto, query }) {
         labelAlign="right"
         submitter={false}
         onFinish={submit}
-        // initialValues={{
-        //   ...details,
-        //   userId:details && details?.userId ? details?.userId  : userInfo?.account ,
-        //   userName:details && details?.userName ? details?.userName  : userInfo?.userName ,
-        //   roleIds:(details?.roles && details?.roles?.length >0) ? details?.roles.map(role => role.roleId) : []
-        // }}
+        initialValues={{
+          ...details,
+          userId:details && details?.userId ? details?.userId  : userInfo?.account ,
+          userName:details && details?.userName ? details?.userName  : userInfo?.userName ,
+          roleIds:(details?.roles && details?.roles?.length >0) ? details?.roles.map(role => role.roleId) : []
+        }}
         
         >
         <Card title="基础信息">

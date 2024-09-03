@@ -1,5 +1,5 @@
 import { Button, Card, Checkbox, Col, Form, message, Row, Space,Input,Select } from 'antd'
-import React, { useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 
 import ProForm, { ProFormText } from '@ant-design/pro-form'
 
@@ -74,10 +74,8 @@ function Detail({ goto, query }) {
     console.log("dataGroupBody",dataGroupBody)
     // 存数据权限的list
     setDataGroupList(dataGroupBody)
-
     form.setFieldValue({
       ...details,
-         
       roleName: details.roleName,
       roleDesc: details.roleDesc,
       roleNo: details.roleId?.substring(1),
@@ -88,8 +86,10 @@ function Detail({ goto, query }) {
      "allowEditRiskDomain": details?.allowEditRiskDomain ? Object.keys(details?.allowEditRiskDomain) : [],
      "allowPublishRiskDomain": details?.allowPublishRiskDomain ? Object.keys(details?.allowPublishRiskDomain) : [],
     })
+   
 
   }, [])
+
 
   // 处理权限组
   function buildParamsFunc(functionIds, accessGroupList) {  
@@ -257,21 +257,21 @@ function Detail({ goto, query }) {
         labelAlign="right"
         submitter={false}
         onFinish={submit}
-        // initialValues={{
-        //  ...details,
+        initialValues={{
+         ...details,
          
-        //  roleName: details.roleName,
-        //  roleDesc: details.roleDesc,
-        //  roleNo: details.roleId?.substring(1),
-        //  roleReviewer: details?.reviewerIds ? Object.keys(details?.reviewerIds).map(key => `${key}-${details?.reviewerIds[key]}`) : [], 
+         roleName: details.roleName,
+         roleDesc: details.roleDesc,
+         roleNo: details.roleId?.substring(1),
+         roleReviewer: details?.reviewerIds ? Object.keys(details?.reviewerIds).map(key => `${key}-${details?.reviewerIds[key]}`) : [], 
         
-        // "functionIds": details?.functionGroupInfos ? Object.keys(details?.functionGroupInfos):[],
-        // "allowViewRiskDomain": details?.allowViewRiskDomain ? Object.keys(details?.allowViewRiskDomain) : [],
-        // "allowEditRiskDomain": details?.allowEditRiskDomain ? Object.keys(details?.allowEditRiskDomain) : [],
-        // "allowPublishRiskDomain": details?.allowPublishRiskDomain ? Object.keys(details?.allowPublishRiskDomain) : [],
+        "functionIds": details?.functionGroupInfos ? Object.keys(details?.functionGroupInfos):[],
+        "allowViewRiskDomain": details?.allowViewRiskDomain ? Object.keys(details?.allowViewRiskDomain) : [],
+        "allowEditRiskDomain": details?.allowEditRiskDomain ? Object.keys(details?.allowEditRiskDomain) : [],
+        "allowPublishRiskDomain": details?.allowPublishRiskDomain ? Object.keys(details?.allowPublishRiskDomain) : [],
        
        
-        // }}
+        }}
         >
         <Card title="基础信息">
           <Row>
