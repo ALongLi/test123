@@ -188,6 +188,7 @@ class EventPoint extends MyBasePage {
       url: `ep/deleteEventPoint/${epNo}`,
       method: 'GET',
       loading: true,
+      urlType: 'old',
     })
     // Loading.hide()
     if (result.code === '0') {

@@ -77,6 +77,9 @@ const Index = () => {
     let values = await form.validateFields()
     let res = await createOrUpdate({
       ...values,
+      // 隐藏，默认为true
+      eventDataRulesEnabled: true,
+      eventDataScenesEnabled: true,
       id: query?.id,
     })
     if (res.code === '0') {
@@ -225,22 +228,27 @@ const Index = () => {
                   <TextArea placeholder="请输入" rows={4} />
                 </FormItem>
               </Col>
-              <Col span={24}>
-                <FormItem
-                  label="风险事件-Rules表"
-                  name="eventDataRulesEnabled"
-                  valuePropName="checked">
-                  <Switch checkedChildren="开启" unCheckedChildren="关闭" />
-                </FormItem>
-              </Col>
-              <Col span={24}>
-                <FormItem
-                  label="风险事件-Scenes表"
-                  name="eventDataScenesEnabled"
-                  valuePropName="checked">
-                  <Switch checkedChildren="开启" unCheckedChildren="关闭" />
-                </FormItem>
-              </Col>
+              {isTeant && (
+                <>
+                  <Col span={24}>
+                    <FormItem
+                      label="风险事件-Rules表"
+                      name="eventDataRulesEnabled"
+                      valuePropName="checked">
+                      <Switch checkedChildren="开启" unCheckedChildren="关闭" />
+                    </FormItem>
+                  </Col>
+                  <Col span={24}>
+                    <FormItem
+                      label="风险事件-Scenes表"
+                      name="eventDataScenesEnabled"
+                      valuePropName="checked">
+                      <Switch checkedChildren="开启" unCheckedChildren="关闭" />
+                    </FormItem>
+                  </Col>
+                </>
+              )}
+
               <Col span={24}>
                 <FormItem label="是否启用" name="enabled" valuePropName="checked">
                   <Switch checkedChildren="开启" unCheckedChildren="关闭" />

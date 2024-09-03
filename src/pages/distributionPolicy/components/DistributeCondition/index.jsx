@@ -59,6 +59,7 @@ function Index(props) {
       width: '15%',
       tooltip: '兼容反欺诈，如：eventBody.uid',
       valueType: 'text',
+      hideInTable: true,
       renderFormItem: (_, { defaultRender, recordKey, type }) => {
         if (type === 'form') {
           return <Input placeholder="eventBody.XXX" />
@@ -104,6 +105,8 @@ function Index(props) {
       dataIndex: 'columnName',
       align: 'center',
       readonly: true,
+      hideInTable: true,
+
       width: '10%',
     },
     {
