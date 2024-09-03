@@ -6,9 +6,10 @@ import { useParams } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { withNavigation } from '@/components/BasePage'
 import { saveUserAdd, saveUserEdit ,
-  getAllRoleGroup,
+  getAllRoleGroup,getNewUseInfo
 
 } from '@/services/userGroup'
+import { getTenantUserInfo } from '@/services/common'
 import { useAsyncEffect } from 'ahooks'
 import { useLocation } from 'react-router-dom'
 const FormItem = Form.Item
@@ -40,6 +41,7 @@ function Detail({ goto, query }) {
   
   const { type  } = query
   const [details, setDetails] = useState(() => location?.state || {})
+  const [addUseInfo,setAddUseInfo] = useState({})
   const [isAdmin, setIsAdmin] = useState(details.isAdmin === "true" ? true : false)
   console.log('details', details,userInfo,tenantId,type)
 
@@ -49,16 +51,11 @@ function Detail({ goto, query }) {
 
     // 角色下拉
     const [roleGroupList, setRoleGroupList] = useState([])
-    form.setFieldsValue({
-      ...details,
-      userId:details && details?.userId ? details?.userId  : userInfo?.account ,
-      userName:details && details?.userName ? details?.userName  : userInfo?.userName ,
-      roleIds:(details?.roles && details?.roles?.length >0) ? details?.roles.map(role => role.roleId) : []
-    })
  
 
   useAsyncEffect(async () => {
-   
+   const {body:useInfoMes }= await getTenantUserInfo()
+
     const { body:roleGroup } = await getAllRoleGroup({
       tenantId:type=== 'edit' ? rsk_tenant_id :  tenantId,
     })
@@ -71,6 +68,8 @@ function Detail({ goto, query }) {
     //     value, 
     //     label
     //   }));  
+
+    setAddUseInfo(useInfoMes)
 
     setRoleGroupList(idMapObjects)
 
@@ -91,6 +90,12 @@ function Detail({ goto, query }) {
   
     return paramsFunc;  
 }
+form.setFieldsValue({
+  ...details,
+  userId:details && details?.userId ? details?.userId  : addUseInfo?.account ,
+  userName:details && details?.userName ? details?.userName  : addUseInfo?.userName ,
+  roleIds:(details?.roles && details?.roles?.length >0) ? details?.roles.map(role => role.roleId) : []
+})
 
 
   /**
@@ -197,7 +202,7 @@ function Detail({ goto, query }) {
                    <Checkbox.Group>
                       <Row>
                         {roleGroupList?.map((accessItem, index) => (
-                          <Col span={4} className="mb-1" key={accessItem.value}>
+                          <Col span={6} className="mb-1" key={accessItem.value}>
                             <Checkbox value={accessItem.value}>{accessItem.label}</Checkbox>
                           </Col>
                         ))}
