@@ -64,7 +64,8 @@ export default function Index() {
   const lastRoute = routes[routes.length - 1]
   document.title = `${lastRoute?.route?.label || ''} ${subTitle}`
   if (lastRoute.route?.role) {
-    if (!isCanOption(roles, lastRoute.route?.role)) {
+    if (userInfo.userName && !isCanOption(roles, lastRoute.route?.role)) {
+      //用户信息返回了，再判断下有没权限
       navigate('/403', { replace: true })
     }
   }
