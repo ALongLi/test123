@@ -289,10 +289,14 @@ function TableList({ goto }) {
         label: accessGroupNum + ' - ' + accessGroupNameZh,
         value: accessGroupNum,
       }))
-      const idMapArray = Object.entries(roleGroup);  
-      const idMapObjects = idMapArray.map(([value, label]) => ({ 
-        value, 
-        label:value + ' - ' + label
+      // const idMapArray = Object.entries(roleGroup);  
+      // const idMapObjects = idMapArray.map(([value, label]) => ({ 
+      //   value, 
+      //   label:value + ' - ' + label
+      // }));  
+      const idMapObjects = roleGroup?.map(({id, roleName,roleId}) => ({ 
+        value:id, 
+        label:roleId + ' - ' + roleName
       }));  
 
       setUserGroupList(userGroupList)
