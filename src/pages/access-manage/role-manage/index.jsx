@@ -9,10 +9,13 @@ import { MyHocPage } from '@/components/BasePage'
 import LinkButton from '@/components/LinkButton'
 import { PlusOutlined } from '@ant-design/icons'
 import { useAsyncEffect } from 'ahooks'
-
+import { useSelector } from 'react-redux'
 function TableList({ goto }) {
   const actionRef = useRef()
   const formRef = useRef()
+  const tenantDomain = useSelector(({ common }) => common?.tenantDomain)
+  console.log("tenantDomain--",tenantDomain)
+  const {rsk_tenant_id} = tenantDomain || {}
  // all 权限组数据
   const  [allGroupList, setAllGroupList] = useState([])
 
@@ -214,10 +217,10 @@ function TableList({ goto }) {
     useAsyncEffect(async () => {
 
       const { body:groupList } = await getAllAccessGroup({
-        tenantId:'finance'
+        tenantId:rsk_tenant_id
       })
       const { body:roleGroup } = await getAllRoleGroup({
-        tenantId:'finance'
+        tenantId:rsk_tenant_id
       })
       setAllGroupList(groupList)
       // 权限组下拉选项
