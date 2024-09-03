@@ -156,6 +156,7 @@ export function deleteRole(params) {
     params,
   })
 }
+// 获取用户信息
 export function getEmpInfo(params) {
   return get({
     url: 'access-manage/role/query-emp-info',
@@ -163,6 +164,13 @@ export function getEmpInfo(params) {
   })
 }
 
+// 角色详情
+export function getRoleDetail(params) {
+  return get({
+    url: 'access-manage/role/detail',
+    params,
+  })
+}
 
 
 //用户管理
@@ -200,6 +208,13 @@ export function deleteUser(params) {
   })
 }
 
+// 角色详情
+export function getUserDetail(params) {
+  return get({
+    url: 'access-manage/user-access/detail',
+    params,
+  })
+}
 
 export function getNewUseInfo(params) {
   return get({

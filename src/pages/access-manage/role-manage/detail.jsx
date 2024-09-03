@@ -4,7 +4,9 @@ import React, { useEffect, useRef, useState } from 'react'
 import ProForm, { ProFormText } from '@ant-design/pro-form'
 
 import { withNavigation } from '@/components/BasePage'
-import { saveRoleAdd, saveRoleEdit,getAllAccessGroup,getAllDomains,getEmpInfo } from '@/services/userGroup'
+import { saveRoleAdd, saveRoleEdit,getAllAccessGroup,
+  getAllDomains,getEmpInfo ,
+  getRoleDetail} from '@/services/userGroup'
 import { useAsyncEffect } from 'ahooks'
 import { useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
@@ -45,6 +47,9 @@ function Detail({ goto, query }) {
   const [rolePreviewList, setRolePreviewList] = useState([])
   const [rolePreviewValue, setRolePreviewValue] = useState([]);
 
+  // 详情
+  const [roleDetail, setRoleDetail] = useState({})
+
  // 查看 编辑 发布
  const  TYPELIST = [
    {
@@ -68,27 +73,33 @@ function Detail({ goto, query }) {
         tenantId:rsk_tenant_id
       }
     )
+   
     // 存权限组的list
     setAccessGroupList(accessGroupBody)
     const { body:dataGroupBody } = await getAllDomains()
     console.log("dataGroupBody",dataGroupBody)
     // 存数据权限的list
     setDataGroupList(dataGroupBody)
-    form.setFieldValue({
-      ...details,
-      roleName: details.roleName,
-      roleDesc: details.roleDesc,
-      roleNo: details.roleId?.substring(1),
-      roleReviewer: details?.reviewerIds ? Object.keys(details?.reviewerIds).map(key => `${key}-${details?.reviewerIds[key]}`) : [], 
-     
-     "functionIds": details?.functionGroupInfos ? Object.keys(details?.functionGroupInfos):[],
-     "allowViewRiskDomain": details?.allowViewRiskDomain ? Object.keys(details?.allowViewRiskDomain) : [],
-     "allowEditRiskDomain": details?.allowEditRiskDomain ? Object.keys(details?.allowEditRiskDomain) : [],
-     "allowPublishRiskDomain": details?.allowPublishRiskDomain ? Object.keys(details?.allowPublishRiskDomain) : [],
-    })
+    if(details && details?.id){
+      const { body:detailMes } = await getRoleDetail({id:details?.id })
+      setRoleDetail(detailMes)
+      form.setFieldValue({
+        ...detailMes,
+        roleName: detailMes.roleName,
+        roleDesc: detailMes.roleDesc,
+        roleNo: detailMes.roleId?.substring(1),
+        roleReviewer: detailMes?.reviewerIds ? Object.keys(detailMes?.reviewerIds).map(key => `${key}-${detailMes?.reviewerIds[key]}`) : [], 
+      
+      "functionIds": detailMes?.functionGroupInfos ? Object.keys(detailMes?.functionGroupInfos):[],
+      "allowViewRiskDomain": detailMes?.allowViewRiskDomain ? Object.keys(detailMes?.allowViewRiskDomain) : [],
+      "allowEditRiskDomain": detailMes?.allowEditRiskDomain ? Object.keys(detailMes?.allowEditRiskDomain) : [],
+      "allowPublishRiskDomain": detailMes?.allowPublishRiskDomain ? Object.keys(detailMes?.allowPublishRiskDomain) : [],
+      })
+    }
+    
    
 
-  }, [])
+  }, [rsk_tenant_id,details?.id])
 
 
   // 处理权限组
@@ -182,7 +193,7 @@ function Detail({ goto, query }) {
 //   // 提交入参
  const params = {
        id:type === 'edit' ? details?.id : undefined,
-       roleNo: 'R' + roleNo,
+       roleNo: type === 'edit' ? 'R' + roleNo :undefined,
        roleName,
        roleDesc,
        roleReviewer:roleObj,
@@ -275,18 +286,21 @@ function Detail({ goto, query }) {
         >
         <Card title="基础信息">
           <Row>
-            <Col span={24}>
-              <ProFormText
-                name="roleNo"
-                label="角色编号"
-                placeholder="请输入"
-                fieldProps={{
-                  addonBefore: 'R',
-                }}
-                rules={[{ required: true, message: '请输入' }]}
-                disabled={type === 'edit'}
-              />
-            </Col>
+            { type == 'edit' &&  (
+               <Col span={24}>
+                <ProFormText
+                  name="roleNo"
+                  label="角色编号"
+                  placeholder="请输入"
+                  fieldProps={{
+                    addonBefore: 'R',
+                  }}
+                  rules={[{ required: true, message: '请输入' }]}
+                  disabled={type === 'edit'}
+                />
+             </Col>
+            )}
+           
 
             <Col span={24}>
               <ProFormText

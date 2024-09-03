@@ -6,7 +6,7 @@ import { useParams } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { withNavigation } from '@/components/BasePage'
 import { saveUserAdd, saveUserEdit ,
-  getAllRoleGroup,getNewUseInfo
+  getAllRoleGroup,getUserDetail
 
 } from '@/services/userGroup'
 import { getTenantUserInfo } from '@/services/common'
@@ -43,12 +43,11 @@ function Detail({ goto, query }) {
   const [details, setDetails] = useState(() => location?.state || {})
   const [addUseInfo,setAddUseInfo] = useState({})
   const [isAdmin, setIsAdmin] = useState(details.isAdmin === "true" ? true : false)
+
+  // 详情
+  const [roleDetail, setRoleDetail] = useState({})
+
   console.log('details', details,userInfo,tenantId,type)
-
-
-
-
-
     // 角色下拉
     const [roleGroupList, setRoleGroupList] = useState([])
  
@@ -63,23 +62,23 @@ function Detail({ goto, query }) {
       value:id, 
       label:roleId + ' - ' + roleName
     }));  
-    // const idMapArray = Object.entries(roleGroup);  
-    //   const idMapObjects = idMapArray.map(([value, label]) => ({ 
-    //     value, 
-    //     label
-    //   }));  
+     
 
     setAddUseInfo(useInfoMes)
 
     setRoleGroupList(idMapObjects)
-    form.setFieldsValue({
-      ...details,
-      userId:details && details?.userId ? details?.userId  : addUseInfo?.account ,
-      userName:details && details?.userName ? details?.userName  : addUseInfo?.userName ,
-      roleIds:(details?.roles && details?.roles?.length >0) ? details?.roles.map(role => role.roleId) : []
-    })
-   
-  }, [rsk_tenant_id,tenantId])
+
+    if(details && details?.id){
+      const { body:detailMes } = await getUserDetail({id:details?.id })
+      setRoleDetail(detailMes)
+      form.setFieldsValue({
+        ...detailMes,
+        userId:detailMes && detailMes?.userId ? detailMes?.userId  : addUseInfo?.account ,
+        userName:detailMes && detailMes?.userName ? detailMes?.userName  : addUseInfo?.userName ,
+        roleIds:(detailMes?.roles && detailMes?.roles?.length >0) ? detailMes?.roles.map(role => role?.id) : []
+      })
+    }
+  }, [rsk_tenant_id,tenantId,details?.id])
 
 
   // 处理权限组

@@ -28,7 +28,13 @@ function TableList({ goto }) {
     {
       title: '权限项',
       dataIndex: 'accessDetailsId',
+      valueType: 'select',
       hideInTable: true,
+      fieldProps: {
+        options: accessGroupMapArray,
+        showSearch: true,
+        fieldNames: { label: 'zhName', value: 'code' },
+      },
     
     },
     {
@@ -135,7 +141,7 @@ function TableList({ goto }) {
           // onEdit(record)
         }}>
         编辑
-      </a>,
+      </a>
       </AuthWrapper>,
       <AuthWrapper key="delete" auth="B00000225">
          <Popconfirm

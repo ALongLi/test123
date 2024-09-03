@@ -72,7 +72,7 @@ function Detail({ goto, query }) {
    })
 
     
-  }, [])
+  }, [rsk_tenant_id])
 
 
 
@@ -176,7 +176,7 @@ function traverseTree(node, parent, result) {
    const params = {
       id: type == 'edit' ? details?.id : undefined,
        tenantId: rsk_tenant_id ,
-      accessGroupNum: 'G' + accessGroupNum,
+      accessGroupNum: type == 'edit' ? 'G' + accessGroupNum :undefined,
       accessGroupDesc,
       accessGroupNameZh,
       accessGroupMap:paramsMap
@@ -210,18 +210,20 @@ function traverseTree(node, parent, result) {
         >
         <Card title="基础信息">
           <Row>
-            <Col span={24}>
-              <ProFormText
-                name="accessGroupNum"
-                label="权限组编号"
-                placeholder="请输入"
-                fieldProps={{
-                  addonBefore: 'G',
-                }}
-                rules={[{ required: true, message: '请输入' }]}
-                disabled={type === 'edit'}
-              />
-            </Col>
+            {type === 'edit' && (
+                <Col span={24}>
+                  <ProFormText
+                    name="accessGroupNum"
+                    label="权限组编号"
+                    placeholder="请输入"
+                    fieldProps={{
+                      addonBefore: 'G',
+                    }}
+                    rules={[{ required: true, message: '请输入' }]}
+                    disabled={type === 'edit'}
+                  />
+              </Col>)}
+          
 
             <Col span={24}>
               <ProFormText
