@@ -249,6 +249,7 @@ function traverseTree(node, parent, result) {
                title={groupItem?.zhName}
                key={groupItem?.code}
                bordered={false}
+               style={{padding: '5px!important'}}
               
             >
                <FormItem  
@@ -258,14 +259,14 @@ function traverseTree(node, parent, result) {
                   {groupItem?.children?.map((item, index) => {
                     return (
                   
-                        <Row  key={index} gutter={[20,20]}
-                           style={{marginBottom:10}}
+                        <Row  key={index} 
+                          
                         >
                            <Col span={6} className="mb-1" key={item.code}
                              data-code={item.code}
                            >
                               <Checkbox value={item.code}
-                               style={{marginBottom:15}}
+                              
                               >{item.zhName}</Checkbox>
                               {/* <div>
                                 <Row>

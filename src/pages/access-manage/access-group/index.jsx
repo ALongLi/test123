@@ -29,7 +29,7 @@ function TableList({ goto }) {
       title: '权限项',
       dataIndex: 'accessDetailsId',
       hideInTable: true,
-      width: 100,
+    
     },
     {
       hideInTable: true,
@@ -57,7 +57,7 @@ function TableList({ goto }) {
     {
       title: '功能权限组',
       dataIndex: 'accessGroupNameZh',
-     
+      width: 200,
       hideInSearch: true,
       render: (_, record) => {
         const { accessGroupNameZh,accessGroupNum } = record
