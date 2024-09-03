@@ -63,7 +63,7 @@ function Detail({ goto, query }) {
       tenantId:type=== 'edit' ? rsk_tenant_id :  tenantId,
     })
     const idMapObjects = roleGroup?.map(({id, roleName,roleId}) => ({ 
-      value:roleId, 
+      value:id, 
       label:roleId + ' - ' + roleName
     }));  
     // const idMapArray = Object.entries(roleGroup);  
@@ -99,7 +99,7 @@ function Detail({ goto, query }) {
    */
   const submit = async (values) => {
     console.log("values--",values)
-    const {userName,userId,roleIds
+    const {userName,userId,roleIds,applyReason
     } = values || {}
 
     const  roleParam = buildParamsFunc(roleIds, roleGroupList)
@@ -108,6 +108,7 @@ function Detail({ goto, query }) {
     const params = {
       id: type === 'edit' ? details?.id : undefined,
       tenantId:type != 'edit' ? tenantId : undefined,
+      applyReason:type != 'edit' ? applyReason : undefined,
       userId,
       userName,
       adminFlag:type === 'edit' ? isAdmin? 'true' : 'false' : undefined, 
@@ -213,7 +214,7 @@ function Detail({ goto, query }) {
             <Row>
                 <Col span={24}>
                   <ProFormTextArea
-                    name="desc"
+                    name="applyReason"
                     label="申请原因"
                     placeholder="请输入申请原因"
                     
