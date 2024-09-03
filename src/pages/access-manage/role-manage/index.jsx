@@ -189,8 +189,10 @@ function TableList({ goto }) {
         }}>
         编辑
       </a>,
-        <AuthWrapper key="delete" auth="nse_auth_mnt:role">
-          <Popconfirm
+        // <AuthWrapper key="delete" auth="nse_auth_mnt:role">
+          
+        // </AuthWrapper>,
+        <Popconfirm
             key="delete"
             title={`确认删除吗?`}
             okText="确定"
@@ -200,7 +202,6 @@ function TableList({ goto }) {
             }}>
             <a key="del">删除</a>
           </Popconfirm>
-        </AuthWrapper>,
       ],
     },
   ]
@@ -283,13 +284,14 @@ function TableList({ goto }) {
           collapseRender: false,
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            <AuthWrapper key="delete" auth="nse_auth_mnt:role">
-              <LinkButton key="create" href={`/accessManage/roleList/edit?type=add`} goto={goto}>
-                <Button icon={<PlusOutlined />} key="create" type="primary">
-                  新建
-                </Button>
-              </LinkButton>
-            </AuthWrapper>,
+            // <AuthWrapper key="delete" auth="nse_auth_mnt:role">
+             
+            // </AuthWrapper>,
+            <LinkButton key="create" href={`/accessManage/roleList/edit?type=add`} goto={goto}>
+            <Button icon={<PlusOutlined />} key="create" type="primary">
+              新建
+            </Button>
+          </LinkButton>
           ],
         }}
         manualRequest={false}
