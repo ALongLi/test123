@@ -123,10 +123,14 @@ function TableList({ goto }) {
       title: '功能权限组',
       dataIndex: 'functionAccess',
       hideInSearch: true,
-      width: 300,
+      width: 400,
       render: (text, record) => {
-        const idMapArray = Object.entries(record?.functionAccess);  
-        const idMapObjects = idMapArray.map(([key, value]) => ({ key, value }));  
+        // const idMapArray = Object.entries(record?.functionAccess);  
+        const idMapObjects = record?.functionAccess?.map(({accessGroupNum
+          , accessGroupNameZh}) => ({ 
+          key:accessGroupNum,
+           value:accessGroupNameZh 
+        }));  
        
         return (
           <>
