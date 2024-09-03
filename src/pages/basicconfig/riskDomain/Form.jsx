@@ -107,7 +107,12 @@ export default (props) => {
                       />
                     </Col>
                     <Col span={24}>
-                      <ProFormTextArea name="desc" label="描述" placeholder="请输入" />
+                      <ProFormTextArea
+                        name="desc"
+                        label="描述"
+                        placeholder="请输入"
+                        rules={[{ required: true, message: '不能为空' }]}
+                      />
                     </Col>
                   </>
                 )
