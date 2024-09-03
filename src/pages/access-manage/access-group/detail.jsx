@@ -262,7 +262,7 @@ function traverseTree(node, parent, result) {
                            style={{marginBottom:10}}
                         >
                            <Col span={6} className="mb-1" key={item.code}
-                             
+                             data-code={item.code}
                            >
                               <Checkbox value={item.code}
                                style={{marginBottom:15}}
@@ -282,7 +282,7 @@ function traverseTree(node, parent, result) {
                            >
                                <Row>
                               {item?.children?.map((child) => (
-                                <Col span={8} className="mb-1" key={child.code}>
+                                <Col span={8} className="mb-1" key={child.code} data-code={child.code}>
                                   <Checkbox value={child.code}>{child.zhName}</Checkbox>
                                 </Col>
                               ))}
