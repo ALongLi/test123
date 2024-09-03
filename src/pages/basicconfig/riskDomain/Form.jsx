@@ -102,6 +102,7 @@ export default (props) => {
                         name="domainCategoryName"
                         label="风险域分类"
                         placeholder=""
+                        disabled={modalType == 'edit'}
                         rules={[{ required: true, message: '不能为空' }]}
                       />
                     </Col>
