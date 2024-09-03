@@ -134,8 +134,8 @@ function Detail({ goto, query }) {
         onFinish={submit}
         initialValues={{
           ...details,
-          userId:details && JSON.stringify(details) != '{}'? details?.userId  : userInfo?.account ,
-          userName:details && JSON.stringify(details) != '{}'? details?.userName  : userInfo?.userName ,
+          userId:details && details?.userId ? details?.userId  : userInfo?.account ,
+          userName:details && details?.userName ? details?.userName  : userInfo?.userName ,
           roleIds:(details?.roles && details?.roles?.length >0) ? details?.roles.map(role => role.roleId) : []
         }}>
         <Card title="基础信息">
