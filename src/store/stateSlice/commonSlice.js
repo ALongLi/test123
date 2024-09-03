@@ -6,7 +6,7 @@ import { getTreeData } from '@/services/feature-manage'
 import { getDecisionCodeTreeData, getRuleCategoryTreeData } from '@/services/strategy-manage'
 import { getNodeTypeSelectList } from '@/services/blood-line'
 import { getAuthDomainKey } from '@/utils'
-import { getCookie } from '@ctrip/nfes-util'
+import { getCookie,setCookie } from '@ctrip/nfes-util'
 import {
   getTenantGenerate,
   getTenantList,
@@ -375,6 +375,14 @@ export const tenantAndDomain = createAsyncThunk('user/tenant/list', async () => 
       rsk_domain_token:domainToken.body,
       rsk_domain_id:domain.domainId,
     }
+    //把默认选中的风险域再塞到cookie中
+    setCookie(
+      authDomainKey,
+      JSON.stringify({code:domain.domainId,title:domain.domainName}),
+      new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 7),
+      '/',
+      ''
+    )
     return {
       rsk_tenant_token: tenToken.body,
       rsk_tenant_id:tent.tenantId,
