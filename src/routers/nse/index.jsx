@@ -1285,14 +1285,14 @@ const nseRouteList = [
       {
         path: '',
         key: 'permission-manage',
-        role: 'nse_auth_mnt:user_mnt',
+        role: 'P00000029',
         icon: <UsergroupAddOutlined />,
         label: '权限管理',
         children: [
           {
             path: 'accessManage/accessGroup',
             label: '权限组管理',
-            // role: 'nse_auth_mnt:role',
+            role: 'M00000082',
             element: lazyLoad(() => import('@/pages/access-manage/access-group')),
           },
 
@@ -1306,7 +1306,7 @@ const nseRouteList = [
           {
             path: 'accessManage/roleList',
             label: '角色管理',
-            //role: 'nse_auth_mnt:role',
+            role: 'M00000081',
             // element: lazyLoad(() => import('@/pages/perm')),
             element: lazyLoad(() => import('@/pages/access-manage/role-manage')),
           },
@@ -1314,7 +1314,7 @@ const nseRouteList = [
             path: 'accessManage/roleList/edit',
             label: '角色编辑',
             hidden: true,
-            // role: 'nse_auth_mnt:role',
+             role: 'B00000221',
             // element: lazyLoad(() => import('@/pages/perm')),
             element: lazyLoad(() => import('@/pages/access-manage/role-manage/detail.jsx')),
           },
@@ -1322,7 +1322,7 @@ const nseRouteList = [
           {
             path: 'access-manage/user-manage',
             label: '用户管理',
-            // role: 'nse_auth_mnt:user_mnt',
+            role: 'M00000080',
             // element: lazyLoad(() => import('@/pages/user')),
             element: lazyLoad(() => import('@/pages/access-manage/user-manage')),
           },
@@ -1330,7 +1330,7 @@ const nseRouteList = [
             path: 'access-manage/user-manage/edit',
             label: '用户编辑',
             hidden: true,
-            // role: 'nse_auth_mnt:user_mnt',
+             role: 'B00000218',
             element: lazyLoad(() => import('@/pages/access-manage/user-manage/detail.jsx')),
           },
           {
@@ -1344,7 +1344,7 @@ const nseRouteList = [
             path: 'access-manage/access-log',
             label: '操作日志',
             element: lazyLoad(() => import('@/pages/access-manage/access-log/log.jsx')),
-            // role: 'nse_auth_mnt_log:view',
+             role: 'M00000083',
             // element: lazyLoad(() => import('@/pages/user/log')),
           },
 

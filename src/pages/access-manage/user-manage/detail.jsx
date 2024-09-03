@@ -1,14 +1,15 @@
 import { Button, Card, Checkbox, Col, Form, message, Row, Space } from 'antd'
-import React, { useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 
 import ProForm, { ProFormText,ProFormTextArea } from '@ant-design/pro-form'
 import { useParams } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { withNavigation } from '@/components/BasePage'
 import { saveUserAdd, saveUserEdit ,
-  getAllRoleGroup,
+  getAllRoleGroup,getNewUseInfo
 
 } from '@/services/userGroup'
+import { getTenantUserInfo } from '@/services/common'
 import { useAsyncEffect } from 'ahooks'
 import { useLocation } from 'react-router-dom'
 const FormItem = Form.Item
@@ -30,8 +31,9 @@ const customLayout = {
 }
 function Detail({ goto, query }) {
   const [form] = Form.useForm()
-  const userInfo = useSelector(({ common }) => common?.userInfo)
-  const tenantDomain = useSelector(({ common }) => common?.tenantDomain)
+
+
+  const {userInfo, tenantDomain} = useSelector(({ common }) => common)
   const {rsk_tenant_id} = tenantDomain || {}
   const { tenantId } = useParams()
   let location = useLocation()
@@ -39,6 +41,7 @@ function Detail({ goto, query }) {
   
   const { type  } = query
   const [details, setDetails] = useState(() => location?.state || {})
+  const [addUseInfo,setAddUseInfo] = useState({})
   const [isAdmin, setIsAdmin] = useState(details.isAdmin === "true" ? true : false)
   console.log('details', details,userInfo,tenantId,type)
 
@@ -48,11 +51,11 @@ function Detail({ goto, query }) {
 
     // 角色下拉
     const [roleGroupList, setRoleGroupList] = useState([])
-
  
 
   useAsyncEffect(async () => {
-   
+   const {body:useInfoMes }= await getTenantUserInfo()
+
     const { body:roleGroup } = await getAllRoleGroup({
       tenantId:type=== 'edit' ? rsk_tenant_id :  tenantId,
     })
@@ -66,7 +69,11 @@ function Detail({ goto, query }) {
     //     label
     //   }));  
 
+    setAddUseInfo(useInfoMes)
+
     setRoleGroupList(idMapObjects)
+
+   
   }, [])
 
   // 处理权限组
@@ -83,6 +90,12 @@ function Detail({ goto, query }) {
   
     return paramsFunc;  
 }
+form.setFieldsValue({
+  ...details,
+  userId:details && details?.userId ? details?.userId  : addUseInfo?.account ,
+  userName:details && details?.userName ? details?.userName  : addUseInfo?.userName ,
+  roleIds:(details?.roles && details?.roles?.length >0) ? details?.roles.map(role => role.roleId) : []
+})
 
 
   /**
@@ -91,7 +104,7 @@ function Detail({ goto, query }) {
    */
   const submit = async (values) => {
     console.log("values--",values)
-    const {userName,userId,roleIds
+    const {userName,userId,roleIds,applyReason
     } = values || {}
 
     const  roleParam = buildParamsFunc(roleIds, roleGroupList)
@@ -100,6 +113,7 @@ function Detail({ goto, query }) {
     const params = {
       id: type === 'edit' ? details?.id : undefined,
       tenantId:type != 'edit' ? tenantId : undefined,
+      applyReason:type != 'edit' ? applyReason : undefined,
       userId,
       userName,
       adminFlag:type === 'edit' ? isAdmin? 'true' : 'false' : undefined, 
@@ -132,12 +146,14 @@ function Detail({ goto, query }) {
         labelAlign="right"
         submitter={false}
         onFinish={submit}
-        initialValues={{
-          ...details,
-          userId:details && JSON.stringify(details) != '{}'? details?.userId  : userInfo?.account ,
-          userName:details && JSON.stringify(details) != '{}'? details?.userName  : userInfo?.userName ,
-          roleIds:(details?.roles && details?.roles?.length >0) ? details?.roles.map(role => role.roleId) : []
-        }}>
+        // initialValues={{
+        //   ...details,
+        //   userId:details && details?.userId ? details?.userId  : userInfo?.account ,
+        //   userName:details && details?.userName ? details?.userName  : userInfo?.userName ,
+        //   roleIds:(details?.roles && details?.roles?.length >0) ? details?.roles.map(role => role.roleId) : []
+        // }}
+        
+        >
         <Card title="基础信息">
           <Row>
             <Col span={24}>
@@ -145,7 +161,7 @@ function Detail({ goto, query }) {
                 name="userId"
                 label="用户名"
                 placeholder="请输入"
-                disabled = {type !== 'edit'}
+                // disabled = {type !== 'edit'}
                 rules={[{ required: true, message: '请输入' }]}
               />
             </Col>
@@ -153,7 +169,7 @@ function Detail({ goto, query }) {
               <ProFormText
                 name="userName"
                 label="姓名"
-                disabled = {type !== 'edit'}
+                // disabled = {type !== 'edit'}
                 placeholder="请输入"
                 rules={[{ required: true, message: '请输入' }]}
               />
@@ -186,7 +202,7 @@ function Detail({ goto, query }) {
                    <Checkbox.Group>
                       <Row>
                         {roleGroupList?.map((accessItem, index) => (
-                          <Col span={4} className="mb-1" key={accessItem.value}>
+                          <Col span={6} className="mb-1" key={accessItem.value}>
                             <Checkbox value={accessItem.value}>{accessItem.label}</Checkbox>
                           </Col>
                         ))}
@@ -203,7 +219,7 @@ function Detail({ goto, query }) {
             <Row>
                 <Col span={24}>
                   <ProFormTextArea
-                    name="desc"
+                    name="applyReason"
                     label="申请原因"
                     placeholder="请输入申请原因"
                     

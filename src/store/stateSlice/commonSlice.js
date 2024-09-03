@@ -460,11 +460,11 @@ export const commonSlice = createSlice({
     andOr: 'and',
   },
   reducers: {
-    setTenant: (state, action) => {
-      state.tenantAndDomain = action.payload
-    },
     setInfo: (state, action) => {
       state.userInfo = action.payload
+    },
+    setTenant: (state, action) => {
+      state.tenantAndDomain = action.payload
     },
     setAndOr: (state, action) => {
       state.andOr = action.payload

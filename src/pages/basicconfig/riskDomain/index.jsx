@@ -8,44 +8,45 @@ import { MyHocPage } from '@/components/BasePage'
 import { PlusOutlined } from '@ant-design/icons'
 import { delTenant, enableTenant, getPageList } from '@/services/tenant/user'
 import AuthWrapper from '@/components/AuthWrapper'
+import { delRiskDomain, getRiskDomain } from '@/services/common'
 
 function TableList() {
   const actionRef = useRef()
   const formRef = useRef()
-
+  const categoryRef = useRef([])
   const [editModalVisit, setEditModalVisit] = useState(false)
   const [editRowData, setEditRowData] = useState({})
   const initColumns = [
     {
       title: '风险域分类',
-      dataIndex: 'code',
+      dataIndex: 'domainCategoryName',
       hideInSearch: true,
     },
 
     {
       title: '风险域分类说明',
-      dataIndex: 'abbreviation',
-      hideInSearch: true,
-    },
-    {
-      title: '创建人',
-      dataIndex: 'name',
-    },
-    {
-      title: '创建时间',
-      dataIndex: 'administrator',
-    },
-    {
-      title: '更新人',
       dataIndex: 'desc',
       hideInSearch: true,
     },
     {
+      title: '创建人',
+      dataIndex: 'createUserName',
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'createAt',
+    },
+    {
+      title: '更新人',
+      dataIndex: 'updateUserName',
+      hideInSearch: true,
+    },
+    {
       title: '更新时间',
-      dataIndex: 'sites',
-      render: (sites) => {
-        return sites.join(',')
-      },
+      dataIndex: 'updateAt',
+      //   render: (sites) => {
+      //     return sites.join(',')
+      //   },
       hideInSearch: true,
     },
     {
@@ -55,10 +56,11 @@ function TableList() {
       fixed: 'right',
       align: 'center',
       render: (_, record) => [
-        <AuthWrapper key="edit" auth="FP29183">
+        <AuthWrapper key="edit" auth={['B00000239']}>
           <a
             onClick={() => {
               record.modalType = 'edit'
+              record.level = '1'
               setEditRowData(record)
               setEditModalVisit(true)
               // onEdit(record)
@@ -67,8 +69,8 @@ function TableList() {
           </a>
         </AuthWrapper>,
 
-        <AuthWrapper key="delete" auth="FP29184">
-          {record.enable === false && (
+        <AuthWrapper key="delete" auth={['B00000240']}>
+          {!record.subRiskDomains && (
             <Popconfirm
               key="delete"
               title={`确认删除吗?`}
@@ -89,14 +91,20 @@ function TableList() {
     actionRef.current.reload()
   }
 
-  const onDel = async (record) => {
-    await delTenant(record.code)
+  const onDel = async ({ domainCategoryId }) => {
+    await delRiskDomain([domainCategoryId])
     reload()
   }
   const expandedRowRender = (record) => {
     const columns = [
-      { title: '', dataIndex: 'riskDomainId', key: 'riskDomainId', width: 20 },
-      { title: '风险域名称', dataIndex: 'riskDomainName', key: 'date' },
+      {
+        title: '',
+        dataIndex: 'riskDomainId',
+        key: 'riskDomainId',
+        width: 60,
+        render: (text, record) => <div></div>,
+      },
+      { title: '风险域名称', dataIndex: 'riskDomainName', key: 'date', width: 200 },
       { title: '风险域英文', dataIndex: 'riskDomainCode', key: 'name' },
     ]
 
@@ -106,7 +114,7 @@ function TableList() {
     <>
       <ProTable
         headerTitle=""
-        rowKey="code"
+        rowKey="domainCategoryId"
         actionRef={actionRef}
         formRef={formRef}
         form={{
@@ -120,10 +128,11 @@ function TableList() {
           }
 
           delete relParams.current
-          const { body } = await getPageList(relParams)
+          const { body } = await getRiskDomain(relParams)
+          categoryRef.current = body
 
           return {
-            data: body?.data || [],
+            data: body || [],
             success: true,
             total: body?.totalCount || 0,
           }
@@ -134,10 +143,21 @@ function TableList() {
         scroll={{
           x: 1500,
         }}
+        pagination={false}
         tableAlertRender={false}
         toolBarRender={() => [
-          <AuthWrapper key="enableTenant" auth="">
-            <Button id="btnBatchOnline" key="show" icon={<PlusOutlined />} onClick={async () => {}}>
+          <AuthWrapper key="enableTenant" auth={['B00000239']}>
+            <Button
+              type="primary"
+              id="btnBatchOnline"
+              key="show"
+              icon={<PlusOutlined />}
+              onClick={async () => {
+                setEditRowData({
+                  level: '1',
+                })
+                setEditModalVisit(true)
+              }}>
               新建
             </Button>
           </AuthWrapper>,
@@ -157,7 +177,7 @@ function TableList() {
           density: false,
           fullScreen: true,
           setting: true,
-          reload: false,
+          reload: true,
         }}></ProTable>
 
       <EditorForm
@@ -165,6 +185,7 @@ function TableList() {
         visible={editModalVisit}
         onVisibleChange={setEditModalVisit}
         tableRowData={editRowData}
+        categoryList={categoryRef.current}
         reload={reload}></EditorForm>
     </>
   )

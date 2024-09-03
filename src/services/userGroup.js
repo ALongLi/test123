@@ -200,6 +200,15 @@ export function deleteUser(params) {
   })
 }
 
+
+export function getNewUseInfo(params) {
+  return get({
+    url: 'auth/user-info',
+    params,
+  })
+}
+
+
 // 获取日志
 
 export function getAccessLog(params) {
