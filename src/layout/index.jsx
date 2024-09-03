@@ -19,7 +19,14 @@ import { Link, matchRoutes, Outlet, useLocation, useMatch, useNavigate } from 'r
 import { isCanOption } from '@/components/AuthWrapper'
 import ScrollBar from '@/components/ScrollBar'
 import { routeList } from '@/routers'
-import { filterMenuRoutes, getAuthDomainKey, getEnv, platform, platformEnum } from '@/utils'
+import {
+  filterMenuRoutes,
+  getAuthDomainKey,
+  getEnv,
+  isTeant,
+  platform,
+  platformEnum,
+} from '@/utils'
 import LinkButton from '@/components/LinkButton'
 import { getOpenSite } from '@/config/website'
 import { getDefaultImg, logOut } from '@/utils/member'
@@ -142,13 +149,17 @@ export default function Index() {
   }
   // 获取用户信息和应用全局初始化
   useEffect(() => {
-    dispatch(tenantAndDomain())
+    if (!isTeant) {
+      dispatch(tenantAndDomain())
+    }
   }, [])
 
   useEffect(() => {
-    if(!window.tenantAndDomain){
-      //tenantAndDomain不存在，说明绑定租户和风险域还没完成
-      return 
+    if (!isTeant) {
+      if (!window.tenantAndDomain) {
+        //tenantAndDomain不存在，说明绑定租户和风险域还没完成
+        return
+      }
     }
     dispatch(getInfo())
     dispatch(getEnumAndEP())
@@ -182,9 +193,7 @@ export default function Index() {
           ''
         )
         //切换风险域时重新调下接口
-        const result = await domainGenerate(
-          { domainId: authDomain[0] },
-        )
+        const result = await domainGenerate({ domainId: authDomain[0] })
         const matchArr = location.href.match(
           /flow|feature-manage|detailsView|details|strategy-manage|type=add/g
         )
