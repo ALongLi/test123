@@ -72,9 +72,15 @@ function Detail({ goto, query }) {
     setAddUseInfo(useInfoMes)
 
     setRoleGroupList(idMapObjects)
-
+    form.setFieldsValue({
+      ...details,
+      userId:details && details?.userId ? details?.userId  : addUseInfo?.account ,
+      userName:details && details?.userName ? details?.userName  : addUseInfo?.userName ,
+      roleIds:(details?.roles && details?.roles?.length >0) ? details?.roles.map(role => role.roleId) : []
+    })
    
   }, [rsk_tenant_id,tenantId])
+
 
   // 处理权限组
   function buildParamsFunc(functionIds, accessGroupList) {  
@@ -90,12 +96,7 @@ function Detail({ goto, query }) {
   
     return paramsFunc;  
 }
-form.setFieldsValue({
-  ...details,
-  userId:details && details?.userId ? details?.userId  : addUseInfo?.account ,
-  userName:details && details?.userName ? details?.userName  : addUseInfo?.userName ,
-  roleIds:(details?.roles && details?.roles?.length >0) ? details?.roles.map(role => role.roleId) : []
-})
+
 
 
   /**

@@ -90,7 +90,7 @@ function TableList({ goto }) {
       hideInSearch: true,
       width: 300,
       render: (_, { roles }) => {
-        console.log("roles--",roles)
+       
         return(
           <>
            {Array.isArray(roles) ? (
