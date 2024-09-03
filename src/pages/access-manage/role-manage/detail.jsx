@@ -83,10 +83,10 @@ function Detail({ goto, query }) {
       return {};
     }
     
-    const filteredList = accessGroupList?.filter(item => functionIds?.includes(item.accessGroupNum));  
+    const filteredList = accessGroupList?.filter(item => functionIds?.includes(item.id));  
   
     
-    const paramsFunc = Object.fromEntries(filteredList?.map(item => [item.accessGroupNum, item.accessGroupNameZh]));  
+    const paramsFunc = Object.fromEntries(filteredList?.map(item => [item.id, item.accessGroupNameZh]));  
   
     return paramsFunc;  
 }
@@ -340,8 +340,8 @@ function Detail({ goto, query }) {
                    <Checkbox.Group>
                       <Row>
                         {accessGroupList?.map((accessItem, index) => (
-                          <Col span={4} className="mb-1" key={accessItem.accessGroupNum}>
-                            <Checkbox value={accessItem.accessGroupNum}>{accessItem.accessGroupNameZh}</Checkbox>
+                          <Col span={4} className="mb-1" key={accessItem.id}>
+                            <Checkbox value={accessItem.id}>{accessItem.accessGroupNameZh}</Checkbox>
                           </Col>
                         ))}
                       </Row>
