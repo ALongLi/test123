@@ -77,7 +77,13 @@ function Detail({ goto, query }) {
         userName:detailMes && detailMes?.userName ? detailMes?.userName  : addUseInfo?.userName ,
         roleIds:(detailMes?.roles && detailMes?.roles?.length >0) ? detailMes?.roles.map(role => role?.id) : []
       })
+    }else{
+      form.setFieldsValue({ 
+        userId: addUseInfo?.account ,
+        userName:addUseInfo?.userName ,
+      })
     }
+    
   }, [rsk_tenant_id,tenantId,details?.id])
 
 
