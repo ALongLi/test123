@@ -46,7 +46,7 @@ export const onFinish = async (epNo, values, goto) => {
 
 const onSave = async (epNo, values, goto) => {
   let model = getClientRouteRuleModel(epNo, values)
-  let res = await request({ url: 'ep/updateClientRouteRule', param: model, urlType: 'old' })
+  let res = await request({ url: 'ep/updateClientRouteRule', param: model })
   ConfirmView({
     title: res.message,
     okText: '确定',
