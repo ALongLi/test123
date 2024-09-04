@@ -27,7 +27,7 @@ function TableList({ goto }) {
   const initColumns = [
     {
       title: '权限项',
-      dataIndex: 'accessDetailsId',
+      dataIndex: 'accessDetailId',
       valueType: 'select',
       hideInTable: true,
       fieldProps: {
@@ -40,7 +40,7 @@ function TableList({ goto }) {
     {
       hideInTable: true,
       title: '权限组',
-      dataIndex: 'groupName',
+      dataIndex: 'groupId',
       valueType: 'select',
       fieldProps: {
         options: userGroupList,
