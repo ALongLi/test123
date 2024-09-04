@@ -62,11 +62,7 @@ export default class More extends MyBasePage {
   }
 
   getEventPoint = async (epNo) => {
-    let eventPointRes = await this.fetchData({
-      url: 'ep/getEventPoint/' + epNo,
-      method: 'GET',
-      urlType: 'old',
-    })
+    let eventPointRes = await this.fetchData({ url: 'ep/getEventPoint/' + epNo, method: 'GET' })
     if (eventPointRes.code != '0') {
       return {}
     }

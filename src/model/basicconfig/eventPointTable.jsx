@@ -7,20 +7,17 @@
  */
 import { Space, Button, Tag, Popover } from 'antd'
 import './eventPointTable.ctc.css'
-import { getThousandNum, platformEnum, platform } from '@/utils'
+import { getThousandNum,platformEnum,platform } from '@/utils'
 import { Link } from 'react-router-dom'
-import { getConfigInfosec } from '@/config/website'
 export const eventPointListColumns = (env, basicConfigEditRule) => {
-  const url = getConfigInfosec(env) + '/eventPoint'
-
   const baseColumns = [
-    {
-      title: '业务线',
-      dataIndex: 'biz',
-      width: 100,
-      sorter: (a, b) => a.bizNo.localeCompare(b.bizNo, 'zh-CN'),
-      render: (biz) => <span className="wbba maw400">{biz?.bizNo + ' - ' + biz?.bizName}</span>,
-    },
+    // {
+    //   title: '业务线',
+    //   dataIndex: 'biz',
+    //   width: 100,
+    //   sorter: (a, b) => a.bizNo.localeCompare(b.bizNo, 'zh-CN'),
+    //   render: (biz) => <span className="wbba maw400">{biz?.bizNo + ' - ' + biz?.bizName}</span>,
+    // },
     {
       title: '接入点',
       dataIndex: 'epNo',
@@ -28,22 +25,22 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
       sorter: (a, b) => a.epNo > b.epNo,
       render: (epNo, record) => <span className="wbba maw400">{epNo + '-' + record.epName}</span>,
     },
-    {
-      title: '引擎分组',
-      dataIndex: 'engineRouteList',
-      width: 80,
-      sorter: (a, b) => a.engineRouteList[1].localeCompare(b.engineRouteList[1], 'zh-CN'),
-      render: (engineRouteList, record) => (
-        <Button
-          type="primary"
-          size="small"
-          block
-          target="_blank"
-          href={`${url}/editEngineRoute/${record.epNo}`}>
-          {engineRouteList[1]}
-        </Button>
-      ),
-    },
+    // {
+    //   title: '引擎分组',
+    //   dataIndex: 'engineRouteList',
+    //   width: 80,
+    //   sorter: (a, b) => a.engineRouteList[1].localeCompare(b.engineRouteList[1], 'zh-CN'),
+    //   render: (engineRouteList, record) => (
+    //     <Button
+    //       type="primary"
+    //       size="small"
+    //       block
+    //       target="_blank"
+    //       href={`${url}/editEngineRoute/${record.epNo}`}>
+    //       {engineRouteList[1]}
+    //     </Button>
+    //   ),
+    // },
     {
       title: '策略类型',
       dataIndex: 'forbiddenOldRule',
@@ -107,8 +104,7 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
           </>
         )
       },
-    },
-  ]
+    }]
   if (platformEnum.NSE == platform) {
     baseColumns.push({
       title: '标准化（Q端）',
@@ -127,8 +123,8 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
                 className="mb5"
                 size="small"
                 block
-                // target="_blank"
-                // href={`/eventpoint/editNormalizeRule?epNo=${record.epNo}&target=QUNAR`}
+              // target="_blank"
+              // href={`/eventpoint/editNormalizeRule?epNo=${record.epNo}&target=QUNAR`}
               >
                 标准化
               </Button>
@@ -139,20 +135,19 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
                 type={postConfig}
                 size="small"
                 block
-                // target="_blank"
-                // href={`${url}/editNormalizeRule/${record.epNo}?target=QUNAR&type=POST`}
+              // target="_blank"
+              // href={`${url}/editNormalizeRule/${record.epNo}?target=QUNAR&type=POST`}
               >
                 后处理
               </Button>
             </Link>
           </>
         )
-      },
+      }
     })
-  }
+    }
 
-  const extCol = [
-    {
+   const extCol=[{
       title: '状态',
       dataIndex: 'enabled',
       width: 40,
@@ -326,7 +321,7 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
     },
   ]
 
-  const epColumns = [...baseColumns, ...extCol]
+  const epColumns=[...baseColumns,...extCol]
 
   const functionDisableTable = [
     {
