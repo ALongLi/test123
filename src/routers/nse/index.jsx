@@ -824,30 +824,31 @@ const nseRouteList = [
           'shopping_cart:view',
           'release_order_bypass_verify_list:view',
           'release_order_bypass_verify_history:view',
+          'P00000014'
         ],
         children: [
           {
             path: 'toPublish',
             label: '待验证清单',
-            role: ['shopping_cart:view'],
+            role: ['shopping_cart:view','M00000036'],
             element: lazyLoad(() => import('@/pages/publish/toPublish')),
           },
           {
             path: 'task',
             label: '旁路验证任务',
-            role: ['release_order_bypass_verify_list:view'],
+            role: ['release_order_bypass_verify_list:view','M00000037'],
             element: lazyLoad(() => import('@/pages/publish/list/list')),
           },
           {
             path: 'list',
             label: '旁路验证记录',
-            role: ['release_order_bypass_verify_history:view'],
+            role: ['release_order_bypass_verify_history:view','M00000038'],
             element: lazyLoad(() => import('@/pages/publish/list/list')),
           },
           {
             path: 'bypass-verify',
             label: '旁路验证',
-            role: ['nse_tool_bypass_verify:view'],
+            role: ['nse_tool_bypass_verify:view','M00000039'],
             element: lazyLoad(() => import('@/pages/tool/BypassVerify')),
           },
         ],
@@ -862,42 +863,43 @@ const nseRouteList = [
           'release_order_wait_publish:view',
           'release_order_list:view',
           'release_order_history:view',
+          'P00000015'
         ],
         children: [
           {
             path: 'toOnline',
             label: '待上线',
-            role: ['release_order_wait_online:view'],
+            role: ['release_order_wait_online:view','M00000040'],
             element: lazyLoad(() => import('@/pages/publish/release')),
           },
           {
             path: 'approve',
             label: '待审核',
-            role: ['release_order_wait_apply:view'],
+            role: ['release_order_wait_apply:view','M00000042'],
             element: lazyLoad(() => import('@/pages/publish/approve')),
           },
           {
             path: 'release',
             label: '待发布',
-            role: ['release_order_wait_publish:view'],
+            role: ['release_order_wait_publish:view','M00000043'],
             element: lazyLoad(() => import('@/pages/publish/release')),
           },
           {
             path: 'releaseHis',
             label: '发布历史',
-            role: ['release_order_list:view'],
+            role: ['release_order_list:view','M00000046'],
             element: lazyLoad(() => import('@/pages/publish/release')),
           },
           {
             path: 'history',
             label: '发布历史(策略维度)',
-            role: ['release_order_history:view'],
+            role: ['release_order_history:view','M00000047'],
             element: lazyLoad(() => import('@/pages/publish/history/history')),
           },
           {
             path: 'report',
             label: '旁路报告',
-            role: ['release_bypass_report:view'],
+            role: ['release_bypass_report:view','B00000086'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/publish/report')),
           },
@@ -1285,7 +1287,7 @@ const nseRouteList = [
       {
         path: '',
         key: 'permission-manage',
-        role: 'P00000029',
+        role: ['administrator','P00000029'],
         icon: <UsergroupAddOutlined />,
         label: '权限管理',
         children: [
@@ -1300,6 +1302,7 @@ const nseRouteList = [
             path: 'accessGroup/edit',
             label: '权限组管理|编辑',
             hidden: true,
+            role: ['administrator', 'M00000082'],
             // role: 'nse_auth_mnt:role',
             element: lazyLoad(() => import('@/pages/access-manage/access-group/detail.jsx')),
           },

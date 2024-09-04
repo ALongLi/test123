@@ -238,23 +238,18 @@ function Detail({ goto, query }) {
                 title={groupItem?.zhName}
                 key={groupItem?.code}
                 bordered={false}
-                style={{ padding: '5px!important' }}>
+             
+                >
                 <FormItem name={groupItem?.code} {...customLayout}>
                   <Checkbox.Group>
                     {groupItem?.children?.map((item, index) => {
                       return (
                         <Row key={index}>
-                          <Col span={6} className="mb-1" key={item.code} data-code={item.code}>
+                          <Col span={6} className="mb-1" key={item.code} data-code={item.code}
+                            title={item.code}
+                          >
                             <Checkbox value={item.code}>{item.zhName}</Checkbox>
-                            {/* <div>
-                                <Row>
-                              {item?.children?.map((child) => (
-                                <Col span={8} className="mb-1" key={child.code}>
-                                  <Checkbox value={child.code}>{child.zhName}</Checkbox>
-                                </Col>
-                              ))}
-                              </Row>
-                              </div> */}
+                            
                           </Col>
                           <Col span={18} className="mb-1">
                             <Row>
