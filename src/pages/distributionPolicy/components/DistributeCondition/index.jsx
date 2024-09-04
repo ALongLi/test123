@@ -4,7 +4,7 @@ import { Form, Select, Input } from 'antd'
 import { EditableProTable } from '@ant-design/pro-table'
 import { fuzzyProperties } from '@/services/distributionPolicy'
 import { property } from 'lodash-es'
-import { platform, platformEnum } from '@/utils'
+import { isTeant, platform, platformEnum } from '@/utils'
 // import { useSafeState } from 'ahooks'
 const { Option } = Select
 const getEditableKeys = (value) => value?.map((item) => item?.columnName)
@@ -50,24 +50,22 @@ function Index(props) {
       },
     },
   ]
-  if (platform == platformEnum.NSE) {
-    columns.push({
-      title: '反欺诈PATH',
-      dataIndex: 'antiFraudColumnSource',
-      readonly: true,
-      align: 'center',
-      width: '15%',
-      tooltip: '兼容反欺诈，如：eventBody.uid',
-      valueType: 'text',
-      hideInTable: true,
-      renderFormItem: (_, { defaultRender, recordKey, type }) => {
-        if (type === 'form') {
-          return <Input placeholder="eventBody.XXX" />
-        }
-        return defaultRender(_)
-      },
-    })
-  }
+  columns.push({
+    title: '反欺诈PATH',
+    dataIndex: 'antiFraudColumnSource',
+    readonly: true,
+    align: 'center',
+    width: '15%',
+    tooltip: '兼容反欺诈，如：eventBody.uid',
+    valueType: 'text',
+    hideInTable: !isTeant,
+    renderFormItem: (_, { defaultRender, recordKey, type }) => {
+      if (type === 'form') {
+        return <Input placeholder="eventBody.XXX" />
+      }
+      return defaultRender(_)
+    },
+  })
   const otherColumn = [
     {
       title: 'NSE属性特征',
@@ -105,8 +103,7 @@ function Index(props) {
       dataIndex: 'columnName',
       align: 'center',
       readonly: true,
-      hideInTable: true,
-
+      hideInTable: !isTeant,
       width: '10%',
     },
     {
