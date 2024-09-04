@@ -13,10 +13,10 @@ import { SettingOutlined, PlusOutlined } from '@ant-design/icons'
 import { ModalView, ConfirmView, WarningView, ProTableView } from '@/components/index'
 
 import { bizListColumns } from '@/model/basicconfig/bizTable'
-import { isCanOption } from '@/utils/member'
 
 import './biz.scss'
 import './biz.ctc.css'
+import { isCanOption } from '@/components/AuthWrapper'
 
 const { TextArea } = Input
 
@@ -54,14 +54,14 @@ export default class Biz extends MyBasePage {
     await this.getInitialState()
     let { basicConfig } = await this.getQConfig('basicConfig')
     let bizList = await this.getBizList()
-    let basicConfigEditRule = isCanOption(
-      this.props.userInfo.roles,
-      basicConfig.basicConfigEditRule
-    )
-    let basicConfigDeleteRule = isCanOption(
-      this.props.userInfo.roles,
-      basicConfig.basicConfigDeleteRule
-    )
+    let basicConfigEditRule = isCanOption(this.props.userInfo.roles, [
+      basicConfig.basicConfigEditRule,
+      'B00000210',
+    ])
+    let basicConfigDeleteRule = isCanOption(this.props.userInfo.roles, [
+      basicConfig.basicConfigDeleteRule,
+      'B00000211',
+    ])
     const { bizColumns } = bizListColumns(basicConfigEditRule, basicConfigDeleteRule)
     this.setState({
       bizList,
