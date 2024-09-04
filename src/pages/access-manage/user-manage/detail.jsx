@@ -84,7 +84,7 @@ function Detail({ goto, query }) {
       })
     }
     
-  }, [rsk_tenant_id,tenantId,details?.id,type,addUseInfo])
+  }, [rsk_tenant_id,tenantId,details?.id,type,addUseInfo?.account])
 
 
   // 处理权限组
