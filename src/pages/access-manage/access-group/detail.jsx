@@ -64,7 +64,7 @@ function Detail({ goto, query }) {
     form.setFieldsValue({
       ...details,
       ...result,
-      accessGroupNum: details.accessGroupNum?.substring(1),
+      
     })
   }, [rsk_tenant_id])
 
@@ -165,12 +165,15 @@ function Detail({ goto, query }) {
     const params = {
       id: type == 'edit' ? details?.id : undefined,
       tenantId: rsk_tenant_id,
-      accessGroupNum: type == 'edit' ? 'G' + accessGroupNum : undefined,
+      accessGroupNum: type == 'edit' ?  accessGroupNum : undefined,
       accessGroupDesc,
       accessGroupNameZh,
       accessGroupMap: paramsMap,
     }
     console.log('params--入参', params)
+    if(!paramsMap || Object.keys(paramsMap).length === 0){
+       return message.error('请选择功能权限项')
+    }
     const res = await saveAccessGroup(params)
 
     if (res.code === '0') {
@@ -203,9 +206,7 @@ function Detail({ goto, query }) {
                   name="accessGroupNum"
                   label="权限组编号"
                   placeholder="请输入"
-                  fieldProps={{
-                    addonBefore: 'G',
-                  }}
+                  
                   rules={[{ required: true, message: '请输入' }]}
                   disabled={type === 'edit'}
                 />

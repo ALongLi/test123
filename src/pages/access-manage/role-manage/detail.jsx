@@ -36,7 +36,7 @@ function Detail({ goto, query }) {
   const { type } = query
   const [details, setDetails] = useState(() => location?.state || {})
   console.log('details', details)
-  const {rsk_tenant_id = ''} = tenantDomain || {}
+  const {rsk_tenant_id} = tenantDomain || {}
   // 功能权限组列表
   const  [accessGroupList,setAccessGroupList] = useState([])
 
@@ -82,12 +82,13 @@ function Detail({ goto, query }) {
     setDataGroupList(dataGroupBody)
     if(details && details?.id){
       const { body:detailMes } = await getRoleDetail({id:details?.id })
+      console.log("detailMes",detailMes)
       setRoleDetail(detailMes)
-      form.setFieldValue({
+      form.setFieldsValue({
         ...detailMes,
         roleName: detailMes.roleName,
         roleDesc: detailMes.roleDesc,
-        roleNo: detailMes.roleId?.substring(1),
+        roleNo: detailMes.roleId,
         roleReviewer: detailMes?.reviewerIds ? Object.keys(detailMes?.reviewerIds).map(key => `${key}-${detailMes?.reviewerIds[key]}`) : [], 
       
       "functionIds": detailMes?.functionGroupInfos ? Object.keys(detailMes?.functionGroupInfos):[],
@@ -96,10 +97,8 @@ function Detail({ goto, query }) {
       "allowPublishRiskDomain": detailMes?.allowPublishRiskDomain ? Object.keys(detailMes?.allowPublishRiskDomain) : [],
       })
     }
-    
-   
 
-  }, [rsk_tenant_id,details?.id])
+  }, [rsk_tenant_id,details.id,type])
 
 
   // 处理权限组
@@ -147,20 +146,7 @@ function Detail({ goto, query }) {
   } 
 
 
-  // const handleEnter = async(e) => {  
-  //   e.preventDefault()
-   
-  //   const  accountName = e?.target?.value;
-  //   console.log('Enter键被按下',accountName);  
-  //   const {body: accountInfo} = await getEmpInfo({account: accountName});
-  //   const  {name,account,empCode} = accountInfo;
-  //   if(name && account && empCode){
-  //     form?.setFieldValue('roleReviewer', `${empCode}-${account}(${name})`);
-  //   }else{
-  //     message.error('未找到该用户');
-  //   }
-    
-  // };  
+ 
 
   /**
    * 保存
@@ -172,12 +158,12 @@ function Detail({ goto, query }) {
             allowEditRiskDomain,allowPublishRiskDomain} = values || {}
          
   const paramsFunctionIds = buildParamsFunc(functionIds, accessGroupList);  
-  console.log('paramsFunctionIds--',paramsFunctionIds)
+ 
    const paramRiskDomainView = mapRiskDomainsToNames(allowViewRiskDomain, dataGroupList);
    const paramRiskDomainEdit = mapRiskDomainsToNames(allowEditRiskDomain, dataGroupList);
    const paramRiskDomainPublish = mapRiskDomainsToNames(allowPublishRiskDomain, dataGroupList);
  
-  // 使用 reduce 方法来构建对象  
+  
   const roleObj = roleReviewer?.reduce((acc, curr) => {  
     // 分割当前字符串为两部分，使用 '-' 作为分隔符  
     const [key, value] = curr.split('-');  
@@ -193,7 +179,7 @@ function Detail({ goto, query }) {
 //   // 提交入参
  const params = {
        id:type === 'edit' ? details?.id : undefined,
-       roleNo: type === 'edit' ? 'R' + roleNo :undefined,
+       roleNo: type === 'edit' ? roleNo :undefined,
        roleName,
        roleDesc,
        roleReviewer:roleObj,
@@ -268,21 +254,7 @@ function Detail({ goto, query }) {
         labelAlign="right"
         submitter={false}
         onFinish={submit}
-        initialValues={{
-         ...details,
-         
-         roleName: details.roleName,
-         roleDesc: details.roleDesc,
-         roleNo: details.roleId?.substring(1),
-         roleReviewer: details?.reviewerIds ? Object.keys(details?.reviewerIds).map(key => `${key}-${details?.reviewerIds[key]}`) : [], 
-        
-        "functionIds": details?.functionGroupInfos ? Object.keys(details?.functionGroupInfos):[],
-        "allowViewRiskDomain": details?.allowViewRiskDomain ? Object.keys(details?.allowViewRiskDomain) : [],
-        "allowEditRiskDomain": details?.allowEditRiskDomain ? Object.keys(details?.allowEditRiskDomain) : [],
-        "allowPublishRiskDomain": details?.allowPublishRiskDomain ? Object.keys(details?.allowPublishRiskDomain) : [],
        
-       
-        }}
         >
         <Card title="基础信息">
           <Row>
@@ -292,9 +264,7 @@ function Detail({ goto, query }) {
                   name="roleNo"
                   label="角色编号"
                   placeholder="请输入"
-                  fieldProps={{
-                    addonBefore: 'R',
-                  }}
+                
                   rules={[{ required: true, message: '请输入' }]}
                   disabled={type === 'edit'}
                 />
@@ -318,17 +288,7 @@ function Detail({ goto, query }) {
                 
               />
             </Col>
-            {/* <Col span={24}>
-             <FormItem 
-              label="角色审批人:" name="roleReviewer"
-              rules={[{ required: true, message: '请输入' }]}
-              >
-                 <Input placeholder="请输入域账户名,按enter确认"      
-                  onPressEnter={handleEnter} />
-                
-             </FormItem>
-             
-            </Col> */}
+          
             <Col span={24}>
              <FormItem 
               label="角色审批人:" name="roleReviewer"

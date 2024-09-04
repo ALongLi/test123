@@ -67,7 +67,7 @@ function TableList({ goto }) {
       title: '角色',
       dataIndex: 'roleId',
       hideInSearch: true,
-      width: 120,
+      width: 200,
       render: (_, record) => {
         return (
           <div>{record?.roleName} <Tag color='green'>{record?.roleId}</Tag></div>
@@ -78,7 +78,7 @@ function TableList({ goto }) {
       title: '功能权限组',
       dataIndex: 'functionGroupInfos',
       hideInSearch: true,
-      width: 200,
+      width: 300,
       render: (text, record) => {
         const idMapArray = Object.entries(record?.functionGroupInfos);  
         const idMapObjects = idMapArray.map(([key, value]) => ({ key, value }));  
@@ -138,7 +138,7 @@ function TableList({ goto }) {
       title: '审批人',
       dataIndex: 'reviewerIds',
       hideInSearch: true,
-      width: 150,
+      width: 200,
       render: (text, record) => {
         const idMapArray = Object.entries(record?.reviewerIds);  
         const idMapObjects = idMapArray.map(([key, value]) => ({ key, value }));  
@@ -160,6 +160,26 @@ function TableList({ goto }) {
           </>
         )
      }
+    },
+    {
+      title: '创建人',
+      dataIndex: 'createUserId',
+      hideInSearch: true,
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'createTime',
+      hideInSearch: true,
+    },
+    {
+      title: '更新人',
+      dataIndex: 'updateUserId',
+      hideInSearch: true,
+    },
+    {
+      title: '更新时间',
+      dataIndex: 'updateTime',
+      hideInSearch: true,
     },
     {
       title: '操作',
