@@ -108,16 +108,15 @@ function TableList(props) {
         )
       },
     },
-    {
-      title: '熔断配置编号',
-      dataIndex: 'configId',
-      hideInTable: true,
-    },
+    // {
+    //   title: '熔断配置编号',
+    //   dataIndex: 'configId',
+    //   hideInTable: true,
+    // },
 
     {
       title: '熔断配置编号',
-      dataIndex: 'id',
-      hideInSearch: true,
+      dataIndex: 'configNo',
     },
     {
       title: '熔断配置类型',
@@ -179,7 +178,7 @@ function TableList(props) {
       valueType: 'option',
       fixed: 'right',
       align: 'center',
-      render: (_, { id, epNo, thresholdType, desc }) => {
+      render: (_, { id, epNo, thresholdType, desc, configNo }) => {
         let arr = []
         if (isCanOption(roles, ['rule_circuit_break:view', 'B00000170'])) {
           arr.push(
@@ -209,7 +208,7 @@ function TableList(props) {
           arr.push(
             <a
               key="sample"
-              href={`/circuit-break/config/sample?configId=${id}&eventPoint=${epNo}&thresholdType=${thresholdType}&desc=${desc}`}
+              href={`/circuit-break/config/sample?id=${id}&configNo=${configNo}&eventPoint=${epNo}&thresholdType=${thresholdType}&desc=${desc}`}
               target="_blank"
               rel="noreferrer"
               id="btnFeatureDetail">
