@@ -228,7 +228,7 @@ function TableList({ goto }) {
       setUserGroupList(userGroupList)
       setRoleGroupList(idMapObjects)
    
-  }, [])
+  }, [rsk_tenant_id])
 
   const onDel = async (record) => {
     await deleteRole({id:record.id})

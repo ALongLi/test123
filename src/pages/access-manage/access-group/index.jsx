@@ -245,7 +245,7 @@ function TableList({ goto }) {
     const treeArray = flattenList(accessTree)
     setAccessGroupMapTree(accessTree);
     setAccessGroupMapArray(treeArray)
-  }, [])
+  }, [rsk_tenant_id])
 
   const onDel = async (record) => {
     await delAccessGroup({id:record.id})

@@ -17,6 +17,9 @@ console.log('platform', platform)
 function TableList({ goto }) {
   const actionRef = useRef()
   const formRef = useRef()
+  const tenantDomain = useSelector(({ common }) => common?.tenantDomain)
+  console.log("tenantDomain--",tenantDomain)
+  const {rsk_tenant_id} = tenantDomain || {}
  // all 权限组数据
  const  [allGroupList, setAllGroupList] = useState([])
  const [allRoleList, setAllRoleList] = useState([])
@@ -263,11 +266,11 @@ function TableList({ goto }) {
 
   useAsyncEffect(async () => {
     const { body:groupList } = await getAllAccessGroup({
-        tenantId:'finance'
+        tenantId:rsk_tenant_id
       })
       setAllGroupList(groupList)
       const { body:roleGroup } = await getAllRoleGroup({
-        tenantId:'finance'
+        tenantId:rsk_tenant_id
       })
       setAllRoleList(roleGroup)
       // 权限组下拉选项
@@ -287,7 +290,7 @@ function TableList({ goto }) {
 
       setUserGroupList(userGroupList)
       setRoleGroupList(idMapObjects)
-  }, [])
+  }, [rsk_tenant_id])
 
   const onDel = async (record) => {
     await deleteUser({id:record.id})
@@ -302,7 +305,7 @@ function TableList({ goto }) {
     <>
       <ProTable
         headerTitle=""
-        rowKey="userId"
+        rowKey="id"
         actionRef={actionRef}
         formRef={formRef}
         form={{
