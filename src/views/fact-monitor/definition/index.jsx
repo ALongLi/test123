@@ -113,7 +113,7 @@ function Index(props) {
                 items: [
                   {
                     label: (
-                      <AuthWrapper auth={['biz_monitor:view']}>
+                      <AuthWrapper auth={['biz_monitor:view', 'B00000104']}>
                         <LinkButton
                           key="look"
                           goto={goto}
@@ -126,7 +126,7 @@ function Index(props) {
                   },
                   {
                     label: (
-                      <AuthWrapper auth={['biz_monitor_bypass:view']}>
+                      <AuthWrapper auth={['biz_monitor_bypass:view', 'B00000173']}>
                         <LinkButton
                           key="look"
                           goto={goto}
@@ -139,7 +139,7 @@ function Index(props) {
                   },
                   {
                     label: (
-                      <AuthWrapper auth={['biz_monitor_bypass:view']}>
+                      <AuthWrapper auth={['biz_monitor_bypass:view', 'B00000174']}>
                         <LinkButton
                           key="look"
                           goto={goto}
@@ -159,7 +159,7 @@ function Index(props) {
                 </Space.Compact>
               </a>
             </Dropdown>
-            <AuthWrapper auth={['biz_monitor:edit']}>
+            <AuthWrapper auth={['biz_monitor:edit', 'B00000105']}>
               <LinkButton
                 key="copy"
                 goto={goto}
@@ -173,7 +173,7 @@ function Index(props) {
                 修改
               </LinkButton>
             </AuthWrapper>
-            <AuthWrapper auth={['biz_monitor:delete']}>
+            <AuthWrapper auth={['biz_monitor:delete', 'B00000106']}>
               <LinkButton key="del">
                 <span className="cFF005A" onClick={() => onDelete('single', record.id)}>
                   删除
@@ -354,7 +354,7 @@ function Index(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = []
-            if (isCanOption(roles, ['biz_monitor:edit'])) {
+            if (isCanOption(roles, ['biz_monitor:edit', 'B00000105'])) {
               arr.push(
                 ...[
                   ...dom.reverse(),
@@ -384,7 +384,7 @@ function Index(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['biz_monitor:edit'])) {
+          if (isCanOption(roles, ['biz_monitor:edit', 'B00000105'])) {
             arr.push(
               ...[
                 <Button
@@ -409,7 +409,7 @@ function Index(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['biz_monitor:delete'])) {
+          if (isCanOption(roles, ['biz_monitor:delete', 'B00000106'])) {
             arr.push(
               <Button
                 danger

@@ -19,6 +19,7 @@ import {
   WarningView,
   ProTableView,
   CheckBoxView,
+  SelectView,
 } from '@/components/index'
 
 import { eventPointListColumns } from '@/model/basicconfig/eventPointTable'
@@ -76,7 +77,7 @@ export default class CreateEventPoint extends MyBasePage {
     const oldUrl = getFetchUrl('eventPoint')
     let bizRoleGroupCheckBox = await this.getBizRoleGroupCheckBox(oldEventPoint)
     this.getCreateParamFromEventPoint(oldEventPoint, actionType)
-    // let bizSelect = await this.getBizSelect()
+    let bizSelect = await this.getBizSelect()
     if (actionType === 'edit') {
       // 修改时，需要reset参数
       this.beforeEdit(oldEventPoint, functionDisableTable, bizRoleGroupCheckBox)
@@ -85,7 +86,7 @@ export default class CreateEventPoint extends MyBasePage {
       ...oldEventPoint,
     })
     this.setState({
-      // bizSelect,
+      bizSelect,
       actionType,
       oldEpNo,
       oldEventPoint,
@@ -138,15 +139,15 @@ export default class CreateEventPoint extends MyBasePage {
     return eventPointRes.body
   }
   //  围栏京东部署去掉业务线
-  // getBizSelect = async () => {
-  //   let bizList = await this.fetchData({ url: 'ep/getBizList', method: 'GET' })
-  //   let bizSelect = []
-  //   bizList.body.forEach((item) => {
-  //     bizSelect.push({ key: item.bizNo, value: item.bizNo, desc: `${item.bizNo}-${item.bizName}` })
-  //   })
+  getBizSelect = async () => {
+    let bizList = await this.fetchData({ url: 'ep/getBizList', method: 'GET' })
+    let bizSelect = []
+    bizList.body.forEach((item) => {
+      bizSelect.push({ key: item.bizNo, value: item.bizNo, desc: `${item.bizNo}-${item.bizName}` })
+    })
 
-  //   return bizSelect
-  // }
+    return bizSelect
+  }
 
   getBizRoleGroupCheckBox = async (oldEventPoint) => {
     let bizRoleGroup = await this.fetchData({ url: 'ep/getBizRoleGroup', method: 'GET' })
@@ -264,7 +265,8 @@ export default class CreateEventPoint extends MyBasePage {
   }
 
   render() {
-    const { bizRoleGroupCheckBox, functionDisableCheckBox, actionType, oldEventPoint } = this.state
+    const { bizRoleGroupCheckBox, functionDisableCheckBox, actionType, oldEventPoint, bizSelect } =
+      this.state
     return (
       <div>
         {/* <span className="c697882 fs22">{actionType === 'add' ? '保存' : '更新'}接入点</span> */}
@@ -283,7 +285,7 @@ export default class CreateEventPoint extends MyBasePage {
                 ]}
                 initialValue={actionType === 'edit' ? oldEventPoint['epNo'] : ''}>
                 <Input
-                  addonBefore={actionType === 'add' ? this.cpPrefix : ''}
+                  addonBefore={actionType === 'add' ? 'CP' + this.eventPointParam.bizNo : ''}
                   disabled={actionType === 'edit'}
                   onChange={(e) =>
                     this.onEventPointParamChange(
@@ -302,7 +304,7 @@ export default class CreateEventPoint extends MyBasePage {
                 <Input onChange={(e) => this.onEventPointParamChange(e.target.value, 'epName')} />
               </Form.Item>
 
-              {/* <Form.Item
+              <Form.Item
                 label="所属业务线："
                 name="bizNo"
                 rules={[{ required: true }]}
@@ -318,7 +320,7 @@ export default class CreateEventPoint extends MyBasePage {
                   option={bizSelect || []}
                   onChange={(val) => this.onEventPointParamChange(val, 'bizNo')}
                 />
-              </Form.Item> */}
+              </Form.Item>
 
               <Form.Item
                 label="备注："

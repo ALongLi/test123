@@ -56,7 +56,7 @@ export const FactMonitorModule = {
       label: '业务监控-详情',
       element: lazyLoad(() => import('@/pages/fact-monitor/definition/details')),
       hidden: true,
-      role: ['biz_monitor:edit'],
+      role: ['biz_monitor:edit', 'B00000105'],
     },
     {
       path: 'fact-monitor/general',

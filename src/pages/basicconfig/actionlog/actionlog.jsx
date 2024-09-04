@@ -58,7 +58,6 @@ export default class ActionLog extends MyBasePage {
       url: 'ep/getActionLogList',
       param: { ...this.searchParam },
       pageSize: 1000,
-      urlType: 'old',
     })
     this.setState({
       loading: false,
