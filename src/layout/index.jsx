@@ -220,6 +220,7 @@ export default function Index() {
       onOk: async (close) => {
         //切换风险域时重新调下接口
         const tenToken = await getTenantGenerate({ tenantId: key })
+     
         const matchArr = location.href.match(
           /flow|feature-manage|detailsView|details|strategy-manage|type=add/g
         )

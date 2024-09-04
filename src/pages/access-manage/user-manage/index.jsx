@@ -226,7 +226,7 @@ function TableList({ goto }) {
       align: 'center',
       render: (_, record) => {
         const arr = [
-          <AuthWrapper key="edit" auth="B00000218">
+          <AuthWrapper key="edit" auth={['B00000218','administrator']}>
             <a
               onClick={() => {
                 
@@ -238,7 +238,7 @@ function TableList({ goto }) {
               编辑
             </a>
           </AuthWrapper>,
-          <AuthWrapper key="delete" auth="B00000219">
+          <AuthWrapper key="delete" auth={['B00000219','administrator']}>
             <Popconfirm
               key="delete"
               title={`确认删除吗?`}

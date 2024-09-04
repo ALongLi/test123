@@ -168,7 +168,7 @@ function TableList({ goto }) {
       fixed: 'right',
       align: 'center',
       render: (_, record) => [
-        <AuthWrapper key="edit" auth="B00000221">
+        <AuthWrapper key="edit" auth={['B00000221','administrator']}>
           <a
             onClick={() => {
               // record.modalType = 'edit'
@@ -182,7 +182,7 @@ function TableList({ goto }) {
           </a>
         </AuthWrapper>,
        
-        <AuthWrapper key="delete" auth="B00000222">
+        <AuthWrapper key="delete" auth={['B00000222','administrator']}>
              <Popconfirm
             key="delete"
             title={`确认删除吗?`}
@@ -278,7 +278,7 @@ function TableList({ goto }) {
           collapseRender: false,
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            <AuthWrapper key="delete" auth="B00000221">
+            <AuthWrapper key="delete" auth={["B00000221",'administrator']}>
                <LinkButton key="create" href={`/accessManage/roleList/edit?type=add`} goto={goto}>
                   <Button icon={<PlusOutlined />} key="create" type="primary">
                     新建
