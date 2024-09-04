@@ -315,7 +315,7 @@ function Detail({ goto, query }) {
                 name="roleDesc"
                 label="角色描述"
                 placeholder="请输入"
-                rules={[{ required: true, message: '请输入' }]}
+                
               />
             </Col>
             {/* <Col span={24}>
