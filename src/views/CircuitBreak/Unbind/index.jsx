@@ -1,17 +1,17 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react'
 import ProTable from '@ant-design/pro-table'
-import { Button, Modal, message, Tag, List,Tooltip } from 'antd'
+import { Button, Modal, message, Tag, List, Tooltip } from 'antd'
 import { isCanOption } from '@/utils/member'
 import { getAllScenes } from '@/services/scenes'
 import { getAllScenesInCp, queryFusedConfigList, bacthRefuse } from '@/services/circuit-break'
-import { ruleTypeEnum } from "@/config/circiutbreak"
+import { ruleTypeEnum } from '@/config/circiutbreak'
 
 const { confirm } = Modal
 function TableList(props) {
-  const { goto, roles, eventPoint,eventPointRead, authDomains } = props
+  const { goto, roles, eventPoint, eventPointRead, authDomains } = props
   const newAuthDomains = {}
-  authDomains?.map(item => {
-    newAuthDomains[item?.key]=item?.key + '-' + item?.value
+  authDomains?.map((item) => {
+    newAuthDomains[item?.key] = item?.key + '-' + item?.value
   })
   const actionRef = useRef()
   const formRef = useRef()
@@ -38,9 +38,7 @@ function TableList(props) {
       title: '接入点',
       dataIndex: 'epNo',
       hideInSearch: true,
-      render: (_, { epNo }) => (
-        <Tag color='cyan'>{epNo}</Tag>
-      ),
+      render: (_, { epNo }) => <Tag color="cyan">{epNo}</Tag>,
     },
     {
       title: '场景',
@@ -54,7 +52,7 @@ function TableList(props) {
     //   dataIndex: 'sceneCodeIntable',
     //   hideInSearch: true,
     // },
-   
+
     {
       title: '风险域',
       dataIndex: 'riskDomain',
@@ -68,16 +66,20 @@ function TableList(props) {
       hideInSearch: true,
       width: 150,
       ellipsis: true,
-      render:(_, { scenes }) => {
+      render: (_, { scenes }) => {
         const len = scenes?.length
-       return   (len && len > 0) ?(
-        scenes?.map((item,i) => {
-          return <Tooltip  title={item} key={i}>{item}<br/></Tooltip> 
-        })
-       ) : (
+        return len && len > 0 ? (
+          scenes?.map((item, i) => {
+            return (
+              <Tooltip title={item} key={i}>
+                {item}
+                <br />
+              </Tooltip>
+            )
+          })
+        ) : (
           <span>{'全部'}</span>
-       )
-       
+        )
       },
     },
     {
@@ -87,25 +89,26 @@ function TableList(props) {
       valueEnum: newAuthDomains,
       ellipsis: true,
       render: (_, { riskDomains }) => {
-        return   (riskDomains && riskDomains?.length > 0) ?(
-          
-          riskDomains?.map((item,i) => {
+        return riskDomains && riskDomains?.length > 0 ? (
+          riskDomains?.map((item, i) => {
             // return <span key={i}>{newAuthDomains?.[item]}<br/></span>
-            return <Tooltip title={newAuthDomains?.[item]} key={i}>{newAuthDomains?.[item]}<br/></Tooltip>
+            return (
+              <Tooltip title={newAuthDomains?.[item]} key={i}>
+                {newAuthDomains?.[item]}
+                <br />
+              </Tooltip>
+            )
           })
-       ) : (
+        ) : (
           <span>{'全部'}</span>
-       )
+        )
       },
-      
     },
     {
       title: '熔断配置编号',
       dataIndex: 'configId',
       hideInTable: true,
-      render: (_, { configId }) => (
-        <Tag color={'cyan'}>{configId}</Tag>
-      ),
+      render: (_, { configId }) => <Tag color={'cyan'}>{configId}</Tag>,
     },
     {
       title: '熔断配置编号',
@@ -151,10 +154,10 @@ function TableList(props) {
       align: 'center',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['rule_circuit_break:release'])) {
+        if (isCanOption(roles, ['rule_circuit_break:release', 'B00000172'])) {
           arr.push(
             <Button
-              type='primary'
+              type="primary"
               style={{ backgroundColor: '#108ee9', border: 'none' }}
               onClick={() => {
                 confirm({
@@ -163,16 +166,15 @@ function TableList(props) {
                   okText: '确认',
                   cancelText: '取消',
                   onOk: async () => {
-                    let  ruleNoParams = record?.ruleNoType
-                    const startIndex = record?.ruleNoType?.indexOf('#');
+                    let ruleNoParams = record?.ruleNoType
+                    const startIndex = record?.ruleNoType?.indexOf('#')
                     if (startIndex !== -1) {
-                      ruleNoParams = record?.ruleNoType?.substring(0, startIndex);
-                     
-                    } 
+                      ruleNoParams = record?.ruleNoType?.substring(0, startIndex)
+                    }
                     const param = {
                       ruleNos: [ruleNoParams],
                     }
-                    console.log("paramr--",param,ruleNoParams,record?.ruleNoType)
+                    console.log('paramr--', param, ruleNoParams, record?.ruleNoType)
                     const { code, message: msg } = await bacthRefuse(param)
                     if (code == '0') {
                       message.success('成功解除熔断')
@@ -180,7 +182,7 @@ function TableList(props) {
                     } else {
                       message.error(msg)
                     }
-                  }
+                  },
                 })
               }}>
               解除熔断
@@ -197,7 +199,7 @@ function TableList(props) {
   }
 
   useEffect(() => {
-    (async () => {
+    ;(async () => {
       const { code, body, message: msg } = await getAllScenes()
       if (code == '0') {
         let newObj = {}
@@ -223,7 +225,7 @@ function TableList(props) {
   }
 
   const onSelectChange = (selectedRowKeys) => {
-    console.log("selectedRowKeys---",selectedRowKeys)
+    console.log('selectedRowKeys---', selectedRowKeys)
     setSelectedRowKeys(selectedRowKeys)
   }
 
@@ -236,18 +238,19 @@ function TableList(props) {
       okText: '确认',
       cancelText: '取消',
       onOk: async () => {
-        const modifiedArr = selectedRowKeys?.map(item => {
-
-           // 使用正则表达式匹配字符串中的部分
-          const  match =item.match(/(.*?)(?:#|$)/);
-          if (match && match[1]) {
-            return match[1]
-          }
-        }).filter(item => item !== undefined);
+        const modifiedArr = selectedRowKeys
+          ?.map((item) => {
+            // 使用正则表达式匹配字符串中的部分
+            const match = item.match(/(.*?)(?:#|$)/)
+            if (match && match[1]) {
+              return match[1]
+            }
+          })
+          .filter((item) => item !== undefined)
         const param = {
           ruleNos: modifiedArr,
         }
-        console.log("modifiedArr---",selectedRowKeys,modifiedArr)
+        console.log('modifiedArr---', selectedRowKeys, modifiedArr)
         const { code, message: msg, data } = await bacthRefuse(param)
         if (code == '0') {
           message.success('批量熔断成功')
@@ -271,8 +274,7 @@ function TableList(props) {
             ),
           })
         }
-      }
-
+      },
     })
   }
 
@@ -288,8 +290,8 @@ function TableList(props) {
           delete params.current
           delete params.pageSize
           const { data, total } = await queryFusedConfigList(params)
-          console.log("bodydata---",data)
-          const newdata = data?.map(item => {
+          console.log('bodydata---', data)
+          const newdata = data?.map((item) => {
             return {
               ...item,
               ...item.nseCircuitBreakConfig,
@@ -318,12 +320,17 @@ function TableList(props) {
         }}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['rule_circuit_break:release'])) {
+          if (isCanOption(roles, ['rule_circuit_break:release', 'B00000172'])) {
             arr.push(
               ...[
-                <Button key="enable" type='danger' disabled={selectedRowKeys.length === 0} onClick={onEnable}>
+                <Button
+                  key="enable"
+                  type="danger"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={onEnable}>
                   批量解除熔断
-                </Button>]
+                </Button>,
+              ]
             )
           }
           return arr
@@ -343,4 +350,3 @@ function TableList(props) {
   )
 }
 export default TableList
-
