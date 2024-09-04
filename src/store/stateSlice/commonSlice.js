@@ -362,23 +362,29 @@ export const tenantAndDomain = createAsyncThunk('user/tenant/list', async () => 
     const tenToken = await getTenantGenerate({ tenantId: tent.tenantId })
     //取风险域列表
     const domainlist = await domainList({}, { rsk_tenant_token: tenToken.body, rsk_tenant_id: tent.tenantId })
+
+   let domain,domainToken
+   if(domainlist.body){
     const authDomain = getCookie(authDomainKey)
     const workDomain = authDomain && JSON.parse(decodeURIComponent(authDomain)).code
     const lastDomain=domainlist.body.filter((item)=>{
       return item.domainId==workDomain
     })
-    const domain=lastDomain.length>0?lastDomain[0]:domainlist.body[0]
-    const domainToken=await domainGenerate({domainId:domain.domainId,},{ rsk_tenant_token: tenToken.body, rsk_tenant_id: tent.tenantId })
+     domain=lastDomain.length>0?lastDomain[0]:domainlist.body[0]
+     domainToken=await domainGenerate({domainId:domain.domainId,},{ rsk_tenant_token: tenToken.body, rsk_tenant_id: tent.tenantId })
+   
+   }
+
     window.tenantAndDomain={
       rsk_tenant_token: tenToken.body,
       rsk_tenant_id:tent.tenantId,
-      rsk_domain_token:domainToken.body,
-      rsk_domain_id:domain.domainId,
+      rsk_domain_token:domainToken?.body,
+      rsk_domain_id:domain?.domainId,
     }
     //把默认选中的风险域再塞到cookie中
     setCookie(
       authDomainKey,
-      JSON.stringify({code:domain.domainId,title:domain.domainName}),
+      JSON.stringify({code:domain?.domainId,title:domain?.domainName}),
       new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 7),
       '/',
       ''
@@ -387,11 +393,11 @@ export const tenantAndDomain = createAsyncThunk('user/tenant/list', async () => 
       rsk_tenant_token: tenToken.body,
       rsk_tenant_id:tent.tenantId,
       rsk_tenant_name:tent.tenantName,
-      rsk_domain_token:domainToken.body,
-      rsk_domain_id:domain.domainId,
-      rsk_domain_name:domain.domainName,
+      rsk_domain_token:domainToken?.body,
+      rsk_domain_id:domain?.domainId,
+      rsk_domain_name:domain?.domainName,
       tenantList:result.body,
-      domainList:domainlist.body
+      domainList:domainlist?.body
     }
   }catch(e){
     console.log('tenand---',e)
