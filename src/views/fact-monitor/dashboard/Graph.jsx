@@ -7,6 +7,8 @@ import AuthWrapper from '@/components/AuthWrapper'
 import LineChart from './LineChart'
 import './Graph.ctc.css'
 import { platform, platformEnum } from '@/utils'
+import { RollbackOutlined } from '@ant-design/icons'
+import { useNavigate } from 'react-router-dom'
 function disabledDate(current) {
   return current && current > moment().endOf('day')
 }
@@ -18,6 +20,8 @@ export default function Graph(props) {
   const [bypass, setByPass] = useState(props.query?.bypass || 'formal')
   const graphDataRef = useRef()
   const nameRef = useRef()
+  const navigate = useNavigate()
+
   const searchParams = new URL(location.href).searchParams
   const id = searchParams.get('id') || ''
   const handleGraphData = async (bypass) => {
@@ -71,13 +75,13 @@ export default function Graph(props) {
         title="业务监控图表"
         extra={
           <Space>
-            {/* <Button
+            <Button
               icon={<RollbackOutlined />}
               onClick={() => {
-                history.go(-1)
+                navigate('/fact-monitor/definition?name=' + nameRef.current)
               }}>
               返回
-            </Button> */}
+            </Button>
           </Space>
         }>
         <AuthWrapper auth={['biz_monitor:edit']}>

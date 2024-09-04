@@ -19,7 +19,7 @@ import Apply from './Modal/Apply'
 import './index.ctc.css'
 
 function Index(props) {
-  const { goto, roles, userInfo, eventPoint } = props
+  const { goto, roles, query, eventPoint } = props
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
@@ -53,6 +53,7 @@ function Index(props) {
     {
       title: '名称',
       dataIndex: 'name',
+      initialValue: query?.name || '',
     },
     {
       title: '描述',
