@@ -80,8 +80,12 @@ function TableList({ goto }) {
       hideInSearch: true,
       width: 300,
       render: (text, record) => {
-        const idMapArray = Object.entries(record?.functionGroupInfos);  
-        const idMapObjects = idMapArray.map(([key, value]) => ({ key, value }));  
+       
+        const idMapObjects = record?.functionGroupInfos?.map(({accessGroupNum
+          , accessGroupNameZh}) => ({ 
+          key:accessGroupNum,
+           value:accessGroupNameZh 
+        }));  
         console.log("idMapObjects---",idMapObjects)
         return (
           <>

@@ -10,7 +10,7 @@ import {
   urlTypeEnum,
   isTeant,
 } from '@/utils'
-import { Button, Input, message, Radio, Spin, Table } from 'antd'
+import { Button, Input, message, Radio, Select, Spin, Table } from 'antd'
 import { querystring } from '@ctrip/nfes-util'
 const { TextArea } = Input
 import { SearchOutlined, MenuUnfoldOutlined } from '@ant-design/icons'
@@ -95,9 +95,9 @@ class List extends MyBasePage {
     totalCount: 0,
     lastParam: {}, //保存上一次
   }
-  // constructor(props) {
-  //   super(props)
-  // }
+  constructor(props) {
+    super(props)
+  }
   initData() {
     const releaseOrderNo = querystring('releaseOrderNo', location.href)
     let qconfigList = this.getQConfig('publish', 'publish_list')
@@ -1577,7 +1577,9 @@ class List extends MyBasePage {
       eventPointRead,
       eventPointWrite,
       publishRedux: { publishType },
+      tenantDomain: { domainList },
     } = this.props
+    debugger
     return (
       <>
         <div className="p24 bgcfff search">
@@ -1622,12 +1624,14 @@ class List extends MyBasePage {
             </div>
             {!isTeant && (
               <div className="df aic searchItem w30b mt-[20px]">
-                <label className="w20b tar">所属团队 </label>
+                <label className="w20b tar">所属风险域 </label>
                 <div className="w80b pl10 pr10">
-                  <SelectView
+                  <Select
+                    style={{ width: '100%' }}
                     value={team}
-                    option={newRuleGroup}
-                    onChange={(val) => this.onEnumChange(val, 'team')}
+                    options={domainList}
+                    fieldNames={{ label: 'domainName', value: 'domainId' }}
+                    onChange={(val) => this.onEnumChange(val, 'riskDomain')}
                   />
                 </div>
               </div>

@@ -11,7 +11,7 @@ import {
   isTeant,
 } from '@/utils'
 
-import { Button, Input, message, Radio, Spin, Table, Space } from 'antd'
+import { Button, Input, message, Radio, Spin, Table, Space, Select } from 'antd'
 import { querystring } from '@ctrip/nfes-util'
 const { TextArea } = Input
 import { SearchOutlined, MenuUnfoldOutlined } from '@ant-design/icons'
@@ -1299,6 +1299,7 @@ class List extends MyBasePage {
       eventPointRead,
       eventPointWrite,
       publishRedux: { publishType },
+      tenantDomain: { domainList },
     } = this.props
     return (
       <>
@@ -1332,13 +1333,25 @@ class List extends MyBasePage {
                     />
                   </div>
                 </div>
-                <div className="df aic searchItem w30b mt-[20px]">
+                {/* <div className="df aic searchItem w30b mt-[20px]">
                   <label className="w20b tar">所属团队 </label>
                   <div className="w80b pl10 pr10">
                     <SelectView
                       value={team}
                       option={newRuleGroup}
                       onChange={(val) => this.onEnumChange(val, 'team')}
+                    />
+                  </div>
+                </div> */}
+                <div className="df aic searchItem w30b mt-[20px]">
+                  <label className="w20b tar">所属风险域 </label>
+                  <div className="w80b pl10 pr10">
+                    <Select
+                      style={{ width: '100%' }}
+                      value={team}
+                      options={domainList}
+                      fieldNames={{ label: 'domainName', value: 'domainId' }}
+                      onChange={(val) => this.onEnumChange(val, 'riskDomain')}
                     />
                   </div>
                 </div>

@@ -19,7 +19,7 @@ import { isCanOption } from '@/utils/member'
 import { getPublishUrl, getReleaseOrderEvent } from '@/utils/publish'
 import { SearchOutlined } from '@ant-design/icons'
 import { querystring } from '@ctrip/nfes-util'
-import { Button, Input, Spin, Table } from 'antd'
+import { Button, Input, Select, Spin, Table } from 'antd'
 import ReactDiffViewer from 'react-diff-viewer-esm'
 import { connect } from 'react-redux'
 import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
@@ -754,6 +754,7 @@ class Index extends MyBasePage {
       eventPointRead,
       eventPointWrite,
       publishRedux: { publishType, commEnum },
+      tenantDomain: { domainList },
     } = this.props
     return (
       <>
@@ -792,12 +793,25 @@ class Index extends MyBasePage {
               </div>
             </div>
             {!isTeant && (
+              // <div className="df aic searchItem w30b mt-[20px]">
+              //   <label className="w20b tar">所属团队 </label>
+              //   <div className="w80b pl10 pr10">
+              //     <SelectView
+              //       option={newRuleGroup}
+              //       onChange={(val) => this.onEnumChange(val, 'team')}
+              //     />
+              //   </div>
+              // </div>
+
               <div className="df aic searchItem w30b mt-[20px]">
-                <label className="w20b tar">所属团队 </label>
+                <label className="w20b tar">所属风险域 </label>
                 <div className="w80b pl10 pr10">
-                  <SelectView
-                    option={newRuleGroup}
-                    onChange={(val) => this.onEnumChange(val, 'team')}
+                  <Select
+                    style={{ width: '100%' }}
+                    // value={team}
+                    options={domainList}
+                    fieldNames={{ label: 'domainName', value: 'domainId' }}
+                    onChange={(val) => this.onEnumChange(val, 'riskDomain')}
                   />
                 </div>
               </div>

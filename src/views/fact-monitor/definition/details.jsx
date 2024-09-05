@@ -154,15 +154,13 @@ const Details = (props) => {
                 label="所属风险域:"
                 name="riskDomain"
                 rules={[{ required: true, message: '请选择' }]}>
-                <Select placeholder="请选择" showSearch style={{ width: '100%' }} allowClear>
-                  {domainList?.map(({ domainId, domainName }) => {
-                    return (
-                      <Option key={domainId} value={domainId}>
-                        {domainName}
-                      </Option>
-                    )
-                  })}
-                </Select>
+                <Select
+                  placeholder="请选择"
+                  showSearch
+                  style={{ width: '100%' }}
+                  options={domainList}
+                  fieldNames={{ label: 'domainName', value: 'domainId' }}
+                  allowClear></Select>
               </FormItem>
             </Col>
             <Col span={24}>

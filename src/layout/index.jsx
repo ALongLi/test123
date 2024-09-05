@@ -170,7 +170,9 @@ export default function Index() {
     //     return
     //   }
     // }
-    dispatch(getInfo())
+    if (tenantDomain?.rsk_tenant_token || isTeant) {
+      dispatch(getInfo())
+    }
     if (!isTeant) {
       dispatch(getEnumAndEP())
     }
@@ -571,15 +573,17 @@ export default function Index() {
                 </div>
               </Dropdown>
 
-              <LinkButton
-                key="edit"
-                href={`access-manage/user-manage/finance`}
-                onClick={() => {
-                  navigate(`access-manage/user-manage/finance`)
-                }}
-                style={{ cursor: 'pointer' }}>
-                <UsergroupAddOutlined title="权限申请" style={{ fontSize: '25px' }} />
-              </LinkButton>
+              {!isTeant && (
+                <LinkButton
+                  key="edit"
+                  href={`access-manage/user-manage/finance`}
+                  onClick={() => {
+                    navigate(`access-manage/user-manage/finance`)
+                  }}
+                  style={{ cursor: 'pointer' }}>
+                  <UsergroupAddOutlined title="权限申请" style={{ fontSize: '25px' }} />
+                </LinkButton>
+              )}
             </div>
           </div>
         </Header>

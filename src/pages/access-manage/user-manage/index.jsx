@@ -131,7 +131,7 @@ function TableList({ goto }) {
         // const idMapArray = Object.entries(record?.functionAccess);  
         const idMapObjects = record?.functionAccess?.map(({accessGroupNum
           , accessGroupNameZh}) => ({ 
-          key:accessGroupNum,
+           key:accessGroupNum,
            value:accessGroupNameZh 
         }));  
        
@@ -278,11 +278,7 @@ function TableList({ goto }) {
         label: accessGroupNum + ' - ' + accessGroupNameZh,
         value: accessGroupNum,
       }))
-      // const idMapArray = Object.entries(roleGroup);  
-      // const idMapObjects = idMapArray.map(([value, label]) => ({ 
-      //   value, 
-      //   label:value + ' - ' + label
-      // }));  
+  
       const idMapObjects = roleGroup?.map(({id, roleName,roleId}) => ({ 
         value:id, 
         label:roleId + ' - ' + roleName
