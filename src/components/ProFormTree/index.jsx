@@ -15,7 +15,7 @@ export default function ProFormTree({ onChange, value, treeData }) {
   const onSelect = (selectedKeys, info) => {
     console.log('selected', selectedKeys, info)
   }
-
+  debugger
   const onCheck = (checkedKeys, info) => {
     console.log('onCheck', checkedKeys, info)
     onChange(checkedKeys)
