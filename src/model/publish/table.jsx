@@ -79,11 +79,11 @@ const list = [
     dataIndex: 'platform',
     hideInTable: isTeant,
   },
-  {
-    title: '所属团队',
-    dataIndex: 'teamdesc',
-    hideInTable: isTeant,
-  },
+  // {
+  //   title: '所属团队',
+  //   dataIndex: 'teamdesc',
+  //   hideInTable: isTeant,
+  // },
   {
     title: '风险域',
     dataIndex: 'riskDomain',
