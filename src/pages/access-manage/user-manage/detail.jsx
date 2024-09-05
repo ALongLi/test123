@@ -76,8 +76,8 @@ function Detail({ goto, query }) {
       })
     } else {
       form.setFieldsValue({
-        userId: addUseInfo?.account,
-        userName: addUseInfo?.userName,
+        userId: useInfoMes?.account,
+        userName: useInfoMes?.userName,
       })
     }
   }, [])
