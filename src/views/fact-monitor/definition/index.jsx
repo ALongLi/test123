@@ -17,12 +17,13 @@ import { connect, useSelector } from 'react-redux'
 import Apply from './Modal/Apply'
 
 import './index.ctc.css'
+import { useRouteLoaderData } from 'react-router-dom'
 
 function Index(props) {
   const { goto, roles, query, eventPoint } = props
   const actionRef = useRef()
   const formRef = useRef()
-  const { domainList } = useSelector(({ common }) => common.tenantDomain)
+  const { domainList } = useRouteLoaderData('root-layout')
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   // const [enumData, setEnumData] = useState({})
   const [isVisible, setIsVisible] = useState(false)

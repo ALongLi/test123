@@ -13,6 +13,7 @@ import styles from './details.module.scss'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import { platform, platformEnum } from '@/utils'
 import { useSelector } from 'react-redux'
+import { useRouteLoaderData } from 'react-router-dom'
 
 const { warning } = Modal
 
@@ -47,7 +48,7 @@ const Details = (props) => {
     eventPoint: { list },
     id,
   } = props
-  const { domainList } = useSelector(({ common }) => common.tenantDomain)
+  const { domainList } = useRouteLoaderData('root-layout')
 
   const [enumData, setEnumData] = useState({})
   const [form] = Form.useForm()
@@ -56,7 +57,6 @@ const Details = (props) => {
     ;(async () => {
       const monitorEnum = await getMonitorEnum()
       setEnumData(monitorEnum.body || {})
-      debugger
     })()
   }, [])
   /**

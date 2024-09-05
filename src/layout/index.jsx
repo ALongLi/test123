@@ -14,7 +14,15 @@ import { Dropdown, Layout, Menu, message, Modal, Form, Select, BackTop, Button }
 const { Option } = Select
 import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Link, matchRoutes, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom'
+import {
+  Link,
+  matchRoutes,
+  Outlet,
+  useLocation,
+  useMatch,
+  useNavigate,
+  useRouteLoaderData,
+} from 'react-router-dom'
 
 import { isCanOption } from '@/components/AuthWrapper'
 import ScrollBar from '@/components/ScrollBar'
@@ -52,14 +60,14 @@ const { title, subTitle, headBackground } = multiplePlatformText[platform]
 export default function Index() {
   const [form] = Form.useForm()
   const [collapsed, setCollapsed] = useState(false)
-  const { userInfo, tenantDomain } = useSelector(({ common }) => {
-    const { userInfo, tenantDomain } = common
+  const { userInfo } = useSelector(({ common }) => {
+    const { userInfo } = common
     return {
       userInfo,
-      tenantDomain,
     }
   })
   const { roles } = userInfo
+  const tenantDomain = useRouteLoaderData('root-layout')
   let uselocation = useLocation()
   const navigate = useNavigate()
   const dispatch = useDispatch()
@@ -149,24 +157,24 @@ export default function Index() {
     setCollapsed(!collapsed)
   }
   // 获取用户信息和应用全局初始化
-  useEffect(() => {
-    if (!isTeant) {
-      dispatch(tenantAndDomain())
-    }
-  }, [])
+  // useEffect(() => {
+  //   if (!isTeant) {
+  //     dispatch(tenantAndDomain())
+  //   }
+  // }, [])
 
   useEffect(() => {
-    if (!isTeant) {
-      if (!window.tenantAndDomain) {
-        //tenantAndDomain不存在，说明绑定租户和风险域还没完成
-        return
-      }
-    }
+    // if (!isTeant) {
+    //   if (!window.tenantAndDomain) {
+    //     //tenantAndDomain不存在，说明绑定租户和风险域还没完成
+    //     return
+    //   }
+    // }
     dispatch(getInfo())
     if (!isTeant) {
       dispatch(getEnumAndEP())
     }
-  }, [window.tenantAndDomain])
+  }, [])
 
   const handleStorageChange = (event) => {
     if (event.key == 'domainId') {
