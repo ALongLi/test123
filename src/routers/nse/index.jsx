@@ -643,41 +643,41 @@ const nseRouteList = [
               {
                 path: 'strategy-manage/rule-depth/details',
                 label: '深度规则详情',
-                role: ['nse_deep_rule:view'],
+                role: ['nse_deep_rule:view','B00000048'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/strategy-manage/rule-depth/details')),
               },
               {
                 path: 'flow/deciTree',
                 label: '决策子流',
-                role: ['nse_decision_tree:view'],
+                role: ['nse_decision_tree:view','M00000028'],
                 element: lazyLoad(() => import('@/pages/flow/deciTree')),
               },
               {
                 path: 'flow/deciTree/detailsView',
                 label: '决策子流查看',
-                role: ['nse_decision_tree:view'],
+                role: ['nse_decision_tree:view','B00000050'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/flow/deciTree/detailsView')),
               },
               {
                 path: 'flow/deciTree/details',
                 label: '决策子流详情',
-                role: ['nse_decision_tree:view'],
+                role: ['nse_decision_tree:view','B00000051'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/flow/deciTree/details')),
               },
               {
                 path: 'flow/indicator/details',
                 label: '指标规则详情',
-                role: ['nse_decision_tree:view'],
+                role: ['nse_decision_tree:view','B00000051'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/flow/indicator/details')),
               },
               {
                 path: 'flow/indicator/detailsView',
                 label: '指标规则查看',
-                role: ['nse_identification_tree:view'],
+                role: ['nse_identification_tree:view','B00000050'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/flow/indicator/detailsView')),
               },
@@ -685,20 +685,20 @@ const nseRouteList = [
           },
           {
             label: '自定义决策',
-            role: ['custom_decision:view'],
+            role: ['custom_decision:view','P00000011'],
             path: '',
             key: 'custom_decision',
             children: [
               {
                 path: 'strategy-manage/custom-decision',
                 label: '自定义决策结果',
-                role: ['custom_decision:view'],
+                role: ['custom_decision:view','M00000029'],
                 element: lazyLoad(() => import('@/pages/strategy-manage/custom-decision')),
               },
               {
                 path: 'strategy-manage/custom-decision/detailsView',
                 label: '自定义决策结果查看',
-                role: ['custom_decision:view'],
+                role: ['custom_decision:view','B00000053'],
                 hidden: true,
                 element: lazyLoad(() =>
                   import('@/pages/strategy-manage/custom-decision/detailsView')
@@ -707,7 +707,7 @@ const nseRouteList = [
               {
                 path: 'strategy-manage/custom-decision/details',
                 label: '自定义决策结果详情',
-                role: ['custom_decision:view'],
+                role: ['custom_decision:view','B00000054'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/strategy-manage/custom-decision/details')),
               },
@@ -715,7 +715,7 @@ const nseRouteList = [
           },
           {
             label: '后置路由',
-            role: ['post_route:view'],
+            role: ['post_route:view','P00000012'],
             path: '',
             key: 'post-routing',
             children: [
@@ -723,35 +723,35 @@ const nseRouteList = [
               {
                 path: 'post-router',
                 label: '后置路由规则(旧)',
-                role: ['post_route:view'],
+                role: ['post_route:view','M00000030'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/post-routing')),
               },
               {
                 path: 'post-router/details',
                 label: '后置路由-详情',
-                role: ['post_route:view'],
+                role: ['post_route:view','B00000056'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/post-routing/details')),
               },
               {
                 path: 'post-routing',
                 label: '后置路由规则',
-                role: ['post_route:view'],
+                role: ['post_route:view','M00000030'],
                 element: lazyLoad(() => import('@/pages/post-router')),
               },
 
               {
                 path: 'post-routing/details',
                 label: '后置路由-详情',
-                role: ['post_route:view'],
+                role: ['post_route:view','B00000057'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/post-router/details')),
               },
               {
                 path: 'post-routing/detailsView',
                 label: '后置路由-详情',
-                role: ['post_route:view'],
+                role: ['post_route:view','B00000056'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/post-router/detailsView')),
               },
@@ -765,6 +765,7 @@ const nseRouteList = [
               'nse_rule_action:view',
               'risk_level:view',
               'nse_push_action:view',
+              'P00000013'
             ],
             path: '',
             key: 'strategy-common',
@@ -772,19 +773,19 @@ const nseRouteList = [
               {
                 path: 'strategy-manage/decision-code',
                 label: '决策码管理',
-                role: ['decision_code:view'],
+                role: ['decision_code:view','M00000031'],
                 element: lazyLoad(() => import('@/pages/strategy-manage/decision-code')),
               },
               {
                 path: 'strategy-manage/decision-point',
                 label: '决策分管理',
-                role: ['risk_level:view'],
+                role: ['risk_level:view','M00000032'],
                 element: lazyLoad(() => import('@/pages/strategy-manage/decision-point')),
               },
               {
                 path: 'strategy-manage/rule-classify',
                 label: '规则分类管理',
-                role: ['rule_category:view'],
+                role: ['rule_category:view','M00000033'],
                 element: lazyLoad(() => import('@/pages/strategy-manage/rule-classify')),
               },
               {
@@ -796,21 +797,21 @@ const nseRouteList = [
               {
                 path: 'strategy-manage/push-action/detailsView',
                 label: 'Action推送管理查看',
-                role: ['nse_push_action:view'],
+                role: ['nse_push_action:view','M00000034'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/strategy-manage/push-action/detailsView')),
               },
               {
                 path: 'strategy-manage/push-action/details',
                 label: 'Action推送管理详情',
-                role: ['nse_push_action:view'],
+                role: ['nse_push_action:view','B00000067'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/strategy-manage/push-action/details')),
               },
               {
                 path: 'strategy-manage/action',
                 label: 'Action管理',
-                role: ['nse_rule_action:view'],
+                role: ['nse_rule_action:view','M00000035'],
                 element: lazyLoad(() => import('@/pages/strategy-manage/action')),
               },
             ],
@@ -1000,18 +1001,18 @@ const nseRouteList = [
             label: '名单库管理',
             path: '',
             key: 'bwlist',
-            role: ['bwlist_detail:view', 'list_library:view'],
+            role: ['bwlist_detail:view', 'list_library:view','P00000027'],
             children: [
               {
                 path: 'bwlist/queryBwList',
                 label: '名单查询',
-                role: ['bwlist_detail:view', 'list_library:view'],
+                role: ['bwlist_detail:view', 'list_library:view','M00000074'],
                 element: lazyLoad(() => import('@/pages/nse/bwlist/queryBwList')),
               },
               {
                 path: 'bwlist/bwlist',
                 label: '名单库定义',
-                role: ['bwlist_detail:view', 'list_library:view'],
+                role: ['bwlist_detail:view', 'list_library:view','M00000072'],
                 element: lazyLoad(() => import('@/pages/nse/bwlist/bwlist')),
               },
               {
@@ -1023,13 +1024,13 @@ const nseRouteList = [
               {
                 path: 'bwlist/queryScenes',
                 label: '服务场景配置',
-                role: ['bwlist_detail:view', 'list_library:view'],
+                role: ['bwlist_detail:view', 'list_library:view','M00000073'],
                 element: lazyLoad(() => import('@/pages/nse/bwlist/queryScenes')),
               },
               {
                 path: 'bwlist/queryLog',
                 label: '名单库日志查询',
-                role: ['bwlist_detail:view', 'list_library:view'],
+                role: ['bwlist_detail:view', 'list_library:view','M00000075'],
                 element: lazyLoad(() => import('@/pages/nse/bwlist/queryLog')),
               },
               {
