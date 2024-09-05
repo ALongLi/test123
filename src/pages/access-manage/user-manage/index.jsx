@@ -11,15 +11,15 @@ import LinkButton from '@/components/LinkButton'
 import { PlusOutlined } from '@ant-design/icons'
 import { useAsyncEffect } from 'ahooks'
 import { platform } from '@/utils'
-
+import {  useRouteLoaderData } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 console.log('platform', platform)
 function TableList({ goto }) {
   const actionRef = useRef()
   const formRef = useRef()
-  const tenantDomain = useSelector(({ common }) => common?.tenantDomain)
-  console.log("tenantDomain--",tenantDomain)
-  const {rsk_tenant_id} = tenantDomain || {}
+
+
+  const {rsk_tenant_id} =  useRouteLoaderData('root-layout')
  // all 权限组数据
  const  [allGroupList, setAllGroupList] = useState([])
  const [allRoleList, setAllRoleList] = useState([])

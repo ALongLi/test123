@@ -8,7 +8,7 @@ import { saveRoleAdd, saveRoleEdit,getAllAccessGroup,
   getAllDomains,getEmpInfo ,
   getRoleDetail} from '@/services/userGroup'
 import { useAsyncEffect } from 'ahooks'
-import { useLocation } from 'react-router-dom'
+import { useLocation,useRouteLoaderData } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 
 const FormItem = Form.Item
@@ -32,11 +32,11 @@ function Detail({ goto, query }) {
   const [form] = Form.useForm()
   let location = useLocation()
   const formRef = useRef()
-  const tenantDomain = useSelector(({ common }) => common?.tenantDomain)
+ 
   const { type } = query
   const [details, setDetails] = useState(() => location?.state || {})
   console.log('details', details)
-  const {rsk_tenant_id} = tenantDomain || {}
+  const {rsk_tenant_id} =  useRouteLoaderData('root-layout') 
   // 功能权限组列表
   const  [accessGroupList,setAccessGroupList] = useState([])
 

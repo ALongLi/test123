@@ -2,7 +2,7 @@ import { Button, Card, Checkbox, Col, Form, message, Row, Space } from 'antd'
 import React, { useEffect, useRef, useState } from 'react'
 
 import ProForm, { ProFormText,ProFormTextArea } from '@ant-design/pro-form'
-import { useParams } from 'react-router-dom'
+import { useParams, useRouteLoaderData ,useLocation} from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { withNavigation } from '@/components/BasePage'
 import { saveUserAdd, saveUserEdit ,
@@ -11,7 +11,7 @@ import { saveUserAdd, saveUserEdit ,
 } from '@/services/userGroup'
 import { getTenantUserInfo } from '@/services/common'
 import { useAsyncEffect } from 'ahooks'
-import { useLocation } from 'react-router-dom'
+
 const FormItem = Form.Item
 const layout = {
   labelCol: {
@@ -33,8 +33,8 @@ function Detail({ goto, query }) {
   const [form] = Form.useForm()
 
 
-  const {userInfo, tenantDomain} = useSelector(({ common }) => common)
-  const {rsk_tenant_id} = tenantDomain || {}
+
+  const {rsk_tenant_id} =  useRouteLoaderData('root-layout')
   const { tenantId } = useParams()
   let location = useLocation()
   const formRef = useRef()
@@ -47,7 +47,8 @@ function Detail({ goto, query }) {
   // 详情
   const [roleDetail, setRoleDetail] = useState({})
 
-  console.log('details', details,userInfo,tenantId,type)
+  console.log('details', details,tenantId,type)
+  console.log("rsk_tenant_id",rsk_tenant_id)
     // 角色下拉
     const [roleGroupList, setRoleGroupList] = useState([])
  
@@ -152,13 +153,7 @@ function Detail({ goto, query }) {
         labelAlign="right"
         submitter={false}
         onFinish={submit}
-        // initialValues={{
-        //   ...details,
-        //   userId:details && details?.userId ? details?.userId  : userInfo?.account ,
-        //   userName:details && details?.userName ? details?.userName  : userInfo?.userName ,
-        //   roleIds:(details?.roles && details?.roles?.length >0) ? details?.roles.map(role => role.roleId) : []
-        // }}
-        
+       
         >
         <Card title="基础信息">
           <Row>

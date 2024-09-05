@@ -6,7 +6,7 @@ import ProForm, { ProFormText } from '@ant-design/pro-form'
 import { withNavigation } from '@/components/BasePage'
 import { getTenantAccess, getAccessTree, saveAccessGroup } from '@/services/userGroup'
 import { useAsyncEffect } from 'ahooks'
-import { useLocation } from 'react-router-dom'
+import { useLocation ,useRouteLoaderData} from 'react-router-dom'
 import { useSelector } from 'react-redux'
 
 const FormItem = Form.Item
@@ -40,7 +40,7 @@ function Detail({ goto, query }) {
   const [showAccessMap, setShowAccessMap] = useState([])
   const [editDetail, setEditDetail] = useState({})
   const param1 = details?.accessGroupMap || {}
-  const { rsk_tenant_id } = tenantDomain || {}
+  const {rsk_tenant_id} =  useRouteLoaderData('root-layout') 
 
   // 初始化进入页面  获取权限组列表
   useAsyncEffect(async () => {

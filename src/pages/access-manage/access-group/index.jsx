@@ -11,19 +11,19 @@ import LinkButton from '@/components/LinkButton'
 import { PlusOutlined } from '@ant-design/icons'
 import { useSelector } from 'react-redux'
 import { useAsyncEffect } from 'ahooks'
+import { useRouteLoaderData} from 'react-router-dom'
 
 function TableList({ goto }) {
   const actionRef = useRef()
   const formRef = useRef()
-  const tenantDomain = useSelector(({ common }) => common?.tenantDomain)
+
 
   const [userGroupList, setUserGroupList] = useState([])
   // 所有权限组Tree
   const [accessGroupMapTree,setAccessGroupMapTree] = useState([])
  // 所有权限组 平铺展示array
  const  [accessGroupMapArray,setAccessGroupMapArray] = useState([])
-  console.log("tenantDomain--",tenantDomain)
-  const {rsk_tenant_id} = tenantDomain || {}
+  const {rsk_tenant_id} =  useRouteLoaderData('root-layout') 
   const initColumns = [
     {
       title: '权限项',
