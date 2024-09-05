@@ -170,7 +170,7 @@ export default function Index() {
     //     return
     //   }
     // }
-    if (tenantDomain.rsk_tenant_token) {
+    if (tenantDomain?.rsk_tenant_token || isTeant) {
       dispatch(getInfo())
     }
     if (!isTeant) {
