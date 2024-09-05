@@ -30,11 +30,26 @@ const nseRouteList = [
     path: '',
     element: <LayoutPage />,
     id: 'root-layout',
-    loader: async () => {
+    loader: async ({ params }, ...rest) => {
       const { data } = await getQConfig()
       window.domainMap = data
-      const res = await getTenantAndDomain()
-      return res || null
+      let tenantDomain = {
+        rsk_tenant_token: '',
+        rsk_tenant_id: '',
+        rsk_domain_token: '',
+        rsk_domain_id: '',
+        domainList: [],
+        tenantList: [],
+        currentDomain: '',
+      }
+
+      try {
+        const res = await getTenantAndDomain()
+        return res || null
+      } catch (error) {
+        // 获取租户信息失败，没有租户，调用另一个接口
+        return tenantDomain
+      }
     },
     children: [
       IndexRouteItem,
@@ -1052,12 +1067,12 @@ const nseRouteList = [
         icon: <ToolOutlined />,
         label: '通用工具',
         path: 'tool',
-        role: ['system_tools_d:view','P00000020'],
+        role: ['system_tools_d:view', 'P00000020'],
         children: [
           {
             path: 'strategy-common',
             label: '规则查询',
-            role: ['system_tools_d:view','M00000060'],
+            role: ['system_tools_d:view', 'M00000060'],
             element: lazyLoad(() => import('@/pages/tool/RuleQuery')),
           },
           // {
@@ -1081,26 +1096,26 @@ const nseRouteList = [
           {
             path: 'byte-code',
             label: '字节码管理',
-            role: ['system_tools_d:view','M00000061'],
+            role: ['system_tools_d:view', 'M00000061'],
             element: lazyLoad(() => import('@/pages/strategy-manage/byte-code')),
           },
           {
             path: 'byte-code/detailsView',
             label: '字节码管理详情',
-            role: ['system_tools_d:view','B00000242'],
+            role: ['system_tools_d:view', 'B00000242'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/strategy-manage/byte-code/detailsView')),
           },
           {
             path: 'cutflow-rules',
             label: '切流规则管理',
-            role: ['decision_cut_flow:view','M00000062'],
+            role: ['decision_cut_flow:view', 'M00000062'],
             element: lazyLoad(() => import('@/pages/tool/CutFlow')),
           },
           {
             path: 'cutflow-rules/detailsView',
             label: '切流规则管理查看',
-            role: ['decision_cut_flow:view','B00000148'],
+            role: ['decision_cut_flow:view', 'B00000148'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/tool/CutFlow/detailsView')),
           },
@@ -1114,7 +1129,7 @@ const nseRouteList = [
           {
             path: 'vertification-forward',
             label: 'Trip验证转发配置',
-            role: ['administrator','M00000063'],
+            role: ['administrator', 'M00000063'],
             element: lazyLoad(() => import('@/pages/tool/vertification-forward')),
           },
           {

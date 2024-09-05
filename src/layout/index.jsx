@@ -170,7 +170,9 @@ export default function Index() {
     //     return
     //   }
     // }
-    dispatch(getInfo())
+    if (tenantDomain.rsk_tenant_token) {
+      dispatch(getInfo())
+    }
     if (!isTeant) {
       dispatch(getEnumAndEP())
     }

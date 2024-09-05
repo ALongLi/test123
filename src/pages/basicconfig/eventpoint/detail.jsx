@@ -267,7 +267,6 @@ export default class CreateEventPoint extends MyBasePage {
   render() {
     const { bizRoleGroupCheckBox, functionDisableCheckBox, actionType, oldEventPoint, bizSelect } =
       this.state
-    debugger
     return (
       <div>
         {/* <span className="c697882 fs22">{actionType === 'add' ? '保存' : '更新'}接入点</span> */}
