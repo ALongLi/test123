@@ -52,7 +52,7 @@ function Detail({ goto, query }) {
     const { body: accessTree } = await getAccessTree()
     setAccessGroupMap(accessTree)
 
-    const showAccessList = filterAccessList(accessTree, accessIds)
+    const showAccessList = filterTree(accessTree, accessIds)
     console.log('showAccessList', showAccessList)
     setShowAccessMap(showAccessList)
 
@@ -122,6 +122,22 @@ function Detail({ goto, query }) {
     // 调用递归函数
     return filterRecursive(arr)
   }
+
+ // 递归函数过滤目标对象
+function filterTree(tree, accessIds) {
+  return tree.reduce((acc, node) => {
+      // 深拷贝当前节点并过滤子节点
+      let filteredNode = { ...node };
+      if (filteredNode.children && filteredNode.children.length > 0) {
+          filteredNode.children = filterTree(filteredNode.children, accessIds);
+      }
+      // 保留在 accessIds 中或者其子节点中包含目标对象的节点
+      if (accessIds.includes(filteredNode.code) || (filteredNode.children && filteredNode.children.length > 0)) {
+          acc.push(filteredNode);
+      }
+      return acc;
+  }, []);
+}
   // 处理提交的code
   function findAliasByCode(tree, code) {
     for (const item of tree) {
@@ -254,6 +270,7 @@ function Detail({ goto, query }) {
                           <Col span={18} className="mb-1">
                             <Row>
                               {item?.children?.map((child) => (
+                                <>
                                 <Col
                                   span={8}
                                   className="mb-1"
@@ -263,6 +280,22 @@ function Detail({ goto, query }) {
                                     <Checkbox value={child.code}>{child.zhName}</Checkbox>
                                   </Tooltip>
                                 </Col>
+                                <Col span={16} className="mb-1">
+                                  <Row>
+                                    {child?.children?.map((child2) => (
+                                      <Col
+                                        span={8}
+                                        className="mb-1"
+                                        key={child2.code}
+                                        data-code={child2.code}>
+                                        <Tooltip title={child2.code}>
+                                          <Checkbox value={child2.code}>{child2.zhName}</Checkbox>
+                                        </Tooltip>
+                                      </Col>
+                                    ))}
+                                  </Row>
+                                </Col>
+                                </>
                               ))}
                             </Row>
                           </Col>
