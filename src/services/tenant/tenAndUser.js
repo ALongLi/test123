@@ -41,6 +41,7 @@ export async function getTenantAndDomain() {
   const authDomainKey = getAuthDomainKey() //取风险域的key名
   let map = { tenantList: [] }
   const result = await getTenantList()
+  result.code = 1103
   if (result.code == '0' && result.body.length > 0) {
     // result.body = []
     map['tenantList'] = result.body
@@ -92,6 +93,17 @@ export async function getTenantAndDomain() {
       rsk_domain_name: domain?.domainName,
       tenantList: result.body,
       domainList: domainlist?.body,
+    }
+  } else {
+    // 没有租户权限，是个白户
+    return {
+      rsk_tenant_token: '',
+      rsk_tenant_id: '',
+      rsk_domain_token: '',
+      rsk_domain_id: '',
+      domainList: [],
+      tenantList: [],
+      currentDomain: '',
     }
   }
 }

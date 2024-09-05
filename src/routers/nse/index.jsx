@@ -33,23 +33,8 @@ const nseRouteList = [
     loader: async ({ params }, ...rest) => {
       const { data } = await getQConfig()
       window.domainMap = data
-      let tenantDomain = {
-        rsk_tenant_token: '',
-        rsk_tenant_id: '',
-        rsk_domain_token: '',
-        rsk_domain_id: '',
-        domainList: [],
-        tenantList: [],
-        currentDomain: '',
-      }
-
-      try {
-        const res = await getTenantAndDomain()
-        return res || null
-      } catch (error) {
-        // 获取租户信息失败，没有租户，调用另一个接口
-        return tenantDomain
-      }
+      const res = await getTenantAndDomain()
+      return res || null
     },
     children: [
       IndexRouteItem,
