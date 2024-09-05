@@ -42,7 +42,7 @@ export async function getTenantAndDomain() {
   let map = { tenantList: [] }
   const result = await getTenantList()
   if (result.code == '0' && result.body.length > 0) {
-    result.body = []
+    // result.body = []
     map['tenantList'] = result.body
     const lastTent = map['tenantList'].filter((item) => {
       return item.lastLoginTenant == true
