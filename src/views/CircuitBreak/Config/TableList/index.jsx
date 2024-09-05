@@ -260,7 +260,7 @@ function TableList(props) {
       cancelText: '取消',
       onOk: async () => {
         const param = {
-          configIds: selectedRowKeys,
+          ids: selectedRowKeys,
           enableSwitch: enable,
         }
         const { code, message: msg } = await bacthEnable(param)

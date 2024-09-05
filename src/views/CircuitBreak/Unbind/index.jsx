@@ -104,16 +104,16 @@ function TableList(props) {
         )
       },
     },
+    // {
+    //   title: '熔断配置编号',
+    //   dataIndex: 'configNo',
+    //   hideInTable: true,
+    //   render: (_, { configId }) => <Tag color={'cyan'}>{configId}</Tag>,
+    // },
     {
       title: '熔断配置编号',
-      dataIndex: 'configId',
-      hideInTable: true,
-      render: (_, { configId }) => <Tag color={'cyan'}>{configId}</Tag>,
-    },
-    {
-      title: '熔断配置编号',
-      dataIndex: 'id',
-      hideInSearch: true,
+      dataIndex: 'configNo',
+      // hideInSearch: true,
     },
     {
       title: '规则编号',
