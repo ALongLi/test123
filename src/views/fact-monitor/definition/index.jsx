@@ -80,11 +80,8 @@ function Index(props) {
       fieldProps: {
         showSearch: true,
         allowClear: true,
-        options: domainList.map(({ domainName, domainId }) => ({
-          value: domainId,
-          label: domainName,
-        })),
-        // fieldNames: { label: 'domainName', value: 'domainId' },
+        options: domainList,
+        fieldNames: { label: 'domainName', value: 'domainId' },
       },
     },
     {

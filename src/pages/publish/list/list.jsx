@@ -1625,15 +1625,13 @@ class List extends MyBasePage {
             {!isTeant && (
               <div className="df aic searchItem w30b mt-[20px]">
                 <label className="w20b tar">所属风险域 </label>
-                {/* fieldNames: { label: 'zhName', value: 'code' }, */}
-
                 <div className="w80b pl10 pr10">
                   <Select
                     style={{ width: '100%' }}
                     value={team}
                     options={domainList}
                     fieldNames={{ label: 'domainName', value: 'domainId' }}
-                    onChange={(val) => this.onEnumChange(val, 'team')}
+                    onChange={(val) => this.onEnumChange(val, 'riskDomain')}
                   />
                 </div>
               </div>

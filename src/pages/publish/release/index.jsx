@@ -1351,7 +1351,7 @@ class List extends MyBasePage {
                       value={team}
                       options={domainList}
                       fieldNames={{ label: 'domainName', value: 'domainId' }}
-                      onChange={(val) => this.onEnumChange(val, 'team')}
+                      onChange={(val) => this.onEnumChange(val, 'riskDomain')}
                     />
                   </div>
                 </div>
