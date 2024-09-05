@@ -3,13 +3,16 @@ import React, { useEffect, useRef, useState } from 'react'
 
 import { Metric } from '@/components/FactMonitor/Metric'
 import { Expression } from '@/components/index'
-import { getMonitorEnums, saveDefinition } from '@/services/fact-monitor/definition'
+import { saveDefinition } from '@/services/fact-monitor/definition'
+import { getMonitorEnum } from '@/services/fact-monitor/dashboard'
+
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import './details.ctc.css'
 import styles from './details.module.scss'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import { platform, platformEnum } from '@/utils'
+import { useSelector } from 'react-redux'
 
 const { warning } = Modal
 
@@ -44,13 +47,16 @@ const Details = (props) => {
     eventPoint: { list },
     id,
   } = props
+  const { domainList } = useSelector(({ common }) => common.tenantDomain)
+
   const [enumData, setEnumData] = useState({})
   const [form] = Form.useForm()
   const metricRef = useRef(null)
   useEffect(() => {
     ;(async () => {
-      const monitorEnum = await getMonitorEnums()
+      const monitorEnum = await getMonitorEnum()
       setEnumData(monitorEnum.body || {})
+      debugger
     })()
   }, [])
   /**
@@ -145,14 +151,14 @@ const Details = (props) => {
             </Col>
             <Col span={24}>
               <FormItem
-                label="所属团队:"
-                name="ruleGroup"
-                rules={[{ required: true, message: '请选择团队' }]}>
-                <Select placeholder="请选择团队" showSearch style={{ width: '100%' }} allowClear>
-                  {enumData.allRuleGroup?.map((v) => {
+                label="所属风险域:"
+                name="riskDomain"
+                rules={[{ required: true, message: '请选择' }]}>
+                <Select placeholder="请选择" showSearch style={{ width: '100%' }} allowClear>
+                  {domainList?.map(({ domainId, domainName }) => {
                     return (
-                      <Option key={v.key} value={v.value}>
-                        {v.label}
+                      <Option key={domainId} value={domainId}>
+                        {domainName}
                       </Option>
                     )
                   })}
@@ -161,9 +167,7 @@ const Details = (props) => {
             </Col>
             <Col span={24}>
               <FormItem label="状态:" name="enabled" valuePropName="checked">
-                <Checkbox>
-                  启用
-                </Checkbox>
+                <Checkbox>启用</Checkbox>
               </FormItem>
             </Col>
             <Col span={24}>

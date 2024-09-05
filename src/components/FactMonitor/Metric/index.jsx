@@ -11,6 +11,7 @@ import './index.scss'
 let tempMetricData = []
 export const Metric = (props) => {
   const { value = [], metricRef = {}, enumData } = props
+  debugger
   const [data, setMetricData] = useState(value)
   useEffect(() => {
     tempMetricData = value

@@ -13,7 +13,7 @@ import { DownOutlined, ExclamationCircleOutlined, PlusOutlined } from '@ant-desi
 import ProTable from '@ant-design/pro-table'
 import { Button, Dropdown, message, Modal, Space } from 'antd'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { connect } from 'react-redux'
+import { connect, useSelector } from 'react-redux'
 import Apply from './Modal/Apply'
 
 import './index.ctc.css'
@@ -22,15 +22,16 @@ function Index(props) {
   const { goto, roles, query, eventPoint } = props
   const actionRef = useRef()
   const formRef = useRef()
+  const { domainList } = useSelector(({ common }) => common.tenantDomain)
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const [enumData, setEnumData] = useState({})
+  // const [enumData, setEnumData] = useState({})
   const [isVisible, setIsVisible] = useState(false)
-  useEffect(() => {
-    ;(async () => {
-      const monitorEnum = await getMonitorEnums()
-      setEnumData(monitorEnum.body || {})
-    })()
-  }, [])
+  // useEffect(() => {
+  //   ;(async () => {
+  //     const monitorEnum = await getMonitorEnums()
+  //     setEnumData(monitorEnum.body || {})
+  //   })()
+  // }, [])
 
   const initColumns = [
     {
@@ -72,11 +73,17 @@ function Index(props) {
       },
     },
     {
-      title: '所属团队',
-      dataIndex: 'ruleGroup',
-      valueEnum: enumData.ruleGroupMap,
-      render: (_, record) => {
-        return <span>{enumData.ruleGroupMap?.[record.ruleGroup]}</span>
+      title: '所属风险域',
+      dataIndex: 'riskDomain',
+      valueType: 'select',
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+        options: domainList.map(({ domainName, domainId }) => ({
+          value: domainId,
+          label: domainName,
+        })),
+        // fieldNames: { label: 'domainName', value: 'domainId' },
       },
     },
     {
@@ -330,6 +337,7 @@ function Index(props) {
             ...params,
             pageNo: params.current,
             pageSize: 20,
+            // epNos: params?.epNos?.length > 0 ? params.epNos : Object.keys(eventPoint.selectMap),
           }
           const res = await getList(relParams)
           if (res.code === '0') {

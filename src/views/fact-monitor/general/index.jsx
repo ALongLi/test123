@@ -13,7 +13,7 @@ import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal } from 'antd'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { connect } from 'react-redux'
+import { connect, useSelector } from 'react-redux'
 import Apply from './Modal/Apply'
 
 import './index.ctc.css'
@@ -23,14 +23,15 @@ function Index(props) {
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const [enumData, setEnumData] = useState({})
+  const { domainList } = useSelector(({ common }) => common.tenantDomain)
+  // const [enumData, setEnumData] = useState({})
   const [isVisible, setIsVisible] = useState(false)
-  useEffect(() => {
-    ;(async () => {
-      const monitorEnum = await getMonitorEnums()
-      setEnumData(monitorEnum.body || {})
-    })()
-  }, [])
+  // useEffect(() => {
+  //   ;(async () => {
+  //     const monitorEnum = await getMonitorEnums()
+  //     setEnumData(monitorEnum.body || {})
+  //   })()
+  // }, [])
 
   const initColumns = [
     {
@@ -71,11 +72,17 @@ function Index(props) {
       },
     },
     {
-      title: '所属团队',
-      dataIndex: 'ruleGroup',
-      valueEnum: enumData.ruleGroupMap,
-      render: (_, record) => {
-        return <span>{enumData.ruleGroupMap?.[record.ruleGroup]}</span>
+      title: '所属风险域',
+      dataIndex: 'riskDomain',
+      valueType: 'select',
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+        options: domainList.map(({ domainName, domainId }) => ({
+          value: domainId,
+          label: domainName,
+        })),
+        // fieldNames: { label: 'domainName', value: 'domainId' },
       },
     },
     {
@@ -258,7 +265,7 @@ function Index(props) {
       },
     })
   }
- 
+
   return (
     <>
       <ProTable
