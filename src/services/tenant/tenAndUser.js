@@ -41,7 +41,6 @@ export async function getTenantAndDomain() {
   const authDomainKey = getAuthDomainKey() //取风险域的key名
   let map = { tenantList: [] }
   const result = await getTenantList()
-  result.code = 1103
   if (result.code == '0' && result.body.length > 0) {
     // result.body = []
     map['tenantList'] = result.body
