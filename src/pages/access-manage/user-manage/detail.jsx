@@ -117,6 +117,17 @@ function Detail({ goto, query }) {
     const  roleParam = buildParamsFunc(roleIds, roleGroupList)
 
     console.log("roleParam",roleParam)
+    if (!roleParam || Object.keys(roleParam).length <= 0)  {
+      if(type === 'edit'){
+        message.error('请给当前用户勾选角色')
+        
+      }else{
+        message.error('请勾选要申请的角色')
+       
+      }
+     
+      return
+    }
     const params = {
       id: type === 'edit' ? details?.id : undefined,
       tenantId:type != 'edit' ? tenantId : undefined,
