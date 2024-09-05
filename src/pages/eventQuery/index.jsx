@@ -118,10 +118,10 @@ function Index(props) {
           setUrlState({})
           // 获取每个接入点下对应的列表筛选项
           const { body, code } = await getCPQuery(value)
-          if (code == '-1') {
-            setCPQuery([])
-          } else {
+          if (code == '0') {
             setCPQuery(body)
+          } else {
+            setCPQuery([])
           }
           //获取决策分结果
           if (value) {
