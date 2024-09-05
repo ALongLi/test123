@@ -91,7 +91,7 @@ function Detail({ goto, query }) {
         roleNo: detailMes.roleId,
         roleReviewer: detailMes?.reviewerIds ? Object.keys(detailMes?.reviewerIds).map(key => `${key}-${detailMes?.reviewerIds[key]}`) : [], 
       
-      "functionIds": detailMes?.functionGroupInfos ? Object.keys(detailMes?.functionGroupInfos):[],
+      "functionIds": detailMes?.functionGroupInfos ?detailMes?.functionGroupInfos?.map(item => item.id):[],
       "allowViewRiskDomain": detailMes?.allowViewRiskDomain ? Object.keys(detailMes?.allowViewRiskDomain) : [],
       "allowEditRiskDomain": detailMes?.allowEditRiskDomain ? Object.keys(detailMes?.allowEditRiskDomain) : [],
       "allowPublishRiskDomain": detailMes?.allowPublishRiskDomain ? Object.keys(detailMes?.allowPublishRiskDomain) : [],
