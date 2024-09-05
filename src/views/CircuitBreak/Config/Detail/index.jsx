@@ -80,7 +80,7 @@ function Detail(props) {
         const { code, body, message: msg } = await genConfigNo()
         if (code == '0') {
           form.setFieldsValue({
-            id: body,
+            configNo: body,
           })
         } else {
           message.error(msg)
@@ -252,7 +252,7 @@ function Detail(props) {
             <Col span={24}>
               <FormItem
                 label="配置编号:"
-                name="id"
+                name="configNo"
                 rules={[{ required: true, message: '配置编号' }]}>
                 <Input placeholder="请输入配置编号" disabled />
               </FormItem>

@@ -168,6 +168,19 @@ export default function Index() {
     }
   }, [window.tenantAndDomain])
 
+  const handleStorageChange = (event) => {
+    if (event.key == 'domainId') {
+      debugger
+      // ctrlDownRef.current = false
+    }
+  }
+  useEffect(() => {
+    window.addEventListener('storage', handleStorageChange)
+    return () => {
+      window.removeEventListener('storage', handleStorageChange)
+    }
+  }, [])
+
   useEffect(() => {
     setDefaultSelectedKeys(uselocation.pathname)
   }, [location.href])
@@ -195,6 +208,8 @@ export default function Index() {
           '/',
           ''
         )
+        localStorage.setItem('domainId', authDomain[0])
+
         //切换风险域时重新调下接口
         const result = await domainGenerate({ domainId: authDomain[0] })
         const matchArr = location.href.match(
