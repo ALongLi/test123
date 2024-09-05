@@ -3,9 +3,11 @@ import { Result } from 'antd'
 import { SmileOutlined } from '@ant-design/icons'
 import { platform, platformEnum } from '@/utils'
 import multiplePlatformText from '@/config/multiplePlatformText'
+import {siteCorps} from '@/services/common'
 
 export default class Index extends Component {
  async componentDidMount() {
+    //  const result =await siteCorps()
   }
 
   render() {

@@ -280,3 +280,8 @@ export function delRiskDomain(ids) {
     },
   })
 }
+export function siteCorps(){
+  return get({
+    url:'bw/corps'
+  })
+}
