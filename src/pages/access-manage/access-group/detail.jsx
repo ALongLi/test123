@@ -34,7 +34,7 @@ function Detail({ goto, query }) {
   const { type } = query
   const [details, setDetails] = useState(() => location?.state || {})
   console.log('details', details)
-  const tenantDomain = useSelector(({ common }) => common?.tenantDomain)
+
   const [accessIdList, setAccessIdList] = useState([])
   const [accessGroupMap, setAccessGroupMap] = useState([])
   const [showAccessMap, setShowAccessMap] = useState([])

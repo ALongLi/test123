@@ -231,7 +231,7 @@ function TableList({ goto }) {
   useAsyncEffect(async () => {
 
     const { body:groupList } = await getAllAccessGroup({
-      tenantId:tenantDomain?.rsk_tenant_id
+      tenantId:rsk_tenant_id
     })
     
     // 下拉选项
