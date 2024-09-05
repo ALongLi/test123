@@ -1114,7 +1114,7 @@ const nseRouteList = [
           {
             path: 'vertification-forward',
             label: 'Trip验证转发配置',
-            role: ['administrator', 'M00000063'],
+            role: ['M00000063'],
             element: lazyLoad(() => import('@/pages/tool/vertification-forward')),
           },
           {
