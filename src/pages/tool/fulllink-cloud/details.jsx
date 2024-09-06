@@ -49,11 +49,11 @@ function Details({ goto, query }) {
 
         <div className="details_footer">
           <Space size={'large'}>
-            {/* {type != 'view' && (
+            {type != 'view' && (
               <Button type="primary" htmlType="submit">
                 保存
               </Button>
-            )} */}
+            )}
             <Button
               onClick={() => {
                 goto('/tool/fulllink-cloud')

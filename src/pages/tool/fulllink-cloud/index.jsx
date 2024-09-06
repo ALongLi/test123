@@ -206,7 +206,7 @@ const TableList = () => {
   const handleBatchAddRelease = async () => {
     const param = selectedRowKeys.map((item) => {
       return {
-        ruleCartType: 'COMPLEX_ATTRIBUTE',
+        ruleCartType: 'TRIP_FULL_LINK',
         ruleNo: item,
       }
     })
