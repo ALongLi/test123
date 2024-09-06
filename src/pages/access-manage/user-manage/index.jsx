@@ -128,9 +128,8 @@ function TableList({ goto }) {
       hideInSearch: true,
       width: 300,
       render: (text, record) => {
-        // const idMapArray = Object.entries(record?.functionAccess);  
-        const idMapObjects = record?.functionAccess?.map(({accessGroupNum
-          , accessGroupNameZh}) => ({ 
+      
+        const idMapObjects = record?.functionAccess?.map(({accessGroupNum, accessGroupNameZh}) => ({ 
            key:accessGroupNum,
            value:accessGroupNameZh 
         }));  
