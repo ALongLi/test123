@@ -30,13 +30,13 @@ function Detail({ goto, query }) {
   const [form] = Form.useForm()
 
   const { rsk_tenant_id } = useRouteLoaderData('root-layout')
+  const { account, userName } = useSelector(({ common }) => common.userInfo)
   const { tenantId } = useParams()
   let location = useLocation()
   const formRef = useRef()
 
   const { type } = query
   const [details, setDetails] = useState(() => location?.state || {})
-  const [addUseInfo, setAddUseInfo] = useState({})
   const [isAdmin, setIsAdmin] = useState(details.isAdmin === 'true' ? true : false)
 
   // 详情
@@ -48,8 +48,6 @@ function Detail({ goto, query }) {
   const [roleGroupList, setRoleGroupList] = useState([])
 
   useAsyncEffect(async () => {
-    const { body: useInfoMes } = await getTenantUserInfo()
-
     const { body: roleGroup } = await getAllRoleGroup({
       tenantId: type === 'edit' ? rsk_tenant_id : tenantId,
     })
@@ -58,8 +56,6 @@ function Detail({ goto, query }) {
       label: roleId + ' - ' + roleName,
     }))
 
-    setAddUseInfo(useInfoMes)
-
     setRoleGroupList(idMapObjects)
 
     if (details && details?.id) {
@@ -67,8 +63,8 @@ function Detail({ goto, query }) {
       setRoleDetail(detailMes)
       form.setFieldsValue({
         ...detailMes,
-        userId: detailMes && detailMes?.userId ? detailMes?.userId : addUseInfo?.account,
-        userName: detailMes && detailMes?.userName ? detailMes?.userName : addUseInfo?.userName,
+        userId: detailMes && detailMes?.userId ? detailMes?.userId : account,
+        userName: detailMes && detailMes?.userName ? detailMes?.userName : userName,
         roleIds:
           detailMes?.roles && detailMes?.roles?.length > 0
             ? detailMes?.roles.map((role) => role?.id)
@@ -76,8 +72,8 @@ function Detail({ goto, query }) {
       })
     } else {
       form.setFieldsValue({
-        userId: useInfoMes?.account,
-        userName: useInfoMes?.userName,
+        userId: account,
+        userName: userName,
       })
     }
   }, [])
@@ -100,9 +96,9 @@ function Detail({ goto, query }) {
 
     return paramsFunc
   }
-  function isEmptyObject(obj) {  
-    if(!obj) return false;
-    return Object.keys(obj).length > 0;  
+  function isEmptyObject(obj) {
+    if (!obj) return false
+    return Object.keys(obj).length > 0
   }
   /**
    * 保存

@@ -176,9 +176,9 @@ export default function Index() {
     //     return
     //   }
     // }
-    if (tenantDomain?.rsk_tenant_token || isTeant) {
-      dispatch(getInfo())
-    }
+    // if (|| isTeant) {
+    // }
+    dispatch(getInfo(tenantDomain?.rsk_tenant_token))
     dispatch(getWebSiteList())
     if (!isTeant) {
       dispatch(getEnumAndEP())
