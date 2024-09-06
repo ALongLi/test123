@@ -126,7 +126,7 @@ function TableList({ goto }) {
       title: '功能权限组',
       dataIndex: 'functionAccess',
       hideInSearch: true,
-      width: 400,
+      width: 300,
       render: (text, record) => {
         // const idMapArray = Object.entries(record?.functionAccess);  
         const idMapObjects = record?.functionAccess?.map(({accessGroupNum
@@ -212,11 +212,14 @@ function TableList({ goto }) {
       title: '更新人',
       dataIndex: 'updateUserId',
       hideInSearch: true,
+     
     },
     {
       title: '更新时间',
       dataIndex: 'updateTime',
       hideInSearch: true,
+      width: 100,
+      sorter: (a, b) => a.updateAt - b.updateAt,
     },
     {
       title: '操作',
@@ -307,11 +310,17 @@ function TableList({ goto }) {
         form={{
           ignoreRules: false,
         }}
-        request={async (params) => {
+        request={async (params,sorter) => {
+          console.log('sorter---',sorter)
+          const sorterKey = Object.keys(sorter)[0]
+          const sorterVal = Object.values(sorter)[0]
           const relParams = {
             ...params,
+
             pageNo: params.current,
             pageSize: params.pageSize,
+            ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
+            descendBy: sorterVal === 'descend' ? sorterKey : undefined,
           }
           if(relParams?.functionGroupId){
             const  foundItem = allGroupList.find(item => item.accessGroupNum === relParams?.functionGroupId);
