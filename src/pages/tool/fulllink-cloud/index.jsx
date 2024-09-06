@@ -126,7 +126,7 @@ const TableList = () => {
         <a
           key="del"
           onClick={() => {
-            message.info('待开发')
+            handleBatchCheck(false, [record.configNo])
           }}>
           申请下线
         </a>,
@@ -143,7 +143,7 @@ const TableList = () => {
   /**
    * 批量上下线
    */
-  const handleBatchCheck = async (enable) => {
+  const handleBatchCheck = async (enable, configNos = selectedRowKeys) => {
     Modal.confirm({
       title: enable == true ? '批量上线' : '批量下线',
       icon: <ExclamationCircleOutlined />,
@@ -159,12 +159,13 @@ const TableList = () => {
         const values = await batchForm.validateFields()
         const { code, message: msg } = await batchEnable({
           ...values,
-          configNos: selectedRowKeys,
+          configNos,
           enable
         })
         if (code === '0') {
-          message.success(msg || '删除成功')
+          message.success(msg || enable == true ? '批量上线成功' : '批量下线成功')
           setSelectedRowKeys([])
+          batchForm.resetFields()
           reload()
         } else {
           message.info(msg)
@@ -295,21 +296,21 @@ const TableList = () => {
                 key="delete"
                 disabled={selectedRowKeys.length === 0}
                 onClick={batchFullLinkDelete}
-                >
+              >
                 批量删除
               </Button>,
               <Button
                 id="btnBatchOffline"
                 key="online"
                 disabled={selectedRowKeys.length === 0}
-                onClick={() => {handleBatchCheck(true)}}>
+                onClick={() => { handleBatchCheck(true) }}>
                 批量申请上线
               </Button>,
               <Button
                 id="btnBatchOffline"
                 key="offline"
                 disabled={selectedRowKeys.length === 0}
-                onClick={() => { handleBatchCheck(false)}}>
+                onClick={() => { handleBatchCheck(false) }}>
                 批量申请下线
               </Button>,
               <Button
