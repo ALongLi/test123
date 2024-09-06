@@ -107,21 +107,25 @@ function TableList({ goto }) {
       title: '创建人',
       dataIndex: 'createUserName',
       hideInSearch: true,
+      width: 200,
     },
     {
       title: '创建时间',
       dataIndex: 'createTime',
       hideInSearch: true,
+      width: 200,
     },
     {
       title: '更新人',
       dataIndex: 'updateUserName',
       hideInSearch: true,
+      width: 200,
     },
     {
       title: '更新时间',
       dataIndex: 'updateTime',
       hideInSearch: true,
+      width: 200,
     },
 
     {

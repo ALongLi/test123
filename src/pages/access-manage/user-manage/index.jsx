@@ -34,6 +34,7 @@ function TableList({ goto }) {
     {
       title: '用户名',
       dataIndex: 'userId',
+      width: 200,
       // hideInSearch: true,
     },
     {
@@ -41,6 +42,7 @@ function TableList({ goto }) {
       title: '角色',
       dataIndex: 'roleId',
       valueType: 'select',
+    
       fieldProps: {
         options: roleGroupList,
         showSearch: true,
@@ -187,37 +189,32 @@ function TableList({ goto }) {
     },
     
     
-    // {
-    //   title: '手机',
-    //   dataIndex: 'phoneNum',
-    //   hideInSearch: true,
-    // },
-    // {
-    //   title: '邮箱',
-    //   dataIndex: 'email',
-    //   hideInSearch: true,
-    // },
+    
     {
       title: '创建人',
+      width: 200,
       dataIndex: 'createUserName',
       hideInSearch: true,
     },
     {
       title: '创建时间',
+      width: 200,
       dataIndex: 'createTime',
       hideInSearch: true,
     },
     {
       title: '更新人',
+      width: 200,
       dataIndex: 'updateUserName',
       hideInSearch: true,
      
     },
     {
       title: '更新时间',
+      width: 200,
       dataIndex: 'updateTime',
       hideInSearch: true,
-      width: 100,
+     
       sorter: (a, b) => a.updateAt - b.updateAt,
     },
     {
