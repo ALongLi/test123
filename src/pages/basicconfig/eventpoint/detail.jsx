@@ -43,7 +43,7 @@ export default class CreateEventPoint extends MyBasePage {
   eventPointParam = {
     epNo: '',
     epName: '',
-    bizNo: '0001',
+    bizNo: '',
     memo: '',
     traceLogStatus: 0,
     ruleDeps: false,
@@ -267,6 +267,7 @@ export default class CreateEventPoint extends MyBasePage {
   render() {
     const { bizRoleGroupCheckBox, functionDisableCheckBox, actionType, oldEventPoint, bizSelect } =
       this.state
+    debugger
     return (
       <div>
         {/* <span className="c697882 fs22">{actionType === 'add' ? '保存' : '更新'}接入点</span> */}
@@ -285,7 +286,13 @@ export default class CreateEventPoint extends MyBasePage {
                 ]}
                 initialValue={actionType === 'edit' ? oldEventPoint['epNo'] : ''}>
                 <Input
-                  addonBefore={actionType === 'add' ? 'CP' + this.eventPointParam.bizNo : ''}
+                  addonBefore={
+                    actionType === 'add'
+                      ? window.tenantAndDomain?.rsk_tenant_id == 'finance'
+                        ? 'CP'
+                        : '' + this.eventPointParam.bizNo
+                      : ''
+                  }
                   disabled={actionType === 'edit'}
                   onChange={(e) => this.onEventPointParamChange(e.target.value, 'epNo')}
                 />
@@ -306,7 +313,7 @@ export default class CreateEventPoint extends MyBasePage {
                 initialValue={
                   actionType === 'edit'
                     ? `${oldEventPoint['bizNo']}-${oldEventPoint['biz']?.bizName}`
-                    : '0001-支付'
+                    : ''
                 }
                 wrapperCol={{ span: 9 }}>
                 <SelectView
