@@ -100,7 +100,10 @@ function Detail({ goto, query }) {
 
     return paramsFunc
   }
-
+  function isEmptyObject(obj) {  
+    if(!obj) return false;
+    return Object.keys(obj).length > 0;  
+  }
   /**
    * 保存
    * @param {Object} values
@@ -112,7 +115,7 @@ function Detail({ goto, query }) {
     const roleParam = buildParamsFunc(roleIds, roleGroupList)
 
     console.log('roleParam', roleParam)
-    if (!roleParam || Object.keys(roleParam).length <= 0) {
+    if (!isEmptyObject(roleParam)) {
       if (type === 'edit') {
         message.error('请给当前用户勾选角色')
       } else {

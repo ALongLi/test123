@@ -142,7 +142,7 @@ function TableList({ goto }) {
       title: '审批人',
       dataIndex: 'reviewerIds',
       hideInSearch: true,
-      width: 200,
+      width: 250,
       render: (text, record) => {
         const idMapArray = Object.entries(record?.reviewerIds);  
         const idMapObjects = idMapArray.map(([key, value]) => ({ key, value }));  
