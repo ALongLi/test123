@@ -288,7 +288,7 @@ export default class CreateEventPoint extends MyBasePage {
                   addonBefore={
                     actionType === 'add'
                       ? window.tenantAndDomain?.rsk_tenant_id == 'finance'
-                        ? 'CP'
+                        ? 'CP' + this.eventPointParam.bizNo
                         : '' + this.eventPointParam.bizNo
                       : ''
                   }
