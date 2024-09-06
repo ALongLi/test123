@@ -88,6 +88,7 @@ const TableList = () => {
       title: '创建时间',
       dataIndex: 'createAt',
       hideInSearch: true,
+      sorter:true,
     },
     {
       title: '更新人',
@@ -97,14 +98,14 @@ const TableList = () => {
       title: '更新时间',
       dataIndex: 'updateAt',
       hideInSearch: true,
+      sorter:true,
     },
     {
       title: '操作',
       key: 'option',
-      width: 150,
+      width: 250,
       valueType: 'option',
       fixed: 'right',
-      align: 'center',
       render: (_, record) => [
         <a
           key="look"
@@ -263,10 +264,14 @@ const TableList = () => {
         }}
         tableAlertRender={false}
         tableAlertOptionRender={false}
-        request={async (params) => {
+        request={async (params,sorter) => {
+          const sorterKey = Object.keys(sorter)[0]
+          const sorterVal = Object.values(sorter)[0]
           const relParams = {
             ...params,
             pageNo: params.current,
+            ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
+            descendBy: sorterVal === 'descend' ? sorterKey : undefined,
           }
           delete relParams.current
           const { body } = await queryTripLinkList(relParams)
