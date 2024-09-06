@@ -29,3 +29,12 @@ export function batchEnable(data) {
     showMsg: 'notification',
   })
 }
+
+// 保存 saveFullLinkConfig
+export function saveFullLinkConfig(data) {
+  return post({
+    url: 'tripFullLink/save',
+    data,
+    showMsg: 'notification',
+  })
+}
