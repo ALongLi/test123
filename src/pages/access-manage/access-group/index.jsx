@@ -235,9 +235,9 @@ function TableList({ goto }) {
     })
     
     // 下拉选项
-    const userGroupList = groupList?.map(({ accessGroupNameZh, accessGroupNum }) => ({
+    const userGroupList = groupList?.map(({ accessGroupNameZh, accessGroupNum,id }) => ({
       label: accessGroupNum + ' - ' + accessGroupNameZh,
-      value: accessGroupNum,
+      value: id,
     }))
     setUserGroupList(userGroupList)
 
