@@ -167,7 +167,7 @@ function TableList({ goto }) {
     },
     {
       title: '创建人',
-      dataIndex: 'createUserId',
+      dataIndex: 'createUserName',
       hideInSearch: true,
     },
     {
@@ -177,7 +177,7 @@ function TableList({ goto }) {
     },
     {
       title: '更新人',
-      dataIndex: 'updateUserId',
+      dataIndex: 'updateUserName',
       hideInSearch: true,
     },
     {
