@@ -1,4 +1,4 @@
-import { getEnumAndEP, getInfo, tenantAndDomain } from '@/store/stateSlice/commonSlice'
+import { getEnumAndEP, getInfo, getWebSiteList, tenantAndDomain } from '@/store/stateSlice/commonSlice'
 import {
   CaretDownFilled,
   ExclamationCircleOutlined,
@@ -68,7 +68,7 @@ export default function Index() {
   })
   const { roles } = userInfo
   const tenantDomain = useRouteLoaderData('root-layout')
-  const {rsk_tenant_id = ''} = tenantDomain 
+  const {rsk_tenant_id = ''} = tenantDomain
   let uselocation = useLocation()
   const navigate = useNavigate()
   const dispatch = useDispatch()
@@ -174,6 +174,7 @@ export default function Index() {
     if (tenantDomain?.rsk_tenant_token || isTeant) {
       dispatch(getInfo())
     }
+    dispatch(getWebSiteList())
     if (!isTeant) {
       dispatch(getEnumAndEP())
     }
