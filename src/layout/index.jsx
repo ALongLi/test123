@@ -1,4 +1,9 @@
-import { getEnumAndEP, getInfo, getWebSiteList, tenantAndDomain } from '@/store/stateSlice/commonSlice'
+import {
+  getEnumAndEP,
+  getInfo,
+  getWebSiteList,
+  tenantAndDomain,
+} from '@/store/stateSlice/commonSlice'
 import {
   CaretDownFilled,
   ExclamationCircleOutlined,
@@ -67,8 +72,8 @@ export default function Index() {
     }
   })
   const { roles } = userInfo
-  const tenantDomain = useRouteLoaderData('root-layout')
-  const {rsk_tenant_id = ''} = tenantDomain
+  const tenantDomain = useRouteLoaderData('root-layout') || {}
+  const { rsk_tenant_id = '' } = tenantDomain
   let uselocation = useLocation()
   const navigate = useNavigate()
   const dispatch = useDispatch()
