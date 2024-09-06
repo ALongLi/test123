@@ -3485,6 +3485,19 @@ const routeListNSE = [
             element: lazyLoad(() => import('@/pages/tool/CutFlow/details')),
           },
           {
+            path: 'fulllink-cloud',
+            label: '全链路上云开量',
+            // role: ['decision_cut_flow:view'],
+            element: lazyLoad(() => import('@/pages/tool/fulllink-cloud')),
+          },
+          {
+            path: 'fulllink-cloud/details',
+            label: '全链路上云开量详情',
+            // role: ['decision_cut_flow:view'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/tool/fulllink-cloud/details')),
+          },
+          {
             path: 'vertification-forward',
             label: 'Trip验证转发配置',
             // role: ['nse_dynamic_config_script:view'],
