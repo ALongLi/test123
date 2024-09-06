@@ -319,7 +319,7 @@ function TableList({ goto }) {
             pageNo: params.current,
             pageSize: params.pageSize,
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
-            descendBy: sorterVal === 'descend' ? sorterKey : undefined,
+            descendBy: sorterVal === 'descend' ? sorterKey : 'updateTime',
           }
           if(relParams?.functionGroupId){
             const  foundItem = allGroupList.find(item => item.accessGroupNum === relParams?.functionGroupId);
