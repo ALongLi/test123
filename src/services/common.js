@@ -158,9 +158,9 @@ export function getTenants(data) {
 }
 
 //  获取租户数据源平台枚举
-export function getTenantSites(data) {
+export function getWebSites(data) {
   return get({
-    url: 'common/tenantSites',
+    url: 'common/platForms',
     data,
   })
 }

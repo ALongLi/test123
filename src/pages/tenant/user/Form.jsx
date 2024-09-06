@@ -1,15 +1,10 @@
-import { getTenantSites } from '@/services/common'
+import { getWebSites } from '@/services/common'
 import { saveTenant, tenantDetail } from '@/services/tenant/user'
 import { ModalForm, ProFormCheckbox, ProFormText, ProFormTextArea } from '@ant-design/pro-form'
 import { useAsyncEffect } from 'ahooks'
-import { Button, Col, Form, message, Row } from 'antd'
-import { useEffect, useRef, useState } from 'react'
-// import ProCard from '@ant-design/pro-card'
+import { Col, Form, message, Row } from 'antd'
+import { useRef, useState } from 'react'
 
-const defaultSites = [
-  { label: 'Ctrip', value: 'Ctrip' },
-  { label: 'Trip', value: 'Trip' },
-]
 export default (props) => {
   const formItemLayout = {
     labelCol: { span: 4 },
@@ -31,7 +26,7 @@ export default (props) => {
   }
 
   useAsyncEffect(async () => {
-    const { body, code, message: msg } = await getTenantSites()
+    const { body, code, message: msg } = await getWebSites()
     const sitesList = body.map((item) => ({
       label: item.name,
       value: item.name,
