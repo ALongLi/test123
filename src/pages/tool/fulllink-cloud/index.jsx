@@ -15,6 +15,7 @@ import { isCanOption } from '@/utils/member'
 import { useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import CommonStatus from '@/components/CommonStatus'
+import CommonShoping from '@/components/CommonShoping'
 
 const { TextArea } = Input;
 const TableList = () => {
@@ -129,6 +130,13 @@ const TableList = () => {
           }}>
           申请下线
         </a>,
+        <CommonShoping
+          record={record}
+          key="shopping"
+          ruleCartType={'TRIP_FULL_LINK'}
+          reload={reload}
+          ruleNo={record?.configNo}
+        />,
       ],
     },
   ]
