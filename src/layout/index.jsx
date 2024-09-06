@@ -68,6 +68,7 @@ export default function Index() {
   })
   const { roles } = userInfo
   const tenantDomain = useRouteLoaderData('root-layout')
+  const {rsk_tenant_id = ''} = tenantDomain 
   let uselocation = useLocation()
   const navigate = useNavigate()
   const dispatch = useDispatch()
@@ -576,9 +577,9 @@ export default function Index() {
               {!isTeant && (
                 <LinkButton
                   key="edit"
-                  href={`access-manage/user-manage/finance`}
+                  href={`${rsk_tenant_id}`}
                   onClick={() => {
-                    navigate(`access-manage/user-manage/finance`)
+                    navigate(`${rsk_tenant_id}`)
                   }}
                   style={{ cursor: 'pointer' }}>
                   <UsergroupAddOutlined title="权限申请" style={{ fontSize: '25px' }} />
