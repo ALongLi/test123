@@ -23,11 +23,11 @@ export function getAllUserOption() {
 }
 
 //  获取用户信息
-export async function getUserInfo(data) {
+export async function getUserInfo(rsk_tenant_token) {
   let userInfo = {}
   let currentDomain = {}
-  if (platform === platformEnum.TENANT) {
-    const { body, code } = await getTenantUserInfo(data)
+  if (!rsk_tenant_token) {
+    const { body, code } = await getTenantUserInfo()
     if (code === '0') {
       userInfo = body
       userInfo.userImg = getUserImg(userInfo.employeeNo)
@@ -44,7 +44,6 @@ export async function getUserInfo(data) {
     }
     const userdata = await get({
       url: 'user/info',
-      data,
     })
     if (userdata.code == '0') {
       let isCheckDomain = false
