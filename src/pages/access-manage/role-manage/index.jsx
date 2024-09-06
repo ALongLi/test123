@@ -52,13 +52,13 @@ function TableList({ goto }) {
     },
     {
       title: '创建人',
-      dataIndex: 'createUserName',
+      dataIndex: 'createUserId',
       hideInTable: true,
     },
    
     {
       title: '更新人',
-      dataIndex: 'upDaterName',
+      dataIndex: 'updateUserId',
       hideInTable: true,
     },
 
