@@ -11,7 +11,7 @@ import ProForm, {
   ProFormGroup
 } from '@ant-design/pro-form'
 import { withNavigation } from '@/components/BasePage'
-import { saveFullLinkConfig } from '@/services/fulllink-cloud'
+import { saveFullLinkConfig, getDetail } from '@/services/fulllink-cloud'
 import { useSelector } from 'react-redux'
 import { getEnumMap } from '@/utils'
 import { useAsyncEffect } from 'ahooks'
@@ -38,11 +38,37 @@ const layout = {
 function Details({ goto, query }) {
   const [form] = Form.useForm()
   const formRef = useRef()
-  const { id, type } = query
+  const { configNo, type } = query
+  // console.log('123', configNo, type)
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
 
+  useAsyncEffect(async () => {
+    if (configNo) {
+      let { code, body } = await getDetail(configNo)
+      if (code === '0') {
+        // form.resetFields()
+        const { eventPointConfigs } = body
+        const newEventPointConfigs = eventPointConfigs.map(item => {
+          return {
+            ...item,
+            startEventPoint: item?.startEventPoint || false,
+            keyPaths: item?.keyPaths ? item?.keyPaths?.join('\n') : null
+          }
+        })
+        if (type == 'copy') {
+          delete body.configNo
+        }
+        form.setFieldsValue({
+          ...body,
+          eventPointConfigs:newEventPointConfigs
+        })
+      }
+    }
+  }, [configNo])
+
   const submit = async (values) => {
+    // console.log('12345', values)
     const { eventPointConfigs } = values
     const newEventPointConfigs = eventPointConfigs.map(item => {
       return {
@@ -51,18 +77,17 @@ function Details({ goto, query }) {
         keyPaths: item?.keyPaths.trim().length != 0 ? item?.keyPaths?.split('\n') : []
       }
     })
-    console.log('newEventPointConfigs', newEventPointConfigs)
-  
+
     const { code, message: msg } = await saveFullLinkConfig({
       ...values,
       eventPointConfigs: newEventPointConfigs,
     })
-  
+
     if (code == '0') {
       message.success(msg || '保存成功')
       goto('/tool/fulllink-cloud')
     }
-  
+
   }
 
   return (
@@ -79,32 +104,35 @@ function Details({ goto, query }) {
       >
         <Card title="基础信息">
           <ProFormText label="编号" name="configNo" disabled placeholder="编号自动生成" />
-          <ProFormTextArea label="开量描述" name="configDesc" placeholder="请输入开量描述" />
-          <ProFormText label="开量key值" name="keyDesc" placeholder="开量key值名称，uid" rules={[{ required: true, message: '请输入开量key值' }]} />
-          <ProFormDigit label="每天开量数量" name="maxRunTimes" width='xs' />
+          <ProFormTextArea label="开量描述" name="configDesc" placeholder="请输入开量描述" disabled={type == 'view'} />
+          <ProFormText disabled={type == 'view'} label="开量key值" name="keyDesc" placeholder="开量key值名称，uid" rules={[{ required: true, message: '请输入开量key值' }]} />
+          <ProFormDigit label="每天开量数量" name="maxRunTimes" width='xs' disabled={type == 'view'} />
+        </Card>
 
-          <Card>
-            <ProFormList
-              name="eventPointConfigs"
-              label=""
-              copyIconProps={false}
-              creatorButtonProps={{
-                creatorButtonText: '添加接入点',
-                style: { width: '200px' },
-              }}
-              deleteIconProps={{
-                Icon: CloseCircleOutlined,
-                tooltipText: '删除',
-              }}
-              {...layout}
-            >
-              <ProFormGroup key="group">
-                <ProFormSelect width='md' name="eventPoint" label="接入点" valueEnum={eventPointSelectEnum} />
-                <ProFormCheckbox name="startEventPoint" label="起始接入点" />
-                <ProFormTextArea width='lg' name="keyPaths" label="key值取值路径" placeholder='开量key值接入点下的取值路径，如eventBody.uid' />
-              </ProFormGroup>
-            </ProFormList>
-          </Card>
+        <Card title="配置信息">
+          <ProFormList
+            name="eventPointConfigs"
+            label=""
+            min={1}
+            rules={[{ required: true, message: '这是必填项' }]}
+            copyIconProps={false}
+            creatorButtonProps={{
+              creatorButtonText: '添加接入点',
+              style: { width: '200px' },
+              disabled: type == 'view',
+            }}
+            deleteIconProps={{
+              Icon: CloseCircleOutlined,
+              tooltipText: '删除',
+            }}
+            {...layout}
+          >
+            <ProFormGroup key="group">
+              <ProFormSelect width='md' name="eventPoint" label="接入点" valueEnum={eventPointSelectEnum} disabled={type == 'view'} />
+              <ProFormCheckbox name="startEventPoint" label="起始接入点" disabled={type == 'view'} />
+              <ProFormTextArea width='lg' name="keyPaths" label="key值取值路径" placeholder='开量key值接入点下的取值路径，如eventBody.uid' disabled={type == 'view'} />
+            </ProFormGroup>
+          </ProFormList>
         </Card>
 
         <div className="details_footer">

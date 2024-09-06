@@ -108,8 +108,7 @@ const TableList = () => {
         <a
           key="look"
           onClick={() => {
-            // goto(`/tool/vertification-forward/details?id=${record?.id}&type=view`)
-            message.info('待开发')
+            goto(`details?configNo=${record?.configNo}&type=view`)
           }}>
           查看
         </a>,
@@ -118,7 +117,7 @@ const TableList = () => {
         >
           <a
             onClick={() => {
-              message.info('待开发')
+              goto(`details?configNo=${record?.configNo}&type=copy`)
             }}>
             复制
           </a>

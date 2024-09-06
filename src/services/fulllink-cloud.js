@@ -38,3 +38,14 @@ export function saveFullLinkConfig(data) {
     showMsg: 'notification',
   })
 }
+
+//获取详情 getDetail
+export function getDetail(ruleNo) {
+  return get({
+    url: `tripFullLink/detail`,
+    params: {
+      ruleNo
+    },
+    showMsg: 'notification',
+  })
+}
