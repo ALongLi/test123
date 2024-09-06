@@ -15,26 +15,19 @@ import {
 import { useRef, useState } from 'react'
 
 import { withNavigation } from '@/components/BasePage'
-import { getTenantSites } from '@/services/common'
+import { getWebSites } from '@/services/common'
 import { detailTenantConfig, saveTenantConfig, tenantDetail } from '@/services/tenant/user/index'
 import { CopyOutlined, DeleteOutlined, PlusCircleOutlined } from '@ant-design/icons'
+import ProDescriptions from '@ant-design/pro-descriptions'
 import { useAsyncEffect } from 'ahooks'
 import { cloneDeep } from 'lodash-es'
-import ProDescriptions from '@ant-design/pro-descriptions'
 
 const layout = {
   labelCol: {
     flex: '100px',
   },
 }
-const customLayout = {
-  labelCol: {
-    flex: '60px',
-  },
-  wrapperCol: {
-    span: 18,
-  },
-}
+
 function Detail({ goto, query }) {
   const [form] = Form.useForm()
   const formRef = useRef()
@@ -47,7 +40,7 @@ function Detail({ goto, query }) {
   const [formChangeFlag, setFormChangeFlag] = useState(false)
 
   useAsyncEffect(async () => {
-    const { body, code, message: msg } = await getTenantSites()
+    const { body, code, message: msg } = await getWebSites()
     const sitesList = body.map((item) => ({
       label: item.name,
       key: item.name,
