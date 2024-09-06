@@ -20,12 +20,13 @@ import {
   InputNumber,
 } from 'antd'
 import { Expression } from '@/components/index'
-import { connect } from 'react-redux'
+import { connect, useSelector } from 'react-redux'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import { saveBasicInfo } from '@/services/cp-manager'
 import { checkQualified, checkQualifiedCp } from '@/utils/common'
 
 import './index.scss'
+import AuthWrapper from '@/components/AuthWrapper/index'
 const FormItem = Form.Item
 const layout = {
   labelCol: {
@@ -60,6 +61,7 @@ const { TextArea } = Input
 
 const Details = (props) => {
   const { details, eventPointSelect, eventPointWrite, type, goto, teamRiskDomainSelect } = props
+  const webSiteList = useSelector(({ common }) => common.webSiteList)
   const [form] = Form.useForm()
   /**
    * 保存
@@ -155,6 +157,22 @@ const Details = (props) => {
                 />
               </FormItem>
             </Col>
+            <AuthWrapper auth="B00000158">
+              <Col span={8}>
+                <FormItem
+                  label="站点:"
+                  name="website"
+                  // rules={[{ required: true, message: '请选择' }]}
+                >
+                  <Select
+                    showSearch
+                    placeholder="请选择"
+                    disabled={type === 'view' || type === 'edit'}
+                    options={webSiteList}
+                    fieldNames={{ label: 'desc', value: 'name' }}></Select>
+                </FormItem>
+              </Col>
+            </AuthWrapper>
             <Col span={24}>
               <FormItem
                 label="风险域:"

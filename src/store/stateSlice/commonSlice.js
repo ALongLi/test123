@@ -1,12 +1,17 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import { getUserInfo } from '@/services/user'
 import { getContractDataType } from '@/services/cp-manager'
-import { getEventPoint, getViConfigSelectList, getEventPointRoleMap } from '@/services/common'
+import {
+  getEventPoint,
+  getViConfigSelectList,
+  getEventPointRoleMap,
+  getWebSites,
+} from '@/services/common'
 import { getTreeData } from '@/services/feature-manage'
 import { getDecisionCodeTreeData, getRuleCategoryTreeData } from '@/services/strategy-manage'
 import { getNodeTypeSelectList } from '@/services/blood-line'
 import { getAuthDomainKey } from '@/utils'
-import { getCookie,setCookie } from '@ctrip/nfes-util'
+import { getCookie, setCookie } from '@ctrip/nfes-util'
 import {
   getTenantGenerate,
   getTenantList,
@@ -351,59 +356,61 @@ export const tenantAndDomain = createAsyncThunk('user/tenant/list', async () => 
   let map = { tenantList: [] }
   const result = await getTenantList()
   if (result.code == '0' && result.body.length > 0) {
-    try{
+    try {
+      map['tenantList'] = result.body
+      const lastTent = map['tenantList'].filter((item) => {
+        return item.lastLoginTenant == true
+      })
+      const tent = lastTent.length > 0 ? lastTent[0] : result.body[0] //上次切换过租户则依然用上次的，否则取数组中第一个
+      const tenToken = await getTenantGenerate({ tenantId: tent.tenantId })
+      //取风险域列表
+      const domainlist = await domainList(
+        {},
+        { rsk_tenant_token: tenToken.body, rsk_tenant_id: tent.tenantId }
+      )
 
-  
-    map['tenantList'] = result.body
-    const lastTent = map['tenantList'].filter((item) => {
-      return (item.lastLoginTenant ==true)
-    })
-    const tent = lastTent.length > 0 ? lastTent[0] : result.body[0] //上次切换过租户则依然用上次的，否则取数组中第一个
-    const tenToken = await getTenantGenerate({ tenantId: tent.tenantId })
-    //取风险域列表
-    const domainlist = await domainList({}, { rsk_tenant_token: tenToken.body, rsk_tenant_id: tent.tenantId })
+      let domain, domainToken
+      if (domainlist.body) {
+        const authDomain = getCookie(authDomainKey)
+        const workDomain = authDomain && JSON.parse(decodeURIComponent(authDomain)).code
+        const lastDomain = domainlist.body.filter((item) => {
+          return item.domainId == workDomain
+        })
+        domain = lastDomain.length > 0 ? lastDomain[0] : domainlist.body[0]
+        domainToken = await domainGenerate(
+          { domainId: domain.domainId },
+          { rsk_tenant_token: tenToken.body, rsk_tenant_id: tent.tenantId }
+        )
+      }
 
-   let domain,domainToken
-   if(domainlist.body){
-    const authDomain = getCookie(authDomainKey)
-    const workDomain = authDomain && JSON.parse(decodeURIComponent(authDomain)).code
-    const lastDomain=domainlist.body.filter((item)=>{
-      return item.domainId==workDomain
-    })
-     domain=lastDomain.length>0?lastDomain[0]:domainlist.body[0]
-     domainToken=await domainGenerate({domainId:domain.domainId,},{ rsk_tenant_token: tenToken.body, rsk_tenant_id: tent.tenantId })
-   
-   }
-
-    window.tenantAndDomain={
-      rsk_tenant_token: tenToken.body,
-      rsk_tenant_id:tent.tenantId,
-      rsk_domain_token:domainToken?.body,
-      rsk_domain_id:domain?.domainId,
+      window.tenantAndDomain = {
+        rsk_tenant_token: tenToken.body,
+        rsk_tenant_id: tent.tenantId,
+        rsk_domain_token: domainToken?.body,
+        rsk_domain_id: domain?.domainId,
+      }
+      //把默认选中的风险域再塞到cookie中
+      setCookie(
+        authDomainKey,
+        JSON.stringify({ code: domain?.domainId, title: domain?.domainName }),
+        new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 7),
+        '/',
+        ''
+      )
+      return {
+        rsk_tenant_token: tenToken.body,
+        rsk_tenant_id: tent.tenantId,
+        rsk_tenant_name: tent.tenantName,
+        rsk_domain_token: domainToken?.body,
+        rsk_domain_id: domain?.domainId,
+        rsk_domain_name: domain?.domainName,
+        tenantList: result.body,
+        domainList: domainlist?.body,
+      }
+    } catch (e) {
+      console.log('tenand---', e)
     }
-    //把默认选中的风险域再塞到cookie中
-    setCookie(
-      authDomainKey,
-      JSON.stringify({code:domain?.domainId,title:domain?.domainName}),
-      new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 7),
-      '/',
-      ''
-    )
-    return {
-      rsk_tenant_token: tenToken.body,
-      rsk_tenant_id:tent.tenantId,
-      rsk_tenant_name:tent.tenantName,
-      rsk_domain_token:domainToken?.body,
-      rsk_domain_id:domain?.domainId,
-      rsk_domain_name:domain?.domainName,
-      tenantList:result.body,
-      domainList:domainlist?.body
-    }
-  }catch(e){
-    console.log('tenand---',e)
   }
-  }
-  
 })
 
 const waitTime = (time = 2000) => {
@@ -459,11 +466,18 @@ export const setCommonEnum = createAsyncThunk('common/setCommonEnum', async () =
   return commonEnum
 })
 
+// //获取决策码
+export const getWebSiteList = createAsyncThunk('common/getWebSites', async () => {
+  const { body } = await getWebSites() // 获取决策码管理的table数据
+
+  return body || []
+})
 export const commonSlice = createSlice({
   name: 'common',
   initialState: {
     ...exampleInitialState,
     andOr: 'and',
+    webSiteList: [],
   },
   reducers: {
     setInfo: (state, action) => {
@@ -507,6 +521,9 @@ export const commonSlice = createSlice({
     },
     [getRuleCategory.fulfilled]: (state, action) => {
       state.ruleCategoryList = action.payload
+    },
+    [getWebSiteList.fulfilled]: (state, action) => {
+      state.webSiteList = action.payload
     },
     [getInfo.fulfilled]: (state, action) => {
       state.userInfo = action.payload
