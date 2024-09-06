@@ -224,7 +224,20 @@ function TableList({ goto }) {
       fixed: 'right',
       align: 'center',
       render: (_, record) => {
-        const arr = [
+        const arr = record?.isAdmin === 'true' ? [
+          <AuthWrapper key="edit" auth={['B00000218','administrator']}>
+          <a
+            onClick={() => {
+              
+              goto(`/access-manage/user-manage/edit?type=edit&userId=${record.userId}`, {
+                state: record,
+              })
+              // onEdit(record)
+            }}>
+            编辑
+          </a>
+        </AuthWrapper>
+        ] : [
           <AuthWrapper key="edit" auth={['B00000218','administrator']}>
             <a
               onClick={() => {
@@ -237,6 +250,7 @@ function TableList({ goto }) {
               编辑
             </a>
           </AuthWrapper>,
+          
           <AuthWrapper key="delete" auth={['B00000219','administrator']}>
             <Popconfirm
               key="delete"
