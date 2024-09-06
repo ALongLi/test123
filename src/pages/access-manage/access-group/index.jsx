@@ -57,7 +57,7 @@ function TableList({ goto }) {
    
     {
       title: '更新人',
-      dataIndex: 'upDateUserId',
+      dataIndex: 'updateUserId',
       hideInTable: true,
     },
     {
