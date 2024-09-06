@@ -103,7 +103,6 @@ function Index(props) {
       dataIndex: 'columnName',
       align: 'center',
       readonly: true,
-      hideInTable: !isTeant,
       width: '10%',
     },
     {
