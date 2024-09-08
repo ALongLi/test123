@@ -6,6 +6,7 @@ import {
   getViConfigSelectList,
   getEventPointRoleMap,
   siteCorps,
+  getWebSites,
 } from '@/services/common'
 import { getTreeData } from '@/services/feature-manage'
 import { getDecisionCodeTreeData, getRuleCategoryTreeData } from '@/services/strategy-manage'
@@ -339,9 +340,9 @@ export const getRuleCategory = createAsyncThunk('common/getRuleCategory', async 
   }
   return ruleCategoryList
 })
-// 获取用户信息
-export const getInfo = createAsyncThunk('common/getInfo', async () => {
-  const userData = await getUserInfo()
+// 获取用户信息 rsk_tenant_token 存在租户获取，不存在则白户或者管理平台获取
+export const getInfo = createAsyncThunk('common/getInfo', async (rsk_tenant_token) => {
+  const userData = await getUserInfo(rsk_tenant_token)
   const { administrator, roles } = userData
   if (administrator) roles.push('administrator')
   return userData
@@ -362,6 +363,7 @@ export const getWebSite = createAsyncThunk('common/webSite', async () => {
     list,
   }
 })
+
 
 const waitTime = (time = 2000) => {
   return new Promise((resolve) => {
@@ -416,11 +418,18 @@ export const setCommonEnum = createAsyncThunk('common/setCommonEnum', async () =
   return commonEnum
 })
 
+// //获取决策码
+export const getWebSiteList = createAsyncThunk('common/getWebSites', async () => {
+  const { body } = await getWebSites() // 获取决策码管理的table数据
+
+  return body || []
+})
 export const commonSlice = createSlice({
   name: 'common',
   initialState: {
     ...exampleInitialState,
     andOr: 'and',
+    webSiteList: [],
   },
   reducers: {
     setInfo: (state, action) => {
@@ -461,6 +470,9 @@ export const commonSlice = createSlice({
     },
     [getRuleCategory.fulfilled]: (state, action) => {
       state.ruleCategoryList = action.payload
+    },
+    [getWebSiteList.fulfilled]: (state, action) => {
+      state.webSiteList = action.payload
     },
     [getInfo.fulfilled]: (state, action) => {
       state.userInfo = action.payload

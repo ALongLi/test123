@@ -7,7 +7,7 @@ const getAllIds = (tree) =>
 const typeMap = {
   MODULE: '模块',
   MENU: '菜单',
-  BUTTON: '按钮',
+  BUTTON: '操作',
 }
 export default function ProFormTree({ onChange, value, treeData }) {
   const [expandedKeys, setExpandedKeys] = React.useState([])
@@ -15,7 +15,7 @@ export default function ProFormTree({ onChange, value, treeData }) {
   const onSelect = (selectedKeys, info) => {
     console.log('selected', selectedKeys, info)
   }
-
+  debugger
   const onCheck = (checkedKeys, info) => {
     console.log('onCheck', checkedKeys, info)
     onChange(checkedKeys)

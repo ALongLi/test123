@@ -18,7 +18,7 @@ export const genFullURL = (url, urlType) => {
     return appNameMaps[urlType] + '/' + url
   }
   return url.replace(
-    /\/{0,1}[a-z_-]+/,
+    /\/{0,1}[a-zA-Z_-]+/,
     (appName) => appNameMaps[appName] || appNameMaps['default'] + '/' + appName
   )
 }

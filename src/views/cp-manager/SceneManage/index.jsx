@@ -23,10 +23,10 @@ import CommonStatus from '@/components/CommonStatus'
 import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
 import CommonShoping from '@/components/CommonShoping'
 import { runtimeStatus } from '@/utils/enum'
-import AuthWrapper from '@/components/AuthWrapper'
+import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
 function TableList(props) {
-  const { goto, eventPointSelect, riskDomainSelect, eventPointRead, eventPointWrite } = props
+  const { goto, eventPointSelect, riskDomainSelect, eventPointRead, eventPointWrite, roles } = props
   const actionRef = useRef()
   const formRef = useRef()
   const eventPointSelectMap = getNewEnumMap(eventPointRead?.readList)
@@ -111,12 +111,14 @@ function TableList(props) {
       title: '流量比例',
       dataIndex: 'flowRatio',
       hideInSearch: true,
+      hideInTable: !isCanOption(roles, 'B00000159'),
       ellipsis: true,
     },
     {
       title: 'Trip流量比例',
       dataIndex: 'tripFlowRatio',
       hideInSearch: true,
+      hideInTable: !isCanOption(roles, 'B00000160'),
       ellipsis: true,
     },
     {
@@ -124,6 +126,7 @@ function TableList(props) {
       dataIndex: 'bypassRatio',
       hideInSearch: true,
       ellipsis: true,
+      hideInTable: !isCanOption(roles, 'B00000161'),
     },
     {
       title: '验证流量转发',
@@ -135,6 +138,7 @@ function TableList(props) {
         true: '启用',
         false: '停用',
       },
+      hideInTable: !isCanOption(roles, 'B00000162'),
     },
 
     {

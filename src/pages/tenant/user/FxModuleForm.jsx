@@ -13,6 +13,19 @@ import { Checkbox, Col, Form, message, Row } from 'antd'
 import { useRef, useState } from 'react'
 // import ProCard from '@ant-design/pro-card'
 
+const formatTreeData = (data, accessIds = []) => {
+  return data.map((item) => {
+    if (item.children?.length > 0) {
+      item.children = formatTreeData(item.children, accessIds)
+    }
+    return {
+      ...item,
+      children: item.children,
+      disabled: accessIds.includes(item.code),
+    }
+  })
+}
+
 const formItemLayout = {
   labelCol: { span: 4 },
   wrapperCol: { span: 17 },
@@ -61,7 +74,9 @@ export default function FxModuleForm(props) {
         let data = body || {}
         // let data = {}
         setDetail(data)
-
+        const accessIds = data.accessIds || []
+        const formatTree = formatTreeData(treeData, accessIds)
+        setTreeData(formatTree)
         modalForm.setFieldsValue({
           ...data,
         })
@@ -123,7 +138,7 @@ export default function FxModuleForm(props) {
           </Col> */}
           <Col span={24}>
             <ProForm.Item name="accessIds" label="功能权限配置">
-              <ProFormTree treeData={treeData}></ProFormTree>
+              <ProFormTree treeData={treeData} accessIds={detail.accessIds}></ProFormTree>
             </ProForm.Item>
           </Col>
         </Row>

@@ -2,7 +2,7 @@ import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal, Popconfirm, Space, Tag } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import AuthWrapper from '@/components/AuthWrapper'
-
+import { useSelector } from 'react-redux'
 import { delList, operate, queryList } from '@/services/bwlist'
 import { msgTip } from '@/utils/common'
 import {

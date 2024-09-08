@@ -68,6 +68,7 @@ export default class Dimension extends MyBasePage {
       bwScenesConfigDisable,
       listNo,
       bwEnumObj,
+      bwScenesQueryRule
     } = this.state
 
     bwScenesConfigEdit = isCanOption(

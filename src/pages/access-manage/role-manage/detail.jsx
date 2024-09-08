@@ -146,7 +146,11 @@ function Detail({ goto, query }) {
   } 
 
 
- 
+  function isEmptyObject(obj) {  
+    if(!obj) return false;
+    return Object.keys(obj).length > 0;  
+  }  
+
 
   /**
    * 保存
@@ -176,7 +180,10 @@ function Detail({ goto, query }) {
     console.log("roleReviewerList",roleObj)
   
 
-//   // 提交入参
+  
+
+
+ // 提交入参
  const params = {
        id:type === 'edit' ? details?.id : undefined,
        roleNo: type === 'edit' ? roleNo :undefined,
@@ -188,7 +195,17 @@ function Detail({ goto, query }) {
        allowEditRiskDomain:paramRiskDomainEdit,
        allowPublishRiskDomain:paramRiskDomainPublish
     }
+    
     console.log("params---",params)
+    console.log("paramsFunctionIds",paramsFunctionIds,paramRiskDomainView,paramRiskDomainEdit,paramRiskDomainPublish)
+    if(!isEmptyObject(paramsFunctionIds) 
+       && !isEmptyObject(paramRiskDomainView)
+       && !isEmptyObject(paramRiskDomainEdit)
+       && !isEmptyObject(paramRiskDomainPublish)
+       ){
+        message.error('权限组和数据权限至少需要勾选一项')
+        return false
+       }
     let res
     if (type == 'edit') {
       res = await saveRoleEdit(params)

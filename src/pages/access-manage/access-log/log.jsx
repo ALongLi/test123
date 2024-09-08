@@ -78,9 +78,9 @@ function TableList({ goto }) {
           }
         }}
         columns={initColumns}
-        pagination={{
-          pageSize: 200,
-        }}
+        // pagination={{
+        //   pageSize: 200,
+        // }}
         search={{
           defaultCollapsed: false,
           // labelWidth: '120',

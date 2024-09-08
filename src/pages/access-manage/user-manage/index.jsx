@@ -34,6 +34,7 @@ function TableList({ goto }) {
     {
       title: '用户名',
       dataIndex: 'userId',
+      width: 200,
       // hideInSearch: true,
     },
     {
@@ -41,6 +42,7 @@ function TableList({ goto }) {
       title: '角色',
       dataIndex: 'roleId',
       valueType: 'select',
+    
       fieldProps: {
         options: roleGroupList,
         showSearch: true,
@@ -62,7 +64,7 @@ function TableList({ goto }) {
    
     {
       title: '更新人',
-      dataIndex: 'updateUserId',
+      dataIndex: 'updateUserName',
       hideInTable: true,
     },
    
@@ -126,11 +128,10 @@ function TableList({ goto }) {
       title: '功能权限组',
       dataIndex: 'functionAccess',
       hideInSearch: true,
-      width: 400,
+      width: 300,
       render: (text, record) => {
-        // const idMapArray = Object.entries(record?.functionAccess);  
-        const idMapObjects = record?.functionAccess?.map(({accessGroupNum
-          , accessGroupNameZh}) => ({ 
+      
+        const idMapObjects = record?.functionAccess?.map(({accessGroupNum, accessGroupNameZh}) => ({ 
            key:accessGroupNum,
            value:accessGroupNameZh 
         }));  
@@ -188,35 +189,33 @@ function TableList({ goto }) {
     },
     
     
-    // {
-    //   title: '手机',
-    //   dataIndex: 'phoneNum',
-    //   hideInSearch: true,
-    // },
-    // {
-    //   title: '邮箱',
-    //   dataIndex: 'email',
-    //   hideInSearch: true,
-    // },
+    
     {
       title: '创建人',
-      dataIndex: 'createUserId',
+      width: 200,
+      dataIndex: 'createUserName',
       hideInSearch: true,
     },
     {
       title: '创建时间',
+      width: 200,
       dataIndex: 'createTime',
       hideInSearch: true,
     },
     {
       title: '更新人',
-      dataIndex: 'updateUserId',
+      width: 200,
+      dataIndex: 'updateUserName',
       hideInSearch: true,
+     
     },
     {
       title: '更新时间',
+      width: 200,
       dataIndex: 'updateTime',
       hideInSearch: true,
+     
+      sorter: (a, b) => a.updateAt - b.updateAt,
     },
     {
       title: '操作',
@@ -225,7 +224,32 @@ function TableList({ goto }) {
       fixed: 'right',
       align: 'center',
       render: (_, record) => {
-        const arr = [
+        const arr = record?.isAdmin === 'true' ? [
+          <AuthWrapper key="edit" auth={['B00000218','administrator']}>
+          <a
+            onClick={() => {
+              
+              goto(`/access-manage/user-manage/edit?type=edit&userId=${record.userId}`, {
+                state: record,
+              })
+              // onEdit(record)
+            }}>
+            编辑
+          </a>
+        </AuthWrapper>,
+         <AuthWrapper key="delete" auth={['B00000219','administrator']}>
+            <Popconfirm
+              key="delete"
+              title={`确认删除吗?`}
+              okText="确定"
+              cancelText="取消"
+              onConfirm={() => {
+                onDel(record)
+              }}>
+              <a key="del">删除</a>
+            </Popconfirm>
+          </AuthWrapper>,
+        ] : [
           <AuthWrapper key="edit" auth={['B00000218','administrator']}>
             <a
               onClick={() => {
@@ -238,6 +262,7 @@ function TableList({ goto }) {
               编辑
             </a>
           </AuthWrapper>,
+          
           <AuthWrapper key="delete" auth={['B00000219','administrator']}>
             <Popconfirm
               key="delete"
@@ -307,11 +332,17 @@ function TableList({ goto }) {
         form={{
           ignoreRules: false,
         }}
-        request={async (params) => {
+        request={async (params,sorter) => {
+          console.log('sorter---',sorter)
+          const sorterKey = Object.keys(sorter)[0]
+          const sorterVal = Object.values(sorter)[0]
           const relParams = {
             ...params,
+
             pageNo: params.current,
             pageSize: params.pageSize,
+            ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
+            descendBy: sorterVal === 'descend' ? sorterKey : 'updateTime',
           }
           if(relParams?.functionGroupId){
             const  foundItem = allGroupList.find(item => item.accessGroupNum === relParams?.functionGroupId);
@@ -338,9 +369,9 @@ function TableList({ goto }) {
           }
         }}
         columns={initColumns}
-        pagination={{
-          pageSize: 100,
-        }}
+        // pagination={{
+        //   pageSize: 100,
+        // }}
         search={{
           defaultCollapsed: false,
           // labelWidth: '120',

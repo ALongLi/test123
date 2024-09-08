@@ -52,13 +52,13 @@ function TableList({ goto }) {
     },
     {
       title: '创建人',
-      dataIndex: 'createUserName',
+      dataIndex: 'createUserId',
       hideInTable: true,
     },
    
     {
       title: '更新人',
-      dataIndex: 'upDaterName',
+      dataIndex: 'updateUserId',
       hideInTable: true,
     },
 
@@ -142,7 +142,7 @@ function TableList({ goto }) {
       title: '审批人',
       dataIndex: 'reviewerIds',
       hideInSearch: true,
-      width: 200,
+      width: 250,
       render: (text, record) => {
         const idMapArray = Object.entries(record?.reviewerIds);  
         const idMapObjects = idMapArray.map(([key, value]) => ({ key, value }));  
@@ -167,23 +167,27 @@ function TableList({ goto }) {
     },
     {
       title: '创建人',
-      dataIndex: 'createUserId',
+      dataIndex: 'createUserName',
       hideInSearch: true,
+      width: 200,
     },
     {
       title: '创建时间',
       dataIndex: 'createTime',
       hideInSearch: true,
+      width: 200,
     },
     {
       title: '更新人',
-      dataIndex: 'updateUserId',
+      dataIndex: 'updateUserName',
       hideInSearch: true,
+      width: 200,
     },
     {
       title: '更新时间',
       dataIndex: 'updateTime',
       hideInSearch: true,
+      width: 200,
     },
     {
       title: '操作',
@@ -292,9 +296,9 @@ function TableList({ goto }) {
           }
         }}
         columns={initColumns}
-        pagination={{
-          pageSize: 100,
-        }}
+        // pagination={{
+        //   pageSize: 100,
+        // }}
         search={{
           defaultCollapsed: false,
           // labelWidth: '120',

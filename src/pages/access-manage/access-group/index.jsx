@@ -57,7 +57,7 @@ function TableList({ goto }) {
    
     {
       title: '更新人',
-      dataIndex: 'upDateUserId',
+      dataIndex: 'updateUserId',
       hideInTable: true,
     },
     {
@@ -107,21 +107,25 @@ function TableList({ goto }) {
       title: '创建人',
       dataIndex: 'createUserName',
       hideInSearch: true,
+      width: 200,
     },
     {
       title: '创建时间',
       dataIndex: 'createTime',
       hideInSearch: true,
+      width: 200,
     },
     {
       title: '更新人',
       dataIndex: 'updateUserName',
       hideInSearch: true,
+      width: 200,
     },
     {
       title: '更新时间',
       dataIndex: 'updateTime',
       hideInSearch: true,
+      width: 200,
     },
 
     {
@@ -235,9 +239,9 @@ function TableList({ goto }) {
     })
     
     // 下拉选项
-    const userGroupList = groupList?.map(({ accessGroupNameZh, accessGroupNum }) => ({
+    const userGroupList = groupList?.map(({ accessGroupNameZh, accessGroupNum,id }) => ({
       label: accessGroupNum + ' - ' + accessGroupNameZh,
-      value: accessGroupNum,
+      value: id,
     }))
     setUserGroupList(userGroupList)
 
@@ -280,9 +284,9 @@ function TableList({ goto }) {
           }
         }}
         columns={initColumns}
-        pagination={{
-          pageSize: 100,
-        }}
+        // pagination={{
+        //   pageSize: 100,
+        // }}
         search={{
           defaultCollapsed: false,
           // labelWidth: '120',
