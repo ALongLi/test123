@@ -48,8 +48,7 @@ export default class Dimension extends MyBasePage {
     const sourceList = this.getSourceList(bwListconfig)
     // const queryDimensionForm = queryDimensionColumns(ctx.req, this)
     const result = await this.fetchData({
-      url: 'bw/getBWEnum',
-      urlType: 'old',
+      url: 'rsk-bwlist/bw/getBWEnum',
       method: 'GET',
     })
     const bwEnumObj = await getBWNSEEnum(result)

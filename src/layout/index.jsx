@@ -1,4 +1,4 @@
-import { getEnumAndEP, getInfo, tenantAndDomain } from '@/store/stateSlice/commonSlice'
+import { getEnumAndEP, getInfo, tenantAndDomain,getWebSite } from '@/store/stateSlice/commonSlice'
 import {
   CaretDownFilled,
   ExclamationCircleOutlined,
@@ -156,26 +156,16 @@ export default function Index() {
   const toggle = () => {
     setCollapsed(!collapsed)
   }
-  // 获取用户信息和应用全局初始化
-  // useEffect(() => {
-  //   if (!isTeant) {
-  //     dispatch(tenantAndDomain())
-  //   }
-  // }, [])
 
   useEffect(() => {
-    // if (!isTeant) {
-    //   if (!window.tenantAndDomain) {
-    //     //tenantAndDomain不存在，说明绑定租户和风险域还没完成
-    //     return
-    //   }
-    // }
     if (tenantDomain?.rsk_tenant_token || isTeant) {
       dispatch(getInfo())
     }
     if (!isTeant) {
       dispatch(getEnumAndEP())
+      dispatch(getWebSite())
     }
+
   }, [])
 
   const handleStorageChange = (event) => {

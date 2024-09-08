@@ -10,7 +10,6 @@ import {
   ExclamationCircleOutlined,
   MenuUnfoldOutlined,
 } from '@ant-design/icons'
-import { corpEnum } from './Enum'
 import { useLocalStorageState } from 'ahooks'
 const { confirm } = Modal
 
@@ -24,6 +23,9 @@ function TableList(props) {
     ruleNo: {
       show: false,
     },
+  })
+  const { webSite } = useSelector(({ common }) => {
+    return { webSite: common.webSite }
   })
   const [dataSource, setDataSource] = useState([])
 
@@ -56,13 +58,15 @@ function TableList(props) {
     },
     {
       title: '站点',
-      dataIndex: 'corp',
+      dataIndex: 'corps',
       width: 80,
-
-      // hideInSearch: true,
-      valueEnum: corpEnum,
-      render: (_, { corp }) => <Tag color={corpEnum?.[corp]?.color}>{corpEnum?.[corp]?.text}</Tag>,
-      // initialValue: '0',
+      valueEnum: webSite.map,
+      render: (_, { corp }) => {
+        const arr = corp.split(',')
+        return arr.map((item) => {
+          return <Tag color={item == 'ctrip' ? 'green' : 'blue'}>{webSite.map[item]}</Tag>
+        })
+      },
     },
     {
       title: '维度',

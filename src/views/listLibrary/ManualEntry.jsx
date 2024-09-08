@@ -1,4 +1,4 @@
-import { getListLibraryInfo, inputBWList } from '@/services/bwlist'
+import { getListLibraryInfo, inputBWList,getInputListNo } from '@/services/bwlist'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import ProForm, {
   DrawerForm,
@@ -10,8 +10,9 @@ import ProForm, {
 } from '@ant-design/pro-form'
 import { useSetState } from 'ahooks'
 import { Button, Card, Col, DatePicker, Form, message, Row, Tag, Modal } from 'antd'
+import { useSelector } from 'react-redux'
 import moment from 'moment'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { enctyType } from './define/Enum'
 
 const waitTime = (time = 100) => {
@@ -38,7 +39,11 @@ const paramLayout = {
     span: 16,
   },
 }
-export default ({ inputListNo, resetDataSource, bwEnumObj }) => {
+export default ({ inputListNo, resetDataSource, bwEnumObj,corps }) => {
+  const [useListNo,setListNo]=useState({})
+  const { webSite } = useSelector(({ common }) => {
+    return {webSite:common.webSite}
+  })
   const [form] = Form.useForm()
   const [isOpen, setIsOpen] = useState(false)
   const [value, setValue] = useState('')
@@ -81,6 +86,14 @@ export default ({ inputListNo, resetDataSource, bwEnumObj }) => {
     setIsOpen(false)
     picker.current.blur()
   }
+  useEffect(()=>{
+    form.setFieldsValue({
+      corps: corps,
+    })
+  },[corps])
+  useEffect(()=>{
+    setListNo(inputListNo)
+  },[inputListNo])
   return (
     <DrawerForm
       title="人工录入"
@@ -132,7 +145,23 @@ export default ({ inputListNo, resetDataSource, bwEnumObj }) => {
         // 不返回不会关闭弹框
       }}>
       <ProFormSelect
-        valueEnum={inputListNo}
+        valueEnum={webSite.map}
+        name="corps"
+        onChange={async(val)=>{
+             const { body } = await getInputListNo(val)
+          for (const key in body) {
+            if (Object.hasOwnProperty.call(body, key)) {
+              const element = body[key]
+              body[key] = `${key}(${element})`
+            }
+          }
+          setState(useListNo)
+        }}
+        label="站点"
+        rules={[{ required: true, message: '请选择' }]}
+      />
+      <ProFormSelect
+        valueEnum={useListNo}
         name="listNo"
         onChange={handleBwChange}
         label="名单库编号"
@@ -141,7 +170,6 @@ export default ({ inputListNo, resetDataSource, bwEnumObj }) => {
           showSearch: true,
         }}
       />
-
       <ProFormDependency name={['listNo']}>
         {({ listNo }) => {
           if (listNo) {

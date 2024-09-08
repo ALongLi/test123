@@ -34,7 +34,7 @@ export default class Dimension extends MyBasePage {
    * @returns Dimension Map : Every BwList has many data fields and every data field has a public Dimension Map
    */
   getScenesFileds = async () => {
-    let scenesResult = await this.fetchData({ url: 'bw/getScenesFiled', urlType: 'old' })
+    let scenesResult = await this.fetchData({ url: 'rsk-bwlist/bw/getScenesFiled' })
     let scenesFileds = scenesResult.body
     return scenesFileds
   }
@@ -42,8 +42,7 @@ export default class Dimension extends MyBasePage {
     let bwListconfig = await this.getQConfig('bwList', ctx)
     const sourceList = this.getSourceList(bwListconfig)
     const result = await this.fetchData({
-      url: 'bw/getBWEnum',
-      urlType: 'old',
+      url: 'rsk-bwlist/bw/getBWEnum',
       method: 'GET',
     })
     const bwEnumObj = await getBWNSEEnum(result)
@@ -69,7 +68,6 @@ export default class Dimension extends MyBasePage {
       bwScenesConfigDisable,
       listNo,
       bwEnumObj,
-      bwScenesQueryRule,
     } = this.state
 
     bwScenesConfigEdit = isCanOption(

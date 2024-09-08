@@ -1040,7 +1040,6 @@ const nseRouteList = [
                 path: 'bwgraph',
                 label: '名单图谱',
                 hidden: true,
-
                 element: lazyLoad(() => import('@/pages/bwgraph')),
               },
             ],

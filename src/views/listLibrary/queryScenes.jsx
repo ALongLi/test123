@@ -15,10 +15,10 @@ import {
 import { ExclamationCircleFilled, MenuUnfoldOutlined } from '@ant-design/icons'
 import { useAsyncEffect, useSetState } from 'ahooks'
 const { confirm } = Modal
-
+import { useRouteLoaderData } from 'react-router-dom'
 import { msgTip } from '@/utils/common'
 import { DrawerForm, ProFormSelect, ProFormText, ProFormTextArea } from '@ant-design/pro-form'
-import { corpEnum } from './define/Enum'
+import { useSelector } from 'react-redux'
 
 const layout = {
   labelCol: {
@@ -42,7 +42,10 @@ function TableList(props) {
 
   const [bwList, setBwList] = useState([])
   const [visible, setVisible] = useState(false)
-
+  const tenantDomain = useRouteLoaderData('root-layout')
+  const { webSite } = useSelector(({ common }) => {
+    return { webSite: common.webSite }
+  })
   useAsyncEffect(async () => {
     const { body } = await getInputListNo()
     const { body: localBody } = await getLocalField()
@@ -94,12 +97,15 @@ function TableList(props) {
     },
     {
       title: '站点',
-      dataIndex: 'corp',
+      dataIndex: 'corps',
       width: 80,
-
-      // hideInSearch: true,
-      valueEnum: corpEnum,
-      render: (_, { corp }) => <Tag color={corpEnum?.[corp]?.color}>{corpEnum?.[corp]?.text}</Tag>,
+      valueEnum: webSite.map,
+      render: (_, { corp }) => {
+        const arr = corp.split(',')
+        return arr.map((item) => {
+          return <Tag color={item == 'ctrip' ? 'green' : 'blue'}>{webSite.map[item]}</Tag>
+        })
+      },
       // initialValue: '0',
     },
     {
@@ -268,14 +274,14 @@ function TableList(props) {
   }, [])
 
   const handleSelectChange = async (init) => {
-    const { corp, libraryType, enType } = form.getFieldsValue()
+    const { corps, libraryType, enType } = form.getFieldsValue()
     if (init !== true) {
       form.setFieldsValue({
         listNos: undefined,
       })
     }
-    if (corp && libraryType && enType) {
-      const { body } = await getBWListNoByParams({ corp, libraryType, enType })
+    if (corps && libraryType && enType) {
+      const { body } = await getBWListNoByParams({ corps, libraryType, enType })
 
       for (const key in body || {}) {
         if (Object.hasOwnProperty.call(body, key)) {
@@ -440,6 +446,7 @@ function TableList(props) {
           const { type, id } = state
           if (type == 'edit') {
             //
+            values.corps = values.corps.join(',')
             const { code } = await editScenesConfig({
               id,
               ...values,
@@ -460,12 +467,25 @@ function TableList(props) {
 
           // 不返回不会关闭弹框
         }}>
-        <ProFormText
-          name="scenesNo"
-          label="场景编号"
-          disabled={state.type == 'edit'}
+        <ProFormSelect
+          name="corps"
+          label="站点"
+          onChange={handleSelectChange}
           rules={[{ required: true, message: '请选择' }]}
+          valueEnum={webSite.map}
+          fieldProps={{
+            mode: 'multiple',
+          }}
         />
+        {tenantDomain['rsk_tenant_id'] == 'finance' && (
+          <ProFormText
+            name="scenesNo"
+            label="场景编号"
+            disabled={state.type == 'edit'}
+            rules={[{ required: true, message: '请选择' }]}
+          />
+        )}
+
         <ProFormText
           name="scenesName"
           label="场景名称"
@@ -482,14 +502,6 @@ function TableList(props) {
           }}
         />
         <ProFormTextArea name="scenesDesc" label="场景描述" />
-
-        <ProFormSelect
-          name="corp"
-          label="站点"
-          onChange={handleSelectChange}
-          rules={[{ required: true, message: '请选择' }]}
-          valueEnum={corpEnum}
-        />
         <ProFormSelect
           name="libraryType"
           label="名单库性质"

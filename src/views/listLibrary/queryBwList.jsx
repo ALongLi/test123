@@ -11,6 +11,7 @@ import {
   queryBwList,
 } from '@/services/bwlist'
 import { getEnv } from '@/utils'
+import { useSelector } from 'react-redux'
 import { msgTip, convertObjToQuery } from '@/utils/common'
 import {
   ExclamationCircleFilled,
@@ -29,7 +30,7 @@ function TableList(props) {
   const globalData = useRef()
   const formRef = useRef()
   const bwListRef = useRef()
-  const corpRef = useRef('0')
+  const corpRef = useRef('ctrip')
 
   const [state, setState] = useSetState({})
   const [dataSource, setDataSource] = useState([])
@@ -44,6 +45,9 @@ function TableList(props) {
     riskLevel: { show: false },
     bizLine: { show: false },
     riskLabel: { show: false },
+  })
+  const { webSite } = useSelector(({ common }) => {
+    return {webSite:common.webSite}
   })
   const queryLCColumns = localeType?.map((item, index) => {
     return {
@@ -588,11 +592,12 @@ function TableList(props) {
       title: '站点',
       dataIndex: 'corp',
       hideInTable: true,
-      valueEnum: {
-        0: { text: 'CN' },
-        1: { text: 'SG' },
-      },
-      initialValue: '0',
+      //  valueEnum: {
+      //   0: { text: 'CN' },
+      //   1: { text: 'SG' },
+      // },
+      valueEnum:webSite.map,
+      initialValue: 'ctrip',
       fieldProps: {
         onChange: (val) => {
           corpRef.current = val
@@ -751,7 +756,7 @@ function TableList(props) {
     setDataSource(body.lists)
   }
 
-  const queryInputListNo = async (corp = '0') => {
+  const queryInputListNo = async (corp = 'ctrip') => {
     if (bwListRef?.current?.[corp]) {
       setState({ inputListNo: bwListRef.current[corp] })
       return
@@ -831,6 +836,7 @@ function TableList(props) {
                   bwEnumObj={bwEnumObj}
                   resetDataSource={resetDataSource}
                   key="add"
+                  corps={corpRef.current}
                 />
               )
 
