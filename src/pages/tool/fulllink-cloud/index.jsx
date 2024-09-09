@@ -110,7 +110,7 @@ const TableList = () => {
         <a
           key="look"
           onClick={() => {
-            goto(`details?configNo=${record?.configNo}&type=view`)
+            goto(`detailsView?ruleNo=${record?.configNo}&type=view`)
           }}>
           查看
         </a>,
@@ -119,7 +119,7 @@ const TableList = () => {
         >
           <a
             onClick={() => {
-              goto(`details?configNo=${record?.configNo}&type=copy`)
+              goto(`details?ruleNo=${record?.configNo}&type=copy`)
             }}>
             复制
           </a>
@@ -300,7 +300,7 @@ const TableList = () => {
         manualRequest={false}
         toolBarRender={() => {
           let arr = []
-          // if (isCanOption(roles, ['nse_feature_function:edit'])) {
+          // if (isCanOption(roles, ['nse_trip_full_link:edit'])) {
           arr.push(
             ...[
               <Button
@@ -334,6 +334,7 @@ const TableList = () => {
               </Button>,
             ]
           )
+          // }
           return arr
         }}
       />

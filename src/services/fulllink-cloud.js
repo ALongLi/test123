@@ -40,11 +40,12 @@ export function saveFullLinkConfig(data) {
 }
 
 //获取详情 getDetail
-export function getDetail(ruleNo) {
+export function getDetail(ruleNo,ruleVersion) {
   return get({
     url: `tripFullLink/detail`,
     params: {
-      ruleNo
+      ruleNo,
+      ruleVersion
     },
     showMsg: 'notification',
   })

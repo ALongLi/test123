@@ -15,6 +15,9 @@ import { saveFullLinkConfig, getDetail } from '@/services/fulllink-cloud'
 import { useSelector } from 'react-redux'
 import { getEnumMap } from '@/utils'
 import { useAsyncEffect } from 'ahooks'
+import CommonHistoryList from '@/components/CommonHistoryList'
+import { isCanOption } from '@/utils/member'
+
 
 const layoutWithLabel = {
   labelCol: {
@@ -35,17 +38,17 @@ const layout = {
   },
 }
 
-function Details({ goto, query }) {
+function Details({ goto, query, roles }) {
   const [form] = Form.useForm()
   const formRef = useRef()
-  const { configNo, type } = query
+  const { ruleNo, type, ruleVersion } = query
   // console.log('123', configNo, type)
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
 
   useAsyncEffect(async () => {
-    if (configNo) {
-      let { code, body } = await getDetail(configNo)
+    if (ruleNo) {
+      let { code, body } = await getDetail(ruleNo, ruleVersion)
       if (code === '0') {
         // form.resetFields()
         const { eventPointConfigs } = body
@@ -61,11 +64,11 @@ function Details({ goto, query }) {
         }
         form.setFieldsValue({
           ...body,
-          eventPointConfigs:newEventPointConfigs
+          eventPointConfigs: newEventPointConfigs
         })
       }
     }
-  }, [configNo])
+  }, [ruleNo])
 
   const submit = async (values) => {
     // console.log('12345', values)
@@ -134,23 +137,23 @@ function Details({ goto, query }) {
             </ProFormGroup>
           </ProFormList>
         </Card>
-
-        <div className="details_footer">
-          <Space size={'large'}>
-            {type != 'view' && (
-              <Button type="primary" htmlType="submit">
-                保存
-              </Button>
-            )}
-            <Button
-              onClick={() => {
-                goto('/tool/fulllink-cloud')
-              }}>
-              返回列表页
-            </Button>
-          </Space>
-        </div>
       </ProForm>
+
+      <div className="details_footer">
+        <Space size={'large'}>
+          {type != 'view' && (
+            <Button type="primary" htmlType="submit">
+              保存
+            </Button>
+          )}
+          <Button
+            onClick={() => {
+              goto('/tool/fulllink-cloud')
+            }}>
+            返回列表页
+          </Button>
+        </Space>
+      </div>
     </div>
   )
 }
