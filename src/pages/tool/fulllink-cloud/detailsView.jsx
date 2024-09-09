@@ -80,7 +80,7 @@ function Details({ goto, query, roles }) {
               dataIndex: 'maxRunTimes',
             },
             {
-              title: '特征异常值',
+              title: '接入点',
               dataIndex: 'eventPointConfigs',
               render: (item) => {
                 const columns = [

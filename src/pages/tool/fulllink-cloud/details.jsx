@@ -71,7 +71,6 @@ function Details({ goto, query, roles }) {
   }, [ruleNo])
 
   const submit = async (values) => {
-    // console.log('12345', values)
     const { eventPointConfigs } = values
     const newEventPointConfigs = eventPointConfigs.map(item => {
       return {
@@ -137,23 +136,22 @@ function Details({ goto, query, roles }) {
             </ProFormGroup>
           </ProFormList>
         </Card>
-      </ProForm>
 
-      <div className="details_footer">
-        <Space size={'large'}>
-          {type != 'view' && (
+        <div className="details_footer">
+          <Space size={'large'}>
             <Button type="primary" htmlType="submit">
               保存
             </Button>
-          )}
-          <Button
-            onClick={() => {
-              goto('/tool/fulllink-cloud')
-            }}>
-            返回列表页
-          </Button>
-        </Space>
-      </div>
+            <Button
+              onClick={() => {
+                goto('/tool/fulllink-cloud')
+              }}>
+              返回列表页
+            </Button>
+          </Space>
+        </div>
+      </ProForm>
+
     </div>
   )
 }
