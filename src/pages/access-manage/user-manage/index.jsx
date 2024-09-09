@@ -224,7 +224,7 @@ function TableList({ goto }) {
       fixed: 'right',
       align: 'center',
       render: (_, record) => {
-        const arr = record?.isAdmin === 'true' ? [
+        const arr = record?.tenantBindFlag === 'true' ? [
           <AuthWrapper key="edit" auth={['B00000218','administrator']}>
           <a
             onClick={() => {

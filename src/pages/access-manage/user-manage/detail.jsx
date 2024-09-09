@@ -178,6 +178,7 @@ function Detail({ goto, query }) {
                 <FormItem label="系统管理员:" name="adminFlag">
                   <Checkbox
                     checked={isAdmin}
+                    disabled={roleDetail?.tenantBindFlag === 'true'}
                     onPressEnter={(e) => e.preventDefault()}
                     onChange={() => setIsAdmin(!isAdmin)}></Checkbox>
                 </FormItem>
