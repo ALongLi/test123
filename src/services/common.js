@@ -268,6 +268,7 @@ export function saveRiskDomain(data) {
   return post({
     url,
     data: values,
+    showMsg: true,
   })
 }
 
@@ -278,10 +279,11 @@ export function delRiskDomain(ids) {
     data: {
       ids,
     },
+    showMsg: true,
   })
 }
-export function siteCorps(){
+export function siteCorps() {
   return get({
-    url:'common/platForms'
+    url: 'common/platForms',
   })
 }

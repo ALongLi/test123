@@ -145,7 +145,19 @@ export default (props) => {
                         name="code"
                         label="风险域英文名"
                         placeholder=""
-                        rules={[{ required: true, message: '不能为空' }]}
+                        rules={[
+                          { required: true, message: '不能为空' },
+                          {
+                            validator: (rule, value) => {
+                              // 首字母小写，全英文
+                              if (!/^[a-z][a-zA-Z]*$/.test(value)) {
+                                return Promise.reject(new Error('小写字母开头的全英文字符'))
+                              } else {
+                                return Promise.resolve()
+                              }
+                            },
+                          },
+                        ]}
                       />
                     </Col>
                   </>
