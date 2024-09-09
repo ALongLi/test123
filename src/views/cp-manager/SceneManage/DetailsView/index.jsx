@@ -8,12 +8,13 @@
 import React from 'react'
 import { Form, Card, Row, Col, Select, Input, Checkbox, InputNumber } from 'antd'
 import { Expression } from '@/components/index'
-import { connect } from 'react-redux'
+import { connect, useSelector } from 'react-redux'
 import { convertStrToExpression } from '@/utils/expression'
 import { checkQualifiedCp } from '@/utils/common'
 import CommonHistoryList from '@/components/CommonHistoryList'
 import { isCanOption } from '@/utils/member'
 import './index.scss'
+import AuthWrapper from '@/components/AuthWrapper/index'
 const FormItem = Form.Item
 const layout = {
   labelCol: {
@@ -56,6 +57,8 @@ const Details = (props) => {
     teamRiskDomainSelect,
     roles,
   } = props
+  const webSiteList = useSelector(({ common }) => common.webSiteList)
+
   const [form] = Form.useForm()
   return (
     <div>
@@ -124,6 +127,22 @@ const Details = (props) => {
                 />
               </FormItem>
             </Col>
+            <AuthWrapper auth="B00000158">
+              <Col span={8}>
+                <FormItem
+                  label="站点:"
+                  name="website"
+                  // rules={[{ required: true, message: '请选择' }]}
+                >
+                  <Select
+                    showSearch
+                    placeholder="请选择"
+                    disabled={type === 'view' || type === 'edit'}
+                    options={webSiteList}
+                    fieldNames={{ label: 'name', value: 'name' }}></Select>
+                </FormItem>
+              </Col>
+            </AuthWrapper>
             <Col span={24}>
               <FormItem
                 label="风险域:"
