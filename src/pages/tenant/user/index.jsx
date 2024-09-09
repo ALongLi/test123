@@ -209,8 +209,8 @@ function TableList() {
                 })
                 if (code == 0) {
                   message.success(msg)
-                  reload()
                 }
+                reload()
               }}>
               启用
             </Button>
