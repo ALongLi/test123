@@ -286,7 +286,8 @@ function TableList({ goto }) {
           if (foundItem) {  
             functionGroupObj[foundItem.accessGroupNum] = foundItem.accessGroupNameZh;  
           }
-          relParams.functionGroupId = functionGroupObj
+
+          relParams.functionGroupId = (functionGroupObj && Object.keys(functionGroupObj).length >0 ) ? functionGroupObj : undefined
           delete relParams.current
           const { body } = await getRoleList(relParams)
           return {
