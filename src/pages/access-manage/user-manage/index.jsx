@@ -356,7 +356,7 @@ function TableList({ goto }) {
           if(relParams?.roleId){
             const  roleObj = {}
             roleObj[relParams?.roleId] = allRoleList[relParams?.roleId]
-            relParams.roleId = roleObj
+            relParams.roleId = (roleObj && Object.keys(roleObj).length >0 ) ? roleObj : undefined
           }
          
           delete relParams.current
