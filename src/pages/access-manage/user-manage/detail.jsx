@@ -160,7 +160,7 @@ function Detail({ goto, query }) {
                 name="userId"
                 label="用户名"
                 placeholder="请输入"
-                // disabled = {type !== 'edit'}
+                 disabled = {type !== 'edit'}
                 rules={[{ required: true, message: '请输入' }]}
               />
             </Col>
@@ -168,7 +168,7 @@ function Detail({ goto, query }) {
               <ProFormText
                 name="userName"
                 label="姓名"
-                // disabled = {type !== 'edit'}
+                disabled = {type !== 'edit'}
                 placeholder="请输入"
                 rules={[{ required: true, message: '请输入' }]}
               />
