@@ -107,6 +107,18 @@ export default (props) => {
               name="code"
               label="租户编码"
               placeholder="租户编码若不填，则自动生成"
+              rules={[
+                {
+                  validator: async (_, val, callback) => {
+                    // 不能有中文
+                    if (/[\u4e00-\u9fa5]/.test(val)) {
+                      return Promise.reject(new Error('租户编码不能有中文'))
+                    } else {
+                      return Promise.resolve()
+                    }
+                  },
+                },
+              ]}
               disabled={modalType == 'edit'}
             />
           </Col>
@@ -115,8 +127,19 @@ export default (props) => {
               name="abbreviation"
               label="租户简称"
               disabled={modalType == 'edit'}
-              placeholder="请输入租户简称，如酒店HTL,用于CP前缀"
-              rules={[{ required: true, message: '不能为空' }]}
+              placeholder="请输入1到3位大写英文字母，如酒店HTL,用于CP前缀"
+              rules={[
+                { required: true, message: '不能为空' },
+                {
+                  validator: async (_, val, callback) => {
+                    if (!/^[A-Z]{1,3}$/.test(val)) {
+                      return Promise.reject(new Error('1到3位大写英文字母'))
+                    } else {
+                      return Promise.resolve()
+                    }
+                  },
+                },
+              ]}
             />
           </Col>
           <Col span={24}>

@@ -9,8 +9,6 @@ import { getEnvMap } from '@/utils/env'
 import { platformEnum, platform } from '@/utils'
 const authDomainKey = getAuthDomainKey() //取风险域的key名
 
-
-
 //创建一个axios示例
 // FormData 使用 ,json格式不用引入
 // import qs from "qs";
@@ -51,7 +49,16 @@ const getSLAppUrl = () => {
 service.interceptors.request.use(
   (config) => {
     console.log('requestNSE', config)
-    const { method, url, urlType = '', data, param, params, loading = false,customHead={} } = config
+    const {
+      method,
+      url,
+      urlType = '',
+      data,
+      param,
+      params,
+      loading = false,
+      customHead = {},
+    } = config
     //urlType:有部分接口部署在这个域名上,http://configs.background.fat1305.qa.nt.ctripcorp.com，这个域名上的接口不需要加风险域
     //传值urlType：old即调老接口，不传都走nse的接口
     if (loading) showLoading()
@@ -83,18 +90,18 @@ service.interceptors.request.use(
       const authDomain = getCookie(authDomainKey)
       const workDomain = authDomain && JSON.parse(decodeURIComponent(authDomain)).code
       config.headers['user-work-domain'] = workDomain
-      if(Object.keys(customHead).length>0){
-        config.headers={
+      if (Object.keys(customHead).length > 0) {
+        config.headers = {
           ...config.headers,
           //取租户列表、生成租户token、取风险域列表、生成风险域token，这几个接口请求头不一定有，进入具体业务才会有这些值
-          ...customHead 
+          ...customHead,
         }
       }
-      if(window.tenantAndDomain){
-        config.headers={
+      if (window.tenantAndDomain) {
+        config.headers = {
           ...config.headers,
           //业务接口请求头统一加四个参数
-          ...window.tenantAndDomain 
+          ...window.tenantAndDomain,
         }
       }
       config.url = getFetchUrl(url, urlType)
@@ -135,7 +142,7 @@ service.interceptors.response.use(
     if (returncode == '-100') {
       location.href = redirectUrl
     }
-    let codes = ['0', 'success', '1', 0]
+    let codes = ['0', 'success', 0]
     if (data.code == -2) {
       // 风险域不匹配
       notification['error']({
@@ -166,9 +173,9 @@ service.interceptors.response.use(
     return Promise.resolve(data)
   },
   (err) => {
-    const {
-      config: { loading = false },
-    } = err
+    debugger
+
+    const { loading = false } = err.config || {}
     if (loading) hideLoading()
 
     console.log(err?.response)
