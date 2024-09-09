@@ -1,4 +1,4 @@
-import { getEnumAndEP, getInfo, tenantAndDomain,getWebSite } from '@/store/stateSlice/commonSlice'
+import { getEnumAndEP, getInfo, tenantAndDomain, getWebSite } from '@/store/stateSlice/commonSlice'
 import {
   CaretDownFilled,
   ExclamationCircleOutlined,
@@ -159,15 +159,11 @@ export default function Index() {
   }
 
   useEffect(() => {
-    if (tenantDomain?.rsk_tenant_token || isTeant) {
-      dispatch(getInfo())
-    }
     dispatch(getInfo(tenantDomain?.rsk_tenant_token))
     if (!isTeant) {
       dispatch(getEnumAndEP())
       dispatch(getWebSite())
     }
-
   }, [])
 
   const handleStorageChange = (event) => {
