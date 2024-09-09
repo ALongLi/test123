@@ -170,7 +170,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = [
-          <AuthWrapper auth={['counter_data_flow:view']} key="view">
+          <AuthWrapper auth={['counter_data_flow:view','B00000164']} key="view">
             <LinkButton
               key="view"
               href={`/counter/detailsView?ruleNo=${record.flowName}`}
@@ -178,7 +178,7 @@ function TableList(props) {
               查看
             </LinkButton>
           </AuthWrapper>,
-          <AuthWrapper auth={['counter_data_flow:view']} key="query">
+          <AuthWrapper auth={['counter_data_flow:view','B00000164']} key="query">
             <LinkButton
               key="query"
               href={`/counter/query?ruleNo=${record.flowName}`}
@@ -187,7 +187,7 @@ function TableList(props) {
               实时查询
             </LinkButton>
           </AuthWrapper>,
-          <AuthWrapper auth={['counter_data_flow:view']} key="verify">
+          <AuthWrapper auth={['counter_data_flow:view','B00000164']} key="verify">
             <LinkButton
               key="verify"
               href={`/counter/verify?ruleNo=${record.flowName}`}
@@ -196,7 +196,7 @@ function TableList(props) {
               验证
             </LinkButton>
           </AuthWrapper>,
-          <AuthWrapper auth={['counter_data_flow:edit']} key="copy">
+          <AuthWrapper auth={['counter_data_flow:edit','B00000163']} key="copy">
             <LinkButton
               key="copy"
               href={`/counter/details?type=copy&ruleNo=${record.flowName}`}
@@ -389,7 +389,7 @@ function TableList(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['counter_data_flow:del'])) {
+          if (isCanOption(roles, ['counter_data_flow:del','B00000165'])) {
             arr.push(
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除
