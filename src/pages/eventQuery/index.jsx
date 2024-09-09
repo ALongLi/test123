@@ -9,7 +9,7 @@ import { getEnumMap, getNewEnumMap, platform, platformEnum, getR } from '@/utils
 import { useLocalStorageState } from 'ahooks'
 import moment from 'moment'
 import DecisionScore from './components/DecisionScore'
-import AuthWrapper from '@/components/AuthWrapper'
+import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
 import { getCPQuery, getPageList, getDetailByEpNo } from '@/services/event-query'
 import {
   resultCode,
@@ -25,7 +25,7 @@ import './index.scss'
 import { useEffect } from 'react'
 import { withNavigation } from '@/components/BasePage'
 
-function Index(props) {
+function Index({ roles }) {
   const actionRef = useRef()
   const formRef = useRef()
   const tableRef = useRef()
@@ -74,11 +74,11 @@ function Index(props) {
   const getByPassType = () => {
     if (platform == platformEnum.NSE) {
       bypassInitValue = bypassInitValue || '0' //nse默认0
-      return {
-        0: '正式',
-        1: '旁路',
-        2: '场景迁移',
+      let obj = { 0: '正式', 1: '旁路' }
+      if (isCanOption(roles, 'B00000119')) {
+        obj['2'] = '场景迁移'
       }
+      return obj
     } else if (platform == platformEnum.JD) {
       bypassInitValue = bypassInitValue || '0' //VL默认0
       return {
@@ -88,11 +88,11 @@ function Index(props) {
     } else if (platform == platformEnum.SC) {
       //sc, bypassInitValue默认值还要分权限
       const obj = {}
-      if (props.roles.includes('risk_event:view')) {
+      if (roles.includes('risk_event:view')) {
         bypassInitValue = bypassInitValue || '0'
         obj['0'] = '正式'
       }
-      if (props.roles.includes('risk_event_bypass:view')) {
+      if (roles.includes('risk_event_bypass:view')) {
         bypassInitValue = bypassInitValue || '1'
         obj['1'] = '旁路'
       }
@@ -330,6 +330,7 @@ function Index(props) {
           dataIndex: 'isVerify',
           valueType: 'select',
           hideInTable: true,
+          hideInSearch: !isCanOption(roles, 'B00000120'),
           allowClear: true,
           fieldProps: {
             options: verifyOpt,

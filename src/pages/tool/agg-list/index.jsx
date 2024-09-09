@@ -6,7 +6,7 @@ import { getEnumMap } from '@/utils/common'
 import { useAsyncEffect, useLocalStorageState } from 'ahooks'
 import { useSelector } from 'react-redux'
 
-import AuthWrapper from '@/components/AuthWrapper'
+import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
 import { getQuery, getPageList, getAggProcesses, getEventPoints } from '@/services/agg-list'
 
 import { withNavigation } from '@/components/BasePage'
@@ -198,7 +198,7 @@ export default withNavigation(({ query, roles }) => {
       title: '验证请求',
       dataIndex: 'isVerify',
       hideInTable: true,
-      hideInSearch: platform == platformEnum.JD,
+      hideInSearch: !isCanOption(roles, 'B00000230'),
       valueEnum: {
         false: '否',
         true: '是',
