@@ -109,10 +109,10 @@ export default (props) => {
               placeholder="租户编码若不填，则自动生成"
               rules={[
                 {
-                  validator: async (_, val, callback) => {
-                    // 不能有中文
-                    if (/[\u4e00-\u9fa5]/.test(val)) {
-                      return Promise.reject(new Error('租户编码不能有中文'))
+                  validator: async (_, val) => {
+                    // 字母开头，只能包含字母、数字、下划线
+                    if (!/^[a-zA-Z][a-zA-Z0-9]*$/.test(val)) {
+                      return Promise.reject(new Error('字母开头，由字母和数字组成'))
                     } else {
                       return Promise.resolve()
                     }
