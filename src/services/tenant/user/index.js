@@ -45,6 +45,7 @@ export function enableTenant(data) {
   return post({
     url: `tenant/enable`,
     data,
+    showMsg: true,
   })
 }
 
