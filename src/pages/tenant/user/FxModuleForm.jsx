@@ -78,7 +78,7 @@ export default function FxModuleForm(props) {
         const formatTree = formatTreeData(treeData, accessIds)
         setTreeData(formatTree)
         modalForm.setFieldsValue({
-          ...data,
+          accessIds: accessIds,
         })
       } else {
         modalForm.resetFields()
