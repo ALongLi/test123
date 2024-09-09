@@ -351,7 +351,7 @@ function TableList({ goto }) {
             if (foundItem) {  
               functionGroupObj[foundItem.accessGroupNum] = foundItem.accessGroupNameZh;  
             }
-            relParams.functionGroupId = functionGroupObj
+            relParams.functionGroupId =  (functionGroupObj && Object.keys(functionGroupObj).length >0 ) ? functionGroupObj : undefined
           }
           if(relParams?.roleId){
             const  roleObj = {}
