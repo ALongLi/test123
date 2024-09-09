@@ -1,15 +1,8 @@
 import ProFormTree from '@/components/ProFormTree/index'
-import { getFcModuleEnum } from '@/services/tenant/common'
-import { saveTenant, tenantDetail } from '@/services/tenant/user'
 import { getAccessTree, getTenantAccess, saveTenantAccess } from '@/services/userGroup'
-import ProForm, {
-  ModalForm,
-  ProFormCheckbox,
-  ProFormText,
-  ProFormTextArea,
-} from '@ant-design/pro-form'
+import ProForm, { ModalForm } from '@ant-design/pro-form'
 import { useAsyncEffect } from 'ahooks'
-import { Checkbox, Col, Form, message, Row } from 'antd'
+import { Col, Form, message, Row } from 'antd'
 import { useRef, useState } from 'react'
 // import ProCard from '@ant-design/pro-card'
 
@@ -31,8 +24,6 @@ const formItemLayout = {
   wrapperCol: { span: 17 },
 }
 export default function FxModuleForm(props) {
-  const [fxModuleList, setFxModuleList] = useState([])
-
   let { tableRowData, visible } = props
   let { modalType } = tableRowData
   const formRef = useRef()
@@ -46,12 +37,6 @@ export default function FxModuleForm(props) {
     modalForm.resetFields()
     formRef.current.resetFields()
   }
-  useAsyncEffect(async () => {
-    const { body } = await getFcModuleEnum()
-
-    setFxModuleList(body)
-    getAccessTree
-  }, [])
 
   useAsyncEffect(async () => {
     const { body } = await getAccessTree()
