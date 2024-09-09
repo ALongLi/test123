@@ -96,11 +96,11 @@ const columnsNSE = [
     dataIndex: 'riskDomain',
     hideInTable: isTeant,
   },
-  {
-    title: '所属团队',
-    dataIndex: 'teamdesc',
-    hideInTable: isTeant,
-  },
+  // {
+  //   title: '所属团队',
+  //   dataIndex: 'teamdesc',
+  //   hideInTable: isTeant,
+  // },
   {
     title: '变更描述',
     dataIndex: 'comment',
