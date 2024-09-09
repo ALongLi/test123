@@ -1,4 +1,10 @@
-import { getEnumAndEP, getInfo, tenantAndDomain, getWebSite } from '@/store/stateSlice/commonSlice'
+import {
+  getEnumAndEP,
+  getInfo,
+  tenantAndDomain,
+  getWebSite,
+  getWebSiteList,
+} from '@/store/stateSlice/commonSlice'
 import {
   CaretDownFilled,
   ExclamationCircleOutlined,
@@ -163,6 +169,7 @@ export default function Index() {
     if (!isTeant) {
       dispatch(getEnumAndEP())
       dispatch(getWebSite())
+      dispatch(getWebSiteList())
     }
   }, [])
 

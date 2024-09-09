@@ -177,7 +177,15 @@ const Index = () => {
 
   return (
     <div>
-      <Card title="数据分发策略">
+      <Card
+        title={
+          <>
+            数据分发策略
+            <span style={{ fontSize: 13, color: 'red', marginLeft: 10 }}>
+              默认存储时间30天，如需修改请联系管理员
+            </span>
+          </>
+        }>
         <Spin spinning={loading}>
           <Form
             form={form}

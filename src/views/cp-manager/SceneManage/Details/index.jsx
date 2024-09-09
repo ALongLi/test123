@@ -62,6 +62,7 @@ const { TextArea } = Input
 const Details = (props) => {
   const { details, eventPointSelect, eventPointWrite, type, goto, teamRiskDomainSelect } = props
   const webSiteList = useSelector(({ common }) => common.webSiteList)
+  debugger
   const [form] = Form.useForm()
   /**
    * 保存
