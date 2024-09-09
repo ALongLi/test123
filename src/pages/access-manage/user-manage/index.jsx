@@ -237,18 +237,7 @@ function TableList({ goto }) {
             编辑
           </a>
         </AuthWrapper>,
-         <AuthWrapper key="delete" auth={['B00000219','administrator']}>
-            <Popconfirm
-              key="delete"
-              title={`确认删除吗?`}
-              okText="确定"
-              cancelText="取消"
-              onConfirm={() => {
-                onDel(record)
-              }}>
-              <a key="del">删除</a>
-            </Popconfirm>
-          </AuthWrapper>,
+         
         ] : [
           <AuthWrapper key="edit" auth={['B00000218','administrator']}>
             <a
