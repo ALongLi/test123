@@ -65,10 +65,13 @@ function TableList({ goto }) {
         request={async (params) => {
           const relParams = {
             ...params,
+            
             pageNo: params.current,
             pageSize: params.pageSize,
+            createUserId: params.createUserId ? params.createUserId : undefined,
           }
           delete relParams.current
+
           const { body } = await getAccessLog(relParams)
 
           return {

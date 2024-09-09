@@ -242,9 +242,9 @@ function TableList({ goto }) {
       })
       setAllGroupList(groupList)
       // 权限组下拉选项
-      const userGroupList = groupList?.map(({ accessGroupNameZh, accessGroupNum }) => ({
+      const userGroupList = groupList?.map(({ accessGroupNameZh, accessGroupNum,id }) => ({
         label: accessGroupNum + ' - ' + accessGroupNameZh,
-        value: accessGroupNum,
+        value: id,
       }))
       // const idMapArray = Object.entries(roleGroup);  
       const idMapObjects = roleGroup?.map(({id, roleName,roleId}) => ({ 
@@ -279,12 +279,14 @@ function TableList({ goto }) {
            
             pageNo: params.current,
             pageSize: params.pageSize,
+            createUserId: params.createUserId ? params.createUserId : undefined,
+            updateUserId: params.updateUserId ? params.updateUserId : undefined,
           }
-          const  foundItem = allGroupList?.find(item => item.accessGroupNum === relParams?.functionGroupId);
+          const  foundItem = allGroupList?.find(item => item.id === relParams?.functionGroupId);
           console.log("foundItem",foundItem)
           const functionGroupObj = {};  
           if (foundItem) {  
-            functionGroupObj[foundItem.accessGroupNum] = foundItem.accessGroupNameZh;  
+            functionGroupObj[foundItem.id] = foundItem.accessGroupNameZh;  
           }
 
           relParams.functionGroupId = (functionGroupObj && Object.keys(functionGroupObj).length >0 ) ? functionGroupObj : undefined
