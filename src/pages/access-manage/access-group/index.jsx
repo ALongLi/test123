@@ -272,6 +272,8 @@ function TableList({ goto }) {
            
             pageNo: params.current,
             pageSize: params.pageSize,
+            createUserId: params.createUserId ? params.createUserId : undefined,
+            updateUserId: params.updateUserId ? params.updateUserId : undefined,
           }
 
           delete relParams.current

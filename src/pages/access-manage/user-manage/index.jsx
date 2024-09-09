@@ -299,9 +299,9 @@ function TableList({ goto }) {
       })
       setAllRoleList(roleGroup)
       // 权限组下拉选项
-      const userGroupList = groupList?.map(({ accessGroupNameZh, accessGroupNum }) => ({
+      const userGroupList = groupList?.map(({ accessGroupNameZh, accessGroupNum,id}) => ({
         label: accessGroupNum + ' - ' + accessGroupNameZh,
-        value: accessGroupNum,
+        value: id,
       }))
   
       const idMapObjects = roleGroup?.map(({id, roleName,roleId}) => ({ 
@@ -343,6 +343,7 @@ function TableList({ goto }) {
             pageSize: params.pageSize,
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : 'updateTime',
+            updateUserName:params.updateUserName ? params.updateUserName : undefined,
           }
           if(relParams?.functionGroupId){
             const  foundItem = allGroupList.find(item => item.accessGroupNum === relParams?.functionGroupId);
