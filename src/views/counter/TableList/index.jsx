@@ -352,7 +352,7 @@ function TableList(props) {
               icon={<PlusOutlined />}
               key="submit1"
               type="primary"
-              disabled={!isCanOption(roles, ['counter_data_flow:edit'])}
+              disabled={!isCanOption(roles, ['counter_data_flow:edit','B00000163'])}
               onClick={() => {
                 goto(`/counter/details?type=add`)
               }}>
@@ -371,7 +371,7 @@ function TableList(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['counter_data_flow:edit'])) {
+          if (isCanOption(roles, ['counter_data_flow:edit','B00000163'])) {
             arr.push(
               ...[
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
