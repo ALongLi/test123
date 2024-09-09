@@ -355,8 +355,13 @@ function TableList({ goto }) {
             relParams.functionGroupId =  (functionGroupObj && Object.keys(functionGroupObj).length >0 ) ? functionGroupObj : undefined
           }
           if(relParams?.roleId){
+            const  roleItem = allRoleList?.find(item => item.id === relParams?.roleId);
             const  roleObj = {}
-            roleObj[relParams?.roleId] = allRoleList[relParams?.roleId]
+            if (roleItem) {  
+              roleObj[roleItem.id] = roleItem.roleName
+              
+            }
+           
             relParams.roleId = (roleObj && Object.keys(roleObj).length >0 ) ? roleObj : undefined
           }
          
