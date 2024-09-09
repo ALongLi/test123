@@ -1196,13 +1196,13 @@ const nseRouteList = [
           {
             path: 'basicconfig/actionlog',
             label: '接入配置操作日志',
-            role: ['administrator', 'base_configs:view'],
+            role: ['administrator', 'base_configs:view','M00000005'],
             element: lazyLoad(() => import('@/pages/basicconfig/actionlog/actionlog')),
           },
           {
             path: 'basicconfig/biz',
             label: '业务线',
-            role: ['administrator', 'base_configs:view'],
+            role: ['administrator', 'base_configs:view','M00000077'],
             element: lazyLoad(() => import('@/pages/basicconfig/biz/biz')),
           },
 
@@ -1210,7 +1210,7 @@ const nseRouteList = [
             path: 'risk/domain',
             label: '风险域管理',
             element: lazyLoad(() => import('@/pages/basicconfig/riskDomain')),
-            role: ['administrator', 'nse_feature:view'],
+            role: ['administrator', 'nse_feature:view','M00000088'],
           },
         ],
       },
@@ -1218,19 +1218,19 @@ const nseRouteList = [
         icon: <BankOutlined />,
         label: '异步风控引擎',
         path: '',
-        role: [],
+        role: ['P00000028'],
         key: 'syncrisk',
         children: [
           {
             path: 'asyncrisk/executeLog',
             label: '执行日志查询',
-            role: ['async_risk_task:view'],
+            role: ['async_risk_task:view','M00000078'],
             element: lazyLoad(() => import('@/pages/asyncrisk/executeLog')),
           },
           {
             path: 'asyncrisk/hangupTask',
             label: '挂起任务查询',
-            role: ['async_risk_handle_up:view'],
+            role: ['async_risk_handle_up:view','M00000079'],
             element: lazyLoad(() => import('@/pages/asyncrisk/hangupTask')),
           },
         ],
@@ -1239,12 +1239,12 @@ const nseRouteList = [
         icon: <BankOutlined />,
         label: '熔断配置',
         path: 'circuit-break',
-        role: [],
+        role: ['P00000024'],
         children: [
           {
             path: 'config',
             label: '策略熔断配置',
-            role: ['rule_circuit_break:view', 'B00000170'],
+            role: ['rule_circuit_break:view', 'M00000068','B00000170'],
             element: lazyLoad(() => import('@/pages/circuit-break/config')),
           },
           {
