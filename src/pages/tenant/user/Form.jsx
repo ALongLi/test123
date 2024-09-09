@@ -111,7 +111,7 @@ export default (props) => {
                 {
                   validator: async (_, val) => {
                     // 字母开头，只能包含字母、数字
-                    if (!/^[a-zA-Z][a-zA-Z0-9]*$/.test(val)) {
+                    if (!/^[a-z][a-z0-9]*$/.test(val)) {
                       return Promise.reject(new Error('字母开头，由字母和数字组成'))
                     } else {
                       return Promise.resolve()
