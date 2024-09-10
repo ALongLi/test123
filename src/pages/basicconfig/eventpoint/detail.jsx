@@ -12,7 +12,19 @@ import { getEnv } from '@/utils'
 import { getFetchUrl } from '@/config/serviceUrl'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 
-import { Button, Input, message, Select, Typography, Form, Divider, Modal } from 'antd'
+import {
+  Button,
+  Input,
+  message,
+  Select,
+  Typography,
+  Form,
+  Divider,
+  Modal,
+  Checkbox,
+  Row,
+  Col,
+} from 'antd'
 import {
   // SelectView,
   ConfirmView,
@@ -75,22 +87,21 @@ export default class CreateEventPoint extends MyBasePage {
     const oldEventPoint = actionType === 'edit' ? await this.getEventPoint(oldEpNo) : {}
     const env = getEnv()
     const oldUrl = getFetchUrl('eventPoint')
-    let bizRoleGroupCheckBox = await this.getBizRoleGroupCheckBox(oldEventPoint)
     this.getCreateParamFromEventPoint(oldEventPoint, actionType)
     let bizSelect = await this.getBizSelect()
     if (actionType === 'edit') {
       // 修改时，需要reset参数
-      this.beforeEdit(oldEventPoint, functionDisableTable, bizRoleGroupCheckBox)
+      this.beforeEdit(oldEventPoint, functionDisableTable)
     }
     this.formRef?.current?.setFieldsValue({
       ...oldEventPoint,
+      bizRoleList: oldEventPoint.bizRoleMap?.riskDomainW || [],
     })
     this.setState({
       bizSelect,
       actionType,
       oldEpNo,
       oldEventPoint,
-      bizRoleGroupCheckBox,
       epColumns,
       oldUrl,
       functionDisableCheckBox: functionDisableTable,
@@ -98,7 +109,7 @@ export default class CreateEventPoint extends MyBasePage {
     })
   }
 
-  beforeEdit = (oldEventPoint, functionDisableTable, bizRoleGroupCheckBox) => {
+  beforeEdit = (oldEventPoint, functionDisableTable) => {
     // 初始化功能禁用是否被选择
     functionDisableTable[0].defaultChecked = oldEventPoint.forbiddenDataProxy
     functionDisableTable[1].defaultChecked = oldEventPoint.forbiddenPreRule
@@ -106,14 +117,6 @@ export default class CreateEventPoint extends MyBasePage {
     functionDisableTable[3].defaultChecked = oldEventPoint.forbiddenDES
     functionDisableTable[4].defaultChecked = oldEventPoint.forbiddenFactProperty
     functionDisableTable[5].defaultChecked = oldEventPoint.forbiddenVariablesPublisher
-
-    // 初始化选择权限是否被选择
-    const bizRuleW = oldEventPoint['bizRoleMap']['bizRuleW']
-    if (bizRuleW && bizRuleW.length > 0) {
-      bizRoleGroupCheckBox.forEach((item) => {
-        item.defaultChecked = bizRuleW.indexOf(item.value) != -1
-      })
-    }
   }
 
   getCreateParamFromEventPoint = (eventpoint, actionType) => {
@@ -149,30 +152,15 @@ export default class CreateEventPoint extends MyBasePage {
     return bizSelect
   }
 
-  getBizRoleGroupCheckBox = async (oldEventPoint) => {
-    let bizRoleGroup = await this.fetchData({ url: 'ep/getBizRoleGroup', method: 'GET' })
-    if (bizRoleGroup.code != '0') {
-      return []
-    }
-    let bizRoleGroupCheckBox = []
-    bizRoleGroup.body.bizRoleGroup.forEach((item) => {
-      bizRoleGroupCheckBox.push({
-        label: item.label,
-        value: item.name,
-        key: item.name,
-      })
-    })
-
-    return bizRoleGroupCheckBox
-  }
-
-  onBizRoleListCheckBoxChange = (event, val) => {
-    const index = this.eventPointParam.bizRoleList.indexOf(val)
-    if (event.target.checked && index === -1) {
-      this.eventPointParam.bizRoleList.push(val)
-    } else if (!event.target.checked && index != -1) {
-      this.eventPointParam.bizRoleList.splice(index, 1)
-    }
+  onBizRoleListCheckBoxChange = (val) => {
+    this.eventPointParam.bizRoleList = val || []
+    // debugger
+    // const index = this.eventPointParam.bizRoleList
+    // if (event.target.checked && index === -1) {
+    //   this.eventPointParam.bizRoleList.push(val)
+    // } else if (!event.target.checked && index != -1) {
+    //   this.eventPointParam.bizRoleList.splice(index, 1)
+    // }
   }
 
   onFunctionCheckBoxChange = (event, type) => {
@@ -265,8 +253,10 @@ export default class CreateEventPoint extends MyBasePage {
   }
 
   render() {
-    const { bizRoleGroupCheckBox, functionDisableCheckBox, actionType, oldEventPoint, bizSelect } =
-      this.state
+    const { functionDisableCheckBox, actionType, oldEventPoint, bizSelect } = this.state
+    const {
+      tenantDomain: { domainList },
+    } = this.props
     return (
       <div>
         {/* <span className="c697882 fs22">{actionType === 'add' ? '保存' : '更新'}接入点</span> */}
@@ -414,13 +404,26 @@ export default class CreateEventPoint extends MyBasePage {
             <Divider />
 
             <div className="pl35 pr35">
-              <Form.Item label="关联团队：" name="bizRoleList">
-                <CheckBoxView
+              <Form.Item label="关联风险域：" name="bizRoleList">
+                <Checkbox.Group
+                  style={{ width: '100%' }}
+                  onChange={this.onBizRoleListCheckBoxChange.bind(this)}>
+                  <Row>
+                    {domainList?.map(({ domainId, domainName }) => {
+                      return (
+                        <Col span={6} key={domainId}>
+                          <Checkbox value={domainId}>{domainName}</Checkbox>
+                        </Col>
+                      )
+                    })}
+                  </Row>
+                </Checkbox.Group>
+                {/* <CheckBoxView
                   options={bizRoleGroupCheckBox || []}
                   cols={4}
                   span={6}
                   onChange={this.onBizRoleListCheckBoxChange.bind(this)}
-                />
+                /> */}
               </Form.Item>
 
               <Form.Item label="功能禁用：" name="functionDisable">
