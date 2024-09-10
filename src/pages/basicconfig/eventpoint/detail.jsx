@@ -327,7 +327,8 @@ export default class CreateEventPoint extends MyBasePage {
                 />
               </Form.Item>
 
-              <Form.Item
+              {/* 去掉 */}
+              {/* <Form.Item
                 label="Trace Log："
                 name="traceLogStatus"
                 wrapperCol={{ span: 9 }}
@@ -386,7 +387,7 @@ export default class CreateEventPoint extends MyBasePage {
                     消金策略流
                   </Option>
                 </Select>
-              </Form.Item>
+              </Form.Item> */}
 
               <Form.Item
                 label="是否启用："
@@ -424,15 +425,9 @@ export default class CreateEventPoint extends MyBasePage {
                     })}
                   </Row>
                 </Checkbox.Group>
-                {/* <CheckBoxView
-                  options={bizRoleGroupCheckBox || []}
-                  cols={4}
-                  span={6}
-                  onChange={this.onBizRoleListCheckBoxChange.bind(this)}
-                /> */}
               </Form.Item>
 
-              <AuthWrapper auth="B00000250">
+              {/* <AuthWrapper auth="B00000250">
                 <Form.Item label="功能禁用：" name="functionDisable">
                   <CheckBoxView
                     options={functionDisableCheckBox || []}
@@ -452,7 +447,7 @@ export default class CreateEventPoint extends MyBasePage {
                     }
                   />
                 </Form.Item>
-              </AuthWrapper>
+              </AuthWrapper> */}
 
               <Form.Item className="mt50" wrapperCol={{ offset: 10 }}>
                 <Button
