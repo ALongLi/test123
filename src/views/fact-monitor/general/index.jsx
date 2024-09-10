@@ -296,7 +296,7 @@ function Index(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = []
-            if (isCanOption(roles, ['generic_monitor:edit'])) {
+            if (isCanOption(roles, ['generic_monitor:edit','B00000108'])) {
               arr.push(
                 ...[
                   ...dom.reverse(),
@@ -326,7 +326,7 @@ function Index(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['generic_monitor:edit'])) {
+          if (isCanOption(roles, ['generic_monitor:edit','B00000108'])) {
             arr.push(
               ...[
                 <Button
@@ -351,7 +351,7 @@ function Index(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['generic_monitor:delete'])) {
+          if (isCanOption(roles, ['generic_monitor:delete','B00000109'])) {
             arr.push(
               <Button
                 danger

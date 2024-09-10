@@ -375,7 +375,7 @@ function Index(props) {
                   icon={<PlusOutlined />}
                   key="submit"
                   type="primary"
-                  disabled={!isCanOption(roles, ['nse_identification_tree:edit'])}
+                  disabled={!isCanOption(roles, ['nse_identification_tree:edit','B00000041'])}
                   onClick={() => {
                     goto(`/flow/recognition/details`)
                   }}>
