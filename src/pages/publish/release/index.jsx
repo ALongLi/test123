@@ -1052,6 +1052,8 @@ class List extends MyBasePage {
           isButtonShow={isCanOption(this.props.userInfo.roles, [
             'release_order_online:apply',
             'FP30659',
+            'B00000093'
+
           ])}
           okText={'申请上线'}
           cancelText={'终止发布'}
