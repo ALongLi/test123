@@ -252,8 +252,14 @@ function TableList({ goto }) {
   }, [rsk_tenant_id])
 
   const onDel = async (record) => {
-    await delAccessGroup({id:record.id})
-    reload()
+    const  res = await delAccessGroup({id:record.id})
+    if(res.code == "0"){
+      message.success('删除成功')
+      reload()
+    }else{
+      message.error(res.message)
+    }
+  
   }
 
   return (

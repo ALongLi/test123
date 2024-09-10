@@ -1,5 +1,5 @@
 import ProTable from '@ant-design/pro-table'
-import { Button, Popconfirm,Tag ,Space} from 'antd'
+import { Button, Popconfirm,Tag ,Space,message} from 'antd'
 import React, { useRef, useState } from 'react'
 
 import { deleteRole,getAllRoleGroup,getAllAccessGroup,getRoleList} from '@/services/userGroup'
@@ -259,8 +259,15 @@ function TableList({ goto }) {
   }, [rsk_tenant_id])
 
   const onDel = async (record) => {
-    await deleteRole({id:record.id})
-    reload()
+    const res = await deleteRole({id:record.id})
+    if(res.code == "0"){
+      message.success('删除成功')
+      reload()
+    }else{
+      message.error(res.message)
+    }
+    
+   
   }
 
   return (
