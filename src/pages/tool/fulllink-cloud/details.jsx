@@ -70,6 +70,9 @@ function Details({ goto, query, roles }) {
     }
   }, [ruleNo])
 
+  /**
+   * 保存
+   */
   const submit = async (values) => {
     const { eventPointConfigs } = values
     const newEventPointConfigs = eventPointConfigs.map(item => {
@@ -91,6 +94,38 @@ function Details({ goto, query, roles }) {
     }
 
   }
+
+  //  /**
+  //  * 保存并加入待发布清单
+  //  */
+  //  const submitAndPublish = async (publish = false) => {
+  //   const values = await form.validateFields()
+  //   const endAt = moment().format('YYYY-MM-DD HH:mm:ss')
+  //   const startAt = moment(endAt).subtract(1, 'days').format('YYYY-MM-DD HH:mm:ss')
+  //   const { body } = await testHis({
+  //     configNo: values.fname,
+  //     sceneType: 'Feature',
+  //     startAt,
+  //     endAt,
+  //   })
+  //   // 编辑状态下，24小时未进行测试
+  //   if (!body?.length && type == 'edit') {
+  //     //未进行测试
+  //     Modal.confirm({
+  //       title: publish ? '确认保存并加入待发布清单？' : '确认保存?',
+  //       icon: <ExclamationCircleOutlined />,
+  //       content: '特征并未进行测试验证，是否继续',
+  //       okText: '确认',
+  //       cancelText: '取消',
+  //       onOk: async (close) => {
+  //         submit(values, publish)
+  //         close()
+  //       },
+  //     })
+  //   } else {
+  //     submit(values, publish)
+  //   }
+  // }
 
   return (
     <div>
@@ -130,7 +165,7 @@ function Details({ goto, query, roles }) {
             {...layout}
           >
             <ProFormGroup key="group">
-              <ProFormSelect width='md' name="eventPoint" label="接入点" valueEnum={eventPointSelectEnum} disabled={type == 'view'} />
+              <ProFormSelect width='md' showSearch name="eventPoint" label="接入点" valueEnum={eventPointSelectEnum} disabled={type == 'view'} />
               <ProFormCheckbox name="startEventPoint" label="起始接入点" disabled={type == 'view'} />
               <ProFormTextArea width='lg' name="keyPaths" label="key值取值路径" placeholder='开量key值接入点下的取值路径，如eventBody.uid' disabled={type == 'view'} />
             </ProFormGroup>
@@ -139,6 +174,13 @@ function Details({ goto, query, roles }) {
 
         <div className="details_footer">
           <Space size={'large'}>
+            {/* <Button
+              type="primary"
+              onClick={() => {
+                submitAndPublish(true)
+              }}>
+              保存并加入待发布清单
+            </Button> */}
             <Button type="primary" htmlType="submit">
               保存
             </Button>

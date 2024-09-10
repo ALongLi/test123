@@ -88,7 +88,7 @@ const TableList = () => {
       title: '创建时间',
       dataIndex: 'createAt',
       hideInSearch: true,
-      sorter:true,
+      sorter: true,
     },
     {
       title: '更新人',
@@ -98,7 +98,7 @@ const TableList = () => {
       title: '更新时间',
       dataIndex: 'updateAt',
       hideInSearch: true,
-      sorter:true,
+      sorter: true,
     },
     {
       title: '操作',
@@ -106,39 +106,50 @@ const TableList = () => {
       width: 250,
       valueType: 'option',
       fixed: 'right',
-      render: (_, record) => [
-        <a
-          key="look"
-          onClick={() => {
-            goto(`detailsView?ruleNo=${record?.configNo}&type=view`)
-          }}>
-          查看
-        </a>,
-        <div
-          key="copy"
-        >
-          <a
-            onClick={() => {
-              goto(`details?ruleNo=${record?.configNo}&type=copy`)
-            }}>
-            复制
-          </a>
-        </div>,
-        <a
-          key="del"
-          onClick={() => {
-            handleBatchCheck(false, [record.configNo])
-          }}>
-          申请下线
-        </a>,
-        <CommonShoping
-          record={record}
-          key="shopping"
-          ruleCartType={'TRIP_FULL_LINK'}
-          reload={reload}
-          ruleNo={record?.configNo}
-        />,
-      ],
+      render: (_, record) => {
+        let arr = []
+        // if (roles.includes('nse_trip_full_link:view')) { //后端权限暂时还没配置上
+          arr.push(
+            <a
+              key="look"
+              onClick={() => {
+                goto(`detailsView?ruleNo=${record?.configNo}&type=view`)
+              }}>
+              查看
+            </a>
+          )
+        // }
+        // if (roles.includes('nse_trip_full_link:edit')) {
+          arr.push(...[
+            <div
+              key="copy"
+            >
+              <a
+                onClick={() => {
+                  goto(`details?ruleNo=${record?.configNo}&type=copy`)
+                }}>
+                复制
+              </a>
+            </div>,
+            <a
+              key="del"
+              onClick={() => {
+                handleBatchCheck(false, [record.configNo])
+              }}>
+              申请下线
+            </a>,
+            <CommonShoping
+              record={record}
+              key="shopping"
+              ruleCartType={'TRIP_FULL_LINK'}
+              reload={reload}
+              ruleNo={record?.configNo}
+            />,]
+          )
+        // }
+
+        return arr
+      }
     },
   ]
 
@@ -264,7 +275,7 @@ const TableList = () => {
         }}
         tableAlertRender={false}
         tableAlertOptionRender={false}
-        request={async (params,sorter) => {
+        request={async (params, sorter) => {
           const sorterKey = Object.keys(sorter)[0]
           const sorterVal = Object.values(sorter)[0]
           const relParams = {
