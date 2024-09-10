@@ -86,7 +86,7 @@ const Details = (props) => {
           historyType="CONTRACT_ATTRIBUTES"
           ruleNo={details?.configNo}
           // editAuth={featureMakeup}
-          editAuth={isCanOption(roles, ['contract_attributes:edit']) && featureMakeup}
+          editAuth={isCanOption(roles, ['contract_attributes:edit','B00000009']) && featureMakeup}
         />
       </div>
     </div>

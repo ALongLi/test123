@@ -81,7 +81,7 @@ function Index(props) {
       render: (_, record) => {
         return [
           <>
-            <AuthWrapper auth={['attr_monitor:view']}>
+            <AuthWrapper auth={['attr_monitor:view','B00000110']}>
               <LinkButton
                 key="look"
                 goto={goto}
@@ -89,7 +89,7 @@ function Index(props) {
                 图表
               </LinkButton>
             </AuthWrapper>
-            <AuthWrapper auth={['attr_monitor:view']}>
+            <AuthWrapper auth={['attr_monitor:view','B00000110']}>
               <LinkButton
                 key="look"
                 goto={goto}
@@ -97,7 +97,7 @@ function Index(props) {
                 查看
               </LinkButton>
             </AuthWrapper>
-            <AuthWrapper auth={['attr_monitor:edit']}>
+            <AuthWrapper auth={['attr_monitor:edit','B00000111']}>
               <LinkButton
                 key="edit"
                 goto={goto}

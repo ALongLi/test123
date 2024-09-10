@@ -75,7 +75,7 @@ export default function FxModuleForm(props) {
   return (
     <>
       <ModalForm
-        title={'租户功能权限配置'}
+        title={`租户(${tableRowData.name || ''})功能权限配置`}
         visible={props.visible}
         onVisibleChange={props.onVisibleChange}
         // initialValues={detail}

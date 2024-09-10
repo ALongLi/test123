@@ -141,7 +141,7 @@ function Index(props) {
       render: (_, record) => {
         return [
           <>
-            <AuthWrapper auth={['nse_decision_tree:view']}>
+            <AuthWrapper auth={['nse_decision_tree:view','B00000050']}>
               <a
                 key="edit"
                 target='_blank'
@@ -150,7 +150,7 @@ function Index(props) {
                 查看
               </a>
             </AuthWrapper>
-            <AuthWrapper auth={['nse_decision_tree:edit']}>
+            <AuthWrapper auth={['nse_decision_tree:edit','B00000051']}>
               <LinkButton
                 key="copy"
                 goto={goto}
@@ -158,7 +158,7 @@ function Index(props) {
                 复制
               </LinkButton>
             </AuthWrapper>
-            <AuthWrapper auth={['nse_decision_tree:edit']}>
+            <AuthWrapper auth={['nse_decision_tree:edit','B00000051']}>
               <CommonShoping
                 record={record}
                 key="shopping"

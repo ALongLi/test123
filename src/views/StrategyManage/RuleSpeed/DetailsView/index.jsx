@@ -180,7 +180,7 @@ const DetailsView = (props) => {
       <CommonHistoryList
         historyType="FAST_RULE"
         ruleNo={details.ruleNo}
-        editAuth={isCanOption(roles, ['nse_fast_rule:edit'])}
+        editAuth={isCanOption(roles, ['nse_fast_rule:edit','B00000181'])}
       />
 
       <div className="details_footer">

@@ -84,7 +84,7 @@ export default function Graph(props) {
             </Button>
           </Space>
         }>
-        <AuthWrapper auth={['biz_monitor:edit']}>
+        <AuthWrapper auth={['biz_monitor:edit','B00000233']}>
           <div className="tar mb10">
             <Button target="_blank" href={`/fact-monitor/definition/details?type=edit&id=${id}`}>
               编辑图表

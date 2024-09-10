@@ -334,7 +334,7 @@ const DetailsView = (props) => {
         <CommonHistoryList
           historyType="MODEL"
           ruleNo={details?.modelName}
-          editAuth={isCanOption(roles, ['nse_model:edit'])}
+          editAuth={isCanOption(roles, ['nse_model:edit','B00000097'])}
         />
       </ProForm>
       <div className={styles.fmDetails_footer}>

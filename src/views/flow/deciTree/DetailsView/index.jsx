@@ -1043,7 +1043,7 @@ function DetailsView(props) {
       <CommonHistoryList
         historyType="DECISION_TREE"
         ruleNo={details.treeNo}
-        editAuth={isCanOption(roles, ['nse_decision_tree:edit'])}
+        editAuth={isCanOption(roles, ['nse_decision_tree:edit','B00000051'])}
       />
       <div className={styles.fmDetails_footer}>
         <div className={styles.fmDetails_footer_left}></div>

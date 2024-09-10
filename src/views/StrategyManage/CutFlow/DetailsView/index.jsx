@@ -213,7 +213,7 @@ const DetailsView = (props) => {
       <CommonHistoryList
           historyType="DECISION_CUT_FLOW"
           ruleNo={details?.configNo}
-          editAuth={isCanOption(roles, ['decision_cut_flow:edit'])}
+          editAuth={isCanOption(roles, ['decision_cut_flow:edit','B00000149'])}
         />
      </div>
       

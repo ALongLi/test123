@@ -339,7 +339,7 @@ function DetailsView(props) {
       <CommonHistoryList
         historyType="FLOW_SELECTOR"
         ruleNo={details.selectorNo}
-        editAuth={isCanOption(roles, ['nse_flow_selector:edit'])}
+        editAuth={isCanOption(roles, ['nse_flow_selector:edit','B00000184'])}
       />
       <div className={styles.fmDetails_footer}>
         <div className={styles.fmDetails_footer_left}></div>

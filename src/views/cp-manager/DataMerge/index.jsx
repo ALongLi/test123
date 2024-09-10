@@ -136,7 +136,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         return [
-          <AuthWrapper auth={['nse_merge_data:view']} key="view">
+          <AuthWrapper auth={['nse_merge_data:view','B00000025']} key="view">
             <LinkButton
               key="view"
               href={`/cp-manager/data-merge/detailsView?ruleNo=${record?.mergeDataNo}`}
@@ -144,7 +144,7 @@ function TableList(props) {
               查看
             </LinkButton>
           </AuthWrapper>,
-          <AuthWrapper auth={['nse_merge_data:edit']} key="shopping">
+          <AuthWrapper auth={['nse_merge_data:edit','B00000026']} key="shopping">
             <Space>
               <LinkButton
                 key="copy"
@@ -322,7 +322,7 @@ function TableList(props) {
           x: 1600,
         }}
         toolBarRender={() => [
-          <AuthWrapper key="handle" auth={['nse_merge_data:edit']}>
+          <AuthWrapper key="handle" auth={['nse_merge_data:edit','B00000026']}>
             <Space>
               <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
                 批量申请上线
@@ -338,7 +338,7 @@ function TableList(props) {
               </Button>
             </Space>
           </AuthWrapper>,
-          <AuthWrapper key="handle2" auth={['nse_merge_data:delete']}>
+          <AuthWrapper key="handle2" auth={['nse_merge_data:delete','B00000027']}>
             <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
               批量删除
             </Button>

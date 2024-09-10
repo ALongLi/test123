@@ -157,7 +157,7 @@ function Index(props) {
       render: (_, record) => {
         return [
           <>
-            <AuthWrapper auth={['nse_master_flow:view']}>
+            <AuthWrapper auth={['nse_master_flow:view','B00000114']}>
               <a
                 key="edit"
                 onClick={()=>{
@@ -166,16 +166,8 @@ function Index(props) {
                 查看
               </a>
             </AuthWrapper>
-            {/* <AuthWrapper auth={['nse_master_flow:edit']}>
-              <a
-                key="copy"
-                onClick={() => {
-                  goto(`/flow/deciFlow/details?type=copy&ruleNo=${record.flowNo}`)
-                }}>
-                复制
-              </a>
-            </AuthWrapper> */}
-            <AuthWrapper auth={['nse_master_flow:edit']}>
+           
+            <AuthWrapper auth={['nse_master_flow:edit','B00000115']}>
               <CommonShoping
                 record={record}
                 key="shopping"
