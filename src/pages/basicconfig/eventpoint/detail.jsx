@@ -39,6 +39,7 @@ import { getCpPre } from '@/config/cpConfig'
 
 import './detail.scss'
 import './detail.ctc.css'
+import AuthWrapper from '@/components/AuthWrapper/index'
 
 const { Option } = Select
 const { TextArea } = Input
@@ -352,20 +353,22 @@ export default class CreateEventPoint extends MyBasePage {
                 </Select>
               </Form.Item>
 
-              <Form.Item
-                label="支持依赖规则："
-                name="ruleDeps"
-                wrapperCol={{ span: 9 }}
-                initialValue={actionType === 'edit' ? oldEventPoint['ruleDeps'] : false}>
-                <Select onChange={(val) => this.onEventPointParamChange(val, 'ruleDeps')}>
-                  <Option key="ruleDepsEnable" value={true}>
-                    启用
-                  </Option>
-                  <Option key="ruleDepsDisable" value={false}>
-                    禁用
-                  </Option>
-                </Select>
-              </Form.Item>
+              <AuthWrapper auth="B00000142">
+                <Form.Item
+                  label="支持依赖规则："
+                  name="ruleDeps"
+                  wrapperCol={{ span: 9 }}
+                  initialValue={actionType === 'edit' ? oldEventPoint['ruleDeps'] : false}>
+                  <Select onChange={(val) => this.onEventPointParamChange(val, 'ruleDeps')}>
+                    <Option key="ruleDepsEnable" value={true}>
+                      启用
+                    </Option>
+                    <Option key="ruleDepsDisable" value={false}>
+                      禁用
+                    </Option>
+                  </Select>
+                </Form.Item>
+              </AuthWrapper>
 
               <Form.Item
                 label="策略类型："
@@ -426,26 +429,27 @@ export default class CreateEventPoint extends MyBasePage {
                 /> */}
               </Form.Item>
 
-              <Form.Item label="功能禁用：" name="functionDisable">
-                <CheckBoxView
-                  options={functionDisableCheckBox || []}
-                  cols={4}
-                  span={6}
-                  onChange={this.onFunctionCheckBoxChange.bind(this)}
-                />
-              </Form.Item>
-
-              <Form.Item
-                label="DataProxy白名单："
-                name="dataProxyWhiteList"
-                initialValue={actionType === 'edit' ? oldEventPoint['dataProxyWhiteList'] : ''}>
-                <TextArea
-                  rows={4}
-                  onChange={(e) =>
-                    this.onEventPointParamChange(e.target.value, 'dataProxyWhiteList')
-                  }
-                />
-              </Form.Item>
+              <AuthWrapper auth="B00000250">
+                <Form.Item label="功能禁用：" name="functionDisable">
+                  <CheckBoxView
+                    options={functionDisableCheckBox || []}
+                    cols={4}
+                    span={6}
+                    onChange={this.onFunctionCheckBoxChange.bind(this)}
+                  />
+                </Form.Item>
+                <Form.Item
+                  label="DataProxy白名单："
+                  name="dataProxyWhiteList"
+                  initialValue={actionType === 'edit' ? oldEventPoint['dataProxyWhiteList'] : ''}>
+                  <TextArea
+                    rows={4}
+                    onChange={(e) =>
+                      this.onEventPointParamChange(e.target.value, 'dataProxyWhiteList')
+                    }
+                  />
+                </Form.Item>
+              </AuthWrapper>
 
               <Form.Item className="mt50" wrapperCol={{ offset: 10 }}>
                 <Button
