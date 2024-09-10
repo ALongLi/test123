@@ -1,5 +1,5 @@
 import ProTable from '@ant-design/pro-table'
-import { Button, Popconfirm, Space, Tag } from 'antd'
+import { Button, Popconfirm, Space, Tag,message } from 'antd'
 import React, { useRef, useState } from 'react'
 
 import { getAllAccessGroup,getAccessGroupList ,
