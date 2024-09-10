@@ -256,7 +256,7 @@ const DetailsView = (props) => {
       <CommonHistoryList
         historyType={historyType}
         ruleNo={details?.code}
-        editAuth={isCanOption(roles, ['standard_attribute:edit'])}
+        editAuth={isCanOption(roles, ['standard_attribute:edit','B00000020'])}
       />
 
       <div className="details_footer">

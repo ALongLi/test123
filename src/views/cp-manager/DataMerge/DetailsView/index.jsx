@@ -124,7 +124,7 @@ const Details = (props) => {
         <CommonHistoryList
           historyType="NSE_MERGE_DATA"
           ruleNo={details?.mergeDataNo}
-          editAuth={isCanOption(roles, ['nse_merge_data:edit'])}
+          editAuth={isCanOption(roles, ['nse_merge_data:edit','B00000026'])}
         />
       </div>
     </div>

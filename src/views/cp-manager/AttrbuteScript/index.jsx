@@ -397,14 +397,14 @@ function TableList(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = [
-            <AuthWrapper key="handle" auth={['standard_attribute:delete']}>
+            <AuthWrapper key="handle" auth={['standard_attribute:delete','B00000021']}>
               <Space>
                 <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                   批量删除
                 </Button>
               </Space>
             </AuthWrapper>,
-            <AuthWrapper key="handle2" auth={['standard_attribute:edit']}>
+            <AuthWrapper key="handle2" auth={['standard_attribute:edit','B00000020']}>
               <Space>
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
                   批量申请上线

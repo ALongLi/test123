@@ -184,7 +184,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = [
-          <AuthWrapper key="handle" auth={['scene_contract:view']}>
+          <AuthWrapper key="handle" auth={['scene_contract:view','B00000011']}>
             <LinkButton
               key="view"
               href={`/cp-manager/scene-manage/detailsView?ruleNo=${record.sceneCode}`}
@@ -192,7 +192,7 @@ function TableList(props) {
               基础信息
             </LinkButton>
           </AuthWrapper>,
-          <AuthWrapper key="handle" auth={['scene_setting:view']}>
+          <AuthWrapper key="handle" auth={['scene_setting:view','B00000015']}>
             <LinkButton
               key="manage"
               href={`/cp-manager/scene-admin/detailsView?ruleNo=${record.sceneCode}`}
@@ -200,7 +200,7 @@ function TableList(props) {
               后台配置
             </LinkButton>
           </AuthWrapper>,
-          <AuthWrapper key="handle2" auth={['scene_contract:view']}>
+          <AuthWrapper key="handle2" auth={['scene_contract:view','B00000011']}>
             <Space>
               <CommonShoping
                 record={record}
@@ -370,7 +370,7 @@ function TableList(props) {
           x: 2000,
         }}
         toolBarRender={() => [
-          <AuthWrapper key="handle" auth={['scene_contract:edit']}>
+          <AuthWrapper key="handle" auth={['scene_contract:edit','B00000012']}>
             <Space>
               <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除

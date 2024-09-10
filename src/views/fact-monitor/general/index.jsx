@@ -116,7 +116,7 @@ function Index(props) {
       render: (_, record) => {
         return [
           <>
-            <AuthWrapper auth={['generic_monitor:view']}>
+            <AuthWrapper auth={['generic_monitor:view','B00000107']}>
               <LinkButton
                 key="look"
                 goto={goto}
@@ -124,7 +124,7 @@ function Index(props) {
                 图表(正式)
               </LinkButton>
             </AuthWrapper>
-            <AuthWrapper auth={['generic_monitor:view']}>
+            <AuthWrapper auth={['generic_monitor:view','B00000107']}>
               <LinkButton
                 key="look"
                 goto={goto}
@@ -132,16 +132,8 @@ function Index(props) {
                 图表(旁路)
               </LinkButton>
             </AuthWrapper>
-            {/* <AuthWrapper auth={['nse_data_view:edit']}>
-              <a
-                key="copy"
-                onClick={() => {
-                  goto(`/flow/selector/details?type=copy&ruleNo=${record.selectorNo}`)
-                }}>
-                复制
-              </a>
-            </AuthWrapper> */}
-            <AuthWrapper auth={['generic_monitor:edit']}>
+           
+            <AuthWrapper auth={['generic_monitor:edit','B00000108']}>
               <LinkButton
                 key="copy"
                 goto={goto}
@@ -155,7 +147,7 @@ function Index(props) {
                 修改
               </LinkButton>
             </AuthWrapper>
-            <AuthWrapper auth={['generic_monitor:delete']}>
+            <AuthWrapper auth={['generic_monitor:delete','B00000109']}>
               <LinkButton key="del">
                 <span className="cFF005A" onClick={() => onDelete('single', record.id)}>
                   删除

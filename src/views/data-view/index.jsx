@@ -109,7 +109,7 @@ function Index(props) {
       render: (_, record) => {
         return [
           <>
-            <AuthWrapper auth={['nse_data_view:view', 'FP29180']}>
+            <AuthWrapper auth={['nse_data_view:view', 'FP29180','B00000042']}>
               <a
                 id="linkDetail"
                 target="_blank"
@@ -122,7 +122,7 @@ function Index(props) {
             {!record.isGlobal && (
               <>
                 <AuthWrapper
-                  auth={['nse_data_view:edit', 'FP29181']}
+                  auth={['nse_data_view:edit', 'FP29181','B00000043']}
                   workDomainAuth={workDomain == 'common' || platform == platformEnum.TENANT}>
                   <LinkButton
                     id="linkCopy"
@@ -132,7 +132,7 @@ function Index(props) {
                     复制
                   </LinkButton>
                 </AuthWrapper>
-                <AuthWrapper auth={['nse_data_view:edit', 'FP29181']}>
+                <AuthWrapper auth={['nse_data_view:edit', 'FP29181','B00000043']}>
                   <CommonShoping
                     record={record}
                     key="shopping"

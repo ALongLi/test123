@@ -100,7 +100,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         return [
-          <AuthWrapper auth={['risk_contract:view']} key="view">
+          <AuthWrapper auth={['risk_contract:view','B00000016']} key="view">
             <Space>
               <LinkButton
                 key="view"
@@ -110,7 +110,7 @@ function TableList(props) {
               </LinkButton>
             </Space>
           </AuthWrapper>,
-          <AuthWrapper auth={['risk_contract:edit']} key="shopping">
+          <AuthWrapper auth={['risk_contract:edit','B00000017']} key="shopping">
             <Space>
               <LinkButton
                 key="copy"
@@ -286,14 +286,14 @@ function TableList(props) {
         //   x: 1600,
         // }}
         toolBarRender={() => [
-          <AuthWrapper key="handle" auth={['risk_contract:edit']}>
+          <AuthWrapper key="handle" auth={['risk_contract:edit','B00000017']}>
             <Space>
               <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除
               </Button>
             </Space>
           </AuthWrapper>,
-          <AuthWrapper key="handle2" auth={['risk_contract:edit']}>
+          <AuthWrapper key="handle2" auth={['risk_contract:edit','B00000017']}>
             <Space>
               <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
                 批量申请上线

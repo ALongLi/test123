@@ -211,7 +211,7 @@ const DetailsView = (props) => {
       <CommonHistoryList
         historyType="FEATURE"
         ruleNo={details?.fname}
-        editAuth={isCanOption(roles, ['nse_feature:edit'])}
+        editAuth={isCanOption(roles, ['nse_feature:edit','B00000031'])}
       />
 
       <div className={styles.fmDetails_footer}>

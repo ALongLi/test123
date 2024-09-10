@@ -191,7 +191,7 @@ const Details = (props) => {
         <CommonHistoryList
           historyType="SCENE_CONTRACT"
           ruleNo={details?.sceneCode}
-          editAuth={isCanOption(roles, ['scene_contract:edit'])}
+          editAuth={isCanOption(roles, ['scene_contract:edit','B00000012'])}
         />
       </div>
     </div>

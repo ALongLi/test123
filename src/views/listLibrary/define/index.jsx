@@ -278,7 +278,7 @@ function TableList(props) {
             </a>
 
             {record.status == '禁用' && (
-              <AuthWrapper auth={['list_library:delete']}>
+              <AuthWrapper auth={['list_library:delete','B00000195']}>
                 <a
                   key="del"
                   onClick={() => {
