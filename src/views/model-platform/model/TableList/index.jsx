@@ -273,7 +273,7 @@ function TableList(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_model:edit'])) {
+          if (isCanOption(roles, ['nse_model:edit','B00000097'])) {
             arr.push(
               ...[
                 // <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
@@ -291,7 +291,7 @@ function TableList(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['nse_model:delete'])) {
+          if (isCanOption(roles, ['nse_model:delete','B00000098'])) {
             arr.push(
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除

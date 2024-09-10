@@ -164,7 +164,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_fast_rule:view'])) {
+        if (isCanOption(roles, ['nse_fast_rule:view','B00000183'])) {
           arr.push(
             <a
               key="view"
@@ -175,7 +175,7 @@ function TableList(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['nse_fast_rule:edit'])) {
+        if (isCanOption(roles, ['nse_fast_rule:edit','B00000181'])) {
           arr.push(
             ...[
               <LinkButton
@@ -407,7 +407,7 @@ function TableList(props) {
               icon={<PlusOutlined />}
               key="add"
               type="primary"
-              disabled={!isCanOption(roles, ['nse_fast_rule:edit'])}
+              disabled={!isCanOption(roles, ['nse_fast_rule:edit','B00000181'])}
               onClick={() => {
                 goto(`/strategy-manage/rule-speed/details?type=add`)
               }}>
@@ -425,7 +425,7 @@ function TableList(props) {
         }}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_fast_rule:edit'])) {
+          if (isCanOption(roles, ['nse_fast_rule:edit','B00000181'])) {
             arr.push(
               ...[
                 <Button

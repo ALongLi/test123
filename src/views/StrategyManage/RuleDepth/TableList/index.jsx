@@ -194,7 +194,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_deep_rule:view'])) {
+        if (isCanOption(roles, ['nse_deep_rule:view','B00000047'])) {
           arr.push(
             <a
               key="view"
@@ -205,7 +205,7 @@ function TableList(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['nse_deep_rule:edit'])) {
+        if (isCanOption(roles, ['nse_deep_rule:edit','B00000048'])) {
           arr.push(
             ...[
               <LinkButton
@@ -481,7 +481,7 @@ function TableList(props) {
               icon={<PlusOutlined />}
               key="add"
               type="primary"
-              disabled={!isCanOption(roles, ['nse_deep_rule:edit'])}
+              disabled={!isCanOption(roles, ['nse_deep_rule:edit','B00000048'])}
               onClick={() => {
                 goto(`/strategy-manage/rule-depth/details?type=add`)
               }}>
@@ -499,7 +499,7 @@ function TableList(props) {
         }}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_deep_rule:edit'])) {
+          if (isCanOption(roles, ['nse_deep_rule:edit','B00000048'])) {
             arr.push(
               ...[
                 <Button
@@ -531,7 +531,7 @@ function TableList(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['nse_deep_rule:delete'])) {
+          if (isCanOption(roles, ['nse_deep_rule:delete','B00000049'])) {
             arr.push(
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除
