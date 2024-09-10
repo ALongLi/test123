@@ -12,6 +12,7 @@ import {
   MenuUnfoldOutlined,
 } from '@ant-design/icons'
 import { useLocalStorageState } from 'ahooks'
+import './index.ctc.css'
 const { confirm } = Modal
 
 function TableList(props) {
@@ -70,7 +71,8 @@ function TableList(props) {
     {
       title: '原始名单编号',
       dataIndex: 'originSource',
-      hideInSearch:originFlag
+      hideInSearch:originFlag,
+      hideInTable:true
     },
     {
       title: '站点',
@@ -80,7 +82,7 @@ function TableList(props) {
       render: (_, { corp }) => {
         const arr = corp.split(',')
         return arr.map((item) => {
-          return <Tag color={item == 'ctrip' ? 'green' : 'blue'}>{webSite.map[item]}</Tag>
+          return <Tag className='mt5' color={item == 'ctrip' ? 'green' : 'blue'}>{webSite.map[item]}</Tag>
         })
       },
     },

@@ -531,7 +531,7 @@ function TableList(props) {
           label="名单库编号"
           rules={[{ required: true, message: '请选择' }]}
           fieldProps={{
-            showSearch: true,
+            mode: 'multiple',
           }}
         />
       </DrawerForm>

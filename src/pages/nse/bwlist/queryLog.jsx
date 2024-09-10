@@ -57,9 +57,8 @@ export default class QueryLog extends MyBasePage {
       return
     }
     const result = await this.fetchData({
-      url: 'bw/queryLog',
+      url: 'rsk-bwlist/bw/queryLog',
       param: this.selectParam,
-      urlType: urlTypeEnum.OLD,
     })
     if (result.code == '0' && result.body) {
       result.body.forEach((item) => {
