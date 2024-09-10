@@ -1,5 +1,5 @@
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Popconfirm, Space, Tag,message } from 'antd'
+import { Button, message, Popconfirm, Space, Tag } from 'antd'
 import React, { useRef, useState } from 'react'
 
 import { getPageList, resetPassword } from '@/services/user'
