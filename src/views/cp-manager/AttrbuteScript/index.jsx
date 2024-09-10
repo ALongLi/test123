@@ -157,7 +157,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = [
-          <AuthWrapper auth={['standard_attribute:view']} key="view">
+          <AuthWrapper auth={['standard_attribute:view','B00000019']} key="view">
             <LinkButton
               key="view"
               href={`/cp-manager/attrbute-script/detailsView?ruleNo=${record?.code}`}
@@ -165,7 +165,7 @@ function TableList(props) {
               查看
             </LinkButton>
           </AuthWrapper>,
-          <AuthWrapper auth={['standard_attribute:edit']} key="copy">
+          <AuthWrapper auth={['standard_attribute:edit','B00000020']} key="copy">
             <Space>
               <LinkButton
                 key="copy"

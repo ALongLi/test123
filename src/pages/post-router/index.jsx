@@ -130,7 +130,7 @@ const TableList = () => {
       fixed: 'right',
       align: 'center',
       render: (_, record) => [
-        <AuthWrapper key="edit" auth={['post_route:edit']}>
+        <AuthWrapper key="edit" auth={['post_route:edit','B00000057']}>
           <a
             id="btnDetail"
             href={`/post-routing/detailsView?type=see&ruleNo=${record.ruleNo}&epNo=${record.epNo}`}
@@ -139,7 +139,7 @@ const TableList = () => {
             查看
           </a>
         </AuthWrapper>,
-        <AuthWrapper key="edit" auth={['post_route:edit']}>
+        <AuthWrapper key="edit" auth={['post_route:edit','B00000057']}>
           {/* <a
             onClick={() => {
               onEdit(record)
@@ -325,7 +325,7 @@ const TableList = () => {
           labelWidth: 80,
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            <AuthWrapper key="add" auth={['post_route:edit']}>
+            <AuthWrapper key="add" auth={['post_route:edit','B00000057']}>
               <Button
                 type="primary"
                 onClick={() => {
@@ -343,7 +343,7 @@ const TableList = () => {
         }}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['post_route:edit'])) {
+          if (isCanOption(roles, ['post_route:edit','B00000057'])) {
             arr.push(
               ...[
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
@@ -361,7 +361,7 @@ const TableList = () => {
               ]
             )
           }
-          if (isCanOption(roles, ['post_route:delete'])) {
+          if (isCanOption(roles, ['post_route:delete','B00000205'])) {
             arr.push(
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除

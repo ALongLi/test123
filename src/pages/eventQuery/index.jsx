@@ -384,7 +384,7 @@ function Index({ roles }) {
       fixed: 'right',
       align: 'left',
       render: (_, record) => [
-        <AuthWrapper key="view" auth={['risk_event:view', 'risk_event_bypass:view']}>
+        <AuthWrapper key="view" auth={['risk_event:view', 'risk_event_bypass:view','B00000001']}>
           <a
             className="clickDetail"
             onClick={() => {

@@ -77,7 +77,7 @@ const TableList = () => {
       fixed: 'right',
       align: 'center',
       render: (_, record) => [
-        <AuthWrapper key="edit" auth={['post_route:edit']}>
+        <AuthWrapper key="edit" auth={['post_route:edit','B00000057']}>
           <a
             onClick={() => {
               onEdit(record)
@@ -85,7 +85,7 @@ const TableList = () => {
             编辑
           </a>
         </AuthWrapper>,
-        <AuthWrapper key="del" auth={['post_route:delete']}>
+        <AuthWrapper key="del" auth={['post_route:delete','B00000057']}>
           <a
             onClick={() => {
               onDelete(record)
@@ -161,7 +161,7 @@ const TableList = () => {
           labelWidth: 80,
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            // <AuthWrapper key="add" auth={['post_route:edit']}>
+            // <AuthWrapper key="add" auth={['post_route:edit','B00000057]}>
             //   <Button
             //     type="primary"
             //     onClick={() => {

@@ -137,7 +137,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = [
-          <AuthWrapper auth={['complex_attribute:view']} key="view">
+          <AuthWrapper auth={['complex_attribute:view','B00000022']} key="view">
             <LinkButton
               key="view"
               href={`/cp-manager/attrbute-complex/detailsView?ruleNo=${record?.configKey}`}
@@ -145,7 +145,7 @@ function TableList(props) {
               查看
             </LinkButton>
           </AuthWrapper>,
-          <AuthWrapper auth={['complex_attribute:edit']} key="copy">
+          <AuthWrapper auth={['complex_attribute:edit','B00000023']} key="copy">
             <Space>
               <LinkButton
                 key="copy"
@@ -337,14 +337,14 @@ function TableList(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = [
-            <AuthWrapper key="handle" auth={['complex_attribute:delete']}>
+            <AuthWrapper key="handle" auth={['complex_attribute:delete','B00000024']}>
               <Space>
                 <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                   批量删除
                 </Button>
               </Space>
             </AuthWrapper>,
-            <AuthWrapper key="handle2" auth={['complex_attribute:edit']}>
+            <AuthWrapper key="handle2" auth={['complex_attribute:edit','B00000023']}>
               <Space>
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
                   批量申请上线

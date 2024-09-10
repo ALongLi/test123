@@ -104,7 +104,7 @@ const Details = (props) => {
         <CommonHistoryList
           historyType="ATTRIBUTE_MAKEUP"
           ruleNo={details?.configNo}
-          editAuth={isCanOption(roles, ['attribute_makeup:edit'])}
+          editAuth={isCanOption(roles, ['attribute_makeup:edit','B00000037'])}
         />
       </div>
     </div>
