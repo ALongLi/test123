@@ -40,6 +40,7 @@ import { getCpPre } from '@/config/cpConfig'
 import './detail.scss'
 import './detail.ctc.css'
 import AuthWrapper from '@/components/AuthWrapper/index'
+import { getAllRiskDomains } from '@/services/common'
 
 const { Option } = Select
 const { TextArea } = Input
@@ -77,6 +78,7 @@ export default class CreateEventPoint extends MyBasePage {
     functionDisableCheckBox: [],
     oldEpNo: '',
     oldEventPoint: {},
+    domainList: [],
     eventPointDeleteInfoTable: [],
     eventPointDeleteInfoList: [], // 接入点禁用失败提示信息列表
   }
@@ -98,6 +100,7 @@ export default class CreateEventPoint extends MyBasePage {
       ...oldEventPoint,
       bizRoleList: oldEventPoint.bizRoleMap?.riskDomainW || [],
     })
+    const { body } = await getAllRiskDomains()
     this.setState({
       bizSelect,
       actionType,
@@ -105,6 +108,7 @@ export default class CreateEventPoint extends MyBasePage {
       oldEventPoint,
       epColumns,
       oldUrl,
+      domainList: body,
       functionDisableCheckBox: functionDisableTable,
       eventPointDeleteInfoTable,
     })
@@ -254,10 +258,8 @@ export default class CreateEventPoint extends MyBasePage {
   }
 
   render() {
-    const { functionDisableCheckBox, actionType, oldEventPoint, bizSelect } = this.state
-    const {
-      tenantDomain: { domainList },
-    } = this.props
+    const { functionDisableCheckBox, actionType, oldEventPoint, bizSelect, domainList } = this.state
+
     return (
       <div>
         {/* <span className="c697882 fs22">{actionType === 'add' ? '保存' : '更新'}接入点</span> */}
@@ -413,10 +415,10 @@ export default class CreateEventPoint extends MyBasePage {
                   style={{ width: '100%' }}
                   onChange={this.onBizRoleListCheckBoxChange.bind(this)}>
                   <Row>
-                    {domainList?.map(({ domainId, domainName }) => {
+                    {domainList?.map(({ key, value }) => {
                       return (
-                        <Col span={6} key={domainId}>
-                          <Checkbox value={domainId}>{domainName}</Checkbox>
+                        <Col span={6} key={key}>
+                          <Checkbox value={key}>{value}</Checkbox>
                         </Col>
                       )
                     })}
