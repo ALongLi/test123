@@ -45,6 +45,7 @@ function Details({ goto, query, roles }) {
   // console.log('123', configNo, type)
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
+  const [details, setDetails] = useState({})
 
   useAsyncEffect(async () => {
     if (ruleNo) {
@@ -66,6 +67,10 @@ function Details({ goto, query, roles }) {
           ...body,
           eventPointConfigs: newEventPointConfigs
         })
+        setDetails({
+          ...body,
+          eventPointConfigs: newEventPointConfigs
+        })
       }
     }
   }, [ruleNo])
@@ -75,6 +80,7 @@ function Details({ goto, query, roles }) {
    */
   const submit = async (values) => {
     const { eventPointConfigs } = values
+    type == 'edit' ? values['id'] = details?.id : null
     const newEventPointConfigs = eventPointConfigs.map(item => {
       return {
         ...item,
