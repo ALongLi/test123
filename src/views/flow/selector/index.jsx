@@ -333,7 +333,7 @@ function Index(props) {
                   icon={<PlusOutlined />}
                   key="submit"
                   type="primary"
-                  disabled={!isCanOption(roles, ['nse_flow_selector:edit'])}
+                  disabled={!isCanOption(roles, ['nse_flow_selector:edit','B00000184'])}
                   onClick={() => {
                     goto(`/flow/selector/details`)
                   }}>
@@ -356,7 +356,7 @@ function Index(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_flow_selector:edit'])) {
+          if (isCanOption(roles, ['nse_flow_selector:edit','B00000184'])) {
             arr.push(
               ...[
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
@@ -374,7 +374,7 @@ function Index(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['nse_flow_selector:delete'])) {
+          if (isCanOption(roles, ['nse_flow_selector:delete','B00000186'])) {
             arr.push(
               <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除

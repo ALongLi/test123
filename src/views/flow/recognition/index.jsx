@@ -398,7 +398,7 @@ function Index(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_identification_tree:edit'])) {
+          if (isCanOption(roles, ['nse_identification_tree:edit','B00000041'])) {
             arr.push(
               ...[
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
@@ -416,7 +416,7 @@ function Index(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['nse_identification_tree:delete'])) {
+          if (isCanOption(roles, ['nse_identification_tree:delete','B00000188'])) {
             arr.push(
               <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除

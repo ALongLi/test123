@@ -88,7 +88,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_model:view'])) {
+        if (isCanOption(roles, ['nse_model:view','B00000096'])) {
           arr.push(
             <LinkButton
               key="view"
@@ -98,7 +98,7 @@ function TableList(props) {
             </LinkButton>
           )
         }
-        if (isCanOption(roles, ['nse_model:edit'])) {
+        if (isCanOption(roles, ['nse_model:edit','B00000097'])) {
           arr.push(
             ...[
               <LinkButton
@@ -254,7 +254,7 @@ function TableList(props) {
               icon={<PlusOutlined />}
               key="submit"
               type="primary"
-              disabled={!isCanOption(roles, ['nse_model:edit'])}
+              disabled={!isCanOption(roles, ['nse_model:edit','B00000097'])}
               onClick={() => {
                 goto(`/model-platform/model/details?type=add`)
               }}>
