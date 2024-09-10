@@ -139,6 +139,8 @@ function Detail({ goto, query }) {
       message.success('保存成功')
       if (type == 'edit') {
         goto('/access-manage/user-manage')
+      }else{
+        goto(-1)
       }
     }
   }
