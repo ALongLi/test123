@@ -9,8 +9,7 @@ let tempMetricData = []
 export const  AlertCon= (props) => {
   const { value = [], metricRef = {}, enumData,type,attrList = [] } = props
   const [data, setMetricData] = useState(value)
-  useEffect(() => {
-    
+  useEffect(() => { 
     if( value && value.length > 0){
       tempMetricData = value
       setMetricData( deepClone(value))

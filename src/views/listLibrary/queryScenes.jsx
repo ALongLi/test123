@@ -281,7 +281,7 @@ function TableList(props) {
       })
     }
     if (corps && libraryType && enType) {
-      const { body } = await getBWListNoByParams({ corps, libraryType, enType })
+      const { body } = await getBWListNoByParams({ corps:corps.join(','), libraryType, enType })
 
       for (const key in body || {}) {
         if (Object.hasOwnProperty.call(body, key)) {
@@ -444,9 +444,8 @@ function TableList(props) {
           // await waitTime(2000)
           console.log(values)
           const { type, id } = state
+          values.corps = values.corps.join(',')
           if (type == 'edit') {
-            //
-            values.corps = values.corps.join(',')
             const { code } = await editScenesConfig({
               id,
               ...values,

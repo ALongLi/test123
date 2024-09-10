@@ -756,12 +756,12 @@ function TableList(props) {
     setDataSource(body.lists)
   }
 
-  const queryInputListNo = async (corp = 'ctrip') => {
-    if (bwListRef?.current?.[corp]) {
-      setState({ inputListNo: bwListRef.current[corp] })
+  const queryInputListNo = async (corps = 'ctrip') => {
+    if (bwListRef?.current?.[corps]) {
+      setState({ inputListNo: bwListRef.current[corps] })
       return
     }
-    const { body } = await getInputListNo(corp)
+    const { body } = await getInputListNo(corps)
     for (const key in body) {
       if (Object.hasOwnProperty.call(body, key)) {
         const element = body[key]
@@ -769,7 +769,7 @@ function TableList(props) {
       }
     }
     bwListRef.current = {
-      [corp]: body,
+      [corps]: body,
     }
     setState({ inputListNo: body })
   }

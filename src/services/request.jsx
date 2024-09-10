@@ -89,21 +89,23 @@ service.interceptors.request.use(
       //新引擎接口，还要加上user-work-domain
       const authDomain = getCookie(authDomainKey)
       const workDomain = authDomain && JSON.parse(decodeURIComponent(authDomain)).code
-      config.headers['user-work-domain'] = workDomain
+      //config.headers['user-work-domain'] = workDomain
       if (Object.keys(customHead).length > 0) {
         config.headers = {
           ...config.headers,
           //取租户列表、生成租户token、取风险域列表、生成风险域token，这几个接口请求头不一定有，进入具体业务才会有这些值
           ...customHead,
         }
-      }
-      if (window.tenantAndDomain) {
-        config.headers = {
-          ...config.headers,
-          //业务接口请求头统一加四个参数
-          ...window.tenantAndDomain,
+      }else{
+        if (window.tenantAndDomain) {
+          config.headers = {
+            ...config.headers,
+            //业务接口请求头统一加四个参数
+            ...window.tenantAndDomain,
+          }
         }
       }
+
       config.url = getFetchUrl(url, urlType)
       // if (originUrl?.includes('access-manage')) {
       //   //   config.headers['rsk_tenant_token'] = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ0ZW5hbnRJZCI6InJza19iaW5iaW55dSIsInVzZXJJZCI6ImJpbmJpbnl1IiwidGltZXN0YW1wIjoxNzI0NzM4NjcyNzA5fQ.Lf_pei_g1Jf0eF2ujoMJ33sg5C3GgOE4evwrvf_y1V4'
@@ -143,7 +145,7 @@ service.interceptors.response.use(
       location.href = redirectUrl
     }
     let codes = ['0', 'success', 0]
-    if (data.code == -2) {
+    if (data.code == 1202) {
       // 风险域不匹配
       notification['error']({
         message: '操作失败!!!',

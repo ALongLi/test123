@@ -1,6 +1,7 @@
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal, Popconfirm, Space, Tag } from 'antd'
 import { useEffect, useRef, useState } from 'react'
+import {useRouteLoaderData} from 'react-router-dom'
 import AuthWrapper from '@/components/AuthWrapper'
 import { useSelector } from 'react-redux'
 import { delList, operate, queryList } from '@/services/bwlist'
@@ -24,9 +25,11 @@ function TableList(props) {
       show: false,
     },
   })
+  const [originFlag,setOriginFlag]=useState(true)
   const { webSite } = useSelector(({ common }) => {
     return { webSite: common.webSite }
   })
+  const tenantDomain = useRouteLoaderData('root-layout') || {}
   const [dataSource, setDataSource] = useState([])
 
   const initColumns = [
@@ -52,13 +55,26 @@ function TableList(props) {
         allowClear: true,
         // mode: 'multiple',
         showSearch: true,
-        options: sourceList,
+        options:tenantDomain.rsk_tenant_id=='finance'?sourceList:[{ label: '通用', value: '13' }],
+        onChange: async (value) => {
+          if(['5','6','8'].includes(value)){
+            //单选了OFFLINE支付名单库、COUNTER黑名单、OFFLINE业务名单库
+            setOriginFlag(false)
+          }else{
+            setOriginFlag(true)
+          }
+        }
       },
       sorter: (a, b) => a.source.localeCompare(b.source, 'zh-CN'),
     },
     {
+      title: '原始名单编号',
+      dataIndex: 'originSource',
+      hideInSearch:originFlag
+    },
+    {
       title: '站点',
-      dataIndex: 'corps',
+      dataIndex: 'corp',
       width: 80,
       valueEnum: webSite.map,
       render: (_, { corp }) => {
@@ -377,14 +393,16 @@ function TableList(props) {
             <Button key="reset" onClick={resetDataSource}>
               重置
             </Button>,
-            <Button
-              key="submit"
-              type="primary"
-              onClick={() => {
-                goto('/bwlist/bwlist/edit')
-              }}>
-              新增
-            </Button>,
+            <AuthWrapper auth={['B00000194']}>
+              <Button
+                key="submit"
+                type="primary"
+                onClick={() => {
+                  goto('/bwlist/bwlist/edit')
+                }}>
+                新增
+              </Button>
+            </AuthWrapper>,
           ],
         }}
         scroll={{ x: 1500 }}

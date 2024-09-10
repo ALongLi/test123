@@ -111,8 +111,8 @@ export default function LogButton({ record, ...props }) {
     },
   ]
   const openLog = async () => {
-    const { id, bwNo } = record
-    const { code, body } = await bwLog(id, bwNo)
+    const { id, bwNo,corp } = record
+    const { code, body } = await bwLog(id, bwNo,corp)
     const { history } = body
     globalData.current = history
     setDataSource(history)

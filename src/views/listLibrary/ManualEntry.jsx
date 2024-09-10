@@ -1,4 +1,4 @@
-import { getListLibraryInfo, inputBWList,getInputListNo } from '@/services/bwlist'
+import { getListLibraryInfo, inputBWList, getInputListNo } from '@/services/bwlist'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import ProForm, {
   DrawerForm,
@@ -39,10 +39,10 @@ const paramLayout = {
     span: 16,
   },
 }
-export default ({ inputListNo, resetDataSource, bwEnumObj,corps }) => {
-  const [useListNo,setListNo]=useState({})
+export default ({ inputListNo, resetDataSource, bwEnumObj, corps }) => {
+  const [useListNo, setListNo] = useState({})
   const { webSite } = useSelector(({ common }) => {
-    return {webSite:common.webSite}
+    return { webSite: common.webSite }
   })
   const [form] = Form.useForm()
   const [isOpen, setIsOpen] = useState(false)
@@ -86,14 +86,14 @@ export default ({ inputListNo, resetDataSource, bwEnumObj,corps }) => {
     setIsOpen(false)
     picker.current.blur()
   }
-  useEffect(()=>{
+  useEffect(() => {
     form.setFieldsValue({
       corps: corps,
     })
-  },[corps])
-  useEffect(()=>{
+  }, [corps])
+  useEffect(() => {
     setListNo(inputListNo)
-  },[inputListNo])
+  }, [inputListNo])
   return (
     <DrawerForm
       title="人工录入"
@@ -117,7 +117,8 @@ export default ({ inputListNo, resetDataSource, bwEnumObj,corps }) => {
         if (values.startValidDate == moment().format('YYYY-MM-DD')) {
           values.startValidDate = moment().format('YYYY-MM-DD HH:mm:ss')
         }
-        debugger
+        values.corps=values.corps.join(',')
+        values.endValidDate=`${values.endValidDate} 23:59:59`
         const { code, message: msg } = await inputBWList(values)
 
         if (code == -2) {
@@ -147,15 +148,28 @@ export default ({ inputListNo, resetDataSource, bwEnumObj,corps }) => {
       <ProFormSelect
         valueEnum={webSite.map}
         name="corps"
-        onChange={async(val)=>{
-             const { body } = await getInputListNo(val)
+        onChange={async (val) => {
+          if (val.length == 0) {
+            form?.setFieldsValue({
+              listNo: '',
+            })
+            setListNo([])
+            return
+          }
+          const { body } = await getInputListNo(val.join(','))
           for (const key in body) {
             if (Object.hasOwnProperty.call(body, key)) {
               const element = body[key]
               body[key] = `${key}(${element})`
             }
           }
-          setState(useListNo)
+          form?.setFieldsValue({
+            listNo: '',
+          })
+          setListNo(body)
+        }}
+        fieldProps={{
+          mode: 'multiple',
         }}
         label="站点"
         rules={[{ required: true, message: '请选择' }]}
@@ -255,6 +269,7 @@ export default ({ inputListNo, resetDataSource, bwEnumObj,corps }) => {
       <ProFormDatePicker
         name="endValidDate"
         label={'有效期'}
+        rules={[{ required: true, message: '请选择' }]}
         fieldProps={{
           renderExtraFooter: () => [
             <Tag

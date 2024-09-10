@@ -1,4 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react'
+import { useSelector } from 'react-redux'
 import {
   Form,
   Button,
@@ -15,7 +16,6 @@ import ProDescriptions from '@ant-design/pro-descriptions'
 import ProTable from '@ant-design/pro-table'
 import { queryDataFlow, getActionKeyOptions, getInvokeDetail } from '@/services/counter'
 import ModalTable from '../Modal/DetailsTable'
-import { siteList } from '../Details'
 import { connect } from 'react-redux'
 import { useSetState } from 'ahooks'
 import './index.less'
@@ -47,6 +47,9 @@ const Index = (props) => {
       actuallyValue: '',
       queryTime: '',
     },
+  })
+  const { webSite } = useSelector(({ common }) => {
+    return { webSite: common.webSite }
   })
   const [isModalVisible, setIsModalVisible] = useState(false)
   const [list, setList] = useState([])
@@ -206,7 +209,7 @@ const Index = (props) => {
             showSearch
             style={{ width: '100%' }}
             allowClear
-            options={siteList.filter((item) => details?.platform?.includes(item.value))}
+            options={webSite.list.filter((item) => details?.platform?.includes(item.value))}
           />
         </Form.Item>
         <Form.Item

@@ -89,7 +89,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
     listNo: '',
     split: '',
     // rwProxy: 0,
-    corp: ['ctrip'],
+    corps: ['ctrip'],
     external: false,
     ...listItem,
     // multi: listItem.multi == true ? 'multi' : 'single',
@@ -564,7 +564,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
     // }
 
     // return false
-    params.corp = params.corp.join(',')
+    params.corps = params.corps.join(',')
     console.log('params---', params)
     if (type === 'edit') {
       const { code, message: msg } = await editBWList(params)
@@ -671,7 +671,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
             </ProFormDependency>
             <Col span={24}>
               <ProFormSelect
-                name="corp"
+                name="corps"
                 label="站点"
                 disabled={type}
                 rules={[{ required: true, message: '请选择' }]}

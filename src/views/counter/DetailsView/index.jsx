@@ -8,7 +8,7 @@ import GraphView from '@/components/Graph2'
 import { getEnumMap } from '../Components/EditTable'
 import { backtracking, cancel, getDetail } from '@/services/counter'
 import { splitStrategyList } from '../Details'
-import { siteList } from '../Details'
+import { useSelector } from 'react-redux'
 import { siteEnum } from '../TableList'
 import { isCanOption } from '@/utils/member'
 // import { useBoolean } from 'ahooks'
@@ -53,6 +53,9 @@ const DetailsView = (props) => {
     ruleNo,
     ruleVersion,
   } = props
+  const { webSite } = useSelector(({ common }) => {
+    return { webSite: common.webSite }
+  })
   const [form] = Form.useForm()
   const counterTimeEnumMap = getEnumMap(counterTimeEnum)
   const counterTimeEnumMap2 = getEnumMap(counterTimeEnum2)
@@ -328,7 +331,7 @@ const DetailsView = (props) => {
                   showSearch
                   style={{ width: '150px' }}
                   allowClear
-                  options={siteList.filter((item) => details?.platform?.includes(item.value))}
+                  options={webSite.list.filter((item) => details?.platform?.includes(item.value))}
                   onChange={platformChange}
                 />
               </Form.Item>

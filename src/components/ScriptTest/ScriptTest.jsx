@@ -4,9 +4,8 @@ import ProTable, { EditableProTable } from '@ant-design/pro-table'
 import { Button, Col, Modal, message, Radio } from 'antd'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { CodeEditor } from '@/components/CodeEditor'
-import { ORIGIN } from '@/config/codeEdit'
 import { platformEnum, platform } from '@/utils'
-
+import { useSelector } from 'react-redux'
 /**
  * This is just a simple version of deep copy
  * Has a lot of edge cases bug
@@ -62,7 +61,9 @@ export default function ModalTest(props) {
   const { inputParams, scriptInfo = {}, width = '1200px', titleExtra = {} } = props
   const { visible, setVisible } = props
   const [testType, setTestType] = useState(2)
-
+  const { webSite } = useSelector(({ common }) => {
+    return { webSite: common.webSite }
+  })
   const defaultData = [
     {
       id: Date.now().toString(),
@@ -146,7 +147,7 @@ export default function ModalTest(props) {
       dataIndex: 'testPlatform',
       width: '150px',
       renderFormItem: (item) => {
-        return <Radio.Group defaultValue={item.testPlatform} options={ORIGIN} />
+        return <Radio.Group defaultValue={item.testPlatform} options={webSite.list} />
       },
     })
   }

@@ -170,9 +170,13 @@ export function queryBwList(param) {
 
 export function addBWList(param) {
   let opts = {
-    url: 'rsk-bwlist/bwlist/bw/addBWList',
+    url: 'rsk-bwlist/bw/addBWList',
     showMsg: true,
     param,
+    customHead:{
+      rsk_tenant_token:'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ0ZW5hbnRJZCI6ImZpbmFuY2UiLCJ1c2VySWQiOiJoaHd1IiwidGltZXN0YW1wIjoxNzI1ODg0NTI1OTQxfQ.ZbkhanZf4FjMmdhbdrMdhCZT1buZdXQKeBGFMq-1Zqc',
+      rsk_tenant_id:'finance'
+    }
   }
   return request(opts)
 }
@@ -186,24 +190,23 @@ export function editBWList(param) {
   return request(opts)
 }
 
-export function disableBwList({ bwNo, keyType, value,corps }) {
+export function disableBwList({ bwNo, keyType, value,corp }) {
   let opts = {
-    url: `rsk-bwlist/bw/bwDisable`,
+    url: `rsk-bwlist/bw/bwDisable?corp=${corp}`,
     // showMsg: true,
     param: {
       listNo: bwNo,
       keyType,
       keyValue: value,
-      corps
     },
   }
   return request(opts)
 }
-export function getInputListNo(corp = '0') {
+export function getInputListNo(corps = 'ctrip') {
   let opts = {
     url: 'rsk-bwlist/bw/getInputListNo',
     showMsg: true,
-    param: { corp },
+    param: { corps },
   }
   return request(opts)
 }
@@ -267,12 +270,12 @@ export function downloadTemplate(listNo) {
   return requestNSEBlob(opts)
 }
 
-export function bwLog(id, bwNo) {
+export function bwLog(id, bwNo,corp) {
   let opts = {
     url: `rsk-bwlist/bw/log`,
     showMsg: true,
-    method: 'GET',
-    param: { bwNo, id },
+    method: 'POST',
+    param: { bwNo, id ,corp},
   }
   return request(opts)
 }
