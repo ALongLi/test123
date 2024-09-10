@@ -300,6 +300,7 @@ export default class CreateEventPoint extends MyBasePage {
                 label="所属业务线："
                 name="bizNo"
                 rules={[{ required: true }]}
+                disabled={actionType === 'edit'}
                 initialValue={
                   actionType === 'edit'
                     ? `${oldEventPoint['bizNo']}-${oldEventPoint['biz']?.bizName}`
