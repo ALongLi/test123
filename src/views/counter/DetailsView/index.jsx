@@ -133,7 +133,7 @@ const DetailsView = (props) => {
             </a>
           )
         }
-        if (record?.isSupprotCancle && isCanOption(roles, ['counter_data_flow:edit'])) {
+        if (record?.isSupprotCancle && isCanOption(roles, ['counter_data_flow:edit','B00000163'])) {
           optionDom.push(
             <a
               key="editable"
@@ -343,7 +343,7 @@ const DetailsView = (props) => {
       <CommonHistoryList
         historyType="COUNTER_FLOW_DATA"
         ruleNo={details.flowName}
-        editAuth={isCanOption(roles, ['counter_data_flow:edit'])}
+        editAuth={isCanOption(roles, ['counter_data_flow:edit','B00000163'])}
       />
 
       <div className="details_footer">
