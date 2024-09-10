@@ -219,7 +219,7 @@ const DetailsView = () => {
         ruleNo={details?.funcName}
         editAuth={
           (workDomain == 'common' || platform == platformEnum.TENANT) &&
-          isCanOption(roles, ['nse_feature_function:edit', 'FP29179']) &&
+          isCanOption(roles, ['nse_feature_function:edit','B00000179','FP29179']) &&
           !details?.isGlobal
         }
       />

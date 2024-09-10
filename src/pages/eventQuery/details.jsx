@@ -764,7 +764,7 @@ export default withNavigation(({ query, roles }) => {
         </>
       ),
     },
-    isCanOption(roles, ['system_tools_d:view']) && {
+    isCanOption(roles, ['system_tools_d:view','B00000235']) && {
       label: '稽核路径（开发版）',
       key: '6',
       children: (

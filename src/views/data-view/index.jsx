@@ -145,40 +145,7 @@ function Index(props) {
             )}
           </>,
         ]
-        // let arr = []
-        // if (isCanOption(roles, ['nse_data_view:view'])) {
-        //   arr.push(
-        //     <a
-        //       key="edit"
-        //       onClick={() => {
-        //         onView(record)
-        //       }}>
-        //       查看
-        //     </a>
-        //   )
-        // }
-
-        // if (isCanOption(roles, ['nse_data_view:edit'])) {
-        //   arr.push(
-        //     ...[
-        //       <a
-        //         key="copy"
-        //         onClick={() => {
-        //           goto(`/feature-manage/data-view/details?type=copy&ruleNo=${record.dvName}`)
-        //         }}>
-        //         复制
-        //       </a>,
-        //       <CommonShoping
-        //         record={record}
-        //         key="shopping"
-        //         ruleCartType={'DATA_VIEW'}
-        //         reload={reload}
-        //         ruleNo={record?.dvName}
-        //       />,
-        //     ]
-        //   )
-        // }
-        // return arr
+       
       },
     },
   ]
@@ -321,7 +288,7 @@ function Index(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = []
-            if (isCanOption(roles, ['nse_data_view:edit', 'nse_data_view:view', 'FP29181'])) {
+            if (isCanOption(roles, ['nse_data_view:edit', 'nse_data_view:view','B00000043','B00000042','FP29181'])) {
               if (workDomain == 'common' || platform == platformEnum.TENANT) {
                 arr.push(
                   ...[
@@ -331,7 +298,7 @@ function Index(props) {
                       icon={<PlusOutlined />}
                       key="add"
                       type="primary"
-                      disabled={!isCanOption(roles, ['nse_data_view:edit', 'FP29181'])}
+                      disabled={!isCanOption(roles, ['nse_data_view:edit','B00000043','FP29181'])}
                       onClick={() => {
                         goto(`/feature-manage/data-view/details?type=add`)
                       }}>
@@ -361,7 +328,7 @@ function Index(props) {
         toolBarRender={() => {
           let arr = []
           if (
-            isCanOption(roles, ['nse_data_view:edit', 'FP29181']) &&
+            isCanOption(roles, ['nse_data_view:edit','B00000043','FP29181']) &&
             (workDomain == 'common' || platform == platformEnum.TENANT)
           ) {
             arr.push(
@@ -391,7 +358,7 @@ function Index(props) {
             )
           }
           if (
-            isCanOption(roles, ['nse_data_view:delete', 'FP30601']) &&
+            isCanOption(roles, ['nse_data_view:delete','B00000044','FP30601']) &&
             (workDomain == 'common' || platform == platformEnum.TENANT)
           ) {
             arr.push(

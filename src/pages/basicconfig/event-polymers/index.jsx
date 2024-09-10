@@ -69,23 +69,7 @@ function Index(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        // if (isCanOption(roles, ['nse_feature_function:view'])) {
-        //   arr.push(
-        //     <LinkButton
-        //       id="btnDetail"
-        //       onClick={async () => {
-        //         // TODO  状态更改
-
-        //         await edit({
-        //           ...record,
-        //           enabled: !record.enabled,
-        //         })
-        //         reload()
-        //       }}>
-        //       {record.enabled ? '禁用' : '启用'}
-        //     </LinkButton>
-        //   )
-        // }
+       
         if (isCanOption(roles, ['agg_query:config','B00000005'])) {
           arr.push(
             ...[

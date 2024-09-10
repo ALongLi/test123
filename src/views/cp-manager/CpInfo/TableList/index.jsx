@@ -43,7 +43,7 @@ function TableList(props) {
   const getMenu = (record) => {
     const menu = (
       <Menu>
-        {isCanOption(roles, ['scene_contract:delete ']) && record?.canDel && (
+        {isCanOption(roles, ['scene_contract:delete','B00000013']) && record?.canDel && (
           <Menu.Item key="del">
             <a
               key="delete"
@@ -56,7 +56,7 @@ function TableList(props) {
         )}
       </Menu>
     )
-    if (isCanOption(roles, ['scene_contract:delete ']) && record?.canDel) {
+    if (isCanOption(roles, ['scene_contract:delete','B00000013']) && record?.canDel) {
       return [
         {
           key: 'delete',

@@ -223,7 +223,7 @@ function Index(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = []
-            if (isCanOption(roles, ['attr_monitor:edit'])) {
+            if (isCanOption(roles, ['attr_monitor:edit','B00000111'])) {
               // 跳转新建页面
               arr.push(
                 ...[
@@ -260,7 +260,7 @@ function Index(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['attr_monitor:edit'])) {
+          if (isCanOption(roles, ['attr_monitor:edit','B00000111'])) {
             arr.push(
               ...[
                 <Button
@@ -278,7 +278,7 @@ function Index(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['attr_monitor:delete'])) {
+          if (isCanOption(roles, ['attr_monitor:delete','B00000112'])) {
             arr.push(
               <Button
                 danger

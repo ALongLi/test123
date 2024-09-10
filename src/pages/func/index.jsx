@@ -86,7 +86,7 @@ function Index(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_feature_function:view', 'FP29178'])) {
+        if (isCanOption(roles, ['nse_feature_function:view','B00000178','FP29178'])) {
           arr.push(
             <a
               id="btnDetail"
@@ -97,7 +97,7 @@ function Index(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['nse_feature_function:edit', 'FP29179'])) {
+        if (isCanOption(roles, ['nse_feature_function:edit','B00000179','FP29179'])) {
           // 租户管理没有风险域
           if (record.isGlobal) {
             // 系统函数策略平台不能操作
@@ -288,7 +288,7 @@ function Index(props) {
                       icon={<PlusOutlined />}
                       key="add"
                       type="primary"
-                      disabled={!isCanOption(roles, ['nse_feature_function:edit', 'FP29179'])}
+                      disabled={!isCanOption(roles, ['nse_feature_function:edit','B00000179','FP29179'])}
                       onClick={() => {
                         goto(`/feature-manage/func/details?type=add`)
                       }}>
@@ -328,7 +328,7 @@ function Index(props) {
         toolBarRender={() => {
           let arr = []
           if (
-            isCanOption(roles, ['nse_feature_function:edit', 'FP29179']) &&
+            isCanOption(roles, ['nse_feature_function:edit','B00000179','FP29179']) &&
             (workDomain == 'common' || isTeant)
           ) {
             arr.push(
@@ -358,7 +358,7 @@ function Index(props) {
             )
           }
           if (
-            isCanOption(roles, ['nse_feature_function:delete', 'FP30600']) &&
+            isCanOption(roles, ['nse_feature_function:delete','B00000180','FP30600']) &&
             (workDomain == 'common' || isTeant)
           ) {
             arr.push(

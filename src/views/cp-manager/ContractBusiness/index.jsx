@@ -259,7 +259,7 @@ function TableList(props) {
             ...dom.reverse(),
             <Button
               icon={<PlusOutlined />}
-              disabled={!isCanOption(roles, ['risk_contract:edit'])}
+              disabled={!isCanOption(roles, ['risk_contract:edit','B00000017'])}
               key="submit2"
               type="primary"
               onClick={() => {
