@@ -331,7 +331,7 @@ function TableList({ goto }) {
             pageNo: params.current,
             pageSize: params.pageSize,
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
-            descendBy: sorterVal === 'descend' ? sorterKey : 'updateTime',
+            descendBy: sorterVal === 'descend' ? sorterKey : sorterVal === 'ascend'? undefined : 'updateTime',
             updateUserName:params.updateUserName ? params.updateUserName : undefined,
           }
           if(relParams?.functionGroupId){
