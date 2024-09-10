@@ -81,7 +81,7 @@ export default function FxModuleForm(props) {
         // initialValues={detail}
         formRef={formRef}
         form={modalForm}
-        width="600px"
+        width="800px"
         key="modalAddAndEdit"
         {...formItemLayout}
         layout="horizontal"
