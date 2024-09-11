@@ -163,7 +163,15 @@ function Detail({ goto, query, roles, userInfo }) {
           userName: userName,
         }}
         onFinish={submit}>
-        <Card title="基础信息">
+        <Card
+          title={
+            <>
+              基础信息
+              <span style={{ fontSize: 14, color: '#000', marginLeft: 10 }}>
+                (租户：{tenantId})
+              </span>
+            </>
+          }>
           <Row>
             <Col span={24}>
               <ProFormText
