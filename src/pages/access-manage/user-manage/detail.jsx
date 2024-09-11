@@ -168,7 +168,7 @@ function Detail({ goto, query, roles, userInfo }) {
             <>
               基础信息
               <span style={{ fontSize: 14, color: '#000', marginLeft: 10 }}>
-                (租户：{tenantId})
+                (租户：{tenantId || rsk_tenant_id})
               </span>
             </>
           }>
