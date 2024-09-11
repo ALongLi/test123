@@ -173,10 +173,6 @@ export function addBWList(param) {
     url: 'rsk-bwlist/bw/addBWList',
     showMsg: true,
     param,
-    customHead:{
-      rsk_tenant_token:'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ0ZW5hbnRJZCI6ImZpbmFuY2UiLCJ1c2VySWQiOiJoaHd1IiwidGltZXN0YW1wIjoxNzI1ODg0NTI1OTQxfQ.ZbkhanZf4FjMmdhbdrMdhCZT1buZdXQKeBGFMq-1Zqc',
-      rsk_tenant_id:'finance'
-    }
   }
   return request(opts)
 }
