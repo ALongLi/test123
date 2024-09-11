@@ -115,7 +115,7 @@ const TableList = () => {
     {
       title: '操作',
       key: 'option',
-      width: 250,
+      width: 150,
       valueType: 'option',
       fixed: 'right',
       render: (_, record) => {
