@@ -688,9 +688,7 @@ class Index extends MyBasePage {
 }
 
 function mapStateToProps({ common }) {
-  debugger
   const { webSiteList = [] } = common || {}
-
   return { webSiteList }
 }
 export default connect(mapStateToProps)(Index)

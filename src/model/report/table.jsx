@@ -51,7 +51,10 @@ export const reportColumns = (req, isNSETarNO) => {
       title: '接入点',
       dataIndex: 'epNo',
     },
- 
+    {
+      title: '请求来源',
+      dataIndex: 'requestSource',
+    },
     {
       title: (
         <Tooltip title="旁路验证时间段内的所有请求">
@@ -189,21 +192,23 @@ export const reportColumns = (req, isNSETarNO) => {
             </div>
           ),
         },
-       
+
         {
           title: (
             <Tooltip>
               <span>
-                 旁路结果校验不通过量
+                旁路结果校验不通过量
                 {/* <QuestionCircleOutlined className="ml3" /> */}
               </span>
             </Tooltip>
           ),
           key: 'resultValidateFailCount',
-        
-          render:(record) => (
-            <span className="fwb" style={{color:'#ff0033'}}>{record?.resultValidateFailCount}</span>
-          )
+
+          render: (record) => (
+            <span className="fwb" style={{ color: '#ff0033' }}>
+              {record?.resultValidateFailCount}
+            </span>
+          ),
         },
         {
           title: (
@@ -344,9 +349,7 @@ export const reportColumns = (req, isNSETarNO) => {
       title: '校验详情',
       dataIndex: 'errors',
       render: (text) => {
-        return (
-          text?.join(',')
-        )
+        return text?.join(',')
       },
     },
   ]
@@ -418,6 +421,6 @@ export const reportColumns = (req, isNSETarNO) => {
     detailForTarNo,
     ganntForDesc,
     eventErrDetail,
-    resultErrDetail
+    resultErrDetail,
   }
 }
