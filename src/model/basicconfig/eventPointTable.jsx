@@ -11,7 +11,7 @@ import { getThousandNum, platformEnum, platform } from '@/utils'
 import { Link } from 'react-router-dom'
 import { isCanOption } from '@/components/AuthWrapper'
 import { useDispatch, useSelector } from 'react-redux'
-
+import AuthWrapper from '@/components/AuthWrapper'
 export const eventPointListColumns = (env, basicConfigEditRule,roles) => {
 
   console.log('roles--',roles,basicConfigEditRule)
@@ -228,32 +228,40 @@ export const eventPointListColumns = (env, basicConfigEditRule,roles) => {
         <div className="w40">
           {basicConfigEditRule && (
             <Space>
-              <Link to={`/basicconfig/detail?type=edit&epNo=${record.epNo}`}>
-                <Button
-                  type="primary"
-                  className="bgcF1C40F bdcF1C40F mr0"
-                  size="small"
-                  // href={`/basicconfig/eventpoint/detail?type=edit&epNo=${record.epNo}`}
-                >
-                  修改
-                </Button>
-              </Link>
-              <Link to={`/basicconfig/eventpoint/more?epNo=${record.epNo}`}>
-                <Button
-                  type="primary"
-                  className="bgcF1C40F bdcF1C40F mr0"
-                  size="small"
-                  // href={`/basicconfig/eventpoint/more?epNo=${record.epNo}`}
-                >
-                  更多
-                </Button>
-              </Link>
+               <AuthWrapper key="more" auth={['B00000142']}>
+                <Link to={`/basicconfig/detail?type=edit&epNo=${record.epNo}`}>
+                  <Button
+                    type="primary"
+                    className="bgcF1C40F bdcF1C40F mr0"
+                    size="small"
+                    // href={`/basicconfig/eventpoint/detail?type=edit&epNo=${record.epNo}`}
+                  >
+                    修改
+                  </Button>
+                </Link>
+              </AuthWrapper>
+              <AuthWrapper key="more" auth={['B00000141']}>
+                <Link to={`/basicconfig/eventpoint/more?epNo=${record.epNo}`}>
+                  <Button
+                    type="primary"
+                    className="bgcF1C40F bdcF1C40F mr0"
+                    size="small"
+                    // href={`/basicconfig/eventpoint/more?epNo=${record.epNo}`}
+                  >
+                    更多
+                  </Button>
+                </Link>
+              </AuthWrapper>
               {record.enabled == true && (
-                <Button type="danger" size="small">
-                  <a className="lookrow" name="delete">
-                    禁用
-                  </a>
-                </Button>
+                 <AuthWrapper key="more" auth={['B00000250']}>
+                    <Button type="danger" size="small">
+                      <a className="lookrow" name="delete">
+                        禁用
+                      </a>
+                    </Button>
+
+                 </AuthWrapper>
+                
               )}
             </Space>
           )}
