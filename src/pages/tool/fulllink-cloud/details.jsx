@@ -98,38 +98,6 @@ function Details({ goto, query, roles }) {
 
   }
 
-  //  /**
-  //  * 保存并加入待发布清单
-  //  */
-  //  const submitAndPublish = async (publish = false) => {
-  //   const values = await form.validateFields()
-  //   const endAt = moment().format('YYYY-MM-DD HH:mm:ss')
-  //   const startAt = moment(endAt).subtract(1, 'days').format('YYYY-MM-DD HH:mm:ss')
-  //   const { body } = await testHis({
-  //     configNo: values.fname,
-  //     sceneType: 'Feature',
-  //     startAt,
-  //     endAt,
-  //   })
-  //   // 编辑状态下，24小时未进行测试
-  //   if (!body?.length && type == 'edit') {
-  //     //未进行测试
-  //     Modal.confirm({
-  //       title: publish ? '确认保存并加入待发布清单？' : '确认保存?',
-  //       icon: <ExclamationCircleOutlined />,
-  //       content: '特征并未进行测试验证，是否继续',
-  //       okText: '确认',
-  //       cancelText: '取消',
-  //       onOk: async (close) => {
-  //         submit(values, publish)
-  //         close()
-  //       },
-  //     })
-  //   } else {
-  //     submit(values, publish)
-  //   }
-  // }
-
   return (
     <div>
       <ProForm
@@ -170,20 +138,19 @@ function Details({ goto, query, roles }) {
             <ProFormGroup key="group">
               <ProFormSelect width='md' showSearch rules={[{ required: true, message: '这是必填项' }]} name="eventPoint" label="接入点" valueEnum={eventPointSelectEnum} disabled={type == 'view'} />
               <ProFormCheckbox name="startEventPoint" label="起始接入点" disabled={type == 'view'} />
-              <ProFormTextArea width='lg'  rules={[{ required: true, message: '这是必填项' }]} name="keyPaths" label="key值取值路径" placeholder='开量key值接入点下的取值路径，如eventBody.uid' disabled={type == 'view'} />
+              <ProFormTextArea 
+              width='lg'  
+              rules={[{ required: true, message: '这是必填项' }]} 
+              name="keyPaths" 
+              label="key值取值路径" 
+              placeholder='开量key值接入点下的取值路径，如eventBody.uid（可换行配置多个取值路径）' 
+              disabled={type == 'view'} />
             </ProFormGroup>
           </ProFormList>
         </Card>
 
         <div className="details_footer">
           <Space size={'large'}>
-            {/* <Button
-              type="primary"
-              onClick={() => {
-                submitAndPublish(true)
-              }}>
-              保存并加入待发布清单
-            </Button> */}
             <Button type="primary" htmlType="submit">
               保存
             </Button>
