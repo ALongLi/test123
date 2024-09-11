@@ -78,6 +78,17 @@ const TableList = () => {
       render: (_, record) => {
         return <CommonStatus record={record} />
       },
+    }, {
+      title: '已运行次数/最大运行次数',
+      dataIndex: 'runTimes',
+      width:100,
+      hideInSearch: true,
+      render: (_, record) => {
+        return record?.runTimes && record?.maxRunTimes ? <>
+          {`${record?.runTimes}/${record?.maxRunTimes}`}
+        </> : <>-</>
+      }
+
     },
 
     {
@@ -109,43 +120,43 @@ const TableList = () => {
       render: (_, record) => {
         let arr = []
         // if (roles.includes('nse_trip_full_link:view')) { //后端权限暂时还没配置上
-          arr.push(
-            <a
-              key="look"
-              onClick={() => {
-                goto(`detailsView?ruleNo=${record?.configNo}&type=view`)
-              }}>
-              查看
-            </a>
-          )
+        arr.push(
+          <a
+            key="look"
+            onClick={() => {
+              goto(`detailsView?ruleNo=${record?.configNo}&type=view`)
+            }}>
+            查看
+          </a>
+        )
         // }
         // if (roles.includes('nse_trip_full_link:edit')) {
-          arr.push(...[
-            <div
-              key="copy"
-            >
-              <a
-                onClick={() => {
-                  goto(`details?ruleNo=${record?.configNo}&type=copy`)
-                }}>
-                复制
-              </a>
-            </div>,
+        arr.push(...[
+          <div
+            key="copy"
+          >
             <a
-              key="del"
               onClick={() => {
-                handleBatchCheck(false, [record.configNo])
+                goto(`details?ruleNo=${record?.configNo}&type=copy`)
               }}>
-              申请下线
-            </a>,
-            <CommonShoping
-              record={record}
-              key="shopping"
-              ruleCartType={'TRIP_FULL_LINK'}
-              reload={reload}
-              ruleNo={record?.configNo}
-            />,]
-          )
+              复制
+            </a>
+          </div>,
+          <a
+            key="del"
+            onClick={() => {
+              handleBatchCheck(false, [record.configNo])
+            }}>
+            申请下线
+          </a>,
+          <CommonShoping
+            record={record}
+            key="shopping"
+            ruleCartType={'TRIP_FULL_LINK'}
+            reload={reload}
+            ruleNo={record?.configNo}
+          />,]
+        )
         // }
 
         return arr
