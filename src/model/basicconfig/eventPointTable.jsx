@@ -12,9 +12,8 @@ import { Link } from 'react-router-dom'
 import { isCanOption } from '@/components/AuthWrapper'
 import { useDispatch, useSelector } from 'react-redux'
 import AuthWrapper from '@/components/AuthWrapper'
-export const eventPointListColumns = (env, basicConfigEditRule,roles) => {
-
-  console.log('roles--',roles,basicConfigEditRule)
+export const eventPointListColumns = (env, basicConfigEditRule, roles) => {
+  console.log('roles--', roles, basicConfigEditRule)
 
   const baseColumns = [
     // {
@@ -47,116 +46,114 @@ export const eventPointListColumns = (env, basicConfigEditRule,roles) => {
     //     </Button>
     //   ),
     // },
-    {
-      title: '策略类型',
-      dataIndex: 'forbiddenOldRule',
-      width: 60,
-      sorter: (a, b) => a.forbiddenOldRule,
-      render: (forbiddenOldRule) => (
-        <span className="wbba maw400">{forbiddenOldRule ? '消金策略流' : '反欺诈策略'}</span>
-      ),
-    },
-    {
-      title: '依赖规则',
-      dataIndex: 'ruleDeps',
-      width: 60,
-      render: (ruleDeps) => <span className="wbba maw400">{ruleDeps ? 'Y' : ''}</span>,
-    },
-    {
-      title: '记录日志',
-      dataIndex: 'traceLogStatus',
-      width: 60,
-      sorter: (a, b) => a.traceLogStatus,
-      render: (traceLogStatus) => (
-        <span className="wbba maw400">{traceLogStatus != 6 ? 'Y' : ''}</span>
-      ),
-    },
-   
+    // {
+    //   title: '策略类型',
+    //   dataIndex: 'forbiddenOldRule',
+    //   width: 60,
+    //   sorter: (a, b) => a.forbiddenOldRule,
+    //   render: (forbiddenOldRule) => (
+    //     <span className="wbba maw400">{forbiddenOldRule ? '消金策略流' : '反欺诈策略'}</span>
+    //   ),
+    // },
+    // {
+    //   title: '依赖规则',
+    //   dataIndex: 'ruleDeps',
+    //   width: 60,
+    //   render: (ruleDeps) => <span className="wbba maw400">{ruleDeps ? 'Y' : ''}</span>,
+    // },
+    // {
+    //   title: '记录日志',
+    //   dataIndex: 'traceLogStatus',
+    //   width: 60,
+    //   sorter: (a, b) => a.traceLogStatus,
+    //   render: (traceLogStatus) => (
+    //     <span className="wbba maw400">{traceLogStatus != 6 ? 'Y' : ''}</span>
+    //   ),
+    // },
   ]
-  if(isCanOption(roles, ['B00000135'])){
-    baseColumns.push( {
-      title: '标准化（C端）',
-      dataIndex: 'normalizeCRule',
-      width: 80,
-      render: (normalizeCRule, record) => {
-        // console.log(normalizeCRule, record)
-        // let normalizeConfig = normalizeCRule && normalizeCRule.ruleEnabled ? 'primary' : 'default'
-        // let postConfig = record.postCRule && record.postCRule.ruleEnabled ? 'primary' : 'default'
-        let normalizeConfig = record?.hasEnableNormalizeCRule ? 'primary' : 'default'
-        let postConfig = record?.hasEnablePostProcessingCRule ? 'primary' : 'default'
-        return (
-          <>
-            <Link to={`/basicconfig/editNormalizeRule?epNo=${record.epNo}&target=CTRIP`}>
-              <Button
-                type={normalizeConfig}
-                className="mb5"
-                size="small"
-                block
-                // target="_blank"
-                // href={`${url}/editNormalizeRule/${record.epNo}?target=CTRIP`}
-              >
-                标准化
-              </Button>
-            </Link>
-            <br />
-            <Link to={`/basicconfig/editNormalizeRule?epNo=${record.epNo}&target=CTRIP&type=POST`}>
-              <Button
-                type={postConfig}
-                size="small"
-                block
-                // target="_blank"
-                // href={`${url}/editNormalizeRule/${record.epNo}?target=CTRIP&type=POST`}
-              >
-                后处理
-              </Button>
-            </Link>
-          </>
-        )
-      },
-    })
-  }
-  if (platformEnum.NSE == platform && isCanOption(roles, ['B00000135'])) {
-    
-    baseColumns.push({
-      title: '标准化（Q端）',
-      dataIndex: 'normalizeQRule',
-      width: 80,
-      render: (normalizeQRule, record) => {
-        // let normalizeConfig = normalizeQRule && normalizeQRule.ruleEnabled ? 'primary' : 'default'
-        // let postConfig = record.postQRule && record.postQRule.ruleEnabled ? 'primary' : 'default'
-        let normalizeConfig = record?.hasEnableNormalizeQRule ? 'primary' : 'default'
-        let postConfig = record?.hasEnablePostProcessingQRule ? 'primary' : 'default'
-        return (
-          <>
-            <Link to={`/basicconfig/editNormalizeRule?epNo=${record.epNo}&target=QUNAR`}>
-              <Button
-                type={normalizeConfig}
-                className="mb5"
-                size="small"
-                block
-                // target="_blank"
-                // href={`/eventpoint/editNormalizeRule?epNo=${record.epNo}&target=QUNAR`}
-              >
-                标准化
-              </Button>
-            </Link>
-            <br />
-            <Link to={`/basicconfig/editNormalizeRule?epNo=${record.epNo}&target=QUNAR&type=POST`}>
-              <Button
-                type={postConfig}
-                size="small"
-                block
-                // target="_blank"
-                // href={`${url}/editNormalizeRule/${record.epNo}?target=QUNAR&type=POST`}
-              >
-                后处理
-              </Button>
-            </Link>
-          </>
-        )
-      },
-    })
-  }
+  // if (isCanOption(roles, ['B00000135'])) {
+  //   baseColumns.push({
+  //     title: '标准化（C端）',
+  //     dataIndex: 'normalizeCRule',
+  //     width: 80,
+  //     render: (normalizeCRule, record) => {
+  //       // console.log(normalizeCRule, record)
+  //       // let normalizeConfig = normalizeCRule && normalizeCRule.ruleEnabled ? 'primary' : 'default'
+  //       // let postConfig = record.postCRule && record.postCRule.ruleEnabled ? 'primary' : 'default'
+  //       let normalizeConfig = record?.hasEnableNormalizeCRule ? 'primary' : 'default'
+  //       let postConfig = record?.hasEnablePostProcessingCRule ? 'primary' : 'default'
+  //       return (
+  //         <>
+  //           <Link to={`/basicconfig/editNormalizeRule?epNo=${record.epNo}&target=CTRIP`}>
+  //             <Button
+  //               type={normalizeConfig}
+  //               className="mb5"
+  //               size="small"
+  //               block
+  //               // target="_blank"
+  //               // href={`${url}/editNormalizeRule/${record.epNo}?target=CTRIP`}
+  //             >
+  //               标准化
+  //             </Button>
+  //           </Link>
+  //           <br />
+  //           <Link to={`/basicconfig/editNormalizeRule?epNo=${record.epNo}&target=CTRIP&type=POST`}>
+  //             <Button
+  //               type={postConfig}
+  //               size="small"
+  //               block
+  //               // target="_blank"
+  //               // href={`${url}/editNormalizeRule/${record.epNo}?target=CTRIP&type=POST`}
+  //             >
+  //               后处理
+  //             </Button>
+  //           </Link>
+  //         </>
+  //       )
+  //     },
+  //   })
+  // }
+  // if (platformEnum.NSE == platform && isCanOption(roles, ['B00000135'])) {
+  //   baseColumns.push({
+  //     title: '标准化（Q端）',
+  //     dataIndex: 'normalizeQRule',
+  //     width: 80,
+  //     render: (normalizeQRule, record) => {
+  //       // let normalizeConfig = normalizeQRule && normalizeQRule.ruleEnabled ? 'primary' : 'default'
+  //       // let postConfig = record.postQRule && record.postQRule.ruleEnabled ? 'primary' : 'default'
+  //       let normalizeConfig = record?.hasEnableNormalizeQRule ? 'primary' : 'default'
+  //       let postConfig = record?.hasEnablePostProcessingQRule ? 'primary' : 'default'
+  //       return (
+  //         <>
+  //           <Link to={`/basicconfig/editNormalizeRule?epNo=${record.epNo}&target=QUNAR`}>
+  //             <Button
+  //               type={normalizeConfig}
+  //               className="mb5"
+  //               size="small"
+  //               block
+  //               // target="_blank"
+  //               // href={`/eventpoint/editNormalizeRule?epNo=${record.epNo}&target=QUNAR`}
+  //             >
+  //               标准化
+  //             </Button>
+  //           </Link>
+  //           <br />
+  //           <Link to={`/basicconfig/editNormalizeRule?epNo=${record.epNo}&target=QUNAR&type=POST`}>
+  //             <Button
+  //               type={postConfig}
+  //               size="small"
+  //               block
+  //               // target="_blank"
+  //               // href={`${url}/editNormalizeRule/${record.epNo}?target=QUNAR&type=POST`}
+  //             >
+  //               后处理
+  //             </Button>
+  //           </Link>
+  //         </>
+  //       )
+  //     },
+  //   })
+  // }
 
   const extCol = [
     {
@@ -169,21 +166,20 @@ export const eventPointListColumns = (env, basicConfigEditRule,roles) => {
         </Tag>
       ),
     },
-    {
-      title: '7日请求量',
-      dataIndex: 'qps',
-      width: 90,
-      sorter: (a, b) => {
-        const aQps = a.qps === undefined ? -1 : a.qps
-        const bQps = b.qps === undefined ? -1 : b.qps
-        return aQps - bQps
-      },
-      render: (qps) => (
-        <span className="wbba maw400">{qps != undefined ? getThousandNum(qps) : ''}</span>
-      ),
-    },
-  
-   
+    // {
+    //   title: '7日请求量',
+    //   dataIndex: 'qps',
+    //   width: 90,
+    //   sorter: (a, b) => {
+    //     const aQps = a.qps === undefined ? -1 : a.qps
+    //     const bQps = b.qps === undefined ? -1 : b.qps
+    //     return aQps - bQps
+    //   },
+    //   render: (qps) => (
+    //     <span className="wbba maw400">{qps != undefined ? getThousandNum(qps) : ''}</span>
+    //   ),
+    // },
+
     {
       title: '所属风险域',
       dataIndex: 'riskDomains',
@@ -228,7 +224,7 @@ export const eventPointListColumns = (env, basicConfigEditRule,roles) => {
         <div className="w40">
           {basicConfigEditRule && (
             <Space>
-               <AuthWrapper key="more" auth={['B00000142']}>
+              <AuthWrapper key="more" auth={['B00000142']}>
                 <Link to={`/basicconfig/detail?type=edit&epNo=${record.epNo}`}>
                   <Button
                     type="primary"
@@ -253,15 +249,13 @@ export const eventPointListColumns = (env, basicConfigEditRule,roles) => {
                 </Link>
               </AuthWrapper>
               {record.enabled == true && (
-                 <AuthWrapper key="more" auth={['B00000250']}>
-                    <Button type="danger" size="small">
-                      <a className="lookrow" name="delete">
-                        禁用
-                      </a>
-                    </Button>
-
-                 </AuthWrapper>
-                
+                <AuthWrapper key="more" auth={['B00000250']}>
+                  <Button type="danger" size="small">
+                    <a className="lookrow" name="delete">
+                      禁用
+                    </a>
+                  </Button>
+                </AuthWrapper>
               )}
             </Space>
           )}
@@ -270,94 +264,87 @@ export const eventPointListColumns = (env, basicConfigEditRule,roles) => {
     },
   ]
 
-  if(isCanOption(roles, ['B00000138'])){
-     extCol.push(
-      {
-        title: '超时阈值',
-        dataIndex: 'clientRouteRule',
-        width: 80,
-        render: (clientRouteRule, record) => {
-          let existTimeout = clientRouteRule && clientRouteRule.timeout
-          if (!record.clientRouteRuleEnabled) {
-            return (
-              <Button
-                size="small"
-                block
-                target="_blank"
-                // href={`${url}/editClientRouteRule/${record.epNo}`}
-              >
-                异步
-              </Button>
-            )
-          } else {
-            return (
-              <Button
-                type="primary"
-                size="small"
-                block
-                target="_blank"
-                // href={`${url}/editClientRouteRule/${record.epNo}`}
-              >
-                {clientRouteRule && clientRouteRule.channel === 'REST' ? '正式' : '观察'}
-                {clientRouteRule && clientRouteRule.timeout != undefined
-                  ? `[${clientRouteRule.timeout}ms]`
-                  : ''}
-              </Button>
-            )
-          }
-        },
-      },
-    )
-  }
-  
-  if(isCanOption(roles, ['B00000139'])){
-    extCol.push(
-      
-    {
-      title: '拦截原因',
-      dataIndex: 'clientRouteRule',
-      width: 80,
-      render: (clientRouteRule, record) => {
-        let isIntercepted = clientRouteRule && clientRouteRule.returnRiskMessage
-        return (
-          <Button
-            type={isIntercepted ? 'danger' : 'default'}
-            size="small"
-            block
-            target="_blank"
-            // href={`${url}/editClientRouteRule/${record.epNo}`}
-          >
-            {isIntercepted ? 'Y' : 'N'}
-          </Button>
-        )
-      },
-    },
-    )
-  }
-  
-  if(isCanOption(roles, ['B00000140'])){
-    extCol.push(
-      {
-        title: '缓存配置',
-        dataIndex: 'clientRouteRule',
-        width: 80,
-        render: (clientRouteRule, record) => {
-          let isCache = clientRouteRule && clientRouteRule.cacheEnable
-          return (
-            <Button
-              type={isCache ? 'danger' : 'default'}
-              size="small"
-              block
-              target="_blank"
-              // href={`${url}/cache/${record.epNo}`}
-            >
-              {isCache ? '缓存开启' : '缓存停用'}
-            </Button>
-          )
-        },
-      },
-    )
-  }
+  // if (isCanOption(roles, ['B00000138'])) {
+  //   extCol.push({
+  //     title: '超时阈值',
+  //     dataIndex: 'clientRouteRule',
+  //     width: 80,
+  //     render: (clientRouteRule, record) => {
+  //       let existTimeout = clientRouteRule && clientRouteRule.timeout
+  //       if (!record.clientRouteRuleEnabled) {
+  //         return (
+  //           <Button
+  //             size="small"
+  //             block
+  //             target="_blank"
+  //             // href={`${url}/editClientRouteRule/${record.epNo}`}
+  //           >
+  //             异步
+  //           </Button>
+  //         )
+  //       } else {
+  //         return (
+  //           <Button
+  //             type="primary"
+  //             size="small"
+  //             block
+  //             target="_blank"
+  //             // href={`${url}/editClientRouteRule/${record.epNo}`}
+  //           >
+  //             {clientRouteRule && clientRouteRule.channel === 'REST' ? '正式' : '观察'}
+  //             {clientRouteRule && clientRouteRule.timeout != undefined
+  //               ? `[${clientRouteRule.timeout}ms]`
+  //               : ''}
+  //           </Button>
+  //         )
+  //       }
+  //     },
+  //   })
+  // }
+
+  // if (isCanOption(roles, ['B00000139'])) {
+  //   extCol.push({
+  //     title: '拦截原因',
+  //     dataIndex: 'clientRouteRule',
+  //     width: 80,
+  //     render: (clientRouteRule, record) => {
+  //       let isIntercepted = clientRouteRule && clientRouteRule.returnRiskMessage
+  //       return (
+  //         <Button
+  //           type={isIntercepted ? 'danger' : 'default'}
+  //           size="small"
+  //           block
+  //           target="_blank"
+  //           // href={`${url}/editClientRouteRule/${record.epNo}`}
+  //         >
+  //           {isIntercepted ? 'Y' : 'N'}
+  //         </Button>
+  //       )
+  //     },
+  //   })
+  // }
+
+  // if (isCanOption(roles, ['B00000140'])) {
+  //   extCol.push({
+  //     title: '缓存配置',
+  //     dataIndex: 'clientRouteRule',
+  //     width: 80,
+  //     render: (clientRouteRule, record) => {
+  //       let isCache = clientRouteRule && clientRouteRule.cacheEnable
+  //       return (
+  //         <Button
+  //           type={isCache ? 'danger' : 'default'}
+  //           size="small"
+  //           block
+  //           target="_blank"
+  //           // href={`${url}/cache/${record.epNo}`}
+  //         >
+  //           {isCache ? '缓存开启' : '缓存停用'}
+  //         </Button>
+  //       )
+  //     },
+  //   })
+  // }
   const epColumns = [...baseColumns, ...extCol]
 
   const functionDisableTable = [

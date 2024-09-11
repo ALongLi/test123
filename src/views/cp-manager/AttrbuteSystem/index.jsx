@@ -112,7 +112,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = [
-          <AuthWrapper auth={['system_attribute:view', 'FP30609','B00000206']} key="view">
+          <AuthWrapper auth={['system_attribute:view', 'FP30609', 'B00000206']} key="view">
             <LinkButton
               key="view"
               href={`/cp-manager/attrbute-system/detailsView?ruleNo=${record?.code}`}
@@ -120,7 +120,7 @@ function TableList(props) {
               查看
             </LinkButton>
           </AuthWrapper>,
-          <AuthWrapper auth={['system_attribute:edit', 'FP30610','B00000207']} key="copy">
+          <AuthWrapper auth={['system_attribute:edit', 'FP30610', 'B00000207']} key="copy">
             {!record.isGlobal && (
               <Space>
                 <LinkButton
@@ -295,16 +295,16 @@ function TableList(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            <Button
-              icon={<PlusOutlined />}
-              key="submit"
-              type="primary"
-              disabled={!isCanOption(roles, ['system_attribute:edit', 'FP30610','B00000207'])}
-              onClick={() => {
-                goto(`/cp-manager/attrbute-system/details?type=add`)
-              }}>
-              新建
-            </Button>,
+            // <Button
+            //   icon={<PlusOutlined />}
+            //   key="submit"
+            //   type="primary"
+            //   disabled={!isCanOption(roles, ['system_attribute:edit', 'FP30610','B00000207'])}
+            //   onClick={() => {
+            //     goto(`/cp-manager/attrbute-system/details?type=add`)
+            //   }}>
+            //   新建
+            // </Button>,
           ],
         }}
         manualRequest={false}
@@ -321,14 +321,14 @@ function TableList(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = [
-            <AuthWrapper key="handle" auth={['system_attribute:delete', 'FP30611','B00000208']}>
+            <AuthWrapper key="handle" auth={['system_attribute:delete', 'FP30611', 'B00000208']}>
               <Space>
                 <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                   批量删除
                 </Button>
               </Space>
             </AuthWrapper>,
-            <AuthWrapper key="handle2" auth={['system_attribute:edit', 'FP30610','B00000207']}>
+            <AuthWrapper key="handle2" auth={['system_attribute:edit', 'FP30610', 'B00000207']}>
               <Space>
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
                   批量申请上线

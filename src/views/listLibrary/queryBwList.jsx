@@ -97,11 +97,12 @@ function TableList(props) {
     {
       title: '名单库编号',
       width: 300,
-      valueEnum: state.inputListNo,
-      // valueEnum: bwListRef.current[corpRef.current]  ,
       dataIndex: 'bwNo',
       hideInSearch: true,
       sorter: (a, b) => a.bwNo.localeCompare(b.bwNo, 'zh-CN'),
+      render:(val,record)=>{
+         return <span>{`${record.bwNo}(${record.bwName})`}</span>
+      }
     },
     {
       title: '名单库编号',
