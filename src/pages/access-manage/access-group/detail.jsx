@@ -183,9 +183,16 @@ function filterTree(tree, accessIds) {
           </Row>
         </Card>
         <Card title="功能权限项">
-            <ProForm.Item name="accessMapIds" label="权限分配">
-              <ProFormTree treeData={showAccessMap}></ProFormTree>
-            </ProForm.Item>
+          <Row>
+              <Col span={4}>
+              </Col>
+              <Col span={20}>
+              <ProForm.Item name="accessMapIds">
+                <ProFormTree treeData={showAccessMap}></ProFormTree>
+              </ProForm.Item>
+              </Col>
+          </Row>
+           
         </Card>
 
         <div className="details_footer">
