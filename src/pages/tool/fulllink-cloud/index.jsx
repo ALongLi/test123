@@ -133,23 +133,6 @@ const TableList = () => {
         // }
         // if (roles.includes('nse_trip_full_link:edit')) {
         arr.push(...[
-          <div
-            key="copy"
-          >
-            <a
-              onClick={() => {
-                goto(`details?ruleNo=${record?.configNo}&type=copy`)
-              }}>
-              复制
-            </a>
-          </div>,
-          <a
-            key="del"
-            onClick={() => {
-              handleBatchCheck(false, [record.configNo])
-            }}>
-            申请下线
-          </a>,
           <CommonShoping
             record={record}
             key="shopping"

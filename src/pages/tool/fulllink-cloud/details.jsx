@@ -60,9 +60,6 @@ function Details({ goto, query, roles }) {
             keyPaths: item?.keyPaths ? item?.keyPaths?.join('\n') : null
           }
         })
-        if (type == 'copy') {
-          delete body.configNo
-        }
         form.setFieldsValue({
           ...body,
           eventPointConfigs: newEventPointConfigs
