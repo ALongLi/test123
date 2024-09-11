@@ -90,7 +90,7 @@ function Details({ goto, query, roles }) {
                     valueType: 'select',
                     valueEnum: eventPointSelectEnum,
                     render: (_, { eventPoint }) => {
-                      return <>{eventPointSelectEnum[eventPoint].text}</>
+                      return <>{eventPointSelectEnum[eventPoint]?.text}</>
                     }
                   },
                   {
