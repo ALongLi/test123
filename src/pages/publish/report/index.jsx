@@ -16,9 +16,10 @@ import ByPassRes from './components/ByPassRes'
 import SceneTable from './components/SceneTable'
 import './index.ctc.css'
 import './index.less'
+import { connect } from 'react-redux'
 
 @MyHocPage
-export default class Index extends MyBasePage {
+class Index extends MyBasePage {
   // Initial Page
   static title = '发布单|风控决策引擎'
   pageName = 'publish-list'
@@ -35,7 +36,7 @@ export default class Index extends MyBasePage {
   isRenderEchart = false
   state = {
     reportData: {},
-    radioValue: 'CTRIP',
+    radioValue: this.props.webSiteList?.[0]?.name || 'CTRIP',
     divideRadioValue: 'TIME',
     sceneData: {
       sceneCtripReportData: [],
@@ -95,16 +96,14 @@ export default class Index extends MyBasePage {
         diffItems: record.diffItems,
       })
       this.MyModalRef.current.show()
-
-    } 
+    }
     // 查看按钮点击事件 旁路报告
     else if (event.target.className == 'errorEvent') {
       this.setState({
         expEventSamples: record.expEventSamples,
       })
       this.MyErrorEventRef.current.show()
-    }
-    else if (event.target.className == 'resultEvent') {
+    } else if (event.target.className == 'resultEvent') {
       this.setState({
         resultValidateSamples: record.resultValidateSamples,
       })
@@ -589,6 +588,7 @@ export default class Index extends MyBasePage {
   }
   render() {
     const { rpColummns, radioValue, divideRadioValue, reportData, sceneData } = this.state
+    const { webSiteList } = this.props
     const ep = this.props.eventPoint.map
     const reportList = this.genTableData()
     const isNSE = /^RO\w+/.test(this.releaseTarNo) //是否是新引擎的发布单
@@ -616,7 +616,7 @@ export default class Index extends MyBasePage {
         {this.renderErrorEventModal()}
         {this.renderSceneEventModal()}
         {this.renderResultEventModal()}
-        <ByPassRes reportData={reportData} eventPoint={ep}    radioValue={radioValue} />
+        <ByPassRes reportData={reportData} eventPoint={ep} radioValue={radioValue} />
         <div className="p10 diffBorder">
           {platformEnum.NSE == platform && isNSE && (
             //nse站点且是新引擎发布单才有切换按钮
@@ -627,9 +627,15 @@ export default class Index extends MyBasePage {
                   onChange={this.radioChange}
                   defaultValue={radioValue}
                   buttonStyle="solid">
-                  <Radio.Button value="CTRIP">CTRIP</Radio.Button>
-                  <Radio.Button value="TRIP">TRIP</Radio.Button>
-                  <Radio.Button value="TRAVIX">TRAVIX</Radio.Button>
+                  {webSiteList.map(({ name }) => {
+                    return (
+                      <Radio.Button value={name} key={name}>
+                        {name}
+                      </Radio.Button>
+                    )
+                  })}
+                  {/* <Radio.Button value="TRIP">TRIP</Radio.Button> */}
+                  {/* <Radio.Button value="TRAVIX">TRAVIX</Radio.Button> */}
                 </Radio.Group>
               </div>
               <div className="mb10 ml100">
@@ -644,8 +650,8 @@ export default class Index extends MyBasePage {
               </div>
             </div>
           )}
-          
-            {/* 旁路验证报告 */}
+
+          {/* 旁路验证报告 */}
           {divideRadioValue == 'TIME' && (
             <>
               <ProTableView
@@ -680,3 +686,11 @@ export default class Index extends MyBasePage {
     )
   }
 }
+
+function mapStateToProps({ common }) {
+  debugger
+  const { webSiteList = [] } = common || {}
+
+  return { webSiteList }
+}
+export default connect(mapStateToProps)(Index)
