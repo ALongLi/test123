@@ -168,9 +168,9 @@ function Details({ goto, query, roles }) {
             {...layout}
           >
             <ProFormGroup key="group">
-              <ProFormSelect width='md' showSearch name="eventPoint" label="接入点" valueEnum={eventPointSelectEnum} disabled={type == 'view'} />
+              <ProFormSelect width='md' showSearch rules={[{ required: true, message: '这是必填项' }]} name="eventPoint" label="接入点" valueEnum={eventPointSelectEnum} disabled={type == 'view'} />
               <ProFormCheckbox name="startEventPoint" label="起始接入点" disabled={type == 'view'} />
-              <ProFormTextArea width='lg' name="keyPaths" label="key值取值路径" placeholder='开量key值接入点下的取值路径，如eventBody.uid' disabled={type == 'view'} />
+              <ProFormTextArea width='lg'  rules={[{ required: true, message: '这是必填项' }]} name="keyPaths" label="key值取值路径" placeholder='开量key值接入点下的取值路径，如eventBody.uid' disabled={type == 'view'} />
             </ProFormGroup>
           </ProFormList>
         </Card>
