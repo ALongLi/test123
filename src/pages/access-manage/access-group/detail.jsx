@@ -1,4 +1,4 @@
-import { Button, Card, Checkbox, Col, Form, message, Row, Space, Tooltip } from 'antd'
+import { Button, Card, Checkbox, Col, Form, message, Row, Tag,Space, Tooltip } from 'antd'
 import React, { useEffect, useRef, useState } from 'react'
 
 import ProForm, { ProFormText } from '@ant-design/pro-form'
@@ -25,6 +25,11 @@ const customLayout = {
   wrapperCol: {
     span: 20,
   },
+}
+const groupCheckTypeMap = {
+  'MODULE': '模块',
+  'MENU': '菜单',
+  'BUTTON': '按钮',
 }
 function Detail({ goto, query }) {
   const [form] = Form.useForm()
@@ -251,45 +256,64 @@ function filterTree(tree, accessIds) {
           {showAccessMap?.map((groupItem, index) => {
             return (
               <Card
-                title={groupItem?.zhName}
+                title={
+                  <>
+                
+                  <span style={{
+                    fontSize:'20px',fontWeight:600,
+                    marginRight:'10px'
+                    }}>{groupItem?.zhName}</span>
+                  <Tag color='blue'>模块</Tag>
+                  </>
+                }
                 key={groupItem?.code}
                 bordered={false}
+                
              
                 >
                 <FormItem name={groupItem?.code} {...customLayout}>
                   <Checkbox.Group>
                     {groupItem?.children?.map((item, index) => {
                       return (
-                        <Row key={index}>
-                          <Col span={6} className="mb-1" key={item.code} data-code={item.code}
+                        <Row key={index} gutter={[20,20]} 
+                        style={{marginBottom: '20px',borderBottom:'1px solid #ccc'}}>
+                          <Col span={24} className="mb-1" key={item.code} data-code={item.code}
                             title={item.code}
+                            style={{marginBottom: '20px'}}
                           >
+                            <>
                             <Checkbox value={item.code}>{item.zhName}</Checkbox>
+                            <Tag color='blue'>{groupCheckTypeMap[item?.type]}</Tag>
+                            </>
                             
                           </Col>
-                          <Col span={18} className="mb-1">
-                            <Row>
+                          <Col span={2} ></Col>
+                          <Col span={20} className="mb-1">
+                            <Row gutter={[20,20]}>
                               {item?.children?.map((child) => (
                                 <>
                                 <Col
-                                  span={8}
+                                  span={24}
                                   className="mb-1"
                                   key={child.code}
                                   data-code={child.code}>
                                   <Tooltip title={child.code}>
                                     <Checkbox value={child.code}>{child.zhName}</Checkbox>
+                                    <Tag color='blue'>{groupCheckTypeMap[child?.type]}</Tag>
                                   </Tooltip>
                                 </Col>
-                                <Col span={16} className="mb-1">
+                                <Col span={2} ></Col>
+                                <Col span={20} className="mb-1">
                                   <Row>
                                     {child?.children?.map((child2) => (
                                       <Col
-                                        span={8}
+                                        span={6}
                                         className="mb-1"
                                         key={child2.code}
                                         data-code={child2.code}>
                                         <Tooltip title={child2.code}>
                                           <Checkbox value={child2.code}>{child2.zhName}</Checkbox>
+                                          <Tag color='blue'>{groupCheckTypeMap[child2?.type]}</Tag>
                                         </Tooltip>
                                       </Col>
                                     ))}
