@@ -29,7 +29,7 @@ const customLayout = {
 const groupCheckTypeMap = {
   'MODULE': '模块',
   'MENU': '菜单',
-  'BUTTON': '按钮',
+  'BUTTON': '操作',
 }
 function Detail({ goto, query }) {
   const [form] = Form.useForm()
@@ -263,7 +263,7 @@ function filterTree(tree, accessIds) {
                     fontSize:'20px',fontWeight:600,
                     marginRight:'10px'
                     }}>{groupItem?.zhName}</span>
-                  <Tag color='blue'>模块</Tag>
+                  <Tag color='blue'>{groupCheckTypeMap[groupItem?.type]}</Tag>
                   </>
                 }
                 key={groupItem?.code}
@@ -307,7 +307,7 @@ function filterTree(tree, accessIds) {
                                   <Row>
                                     {child?.children?.map((child2) => (
                                       <Col
-                                        span={6}
+                                        span={8}
                                         className="mb-1"
                                         key={child2.code}
                                         data-code={child2.code}>
