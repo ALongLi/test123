@@ -80,7 +80,7 @@ function Detail({ goto, query, roles, userInfo }) {
       userId: account,
       userName: userName,
     })
-  }, [])
+  }, [account])
 
   // 处理权限组
   function buildParamsFunc(functionIds, accessGroupList) {
@@ -140,11 +140,10 @@ function Detail({ goto, query, roles, userInfo }) {
       res = await saveUserAdd(params)
     }
     if (res.code === '0') {
-      message.success('保存成功')
       if (type == 'edit') {
         goto('/access-manage/user-manage')
       } else {
-        goto(-1)
+        message.success('您已提交角色申请，请等待管理员审批，审核通过后，请刷新页面。')
       }
     }
   }
