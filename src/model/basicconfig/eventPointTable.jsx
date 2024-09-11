@@ -9,7 +9,13 @@ import { Space, Button, Tag, Popover } from 'antd'
 import './eventPointTable.ctc.css'
 import { getThousandNum, platformEnum, platform } from '@/utils'
 import { Link } from 'react-router-dom'
-export const eventPointListColumns = (env, basicConfigEditRule) => {
+import { isCanOption } from '@/components/AuthWrapper'
+import { useDispatch, useSelector } from 'react-redux'
+
+export const eventPointListColumns = (env, basicConfigEditRule,roles) => {
+
+  console.log('roles--',roles,basicConfigEditRule)
+
   const baseColumns = [
     // {
     //   title: '业务线',
@@ -65,7 +71,10 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
         <span className="wbba maw400">{traceLogStatus != 6 ? 'Y' : ''}</span>
       ),
     },
-    {
+   
+  ]
+  if(isCanOption(roles, ['B00000135'])){
+    baseColumns.push( {
       title: '标准化（C端）',
       dataIndex: 'normalizeCRule',
       width: 80,
@@ -104,9 +113,10 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
           </>
         )
       },
-    },
-  ]
-  if (platformEnum.NSE == platform) {
+    })
+  }
+  if (platformEnum.NSE == platform && isCanOption(roles, ['B00000135'])) {
+    
     baseColumns.push({
       title: '标准化（Q端）',
       dataIndex: 'normalizeQRule',
@@ -172,79 +182,8 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
         <span className="wbba maw400">{qps != undefined ? getThousandNum(qps) : ''}</span>
       ),
     },
-    {
-      title: '超时阈值',
-      dataIndex: 'clientRouteRule',
-      width: 80,
-      render: (clientRouteRule, record) => {
-        let existTimeout = clientRouteRule && clientRouteRule.timeout
-        if (!record.clientRouteRuleEnabled) {
-          return (
-            <Button
-              size="small"
-              block
-              target="_blank"
-              // href={`${url}/editClientRouteRule/${record.epNo}`}
-            >
-              异步
-            </Button>
-          )
-        } else {
-          return (
-            <Button
-              type="primary"
-              size="small"
-              block
-              target="_blank"
-              // href={`${url}/editClientRouteRule/${record.epNo}`}
-            >
-              {clientRouteRule && clientRouteRule.channel === 'REST' ? '正式' : '观察'}
-              {clientRouteRule && clientRouteRule.timeout != undefined
-                ? `[${clientRouteRule.timeout}ms]`
-                : ''}
-            </Button>
-          )
-        }
-      },
-    },
-    {
-      title: '拦截原因',
-      dataIndex: 'clientRouteRule',
-      width: 80,
-      render: (clientRouteRule, record) => {
-        let isIntercepted = clientRouteRule && clientRouteRule.returnRiskMessage
-        return (
-          <Button
-            type={isIntercepted ? 'danger' : 'default'}
-            size="small"
-            block
-            target="_blank"
-            // href={`${url}/editClientRouteRule/${record.epNo}`}
-          >
-            {isIntercepted ? 'Y' : 'N'}
-          </Button>
-        )
-      },
-    },
-    {
-      title: '缓存配置',
-      dataIndex: 'clientRouteRule',
-      width: 80,
-      render: (clientRouteRule, record) => {
-        let isCache = clientRouteRule && clientRouteRule.cacheEnable
-        return (
-          <Button
-            type={isCache ? 'danger' : 'default'}
-            size="small"
-            block
-            target="_blank"
-            // href={`${url}/cache/${record.epNo}`}
-          >
-            {isCache ? '缓存开启' : '缓存停用'}
-          </Button>
-        )
-      },
-    },
+  
+   
     {
       title: '所属风险域',
       dataIndex: 'riskDomains',
@@ -323,6 +262,94 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
     },
   ]
 
+  if(isCanOption(roles, ['B00000138'])){
+     extCol.push(
+      {
+        title: '超时阈值',
+        dataIndex: 'clientRouteRule',
+        width: 80,
+        render: (clientRouteRule, record) => {
+          let existTimeout = clientRouteRule && clientRouteRule.timeout
+          if (!record.clientRouteRuleEnabled) {
+            return (
+              <Button
+                size="small"
+                block
+                target="_blank"
+                // href={`${url}/editClientRouteRule/${record.epNo}`}
+              >
+                异步
+              </Button>
+            )
+          } else {
+            return (
+              <Button
+                type="primary"
+                size="small"
+                block
+                target="_blank"
+                // href={`${url}/editClientRouteRule/${record.epNo}`}
+              >
+                {clientRouteRule && clientRouteRule.channel === 'REST' ? '正式' : '观察'}
+                {clientRouteRule && clientRouteRule.timeout != undefined
+                  ? `[${clientRouteRule.timeout}ms]`
+                  : ''}
+              </Button>
+            )
+          }
+        },
+      },
+    )
+  }
+  
+  if(isCanOption(roles, ['B00000139'])){
+    extCol.push(
+      
+    {
+      title: '拦截原因',
+      dataIndex: 'clientRouteRule',
+      width: 80,
+      render: (clientRouteRule, record) => {
+        let isIntercepted = clientRouteRule && clientRouteRule.returnRiskMessage
+        return (
+          <Button
+            type={isIntercepted ? 'danger' : 'default'}
+            size="small"
+            block
+            target="_blank"
+            // href={`${url}/editClientRouteRule/${record.epNo}`}
+          >
+            {isIntercepted ? 'Y' : 'N'}
+          </Button>
+        )
+      },
+    },
+    )
+  }
+  
+  if(isCanOption(roles, ['B00000140'])){
+    extCol.push(
+      {
+        title: '缓存配置',
+        dataIndex: 'clientRouteRule',
+        width: 80,
+        render: (clientRouteRule, record) => {
+          let isCache = clientRouteRule && clientRouteRule.cacheEnable
+          return (
+            <Button
+              type={isCache ? 'danger' : 'default'}
+              size="small"
+              block
+              target="_blank"
+              // href={`${url}/cache/${record.epNo}`}
+            >
+              {isCache ? '缓存开启' : '缓存停用'}
+            </Button>
+          )
+        },
+      },
+    )
+  }
   const epColumns = [...baseColumns, ...extCol]
 
   const functionDisableTable = [

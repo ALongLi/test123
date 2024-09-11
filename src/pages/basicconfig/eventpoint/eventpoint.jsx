@@ -74,7 +74,7 @@ class EventPoint extends MyBasePage {
       this.props.userInfo.roles,
       basicConfig.basicConfigEditRule
     )
-    const { epColumns, eventPointDeleteInfoTable } = eventPointListColumns(env, basicConfigEditRule)
+    const { epColumns, eventPointDeleteInfoTable } = eventPointListColumns(env, basicConfigEditRule,this.props.userInfo.roles)
     this.setState({
       // bizSelect,
       // engineRouteSelect,

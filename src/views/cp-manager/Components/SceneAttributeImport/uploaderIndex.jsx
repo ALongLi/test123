@@ -19,6 +19,7 @@ function SceneAttributeUploader(props) {
     action: serviceUrl,
     headers: {
       ...window.tenantAndDomain,
+
     },
     withCredentials: true,
     beforeUpload: (file) => {

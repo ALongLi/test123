@@ -53,7 +53,7 @@ function IndicatorUploader(props) {
               location.reload()
             },
           })
-         
+
         } else {
           Modal.warning({
             title: "导入失败",

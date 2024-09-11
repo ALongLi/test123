@@ -32,6 +32,7 @@ import {
 
 import { isCanOption } from '@/components/AuthWrapper'
 import ScrollBar from '@/components/ScrollBar'
+import NoForbidden from '@/pages/forbidden'
 import { routeList } from '@/routers'
 import {
   filterMenuRoutes,
@@ -85,10 +86,12 @@ export default function Index() {
   const routes = matchRoutes(routeList, uselocation.pathname) // 返回匹配到的路由数组对象，每一个对象都是一个路由对象
   const lastRoute = routes[routes.length - 1]
   document.title = `${lastRoute?.route?.label || ''} ${subTitle}`
+  let forbidden = false
   if (lastRoute.route?.role) {
     if (userInfo.userName && !isCanOption(roles, lastRoute.route?.role)) {
       //用户信息返回了，再判断下有没权限
-      navigate('/403', { replace: true })
+      forbidden = true
+      // navigate('/403', { replace: true })
     }
   }
   const pathArr = []
@@ -603,7 +606,7 @@ export default function Index() {
             </ScrollBar>
           </Sider>
           <Content id="content" className="p-6 relative">
-            <Outlet key={location.pathname + location.search} />
+            {forbidden ? <NoForbidden /> : <Outlet key={location.pathname + location.search} />}
           </Content>
         </Layout>
         <BackTop
