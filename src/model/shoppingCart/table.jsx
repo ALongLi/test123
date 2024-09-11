@@ -308,6 +308,7 @@ const nseDetailForCart = [
   {
     title: '所属风险域',
     dataIndex: 'riskDomain',
+    hideInTable: isTeant,
   },
   {
     title: '操作人',
