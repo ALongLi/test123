@@ -64,6 +64,9 @@ const DetailsView = (props) => {
         showDownloadIcon: true,
         showRemoveIcon: false,
       },
+      headers: {
+        ...window.tenantAndDomain,
+      },
     },
     labelCol: {
       span: 2,

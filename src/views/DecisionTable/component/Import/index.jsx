@@ -42,6 +42,9 @@ function Import(props) {
     ...action,
     withCredentials: true,
     accept: '.xls,.xlsx',
+    headers: {
+      ...window.tenantAndDomain,
+    },
 
     // headers: {
     //   'rsk-sso-token': getCookie(ssokey),

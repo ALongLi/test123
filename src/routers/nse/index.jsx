@@ -50,7 +50,7 @@ const nseRouteList = [
       FactMonitorModule,
       {
         icon: <AlignCenterOutlined />,
-        label: '接入点管理',
+        label: '引擎接入管理',
         path: '',
         role: [
           'scene_contract:view',

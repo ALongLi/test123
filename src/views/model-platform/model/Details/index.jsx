@@ -76,6 +76,11 @@ const Details = (props) => {
     title: '添加文件',
     label: '模型文件上传',
     accept: '.pmml,.pmml.gz,.xml,.xml.gz,.pb,.pb.tar,.pb.tar.gz,.pb.tar.zip',
+    // headers:{
+    //   'rsk_tenant_id':'finance',
+    //  // ...window.tenantAndDomain,
+    // },
+
     fieldProps: {
       maxCount: 1,
       withCredentials: true,
@@ -83,6 +88,9 @@ const Details = (props) => {
       onDownload: (file) => downloadNSEFFileWithUrl('file/download/' + file?.fileId, file),
       showUploadList: {
         showDownloadIcon: true,
+      },
+      headers: {
+        ...window.tenantAndDomain,
       },
     },
     labelCol: {
@@ -97,7 +105,6 @@ const Details = (props) => {
         if (res.code === '0' && res.success) {
           info.file.fileId = res?.body?.fileId
           const inputs = fillNewWithOld(formRef.current.getFieldValue('inputs'), res?.body?.inputs)
-          debugger
           const outputs = fillNewWithOld(
             formRef.current.getFieldValue('outputs'),
             res?.body?.outputs

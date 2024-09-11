@@ -3,7 +3,7 @@ import { Button, Form, message, Modal, Upload } from 'antd'
 import { useState } from 'react'
 import { getEnv } from '@/utils'
 import { downloadTemplate, importDetails, getListLibraryInfo } from '@/services/bwlist'
-import { getFetchUrlOld } from '@/config/serviceUrl'
+import { getFetchUrl } from '@/config/serviceUrl'
 import ProForm, { ProFormSelect } from '@ant-design/pro-form'
 const FormItem = Form.Item
 
@@ -36,7 +36,7 @@ function Import(props) {
     // }
   }
   const env = getEnv()
-  const serviceUrl = getFetchUrlOld(env, 'bw/importBWList')
+  const serviceUrl = getFetchUrl('rsk-bwlist/bw/importBWList')
   const normFile = (e) => {
     console.log('Upload event:', e)
     if (Array.isArray(e)) {
@@ -54,6 +54,9 @@ function Import(props) {
     action: serviceUrl,
     withCredentials: true,
     accept: '.xls,.xlsx',
+    headers: {
+      ...window.tenantAndDomain,
+    },
     // headers: {
     //   'rsk-sso-token': getCookie(ssokey),
     //   'user-work-domain': workDomain,

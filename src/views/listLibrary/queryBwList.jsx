@@ -227,6 +227,13 @@ function TableList(props) {
       sorter: (a, b) => a.source.localeCompare(b.source, 'zh-CN'),
     },
     {
+      title: '站点',
+      dataIndex: 'corp',
+      hideInSearch: true,
+      width: 80,
+     // sorter: (a, b) => a.corp - b.corp,
+    },
+    {
       title: '状态',
       dataIndex: 'status',
       hideInSearch: true,
@@ -743,11 +750,12 @@ function TableList(props) {
       code,
       message: msg,
     } = await queryBwList({
-      cfQueryDto: {},
+      cfQueryDto: { corp:corpRef.current},
       pageNo: 1,
       pageSize: 1000,
       queryType: '0',
-      scQueryDto: {},
+      scQueryDto: { corp:corpRef.current},
+     
     })
     if (code != 0) {
       message.error(msg)
@@ -832,11 +840,11 @@ function TableList(props) {
             if (searchType == 0) {
               arr.push(
                 <ManualEntry
-                  inputListNo={state.inputListNo}
+                  inputListNo={[]}
                   bwEnumObj={bwEnumObj}
                   resetDataSource={resetDataSource}
                   key="add"
-                  corps={corpRef.current}
+                  // corps={[corpRef.current]}
                 />
               )
 

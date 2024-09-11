@@ -18,8 +18,7 @@ function IndicatorUploader(props) {
     name: 'batchFile',
     action: serviceUrl,
     headers: {
-      'rsk-sso-token': getCookie(ssokey),
-      'user-work-domain': workDomain,
+      ...window.tenantAndDomain,
     },
     withCredentials: true,
     beforeUpload: (file) => {

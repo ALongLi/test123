@@ -212,6 +212,7 @@ function TableList(props) {
                 form.setFieldsValue({
                   ...record,
                   status: record.status == '启用' ? '1' : '0',
+                  corps:record.corp.split(',')
                 })
                 setState({
                   type: 'edit',
@@ -470,6 +471,7 @@ function TableList(props) {
           name="corps"
           label="站点"
           onChange={handleSelectChange}
+          disabled={state.type == 'edit'}
           rules={[{ required: true, message: '请选择' }]}
           valueEnum={webSite.map}
           fieldProps={{

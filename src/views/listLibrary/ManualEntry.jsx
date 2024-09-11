@@ -86,14 +86,6 @@ export default ({ inputListNo, resetDataSource, bwEnumObj, corps }) => {
     setIsOpen(false)
     picker.current.blur()
   }
-  useEffect(() => {
-    form.setFieldsValue({
-      corps: corps,
-    })
-  }, [corps])
-  useEffect(() => {
-    setListNo(inputListNo)
-  }, [inputListNo])
   return (
     <DrawerForm
       title="人工录入"

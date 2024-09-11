@@ -502,6 +502,10 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
       ...extDimensionMap,
       rwProxy: 0,
     }
+    if(type == 'edit'){
+      //编辑时加下listNo
+      params.listNo=listItem.listNo
+    }
     if (rwProxy) {
       params.rwProxy = Number(rwProxy)
     }
