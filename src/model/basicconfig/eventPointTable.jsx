@@ -13,7 +13,8 @@ import { isCanOption } from '@/components/AuthWrapper'
 import { useDispatch, useSelector } from 'react-redux'
 
 export const eventPointListColumns = (env, basicConfigEditRule,roles) => {
-  console.log('roles--',roles)
+
+  console.log('roles--',roles,basicConfigEditRule)
 
   const baseColumns = [
     // {
