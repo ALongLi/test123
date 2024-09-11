@@ -9,7 +9,12 @@ import { Space, Button, Tag, Popover } from 'antd'
 import './eventPointTable.ctc.css'
 import { getThousandNum, platformEnum, platform } from '@/utils'
 import { Link } from 'react-router-dom'
-export const eventPointListColumns = (env, basicConfigEditRule) => {
+import { isCanOption } from '@/components/AuthWrapper'
+import { useDispatch, useSelector } from 'react-redux'
+
+export const eventPointListColumns = (env, basicConfigEditRule,roles) => {
+  console.log('roles--',roles)
+
   const baseColumns = [
     // {
     //   title: '业务线',
@@ -65,7 +70,10 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
         <span className="wbba maw400">{traceLogStatus != 6 ? 'Y' : ''}</span>
       ),
     },
-    {
+   
+  ]
+  if(isCanOption(roles, ['B00000135'])){
+    baseColumns.push( {
       title: '标准化（C端）',
       dataIndex: 'normalizeCRule',
       width: 80,
@@ -104,9 +112,10 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
           </>
         )
       },
-    },
-  ]
-  if (platformEnum.NSE == platform) {
+    })
+  }
+  if (platformEnum.NSE == platform && isCanOption(roles, ['B00000135'])) {
+    
     baseColumns.push({
       title: '标准化（Q端）',
       dataIndex: 'normalizeQRule',
