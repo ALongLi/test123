@@ -286,8 +286,8 @@ const detailForNSE = [
     hideInTable: isTeant,
   },
   {
-    title: '所属团队',
-    dataIndex: 'teamdesc',
+    title: '所属风险域',
+    dataIndex: 'riskDomain',
     hideInTable: isTeant,
   },
   {

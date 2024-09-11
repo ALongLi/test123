@@ -812,6 +812,7 @@ class List extends MyBasePage {
     const urlForLink = qconfigData.common.urlForLink
     let data = []
     const teamdesc = currentTar.team ? MapObj.ruleGroupMap[currentTar.team] : ''
+    const riskDomain = currentTar.riskDomain
     currentTar.histories.forEach((item, index) => {
       const { ruleNo, createUserName, createAt, ruleVersion } = item
       const ruleCartType = item.historyId.type
@@ -827,6 +828,7 @@ class List extends MyBasePage {
         ruleCartType,
         platform,
         team,
+        riskDomain,
         createUserName,
         createAt,
         ruleVersion,
@@ -844,10 +846,16 @@ class List extends MyBasePage {
     const { currentTar } = this.state
     if (currentTar.status == 'OFFLINE_VERIFYING') {
       return (
-        <AuthWrapper auth={['release_order_bypass_verify:apply',
-              'B00000080','B00000085','FP30650',
-              'B00000089','B00000091','B00000093'
-            ]}>
+        <AuthWrapper
+          auth={[
+            'release_order_bypass_verify:apply',
+            'B00000080',
+            'B00000085',
+            'FP30650',
+            'B00000089',
+            'B00000091',
+            'B00000093',
+          ]}>
           <div className="mt20 tar">
             {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
             <Button type="primary" onClick={() => this.onByPass('OFFLINE_FAIL')}>
@@ -865,9 +873,16 @@ class List extends MyBasePage {
     }
     if (currentTar.status == 'OFFLINE_VERIFIED') {
       return (
-        <AuthWrapper auth={['release_order_bypass_verify:apply',
-        'B00000080','B00000085','FP30650',
-        'B00000089','B00000091','B00000093']}>
+        <AuthWrapper
+          auth={[
+            'release_order_bypass_verify:apply',
+            'B00000080',
+            'B00000085',
+            'FP30650',
+            'B00000089',
+            'B00000091',
+            'B00000093',
+          ]}>
           <div className="mt20 tar">
             {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
             <Button type="primary" onClick={() => this.onByPass('DISCARDED')}>
@@ -882,9 +897,16 @@ class List extends MyBasePage {
     }
     if (currentTar.status == 'VERIFYING' && currentTar.verifyStartTime) {
       return (
-        <AuthWrapper auth={['release_order_bypass_verify:apply',
-        'B00000080','B00000085','FP30650',
-        'B00000089','B00000091','B00000093']}>
+        <AuthWrapper
+          auth={[
+            'release_order_bypass_verify:apply',
+            'B00000080',
+            'B00000085',
+            'FP30650',
+            'B00000089',
+            'B00000091',
+            'B00000093',
+          ]}>
           <div className="mt20 tar">
             {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
             <Button type="primary" onClick={() => this.onByPass('VERIFY_FAIL')}>
@@ -1331,7 +1353,7 @@ class List extends MyBasePage {
           // 旁路验证任务详情 查看弹窗
           childElem = (
             <ModalView
-              title={`${this.pageTitle}详情1111`}
+              title={`${this.pageTitle}详情`}
               width={'60%'}
               isButtonShow={false}
               ref={this.MyModalRef}>
@@ -1422,7 +1444,7 @@ class List extends MyBasePage {
           //旁路验证任务页面进入的
           childElem = (
             <ModalView
-              title={`${this.pageTitle}详情333`}
+              title={`${this.pageTitle}详情`}
               width={'60%'}
               isButtonShow={false}
               ref={this.MyModalRef}>
