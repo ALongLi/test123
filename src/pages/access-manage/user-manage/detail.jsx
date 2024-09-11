@@ -30,7 +30,7 @@ function Detail({ goto, query }) {
   const [form] = Form.useForm()
 
   const { rsk_tenant_id } = useRouteLoaderData('root-layout')
-  const { account, userName } = useSelector(({ common }) => common.userInfo)
+  const { account, userName } = useSelector(({ common }) => common?.userInfo)
   const { tenantId } = useParams()
   let location = useLocation()
   const formRef = useRef()
@@ -70,12 +70,15 @@ function Detail({ goto, query }) {
             ? detailMes?.roles.map((role) => role?.id)
             : [],
       })
-    } else {
-      form.setFieldsValue({
-        userId: account,
-        userName: userName,
-      })
     }
+  }, [])
+
+  // 偶现的bug 一进来就先set一下
+  useEffect(() => {
+    form.setFieldsValue({
+      userId: account,
+      userName: userName,
+    })
   }, [])
 
   // 处理权限组
@@ -154,6 +157,10 @@ function Detail({ goto, query }) {
         layout="horizontal"
         labelAlign="right"
         submitter={false}
+        initialValues={{
+          userId: account,
+          userName: userName,
+        }}
         onFinish={submit}>
         <Card title="基础信息">
           <Row>
