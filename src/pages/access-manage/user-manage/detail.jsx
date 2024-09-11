@@ -8,6 +8,7 @@ import { withNavigation } from '@/components/BasePage'
 import { saveUserAdd, saveUserEdit, getAllRoleGroup, getUserDetail } from '@/services/userGroup'
 import { getTenantUserInfo } from '@/services/common'
 import { useAsyncEffect } from 'ahooks'
+import { isCanOption } from '@/components/AuthWrapper/index'
 
 const FormItem = Form.Item
 const layout = {
@@ -26,11 +27,11 @@ const customLayout = {
     span: 20,
   },
 }
-function Detail({ goto, query }) {
+function Detail({ goto, query, roles, userInfo }) {
   const [form] = Form.useForm()
-
+  debugger
   const { rsk_tenant_id } = useRouteLoaderData('root-layout')
-  const { account, userName } = useSelector(({ common }) => common?.userInfo)
+  const { account, userName } = userInfo
   const { tenantId } = useParams()
   let location = useLocation()
   const formRef = useRef()
@@ -182,7 +183,7 @@ function Detail({ goto, query }) {
                 rules={[{ required: true, message: '请输入' }]}
               />
             </Col>
-            {type === 'edit' && (
+            {type === 'edit' && isCanOption(roles, 'administrator') && (
               <Col span={24}>
                 <FormItem label="系统管理员:" name="adminFlag">
                   <Checkbox
