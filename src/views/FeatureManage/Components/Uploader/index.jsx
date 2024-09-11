@@ -27,6 +27,7 @@ function Uploader(props) {
     headers: {
       'rsk-sso-token': getCookie(ssokey),
       'user-work-domain': workDomain,
+      ...window.tenantAndDomain,
     },
     withCredentials: true,
     beforeUpload: (file) => {

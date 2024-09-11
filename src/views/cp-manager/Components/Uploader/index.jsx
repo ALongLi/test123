@@ -38,6 +38,7 @@ function Uploader(props) {
     action: serviceUrl,
     headers: {
       'user-work-domain': workDomain,
+      ...window.tenantAndDomain,
     },
     withCredentials: true,
     beforeUpload: (file) => {

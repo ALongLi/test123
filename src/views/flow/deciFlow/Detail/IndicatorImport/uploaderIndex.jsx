@@ -20,6 +20,8 @@ function IndicatorUploader(props) {
     headers: {
       'rsk-sso-token': getCookie(ssokey),
       'user-work-domain': workDomain,
+      ...window.tenantAndDomain,
+
     },
     withCredentials: true,
     beforeUpload: (file) => {
@@ -54,7 +56,7 @@ function IndicatorUploader(props) {
               location.reload()
             },
           })
-         
+
         } else {
           Modal.warning({
             title: "导入失败",
