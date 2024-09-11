@@ -74,7 +74,11 @@ class EventPoint extends MyBasePage {
       this.props.userInfo.roles,
       basicConfig.basicConfigEditRule
     )
-    const { epColumns, eventPointDeleteInfoTable } = eventPointListColumns(env, basicConfigEditRule,this.props.userInfo.roles)
+    const { epColumns, eventPointDeleteInfoTable } = eventPointListColumns(
+      env,
+      basicConfigEditRule,
+      this.props.userInfo.roles
+    )
     this.setState({
       // bizSelect,
       // engineRouteSelect,
@@ -338,7 +342,7 @@ class EventPoint extends MyBasePage {
         <div className="content bgcfff mt30">
           <Spin spinning={loading}>
             <ProTableView
-              scroll={{ x: 2500 }}
+              // scroll={{ x: 2500 }}
               columns={epColumns}
               dataSource={eventPointList ? eventPointList : []}
               onRowClick={this.onRowClick}
