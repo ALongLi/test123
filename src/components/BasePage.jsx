@@ -76,7 +76,7 @@ export const MyHocPage = (Component) => {
       eventPointWrite={useSelector(({ common }) => common?.eventPointWrite)}
       roles={useSelector(({ common }) => common?.userInfo.roles)}
       searchParams={useSearchParams()[0]}
-      tenantDomain={useRouteLoaderData('root-layout')}
+      tenantDomain={useRouteLoaderData('root-layout') || {}}
       // query={Object.fromEntries(useSearchParams()[0].entries())}
       query={queryString.parse(location.search)}
       type={useSearchParams()[0].get('type')}
