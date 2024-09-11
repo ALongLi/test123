@@ -141,6 +141,7 @@ function Detail({ goto, query, roles, userInfo }) {
     }
     if (res.code === '0') {
       if (type == 'edit') {
+        message.success('保存成功')
         goto('/access-manage/user-manage')
       } else {
         message.success('您已提交角色申请，请等待管理员审批，审核通过后，请刷新页面。')
