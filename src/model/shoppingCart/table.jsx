@@ -306,9 +306,8 @@ const nseDetailForCart = [
     dataIndex: 'platform',
   },
   {
-    title: '所属团队',
-    dataIndex: 'teamdesc',
-    hideInTable: isTeant,
+    title: '所属风险域',
+    dataIndex: 'riskDomain',
   },
   {
     title: '操作人',

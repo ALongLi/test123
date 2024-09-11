@@ -2,7 +2,7 @@ const multiplePlatformText = {
   nse: {
     appId: '100040417',
     title: 'NSE',
-    subTitle: '新版决策引擎',
+    subTitle: '决策引擎策略平台',
     headBackground: '#0049B0',
   },
   tenant: {
