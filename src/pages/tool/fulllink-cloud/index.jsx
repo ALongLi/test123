@@ -16,6 +16,7 @@ import { useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import CommonStatus from '@/components/CommonStatus'
 import CommonShoping from '@/components/CommonShoping'
+import AuthWrapper from '@/components/AuthWrapper'
 
 const { TextArea } = Input;
 const TableList = () => {
@@ -81,7 +82,7 @@ const TableList = () => {
     }, {
       title: '已运行次数/最大运行次数',
       dataIndex: 'runTimes',
-      width:100,
+      width: 100,
       hideInSearch: true,
       render: (_, record) => {
         return record?.runTimes && record?.maxRunTimes ? <>
@@ -269,7 +270,6 @@ const TableList = () => {
     })
   }
 
-
   return (
     <>
       <ProTable
@@ -322,7 +322,6 @@ const TableList = () => {
         manualRequest={false}
         toolBarRender={() => {
           let arr = []
-          // if (isCanOption(roles, ['nse_trip_full_link:edit'])) {
           arr.push(
             ...[
               <Button
@@ -356,7 +355,6 @@ const TableList = () => {
               </Button>,
             ]
           )
-          // }
           return arr
         }}
       />
