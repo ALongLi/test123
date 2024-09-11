@@ -812,15 +812,18 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
                 // disabled={type === 'edit'}
               />
             </Col>
-            <Col span={24}>
-              <ProFormText
-                name="listNo"
-                label="名单库编号"
-                tooltip="非必填，为空则系统自动生成"
-                placeholder="非必填，为空则系统自动生成"
-                disabled={type == 'edit'}
-              />
-            </Col>
+            {tenantDomain['rsk_tenant_id'] == 'finance' && (
+              <Col span={24}>
+                <ProFormText
+                  name="listNo"
+                  label="名单库编号"
+                  tooltip="非必填，为空则系统自动生成"
+                  placeholder="非必填，为空则系统自动生成"
+                  disabled={type == 'edit'}
+                />
+              </Col>
+            )}
+
             <Col span={24}>
               <ProFormSelect name="riskScene" label="风险场景" valueEnum={bwEnumObj?.body?.['1']} />
             </Col>
