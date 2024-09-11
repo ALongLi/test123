@@ -53,6 +53,7 @@ export function getAccessGroupList(params) {
   return get({
     url: 'access-manage/access-group/list',
     params,
+    showMsg: true,
   })
 }
 
@@ -61,6 +62,7 @@ export function getAllAccessGroup(params) {
   return get({
     url: 'access-manage/access-group/all',
     params,
+    showMsg: true,
   })
 }
 
