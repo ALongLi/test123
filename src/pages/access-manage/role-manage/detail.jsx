@@ -374,7 +374,7 @@ function Detail({ goto, query }) {
                     <Checkbox.Group>
                       {dataGroupList?.map((dataGroup, index) => (
                           <Row gutter={8} style={{marginTop:5}}>
-                                <Col span={4} style={{fontWeight:400,color:'#666'}}>{dataGroup?.teamName}</Col>
+                                
                                 {dataGroup?.domainVos?.map((domain, index)=>(
                                   <Col span={4} className="mb-1" key={domain.domainCode}>
                                     <Checkbox value={domain.domainCode}>{domain.domainName}</Checkbox>
