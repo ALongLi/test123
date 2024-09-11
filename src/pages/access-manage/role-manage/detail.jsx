@@ -43,6 +43,8 @@ function Detail({ goto, query }) {
   // 数据权限列表
   const [dataGroupList,setDataGroupList] = useState([])
 
+  const [domainVosList, setDomainVosList] = useState([])
+
   // 角色审批人列表
   const [rolePreviewList, setRolePreviewList] = useState([])
   const [rolePreviewValue, setRolePreviewValue] = useState([]);
@@ -80,6 +82,9 @@ function Detail({ goto, query }) {
     console.log("dataGroupBody",dataGroupBody)
     // 存数据权限的list
     setDataGroupList(dataGroupBody)
+
+  const  domainList = dataGroupBody.flatMap(item => item.domainVos); 
+  setDomainVosList(domainList)
     if(details && details?.id){
       const { body:detailMes } = await getRoleDetail({id:details?.id })
       console.log("detailMes",detailMes)
@@ -372,16 +377,15 @@ function Detail({ goto, query }) {
                <Col span={24}>
                  <FormItem label={domainType.label} name={domainType?.name} {...customLayout}>
                     <Checkbox.Group>
-                      {dataGroupList?.map((dataGroup, index) => (
-                          <Row gutter={8} style={{marginTop:5}}>
-                                
-                                {dataGroup?.domainVos?.map((domain, index)=>(
-                                  <Col span={4} className="mb-1" key={domain.domainCode}>
-                                    <Checkbox value={domain.domainCode}>{domain.domainName}</Checkbox>
-                                  </Col>
-                                ))}
-                          </Row>
-                        ))}
+                        <Row gutter={8} style={{marginTop:5}}>
+                        {domainVosList?.map((domain, index) => (
+                            
+                            <Col span={4} className="mb-1" key={domain.domainCode}>
+                            <Checkbox value={domain.domainCode}>{domain.domainName}</Checkbox>
+                          </Col>
+                          
+                          ))}
+                        </Row>
                       </Checkbox.Group>
                    
                 </FormItem>
