@@ -374,7 +374,7 @@ function Index(props) {
                   icon={<PlusOutlined />}
                   key="submit"
                   type="primary"
-                  disabled={!isCanOption(roles, ['nse_decision_tree:edit'])}
+                  disabled={!isCanOption(roles, ['nse_decision_tree:edit','B00000051'])}
                   onClick={() => {
                     goto(`/flow/deciTree/details`)
                   }}>
@@ -396,7 +396,7 @@ function Index(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_decision_tree:edit'])) {
+          if (isCanOption(roles, ['nse_decision_tree:edit','B00000051'])) {
             arr.push(
               ...[
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
@@ -414,7 +414,7 @@ function Index(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['nse_decision_tree:delete'])) {
+          if (isCanOption(roles, ['nse_decision_tree:delete','B00000052'])) {
             arr.push(
               <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除

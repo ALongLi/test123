@@ -7,7 +7,7 @@
  */
 import { Space, Button, Tag, Popover } from 'antd'
 import './eventPointTable.ctc.css'
-import { getThousandNum,platformEnum,platform } from '@/utils'
+import { getThousandNum, platformEnum, platform } from '@/utils'
 import { Link } from 'react-router-dom'
 export const eventPointListColumns = (env, basicConfigEditRule) => {
   const baseColumns = [
@@ -104,7 +104,8 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
           </>
         )
       },
-    }]
+    },
+  ]
   if (platformEnum.NSE == platform) {
     baseColumns.push({
       title: '标准化（Q端）',
@@ -123,8 +124,8 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
                 className="mb5"
                 size="small"
                 block
-              // target="_blank"
-              // href={`/eventpoint/editNormalizeRule?epNo=${record.epNo}&target=QUNAR`}
+                // target="_blank"
+                // href={`/eventpoint/editNormalizeRule?epNo=${record.epNo}&target=QUNAR`}
               >
                 标准化
               </Button>
@@ -135,19 +136,20 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
                 type={postConfig}
                 size="small"
                 block
-              // target="_blank"
-              // href={`${url}/editNormalizeRule/${record.epNo}?target=QUNAR&type=POST`}
+                // target="_blank"
+                // href={`${url}/editNormalizeRule/${record.epNo}?target=QUNAR&type=POST`}
               >
                 后处理
               </Button>
             </Link>
           </>
         )
-      }
+      },
     })
-    }
+  }
 
-   const extCol=[{
+  const extCol = [
+    {
       title: '状态',
       dataIndex: 'enabled',
       width: 40,
@@ -244,30 +246,30 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
       },
     },
     {
-      title: '所属团队',
-      dataIndex: 'team',
+      title: '所属风险域',
+      dataIndex: 'riskDomains',
       width: 80,
-      render: (team) => {
-        if (team.length < 3) {
+      render: (riskDomains) => {
+        if (riskDomains?.length < 3) {
           return (
             <>
-              <p>{team[0]}</p>
-              <p>{team[1]}</p>
+              <p>{riskDomains[0]}</p>
+              <p>{riskDomains[1]}</p>
             </>
           )
         } else {
           const content = (
             <div>
-              {team.map((item, index) => (
+              {riskDomains.map((item, index) => (
                 <p key={`team_${index}`}>{item}</p>
               ))}
             </div>
           )
 
           return (
-            <Popover content={content} title="所属团队">
-              <p>{team[0]}</p>
-              <p>{team[1]}</p>
+            <Popover content={content} title="所属风险域">
+              <p>{riskDomains[0]}</p>
+              <p>{riskDomains[1]}</p>
             </Popover>
           )
         }
@@ -321,7 +323,7 @@ export const eventPointListColumns = (env, basicConfigEditRule) => {
     },
   ]
 
-  const epColumns=[...baseColumns,...extCol]
+  const epColumns = [...baseColumns, ...extCol]
 
   const functionDisableTable = [
     {

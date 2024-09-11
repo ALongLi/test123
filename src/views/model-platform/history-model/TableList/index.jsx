@@ -42,7 +42,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_old_model_file:download'])) {
+        if (isCanOption(roles, ['nse_old_model_file:download','B00000100'])) {
           arr.push(
             <LinkButton key="download" onClick={() => downloadFile([record])}>
               下载
@@ -100,7 +100,7 @@ function TableList(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_old_model_file:download'])) {
+          if (isCanOption(roles, ['nse_old_model_file:download','B00000100'])) {
             arr.push(
               <Button onClick={downloadMultFiles} key="multFiles" disabled={selectedRowKeys.length == 0 ? true : false}>
                 批量下载

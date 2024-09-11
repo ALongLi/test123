@@ -295,7 +295,7 @@ function TableList(props) {
             ...dom.reverse(),
             <Button
               icon={<PlusOutlined />}
-              disabled={!isCanOption(roles, ['nse_merge_data:edit'])}
+              disabled={!isCanOption(roles, ['nse_merge_data:edit','B00000026'])}
               key="submit2"
               type="primary"
               onClick={() => {

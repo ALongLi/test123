@@ -214,7 +214,7 @@ function Index(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = []
-            if (isCanOption(roles, ['nse_flow_selector:edit'])) {
+            if (isCanOption(roles, ['nse_flow_selector:edit','B00000184'])) {
               arr.push(
                 ...[
                   ...dom.reverse(),
@@ -243,7 +243,7 @@ function Index(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_flow_selector:edit'])) {
+          if (isCanOption(roles, ['nse_flow_selector:edit','B00000184'])) {
             arr.push(
               ...[
                 <Button  type="primary"  key="show" disabled={selectedRowKeys.length === 0} onClick={()=>handleStatus('1')}>

@@ -97,7 +97,7 @@ function TableList(props) {
       render: (_, record) => {
         return [
           <>
-            {/* <AuthWrapper auth={['']}> */}
+           
               <LinkButton
                 key="edit"
                 goto={goto}

@@ -116,9 +116,9 @@ function TableList(props) {
       fixed: 'right',
       align: 'center',
       render: (_, record) => {
-        // if (isCanOption(roles, ['attribute_dict:edit'])) {
+       
         let arr = []
-        if (isCanOption(roles, ['rule_category:edit'])) {
+        if (isCanOption(roles, ['rule_category:edit','B00000065'])) {
           arr.push(
             <a
               id="edit"
@@ -135,7 +135,7 @@ function TableList(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['rule_category:delete'])) {
+        if (isCanOption(roles, ['rule_category:delete','B00000066'])) {
           arr.push(
             <a
               id="delete"
@@ -232,7 +232,7 @@ function TableList(props) {
               icon={<PlusOutlined />}
               key="add"
               type="primary"
-              disabled={!isCanOption(roles, ['rule_category:edit'])}
+              disabled={!isCanOption(roles, ['rule_category:edit','B00000065'])}
               onClick={() => {
                 setDemandFormValues({})
                 setType('save')

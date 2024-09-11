@@ -328,7 +328,7 @@ export default function Index(props) {
               icon={<PlusOutlined />}
               key="add"
               type="primary"
-              disabled={!isCanOption(roles, ['custom_decision:edit'])}
+              disabled={!isCanOption(roles, ['custom_decision:edit','B00000054'])}
               onClick={() => {
                 goto(`/strategy-manage/custom-decision/details?type=add`)
               }}>

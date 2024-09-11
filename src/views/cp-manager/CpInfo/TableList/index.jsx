@@ -43,7 +43,7 @@ function TableList(props) {
   const getMenu = (record) => {
     const menu = (
       <Menu>
-        {isCanOption(roles, ['scene_contract:delete ']) && record?.canDel && (
+        {isCanOption(roles, ['scene_contract:delete','B00000013']) && record?.canDel && (
           <Menu.Item key="del">
             <a
               key="delete"
@@ -56,7 +56,7 @@ function TableList(props) {
         )}
       </Menu>
     )
-    if (isCanOption(roles, ['scene_contract:delete ']) && record?.canDel) {
+    if (isCanOption(roles, ['scene_contract:delete','B00000013']) && record?.canDel) {
       return [
         {
           key: 'delete',
@@ -208,7 +208,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = [
-          <AuthWrapper key="handle" auth={['scene_contract:view']}>
+          <AuthWrapper key="handle" auth={['scene_contract:view','B00000011']}>
             <a
               key="view"
               href={`cp-info/details?sceneCode=${record.sceneCode}&type=view`}
@@ -223,7 +223,7 @@ function TableList(props) {
               查看
             </a>
           </AuthWrapper>,
-          <AuthWrapper key="handle2" auth={['scene_contract:edit']}>
+          <AuthWrapper key="handle2" auth={['scene_contract:edit','B00000012']}>
             <Space>
               <a
                 key="copy"
@@ -443,7 +443,7 @@ function TableList(props) {
           x: 2000,
         }}
         toolBarRender={() => [
-          <AuthWrapper key="handle" auth={['scene_contract:edit']}>
+          <AuthWrapper key="handle" auth={['scene_contract:edit','B00000012']}>
             <Space>
               <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
                 批量申请上线

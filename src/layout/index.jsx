@@ -166,8 +166,8 @@ export default function Index() {
 
   useEffect(() => {
     dispatch(getInfo(tenantDomain?.rsk_tenant_token))
+    dispatch(getEnumAndEP())
     if (!isTeant) {
-      dispatch(getEnumAndEP())
       dispatch(getWebSite())
       dispatch(getWebSiteList())
     }
@@ -492,7 +492,7 @@ export default function Index() {
             <img className="w20 h14" src={'/img/sidebar-toggle-light.png'} onClick={toggle} />
             <div className="df w48 h30 bgcf36a5a aic jcc cFFF ml20">{env.toUpperCase()}</div>
 
-            {platformEnum.NSE == platform && isCanOption(roles, ['system_tools_c:view']) && (
+            {isCanOption(roles, ['system_tools_c:view', 'B00000254']) && (
               <div className="w200 ml20">
                 <Select
                   placeholder={'决策引擎版本切换'}

@@ -113,7 +113,7 @@ function TableList(props) {
       align: 'center',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['risk_level:edit'])) {
+        if (isCanOption(roles, ['risk_level:edit','B00000062'])) {
           arr.push(
             <a
              
@@ -127,7 +127,7 @@ function TableList(props) {
           )
         }
 
-        if (isCanOption(roles, ['risk_level:delete'])) {
+        if (isCanOption(roles, ['risk_level:delete','B00000063'])) {
           arr.push(
             <a
               key="delete"
@@ -268,7 +268,7 @@ function TableList(props) {
               icon={<PlusOutlined />}
               key="submit"
               type="primary"
-              disabled={!isCanOption(roles, ['risk_level:edit'])}
+              disabled={!isCanOption(roles, ['risk_level:edit','B00000062'])}
               onClick={() => {
                 setDemandFormValues({})
                 setType('add')

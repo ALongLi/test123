@@ -261,7 +261,7 @@ const TableList = () => {
         manualRequest={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_feature_function:edit'])) {
+          if (isCanOption(roles, ['nse_feature_function:edit','B00000179'])) {
             arr.push(
               ...[
                 <Button
@@ -285,7 +285,7 @@ const TableList = () => {
               ]
             )
           }
-          if (isCanOption(roles, ['nse_feature_function:delete'])) {
+          if (isCanOption(roles, ['nse_feature_function:delete','B00000180'])) {
             arr.push(
               <Button
                 id="btnBatchDel"

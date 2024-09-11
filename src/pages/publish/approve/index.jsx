@@ -601,7 +601,7 @@ class Index extends MyBasePage {
         title={'发布单详情'}
         width={'60%'}
         ref={this.MyModalRef}
-        isButtonShow={isCanOption(this.props.userInfo.roles, ['release_order:apply', 'FP30662'])}
+        isButtonShow={isCanOption(this.props.userInfo.roles, ['release_order:apply','B00000079','B00000080','FP30662','B00000085','B00000089','B00000091','B00000093'])}
         okText={okText}
         cancelText={cancelText}
         onOk={() => this.onAudit(eventStatus)}

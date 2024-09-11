@@ -370,7 +370,7 @@ function Index(props) {
                   icon={<PlusOutlined />}
                   key="submit"
                   type="primary"
-                  disabled={!isCanOption(roles, ['nse_master_flow:edit'])}
+                  disabled={!isCanOption(roles, ['nse_master_flow:edit','B00000115'])}
                   onClick={() => {
                     goto(`/flow/deciFlow/details`)
                   }}>
@@ -392,7 +392,7 @@ function Index(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_master_flow:edit'])) {
+          if (isCanOption(roles, ['nse_master_flow:edit','B00000115'])) {
             arr.push(
               ...[
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
@@ -410,7 +410,7 @@ function Index(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['nse_master_flow:delete'])) {
+          if (isCanOption(roles, ['nse_master_flow:delete','B00000116'])) {
             arr.push(
               <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除

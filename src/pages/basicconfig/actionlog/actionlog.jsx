@@ -62,11 +62,11 @@ export default class ActionLog extends MyBasePage {
     this.setState({
       loading: false,
     })
-    if (bizRoleGroup.code === '0' && bizRoleGroup.body?.actionLogDetailEntityList) {
-      bizRoleGroup.body?.actionLogDetailEntityList?.forEach((item, index) => {
+    if (bizRoleGroup.code === '0' && bizRoleGroup.body?.data) {
+      bizRoleGroup.body?.data?.forEach((item, index) => {
         item.key = `actionLog_${index}`
       })
-      return bizRoleGroup.body.actionLogDetailEntityList
+      return bizRoleGroup.body.data
     }
     return []
   }

@@ -149,7 +149,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_fast_rule:view'])) {
+        if (isCanOption(roles, ['nse_fast_rule:view','B00000183'])) {
           arr.push(
             <a
               key="view"

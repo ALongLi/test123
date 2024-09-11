@@ -111,11 +111,14 @@ export default (props) => {
                 {
                   validator: async (_, val) => {
                     // 字母开头，只能包含字母、数字
-                    if (!/^[a-z][a-z0-9]*$/.test(val)) {
-                      return Promise.reject(new Error('小写字母开头，由小写字母和数字组成'))
-                    } else {
-                      return Promise.resolve()
+                    if (val) {
+                      if (!/^[a-z][a-z0-9]*$/.test(val)) {
+                        return Promise.reject(new Error('小写字母开头，由小写字母和数字组成'))
+                      } else {
+                        return Promise.resolve()
+                      }
                     }
+                    return Promise.resolve()
                   },
                 },
               ]}

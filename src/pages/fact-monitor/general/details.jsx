@@ -12,7 +12,7 @@ import Details from '@/views/fact-monitor/general/details'
 import { getDetail } from '@/services/fact-monitor/general'
 @MyHocPage
 class Index extends BasePage {
-  static menuRule = ['rule_biz:edit'] //菜单权限所用字段
+  static menuRule = ['rule_biz:edit','B00000074'] //菜单权限所用字段
   constructor(props) {
     super(props)
   }

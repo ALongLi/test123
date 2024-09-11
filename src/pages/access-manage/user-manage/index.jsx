@@ -1,29 +1,23 @@
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Popconfirm, Space, Tag } from 'antd'
-import React, { useRef, useState } from 'react'
+import { message, Popconfirm, Space, Tag } from 'antd'
+import { useRef, useState } from 'react'
 
-import { getPageList, resetPassword } from '@/services/user'
-import { getAllRoleGroup,getAllAccessGroup,getUserList,deleteUser } from '@/services/userGroup'
+import { deleteUser, getAllAccessGroup, getAllRoleGroup, getUserList } from '@/services/userGroup'
 
 import AuthWrapper from '@/components/AuthWrapper'
 import { MyHocPage } from '@/components/BasePage'
-import LinkButton from '@/components/LinkButton'
-import { PlusOutlined } from '@ant-design/icons'
-import { useAsyncEffect } from 'ahooks'
 import { platform } from '@/utils'
-import {  useRouteLoaderData } from 'react-router-dom'
-import { useSelector } from 'react-redux'
+import { useAsyncEffect } from 'ahooks'
+import { useRouteLoaderData } from 'react-router-dom'
 console.log('platform', platform)
 function TableList({ goto }) {
   const actionRef = useRef()
   const formRef = useRef()
 
-
-  const {rsk_tenant_id} =  useRouteLoaderData('root-layout')
- // all 权限组数据
- const  [allGroupList, setAllGroupList] = useState([])
- const [allRoleList, setAllRoleList] = useState([])
-
+  const { rsk_tenant_id } = useRouteLoaderData('root-layout')
+  // all 权限组数据
+  const [allGroupList, setAllGroupList] = useState([])
+  const [allRoleList, setAllRoleList] = useState([])
 
   // 权限组下拉
   const [userGroupList, setUserGroupList] = useState([])
@@ -42,7 +36,7 @@ function TableList({ goto }) {
       title: '角色',
       dataIndex: 'roleId',
       valueType: 'select',
-    
+
       fieldProps: {
         options: roleGroupList,
         showSearch: true,
@@ -59,22 +53,20 @@ function TableList({ goto }) {
         showSearch: true,
         // fieldNames: { label: 'userGroupName', value: 'userGroupNo' },
       },
-      
     },
-   
+
     {
       title: '更新人',
       dataIndex: 'updateUserName',
       hideInTable: true,
     },
-   
 
     {
       title: '姓名',
       dataIndex: 'userName',
       hideInSearch: true,
       width: 200,
-      render: (_, { isAdmin}) => {
+      render: (_, { isAdmin }) => {
         return (
           <>
             <span>
@@ -95,34 +87,30 @@ function TableList({ goto }) {
       hideInSearch: true,
       width: 300,
       render: (_, { roles }) => {
-       
-        return(
+        return (
           <>
-           {Array.isArray(roles) ? (
+            {Array.isArray(roles) ? (
               <Space size={[8, 10]} wrap>
                 {roles.map((item) => (
                   <span key={item.roleId}>
                     {item.roleName}
-                    <Tag style={{ marginLeft: '10px',color:'green' }}>{item.roleId}</Tag>
-                    {item?.status =='审批通过' ? (
+                    <Tag style={{ marginLeft: '10px', color: 'green' }}>{item.roleId}</Tag>
+                    {item?.status == '审批通过' ? (
                       <Tag color="green">{item?.status}</Tag>
-                    ) : item?.status =='待审批'? (
+                    ) : item?.status == '待审批' ? (
                       <Tag color="gray">{item?.status}</Tag>
-                    ) :  item?.status ? (
+                    ) : item?.status ? (
                       <Tag color="red">{item?.status}</Tag>
-                    ):null}
-                  
+                    ) : null}
                   </span>
                 ))}
               </Space>
             ) : (
               _
             )}
-           
           </>
         )
-      }
-
+      },
     },
     {
       title: '功能权限组',
@@ -130,31 +118,34 @@ function TableList({ goto }) {
       hideInSearch: true,
       width: 300,
       render: (text, record) => {
-      
-        const idMapObjects = record?.functionAccess?.map(({accessGroupNum, accessGroupNameZh}) => ({ 
-           key:accessGroupNum,
-           value:accessGroupNameZh 
-        }));  
-       
+        const idMapObjects = record?.functionAccess?.map(
+          ({ accessGroupNum, accessGroupNameZh }) => ({
+            key: accessGroupNum,
+            value: accessGroupNameZh,
+          })
+        )
+
         return (
           <>
-             {Array.isArray(idMapObjects) ? (
+            {Array.isArray(idMapObjects) ? (
               <Space size={[8, 10]} wrap>
                 {idMapObjects.map((item) => (
                   <span key={item.key}>
                     {item.value}
-                    <Tag style={{ marginLeft: '8px' }} color='blue'>{item.key}</Tag>
+                    <Tag style={{ marginLeft: '8px' }} color="blue">
+                      {item.key}
+                    </Tag>
                   </span>
                 ))}
               </Space>
             ) : (
-              _
+              text
             )}
           </>
         )
-     }
+      },
     },
-   
+
     {
       title: '数据权限',
       dataIndex: 'allowViewRiskDomain',
@@ -164,32 +155,30 @@ function TableList({ goto }) {
         const allRiskDomain = {
           ...record?.allowViewRiskDomain,
           ...record?.allowEditRiskDomain,
-          ...record?.allowPublishRiskDomain
+          ...record?.allowPublishRiskDomain,
         }
-        const idMapArray = Object.entries(allRiskDomain);  
-        const idMapObjects = idMapArray.map(([key, value]) => ({ key, value }));  
-       
+        const idMapArray = Object.entries(allRiskDomain)
+        const idMapObjects = idMapArray.map(([key, value]) => ({ key, value }))
+
         return (
           <>
-             {Array.isArray(idMapObjects) ? (
+            {Array.isArray(idMapObjects) ? (
               <Space size={[8, 10]} wrap>
-                {idMapObjects.map((item,index) => (
+                {idMapObjects.map((item, index) => (
                   <span key={item.key}>
                     {item.value}
-                   {index != idMapObjects.length-1 && '、'}
+                    {index != idMapObjects.length - 1 && '、'}
                   </span>
                 ))}
               </Space>
             ) : (
-              _
+              text
             )}
           </>
         )
-     }
+      },
     },
-    
-    
-    
+
     {
       title: '创建人',
       width: 200,
@@ -207,14 +196,13 @@ function TableList({ goto }) {
       width: 200,
       dataIndex: 'updateUserName',
       hideInSearch: true,
-     
     },
     {
       title: '更新时间',
       width: 200,
       dataIndex: 'updateTime',
       hideInSearch: true,
-     
+
       sorter: (a, b) => a.updateAt - b.updateAt,
     },
     {
@@ -224,51 +212,48 @@ function TableList({ goto }) {
       fixed: 'right',
       align: 'center',
       render: (_, record) => {
-        const arr = record?.tenantBindFlag === 'true' ? [
-          <AuthWrapper key="edit" auth={['B00000218','administrator']}>
-          <a
-            onClick={() => {
-              
-              goto(`/access-manage/user-manage/edit?type=edit&userId=${record.userId}`, {
-                state: record,
-              })
-              // onEdit(record)
-            }}>
-            编辑
-          </a>
-        </AuthWrapper>,
-         
-        ] : [
-          <AuthWrapper key="edit" auth={['B00000218','administrator']}>
-            <a
-              onClick={() => {
-                
-                goto(`/access-manage/user-manage/edit?type=edit&userId=${record.userId}`, {
-                  state: record,
-                })
-                // onEdit(record)
-              }}>
-              编辑
-            </a>
-          </AuthWrapper>,
-          
-          <AuthWrapper key="delete" auth={['B00000219','administrator']}>
-            <Popconfirm
-              key="delete"
-              title={`确认删除吗?`}
-              okText="确定"
-              cancelText="取消"
-              onConfirm={() => {
-                onDel(record)
-              }}>
-              <a key="del">删除</a>
-            </Popconfirm>
-          </AuthWrapper>,
-                      
-          
-        ]
+        const arr =
+          record?.tenantBindFlag === 'true'
+            ? [
+                <AuthWrapper key="edit" auth={['B00000218', 'administrator']}>
+                  <a
+                    onClick={() => {
+                      goto(`/access-manage/user-manage/edit?type=edit&userId=${record.userId}`, {
+                        state: record,
+                      })
+                      // onEdit(record)
+                    }}>
+                    编辑
+                  </a>
+                </AuthWrapper>,
+              ]
+            : [
+                <AuthWrapper key="edit" auth={['B00000218', 'administrator']}>
+                  <a
+                    onClick={() => {
+                      goto(`/access-manage/user-manage/edit?type=edit&userId=${record.userId}`, {
+                        state: record,
+                      })
+                      // onEdit(record)
+                    }}>
+                    编辑
+                  </a>
+                </AuthWrapper>,
 
-       
+                <AuthWrapper key="delete" auth={['B00000219', 'administrator']}>
+                  <Popconfirm
+                    key="delete"
+                    title={`确认删除吗?`}
+                    okText="确定"
+                    cancelText="取消"
+                    onConfirm={() => {
+                      onDel(record)
+                    }}>
+                    <a key="del">删除</a>
+                  </Popconfirm>
+                </AuthWrapper>,
+              ]
+
         return arr
       },
     },
@@ -279,35 +264,39 @@ function TableList({ goto }) {
   }
 
   useAsyncEffect(async () => {
-    const { body:groupList } = await getAllAccessGroup({
-        tenantId:rsk_tenant_id
-      })
-      setAllGroupList(groupList)
-      const { body:roleGroup } = await getAllRoleGroup({
-        tenantId:rsk_tenant_id
-      })
-      setAllRoleList(roleGroup)
-      // 权限组下拉选项
-      const userGroupList = groupList?.map(({ accessGroupNameZh, accessGroupNum,id}) => ({
-        label: accessGroupNum + ' - ' + accessGroupNameZh,
-        value: id,
-      }))
-  
-      const idMapObjects = roleGroup?.map(({id, roleName,roleId}) => ({ 
-        value:id, 
-        label:roleId + ' - ' + roleName
-      }));  
+    const { body: groupList } = await getAllAccessGroup({
+      tenantId: rsk_tenant_id,
+    })
+    setAllGroupList(groupList)
+    const { body: roleGroup } = await getAllRoleGroup({
+      tenantId: rsk_tenant_id,
+    })
+    setAllRoleList(roleGroup)
+    // 权限组下拉选项
+    const userGroupList = groupList?.map(({ accessGroupNameZh, accessGroupNum, id }) => ({
+      label: accessGroupNum + ' - ' + accessGroupNameZh,
+      value: id,
+    }))
 
-      setUserGroupList(userGroupList)
-      setRoleGroupList(idMapObjects)
+    const idMapObjects = roleGroup?.map(({ id, roleName, roleId }) => ({
+      value: id,
+      label: roleId + ' - ' + roleName,
+    }))
+
+    setUserGroupList(userGroupList)
+    setRoleGroupList(idMapObjects)
   }, [rsk_tenant_id])
 
   const onDel = async (record) => {
-    await deleteUser({id:record.id})
-    reload()
+    const res = await deleteUser({ id: record.id })
+    if (res.code == '0') {
+      message.success('删除成功')
+      reload()
+    } else {
+      message.error(res.message)
+    }
   }
   const onReset = async (record) => {
-   
     message.success('重置成功')
     reload()
   }
@@ -321,8 +310,8 @@ function TableList({ goto }) {
         form={{
           ignoreRules: false,
         }}
-        request={async (params,sorter) => {
-          console.log('sorter---',sorter)
+        request={async (params, sorter) => {
+          console.log('sorter---', sorter)
           const sorterKey = Object.keys(sorter)[0]
           const sorterVal = Object.values(sorter)[0]
           const relParams = {
@@ -331,29 +320,36 @@ function TableList({ goto }) {
             pageNo: params.current,
             pageSize: params.pageSize,
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
-            descendBy: sorterVal === 'descend' ? sorterKey : 'updateTime',
-            updateUserName:params.updateUserName ? params.updateUserName : undefined,
+            descendBy:
+              sorterVal === 'descend'
+                ? sorterKey
+                : sorterVal === 'ascend'
+                ? undefined
+                : 'updateTime',
+            updateUserName: params.updateUserName ? params.updateUserName : undefined,
           }
-          if(relParams?.functionGroupId){
-            const  foundItem = allGroupList.find(item => item.id === relParams?.functionGroupId);
-            console.log("foundItem",foundItem)
-            const functionGroupObj = {};  
-            if (foundItem) {  
-              functionGroupObj[foundItem.id] = foundItem.accessGroupNameZh;  
+          if (relParams?.functionGroupId) {
+            const foundItem = allGroupList.find((item) => item.id === relParams?.functionGroupId)
+            console.log('foundItem', foundItem)
+            const functionGroupObj = {}
+            if (foundItem) {
+              functionGroupObj[foundItem.id] = foundItem.accessGroupNameZh
             }
-            relParams.functionGroupId =  (functionGroupObj && Object.keys(functionGroupObj).length >0 ) ? functionGroupObj : undefined
+            relParams.functionGroupId =
+              functionGroupObj && Object.keys(functionGroupObj).length > 0
+                ? functionGroupObj
+                : undefined
           }
-          if(relParams?.roleId){
-            const  roleItem = allRoleList?.find(item => item.id === relParams?.roleId);
-            const  roleObj = {}
-            if (roleItem) {  
+          if (relParams?.roleId) {
+            const roleItem = allRoleList?.find((item) => item.id === relParams?.roleId)
+            const roleObj = {}
+            if (roleItem) {
               roleObj[roleItem.id] = roleItem.roleName
-              
             }
-           
-            relParams.roleId = (roleObj && Object.keys(roleObj).length >0 ) ? roleObj : undefined
+
+            relParams.roleId = roleObj && Object.keys(roleObj).length > 0 ? roleObj : undefined
           }
-         
+
           delete relParams.current
           const { body } = await getUserList(relParams)
 
@@ -372,11 +368,7 @@ function TableList({ goto }) {
           // labelWidth: '120',
           labelWidth: 'auto',
           collapseRender: false,
-          optionRender: (searchConfig, formProps, dom) => [
-            ...dom.reverse(),
-
-          
-          ],
+          optionRender: (searchConfig, formProps, dom) => [...dom.reverse()],
         }}
         manualRequest={false}
         scroll={{

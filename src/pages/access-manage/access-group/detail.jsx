@@ -194,7 +194,7 @@ function filterTree(tree, accessIds) {
 
     if (res.code === '0') {
       message.success('保存成功')
-      goto(-1)
+      goto('/accessManage/accessGroup')
     }
   }
 
@@ -316,7 +316,7 @@ function filterTree(tree, accessIds) {
             </Button>
             <Button
               onClick={() => {
-                goto(-1)
+                goto('/accessManage/accessGroup')
               }}>
               返回列表页
             </Button>

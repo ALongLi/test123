@@ -128,7 +128,7 @@ function TableList(props) {
       align: 'center',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_rule_action:edit'])) {
+        if (isCanOption(roles, ['nse_rule_action:edit','B00000072'])) {
           arr.push(
             <a
               key="edit"
@@ -139,7 +139,7 @@ function TableList(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['nse_rule_action:delete'])) {
+        if (isCanOption(roles, ['nse_rule_action:delete','B00000071'])) {
           arr.push(
             <a
               key="delete"
@@ -224,7 +224,7 @@ function TableList(props) {
               icon={<PlusOutlined />}
               key="add"
               type="primary"
-              disabled={!isCanOption(roles, ['nse_rule_action:edit'])}
+              disabled={!isCanOption(roles, ['nse_rule_action:edit','B00000072'])}
               onClick={() => {
                 setDemandFormValues({})
                 setType('add')

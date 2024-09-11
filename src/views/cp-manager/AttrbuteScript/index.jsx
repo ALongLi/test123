@@ -378,7 +378,7 @@ function TableList(props) {
               icon={<PlusOutlined />}
               key="submit2"
               type="primary"
-              disabled={!isCanOption(roles, ['standard_attribute:edit'])}
+              disabled={!isCanOption(roles, ['standard_attribute:edit','B00000020'])}
               onClick={() => {
                 goto(`/cp-manager/attrbute-script/details?type=add`)
               }}>

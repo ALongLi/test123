@@ -318,7 +318,7 @@ function TableList(props) {
               icon={<PlusOutlined />}
               key="submit2"
               type="primary"
-              disabled={!isCanOption(roles, ['complex_attribute:edit'])}
+              disabled={!isCanOption(roles, ['complex_attribute:edit','B00000023'])}
               onClick={() => {
                 goto(`/cp-manager/attrbute-complex/details?type=add`)
               }}>
