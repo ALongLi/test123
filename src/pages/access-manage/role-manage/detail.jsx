@@ -206,6 +206,12 @@ function Detail({ goto, query }) {
         message.error('权限组和数据权限至少需要勾选一项')
         return false
        }
+    if(!isEmptyObject(paramRiskDomainView)
+    && !isEmptyObject(paramRiskDomainEdit)
+    && !isEmptyObject(paramRiskDomainPublish)){
+      message.error('角色数据权限至少需要勾选一项')
+      return false
+    }
     let res
     if (type == 'edit') {
       res = await saveRoleEdit(params)
