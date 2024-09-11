@@ -1,6 +1,6 @@
 import { Button, Card, Checkbox, Col, Form, message, Row, Tag,Space, Tooltip } from 'antd'
 import React, { useEffect, useRef, useState } from 'react'
-import ProFormTree from '@/components/ProFormTree/index'
+
 import ProForm, { ProFormText } from '@ant-design/pro-form'
 
 import { withNavigation } from '@/components/BasePage'
@@ -253,10 +253,7 @@ function filterTree(tree, accessIds) {
           </Row>
         </Card>
         <Card title="功能权限项">
-          <ProForm.Item name="accessIds" label="权限分配">
-              <ProFormTree treeData={accessGroupMap} accessIds={accessIdList}></ProFormTree>
-            </ProForm.Item>
-          {/* {showAccessMap?.map((groupItem, index) => {
+          {showAccessMap?.map((groupItem, index) => {
             return (
               <Card
                 title={
@@ -333,7 +330,7 @@ function filterTree(tree, accessIds) {
                 </FormItem>
               </Card>
             )
-          })} */}
+          })}
         </Card>
 
         <div className="details_footer">

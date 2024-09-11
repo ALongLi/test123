@@ -10,6 +10,7 @@ const typeMap = {
   BUTTON: '操作',
 }
 export default function ProFormTree({ onChange, value, treeData }) {
+  console.log('value', value)
   const [expandedKeys, setExpandedKeys] = React.useState([])
   // const [checkedKeys, setCheckedKeys] = React.useState(() => res.data.checkedKeys)
   const onSelect = (selectedKeys, info) => {

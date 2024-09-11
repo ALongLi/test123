@@ -8,6 +8,8 @@ import { getTenantAccess, getAccessTree, saveAccessGroup } from '@/services/user
 import { useAsyncEffect } from 'ahooks'
 import { useLocation ,useRouteLoaderData} from 'react-router-dom'
 import { useSelector } from 'react-redux'
+import ProFormTree from '@/components/ProFormTree/index'
+
 
 const FormItem = Form.Item
 const layout = {
@@ -26,11 +28,8 @@ const customLayout = {
     span: 20,
   },
 }
-const groupCheckTypeMap = {
-  'MODULE': '模块',
-  'MENU': '菜单',
-  'BUTTON': '操作',
-}
+
+
 function Detail({ goto, query }) {
   const [form] = Form.useForm()
   let location = useLocation()
@@ -41,10 +40,10 @@ function Detail({ goto, query }) {
   console.log('details', details)
 
   const [accessIdList, setAccessIdList] = useState([])
-  const [accessGroupMap, setAccessGroupMap] = useState([])
+  const [accessGroupAll, setAccessGroupAll] = useState([])
   const [showAccessMap, setShowAccessMap] = useState([])
   const [editDetail, setEditDetail] = useState({})
-  const param1 = details?.accessGroupMap || {}
+  const accessGroupIdMap= details?.accessGroupMap || {}
   const {rsk_tenant_id} =  useRouteLoaderData('root-layout') 
 
   // 初始化进入页面  获取权限组列表
@@ -55,78 +54,22 @@ function Detail({ goto, query }) {
     const { accessIds } = accessIdBody || {}
     setAccessIdList(accessIds)
     const { body: accessTree } = await getAccessTree()
-    setAccessGroupMap(accessTree)
+    setAccessGroupAll(accessTree)
 
     const showAccessList = filterTree(accessTree, accessIds)
     console.log('showAccessList', showAccessList)
     setShowAccessMap(showAccessList)
 
-    const result = {}
-    accessTree.forEach((rootNode) => traverseTree(rootNode, rootNode.code, result))
-
-    console.log('result--', result)
+    const accessArr = Object.keys(accessGroupIdMap)
+   
 
     form.setFieldsValue({
       ...details,
-      ...result,
+      accessMapIds: accessArr
       
     })
   }, [rsk_tenant_id])
 
-  // 处理详情回显code
-  function traverseTree(node, parent, result) {
-    if (!node) return
-
-    // Update the param1 with the outermost parentCode
-    if (node.code in param1) {
-      param1[node.code] = parent
-      if (!result[parent]) {
-        result[parent] = []
-      }
-      result[parent].push(node.code)
-    }
-
-    // Recursively traverse child nodes
-    if (node.children) {
-      node.children.forEach((child) => traverseTree(child, parent || node.code, result))
-    }
-  }
-
-  // 过滤展示的权限组
-  function filterAccessList(arr, accessIds) {
-    const filtered = []
-
-    // 递归函数，用于过滤元素及其子元素
-    function filterRecursive(items) {
-      const filteredItems = []
-
-      for (const item of items) {
-        // 检查当前元素是否在accessIds中
-        if (accessIds.includes(item.code)) {
-          // 如果在，则保留，并递归过滤其子元素
-          if (item.children && item.children.length > 0) {
-            item.children = filterRecursive(item.children)
-          }
-          filteredItems.push(item)
-        } else if (item.children && item.children.length > 0) {
-          // 如果当前元素不在accessIds中，但子元素可能有符合条件的，则递归过滤子元素
-          // 并检查过滤后的子元素数组是否为空，如果不为空，则保留父元素（空壳）
-          const filteredChildren = filterRecursive(item.children)
-          if (filteredChildren.length > 0) {
-            // 复制当前元素（不包含原始children），并设置新的filteredChildren
-            const newItem = { ...item }
-            newItem.children = filteredChildren
-            filteredItems.push(newItem)
-          }
-        }
-      }
-
-      return filteredItems
-    }
-
-    // 调用递归函数
-    return filterRecursive(arr)
-  }
 
  // 递归函数过滤目标对象
 function filterTree(tree, accessIds) {
@@ -143,64 +86,51 @@ function filterTree(tree, accessIds) {
       return acc;
   }, []);
 }
-  // 处理提交的code
-  function findAliasByCode(tree, code) {
-    for (const item of tree) {
-      if (item.code === code) {
-        return item.alias
-      }
-      if (item.children && item.children.length > 0) {
-        const alias = findAliasByCode(item.children, code)
-        if (alias !== undefined) {
-          return alias
-        }
-      }
-    }
-    return undefined
-  }
+  function findAliases(tree, accessIds, accessMap) {  
+    tree.forEach(node => {  
+        if (accessIds.includes(node.code)) {  
+            accessMap[node.code] = node.alias;  
+        }  
+        if (node.children && node.children.length > 0) {  
+            findAliases(node.children, accessIds, accessMap);  
+        }  
+    });  
+} 
+
   /**
    * 保存
    * @param {Object} values
    */
   const submit = async (values) => {
     console.log('values---提交', values)
-    const { accessGroupNum, accessGroupDesc, accessGroupNameZh, ...groupCheckMap } = values
-    console.log('groupCheckMap', groupCheckMap)
 
-    let paramsMap = {}
-    for (const key in groupCheckMap) {
-      console.log('key---', key)
-      for (const code of groupCheckMap[key]) {
-        const alias = findAliasByCode(accessGroupMap, code)
-        if (alias !== undefined) {
-          paramsMap[code] = alias
-        }
-      }
-      // 同时也将顶层key的alias加入，如果groupCheckMap中有对应的顶层key
-      if (groupCheckMap.hasOwnProperty(key) && findAliasByCode(accessGroupMap, key) !== undefined) {
-        paramsMap[key] = findAliasByCode(accessGroupMap, key)
-      }
-    }
+    const { accessGroupNum, accessGroupDesc, accessGroupNameZh, accessMapIds = [] } = values || {}
 
-    console.log('paramsCheckMap---', paramsMap)
+    const  accessIdsParams = {}
+    findAliases(accessGroupAll, accessMapIds, accessIdsParams);
+
+    console.log("accessIdsParams--",accessIdsParams)
+
+    if(accessMapIds?.length === 0 || Object.keys(accessIdsParams).length === 0){
+      return message.error('请选择功能权限项')
+   }
     const params = {
       id: type == 'edit' ? details?.id : undefined,
       tenantId: rsk_tenant_id,
       accessGroupNum: type == 'edit' ?  accessGroupNum : undefined,
       accessGroupDesc,
       accessGroupNameZh,
-      accessGroupMap: paramsMap,
+      accessGroupMap: accessIdsParams,
     }
     console.log('params--入参', params)
-    if(!paramsMap || Object.keys(paramsMap).length === 0){
-       return message.error('请选择功能权限项')
-    }
+   
     const res = await saveAccessGroup(params)
 
     if (res.code === '0') {
       message.success('保存成功')
       goto('/accessManage/accessGroup')
     }
+   
   }
 
   return (
@@ -253,84 +183,9 @@ function filterTree(tree, accessIds) {
           </Row>
         </Card>
         <Card title="功能权限项">
-          {showAccessMap?.map((groupItem, index) => {
-            return (
-              <Card
-                title={
-                  <>
-                
-                  <span style={{
-                    fontSize:'20px',fontWeight:600,
-                    marginRight:'10px'
-                    }}>{groupItem?.zhName}</span>
-                  <Tag color='blue'>{groupCheckTypeMap[groupItem?.type]}</Tag>
-                  </>
-                }
-                key={groupItem?.code}
-                bordered={false}
-                
-             
-                >
-                <FormItem name={groupItem?.code} {...customLayout}>
-                  <Checkbox.Group>
-                    {groupItem?.children?.map((item, index) => {
-                      return (
-                        <Row key={index} gutter={[20,20]} 
-                        style={{marginBottom: '20px',borderBottom:'1px solid #ccc'}}>
-                          <Col span={24} className="mb-1" key={item.code} data-code={item.code}
-                            title={item.code}
-                            style={{marginBottom: '20px'}}
-                          >
-                            <>
-                            <Checkbox value={item.code}>{item.zhName}</Checkbox>
-                            <Tag color='blue'>{groupCheckTypeMap[item?.type]}</Tag>
-                            </>
-                            
-                          </Col>
-                          <Col span={2} ></Col>
-                          <Col span={20} className="mb-1">
-                            <Row gutter={[20,20]}>
-                              {item?.children?.map((child) => (
-                                <>
-                                <Col
-                                  span={24}
-                                  className="mb-1"
-                                  key={child.code}
-                                  data-code={child.code}>
-                                  <Tooltip title={child.code}>
-                                    <Checkbox value={child.code}>{child.zhName}</Checkbox>
-                                    <Tag color='blue'>{groupCheckTypeMap[child?.type]}</Tag>
-                                  </Tooltip>
-                                </Col>
-                                <Col span={2} ></Col>
-                                <Col span={20} className="mb-1">
-                                  <Row>
-                                    {child?.children?.map((child2) => (
-                                      <Col
-                                        span={8}
-                                        className="mb-1"
-                                        key={child2.code}
-                                        data-code={child2.code}>
-                                        <Tooltip title={child2.code}>
-                                          <Checkbox value={child2.code}>{child2.zhName}</Checkbox>
-                                          <Tag color='blue'>{groupCheckTypeMap[child2?.type]}</Tag>
-                                        </Tooltip>
-                                      </Col>
-                                    ))}
-                                  </Row>
-                                </Col>
-                                </>
-                              ))}
-                            </Row>
-                          </Col>
-                        </Row>
-                      )
-                    })}
-                  </Checkbox.Group>
-                </FormItem>
-              </Card>
-            )
-          })}
+            <ProForm.Item name="accessMapIds" label="权限分配">
+              <ProFormTree treeData={showAccessMap}></ProFormTree>
+            </ProForm.Item>
         </Card>
 
         <div className="details_footer">

@@ -1220,7 +1220,7 @@ const nseRouteList = [
             path: 'risk/domain',
             label: '风险域管理',
             element: lazyLoad(() => import('@/pages/basicconfig/riskDomain')),
-            role: ['administrator', 'nse_feature:view', 'M00000088'],
+            role: ['administrator', 'M00000088'],
           },
         ],
       },
