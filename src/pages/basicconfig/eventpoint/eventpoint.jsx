@@ -22,24 +22,28 @@ function Index(props) {
       dataIndex: 'epNo',
       width: 100,
       valueEnum: eventPoint.selectMap,
-      // sorter: (a, b) => a.epNo > b.epNo,
-      // render: (epNo, record) => <span className="wbba maw400">{epNo + '-' + record.epName}</span>,
-    },
-    {
-      title: '业务线',
-      dataIndex: 'bizNo',
-      width: 200,
-
-      // hideInSearch: true,
-      valueType: 'select',
       fieldProps: {
-        options: bizSelect,
+        showSearch: true,
         // fieldNames: {
         //   value: 'bizNo',
         //   desc: 'bizName',
         // },
       },
-      // render: (biz) => <span className="wbba maw400">{biz.bizNo + ' - ' + biz.bizName}</span>,
+      // sorter: (a, b) => a.epNo > b.epNo,
+    },
+    {
+      title: '业务线',
+      dataIndex: 'bizNo',
+      width: 200,
+      valueType: 'select',
+      fieldProps: {
+        options: bizSelect,
+        showSearch: true,
+        // fieldNames: {
+        //   value: 'bizNo',
+        //   desc: 'bizName',
+        // },
+      },
     },
     {
       title: '描述',
@@ -63,7 +67,6 @@ function Index(props) {
       title: '所属风险域',
       dataIndex: 'riskDomains',
       hideInSearch: true,
-
       render: (riskDomains) => {
         if (riskDomains?.length < 3) {
           return (
