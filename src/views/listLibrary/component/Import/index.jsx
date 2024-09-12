@@ -23,7 +23,12 @@ function Import(props) {
   const [corpNo,setCorpNo]=useState([])
   const formRef=useRef()
   const handleBwChange = async (val) => {
-    // const { body, code } = await getListLibraryInfo(val)
+    if(!val){
+      setCorpsMap({})
+      setListNo('')
+      return 
+    }
+
     console.log('val---', val)
     const data=await getListLibraryInfo(val)
     const mapVal={}
@@ -74,6 +79,14 @@ function Import(props) {
       let pattern = /^.*\.(?:xls|xlsx)$/i
       let fileType = pattern.test(file.name)
       const isLt20M = file.size / 1024 / 1024 < 20
+      if(listNo==''){
+        message.error('名单库编号不可为空')
+        return false
+      }
+      if(corpNo.length==0){
+        message.error('站点不可为空')
+        return false
+      }
       if (!fileType) {
         message.error(`${file.name} 不是excel文件`)
         return false
