@@ -28,7 +28,7 @@ export const exampleInitialState = {
     bizRoles: [],
     authDomains: [],
   },
-  webSite:{map:{},list:[]}, //站点，数据格式：[{label:"1",value:"sg-新加坡"}]
+  webSite: { map: {}, list: [] }, //站点，数据格式：[{label:"1",value:"sg-新加坡"}]
   // 枚举值
   enumList: {
     attributeCategorySelect: [], // 属性分类
@@ -351,19 +351,19 @@ export const getInfo = createAsyncThunk('common/getInfo', async (rsk_tenant_toke
 export const getWebSite = createAsyncThunk('common/webSite', async () => {
   const site = await siteCorps()
   let map = {},
-  list = []
+    list = []
   if (site.code == '0') {
     const newdata = site.body.forEach((item) => {
-      list.push({ label: item.name, value: item.name,code:item.code })
+      list.push({ label: item.name, value: item.name, code: item.code })
       map[item.name] = item.name
     })
   }
   return {
     map,
     list,
+    siteList: site.body,
   }
 })
-
 
 const waitTime = (time = 2000) => {
   return new Promise((resolve) => {
@@ -423,10 +423,11 @@ export const commonSlice = createSlice({
   initialState: {
     ...exampleInitialState,
     andOr: 'and',
-    webSite:{
-      list:[],
-      map:{}
-    }
+    webSite: {
+      list: [],
+      map: {},
+    },
+    webSiteList: [],
   },
   reducers: {
     setInfo: (state, action) => {
@@ -473,6 +474,7 @@ export const commonSlice = createSlice({
     },
     [getWebSite.fulfilled]: (state, action) => {
       state.webSite = action.payload
+      state.webSiteList = action.payload.siteList
     },
     [getEnumAndEP.fulfilled]: (state, action) => {
       state.eventPoint = action.payload.eventPoint

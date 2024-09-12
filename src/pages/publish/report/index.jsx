@@ -36,7 +36,7 @@ class Index extends MyBasePage {
   isRenderEchart = false
   state = {
     reportData: {},
-    radioValue: this.props.webSite.list[0]?.name || 'TRIP',
+    radioValue: this.props.webSite.siteList[0]?.name || 'TRIP',
     divideRadioValue: 'TIME',
     sceneData: {
       sceneCtripReportData: [],
@@ -490,6 +490,7 @@ class Index extends MyBasePage {
         })
         this.epNos.push(epNo)
         const reportItem = {
+          ...epnoItem,
           key: index + '_' + epNo,
           verifyTime: `${item.startReportTime} <b>至</b> ${item.endReportTime}`,
           startReportTime: item.startReportTime,

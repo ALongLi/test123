@@ -233,12 +233,12 @@ const nseRouteList = [
               },
             ],
           },
-          {
-            path: 'cp-manager/cp-info',
-            label: '场景管理(旧)',
-            role: ['scene_contract:view'],
-            element: lazyLoad(() => import('@/pages/cp-manager/cp-info')),
-          },
+          // {
+          //   path: 'cp-manager/cp-info',
+          //   label: '场景管理(旧)',
+          //   role: ['scene_contract:view'],
+          //   element: lazyLoad(() => import('@/pages/cp-manager/cp-info')),
+          // },
           {
             path: 'cp-manager/cp-info/details',
             label: '场景管理-详情(旧)',

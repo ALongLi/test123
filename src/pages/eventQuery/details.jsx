@@ -19,7 +19,9 @@ import './details.ctc.css'
 import { CodeEditor } from '@/components/CodeEditor'
 import { handleCopyInfo } from '@/utils/expression'
 
-export default withNavigation(({ query, roles }) => {
+export default withNavigation(({ query, roles,tenantDomain }) => {
+ console.log('tenantDomain--',tenantDomain)
+ const { rsk_tenant_id } = tenantDomain
   function callback(key) {
     setTabKey(key)
   }
@@ -840,7 +842,7 @@ export default withNavigation(({ query, roles }) => {
               </Tag>
             )}
 
-            {platformEnum.NSE == platform && (
+            {(platformEnum.NSE == platform && rsk_tenant_id == 'finance') && (
               <>
                 <Button
                   type="primary"
