@@ -412,12 +412,7 @@ function TableList(props) {
                 <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                   批量申请下线
                 </Button>
-                <Button
-                  key="add"
-                  disabled={selectedRowKeys.length === 0}
-                  onClick={handleBatchAddRelease}>
-                  批量添加到待发布清单
-                </Button>
+               
 
                 <Button
                   type="primary"
@@ -427,7 +422,17 @@ function TableList(props) {
                   }}>
                   导入
                 </Button>
+                
                 <Button
+
+                  type="primary"
+                  onClick={handleAddScenes}>
+                  批量添加场景
+                </Button>
+              </Space>
+            </AuthWrapper>,
+            <AuthWrapper key="handle4" auth={['B00000019']}>
+              <Button
                   type="primary"
                   key="export"
                   onClick={() => {
@@ -437,13 +442,14 @@ function TableList(props) {
                   >
                   导出全部
                 </Button>
-                <Button
-
-                  type="primary"
-                  onClick={handleAddScenes}>
-                  批量添加场景
+            </AuthWrapper>,
+             <AuthWrapper key="handle3" auth={['B00000074']}>
+               <Button
+                  key="add"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={handleBatchAddRelease}>
+                  批量添加到待发布清单
                 </Button>
-              </Space>
             </AuthWrapper>,
           ]
           return arr

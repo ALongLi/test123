@@ -336,13 +336,16 @@ function TableList(props) {
                 <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                   批量申请下线
                 </Button>
-                <Button
+               
+              </Space>
+            </AuthWrapper>,
+            <AuthWrapper key="handle3" auth={['B00000074']}>
+                 <Button
                   key="add"
                   disabled={selectedRowKeys.length === 0}
                   onClick={handleBatchAddRelease}>
                   批量添加到待发布清单
                 </Button>
-              </Space>
             </AuthWrapper>,
           ]
           return arr
