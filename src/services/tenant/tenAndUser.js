@@ -74,6 +74,8 @@ export async function getTenantAndDomain() {
       rsk_tenant_id: tent.tenantId,
       rsk_domain_token: domainToken?.body,
       rsk_domain_id: domain?.domainId,
+      tenantList: result.body,
+      domainList: domainlist?.body,
     }
     //把默认选中的风险域再塞到cookie中
     setCookie(

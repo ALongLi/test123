@@ -1,7 +1,6 @@
 import LayoutPage from '@/layout'
 import { getQConfig } from '@/services/common'
 import { getTenantAndDomain } from '@/services/tenant/tenAndUser'
-import { platform, platformEnum } from '@/utils'
 import {
   AimOutlined,
   AlignCenterOutlined,
@@ -9,12 +8,8 @@ import {
   BlockOutlined,
   BranchesOutlined,
   CheckSquareOutlined,
-  DotChartOutlined,
-  FileMarkdownOutlined,
   FunctionOutlined,
-  MacCommandOutlined,
   MenuOutlined,
-  MonitorOutlined,
   SendOutlined,
   TabletOutlined,
   ToolOutlined,
@@ -33,9 +28,9 @@ const nseRouteList = [
     loader: async ({ params }, ...rest) => {
       const { data } = await getQConfig()
       window.domainMap = data
-      // if (window.tenantAndDomain?.rsk_tenant_id) {
-      //   return window.tenantAndDomain
-      // }
+      if (window.tenantAndDomain?.rsk_tenant_id) {
+        return window.tenantAndDomain
+      }
       const res = await getTenantAndDomain()
       return res || null
     },
