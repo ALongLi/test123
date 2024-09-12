@@ -33,7 +33,7 @@ const nseRouteList = [
     loader: async ({ params }, ...rest) => {
       const { data } = await getQConfig()
       window.domainMap = data
-      if (window.tenantAndDomain.rsk_tenant_id) {
+      if (window.tenantAndDomain?.rsk_tenant_id) {
         return window.tenantAndDomain
       }
       const res = await getTenantAndDomain()
