@@ -30,6 +30,7 @@ import styles from './index.module.scss'
 import './index.ctc.css'
 import LoadingButton from '@/components/LoadingButton'
 import { platform, platformEnum } from '@/utils'
+import { isCanOption } from '@/utils/member'
 // import CommonHistoryList from '@/components/CommonHistoryList'
 // import { ridUrlParam } from '@/util'
 // import { querystring } from '@ctrip/nfes/util'
@@ -66,7 +67,9 @@ const content = (
   </div>
 )
 const Details = (props) => {
-  const { details, goto, treeData, treeDataDecision, type = 'add', ruleNo, ruleVersion } = props
+  const { details, goto, treeData, 
+    treeDataDecision, type = 'add', ruleNo, ruleVersion,
+    roles } = props
   const [form] = Form.useForm()
   const myGraphRef = useRef()
   // action决策配置
@@ -372,7 +375,7 @@ const Details = (props) => {
               treeDefaultExpandAll
             />
           </FormItem>
-          {platform == platformEnum.NSE && (
+          {(platform == platformEnum.NSE && isCanOption(roles, ['B00000253'])) && (
             <FormItem
               label="决策操作:"
               {...formItemLayout2}

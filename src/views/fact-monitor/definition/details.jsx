@@ -84,6 +84,7 @@ const Details = (props) => {
     // })
     const items = metricRef.current.getData()
     const param = {
+      ...values,
       condition,
       epNos,
       enabled,

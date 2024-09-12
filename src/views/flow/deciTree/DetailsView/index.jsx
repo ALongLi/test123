@@ -1018,7 +1018,7 @@ function DetailsView(props) {
               />
             </Form.Item>
           </Col>
-          {platform == platformEnum.NSE && (
+          {(platform == platformEnum.NSE && isCanOption(roles, ['B00000252'])) && (
             <Col span={24}>
               <div className="desc">
                 <Popover content={<ActionContent />} title="输入说明">

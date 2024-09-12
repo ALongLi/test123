@@ -119,7 +119,7 @@ function Index(props) {
               </Button>
             </Link>
           </AuthWrapper>
-          <AuthWrapper key="more" auth={['B00000141']}>
+          {/* <AuthWrapper key="more" auth={['B00000141']}>
             <Link to={`/basicconfig/eventpoint/more?epNo=${record.epNo}`}>
               <Button
                 type="primary"
@@ -130,7 +130,7 @@ function Index(props) {
                 更多
               </Button>
             </Link>
-          </AuthWrapper>
+          </AuthWrapper> */}
           {record.enabled == true && (
             <AuthWrapper key="more" auth={['B00000250']}>
               <Button type="danger" size="small" onClick={() => disabledByEpNo(record.epNo)}>

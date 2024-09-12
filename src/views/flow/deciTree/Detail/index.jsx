@@ -75,6 +75,7 @@ import { fuzzyQueryAttribute } from '@/services/cp-manager'
 import LeftInput from '@/components/LeftInput'
 import { WorksheetTypeEnum, WorksheetTypeList } from '@/config/strategyManager'
 import { platformEnum, platform } from '@/utils'
+import { isCanOption } from '@/utils/member'
 import { async } from '@antv/x6/lib/registry/marker/async'
 
 //
@@ -91,7 +92,7 @@ const customLayout = {
 
 
 function Detail(props) {
-  const { details, goto, type, eventPoint,eventPointWrite, treeData,nodeDetail } = props
+  const { details, goto, type, eventPoint,eventPointWrite, treeData,nodeDetail,roles } = props
   const {epNos= []  } = details || {}
   console.log("details--",details)
   const [form] = Form.useForm()
@@ -2127,7 +2128,7 @@ const riskLevelContent = (
               />
             </Form.Item>
           </Col>
-          {platform == platformEnum.NSE && (
+          {(platform == platformEnum.NSE && isCanOption(roles, ['B00000252'])) && (
             <>
               <Col span={24}>
                 <Form.Item

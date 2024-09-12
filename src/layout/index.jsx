@@ -190,7 +190,12 @@ export default function Index() {
   useEffect(() => {
     setDefaultSelectedKeys(uselocation.pathname)
   }, [location.href])
-
+  function trimUrl(url) {
+    // 使用 URL 对象解析传入的 URL 字符串
+    const parsedUrl = new URL(url);
+    // 构造新的 URL 字符串，仅保留协议、主机名和端口
+    return `${parsedUrl.protocol}//${parsedUrl.host}`;
+  }
   const handleChange = (value) => {
     const url = getOpenSite(value, env)
     window.open(url)
@@ -243,18 +248,20 @@ export default function Index() {
       onOk: async (close) => {
         //切换风险域时重新调下接口
         const tenToken = await getTenantGenerate({ tenantId: key })
-
-        const matchArr = location.href.match(
-          /flow|feature-manage|detailsView|details|strategy-manage|type=add/g
-        )
-        if (matchArr && matchArr.length == 2) {
-          //  在查看或者编辑页面切换风险域 移除 url 种最后 detailsView 或 details
-          const hrefArr = location.href.split('/')
-          hrefArr.pop()
-          location.href = hrefArr.join('/')
-        } else {
-          location.reload()
-        }
+        const  newOriginUrl =  trimUrl(location.href)
+        console.log('newOriginUrl', newOriginUrl)
+       location.href = newOriginUrl
+        // const matchArr = location.href.match(
+        //   /flow|feature-manage|detailsView|details|strategy-manage|type=add/g
+        // )
+        // if (matchArr && matchArr.length == 2) {
+        //   //  在查看或者编辑页面切换风险域 移除 url 种最后 detailsView 或 details
+        //   const hrefArr = location.href.split('/')
+        //   hrefArr.pop()
+        //   location.href = hrefArr.join('/')
+        // } else {
+        //   location.reload()
+        // }
         close()
       },
     })
