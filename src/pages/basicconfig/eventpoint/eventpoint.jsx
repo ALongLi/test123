@@ -28,6 +28,8 @@ function Index(props) {
     {
       title: '业务线',
       dataIndex: 'bizNo',
+      width: 200,
+
       // hideInSearch: true,
       valueType: 'select',
       fieldProps: {
