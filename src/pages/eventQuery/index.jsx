@@ -24,7 +24,7 @@ import useUrlState from '@/hooks/useUrlState'
 import './index.scss'
 import { useEffect } from 'react'
 import { withNavigation } from '@/components/BasePage'
-import { cloneDeep } from '@/components/ScriptTest/ScriptTest'
+import { cloneDeep } from 'lodash-es'
 
 function Index({ roles, tenantDomain }) {
   const actionRef = useRef()
