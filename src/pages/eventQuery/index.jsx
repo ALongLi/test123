@@ -77,10 +77,17 @@ function Index({ roles, tenantDomain }) {
   const getByPassType = () => {
     if (platform == platformEnum.NSE) {
       bypassInitValue = bypassInitValue || '0' //nse默认0
-      let obj = { 0: '正式', 1: '旁路' }
+      let obj = {}
+      if (isCanOption(roles, 'B00000117')) {
+        obj['0'] = '正式'
+      }
+      if (isCanOption(roles, 'B00000118')) {
+        obj['1'] = '旁路'
+      }
       if (isCanOption(roles, 'B00000119')) {
         obj['2'] = '场景迁移'
       }
+     
       return obj
     } else if (platform == platformEnum.JD) {
       bypassInitValue = bypassInitValue || '0' //VL默认0
