@@ -63,11 +63,13 @@ export default function ProFormTree({ onChange, value, treeData }) {
         onSelect={onSelect}
         onCheck={onCheck}
         blockNode
-        titleRender={({ zhName, type, ...rest }) => {
+        titleRender={({ zhName, code, type, ...rest }) => {
           return (
             <>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span>{zhName}</span>
+                <Tooltip title={code}>
+                  <span>{zhName}</span>
+                </Tooltip>
                 <div>
                   <span className="ant-tree-title-badge" style={{ marginRight: '20px !important' }}>
                     <Badge color={'green'} />
