@@ -24,6 +24,7 @@ import useUrlState from '@/hooks/useUrlState'
 import './index.scss'
 import { useEffect } from 'react'
 import { withNavigation } from '@/components/BasePage'
+import { cloneDeep } from '@/components/ScriptTest/ScriptTest'
 
 function Index({ roles, tenantDomain }) {
   const actionRef = useRef()
@@ -36,6 +37,7 @@ function Index({ roles, tenantDomain }) {
 
   const { rsk_tenant_id } = tenantDomain
   const webSiteList = useSelector(({ common }) => common?.webSiteList)
+  debugger
   // CP列表--读取
   const eventPointReadSelect = useSelector(({ common }) => {
     return common?.eventPointRead
@@ -195,9 +197,9 @@ function Index({ roles, tenantDomain }) {
       initialValue:
         urlState?.requestPlatform || localStorage.getItem(rsk_tenant_id + 'requestPlatform'),
       fieldProps: {
-        options: webSiteList,
+        options: cloneDeep(webSiteList),
         allowClear: false,
-        fielNames: { label: 'name', value: 'name' },
+        fieldNames: { label: 'name', value: 'name' },
         onChange: async (value) => {
           localStorage.setItem(rsk_tenant_id + 'requestPlatform', value)
         },

@@ -18,7 +18,7 @@ import { getFatEnv } from '@/utils/common'
 import { sourcePlatOpt } from '@/components/flow/config'
 import useUrlState from '@/hooks/useUrlState'
 import { FunctionOutlined } from '@ant-design/icons'
-import { isEmpty } from 'lodash-es'
+import { cloneDeep, isEmpty } from 'lodash-es'
 import DecisionScore from './DecisionScore'
 import './index.scss'
 
@@ -210,9 +210,9 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       // width: 120,
       valueType: 'select',
       hideInTable: true,
-      initialValue: localStorage.getItem(rsk_tenant_id + 'requestChannel') || 'Ctrip',
+      initialValue: localStorage.getItem(rsk_tenant_id + 'requestChannel'),
       fieldProps: {
-        options: rsk_tenant_id == 'finance' ? sourcePlatOpt : webSiteList,
+        options: rsk_tenant_id == 'finance' ? sourcePlatOpt : cloneDeep(webSiteList),
         allowClear: false,
         fieldNames: { label: 'name', value: 'name' },
         onChange: async (value) => {
