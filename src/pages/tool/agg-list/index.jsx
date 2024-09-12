@@ -1,48 +1,35 @@
 import ProTable from '@ant-design/pro-table'
-import React, { useRef, useState, useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 // import { message } from 'antd'
-import moment from 'moment'
 import { getEnumMap } from '@/utils/common'
 import { useAsyncEffect, useLocalStorageState } from 'ahooks'
+import moment from 'moment'
 import { useSelector } from 'react-redux'
 
-import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
-import { getQuery, getPageList, getAggProcesses, getEventPoints } from '@/services/agg-list'
+import { isCanOption } from '@/components/AuthWrapper'
+import { getAggProcesses, getEventPoints, getPageList, getQuery } from '@/services/agg-list'
 
 import { withNavigation } from '@/components/BasePage'
 
-import {
-  Tag,
-  Button,
-  Drawer,
-  Select,
-  Input,
-  Space,
-  message,
-  Divider,
-  Empty,
-  Card,
-  Switch,
-} from 'antd'
+import { Button, Card, Drawer, Empty, Input, message, Select, Space, Tag } from 'antd'
 
 import { getFatEnv } from '@/utils/common'
 
-import { BoldOutlined, FunctionOutlined } from '@ant-design/icons'
-import { right } from '@antv/x6/lib/registry/port-layout/line'
-import { isEmpty, set } from 'lodash-es'
 import { sourcePlatOpt } from '@/components/flow/config'
-import { file } from 'jszip'
-import './index.scss'
 import useUrlState from '@/hooks/useUrlState'
+import { FunctionOutlined } from '@ant-design/icons'
+import { isEmpty } from 'lodash-es'
 import DecisionScore from './DecisionScore'
-import { platform, platformEnum } from '@/utils'
+import './index.scss'
 
 let bypassEnum = {}
-export default withNavigation(({ query, roles }) => {
+export default withNavigation(({ query, roles, tenantDomain }) => {
   const actionRef = useRef()
   const formRef = useRef()
   const filterConfirmnButtonRef = useRef()
+  const { rsk_tenant_id } = tenantDomain
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
+  const webSiteList = useSelector(({ common }) => common?.webSiteList)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
   const [cpQuery, setCPQuery] = useState([])
   const [currentCpOptions, setCurrentCpOptions] = useState([])
@@ -223,12 +210,13 @@ export default withNavigation(({ query, roles }) => {
       // width: 120,
       valueType: 'select',
       hideInTable: true,
-      initialValue: localStorage.getItem('requestChannel') || 'Ctrip',
+      initialValue: localStorage.getItem(rsk_tenant_id + 'requestChannel') || 'Ctrip',
       fieldProps: {
-        options: sourcePlatOpt,
+        options: rsk_tenant_id == 'finance' ? sourcePlatOpt : webSiteList,
         allowClear: false,
+        fieldNames: { label: 'name', value: 'name' },
         onChange: async (value) => {
-          localStorage.setItem('requestChannel', value)
+          localStorage.setItem(rsk_tenant_id + 'requestChannel', value)
         },
       },
       formItemProps: {

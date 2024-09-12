@@ -1,29 +1,23 @@
-import React, { useState, useRef, useCallback } from 'react'
-import { Tooltip, Tag, message } from 'antd'
+import { getEnumMap, getNewEnumMap, platform, platformEnum } from '@/utils'
 import { QuestionCircleTwoTone } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
-import Apply from './components/Apply'
+import { message, Tag, Tooltip } from 'antd'
+import { useCallback, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
-import { getEnumMap, getNewEnumMap, platform, platformEnum, getR } from '@/utils'
+import Apply from './components/Apply'
 
+import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
+import { cloudOrigin, requestOrigin, resultCode, verifyOpt } from '@/components/flow/config'
+import { getCPQuery, getDetailByEpNo, getPageList } from '@/services/event-query'
 import { useLocalStorageState } from 'ahooks'
 import moment from 'moment'
 import DecisionScore from './components/DecisionScore'
-import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
-import { getCPQuery, getPageList, getDetailByEpNo } from '@/services/event-query'
-import {
-  resultCode,
-  cloudOrigin,
-  verifyOpt,
-  sourcePlatOpt,
-  requestOrigin,
-} from '@/components/flow/config'
 // import { getPageList } from '@/services/custom-decision'
 import useUrlState from '@/hooks/useUrlState'
 // import useUrlState from '@ahooksjs/use-url-state';
-import './index.scss'
-import { useEffect } from 'react'
 import { withNavigation } from '@/components/BasePage'
+import { useEffect } from 'react'
+import './index.scss'
 
 function Index({ roles, tenantDomain }) {
   const actionRef = useRef()
@@ -33,6 +27,9 @@ function Index({ roles, tenantDomain }) {
   const eventPointSelect = useSelector(({ common }) => {
     return common?.enumList?.eventPointSelect
   })
+
+  const { rsk_tenant_id } = tenantDomain
+  const webSiteList = useSelector(({ common }) => common?.webSiteList)
   // CP列表--读取
   const eventPointReadSelect = useSelector(({ common }) => {
     return common?.eventPointRead
@@ -157,12 +154,16 @@ function Index({ roles, tenantDomain }) {
       // width: 120,
       valueType: 'select',
       hideInTable: true,
-      initialValue: urlState?.sourceChannel || localStorage.getItem('sourceChannel') || 'CHN-Trip',
+      hideInSearch: rsk_tenant_id != 'finance',
+      initialValue:
+        urlState?.sourceChannel ||
+        localStorage.getItem(rsk_tenant_id + 'sourceChannel') ||
+        'CHN-Trip',
       fieldProps: {
         options: requestOrigin,
         allowClear: false,
         onChange: async (value) => {
-          localStorage.setItem('sourceChannel', value)
+          localStorage.setItem(rsk_tenant_id + 'sourceChannel', value)
         },
       },
       formItemProps: {
@@ -313,7 +314,11 @@ function Index({ roles, tenantDomain }) {
           valueType: 'select',
           hideInTable: true,
           fieldProps: {
-            options: cloudOrigin,
+            options: rsk_tenant_id == 'finance' ? cloudOrigin : webSiteList,
+            fieldNames: {
+              label: rsk_tenant_id == 'finance' ? 'label' : 'name',
+              value: rsk_tenant_id == 'finance' ? 'value' : 'name',
+            },
           },
         },
         // {

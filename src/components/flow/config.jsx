@@ -102,14 +102,14 @@ export const verifyOpt = [
 export const sourcePlatOpt = [
   {
     label: 'Ctrip',
-    value: 'Ctrip',
+    name: 'Ctrip',
   },
   {
     label: 'Trip',
-    value: 'Trip',
+    name: 'Trip',
   },
   {
     label: 'Travix',
-    value: 'Travix',
+    name: 'Travix',
   },
 ]
