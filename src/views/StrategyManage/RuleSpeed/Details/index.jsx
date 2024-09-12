@@ -39,6 +39,7 @@ import LoadingButton from '@/components/LoadingButton'
 import { platform, platformEnum } from '@/utils'
 import { getSaveSelectOption } from '@/services/cp-manager/data-merge'
 import { getAllScenesForCPS } from '@/services/common'
+import { isCanOption } from '@/utils/member'
 const FormItem = Form.Item
 const { warning } = Modal
 const layout = {
@@ -94,7 +95,9 @@ const Details = (props) => {
     eventPointWrite,
     ruleNo,
     ruleVersion,
+    roles
   } = props
+  console.log("roles---",roles)
   const [form] = Form.useForm()
   const myGraphRef = useRef()
   // action决策配置
@@ -547,7 +550,7 @@ const Details = (props) => {
               treeDefaultExpandAll
             />
           </FormItem>
-          {platform == platformEnum.NSE && (
+          {(platform == platformEnum.NSE && isCanOption(roles, ['B00000251'])) && (
             <FormItem
               label="决策操作:"
               {...formItemLayout2}

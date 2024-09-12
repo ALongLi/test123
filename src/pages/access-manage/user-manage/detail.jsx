@@ -29,7 +29,6 @@ const customLayout = {
 }
 function Detail({ goto, query, roles, userInfo }) {
   const [form] = Form.useForm()
-  debugger
   const { rsk_tenant_id } = useRouteLoaderData('root-layout')
   const { account, userName } = userInfo
   const { tenantId } = useParams()

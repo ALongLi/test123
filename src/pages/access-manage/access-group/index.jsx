@@ -88,7 +88,7 @@ function TableList({ goto }) {
       title: '权限项',
       dataIndex: 'accessGroupNum',
       hideInSearch: true,
-      width:'50%',
+      width:'60%',
       render: (_, record) => {
         const { accessGroupMap } = record
         const accessTreeList = accessGroupMapArray?.filter(item => accessGroupMap?.hasOwnProperty(item.code));  

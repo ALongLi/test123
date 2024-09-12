@@ -247,7 +247,6 @@ class Calculate extends React.Component<IProp, IState> {
   }
 
   filterOperator = (dataType: string): Array<any> => {
-    debugger
     const { operatorData } = this.props
     const operatorList = operatorData.filter((v) => {
       const { dataTypes } = v

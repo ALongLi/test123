@@ -10,7 +10,6 @@ import { actionsMap } from '@/views/config/dataType'
 import { paramsToActions } from '../../utils'
 import { platformEnum, platform } from '@/utils'
 import { getDetailByEpNo } from '@/services/strategy-manage/rule-speed'
-
 // import { codeToVal } from '@/utils'
 // import { connect } from 'react-redux'
 // import styles from './index.module.scss'
@@ -163,7 +162,7 @@ const DetailsView = (props) => {
                 })
               },
             },
-            platform == platformEnum.NSE && {
+            (platform == platformEnum.NSE &&  isCanOption(roles, ['B00000251'])) && {
               title: '决策操作',
               dataIndex: 'actions',
               render: (item = []) => {
