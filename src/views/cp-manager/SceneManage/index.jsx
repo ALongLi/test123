@@ -370,25 +370,33 @@ function TableList(props) {
           x: 2000,
         }}
         toolBarRender={() => [
-          <AuthWrapper key="handle" auth={['scene_contract:edit','B00000012']}>
-            <Space>
-              <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
-                批量删除
-              </Button>
-              <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
-                批量申请上线
-              </Button>
-              <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
-                批量申请下线
-              </Button>
-              <Button
-                key="add"
-                disabled={selectedRowKeys.length === 0}
-                onClick={handleBatchAddRelease}>
-                批量添加到待发布清单
-              </Button>
-            </Space>
-          </AuthWrapper>,
+          <Space>
+            <AuthWrapper key="handle" auth={['scene_contract:edit','B00000013']}>
+            
+                <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
+                  批量删除
+                </Button>
+              
+              
+            </AuthWrapper>,
+            <AuthWrapper key="handle" auth={['scene_contract:edit','B00000012']}>
+            <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
+                  批量申请上线
+                </Button>
+                <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
+                  批量申请下线
+                </Button>
+               
+             </AuthWrapper>,
+             <AuthWrapper key="handle" auth={['B00000074']}>
+               <Button
+                  key="add"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={handleBatchAddRelease}>
+                  批量添加到待发布清单
+                </Button>
+             </AuthWrapper>
+          </Space>
         ]}></ProTable>
 
       <Apply

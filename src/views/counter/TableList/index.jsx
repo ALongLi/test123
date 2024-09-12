@@ -379,14 +379,19 @@ function TableList(props) {
                 </Button>,
                 <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                   批量申请下线
-                </Button>,
-                <Button
+                </Button>
+               
+              ]
+            )
+          }
+          if (isCanOption(roles, ['counter_data_flow:del','B00000074'])) {
+            arr.push(
+              <Button
                   key="add"
                   disabled={selectedRowKeys.length === 0}
                   onClick={handleBatchAddRelease}>
                   批量添加到待发布清单
                 </Button>,
-              ]
             )
           }
           if (isCanOption(roles, ['counter_data_flow:del','B00000165'])) {

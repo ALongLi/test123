@@ -286,7 +286,7 @@ function TableList(props) {
         //   x: 1600,
         // }}
         toolBarRender={() => [
-          <AuthWrapper key="handle" auth={['risk_contract:edit','B00000017']}>
+          <AuthWrapper key="handle" auth={['risk_contract:edit','B00000018']}>
             <Space>
               <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除
@@ -301,12 +301,7 @@ function TableList(props) {
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                 批量申请下线
               </Button>
-              <Button
-                key="add"
-                disabled={selectedRowKeys.length === 0}
-                onClick={handleBatchAddRelease}>
-                批量添加到待发布清单
-              </Button>
+             
 
               <Button
                 key="import"
@@ -317,6 +312,14 @@ function TableList(props) {
                 导入在线契约
               </Button>
             </Space>
+          </AuthWrapper>,
+          <AuthWrapper key="handle3" auth={['B00000074']}>
+             <Button
+                key="add"
+                disabled={selectedRowKeys.length === 0}
+                onClick={handleBatchAddRelease}>
+                批量添加到待发布清单
+              </Button>
           </AuthWrapper>,
         ]}></ProTable>
 
