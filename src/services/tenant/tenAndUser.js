@@ -83,7 +83,7 @@ export async function getTenantAndDomain() {
       '/',
       ''
     )
-    const tenantAndDomain = {
+    return {
       rsk_tenant_token: tenToken.body,
       rsk_tenant_id: tent.tenantId,
       rsk_tenant_name: tent.tenantName,
@@ -93,8 +93,6 @@ export async function getTenantAndDomain() {
       tenantList: result.body,
       domainList: domainlist?.body,
     }
-    window.tenantAndDomain = tenantAndDomain
-    return tenantAndDomain
   } else {
     // 没有租户权限，是个白户
     return {
