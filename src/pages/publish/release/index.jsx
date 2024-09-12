@@ -696,6 +696,9 @@ class List extends MyBasePage {
     const urlForLink = qconfigData.common.urlForLink
     let data = []
     const teamdesc = currentTar.team ? MapObj.ruleGroupMap[currentTar.team] : ''
+    debugger
+    const riskDomain = currentTar.riskDomain
+
     currentTar.histories.forEach((item, index) => {
       const { ruleNo, createUserName, createAt, ruleVersion } = item
       const ruleCartType = item.historyId.type
@@ -717,6 +720,7 @@ class List extends MyBasePage {
         linkUrl,
         importType: item.type,
         enable: item.enable ? '启用' : '禁用',
+        riskDomain,
       })
     })
     return data
@@ -1053,8 +1057,7 @@ class List extends MyBasePage {
             'release_order_online:apply',
             'FP30659',
             'B00000089',
-            'B00000093'
-
+            'B00000093',
           ])}
           okText={'申请上线'}
           cancelText={'终止发布'}
@@ -1119,8 +1122,7 @@ class List extends MyBasePage {
             'release_order_publish:apply',
             'FP30664',
             'B00000089',
-            'B00000093'
-
+            'B00000093',
           ])}
           ref={this.MyModalRef}
           okText={'发布'}

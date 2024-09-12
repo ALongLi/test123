@@ -472,6 +472,7 @@ class Index extends MyBasePage {
     let data = []
     const ruleRootUrl = qconfigData.common.ruleRootPublishUrl
     const urlForLink = qconfigData.common.urlForLink
+    const riskDomain = currentTar.riskDomain
     currentTar.histories.forEach((item, index) => {
       const { ruleNo, createUserName, createAt, ruleVersion } = item
       const ruleCartType = item.historyId.type
@@ -489,6 +490,7 @@ class Index extends MyBasePage {
         createAt,
         ruleVersion,
         linkUrl,
+        riskDomain,
         importType: item.type,
         enable: item.enable ? '启用' : '禁用',
       })
@@ -601,7 +603,16 @@ class Index extends MyBasePage {
         title={'发布单详情'}
         width={'60%'}
         ref={this.MyModalRef}
-        isButtonShow={isCanOption(this.props.userInfo.roles, ['release_order:apply','B00000079','B00000080','FP30662','B00000085','B00000089','B00000091','B00000093'])}
+        isButtonShow={isCanOption(this.props.userInfo.roles, [
+          'release_order:apply',
+          'B00000079',
+          'B00000080',
+          'FP30662',
+          'B00000085',
+          'B00000089',
+          'B00000091',
+          'B00000093',
+        ])}
         okText={okText}
         cancelText={cancelText}
         onOk={() => this.onAudit(eventStatus)}
