@@ -126,10 +126,10 @@ function Details({ goto, query, roles }) {
               title: '备注信息',
               dataIndex: 'remark',
             },
-            {
-              title: '变更描述',
-              dataIndex: 'comment',
-            },
+            // {
+            //   title: '变更描述',
+            //   dataIndex: 'comment',
+            // },
           ]}></ProDescriptions>
       </Card>
 
