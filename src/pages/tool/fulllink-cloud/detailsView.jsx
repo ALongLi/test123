@@ -12,7 +12,7 @@ import ProDescriptions from '@ant-design/pro-descriptions'
 
 function Details({ goto, query, roles }) {
   const actionRef = useRef()
-  const { ruleNo, type } = query
+  const { ruleNo, type ,ruleVersion } = query
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
   const [details, setDetails] = useState({})
@@ -43,7 +43,7 @@ function Details({ goto, query, roles }) {
 
   useEffect(() => {
     ; (async () => {
-      let { code, body, message: msg } = await getDetail(ruleNo)
+      let { code, body, message: msg } = await getDetail(ruleNo,ruleVersion)
       code == '0' ? setDetails({ ...body }) : message.info(msg)
     })()
   }, [])
