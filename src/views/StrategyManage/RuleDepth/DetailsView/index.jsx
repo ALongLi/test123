@@ -147,7 +147,7 @@ const DetailsView = (props) => {
                 })
               },
             },
-            platform == platformEnum.NSE && {
+            (platform == platformEnum.NSE && isCanOption(roles, ['B00000253'])) && {
               title: '决策操作',
               dataIndex: 'actions',
               render: (item) => {
