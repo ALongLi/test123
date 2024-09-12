@@ -1,23 +1,29 @@
-import { getEnumMap, getNewEnumMap, platform, platformEnum } from '@/utils'
+import React, { useState, useRef, useCallback } from 'react'
+import { Tooltip, Tag, message } from 'antd'
 import { QuestionCircleTwoTone } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
-import { message, Tag, Tooltip } from 'antd'
-import { useCallback, useRef, useState } from 'react'
-import { useSelector } from 'react-redux'
 import Apply from './components/Apply'
+import { useSelector } from 'react-redux'
+import { getEnumMap, getNewEnumMap, platform, platformEnum, getR } from '@/utils'
 
-import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
-import { cloudOrigin, requestOrigin, resultCode, verifyOpt } from '@/components/flow/config'
-import { getCPQuery, getDetailByEpNo, getPageList } from '@/services/event-query'
 import { useLocalStorageState } from 'ahooks'
 import moment from 'moment'
 import DecisionScore from './components/DecisionScore'
+import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
+import { getCPQuery, getPageList, getDetailByEpNo } from '@/services/event-query'
+import {
+  resultCode,
+  cloudOrigin,
+  verifyOpt,
+  sourcePlatOpt,
+  requestOrigin,
+} from '@/components/flow/config'
 // import { getPageList } from '@/services/custom-decision'
 import useUrlState from '@/hooks/useUrlState'
 // import useUrlState from '@ahooksjs/use-url-state';
-import { withNavigation } from '@/components/BasePage'
-import { useEffect } from 'react'
 import './index.scss'
+import { useEffect } from 'react'
+import { withNavigation } from '@/components/BasePage'
 
 function Index({ roles, tenantDomain }) {
   const actionRef = useRef()
@@ -155,15 +161,38 @@ function Index({ roles, tenantDomain }) {
       valueType: 'select',
       hideInTable: true,
       hideInSearch: rsk_tenant_id != 'finance',
-      initialValue:
-        urlState?.sourceChannel ||
-        localStorage.getItem(rsk_tenant_id + 'sourceChannel') ||
-        'CHN-Trip',
+      initialValue: urlState?.sourceChannel || localStorage.getItem('sourceChannel') || 'CHN-Trip',
       fieldProps: {
         options: requestOrigin,
         allowClear: false,
         onChange: async (value) => {
-          localStorage.setItem(rsk_tenant_id + 'sourceChannel', value)
+          localStorage.setItem('sourceChannel', value)
+        },
+      },
+      formItemProps: {
+        rules: [
+          {
+            required: true,
+            message: '此项为必选项',
+          },
+        ],
+      },
+    },
+    {
+      title: '请求站点',
+      dataIndex: 'requestPlatform',
+      // width: 120,
+      valueType: 'select',
+      hideInTable: true,
+      hideInSearch: rsk_tenant_id == 'finance',
+      initialValue:
+        urlState?.requestPlatform || localStorage.getItem(rsk_tenant_id + 'requestPlatform'),
+      fieldProps: {
+        options: webSiteList,
+        allowClear: false,
+        fielNames: { label: 'name', value: 'name' },
+        onChange: async (value) => {
+          localStorage.setItem(rsk_tenant_id + 'requestPlatform', value)
         },
       },
       formItemProps: {
@@ -311,14 +340,11 @@ function Index({ roles, tenantDomain }) {
           title: '决策区域',
           dataIndex: 'riskDecision',
           // width: 120,
+          hideInSearch: rsk_tenant_id != 'finance',
           valueType: 'select',
           hideInTable: true,
           fieldProps: {
-            options: rsk_tenant_id == 'finance' ? cloudOrigin : webSiteList,
-            fieldNames: {
-              label: rsk_tenant_id == 'finance' ? 'label' : 'name',
-              value: rsk_tenant_id == 'finance' ? 'value' : 'name',
-            },
+            options: cloudOrigin,
           },
         },
         // {
@@ -594,8 +620,6 @@ function Index({ roles, tenantDomain }) {
                   pageNo: params.current,
                   pageSize: params.pageSize,
                 },
-                sourceChannel: params.sourceChannel.split('-')[0],
-                requestChannel: params.sourceChannel.split('-')[1],
                 bypass: params.bypass == '1' ? true : false,
                 minLevel: params?.risklevel?.[0] || '',
                 maxLevel: params?.risklevel?.[1] || '',
@@ -607,6 +631,10 @@ function Index({ roles, tenantDomain }) {
                 endDate: params?.dateRange?.[1],
                 ruleRisklevel: undefined,
                 sceneRisklevel: undefined,
+              }
+              if (rsk_tenant_id == 'finance') {
+                relParams.sourceChannel = params.sourceChannel.split('-')[0]
+                relParams.requestChannel = params.sourceChannel.split('-')[1]
               }
               if (params.bypass == '2') {
                 //选了场景切流多传个字段

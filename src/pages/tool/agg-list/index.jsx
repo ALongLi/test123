@@ -205,7 +205,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       },
     },
     {
-      title: '请求来源',
+      title: '请求站点',
       dataIndex: 'requestChannel',
       // width: 120,
       valueType: 'select',
