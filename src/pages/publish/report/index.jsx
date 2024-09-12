@@ -490,6 +490,7 @@ class Index extends MyBasePage {
         })
         this.epNos.push(epNo)
         const reportItem = {
+          ...epnoItem,
           key: index + '_' + epNo,
           verifyTime: `${item.startReportTime} <b>至</b> ${item.endReportTime}`,
           startReportTime: item.startReportTime,
