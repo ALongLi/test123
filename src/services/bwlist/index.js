@@ -198,7 +198,7 @@ export function disableBwList({ bwNo, keyType, value,corp }) {
   }
   return request(opts)
 }
-export function getInputListNo(corps = 'ctrip') {
+export function getInputListNo(corps = 'CTRIP') {
   let opts = {
     url: 'rsk-bwlist/bw/getInputListNo',
     showMsg: true,

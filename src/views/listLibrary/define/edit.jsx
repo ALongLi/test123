@@ -89,7 +89,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
     listNo: '',
     split: '',
     // rwProxy: 0,
-    corps: ['ctrip'],
+    corps: ['CTRIP'],
     external: false,
     ...listItem,
     // multi: listItem.multi == true ? 'multi' : 'single',
@@ -502,9 +502,9 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
       ...extDimensionMap,
       rwProxy: 0,
     }
-    if(type == 'edit'){
+    if (type == 'edit') {
       //编辑时加下listNo
-      params.listNo=listItem.listNo
+      params.listNo = listItem.listNo
     }
     if (rwProxy) {
       params.rwProxy = Number(rwProxy)
@@ -620,6 +620,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
           enabled: true,
           ...details,
           extDimension,
+          corps:details.corp?.split(',')
         }}>
         <Card title="名单库数据信息">
           <Row>
@@ -677,12 +678,22 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
               <ProFormSelect
                 name="corps"
                 label="站点"
-                disabled={type}
+                // disabled={type}
                 rules={[{ required: true, message: '请选择' }]}
                 valueEnum={webSite.map}
                 fieldProps={{
                   mode: 'multiple',
                 }}
+                removeIcon={<></>}
+                options={
+                  type == 'edit'
+                    ? webSite.list.map((item) => {
+                        const isDisab =details.corp?.split(',').includes(item.value) 
+                        //只能加不能删
+                        return { ...item, disabled: isDisab }
+                      })
+                    : webSite.list
+                }
               />
             </Col>
 

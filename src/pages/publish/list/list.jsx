@@ -284,7 +284,6 @@ class List extends MyBasePage {
         item['teamdesc'] = item.team ? ruleGroupMap[team] : ''
         item.importType = item.type
         const isLink = urlForLink.includes(ruleCartType)
-        debugger
         item['linkUrl'] = getPublishUrl(ruleRootUrl, item, isLink)
       })
     }
@@ -1608,7 +1607,6 @@ class List extends MyBasePage {
       publishRedux: { publishType },
       tenantDomain: { domainList },
     } = this.props
-    debugger
     return (
       <>
         <div className="p24 bgcfff search">

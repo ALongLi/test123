@@ -100,12 +100,14 @@ function TableList(props) {
       dataIndex: 'corps',
       width: 80,
       valueEnum: webSite.map,
+      initialValue: 'CTRIP',
       render: (_, { corp }) => {
         const arr = corp.split(',')
         return arr.map((item) => {
-          return <Tag color={item == 'ctrip' ? 'green' : 'blue'}>{webSite.map[item]}</Tag>
+          return <Tag color={item == 'CTRIP' ? 'green' : 'blue'}>{webSite.map[item]}</Tag>
         })
       },
+      
       // initialValue: '0',
     },
     {

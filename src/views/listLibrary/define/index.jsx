@@ -82,7 +82,7 @@ function TableList(props) {
       render: (_, { corp }) => {
         const arr = corp.split(',')
         return arr.map((item) => {
-          return <Tag className='mt5' color={item == 'ctrip' ? 'green' : 'blue'}>{webSite.map[item]}</Tag>
+          return <Tag className='mt5' color={item == 'CTRIP' ? 'green' : 'blue'}>{webSite.map[item]}</Tag>
         })
       },
     },

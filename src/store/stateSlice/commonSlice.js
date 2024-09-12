@@ -354,8 +354,8 @@ export const getWebSite = createAsyncThunk('common/webSite', async () => {
   list = []
   if (site.code == '0') {
     const newdata = site.body.forEach((item) => {
-      list.push({ label: item.desc, value: item.code })
-      map[item.code] = item.desc
+      list.push({ label: item.name, value: item.name,code:item.code })
+      map[item.name] = item.name
     })
   }
   return {
@@ -418,18 +418,15 @@ export const setCommonEnum = createAsyncThunk('common/setCommonEnum', async () =
   return commonEnum
 })
 
-// //获取决策码
-export const getWebSiteList = createAsyncThunk('common/getWebSites', async () => {
-  const { body } = await getWebSites() // 获取决策码管理的table数据
-
-  return body || []
-})
 export const commonSlice = createSlice({
   name: 'common',
   initialState: {
     ...exampleInitialState,
     andOr: 'and',
-    webSiteList: [],
+    webSite:{
+      list:[],
+      map:{}
+    }
   },
   reducers: {
     setInfo: (state, action) => {
@@ -470,9 +467,6 @@ export const commonSlice = createSlice({
     },
     [getRuleCategory.fulfilled]: (state, action) => {
       state.ruleCategoryList = action.payload
-    },
-    [getWebSiteList.fulfilled]: (state, action) => {
-      state.webSiteList = action.payload
     },
     [getInfo.fulfilled]: (state, action) => {
       state.userInfo = action.payload

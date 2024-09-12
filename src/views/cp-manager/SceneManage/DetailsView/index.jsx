@@ -57,7 +57,7 @@ const Details = (props) => {
     teamRiskDomainSelect,
     roles,
   } = props
-  const webSiteList = useSelector(({ common }) => common.webSiteList)
+  const webSite = useSelector(({ common }) => common.webSite)
 
   const [form] = Form.useForm()
   return (
@@ -130,7 +130,7 @@ const Details = (props) => {
             <AuthWrapper auth="B00000158">
               <Col span={8}>
                 <FormItem
-                  label="站点:"
+                  label="站点1111:"
                   name="website"
                   // rules={[{ required: true, message: '请选择' }]}
                 >
@@ -138,8 +138,8 @@ const Details = (props) => {
                     showSearch
                     placeholder="请选择"
                     disabled={type === 'view' || type === 'edit'}
-                    options={webSiteList}
-                    fieldNames={{ label: 'name', value: 'name' }}></Select>
+                    options={webSite.list}
+                  ></Select>
                 </FormItem>
               </Col>
             </AuthWrapper>

@@ -61,7 +61,7 @@ const { TextArea } = Input
 
 const Details = (props) => {
   const { details, eventPointSelect, eventPointWrite, type, goto, teamRiskDomainSelect } = props
-  const webSiteList = useSelector(({ common }) => common.webSiteList)
+  const webSite = useSelector(({ common }) => common.webSite)
   const [form] = Form.useForm()
   /**
    * 保存
@@ -168,8 +168,8 @@ const Details = (props) => {
                     showSearch
                     placeholder="请选择"
                     // disabled={type === 'view' || type === 'edit'}
-                    options={webSiteList}
-                    fieldNames={{ label: 'name', value: 'name' }}></Select>
+                    options={webSite.list}
+                 ></Select>
                 </FormItem>
               </Col>
             </AuthWrapper>

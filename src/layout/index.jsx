@@ -3,7 +3,6 @@ import {
   getInfo,
   tenantAndDomain,
   getWebSite,
-  getWebSiteList,
 } from '@/store/stateSlice/commonSlice'
 import {
   CaretDownFilled,
@@ -172,7 +171,6 @@ export default function Index() {
     dispatch(getEnumAndEP())
     if (!isTeant) {
       dispatch(getWebSite())
-      dispatch(getWebSiteList())
     }
   }, [])
 

@@ -30,7 +30,7 @@ function TableList(props) {
   const globalData = useRef()
   const formRef = useRef()
   const bwListRef = useRef()
-  const corpRef = useRef('ctrip')
+  const corpRef = useRef('CTRIP')
 
   const [state, setState] = useSetState({})
   const [dataSource, setDataSource] = useState([])
@@ -605,7 +605,7 @@ function TableList(props) {
       //   1: { text: 'SG' },
       // },
       valueEnum:webSite.map,
-      initialValue: 'ctrip',
+      initialValue: 'CTRIP',
       fieldProps: {
         onChange: (val) => {
           corpRef.current = val
@@ -765,7 +765,7 @@ function TableList(props) {
     setDataSource(body.lists)
   }
 
-  const queryInputListNo = async (corps = 'ctrip') => {
+  const queryInputListNo = async (corps = 'CTRIP') => {
     if (bwListRef?.current?.[corps]) {
       setState({ inputListNo: bwListRef.current[corps] })
       return

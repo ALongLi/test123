@@ -36,7 +36,7 @@ class Index extends MyBasePage {
   isRenderEchart = false
   state = {
     reportData: {},
-    radioValue: this.props.webSiteList?.[0]?.name || 'CTRIP',
+    radioValue: this.props.webSite.list[0]?.name || 'TRIP',
     divideRadioValue: 'TIME',
     sceneData: {
       sceneCtripReportData: [],
@@ -588,7 +588,7 @@ class Index extends MyBasePage {
   }
   render() {
     const { rpColummns, radioValue, divideRadioValue, reportData, sceneData } = this.state
-    const { webSiteList } = this.props
+    const { webSite } = this.props
     const ep = this.props.eventPoint.map
     const reportList = this.genTableData()
     const isNSE = /^RO\w+/.test(this.releaseTarNo) //是否是新引擎的发布单
@@ -627,10 +627,10 @@ class Index extends MyBasePage {
                   onChange={this.radioChange}
                   defaultValue={radioValue}
                   buttonStyle="solid">
-                  {webSiteList.map(({ name }) => {
+                  {webSite.list.map(({ value }) => {
                     return (
-                      <Radio.Button value={name} key={name}>
-                        {name}
+                      <Radio.Button value={value} key={value}>
+                        {value}
                       </Radio.Button>
                     )
                   })}
@@ -688,7 +688,7 @@ class Index extends MyBasePage {
 }
 
 function mapStateToProps({ common }) {
-  const { webSiteList = [] } = common || {}
-  return { webSiteList }
+  const { webSite = [] } = common || {}
+  return { webSite }
 }
 export default connect(mapStateToProps)(Index)
