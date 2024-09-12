@@ -112,16 +112,21 @@ function Index(props) {
                     goto={goto}>
                     复制
                   </LinkButton>,
-                  <CommonShoping
+                 
+                ]
+              )
+              if(isCanOption(roles, ['B00000074'])){
+                arr.push(
+                    <CommonShoping
                     record={record}
                     key="shopping"
                     ruleCartType={'FUNCTION'}
                     reload={reload}
                     ruleNo={record?.funcName}
                   />,
-                ]
-              )
-            } else {
+                )
+              }
+            } else  if(isCanOption(roles, ['B00000074'])){
               arr.push(
                 ...[
                   <CommonShoping

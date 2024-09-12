@@ -111,13 +111,21 @@ export default function Index(props) {
                 复制
               </LinkButton>,
 
-              <CommonShoping
-                record={record}
-                key="shopping"
-                ruleCartType={'DECISION_TABLE'}
-                reload={reload}
-                ruleNo={record?.decisionName}
-              />,
+             
+            ]
+          )
+          
+        }
+        if(isCanOption(roles, ['B00000074'])){
+          arr.push(
+            ...[
+            <CommonShoping
+              record={record}
+              key="shopping"
+              ruleCartType={'DECISION_TABLE'}
+              reload={reload}
+              ruleNo={record?.decisionName}
+              />
             ]
           )
         }

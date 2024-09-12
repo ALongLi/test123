@@ -139,13 +139,8 @@ const TableList = () => {
             查看
           </a>
         </AuthWrapper>,
-        <AuthWrapper key="edit" auth={['post_route:edit','B00000057']}>
-          {/* <a
-            onClick={() => {
-              onEdit(record)
-            }}>
-            编辑
-          </a> */}
+        <AuthWrapper key="edit" auth={['B00000074']}>
+         
           <CommonShoping
             record={record}
             key="shopping"
@@ -154,14 +149,7 @@ const TableList = () => {
             ruleNo={record?.ruleNo}
           />
         </AuthWrapper>,
-        // <AuthWrapper key="del" auth={['post_route:delete']}>
-        //   <a
-        //     onClick={() => {
-        //       onDelete(record)
-        //     }}>
-        //     删除
-        //   </a>
-        // </AuthWrapper>,
+        
       ],
     },
   ]

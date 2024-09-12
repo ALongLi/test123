@@ -232,13 +232,7 @@ function TableList(props) {
                 }}>
                 复制
               </a>
-              <CommonShoping
-                record={record}
-                key="shopping"
-                ruleCartType={'SCENE_CONTRACT'}
-                reload={reload}
-                ruleNo={record?.sceneCode}
-              />
+             
               <Dropdown
                 menu={{
                   items: getMenu(record),
@@ -250,6 +244,15 @@ function TableList(props) {
                 </a>
               </Dropdown>
             </Space>
+          </AuthWrapper>,
+          <AuthWrapper key="handle3" auth={['B00000074']}>
+             <CommonShoping
+                record={record}
+                key="shopping"
+                ruleCartType={'SCENE_CONTRACT'}
+                reload={reload}
+                ruleNo={record?.sceneCode}
+              />
           </AuthWrapper>,
         ]
 

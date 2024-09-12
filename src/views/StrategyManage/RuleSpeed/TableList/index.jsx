@@ -184,6 +184,14 @@ function TableList(props) {
                 href={`/strategy-manage/rule-speed/details?type=copy&ruleNo=${record.ruleNo}`}>
                 复制
               </LinkButton>,
+           
+            ]
+          )
+        }
+        if (isCanOption(roles, ['B00000074'])) {
+          arr.push(
+            ...[
+             
               <CommonShoping
                 record={record}
                 key="shopping"

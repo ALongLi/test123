@@ -118,14 +118,17 @@ function TableList(props) {
                 goto={goto}>
                 复制
               </LinkButton>
-              <CommonShoping
+             
+            </Space>
+          </AuthWrapper>,
+          <AuthWrapper auth={['B00000074']} key="apply">'
+            <CommonShoping
                 record={record}
                 key="shopping"
                 ruleCartType={'RISK_CONTRACT'}
                 reload={reload}
                 ruleNo={record?.configNo}
               />
-            </Space>
           </AuthWrapper>,
         ]
       },

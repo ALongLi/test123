@@ -113,7 +113,14 @@ function TableList(props) {
                 href={`/model-platform/model/auto-model-file?modelName=${record.modelName}`}>
                 历史版本
               </LinkButton>,
-              <CommonShoping
+              
+            ]
+          )
+        }
+        if(isCanOption(roles, ['B00000074'])){
+          arr.push(
+            ...[
+            <CommonShoping
                 record={record}
                 key="shopping"
                 ruleCartType={'MODEL'}

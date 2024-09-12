@@ -205,13 +205,16 @@ function TableList(props) {
               复制
             </LinkButton>
           </AuthWrapper>,
-          <CommonShoping
-            record={record}
-            key="shopping"
-            ruleCartType={'COUNTER_FLOW_DATA'}
-            reload={reload}
-            ruleNo={record?.flowName}
-          />,
+          <AuthWrapper auth={['B00000074']} key="edit">
+             <CommonShoping
+                record={record}
+                key="shopping"
+                ruleCartType={'COUNTER_FLOW_DATA'}
+                reload={reload}
+                ruleNo={record?.flowName}
+              />
+          </AuthWrapper>,
+         
         ]
         return arr
       },

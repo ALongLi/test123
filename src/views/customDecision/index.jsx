@@ -174,7 +174,7 @@ export default function Index(props) {
             复制
           </LinkButton>
         </AuthWrapper>,
-        <AuthWrapper key="CommonShoping" auth={['custom_decision:edit','B00000054']}>
+        <AuthWrapper key="CommonShoping" auth={['B00000074']}>
           <CommonShoping
             record={record}
             key="shopping"

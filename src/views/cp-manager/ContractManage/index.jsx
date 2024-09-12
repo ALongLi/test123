@@ -142,7 +142,7 @@ function TableList(props) {
             </AuthWrapper>
           ) : null,
 
-          <AuthWrapper auth={['contract_attributes:edit','B00000009']} key="shopping">
+          <AuthWrapper auth={['B00000074']} key="shopping">
             <Space>
               <CommonShoping
                 record={record}

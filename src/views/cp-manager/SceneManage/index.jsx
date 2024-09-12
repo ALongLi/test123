@@ -200,7 +200,7 @@ function TableList(props) {
               后台配置
             </LinkButton>
           </AuthWrapper>,
-          <AuthWrapper key="handle2" auth={['scene_contract:view','B00000011']}>
+          <AuthWrapper key="handle2" auth={['B00000074']}>
             <Space>
               <CommonShoping
                 record={record}

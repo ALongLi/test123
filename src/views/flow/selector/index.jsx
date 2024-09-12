@@ -166,7 +166,7 @@ function Index(props) {
                 复制
               </a>
             </AuthWrapper> */}
-            <AuthWrapper auth={['nse_flow_selector:edit','B00000184']}>
+            <AuthWrapper auth={['nse_flow_selector:edit','B00000074']}>
               <CommonShoping
                 record={record}
                 key="shopping"
