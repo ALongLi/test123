@@ -173,7 +173,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_feature:view','B00000032'])) {
+        if (isCanOption(roles, ['nse_feature:view', 'B00000032'])) {
           arr.push(
             <a
               key="view"
@@ -185,7 +185,7 @@ function TableList(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['nse_feature:edit','B00000031'])) {
+        if (isCanOption(roles, ['nse_feature:edit', 'B00000031'])) {
           arr.push(
             ...[
               <LinkButton
@@ -418,7 +418,7 @@ function TableList(props) {
               key="create"
               type="primary"
               id="btnFeatureAdd"
-              disabled={!isCanOption(roles, ['nse_feature:edit','B00000031'])}
+              disabled={!isCanOption(roles, ['nse_feature:edit', 'B00000031'])}
               onClick={() => {
                 goto(`/feature-manage/feature/details?type=add`)
               }}>
@@ -433,11 +433,14 @@ function TableList(props) {
         rowSelection={{
           selectedRowKeys,
           onChange: onSelectChange,
+          getCheckboxProps: (record) => ({
+            disabled: record.isGlobal,
+          }),
         }}
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['feature_makeup:edit','B00000037'])) {
+          if (isCanOption(roles, ['feature_makeup:edit', 'B00000037'])) {
             // arr.push(
             //   <ModalForm
             //     title="特征批量补齐"
@@ -513,7 +516,7 @@ function TableList(props) {
             //   </ModalForm>
             // )
           }
-          if (isCanOption(roles, ['nse_rename_task:view','B00000035'])) {
+          if (isCanOption(roles, ['nse_rename_task:view', 'B00000035'])) {
             arr.push(
               <Button
                 key="show"
@@ -530,7 +533,7 @@ function TableList(props) {
               </Button>
             )
           }
-          if (isCanOption(roles, ['nse_feature:edit','B00000031'])) {
+          if (isCanOption(roles, ['nse_feature:edit', 'B00000031'])) {
             arr.push(
               ...[
                 <Button
@@ -591,7 +594,7 @@ function TableList(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['nse_feature:delete','B00000033'])) {
+          if (isCanOption(roles, ['nse_feature:delete', 'B00000033'])) {
             arr.push(
               <Button
                 key="del"
