@@ -115,6 +115,7 @@ function Details({ goto, query, roles }) {
           <ProFormTextArea label="开量描述" name="configDesc" placeholder="请输入开量描述" disabled={type == 'view'} />
           <ProFormText disabled={type == 'view'} label="开量key值" name="keyDesc" placeholder="开量key值名称，uid" rules={[{ required: true, message: '请输入开量key值' }]} />
           <ProFormDigit label="每天开量数量" name="maxRunTimes" width='xs' disabled={type == 'view'} />
+          {type == 'edit' && <ProFormTextArea label='变更描述' name='comment' disabled={type == 'view'} rules={[{ required: true, message: '请输入变更描述' }]}/>}
         </Card>
 
         <Card title="配置信息">
@@ -138,13 +139,13 @@ function Details({ goto, query, roles }) {
             <ProFormGroup key="group">
               <ProFormSelect width='md' showSearch rules={[{ required: true, message: '这是必填项' }]} name="eventPoint" label="接入点" valueEnum={eventPointSelectEnum} disabled={type == 'view'} />
               <ProFormCheckbox name="startEventPoint" label="起始接入点" disabled={type == 'view'} />
-              <ProFormTextArea 
-              width='lg'  
-              rules={[{ required: true, message: '这是必填项' }]} 
-              name="keyPaths" 
-              label="key值取值路径" 
-              placeholder='开量key值接入点下的取值路径，如eventBody.uid（可换行配置多个取值路径）' 
-              disabled={type == 'view'} />
+              <ProFormTextArea
+                width='lg'
+                rules={[{ required: true, message: '这是必填项' }]}
+                name="keyPaths"
+                label="key值取值路径"
+                placeholder='开量key值接入点下的取值路径，如eventBody.uid（可换行配置多个取值路径）'
+                disabled={type == 'view'} />
             </ProFormGroup>
           </ProFormList>
         </Card>
