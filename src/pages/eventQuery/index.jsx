@@ -1,5 +1,5 @@
 import React, { useState, useRef, useCallback } from 'react'
-import { Tooltip, Tag } from 'antd'
+import { Tooltip, Tag, message } from 'antd'
 import { QuestionCircleTwoTone } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import Apply from './components/Apply'
@@ -25,7 +25,7 @@ import './index.scss'
 import { useEffect } from 'react'
 import { withNavigation } from '@/components/BasePage'
 
-function Index({ roles }) {
+function Index({ roles, tenantDomain }) {
   const actionRef = useRef()
   const formRef = useRef()
   const tableRef = useRef()
@@ -117,10 +117,11 @@ function Index({ roles }) {
           //切换CP点时，把URL上参数清空
           setUrlState({})
           // 获取每个接入点下对应的列表筛选项
-          const { body, code } = await getCPQuery(value)
+          const { body, code, message: msg } = await getCPQuery(value)
           if (code == '0') {
             setCPQuery(body)
           } else {
+            message.error(msg)
             setCPQuery([])
           }
           //获取决策分结果
@@ -384,7 +385,7 @@ function Index({ roles }) {
       fixed: 'right',
       align: 'left',
       render: (_, record) => [
-        <AuthWrapper key="view" auth={['risk_event:view', 'risk_event_bypass:view','B00000001']}>
+        <AuthWrapper key="view" auth={['risk_event:view', 'risk_event_bypass:view', 'B00000001']}>
           <a
             className="clickDetail"
             onClick={() => {
@@ -468,8 +469,13 @@ function Index({ roles }) {
           }))
           setDecisionResult(decisionList)
         }
-        const { body } = await getCPQuery(urlState?.eventPoint)
-        setCPQuery(body)
+        const { body, code, message: msg } = await getCPQuery(urlState?.eventPoint)
+        if (code == '0') {
+          setCPQuery(body)
+        } else {
+          message.error(msg)
+          setCPQuery([])
+        }
       }
     })()
   }, [])
