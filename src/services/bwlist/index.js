@@ -255,7 +255,6 @@ export function inputBWList(param) {
   }
   return request(opts)
 }
-
 export function downloadTemplate(listNo) {
   let opts = {
     url: `rsk-bwlist/bw/downloadTemplate`,

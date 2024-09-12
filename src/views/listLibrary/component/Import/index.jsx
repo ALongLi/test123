@@ -1,6 +1,6 @@
 import { DownloadOutlined, UploadOutlined } from '@ant-design/icons'
 import { Button, Form, message, Modal, Upload } from 'antd'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { getEnv } from '@/utils'
 import { downloadTemplate, importDetails, getListLibraryInfo } from '@/services/bwlist'
 import { getFetchUrl } from '@/config/serviceUrl'
@@ -19,9 +19,18 @@ const formItemLayout = {
 function Import(props) {
   const { importVisible, setImportVisible, reload, params = {}, inputListNo } = props
   const [listNo, setListNo] = useState('') // 保存当前名单库编号
+  const [corpsMap,setCorpsMap]=useState({})
+  const [corpNo,setCorpNo]=useState([])
+  const formRef=useRef()
   const handleBwChange = async (val) => {
     // const { body, code } = await getListLibraryInfo(val)
     console.log('val---', val)
+    const data=await getListLibraryInfo(val)
+    const mapVal={}
+    data.body.corps.split(',').forEach((item)=>{
+      mapVal[item]=item
+    })
+    setCorpsMap(mapVal)
     setListNo(val)
     // if (code == 0) {
     //   const { extDimension, inputDimension, enType, showFlag } = body
@@ -138,7 +147,7 @@ function Import(props) {
       }
     },
     showUploadList: false,
-    data: { listNo: listNo },
+    data: { listNo: listNo,corps: corpNo.join(',') },
   }
 
   // const downloadTemplate = () => {
@@ -162,6 +171,7 @@ function Import(props) {
       }}>
       <Form
         name="import"
+        formRef={formRef}
         {...formItemLayout}
         initialValues={{
           type: 'upload',
@@ -174,6 +184,17 @@ function Import(props) {
           //rules={[{ required: true, message: '请选择' }]}
           fieldProps={{
             showSearch: true,
+          }}
+        />
+        <ProFormSelect
+          valueEnum={corpsMap}
+          name="corps"
+          onChange={(val)=>{
+            setCorpNo(val)
+          }}
+          label="录入站点"
+          fieldProps={{
+            mode:"multiple"
           }}
         />
         <FormItem label="批量录入模板" name="template">
