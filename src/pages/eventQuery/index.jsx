@@ -89,7 +89,7 @@ function Index({ roles, tenantDomain }) {
       if (isCanOption(roles, 'B00000119')) {
         obj['2'] = '场景迁移'
       }
-     
+
       return obj
     } else if (platform == platformEnum.JD) {
       bypassInitValue = bypassInitValue || '0' //VL默认0
@@ -195,7 +195,9 @@ function Index({ roles, tenantDomain }) {
       hideInTable: true,
       hideInSearch: rsk_tenant_id == 'finance',
       initialValue:
-        urlState?.requestPlatform || localStorage.getItem(rsk_tenant_id + 'requestPlatform'),
+        urlState?.requestPlatform ||
+        localStorage.getItem(rsk_tenant_id + 'requestPlatform') ||
+        webSiteList?.[0]?.name,
       fieldProps: {
         options: cloneDeep(webSiteList),
         allowClear: false,

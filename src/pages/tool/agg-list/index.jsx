@@ -210,7 +210,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       // width: 120,
       valueType: 'select',
       hideInTable: true,
-      initialValue: localStorage.getItem(rsk_tenant_id + 'requestChannel'),
+      initialValue:
+        localStorage.getItem(rsk_tenant_id + 'requestChannel') || webSiteList?.[0]?.name,
       fieldProps: {
         options: rsk_tenant_id == 'finance' ? sourcePlatOpt : cloneDeep(webSiteList),
         allowClear: false,
