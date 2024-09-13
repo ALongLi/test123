@@ -74,6 +74,8 @@ export async function getTenantAndDomain() {
       rsk_tenant_id: tent.tenantId,
       rsk_domain_token: domainToken?.body,
       rsk_domain_id: domain?.domainId,
+      rsk_tenant_name: tent.tenantName,
+      rsk_domain_name: domain?.domainName,
       tenantList: result.body,
       domainList: domainlist?.body,
     }
