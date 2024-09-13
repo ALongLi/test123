@@ -159,7 +159,7 @@ function Index(props) {
                 复制
               </LinkButton>
             </AuthWrapper>
-            <AuthWrapper auth={['nse_identification_tree:edit','B00000074']}>
+            <AuthWrapper auth={['B00000074']}>
               <CommonShoping
                 record={record}
                 key="shopping"

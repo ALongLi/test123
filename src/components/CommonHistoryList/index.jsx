@@ -4,7 +4,8 @@ import { querystring } from '@ctrip/nfes-util'
 import { Link } from 'react-router-dom'
 import { requestNSE as request } from '@/config/request'
 import CommonShoping from '@/components/CommonShoping'
-
+import { isCanOption } from '../AuthWrapper'
+import AuthWrapper from '@/components/AuthWrapper'
 // const { confirm } = Modal
 
 const CommonHistoryList = (props) => {
@@ -108,13 +109,15 @@ const CommonHistoryList = (props) => {
         }
         if (editAuth && record.canAddCart) {
           btns.push(
-            <CommonShoping
-              record={record}
-              key="shopping"
-              ruleCartType={historyType}
-              reload={reload}
-              ruleNo={ruleNo}
-            />
+            <AuthWrapper auth={['B00000074']} key="shopping">
+              <CommonShoping
+                record={record}
+                key="shopping"
+                ruleCartType={historyType}
+                reload={reload}
+                ruleNo={ruleNo}
+              />
+            </AuthWrapper>
           )
         }
         return btns
