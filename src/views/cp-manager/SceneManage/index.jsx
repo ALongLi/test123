@@ -184,7 +184,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = [
-          <AuthWrapper key="handle" auth={['scene_contract:view','B00000011']}>
+          <AuthWrapper key="handle" auth={['scene_contract:view', 'B00000011']}>
             <LinkButton
               key="view"
               href={`/cp-manager/scene-manage/detailsView?ruleNo=${record.sceneCode}`}
@@ -192,7 +192,7 @@ function TableList(props) {
               基础信息
             </LinkButton>
           </AuthWrapper>,
-          <AuthWrapper key="handle" auth={['scene_setting:view','B00000015']}>
+          <AuthWrapper key="handle" auth={['scene_setting:view', 'B00000015']}>
             <LinkButton
               key="manage"
               href={`/cp-manager/scene-admin/detailsView?ruleNo=${record.sceneCode}`}
@@ -200,7 +200,7 @@ function TableList(props) {
               后台配置
             </LinkButton>
           </AuthWrapper>,
-          <AuthWrapper key="handle2" auth={['scene_contract:view','B00000011']}>
+          <AuthWrapper key="handle2" auth={['B00000074']}>
             <Space>
               <CommonShoping
                 record={record}
@@ -370,33 +370,27 @@ function TableList(props) {
           x: 2000,
         }}
         toolBarRender={() => [
-          <Space>
-            <AuthWrapper key="handle" auth={['scene_contract:edit','B00000013']}>
-            
-                <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
-                  批量删除
-                </Button>
-              
-              
-            </AuthWrapper>,
-            <AuthWrapper key="handle" auth={['scene_contract:edit','B00000012']}>
+          <AuthWrapper key="handle" auth={['scene_contract:edit', 'B00000013']}>
+            <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
+              批量删除
+            </Button>
+          </AuthWrapper>,
+          <AuthWrapper key="handle" auth={['scene_contract:edit', 'B00000012']}>
             <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
-                  批量申请上线
-                </Button>
-                <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
-                  批量申请下线
-                </Button>
-               
-             </AuthWrapper>,
-             <AuthWrapper key="handle" auth={['B00000074']}>
-               <Button
-                  key="add"
-                  disabled={selectedRowKeys.length === 0}
-                  onClick={handleBatchAddRelease}>
-                  批量添加到待发布清单
-                </Button>
-             </AuthWrapper>
-          </Space>
+              批量申请上线
+            </Button>
+            <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
+              批量申请下线
+            </Button>
+          </AuthWrapper>,
+          <AuthWrapper key="handle" auth={['B00000074']}>
+            <Button
+              key="add"
+              disabled={selectedRowKeys.length === 0}
+              onClick={handleBatchAddRelease}>
+              批量添加到待发布清单
+            </Button>
+          </AuthWrapper>,
         ]}></ProTable>
 
       <Apply

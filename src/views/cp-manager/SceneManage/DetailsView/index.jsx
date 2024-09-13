@@ -130,7 +130,7 @@ const Details = (props) => {
             <AuthWrapper auth="B00000158">
               <Col span={8}>
                 <FormItem
-                  label="站点1111:"
+                  label="站点:"
                   name="website"
                   // rules={[{ required: true, message: '请选择' }]}
                 >
@@ -138,8 +138,7 @@ const Details = (props) => {
                     showSearch
                     placeholder="请选择"
                     disabled={type === 'view' || type === 'edit'}
-                    options={webSite.list}
-                  ></Select>
+                    options={webSite.list}></Select>
                 </FormItem>
               </Col>
             </AuthWrapper>
@@ -151,6 +150,9 @@ const Details = (props) => {
                 rules={[{ required: true, message: '请选择风险域!' }]}>
                 <Checkbox.Group disabled={type === 'view'}>
                   {teamRiskDomainSelect?.map((item, i) => {
+                    if (item.riskDomainList.length == 0) {
+                      return null
+                    }
                     return (
                       <div key={i} className="item_row">
                         <span className="item_lable">{item.teamName}:</span>
@@ -191,7 +193,7 @@ const Details = (props) => {
         <CommonHistoryList
           historyType="SCENE_CONTRACT"
           ruleNo={details?.sceneCode}
-          editAuth={isCanOption(roles, ['scene_contract:edit','B00000012'])}
+          editAuth={isCanOption(roles, ['scene_contract:edit', 'B00000012'])}
         />
       </div>
     </div>

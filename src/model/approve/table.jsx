@@ -32,14 +32,14 @@ const detailColumn = [
       return <span className="wspre">{text}</span>
     },
   },
-  {
-    title: '所属平台',
-    dataIndex: 'platform',
-  },
-  {
-    title: '所属团队',
-    dataIndex: 'teamdesc',
-  },
+  // {
+  //   title: '所属平台',
+  //   dataIndex: 'platform',
+  // },
+  // {
+  //   title: '所属团队',
+  //   dataIndex: 'teamdesc',
+  // },
   {
     title: '操作人',
     dataIndex: 'updateUserName',
@@ -112,16 +112,16 @@ const detailForNSEColumn = [
       return <span className="wspre">{text}</span>
     },
   },
-  {
-    title: '所属平台',
-    dataIndex: 'platform',
-    hideInTable: isTeant,
-  },
-  {
-    title: '所属团队',
-    dataIndex: 'teamdesc',
-    hideInTable: isTeant,
-  },
+  // {
+  //   title: '所属平台',
+  //   dataIndex: 'platform',
+  //   hideInTable: isTeant,
+  // },
+  // {
+  //   title: '所属团队',
+  //   dataIndex: 'teamdesc',
+  //   hideInTable: isTeant,
+  // },
   {
     title: '操作人',
     dataIndex: 'updateUserName',
@@ -190,16 +190,16 @@ const approvelistColumn = [
     title: '旁路时长(分钟)',
     dataIndex: 'time',
   },
-  {
-    title: '所属平台',
-    dataIndex: 'platform',
-    hideInTable: isTeant,
-  },
-  {
-    title: '所属团队',
-    dataIndex: 'teamdesc',
-    hideInTable: isTeant,
-  },
+  // {
+  //   title: '所属平台',
+  //   dataIndex: 'platform',
+  //   hideInTable: isTeant,
+  // },
+  // {
+  //   title: '所属团队',
+  //   dataIndex: 'teamdesc',
+  //   hideInTable: isTeant,
+  // },
   {
     title: '风险域',
     dataIndex: 'riskDomain',

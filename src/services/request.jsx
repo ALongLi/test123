@@ -96,12 +96,18 @@ service.interceptors.request.use(
           //取租户列表、生成租户token、取风险域列表、生成风险域token，这几个接口请求头不一定有，进入具体业务才会有这些值
           ...customHead,
         }
-      }else{
+      } else {
         if (window.tenantAndDomain) {
+          const { rsk_tenant_token, rsk_tenant_id, rsk_domain_token, rsk_domain_id } =
+            window.tenantAndDomain
+
           config.headers = {
             ...config.headers,
             //业务接口请求头统一加四个参数
-            ...window.tenantAndDomain,
+            rsk_tenant_token,
+            rsk_tenant_id,
+            rsk_domain_token,
+            rsk_domain_id,
           }
         }
       }
@@ -144,7 +150,8 @@ service.interceptors.response.use(
     if (returncode == '-100') {
       location.href = redirectUrl
     }
-    let codes = ['0', 'success', 0]
+    // code  1 特殊逻辑，部分成功 waring
+    let codes = ['0', 'success', 0, '1']
     if (data.code == 1202) {
       // 风险域不匹配
       notification['error']({

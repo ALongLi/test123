@@ -174,6 +174,14 @@ function TableList(props) {
                 href={`/strategy-manage/push-action/details?type=copy&actionNo=${record.actionNo}`}>
                 复制
               </LinkButton>,
+             
+            ]
+          )
+        }
+        if(isCanOption(roles, ['B00000074'])){
+          arr.push(
+            ...[
+              
               <CommonShoping
                 record={record}
                 key="shopping"

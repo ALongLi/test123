@@ -122,7 +122,7 @@ function Index(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['attribute_makeup:edit'])) {
+        if (isCanOption(roles, ['B00000074'])) {
           if (workDomain == 'common') {
             arr.push(
               ...[

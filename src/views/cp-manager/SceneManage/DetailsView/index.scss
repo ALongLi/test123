@@ -1,13 +1,12 @@
 .item_row {
-    display: flex;
-    // margin-bottom: 10px;
-    line-height: 32px;
-    .item_lable {
-      width: 100px;
-    }
-  
-    .ant-row {
-      width: calc(100% - 100px);
-    }
+  display: flex;
+  // margin-bottom: 10px;
+  line-height: 32px;
+  .item_lable {
+    width: 160px;
   }
-  
+
+  .ant-row {
+    width: calc(100% - 100px);
+  }
+}
