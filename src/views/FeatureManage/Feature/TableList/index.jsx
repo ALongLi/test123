@@ -195,12 +195,6 @@ function TableList(props) {
                 href={`/feature-manage/feature/details?type=copy&ruleNo=${record.fname}`}>
                 复制
               </LinkButton>,
-            ]
-          )
-        }
-        if (isCanOption(roles, ['B00000074']) && record.currentDomain) {
-          arr.push(
-            ...[
               <CommonShoping
                 record={record}
                 key="shopping"
@@ -239,7 +233,7 @@ function TableList(props) {
           reload()
           setSelectedRowKeys([])
         } else if (res.code == 1) {
-          // message.warning(res?.message)
+          message.warning(res?.message)
           setSelectedRowKeys([])
           reload()
         } else {
@@ -263,7 +257,7 @@ function TableList(props) {
       setSelectedRowKeys([])
       reload()
     } else if (res.code == 1) {
-      // message.warning(res?.message)
+      message.warning(res?.message)
       setSelectedRowKeys([])
       reload()
     }
@@ -287,7 +281,7 @@ function TableList(props) {
           message.success(res?.message || '删除成功')
           reload()
         } else if (res.code == 1) {
-          // message.warning(res?.message)
+          message.warning(res?.message)
           setSelectedRowKeys([])
           reload()
         } else {
