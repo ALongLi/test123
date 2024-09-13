@@ -20,7 +20,7 @@ import ImportContract from '../Components/ModalImportContract'
 import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
 function TableList(props) {
-  const { goto, eventPointSelect, roles,eventPointRead } = props
+  const { goto, eventPointSelect, roles, eventPointRead } = props
   const actionRef = useRef()
   const formRef = useRef()
   const eventPointSelectMap = getNewEnumMap(eventPointRead?.readList)
@@ -100,7 +100,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         return [
-          <AuthWrapper auth={['risk_contract:view','B00000016']} key="view">
+          <AuthWrapper auth={['risk_contract:view', 'B00000016']} key="view">
             <Space>
               <LinkButton
                 key="view"
@@ -110,7 +110,7 @@ function TableList(props) {
               </LinkButton>
             </Space>
           </AuthWrapper>,
-          <AuthWrapper auth={['risk_contract:edit','B00000017']} key="shopping">
+          <AuthWrapper auth={['risk_contract:edit', 'B00000017']} key="shopping">
             <Space>
               <LinkButton
                 key="copy"
@@ -118,17 +118,17 @@ function TableList(props) {
                 goto={goto}>
                 复制
               </LinkButton>
-             
             </Space>
           </AuthWrapper>,
-          <AuthWrapper auth={['B00000074']} key="apply">'
+          <AuthWrapper auth={['B00000074']} key="apply">
+            '
             <CommonShoping
-                record={record}
-                key="shopping"
-                ruleCartType={'RISK_CONTRACT'}
-                reload={reload}
-                ruleNo={record?.configNo}
-              />
+              record={record}
+              key="shopping"
+              ruleCartType={'RISK_CONTRACT'}
+              reload={reload}
+              ruleNo={record?.configNo}
+            />
           </AuthWrapper>,
         ]
       },
@@ -262,7 +262,7 @@ function TableList(props) {
             ...dom.reverse(),
             <Button
               icon={<PlusOutlined />}
-              disabled={!isCanOption(roles, ['risk_contract:edit','B00000017'])}
+              disabled={!isCanOption(roles, ['risk_contract:edit', 'B00000017'])}
               key="submit2"
               type="primary"
               onClick={() => {
@@ -289,14 +289,14 @@ function TableList(props) {
         //   x: 1600,
         // }}
         toolBarRender={() => [
-          <AuthWrapper key="handle" auth={['risk_contract:edit','B00000018']}>
+          <AuthWrapper key="handle" auth={['risk_contract:edit', 'B00000018']}>
             <Space>
               <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除
               </Button>
             </Space>
           </AuthWrapper>,
-          <AuthWrapper key="handle2" auth={['risk_contract:edit','B00000017']}>
+          <AuthWrapper key="handle2" auth={['risk_contract:edit', 'B00000017']}>
             <Space>
               <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
                 批量申请上线
@@ -304,7 +304,6 @@ function TableList(props) {
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                 批量申请下线
               </Button>
-             
 
               <Button
                 key="import"
@@ -317,12 +316,12 @@ function TableList(props) {
             </Space>
           </AuthWrapper>,
           <AuthWrapper key="handle3" auth={['B00000074']}>
-             <Button
-                key="add"
-                disabled={selectedRowKeys.length === 0}
-                onClick={handleBatchAddRelease}>
-                批量添加到待发布清单
-              </Button>
+            <Button
+              key="add"
+              disabled={selectedRowKeys.length === 0}
+              onClick={handleBatchAddRelease}>
+              批量添加到待发布清单
+            </Button>
           </AuthWrapper>,
         ]}></ProTable>
 
@@ -343,8 +342,8 @@ function TableList(props) {
 }
 function mapStateToProps(state) {
   const {
-    enumList: { eventPointSelect, riskDomainSelect },
+    enumList: { eventPointSelect },
   } = state.common
-  return { eventPointSelect, riskDomainSelect }
+  return { eventPointSelect }
 }
 export default connect(mapStateToProps)(TableList)

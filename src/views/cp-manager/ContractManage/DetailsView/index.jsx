@@ -5,7 +5,7 @@
  * @LastEditors: zhenwangYang
  * @Description: 契约管理-契约属性概览查看
  */
-import React, { useState, useRef,useEffect } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import { Card, Tag } from 'antd'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import EditTableContract from '../../Components/EditTableContractAttr'
@@ -19,9 +19,14 @@ import { getEnumMap } from '@/utils'
 import './index.scss'
 
 const Details = (props) => {
-  const { details, roles,attributeDataTypeSelect } = props
+  const { details, roles, attributeDataTypeSelect } = props
   const attributeDataTypeSelectMap = getEnumMap(attributeDataTypeSelect)
-  const [attributes, setAttributes] = useState({basicAttributes:[],extendAttributes:[],complexAttributes:[],scenesList:{}})
+  const [attributes, setAttributes] = useState({
+    basicAttributes: [],
+    extendAttributes: [],
+    complexAttributes: [],
+    scenesList: {},
+  })
   // 契约-入参信息(基础属性)
   const inputTableRefBasic = useRef()
   // 契约-入参信息(扩展属性)
@@ -29,27 +34,26 @@ const Details = (props) => {
   // 契约-入参信息(拼接属性)
   const inputTableRefComplex = useRef()
 
-
-
-
   useEffect(() => {
-    ; (async () => {
-      let scenesList={scenesListEnum:{},defaultValue:[]}
+    ;(async () => {
+      let scenesList = { scenesListEnum: {}, defaultValue: [] }
       if (details.epNo) {
         scenesList = await getAllScenesInCpFun(details.epNo)
       }
-      const basicAttributes = getAttributes(details?.basicAttributes, attributeDataTypeSelectMap) || []
-      const extendAttributes = getAttributes(details.extendAttributes, attributeDataTypeSelectMap) || []
-      const complexAttributes = getAttributes(details.complexAttributes, attributeDataTypeSelectMap) || []
-      
+      const basicAttributes =
+        getAttributes(details?.basicAttributes, attributeDataTypeSelectMap) || []
+      const extendAttributes =
+        getAttributes(details.extendAttributes, attributeDataTypeSelectMap) || []
+      const complexAttributes =
+        getAttributes(details.complexAttributes, attributeDataTypeSelectMap) || []
+
       setAttributes({
         basicAttributes,
         extendAttributes,
         complexAttributes,
-        scenesList
+        scenesList,
       })
     })()
-
   }, [])
 
   useAsyncEffect(async () => {
@@ -71,7 +75,6 @@ const Details = (props) => {
         }
         item?.extra?.isDefault && defaultValue.push(item?.key)
       })
- 
     }
     return {
       scenesListEnum,
@@ -105,8 +108,8 @@ const Details = (props) => {
         title="契约-入参信息(基础属性)"
         tableRef={inputTableRefBasic}
         dataSource={attributes.basicAttributes}
-        setDataSource={(value) => { 
-          setAttributes({...attributes,basicAttributes:value})
+        setDataSource={(value) => {
+          setAttributes({ ...attributes, basicAttributes: value })
         }}
         type={'view'}
         scenesList={attributes.scenesList}
@@ -116,8 +119,8 @@ const Details = (props) => {
         title="契约-入参信息(扩展属性)"
         tableRef={inputTableRefExtend}
         dataSource={attributes.extendAttributes}
-        setDataSource={(value) => { 
-          setAttributes({...attributes,extendAttributes:value})
+        setDataSource={(value) => {
+          setAttributes({ ...attributes, extendAttributes: value })
         }}
         type={'view'}
         scenesList={attributes.scenesList}
@@ -127,9 +130,9 @@ const Details = (props) => {
         title="契约-入参信息(拼接属性)"
         tableRef={inputTableRefComplex}
         dataSource={attributes.complexAttributes}
-            setDataSource={(value) => { 
-            setAttributes({...attributes,complexAttributes:value})
-          }}
+        setDataSource={(value) => {
+          setAttributes({ ...attributes, complexAttributes: value })
+        }}
         type={'view'}
         scenesList={attributes.scenesList}
       />
@@ -137,7 +140,7 @@ const Details = (props) => {
         <CommonHistoryList
           historyType="CONTRACT_ATTRIBUTES"
           ruleNo={details?.configNo}
-          editAuth={isCanOption(roles, ['contract_attributes:edit','B00000009'])}
+          editAuth={isCanOption(roles, ['contract_attributes:edit', 'B00000009'])}
         />
       </div>
     </div>
@@ -145,10 +148,10 @@ const Details = (props) => {
 }
 function mapStateToProps(state) {
   const {
-    enumList: { eventPointSelect, teamRiskDomainSelect,attributeDataTypeSelect },
-   // enumList: { attributeDataTypeSelect, contractDataType }
+    enumList: { eventPointSelect, attributeDataTypeSelect },
+    // enumList: { attributeDataTypeSelect, contractDataType }
     userInfo: { roles },
   } = state.common
-  return { eventPointSelect, teamRiskDomainSelect, roles,attributeDataTypeSelect }
+  return { eventPointSelect, roles, attributeDataTypeSelect }
 }
 export default connect(mapStateToProps)(Details)

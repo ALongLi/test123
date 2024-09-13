@@ -7,21 +7,20 @@
  */
 import {
   riskLevelSave, // 保存
-  riskLevelDel,// 删除
-  getRiskLevelList,// 列表
-  getRiskLevelDetail // 详情
+  riskLevelDel, // 删除
+  getRiskLevelList, // 列表
+  getRiskLevelDetail, // 详情
 } from '@/services/strategy-manage'
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Modal,Tooltip } from 'antd'
+import { Button, message, Modal, Tooltip } from 'antd'
 import React, { useRef, useState } from 'react'
 import { getDecisionCode } from '@/store/stateSlice/commonSlice'
 import { connect } from 'react-redux'
 import EditModal from '../Modal/EditModal'
 import { useSelector } from 'react-redux'
-import { getEnumMap ,getNewEnumMap} from '@/utils'
-
+import { getEnumMap, getNewEnumMap } from '@/utils'
 
 function TableList(props) {
   const {
@@ -30,7 +29,7 @@ function TableList(props) {
     userInfo: { currentDomain },
     eventPoint: { list },
     eventPointRead,
-    eventPointWrite
+    eventPointWrite,
   } = props
   const [createModalVisible, setCreateModalVisible] = useState(false)
   const [demandFormValues, setDemandFormValues] = useState({}) // 新建 编辑弹窗的数据
@@ -41,7 +40,6 @@ function TableList(props) {
   const formRef = useRef()
   // 接入点枚举值处理
   const eventPointSelect = useSelector(({ common }) => common?.eventPointRead)
-  const riskDomainSelect = useSelector(({ common }) => common?.enumList?.riskDomainSelect)
   const eventPointSelectEnum = getNewEnumMap(eventPointSelect?.readList)
 
   const initColumns = [
@@ -51,37 +49,34 @@ function TableList(props) {
       fieldProps: {
         showSearch: true,
       },
-     
-     
+
       render: (_, record) => {
         const len = record?.epNos?.length
-       return   (len && len > 0) ?(
-         <div style={{maxWidth:"200px",width:'auto'}}>
-          <Tooltip title={record?.epNos.join('、')} align="left" >
-           
-            {record?.epNos?.map((item,i) => {
-              return <span  key={i}>{item + (i!= len-1 ? '、' : '')}</span>
-            
-              // return <span key={i}>{item + (i!= len-1 ? ',' : '')}</span>
-            })}
-          </Tooltip>
-        </div>
-       ) : (
+        return len && len > 0 ? (
+          <div style={{ maxWidth: '200px', width: 'auto' }}>
+            <Tooltip title={record?.epNos.join('、')} align="left">
+              {record?.epNos?.map((item, i) => {
+                return <span key={i}>{item + (i != len - 1 ? '、' : '')}</span>
+
+                // return <span key={i}>{item + (i!= len-1 ? ',' : '')}</span>
+              })}
+            </Tooltip>
+          </div>
+        ) : (
           <span>{'default'}</span>
-       )
-      
+        )
       },
-    
+
       valueEnum: eventPointSelectEnum,
     },
-   
+
     {
       title: '备注',
       dataIndex: 'remark',
-      
+
       hideInSearch: true,
     },
-   
+
     {
       title: '创建人',
       dataIndex: 'createUserName',
@@ -113,12 +108,10 @@ function TableList(props) {
       align: 'center',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['risk_level:edit','B00000062'])) {
+        if (isCanOption(roles, ['risk_level:edit', 'B00000062'])) {
           arr.push(
             <a
-             
               key="edit"
-             
               onClick={() => {
                 onEdit(record)
               }}>
@@ -127,7 +120,7 @@ function TableList(props) {
           )
         }
 
-        if (isCanOption(roles, ['risk_level:delete','B00000063'])) {
+        if (isCanOption(roles, ['risk_level:delete', 'B00000063'])) {
           arr.push(
             <a
               key="delete"
@@ -160,7 +153,7 @@ function TableList(props) {
       cancelText: '取消',
       onOk: async () => {
         let res = await riskLevelDel({
-          ids:[id],
+          ids: [id],
         })
         if (res.code === '0') {
           message.success('删除成功')
@@ -205,7 +198,7 @@ function TableList(props) {
     //   title: '备注',
     //   dataIndex: 'remark',
     // },
-  ];
+  ]
 
   // const handleExpand = (expanded, record) => {
   //   console.log("record--",record)
@@ -216,7 +209,6 @@ function TableList(props) {
   //   }
   // };
   const expandedRowRender = (record) => (
-   
     <ProTable
       columns={nestedColumns}
       dataSource={record.descriptions}
@@ -225,9 +217,9 @@ function TableList(props) {
       pagination={false}
       headerTitle={false}
       rowKey="levelRange"
-      style={{marginTop:15}}
+      style={{ marginTop: 15 }}
     />
-  );
+  )
   return (
     <>
       <ProTable
@@ -247,7 +239,7 @@ function TableList(props) {
           }
           delete relParams.current
           return getRiskLevelList(relParams)
-           // const body = await getRiskLevelList(relParams)
+          // const body = await getRiskLevelList(relParams)
           // return {
           //   data: body?.data || [],
           //   success: true,
@@ -268,7 +260,7 @@ function TableList(props) {
               icon={<PlusOutlined />}
               key="submit"
               type="primary"
-              disabled={!isCanOption(roles, ['risk_level:edit','B00000062'])}
+              disabled={!isCanOption(roles, ['risk_level:edit', 'B00000062'])}
               onClick={() => {
                 setDemandFormValues({})
                 setType('add')
@@ -278,25 +270,22 @@ function TableList(props) {
             </Button>,
           ],
         }}
-        manualRequest={false}// 	是否需要手动触发首次请求, 配置为true不能隐藏搜索表单
+        manualRequest={false} // 	是否需要手动触发首次请求, 配置为true不能隐藏搜索表单
         expandable={{
           expandedRowRender,
-         
+
           expandedRowKeys,
-         // onExpand: handleExpand,
+          // onExpand: handleExpand,
           onExpandedRowsChange: (expandedRows) => {
             setExpandedRowKeys(expandedRows)
           },
-        }}
-        ></ProTable>
+        }}></ProTable>
 
-
-        
       <EditModal
         createModalVisible={createModalVisible}
         demandFormValues={demandFormValues}
         setCreateModalVisible={setCreateModalVisible}
-        list = {eventPointWrite?.writeList}
+        list={eventPointWrite?.writeList}
         onSubmit={onSubmit}
         type={type}
         onCancel={() => {
@@ -307,10 +296,7 @@ function TableList(props) {
   )
 }
 function mapStateToProps(state) {
-  const {
-   
-    userInfo,
-  } = state.common
-  return {  userInfo }
+  const { userInfo } = state.common
+  return { userInfo }
 }
 export default connect(mapStateToProps)(TableList)

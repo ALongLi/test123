@@ -82,7 +82,7 @@ const Details = (props) => {
         <CommonHistoryList
           historyType="CONTRACT_ATTRIBUTES"
           ruleNo={details?.configNo}
-          editAuth={isCanOption(roles, ['contract_attributes:edit','B00000009'])}
+          editAuth={isCanOption(roles, ['contract_attributes:edit', 'B00000009'])}
         />
       </div>
     </div>
@@ -90,10 +90,10 @@ const Details = (props) => {
 }
 function mapStateToProps(state) {
   const {
-    enumList: { eventPointSelect, teamRiskDomainSelect, attributeDataTypeSelect },
+    enumList: { eventPointSelect, attributeDataTypeSelect },
     // enumList: { attributeDataTypeSelect, contractDataType }
     userInfo: { roles },
   } = state.common
-  return { eventPointSelect, teamRiskDomainSelect, roles, attributeDataTypeSelect }
+  return { eventPointSelect, roles, attributeDataTypeSelect }
 }
 export default connect(mapStateToProps)(Details)

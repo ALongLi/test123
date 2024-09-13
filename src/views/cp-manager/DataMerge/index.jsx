@@ -330,7 +330,7 @@ function TableList(props) {
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                 批量申请下线
               </Button>
-              
+
             </Space>
           </AuthWrapper>,
           <AuthWrapper key="handle2" auth={['nse_merge_data:delete','B00000027']}>
@@ -359,8 +359,8 @@ function TableList(props) {
 }
 function mapStateToProps(state) {
   const {
-    enumList: { eventPointSelect, riskDomainSelect },
+    enumList: { eventPointSelect },
   } = state.common
-  return { eventPointSelect, riskDomainSelect }
+  return { eventPointSelect }
 }
 export default connect(mapStateToProps)(TableList)
