@@ -100,7 +100,6 @@ const Details = (props) => {
   let treeDataDecision = props.treeDataDecision
   if (treeDataDecision.length > 0) {
     treeDataDecision = cloneDeep(treeDataDecision)
-
     treeDataDecision.forEach((item) => {
       item.disabled = true
     })

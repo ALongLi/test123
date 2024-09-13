@@ -43,6 +43,7 @@ import { useAsyncEffect, useSetState } from 'ahooks'
 import { WorksheetTypeEnum } from '@/config/strategyManager'
 import { getExtDimensions, getOfflineBlackTypes } from '@/services/common'
 import { platformEnum, platform } from '@/utils'
+import { cloneDeep } from 'lodash-es'
 
 const customLayout = {
   labelCol: {
@@ -62,7 +63,15 @@ const riskLevelContent = (
 )
 const unitList = ['MI', 'mi', 'HH', 'hh']
 function DetailsView(props) {
-  const { details, goto, roles, treeData, nodeDetail } = props
+  const { details, goto, roles, nodeDetail } = props
+
+  let treeData = props.treeData
+  if (treeData.length > 0) {
+    treeData = cloneDeep(treeData)
+    treeData.forEach((item) => {
+      item.disabled = true
+    })
+  }
   const actionRef = useRef()
 
   const drawFormRef = useRef()
@@ -161,8 +170,8 @@ function DetailsView(props) {
             ...colItem,
             label:
               colItem.name == 'data_key'
-                ? `${colItem.name || colItem.comment }(主键)`
-                :  colItem.name || colItem.comment,
+                ? `${colItem.name || colItem.comment}(主键)`
+                : colItem.name || colItem.comment,
             value: colItem.name,
           }
         }),
@@ -1018,7 +1027,7 @@ function DetailsView(props) {
               />
             </Form.Item>
           </Col>
-          {(platform == platformEnum.NSE && isCanOption(roles, ['B00000252'])) && (
+          {platform == platformEnum.NSE && isCanOption(roles, ['B00000252']) && (
             <Col span={24}>
               <div className="desc">
                 <Popover content={<ActionContent />} title="输入说明">
@@ -1043,7 +1052,7 @@ function DetailsView(props) {
       <CommonHistoryList
         historyType="DECISION_TREE"
         ruleNo={details.treeNo}
-        editAuth={isCanOption(roles, ['nse_decision_tree:edit','B00000051'])}
+        editAuth={isCanOption(roles, ['nse_decision_tree:edit', 'B00000051'])}
       />
       <div className={styles.fmDetails_footer}>
         <div className={styles.fmDetails_footer_left}></div>
