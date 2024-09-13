@@ -4,7 +4,6 @@ import ProDescriptions from '@ant-design/pro-descriptions'
 import ProTable from '@ant-design/pro-table'
 import ModalTable from '../../Modal/VerityTable'
 import { mark, valid, getVerifyActionKeyOptions, getValidList } from '@/services/counter'
-import { siteEnum } from '../../TableList'
 import { useSelector } from 'react-redux'
 import moment from 'moment'
 import { useSetState } from 'ahooks'
@@ -76,7 +75,7 @@ const Index = (props) => {
       dataIndex: 'platform',
       title: '运行站点',
       ellipsis: true,
-      valueEnum: siteEnum,
+      valueEnum: webSite.map,
     },
     {
       dataIndex: 'operator',

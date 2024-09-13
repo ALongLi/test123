@@ -11,7 +11,9 @@ import CommonStatus from '@/components/CommonStatus'
 import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
 import './index.scss'
+import './index.ctc.css'
 import { runtimeStatus } from '@/utils/enum'
+import { useSelector } from 'react-redux'
 export const getEnumMap = (enumMap = []) => {
   let newEnumMap = {}
   enumMap.forEach((item) => {
@@ -22,16 +24,6 @@ export const getEnumMap = (enumMap = []) => {
     }
   })
   return newEnumMap
-}
-export const siteEnum = {
-  cn: {
-    text: 'CN-中国',
-    color: 'green',
-  },
-  sg: {
-    text: 'SG-新加坡',
-    color: 'blue',
-  },
 }
 function TableList(props) {
   const {
@@ -46,6 +38,9 @@ function TableList(props) {
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
+  const { webSite } = useSelector(({ common }) => {
+    return {webSite:common.webSite}
+  })
   // 批量上下线 --end
   const eventPointMap = getEnumMap(eventPointRead?.readList)
   const initColumns = [
@@ -95,13 +90,13 @@ function TableList(props) {
     {
       title: '运行站点',
       dataIndex: 'platform',
-      valueEnum: siteEnum,
+      valueEnum: webSite.map,
       render: (_, record) => {
         const site = record?.platform || []
         return site
           ? site?.map((item, i) => (
-              <Tag color={siteEnum?.[item]?.color} key={i}>
-                {siteEnum?.[item]?.text}
+              <Tag color={item=='TRIP'?'blue':'green'} key={i} style={{marginRight:"5px"}}>
+                {webSite.map[item]}
               </Tag>
             ))
           : '-'

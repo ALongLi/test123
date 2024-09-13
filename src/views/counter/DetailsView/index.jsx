@@ -9,7 +9,6 @@ import { getEnumMap } from '../Components/EditTable'
 import { backtracking, cancel, getDetail } from '@/services/counter'
 import { splitStrategyList } from '../Details'
 import { useSelector } from 'react-redux'
-import { siteEnum } from '../TableList'
 import { isCanOption } from '@/utils/member'
 // import { useBoolean } from 'ahooks'
 import './index.scss'
@@ -261,7 +260,7 @@ const DetailsView = (props) => {
             {
               title: '运行站点',
               dataIndex: 'platform',
-              valueEnum: siteEnum,
+              valueEnum: webSite.map,
             },
             {
               title: '流量来源',
