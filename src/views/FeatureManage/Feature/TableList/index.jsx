@@ -257,7 +257,7 @@ function TableList(props) {
       setSelectedRowKeys([])
       reload()
     } else if (res.code == 1) {
-      message.warning(res?.message)
+      // message.warning(res?.message)
       setSelectedRowKeys([])
       reload()
     }
