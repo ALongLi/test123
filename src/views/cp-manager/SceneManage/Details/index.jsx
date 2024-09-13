@@ -168,8 +168,7 @@ const Details = (props) => {
                     showSearch
                     placeholder="请选择"
                     // disabled={type === 'view' || type === 'edit'}
-                    options={webSite.list}
-                 ></Select>
+                    options={webSite.list}></Select>
                 </FormItem>
               </Col>
             </AuthWrapper>
@@ -181,20 +180,24 @@ const Details = (props) => {
                 rules={[{ required: true, message: '请选择风险域!' }]}>
                 <Checkbox.Group disabled={type === 'view'}>
                   {teamRiskDomainSelect.map((item, i) => {
-                    return (
-                      <div key={i} className="item_row">
-                        <span className="item_lable">{item.teamName}:</span>
-                        <Row gutter={16}>
-                          {item.riskDomainList.map((item) => {
-                            return (
-                              <Col span={4} key={item.key}>
-                                <Checkbox value={item.key}>{item.value}</Checkbox>
-                              </Col>
-                            )
-                          })}
-                        </Row>
-                      </div>
-                    )
+                    if (item.riskDomainList?.length) {
+                      return (
+                        <div key={i} className="item_row">
+                          <span className="item_lable">{item.teamName}:</span>
+                          <Row gutter={16}>
+                            {item.riskDomainList.map((item) => {
+                              return (
+                                <Col span={4} key={item.key}>
+                                  <Checkbox value={item.key}>{item.value}</Checkbox>
+                                </Col>
+                              )
+                            })}
+                          </Row>
+                        </div>
+                      )
+                    } else {
+                      return null
+                    }
                   })}
                 </Checkbox.Group>
               </FormItem>
