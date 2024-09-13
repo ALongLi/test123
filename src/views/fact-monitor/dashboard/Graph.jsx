@@ -3,7 +3,7 @@ import { getGraphData, getDefInfo } from '@/services/fact-monitor/dashboard'
 import { Card, DatePicker, Input, Select, Space, Button, Segmented } from 'antd'
 import { chunk } from 'lodash-es'
 import moment from 'moment'
-import AuthWrapper from '@/components/AuthWrapper'
+import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
 import LineChart from './LineChart'
 import './Graph.ctc.css'
 import { platform, platformEnum } from '@/utils'
@@ -13,11 +13,11 @@ function disabledDate(current) {
   return current && current > moment().endOf('day')
 }
 
-export default function Graph(props) {
+export default function Graph({ roles, query }) {
   const [graphData, setGraphData] = useState([])
   const [date, setDate] = useState(moment(Date.now()).format('YYYY-MM-DD'))
   const [type, setType] = useState('basic')
-  const [bypass, setByPass] = useState(props.query?.bypass || 'formal')
+  const [bypass, setByPass] = useState(query?.bypass || 'formal')
   const graphDataRef = useRef()
   const nameRef = useRef()
   const navigate = useNavigate()
@@ -84,7 +84,7 @@ export default function Graph(props) {
             </Button>
           </Space>
         }>
-        <AuthWrapper auth={['biz_monitor:edit','B00000233']}>
+        <AuthWrapper auth={['biz_monitor:edit', 'B00000233']}>
           <div className="tar mb10">
             <Button target="_blank" href={`/fact-monitor/definition/details?type=edit&id=${id}`}>
               编辑图表
@@ -98,19 +98,25 @@ export default function Graph(props) {
             <Segmented
               value={bypass}
               options={[
-                {
-                  label: '正式',
-                  value: 'formal',
-                },
-                {
-                  label: '验证',
-                  value: 'verify',
-                },
-                {
-                  label: '旁路',
-                  value: 'bypass',
-                },
-              ]}
+                isCanOption(roles, ['biz_monitor:view', 'B00000104'])
+                  ? {
+                      label: '正式',
+                      value: 'formal',
+                    }
+                  : null,
+                isCanOption(roles, ['biz_monitor_bypass:view', 'B00000173'])
+                  ? {
+                      label: '验证',
+                      value: 'verify',
+                    }
+                  : null,
+                isCanOption(roles, ['biz_monitor_bypass:view', 'B00000174'])
+                  ? {
+                      label: '旁路',
+                      value: 'bypass',
+                    }
+                  : null,
+              ].filter(Boolean)}
               onChange={(value) => {
                 setByPass(value)
                 handleGraphData(value)
