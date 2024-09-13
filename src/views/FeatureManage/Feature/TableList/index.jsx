@@ -185,7 +185,7 @@ function TableList(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['nse_feature:edit', 'B00000031'])) {
+        if (isCanOption(roles, ['nse_feature:edit', 'B00000031']) && record.currentDomain) {
           arr.push(
             ...[
               <LinkButton
@@ -434,7 +434,7 @@ function TableList(props) {
           selectedRowKeys,
           onChange: onSelectChange,
           getCheckboxProps: (record) => ({
-            disabled: record.isCurrentDomain,
+            disabled: !record.currentDomain,
           }),
         }}
         tableAlertRender={false}
