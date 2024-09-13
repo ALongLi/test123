@@ -27,7 +27,7 @@ export default function ProFormTree({ onChange, value, treeData }) {
           <Checkbox
             onChange={(e) => {
               if (e.target.checked) {
-                setExpandedKeys(treeData.map((item) => item.code))
+                setExpandedKeys(getAllIds(treeData))
               } else {
                 setExpandedKeys([])
               }
