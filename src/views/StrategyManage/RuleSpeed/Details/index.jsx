@@ -40,6 +40,7 @@ import { platform, platformEnum } from '@/utils'
 import { getSaveSelectOption } from '@/services/cp-manager/data-merge'
 import { getAllScenesForCPS } from '@/services/common'
 import { isCanOption } from '@/utils/member'
+import { cloneDeep } from 'lodash-es'
 const FormItem = Form.Item
 const { warning } = Modal
 const layout = {
@@ -89,15 +90,22 @@ const Details = (props) => {
     details,
     goto,
     treeData,
-    treeDataDecision,
     type = 'add',
     eventPoint: { list },
     eventPointWrite,
     ruleNo,
     ruleVersion,
-    roles
+    roles,
   } = props
-  console.log("roles---",roles)
+  let treeDataDecision = props.treeDataDecision
+  if (treeDataDecision.length > 0) {
+    treeDataDecision = cloneDeep(treeDataDecision)
+
+    treeDataDecision.forEach((item) => {
+      item.disabled = true
+    })
+  }
+  console.log('roles---', roles)
   const [form] = Form.useForm()
   const myGraphRef = useRef()
   // action决策配置
@@ -550,7 +558,7 @@ const Details = (props) => {
               treeDefaultExpandAll
             />
           </FormItem>
-          {(platform == platformEnum.NSE && isCanOption(roles, ['B00000251'])) && (
+          {platform == platformEnum.NSE && isCanOption(roles, ['B00000251']) && (
             <FormItem
               label="决策操作:"
               {...formItemLayout2}
