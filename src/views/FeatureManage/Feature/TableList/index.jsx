@@ -434,7 +434,7 @@ function TableList(props) {
           selectedRowKeys,
           onChange: onSelectChange,
           getCheckboxProps: (record) => ({
-            disabled: record.isGlobal,
+            disabled: record.isCurrentDomain,
           }),
         }}
         tableAlertRender={false}
