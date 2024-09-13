@@ -9,6 +9,7 @@ import './details.ctc.css'
 import styles from './details.module.scss'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import { platform, platformEnum } from '@/utils'
+import { getMonitorEnum } from '@/services/fact-monitor/dashboard'
 
 const { warning } = Modal
 
@@ -49,7 +50,8 @@ const Details = (props) => {
   const metricRef = useRef(null)
   useEffect(() => {
     ;(async () => {
-      const monitorEnum = await getMonitorEnums()
+      const monitorEnum = await getMonitorEnum()
+      debugger
       setEnumData(monitorEnum.body || {})
     })()
   }, [])

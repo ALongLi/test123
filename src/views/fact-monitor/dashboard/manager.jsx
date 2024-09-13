@@ -135,6 +135,7 @@ export default function Manager({ goto }) {
 
   useAsyncEffect(async () => {
     const { body } = await getMonitorEnum()
+    debugger
     setUserList(body.allUser)
   }, [])
 
@@ -226,12 +227,26 @@ export default function Manager({ goto }) {
               }}
               onFinish={async (values) => {
                 values.ids = selectedRowKeys
-                await adjustCreator(values)
+                await adjustCreator({
+                  // values,
+                  ids: selectedRowKeys,
+                  userId: values.userObj.key,
+                  userName: values.userObj.label,
+                })
                 message.success('提交成功')
                 reload()
                 return true
               }}>
-              <ProFormSelect name="userId" label="用户列表" showSearch options={userList} />
+              <ProFormSelect
+                labelInValue
+                name="userObj"
+                label="用户列表"
+                showSearch
+                fieldProps={{
+                  labelInValue: true,
+                }}
+                options={userList}
+              />
             </ModalForm>
           </AuthWrapper>,
           <AuthWrapper key="del" auth={['biz_monitor:delete', 'B00000106']}>
