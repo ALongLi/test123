@@ -144,7 +144,7 @@ function TableList(props) {
               查看
             </LinkButton>
           </AuthWrapper>,
-          <AuthWrapper auth={['nse_merge_data:edit','B00000026']} key="shopping">
+          <AuthWrapper auth={['nse_merge_data:edit','B00000026']} key="copy">
             <Space>
               <LinkButton
                 key="copy"
@@ -152,15 +152,21 @@ function TableList(props) {
                 goto={goto}>
                 复制
               </LinkButton>
-              <CommonShoping
-                record={record}
-                key="shopping"
-                ruleCartType={'NSE_MERGE_DATA'}
-                reload={reload}
-                ruleNo={record?.mergeDataNo}
-              />
+             
             </Space>
           </AuthWrapper>,
+          <AuthWrapper auth={['B00000074']} key="shopping">
+          
+         
+            <CommonShoping
+              record={record}
+              key="shopping"
+              ruleCartType={'NSE_MERGE_DATA'}
+              reload={reload}
+              ruleNo={record?.mergeDataNo}
+            />
+        
+        </AuthWrapper>,
         ]
       },
     },

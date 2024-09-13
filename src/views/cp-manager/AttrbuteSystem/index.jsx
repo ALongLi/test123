@@ -139,6 +139,20 @@ function TableList(props) {
               </Space>
             )}
           </AuthWrapper>,
+           <AuthWrapper auth={['B00000074']} key="copy">
+           {!record.isGlobal && (
+             <Space>
+              
+               <CommonShoping
+                 record={record}
+                 key="shopping"
+                 ruleCartType={'SYSTEM_ATTRIBUTE'}
+                 reload={reload}
+                 ruleNo={record?.code}
+               />
+             </Space>
+           )}
+         </AuthWrapper>,
         ]
         return arr
       },

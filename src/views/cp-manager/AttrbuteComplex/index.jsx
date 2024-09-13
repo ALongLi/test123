@@ -162,6 +162,17 @@ function TableList(props) {
               />
             </Space>
           </AuthWrapper>,
+          <AuthWrapper auth={['B00000074']} key="shopping">
+         
+            <CommonShoping
+              record={record}
+              key="shopping"
+              ruleCartType={'COMPLEX_ATTRIBUTE'}
+              reload={reload}
+              ruleNo={record?.configKey}
+            />
+         
+        </AuthWrapper>,
         ]
         return arr
       },

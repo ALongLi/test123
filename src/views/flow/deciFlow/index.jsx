@@ -167,7 +167,7 @@ function Index(props) {
               </a>
             </AuthWrapper>
            
-            <AuthWrapper auth={['nse_master_flow:edit','B00000074']}>
+            <AuthWrapper auth={['B00000074']}>
               <CommonShoping
                 record={record}
                 key="shopping"
