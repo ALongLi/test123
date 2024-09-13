@@ -150,6 +150,7 @@ service.interceptors.response.use(
     if (returncode == '-100') {
       location.href = redirectUrl
     }
+    // code  1 特殊逻辑，部分成功 waring
     let codes = ['0', 'success', 0, '1']
     if (data.code == 1202) {
       // 风险域不匹配
