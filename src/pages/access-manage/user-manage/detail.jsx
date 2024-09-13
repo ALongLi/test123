@@ -240,7 +240,7 @@ function Detail({ goto, query, roles, userInfo }) {
         <div className="details_footer">
           <Space size={'large'}>
             <Button type="primary" htmlType="submit">
-              保存
+              {tenantId ? '提交申请' : '保存'}
             </Button>
             <Button
               onClick={() => {
