@@ -115,7 +115,6 @@ function Details({ goto, query, roles }) {
           <ProFormTextArea label="开量描述" name="configDesc" placeholder="请输入开量描述" disabled={type == 'view'} />
           <ProFormText disabled={type == 'view'} label="开量key值" name="keyDesc" placeholder="开量key值名称，uid" rules={[{ required: true, message: '请输入开量key值' }]} />
           <ProFormDigit label="每天开量数量" name="maxRunTimes" width='xs' disabled={type == 'view'} />
-          {type == 'edit' && <ProFormTextArea label='变更描述' name='comment' disabled={type == 'view'} rules={[{ required: true, message: '请输入变更描述' }]}/>}
         </Card>
 
         <Card title="配置信息">
@@ -149,6 +148,16 @@ function Details({ goto, query, roles }) {
             </ProFormGroup>
           </ProFormList>
         </Card>
+
+        {type == 'edit' &&
+          <Card>
+            <ProFormTextArea
+              label='变更描述'
+              name='comment'
+              disabled={type == 'view'}
+              rules={[{ required: true, message: '请输入变更描述' }]} />
+          </Card>
+        }
 
         <div className="details_footer">
           <Space size={'large'}>
