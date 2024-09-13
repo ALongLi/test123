@@ -529,6 +529,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         </>
       ),
     },
+    // 后端说这个权限是sc的，直接去掉
+    // isCanOption(roles, ['risk_event_feature:view']) && {
     {
       label: '特征列表',
       key: '3',
