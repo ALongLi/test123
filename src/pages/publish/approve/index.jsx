@@ -818,6 +818,8 @@ class Index extends MyBasePage {
                   <Select
                     style={{ width: '100%' }}
                     // value={team}
+                    allowClear
+                    showSearch
                     options={domainList}
                     fieldNames={{ label: 'domainName', value: 'domainId' }}
                     onChange={(val) => this.onEnumChange(val, 'riskDomain')}
