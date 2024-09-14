@@ -1312,7 +1312,7 @@ class List extends MyBasePage {
     return (
       <>
         <div className="p24 bgcfff search">
-          {window.tenantDomain?.rsk_tenant_token == 'finance' && (
+          {window.tenantDomain?.rsk_tenant_id == 'finance' && (
             <>
               <div className="df">
                 <div className="df aic searchItem w30b">
