@@ -347,6 +347,17 @@ function Index(props) {
                   onClick={handleOffline}>
                   批量申请下线
                 </Button>,
+               
+              ]
+            )
+          }
+          if (
+            isCanOption(roles, ['shopping_cart:add','B00000074']) &&
+            (workDomain == 'common' || platform == platformEnum.TENANT)
+          ) {
+            arr.push(
+              ...[
+               
                 <Button
                   id="btnBatchPublish"
                   key="add"

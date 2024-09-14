@@ -550,13 +550,7 @@ function TableList(props) {
                   onClick={handleOffline}>
                   批量申请下线
                 </Button>,
-                <Button
-                  key="add"
-                  id="btnBatchPublish"
-                  disabled={selectedRowKeys.length === 0}
-                  onClick={handleBatchAddRelease}>
-                  批量添加到待验证清单
-                </Button>,
+               
 
                 <Button
                   type="primary"
@@ -590,6 +584,19 @@ function TableList(props) {
                     setImportVisible(true)
                   }}>
                   导入
+                </Button>,
+              ]
+            )
+          }
+          if (isCanOption(roles, ['shopping_cart:add','B00000074'])) {
+            arr.push(
+              ...[
+                <Button
+                  key="add"
+                  id="btnBatchPublish"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={handleBatchAddRelease}>
+                  批量添加到待验证清单
                 </Button>,
               ]
             )

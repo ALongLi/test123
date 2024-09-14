@@ -401,6 +401,14 @@ function Index(props) {
                 <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                   批量申请下线
                 </Button>,
+               
+              ]
+            )
+          }
+          if (isCanOption(roles, ['shopping_cart:add','B00000074'])) {
+            arr.push(
+              ...[
+                
                 <Button
                   key="add"
                   disabled={selectedRowKeys.length === 0}

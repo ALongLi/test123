@@ -352,7 +352,7 @@ export default function Index(props) {
         }}
         tableAlertRender={false}
         toolBarRender={() => [
-          <AuthWrapper key="s" auth={['custom_decision:edit', 'B00000054']}>
+          <AuthWrapper key="edit" auth={['custom_decision:edit', 'B00000054']}>
             <Button
               id="batchShow"
               style={{ marginRight: '8px' }}
@@ -367,6 +367,9 @@ export default function Index(props) {
               onClick={handleOffline}>
               批量申请下线
             </Button>
+            
+          </AuthWrapper>,
+          <AuthWrapper key="add" auth={['shopping_cart:add','B00000074']}>
             <Button
               id="addPublish"
               disabled={selectedRowKeys.length === 0}

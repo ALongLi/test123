@@ -457,7 +457,7 @@ function TableList(props) {
               
             </Space>
           </AuthWrapper>,
-          <AuthWrapper key="handle2" auth={['B00000074']}>
+          <AuthWrapper key="handle2" auth={['shopping_cart:add','B00000074']}>
             <Button
                 key="add"
                 disabled={selectedRowKeys.length === 0}

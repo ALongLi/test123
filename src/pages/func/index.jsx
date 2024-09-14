@@ -352,6 +352,16 @@ function Index(props) {
                   onClick={handleOffline}>
                   批量申请下线
                 </Button>,
+                
+              ]
+            )
+          }
+          if (
+            isCanOption(roles, ['shopping_cart:add','B00000074']) &&
+            (workDomain == 'common' || isTeant)
+          ) {
+            arr.push(
+              ...[
                 <Button
                   id="btnBatchPulish"
                   key="add"

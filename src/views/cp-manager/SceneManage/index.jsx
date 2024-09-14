@@ -383,7 +383,7 @@ function TableList(props) {
               批量申请下线
             </Button>
           </AuthWrapper>,
-          <AuthWrapper key="handle" auth={['B00000074']}>
+          <AuthWrapper key="handle" auth={['shopping_cart:add','B00000074']}>
             <Button
               key="add"
               disabled={selectedRowKeys.length === 0}

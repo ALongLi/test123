@@ -382,7 +382,7 @@ function TableList(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['counter_data_flow:del','B00000074'])) {
+          if (isCanOption(roles, ['shopping_cart:add','B00000074'])) {
             arr.push(
               <Button
                   key="add"

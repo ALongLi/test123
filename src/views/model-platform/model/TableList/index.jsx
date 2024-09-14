@@ -280,7 +280,7 @@ function TableList(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_model:edit','B00000097'])) {
+          if (isCanOption(roles, ['shopping_cart:add','B00000074'])) {
             arr.push(
               ...[
                 // <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>

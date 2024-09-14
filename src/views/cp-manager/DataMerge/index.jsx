@@ -344,7 +344,7 @@ function TableList(props) {
               批量删除
             </Button>
           </AuthWrapper>,
-          <AuthWrapper key="handle3" auth={['B00000074']}>
+          <AuthWrapper key="handle3" auth={['shopping_cart:add','B00000074']}>
             <Button
                 key="add"
                 disabled={selectedRowKeys.length === 0}
