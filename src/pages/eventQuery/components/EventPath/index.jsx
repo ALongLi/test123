@@ -1064,7 +1064,7 @@ export default function Index(props) {
   }
 
   const getAllPanelKey = (nodes) => {
-    const iterator = nodes.map((item, index) => {
+    const iterator = nodes?.map((item, index) => {
       AllPanelKey.push(item.data.logPrefix)
       {
         item.nodes && getAllPanelKey(item.nodes)
