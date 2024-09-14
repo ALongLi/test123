@@ -2068,15 +2068,8 @@ function Detail(props) {
                 label="决策结果:"
                 name="result"
                 rules={[{ required: true, message: '请选择决策结果' }]}>
-                <Radio.Group>
-                  {resultCode?.map((v) => {
-                    return (
-                      <Radio value={v.value} key={v.value + v.label}>
-                        {v.label}
-                      </Radio>
-                    )
-                  })}
-                </Radio.Group>
+               
+                <span style={{color:'red'}}> 该接入点下未配置决策分，请先去决策分管理配置。</span>
               </Form.Item>
             )}
             {/* <Form.Item

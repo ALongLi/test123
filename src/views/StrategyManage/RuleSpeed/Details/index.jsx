@@ -169,6 +169,7 @@ const Details = (props) => {
   const [sceneOpt, setSceneOpt] = useState([])
 
   const [decisionTable, setDecisionTable] = useState([])
+  const [noDecisionTips,setNoDecisionTips] = useState('')
 
   const nestedColumns = [
     {
@@ -219,7 +220,7 @@ const Details = (props) => {
       const res = await getDetailByEpNo({ epNo: vals })
       const { code, body } = res || { code: '', body: {} }
       if (code == '0') {
-        const { id, descriptions } = body || { id: '', desription: [] }
+        const { id, descriptions } = body || { id: '', descriptions: [] }
         setDecisionTable(descriptions)
         setRiskLevelConfigId(id)
         // setContent(expandedRowRender(desription))
@@ -376,13 +377,13 @@ const Details = (props) => {
       if (details && details?.epNos && details?.epNos?.length > 0) {
         getSaveSelectOptionFun(details?.epNos[0])
         const res = await getDetailByEpNo({ epNo: details?.epNos[0] })
-        const { code, body } = res || { code: '', body: {} }
+        const { code, body, message } = res || { code: '', body: {} }
 
         if (code == '0') {
           const { id, descriptions } = body || { id: '', desription: [] }
           setDecisionTable(descriptions)
           setRiskLevelConfigId(id)
-        }
+        } 
       }
     })()
   }, [details])
@@ -512,19 +513,11 @@ const Details = (props) => {
             </FormItem>
           ) : (
             <FormItem
-              label="决策结果:"
-              name="decisionType"
-              rules={[{ required: true, message: '请选择决策结果' }]}>
-              <Radio.Group>
-                {resDecision?.map((v) => {
-                  return (
-                    <Radio value={v.code} key={v.code + v.name}>
-                      {v.name}
-                    </Radio>
-                  )
-                })}
-              </Radio.Group>
-            </FormItem>
+            label="决策结果:"
+            name="decisionType"
+            rules={[{ required: true, message: '请选择决策结果' }]}>
+              <span style={{color:'red'}}> 该接入点下未配置决策分，请先去决策分管理配置。</span>
+          </FormItem>
           )}
 
           <FormItem label="决策分:">
