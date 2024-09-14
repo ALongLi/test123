@@ -78,7 +78,7 @@ const Details = (props) => {
     accept: '.pmml,.pmml.gz,.xml,.xml.gz,.pb,.pb.tar,.pb.tar.gz,.pb.tar.zip',
     // headers:{
     //   'rsk_tenant_id':'finance',
-    //  // ...window.tenantAndDomain,
+    //  // ...window.cusReqHeads,
     // },
 
     fieldProps: {
@@ -90,7 +90,7 @@ const Details = (props) => {
         showDownloadIcon: true,
       },
       headers: {
-        ...window.tenantAndDomain,
+        ...window.cusReqHeads,
       },
     },
     labelCol: {

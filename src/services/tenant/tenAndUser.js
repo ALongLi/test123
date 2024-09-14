@@ -79,6 +79,12 @@ export async function getTenantAndDomain() {
       tenantList: result.body,
       domainList: domainlist?.body,
     }
+    window.cusReqHeads = {
+      rsk_tenant_token: tenToken.body,
+      rsk_tenant_id: tent.tenantId,
+      rsk_domain_token: domainToken?.body,
+      rsk_domain_id: domain?.domainId,
+    }
     //把默认选中的风险域再塞到cookie中
     setCookie(
       authDomainKey,

@@ -19,21 +19,21 @@ const formItemLayout = {
 function Import(props) {
   const { importVisible, setImportVisible, reload, params = {}, inputListNo } = props
   const [listNo, setListNo] = useState('') // 保存当前名单库编号
-  const [corpsMap,setCorpsMap]=useState({})
-  const [corpNo,setCorpNo]=useState([])
-  const formRef=useRef()
+  const [corpsMap, setCorpsMap] = useState({})
+  const [corpNo, setCorpNo] = useState([])
+  const formRef = useRef()
   const handleBwChange = async (val) => {
-    if(!val){
+    if (!val) {
       setCorpsMap({})
       setListNo('')
-      return 
+      return
     }
 
     console.log('val---', val)
-    const data=await getListLibraryInfo(val)
-    const mapVal={}
-    data.body.corps.split(',').forEach((item)=>{
-      mapVal[item]=item
+    const data = await getListLibraryInfo(val)
+    const mapVal = {}
+    data.body.corps.split(',').forEach((item) => {
+      mapVal[item] = item
     })
     setCorpsMap(mapVal)
     setListNo(val)
@@ -69,7 +69,7 @@ function Import(props) {
     withCredentials: true,
     accept: '.xls,.xlsx',
     headers: {
-      ...window.tenantAndDomain,
+      ...window.cusReqHeads,
     },
     // headers: {
     //   'rsk-sso-token': getCookie(ssokey),
@@ -79,11 +79,11 @@ function Import(props) {
       let pattern = /^.*\.(?:xls|xlsx)$/i
       let fileType = pattern.test(file.name)
       const isLt20M = file.size / 1024 / 1024 < 20
-      if(listNo==''){
+      if (listNo == '') {
         message.error('名单库编号不可为空')
         return false
       }
-      if(corpNo.length==0){
+      if (corpNo.length == 0) {
         message.error('站点不可为空')
         return false
       }
@@ -160,7 +160,7 @@ function Import(props) {
       }
     },
     showUploadList: false,
-    data: { listNo: listNo,corps: corpNo.join(',') },
+    data: { listNo: listNo, corps: corpNo.join(',') },
   }
 
   // const downloadTemplate = () => {
@@ -202,12 +202,12 @@ function Import(props) {
         <ProFormSelect
           valueEnum={corpsMap}
           name="corps"
-          onChange={(val)=>{
+          onChange={(val) => {
             setCorpNo(val)
           }}
           label="录入站点"
           fieldProps={{
-            mode:"multiple"
+            mode: 'multiple',
           }}
         />
         <FormItem label="批量录入模板" name="template">

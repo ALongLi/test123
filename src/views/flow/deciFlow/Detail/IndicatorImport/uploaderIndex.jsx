@@ -18,7 +18,7 @@ function IndicatorUploader(props) {
     name: 'batchFile',
     action: serviceUrl,
     headers: {
-      ...window.tenantAndDomain,
+      ...window.cusReqHeads,
     },
     withCredentials: true,
     beforeUpload: (file) => {
@@ -43,26 +43,17 @@ function IndicatorUploader(props) {
 
         if (res.code === '0' && res.success) {
           Modal.success({
-            title: "导入成功",
-            content: (
-              <div>
-                导入成功，请切换到最新的草稿版本查看结果。
-              </div>
-            ),
+            title: '导入成功',
+            content: <div>导入成功，请切换到最新的草稿版本查看结果。</div>,
             onOk: () => {
               location.reload()
             },
           })
-
         } else {
           Modal.warning({
-            title: "导入失败",
-            content: (
-              <div>
-               {res.message}
-              </div>
-            ),
-            afterClose:{}
+            title: '导入失败',
+            content: <div>{res.message}</div>,
+            afterClose: {},
           })
         }
         setImportVisible(false)

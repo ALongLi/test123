@@ -37,7 +37,7 @@ function Uploader(props) {
     name: 'batchFile',
     action: serviceUrl,
     headers: {
-      ...window.tenantAndDomain,
+      ...window.cusReqHeads,
     },
     withCredentials: true,
     beforeUpload: (file) => {
