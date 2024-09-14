@@ -1608,7 +1608,7 @@ class List extends MyBasePage {
     return (
       <>
         <div className="p24 bgcfff search">
-          {window.tenantDomain?.rsk_tenant_id == 'finance' && (
+          {window.tenantAndDomain?.rsk_tenant_id == 'finance' && (
             <div className="df">
               <div className="df aic searchItem w30b">
                 <label className="w20b tar">发布类型</label>
