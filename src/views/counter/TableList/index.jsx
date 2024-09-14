@@ -225,7 +225,7 @@ function TableList(props) {
   }
 
   /**
-   * 批量添加到待发布清单
+   * 批量添加到待验证清单
    */
   const handleBatchAddRelease = async () => {
     const param = selectedRowKeys.map((item) => {
@@ -235,7 +235,7 @@ function TableList(props) {
       }
     })
     Modal.confirm({
-      title: '确认批量添加到待发布清单吗？',
+      title: '确认批量添加到待验证清单吗？',
       icon: <ExclamationCircleOutlined />,
       content: '',
       okText: '确认',
@@ -388,7 +388,7 @@ function TableList(props) {
                   key="add"
                   disabled={selectedRowKeys.length === 0}
                   onClick={handleBatchAddRelease}>
-                  批量添加到待发布清单
+                  批量添加到待验证清单
                 </Button>,
             )
           }
