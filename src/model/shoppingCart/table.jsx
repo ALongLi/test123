@@ -304,6 +304,7 @@ const nseDetailForCart = [
   {
     title: '所属平台',
     dataIndex: 'platform',
+    hideInTable: true,
   },
   {
     title: '所属风险域',
