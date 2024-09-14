@@ -343,8 +343,7 @@ export const getRuleCategory = createAsyncThunk('common/getRuleCategory', async 
 // 获取用户信息 rsk_tenant_token 存在租户获取，不存在则白户或者管理平台获取
 export const getInfo = createAsyncThunk('common/getInfo', async (rsk_tenant_token) => {
   const userData = await getUserInfo(rsk_tenant_token)
-  const { administrator, roles } = userData
-  if (administrator) roles.push('administrator')
+
   return userData
 })
 // 获取站点信息

@@ -32,6 +32,8 @@ export async function getUserInfo(rsk_tenant_token) {
       userInfo = body
       userInfo.userImg = getUserImg(userInfo.employeeNo)
       userInfo.roles = body.permissions.map(({ code }) => code) || []
+      const { administrator, roles } = userInfo
+      if (administrator) roles.push('administrator')
     }
     return userInfo
   } else {
@@ -80,6 +82,8 @@ export async function getUserInfo(rsk_tenant_token) {
         '/',
         ''
       )
+      const { administrator, roles } = userInfo
+      if (administrator) roles.push('administrator')
       return userInfo
     }
   }

@@ -538,7 +538,7 @@ class Index extends MyBasePage {
           if (item.platform && item.platform.toUpperCase() == 'QUNAR') {
             isqunar = true
           }
-          teamList.push(item.team || 'BASE')
+          teamList.push(item.riskDomain)
           ruleCartTypeList.push(item.ruleCartType)
           return
         }
@@ -554,7 +554,9 @@ class Index extends MyBasePage {
     if (uniqueArr(teamList).length > 1) {
       WarningView({
         title: '警告:验证提醒',
-        content: <div className="mt20">一个旁路验证任务只允许验证同一团队的规则，不允许跨团队</div>,
+        content: (
+          <div className="mt20">一个旁路验证任务只允许验证同一风险域的规则，不允许跨风险域</div>
+        ),
       })
       return
     }
