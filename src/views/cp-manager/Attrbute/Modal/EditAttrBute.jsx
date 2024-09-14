@@ -241,12 +241,12 @@ function CreateForm(props) {
                       {
                         label: '单属性',
                         value: 'Single',
-                        disabled: !roles?.includes('attribute_dict:edit'),
+                        disabled: !roles?.includes('B00000020'),
                       },
                       {
                         label: '拼接属性',
                         value: 'Complex',
-                        disabled: !roles?.includes('attribute_dict_complex:edit'),
+                        disabled: !roles?.includes('B00000023'),
                       },
                       // {
                       //   label: '系统属性',
