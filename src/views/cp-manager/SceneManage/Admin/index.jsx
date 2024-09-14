@@ -176,16 +176,18 @@ const Details = (props) => {
                 </FormItem>
               </Col>
             </AuthWrapper>
-            <Col span={8}>
-              <FormItem label="补齐全量属性" name="isCompleteAllAttributes">
-                <Checkbox
-                  disabled={isView}
-                  checked={ruleEnable}
-                  onChange={() => setRuleEnable(!ruleEnable)}>
-                  启用
-                </Checkbox>
-              </FormItem>
-            </Col>
+            <AuthWrapper auth="B00000255">
+              <Col span={8}>
+                <FormItem label="补齐全量属性" name="isCompleteAllAttributes">
+                  <Checkbox
+                    disabled={isView}
+                    checked={ruleEnable}
+                    onChange={() => setRuleEnable(!ruleEnable)}>
+                    启用
+                    </Checkbox>
+                  </FormItem>
+              </Col>
+            </AuthWrapper>
 
             {/* {platform == platformEnum.NSE && <Col span={8}></Col>} */}
             <AuthWrapper auth="B00000162">
