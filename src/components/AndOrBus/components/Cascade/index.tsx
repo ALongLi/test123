@@ -440,7 +440,7 @@ class Calculate extends React.Component<IProp, IState> {
 
           <Tooltip placement="topLeft" title={title}>
             <TreeSelect
-              placeholder="请选择左值(特征、属性、指标)"
+              placeholder="请选择左值(特征、属性)"
               onBlur={this.handleSelectLeftBlur}
               onFocus={this.handleSelectLeftFocus}
               onChange={this.handleSelectLeft}
