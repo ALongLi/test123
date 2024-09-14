@@ -472,7 +472,6 @@ class Index extends MyBasePage {
     let data = []
     const ruleRootUrl = qconfigData.common.ruleRootPublishUrl
     const urlForLink = qconfigData.common.urlForLink
-    const riskDomain = currentTar.riskDomain
     currentTar.histories.forEach((item, index) => {
       const { ruleNo, createUserName, createAt, ruleVersion } = item
       const ruleCartType = item.historyId.type
@@ -490,7 +489,6 @@ class Index extends MyBasePage {
         createAt,
         ruleVersion,
         linkUrl,
-        riskDomain,
         importType: item.type,
         enable: item.enable ? '启用' : '禁用',
       })

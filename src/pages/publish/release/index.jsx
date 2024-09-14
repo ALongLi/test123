@@ -697,7 +697,6 @@ class List extends MyBasePage {
     let data = []
     const teamdesc = currentTar.team ? MapObj.ruleGroupMap[currentTar.team] : ''
     debugger
-    const riskDomain = currentTar.riskDomain
 
     currentTar.histories.forEach((item, index) => {
       const { ruleNo, createUserName, createAt, ruleVersion } = item
@@ -720,7 +719,6 @@ class List extends MyBasePage {
         linkUrl,
         importType: item.type,
         enable: item.enable ? '启用' : '禁用',
-        riskDomain,
       })
     })
     return data

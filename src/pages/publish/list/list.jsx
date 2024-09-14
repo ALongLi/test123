@@ -811,7 +811,6 @@ class List extends MyBasePage {
     const urlForLink = qconfigData.common.urlForLink
     let data = []
     const teamdesc = currentTar.team ? MapObj.ruleGroupMap[currentTar.team] : ''
-    const riskDomain = currentTar.riskDomain
     currentTar.histories.forEach((item, index) => {
       const { ruleNo, createUserName, createAt, ruleVersion } = item
       const ruleCartType = item.historyId.type
@@ -827,7 +826,6 @@ class List extends MyBasePage {
         ruleCartType,
         platform,
         team,
-        riskDomain,
         createUserName,
         createAt,
         ruleVersion,
