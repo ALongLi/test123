@@ -151,7 +151,7 @@ function DetailsView(props) {
         console.log('res--', res)
 
         if (code == '0') {
-          const { id, descriptions } = body || { id: '', desription: [] }
+          const { id, descriptions } = body || { id: '', descriptions: [] }
           setDecisionTable(descriptions)
           setRiskLevelConfigId(id)
         }
@@ -981,13 +981,7 @@ function DetailsView(props) {
                   <span style={{color:'red'}}> 该接入点下未配置决策分，请先去决策分管理配置。</span>
               </Form.Item>
             )}
-            {/* <Form.Item
-              {...customLayout}
-              name="result"
-              label="决策结果"
-              rules={[{ required: true, message: '请输入决策结果' }]}>
-              <Radio.Group options={resultCode}></Radio.Group>
-            </Form.Item> */}
+           
           </Col>
           <Col span={24}>
             <Form.Item

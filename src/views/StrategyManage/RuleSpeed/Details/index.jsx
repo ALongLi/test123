@@ -75,16 +75,7 @@ const { TextArea } = Input
 //   </div>
 // )
 
-export const resDecision = [
-  {
-    code: 'pass',
-    name: '通过',
-  },
-  {
-    code: 'refuse',
-    name: '拒绝',
-  },
-]
+
 const Details = (props) => {
   const {
     details,
@@ -381,9 +372,10 @@ const Details = (props) => {
         const { code, body, message } = res || { code: '', body: {} }
 
         if (code == '0') {
-          const { id, descriptions } = body || { id: '', desription: [] }
+          const { id, descriptions } = body || { id: '', descriptions: [] }
           setDecisionTable(descriptions)
           setRiskLevelConfigId(id)
+          setNoDecisionTips(msg)
         } 
       }
     })()

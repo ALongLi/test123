@@ -182,7 +182,6 @@ service.interceptors.response.use(
     return Promise.resolve(data)
   },
   (err) => {
-    debugger
 
     const { loading = false } = err.config || {}
     if (loading) hideLoading()

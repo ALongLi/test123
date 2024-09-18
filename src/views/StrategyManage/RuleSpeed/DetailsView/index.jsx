@@ -61,7 +61,7 @@ const DetailsView = (props) => {
         const { code, body, message } = res || { code: '', body: {} }
 
         if (code == '0') {
-          const { id, descriptions } = body || { id: '', desription: [] }
+          const { id, descriptions } = body || { id: '', descriptions: [] }
           
           setDecisionTable(descriptions)
 

@@ -176,7 +176,6 @@ export default function Index() {
 
   const handleStorageChange = (event) => {
     if (event.key == 'domainId') {
-      debugger
       // ctrlDownRef.current = false
     }
   }

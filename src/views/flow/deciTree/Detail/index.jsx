@@ -126,6 +126,7 @@ function Detail(props) {
     nodeId: '',
     data: { busiData: { name: '', desc: '', recogniList: [], actions: [] } },
   })
+  const [noDecisionTips,setNoDecisionTips] = useState('')
   const [state, setState] = useSetState({
     bwList: [],
     varList: [],
@@ -285,9 +286,10 @@ function Detail(props) {
         console.log('res--', res)
 
         if (code == '0') {
-          const { id, descriptions } = body || { id: '', desription: [] }
+          const { id, descriptions } = body || { id: '', desriptions: [] }
           setDecisionTable(descriptions)
           setRiskLevelConfigId(id)
+          setNoDecisionTips(msg)
         }
       }
     })()
@@ -2069,7 +2071,7 @@ function Detail(props) {
                 name="result"
                 rules={[{ required: true, message: '请选择决策结果' }]}>
                
-                <span style={{color:'red'}}> 该接入点下未配置决策分，请先去决策分管理配置。</span>
+                <span style={{color:'red'}}> {noDecisionTips || '该接入点下未配置决策分，请先去决策分管理配置。'}</span>
               </Form.Item>
             )}
             {/* <Form.Item

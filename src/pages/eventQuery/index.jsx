@@ -37,7 +37,6 @@ function Index({ roles, tenantDomain }) {
 
   const { rsk_tenant_id } = tenantDomain
   const webSiteList = useSelector(({ common }) => common?.webSiteList)
-  debugger
   // CP列表--读取
   const eventPointReadSelect = useSelector(({ common }) => {
     return common?.eventPointRead
