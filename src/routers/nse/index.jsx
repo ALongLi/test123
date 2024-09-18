@@ -41,7 +41,7 @@ const nseRouteList = [
       {
         path: 'app-list',
         label: '事件聚合查询',
-        role: ['agg_query:view', 'agg_query_bypass:view', 'B00000002', 'M00000002'],
+        role: ['M00000002'],
         icon: <BlockOutlined />,
         element: lazyLoad(() => import('@/pages/tool/agg-list')),
       },
@@ -84,7 +84,7 @@ const nseRouteList = [
               {
                 path: 'cp-manager/contract-manage',
                 label: '契约概览',
-                role: ['contract_attributes:view', 'M00000007'],
+                role: ['M00000007'],
                 element: lazyLoad(() => import('@/pages/cp-manager/contract-manage')),
               },
               {

@@ -115,7 +115,7 @@ function Index(props) {
                  
                 ]
               )
-              if(isCanOption(roles, ['B00000074'])){
+              if(isCanOption(roles, ['B00000074','FP30641'])){
                 arr.push(
                     <CommonShoping
                     record={record}
