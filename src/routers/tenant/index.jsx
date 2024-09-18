@@ -247,13 +247,13 @@ const tenantRouteList = [
             element: lazyLoad(() => import('@/pages/publish/release')),
           },
 
-          // {
-          //   path: 'report',
-          //   label: '旁路报告',
-          //   // role: [],
-          //   hidden: true,
-          //   element: lazyLoad(() => import('@/pages/publish/report')),
-          // },
+          {
+            path: 'report',
+            label: '旁路报告',
+            role: ['FP30655'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/publish/report')),
+          },
         ],
       },
       {
