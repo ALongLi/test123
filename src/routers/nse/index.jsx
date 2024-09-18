@@ -894,7 +894,7 @@ const nseRouteList = [
           {
             path: 'report',
             label: '旁路报告',
-            role: ['release_bypass_report:view', 'B00000086'],
+            role: ['release_bypass_report:view', 'B00000081'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/publish/report')),
           },
