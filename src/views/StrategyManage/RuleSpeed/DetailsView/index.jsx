@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from 'react'
+import React, { useRef, useEffect,useState } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { Button, Space, Card, Tag } from 'antd'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
@@ -21,6 +21,8 @@ const DetailsView = (props) => {
   const [state, setState] = useSetState({
     details: [],
   })
+  const [decisionTable, setDecisionTable] = useState([])
+  const [decisionEnum, setDecisionEnum] = useState({})
   useEffect(() => {
     if (details) {
       const { offlineKeyRules = [], conditionExpression = '' } = details || {}
@@ -52,6 +54,31 @@ const DetailsView = (props) => {
       })
     }
   }, [])
+  useEffect(() => {
+    ;(async () => {
+      if (details && details?.epNos && details?.epNos?.length > 0) {
+        const res = await getDetailByEpNo({ epNo: details?.epNos[0] })
+        const { code, body, message } = res || { code: '', body: {} }
+
+        if (code == '0') {
+          const { id, descriptions } = body || { id: '', desription: [] }
+          
+          setDecisionTable(descriptions)
+
+          const decisionTypeEnum = descriptions?.reduce((acc, item) => {  
+           
+            acc[item.code] = item.name;  
+            return acc;  
+        }, {}); 
+        setDecisionEnum(decisionTypeEnum)
+        
+
+         
+        } 
+       
+      }
+    })()
+  }, [details])
   return (
     <div className="con-bg">
       <Card title="基础信息">
@@ -140,13 +167,7 @@ const DetailsView = (props) => {
             {
               title: '决策结果',
               dataIndex: 'decisionType',
-              valueEnum: {
-                pass: { text: '通过', status: 'Success' },
-                refuse: {
-                  text: '拒绝',
-                  status: 'Error',
-                },
-              },
+              valueEnum:decisionEnum
             },
             {
               title: '决策分',

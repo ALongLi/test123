@@ -218,11 +218,12 @@ const Details = (props) => {
       setSelectNos(vals)
       getSaveSelectOptionFun(vals)
       const res = await getDetailByEpNo({ epNo: vals })
-      const { code, body } = res || { code: '', body: {} }
+      const { code, body,message:msg } = res || { code: '', body: {} }
       if (code == '0') {
         const { id, descriptions } = body || { id: '', descriptions: [] }
         setDecisionTable(descriptions)
         setRiskLevelConfigId(id)
+        setNoDecisionTips(msg)
         // setContent(expandedRowRender(desription))
       }
     }
@@ -516,7 +517,7 @@ const Details = (props) => {
             label="决策结果:"
             name="decisionType"
             rules={[{ required: true, message: '请选择决策结果' }]}>
-              <span style={{color:'red'}}> 该接入点下未配置决策分，请先去决策分管理配置。</span>
+              <span style={{color:'red'}}> {noDecisionTips || '该接入点下未配置决策分，请先去决策分管理配置。'}</span>
           </FormItem>
           )}
 
