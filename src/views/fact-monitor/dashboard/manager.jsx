@@ -213,7 +213,7 @@ export default function Manager({ goto }) {
         }}
         tableAlertRender={false}
         toolBarRender={() => [
-          <AuthWrapper key="adjust" auth={['biz_monitor_admin']}>
+          <AuthWrapper key="adjust" auth={['biz_monitor_admin','B00000113']}>
             <ModalForm
               title="调整创建人"
               key="adjust"
