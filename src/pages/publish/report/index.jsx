@@ -36,7 +36,7 @@ class Index extends MyBasePage {
   isRenderEchart = false
   state = {
     reportData: {},
-    radioValue: this.props.webSite.siteList[0]?.name || 'TRIP',
+    radioValue: this.props?.webSite?.siteList?.[0]?.name || 'TRIP',
     divideRadioValue: 'TIME',
     sceneData: {
       sceneCtripReportData: [],
