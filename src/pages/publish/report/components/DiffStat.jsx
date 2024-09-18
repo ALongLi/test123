@@ -110,6 +110,11 @@ export default function Diffstat(props) {
       },
     },
     {
+      title: '请求来源',
+      dataIndex: 'requestSource',
+      width: 100,
+    },
+    {
       title: '操作类型',
       dataIndex: 'operateType',
       width: 100,
@@ -181,7 +186,7 @@ export default function Diffstat(props) {
         row.ruleType != 'scenes' && (
           <a
             onClick={async () => {
-              const { epNo, ruleName, ruleType, scenesNo = '' } = row
+              const { epNo, ruleName, ruleType, scenesNo = '',requestSource='' } = row
               const releaseTarNo = querystring('releaseOrderNo', location.href)
 
               const { body } = await byPassSample({
@@ -192,6 +197,7 @@ export default function Diffstat(props) {
                 platform,
                 ruleType,
                 scenesNo,
+                requestSource
               })
               setSampleDataSource(body)
               // setRowData(row)
@@ -233,6 +239,11 @@ export default function Diffstat(props) {
       },
     },
     {
+      title: '请求来源',
+      dataIndex: 'requestSource',
+      width: 100,
+    },
+    {
       title: '操作类型',
       dataIndex: 'operateType',
       width: 100,
@@ -305,7 +316,7 @@ export default function Diffstat(props) {
         row.ruleType != 'scenes' && (
           <a
             onClick={async () => {
-              const { epNo, ruleName, ruleType, scenesNo = '' } = row
+              const { epNo, ruleName, ruleType, scenesNo = '',requestSource='' } = row
               const releaseTarNo = querystring('releaseOrderNo', location.href)
 
               const { body } = await byPassSample({
@@ -316,6 +327,7 @@ export default function Diffstat(props) {
                 platform,
                 ruleType,
                 scenesNo,
+                requestSource
               })
               setSampleDataSource(body)
               // setRowData(row)
