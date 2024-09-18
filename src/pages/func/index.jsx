@@ -282,6 +282,7 @@ function Index(props) {
                 'nse_feature_function:edit',
                 'nse_feature_function:view',
                 'FP29179',
+                'B00000179'
               ])
             ) {
               if (workDomain == 'common' || isTeant) {
