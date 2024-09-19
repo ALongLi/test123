@@ -14,7 +14,8 @@ import { deleteById, getList, handleEnable } from '@/services/distributionPolicy
 import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { getEnumMap } from '@/utils/common'
-import { isTeant, platform, platformEnum } from '@/utils'
+
+import { isTeant, platform, platformEnum,getNewEnumMap } from '@/utils'
 // const open_status = []
 // const close_status = []
 const TableList = () => {
@@ -23,9 +24,14 @@ const TableList = () => {
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
-
+  // CP列表--读取
+  const eventPointReadSelect = useSelector(({ common }) => {
+    return common?.eventPointRead
+  })
+  const eventPointReadEnum = getNewEnumMap(eventPointReadSelect?.readList)
   const initColumns = [
     {
       title: '接入点',
@@ -36,7 +42,7 @@ const TableList = () => {
         allowClear: true,
       },
       hideInTable: true,
-      valueEnum: eventPointSelectEnum,
+      valueEnum: eventPointReadEnum,
     },
     {
       title: '接入点',
