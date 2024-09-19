@@ -454,10 +454,9 @@ const nseRouteList = [
             label: '血缘关系',
             element: lazyLoad(() => import('@/pages/feature-manage/blood-line/list')),
             role: [
-              'nse_feature:view',
+           
               'M00000020',
-              'nse_feature_function:view',
-              'nse_data_view:view',
+             
             ],
           },
           {
@@ -465,10 +464,9 @@ const nseRouteList = [
             label: '数据血缘',
             element: lazyLoad(() => import('@/pages/feature-manage/data-blood/list')),
             role: [
-              'nse_feature:view',
+             
               'M00000021',
-              'nse_feature_function:view',
-              'nse_data_view:view',
+              
             ],
           },
           {
@@ -853,48 +851,44 @@ const nseRouteList = [
         label: '发布管理',
         path: 'publish',
         role: [
-          'release_order_wait_online:view',
-          'release_order_wait_apply:view',
-          'release_order_wait_publish:view',
-          'release_order_list:view',
-          'release_order_history:view',
+          
           'P00000015',
         ],
         children: [
           {
             path: 'toOnline',
             label: '待上线',
-            role: ['release_order_wait_online:view', 'M00000040'],
+            role: ['M00000040'],
             element: lazyLoad(() => import('@/pages/publish/release')),
           },
           {
             path: 'approve',
             label: '待审核',
-            role: ['release_order_wait_apply:view', 'M00000042'],
+            role: ['M00000042'],
             element: lazyLoad(() => import('@/pages/publish/approve')),
           },
           {
             path: 'release',
             label: '待发布',
-            role: ['release_order_wait_publish:view', 'M00000043'],
+            role: ['M00000043'],
             element: lazyLoad(() => import('@/pages/publish/release')),
           },
           {
             path: 'releaseHis',
             label: '发布历史',
-            role: ['release_order_list:view', 'M00000046'],
+            role: ['M00000046'],
             element: lazyLoad(() => import('@/pages/publish/release')),
           },
           {
             path: 'history',
             label: '发布历史(策略维度)',
-            role: ['release_order_history:view', 'M00000047'],
+            role: ['M00000047'],
             element: lazyLoad(() => import('@/pages/publish/history/history')),
           },
           {
             path: 'report',
             label: '旁路报告',
-            role: ['release_bypass_report:view', 'B00000081'],
+            role: ['B00000081'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/publish/report')),
           },
@@ -921,16 +915,14 @@ const nseRouteList = [
         path: '',
         key: 'data-product',
         role: [
-          'counter_data_flow:view',
-          'nse_decision_table:view',
-          'list_manage:view',
+          
           'P00000026',
         ],
         children: [
           {
             path: 'decision-table',
             label: '决策表管理',
-            role: ['nse_decision_table:view', 'M00000050'],
+            role: ['M00000050'],
             element: lazyLoad(() => import('@/pages/decision-table')),
           },
           {

@@ -37,7 +37,7 @@ export const FactMonitorModule = {
     {
       path: 'fact-monitor/dashboard',
       label: '我的关注',
-      role: ['biz_monitor:view', 'biz_monitor_bypass:view','M00000051'],
+      role: ['M00000051'],
       element: lazyLoad(() => import('@/pages/fact-monitor/dashboard')),
       // element: <Dashboard />,
     },
@@ -45,7 +45,7 @@ export const FactMonitorModule = {
       path: 'fact-monitor/definition',
       label: '业务监控',
       element: lazyLoad(() => import('@/pages/fact-monitor/definition')),
-      role: ['biz_monitor:view', 'biz_monitor_bypass:view','M00000052'],
+      role: ['M00000052'],
     },
     {
       path: 'fact-monitor/dashboard/graph',
@@ -85,7 +85,7 @@ export const FactMonitorModule = {
       path: 'fact-monitor/attribute',
       label: '属性监控',
       element: lazyLoad(() => import('@/pages/fact-monitor/attribute')),
-      role: ['attr_monitor:view','M00000054'],
+      role: ['M00000054'],
     },
     {
       path: 'fact-monitor/dashboard/attrGraph',
@@ -105,13 +105,13 @@ export const FactMonitorModule = {
       path: 'fact-monitor/dashboard/manager',
       element: lazyLoad(() => import('@/pages/fact-monitor/dashboard/manager')),
       label: '管理仪表盘',
-      role: ['biz_monitor:view', 'biz_monitor_bypass:view','M00000055'],
+      role: ['M00000055'],
     },
     {
       path: 'fact-monitor/alert-log',
       element: lazyLoad(() => import('@/pages/fact-monitor/alert-log')),
       label: '告警日志',
-      role: ['biz_monitor:view', 'biz_monitor_bypass:view','M00000056'],
+      role: ['M00000056'],
     },
   ],
 }

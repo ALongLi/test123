@@ -21,7 +21,7 @@ import { isCanOption } from '@/utils/member'
 import { connect } from 'react-redux'
 import CommonShoping from '@/components/CommonShoping'
 import CommonStatus from '@/components/CommonStatus'
-import { getEnumMap } from '@/utils'
+import { getEnumMap,isTeant } from '@/utils'
 import { runtimeStatus } from '@/utils/enum'
 import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
@@ -309,16 +309,17 @@ function TableList(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            // <Button
-            //   icon={<PlusOutlined />}
-            //   key="submit"
-            //   type="primary"
-            //   disabled={!isCanOption(roles, ['system_attribute:edit', 'FP30610','B00000207'])}
-            //   onClick={() => {
-            //     goto(`/cp-manager/attrbute-system/details?type=add`)
-            //   }}>
-            //   新建
-            // </Button>,
+            isTeant ? 
+            <Button
+              icon={<PlusOutlined />}
+              key="submit"
+              type="primary"
+              disabled={!isCanOption(roles, ['system_attribute:edit', 'FP30610'])}
+              onClick={() => {
+                goto(`/cp-manager/attrbute-system/details?type=add`)
+              }}>
+              新建
+            </Button> : null,
           ],
         }}
         manualRequest={false}
