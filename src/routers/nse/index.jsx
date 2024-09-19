@@ -51,13 +51,7 @@ const nseRouteList = [
         label: '引擎接入管理',
         path: '',
         role: [
-          'scene_contract:view',
-          'attribute_dict:view',
-          'nse_merge_data:view',
-          'contract_attributes:view',
-          'risk_contract:view',
-          'standard_attribute:view',
-          'complex_attribute:view',
+        
           'P00000006',
         ],
         key: 'cp-manager',
@@ -72,11 +66,7 @@ const nseRouteList = [
             path: '',
             label: '契约管理',
             role: [
-              'scene_contract:view',
-              'contract_attributes:view',
-              'risk_contract:view',
-              'standard_attribute:view',
-              'complex_attribute:view',
+              
               'P00000007',
             ],
             key: 'contract-manage',
@@ -484,35 +474,26 @@ const nseRouteList = [
         key: 'strategy',
         label: '策略平台',
         role: [
-          'nse_fast_rule:view',
-          'nse_deep_rule:view',
-          'nse_deep_rule_set:view',
-          'custom_decision:view',
-          'decision_code:view',
-          'rule_category:view',
-          'nse_flow_selector:view',
-          'nse_master_flow:view',
-          'nse_decision_tree:view',
-          'nse_identification_tree:view',
+         
           'P00000008',
         ],
         children: [
           {
             label: '快速识别',
-            role: ['nse_fast_rule:view', 'P00000009'],
+            role: ['P00000009'],
             path: '',
             key: 'fastIdentify',
             children: [
               {
                 path: 'strategy-manage/rule-speed',
                 label: '快速规则',
-                role: ['nse_fast_rule:view', 'M00000023'],
+                role: ['M00000023'],
                 element: lazyLoad(() => import('@/pages/strategy-manage/rule-speed')),
               },
               {
                 path: 'strategy-manage/rule-speed/detailsView',
                 label: '快速规则查看',
-                role: ['nse_fast_rule:view', 'B00000183'],
+                role: ['B00000183'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/strategy-manage/rule-speed/detailsView')),
               },
@@ -530,19 +511,13 @@ const nseRouteList = [
             key: 'deep',
             label: '深度识别',
             role: [
-              'nse_deep_rule:view',
-              'nse_deep_rule_set:view',
-              'nse_flow_selector:view',
-              'nse_master_flow:view',
-              'nse_decision_tree:view',
-              'nse_identification_tree:view',
-              'P00000010',
+             'P00000010',
             ],
             children: [
               {
                 path: 'flow/selector',
                 label: '选择器',
-                role: ['nse_flow_selector:view', 'M00000024'],
+                role: ['M00000024'],
                 element: lazyLoad(() => import('@/pages/flow/selector')),
               },
               {
@@ -751,10 +726,7 @@ const nseRouteList = [
           {
             label: '公共配置',
             role: [
-              'decision_code:view',
-              'nse_rule_action:view',
-              'risk_level:view',
-              'nse_push_action:view',
+              
               'P00000013',
             ],
             path: '',
@@ -814,9 +786,7 @@ const nseRouteList = [
         label: '旁路验证',
         path: 'bypass',
         role: [
-          'shopping_cart:view',
-          'release_order_bypass_verify_list:view',
-          'release_order_bypass_verify_history:view',
+          
           'P00000014',
         ],
         children: [
@@ -1032,12 +1002,12 @@ const nseRouteList = [
         icon: <ToolOutlined />,
         label: '通用工具',
         path: 'tool',
-        role: ['system_tools_d:view', 'P00000020'],
+        role: ['P00000020'],
         children: [
           {
             path: 'strategy-common',
             label: '规则查询',
-            role: ['system_tools_d:view', 'M00000060'],
+            role: ['M00000060'],
             element: lazyLoad(() => import('@/pages/tool/RuleQuery')),
           },
           // {
@@ -1140,13 +1110,13 @@ const nseRouteList = [
       {
         icon: <AimOutlined />,
         label: '基础配置',
-        role: ['administrator', 'base_configs:view', 'P00000030'],
+        role: ['administrator', 'P00000030'],
         path: '',
         children: [
           {
             path: 'basicconfig/event/polymers',
             label: '事件聚合配置',
-            role: ['administrator', 'agg_query:config', 'M00000004'],
+            role: ['administrator',  'M00000004'],
             element: lazyLoad(() => import('@/pages/basicconfig/event-polymers')),
           },
           {

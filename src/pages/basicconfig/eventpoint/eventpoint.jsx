@@ -107,7 +107,7 @@ function Index(props) {
       hideInSearch: true,
       render: (record) => (
         <Space>
-          <AuthWrapper key="more" auth={['B00000142']}>
+          <AuthWrapper key="more" auth={['B00000142','administrator']}>
             <Link to={`/basicconfig/detail?type=edit&epNo=${record.epNo}`}>
               <Button
                 type="primary"
@@ -119,7 +119,7 @@ function Index(props) {
               </Button>
             </Link>
           </AuthWrapper>
-          {/* <AuthWrapper key="more" auth={['B00000141']}>
+          {/* <AuthWrapper key="more" auth={['B00000141','administrator']}>
             <Link to={`/basicconfig/eventpoint/more?epNo=${record.epNo}`}>
               <Button
                 type="primary"
@@ -132,7 +132,7 @@ function Index(props) {
             </Link>
           </AuthWrapper> */}
           {record.enabled == true && (
-            <AuthWrapper key="more" auth={['B00000250']}>
+            <AuthWrapper key="more" auth={['B00000250','administrator']}>
               <Button type="danger" size="small" onClick={() => disabledByEpNo(record.epNo)}>
                 <a className="lookrow" name="delete">
                   禁用
@@ -232,7 +232,7 @@ function Index(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            <AuthWrapper key="add" auth={['base_configs:edit', 'B00000007']}>
+            <AuthWrapper key="add" auth={['base_configs:edit', 'B00000007','administrator']}>
               <Button
                 id="btnAdd"
                 icon={<PlusOutlined />}
