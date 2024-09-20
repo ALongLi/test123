@@ -80,42 +80,42 @@ const nseRouteList = [
               {
                 path: 'cp-manager/contract-manage/detailsView',
                 label: '契约概览-查看',
-                role: ['contract_attributes:view', 'B00000008'],
+                role: ['B00000008'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/cp-manager/contract-manage/detailsView')),
               },
               {
                 path: 'cp-manager/contract-manage/details',
                 label: '契约概览-详情',
-                role: ['contract_attributes:edit', 'B00000009'],
+                role: ['B00000009'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/cp-manager/contract-manage/details')),
               },
               {
                 path: 'cp-manager/contract-feature/detailsView',
                 label: '契约概览-特征查看',
-                role: ['contract_attributes:view', 'B00000008'],
+                role: ['B00000008'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/cp-manager/contract-feature/detailsView')),
               },
               {
                 path: 'cp-manager/contract-feature/details',
                 label: '契约概览-特征详情',
-                role: ['contract_attributes:edit', 'B00000009'],
+                role: ['B00000009'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/cp-manager/contract-feature/details')),
               },
               {
                 path: 'cp-manager/scene-manage',
                 label: '场景管理',
-                role: ['scene_contract:view', 'M00000008'],
+                role: ['M00000008'],
                 element: lazyLoad(() => import('@/pages/cp-manager/scene-manage')),
               },
               {
                 path: 'cp-manager/scene-manage/detailsView',
                 label: '场景管理-基础信息',
                 hidden: true,
-                role: ['scene_contract:view', 'M00000008'],
+                role: ['M00000008'],
                 element: lazyLoad(() => import('@/pages/cp-manager/scene-manage/detailsView')),
               },
               {
@@ -142,7 +142,7 @@ const nseRouteList = [
               {
                 path: 'cp-manager/contract-business',
                 label: '业务契约配置',
-                role: ['risk_contract:view', 'M00000009', 'B00000016'],
+                role: ['M00000009'],
                 element: lazyLoad(() => import('@/pages/cp-manager/contract-business')),
               },
               {
@@ -202,7 +202,7 @@ const nseRouteList = [
               {
                 path: 'cp-manager/attrbute-system',
                 label: '系统属性管理',
-                role: ['system_attribute:view', 'M00000076', 'B00000206'],
+                role: ['M00000076'],
                 element: lazyLoad(() => import('@/pages/cp-manager/attrbute-system')),
               },
               {
@@ -650,14 +650,14 @@ const nseRouteList = [
           },
           {
             label: '自定义决策',
-            role: ['custom_decision:view', 'P00000011'],
+            role: ['P00000011'],
             path: '',
             key: 'custom_decision',
             children: [
               {
                 path: 'strategy-manage/custom-decision',
                 label: '自定义决策结果',
-                role: ['custom_decision:view', 'M00000029'],
+                role: ['M00000029'],
                 element: lazyLoad(() => import('@/pages/strategy-manage/custom-decision')),
               },
               {
@@ -799,19 +799,19 @@ const nseRouteList = [
           {
             path: 'task',
             label: '旁路验证任务',
-            role: ['release_order_bypass_verify_list:view', 'M00000037'],
+            role: ['M00000037'],
             element: lazyLoad(() => import('@/pages/publish/list/list')),
           },
           {
             path: 'list',
             label: '旁路验证记录',
-            role: ['release_order_bypass_verify_history:view', 'M00000038'],
+            role: ['M00000038'],
             element: lazyLoad(() => import('@/pages/publish/list/list')),
           },
           {
             path: 'bypass-verify',
             label: '旁路验证',
-            role: ['nse_tool_bypass_verify:view', 'M00000039'],
+            role: ['M00000039'],
             element: lazyLoad(() => import('@/pages/tool/BypassVerify')),
           },
         ],
@@ -821,7 +821,6 @@ const nseRouteList = [
         label: '发布管理',
         path: 'publish',
         role: [
-          
           'P00000015',
         ],
         children: [
@@ -1076,33 +1075,33 @@ const nseRouteList = [
           {
             path: 'vertification-rule',
             label: '脚本检查规则',
-            role: ['nse_dynamic_config_script:view', 'M00000064'],
+            role: ['M00000064'],
             element: lazyLoad(() => import('@/pages/tool/vertification-rule')),
           },
           {
             path: 'vertification-rule/details',
             label: '脚本检查规则详情',
-            role: ['nse_dynamic_config_script:view', 'M00000064'],
+            role: ['M00000064'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/tool/vertification-rule/details')),
           },
           {
             path: 'vertification-log',
             label: '脚本检查规则日志',
-            role: ['nse_dynamic_config_script:view', 'M00000064'],
+            role: ['M00000064'],
             element: lazyLoad(() => import('@/pages/tool/vertification-log')),
           },
           {
             path: 'vertification-log/details',
             label: '脚本检查规则日志',
-            role: ['nse_dynamic_config_script:view', 'M00000064'],
+            role: ['M00000064'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/tool/vertification-log/details')),
           },
           {
             path: 'feature-commontool',
             label: '特征(不分风险域)',
-            role: ['system_tools_d:view', 'M00000065'],
+            role: ['M00000065'],
             element: lazyLoad(() => import('@/pages/tool/feature-commontool')),
           },
         ],
