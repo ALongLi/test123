@@ -153,13 +153,7 @@ function TableList(props) {
                 href={`/cp-manager/attrbute-complex/details?ruleNo=${record?.configKey}&type=copy`}>
                 复制
               </LinkButton>
-              <CommonShoping
-                record={record}
-                key="shopping"
-                ruleCartType={'COMPLEX_ATTRIBUTE'}
-                reload={reload}
-                ruleNo={record?.configKey}
-              />
+             
             </Space>
           </AuthWrapper>,
           <AuthWrapper auth={['B00000074']} key="shopping">

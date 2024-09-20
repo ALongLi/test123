@@ -90,7 +90,7 @@ function Detail({ goto, query }) {
     collectChildCodes(tree);  
   
     // 过滤allIds，只保留在childCodes中的元素  
-    return allIds.filter(id => childCodes.has(id));  
+    return allIds.filter(id => childCodes.has(id)); 
 }  
 
 function filterLeafCodes(tree, allIds) {  
