@@ -173,7 +173,7 @@ function TableList(props) {
         toolBarRender={() => {
           let arr = []
           
-          if (isCanOption(roles, ['nse_fast_rule:delete','B00000182'])) {
+          if (isCanOption(roles, ['B00000243'])) {
             arr.push(
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除
