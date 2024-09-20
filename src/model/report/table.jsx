@@ -365,15 +365,15 @@ export const reportColumns = (req, isNSETarNO) => {
     {
       title: '抽样总量',
       dataIndex: 'totalCount',
-      render: (text, { totalCount, tripTotalCount, ...rest }) => {
-        return totalCount && <span className="fwb cFF0000">{totalCount + tripTotalCount}</span>
+      render: (text, { totalCount, tripTotalCount, releaseTarNo, ...rest }) => {
+        return releaseTarNo && <span className="fwb cFF0000">{totalCount + tripTotalCount}</span>
       },
     },
     {
       title: '差异总量',
       dataIndex: 'diffCount',
-      render: (text, { diffCount, tripDiffCount, ...rest }) => {
-        return diffCount && <span className="fwb cFF0000">{diffCount + tripDiffCount}</span>
+      render: (text, { diffCount, tripDiffCount, releaseTarNo, ...rest }) => {
+        return releaseTarNo && <span className="fwb cFF0000">{diffCount + tripDiffCount}</span>
       },
     },
     {
