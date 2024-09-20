@@ -192,6 +192,7 @@ function TableList(props) {
               基础信息
             </LinkButton>
           </AuthWrapper>,
+          
           <AuthWrapper key="handle" auth={['scene_setting:view', 'B00000015']}>
             <LinkButton
               key="manage"

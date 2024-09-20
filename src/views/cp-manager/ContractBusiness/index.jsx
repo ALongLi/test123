@@ -289,7 +289,7 @@ function TableList(props) {
         //   x: 1600,
         // }}
         toolBarRender={() => [
-          <AuthWrapper key="handle" auth={['risk_contract:edit', 'B00000018']}>
+          <AuthWrapper key="handle" auth={['B00000018']}>
             <Space>
               <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除
