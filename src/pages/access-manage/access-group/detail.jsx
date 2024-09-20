@@ -97,6 +97,52 @@ function filterTree(tree, accessIds) {
     });  
 } 
 
+function findParentCodes(tree, accessIds) {  
+  // 创建一个映射来快速查找每个code的节点  
+  const nodeMap = new Map();  
+
+  // 递归函数来构建nodeMap  
+  function buildNodeMap(nodes) {  
+      for (let node of nodes) {  
+          nodeMap.set(node.code, node);  
+          if (node.children) {  
+              buildNodeMap(node.children);  
+          }  
+      }  
+  }  
+
+  // 递归函数来收集从给定code到根节点的所有codes  
+  function collectPath(code) {  
+      let currentNode = nodeMap.get(code);  
+      let path = [currentNode.code];  
+      while (currentNode.parentCode) {  
+          currentNode = nodeMap.get(currentNode.parentCode);  
+          if (!currentNode) break; // 如果找不到父节点（理论上不会发生，除非数据不一致）  
+          path.unshift(currentNode.code);  
+      }  
+      return path;  
+  }  
+
+  // 构建nodeMap  
+  buildNodeMap(tree);  
+
+  // 初始化结果数组  
+  let result = [];  
+
+  // 遍历accessIds并收集路径  
+  for (let code of accessIds) {  
+      let path = collectPath(code);  
+      // 将路径中的每个code添加到结果数组中（如果需要去重）  
+      for (let pc of path) {  
+          if (!result.includes(pc)) {  
+              result.push(pc);  
+          }  
+      }  
+  }  
+
+  return result;  
+}  
+
   /**
    * 保存
    * @param {Object} values
@@ -105,9 +151,13 @@ function filterTree(tree, accessIds) {
     console.log('values---提交', values)
 
     const { accessGroupNum, accessGroupDesc, accessGroupNameZh, accessMapIds = [] } = values || {}
+ 
+    const allCheckIDs = findParentCodes(accessGroupAll, accessMapIds);
+    console.log("allCheckIDs--",allCheckIDs)
+
 
     const  accessIdsParams = {}
-    findAliases(accessGroupAll, accessMapIds, accessIdsParams);
+    findAliases(accessGroupAll, allCheckIDs, accessIdsParams);
 
     console.log("accessIdsParams--",accessIdsParams)
 
