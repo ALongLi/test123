@@ -500,7 +500,15 @@ class Index extends MyBasePage {
     const { diffCount, releaseTarNo, totalCount, verifyEndTime, verifyStartTime } =
       this.state.report || {}
     return [
-      { diffCount, releaseTarNo, totalCount, verifyEndTime, verifyStartTime, key: releaseTarNo },
+      {
+        ...this.state.report,
+        diffCount,
+        releaseTarNo,
+        totalCount,
+        verifyEndTime,
+        verifyStartTime,
+        key: releaseTarNo,
+      },
     ]
   }
   renderBtn() {
