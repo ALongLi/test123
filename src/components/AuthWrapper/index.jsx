@@ -2,7 +2,7 @@ import React from 'react'
 
 import { useSelector } from 'react-redux'
 //判断是否有页面按钮操作权限
-export const isCanOption = (userRoles, pageRole) => {
+export const isCanOption = (userRoles = [], pageRole) => {
   pageRole = pageRole || ''
   if (typeof pageRole === 'string') {
     return userRoles?.includes(pageRole) || false

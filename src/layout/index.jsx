@@ -1,9 +1,4 @@
-import {
-  getEnumAndEP,
-  getInfo,
-  tenantAndDomain,
-  getWebSite,
-} from '@/store/stateSlice/commonSlice'
+import { getEnumAndEP, getInfo, tenantAndDomain, getWebSite } from '@/store/stateSlice/commonSlice'
 import {
   CaretDownFilled,
   ExclamationCircleOutlined,
@@ -72,7 +67,7 @@ export default function Index() {
       userInfo,
     }
   })
-  const { roles } = userInfo
+  const { roles } = userInfo || {}
   const tenantDomain = useRouteLoaderData('root-layout') || {}
   const { rsk_tenant_id = '' } = tenantDomain
   let uselocation = useLocation()
@@ -191,9 +186,9 @@ export default function Index() {
   }, [location.href])
   function trimUrl(url) {
     // 使用 URL 对象解析传入的 URL 字符串
-    const parsedUrl = new URL(url);
+    const parsedUrl = new URL(url)
     // 构造新的 URL 字符串，仅保留协议、主机名和端口
-    return `${parsedUrl.protocol}//${parsedUrl.host}`;
+    return `${parsedUrl.protocol}//${parsedUrl.host}`
   }
   const handleChange = (value) => {
     const url = getOpenSite(value, env)
@@ -247,9 +242,9 @@ export default function Index() {
       onOk: async (close) => {
         //切换风险域时重新调下接口
         const tenToken = await getTenantGenerate({ tenantId: key })
-        const  newOriginUrl =  trimUrl(location.href)
+        const newOriginUrl = trimUrl(location.href)
         console.log('newOriginUrl', newOriginUrl)
-       location.href = newOriginUrl
+        location.href = newOriginUrl
         // const matchArr = location.href.match(
         //   /flow|feature-manage|detailsView|details|strategy-manage|type=add/g
         // )
@@ -566,10 +561,10 @@ export default function Index() {
                 menu={{ items: platformEnum.TENANT == platform ? [dropMenuItem[2]] : dropMenuItem }}
                 placement="bottomRight">
                 <div className="fs14 cFFFFFF mr10 flex items-center">
-                  {userInfo.userName}
+                  {userInfo?.userName}
                   <img
                     className="w39 h39 br50b mr10 ml10 ml-3"
-                    src={userInfo.userImg}
+                    src={userInfo?.userImg}
                     onError={(event) => getDefaultImg(event)}
                   />
                 </div>
