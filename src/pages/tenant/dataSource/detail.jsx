@@ -48,19 +48,23 @@ function Detail({ goto, query }) {
 
     const initActiveKey = sitesList[0].key
 
-    getDetail(initActiveKey)
-    setActiveKey(initActiveKey)
-    setSitesList(sitesList)
+    if (tenantCode) {
+      getDetail(initActiveKey)
+      setActiveKey(initActiveKey)
+      setSitesList(sitesList)
+    }
   }, [])
 
   useAsyncEffect(async () => {
-    const { body, code, message: msg } = await tenantDetail(tenantCode)
-    if (code != 0) {
-      message.error(msg)
+    if (tenantCode) {
+      const { body, code, message: msg } = await tenantDetail(tenantCode)
+      if (code != 0) {
+        message.error(msg)
+      }
+      let data = body || {}
+      // let data = {}
+      setDetail(data)
     }
-    let data = body || {}
-    // let data = {}
-    setDetail(data)
   }, [])
 
   const getDetail = async (siteName) => {
