@@ -366,14 +366,14 @@ export const reportColumns = (req, isNSETarNO) => {
       title: '抽样总量',
       dataIndex: 'totalCount',
       render: (text, { totalCount, tripTotalCount, ...rest }) => {
-        return <span className="fwb cFF0000">{totalCount + tripTotalCount}</span>
+        return totalCount && <span className="fwb cFF0000">{totalCount + tripTotalCount}</span>
       },
     },
     {
       title: '差异总量',
       dataIndex: 'diffCount',
       render: (text, { diffCount, tripDiffCount, ...rest }) => {
-        return <span className="fwb cFF0000">{diffCount + tripDiffCount}</span>
+        return diffCount && <span className="fwb cFF0000">{diffCount + tripDiffCount}</span>
       },
     },
     {

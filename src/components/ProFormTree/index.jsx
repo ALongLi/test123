@@ -4,6 +4,25 @@ import React from 'react'
 const getAllIds = (tree) =>
   tree.flatMap((node) => [node.code, ...(node.children ? getAllIds(node.children) : [])])
 
+/**
+ * @param tree {Array} 树数据
+ * @param field {String} 字段id
+ * @param path {Array} 路径数据
+ * @returns {*[]|[]|*}
+ */
+function treeFindPath(tree, field = '', path = []) {
+  if (!tree) return []
+  for (const data of tree) {
+    field === '' ? path.push(data) : path.push(data.code)
+    if (field === data.code) return path
+    if (data.children) {
+      const findChildren = treeFindPath(data.children, field, path)
+      if (findChildren.length) return findChildren
+    }
+    path.pop()
+  }
+  return []
+}
 const typeMap = {
   MODULE: '模块',
   MENU: '菜单',
