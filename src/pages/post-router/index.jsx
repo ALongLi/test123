@@ -130,7 +130,7 @@ const TableList = () => {
       fixed: 'right',
       align: 'center',
       render: (_, record) => [
-        <AuthWrapper key="edit" auth={['post_route:edit','B00000057']}>
+        <AuthWrapper key="edit" auth={['post_route:edit','B00000056']}>
           <a
             id="btnDetail"
             href={`/post-routing/detailsView?type=see&ruleNo=${record.ruleNo}&epNo=${record.epNo}`}
