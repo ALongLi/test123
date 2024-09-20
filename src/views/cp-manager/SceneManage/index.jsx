@@ -16,6 +16,7 @@ import {
   batchAddRelease,
   enableBasicInfo,
 } from '@/services/cp-manager'
+import { useParams } from 'react-router-dom'
 import { getEnumMap, getNewEnumMap } from '@/utils'
 // import { isCanOption } from '@/utils/member'
 import { connect } from 'react-redux'
@@ -36,6 +37,8 @@ function TableList(props) {
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
+  const { tenantId } = useParams()
+  console.log('tenantId', window.tenantAndDomain?.rsk_tenant_id)
   // 批量上下线 --end
   const initColumns = [
     {
@@ -193,14 +196,7 @@ function TableList(props) {
             </LinkButton>
           </AuthWrapper>,
           
-          <AuthWrapper key="handle" auth={['scene_setting:view', 'B00000015']}>
-            <LinkButton
-              key="manage"
-              href={`/cp-manager/scene-admin/detailsView?ruleNo=${record.sceneCode}`}
-              goto={goto}>
-              后台配置
-            </LinkButton>
-          </AuthWrapper>,
+          
           <AuthWrapper key="handle2" auth={['B00000074']}>
             <Space>
               <CommonShoping
@@ -213,6 +209,18 @@ function TableList(props) {
             </Space>
           </AuthWrapper>,
         ]
+        if(window.tenantAndDomain?.rsk_tenant_id == 'finance'){
+          arr.push(
+            ...[<AuthWrapper key="handle" auth={['scene_setting:view', 'B00000015']}>
+            <LinkButton
+              key="manage"
+              href={`/cp-manager/scene-admin/detailsView?ruleNo=${record.sceneCode}`}
+              goto={goto}>
+              后台配置
+            </LinkButton>
+          </AuthWrapper>]
+          )
+        }
 
         return arr
       },
