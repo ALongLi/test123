@@ -129,13 +129,7 @@ function TableList(props) {
                   href={`/cp-manager/attrbute-system/details?ruleNo=${record?.code}&type=copy`}>
                   复制
                 </LinkButton>
-                <CommonShoping
-                  record={record}
-                  key="shopping"
-                  ruleCartType={'SYSTEM_ATTRIBUTE'}
-                  reload={reload}
-                  ruleNo={record?.code}
-                />
+              
               </Space>
             )}
           </AuthWrapper>,
