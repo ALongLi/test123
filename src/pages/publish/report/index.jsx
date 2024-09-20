@@ -351,6 +351,7 @@ class Index extends MyBasePage {
       result = await this.fetchData({
         url: url,
         method: 'GET',
+        urlType: urlTypeEnum.OLD,
       })
     } else {
       result = await this.fetchData({
