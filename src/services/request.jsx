@@ -85,6 +85,7 @@ service.interceptors.request.use(
       config.url = originUrl.replace('slef', getSLAppUrl())
       return config
     }
+    debugger
     if (urlType != urlTypeEnum.OLD) {
       //新引擎接口，还要加上user-work-domain
       const authDomain = getCookie(authDomainKey)
@@ -182,7 +183,6 @@ service.interceptors.response.use(
     return Promise.resolve(data)
   },
   (err) => {
-
     const { loading = false } = err.config || {}
     if (loading) hideLoading()
 

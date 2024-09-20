@@ -351,13 +351,13 @@ class Index extends MyBasePage {
       result = await this.fetchData({
         url: url,
         method: 'GET',
-        urlType: urlTypeEnum.OLD,
+        // urlType: urlTypeEnum.OLD,
       })
     } else {
       result = await this.fetchData({
         url: 'bypass_monitor/configs/bypass/report/query/' + this.releaseTarNo,
         method: 'GET',
-        urlType: urlTypeEnum.OLD,
+        // urlType: urlTypeEnum.OLD,
       })
     }
     if (result.code == '0') {

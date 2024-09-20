@@ -312,7 +312,7 @@ class Index extends MyBasePage {
       report = await this.fetchData({
         url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
         method: 'GET',
-        urlType: urlTypeEnum.OLD,
+        // urlType: urlTypeEnum.OLD,
       })
       result.body = list.body
     } else {
@@ -323,7 +323,7 @@ class Index extends MyBasePage {
       report = await this.fetchData({
         url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
         method: 'GET',
-        urlType: urlTypeEnum.OLD,
+        // urlType: urlTypeEnum.OLD,
       })
       result.body = list.body.data
     }
