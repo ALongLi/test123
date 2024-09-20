@@ -158,9 +158,55 @@ export default class NodeManager {
     const startY = node.getProp()
     //const transY = endY - (startY + this.flowRef.layout.layoutMargin.y)
     const transY=(endY.position.y+endY.size.height)-(startY.position.y+startY.size.height)
-    if (this.flowRef.direction == Direction.X) {
+    // if (this.flowRef.direction == Direction.X) {
+    //   //如果是X轴布局
+    //   let first1 = []
+    //   if (!collapsed == false) {
+    //     //节点收缩了，相临节点要整体往上移
+    //     first1 = nodes.filter((item) => {
+    //       const { position } = item
+    //       if (position.y > endY.position.y) {
+    //         return true
+    //       }
+    //     })
+    //   }
+    //   if (!collapsed == true) {
+    //     //节点展开了，同样相临节点要往下移
+    //     first1 = nodes.filter((item) => {
+    //       if (item.id == 'start') return false
+    //       const { position } = item
+    //       if (position.y > node.getProp().position.y) {
+    //         return true
+    //       }
+    //     })
+
+    //     first1 = first1.filter((item) => {
+    //       if (childsMap[item.id]) {
+    //         //还要去掉当前节点本身的子节点，这些节点高度不做移动
+    //         return false
+    //       }
+    //       return true
+    //     })
+    //   }
+    //   first1?.forEach((item) => {
+    //     const { position } = item
+    //     if (!collapsed == false) {
+    //       position.y = position.y - transY
+    //     } else {
+    //       position.y = position.y + transY
+    //     }
+    //     const nodeitem = this.flowRef._graphRef.getCellById(item.id)
+    //     nodeitem.setProp('position', {
+    //       ...position,
+    //     })
+    //   })
+    // }
+
+    // fix: 事件查询graphRef里 决策子流初始是X方向时的收缩，展开
+    if (this.graphRef.direction == Direction.X ||this.flowRef.direction == Direction.X) {
       //如果是X轴布局
-      let first1 = []
+      let first1 = [] //保存所有需要移动的节点
+      // 收缩 --当前节点之下的整体网上移
       if (!collapsed == false) {
         //节点收缩了，相临节点要整体往上移
         first1 = nodes.filter((item) => {
@@ -170,8 +216,9 @@ export default class NodeManager {
           }
         })
       }
+      // 展开 --
       if (!collapsed == true) {
-        //节点展开了，同样相临节点要往下移
+        // 收集在当前点击的节点下面的所有节点
         first1 = nodes.filter((item) => {
           if (item.id == 'start') return false
           const { position } = item
@@ -179,20 +226,53 @@ export default class NodeManager {
             return true
           }
         })
-
+        //还要去掉当前节点本身的子节点，这些节点高度不做移动
         first1 = first1.filter((item) => {
           if (childsMap[item.id]) {
-            //还要去掉当前节点本身的子节点，这些节点高度不做移动
             return false
           }
           return true
         })
+
+        // 方法：展开时，孩子们的Y位置乱序了，递归 计算 并 设置 子节点的位置
+        // 找到所有孩子中的叶子节点 
+        const allLeaf = this.graphRef.getLeafNodes()
+        const childLeafNodes = allLeaf.filter((item) => {
+          if (childsMap.hasOwnProperty(item.id)) {
+            console.log(item.id)
+            return true
+          }
+        }
+        )
+        // 叶子节点按照Y排序，
+        childLeafNodes?.sort((a, b) => {
+          const aY = a?.getProp()?.position?.y
+          const bY = b?.getProp()?.position?.y
+          return aY - bY
+        })
+        // 确保叶子节点不重叠，否则后续一定会重叠
+        childLeafNodes.map((item, index) => {
+          item.setProp('position', {
+            x: item.getProp().position.x,
+            y: node.getProp().position.y + index * 86
+          })
+        })
+       
+        const dealedChilds = {} //保存已经处理过的节点
+        // 递归，从叶子节点往前处理
+        childLeafNodes.map(item => {
+          this.flowRef.nodeManager.dealExpandNodesPosition(item, dealedChilds, node)
+
+        })
       }
+
       first1?.forEach((item) => {
         const { position } = item
         if (!collapsed == false) {
+          // 收缩
           position.y = position.y - transY
         } else {
+          //展开
           position.y = position.y + transY
         }
         const nodeitem = this.flowRef._graphRef.getCellById(item.id)
@@ -200,6 +280,26 @@ export default class NodeManager {
           ...position,
         })
       })
+    }
+  }
+
+  /**递归处理父节点的位置*/
+  dealExpandNodesPosition(node: any, dealedChilds: any, clickNode: any) {
+    const parentNode = this.flowRef.nodeManager.getParentNode(node.id)[0]
+    if (!dealedChilds.hasOwnProperty(parentNode.id)) { //dealedChilds需要考虑如果两个孩子都有同一个父亲，那么其实父亲已经处理过了，那么就不处理了
+      // 设置父亲的Y轴位置和最上面的孩子一样，x坐标不变
+      const parentNodeitem = this.flowRef._graphRef.getCellById(parentNode.id)
+      parentNodeitem.setProp('position', {
+        x: parentNode.getProp().position.x,
+        y: node.getProp().position.y
+      })
+      // 把处理过的节点加进去
+      dealedChilds[parentNode?.id] = parentNode
+
+      // 现在开始递归处理父亲的父亲,直到处理到所点击的收缩/展开节点
+      if (this.flowRef.nodeManager.getParentNode(parentNode.id)[0].id != clickNode.id) {
+        this.flowRef.nodeManager.dealExpandNodesPosition(parentNode, dealedChilds, clickNode)
+      }
     }
   }
   /** 获取根节点 */
