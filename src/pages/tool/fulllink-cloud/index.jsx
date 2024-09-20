@@ -148,8 +148,6 @@ const TableList = () => {
     },
   ]
 
-  const otherColumn = []
-
   const reload = () => {
     actionRef.current.reload()
   }
@@ -301,7 +299,6 @@ const TableList = () => {
             </Button>,
           ],
         }}
-        // scroll={{ x: 1500 }}
         manualRequest={false}
         toolBarRender={() => {
           let arr = []

@@ -38,11 +38,10 @@ const layout = {
   },
 }
 
-function Details({ goto, query, roles }) {
+function Details({ goto, query }) {
   const [form] = Form.useForm()
   const formRef = useRef()
   const { ruleNo, type, ruleVersion } = query
-  // console.log('123', configNo, type)
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
   const [details, setDetails] = useState({})

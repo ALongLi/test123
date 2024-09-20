@@ -16,30 +16,6 @@ function Details({ goto, query, roles }) {
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
   const [details, setDetails] = useState({})
-  console.log('eventPointSelectEnum', eventPointSelectEnum, eventPointSelect)
-  // useAsyncEffect(async () => {
-  //   if (configNo) {
-  //     let { code, body } = await getDetail(configNo)
-  //     if (code === '0') {
-  //       // form.resetFields()
-  //       const { eventPointConfigs } = body
-  //       const newEventPointConfigs = eventPointConfigs.map(item => {
-  //         return {
-  //           ...item,
-  //           startEventPoint: item?.startEventPoint || false,
-  //           keyPaths: item?.keyPaths ? item?.keyPaths?.join('\n') : null
-  //         }
-  //       })
-  //       if (type == 'copy') {
-  //         delete body.configNo
-  //       }
-  //       form.setFieldsValue({
-  //         ...body,
-  //         eventPointConfigs: newEventPointConfigs
-  //       })
-  //     }
-  //   }
-  // }, [configNo])
 
   useEffect(() => {
     ; (async () => {
@@ -125,11 +101,7 @@ function Details({ goto, query, roles }) {
             {
               title: '备注信息',
               dataIndex: 'remark',
-            },
-            // {
-            //   title: '变更描述',
-            //   dataIndex: 'comment',
-            // },
+            }
           ]}></ProDescriptions>
       </Card>
 
