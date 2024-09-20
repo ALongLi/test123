@@ -133,7 +133,7 @@ function TableList(props) {
               </Space>
             )}
           </AuthWrapper>,
-           <AuthWrapper auth={['B00000074']} key="copy">
+           <AuthWrapper auth={['B00000074']} key="shopping">
            {!record.isGlobal && (
              <Space>
               
