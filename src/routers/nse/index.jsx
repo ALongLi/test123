@@ -51,7 +51,6 @@ const nseRouteList = [
         label: '引擎接入管理',
         path: '',
         role: [
-        
           'P00000006',
         ],
         key: 'cp-manager',
@@ -66,7 +65,6 @@ const nseRouteList = [
             path: '',
             label: '契约管理',
             role: [
-              
               'P00000007',
             ],
             key: 'contract-manage',

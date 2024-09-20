@@ -61,16 +61,61 @@ function Detail({ goto, query }) {
     setShowAccessMap(showAccessList)
 
     const accessArr = Object.keys(accessGroupIdMap)
-   
-
+    const accessArrIds = filterLeafCodes(accessTree, accessArr); 
+    
     form.setFieldsValue({
       ...details,
-      accessMapIds: accessArr
+      accessMapIds: accessArrIds
       
     })
   }, [rsk_tenant_id])
 
+  function filterChildCodes(tree, allIds) {  
+    // 创建一个Set来存储所有子节点的code  
+    const childCodes = new Set();  
+  
+    // 递归函数来收集所有子节点的code  
+    function collectChildCodes(nodes) {  
+        for (let node of nodes) {  
+            if (node.children) {  
+                for (let child of node.children) {  
+                    childCodes.add(child.code);  
+                    collectChildCodes(child.children); // 递归收集更深层次的子节点  
+                }  
+            }  
+        }  
+    }  
+  
+    // 收集所有子节点的code  
+    collectChildCodes(tree);  
+  
+    // 过滤allIds，只保留在childCodes中的元素  
+    return allIds.filter(id => childCodes.has(id));  
+}  
 
+function filterLeafCodes(tree, allIds) {  
+  // 创建一个Set来存储所有叶子节点的code  
+  const leafCodes = new Set();  
+
+  // 递归函数来收集所有叶子节点的code  
+  function collectLeafCodes(nodes) {  
+      for (let node of nodes) {  
+          if (node.children && node.children.length === 0) {  
+              // 如果当前节点没有子节点，则它是一个叶子节点  
+              leafCodes.add(node.code);  
+          } else if (node.children) {  
+              // 如果有子节点，则递归收集子树中的叶子节点  
+              collectLeafCodes(node.children);  
+          }  
+      }  
+  }  
+
+  // 收集所有叶子节点的code  
+  collectLeafCodes(tree);  
+
+  // 过滤allIds，只保留在leafCodes中的元素  
+  return allIds.filter(id => leafCodes.has(id));  
+}  
  // 递归函数过滤目标对象
 function filterTree(tree, accessIds) {
   return tree.reduce((acc, node) => {
