@@ -1,7 +1,7 @@
-import { Button, Card,  Col, Table,  message,  Space } from 'antd'
+import { Button, Card, Table,  message,  Space } from 'antd'
 import React, { useRef, useState } from 'react'
 import { withNavigation } from '@/components/BasePage'
-import { saveFullLinkConfig, getDetail } from '@/services/fulllink-cloud'
+import { getDetail } from '@/services/fulllink-cloud'
 import { useSelector } from 'react-redux'
 import { getEnumMap } from '@/utils'
 import { useAsyncEffect } from 'ahooks'
@@ -11,7 +11,7 @@ import ProDescriptions from '@ant-design/pro-descriptions'
 
 function Details({ goto, query, roles }) {
   const actionRef = useRef()
-  const { ruleNo, type ,ruleVersion } = query
+  const { ruleNo, ruleVersion } = query
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
   const [details, setDetails] = useState({})
@@ -81,8 +81,8 @@ function Details({ goto, query, roles }) {
                     title: 'key值取值路径',
                     dataIndex: 'keyPaths',
                     render: (_, { keyPaths }) => {
-                      return <>{keyPaths.map(item => {
-                        return <div>{item}</div>
+                      return <>{keyPaths.map((item,index) => {
+                        return <div key={index}>{item}</div>
                       })}</>
                     }
                   },

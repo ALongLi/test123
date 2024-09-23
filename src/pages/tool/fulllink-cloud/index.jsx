@@ -16,7 +16,6 @@ import { useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import CommonStatus from '@/components/CommonStatus'
 import CommonShoping from '@/components/CommonShoping'
-import AuthWrapper from '@/components/AuthWrapper'
 
 const { TextArea } = Input;
 const TableList = () => {
@@ -42,8 +41,8 @@ const TableList = () => {
       hideInSearch: true,
       render: (_, { eventPoints }) => {
         return eventPoints ? <div>
-          {eventPoints.map(eventPoint => {
-            return <div>{eventPoint}</div>
+          {eventPoints.map((eventPoint,index) => {
+            return <div key={index}>{eventPoint}</div>
           })}
         </div> : null
       }

@@ -1,6 +1,6 @@
-import { Button, Card, Checkbox, Col, Form, message, Row, Space } from 'antd'
-import { CloseCircleOutlined, SmileOutlined } from '@ant-design/icons';
-import React, { useRef, useState, useEffect } from 'react'
+import { Button, Card, Form, message, Space } from 'antd'
+import { CloseCircleOutlined  } from '@ant-design/icons';
+import React, { useRef, useState } from 'react'
 import ProForm, {
   ProFormCheckbox,
   ProFormText,
@@ -15,8 +15,6 @@ import { saveFullLinkConfig, getDetail } from '@/services/fulllink-cloud'
 import { useSelector } from 'react-redux'
 import { getEnumMap } from '@/utils'
 import { useAsyncEffect } from 'ahooks'
-import CommonHistoryList from '@/components/CommonHistoryList'
-import { isCanOption } from '@/utils/member'
 
 
 const layoutWithLabel = {
