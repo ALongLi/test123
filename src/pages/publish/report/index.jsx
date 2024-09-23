@@ -78,6 +78,8 @@ class Index extends MyBasePage {
       })
       reportData.associatedReleaseTars = associatedReleaseTars
     }
+    reportData.associatedReleaseTars = reportData.associatedReleaseTars || []
+
     this.setState({
       reportData,
       rpColummns,
