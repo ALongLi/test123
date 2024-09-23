@@ -16,6 +16,7 @@ import { useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import CommonStatus from '@/components/CommonStatus'
 import CommonShoping from '@/components/CommonShoping'
+import { runtimeStatusEnum } from '@/config/featureCommonTool'
 
 const { TextArea } = Input;
 const TableList = () => {
@@ -68,12 +69,7 @@ const TableList = () => {
       fieldProps: {
         allowClear: true,
       },
-      valueEnum: {
-        DRAFT: { text: '草稿' },
-        OFFLINE: { text: '下线' },
-        ONLINE: { text: '运行' },
-        RELEASE: { text: '待发布' },
-      },
+      valueEnum: runtimeStatusEnum,
       // hideInTable:true,
       render: (_, record) => {
         return <CommonStatus record={record} />
