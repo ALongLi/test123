@@ -56,7 +56,7 @@ export default class Biz extends MyBasePage {
     let bizList = await this.getBizList()
     let basicConfigEditRule = isCanOption(this.props.userInfo.roles, [
       basicConfig.basicConfigEditRule,
-      'B00000210',
+      'B00000227',
       'administrator'
     ])
     let basicConfigDeleteRule = isCanOption(this.props.userInfo.roles, [
