@@ -20,7 +20,7 @@ function Details({ goto, query, roles }) {
     if (query?.ruleNo) {
       let { code, body, message: msg } = await getDetail(ruleNo,ruleVersion)
       code == '0' ? setDetails({ ...body }) : message.info(msg)
-    }
+    } 
   }, [ruleNo])
 
   return (
