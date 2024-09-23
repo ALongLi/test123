@@ -150,7 +150,7 @@ export default (props) => {
                           {
                             validator: (rule, value) => {
                               // 首字母小写，全英文
-                              if (!/^[a-z][a-zA-Z]*$/.test(value)) {
+                              if (!/^[a-z][a-zA-Z_]*$/.test(value)) {
                                 return Promise.reject(new Error('小写字母开头的全英文字符'))
                               } else {
                                 return Promise.resolve()

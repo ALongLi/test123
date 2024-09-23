@@ -179,6 +179,7 @@ export async function downloadFile(files) {
     requestNSEBlob(
       {
         url: 'oldModelFile/download?fileId=' + file?.fileId,
+        showMsg: true,
       },
       file?.fileName
     )
