@@ -3507,13 +3507,14 @@ const routeListNSE = [
           {
             path: 'vertification-forward',
             label: 'Trip验证转发配置',
-            // role: ['nse_dynamic_config_script:view'],
+            role: ['trip_forward:view'],
             element: lazyLoad(() => import('@/pages/tool/vertification-forward')),
           },
           {
             path: 'vertification-forward/details',
             label: 'Trip验证转发配置详情',
             hidden: true,
+            role: ['trip_forward:view'],
             element: lazyLoad(() => import('@/pages/tool/vertification-forward/details')),
           },
           {
