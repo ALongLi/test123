@@ -158,7 +158,7 @@ function TableList(props) {
         const typeList = record?.type?.split('&&')
         const valueList = record?.value?.split(splitSybol)
         console.log('valueList', valueList, typeList)
-        const result = typeList.map((type, index) => ({ key: type, value: valueList[index] }))
+        const result = typeList?.map((type, index) => ({ key: type, value: valueList[index] }))
         return result?.map(({ key, value }) => {
           return (
             <>
@@ -556,7 +556,7 @@ function TableList(props) {
     {
       title: '扩展字段',
       hideInSearch: true,
-
+      width:200,
       dataIndex: 'exContext',
     },
     {
@@ -590,16 +590,7 @@ function TableList(props) {
         onChange: (val) => {
           console.log('globalData.current', globalData)
 
-          if (val == 1) {
-            // 场景查询
-
-            setDataSource([])
-          } else {
-            // 本地查询
-            console.log('globalData.current111', globalData.current)
-
-            setDataSource(globalData.current)
-          }
+          setDataSource([])
           setSearchType(val)
         },
       },
