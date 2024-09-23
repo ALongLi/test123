@@ -30,7 +30,10 @@ function TableList(props) {
   const globalData = useRef()
   const formRef = useRef()
   const bwListRef = useRef()
-  const corpRef = useRef('CTRIP')
+  const { webSite } = useSelector(({ common }) => {
+    return { webSite: common.webSite }
+  })
+  const corpRef = useRef(webSite.list[0].value)
 
   const [state, setState] = useSetState({})
   const [dataSource, setDataSource] = useState([])
@@ -46,12 +49,13 @@ function TableList(props) {
     bizLine: { show: false },
     riskLabel: { show: false },
   })
-  const { webSite } = useSelector(({ common }) => {
-    return {webSite:common.webSite}
-  })
   const queryLCColumns = localeType?.map((item, index) => {
     return {
-      title: item,
+      title: (
+        <Tooltip title={item} placement="topLeft">
+          {item.length > 15 ? `${item.substr(0,14)}...` : item}
+        </Tooltip>
+      ),
       width: 100,
       dataIndex: 'params&' + item,
       hideInTable: true,
@@ -67,7 +71,11 @@ function TableList(props) {
   })
   const querySCColumns = scType?.map((item, index) => {
     return {
-      title: item,
+      title: (
+        <Tooltip title={item} placement="topLeft">
+          {item.length >= 15 ? `${item.substr(0,14)}...` : item}
+        </Tooltip>
+      ),
       width: 100,
       dataIndex: 'params&' + item,
       hideInTable: true,
@@ -100,9 +108,9 @@ function TableList(props) {
       dataIndex: 'bwNo',
       hideInSearch: true,
       sorter: (a, b) => a.bwNo.localeCompare(b.bwNo, 'zh-CN'),
-      render:(val,record)=>{
-         return <span>{`${record.bwNo}(${record.bwName})`}</span>
-      }
+      render: (val, record) => {
+        return <span>{`${record.bwNo}(${record.bwName})`}</span>
+      },
     },
     {
       title: '名单库编号',
@@ -232,7 +240,7 @@ function TableList(props) {
       dataIndex: 'corp',
       hideInSearch: true,
       width: 80,
-     // sorter: (a, b) => a.corp - b.corp,
+      // sorter: (a, b) => a.corp - b.corp,
     },
     {
       title: '状态',
@@ -604,8 +612,8 @@ function TableList(props) {
       //   0: { text: 'CN' },
       //   1: { text: 'SG' },
       // },
-      valueEnum:webSite.map,
-      initialValue: 'CTRIP',
+      valueEnum: webSite.map,
+      initialValue: webSite.list[0].value,
       fieldProps: {
         onChange: (val) => {
           corpRef.current = val
@@ -751,12 +759,11 @@ function TableList(props) {
       code,
       message: msg,
     } = await queryBwList({
-      cfQueryDto: { corp:corpRef.current},
+      cfQueryDto: { corp: corpRef.current },
       pageNo: 1,
       pageSize: 1000,
       queryType: '0',
-      scQueryDto: { corp:corpRef.current},
-     
+      scQueryDto: { corp: corpRef.current },
     })
     if (code != 0) {
       message.error(msg)
@@ -799,7 +806,7 @@ function TableList(props) {
         scenesNoBody[key] = `${key}(${element})`
       }
     }
-    await queryInputListNo()
+    await queryInputListNo(webSite.list[0].value)
     setState({ localField: localBody, alreadyConfigScenesNo: scenesNoBody })
   }, [])
   // getInputListNo

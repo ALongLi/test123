@@ -47,7 +47,7 @@ function TableList(props) {
     return { webSite: common.webSite }
   })
   useAsyncEffect(async () => {
-    const { body } = await getInputListNo()
+    const { body } = await getInputListNo(webSite.list[0].value)
     const { body: localBody } = await getLocalField()
     const { body: scenesNoBody } = await getAlreadyConfigScenesNo()
 
@@ -100,7 +100,7 @@ function TableList(props) {
       dataIndex: 'corps',
       width: 80,
       valueEnum: webSite.map,
-      initialValue: 'CTRIP',
+      initialValue: webSite.list[0].value,
       render: (_, { corp }) => {
         const arr = corp.split(',')
         return arr.map((item) => {
@@ -256,11 +256,13 @@ function TableList(props) {
   }
   const resetDataSource = async () => {
     actionRef.current.reset()
+    const params = formRef.current.getFieldsValue()
     const {
       body,
       code,
       message: msg,
     } = await queryScenesConfig({
+      ...params,
       pageNo: 1,
       pageSize: 1000,
       queryType: '0',

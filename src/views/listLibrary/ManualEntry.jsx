@@ -109,10 +109,13 @@ export default ({ inputListNo, resetDataSource, bwEnumObj, corps }) => {
         if (values.startValidDate == moment().format('YYYY-MM-DD')) {
           values.startValidDate = moment().format('YYYY-MM-DD HH:mm:ss')
         }
-        values.corps=values.corps.join(',')
-        values.endValidDate=`${values.endValidDate} 23:59:59`
+        values.corps = values.corps.join(',')
+        values.endValidDate = `${values.endValidDate} 23:59:59`
         const { code, message: msg } = await inputBWList(values)
-
+        if (code == '-1') {
+          message.error(msg)
+          return
+        }
         if (code == -2) {
           // 更改了敏感类型如加密方式，二次确认更改
           Modal.confirm({

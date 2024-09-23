@@ -363,6 +363,7 @@ function TableList(props) {
     }
     globalData.current = body.list
     setDataSource(body.list)
+    setOriginFlag(true)
   }
 
   useEffect(() => {

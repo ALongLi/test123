@@ -250,7 +250,6 @@ export function getExtDimension(listNo) {
 export function inputBWList(param) {
   let opts = {
     url: `rsk-bwlist/bw/inputBWList`,
-    showMsg: true,
     param,
   }
   return request(opts)
