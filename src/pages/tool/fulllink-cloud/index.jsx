@@ -7,7 +7,7 @@
  */
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Modal, Space, Table, Tag, Input, Form } from 'antd'
+import { Button, message, Modal, Table, Tag, Input, Form } from 'antd'
 import { useRef, useState } from 'react'
 import { queryTripLinkList, batchDelete, batchEnable } from '@/services/fulllink-cloud'
 import { batchAddRelease } from '@/services/cp-manager'
@@ -125,7 +125,7 @@ const TableList = () => {
             <a
               key="look"
               onClick={() => {
-                goto(`detailsView?ruleNo=${record?.configNo}&type=view`)
+                goto(`/tool/fulllink-cloud/detailsView?ruleNo=${record?.configNo}&type=view`)
               }}>
               查看
             </a>

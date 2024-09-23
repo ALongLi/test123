@@ -1,6 +1,5 @@
-import { Button, Card, Checkbox, Col, Table, Form, message, Row, Space } from 'antd'
-import { CloseCircleOutlined, SmileOutlined } from '@ant-design/icons';
-import React, { useRef, useState, useEffect } from 'react'
+import { Button, Card,  Col, Table,  message,  Space } from 'antd'
+import React, { useRef, useState } from 'react'
 import { withNavigation } from '@/components/BasePage'
 import { saveFullLinkConfig, getDetail } from '@/services/fulllink-cloud'
 import { useSelector } from 'react-redux'
@@ -17,12 +16,12 @@ function Details({ goto, query, roles }) {
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
   const [details, setDetails] = useState({})
 
-  useEffect(() => {
-    ; (async () => {
+  useAsyncEffect(async () => {
+    if (query?.ruleNo) {
       let { code, body, message: msg } = await getDetail(ruleNo,ruleVersion)
       code == '0' ? setDetails({ ...body }) : message.info(msg)
-    })()
-  }, [])
+    }
+  }, [ruleNo])
 
   return (
     <div>
