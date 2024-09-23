@@ -486,12 +486,10 @@ export default function CodeEditor(props) {
   }
 
   editor?.onMouseDown((e) => {
-    // console.log('222', editor.getPosition())
     const { lineNumber } = editor.getPosition()
     const { startColumn, endColumn } = e?.target?.range
-    // console.log('2222', startColumn, endColumn)
     if (startColumn == 1 && endColumn == 2) {
-      console.log('处于第一个字符范围')
+      // 表明处于第一个字符范围
       editor.setPosition({
         lineNumber ,
         column: 1
