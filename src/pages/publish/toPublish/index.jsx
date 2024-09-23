@@ -103,6 +103,7 @@ class Index extends MyBasePage {
     }
   }
   componentDidMount = async () => {
+    console.log("this.props---",this.props)
     await this.getCommEnum()
     qconfigData = this.initData()
 
@@ -776,6 +777,7 @@ class Index extends MyBasePage {
     const {
       publishRedux: { publishType },
     } = this.props
+    console.log("创建旁路验证任务props-",this.props)
     return (
       <ModalView
         title={'创建旁路验证任务'}
@@ -804,7 +806,8 @@ class Index extends MyBasePage {
           dataSource={shoppingCart}
           pagination={{ pageSize: 4 }}
         />
-        {publishType == '0' && (
+        {/* B00000076 */}
+        {(publishType == '0' && isCanOption(this.props.roles, ['B00000076'])) && (
           <div className="df mb10 aic mt20">
             <div className="fwb w120 fs15">离线验证：</div>
             <Radio.Group

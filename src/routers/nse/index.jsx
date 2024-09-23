@@ -784,32 +784,31 @@ const nseRouteList = [
         label: '旁路验证',
         path: 'bypass',
         role: [
-          
           'P00000014',
         ],
         children: [
           {
             path: 'toPublish',
             label: '待验证清单',
-            role: ['shopping_cart:view', 'M00000036'],
+            role: ['M00000036'],
             element: lazyLoad(() => import('@/pages/publish/toPublish')),
           },
           {
             path: 'task',
             label: '旁路验证任务',
-            role: ['M00000037'],
+            role: ['M00000036'],
             element: lazyLoad(() => import('@/pages/publish/list/list')),
           },
           {
             path: 'list',
             label: '旁路验证记录',
-            role: ['M00000038'],
+            role: ['M00000036'],
             element: lazyLoad(() => import('@/pages/publish/list/list')),
           },
           {
             path: 'bypass-verify',
             label: '旁路验证',
-            role: ['M00000039'],
+            role: ['M00000036'],
             element: lazyLoad(() => import('@/pages/tool/BypassVerify')),
           },
         ],
@@ -825,7 +824,7 @@ const nseRouteList = [
           {
             path: 'toOnline',
             label: '待上线',
-            role: ['M00000040'],
+            role: ['M00000041'],
             element: lazyLoad(() => import('@/pages/publish/release')),
           },
           {
@@ -843,13 +842,13 @@ const nseRouteList = [
           {
             path: 'releaseHis',
             label: '发布历史',
-            role: ['M00000046'],
+            role: ['M00000043'],
             element: lazyLoad(() => import('@/pages/publish/release')),
           },
           {
             path: 'history',
             label: '发布历史(策略维度)',
-            role: ['M00000047'],
+            role: ['M00000043'],
             element: lazyLoad(() => import('@/pages/publish/history/history')),
           },
           {
