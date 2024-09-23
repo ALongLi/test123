@@ -1,11 +1,18 @@
 /**
  * 模型平台相关接口
  */
-import { requestNSE as request, requestNSEBlob as requestBlob } from '@/config/request'
-import { uploadNSEFileWithUrl as uploadFileWithUrl,downloadNSEFFileWithUrlAndFileName } from '@/utils/file'
+import {
+  requestNSE as request,
+  requestNSEBlob as requestBlob,
+  requestNSEBlob,
+} from '@/config/request'
+import {
+  uploadNSEFileWithUrl as uploadFileWithUrl,
+  downloadNSEFFileWithUrlAndFileName,
+} from '@/utils/file'
 
- // 模型-测试
- export async function testModel(param) {
+// 模型-测试
+export async function testModel(param) {
   return request({
     url: 'model/test',
     method: 'POST',
@@ -166,7 +173,15 @@ export async function getAutoModelList(param) {
   }
 }
 
-// 历史模型下载 
+// 历史模型下载
 export async function downloadFile(files) {
-  files.map(file => downloadNSEFFileWithUrlAndFileName('oldModelFile/download?fileId=' + file?.fileId, file?.fileName))
+  files.map((file) =>
+    requestNSEBlob(
+      {
+        url: 'oldModelFile/download?fileId=' + file?.fileId,
+        showMsg: true,
+      },
+      file?.fileName
+    )
+  )
 }
