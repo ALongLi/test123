@@ -35,7 +35,7 @@ const TableList = () => {
         return <Tag color='cyan'>{configNo}</Tag>
       }
     },
-    {
+    { 
       title: '接入点',
       dataIndex: 'eventPoints',
       hideInSearch: true,
