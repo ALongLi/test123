@@ -854,7 +854,7 @@ const nseRouteList = [
           {
             path: 'report',
             label: '旁路报告',
-            role: ['B00000081'],
+            // role: ['B00000081'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/publish/report')),
           },
