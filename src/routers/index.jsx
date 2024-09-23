@@ -3487,20 +3487,20 @@ const routeListNSE = [
           {
             path: 'fulllink-cloud',
             label: '全链路上云开量',
-            // role: ['nse_trip_full_link:view'],
+            role: ['nse_trip_full_link:view'],
             element: lazyLoad(() => import('@/pages/tool/fulllink-cloud')),
           },
           {
             path: 'fulllink-cloud/details',
             label: '全链路上云开量编辑',
-            // role: ['nse_trip_full_link:view'],
+            role: ['nse_trip_full_link:view'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/tool/fulllink-cloud/details')),
           },
           {
             path: 'fulllink-cloud/detailsView',
             label: '全链路上云开量详情',
-            // role: ['nse_trip_full_link:view'],
+            role: ['nse_trip_full_link:view'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/tool/fulllink-cloud/detailsView')),
           },

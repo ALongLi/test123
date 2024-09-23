@@ -120,28 +120,28 @@ const TableList = () => {
       fixed: 'right',
       render: (_, record) => {
         let arr = []
-        // if (roles.includes('nse_trip_full_link:view')) { //后端权限暂时还没配置上
-        arr.push(
-          <a
-            key="look"
-            onClick={() => {
-              goto(`detailsView?ruleNo=${record?.configNo}&type=view`)
-            }}>
-            查看
-          </a>
-        )
-        // }
-        // if (roles.includes('nse_trip_full_link:edit')) {
-        arr.push(...[
-          <CommonShoping
-            record={record}
-            key="shopping"
-            ruleCartType={'TRIP_FULL_LINK'}
-            reload={reload}
-            ruleNo={record?.configNo}
-          />,]
-        )
-        // }
+        if (roles.includes('nse_trip_full_link:view')) {
+          arr.push(
+            <a
+              key="look"
+              onClick={() => {
+                goto(`detailsView?ruleNo=${record?.configNo}&type=view`)
+              }}>
+              查看
+            </a>
+          )
+        }
+        if (roles.includes('nse_trip_full_link:edit')) {
+          arr.push(...[
+            <CommonShoping
+              record={record}
+              key="shopping"
+              ruleCartType={'TRIP_FULL_LINK'}
+              reload={reload}
+              ruleNo={record?.configNo}
+            />]
+          )
+        }
 
         return arr
       }
@@ -292,6 +292,7 @@ const TableList = () => {
             <Button
               key="add"
               type="primary"
+              disabled={!isCanOption(roles, ['nse_trip_full_link:edit'])}
               onClick={() => {
                 goto(`details`)
               }}>
@@ -302,39 +303,42 @@ const TableList = () => {
         manualRequest={false}
         toolBarRender={() => {
           let arr = []
-          arr.push(
-            ...[
+          if (isCanOption(roles, ['nse_trip_full_link:edit'])) {
+            arr.push(
+              ...[
+                <Button
+                  key="online"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={() => { handleBatchCheck(true) }}>
+                  批量申请上线
+                </Button>,
+                <Button
+                  key="offline"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={() => { handleBatchCheck(false) }}>
+                  批量申请下线
+                </Button>,
+                <Button
+                  key="publish"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={handleBatchAddRelease}>
+                  批量添加到待发布清单
+                </Button>,
+              ]
+            )
+
+          }
+          if (isCanOption(roles, ['nse_trip_full_link:delete'])) {
+            arr.push(
               <Button
-                id="btnBatchOnline"
                 key="delete"
                 disabled={selectedRowKeys.length === 0}
                 onClick={batchFullLinkDelete}
               >
                 批量删除
-              </Button>,
-              <Button
-                id="btnBatchOffline"
-                key="online"
-                disabled={selectedRowKeys.length === 0}
-                onClick={() => { handleBatchCheck(true) }}>
-                批量申请上线
-              </Button>,
-              <Button
-                id="btnBatchOffline"
-                key="offline"
-                disabled={selectedRowKeys.length === 0}
-                onClick={() => { handleBatchCheck(false) }}>
-                批量申请下线
-              </Button>,
-              <Button
-                id="btnBatchOffline"
-                key="publish"
-                disabled={selectedRowKeys.length === 0}
-                onClick={handleBatchAddRelease}>
-                批量添加到待发布清单
-              </Button>,
-            ]
-          )
+              </Button>
+            )
+          }
           return arr
         }}
       />
