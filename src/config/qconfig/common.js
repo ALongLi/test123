@@ -27,6 +27,7 @@ export const common = {
     'DECISION_CUT_FLOW',
     'POST_ROUTE',
     'FEATURE_MAKEUP',
+    'TRIP_FULL_LINK'
   ],
   //#购物车中用到的类型
   ruleRootUrl: {
@@ -67,6 +68,7 @@ export const common = {
     SYSTEM_ATTRIBUTE: 'cp-manager/attrbute-system/detailsView',
     PUSH_ACTION: 'strategy-manage/push-action/detailsView',
     DECISION_CUT_FLOW: 'tool/cutflow-rules/detailsView',
+    TRIP_FULL_LINK:'tool/fulllink-cloud/detailsView'
   },
   //#发布单中用到的类型
   ruleRootPublishUrl: {

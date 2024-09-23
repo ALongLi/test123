@@ -197,7 +197,7 @@ export default function Index() {
           {
             key: `${childItem?.code}-${childItem?.title}`,
             label: (
-              <div className="w60" style={{ wordBreak: 'keep-all' }}>
+              <div className="w150" style={{ wordBreak: 'keep-all' }}>
                 {childItem.title}
               </div>
             ),
