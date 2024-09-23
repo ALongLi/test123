@@ -843,16 +843,16 @@ class List extends MyBasePage {
     const { currentTar } = this.state
     if (currentTar.status == 'OFFLINE_VERIFYING') {
       return (
-        <AuthWrapper
-          auth={[
-            'release_order_bypass_verify:apply',
-            'B00000080',
-            'B00000085',
-            'FP30650',
-            'B00000089',
-            'B00000091',
-            'B00000093',
-          ]}>
+        // <AuthWrapper
+        //   auth={[
+        //     'release_order_bypass_verify:apply',
+        //     'B00000080',
+        //     'B00000085',
+        //     'FP30650',
+        //     'B00000089',
+        //     'B00000091',
+        //     'B00000093',
+        //   ]}>
           <div className="mt20 tar">
             {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
             <Button type="primary" onClick={() => this.onByPass('OFFLINE_FAIL')}>
@@ -865,21 +865,21 @@ class List extends MyBasePage {
               离线验证完成
             </Button>
           </div>
-        </AuthWrapper>
+        // </AuthWrapper>
       )
     }
     if (currentTar.status == 'OFFLINE_VERIFIED') {
       return (
-        <AuthWrapper
-          auth={[
-            'release_order_bypass_verify:apply',
-            'B00000080',
-            'B00000085',
-            'FP30650',
-            'B00000089',
-            'B00000091',
-            'B00000093',
-          ]}>
+        // <AuthWrapper
+        //   auth={[
+        //     'release_order_bypass_verify:apply',
+        //     'B00000080',
+        //     'B00000085',
+        //     'FP30650',
+        //     'B00000089',
+        //     'B00000091',
+        //     'B00000093',
+        //   ]}>
           <div className="mt20 tar">
             {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
             <Button type="primary" onClick={() => this.onByPass('DISCARDED')}>
@@ -889,21 +889,21 @@ class List extends MyBasePage {
               开始旁路验证
             </Button>
           </div>
-        </AuthWrapper>
+        // </AuthWrapper>
       )
     }
     if (currentTar.status == 'VERIFYING' && currentTar.verifyStartTime) {
       return (
-        <AuthWrapper
-          auth={[
-            'release_order_bypass_verify:apply',
-            'B00000080',
-            'B00000085',
-            'FP30650',
-            'B00000089',
-            'B00000091',
-            'B00000093',
-          ]}>
+        // <AuthWrapper
+        //   auth={[
+        //     'release_order_bypass_verify:apply',
+        //     'B00000080',
+        //     'B00000085',
+        //     'FP30650',
+        //     'B00000089',
+        //     'B00000091',
+        //     'B00000093',
+        //   ]}>
           <div className="mt20 tar">
             {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
             <Button type="primary" onClick={() => this.onByPass('VERIFY_FAIL')}>
@@ -913,7 +913,7 @@ class List extends MyBasePage {
               {this.pageTitle}通过
             </Button>
           </div>
-        </AuthWrapper>
+        // </AuthWrapper>
       )
     }
     if (currentTar.status == 'VERIFIED') {

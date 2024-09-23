@@ -974,16 +974,16 @@ class Index extends MyBasePage {
         </div>
         <div className="content bgcfff mt30">
           <div className="tar pr20 pt10">
-            <AuthWrapper auth={['release_order_bypass_verify:create', 'FP30644', 'B00000076']}>
+            {/* <AuthWrapper auth={['release_order_bypass_verify:create', 'FP30644', 'B00000076']}> */}
               <Button type="primary" className="mr10" onClick={() => this.onCreate()}>
                 创建旁路验证任务单
               </Button>
-            </AuthWrapper>
-            <AuthWrapper auth={['shopping_cart:delete', 'FP30642', 'B00000076']}>
+            {/* </AuthWrapper> */}
+            {/* <AuthWrapper auth={['shopping_cart:delete', 'FP30642', 'B00000076']}> */}
               <Button type="primary" danger onClick={() => this.onDel()}>
                 批量删除
               </Button>
-            </AuthWrapper>
+            {/* </AuthWrapper> */}
           </div>
           {publishType == '0' && (
             <PageQueryProTableView
