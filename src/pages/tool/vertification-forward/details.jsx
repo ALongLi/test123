@@ -1,19 +1,16 @@
-import { Button, Card, Checkbox, Col, Form, message, Row, Space } from 'antd'
-import React, { useRef, useState, useEffect } from 'react'
+import { withNavigation } from '@/components/BasePage'
+import { forwardSave, getDetail } from '@/services/vertification-forward'
 import ProForm, {
+  ProFormDependency,
+  ProFormList,
+  ProFormSelect,
   ProFormSwitch,
   ProFormText,
-  ProFormSelect,
-  ProFormList,
   ProFormTextArea,
-  ProFormDependency,
 } from '@ant-design/pro-form'
-import { withNavigation } from '@/components/BasePage'
-import { updateConfig, addConfig, getConfigDetail } from '@/services/vertification-rule'
-import { useSelector } from 'react-redux'
-import { getEnumMap } from '@/utils'
-import { forwardSave, getDetail } from '@/services/vertification-forward'
 import { useAsyncEffect } from 'ahooks'
+import { Button, Card, Form, message, Space } from 'antd'
+import { useRef } from 'react'
 
 const layout = {
   labelCol: {
@@ -24,14 +21,10 @@ const layout = {
   },
 }
 
-function Details({ goto, query }) {
+function Details({ goto, query, eventPointWrite }) {
   const [form] = Form.useForm()
   const formRef = useRef()
   const { id, type } = query
-
-  const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
-
-  const eventPointSelectEnum = getEnumMap(eventPointSelect)
 
   /**
    * 保存
@@ -84,7 +77,7 @@ function Details({ goto, query }) {
             width="md"
             name="epNo"
             showSearch
-            valueEnum={eventPointSelectEnum}
+            valueEnum={eventPointWrite.selectMap}
             // onChange={(value) => {
             //   formRef?.current?.resetFields(['applyScope'])
             //   setCurApplyScope(value)
@@ -145,11 +138,7 @@ function Details({ goto, query }) {
             disabled={type == 'view'}
             // initialValue={id ? '' : true}
           />
-            <ProFormSwitch
-            name="udlForward"
-            label="udl转发"
-            disabled={type == 'view'}
-          />
+          <ProFormSwitch name="udlForward" label="udl转发" disabled={type == 'view'} />
           <ProFormTextArea label="描述" name="desc" />
         </Card>
         <div className="details_footer">

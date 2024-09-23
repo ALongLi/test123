@@ -7,17 +7,17 @@
  */
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Modal, Space, Table } from 'antd'
+import { Button, message, Modal, Table } from 'antd'
 import { useRef, useState } from 'react'
 // import useUrlState from '@ahooksjs/use-url-state'
+import { withNavigation } from '@/components/BasePage'
 import { forwardDel, forwardEnable, forwardList } from '@/services/vertification-forward'
-import { getEnumMap } from '@/utils/common'
 import { isCanOption } from '@/utils/member'
 import { useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 // const open_status = []
 // const close_status = []
-const TableList = () => {
+const TableList = ({ eventPointRead }) => {
   // const { goto, query } = props
   const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
 
@@ -25,9 +25,7 @@ const TableList = () => {
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
-  const eventPointSelectEnum = getEnumMap(eventPointSelect)
-
+  // const eventPointSelectEnum = getEnumMap(eventPointSelect)
   const initColumns = [
     {
       title: '接入点',
@@ -36,9 +34,11 @@ const TableList = () => {
       fieldProps: {
         showSearch: true,
         allowClear: true,
+        // options: eventPointRead?.readList,
+        // fieldNames: { label: 'epName', value: 'epNo' },
       },
       // hideInTable: true,
-      valueEnum: eventPointSelectEnum,
+      valueEnum: eventPointRead.selectMap,
     },
 
     {
@@ -231,7 +231,7 @@ const TableList = () => {
         request={async (params) => {
           const relParams = {
             ...params,
-            epNos: params?.epNos ? [params.epNos] : [],
+            // epNos: params?.epNos ? [params.epNos] : [],
             pageNo: params.current,
             current: undefined,
           }
@@ -261,7 +261,7 @@ const TableList = () => {
         manualRequest={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_feature_function:edit','B00000179'])) {
+          if (isCanOption(roles, ['nse_feature_function:edit', 'B00000179'])) {
             arr.push(
               ...[
                 <Button
@@ -285,7 +285,7 @@ const TableList = () => {
               ]
             )
           }
-          if (isCanOption(roles, ['nse_feature_function:delete','B00000180'])) {
+          if (isCanOption(roles, ['nse_feature_function:delete', 'B00000180'])) {
             arr.push(
               <Button
                 id="btnBatchDel"
@@ -303,4 +303,4 @@ const TableList = () => {
   )
 }
 
-export default TableList
+export default withNavigation(TableList)
