@@ -106,7 +106,7 @@ function exprCommonCheck(conditions, logical) {
   const arr = expression
     .split('@')
     .filter(Boolean)
-    .filter((item) => item == '&' || item == '|')
+    .filter((item) => item.trim() == '&' || item.trim() == '|')
   if (arr.length > 0) {
     return '检查逻辑表达式中的& 和 | ！'
   }
