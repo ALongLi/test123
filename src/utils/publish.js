@@ -2,7 +2,7 @@
  发布单相关的工具方法
 */
 import { getConfigInfosec } from '@/config/website'
-import { getEnv, platformEnum, platform } from '@/utils'
+import { getEnv, platformEnum, platform, isTeant } from '@/utils'
 //发布单状态变更时，需要传入事件ID，朝君说她用有
 export const getReleaseOrderEvent = (status) => {
   let publishEvent = ''
@@ -140,6 +140,12 @@ export function isPublishMenu() {
 export function getStatusByPage(type, allStatus) {
   if (['bypassList'].includes(type)) {
     //旁路验证记录入口进入的，返回全部的状态
+    if (isTeant) {
+      const respon = allStatus.filter((item) => {
+        return item.name !== 'OFFLINE_VERIFYING' && item.name !== 'OFFLINE_VERIFIED'
+      })
+      return respon
+    }
     return allStatus
   }
 
@@ -161,6 +167,9 @@ export function getStatusByPage(type, allStatus) {
     case 'bypassTask':
       flag = ['VERIFYING', 'VERIFIED', 'OFFLINE_VERIFYING', 'OFFLINE_VERIFIED']
       break
+  }
+  if (isTeant) {
+    flag = flag.filter((item) => item !== 'OFFLINE_VERIFYING' && item !== 'OFFLINE_VERIFIED')
   }
   const respon = allStatus.filter((item) => {
     return flag.includes(item.name)
