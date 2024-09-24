@@ -65,7 +65,7 @@ class List extends MyBasePage {
     releaseTar: {},
     searchType: '',
     newRuleGroup: [],
-    isAnyRule: false,
+    isAnyRule: true,
     selectedBypDataSource: 'REALTIME_FLOW',
     columnsStateMap: {
       relatedEpNosDesc: {
@@ -152,7 +152,7 @@ class List extends MyBasePage {
         this.props.publishRedux.commEnum.ruleGroup,
         this.props.userInfo.bizRoles.bizRuleR
       )
-      isAnyRule = isCanOption(this.props.userInfo.roles, qconfigData.list.anyRule)
+      //isAnyRule = isCanOption(this.props.userInfo.roles, qconfigData.list.anyRule)
     } catch (e) {
       console.log(e)
     }
@@ -914,7 +914,12 @@ class List extends MyBasePage {
             readOnly={true}
           />
         </div>
-        {uploadView}
+      
+        { isCanOption(this.props.userInfo.roles, [
+         
+         'B00000078',
+         
+       ]) && uploadView}
       </>
     )
   }
@@ -1051,12 +1056,13 @@ class List extends MyBasePage {
           title={`${this.pageTitle}详情`}
           width={'60%'}
           ref={this.MyModalRef}
-          isButtonShow={isCanOption(this.props.userInfo.roles, [
-            'release_order_online:apply',
-            'FP30659',
-            'B00000089',
-            'B00000093',
-          ])}
+          // isButtonShow={isCanOption(this.props.userInfo.roles, [
+          //   'release_order_online:apply',
+          //   'FP30659',
+          //   'B00000089',
+          //   'B00000093',
+          // ])}
+          isButtonShow
           okText={'申请上线'}
           cancelText={'终止发布'}
           onOk={() => this.onPublish('READY_TO_PUBLISH')}
@@ -1116,12 +1122,13 @@ class List extends MyBasePage {
         <ModalView
           title={`${this.pageTitle}详情`}
           width={'60%'}
-          isButtonShow={isCanOption(this.props.userInfo.roles, [
-            'release_order_publish:apply',
-            'FP30664',
-            'B00000089',
-            'B00000093',
-          ])}
+          // isButtonShow={isCanOption(this.props.userInfo.roles, [
+          //   'release_order_publish:apply',
+          //   'FP30664',
+          //   'B00000089',
+          //   'B00000093',
+          // ])}
+          isButtonShow
           ref={this.MyModalRef}
           okText={'发布'}
           cancelText={'终止发布'}

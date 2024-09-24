@@ -255,7 +255,7 @@ const nseRouteList = [
           {
             path: 'cp-manager/attribute',
             label: '属性字典',
-            role: ['attribute_dict:view', 'M00000014'],
+            role: ['M00000014'],
             element: lazyLoad(() => import('@/pages/cp-manager/attribute')),
           },
           {
@@ -435,7 +435,7 @@ const nseRouteList = [
             hidden: true,
             label: '数据视图详情',
             element: lazyLoad(() => import('@/pages/feature-manage/data-view/detailsView')),
-            role: ['nse_data_view:view', 'B00000042'],
+            role: ['nse_data_view:view','B00000042'],
           },
           {
             path: 'blood-line/list',
@@ -450,9 +450,7 @@ const nseRouteList = [
             label: '数据血缘',
             element: lazyLoad(() => import('@/pages/feature-manage/data-blood/list')),
             role: [
-             
               'M00000021',
-              
             ],
           },
           {

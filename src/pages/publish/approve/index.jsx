@@ -553,7 +553,12 @@ class Index extends MyBasePage {
             disabled={true}
           />
         </div>
-        {currentTar.reportFileId && (
+        {(currentTar.reportFileId && 
+         isCanOption(this.props.userInfo.roles, [
+         
+          'B00000078',
+          
+        ]))  && (
           <div className="df mt10">
             <div className="fwb w100">上线申请报告：</div>
             <UploadFile
@@ -610,16 +615,17 @@ class Index extends MyBasePage {
         title={'发布单详情'}
         width={'60%'}
         ref={this.MyModalRef}
-        isButtonShow={isCanOption(this.props.userInfo.roles, [
-          'release_order:apply',
-          'B00000079',
-          'B00000080',
-          'FP30662',
-          'B00000085',
-          'B00000089',
-          'B00000091',
-          'B00000093',
-        ])}
+        // isButtonShow={isCanOption(this.props.userInfo.roles, [
+        //   'release_order:apply',
+        //   'B00000079',
+        //   'B00000080',
+        //   'FP30662',
+        //   'B00000085',
+        //   'B00000089',
+        //   'B00000091',
+        //   'B00000093',
+        // ])}
+        isButtonShow
         okText={okText}
         cancelText={cancelText}
         onOk={() => this.onAudit(eventStatus)}
