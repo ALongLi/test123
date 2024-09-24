@@ -36,7 +36,7 @@ function Index({ roles, tenantDomain }) {
   })
 
   const { rsk_tenant_id } = tenantDomain
-  const webSiteList = useSelector(({ common }) => common?.webSiteList)
+  const webSite = useSelector(({ common }) => common?.webSite)
   // CP列表--读取
   const eventPointReadSelect = useSelector(({ common }) => {
     return common?.eventPointRead
@@ -196,11 +196,10 @@ function Index({ roles, tenantDomain }) {
       initialValue:
         urlState?.requestPlatform ||
         localStorage.getItem(rsk_tenant_id + 'requestPlatform') ||
-        webSiteList?.[0]?.name,
+        webSite.list[0].value,
       fieldProps: {
-        options: cloneDeep(webSiteList),
+        options: webSite.list,
         allowClear: false,
-        fieldNames: { label: 'name', value: 'name' },
         onChange: async (value) => {
           localStorage.setItem(rsk_tenant_id + 'requestPlatform', value)
         },

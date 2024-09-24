@@ -36,7 +36,7 @@ class Index extends MyBasePage {
   isRenderEchart = false
   state = {
     reportData: {},
-    radioValue: this.props?.webSite?.siteList?.[0]?.name || 'TRIP',
+    radioValue: this.props?.webSite.list[0]?.value || 'TRIP',
     divideRadioValue: 'TIME',
     sceneData: {
       sceneCtripReportData: [],
@@ -692,7 +692,7 @@ class Index extends MyBasePage {
 }
 
 function mapStateToProps({ common }) {
-  const { webSite = [] } = common || {}
+  const { webSite = {} } = common || {}
   return { webSite }
 }
 export default connect(mapStateToProps)(Index)

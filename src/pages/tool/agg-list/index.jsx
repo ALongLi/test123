@@ -29,7 +29,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   const filterConfirmnButtonRef = useRef()
   const { rsk_tenant_id } = tenantDomain
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
-  const webSiteList = useSelector(({ common }) => common?.webSiteList)
+  const webSite = useSelector(({ common }) => common?.webSite)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
   const [cpQuery, setCPQuery] = useState([])
   const [currentCpOptions, setCurrentCpOptions] = useState([])
@@ -211,11 +211,10 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       valueType: 'select',
       hideInTable: true,
       initialValue:
-        localStorage.getItem(rsk_tenant_id + 'requestChannel') || webSiteList?.[0]?.name,
+        localStorage.getItem(rsk_tenant_id + 'requestChannel') || webSite.list[0]?.value,
       fieldProps: {
-        options: rsk_tenant_id == 'finance' ? sourcePlatOpt : cloneDeep(webSiteList),
+        options: rsk_tenant_id == 'finance' ? sourcePlatOpt :webSite.list,
         allowClear: false,
-        fieldNames: { label: 'name', value: 'name' },
         onChange: async (value) => {
           localStorage.setItem(rsk_tenant_id + 'requestChannel', value)
         },

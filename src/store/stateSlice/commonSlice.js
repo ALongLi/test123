@@ -360,7 +360,6 @@ export const getWebSite = createAsyncThunk('common/webSite', async () => {
   return {
     map,
     list,
-    siteList: site.body,
   }
 })
 
@@ -426,7 +425,6 @@ export const commonSlice = createSlice({
       list: [],
       map: {},
     },
-    webSiteList: [],
   },
   reducers: {
     setInfo: (state, action) => {
@@ -473,7 +471,6 @@ export const commonSlice = createSlice({
     },
     [getWebSite.fulfilled]: (state, action) => {
       state.webSite = action.payload
-      state.webSiteList = action.payload.siteList
     },
     [getEnumAndEP.fulfilled]: (state, action) => {
       state.eventPoint = action.payload.eventPoint

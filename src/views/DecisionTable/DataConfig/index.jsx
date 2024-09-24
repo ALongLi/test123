@@ -156,7 +156,7 @@ export default function DetailsView(props) {
       delList,
       ...matrixData,
     })
-    if (code != -1) {
+    if (code =='0') {
       actionRef.current.reload()
       message.success('操作成功')
       goto('/decision-table')
