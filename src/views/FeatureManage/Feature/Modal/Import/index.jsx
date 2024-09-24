@@ -19,10 +19,10 @@ const typeFeatureType = [
     label: '通用特征模板',
     value: 'common',
   },
-  {
-    label: 'counter名单库特征',
-    value: 'counter_list_repo',
-  },
+  // {
+  //   label: 'counter名单库特征',
+  //   value: 'counter_list_repo',
+  // },
   {
     label: '决策表特征',
     value: 'decision_table',
