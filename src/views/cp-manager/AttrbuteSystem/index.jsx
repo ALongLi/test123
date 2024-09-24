@@ -132,7 +132,7 @@ function TableList(props) {
               </Space>
             )}
           </AuthWrapper>,
-          <AuthWrapper auth={['B00000074', 'FP30610']} key="shopping">
+          <AuthWrapper auth={['B00000074', 'FP30641']} key="shopping">
             {!record.isGlobal && (
               <Space>
                 <CommonShoping
@@ -346,7 +346,7 @@ function TableList(props) {
                 </Button>
               </Space>
             </AuthWrapper>,
-            <AuthWrapper key="handle3" auth={['shopping_cart:add', 'B00000074', 'FP30610']}>
+            <AuthWrapper key="handle3" auth={['shopping_cart:add', 'B00000074', 'FP30641']}>
               <Button
                 key="add"
                 disabled={selectedRowKeys.length === 0}

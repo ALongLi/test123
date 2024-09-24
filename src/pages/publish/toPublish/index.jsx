@@ -752,7 +752,7 @@ class Index extends MyBasePage {
             </div>
             {isCanOption(this.props.roles, ['B00000078']) && (
               <>
-                 <div className="mt10 fwb df">
+                <div className="mt10 fwb df">
                   <div className="fwb w120 fs15">上线申请报告：</div>
                   <UploadFile
                     accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg"
@@ -765,7 +765,6 @@ class Index extends MyBasePage {
                 </div>
               </>
             )}
-           
           </>
         )}
       </>
@@ -811,8 +810,8 @@ class Index extends MyBasePage {
           dataSource={shoppingCart}
           pagination={{ pageSize: 4 }}
         />
-        {/* B00000076 */}
-        {publishType == '0' && isCanOption(this.props.roles, ['B00000076']) && (
+        {/* B00000076   FP30644是管理平台权限，管理平台这个选项还是要的 */}
+        {publishType == '0' && isCanOption(this.props.roles, ['B00000076', 'FP30644']) && (
           <div className="df mb10 aic mt20">
             <div className="fwb w120 fs15">离线验证：</div>
             <Radio.Group

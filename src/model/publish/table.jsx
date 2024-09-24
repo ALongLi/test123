@@ -32,9 +32,10 @@ const list = [
   {
     title: '来源租户',
     width: 200,
-    dataIndex: 'relatedTenantIds',
+    dataIndex: 'relatedTenants',
     render: (value) => {
-      return Array.isArray(value) ? value?.join(',') : value
+      return value?.map((item) => item.name).join(',') || '-'
+      // return Array.isArray(value) ? value?.join(',') : value
     },
     hideInTable: !isTeant,
   },
