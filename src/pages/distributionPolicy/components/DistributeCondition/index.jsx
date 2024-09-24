@@ -42,7 +42,7 @@ function Index(props) {
       align: 'center',
       readonly: true,
       width: '15%',
-      hideInTable: isTeant == true ? false : true,
+      hideInTable: (tenantDomain.rsk_tenant_id == 'finance' || isTeant) ? false : true,
       tooltip: '落地字段唯一标识，反欺诈平台将使用此名称展示，必填',
       valueType: 'text',
       renderFormItem: (_, { defaultRender, recordKey, type }) => {
