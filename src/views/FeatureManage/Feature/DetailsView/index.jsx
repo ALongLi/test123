@@ -195,7 +195,8 @@ const DetailsView = (props) => {
           onCompile={onCompile}
         />
       </Card>
-      <Card
+      {isCanOption(roles, ['M00000020']) && (
+        <Card
         title="血缘关系 "
         style={{
           marginTop: '20px',
@@ -208,6 +209,9 @@ const DetailsView = (props) => {
           特征血缘关系查询
         </a>
       </Card>
+
+      )}
+      
       <CommonHistoryList
         historyType="FEATURE"
         ruleNo={details?.fname}
