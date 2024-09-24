@@ -29,6 +29,7 @@ export const urlTypeEnum = {
 }
 export const platform = getPlatform()
 export const isTeant = platform == platformEnum.TENANT
+export const isFinance = window.tenantAndDomain?.rsk_tenant_id == 'finance'
 
 function getPlatform() {
   const hostname = location.host

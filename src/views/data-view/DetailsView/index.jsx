@@ -10,7 +10,7 @@ import { ModalTest } from '@/components/ScriptTest/index'
 import { useSetState } from 'ahooks'
 
 import { compile } from '@/services/script'
-import { platform, platformEnum } from '@/utils'
+import { isFinance, platform, platformEnum } from '@/utils'
 import { getWorkDomain } from '@/utils/common'
 import { isCanOption } from '@/utils/member'
 import { querystring } from '@ctrip/nfes-util'
@@ -183,10 +183,12 @@ const DetailsView = (props) => {
               valueType: 'select',
               fieldProps: {
                 options: [
-                  {
-                    label: 'counter名称',
-                    value: 'Counter',
-                  },
+                  isFinance
+                    ? {
+                        label: 'counter名称',
+                        value: 'Counter',
+                      }
+                    : null,
                   {
                     label: '名单名称',
                     value: 'BWList',
@@ -199,11 +201,13 @@ const DetailsView = (props) => {
                     label: '模型名称',
                     value: 'Model',
                   },
-                  {
-                    label: 'maxx名称',
-                    value: 'Maxx',
-                  },
-                ],
+                  isFinance
+                    ? {
+                        label: 'maxx名称',
+                        value: 'Maxx',
+                      }
+                    : null,
+                ].filter(Boolean),
               },
             },
             {
@@ -287,7 +291,7 @@ const DetailsView = (props) => {
         ruleNo={details?.dvName}
         editAuth={
           (workDomain == 'common' || platform == platformEnum.TENANT) &&
-          isCanOption(roles, ['nse_data_view:edit', 'FP29181','B00000043']) &&
+          isCanOption(roles, ['nse_data_view:edit', 'FP29181', 'B00000043']) &&
           !details?.isGlobal
         }
       />
