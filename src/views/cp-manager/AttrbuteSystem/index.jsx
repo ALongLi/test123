@@ -21,7 +21,7 @@ import { isCanOption } from '@/utils/member'
 import { connect } from 'react-redux'
 import CommonShoping from '@/components/CommonShoping'
 import CommonStatus from '@/components/CommonStatus'
-import { getEnumMap,isTeant } from '@/utils'
+import { getEnumMap, isTeant } from '@/utils'
 import { runtimeStatus } from '@/utils/enum'
 import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
@@ -129,24 +129,22 @@ function TableList(props) {
                   href={`/cp-manager/attrbute-system/details?ruleNo=${record?.code}&type=copy`}>
                   复制
                 </LinkButton>
-              
               </Space>
             )}
           </AuthWrapper>,
-           <AuthWrapper auth={['B00000074']} key="shopping">
-           {!record.isGlobal && (
-             <Space>
-              
-               <CommonShoping
-                 record={record}
-                 key="shopping"
-                 ruleCartType={'SYSTEM_ATTRIBUTE'}
-                 reload={reload}
-                 ruleNo={record?.code}
-               />
-             </Space>
-           )}
-         </AuthWrapper>,
+          <AuthWrapper auth={['B00000074', 'FP30610']} key="shopping">
+            {!record.isGlobal && (
+              <Space>
+                <CommonShoping
+                  record={record}
+                  key="shopping"
+                  ruleCartType={'SYSTEM_ATTRIBUTE'}
+                  reload={reload}
+                  ruleNo={record?.code}
+                />
+              </Space>
+            )}
+          </AuthWrapper>,
         ]
         return arr
       },
@@ -303,17 +301,18 @@ function TableList(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            isTeant ? 
-            <Button
-              icon={<PlusOutlined />}
-              key="submit"
-              type="primary"
-              disabled={!isCanOption(roles, ['system_attribute:edit', 'FP30610'])}
-              onClick={() => {
-                goto(`/cp-manager/attrbute-system/details?type=add`)
-              }}>
-              新建
-            </Button> : null,
+            isTeant ? (
+              <Button
+                icon={<PlusOutlined />}
+                key="submit"
+                type="primary"
+                disabled={!isCanOption(roles, ['system_attribute:edit', 'FP30610'])}
+                onClick={() => {
+                  goto(`/cp-manager/attrbute-system/details?type=add`)
+                }}>
+                新建
+              </Button>
+            ) : null,
           ],
         }}
         manualRequest={false}
@@ -345,16 +344,15 @@ function TableList(props) {
                 <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                   批量申请下线
                 </Button>
-               
               </Space>
             </AuthWrapper>,
-            <AuthWrapper key="handle3" auth={['shopping_cart:add','B00000074']}>
-                 <Button
-                  key="add"
-                  disabled={selectedRowKeys.length === 0}
-                  onClick={handleBatchAddRelease}>
-                  批量添加到待验证清单
-                </Button>
+            <AuthWrapper key="handle3" auth={['shopping_cart:add', 'B00000074', 'FP30610']}>
+              <Button
+                key="add"
+                disabled={selectedRowKeys.length === 0}
+                onClick={handleBatchAddRelease}>
+                批量添加到待验证清单
+              </Button>
             </AuthWrapper>,
           ]
           return arr
