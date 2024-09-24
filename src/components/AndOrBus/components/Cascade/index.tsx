@@ -195,7 +195,7 @@ let timeid = null
 class Calculate extends React.Component<IProp, IState> {
   constructor(prop: IProp) {
     super(prop)
-    const { data = {}, treeSelectData } = prop
+    const { data = {}, treeSelectData, configType } = prop
     const { leftValue, operator } = data as any
     this.state = {
       operatorList: this.filterOperator(
@@ -399,7 +399,21 @@ class Calculate extends React.Component<IProp, IState> {
   }
 
   render(): React.ReactNode {
-    const { data = {}, node, mode = 'edit', isRuleFlag = false, operatorData } = this.props
+    const {
+      data = {},
+      node,
+      mode = 'edit',
+      isRuleFlag = false,
+      operatorData,
+      configType,
+    } = this.props
+    let placeholder = '请选择左值(特征、属性、指标)'
+    if (configType === 'fastRule') {
+      placeholder = '请选择左值(特征、属性)'
+    }
+    if (window.tenantAndDomain?.rsk_tenant_id != 'finance') {
+      placeholder = '请选择左值(特征、属性)'
+    }
     const { treeData } = this.state
     const style = node.prop('style')
     const { width, height, getNodeData, id } = data as any
@@ -440,7 +454,7 @@ class Calculate extends React.Component<IProp, IState> {
 
           <Tooltip placement="topLeft" title={title}>
             <TreeSelect
-              placeholder="请选择左值(特征、属性)"
+              placeholder={placeholder}
               onBlur={this.handleSelectLeftBlur}
               onFocus={this.handleSelectLeftFocus}
               onChange={this.handleSelectLeft}
