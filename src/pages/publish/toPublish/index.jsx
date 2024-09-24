@@ -103,7 +103,7 @@ class Index extends MyBasePage {
     }
   }
   componentDidMount = async () => {
-    console.log("this.props---",this.props)
+    console.log('this.props---', this.props)
     await this.getCommEnum()
     qconfigData = this.initData()
 
@@ -697,7 +697,7 @@ class Index extends MyBasePage {
             <div className="fwb w120 fs15">数据来源租户：</div>
 
             <Select
-              allowClear={false}
+              allowClear
               options={tenantList}
               style={{ width: 200 }}
               mode="multiple"
@@ -777,7 +777,7 @@ class Index extends MyBasePage {
     const {
       publishRedux: { publishType },
     } = this.props
-    console.log("创建旁路验证任务props-",this.props)
+    console.log('创建旁路验证任务props-', this.props)
     return (
       <ModalView
         title={'创建旁路验证任务'}
@@ -807,7 +807,7 @@ class Index extends MyBasePage {
           pagination={{ pageSize: 4 }}
         />
         {/* B00000076 */}
-        {(publishType == '0' && isCanOption(this.props.roles, ['B00000076'])) && (
+        {publishType == '0' && isCanOption(this.props.roles, ['B00000076']) && (
           <div className="df mb10 aic mt20">
             <div className="fwb w120 fs15">离线验证：</div>
             <Radio.Group
@@ -975,14 +975,14 @@ class Index extends MyBasePage {
         <div className="content bgcfff mt30">
           <div className="tar pr20 pt10">
             {/* <AuthWrapper auth={['release_order_bypass_verify:create', 'FP30644', 'B00000076']}> */}
-              <Button type="primary" className="mr10" onClick={() => this.onCreate()}>
-                创建旁路验证任务单
-              </Button>
+            <Button type="primary" className="mr10" onClick={() => this.onCreate()}>
+              创建旁路验证任务单
+            </Button>
             {/* </AuthWrapper> */}
             {/* <AuthWrapper auth={['shopping_cart:delete', 'FP30642', 'B00000076']}> */}
-              <Button type="primary" danger onClick={() => this.onDel()}>
-                批量删除
-              </Button>
+            <Button type="primary" danger onClick={() => this.onDel()}>
+              批量删除
+            </Button>
             {/* </AuthWrapper> */}
           </div>
           {publishType == '0' && (
