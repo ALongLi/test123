@@ -63,13 +63,11 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_old_model_file:download','B00000100'])) {
-          arr.push(
-            <LinkButton key="download" onClick={() => downloadFile([record])}>
-              下载
-            </LinkButton>
-          )
-        }
+        arr.push(
+          <LinkButton key="download" onClick={() => downloadFile([record])}>
+            下载
+          </LinkButton>
+        )
         return arr
       },
     },
