@@ -841,6 +841,8 @@ class List extends MyBasePage {
       publishRedux: { publishType },
     } = this.props
     const { currentTar } = this.state
+    console.log('this.state', this.state)
+    console.log('this.props', this.props)
     if (currentTar.status == 'OFFLINE_VERIFYING') {
       return (
         // <AuthWrapper
@@ -1163,7 +1165,14 @@ class List extends MyBasePage {
               readOnly={true}
             />
           </div>
-          {uploadView}
+        <AuthWrapper
+          auth={[
+           'B00000078'
+         ]}>
+           {uploadView}
+
+         </AuthWrapper>
+         
         </>
       )
     }
