@@ -94,6 +94,23 @@ const Details = (props) => {
       items,
       sitemonConfig,
     }
+    let alertFlag = false
+    items.forEach(({ alertConfigs }) => {
+      alertConfigs.forEach(({ alertConditions }) => {
+        alertConditions.forEach(({ nparam, xparam }) => {
+          if (!(nparam && xparam)) {
+            alertFlag = true
+          }
+        })
+      })
+    })
+    if (alertFlag) {
+      warning({
+        title: `请检查报警条件参数`,
+        content: <>{`报警条件 N 和 X 参数不能为空`}</>,
+      })
+      return
+    }
     if (type == 'edit') {
       param.id = id
     }
