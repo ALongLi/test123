@@ -16,7 +16,7 @@ import { ModalTest } from '@/components/ScriptTest/index'
 import { compile, parse } from '@/services/script'
 import { useSetState } from 'ahooks'
 import { isCanOption } from '@/utils/member'
-import { getEnumMap } from '@/utils'
+import { getEnumMap,isTeant } from '@/utils'
 import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
 const DetailsView = (props) => {
   const { goto, details, roles, attributeDataTypeSelect, attributeCategorySelect } = props
@@ -178,26 +178,31 @@ const DetailsView = (props) => {
             },
           ]}></ProDescriptions>
       </Card>
-      <Card
-        title="脚本信息"
-        style={{
-          marginTop: '20px',
-        }}>
-        <CodeEditor
-          side={false}
-          value={details?.valueScript}
-          onTest={onTest}
-          showFooter={true}
-          onCompile={onCompile}
-          historyType={historyType}
-          originalScript={details?.valueScript}
-          ruleNo={details?.code}
-        />
-      </Card>
+      {isTeant && (
+        <Card
+          title="脚本信息"
+          style={{
+            marginTop: '20px',
+          }}>
+          <CodeEditor
+            side={false}
+            value={details?.valueScript}
+            onTest={onTest}
+            showFooter={true}
+            onCompile={onCompile}
+            historyType={historyType}
+            originalScript={details?.valueScript}
+            ruleNo={details?.code}
+          />
+        </Card>
+
+      )}
+      
       <CommonHistoryList
         historyType={historyType}
         ruleNo={details?.code}
-        editAuth={isCanOption(roles, ['system_attribute:edit', 'FP30610','B00000207']) && !details?.isGlobal}
+        editAuth={isCanOption(roles, ['FP30610']) && !details?.isGlobal}
+        // editAuth={isCanOption(roles, ['system_attribute:edit', 'FP30610','B00000207']) && !details?.isGlobal}
       />
 
       <div className="details_footer">
