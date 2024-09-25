@@ -553,12 +553,7 @@ class Index extends MyBasePage {
             disabled={true}
           />
         </div>
-        {(currentTar.reportFileId && 
-         isCanOption(this.props.userInfo.roles, [
-         
-          'B00000078',
-          
-        ]))  && (
+        {currentTar.reportFileId && isCanOption(this.props.userInfo.roles, ['B00000078']) && (
           <div className="df mt10">
             <div className="fwb w100">上线申请报告：</div>
             <UploadFile
@@ -860,11 +855,11 @@ class Index extends MyBasePage {
                       code: 'PENDING',
                       desc: `待审核`,
                     },
-                    {
-                      key: 'SECOND_PENDING',
-                      code: 'SECOND_PENDING',
-                      desc: `待复审`,
-                    },
+                    // {
+                    //   key: 'SECOND_PENDING',
+                    //   code: 'SECOND_PENDING',
+                    //   desc: `待复审`,
+                    // },
                   ]}
                   onChange={(val) => this.onEnumChange(val, 'status')}
                 />
