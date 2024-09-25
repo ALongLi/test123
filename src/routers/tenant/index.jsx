@@ -259,7 +259,7 @@ const tenantRouteList = [
       {
         path: 'distributionPolicy/list',
         label: '数据分发策略',
-        role: ['FP30666'],
+        role: ['FP31479'],
         element: lazyLoad(() => import('@/pages/distributionPolicy/list')),
         icon: <MacCommandOutlined />,
       },

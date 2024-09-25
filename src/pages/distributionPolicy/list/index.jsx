@@ -15,7 +15,8 @@ import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { getEnumMap } from '@/utils/common'
 
-import { isTeant, platform, platformEnum,getNewEnumMap } from '@/utils'
+import { isTeant, platform, platformEnum, getNewEnumMap } from '@/utils'
+import AuthWrapper from '@/components/AuthWrapper/index'
 // const open_status = []
 // const close_status = []
 const TableList = () => {
@@ -24,7 +25,7 @@ const TableList = () => {
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  
+
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
   // CP列表--读取
@@ -166,24 +167,23 @@ const TableList = () => {
         fixed: 'right',
         align: 'center',
         render: (_, record) => [
-          <div
-            key="edit"
-            // className={record.enabled ? 'disabled' : ''}
-          >
+          <AuthWrapper auth={['B00000004', 'FP31484']} key="edit">
             <a
               onClick={() => {
                 onEdit(record)
               }}>
               编辑
             </a>
-          </div>,
-          <a
-            key="look"
-            onClick={() => {
-              onDelete(record)
-            }}>
-            删除
-          </a>,
+          </AuthWrapper>,
+          <AuthWrapper auth={['B00000004', 'FP31481']} key="del">
+            <a
+              key="look"
+              onClick={() => {
+                onDelete(record)
+              }}>
+              删除
+            </a>
+          </AuthWrapper>,
         ],
       },
     ]
@@ -271,36 +271,38 @@ const TableList = () => {
                 <a style={{ marginInlineStart: 8 }} onClick={onCleanSelected}>
                   取消选择
                 </a>
-                <a
-                  style={{ marginInlineStart: 8 }}
-                  disabled={close_num === 0}
-                  onClick={async () => {
-                    let arr = []
-                    selectedRows.forEach((item) => {
-                      if (!item?.enabled) {
-                        arr.push(item.id)
-                      }
-                    })
-                    setSelectedRowKeys(arr)
-                    await handleBatchCheck(true)
-                  }}>
-                  批量启用
-                </a>
-                <a
-                  style={{ marginInlineStart: 8 }}
-                  disabled={open_num === 0}
-                  onClick={async () => {
-                    let arr = []
-                    selectedRows.forEach((item) => {
-                      if (item?.enabled) {
-                        arr.push(item.id)
-                      }
-                    })
-                    setSelectedRowKeys(arr)
-                    await handleBatchCheck(false)
-                  }}>
-                  批量禁用
-                </a>
+                <AuthWrapper auth={['B00000004', 'FP31480']} key="del">
+                  <a
+                    style={{ marginInlineStart: 8 }}
+                    disabled={close_num === 0}
+                    onClick={async () => {
+                      let arr = []
+                      selectedRows.forEach((item) => {
+                        if (!item?.enabled) {
+                          arr.push(item.id)
+                        }
+                      })
+                      setSelectedRowKeys(arr)
+                      await handleBatchCheck(true)
+                    }}>
+                    批量启用
+                  </a>
+                  <a
+                    style={{ marginInlineStart: 8 }}
+                    disabled={open_num === 0}
+                    onClick={async () => {
+                      let arr = []
+                      selectedRows.forEach((item) => {
+                        if (item?.enabled) {
+                          arr.push(item.id)
+                        }
+                      })
+                      setSelectedRowKeys(arr)
+                      await handleBatchCheck(false)
+                    }}>
+                    批量禁用
+                  </a>
+                </AuthWrapper>
               </Space>
             </div>
           )
@@ -326,14 +328,16 @@ const TableList = () => {
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
             isTeant ? null : (
-              <Button
-                key="add"
-                type="primary"
-                onClick={() => {
-                  goto(`/distributionPolicy/details`)
-                }}>
-                新建分发策略
-              </Button>
+              <AuthWrapper auth={['B00000004']} key="add">
+                <Button
+                  key="add"
+                  type="primary"
+                  onClick={() => {
+                    goto(`/distributionPolicy/details`)
+                  }}>
+                  新建分发策略
+                </Button>
+              </AuthWrapper>
             ),
           ],
         }}
