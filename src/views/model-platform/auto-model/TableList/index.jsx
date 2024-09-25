@@ -5,7 +5,8 @@ import { Button, message, Modal, TreeSelect } from 'antd'
 import moment from 'moment'
 import {
   getAutoModelList,
-  downloadFile
+  downloadFile,
+  downloadNewModel
 } from '@/services/model-platform'
 import { isCanOption } from '@/utils/member'
 import LinkButton from '@/components/LinkButton'
@@ -64,7 +65,7 @@ function TableList(props) {
       render: (_, record) => {
         let arr = []
         arr.push(
-          <LinkButton key="download" onClick={() => downloadFile([record])}>
+          <LinkButton key="download" onClick={() => downloadNewModel([record])}>
             下载
           </LinkButton>
         )

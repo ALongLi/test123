@@ -185,3 +185,16 @@ export async function downloadFile(files) {
     )
   )
 }
+
+// 新模型下载
+export async function downloadNewModel(files) {
+  files.map((file) =>
+    requestNSEBlob(
+      {
+        url: 'modelFile/download?fileId=' + file?.fileId,
+        showMsg: true,
+      },
+      file?.fileName
+    )
+  )
+}
