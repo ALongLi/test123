@@ -2,13 +2,20 @@
  * 函数相关接口
  */
 import { post } from '@/config/request'
-import {platform as siteType,platformEnum } from '@/utils'
+import { isTeant, platform as siteType, platformEnum } from '@/utils'
 
 //  获取表格列表
-export function getByPassDiff(releaseTarNo, platform) {
-  const url = platformEnum.SC == siteType ? `byPass/nseReport/getByPassDiff/${platform}/${releaseTarNo}` : `bypass_monitor/byPass/nseReport/getByPassDiff/${platform}/${releaseTarNo}`
+export function getByPassDiff(releaseTarNo, platform, tenantId) {
+  let url =
+    platformEnum.SC == siteType
+      ? `byPass/nseReport/getByPassDiff/${platform}/${releaseTarNo}`
+      : `bypass_monitor/byPass/nseReport/getByPassDiff/${platform}/${releaseTarNo}`
+
+  if (isTeant) {
+    url = url + '/' + tenantId
+  }
   return post({
-    url:url ,
+    url: url,
     param: {},
   })
 }
@@ -19,7 +26,10 @@ export function getByPassDiff(releaseTarNo, platform) {
  * @returns
  */
 export function byPassSample(param) {
-  const url = platformEnum.SC == siteType ? 'byPass/nseReport/nseByPassSample' : 'bypass_monitor/byPass/nseReport/nseByPassSample'
+  const url =
+    platformEnum.SC == siteType
+      ? 'byPass/nseReport/nseByPassSample'
+      : 'bypass_monitor/byPass/nseReport/nseByPassSample'
   return post({
     url: url,
     param,

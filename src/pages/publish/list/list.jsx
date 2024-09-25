@@ -1216,6 +1216,16 @@ class List extends MyBasePage {
   renderReport() {
     const { report, currentTar } = this.state
     if (report == true) {
+      if (isTeant) {
+        const tenantId = currentTar.relatedTenants[0].code
+        return (
+          <a
+            href={`/publish/report?releaseOrderNo=${currentTar.releaseTarNo}&tenantId=${tenantId}`}
+            target="blank">
+            <span className="fwb">查看报告</span>
+          </a>
+        )
+      }
       return (
         <a href={`/publish/report?releaseOrderNo=${currentTar.releaseTarNo}`} target="blank">
           <span className="fwb">查看报告</span>

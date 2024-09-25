@@ -1,7 +1,7 @@
 import { ModalView, ProTableView } from '@/components/antdView'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
-import { getEnv, platform, platformEnum, uniqueArr, urlTypeEnum } from '@/utils'
-import { Button, Radio } from 'antd'
+import { getEnv, isTeant, platform, platformEnum, uniqueArr, urlTypeEnum } from '@/utils'
+import { Button, Radio, Select } from 'antd'
 import React from 'react'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { renderGanntView } from '@/components/Chart/Gannt'
@@ -38,6 +38,8 @@ class Index extends MyBasePage {
     reportData: {},
     radioValue: this.props?.webSite.list[0]?.value || 'TRIP',
     divideRadioValue: 'TIME',
+    relatedTenants: [],
+    tenantId: this.props.query.tenantId,
     sceneData: {
       sceneCtripReportData: [],
       sceneCtripSummaryReport: [],
@@ -79,10 +81,11 @@ class Index extends MyBasePage {
       reportData.associatedReleaseTars = associatedReleaseTars
     }
     reportData.associatedReleaseTars = reportData.associatedReleaseTars || []
-
+    const relatedTenants = [{ code: 'ctrip', name: 'NEWCTRIP测试租户' }]
     this.setState({
       reportData,
       rpColummns,
+      relatedTenants,
     })
     await this.queryReportByScene()
   }
@@ -368,7 +371,10 @@ class Index extends MyBasePage {
     return {}
   }
   queryReportByScene = async () => {
-    const url = 'bypass_monitor/configs/bypass/report/query_scene/' + this.releaseTarNo
+    let url = 'bypass_monitor/configs/bypass/report/query_scene/' + this.releaseTarNo
+    if (isTeant) {
+      url = url + '/' + this.state.tenantId
+    }
     const { body } = await this.fetchData({
       url: url,
       method: 'GET',
@@ -584,6 +590,16 @@ class Index extends MyBasePage {
       radioValue: radioValue,
     })
   }
+  tenantChange = async (val) => {
+    this.setState(
+      {
+        tenantId: val,
+      },
+      async () => {
+        await this.queryReportByScene()
+      }
+    )
+  }
   divideRadioChange = async (event) => {
     const radioValue = event.target.value
     this.setState({
@@ -591,7 +607,15 @@ class Index extends MyBasePage {
     })
   }
   render() {
-    const { rpColummns, radioValue, divideRadioValue, reportData, sceneData } = this.state
+    const {
+      rpColummns,
+      radioValue,
+      divideRadioValue,
+      reportData,
+      sceneData,
+      relatedTenants,
+      tenantId,
+    } = this.state
     const { webSite } = this.props
     const ep = this.props.eventPoint.map
     const reportList = this.genTableData()
@@ -599,6 +623,17 @@ class Index extends MyBasePage {
     return (
       <div className="bgcffffff p24">
         <>
+          {isTeant && (
+            <div>
+              <Select
+                value={tenantId}
+                style={{ width: 300 }}
+                options={relatedTenants}
+                fieldNames={{ label: 'name', value: 'code' }}
+                onChange={this.tenantChange}></Select>
+            </div>
+          )}
+
           <div className="mb10 fs16 fwb">旁路验证报告</div>
           <div className="mt10 mb20 df">
             <div className="mr100">
@@ -669,7 +704,7 @@ class Index extends MyBasePage {
                 }}
                 onRowClick={this.onRowClick}
               />
-              {isNSE && <DiffStat platform={radioValue} />}
+              {isNSE && <DiffStat platform={radioValue} tenantId={tenantId} />}
             </>
           )}
           {divideRadioValue == 'SCENE' && (
