@@ -918,6 +918,7 @@ class List extends MyBasePage {
         { isCanOption(this.props.userInfo.roles, [
          
          'B00000078',
+         'FP31954'
          
        ]) && uploadView}
       </>

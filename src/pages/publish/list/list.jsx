@@ -1166,7 +1166,7 @@ class List extends MyBasePage {
               readOnly={true}
             />
           </div>
-          <AuthWrapper auth={['B00000078']}>{uploadView}</AuthWrapper>
+          <AuthWrapper auth={['B00000078','FP31954']}>{uploadView}</AuthWrapper>
         </>
       )
     }

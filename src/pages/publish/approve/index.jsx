@@ -553,7 +553,7 @@ class Index extends MyBasePage {
             disabled={true}
           />
         </div>
-        {currentTar.reportFileId && isCanOption(this.props.userInfo.roles, ['B00000078']) && (
+        {currentTar.reportFileId && isCanOption(this.props.userInfo.roles, ['B00000078','FP31954']) && (
           <div className="df mt10">
             <div className="fwb w100">上线申请报告：</div>
             <UploadFile
