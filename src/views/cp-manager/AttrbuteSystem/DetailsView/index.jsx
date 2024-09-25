@@ -178,7 +178,7 @@ const DetailsView = (props) => {
             },
           ]}></ProDescriptions>
       </Card>
-      {isTeant && (
+      {(!details?.isGlobal ) && (
         <Card
           title="脚本信息"
           style={{
@@ -201,8 +201,8 @@ const DetailsView = (props) => {
       <CommonHistoryList
         historyType={historyType}
         ruleNo={details?.code}
-        editAuth={isCanOption(roles, ['FP30610']) && !details?.isGlobal}
-        // editAuth={isCanOption(roles, ['system_attribute:edit', 'FP30610','B00000207']) && !details?.isGlobal}
+        // editAuth={isCanOption(roles, ['FP30610']) && !details?.isGlobal}
+        editAuth={isCanOption(roles, ['system_attribute:edit', 'FP30610','B00000207']) && !details?.isGlobal }
       />
 
       <div className="details_footer">
