@@ -57,12 +57,12 @@ export default class Biz extends MyBasePage {
     let basicConfigEditRule = isCanOption(this.props.userInfo.roles, [
       basicConfig.basicConfigEditRule,
       'B00000227',
-      'administrator'
+      'administrator',
     ])
     let basicConfigDeleteRule = isCanOption(this.props.userInfo.roles, [
       basicConfig.basicConfigDeleteRule,
       'B00000211',
-      'administrator'
+      'administrator',
     ])
     const { bizColumns } = bizListColumns(basicConfigEditRule, basicConfigDeleteRule)
     this.setState({
@@ -105,6 +105,7 @@ export default class Biz extends MyBasePage {
   onCreate = () => {
     const { bizNo, bizName } = this.saveBizParam
     let errTitle = []
+    const { modalViewType } = this.state
 
     if (!bizNo || bizNo.trim().length > 20) {
       errTitle.push(<div>业务线数字编号长度不能超过20</div>)
@@ -118,8 +119,10 @@ export default class Biz extends MyBasePage {
     if (!bizName || bizName.replace(/\s/g, '').length === 0) {
       errTitle.push(<div>业务线名称不能为空</div>)
     }
-    if (bizNo && !/^[0-9]+$/.test(bizNo)) {
-      errTitle.push(<div>业务线编号必须为数字</div>)
+    if (modalViewType === 'add') {
+      if (bizNo && !/^[0-9]+$/.test(bizNo)) {
+        errTitle.push(<div>业务线编号必须为数字</div>)
+      }
     }
 
     if (errTitle.length > 0) {
