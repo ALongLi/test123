@@ -34,7 +34,7 @@ import { filterRuleGroup } from '@/model/common'
 import { getReleaseOrderEvent, getPublishUrl, getStatusByPage } from '@/utils/publish'
 import ReactDiffViewer from 'react-diff-viewer-esm'
 import { connect } from 'react-redux'
-import { setPublishEnum, setPublishType } from '@/store/stateSlice/publish'
+import { setPublishEnum, setPublishType, setRelatedTenants } from '@/store/stateSlice/publish'
 import AuthWrapper from '@/components/AuthWrapper'
 import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
 import DiffEditor from '@/components/CodeEditor/DiffEditor'
@@ -576,7 +576,9 @@ class List extends MyBasePage {
     const {
       userInfo: { account },
       publishRedux,
+      dispatch,
     } = this.props
+
     const isUserName = account === createUserId
     const { className } = event.target
 
@@ -591,6 +593,7 @@ class List extends MyBasePage {
         method: 'GET',
       })
 
+      await dispatch(setRelatedTenants(releaseTar.body[0]?.relatedTenants))
       this.setState(
         {
           currentTar: releaseTar.body[0],
@@ -855,18 +858,15 @@ class List extends MyBasePage {
         //     'B00000091',
         //     'B00000093',
         //   ]}>
-          <div className="mt20 tar">
-            {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
-            <Button type="primary" onClick={() => this.onByPass('OFFLINE_FAIL')}>
-              终止离线验证
-            </Button>
-            <Button
-              type="primary"
-              onClick={() => this.onByPass('OFFLINE_SUCCESS')}
-              className="ml10">
-              离线验证完成
-            </Button>
-          </div>
+        <div className="mt20 tar">
+          {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
+          <Button type="primary" onClick={() => this.onByPass('OFFLINE_FAIL')}>
+            终止离线验证
+          </Button>
+          <Button type="primary" onClick={() => this.onByPass('OFFLINE_SUCCESS')} className="ml10">
+            离线验证完成
+          </Button>
+        </div>
         // </AuthWrapper>
       )
     }
@@ -882,15 +882,15 @@ class List extends MyBasePage {
         //     'B00000091',
         //     'B00000093',
         //   ]}>
-          <div className="mt20 tar">
-            {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
-            <Button type="primary" onClick={() => this.onByPass('DISCARDED')}>
-              终止发布
-            </Button>
-            <Button type="primary" onClick={() => this.onByPass('START_BYPASS')} className="ml10">
-              开始旁路验证
-            </Button>
-          </div>
+        <div className="mt20 tar">
+          {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
+          <Button type="primary" onClick={() => this.onByPass('DISCARDED')}>
+            终止发布
+          </Button>
+          <Button type="primary" onClick={() => this.onByPass('START_BYPASS')} className="ml10">
+            开始旁路验证
+          </Button>
+        </div>
         // </AuthWrapper>
       )
     }
@@ -906,15 +906,15 @@ class List extends MyBasePage {
         //     'B00000091',
         //     'B00000093',
         //   ]}>
-          <div className="mt20 tar">
-            {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
-            <Button type="primary" onClick={() => this.onByPass('VERIFY_FAIL')}>
-              终止{this.pageTitle}
-            </Button>
-            <Button type="primary" onClick={() => this.onByPass('VERIFIED')} className="ml10">
-              {this.pageTitle}通过
-            </Button>
-          </div>
+        <div className="mt20 tar">
+          {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
+          <Button type="primary" onClick={() => this.onByPass('VERIFY_FAIL')}>
+            终止{this.pageTitle}
+          </Button>
+          <Button type="primary" onClick={() => this.onByPass('VERIFIED')} className="ml10">
+            {this.pageTitle}通过
+          </Button>
+        </div>
         // </AuthWrapper>
       )
     }
@@ -1165,14 +1165,7 @@ class List extends MyBasePage {
               readOnly={true}
             />
           </div>
-        <AuthWrapper
-          auth={[
-           'B00000078'
-         ]}>
-           {uploadView}
-
-         </AuthWrapper>
-         
+          <AuthWrapper auth={['B00000078']}>{uploadView}</AuthWrapper>
         </>
       )
     }

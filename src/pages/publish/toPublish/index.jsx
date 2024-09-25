@@ -810,8 +810,8 @@ class Index extends MyBasePage {
           dataSource={shoppingCart}
           pagination={{ pageSize: 4 }}
         />
-        {/* B00000076   FP30644是管理平台权限，管理平台这个选项还是要的 */}
-        {publishType == '0' && isCanOption(this.props.roles, ['B00000076', 'FP30644']) && (
+        {/* B00000076   管理平台去掉这项表单 */}
+        {publishType == '0' && isCanOption(this.props.roles, ['B00000076']) && (
           <div className="df mb10 aic mt20">
             <div className="fwb w120 fs15">离线验证：</div>
             <Radio.Group
