@@ -17,6 +17,7 @@ import SceneTable from './components/SceneTable'
 import './index.ctc.css'
 import './index.less'
 import { connect } from 'react-redux'
+import { getTenantsByReleaseNo } from '@/services/common'
 
 @MyHocPage
 class Index extends MyBasePage {
@@ -81,7 +82,8 @@ class Index extends MyBasePage {
       reportData.associatedReleaseTars = associatedReleaseTars
     }
     reportData.associatedReleaseTars = reportData.associatedReleaseTars || []
-    const relatedTenants = [{ code: 'ctrip', name: 'NEWCTRIP测试租户' }]
+
+    const { body: relatedTenants } = await getTenantsByReleaseNo(this.releaseTarNo)
     this.setState({
       reportData,
       rpColummns,

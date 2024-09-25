@@ -157,6 +157,14 @@ export function getTenants(data) {
   })
 }
 
+//  根据发布单号获取租户
+export function getTenantsByReleaseNo(releaseOrderNo) {
+  return get({
+    url: 'common/relatedTenants',
+    params: { releaseOrderNo },
+  })
+}
+
 //  获取租户数据源平台枚举
 export function getWebSites(data) {
   return get({
