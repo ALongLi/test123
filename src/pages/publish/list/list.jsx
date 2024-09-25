@@ -193,6 +193,7 @@ class List extends MyBasePage {
 
     let releaseTar = {}
     let totalCount = 0
+    debugger
     if (publishType == '1') {
       const list = await this.fetchData({
         url: 'configs/rule/release-tar/queryPage',
