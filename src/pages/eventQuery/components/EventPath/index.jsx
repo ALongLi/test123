@@ -956,7 +956,10 @@ export default function Index(props) {
     })
     const isshow = isCanOption(props.roles, ['risk_event_feature:view'])
     return (
-      <div className="traceLoggerBorder" style={{ display: isshow ? 'block' : null }}>
+      <div className="traceLoggerBorder"
+      style={{ display: 'block' }}
+      //  style={{ display: isshow ? 'block' : null }}
+      >
         {dom}
       </div>
     )
