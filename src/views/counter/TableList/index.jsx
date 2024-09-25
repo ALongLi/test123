@@ -106,6 +106,7 @@ function TableList(props) {
       title: '是否验证完成',
       dataIndex: 'valid',
       hideInSearch: true,
+      hideInTable: window.tenantAndDomain?.rsk_tenant_id != 'finance',
       valueEnum: {
         false: {
           text: '未验证',
