@@ -228,9 +228,6 @@ export default class NodeManager {
             ...position,
           })
         })
-        debugger
-        // 如何阻止布局自动更新？？？？ 
-        // this.graphRef.preventDefaultAction()
 
       }
     }

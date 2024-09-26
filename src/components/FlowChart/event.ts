@@ -67,6 +67,15 @@ export default class EventManager {
         //X轴排列的画布，不需要调整大小
         return 
       }
+      
+      if(this.flowRef.direction==Direction.Y){
+        // 高度差很小的话，表面并不是节点的内容更新，不需要调整大小
+        const heightDiff=Math.abs(data.previous.height-data.current.height)
+        if( heightDiff< 8){ //8只是随便定的一个小数字，因为根据规律发现，节点从展开->收缩，高度会增加4px
+           //Y轴排列的画布，不需要调整大小
+          return 
+        }
+      }
       return this.handleNodeSizeChange(data)
     })
     // 边 的事件
