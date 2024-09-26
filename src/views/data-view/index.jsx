@@ -369,7 +369,7 @@ function Index(props) {
             )
           }
           if (
-            isCanOption(roles, ['nse_data_view:delete','B00000044','FP30601']) &&
+            isCanOption(roles, ['nse_data_view:delete','B00000192','FP30601']) &&
             (workDomain == 'common' || platform == platformEnum.TENANT)
           ) {
             arr.push(
