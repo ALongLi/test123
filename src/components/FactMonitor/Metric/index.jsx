@@ -69,10 +69,9 @@ export const Metric = (props) => {
       tempdata.splice(index, 1)
       setMetricData(tempdata)
     } else if (type == 'copy') {
-      tempdata.splice(index + 1, 0, {
-        ...tempdata[index],
-        code: `M${countIndex}`,
-      })
+      const copydata=deepClone(tempdata[index])
+      copydata.code=`M${countIndex}`
+      tempdata.splice(index + 1,0,copydata)
       setMetricData(tempdata)
       setCountIndex(countIndex + 1)
     }
