@@ -17,7 +17,7 @@ import SceneTable from './components/SceneTable'
 import './index.ctc.css'
 import './index.less'
 import { connect } from 'react-redux'
-import { getTenantsByReleaseNo } from '@/services/common'
+import { getTenantsByReleaseNo, getWebSites } from '@/services/common'
 
 @MyHocPage
 class Index extends MyBasePage {
@@ -38,6 +38,7 @@ class Index extends MyBasePage {
   state = {
     reportData: {},
     radioValue: this.props?.webSite.list[0]?.value || 'TRIP',
+    webSiteList: this.props?.webSite.list || [],
     divideRadioValue: 'TIME',
     relatedTenants: [],
     tenantId: this.props.query.tenantId,
@@ -65,6 +66,19 @@ class Index extends MyBasePage {
     if (!this.releaseTarNo) {
       return
     }
+    if (isTeant) {
+      const { body } = await getTenantsByReleaseNo(this.releaseTarNo)
+      // relatedTenants = body
+      const { body: webSiteList } = await getWebSites(this.props.query.tenantId)
+      this.setState(
+        {
+          webSiteList,
+          relatedTenants: body,
+          radioValue: webSiteList[0]?.name || 'TRIP',
+        },
+        async () => {}
+      )
+    }
     const reportData = await this.queryReport()
     if (reportData.associatedReleaseTars?.length > 0) {
       //这段逻辑是甘特图显示的数据，除了关联发布单，还要把当前发布单信息也加到数组里
@@ -82,15 +96,10 @@ class Index extends MyBasePage {
       reportData.associatedReleaseTars = associatedReleaseTars
     }
     reportData.associatedReleaseTars = reportData.associatedReleaseTars || []
-    let relatedTenants = []
-    if (isTeant) {
-      const { body } = await getTenantsByReleaseNo(this.releaseTarNo)
-      relatedTenants = body
-    }
+
     this.setState({
       reportData,
       rpColummns,
-      relatedTenants,
     })
     await this.queryReportByScene()
   }
@@ -602,8 +611,11 @@ class Index extends MyBasePage {
     })
   }
   tenantChange = async (val) => {
+    const { body: webSiteList } = await getWebSites(val)
     this.setState(
       {
+        webSiteList,
+        radioValue: webSiteList[0]?.name || 'TRIP',
         tenantId: val,
       },
       async () => {
@@ -626,7 +638,9 @@ class Index extends MyBasePage {
       sceneData,
       relatedTenants,
       tenantId,
+      webSiteList,
     } = this.state
+    debugger
     const { webSite } = this.props
     const ep = this.props.eventPoint.map
     const reportList = this.genTableData()
@@ -677,10 +691,11 @@ class Index extends MyBasePage {
                   onChange={this.radioChange}
                   defaultValue={radioValue}
                   buttonStyle="solid">
-                  {webSite.list.map(({ value }) => {
+                  {webSiteList.map(({ value, name }) => {
+                    const val = value || name
                     return (
-                      <Radio.Button value={value} key={value}>
-                        {value}
+                      <Radio.Button value={val} key={val}>
+                        {val}
                       </Radio.Button>
                     )
                   })}
@@ -715,7 +730,8 @@ class Index extends MyBasePage {
                 }}
                 onRowClick={this.onRowClick}
               />
-              {isNSE && <DiffStat platform={radioValue} tenantId={tenantId} />}
+              {/* {isNSE && <DiffStat platform={radioValue} tenantId={tenantId} />} */}
+              {<DiffStat platform={radioValue} tenantId={tenantId} />}
             </>
           )}
           {divideRadioValue == 'SCENE' && (

@@ -166,10 +166,10 @@ export function getTenantsByReleaseNo(releaseOrderNo) {
 }
 
 //  获取租户数据源平台枚举
-export function getWebSites(data) {
+export function getWebSites(tenantId) {
   return get({
     url: 'common/platForms',
-    data,
+    params: { tenantId },
   })
 }
 
