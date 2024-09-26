@@ -4,6 +4,7 @@ import { ModalForm, ProFormCheckbox, ProFormText, ProFormTextArea } from '@ant-d
 import { useAsyncEffect } from 'ahooks'
 import { Col, Form, message, Row } from 'antd'
 import { useRef, useState } from 'react'
+import { useSelector } from 'react-redux'
 
 export default (props) => {
   const formItemLayout = {
@@ -15,6 +16,7 @@ export default (props) => {
   let { modalType } = tableRowData
   const formRef = useRef()
   const [modalForm] = Form.useForm()
+  const webSiteList = useSelector(({ common }) => common.webSite.list)
   const [sitesList, setSitesList] = useState([])
 
   // 详情数据
@@ -26,13 +28,13 @@ export default (props) => {
   }
 
   useAsyncEffect(async () => {
-    const { body, code, message: msg } = await getWebSites()
-    const sitesList = body.map((item) => ({
-      label: item.name,
-      value: item.name,
-    }))
-    sitesRef.current = sitesList
-    setSitesList(sitesList)
+    // const { body, code, message: msg } = await getWebSites()
+    // const sitesList = body.map((item) => ({
+    //   label: item.name,
+    //   value: item.name,
+    // }))
+    sitesRef.current = webSiteList
+    setSitesList(webSiteList)
   }, [])
   useAsyncEffect(async () => {
     if (visible) {
