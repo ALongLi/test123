@@ -59,7 +59,7 @@ function getPlatform() {
     //nse生产：http://nse.risk.ctripcorp.com/
     return platformEnum.NSE
   }
-  return platformEnum.NSE
+  return platformEnum.TENANT
 }
 export function excelDownload(data, filename) {
   const blob = new Blob([data], { type: 'application/octet-stream' })
