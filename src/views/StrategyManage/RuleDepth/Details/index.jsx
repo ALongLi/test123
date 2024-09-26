@@ -127,13 +127,10 @@ const Details = (props) => {
   const handleChange = (vals) => {
     setActionsType(vals)
   }
-  const [state, setState] = useSetState({
-    details: [],
-  })
-  useEffect(() => {
+  const getConditionExpression=()=>{
     console.log('details--', details)
     const { offlineKeyRules = [], conditionExpression = '' } = details || {}
-    if (details) {
+
       const conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : null
       const conditionsArr = conditionExpressionObj ? conditionExpressionObj?.conditions : []
       if (offlineKeyRules && offlineKeyRules?.length > 0) {
@@ -150,16 +147,12 @@ const Details = (props) => {
           })
         })
       }
+      conditionExpressionObj.conditions = conditionsArr
+      const expressObj= JSON.stringify(conditionExpressionObj)
+      return expressObj
+  }
+  const conditionExpression=getConditionExpression()
 
-      if (conditionExpressionObj) {
-        conditionExpressionObj.conditions = conditionsArr
-        details.conditionExpression = JSON.stringify(conditionExpressionObj)
-      }
-    }
-    setState({
-      details,
-    })
-  }, [])
   // action决策配置 --end
   /**
    * 保存
@@ -326,7 +319,7 @@ const Details = (props) => {
             configNo={ruleNo}
             configVersion={ruleVersion}
             configType="deepRule"
-            graphData={state.details?.conditionExpression || ''}
+            graphData={conditionExpression || ''}
             highlightID={[]}
             isRuleFlag
           />
