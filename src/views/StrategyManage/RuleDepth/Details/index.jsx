@@ -127,31 +127,31 @@ const Details = (props) => {
   const handleChange = (vals) => {
     setActionsType(vals)
   }
-  const getConditionExpression=()=>{
+  const getConditionExpression = () => {
     console.log('details--', details)
     const { offlineKeyRules = [], conditionExpression = '' } = details || {}
 
-      const conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : null
-      const conditionsArr = conditionExpressionObj ? conditionExpressionObj?.conditions : []
-      if (offlineKeyRules && offlineKeyRules?.length > 0) {
-        // 循环遍历 offlineKeyRules 数组
-        offlineKeyRules?.forEach((rule) => {
-          // 在 conditionsArr 下的 conditions 数组中查找匹配条件的对象
-          conditionsArr?.forEach((conditionGroup) => {
-            conditionGroup?.conditions?.forEach((condition) => {
-              if (rule?.ruleNo === condition?.leftValue && rule?.ruleType === condition?.leftType) {
-                // 匹配成功，给条件对象添加 flagStatus 属性
-                condition.flagStatus = 'light'
-              }
-            })
+    const conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : {}
+    const conditionsArr = conditionExpressionObj ? conditionExpressionObj?.conditions : []
+    if (offlineKeyRules && offlineKeyRules?.length > 0) {
+      // 循环遍历 offlineKeyRules 数组
+      offlineKeyRules?.forEach((rule) => {
+        // 在 conditionsArr 下的 conditions 数组中查找匹配条件的对象
+        conditionsArr?.forEach((conditionGroup) => {
+          conditionGroup?.conditions?.forEach((condition) => {
+            if (rule?.ruleNo === condition?.leftValue && rule?.ruleType === condition?.leftType) {
+              // 匹配成功，给条件对象添加 flagStatus 属性
+              condition.flagStatus = 'light'
+            }
           })
         })
-      }
-      conditionExpressionObj.conditions = conditionsArr
-      const expressObj= JSON.stringify(conditionExpressionObj)
-      return expressObj
+      })
+    }
+    conditionExpressionObj.conditions = conditionsArr
+    const expressObj = JSON.stringify(conditionExpressionObj)
+    return expressObj
   }
-  const conditionExpression=getConditionExpression()
+  const conditionExpression = getConditionExpression()
 
   // action决策配置 --end
   /**
