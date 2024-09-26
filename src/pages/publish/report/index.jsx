@@ -82,8 +82,11 @@ class Index extends MyBasePage {
       reportData.associatedReleaseTars = associatedReleaseTars
     }
     reportData.associatedReleaseTars = reportData.associatedReleaseTars || []
-
-    const { body: relatedTenants } = await getTenantsByReleaseNo(this.releaseTarNo)
+    let relatedTenants = []
+    if (isTeant) {
+      const { body } = await getTenantsByReleaseNo(this.releaseTarNo)
+      relatedTenants = body
+    }
     this.setState({
       reportData,
       rpColummns,
