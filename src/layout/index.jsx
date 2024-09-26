@@ -164,9 +164,9 @@ export default function Index() {
   useEffect(() => {
     dispatch(getInfo(tenantDomain?.rsk_tenant_token))
     dispatch(getEnumAndEP())
-    if (!isTeant) {
-      dispatch(getWebSite())
-    }
+    // if (!isTeant) {
+    dispatch(getWebSite())
+    // }
   }, [])
 
   const handleStorageChange = (event) => {

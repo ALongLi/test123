@@ -668,7 +668,7 @@ class Index extends MyBasePage {
         {this.renderResultEventModal()}
         <ByPassRes reportData={reportData} eventPoint={ep} radioValue={radioValue} />
         <div className="p10 diffBorder">
-          {platformEnum.NSE == platform && isNSE && (
+          {
             //nse站点且是新引擎发布单才有切换按钮
             <div className="df mb10">
               <div className="mb10">
@@ -699,7 +699,7 @@ class Index extends MyBasePage {
                 </Radio.Group>
               </div>
             </div>
-          )}
+          }
 
           {/* 旁路验证报告 */}
           {divideRadioValue == 'TIME' && (
