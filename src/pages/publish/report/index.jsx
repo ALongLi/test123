@@ -82,8 +82,11 @@ class Index extends MyBasePage {
       reportData.associatedReleaseTars = associatedReleaseTars
     }
     reportData.associatedReleaseTars = reportData.associatedReleaseTars || []
-
-    const { body: relatedTenants } = await getTenantsByReleaseNo(this.releaseTarNo)
+    let relatedTenants = []
+    if (isTeant) {
+      const { body } = await getTenantsByReleaseNo(this.releaseTarNo)
+      relatedTenants = body
+    }
     this.setState({
       reportData,
       rpColummns,
@@ -350,23 +353,29 @@ class Index extends MyBasePage {
   }
   queryReport = async () => {
     let result = {}
-    if (/^RO\w+/.test(this.releaseTarNo)) {
-      const url =
-        platformEnum.SC == platform
-          ? 'configs/bypass/report/query/' + this.releaseTarNo
-          : 'bypass_monitor/configs/bypass/report/query/' + this.releaseTarNo
-      result = await this.fetchData({
-        url: url,
-        method: 'GET',
-        // urlType: urlTypeEnum.OLD,
-      })
-    } else {
-      result = await this.fetchData({
-        url: 'bypass_monitor/configs/bypass/report/query/' + this.releaseTarNo,
-        method: 'GET',
-        // urlType: urlTypeEnum.OLD,
-      })
+    // if (/^RO\w+/.test(this.releaseTarNo)) {
+    let url =
+      platformEnum.SC == platform
+        ? 'configs/bypass/report/query/' + this.releaseTarNo
+        : 'bypass_monitor/configs/bypass/report/query/' + this.releaseTarNo
+
+    if (isTeant) {
+      url = url + '/' + this.state.tenantId
     }
+    result = await this.fetchData({
+      url: url,
+      method: 'GET',
+      // urlType: urlTypeEnum.OLD,
+    })
+    // }
+    // else {
+
+    //   result = await this.fetchData({
+    //     url: 'bypass_monitor/configs/bypass/report/query/' + this.releaseTarNo,
+    //     method: 'GET',
+    //     // urlType: urlTypeEnum.OLD,
+    //   })
+    // }
     if (result.code == '0') {
       return result.body
     }
