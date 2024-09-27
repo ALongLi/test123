@@ -167,7 +167,7 @@ const TableList = () => {
         fixed: 'right',
         align: 'center',
         render: (_, record) => [
-          <AuthWrapper auth={['B00000004', 'FP31484','administrator']} key="edit">
+          <AuthWrapper auth={['B00000004', 'FP31484']} key="edit">
             <a
               onClick={() => {
                 onEdit(record)
@@ -175,7 +175,7 @@ const TableList = () => {
               编辑
             </a>
           </AuthWrapper>,
-          <AuthWrapper auth={['B00000004', 'FP31481','administrator']} key="del">
+          <AuthWrapper auth={['B00000004', 'FP31481']} key="del">
             <a
               key="look"
               onClick={() => {
@@ -271,7 +271,7 @@ const TableList = () => {
                 <a style={{ marginInlineStart: 8 }} onClick={onCleanSelected}>
                   取消选择
                 </a>
-                <AuthWrapper auth={['B00000004', 'FP31480','administrator']} key="del">
+                <AuthWrapper auth={['B00000004', 'FP31480']} key="del">
                   <a
                     style={{ marginInlineStart: 8 }}
                     disabled={close_num === 0}
@@ -328,7 +328,7 @@ const TableList = () => {
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
             isTeant ? null : (
-              <AuthWrapper auth={['B00000004','administrator']} key="add">
+              <AuthWrapper auth={['B00000004']} key="add">
                 <Button
                   key="add"
                   type="primary"

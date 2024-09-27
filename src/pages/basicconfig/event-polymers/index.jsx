@@ -70,7 +70,7 @@ function Index(props) {
       render: (_, record) => {
         let arr = []
        
-        if (isCanOption(roles, ['agg_query:config','B00000005','administrator'])) {
+        if (isCanOption(roles, ['agg_query:config','B00000005'])) {
           arr.push(
             ...[
               <LinkButton
@@ -136,7 +136,7 @@ function Index(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = []
-            if (isCanOption(roles, ['agg_query:config','B00000005','administrator'])) {
+            if (isCanOption(roles, ['agg_query:config','B00000005'])) {
               arr.push(
                 ...[
                   ...dom.reverse(),
@@ -145,7 +145,7 @@ function Index(props) {
                     icon={<PlusOutlined />}
                     key="add"
                     type="primary"
-                    disabled={!isCanOption(roles, ['nse_feature_function:edit','B00000179','administrator'])}
+                    disabled={!isCanOption(roles, ['nse_feature_function:edit','B00000179'])}
                     onClick={() => {
                       goto(`/basicconfig/event/polymers/details?type=add`)
                     }}>

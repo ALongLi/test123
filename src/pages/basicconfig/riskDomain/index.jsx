@@ -56,7 +56,7 @@ function TableList() {
       fixed: 'right',
       align: 'center',
       render: (_, record) => [
-        <AuthWrapper key="edit" auth={['B00000239', 'administrator']}>
+        <AuthWrapper key="edit" auth={['B00000239']}>
           <a
             onClick={() => {
               record.modalType = 'edit'
@@ -69,7 +69,7 @@ function TableList() {
           </a>
         </AuthWrapper>,
 
-        <AuthWrapper key="delete" auth={['B00000240', 'administrator']}>
+        <AuthWrapper key="delete" auth={['B00000240']}>
           {!record.subRiskDomains && (
             <Popconfirm
               key="delete"
@@ -146,7 +146,7 @@ function TableList() {
         pagination={false}
         tableAlertRender={false}
         toolBarRender={() => [
-          <AuthWrapper key="enableTenant" auth={['B00000239', 'administrator']}>
+          <AuthWrapper key="enableTenant" auth={['B00000239']}>
             <Button
               type="primary"
               id="btnBatchOnline"

@@ -57,12 +57,10 @@ export default class Biz extends MyBasePage {
     let basicConfigEditRule = isCanOption(this.props.userInfo.roles, [
       basicConfig.basicConfigEditRule,
       'B00000227',
-      'administrator',
     ])
     let basicConfigDeleteRule = isCanOption(this.props.userInfo.roles, [
       basicConfig.basicConfigDeleteRule,
       'B00000211',
-      'administrator',
     ])
     const { bizColumns } = bizListColumns(basicConfigEditRule, basicConfigDeleteRule)
     this.setState({
