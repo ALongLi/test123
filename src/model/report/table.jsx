@@ -1,7 +1,7 @@
 import { Space, Button, Tooltip } from 'antd'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import './table.ctc.css'
-import { getEnv } from '@/utils'
+import { getEnv, isTeant } from '@/utils'
 import { getConfigInfosec } from '@/config/website'
 
 // 旁路验证报告的表格项
@@ -245,6 +245,8 @@ export const reportColumns = (req, isNSETarNO) => {
       dataIndex: 'orginEventId',
       width: 150,
       render: (text, record) => {
+        if (isTeant) return text
+
         const url =
           record.newEngine == false
             ? `${getConfigInfosec(env)}/event/${text}`
@@ -261,6 +263,8 @@ export const reportColumns = (req, isNSETarNO) => {
       dataIndex: 'bypassEventId',
       width: 150,
       render: (text, record) => {
+        if (isTeant) return text
+
         const url =
           record.newEngine == false
             ? `${getConfigInfosec(env)}/event/${text}`
@@ -320,6 +324,7 @@ export const reportColumns = (req, isNSETarNO) => {
       title: '异常事事件ID',
       dataIndex: 'eventId',
       render: (text) => {
+        if (isTeant) return text
         return (
           <a href={`/event-query/detailsView?eventId=${text}`} target="_blank" rel="noreferrer">
             {text}
@@ -338,6 +343,8 @@ export const reportColumns = (req, isNSETarNO) => {
       title: '旁路eventID',
       dataIndex: 'bypassEventId',
       render: (text) => {
+        if (isTeant) return text
+
         return (
           <a href={`/event-query/detailsView?eventId=${text}`} target="_blank" rel="noreferrer">
             {text}

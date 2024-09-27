@@ -97,17 +97,23 @@ class Index extends MyBasePage {
     }
     reportData.associatedReleaseTars = reportData.associatedReleaseTars || []
 
-    this.setState({
-      reportData,
-      rpColummns,
-    })
+    this.setState(
+      {
+        reportData,
+        rpColummns,
+      },
+      () => {
+        this.ganntView()
+      }
+    )
     await this.queryReportByScene()
   }
   componentDidUpdate = () => {
-    if (!this.isRenderEchart) {
-      this.ganntView()
-      this.isRenderEchart = true
-    }
+    this.isRenderEchart
+    // if (!this.isRenderEchart) {
+    //   this.ganntView()
+    //   this.isRenderEchart = true
+    // }
   }
   onRowClick = async (record, event) => {
     if (event.target.className == 'lookrow') {
@@ -264,6 +270,9 @@ class Index extends MyBasePage {
               dataIndex: 'orginEventId',
               width: 150,
               render: (text, record) => {
+                if (isTeant) {
+                  return text
+                }
                 const url =
                   record.newEngine == false
                     ? `${getConfigInfosec(env)}/event/${text}`
@@ -280,6 +289,9 @@ class Index extends MyBasePage {
               dataIndex: 'bypassEventId',
               width: 150,
               render: (text, record) => {
+                if (isTeant) {
+                  return text
+                }
                 const url =
                   record.newEngine == false
                     ? `${getConfigInfosec(env)}/event/${text}`
@@ -556,7 +568,7 @@ class Index extends MyBasePage {
       releaseTarNo,
     } = this.state.reportData
     if (associatedReleaseTars.length < 1) return
-
+    debugger
     // let epNos = []
     // associatedReleaseTars.forEach((item) => {
     //   epNos = epNos.concat(item.epNos)

@@ -209,7 +209,7 @@ export default function SceneTable({
       title: (
         <Tooltip title="异常事件中一分钟抽样一笔">
           <span>
-            异常事抽样
+            异常事件抽样
             <QuestionCircleOutlined className="ml3" />
           </span>
         </Tooltip>
