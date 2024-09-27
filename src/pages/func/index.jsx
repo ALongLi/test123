@@ -115,7 +115,7 @@ function Index(props) {
                  
                 ]
               )
-              if(isCanOption(roles, ['B00000074','FP30641'])){
+              if(isCanOption(roles, ['B00000074','FP31953'])){
                 arr.push(
                     <CommonShoping
                     record={record}
@@ -126,7 +126,7 @@ function Index(props) {
                   />,
                 )
               }
-            } else  if(isCanOption(roles, ['B00000074','FP30641'])){
+            } else  if(isCanOption(roles, ['B00000074','FP31953'])){
               arr.push(
                 ...[
                   <CommonShoping
@@ -358,7 +358,7 @@ function Index(props) {
             )
           }
           if (
-            isCanOption(roles, ['shopping_cart:add','B00000074','FP30641']) &&
+            isCanOption(roles, ['shopping_cart:add','B00000074','FP31953']) &&
             (workDomain == 'common' || isTeant)
           ) {
             arr.push(

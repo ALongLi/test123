@@ -132,7 +132,7 @@ function Index(props) {
                     复制
                   </LinkButton>
                 </AuthWrapper>
-                <AuthWrapper auth={['B00000074','FP30641']}>
+                <AuthWrapper auth={['B00000074','FP31953']}>
                   <CommonShoping
                     record={record}
                     key="shopping"
@@ -352,7 +352,7 @@ function Index(props) {
             )
           }
           if (
-            isCanOption(roles, ['shopping_cart:add','B00000074','FP30641']) &&
+            isCanOption(roles, ['shopping_cart:add','B00000074','FP31953']) &&
             (workDomain == 'common' || platform == platformEnum.TENANT)
           ) {
             arr.push(

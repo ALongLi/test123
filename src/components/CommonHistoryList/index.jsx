@@ -109,7 +109,7 @@ const CommonHistoryList = (props) => {
         }
         if (editAuth && record.canAddCart) {
           btns.push(
-            <AuthWrapper auth={['B00000074','FP30641']} key="shopping">
+            <AuthWrapper auth={['B00000074','FP31953']} key="shopping">
               <CommonShoping
                 record={record}
                 key="shopping"

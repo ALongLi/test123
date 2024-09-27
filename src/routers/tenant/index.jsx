@@ -289,7 +289,7 @@ const tenantRouteList = [
 export default tenantRouteList
 
 // //旁路验证
-// SHOPPING_CART_ADD("shopping_cart:add", "加入待验证清单", "FP30641"),
+// SHOPPING_CART_ADD("shopping_cart:add", "加入待验证清单", "FP31953"),
 
 // SHOPPING_CART_DELETE("shopping_cart:delete", "删除待验证清单", "FP30642"),
 
