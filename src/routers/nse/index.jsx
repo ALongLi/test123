@@ -50,9 +50,7 @@ const nseRouteList = [
         icon: <AlignCenterOutlined />,
         label: '引擎接入管理',
         path: '',
-        role: [
-          'P00000006',
-        ],
+        role: ['P00000006'],
         key: 'cp-manager',
         id: 'contract-manage',
         loader: async () => {
@@ -64,9 +62,7 @@ const nseRouteList = [
           {
             path: '',
             label: '契约管理',
-            role: [
-              'P00000007',
-            ],
+            role: ['P00000007'],
             key: 'contract-manage',
             children: [
               {
@@ -435,23 +431,19 @@ const nseRouteList = [
             hidden: true,
             label: '数据视图详情',
             element: lazyLoad(() => import('@/pages/feature-manage/data-view/detailsView')),
-            role: ['nse_data_view:view','B00000042'],
+            role: ['nse_data_view:view', 'B00000042'],
           },
           {
             path: 'blood-line/list',
             label: '血缘关系',
             element: lazyLoad(() => import('@/pages/feature-manage/blood-line/list')),
-            role: [
-              'M00000020',
-            ],
+            role: ['M00000020'],
           },
           {
             path: 'data-blood/list',
             label: '数据血缘',
             element: lazyLoad(() => import('@/pages/feature-manage/data-blood/list')),
-            role: [
-              'M00000021',
-            ],
+            role: ['M00000021'],
           },
           {
             path: 'feature-classify',
@@ -467,10 +459,7 @@ const nseRouteList = [
         path: '',
         key: 'strategy',
         label: '策略平台',
-        role: [
-         
-          'P00000008',
-        ],
+        role: ['P00000008'],
         children: [
           {
             label: '快速识别',
@@ -504,9 +493,7 @@ const nseRouteList = [
             path: '',
             key: 'deep',
             label: '深度识别',
-            role: [
-             'P00000010',
-            ],
+            role: ['P00000010'],
             children: [
               {
                 path: 'flow/selector',
@@ -719,10 +706,7 @@ const nseRouteList = [
 
           {
             label: '公共配置',
-            role: [
-              
-              'P00000013',
-            ],
+            role: ['P00000013'],
             path: '',
             key: 'strategy-common',
             children: [
@@ -753,7 +737,7 @@ const nseRouteList = [
               {
                 path: 'strategy-manage/push-action/detailsView',
                 label: 'Action推送管理查看',
-            
+
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/strategy-manage/push-action/detailsView')),
               },
@@ -779,9 +763,7 @@ const nseRouteList = [
         icon: <CheckSquareOutlined />,
         label: '旁路验证',
         path: 'bypass',
-        role: [
-          'P00000014',
-        ],
+        role: ['P00000014'],
         children: [
           {
             path: 'toPublish',
@@ -801,21 +783,19 @@ const nseRouteList = [
             role: ['M00000036'],
             element: lazyLoad(() => import('@/pages/publish/list/list')),
           },
-          {
-            path: 'bypass-verify',
-            label: '旁路验证',
-            role: ['M00000036'],
-            element: lazyLoad(() => import('@/pages/tool/BypassVerify')),
-          },
+          // {
+          //   path: 'bypass-verify',
+          //   label: '旁路验证',
+          //   role: ['M00000036'],
+          //   element: lazyLoad(() => import('@/pages/tool/BypassVerify')),
+          // },
         ],
       },
       {
         icon: <SendOutlined />,
         label: '发布管理',
         path: 'publish',
-        role: [
-          'P00000015',
-        ],
+        role: ['P00000015'],
         children: [
           {
             path: 'toOnline',
@@ -876,10 +856,7 @@ const nseRouteList = [
         label: '在线数据产品',
         path: '',
         key: 'data-product',
-        role: [
-          
-          'P00000026',
-        ],
+        role: ['P00000026'],
         children: [
           {
             path: 'decision-table',
@@ -1108,7 +1085,7 @@ const nseRouteList = [
           {
             path: 'basicconfig/event/polymers',
             label: '事件聚合配置',
-            role: ['administrator',  'M00000004'],
+            role: ['administrator', 'M00000004'],
             element: lazyLoad(() => import('@/pages/basicconfig/event-polymers')),
           },
           {
@@ -1121,7 +1098,7 @@ const nseRouteList = [
           {
             path: 'distributionPolicy/list',
             label: '数据分发策略',
-            role: ['administrator','M00000003'],
+            role: ['administrator', 'M00000003'],
             element: lazyLoad(() => import('@/pages/distributionPolicy/list')),
           },
           {
@@ -1134,7 +1111,7 @@ const nseRouteList = [
           {
             path: 'basicconfig/eventpoint',
             label: '接入点管理',
-            role: ['administrator','M00000005'],
+            role: ['administrator', 'M00000005'],
             element: lazyLoad(() => import('@/pages/basicconfig/eventpoint/eventpoint')),
           },
           {
@@ -1158,13 +1135,13 @@ const nseRouteList = [
           {
             path: 'basicconfig/actionlog',
             label: '接入配置操作日志',
-            role: ['administrator','M00000005'],
+            role: ['administrator', 'M00000005'],
             element: lazyLoad(() => import('@/pages/basicconfig/actionlog/actionlog')),
           },
           {
             path: 'basicconfig/biz',
             label: '业务线',
-            role: ['administrator','M00000077'],
+            role: ['administrator', 'M00000077'],
             element: lazyLoad(() => import('@/pages/basicconfig/biz/biz')),
           },
 

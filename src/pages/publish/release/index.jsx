@@ -696,7 +696,6 @@ class List extends MyBasePage {
     const urlForLink = qconfigData.common.urlForLink
     let data = []
     const teamdesc = currentTar.team ? MapObj.ruleGroupMap[currentTar.team] : ''
-    debugger
 
     currentTar.histories.forEach((item, index) => {
       const { ruleNo, createUserName, createAt, ruleVersion } = item
@@ -914,13 +913,8 @@ class List extends MyBasePage {
             readOnly={true}
           />
         </div>
-      
-        { isCanOption(this.props.userInfo.roles, [
-         
-         'B00000078',
-         'FP31954'
-         
-       ]) && uploadView}
+
+        {isCanOption(this.props.userInfo.roles, ['B00000078', 'FP31954']) && uploadView}
       </>
     )
   }
@@ -1302,7 +1296,15 @@ class List extends MyBasePage {
       releaseTar,
       newRuleGroup,
       columnsStateMap,
-      selectParam: { epNo, platform, releaseTarName, releaseTarNo, team, status, onlyCareMine },
+      selectParam: {
+        epNo,
+        platform,
+        releaseTarName,
+        releaseTarNo,
+        riskDomain,
+        status,
+        onlyCareMine,
+      },
       statusForSearch,
       current,
       pageSize,
@@ -1362,7 +1364,7 @@ class List extends MyBasePage {
                   <div className="w80b pl10 pr10">
                     <Select
                       style={{ width: '100%' }}
-                      value={team}
+                      value={riskDomain}
                       allowClear
                       showSearch
                       options={domainList}

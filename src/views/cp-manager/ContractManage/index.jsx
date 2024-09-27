@@ -129,18 +129,19 @@ function TableList(props) {
               </LinkButton>
             </Space>
           </AuthWrapper>,
-          featureMakeup ? (
-            <AuthWrapper auth={['contract_attributes:view', 'B00000008']} key="view">
-              <Space>
-                <LinkButton
-                  key="view"
-                  href={`/cp-manager/contract-feature/detailsView?ruleNo=${record?.code}`}
-                  goto={goto}>
-                  查看特征
-                </LinkButton>
-              </Space>
-            </AuthWrapper>
-          ) : null,
+          // 切换为特征补齐，切完了，干掉
+          // featureMakeup ? (
+          //   <AuthWrapper auth={['contract_attributes:view', 'B00000008']} key="view">
+          //     <Space>
+          //       <LinkButton
+          //         key="view"
+          //         href={`/cp-manager/contract-feature/detailsView?ruleNo=${record?.code}`}
+          //         goto={goto}>
+          //         查看特征
+          //       </LinkButton>
+          //     </Space>
+          //   </AuthWrapper>
+          // ) : null,
 
           <AuthWrapper auth={['B00000074']} key="shopping">
             <Space>
@@ -317,7 +318,7 @@ function TableList(props) {
               </Button>
             </Space>
           </AuthWrapper>,
-          <AuthWrapper key="handle3" auth={['shopping_cart:add','B00000074']}>
+          <AuthWrapper key="handle3" auth={['shopping_cart:add', 'B00000074']}>
             <Button
               key="add"
               disabled={selectedRowKeys.length === 0}
