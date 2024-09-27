@@ -70,7 +70,7 @@ class List extends MyBasePage {
     selectedBypDataSource: 'REALTIME_FLOW',
     columnsStateMap: {
       relatedEpNosDesc: {
-        show: false,
+        show: isTeant ? true : false,
       },
       teamdesc: {
         show: false,
@@ -1166,7 +1166,7 @@ class List extends MyBasePage {
               readOnly={true}
             />
           </div>
-          <AuthWrapper auth={['B00000078','FP31954']}>{uploadView}</AuthWrapper>
+          <AuthWrapper auth={['B00000078', 'FP31954']}>{uploadView}</AuthWrapper>
         </>
       )
     }
@@ -1605,7 +1605,15 @@ class List extends MyBasePage {
       releaseTar,
       newRuleGroup,
       columnsStateMap,
-      selectParam: { epNo, platform, releaseTarName, releaseTarNo, riskDomain, status, onlyCareMine },
+      selectParam: {
+        epNo,
+        platform,
+        releaseTarName,
+        releaseTarNo,
+        riskDomain,
+        status,
+        onlyCareMine,
+      },
       statusForSearch,
       current,
       pageSize,
