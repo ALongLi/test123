@@ -62,14 +62,19 @@ class Index extends MyBasePage {
   }
 
   componentDidMount = async () => {
+    this.initBackData()
+  }
+
+  initBackData = async () => {
     const { rpColummns } = this.initData()
+
     if (!this.releaseTarNo) {
       return
     }
     if (isTeant) {
       const { body } = await getTenantsByReleaseNo(this.releaseTarNo)
       // relatedTenants = body
-      const { body: webSiteList } = await getWebSites(this.props.query.tenantId)
+      const { body: webSiteList } = await getWebSites(this.state.tenantId)
       this.setState(
         {
           webSiteList,
@@ -79,7 +84,7 @@ class Index extends MyBasePage {
         async () => {}
       )
     }
-    const reportData = await this.queryReport()
+    const reportData = (await this.queryReport()) || {}
     if (reportData.associatedReleaseTars?.length > 0) {
       //这段逻辑是甘特图显示的数据，除了关联发布单，还要把当前发布单信息也加到数组里
       let epNos = []
@@ -168,8 +173,12 @@ class Index extends MyBasePage {
       bypassEventId: record.bypassEventId,
     }
     //Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
+    let url = `configs/diff/riskResultCompare?originEventId=${record.orginEventId}&bypassEventId=${record.bypassEventId}`
+    if (isTeant) {
+      url = url + `&tenantId=${this.state.tenantId}`
+    }
     const result = await this.fetchData({
-      url: `configs/diff/riskResultCompare?originEventId=${record.orginEventId}&bypassEventId=${record.bypassEventId}`,
+      url,
       loading: true,
     })
     if (result.code == '0') {
@@ -568,7 +577,6 @@ class Index extends MyBasePage {
       releaseTarNo,
     } = this.state.reportData
     if (associatedReleaseTars.length < 1) return
-    debugger
     // let epNos = []
     // associatedReleaseTars.forEach((item) => {
     //   epNos = epNos.concat(item.epNos)
@@ -623,15 +631,17 @@ class Index extends MyBasePage {
     })
   }
   tenantChange = async (val) => {
-    const { body: webSiteList } = await getWebSites(val)
+    // const { body: webSiteList } = await getWebSites(val)
+    // await this.queryReportByScene()
+
     this.setState(
       {
-        webSiteList,
-        radioValue: webSiteList[0]?.name || 'TRIP',
+        // webSiteList,
+        // radioValue: webSiteList[0]?.name || 'TRIP',
         tenantId: val,
       },
       async () => {
-        await this.queryReportByScene()
+        await this.initBackData()
       }
     )
   }
@@ -652,7 +662,6 @@ class Index extends MyBasePage {
       tenantId,
       webSiteList,
     } = this.state
-    debugger
     const { webSite } = this.props
     const ep = this.props.eventPoint.map
     const reportList = this.genTableData()
@@ -701,7 +710,8 @@ class Index extends MyBasePage {
                 <span className="fs16 mr10 fwb c1890ff">平台:</span>
                 <Radio.Group
                   onChange={this.radioChange}
-                  defaultValue={radioValue}
+                  // defaultValue={radioValue}
+                  value={radioValue}
                   buttonStyle="solid">
                   {webSiteList.map(({ value, name }) => {
                     const val = value || name
