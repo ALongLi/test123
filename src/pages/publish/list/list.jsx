@@ -1605,7 +1605,7 @@ class List extends MyBasePage {
       releaseTar,
       newRuleGroup,
       columnsStateMap,
-      selectParam: { epNo, platform, releaseTarName, releaseTarNo, team, status, onlyCareMine },
+      selectParam: { epNo, platform, releaseTarName, releaseTarNo, riskDomain, status, onlyCareMine },
       statusForSearch,
       current,
       pageSize,
@@ -1666,7 +1666,7 @@ class List extends MyBasePage {
                 <div className="w80b pl10 pr10">
                   <Select
                     style={{ width: '100%' }}
-                    value={team}
+                    value={riskDomain}
                     allowClear
                     showSearch
                     options={domainList}
