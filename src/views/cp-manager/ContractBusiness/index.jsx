@@ -121,7 +121,6 @@ function TableList(props) {
             </Space>
           </AuthWrapper>,
           <AuthWrapper auth={['B00000074']} key="apply">
-            '
             <CommonShoping
               record={record}
               key="shopping"
@@ -315,7 +314,7 @@ function TableList(props) {
               </Button>
             </Space>
           </AuthWrapper>,
-          <AuthWrapper key="handle3" auth={['shopping_cart:add','B00000074']}>
+          <AuthWrapper key="handle3" auth={['shopping_cart:add', 'B00000074']}>
             <Button
               key="add"
               disabled={selectedRowKeys.length === 0}
