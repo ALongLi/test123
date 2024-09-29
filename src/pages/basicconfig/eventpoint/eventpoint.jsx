@@ -216,6 +216,7 @@ function Index(props) {
           const { body } = await post({
             url: 'ep/getEventPointList',
             data: relParams,
+            showMsg: true,
           })
           // setUrlState(params)
           return {
