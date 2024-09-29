@@ -87,8 +87,12 @@ export default class CreateEventPoint extends MyBasePage {
     const actionType = searchParams.get('type')
     const oldEpNo = searchParams.get('epNo')
     const env = getEnv()
-    const { epColumns, functionDisableTable, eventPointDeleteInfoTable } = eventPointListColumns(env,false,this.props.userInfo.roles)
-    console.log('epColumns--', epColumns,eventPointDeleteInfoTable)
+    const { epColumns, functionDisableTable, eventPointDeleteInfoTable } = eventPointListColumns(
+      env,
+      false,
+      this.props.userInfo.roles
+    )
+    console.log('epColumns--', epColumns, eventPointDeleteInfoTable)
     const oldEventPoint = actionType === 'edit' ? await this.getEventPoint(oldEpNo) : {}
     const oldUrl = getFetchUrl('eventPoint')
     this.getCreateParamFromEventPoint(oldEventPoint, actionType)
@@ -275,7 +279,7 @@ export default class CreateEventPoint extends MyBasePage {
                 name="epNo"
                 rules={[
                   { required: true, whitespace: true, message: '请输入接入点编号!' },
-                  { pattern: /^[0-9]+$/, message: '接入点编号必须为数字！' },
+                  { pattern: /^[0-9]{0,10}$/, message: '接入点编号长度不能超过10位，只能是数字！' },
                 ]}
                 initialValue={actionType === 'edit' ? oldEventPoint['epNo'] : ''}>
                 <Input
