@@ -53,6 +53,7 @@ function Index(props) {
     {
       title: '状态',
       dataIndex: 'enabled',
+      initialValue: 'true',
       valueEnum: {
         true: { text: '启用', status: 'success' },
         false: { text: '禁用', status: 'error' },
