@@ -107,7 +107,7 @@ function Index(props) {
       hideInSearch: true,
       render: (record) => (
         <Space>
-          <AuthWrapper key="more" auth={['B00000142']}>
+          <AuthWrapper key="more" auth={['B00000007']}>
             <Link to={`/basicconfig/detail?type=edit&epNo=${record.epNo}`}>
               <Button
                 type="primary"
@@ -132,7 +132,7 @@ function Index(props) {
             </Link>
           </AuthWrapper> */}
           {record.enabled == true && (
-            <AuthWrapper key="more" auth={['B00000250']}>
+            <AuthWrapper key="more" auth={['B00000007']}>
               <Button type="danger" size="small" onClick={() => disabledByEpNo(record.epNo)}>
                 <a className="lookrow" name="delete">
                   禁用

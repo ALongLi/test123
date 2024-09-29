@@ -824,7 +824,7 @@ const nseRouteList = [
           {
             path: 'history',
             label: '发布历史(策略维度)',
-            role: ['M00000043'],
+            role: ['M00000044'],
             element: lazyLoad(() => import('@/pages/publish/history/history')),
           },
           {
