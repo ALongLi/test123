@@ -116,7 +116,7 @@ function Index(props) {
       render: (_, record) => {
         return [
           <>
-            <AuthWrapper auth={['generic_monitor:view','B00000107']}>
+            <AuthWrapper auth={['generic_monitor:view', 'B00000107']}>
               <LinkButton
                 key="look"
                 goto={goto}
@@ -124,7 +124,7 @@ function Index(props) {
                 图表(正式)
               </LinkButton>
             </AuthWrapper>
-            <AuthWrapper auth={['generic_monitor:view','B00000107']}>
+            <AuthWrapper auth={['generic_monitor:view', 'B00000107']}>
               <LinkButton
                 key="look"
                 goto={goto}
@@ -132,8 +132,8 @@ function Index(props) {
                 图表(旁路)
               </LinkButton>
             </AuthWrapper>
-           
-            <AuthWrapper auth={['generic_monitor:edit','B00000108']}>
+
+            <AuthWrapper auth={['generic_monitor:edit', 'B00000108']}>
               <LinkButton
                 key="copy"
                 goto={goto}
@@ -147,7 +147,7 @@ function Index(props) {
                 修改
               </LinkButton>
             </AuthWrapper>
-            <AuthWrapper auth={['generic_monitor:delete','B00000109']}>
+            <AuthWrapper auth={['generic_monitor:delete', 'B00000109']}>
               <LinkButton key="del">
                 <span className="cFF005A" onClick={() => onDelete('single', record.id)}>
                   删除
@@ -296,7 +296,7 @@ function Index(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = []
-            if (isCanOption(roles, ['generic_monitor:edit','B00000108'])) {
+            if (isCanOption(roles, ['generic_monitor:edit', 'B00000108'])) {
               arr.push(
                 ...[
                   ...dom.reverse(),
@@ -305,7 +305,7 @@ function Index(props) {
                     key="submit"
                     type="primary"
                     onClick={() => {
-                      goto(`/fact-monitor/definition/details?type=add`)
+                      goto(`/fact-monitor/general/details?type=add`)
                     }}>
                     新建
                   </Button>,
@@ -326,7 +326,7 @@ function Index(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['generic_monitor:edit','B00000108'])) {
+          if (isCanOption(roles, ['generic_monitor:edit', 'B00000108'])) {
             arr.push(
               ...[
                 <Button
@@ -351,7 +351,7 @@ function Index(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['generic_monitor:delete','B00000109'])) {
+          if (isCanOption(roles, ['generic_monitor:delete', 'B00000109'])) {
             arr.push(
               <Button
                 danger
