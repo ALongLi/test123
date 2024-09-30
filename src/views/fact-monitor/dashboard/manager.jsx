@@ -87,7 +87,7 @@ export default function Manager({ goto }) {
           </LinkButton>
         </AuthWrapper>,
 
-        <AuthWrapper key="edit" auth={['biz_monitor:edit', 'B00000105']}>
+        <AuthWrapper key="edit" auth={['biz_monitor:edit', 'B00000233']}>
           <LinkButton
             onClick={() => {
               setModalState({
@@ -138,7 +138,6 @@ export default function Manager({ goto }) {
 
   useAsyncEffect(async () => {
     const { body } = await getMonitorEnum()
-    debugger
     setUserList(body.allUser)
   }, [])
 
@@ -189,7 +188,7 @@ export default function Manager({ goto }) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            <AuthWrapper key="edit" auth={['biz_monitor:edit', 'B00000105']}>
+            <AuthWrapper key="edit" auth={['biz_monitor:edit', 'B00000233']}>
               <Button
                 icon={<PlusOutlined />}
                 key="add"

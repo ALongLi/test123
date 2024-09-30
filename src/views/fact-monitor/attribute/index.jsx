@@ -67,7 +67,7 @@ function Index(props) {
     {
       title: '操作',
       key: 'option',
-      width: 300,
+      width: 200,
       valueType: 'option',
       fixed: 'right',
       align: 'left',
