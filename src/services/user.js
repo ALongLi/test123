@@ -82,8 +82,13 @@ export async function getUserInfo(rsk_tenant_token) {
         '/',
         ''
       )
-      const { administrator, roles } = userInfo
+      let { administrator, roles } = userInfo
+      if (window.tenantAndDomain.rsk_tenant_id != 'finance') {
+        roles = roles.filter((item) => /^(M|B)[0-9]+/.test(item))
+      }
+
       if (administrator) roles.push('administrator')
+      userInfo.roles = roles
       return userInfo
     }
   }
