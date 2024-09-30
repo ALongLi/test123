@@ -81,9 +81,12 @@ export default function Manager({ goto }) {
       fixed: 'right',
       align: 'left',
       render: (_, record) => [
-        <LinkButton key="look" href={`/fact-monitor/dashboard?id=${record.id}`} goto={goto}>
-          查看
-        </LinkButton>,
+        <AuthWrapper key="edit" auth={['B00000232']}>
+          <LinkButton key="look" href={`/fact-monitor/dashboard?id=${record.id}`} goto={goto}>
+            查看
+          </LinkButton>
+        </AuthWrapper>,
+
         <AuthWrapper key="edit" auth={['biz_monitor:edit', 'B00000105']}>
           <LinkButton
             onClick={() => {
@@ -213,7 +216,7 @@ export default function Manager({ goto }) {
         }}
         tableAlertRender={false}
         toolBarRender={() => [
-          <AuthWrapper key="adjust" auth={['biz_monitor_admin','B00000113']}>
+          <AuthWrapper key="adjust" auth={['biz_monitor_admin', 'B00000113']}>
             <ModalForm
               title="调整创建人"
               key="adjust"
