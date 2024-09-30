@@ -454,6 +454,7 @@ function TableList(props) {
             const { code } = await editScenesConfig({
               id,
               ...values,
+              scenesNo:values.scenesNo || state.scenesNo   //非金融租户不展示场景编号，from表单中拿不到，取该行上的
             })
             if (code == 0) {
               message.success('操作成功')
