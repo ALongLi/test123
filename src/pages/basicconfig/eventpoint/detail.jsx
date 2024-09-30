@@ -138,8 +138,8 @@ export default class CreateEventPoint extends MyBasePage {
         this.eventPointParam[key] = eventpoint[key]
       }
     })
-    if (eventpoint['bizRoleMap'] && eventpoint['bizRoleMap']['bizRuleW']) {
-      this.eventPointParam['bizRoleList'] = eventpoint['bizRoleMap']['bizRuleW']
+    if (eventpoint['bizRoleMap'] && eventpoint['bizRoleMap']['riskDomainW']) {
+      this.eventPointParam['bizRoleList'] = eventpoint['bizRoleMap']['riskDomainW']
     }
     return this.eventPointParam
   }
