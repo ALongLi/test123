@@ -1,12 +1,6 @@
 import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
-import {
-  add,
-  del,
-  disabled,
-  enable,
-  getList,
-} from '@/services/fact-monitor/attribute'
+import { add, del, disabled, enable, getList } from '@/services/fact-monitor/attribute'
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
@@ -35,7 +29,6 @@ function Index(props) {
       fieldProps: {
         showSearch: true,
         allowClear: true,
-
       },
       ellipsis: true,
     },
@@ -65,12 +58,12 @@ function Index(props) {
       dataIndex: 'updateAt',
       hideInSearch: true,
     },
-   
+
     {
       title: '更新人',
       dataIndex: 'updateUserName',
     },
-   
+
     {
       title: '操作',
       key: 'option',
@@ -81,7 +74,7 @@ function Index(props) {
       render: (_, record) => {
         return [
           <>
-            <AuthWrapper auth={['attr_monitor:view','B00000110']}>
+            <AuthWrapper auth={['attr_monitor:view', 'B00000110']}>
               <LinkButton
                 key="look"
                 goto={goto}
@@ -89,7 +82,7 @@ function Index(props) {
                 图表
               </LinkButton>
             </AuthWrapper>
-            <AuthWrapper auth={['attr_monitor:view','B00000110']}>
+            <AuthWrapper auth={['attr_monitor:view', 'B00000110']}>
               <LinkButton
                 key="look"
                 goto={goto}
@@ -97,7 +90,7 @@ function Index(props) {
                 查看
               </LinkButton>
             </AuthWrapper>
-            <AuthWrapper auth={['attr_monitor:edit','B00000111']}>
+            <AuthWrapper auth={['attr_monitor:edit', 'B00000111']}>
               <LinkButton
                 key="edit"
                 goto={goto}
@@ -150,7 +143,7 @@ function Index(props) {
       // centered: true,
     })
   }
-   // 批量启用与批量禁用
+  // 批量启用与批量禁用
   const handleEnable = (isEnabled) => {
     Modal.confirm({
       title: `确认${isEnabled == true ? '启用' : '禁用'}吗？`,
@@ -184,7 +177,7 @@ function Index(props) {
       },
     })
   }
- 
+
   return (
     <>
       <ProTable
@@ -215,19 +208,18 @@ function Index(props) {
         // dataSource={list}
         columns={initColumns}
         pagination={{
-          showSizeChanger:true,
+          showSizeChanger: true,
           pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
         }}
         search={{
           defaultCollapsed: false,
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
-            let arr = []
-            if (isCanOption(roles, ['attr_monitor:edit','B00000111'])) {
+            let arr = [...dom.reverse()]
+            if (isCanOption(roles, ['attr_monitor:edit', 'B00000111'])) {
               // 跳转新建页面
               arr.push(
                 ...[
-                  ...dom.reverse(),
                   <Button
                     icon={<PlusOutlined />}
                     key="submit"
@@ -237,12 +229,6 @@ function Index(props) {
                     }}>
                     新建
                   </Button>,
-                ]
-              )
-            }else{
-              arr.push(
-                ...[
-                  ...dom.reverse()
                 ]
               )
             }
@@ -260,7 +246,7 @@ function Index(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['attr_monitor:edit','B00000111'])) {
+          if (isCanOption(roles, ['attr_monitor:edit', 'B00000111'])) {
             arr.push(
               ...[
                 <Button
@@ -278,7 +264,7 @@ function Index(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['attr_monitor:delete','B00000112'])) {
+          if (isCanOption(roles, ['attr_monitor:delete', 'B00000112'])) {
             arr.push(
               <Button
                 danger

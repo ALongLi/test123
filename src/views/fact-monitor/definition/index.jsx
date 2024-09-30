@@ -360,11 +360,10 @@ function Index(props) {
           defaultCollapsed: false,
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
-            let arr = []
+            let arr = [...dom.reverse()]
             if (isCanOption(roles, ['biz_monitor:edit', 'B00000105'])) {
               arr.push(
                 ...[
-                  ...dom.reverse(),
                   <Button
                     icon={<PlusOutlined />}
                     key="submit"
