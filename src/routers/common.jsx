@@ -52,7 +52,7 @@ export const FactMonitorModule = {
       label: '业务监控-图表',
       element: lazyLoad(() => import('@/pages/fact-monitor/dashboard/graph')),
       hidden: true,
-      role: ['biz_monitor:view', 'biz_monitor_bypass:view'],
+      // role: ['biz_monitor:view', 'biz_monitor_bypass:view'],
     },
     {
       path: 'fact-monitor/definition/details',
