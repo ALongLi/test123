@@ -37,6 +37,7 @@ import { isCanOption } from '@/utils/member'
 import { querystring } from '@ctrip/nfes-util'
 import ProForm, { ProFormList, ProFormSelect, ProFormText } from '@ant-design/pro-form'
 import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
+import AuthWrapper from '@/components/AuthWrapper/index'
 // import CommonHistoryList from '@/components/CommonHistoryList'
 // import SelectTable from '../../Components/SelectTable'
 const FormItem = Form.Item
@@ -505,13 +506,15 @@ const Details = (props) => {
         <div className={styles.fmDetails_footer}>
           <div className={styles.fmDetails_footer_left}></div>
           <Space size={'large'}>
-            <Button
-              type="primary"
-              onClick={() => {
-                submitAndPublish(true)
-              }}>
-              保存并加入待发布清单
-            </Button>
+            <AuthWrapper auth="B00000074">
+              <Button
+                type="primary"
+                onClick={() => {
+                  submitAndPublish(true)
+                }}>
+                保存并加入待发布清单
+              </Button>
+            </AuthWrapper>
             <Button type="primary" htmlType="submit" id="btnSubmit">
               保存
             </Button>
