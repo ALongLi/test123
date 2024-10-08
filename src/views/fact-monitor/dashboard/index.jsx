@@ -16,6 +16,7 @@ import { useAsyncEffect, useSetState } from 'ahooks'
 import { Button, Select, Space, message } from 'antd'
 import { EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons'
 import useUrlState from '@/hooks/useUrlState'
+import AuthWrapper from '@/components/AuthWrapper/index'
 
 const Grid = ({ goto, roles }) => {
   const [items, setItems] = useState([])
@@ -221,7 +222,10 @@ const Grid = ({ goto, roles }) => {
                 (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
               }
               onChange={handleChange}></Select>
-            {renderButton()}
+
+            <AuthWrapper auth={'B00000226'}>
+              <Space>{renderButton()}</Space>
+            </AuthWrapper>
           </Space>
         </div>
       </div>
