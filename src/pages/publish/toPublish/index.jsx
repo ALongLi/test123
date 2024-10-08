@@ -699,9 +699,12 @@ class Index extends MyBasePage {
             <Select
               allowClear
               options={tenantList}
+              filterOption={(input, option) =>
+                (option?.value ?? '').toLowerCase().includes(input.toLowerCase())
+              }
               style={{ width: 200 }}
               mode="multiple"
-              showSearch={true}
+              showSearch
               fieldNames={{ label: 'value', value: 'key' }}
               // defaultValue={selectedBypDataSource}
               value={selectedTenantIds}
