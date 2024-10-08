@@ -251,7 +251,7 @@ export default function Manager({ goto }) {
               />
             </ModalForm>
           </AuthWrapper>,
-          <AuthWrapper key="del" auth={['biz_monitor:delete', 'B00000106']}>
+          <AuthWrapper key="del" auth={['biz_monitor:delete', 'B00000234']}>
             <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
               批量删除
             </Button>
