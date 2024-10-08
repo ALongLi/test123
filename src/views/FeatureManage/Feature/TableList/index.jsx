@@ -195,6 +195,14 @@ function TableList(props) {
                 href={`/feature-manage/feature/details?type=copy&ruleNo=${record.fname}`}>
                 复制
               </LinkButton>,
+             
+            ]
+          )
+        }
+        if (isCanOption(roles, ['B00000074']) && record.currentDomain) {
+          arr.push(
+            ...[
+              
               <CommonShoping
                 record={record}
                 key="shopping"
