@@ -888,7 +888,7 @@ const nseRouteList = [
           {
             path: 'counter',
             label: 'counter流量统计',
-            role: ['P00000021'],
+            role: ['M00000069'],
             element: lazyLoad(() => import('@/pages/counter')),
           },
           {
