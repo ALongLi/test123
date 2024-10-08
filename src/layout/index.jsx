@@ -26,6 +26,7 @@ import { setCookie } from '@ctrip/nfes-util'
 import './index.ctc.css'
 import './index.less'
 import { modifyPassword } from '@/services/user'
+import { getQConfig } from '@/services/common'
 const { Header, Sider, Content } = Layout
 const style = {
   height: 40,
@@ -49,6 +50,7 @@ export default function Index() {
       : '围栏决策引擎'
   const [form] = Form.useForm()
   const [collapsed, setCollapsed] = useState(false)
+  const [notice,setNotice]=useState({})
   const userInfo = useSelector(({ common }) => common?.userInfo)
   const { roles } = userInfo
   let uselocation = useLocation()
@@ -144,6 +146,17 @@ export default function Index() {
     setDefaultSelectedKeys(uselocation.pathname)
   }, [location.href])
 
+
+  useEffect(() => {
+    const getconfig=async()=>{
+      const { code, data } = await getQConfig('notice')
+      if(code=='0' && Object.keys(data).length>0){
+        setNotice(data)
+      }
+    }
+    getconfig()
+
+  }, [])
   const handleChange = (value) => {
     const url = getOpenSite(value, env)
     window.open(url)
@@ -456,6 +469,11 @@ export default function Index() {
                 </Select>
               </div>
             )}
+            <div className='pl20'>
+              {
+                notice.showTitle==true && notice.title
+              }
+            </div>
 
             <div className="pa df r50 aic jcc">
               {userInfo.currentDomain?.title ? (
@@ -527,6 +545,13 @@ export default function Index() {
           </div>
         </BackTop>
       </section>
+      <Modal title="升级通知" open={notice.showModel} footer={null} closable={false}>
+        <div>
+          <span>{notice.modelTitle}</span>
+          <a href="https://c.ctrip.cn/s/e/TPHL00078" target='_blank'>点击打开</a>
+          <div>紧急情况，联系郑佰云</div>
+        </div>
+      </Modal>
     </>
   )
 }
