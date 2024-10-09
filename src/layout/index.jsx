@@ -271,6 +271,7 @@ export default function Index() {
         label: item.domainName,
       }
     })
+    return riskDomain
   }
 
   const renderTenand = () => {
