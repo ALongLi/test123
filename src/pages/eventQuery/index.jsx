@@ -169,7 +169,7 @@ function Index({ roles, tenantDomain }) {
       valueType: 'select',
       hideInTable: true,
       hideInSearch: rsk_tenant_id != 'finance',
-      initialValue: urlState?.sourceChannel || localStorage.getItem('sourceChannel') || 'CHN-Trip',
+      initialValue: urlState?.sourceChannel || localStorage.getItem('sourceChannel') || 'CHN-Ctrip',
       fieldProps: {
         options: requestOrigin,
         allowClear: false,
@@ -352,6 +352,7 @@ function Index({ roles, tenantDomain }) {
           hideInSearch: rsk_tenant_id != 'finance',
           valueType: 'select',
           hideInTable: true,
+          initialValue:urlState.riskDecision || 'CHN',
           fieldProps: {
             options: cloudOrigin,
           },

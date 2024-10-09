@@ -1031,6 +1031,26 @@ const nseRouteList = [
             element: lazyLoad(() => import('@/pages/tool/CutFlow/details')),
           },
           {
+            path: 'fulllink-cloud',
+            label: '全链路上云开量',
+            role: ['M00000084'],
+            element: lazyLoad(() => import('@/pages/tool/fulllink-cloud')),
+          },
+          {
+            path: 'fulllink-cloud/details',
+            label: '全链路上云开量编辑',
+            role: ['M00000084'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/tool/fulllink-cloud/details')),
+          },
+          {
+            path: 'fulllink-cloud/detailsView',
+            label: '全链路上云开量详情',
+            role: ['M00000084'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/tool/fulllink-cloud/detailsView')),
+          },
+          {
             path: 'vertification-forward',
             label: 'Trip验证转发配置',
             role: ['M00000063'],

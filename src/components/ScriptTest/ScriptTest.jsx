@@ -77,7 +77,6 @@ export default function ModalTest(props) {
   "inputName":"inputValue"
 }`
           : `{
-    "eventId": "testEventId",
     "eventPoint": "testEp",
     "scene": "testScene"
 }`,
@@ -119,7 +118,6 @@ export default function ModalTest(props) {
       "inputName":"inputValue"
 }`
               : `{
-        "eventId": "testEventId",
         "eventPoint": "testEp",
         "scene": "testScene"
 }`,
@@ -188,7 +186,6 @@ export default function ModalTest(props) {
       "inputName":"inputValue"
       }`
           : `{
-        "eventId": "testEventId",
         "eventPoint": "testEp",
         "scene": "testScene"
       }`,

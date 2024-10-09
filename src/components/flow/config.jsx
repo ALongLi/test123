@@ -66,10 +66,6 @@ export const requestOrigin = [
     value: 'CHN-Ctrip',
   },
   {
-    label: '国内请求-Trip',
-    value: 'CHN-Trip',
-  },
-  {
     label: '海外请求-Trip',
     value: 'SIN-Trip',
   },

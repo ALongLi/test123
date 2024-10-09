@@ -19,6 +19,7 @@ import {
   QuestionCircleOutlined,
 } from '@ant-design/icons'
 import { useAsyncEffect, useSetState } from 'ahooks'
+import AuthWrapper from '@/components/AuthWrapper'
 import ManualEntry from './ManualEntry'
 import Import from './component/Import'
 import LogButton from './LogButton'
@@ -53,7 +54,7 @@ function TableList(props) {
     return {
       title: (
         <Tooltip title={item} placement="topLeft">
-          {item.length > 15 ? `${item.substr(0,14)}...` : item}
+          {item.length > 15 ? `${item.substr(0, 14)}...` : item}
         </Tooltip>
       ),
       width: 100,
@@ -73,7 +74,7 @@ function TableList(props) {
     return {
       title: (
         <Tooltip title={item} placement="topLeft">
-          {item.length >= 15 ? `${item.substr(0,14)}...` : item}
+          {item.length >= 15 ? `${item.substr(0, 14)}...` : item}
         </Tooltip>
       ),
       width: 100,
@@ -397,7 +398,7 @@ function TableList(props) {
       hideInSearch: true,
       render: (record) => {
         const { id, status, type, bwNo, value, relationId } = record
-        const params = formRef.current.getFieldsValue()
+        const params = formRef.current?.getFieldsValue() || {}
         return (
           <div className="w40">
             <Space size="middle">
@@ -556,7 +557,7 @@ function TableList(props) {
     {
       title: '扩展字段',
       hideInSearch: true,
-      width:200,
+      width: 200,
       dataIndex: 'exContext',
     },
     {
@@ -838,23 +839,27 @@ function TableList(props) {
             ]
             if (searchType == 0) {
               arr.push(
-                <ManualEntry
-                  inputListNo={[]}
-                  bwEnumObj={bwEnumObj}
-                  resetDataSource={resetDataSource}
-                  key="add"
-                  // corps={[corpRef.current]}
-                />
+                <AuthWrapper auth={['B00000201']}>
+                  <ManualEntry
+                    inputListNo={[]}
+                    bwEnumObj={bwEnumObj}
+                    resetDataSource={resetDataSource}
+                    key="add"
+                    // corps={[corpRef.current]}
+                  />
+                </AuthWrapper>
               )
 
               arr.push(
-                <Button
-                  key="batch"
-                  onClick={() => {
-                    setImportVisible(true)
-                  }}>
-                  批量录入
-                </Button>
+                <AuthWrapper auth={['B00000201']}>
+                  <Button
+                    key="batch"
+                    onClick={() => {
+                      setImportVisible(true)
+                    }}>
+                    批量录入
+                  </Button>
+                </AuthWrapper>
               )
             }
             return arr
