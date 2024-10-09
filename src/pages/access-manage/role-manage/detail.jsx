@@ -335,7 +335,7 @@ function Detail({ goto, query }) {
                   notFoundContent={null}
                   onSearch={handleSearch}
                   onChange={handleChange}
-                  mode="tags"
+                  mode="multiple"
                   options={(rolePreviewList || []).map(d => ({
                     value: d.value,
                     label: d.text,
