@@ -485,6 +485,18 @@ export default function CodeEditor(props) {
     setIsEditorReady(true)
   }
 
+  editor?.onMouseDown((e) => {
+    const { lineNumber } = editor.getPosition()
+    const { startColumn, endColumn } = e?.target?.range
+    if (startColumn == 1 && endColumn == 2) {
+      // 表明处于第一个字符范围
+      editor.setPosition({
+        lineNumber ,
+        column: 1
+      })
+    }
+  })
+
   useEffect(() => {
     createEditor()
     if (value) originalScriptRef.current = value
@@ -914,13 +926,13 @@ export default function CodeEditor(props) {
         style={
           isMaxScreen
             ? {
-                position: 'fixed',
-                width: ' 100vw',
-                height: '100vh',
-                left: 0,
-                top: 0,
-                zIndex: 99,
-              }
+              position: 'fixed',
+              width: ' 100vw',
+              height: '100vh',
+              left: 0,
+              top: 0,
+              zIndex: 99,
+            }
             : {}
         }>
         <div>

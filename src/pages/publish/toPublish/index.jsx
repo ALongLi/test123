@@ -579,6 +579,7 @@ class Index extends MyBasePage {
         'CONTRACT_ATTRIBUTES',
         'DECISION_CUT_FLOW',
         'FEATURE_MAKEUP',
+        'TRIP_FULL_LINK'
       ].includes(item?.ruleCartType)
     })
     this.setState({

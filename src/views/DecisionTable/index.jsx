@@ -93,12 +93,14 @@ export default function Index(props) {
               rel="noreferrer">
               查看配置
             </a>,
-            <LinkButton
+            <a
               key="data"
               href={`/decision-table/data-config?ruleNo=${record.decisionName}`}
-              goto={goto}>
+              target="_blank"
+              rel="noreferrer"
+              >
               数据内容
-            </LinkButton>
+            </a>
           )
         }
         if (isCanOption(roles, ['nse_decision_table:edit','B00000102'])) {

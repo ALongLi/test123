@@ -136,39 +136,32 @@ const Details = (props) => {
   const handleChange = (vals) => {
     setActionsType(vals)
   }
-  const [state, setState] = useSetState({
-    details: [],
-  })
-  useEffect(() => {
+  const getConditionExpression = () => {
     console.log('details--', details)
     const { offlineKeyRules = [], conditionExpression = '' } = details || {}
-    if (details) {
-      const conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : null
-      const conditionsArr = conditionExpressionObj ? conditionExpressionObj?.conditions : []
-      if (offlineKeyRules && offlineKeyRules?.length > 0) {
-        // 循环遍历 offlineKeyRules 数组
-        offlineKeyRules?.forEach((rule) => {
-          // 在 conditionsArr 下的 conditions 数组中查找匹配条件的对象
-          conditionsArr?.forEach((conditionGroup) => {
-            conditionGroup?.conditions?.forEach((condition) => {
-              if (rule?.ruleNo === condition?.leftValue && rule?.ruleType === condition?.leftType) {
-                // 匹配成功，给条件对象添加 flagStatus 属性
-                condition.flagStatus = 'light'
-              }
-            })
+
+    const conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : {}
+    const conditionsArr = conditionExpressionObj ? conditionExpressionObj?.conditions : []
+    if (offlineKeyRules && offlineKeyRules?.length > 0) {
+      // 循环遍历 offlineKeyRules 数组
+      offlineKeyRules?.forEach((rule) => {
+        // 在 conditionsArr 下的 conditions 数组中查找匹配条件的对象
+        conditionsArr?.forEach((conditionGroup) => {
+          conditionGroup?.conditions?.forEach((condition) => {
+            if (rule?.ruleNo === condition?.leftValue && rule?.ruleType === condition?.leftType) {
+              // 匹配成功，给条件对象添加 flagStatus 属性
+              condition.flagStatus = 'light'
+            }
           })
         })
-      }
-
-      if (conditionExpressionObj) {
-        conditionExpressionObj.conditions = conditionsArr
-        details.conditionExpression = JSON.stringify(conditionExpressionObj)
-      }
+      })
     }
-    setState({
-      details,
-    })
-  }, [])
+    conditionExpressionObj.conditions = conditionsArr
+    const expressObj = JSON.stringify(conditionExpressionObj)
+    return expressObj
+  }
+  const conditionExpression = getConditionExpression()
+
   // action决策配置 --end
   /**
    * 保存
@@ -335,7 +328,7 @@ const Details = (props) => {
             configNo={ruleNo}
             configVersion={ruleVersion}
             configType="deepRule"
-            graphData={state.details?.conditionExpression || ''}
+            graphData={conditionExpression || ''}
             highlightID={[]}
             isRuleFlag
           />
