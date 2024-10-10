@@ -87,7 +87,7 @@ function TableList() {
       fixed: 'right',
       align: 'center',
       render: (_, record) => [
-        <AuthWrapper key="fxModule" auth="FP30334">
+        <AuthWrapper key="fxModule" auth="FP30335">
           <a
             onClick={() => {
               record.modalType = 'edit'
