@@ -211,9 +211,10 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       valueType: 'select',
       hideInTable: true,
       initialValue:
-        localStorage.getItem(rsk_tenant_id + 'requestChannel') || webSite.list[0]?.value,
+        localStorage.getItem(rsk_tenant_id + 'requestChannel') ||
+        (rsk_tenant_id == 'finance' ? sourcePlatOpt[0].label : webSite.list[0]?.value),
       fieldProps: {
-        options: rsk_tenant_id == 'finance' ? sourcePlatOpt :webSite.list,
+        options: rsk_tenant_id == 'finance' ? sourcePlatOpt : webSite.list,
         allowClear: false,
         onChange: async (value) => {
           localStorage.setItem(rsk_tenant_id + 'requestChannel', value)
@@ -262,6 +263,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     },
   ]
 
+  debugger
   const lastColumns = [
     {
       title: '操作',
