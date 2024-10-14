@@ -49,7 +49,7 @@ function CreateForm(props) {
     // "system"
     if (isTeant) {
       demandFormValues.attributeType = 'System'
-      demandFormValues.categoryCode = 'system'
+      demandFormValues.categoryCode = 'sys_system'
     }
     demandForm.setFieldsValue({
       ...demandFormValues,
