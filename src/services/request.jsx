@@ -136,14 +136,28 @@ service.interceptors.response.use(
       data,
       config: { showMsg = false, loading = false, responseType },
     } = res
-
+    let codes = ['0', 'success', 0, '1']
     if (responseType === 'blob') {
       // excel下载
       const contentDisposition = res.headers['content-disposition']
-      let filename = contentDisposition.split(';')[1].split('=')[1].replace(/"/g, '')
-      filename = decodeURIComponent(filename)
-      excelDownload(data, filename)
-      return Promise.resolve(data)
+      if (contentDisposition) {
+        let filename = contentDisposition.split(';')[1].split('=')[1].replace(/"/g, '')
+        filename = decodeURIComponent(filename)
+        excelDownload(data, filename)
+        return Promise.resolve(data)
+      } else {
+        const fileReader = new FileReader()
+        fileReader.readAsText(new Blob([data], { type: 'application/octet-stream' }), 'utf-8')
+        fileReader.onload = () => {
+          const result = JSON.parse(fileReader.result)
+          message.error({
+            content: result?.message || '接口异常!!!',
+            duration: 5,
+          })
+        }
+
+        return Promise.resolve(data)
+      }
     }
     if (loading) hideLoading()
     const { returncode, redirectUrl, message: msg = '' } = data
@@ -151,7 +165,6 @@ service.interceptors.response.use(
       location.href = redirectUrl
     }
     // code  1 特殊逻辑，部分成功 waring
-    let codes = ['0', 'success', 0, '1']
     if (data.code == 1202) {
       // 风险域不匹配
       notification['error']({

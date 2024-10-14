@@ -1152,7 +1152,7 @@ class List extends MyBasePage {
             />
             <span className="ml5 cFF0000">*</span>
           </div>
-          {uploadView}
+          <AuthWrapper auth={['B00000078', 'FP31954']}>{uploadView}</AuthWrapper>
         </>
       )
     } else if (currentTar.releaseVerifyRemark) {

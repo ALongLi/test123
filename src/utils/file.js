@@ -92,17 +92,24 @@ export const downloadFileWithUrl = async (url, file) => {
   if (!url) {
     return
   }
-  var xhr = new XMLHttpRequest()
-  xhr.open('POST', url, true)
-  xhr.responseType = 'blob'
-  xhr.withCredentials = true
-  xhr.onload = function () {
-    if (this.status === 200) {
-      var blob = this.response
-      downloadFileWithBlob(blob, file.name)
-    }
-  }
-  xhr.send()
+  // var xhr = new XMLHttpRequest()
+  // xhr.open('POST', url, true)
+  // xhr.responseType = 'blob'
+  // xhr.withCredentials = true
+  // xhr.onload = function () {
+  //   if (this.status === 200) {
+  //     var blob = this.response
+  //     downloadFileWithBlob(blob, file.name)
+  //   }
+  // }
+  // xhr.send()
+  return requestNSEBlob(
+    {
+      url,
+      showMsg: true,
+    },
+    file?.fileName
+  )
 }
 
 export const downloadFileWithBlob = (blob, filename) => {
