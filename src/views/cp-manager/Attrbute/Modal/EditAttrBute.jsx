@@ -47,10 +47,10 @@ function CreateForm(props) {
     // categoryCode
     // :
     // "system"
-    if (isTeant) {
-      demandFormValues.attributeType = 'System'
-      demandFormValues.categoryCode = 'sys_system'
-    }
+    // if (isTeant) {
+    //   demandFormValues.attributeType = 'System'
+    //   demandFormValues.categoryCode = 'sys_system'
+    // }
     demandForm.setFieldsValue({
       ...demandFormValues,
       categoryCodess: 'invalid fields',
