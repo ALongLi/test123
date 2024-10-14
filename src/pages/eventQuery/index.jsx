@@ -156,7 +156,7 @@ function Index(props) {
       // width: 120,
       valueType: 'select',
       hideInTable: true,
-      initialValue: urlState?.sourceChannel || localStorage.getItem('sourceChannel') || 'CHN-Trip',
+      initialValue: urlState?.sourceChannel || localStorage.getItem('sourceChannel') || 'CHN-Ctrip',
       fieldProps: {
         options: requestOrigin,
         allowClear: false,
