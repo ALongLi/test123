@@ -53,6 +53,7 @@ function CreateForm(props) {
     }
     demandForm.setFieldsValue({
       ...demandFormValues,
+      categoryCodess: 'invalid fields',
     })
   }, [demandFormValues, demandForm])
   // 脚本编辑
@@ -184,7 +185,10 @@ function CreateForm(props) {
           //   ...demandFormValues,
           // }}
           {...formLayout}>
-          <FormItem label="属性分类">
+          <FormItem
+            label="属性分类"
+            name="categoryCodess"
+            rules={[{ required: true, message: '请选择属性分类！' }]}>
             <Space>
               <FormItem
                 noStyle
