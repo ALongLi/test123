@@ -55,13 +55,15 @@ const Index = (props) => {
   const [list, setList] = useState([])
   useEffect(() => {
     ;(async () => {
-      let res = await getActionKeyOptions({
-        flowName: details?.flowName,
-      })
-      if (res.code === '0') {
-        setTable({
-          actionKeyOptions: res.body,
+      if (details?.flowName) {
+        let res = await getActionKeyOptions({
+          flowName: details?.flowName,
         })
+        if (res.code === '0') {
+          setTable({
+            actionKeyOptions: res.body,
+          })
+        }
       }
     })()
   }, [details?.flowName])
