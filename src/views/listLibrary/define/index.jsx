@@ -1,7 +1,7 @@
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal, Popconfirm, Space, Tag } from 'antd'
 import { useEffect, useRef, useState } from 'react'
-import {useRouteLoaderData} from 'react-router-dom'
+import { useRouteLoaderData } from 'react-router-dom'
 import AuthWrapper from '@/components/AuthWrapper'
 import { useSelector } from 'react-redux'
 import { delList, operate, queryList } from '@/services/bwlist'
@@ -26,7 +26,7 @@ function TableList(props) {
       show: false,
     },
   })
-  const [originFlag,setOriginFlag]=useState(true)
+  const [originFlag, setOriginFlag] = useState(true)
   const { webSite } = useSelector(({ common }) => {
     return { webSite: common.webSite }
   })
@@ -56,23 +56,24 @@ function TableList(props) {
         allowClear: true,
         // mode: 'multiple',
         showSearch: true,
-        options:tenantDomain.rsk_tenant_id=='finance'?sourceList:[{ label: '通用', value: '13' }],
+        options:
+          tenantDomain.rsk_tenant_id == 'finance' ? sourceList : [{ label: '通用', value: '13' }],
         onChange: async (value) => {
-          if(['5','6','8'].includes(value)){
+          if (['5', '6', '8'].includes(value)) {
             //单选了OFFLINE支付名单库、COUNTER黑名单、OFFLINE业务名单库
             setOriginFlag(false)
-          }else{
+          } else {
             setOriginFlag(true)
           }
-        }
+        },
       },
       sorter: (a, b) => a.source.localeCompare(b.source, 'zh-CN'),
     },
     {
       title: '原始名单编号',
       dataIndex: 'originSource',
-      hideInSearch:originFlag,
-      hideInTable:true
+      hideInSearch: originFlag,
+      hideInTable: true,
     },
     {
       title: '站点',
@@ -82,7 +83,11 @@ function TableList(props) {
       render: (_, { corp }) => {
         const arr = corp.split(',')
         return arr.map((item) => {
-          return <Tag className='mt5' color={item == 'CTRIP' ? 'green' : 'blue'}>{webSite.map[item]}</Tag>
+          return (
+            <Tag className="mt5" color={item == 'CTRIP' ? 'green' : 'blue'}>
+              {webSite.map[item]}
+            </Tag>
+          )
         })
       },
     },
@@ -255,9 +260,8 @@ function TableList(props) {
       fixed: 'right',
       align: 'left',
       render: (text, record) => (
-        <div className="w40">
           <Space size="middle">
-            {bwScenesConfigEdit && (
+            <AuthWrapper auth={['ist_library:edit', 'B00000194']}>
               <a
                 className="lookrow"
                 name="edit"
@@ -267,20 +271,22 @@ function TableList(props) {
                 }}>
                 编辑
               </a>
-            )}
-            <a
-              className="lookrow"
-              name="check"
-              onClick={() => {
-                sessionStorage.setItem('listItem', JSON.stringify(record))
+            </AuthWrapper>
+            <AuthWrapper auth={['B00000193']}>
+              <a
+                className="lookrow"
+                name="check"
+                onClick={() => {
+                  sessionStorage.setItem('listItem', JSON.stringify(record))
 
-                goto('/bwlist/bwlist/edit?type=view')
-              }}>
-              查看
-            </a>
+                  goto('/bwlist/bwlist/edit?type=view')
+                }}>
+                查看
+              </a>
+            </AuthWrapper>
 
             {record.status == '禁用' && (
-              <AuthWrapper auth={['list_library:delete','B00000195']}>
+              <AuthWrapper auth={['list_library:delete', 'B00000195']}>
                 <a
                   key="del"
                   onClick={() => {
@@ -309,7 +315,6 @@ function TableList(props) {
               </AuthWrapper>
             )}
           </Space>
-        </div>
       ),
     },
   ]
@@ -448,12 +453,16 @@ function TableList(props) {
         }}
         manualRequest={false}
         toolBarRender={() => [
-          <Button type="primary" key="primary" onClick={() => batchOperation(1)}>
-            启用
-          </Button>,
-          <Button type="primary" key="danger" danger onClick={() => batchOperation(0)}>
-            禁用
-          </Button>,
+          <AuthWrapper auth={['B00000196', 'list_library:edit']}>
+            <Button type="primary" key="primary" onClick={() => batchOperation(1)}>
+              启用
+            </Button>
+          </AuthWrapper>,
+          <AuthWrapper auth={['B00000196', 'list_library:edit']}>
+            <Button type="primary" key="danger" danger onClick={() => batchOperation(0)}>
+              禁用
+            </Button>
+          </AuthWrapper>,
         ]}
       />
     </>

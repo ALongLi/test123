@@ -699,7 +699,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         </>
       ),
     },
-    {
+    rsk_tenant_id=='finance'&& {
       label: '指标列表',
       key: '4',
       children: (
