@@ -59,7 +59,7 @@ function TableList(props) {
         options:
           tenantDomain.rsk_tenant_id == 'finance' ? sourceList : [{ label: '通用', value: '13' }],
         onChange: async (value) => {
-          if (['5', '6', '8'].includes(value)) {
+          if (['6', '8'].includes(value)) {
             //单选了OFFLINE支付名单库、COUNTER黑名单、OFFLINE业务名单库
             setOriginFlag(false)
           } else {
