@@ -20,7 +20,7 @@ import './index.ctc.css'
 import { useRouteLoaderData } from 'react-router-dom'
 
 function Index(props) {
-  const { goto, roles, userInfo, eventPoint } = props
+  const { goto, roles, userInfo, eventPointRead } = props
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
@@ -41,10 +41,10 @@ function Index(props) {
       width: 200,
       render: (_, record) => {
         return record.epNos.map((item, index) => {
-          return <div key={`${record.id}-${item}`}>{`${item}-${eventPoint.map[item]}`}</div>
+          return <div key={`${record.id}-${item}`}>{`${item}-${eventPointRead.map[item]}`}</div>
         })
       },
-      valueEnum: eventPoint.selectMap,
+      valueEnum: eventPointRead.selectMap,
       fieldProps: {
         showSearch: true,
         allowClear: true,
@@ -271,6 +271,7 @@ function Index(props) {
             ...params,
             pageNo: params.current,
             pageSize: 20,
+            roleEpNos: Object.keys(eventPointRead.selectMap),
           }
           const res = await getList(relParams)
           if (res.code === '0') {
@@ -371,8 +372,8 @@ function mapStateToProps(state) {
   const {
     featureList: { treeData },
     userInfo,
-    eventPoint,
+    eventPointRead,
   } = state.common
-  return { treeData, userInfo, eventPoint }
+  return { treeData, userInfo, eventPointRead }
 }
 export default connect(mapStateToProps)(Index)

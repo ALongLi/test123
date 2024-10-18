@@ -20,7 +20,8 @@ import './index.ctc.css'
 import { useRouteLoaderData } from 'react-router-dom'
 
 function Index(props) {
-  const { goto, roles, query, eventPoint } = props
+  const { goto, roles, query, eventPoint, eventPointRead } = props
+  debugger
   const actionRef = useRef()
   const formRef = useRef()
   const { domainList } = useRouteLoaderData('root-layout')
@@ -41,10 +42,10 @@ function Index(props) {
       width: 200,
       render: (_, record) => {
         return record.epNos.map((item, index) => {
-          return <div key={`${record.id}-${item}`}>{`${item}-${eventPoint.map[item]}`}</div>
+          return <div key={`${record.id}-${item}`}>{`${item}-${eventPointRead.map[item]}`}</div>
         })
       },
-      valueEnum: eventPoint.selectMap,
+      valueEnum: eventPointRead.selectMap,
       fieldProps: {
         showSearch: true,
         allowClear: true,
@@ -335,6 +336,7 @@ function Index(props) {
             ...params,
             pageNo: params.current,
             pageSize: 20,
+            roleEpNos: Object.keys(eventPointRead.selectMap),
             // epNos: params?.epNos?.length > 0 ? params.epNos : Object.keys(eventPoint.selectMap),
           }
           const res = await getList(relParams)
@@ -437,7 +439,8 @@ function mapStateToProps(state) {
     featureList: { treeData },
     userInfo,
     eventPoint,
+    eventPointRead,
   } = state.common
-  return { treeData, userInfo, eventPoint }
+  return { treeData, userInfo, eventPoint, eventPointRead }
 }
 export default connect(mapStateToProps)(Index)
