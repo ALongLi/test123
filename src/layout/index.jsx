@@ -62,7 +62,7 @@ const { title, subTitle, headBackground } = multiplePlatformText[platform]
 export default function Index() {
   const [form] = Form.useForm()
   const [collapsed, setCollapsed] = useState(false)
-  const [notice,setNotice]=useState({})
+  const [notice, setNotice] = useState({})
   const { userInfo } = useSelector(({ common }) => {
     const { userInfo } = common
     return {
@@ -197,14 +197,13 @@ export default function Index() {
     return `${parsedUrl.protocol}//${parsedUrl.host}`
   }
   useEffect(() => {
-    const getconfig=async()=>{
+    const getconfig = async () => {
       const { code, data } = await getQConfig('notice')
-      if(code=='0' && Object.keys(data).length>0){
+      if (code == '0' && Object.keys(data).length > 0) {
         setNotice(data)
       }
     }
     getconfig()
-
   }, [])
   const handleChange = (value) => {
     const url = getOpenSite(value, env)
@@ -277,12 +276,55 @@ export default function Index() {
     })
   }
   const renderRiskDomain = () => {
-    const riskDomain = tenantDomain.domainList?.map((item) => {
-      return {
-        key: `${item.domainId}-${item.domainName}`,
-        label: item.domainName,
-      }
+    // const riskDomain = tenantDomain.domainList?.map((item) => {
+    //   return {
+    //     key: `${item.domainId}-${item.domainName}`,
+    //     label: item.domainName,
+    //   }
+    // })
+    // return riskDomain
+
+    let riskDomain = []
+    userInfo?.authDomainTree?.forEach((item) => {
+      //let children=[]
+      const children = item.children.map((childItem) => {
+        return (
+          // <Menu.Item key={`${childItem?.code}-${childItem?.title}`}>
+          //   <div className="w60" style={{ wordBreak: 'keep-all' }}>
+          //     {childItem.title}
+          //   </div>
+          // </Menu.Item>
+          {
+            key: `${childItem?.code}-${childItem?.title}`,
+            label: (
+              <div className="w60" style={{ wordBreak: 'keep-all' }}>
+                {childItem.title}
+              </div>
+            ),
+            // type: 'group',
+          }
+        )
+      })
+      riskDomain.push(
+        // <Menu.ItemGroup key={item.code} title={item.title}>
+        //   {children}
+        // </Menu.ItemGroup>
+
+        {
+          key: item.code,
+          children,
+          label: item.title,
+          type: 'group',
+        }
+      )
     })
+
+    // const itemGroup = {
+    //   key: item.code,
+    //   children,
+    //   label: item.title,
+    //   type:'group',
+    // }
     return riskDomain
   }
 
@@ -523,11 +565,7 @@ export default function Index() {
                 </Select>
               </div>
             )}
-            <div className='pl20'>
-              {
-                notice.showTitle==true && notice.title
-              }
-            </div>
+            <div className="pl20">{notice.showTitle == true && notice.title}</div>
 
             <div className="pa df r50 aic jcc">
               {platformEnum.TENANT == platform ? null : (
@@ -698,7 +736,9 @@ export default function Index() {
       <Modal title="升级通知" open={notice.showModel} footer={null} closable={false}>
         <div>
           <span>{notice.modelTitle}</span>
-          <a href="https://c.ctrip.cn/s/e/TPHL00078" target='_blank'>点击打开</a>
+          <a href="https://c.ctrip.cn/s/e/TPHL00078" target="_blank" rel="noreferrer">
+            点击打开
+          </a>
           <div>紧急情况，联系郑佰云</div>
         </div>
       </Modal>

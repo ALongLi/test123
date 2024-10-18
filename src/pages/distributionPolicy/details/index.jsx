@@ -230,7 +230,7 @@ const Index = () => {
                   tooltip="持久化保存，不允许使用明文字段!"
                   name="databaseColumns"
                   {...layout2}>
-                  <DistributeCondition />
+                  <DistributeCondition tenantId={details?.tenantId} />
                 </FormItem>
               </Col>
               <Col span={24}>

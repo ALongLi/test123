@@ -1,25 +1,28 @@
-import React, { useRef, useState, useEffect } from 'react'
-import { Form, Select, Input } from 'antd'
+import { Form, Input, Select } from 'antd'
+import { useEffect, useRef, useState } from 'react'
 // import { PlusOutlined } from '@ant-design/icons'
-import { EditableProTable } from '@ant-design/pro-table'
 import { fuzzyProperties } from '@/services/distributionPolicy'
-import { property } from 'lodash-es'
-import { isTeant, platform, platformEnum } from '@/utils'
-import { useRouteLoaderData } from 'react-router-dom'
+import { isTeant } from '@/utils'
+import { EditableProTable } from '@ant-design/pro-table'
 // import { useSafeState } from 'ahooks'
 const { Option } = Select
 const getEditableKeys = (value) => value?.map((item) => item?.columnName)
 function Index(props) {
-  const { value, onChange } = props
+  const { value, onChange, tenantId } = props
   const actionRef = useRef()
   const formRef = useRef()
   const [proTableForm] = Form.useForm()
-  const tenantDomain= useRouteLoaderData('root-layout') || {}
   const [editableKeys, setEditableRowKeys] = useState(getEditableKeys(value))
   // 模糊查询属性字典--start
   const [optionsList, setOptionsList] = useState([])
   const handleSearch = async (val) => {
     if (val) {
+      const params = {
+        text: val,
+      }
+      if (isTeant) {
+        params.tenantId = tenantId
+      }
       let res = await fuzzyProperties({
         text: val,
       })
@@ -42,7 +45,7 @@ function Index(props) {
       align: 'center',
       readonly: true,
       width: '15%',
-      hideInTable: (tenantDomain.rsk_tenant_id == 'finance' || isTeant) ? false : true,
+      hideInTable: tenantDomain.rsk_tenant_id == 'finance' || isTeant ? false : true,
       tooltip: '落地字段唯一标识，反欺诈平台将使用此名称展示，必填',
       valueType: 'text',
       renderFormItem: (_, { defaultRender, recordKey, type }) => {
