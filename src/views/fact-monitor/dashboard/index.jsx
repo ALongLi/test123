@@ -16,14 +16,14 @@ import { useAsyncEffect, useSetState } from 'ahooks'
 import { Button, Select, Space, message } from 'antd'
 import { EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons'
 import useUrlState from '@/hooks/useUrlState'
-import AuthWrapper from '@/components/AuthWrapper/index'
+import AuthWrapper, { isCanOption } from '@/components/AuthWrapper/index'
 
 const Grid = ({ goto, roles }) => {
   const [items, setItems] = useState([])
 
   const [now, setNow] = useState(Date.now())
   const [urlState, setUrlState] = useUrlState({})
-  const byPassFlag = roles.includes('biz_monitor:view') ? 'formal' : 'bypass' //有业务监控正式权限bypass传formal,否则传bypass
+  const byPassFlag = isCanOption(roles, ['biz_monitor:view', 'B00000104']) ? 'formal' : 'bypass' //有业务监控正式权限bypass传formal,否则传bypass
   const [state, setState] = useSetState({
     opt: [],
     defaultValue: '',
