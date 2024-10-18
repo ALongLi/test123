@@ -276,55 +276,30 @@ export default function Index() {
     })
   }
   const renderRiskDomain = () => {
-    // const riskDomain = tenantDomain.domainList?.map((item) => {
+    // return tenantDomain.domainList?.map((item) => {
     //   return {
     //     key: `${item.domainId}-${item.domainName}`,
     //     label: item.domainName,
     //   }
     // })
-    // return riskDomain
 
     let riskDomain = []
     userInfo?.authDomainTree?.forEach((item) => {
-      //let children=[]
       const children = item.children.map((childItem) => {
-        return (
-          // <Menu.Item key={`${childItem?.code}-${childItem?.title}`}>
-          //   <div className="w60" style={{ wordBreak: 'keep-all' }}>
-          //     {childItem.title}
-          //   </div>
-          // </Menu.Item>
-          {
-            key: `${childItem?.code}-${childItem?.title}`,
-            label: (
-              <div className="w60" style={{ wordBreak: 'keep-all' }}>
-                {childItem.title}
-              </div>
-            ),
-            // type: 'group',
-          }
-        )
-      })
-      riskDomain.push(
-        // <Menu.ItemGroup key={item.code} title={item.title}>
-        //   {children}
-        // </Menu.ItemGroup>
-
-        {
-          key: item.code,
-          children,
-          label: item.title,
-          type: 'group',
+        return {
+          key: `${childItem?.code}-${childItem?.title}`,
+          label: <div style={{ wordBreak: 'keep-all' }}>{childItem.title}</div>,
+          // type: 'group',
         }
-      )
+      })
+      riskDomain.push({
+        key: item.code,
+        children,
+        label: item.title,
+        type: 'group',
+      })
     })
 
-    // const itemGroup = {
-    //   key: item.code,
-    //   children,
-    //   label: item.title,
-    //   type:'group',
-    // }
     return riskDomain
   }
 
@@ -596,6 +571,8 @@ export default function Index() {
                     <>
                       <Dropdown
                         // overlay={renderRiskDomain()}
+                        // overlayClassName="testClassname"
+                        // overlayStyle={{ minWidth: '200px' }}
                         menu={{ items: renderRiskDomain(), onClick: authDomainsChange }}
                         placement="bottomRight">
                         <div className="cFFFFFF mr20 fwb">
