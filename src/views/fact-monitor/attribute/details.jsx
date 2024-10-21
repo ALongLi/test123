@@ -42,7 +42,7 @@ const Details = (props) => {
     details,
     goto,
     type = 'add',
-    eventPoint: { list },
+    eventPointWrite: { writeList },
     id,
   } = props
   const [enumData, setEnumData] = useState({})

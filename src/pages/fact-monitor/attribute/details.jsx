@@ -12,7 +12,7 @@ import Details from '@/views/fact-monitor/attribute/details'
 import { getDetail } from '@/services/fact-monitor/attribute'
 @MyHocPage
 class Index extends BasePage {
-  static menuRule = ['rule_biz:edit','B00000074'] //菜单权限所用字段
+  static menuRule = ['rule_biz:edit', 'B00000074'] //菜单权限所用字段
   constructor(props) {
     super(props)
   }
@@ -34,12 +34,11 @@ class Index extends BasePage {
   render() {
     const {
       userInfo: { roles },
-      eventPoint,
+      eventPointWrite,
     } = this.props
     const { type, id, details } = this.state
     return (
       <div className="main-con">
-
         {details && (
           <Details
             {...this.props}
@@ -47,7 +46,7 @@ class Index extends BasePage {
             type={type}
             id={id}
             details={details}
-            eventPoint={eventPoint}
+            eventPointWrite={eventPointWrite}
           />
         )}
       </div>

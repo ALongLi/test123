@@ -45,7 +45,7 @@ const Details = (props) => {
     details,
     goto,
     type = 'add',
-    eventPoint: { list },
+    eventPointWrite: { writeList },
     id,
   } = props
   const { domainList } = useRouteLoaderData('root-layout')
@@ -149,7 +149,7 @@ const Details = (props) => {
                   style={{ width: '100%' }}
                   allowClear
                   mode="multiple">
-                  {list.map((v) => {
+                  {writeList?.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
                         {v.desc}
