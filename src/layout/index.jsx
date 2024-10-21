@@ -572,7 +572,7 @@ export default function Index() {
                       <Dropdown
                         // overlay={renderRiskDomain()}
                         // overlayClassName="testClassname"
-                        // overlayStyle={{ minWidth: '200px' }}
+                        overlayStyle={{ maxHeight: 'calc(100vh - 120px)', overflow: 'auto' }}
                         menu={{ items: renderRiskDomain(), onClick: authDomainsChange }}
                         placement="bottomRight">
                         <div className="cFFFFFF mr20 fwb">
