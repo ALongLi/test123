@@ -1,26 +1,19 @@
 import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
-import {
-  add,
-  del,
-  disabled,
-  enable,
-  getList,
-  getMonitorEnums,
-} from '@/services/fact-monitor/general'
+import { add, del, disabled, enable, getList } from '@/services/fact-monitor/general'
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal } from 'antd'
-import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { connect, useSelector } from 'react-redux'
+import { useCallback, useRef, useState } from 'react'
+import { connect } from 'react-redux'
 import Apply from './Modal/Apply'
 
-import './index.ctc.css'
 import { useRouteLoaderData } from 'react-router-dom'
+import './index.ctc.css'
 
 function Index(props) {
-  const { goto, roles, userInfo, eventPointRead } = props
+  const { goto, roles, eventPointRead } = props
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
