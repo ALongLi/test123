@@ -60,7 +60,7 @@ export const unit = {
   month: '月',
   year: '年',
 }
-export const sourceChannelOrig = [
+export const sourceChannelOrig   = [
   { label: '国内', value: 'CHN' },
   { label: '海外', value: 'SIN' },
 ]

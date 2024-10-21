@@ -182,6 +182,19 @@ function Index({ roles, tenantDomain }) {
     },
     {
       title: '请求区域',
+      dataIndex: 'sourceChannel',
+      // width: 120,
+      valueType: 'select',
+      hideInTable: true,
+      hideInSearch: rsk_tenant_id != 'finance',
+      initialValue: urlState?.sourceChannel,
+      fieldProps: {
+        options:sourceChannelOrig ,
+        allowClear: true,
+      },
+    },
+    {
+      title: '渠道',
       dataIndex: 'requestChannel',
       // width: 120,
       valueType: 'select',
@@ -190,19 +203,6 @@ function Index({ roles, tenantDomain }) {
       initialValue: urlState?.requestChannel,
       fieldProps: {
         options: requestChannelOrig,
-        allowClear: true,
-      },
-    },
-    {
-      title: '渠道',
-      dataIndex: 'sourceChannel',
-      // width: 120,
-      valueType: 'select',
-      hideInTable: true,
-      hideInSearch: rsk_tenant_id != 'finance',
-      initialValue: urlState?.sourceChannel,
-      fieldProps: {
-        options: sourceChannelOrig,
         allowClear: true,
       },
     },
