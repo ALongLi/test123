@@ -17,6 +17,8 @@ import {
   verifyOpt,
   sourcePlatOpt,
   requestOrigin,
+  sourceChannelOrig,
+  requestChannelOrig,
 } from '@/components/flow/config'
 // import { getPageList } from '@/services/custom-decision'
 import useUrlState from '@/hooks/useUrlState'
@@ -163,27 +165,48 @@ function Index({ roles, tenantDomain }) {
       hideInTable: true,
     },
     {
-      title: '请求渠道',
+      title: '决策区域',
+      dataIndex: 'riskDecision',
+      // width: 120,
+      hideInSearch: rsk_tenant_id != 'finance',
+      valueType: 'select',
+      hideInTable: true,
+      initialValue: urlState.riskDecision || 'CHN',
+      fieldProps: {
+        options: cloudOrigin,
+        allowClear: false,
+      },
+    },
+    {
+      title: '请求区域',
+      dataIndex: 'requestChannel',
+      // width: 120,
+      valueType: 'select',
+      hideInTable: true,
+      hideInSearch: rsk_tenant_id != 'finance',
+      initialValue: urlState?.requestChannel || localStorage.getItem('requestChannel') || 'CHN',
+      fieldProps: {
+        options: requestChannelOrig,
+        allowClear: true,
+        onChange: async (value) => {
+          localStorage.setItem('requestChannel', value || '')
+        },
+      },
+    },
+    {
+      title: '渠道',
       dataIndex: 'sourceChannel',
       // width: 120,
       valueType: 'select',
       hideInTable: true,
       hideInSearch: rsk_tenant_id != 'finance',
-      initialValue: urlState?.sourceChannel || localStorage.getItem('sourceChannel') || 'CHN-Ctrip',
+      initialValue: urlState?.sourceChannel || localStorage.getItem('sourceChannel') || 'Ctrip',
       fieldProps: {
-        options: requestOrigin,
-        allowClear: false,
+        options: sourceChannelOrig,
+        allowClear: true,
         onChange: async (value) => {
-          localStorage.setItem('sourceChannel', value)
+          localStorage.setItem('sourceChannel', value || '')
         },
-      },
-      formItemProps: {
-        rules: [
-          {
-            required: true,
-            message: '此项为必选项',
-          },
-        ],
       },
     },
     {
@@ -345,18 +368,6 @@ function Index({ roles, tenantDomain }) {
   if (platform == platformEnum.NSE) {
     staticColumns.push(
       ...[
-        {
-          title: '决策区域',
-          dataIndex: 'riskDecision',
-          // width: 120,
-          hideInSearch: rsk_tenant_id != 'finance',
-          valueType: 'select',
-          hideInTable: true,
-          initialValue:urlState.riskDecision || 'CHN',
-          fieldProps: {
-            options: cloudOrigin,
-          },
-        },
         // {
         //   title: '事件来源',
         //   dataIndex: 'natureSource',
@@ -643,8 +654,8 @@ function Index({ roles, tenantDomain }) {
                 sceneRisklevel: undefined,
               }
               if (rsk_tenant_id == 'finance') {
-                relParams.sourceChannel = params.sourceChannel.split('-')[0]
-                relParams.requestChannel = params.sourceChannel.split('-')[1]
+                relParams.sourceChannel = params.sourceChannel
+                relParams.requestChannel = params.sourceChannel
               }
               if (params.bypass == '2') {
                 //选了场景切流多传个字段

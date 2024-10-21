@@ -60,6 +60,15 @@ export const unit = {
   month: '月',
   year: '年',
 }
+export const requestChannelOrig = [
+  { label: '国内', value: 'CHN' },
+  { label: '海外', value: 'SIN' },
+]
+export const sourceChannelOrig = [
+  { label: 'Ctrip', value: 'Ctrip' },
+  { label: 'Trip', value: 'Trip' },
+  { label: 'Travix', value: 'Travix' },
+]
 export const requestOrigin = [
   {
     label: '国内请求-Ctrip',
