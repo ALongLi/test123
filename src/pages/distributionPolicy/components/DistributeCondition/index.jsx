@@ -4,11 +4,14 @@ import { useEffect, useRef, useState } from 'react'
 import { fuzzyProperties } from '@/services/distributionPolicy'
 import { isTeant } from '@/utils'
 import { EditableProTable } from '@ant-design/pro-table'
+import { useRouteLoaderData } from 'react-router-dom'
 // import { useSafeState } from 'ahooks'
 const { Option } = Select
 const getEditableKeys = (value) => value?.map((item) => item?.columnName)
 function Index(props) {
   const { value, onChange, tenantId } = props
+  const tenantDomain = useRouteLoaderData('root-layout') || {}
+
   const actionRef = useRef()
   const formRef = useRef()
   const [proTableForm] = Form.useForm()
@@ -45,7 +48,7 @@ function Index(props) {
       align: 'center',
       readonly: true,
       width: '15%',
-      hideInTable: tenantDomain.rsk_tenant_id == 'finance' || isTeant ? false : true,
+      hideInTable: tenantDomain?.rsk_tenant_id == 'finance' || isTeant ? false : true,
       tooltip: '落地字段唯一标识，反欺诈平台将使用此名称展示，必填',
       valueType: 'text',
       renderFormItem: (_, { defaultRender, recordKey, type }) => {
@@ -63,7 +66,7 @@ function Index(props) {
       width: '15%',
       tooltip: '兼容反欺诈，如：eventBody.uid',
       valueType: 'text',
-      hideInTable: tenantDomain.rsk_tenant_id == 'finance' || isTeant ? false : true, //金融租户或租户口平台显示这一列，其它不显示
+      hideInTable: tenantDomain?.rsk_tenant_id == 'finance' || isTeant ? false : true, //金融租户或租户口平台显示这一列，其它不显示
       renderFormItem: (_, { defaultRender, recordKey, type }) => {
         if (type === 'form') {
           return <Input placeholder="eventBody.XXX" />
