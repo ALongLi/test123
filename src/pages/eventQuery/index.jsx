@@ -652,7 +652,7 @@ function Index({ roles, tenantDomain }) {
               }
               if (rsk_tenant_id == 'finance') {
                 relParams.sourceChannel = params.sourceChannel
-                relParams.requestChannel = params.sourceChannel
+                relParams.requestChannel = params.requestChannel
               }
               if (params.bypass == '2') {
                 //选了场景切流多传个字段
