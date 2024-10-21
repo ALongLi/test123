@@ -171,10 +171,13 @@ function Index({ roles, tenantDomain }) {
       hideInSearch: rsk_tenant_id != 'finance',
       valueType: 'select',
       hideInTable: true,
-      initialValue: urlState.riskDecision || 'CHN',
+      initialValue: urlState.riskDecision ||  localStorage.getItem('riskDecision') || 'CHN',
       fieldProps: {
         options: cloudOrigin,
         allowClear: false,
+        onChange: async (value) => {
+          localStorage.setItem('riskDecision', value || '')
+        },
       },
     },
     {
@@ -184,13 +187,10 @@ function Index({ roles, tenantDomain }) {
       valueType: 'select',
       hideInTable: true,
       hideInSearch: rsk_tenant_id != 'finance',
-      initialValue: urlState?.requestChannel || localStorage.getItem('requestChannel') || 'CHN',
+      initialValue: urlState?.requestChannel,
       fieldProps: {
         options: requestChannelOrig,
         allowClear: true,
-        onChange: async (value) => {
-          localStorage.setItem('requestChannel', value || '')
-        },
       },
     },
     {
@@ -200,13 +200,10 @@ function Index({ roles, tenantDomain }) {
       valueType: 'select',
       hideInTable: true,
       hideInSearch: rsk_tenant_id != 'finance',
-      initialValue: urlState?.sourceChannel || localStorage.getItem('sourceChannel') || 'Ctrip',
+      initialValue: urlState?.sourceChannel,
       fieldProps: {
         options: sourceChannelOrig,
         allowClear: true,
-        onChange: async (value) => {
-          localStorage.setItem('sourceChannel', value || '')
-        },
       },
     },
     {
