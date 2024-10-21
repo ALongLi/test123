@@ -1,27 +1,19 @@
 import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
-import {
-  add,
-  del,
-  disabled,
-  enable,
-  getList,
-  getMonitorEnums,
-} from '@/services/fact-monitor/definition'
+import { add, del, disabled, enable, getList } from '@/services/fact-monitor/definition'
 import { isCanOption } from '@/utils/member'
 import { DownOutlined, ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import { Button, Dropdown, message, Modal, Space } from 'antd'
-import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { connect, useSelector } from 'react-redux'
+import { useCallback, useRef, useState } from 'react'
+import { connect } from 'react-redux'
 import Apply from './Modal/Apply'
 
-import './index.ctc.css'
 import { useRouteLoaderData } from 'react-router-dom'
+import './index.ctc.css'
 
 function Index(props) {
-  const { goto, roles, query, eventPoint, eventPointRead } = props
-  debugger
+  const { goto, roles, query, eventPointRead } = props
   const actionRef = useRef()
   const formRef = useRef()
   const { domainList } = useRouteLoaderData('root-layout')
