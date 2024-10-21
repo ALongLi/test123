@@ -13,7 +13,7 @@ import { useRouteLoaderData } from 'react-router-dom'
 import './index.ctc.css'
 
 function Index(props) {
-  const { goto, roles, eventPointRead } = props
+  const { goto, roles, eventPointRead = {} } = props
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
@@ -264,7 +264,7 @@ function Index(props) {
             ...params,
             pageNo: params.current,
             pageSize: 20,
-            roleEpNos: Object.keys(eventPointRead.selectMap),
+            roleEpNos: Object.keys(eventPointRead?.selectMap),
           }
           const res = await getList(relParams)
           if (res.code === '0') {

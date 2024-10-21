@@ -5,13 +5,13 @@ import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal } from 'antd'
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useRef, useState } from 'react'
 import { connect } from 'react-redux'
 
 import './index.ctc.css'
 
 function Index(props) {
-  const { goto, roles, userInfo, eventPoint } = props
+  const { goto, roles, eventPoint } = props
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
@@ -25,7 +25,7 @@ function Index(props) {
       //     return <div key={`${record.id}-${item}`}>{`${item}-${eventPoint.map[item]}`}</div>
       //   })
       // },
-      valueEnum: eventPoint.selectMap,
+      valueEnum: eventPoint?.selectMap,
       fieldProps: {
         showSearch: true,
         allowClear: true,

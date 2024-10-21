@@ -26,9 +26,7 @@ function Index(props) {
       if (isTeant) {
         params.tenantId = tenantId
       }
-      let res = await fuzzyProperties({
-        text: val,
-      })
+      let res = await fuzzyProperties(params)
       if (res.code === '0') {
         const { attributes = [], features = [] } = res.body
         setOptionsList([...attributes, ...features])

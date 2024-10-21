@@ -13,7 +13,7 @@ import { useRouteLoaderData } from 'react-router-dom'
 import './index.ctc.css'
 
 function Index(props) {
-  const { goto, roles, query, eventPointRead } = props
+  const { goto, roles, query, eventPointRead = {} } = props
   const actionRef = useRef()
   const formRef = useRef()
   const { domainList } = useRouteLoaderData('root-layout')
@@ -37,7 +37,7 @@ function Index(props) {
           return <div key={`${record.id}-${item}`}>{`${item}-${eventPointRead.map[item]}`}</div>
         })
       },
-      valueEnum: eventPointRead.selectMap,
+      valueEnum: eventPointRead?.selectMap,
       fieldProps: {
         showSearch: true,
         allowClear: true,
@@ -328,8 +328,7 @@ function Index(props) {
             ...params,
             pageNo: params.current,
             pageSize: 20,
-            roleEpNos: Object.keys(eventPointRead.selectMap),
-            // epNos: params?.epNos?.length > 0 ? params.epNos : Object.keys(eventPoint.selectMap),
+            roleEpNos: Object.keys(eventPointRead?.selectMap),
           }
           const res = await getList(relParams)
           if (res.code === '0') {
