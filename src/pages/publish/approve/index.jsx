@@ -553,32 +553,34 @@ class Index extends MyBasePage {
             disabled={true}
           />
         </div>
-        {currentTar.reportFileId && isCanOption(this.props.userInfo.roles, ['B00000078','FP31954']) && (
-          <div className="df mt10">
-            <div className="fwb w100">上线申请报告：</div>
-            <UploadFile
-              showUploadButton={false}
-              showRemoveIcon={false}
-              defaultFileList={[
-                {
-                  key: currentTar.reportFileId,
-                  uid: currentTar.reportFileId,
-                  name: currentTar.reportFileName,
-                  status: 'done',
-                  downloadUrl:
-                    publishType == '0'
-                      ? getFetchUrl(
-                          `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
-                        )
-                      : getFetchUrlOld(
-                          this.env,
-                          `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`
-                        ),
-                },
-              ]}
-            />
-          </div>
-        )}
+        {currentTar.reportFileId &&
+          isCanOption(this.props.userInfo.roles, ['B00000078', 'FP31954']) && (
+            <div className="df mt10">
+              <div className="fwb w100">上线申请报告：</div>
+              <UploadFile
+                showUploadButton={false}
+                showRemoveIcon={false}
+                publishType={publishType}
+                defaultFileList={[
+                  {
+                    key: currentTar.reportFileId,
+                    uid: currentTar.reportFileId,
+                    name: currentTar.reportFileName,
+                    status: 'done',
+                    downloadUrl:
+                      publishType == '0'
+                        ? getFetchUrl(
+                            `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
+                          )
+                        : getFetchUrlOld(
+                            this.env,
+                            `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`
+                          ),
+                  },
+                ]}
+              />
+            </div>
+          )}
       </>
     )
   }
