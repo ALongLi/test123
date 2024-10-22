@@ -5,7 +5,7 @@ import { isCanOption } from '@/utils/member'
 import { DownOutlined, ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import { Button, Dropdown, message, Modal, Space } from 'antd'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { connect } from 'react-redux'
 import Apply from './Modal/Apply'
 
@@ -316,6 +316,12 @@ function Index(props) {
   //     // centered: true,
   //   })
   // }
+
+  useEffect(() => {
+    if (Object.keys(eventPointRead?.selectMap).length > 0) {
+      reload()
+    }
+  }, [Object.keys(eventPointRead?.selectMap).length])
   return (
     <>
       <ProTable
