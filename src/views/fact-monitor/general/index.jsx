@@ -253,10 +253,10 @@ function Index(props) {
   }
 
   useEffect(() => {
-    if (Object.keys(eventPointRead?.selectMap).length > 0) {
+    if (Object.keys(eventPointRead?.selectMap || {}).length > 0) {
       reload()
     }
-  }, [Object.keys(eventPointRead?.selectMap).length])
+  }, [Object.keys(eventPointRead?.selectMap || {}).length])
   return (
     <>
       <ProTable
@@ -269,7 +269,7 @@ function Index(props) {
             ...params,
             pageNo: params.current,
             pageSize: 20,
-            roleEpNos: Object.keys(eventPointRead?.selectMap),
+            roleEpNos: Object.keys(eventPointRead?.selectMap || {}),
           }
           const res = await getList(relParams)
           if (res.code === '0') {
