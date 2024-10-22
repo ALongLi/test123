@@ -70,25 +70,7 @@ export const downloadNSEFFileWithUrl = async (url, file) => {
   )
 }
 
-export const downloadNSEFFileWithUrlAndFileName = async (url, filename) => {
-  if (!url) {
-    return
-  }
-  const serviceUrl = getFetchUrl(url)
-  var xhr = new XMLHttpRequest()
-  xhr.open('POST', serviceUrl, true)
-  xhr.responseType = 'blob'
-  xhr.withCredentials = true
-  xhr.onload = function () {
-    if (this.status === 200) {
-      var blob = this.response
-      downloadFileWithBlob(blob, filename)
-    }
-  }
-  xhr.send()
-}
-
-export const downloadFileWithUrl = async (url, file) => {
+export const downloadFileWithUrl = async (url, file, publishType) => {
   if (!url) {
     return
   }
@@ -103,13 +85,15 @@ export const downloadFileWithUrl = async (url, file) => {
   //   }
   // }
   // xhr.send()
-  return requestNSEBlob(
-    {
-      url,
-      showMsg: true,
-    },
-    file?.fileName
-  )
+  // urlType: urlTypeEnum.OLD,
+  const params = {
+    url,
+    showMsg: true,
+  }
+  if (publishType != 0) {
+    params.urlType = 'old'
+  }
+  return requestNSEBlob(params, file?.fileName)
 }
 
 export const downloadFileWithBlob = (blob, filename) => {

@@ -6,10 +6,7 @@ import {
   requestNSEBlob as requestBlob,
   requestNSEBlob,
 } from '@/config/request'
-import {
-  uploadNSEFileWithUrl as uploadFileWithUrl,
-  downloadNSEFFileWithUrlAndFileName,
-} from '@/utils/file'
+import { uploadNSEFileWithUrl as uploadFileWithUrl } from '@/utils/file'
 
 // 模型-测试
 export async function testModel(param) {

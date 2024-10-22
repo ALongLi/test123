@@ -1115,6 +1115,7 @@ class List extends MyBasePage {
             '报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。 ',
           ]}
           onUpload={this.onUpload.bind(this)}
+          publishType={publishType}
           defaultFileList={
             currentTar.reportFileId
               ? [
