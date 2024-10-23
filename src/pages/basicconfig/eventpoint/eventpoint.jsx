@@ -49,53 +49,28 @@ function Index(props) {
       title: '描述',
       dataIndex: 'funcDesc',
       hideInSearch: true,
+      width: 200,
     },
     {
       title: '状态',
       dataIndex: 'enabled',
       initialValue: 'true',
+      width: 100,
       valueEnum: {
         true: { text: '启用', status: 'success' },
         false: { text: '禁用', status: 'error' },
       },
-      // render: (enabled, reocrd) => (
-      //   <Tag color={enabled ? 'geekblue' : 'volcano'} key={`${reocrd.epNo}-enabled`}>
-      //     {enabled ? '启用' : '禁用'}
-      //   </Tag>
-      // ),
     },
     {
       title: '所属风险域',
       dataIndex: 'riskDomains',
       hideInSearch: true,
       render: (riskDomains) => {
-        if (riskDomains?.length < 3) {
-          return (
-            <>
-              <p>{riskDomains[0]}</p>
-              <p>{riskDomains[1]}</p>
-            </>
-          )
-        } else {
-          const content = (
-            <div>
-              {riskDomains.map((item, index) => (
-                <p key={`team_${index}`}>{item}</p>
-              ))}
-            </div>
-          )
-
-          return (
-            <Popover content={content} title="所属风险域">
-              <p>{riskDomains[0]}</p>
-              <p>{riskDomains[1]}</p>
-            </Popover>
-          )
-        }
-
-        // (
-        //   <span className='wbba maw400'>TODO</span>
-        // )
+        return (
+          <Space size={[8, 16]} wrap>
+            {riskDomains?.map((text) => text)}
+          </Space>
+        )
       },
     },
 
