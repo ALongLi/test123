@@ -241,6 +241,7 @@ class History extends MyBasePage {
       // globalHistoryQuery,
       newRuleGroup,
     } = this.state
+    debugger
     const {
       eventPoint,
       eventPointRead,
@@ -290,7 +291,7 @@ class History extends MyBasePage {
                 <Input onChange={(e) => this.onEnumChange(e.target.value, 'ruleNo')} />
               </div>
             </div>
-            <div className="df aic searchItem w30b">
+            {/* <div className="df aic searchItem w30b">
               <label className="w20b tar">所属风险域 </label>
               <div className="w80b pl10 pr10">
                 <Select
@@ -303,7 +304,42 @@ class History extends MyBasePage {
                   onChange={(val) => this.onEnumChange(val, 'riskDomain')}
                 />
               </div>
-            </div>
+            </div> */}
+
+            {publishType == '0' ? (
+              <>
+                <div key={'riskDomain'} className="df aic searchItem w30b ">
+                  <label className="w20b tar">所属风险域 </label>
+                  <div className="w80b pl10 pr10">
+                    <Select
+                      style={{ width: '100%' }}
+                      allowClear
+                      showSearch
+                      // value={riskDomain}
+                      options={domainList}
+                      fieldNames={{ label: 'domainName', value: 'domainId' }}
+                      onChange={(val) => this.onEnumChange(val, 'riskDomain')}
+                    />
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <div key={'team'} className="df aic searchItem w30b ">
+                  <label className="w20b tar">所属团队 </label>
+                  <div className="w80b pl10 pr10">
+                    <Select
+                      style={{ width: '100%' }}
+                      allowClear
+                      showSearch
+                      fieldNames={{ label: 'desc', value: 'name' }}
+                      options={newRuleGroup}
+                      onChange={(val) => this.onEnumChange(val, 'team')}
+                    />
+                  </div>
+                </div>
+              </>
+            )}
             <div className="df aic searchItem w30b">
               <label className="w20b tar">发布人 </label>
               <div className="w80b pl10 pr10">

@@ -1700,6 +1700,7 @@ class List extends MyBasePage {
                         allowClear
                         showSearch
                         options={newRuleGroup}
+                        fieldNames={{ label: 'desc', value: 'name' }}
                         onChange={(val) => this.onEnumChange(val, 'team')}
                       />
                     </div>

@@ -92,7 +92,7 @@ const listColumn = [
   },
   {
     title: '所属团队',
-    dataIndex: 'teamdesc',
+    dataIndex: 'platform',
     ellipsis: true,
     render(_, row) {
       return {
