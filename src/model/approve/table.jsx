@@ -164,7 +164,7 @@ const detailForNSEColumn = [
     ),
   },
 ]
-const approvelistColumn = [
+const approvelistColumn = (publishType) => [
   {
     title: '发布单编号',
     dataIndex: 'releaseTarNo',
@@ -195,15 +195,19 @@ const approvelistColumn = [
   //   dataIndex: 'platform',
   //   hideInTable: isTeant,
   // },
-  // {
-  //   title: '所属团队',
-  //   dataIndex: 'teamdesc',
-  //   hideInTable: isTeant,
-  // },
+  {
+    title: '所属团队',
+    dataIndex: 'releaseTarNo',
+    render: (value, record) => {
+      return record.teamdesc
+    },
+    width: 120,
+    hideInTable: publishType == 0,
+  },
   {
     title: '风险域',
     dataIndex: 'riskDomain',
-    hideInTable: isTeant,
+    hideInTable: isTeant || publishType == 1,
   },
   {
     title: '创建人',

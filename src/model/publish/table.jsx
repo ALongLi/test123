@@ -6,171 +6,180 @@ import './table.ctc.css'
 import './table.less'
 import { isTeant } from '@/utils/index'
 const publishTtitle = isPublishMenu() ? '发布单' : '旁路验证任务'
-const list = [
-  {
-    title: `${publishTtitle}编号`,
-    dataIndex: 'releaseTarNo',
-  },
-  {
-    title: `${publishTtitle}名称`,
-    width: 200,
-    dataIndex: 'releaseTarName',
-    render: (releaseTarName) => {
-      return <span className="wwbw wbba">{releaseTarName}</span>
-    },
-  },
-  {
-    title: '数据来源',
-    width: 200,
-    dataIndex: 'dataSource',
-    render: (dataSource) => {
-      // (dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量')
-      return dataSourceSelectArr.filter((item) => item?.value === dataSource)?.[0]?.desc || '-'
-    },
-  },
-  // 来源租户字段
-  {
-    title: '来源租户',
-    width: 200,
-    dataIndex: 'relatedTenants',
-    render: (value) => {
-      return value?.map((item) => item.name).join(',') || '-'
-      // return Array.isArray(value) ? value?.join(',') : value
-    },
-    hideInTable: !isTeant,
-  },
-  {
-    title: '接入点',
-    dataIndex: 'epNosDesc',
-    width: 150,
-    render: (epNosDesc) => {
-      const text = epNosDesc.length > 0 && epNosDesc.join('\n\r')
-      return <span className="wbba wsbs dib w150">{text}</span>
-    },
-    hideInTable: isTeant,
-  },
-  {
-    title: '血缘依赖接入点',
-    dataIndex: 'relatedEpNosDesc',
-    width: 150,
-    render: (relatedEpNosDesc) => {
-      if (relatedEpNosDesc == '-' || relatedEpNosDesc.length == 0) return <></>
-      const text = relatedEpNosDesc.join('\n\r')
-      if (relatedEpNosDesc.length <= 5) {
-        return <span className="wbba wsbs dib w150">{text}</span>
-      } else if (relatedEpNosDesc.length > 5) {
-        //血缘关联CP点太多的话，只取5个，鼠标移上去显示更多
-        const sortDesc = relatedEpNosDesc.slice(0, 5).join('\n\r')
-        return (
-          <div className="relateEpTip">
-            <Tooltip title={text}>
-              <span className="wbba wsbs dib w150">{sortDesc}</span>
-            </Tooltip>
-          </div>
-        )
-      }
-    },
-  },
-  {
-    title: '旁路时长(分钟)',
-    dataIndex: 'time',
-  },
-  // {
-  //   title: '所属平台',
-  //   dataIndex: 'platform',
-  //   hideInTable: isTeant,
-  // },
-  // {
-  //   title: '所属团队',
-  //   dataIndex: 'teamdesc',
-  //   hideInTable: isTeant,
-  // },
-  {
-    title: '风险域',
-    dataIndex: 'riskDomain',
-    hideInTable: isTeant,
-  },
-  {
-    title: '创建人',
-    dataIndex: 'createUserName',
-    width: 120,
-  },
-  {
-    title: '创建时间',
-    dataIndex: 'createAt',
-    width: 120,
-  },
-  {
-    title: '更新人',
-    dataIndex: 'updateUserName',
-    width: 120,
-  },
-  {
-    title: '更新时间',
-    dataIndex: 'updateAt',
-    width: 120,
-  },
-  {
-    title: '执行方式',
-    dataIndex: 'isSync',
-    render: (isSync) => {
-      if (isSync === true) return <span>正式</span>
-      else if (isSync === false) return <span>观察</span>
-      else return '-'
-    },
-  },
-  {
-    title: `${publishTtitle}状态`,
-    dataIndex: 'statusDesc',
-    width: 120,
-    render: (text) => {
-      return <span className="wspre">{text}</span>
-    },
-  },
-]
 
-/*从发布管理入口进入的，有查看、终止发布按钮
-  从旁路验证入口进入的，有查看、验收通过按钮
-  */
-if (isPublishMenu()) {
-  list.push({
-    title: '操作',
-    key: 'action',
-    render: (text, record) => (
-      <div className="w140">
-        <Space size="middle">
-          <Button type="primary" size="small">
-            <a className="lookrow">查看</a>
-          </Button>
-          {record.statusDesc === '待审核' && (
+const list = (publishType) => {
+  const list = [
+    {
+      title: `${publishTtitle}编号`,
+      dataIndex: 'releaseTarNo',
+    },
+    {
+      title: `${publishTtitle}名称`,
+      width: 200,
+      dataIndex: 'releaseTarName',
+      render: (releaseTarName) => {
+        return <span className="wwbw wbba">{releaseTarName}</span>
+      },
+    },
+    {
+      title: '数据来源',
+      width: 200,
+      dataIndex: 'dataSource',
+      render: (dataSource) => {
+        // (dataSource === 'AUTONOMOUS_PUSH' ? '手动推送' : '实时流量')
+        return dataSourceSelectArr.filter((item) => item?.value === dataSource)?.[0]?.desc || '-'
+      },
+    },
+    // 来源租户字段
+    {
+      title: '来源租户',
+      width: 200,
+      dataIndex: 'relatedTenants',
+      render: (value) => {
+        return value?.map((item) => item.name).join(',') || '-'
+        // return Array.isArray(value) ? value?.join(',') : value
+      },
+      hideInTable: !isTeant,
+    },
+    {
+      title: '接入点',
+      dataIndex: 'epNosDesc',
+      width: 150,
+      render: (epNosDesc) => {
+        const text = epNosDesc.length > 0 && epNosDesc.join('\n\r')
+        return <span className="wbba wsbs dib w150">{text}</span>
+      },
+      hideInTable: isTeant,
+    },
+    {
+      title: '血缘依赖接入点',
+      dataIndex: 'relatedEpNosDesc',
+      width: 150,
+      render: (relatedEpNosDesc) => {
+        if (relatedEpNosDesc == '-' || relatedEpNosDesc.length == 0) return <></>
+        const text = relatedEpNosDesc.join('\n\r')
+        if (relatedEpNosDesc.length <= 5) {
+          return <span className="wbba wsbs dib w150">{text}</span>
+        } else if (relatedEpNosDesc.length > 5) {
+          //血缘关联CP点太多的话，只取5个，鼠标移上去显示更多
+          const sortDesc = relatedEpNosDesc.slice(0, 5).join('\n\r')
+          return (
+            <div className="relateEpTip">
+              <Tooltip title={text}>
+                <span className="wbba wsbs dib w150">{sortDesc}</span>
+              </Tooltip>
+            </div>
+          )
+        }
+      },
+    },
+    {
+      title: '旁路时长(分钟)',
+      dataIndex: 'time',
+    },
+    // {
+    //   title: '所属平台',
+    //   dataIndex: 'platform',
+    //   hideInTable: isTeant,
+    // },
+    {
+      title: '所属团队',
+      dataIndex: 'releaseTarNo',
+      render: (value, record) => {
+        return record.teamdesc
+      },
+      width: 120,
+      hideInTable: publishType == 0,
+    },
+    {
+      title: '风险域',
+      dataIndex: 'riskDomain',
+      hideInTable: isTeant || publishType == 1,
+    },
+    {
+      title: '创建人',
+      dataIndex: 'createUserName',
+      width: 120,
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'createAt',
+      width: 120,
+    },
+    {
+      title: '更新人',
+      dataIndex: 'updateUserName',
+      width: 120,
+    },
+    {
+      title: '更新时间',
+      dataIndex: 'updateAt',
+      width: 120,
+    },
+    {
+      title: '执行方式',
+      dataIndex: 'isSync',
+      render: (isSync) => {
+        if (isSync === true) return <span>正式</span>
+        else if (isSync === false) return <span>观察</span>
+        else return '-'
+      },
+    },
+    {
+      title: `${publishTtitle}状态`,
+      dataIndex: 'statusDesc',
+      width: 120,
+      render: (text) => {
+        return <span className="wspre">{text}</span>
+      },
+    },
+  ]
+
+  /*从发布管理入口进入的，有查看、终止发布按钮
+    从旁路验证入口进入的，有查看、验收通过按钮
+    */
+  if (isPublishMenu()) {
+    list.push({
+      title: '操作',
+      key: 'action',
+      render: (text, record) => (
+        <div className="w140">
+          <Space size="middle">
             <Button type="primary" size="small">
-              <a className="cancelAudit">终止发布</a>
+              <a className="lookrow">查看</a>
             </Button>
-          )}
-        </Space>
-      </div>
-    ),
-  })
-} else {
-  list.push({
-    title: '操作',
-    key: 'action',
-    render: (text, record) => (
-      <div className="w140">
-        <Space size="middle">
-          <Button type="primary" size="small">
-            <a className="lookrow">查看</a>
-          </Button>
-          {record.statusDesc === '待审核' && (
+            {record.statusDesc === '待审核' && (
+              <Button type="primary" size="small">
+                <a className="cancelAudit">终止发布</a>
+              </Button>
+            )}
+          </Space>
+        </div>
+      ),
+    })
+  } else {
+    list.push({
+      title: '操作',
+      key: 'action',
+      render: (text, record) => (
+        <div className="w140">
+          <Space size="middle">
             <Button type="primary" size="small">
-              <a className="cancelAudit"> 取消审核</a>
+              <a className="lookrow">查看</a>
             </Button>
-          )}
-        </Space>
-      </div>
-    ),
-  })
+            {record.statusDesc === '待审核' && (
+              <Button type="primary" size="small">
+                <a className="cancelAudit"> 取消审核</a>
+              </Button>
+            )}
+          </Space>
+        </div>
+      ),
+    })
+  }
+  return list
 }
+
 const detail = [
   {
     title: '规则编号',

@@ -193,7 +193,6 @@ class List extends MyBasePage {
 
     let releaseTar = {}
     let totalCount = 0
-    debugger
     if (publishType == '1') {
       const list = await this.fetchData({
         url: 'configs/rule/release-tar/queryPage',
@@ -222,6 +221,7 @@ class List extends MyBasePage {
       releaseTar.body = list.body.data
       totalCount = list.body.totalCount
     }
+    commEnum.MapObj.ruleGroupMap
     if (releaseTar.body) {
       releaseTar.body.map((item, index) => {
         item.key = item.releaseTarNo //表格渲染时每行数据都要有个key
@@ -1612,6 +1612,7 @@ class List extends MyBasePage {
         releaseTarName,
         releaseTarNo,
         riskDomain,
+        team,
         status,
         onlyCareMine,
       },
@@ -1627,6 +1628,7 @@ class List extends MyBasePage {
       publishRedux: { publishType },
       tenantDomain: { domainList },
     } = this.props
+    const columns = publishColummns?.list(publishType)
     return (
       <>
         <div className="p24 bgcfff search">
@@ -1669,22 +1671,41 @@ class List extends MyBasePage {
                 />
               </div>
             </div>
-            {!isTeant && (
-              <div className="df aic searchItem w30b mt-[20px]">
-                <label className="w20b tar">所属风险域 </label>
-                <div className="w80b pl10 pr10">
-                  <Select
-                    style={{ width: '100%' }}
-                    value={riskDomain}
-                    allowClear
-                    showSearch
-                    options={domainList}
-                    fieldNames={{ label: 'domainName', value: 'domainId' }}
-                    onChange={(val) => this.onEnumChange(val, 'riskDomain')}
-                  />
-                </div>
-              </div>
-            )}
+            {!isTeant &&
+              (publishType == '0' ? (
+                <>
+                  <div className="df aic searchItem w30b mt-[20px]">
+                    <label className="w20b tar">所属风险域 </label>
+                    <div className="w80b pl10 pr10">
+                      <Select
+                        style={{ width: '100%' }}
+                        value={riskDomain}
+                        allowClear
+                        showSearch
+                        options={domainList}
+                        fieldNames={{ label: 'domainName', value: 'domainId' }}
+                        onChange={(val) => this.onEnumChange(val, 'riskDomain')}
+                      />
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="df aic searchItem w30b mt-[20px]">
+                    <label className="w20b tar">所属团队 </label>
+                    <div className="w80b pl10 pr10">
+                      <Select
+                        style={{ width: '100%' }}
+                        value={team}
+                        allowClear
+                        showSearch
+                        options={newRuleGroup}
+                        onChange={(val) => this.onEnumChange(val, 'team')}
+                      />
+                    </div>
+                  </div>
+                </>
+              ))}
 
             <div className="df aic searchItem w30b mt-[20px]">
               <label className="w22b tar">{this.pageTitle}编号 </label>
@@ -1731,7 +1752,7 @@ class List extends MyBasePage {
 
         <div className="content bgcfff mt30">
           <PageQueryProTableView
-            columns={publishColummns?.list}
+            columns={columns}
             dataSource={releaseTar.body || []}
             onRowClick={this.onRowClick}
             columnsState={{

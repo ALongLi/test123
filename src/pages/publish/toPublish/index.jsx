@@ -168,7 +168,6 @@ class Index extends MyBasePage {
       shoppingCart.body = cart.body.data
       totalCount = cart.body.totalCount
     }
-
     if (shoppingCart?.body) {
       shoppingCart.body.map((item, index) => {
         item.key = item.id //表格渲染时每行数据都要有个key
@@ -579,7 +578,7 @@ class Index extends MyBasePage {
         'CONTRACT_ATTRIBUTES',
         'DECISION_CUT_FLOW',
         'FEATURE_MAKEUP',
-        'TRIP_FULL_LINK'
+        'TRIP_FULL_LINK',
       ].includes(item?.ruleCartType)
     })
     this.setState({

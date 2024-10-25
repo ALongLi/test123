@@ -13,7 +13,7 @@ import { detailColumn, detailForNSEColumn, approvelistColumn } from '@/model/app
 import { filterRuleGroup } from '@/model/common'
 import { reportColumns } from '@/model/report/table'
 import { setPublishEnum } from '@/store/stateSlice/publish'
-import { getEnv, isTeant, platform as siteType, platformEnum, urlTypeEnum } from '@/utils'
+import { getEnv, isTeant, urlTypeEnum } from '@/utils'
 import { publishTypeOpt, dataSourceSelectArr } from '@/config/bypass'
 import { isCanOption } from '@/utils/member'
 import { getPublishUrl, getReleaseOrderEvent } from '@/utils/publish'
@@ -209,6 +209,7 @@ class Index extends MyBasePage {
     } = this.state
     const { publishRedux } = this.props
     const puhlishEvent = getReleaseOrderEvent(status)
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
     const that = this
 
     let fileObj = { reportFileId, reportFileName }
@@ -734,7 +735,9 @@ class Index extends MyBasePage {
         ) {
           isCheck = true
         }
-      } catch (e) {}
+      } catch (e) {
+        console.log(e)
+      }
       return isCheck
     })
     this.setState({
@@ -813,32 +816,41 @@ class Index extends MyBasePage {
                 <Input onChange={(e) => this.onEnumChange(e.target.value, 'releaseTarName')} />
               </div>
             </div>
-            {!isTeant && (
-              // <div className="df aic searchItem w30b mt-[20px]">
-              //   <label className="w20b tar">所属团队 </label>
-              //   <div className="w80b pl10 pr10">
-              //     <SelectView
-              //       option={newRuleGroup}
-              //       onChange={(val) => this.onEnumChange(val, 'team')}
-              //     />
-              //   </div>
-              // </div>
-
-              <div className="df aic searchItem w30b mt-[20px]">
-                <label className="w20b tar">所属风险域 </label>
-                <div className="w80b pl10 pr10">
-                  <Select
-                    style={{ width: '100%' }}
-                    // value={team}
-                    allowClear
-                    showSearch
-                    options={domainList}
-                    fieldNames={{ label: 'domainName', value: 'domainId' }}
-                    onChange={(val) => this.onEnumChange(val, 'riskDomain')}
-                  />
-                </div>
-              </div>
-            )}
+            {!isTeant &&
+              (publishType == '0' ? (
+                <>
+                  <div className="df aic searchItem w30b mt-[20px]">
+                    <label className="w20b tar">所属风险域 </label>
+                    <div className="w80b pl10 pr10">
+                      <Select
+                        style={{ width: '100%' }}
+                        // value={riskDomain}
+                        allowClear
+                        showSearch
+                        options={domainList}
+                        fieldNames={{ label: 'domainName', value: 'domainId' }}
+                        onChange={(val) => this.onEnumChange(val, 'riskDomain')}
+                      />
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="df aic searchItem w30b mt-[20px]">
+                    <label className="w20b tar">所属团队 </label>
+                    <div className="w80b pl10 pr10">
+                      <Select
+                        style={{ width: '100%' }}
+                        // value={team}
+                        allowClear
+                        showSearch
+                        options={newRuleGroup}
+                        onChange={(val) => this.onEnumChange(val, 'team')}
+                      />
+                    </div>
+                  </div>
+                </>
+              ))}
 
             <div className="df aic searchItem w30b mt-[20px]">
               <label className="w20b tar">发布单编号 </label>
@@ -877,7 +889,7 @@ class Index extends MyBasePage {
 
         <div className="content bgcfff mt30">
           <PageQueryProTableView
-            columns={approvelistColumn}
+            columns={approvelistColumn(publishType)}
             dataSource={releaseTar.body || []}
             columnsState={{
               value: this.state.columnsStateMap,

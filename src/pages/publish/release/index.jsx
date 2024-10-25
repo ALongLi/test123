@@ -1303,6 +1303,7 @@ class List extends MyBasePage {
         releaseTarName,
         releaseTarNo,
         riskDomain,
+        team,
         status,
         onlyCareMine,
       },
@@ -1360,7 +1361,41 @@ class List extends MyBasePage {
                     />
                   </div>
                 </div> */}
-                <div className="df aic searchItem w30b mt-[20px]">
+                {publishType == '0' ? (
+                  <>
+                    <div className="df aic searchItem w30b mt-[20px]">
+                      <label className="w20b tar">所属风险域 </label>
+                      <div className="w80b pl10 pr10">
+                        <Select
+                          style={{ width: '100%' }}
+                          value={riskDomain}
+                          allowClear
+                          showSearch
+                          options={domainList}
+                          fieldNames={{ label: 'domainName', value: 'domainId' }}
+                          onChange={(val) => this.onEnumChange(val, 'riskDomain')}
+                        />
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="df aic searchItem w30b mt-[20px]">
+                      <label className="w20b tar">所属团队 </label>
+                      <div className="w80b pl10 pr10">
+                        <Select
+                          style={{ width: '100%' }}
+                          value={team}
+                          allowClear
+                          showSearch
+                          options={newRuleGroup}
+                          onChange={(val) => this.onEnumChange(val, 'team')}
+                        />
+                      </div>
+                    </div>
+                  </>
+                )}
+                {/* <div className="df aic searchItem w30b mt-[20px]">
                   <label className="w20b tar">所属风险域 </label>
                   <div className="w80b pl10 pr10">
                     <Select
@@ -1373,7 +1408,7 @@ class List extends MyBasePage {
                       onChange={(val) => this.onEnumChange(val, 'riskDomain')}
                     />
                   </div>
-                </div>
+                </div> */}
               </>
             )}
 
@@ -1435,7 +1470,7 @@ class List extends MyBasePage {
 
         <div className="content bgcfff mt30">
           <PageQueryProTableView
-            columns={publishColumns.list}
+            columns={publishColumns.list(publishType)}
             dataSource={releaseTar.body || []}
             onRowClick={this.onRowClick}
             columnsState={{
