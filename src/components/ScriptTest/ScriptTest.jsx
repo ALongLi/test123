@@ -1,7 +1,7 @@
 import React, { useRef, useState, useImperativeHandle, useReducer, useEffect } from 'react'
 import ProTable, { EditableProTable } from '@ant-design/pro-table'
 // import ProCard from '@ant-design/pro-card'
-import { Button, Col, Modal, message, Radio } from 'antd'
+import { Button, Col, Modal, message, Radio, Popover } from 'antd'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { CodeEditor } from '@/components/CodeEditor'
 import { platformEnum, platform } from '@/utils'
@@ -294,20 +294,60 @@ export default function ModalTest(props) {
       // renderFormItem: () => {
       //   return <ParamList inputParams={cloneDeep(inputParams)} />
       // },
-      render: (_) => {
-        return (
-          <>
-            {Array.isArray(_)
-              ? (_ || []).map((item) => (
-                  <>
-                    <span style={{ width: '100%' }}>{item.paramName}:</span>
-                    <span style={{ width: '100%' }}>{item.value}</span>
-                  </>
-                ))
-              : _}
-          </>
-        )
+      render: (inputParams) => {
+        if (inputParams?.length < 3) {
+          return (
+            <>
+              <p>
+                {inputParams[0].paramName} : {inputParams[0].value}
+              </p>
+              <p>
+                {inputParams[1].paramName} : {inputParams[0].value}
+              </p>
+            </>
+          )
+        } else {
+          const content = (
+            <div>
+              {inputParams.map((item, index) => (
+                <p key={`team_${index}`}>
+                  {item.paramName} : {item.value}
+                </p>
+              ))}
+            </div>
+          )
+
+          return (
+            <Popover content={content} title="入参">
+              <p>
+                {inputParams[0].paramName} : {inputParams[0].value}
+              </p>
+              <p>
+                {inputParams[1].paramName} : {inputParams[0].value}
+              </p>
+              <a>悬浮查看更多</a>
+            </Popover>
+          )
+        }
+
+        // (
+        //   <span className='wbba maw400'>TODO</span>
+        // )
       },
+      // render: (_) => {
+      //   return (
+      //     <>
+      //       {Array.isArray(_)
+      //         ? (_ || []).map((item) => (
+      //             <>
+      //               <span style={{ width: '100%' }}>{item.paramName}:</span>
+      //               <span style={{ width: '100%' }}>{item.value}</span>
+      //             </>
+      //           ))
+      //         : _}
+      //     </>
+      //   )
+      // },
     },
     {
       title: '预期结果',
@@ -329,6 +369,7 @@ export default function ModalTest(props) {
       title: '上下文参数（报文）',
       dataIndex: 'contextParams',
       width: '150px',
+      ellipsis: true,
     },
     {
       title: '符合预期',
@@ -490,6 +531,7 @@ export default function ModalTest(props) {
       return
     }
     const result = await testHis({ configNo: scriptInfo.ruleNo, sceneType: scriptInfo.sceneType })
+    debugger
     if (result.code == '0') {
       setTestHisBody({ visible: true, data: result.body })
       // setVisible(false)
@@ -655,7 +697,7 @@ export default function ModalTest(props) {
         style={{ maxWidth: '80%' }}
         open={testHisBody.visible}
         onCancel={cancelTestHis}
-        zIndex={1100}
+        zIndex={1010}
         footer={[
           <Button key="back" onClick={cancelTestHis}>
             关闭
