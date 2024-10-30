@@ -611,7 +611,7 @@ export default function Index() {
                 <Space>
                   <a
                     key="edit"
-                    href={`https://c.ctrip.cn/apk/cchatcp.html?action=openChat&type=chat&jid=openim1694591311932aqdydvbgbbz00&`}
+                    href={`https://c.ctrip.cn/s/e/TPHL00078`}
                     target="_blank"
                     style={{ cursor: 'pointer' }}
                     title="一键报障"
