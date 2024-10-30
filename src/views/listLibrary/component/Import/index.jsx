@@ -19,16 +19,16 @@ const formItemLayout = {
 function Import(props) {
   const { importVisible, setImportVisible, reload, params = {}, inputListNo } = props
   const [corpsMap, setCorpsMap] = useState({})
-  const [listVal,setListVal]=useState({listNo:'',corpNo:[]})
+  const [listVal, setListVal] = useState({ listNo: '', corpNo: [] })
   const formRef = useRef()
   const handleBwChange = async (val) => {
     if (!val) {
       setCorpsMap({})
       setListVal({
-        listNo:'',
-        corpNo:[]
+        listNo: '',
+        corpNo: [],
       })
-      formRef.current.setFieldsValue({"corps":[]})
+      formRef.current.setFieldsValue({ corps: [] })
       return
     }
 
@@ -40,10 +40,10 @@ function Import(props) {
     })
     setCorpsMap(mapVal)
     setListVal({
-      listNo:val,
-      corpNo:[]
+      listNo: val,
+      corpNo: [],
     })
-    formRef.current.setFieldsValue({"corps":[]})
+    formRef.current.setFieldsValue({ corps: [] })
     // if (code == 0) {
     //   const { extDimension, inputDimension, enType, showFlag } = body
     //   setState({
@@ -86,7 +86,7 @@ function Import(props) {
       let pattern = /^.*\.(?:xls|xlsx)$/i
       let fileType = pattern.test(file.name)
       const isLt20M = file.size / 1024 / 1024 < 20
-      const {listNo,corpNo}=listVal
+      const { listNo, corpNo } = listVal
       if (listNo == '') {
         message.error('名单库编号不可为空')
         return false
@@ -168,7 +168,7 @@ function Import(props) {
       }
     },
     showUploadList: false,
-    data: { listNo: listVal.listNo, corps: listVal.corpNo.join(',')}, //
+    data: { listNo: listVal.listNo, corps: listVal.corpNo.join(',') }, //
   }
 
   // const downloadTemplate = () => {
@@ -180,6 +180,9 @@ function Import(props) {
 
   // 下载模板方法 新增入参listNo
   const dowloadBtn = () => {
+    if (!listVal.listNo) {
+      return message.error('名单库编号不可为空')
+    }
     downloadTemplate(listVal.listNo)
   }
   return (
@@ -213,7 +216,7 @@ function Import(props) {
           onChange={(val) => {
             setListVal({
               ...listVal,
-              corpNo:val
+              corpNo: val,
             })
           }}
           label="录入站点"
