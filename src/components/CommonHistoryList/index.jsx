@@ -9,7 +9,7 @@ import AuthWrapper from '@/components/AuthWrapper'
 // const { confirm } = Modal
 
 const CommonHistoryList = (props) => {
-  console.log("props历史--",props)
+  console.log("props历史--", props)
   const { ruleNo, historyType, editAuth = true, title = '版本信息' } = props
   const actionRef = useRef()
   // const [pagePath, setPagePath] = useState('')
@@ -69,17 +69,17 @@ const CommonHistoryList = (props) => {
       render: (_, record) => {
         let btns = [
           historyType === 'PUSH_ACTION' ? <Link
-          id="view"
-          to={`${pagePath}/detailsView?actionNo=${ruleNo}&ruleVersion=${record.ruleVersion}`}
-          key="view">
-          查看
-        </Link>
-          : (<Link
             id="view"
-            to={`${pagePath}/detailsView?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}`}
+            to={`${pagePath}/detailsView?actionNo=${ruleNo}&ruleVersion=${record.ruleVersion}`}
             key="view">
             查看
-          </Link>),
+          </Link>
+            : (<Link
+              id="view"
+              to={`${pagePath}/detailsView?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}`}
+              key="view">
+              查看
+            </Link>),
         ]
         if (editAuth) {
           btns.push(
@@ -89,12 +89,12 @@ const CommonHistoryList = (props) => {
               key="edit">
               编辑
             </Link>)
-            : (<Link
-              id="edit"
-              to={`${pagePath}/details?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`}
-              key="edit">
-              编辑
-            </Link>)
+              : (<Link
+                id="edit"
+                to={`${pagePath}/details?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`}
+                key="edit">
+                编辑
+              </Link>)
           )
         }
         if (editAuth && historyType === 'DECISION_TABLE' && record.status !== 'RELEASE') {
@@ -109,13 +109,14 @@ const CommonHistoryList = (props) => {
         }
         if (editAuth && record.canAddCart) {
           btns.push(
-            <AuthWrapper auth={['B00000074','FP31953']} key="shopping">
+            <AuthWrapper auth={['B00000074', 'FP31953']} key="shopping">
               <CommonShoping
                 record={record}
                 key="shopping"
                 ruleCartType={historyType}
                 reload={reload}
                 ruleNo={ruleNo}
+                ruleVersion={record?.ruleVersion}
               />
             </AuthWrapper>
           )
