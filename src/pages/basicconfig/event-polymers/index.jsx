@@ -69,24 +69,8 @@ function Index(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        // if (isCanOption(roles, ['nse_feature_function:view'])) {
-        //   arr.push(
-        //     <LinkButton
-        //       id="btnDetail"
-        //       onClick={async () => {
-        //         // TODO  状态更改
-
-        //         await edit({
-        //           ...record,
-        //           enabled: !record.enabled,
-        //         })
-        //         reload()
-        //       }}>
-        //       {record.enabled ? '禁用' : '启用'}
-        //     </LinkButton>
-        //   )
-        // }
-        if (isCanOption(roles, ['agg_query:config'])) {
+       
+        if (isCanOption(roles, ['agg_query:config','B00000005'])) {
           arr.push(
             ...[
               <LinkButton
@@ -152,7 +136,7 @@ function Index(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = []
-            if (isCanOption(roles, ['agg_query:config'])) {
+            if (isCanOption(roles, ['agg_query:config','B00000005'])) {
               arr.push(
                 ...[
                   ...dom.reverse(),
@@ -161,7 +145,7 @@ function Index(props) {
                     icon={<PlusOutlined />}
                     key="add"
                     type="primary"
-                    disabled={!isCanOption(roles, ['nse_feature_function:edit'])}
+                    disabled={!isCanOption(roles, ['nse_feature_function:edit','B00000179'])}
                     onClick={() => {
                       goto(`/basicconfig/event/polymers/details?type=add`)
                     }}>

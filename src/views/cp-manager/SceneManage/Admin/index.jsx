@@ -26,6 +26,7 @@ import { connect } from 'react-redux'
 import { platform, platformEnum } from '@/utils'
 import { isCanOption } from '@/utils/member'
 import CommonHistoryList from '@/views/cp-manager/Components/SceneHistoryList'
+import AuthWrapper from '@/components/AuthWrapper/index'
 const FormItem = Form.Item
 const layout = {
   labelCol: {
@@ -138,23 +139,26 @@ const Details = (props) => {
                 />
               </FormItem>
             </Col>
-            <Col span={8}>
-              <FormItem
-                label="流量比例"
-                name="flowRatio"
-                rules={[{ required: true, message: '请输入流量比例' }]}>
-                <InputNumber
-                  placeholder="请输入流量比例"
-                  min={0}
-                  max={100}
-                  formatter={(value) => `${value}%`}
-                  parser={(value) => value.replace('%', '')}
-                  style={{ width: '100%' }}
-                  disabled={isView}
-                />
-              </FormItem>
-            </Col>
-            {platform == platformEnum.NSE && (
+            <AuthWrapper auth="B00000159">
+              <Col span={8}>
+                <FormItem
+                  label="流量比例"
+                  name="flowRatio"
+                  rules={[{ required: true, message: '请输入流量比例' }]}>
+                  <InputNumber
+                    placeholder="请输入流量比例"
+                    min={0}
+                    max={100}
+                    formatter={(value) => `${value}%`}
+                    parser={(value) => value.replace('%', '')}
+                    style={{ width: '100%' }}
+                    disabled={isView}
+                  />
+                </FormItem>
+              </Col>
+            </AuthWrapper>
+            <AuthWrapper auth="B00000160">
+              {/* {platform == platformEnum.NSE && ( */}
               <Col span={8}>
                 <FormItem
                   label="Trip流量比例"
@@ -171,32 +175,37 @@ const Details = (props) => {
                   />
                 </FormItem>
               </Col>
-            )}
-            <Col span={8}>
-              <FormItem label="补齐全量属性" name="isCompleteAllAttributes">
-                <Checkbox
-                  disabled={isView}
-                  checked={ruleEnable}
-                  onChange={() => setRuleEnable(!ruleEnable)}>
-                  启用
-                </Checkbox>
-              </FormItem>
-            </Col>
+            </AuthWrapper>
+            <AuthWrapper auth="B00000255">
+              <Col span={8}>
+                <FormItem label="补齐全量属性" name="isCompleteAllAttributes">
+                  <Checkbox
+                    disabled={isView}
+                    checked={ruleEnable}
+                    onChange={() => setRuleEnable(!ruleEnable)}>
+                    启用
+                    </Checkbox>
+                  </FormItem>
+              </Col>
+            </AuthWrapper>
 
             {/* {platform == platformEnum.NSE && <Col span={8}></Col>} */}
-            <Col span={8}>
-              <ProFormSwitch
-                name="isForwardVerifyFlow"
-                layout="vertical"
-                label="验证流量转发"
-                disabled={isView}
-                fieldProps={{
-                  checkedChildren: '启用',
-                  unCheckedChildren: '停用',
-                }}
-              />
-            </Col>
-            {platform == platformEnum.NSE && (
+            <AuthWrapper auth="B00000162">
+              <Col span={8}>
+                <ProFormSwitch
+                  name="isForwardVerifyFlow"
+                  layout="vertical"
+                  label="验证流量转发"
+                  disabled={isView}
+                  fieldProps={{
+                    checkedChildren: '启用',
+                    unCheckedChildren: '停用',
+                  }}
+                />
+              </Col>
+            </AuthWrapper>
+            <AuthWrapper auth="B00000161">
+              {/* {platform == platformEnum.NSE && ( */}
               <Col span={8}>
                 <FormItem
                   label="旁路流量比例"
@@ -213,7 +222,7 @@ const Details = (props) => {
                   />
                 </FormItem>
               </Col>
-            )}
+            </AuthWrapper>
             {type === 'edit' && (
               <Col span={16}>
                 <FormItem
@@ -250,7 +259,7 @@ const Details = (props) => {
         <div>
           <CommonHistoryList
             ruleNo={details?.sceneCode}
-            editAuth={isCanOption(roles, ['scene_setting:edit'])}
+            editAuth={isCanOption(roles, ['scene_setting:edit', 'B00000014'])}
           />
         </div>
       )}
@@ -259,8 +268,8 @@ const Details = (props) => {
 }
 function mapStateToProps(state) {
   const {
-    enumList: { eventPointSelect, teamRiskDomainSelect },
+    enumList: { eventPointSelect },
   } = state.common
-  return { eventPointSelect, teamRiskDomainSelect }
+  return { eventPointSelect }
 }
 export default connect(mapStateToProps)(Details)

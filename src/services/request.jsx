@@ -37,7 +37,9 @@ const getSLAppUrl = () => {
     if (platform == platformEnum.JD) {
       return 'http://jd.fat78.qa.nt.ctripcorp.com'
     } else if (platform == platformEnum.NSE) {
-      return 'http://nse.fat1305.qa.nt.ctripcorp.com'
+      return 'http://nse.fat254.qa.nt.ctripcorp.com'
+    } else if (platform == platformEnum.TENANT) {
+      return 'http://tenant.fat78.qa.nt.ctripcorp.com'
     }
     return 'http://jd.fat78.qa.nt.ctripcorp.com'
   }
@@ -46,12 +48,21 @@ const getSLAppUrl = () => {
 // 设置拦截器
 service.interceptors.request.use(
   (config) => {
-    const { method, url, urlType = '', data, param, params, loading = false } = config
+    console.log('requestNSE', config)
+    const {
+      method,
+      url,
+      urlType = '',
+      data,
+      param,
+      params,
+      loading = false,
+      customHead = {},
+    } = config
     //urlType:有部分接口部署在这个域名上,http://configs.background.fat1305.qa.nt.ctripcorp.com，这个域名上的接口不需要加风险域
     //传值urlType：old即调老接口，不传都走nse的接口
     if (loading) showLoading()
     const originUrl = config.url
-
     const env = getEnv()
     if (method === 'post') {
       // 兼容老写法,不能直接用assign,param如果是一个数组，直接被序列化成了对像
@@ -78,13 +89,41 @@ service.interceptors.request.use(
       //新引擎接口，还要加上user-work-domain
       const authDomain = getCookie(authDomainKey)
       const workDomain = authDomain && JSON.parse(decodeURIComponent(authDomain)).code
-      config.headers['user-work-domain'] = workDomain
-      config.url = getFetchUrl(url, env)
+      //config.headers['user-work-domain'] = workDomain
+      if (Object.keys(customHead).length > 0) {
+        config.headers = {
+          ...config.headers,
+          //取租户列表、生成租户token、取风险域列表、生成风险域token，这几个接口请求头不一定有，进入具体业务才会有这些值
+          ...customHead,
+        }
+      } else {
+        if (window.tenantAndDomain) {
+          const { rsk_tenant_token, rsk_tenant_id, rsk_domain_token, rsk_domain_id } =
+            window.tenantAndDomain
+
+          config.headers = {
+            ...config.headers,
+            //业务接口请求头统一加四个参数
+            rsk_tenant_token,
+            rsk_tenant_id,
+            rsk_domain_token,
+            rsk_domain_id,
+          }
+        }
+      }
+
+      config.url = getFetchUrl(url, urlType)
+      // if (originUrl?.includes('access-manage')) {
+      //   //   config.headers['rsk_tenant_token'] = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ0ZW5hbnRJZCI6InJza19iaW5iaW55dSIsInVzZXJJZCI6ImJpbmJpbnl1IiwidGltZXN0YW1wIjoxNzI0NzM4NjcyNzA5fQ.Lf_pei_g1Jf0eF2ujoMJ33sg5C3GgOE4evwrvf_y1V4'
+      //   //  config.headers['rsk_tenant_id'] = 'finance'
+      //   config.headers['rsk_tenant_token'] =
+      //     'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ0ZW5hbnRJZCI6ImZpbmFuY2UiLCJ1c2VySWQiOiJiaW5iaW55dSIsInRpbWVzdGFtcCI6MTcyNTAwODY1OTcyNn0.a_eopcw4H5IqlFXrPdu07kbM9i2YEf6OONmQIpwtCz8'
+      //   config.headers['rsk_tenant_id'] = 'finance'
+      // }
     } else {
-      config.url = getFetchUrlOld(env, url)
+      // config.url = getFetchUrlOld(env, url)
+      config.url = getFetchUrl(url, urlType)
     }
-    // config.url =
-    //   urlType == urlTypeEnum.OLD ? `${getFetchUrlOld(env, url)}` : `${getFetchUrl(env, url)}`
     return config
   },
   (err) => Promise.reject(err)
@@ -97,22 +136,36 @@ service.interceptors.response.use(
       data,
       config: { showMsg = false, loading = false, responseType },
     } = res
-
+    let codes = ['0', 'success', 0, '1']
     if (responseType === 'blob') {
       // excel下载
       const contentDisposition = res.headers['content-disposition']
-      let filename = contentDisposition.split(';')[1].split('=')[1].replace(/"/g, '')
-      filename = decodeURIComponent(filename)
-      excelDownload(data, filename)
-      return Promise.resolve(data)
+      if (contentDisposition) {
+        let filename = contentDisposition.split(';')[1].split('=')[1].replace(/"/g, '')
+        filename = decodeURIComponent(filename)
+        excelDownload(data, filename)
+        return Promise.resolve(data)
+      } else {
+        const fileReader = new FileReader()
+        fileReader.readAsText(new Blob([data], { type: 'application/octet-stream' }), 'utf-8')
+        fileReader.onload = () => {
+          const result = JSON.parse(fileReader.result)
+          message.error({
+            content: result?.message || '接口异常!!!',
+            duration: 5,
+          })
+        }
+
+        return Promise.resolve(data)
+      }
     }
     if (loading) hideLoading()
     const { returncode, redirectUrl, message: msg = '' } = data
     if (returncode == '-100') {
       location.href = redirectUrl
     }
-    let codes = ['0', 'success', '1', 0]
-    if (data.code == -2) {
+    // code  1 特殊逻辑，部分成功 waring
+    if (data.code == 1202) {
       // 风险域不匹配
       notification['error']({
         message: '操作失败!!!',
@@ -142,9 +195,7 @@ service.interceptors.response.use(
     return Promise.resolve(data)
   },
   (err) => {
-    const {
-      config: { loading = false },
-    } = err
+    const { loading = false } = err.config || {}
     if (loading) hideLoading()
 
     console.log(err?.response)

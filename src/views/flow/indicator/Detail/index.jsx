@@ -47,6 +47,7 @@ import { generateid } from '@/components/AndOr/utility'
 import graphData2domData, { formatBackDomData, formatDomData } from './transform'
 import { useAsyncEffect } from 'ahooks'
 import ProFormTree from './ProFormTree'
+import { trim } from 'lodash-es'
 Array.prototype.myForEach = async function (callback, thisArg) {
   for (let i = 0; i < this.length; i++) {
     await callback.call(thisArg, this[i], i, this)
@@ -1011,7 +1012,7 @@ function Detail(props) {
         width={'70%'}
         destroyOnClose={true}
         onClose={onClose}
-        visible={visible}
+        open={visible}
         // bodyStyle={{ paddingBottom: 80 }}
         // extra={
         // }
@@ -1068,7 +1069,7 @@ function Detail(props) {
         width={'1150px'}
         destroyOnClose={true}
         onClose={onClose}
-        visible={assignVisible}>
+        open={assignVisible}>
         <Form
           hideRequiredMark
           ref={drawFormRef}
@@ -1134,7 +1135,9 @@ function Detail(props) {
                           placeholder="指标赋值"
                           style={{ border: item.isEqualBegin ? '3px solid #003dbb' : null }}
                           defaultValue={item.rightValue}
-                          onChange={(e) => assignOpt('change', index, '', e.target.value, 'right')}
+                          onChange={(e) =>
+                            assignOpt('change', index, '', trim(e.target.value || ''), 'right')
+                          }
                         />
                       ) : (
                         // 选择决策表decisionTableList

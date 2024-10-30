@@ -1,10 +1,13 @@
 import { Space, Button, Tag, Tooltip } from 'antd'
 // import { getEnv, platformEnum,platform } from '@/utils'
-import { isPublishMenu} from '@/utils/publish'
+import { isPublishMenu } from '@/utils/publish'
 import { dataSourceSelectArr } from '@/config/bypass'
 import './table.ctc.css'
 import './table.less'
-  const publishTtitle=isPublishMenu()?'发布单':'旁路验证任务'
+import { isTeant } from '@/utils/index'
+const publishTtitle = isPublishMenu() ? '发布单' : '旁路验证任务'
+
+const list = (publishType) => {
   const list = [
     {
       title: `${publishTtitle}编号`,
@@ -27,6 +30,17 @@ import './table.less'
         return dataSourceSelectArr.filter((item) => item?.value === dataSource)?.[0]?.desc || '-'
       },
     },
+    // 来源租户字段
+    {
+      title: '来源租户',
+      width: 200,
+      dataIndex: 'relatedTenants',
+      render: (value) => {
+        return value?.map((item) => item.name).join(',') || '-'
+        // return Array.isArray(value) ? value?.join(',') : value
+      },
+      hideInTable: !isTeant,
+    },
     {
       title: '接入点',
       dataIndex: 'epNosDesc',
@@ -35,6 +49,7 @@ import './table.less'
         const text = epNosDesc.length > 0 && epNosDesc.join('\n\r')
         return <span className="wbba wsbs dib w150">{text}</span>
       },
+      hideInTable: isTeant,
     },
     {
       title: '血缘依赖接入点',
@@ -62,17 +77,24 @@ import './table.less'
       title: '旁路时长(分钟)',
       dataIndex: 'time',
     },
-    {
-      title: '所属平台',
-      dataIndex: 'platform',
-    },
+    // {
+    //   title: '所属平台',
+    //   dataIndex: 'platform',
+    //   hideInTable: isTeant,
+    // },
     {
       title: '所属团队',
-      dataIndex: 'teamdesc',
+      dataIndex: 'releaseTarNo',
+      render: (value, record) => {
+        return record.teamdesc
+      },
+      width: 120,
+      hideInTable: publishType == 0,
     },
     {
       title: '风险域',
       dataIndex: 'riskDomain',
+      hideInTable: isTeant || publishType == 1,
     },
     {
       title: '创建人',
@@ -111,14 +133,13 @@ import './table.less'
         return <span className="wspre">{text}</span>
       },
     },
-
   ]
 
   /*从发布管理入口进入的，有查看、终止发布按钮
-  从旁路验证入口进入的，有查看、验收通过按钮
-  */
+    从旁路验证入口进入的，有查看、验收通过按钮
+    */
   if (isPublishMenu()) {
-    list.push(    {
+    list.push({
       title: '操作',
       key: 'action',
       render: (text, record) => (
@@ -127,21 +148,17 @@ import './table.less'
             <Button type="primary" size="small">
               <a className="lookrow">查看</a>
             </Button>
-            {
-              record.statusDesc === '待审核' && (
-                <Button type="primary" size="small">
-                  <a className="cancelAudit">终止发布</a>
-                </Button>
-                
-              )
-            }
-            
+            {record.statusDesc === '待审核' && (
+              <Button type="primary" size="small">
+                <a className="cancelAudit">终止发布</a>
+              </Button>
+            )}
           </Space>
         </div>
       ),
     })
   } else {
-    list.push(    {
+    list.push({
       title: '操作',
       key: 'action',
       render: (text, record) => (
@@ -150,215 +167,215 @@ import './table.less'
             <Button type="primary" size="small">
               <a className="lookrow">查看</a>
             </Button>
-            {
-              record.statusDesc === '待审核' && (
-                <Button type="primary" size="small">
-                  <a className="cancelAudit"> 取消审核</a>
-                </Button>
-                
-              )
-            }
+            {record.statusDesc === '待审核' && (
+              <Button type="primary" size="small">
+                <a className="cancelAudit"> 取消审核</a>
+              </Button>
+            )}
           </Space>
         </div>
       ),
     })
   }
-  const detail = [
-    {
-      title: '规则编号',
-      dataIndex: 'ruleNo',
-      render: (ruleNo, record) => {
-        let whitespace = '  '
-        if (record.level) {
-          for (let i = 0; i < record.level; i++) {
-            whitespace += whitespace
-          }
-        }
-        return record.level ? (
-          <span className="wspre fwb">
-            {whitespace}
-            <Tag color="blue">{ruleNo}</Tag>
-          </span>
-        ) : (
-          <Tag color="blue" className="fwb">
-            {ruleNo}
-          </Tag>
-        )
-      },
-    },
-    {
-      title: '规则类型',
-      dataIndex: 'ruleCartTypeDesc',
-      render: (text) => {
-        return <span className="wspre">{text}</span>
-      },
-    },
-    {
-      title: '所属平台',
-      dataIndex: 'platform',
-    },
-    {
-      title: '所属团队',
-      dataIndex: 'teamdesc',
-    },
-    {
-      title: '操作人',
-      dataIndex: 'updateUserName',
-    },
-    {
-      title: '规则版本',
-      dataIndex: 'ruleVersion',
-      render: (text, record) => {
-        return !!text && text != '-' ? (
-          <a href={record.linkUrl} target="_blank" rel="noreferrer">
-            {text}
-          </a>
-        ) : (
-          '-'
-        )
-      },
-    },
-    {
-      title: '启用状态',
-      dataIndex: 'enable',
-      render: (enable, record) => (record.ruleCartType === 'D_FLOW' ? '-' : enable),
-    },
-    {
-      title: '操作时间',
-      dataIndex: 'updateAt',
-    },
-    {
-      title: '操作',
-      key: 'action',
-      render: (text, record) => (
-        <div className="w120">
-          <Space size="middle">
-            {record.ruleCartType != 'D_FLOW' && (
-              <Button type="primary" size="small">
-                <a className="rowdiff">规则差异</a>
-              </Button>
-            )}
-          </Space>
-        </div>
-      ),
-    },
-  ]
-  const detailForNSE = [
-    {
-      title: '名称',
-      dataIndex: 'ruleNo',
-      render: (ruleNo, record) => {
-        let whitespace = '  '
-        if (record.level) {
-          for (let i = 0; i < record.level; i++) {
-            whitespace += whitespace
-          }
-        }
-        return record.level ? (
-          <span className="wspre fwb">
-            {whitespace}
-            <Tag color="blue">{ruleNo}</Tag>
-          </span>
-        ) : (
-          <Tag color="blue" className="fwb">
-            {ruleNo}
-          </Tag>
-        )
-      },
-    },
-    {
-      title: '类型',
-      dataIndex: 'ruleCartTypeDesc',
-      render: (text) => {
-        return <span className="wspre">{text}</span>
-      },
-    },
-    {
-      title: '所属平台',
-      dataIndex: 'platform',
-    },
-    {
-      title: '所属团队',
-      dataIndex: 'teamdesc',
-    },
-    {
-      title: '操作人',
-      dataIndex: 'updateUserName',
-    },
-    {
-      title: '规则版本',
-      dataIndex: 'ruleVersion',
-      render: (text, record) => {
-        return !!text && text != '-' ? (
-          <a href={record.linkUrl} target="_blank" rel="noreferrer">
-            {text}
-          </a>
-        ) : (
-          '-'
-        )
-      },
-    },
-    {
-      title: '启用状态',
-      dataIndex: 'enable',
-      render: (enable, record) => (record.ruleCartType === 'D_FLOW' ? '-' : enable),
-    },
-    {
-      title: '操作时间',
-      dataIndex: 'updateAt',
-    },
-    {
-      title: '操作',
-      key: 'action',
-      render: (text, record) => (
-        <div className="w120">
-          <Space size="middle">
-            {record.ruleCartType != 'D_FLOW' && (
-              <Button type="primary" size="small">
-                <a className="rowdiff">规则差异</a>
-              </Button>
-            )}
-          </Space>
-        </div>
-      ),
-    },
-  ]
+  return list
+}
 
-  const detailForCart = [
-    {
-      title: '规则编号',
-      dataIndex: 'ruleNo',
+const detail = [
+  {
+    title: '规则编号',
+    dataIndex: 'ruleNo',
+    render: (ruleNo, record) => {
+      let whitespace = '  '
+      if (record.level) {
+        for (let i = 0; i < record.level; i++) {
+          whitespace += whitespace
+        }
+      }
+      return record.level ? (
+        <span className="wspre fwb">
+          {whitespace}
+          <Tag color="blue">{ruleNo}</Tag>
+        </span>
+      ) : (
+        <Tag color="blue" className="fwb">
+          {ruleNo}
+        </Tag>
+      )
     },
-    {
-      title: '规则类型',
-      dataIndex: 'ruleCartType',
-      render: (text) => {
-        return <span className="wspre">{text}</span>
-      },
+  },
+  {
+    title: '规则类型',
+    dataIndex: 'ruleCartTypeDesc',
+    render: (text) => {
+      return <span className="wspre">{text}</span>
     },
-    {
-      title: '所属平台',
-      dataIndex: 'platform',
+  },
+  // {
+  //   title: '所属平台',
+  //   dataIndex: 'platform',
+  // },
+  // {
+  //   title: '所属团队',
+  //   dataIndex: 'teamdesc',
+  // },
+  {
+    title: '操作人',
+    dataIndex: 'updateUserName',
+  },
+  {
+    title: '规则版本',
+    dataIndex: 'ruleVersion',
+    render: (text, record) => {
+      return !!text && text != '-' ? (
+        <a href={record.linkUrl} target="_blank" rel="noreferrer">
+          {text}
+        </a>
+      ) : (
+        '-'
+      )
     },
-    {
-      title: '所属团队',
-      dataIndex: 'teamdesc',
+  },
+  {
+    title: '启用状态',
+    dataIndex: 'enable',
+    render: (enable, record) => (record.ruleCartType === 'D_FLOW' ? '-' : enable),
+  },
+  {
+    title: '操作时间',
+    dataIndex: 'updateAt',
+  },
+  {
+    title: '操作',
+    key: 'action',
+    render: (text, record) => (
+      <div className="w120">
+        <Space size="middle">
+          {record.ruleCartType != 'D_FLOW' && (
+            <Button type="primary" size="small">
+              <a className="rowdiff">规则差异</a>
+            </Button>
+          )}
+        </Space>
+      </div>
+    ),
+  },
+]
+const detailForNSE = [
+  {
+    title: '名称',
+    dataIndex: 'ruleNo',
+    render: (ruleNo, record) => {
+      let whitespace = '  '
+      if (record.level) {
+        for (let i = 0; i < record.level; i++) {
+          whitespace += whitespace
+        }
+      }
+      return record.level ? (
+        <span className="wspre fwb">
+          {whitespace}
+          <Tag color="blue">{ruleNo}</Tag>
+        </span>
+      ) : (
+        <Tag color="blue" className="fwb">
+          {ruleNo}
+        </Tag>
+      )
     },
-    {
-      title: '操作人',
-      dataIndex: 'createUserName',
+  },
+  {
+    title: '类型',
+    dataIndex: 'ruleCartTypeDesc',
+    render: (text) => {
+      return <span className="wspre">{text}</span>
     },
-    {
-      title: '操作时间',
-      dataIndex: 'createAt',
+  },
+  // {
+  //   title: '所属平台',
+  //   dataIndex: 'platform',
+  //   hideInTable: isTeant,
+  // },
+  {
+    title: '所属风险域',
+    dataIndex: 'riskDomain',
+    hideInTable: isTeant,
+  },
+  {
+    title: '操作人',
+    dataIndex: 'updateUserName',
+  },
+  {
+    title: '规则版本',
+    dataIndex: 'ruleVersion',
+    render: (text, record) => {
+      return !!text && text != '-' ? (
+        <a href={record.linkUrl} target="_blank" rel="noreferrer">
+          {text}
+        </a>
+      ) : (
+        '-'
+      )
     },
-  ]
+  },
+  {
+    title: '启用状态',
+    dataIndex: 'enable',
+    render: (enable, record) => (record.ruleCartType === 'D_FLOW' ? '-' : enable),
+  },
+  {
+    title: '操作时间',
+    dataIndex: 'updateAt',
+  },
+  {
+    title: '操作',
+    key: 'action',
+    render: (text, record) => (
+      <div className="w120">
+        <Space size="middle">
+          {record.ruleCartType != 'D_FLOW' && (
+            <Button type="primary" size="small">
+              <a className="rowdiff">规则差异</a>
+            </Button>
+          )}
+        </Space>
+      </div>
+    ),
+  },
+]
+
+const detailForCart = [
+  {
+    title: '规则编号',
+    dataIndex: 'ruleNo',
+  },
+  {
+    title: '规则类型',
+    dataIndex: 'ruleCartType',
+    render: (text) => {
+      return <span className="wspre">{text}</span>
+    },
+  },
+  // {
+  //   title: '所属平台',
+  //   dataIndex: 'platform',
+  // },
+  // {
+  //   title: '所属团队',
+  //   dataIndex: 'teamdesc',
+  // },
+  {
+    title: '操作人',
+    dataIndex: 'createUserName',
+  },
+  {
+    title: '操作时间',
+    dataIndex: 'createAt',
+  },
+]
 const publishColumns = {
   list,
   detail,
   detailForNSE,
   detailForCart,
 }
-export {
-  publishColumns
-}
+export { publishColumns }

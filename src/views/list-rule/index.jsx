@@ -63,7 +63,7 @@ function Index(props) {
       render: (_, record) => {
         return [
           <>
-            <AuthWrapper auth={['nse_flow_selector:view']}>
+            <AuthWrapper auth={['nse_flow_selector:view','B00000185']}>
               <LinkButton
                 key="edit"
                 goto={goto}
@@ -80,7 +80,7 @@ function Index(props) {
                 复制
               </a>
             </AuthWrapper> */}
-            <AuthWrapper auth={['nse_flow_selector:edit']}>
+            <AuthWrapper auth={['nse_flow_selector:edit','B00000184']}>
             <LinkButton
                 key="edit"
                 goto={goto}
@@ -214,7 +214,7 @@ function Index(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = []
-            if (isCanOption(roles, ['nse_flow_selector:edit'])) {
+            if (isCanOption(roles, ['nse_flow_selector:edit','B00000184'])) {
               arr.push(
                 ...[
                   ...dom.reverse(),
@@ -243,7 +243,7 @@ function Index(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_flow_selector:edit'])) {
+          if (isCanOption(roles, ['nse_flow_selector:edit','B00000184'])) {
             arr.push(
               ...[
                 <Button  type="primary"  key="show" disabled={selectedRowKeys.length === 0} onClick={()=>handleStatus('1')}>

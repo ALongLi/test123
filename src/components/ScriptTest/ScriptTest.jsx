@@ -1,12 +1,11 @@
 import React, { useRef, useState, useImperativeHandle, useReducer, useEffect } from 'react'
-import ProTable, { EditableProTable } from '@ant-design/pro-table'
+import { EditableProTable } from '@ant-design/pro-table'
 // import ProCard from '@ant-design/pro-card'
-import { Button, Col, Modal, message, Radio } from 'antd'
+import { Button, Col, Modal, message, Radio, Popover, Table } from 'antd'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { CodeEditor } from '@/components/CodeEditor'
-import { ORIGIN } from '@/config/codeEdit'
 import { platformEnum, platform } from '@/utils'
-
+import { useSelector } from 'react-redux'
 /**
  * This is just a simple version of deep copy
  * Has a lot of edge cases bug
@@ -62,7 +61,9 @@ export default function ModalTest(props) {
   const { inputParams, scriptInfo = {}, width = '1200px', titleExtra = {} } = props
   const { visible, setVisible } = props
   const [testType, setTestType] = useState(2)
-
+  const { webSite } = useSelector(({ common }) => {
+    return { webSite: common.webSite }
+  })
   const defaultData = [
     {
       id: Date.now().toString(),
@@ -76,7 +77,6 @@ export default function ModalTest(props) {
   "inputName":"inputValue"
 }`
           : `{
-    "eventId": "testEventId",
     "eventPoint": "testEp",
     "scene": "testScene"
 }`,
@@ -118,7 +118,6 @@ export default function ModalTest(props) {
       "inputName":"inputValue"
 }`
               : `{
-        "eventId": "testEventId",
         "eventPoint": "testEp",
         "scene": "testScene"
 }`,
@@ -146,7 +145,7 @@ export default function ModalTest(props) {
       dataIndex: 'testPlatform',
       width: '150px',
       renderFormItem: (item) => {
-        return <Radio.Group defaultValue={item.testPlatform} options={ORIGIN} />
+        return <Radio.Group defaultValue={item.testPlatform} options={webSite.list} />
       },
     })
   }
@@ -187,7 +186,6 @@ export default function ModalTest(props) {
       "inputName":"inputValue"
       }`
           : `{
-        "eventId": "testEventId",
         "eventPoint": "testEp",
         "scene": "testScene"
       }`,
@@ -296,20 +294,60 @@ export default function ModalTest(props) {
       // renderFormItem: () => {
       //   return <ParamList inputParams={cloneDeep(inputParams)} />
       // },
-      render: (_) => {
-        return (
-          <>
-            {Array.isArray(_)
-              ? (_ || []).map((item) => (
-                  <>
-                    <span style={{ width: '100%' }}>{item.paramName}:</span>
-                    <span style={{ width: '100%' }}>{item.value}</span>
-                  </>
-                ))
-              : _}
-          </>
-        )
+      render: (inputParams) => {
+        if (inputParams?.length < 3) {
+          return (
+            <>
+              <p>
+                {inputParams[0].paramName} : {inputParams[0].value}
+              </p>
+              <p>
+                {inputParams[1].paramName} : {inputParams[0].value}
+              </p>
+            </>
+          )
+        } else {
+          const content = (
+            <div>
+              {inputParams.map((item, index) => (
+                <p key={`team_${index}`}>
+                  {item.paramName} : {item.value}
+                </p>
+              ))}
+            </div>
+          )
+
+          return (
+            <Popover content={content} title="入参">
+              <p>
+                {inputParams[0].paramName} : {inputParams[0].value}
+              </p>
+              <p>
+                {inputParams[1].paramName} : {inputParams[0].value}
+              </p>
+              <a>悬浮查看更多</a>
+            </Popover>
+          )
+        }
+
+        // (
+        //   <span className='wbba maw400'>TODO</span>
+        // )
       },
+      // render: (_) => {
+      //   return (
+      //     <>
+      //       {Array.isArray(_)
+      //         ? (_ || []).map((item) => (
+      //             <>
+      //               <span style={{ width: '100%' }}>{item.paramName}:</span>
+      //               <span style={{ width: '100%' }}>{item.value}</span>
+      //             </>
+      //           ))
+      //         : _}
+      //     </>
+      //   )
+      // },
     },
     {
       title: '预期结果',
@@ -331,6 +369,7 @@ export default function ModalTest(props) {
       title: '上下文参数（报文）',
       dataIndex: 'contextParams',
       width: '150px',
+      ellipsis: true,
     },
     {
       title: '符合预期',
@@ -657,13 +696,13 @@ export default function ModalTest(props) {
         style={{ maxWidth: '80%' }}
         open={testHisBody.visible}
         onCancel={cancelTestHis}
-        zIndex={1100}
+        zIndex={1010}
         footer={[
           <Button key="back" onClick={cancelTestHis}>
             关闭
           </Button>,
         ]}>
-        <ProTable
+        <Table
           headerTitle=""
           rowKey="indicatorRuleNo"
           columns={testHisColumns}
@@ -671,7 +710,7 @@ export default function ModalTest(props) {
           toolBarRender={false}
           bordered
           dataSource={testHisBody.data}
-          search={false}></ProTable>
+          search={false}></Table>
       </Modal>
     </>
   )

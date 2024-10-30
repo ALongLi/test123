@@ -1,11 +1,26 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import { getUserInfo } from '@/services/user'
 import { getContractDataType } from '@/services/cp-manager'
-import { getEventPoint, getViConfigSelectList, getEventPointRoleMap } from '@/services/common'
+import {
+  getEventPoint,
+  getViConfigSelectList,
+  getEventPointRoleMap,
+  siteCorps,
+  getWebSites,
+} from '@/services/common'
 import { getTreeData } from '@/services/feature-manage'
 import { getDecisionCodeTreeData, getRuleCategoryTreeData } from '@/services/strategy-manage'
 import { getNodeTypeSelectList } from '@/services/blood-line'
+import { getAuthDomainKey } from '@/utils'
+import { getCookie, setCookie } from '@ctrip/nfes-util'
+import {
+  getTenantGenerate,
+  getTenantList,
+  domainList,
+  domainGenerate,
+} from '@/services/tenant/tenAndUser'
 import { getModelInputValueTreeDataMap } from '@/services/model-platform'
+const authDomainKey = getAuthDomainKey() //取风险域的key名
 export const exampleInitialState = {
   // 用户信息
   userInfo: {
@@ -13,6 +28,7 @@ export const exampleInitialState = {
     bizRoles: [],
     authDomains: [],
   },
+  webSite: { map: {}, list: [] }, //站点，数据格式：[{label:"1",value:"sg-新加坡"}]
   // 枚举值
   enumList: {
     attributeCategorySelect: [], // 属性分类
@@ -324,12 +340,27 @@ export const getRuleCategory = createAsyncThunk('common/getRuleCategory', async 
   }
   return ruleCategoryList
 })
-// 获取用户信息
-export const getInfo = createAsyncThunk('common/getInfo', async () => {
-  const userData = await getUserInfo()
-  const { administrator, roles } = userData
-  if (administrator) roles.push('administrator')
+// 获取用户信息 rsk_tenant_token 存在租户获取，不存在则白户或者管理平台获取
+export const getInfo = createAsyncThunk('common/getInfo', async (rsk_tenant_token) => {
+  const userData = await getUserInfo(rsk_tenant_token)
+
   return userData
+})
+// 获取站点信息
+export const getWebSite = createAsyncThunk('common/webSite', async () => {
+  const site = await siteCorps()
+  let map = {},
+    list = []
+  if (site.code == '0') {
+    const newdata = site.body.forEach((item) => {
+      list.push({ label: item.name, value: item.name, code: item.code })
+      map[item.name] = item.name
+    })
+  }
+  return {
+    map,
+    list,
+  }
 })
 
 const waitTime = (time = 2000) => {
@@ -390,6 +421,10 @@ export const commonSlice = createSlice({
   initialState: {
     ...exampleInitialState,
     andOr: 'and',
+    webSite: {
+      list: [],
+      map: {},
+    },
   },
   reducers: {
     setInfo: (state, action) => {
@@ -433,6 +468,9 @@ export const commonSlice = createSlice({
     },
     [getInfo.fulfilled]: (state, action) => {
       state.userInfo = action.payload
+    },
+    [getWebSite.fulfilled]: (state, action) => {
+      state.webSite = action.payload
     },
     [getEnumAndEP.fulfilled]: (state, action) => {
       state.eventPoint = action.payload.eventPoint

@@ -104,6 +104,8 @@ export default function Index(props) {
     {
       title: '风险域',
       dataIndex: 'riskDomain',
+      width: 100,
+
       valueEnum: riskDomainSelectEnum,
       hideInSearch: true,
     },
@@ -157,7 +159,7 @@ export default function Index(props) {
       fixed: 'right',
       align: 'left',
       render: (_, record) => [
-        <AuthWrapper key="view" auth={['custom_decision:view']}>
+        <AuthWrapper key="view" auth={['custom_decision:view', 'B00000053']}>
           <a
             className="view"
             target="_blank"
@@ -166,7 +168,7 @@ export default function Index(props) {
             查看
           </a>
         </AuthWrapper>,
-        <AuthWrapper key="edit" auth={['custom_decision:edit']}>
+        <AuthWrapper key="edit" auth={['custom_decision:edit', 'B00000054']}>
           <LinkButton
             className="copy"
             goto={goto}
@@ -174,7 +176,7 @@ export default function Index(props) {
             复制
           </LinkButton>
         </AuthWrapper>,
-        <AuthWrapper key="CommonShoping" auth={['custom_decision:edit']}>
+        <AuthWrapper key="CommonShoping" auth={['B00000074']}>
           <CommonShoping
             record={record}
             key="shopping"
@@ -328,7 +330,7 @@ export default function Index(props) {
               icon={<PlusOutlined />}
               key="add"
               type="primary"
-              disabled={!isCanOption(roles, ['custom_decision:edit'])}
+              disabled={!isCanOption(roles, ['custom_decision:edit', 'B00000054'])}
               onClick={() => {
                 goto(`/strategy-manage/custom-decision/details?type=add`)
               }}>
@@ -350,7 +352,7 @@ export default function Index(props) {
         }}
         tableAlertRender={false}
         toolBarRender={() => [
-          <AuthWrapper key="s" auth={['custom_decision:edit']}>
+          <AuthWrapper key="edit" auth={['custom_decision:edit', 'B00000054']}>
             <Button
               id="batchShow"
               style={{ marginRight: '8px' }}
@@ -365,6 +367,9 @@ export default function Index(props) {
               onClick={handleOffline}>
               批量申请下线
             </Button>
+            
+          </AuthWrapper>,
+          <AuthWrapper key="add" auth={['shopping_cart:add','B00000074']}>
             <Button
               id="addPublish"
               disabled={selectedRowKeys.length === 0}
@@ -372,7 +377,7 @@ export default function Index(props) {
               批量添加到待验证清单
             </Button>
           </AuthWrapper>,
-          <AuthWrapper key="del" auth={['custom_decision:delete']}>
+          <AuthWrapper key="del" auth={['custom_decision:delete', 'B00000055']}>
             <Button id="batchDelete" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
               批量删除
             </Button>

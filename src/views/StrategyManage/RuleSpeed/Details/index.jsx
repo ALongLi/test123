@@ -39,6 +39,8 @@ import LoadingButton from '@/components/LoadingButton'
 import { platform, platformEnum } from '@/utils'
 import { getSaveSelectOption } from '@/services/cp-manager/data-merge'
 import { getAllScenesForCPS } from '@/services/common'
+import { isCanOption } from '@/utils/member'
+import { cloneDeep } from 'lodash-es'
 const FormItem = Form.Item
 const { warning } = Modal
 const layout = {
@@ -73,28 +75,27 @@ const { TextArea } = Input
 //   </div>
 // )
 
-export const resDecision = [
-  {
-    code: 'pass',
-    name: '通过',
-  },
-  {
-    code: 'refuse',
-    name: '拒绝',
-  },
-]
+
 const Details = (props) => {
   const {
     details,
     goto,
     treeData,
-    treeDataDecision,
     type = 'add',
     eventPoint: { list },
     eventPointWrite,
     ruleNo,
     ruleVersion,
+    roles,
   } = props
+  let treeDataDecision = props.treeDataDecision
+  if (treeDataDecision.length > 0) {
+    treeDataDecision = cloneDeep(treeDataDecision)
+    treeDataDecision.forEach((item) => {
+      item.disabled = true
+    })
+  }
+  console.log('roles---', roles)
   const [form] = Form.useForm()
   const myGraphRef = useRef()
   // action决策配置
@@ -159,6 +160,7 @@ const Details = (props) => {
   const [sceneOpt, setSceneOpt] = useState([])
 
   const [decisionTable, setDecisionTable] = useState([])
+  const [noDecisionTips,setNoDecisionTips] = useState('')
 
   const nestedColumns = [
     {
@@ -207,11 +209,12 @@ const Details = (props) => {
       setSelectNos(vals)
       getSaveSelectOptionFun(vals)
       const res = await getDetailByEpNo({ epNo: vals })
-      const { code, body } = res || { code: '', body: {} }
+      const { code, body,message:msg } = res || { code: '', body: {} }
       if (code == '0') {
-        const { id, descriptions } = body || { id: '', desription: [] }
+        const { id, descriptions } = body || { id: '', descriptions: [] }
         setDecisionTable(descriptions)
         setRiskLevelConfigId(id)
+        setNoDecisionTips(msg)
         // setContent(expandedRowRender(desription))
       }
     }
@@ -366,13 +369,14 @@ const Details = (props) => {
       if (details && details?.epNos && details?.epNos?.length > 0) {
         getSaveSelectOptionFun(details?.epNos[0])
         const res = await getDetailByEpNo({ epNo: details?.epNos[0] })
-        const { code, body } = res || { code: '', body: {} }
+        const { code, body, message } = res || { code: '', body: {} }
 
         if (code == '0') {
-          const { id, descriptions } = body || { id: '', desription: [] }
+          const { id, descriptions } = body || { id: '', descriptions: [] }
           setDecisionTable(descriptions)
           setRiskLevelConfigId(id)
-        }
+          setNoDecisionTips(msg)
+        } 
       }
     })()
   }, [details])
@@ -502,19 +506,11 @@ const Details = (props) => {
             </FormItem>
           ) : (
             <FormItem
-              label="决策结果:"
-              name="decisionType"
-              rules={[{ required: true, message: '请选择决策结果' }]}>
-              <Radio.Group>
-                {resDecision?.map((v) => {
-                  return (
-                    <Radio value={v.code} key={v.code + v.name}>
-                      {v.name}
-                    </Radio>
-                  )
-                })}
-              </Radio.Group>
-            </FormItem>
+            label="决策结果:"
+            name="decisionType"
+            rules={[{ required: true, message: '请选择决策结果' }]}>
+              <span style={{color:'red'}}> {noDecisionTips || '该接入点下未配置决策分，请先去决策分管理配置。'}</span>
+          </FormItem>
           )}
 
           <FormItem label="决策分:">
@@ -547,7 +543,7 @@ const Details = (props) => {
               treeDefaultExpandAll
             />
           </FormItem>
-          {platform == platformEnum.NSE && (
+          {platform == platformEnum.NSE && isCanOption(roles, ['B00000251']) && (
             <FormItem
               label="决策操作:"
               {...formItemLayout2}

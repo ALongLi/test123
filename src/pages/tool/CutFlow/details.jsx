@@ -18,16 +18,14 @@ class Index extends BasePage {
     const { type = '', configNo = '', ruleNo = '', ruleVersion = '' } = this.props.query || {}
 
     let details = {}
-    if (configNo ||  ruleNo) {
-    
+    if (configNo || ruleNo) {
       let res = await getCutFlowDetail({
-        configNo:configNo || ruleNo,
+        configNo: configNo || ruleNo,
         ruleVersion,
       })
       if (res.code === '0') {
         details = res.body
       }
-    
     }
     this.setState({
       details,
@@ -43,19 +41,12 @@ class Index extends BasePage {
   render() {
     const {
       userInfo: { roles },
-      eventPoint,
     } = this.props
     const { type, details } = this.state
     return (
       <div className="main-con">
         {details && (
-          <TableList
-            goto={this.props.goto}
-            roles={roles}
-            type={type}
-            details={details}
-            eventPoint={eventPoint}
-          />
+          <TableList goto={this.props.goto} roles={roles} type={type} details={details} />
         )}
       </div>
     )

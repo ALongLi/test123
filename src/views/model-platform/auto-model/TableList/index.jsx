@@ -5,7 +5,8 @@ import { Button, message, Modal, TreeSelect } from 'antd'
 import moment from 'moment'
 import {
   getAutoModelList,
-  downloadFile
+  downloadFile,
+  downloadNewModel
 } from '@/services/model-platform'
 import { isCanOption } from '@/utils/member'
 import LinkButton from '@/components/LinkButton'
@@ -63,13 +64,11 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_old_model_file:download'])) {
-          arr.push(
-            <LinkButton key="download" onClick={() => downloadFile([record])}>
-              下载
-            </LinkButton>
-          )
-        }
+        arr.push(
+          <LinkButton key="download" onClick={() => downloadNewModel([record])}>
+            下载
+          </LinkButton>
+        )
         return arr
       },
     },

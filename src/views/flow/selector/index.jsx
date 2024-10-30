@@ -148,7 +148,7 @@ function Index(props) {
       render: (_, record) => {
         return [
           <>
-            <AuthWrapper auth={['nse_flow_selector:view']}>
+            <AuthWrapper auth={['nse_flow_selector:view','B00000185']}>
               <a
                 key="edit"
                 onClick={()=>{
@@ -166,7 +166,7 @@ function Index(props) {
                 复制
               </a>
             </AuthWrapper> */}
-            <AuthWrapper auth={['nse_flow_selector:edit']}>
+            <AuthWrapper auth={['B00000074']}>
               <CommonShoping
                 record={record}
                 key="shopping"
@@ -333,7 +333,7 @@ function Index(props) {
                   icon={<PlusOutlined />}
                   key="submit"
                   type="primary"
-                  disabled={!isCanOption(roles, ['nse_flow_selector:edit'])}
+                  disabled={!isCanOption(roles, ['nse_flow_selector:edit','B00000184'])}
                   onClick={() => {
                     goto(`/flow/selector/details`)
                   }}>
@@ -356,7 +356,7 @@ function Index(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_flow_selector:edit'])) {
+          if (isCanOption(roles, ['nse_flow_selector:edit','B00000184'])) {
             arr.push(
               ...[
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
@@ -365,6 +365,14 @@ function Index(props) {
                 <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                   批量申请下线
                 </Button>,
+               
+              ]
+            )
+          }
+          if (isCanOption(roles, ['shopping_cart:add','B00000074'])) {
+            arr.push(
+              ...[
+                
                 <Button
                   key="add"
                   disabled={selectedRowKeys.length === 0}
@@ -374,7 +382,7 @@ function Index(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['nse_flow_selector:delete'])) {
+          if (isCanOption(roles, ['nse_flow_selector:delete','B00000186'])) {
             arr.push(
               <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除

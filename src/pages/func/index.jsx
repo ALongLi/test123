@@ -7,13 +7,13 @@ import { deleteFeatureFunction, enableFeatureFunction, getFuncList } from '@/ser
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal } from 'antd'
-import React, { useCallback, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 
 import { isCanOption } from '@/components/AuthWrapper'
 import { withNavigation } from '@/components/BasePage'
-import { getAuthDomainKey } from '@/utils'
+import { isTeant, platform, platformEnum } from '@/utils'
+import { getWorkDomain } from '@/utils/common'
 import { runtimeStatus } from '@/utils/enum'
-import { getCookie } from '@ctrip/nfes-util'
 import { useSelector } from 'react-redux'
 
 function Index(props) {
@@ -23,8 +23,7 @@ function Index(props) {
   const formRef = useRef()
 
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const authDomainKey = getAuthDomainKey() //取风险域的key名
-  const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey))).code
+  const workDomain = getWorkDomain()
 
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
@@ -87,49 +86,59 @@ function Index(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_feature_function:view'])) {
+        if (isCanOption(roles, ['nse_feature_function:view','B00000178','FP29178'])) {
           arr.push(
             <a
               id="btnDetail"
               href={`/feature-manage/func/detailsView?ruleNo=${record.funcName}`}
-              target='_blank'
+              target="_blank"
               rel="noreferrer">
               查看
             </a>
           )
         }
-        if (isCanOption(roles, ['nse_feature_function:edit'])) {
-          if (workDomain == 'common') {
-            arr.push(
-              ...[
-                <LinkButton
-                id="btnCopy"
-                  key="copy"
-                  href={`/feature-manage/func/details?type=copy&ruleNo=${record.funcName}`}
-                  goto={goto}>
-                  复制
-                </LinkButton>,
-                <CommonShoping
-                  record={record}
-                  key="shopping"
-                  ruleCartType={'FUNCTION'}
-                  reload={reload}
-                  ruleNo={record?.funcName}
-                />,
-              ]
-            )
+        if (isCanOption(roles, ['nse_feature_function:edit','B00000179','FP29179'])) {
+          // 租户管理没有风险域
+          if (record.isGlobal) {
+            // 系统函数策略平台不能操作
           } else {
-            arr.push(
-              ...[
-                <CommonShoping
-                  record={record}
-                  key="shopping"
-                  ruleCartType={'FUNCTION'}
-                  reload={reload}
-                  ruleNo={record?.funcName}
-                />,
-              ]
-            )
+            if (workDomain == 'common' || isTeant) {
+              arr.push(
+                ...[
+                  <LinkButton
+                    id="btnCopy"
+                    key="copy"
+                    href={`/feature-manage/func/details?type=copy&ruleNo=${record.funcName}`}
+                    goto={goto}>
+                    复制
+                  </LinkButton>,
+                 
+                ]
+              )
+              if(isCanOption(roles, ['B00000074','FP31953'])){
+                arr.push(
+                    <CommonShoping
+                    record={record}
+                    key="shopping"
+                    ruleCartType={'FUNCTION'}
+                    reload={reload}
+                    ruleNo={record?.funcName}
+                  />,
+                )
+              }
+            } else  if(isCanOption(roles, ['B00000074','FP31953'])){
+              arr.push(
+                ...[
+                  <CommonShoping
+                    record={record}
+                    key="shopping"
+                    ruleCartType={'FUNCTION'}
+                    reload={reload}
+                    ruleNo={record?.funcName}
+                  />,
+                ]
+              )
+            }
           }
         }
         return arr
@@ -268,17 +277,24 @@ function Index(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = []
-            if (isCanOption(roles, ['nse_feature_function:edit', 'nse_feature_function:view'])) {
-              if (workDomain == 'common') {
+            if (
+              isCanOption(roles, [
+                'nse_feature_function:edit',
+                'nse_feature_function:view',
+                'FP29179',
+                'B00000179'
+              ])
+            ) {
+              if (workDomain == 'common' || isTeant) {
                 arr.push(
                   ...[
                     ...dom.reverse(),
                     <Button
-                    id="btnAdd"
+                      id="btnAdd"
                       icon={<PlusOutlined />}
                       key="add"
                       type="primary"
-                      disabled={!isCanOption(roles, ['nse_feature_function:edit'])}
+                      disabled={!isCanOption(roles, ['nse_feature_function:edit','B00000179','FP29179'])}
                       onClick={() => {
                         goto(`/feature-manage/func/details?type=add`)
                       }}>
@@ -300,6 +316,9 @@ function Index(props) {
         rowSelection={{
           selectedRowKeys,
           onChange: onSelectChange,
+          getCheckboxProps: (record) => ({
+            disabled: record.isGlobal,
+          }),
         }}
         tableAlertRender={false}
         // tableAlertRender={({ selectedRowKeys, selectedRows, onCleanSelected }) => (
@@ -314,17 +333,38 @@ function Index(props) {
         // )}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_feature_function:edit']) && workDomain == 'common') {
+          if (
+            isCanOption(roles, ['nse_feature_function:edit','B00000179','FP29179']) &&
+            (workDomain == 'common' || isTeant)
+          ) {
             arr.push(
               ...[
-                <Button id="btnBatchOnline" key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
+                <Button
+                  id="btnBatchOnline"
+                  key="show"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={handleOnline}>
                   批量申请上线
                 </Button>,
-                <Button id="btnBatchOffline" key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
+                <Button
+                  id="btnBatchOffline"
+                  key="out"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={handleOffline}>
                   批量申请下线
                 </Button>,
+                
+              ]
+            )
+          }
+          if (
+            isCanOption(roles, ['shopping_cart:add','B00000074','FP31953']) &&
+            (workDomain == 'common' || isTeant)
+          ) {
+            arr.push(
+              ...[
                 <Button
-                 id="btnBatchPulish"
+                  id="btnBatchPulish"
                   key="add"
                   disabled={selectedRowKeys.length === 0}
                   onClick={handleBatchAddRelease}>
@@ -333,9 +373,16 @@ function Index(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['nse_feature_function:delete']) && workDomain == 'common') {
+          if (
+            isCanOption(roles, ['nse_feature_function:delete','B00000180','FP30600']) &&
+            (workDomain == 'common' || isTeant)
+          ) {
             arr.push(
-              <Button id="btnBatchDel" key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
+              <Button
+                id="btnBatchDel"
+                key="del"
+                disabled={selectedRowKeys.length === 0}
+                onClick={onDelete}>
                 批量删除
               </Button>
             )

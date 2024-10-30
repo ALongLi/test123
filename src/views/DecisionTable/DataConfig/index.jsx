@@ -156,7 +156,7 @@ export default function DetailsView(props) {
       delList,
       ...matrixData,
     })
-    if (code != -1) {
+    if (code =='0') {
       actionRef.current.reload()
       message.success('操作成功')
       goto('/decision-table')
@@ -363,7 +363,7 @@ export default function DetailsView(props) {
       <CommonHistoryList
         historyType="DECISION_TABLE"
         ruleNo={details.decisionName}
-        editAuth={isCanOption(roles, ['nse_decision_table:edit'])}
+        editAuth={isCanOption(roles, ['nse_decision_table:edit','B00000102'])}
       />
 
       <Import

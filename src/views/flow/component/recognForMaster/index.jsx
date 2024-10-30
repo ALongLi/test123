@@ -334,7 +334,7 @@ export default function RecognFlowForMaster(props) {
         width={'70%'}
         destroyOnClose={true}
         onClose={() => onClose()}
-        visible={routerVisible}
+        open={routerVisible}
         // bodyStyle={{ paddingBottom: 80 }}
         // extra={
         // }
@@ -383,7 +383,7 @@ export default function RecognFlowForMaster(props) {
         width={'40%'}
         destroyOnClose={true}
         onClose={onClose}
-        visible={ruleSetVisible}>
+        open={ruleSetVisible}>
         <Form
           hideRequiredMark
           {...layoutLong}
@@ -439,7 +439,7 @@ export default function RecognFlowForMaster(props) {
         width={'40%'}
         destroyOnClose={true}
         onClose={onClose}
-        visible={metricVisible}>
+        open={metricVisible}>
         <Form
           hideRequiredMark
           initialValues={{

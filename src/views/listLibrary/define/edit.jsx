@@ -14,6 +14,7 @@ import {
   Tooltip,
 } from 'antd'
 import React, { useRef, useState } from 'react'
+import { useSelector } from 'react-redux'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import ProForm, {
   ProFormDependency,
@@ -26,7 +27,7 @@ import ProForm, {
 // import './index.scss'
 
 import { useAsyncEffect, useSetState } from 'ahooks'
-import { corpEnum, enctyType, splitType } from './Enum'
+import { enctyType, splitType } from './Enum'
 import {
   addBWList,
   editBWList,
@@ -38,6 +39,7 @@ import {
 import { EditableProTable } from '@ant-design/pro-table'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import MultiDemension from '../component/MultiDimension'
+import { useRouteLoaderData } from 'react-router-dom'
 import './edit.scss'
 import { uniqBy } from 'lodash-es'
 import { cloneDeep } from 'lodash-es'
@@ -65,6 +67,10 @@ const customLayout = {
 const { Option } = Select
 function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
   console.log('sourceList', sourceList, listItem)
+  const { webSite } = useSelector(({ common }) => {
+    return { webSite: common.webSite }
+  })
+  const tenantDomain = useRouteLoaderData('root-layout')
   const [form] = Form.useForm()
   const formRef = useRef()
   const actionRef = useRef()
@@ -83,7 +89,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
     listNo: '',
     split: '',
     // rwProxy: 0,
-    corp: '0',
+    corps: ['CTRIP'],
     external: false,
     ...listItem,
     // multi: listItem.multi == true ? 'multi' : 'single',
@@ -190,7 +196,6 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
           }
         }
         console.log('body---', body, dimensionBody)
-
         setDetails({
           originNameList: body || [],
           dimensionList: dimensionList || [],
@@ -497,6 +502,10 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
       ...extDimensionMap,
       rwProxy: 0,
     }
+    if (type == 'edit') {
+      //编辑时加下listNo
+      params.listNo = listItem.listNo
+    }
     if (rwProxy) {
       params.rwProxy = Number(rwProxy)
     }
@@ -559,6 +568,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
     // }
 
     // return false
+    params.corps = params.corps.join(',')
     console.log('params---', params)
     if (type === 'edit') {
       const { code, message: msg } = await editBWList(params)
@@ -610,6 +620,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
           enabled: true,
           ...details,
           extDimension,
+          corps:details.corp?.split(',')
         }}>
         <Card title="名单库数据信息">
           <Row>
@@ -623,7 +634,10 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
                   getDataBySource(source)
                 }}
                 fieldProps={{
-                  options: sourceList,
+                  options:
+                    tenantDomain['rsk_tenant_id'] == 'finance'
+                      ? sourceList
+                      : [{ label: '通用', value: '13' }], //金融租户有全部来源，其它租户只有通用
                 }}
               />
             </Col>
@@ -662,11 +676,24 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
             </ProFormDependency>
             <Col span={24}>
               <ProFormSelect
-                name="corp"
+                name="corps"
                 label="站点"
-                disabled={type}
+                // disabled={type}
                 rules={[{ required: true, message: '请选择' }]}
-                valueEnum={corpEnum}
+                valueEnum={webSite.map}
+                fieldProps={{
+                  mode: 'multiple',
+                }}
+                removeIcon={<></>}
+                options={
+                  type == 'edit'
+                    ? webSite.list.map((item) => {
+                        const isDisab =details.corp?.split(',').includes(item.value) 
+                        //只能加不能删
+                        return { ...item, disabled: isDisab }
+                      })
+                    : webSite.list
+                }
               />
             </Col>
 
@@ -696,20 +723,22 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
                 }
               }}
             </ProFormDependency>
+            {tenantDomain['rsk_tenant_id'] == 'finance' && (
+              <Col span={24}>
+                <ProFormSwitch
+                  name="external"
+                  layout="vertical"
+                  label="是否对外"
+                  tooltip="供风控外部人员对名单数据进行录入和查看"
+                  rules={[{ required: true, message: '请选择' }]}
+                  fieldProps={{
+                    checkedChildren: '是',
+                    unCheckedChildren: '否',
+                  }}
+                />
+              </Col>
+            )}
 
-            <Col span={24}>
-              <ProFormSwitch
-                name="external"
-                layout="vertical"
-                label="是否对外"
-                tooltip="供风控外部人员对名单数据进行录入和查看"
-                rules={[{ required: true, message: '请选择' }]}
-                fieldProps={{
-                  checkedChildren: '是',
-                  unCheckedChildren: '否',
-                }}
-              />
-            </Col>
             <ProFormDependency name={['external']}>
               {({ external }) => {
                 // getOriginNameList(source)
@@ -798,15 +827,18 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
                 // disabled={type === 'edit'}
               />
             </Col>
-            <Col span={24}>
-              <ProFormText
-                name="listNo"
-                label="名单库编号"
-                tooltip="非必填，为空则系统自动生成"
-                placeholder="非必填，为空则系统自动生成"
-                disabled={type == 'edit'}
-              />
-            </Col>
+            {tenantDomain['rsk_tenant_id'] == 'finance' && (
+              <Col span={24}>
+                <ProFormText
+                  name="listNo"
+                  label="名单库编号"
+                  tooltip="非必填，为空则系统自动生成"
+                  placeholder="非必填，为空则系统自动生成"
+                  disabled={type == 'edit'}
+                />
+              </Col>
+            )}
+
             <Col span={24}>
               <ProFormSelect name="riskScene" label="风险场景" valueEnum={bwEnumObj?.body?.['1']} />
             </Col>

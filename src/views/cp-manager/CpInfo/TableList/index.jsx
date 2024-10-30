@@ -43,7 +43,7 @@ function TableList(props) {
   const getMenu = (record) => {
     const menu = (
       <Menu>
-        {isCanOption(roles, ['scene_contract:delete ']) && record?.canDel && (
+        {isCanOption(roles, ['scene_contract:delete','B00000013']) && record?.canDel && (
           <Menu.Item key="del">
             <a
               key="delete"
@@ -56,7 +56,7 @@ function TableList(props) {
         )}
       </Menu>
     )
-    if (isCanOption(roles, ['scene_contract:delete ']) && record?.canDel) {
+    if (isCanOption(roles, ['scene_contract:delete','B00000013']) && record?.canDel) {
       return [
         {
           key: 'delete',
@@ -208,7 +208,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = [
-          <AuthWrapper key="handle" auth={['scene_contract:view']}>
+          <AuthWrapper key="handle" auth={['scene_contract:view','B00000011']}>
             <a
               key="view"
               href={`cp-info/details?sceneCode=${record.sceneCode}&type=view`}
@@ -223,7 +223,7 @@ function TableList(props) {
               查看
             </a>
           </AuthWrapper>,
-          <AuthWrapper key="handle2" auth={['scene_contract:edit']}>
+          <AuthWrapper key="handle2" auth={['scene_contract:edit','B00000012']}>
             <Space>
               <a
                 key="copy"
@@ -232,13 +232,7 @@ function TableList(props) {
                 }}>
                 复制
               </a>
-              <CommonShoping
-                record={record}
-                key="shopping"
-                ruleCartType={'SCENE_CONTRACT'}
-                reload={reload}
-                ruleNo={record?.sceneCode}
-              />
+             
               <Dropdown
                 menu={{
                   items: getMenu(record),
@@ -250,6 +244,15 @@ function TableList(props) {
                 </a>
               </Dropdown>
             </Space>
+          </AuthWrapper>,
+          <AuthWrapper key="handle3" auth={['B00000074']}>
+             <CommonShoping
+                record={record}
+                key="shopping"
+                ruleCartType={'SCENE_CONTRACT'}
+                reload={reload}
+                ruleNo={record?.sceneCode}
+              />
           </AuthWrapper>,
         ]
 
@@ -284,7 +287,7 @@ function TableList(props) {
   }
 
   /**
-   * 批量添加到待发布清单
+   * 批量添加到待验证清单
    */
   const handleBatchAddRelease = async () => {
     const param = selectedRowKeys.map((item) => {
@@ -294,7 +297,7 @@ function TableList(props) {
       }
     })
     Modal.confirm({
-      title: '确认批量添加到待发布清单吗？',
+      title: '确认批量添加到待验证清单吗？',
       icon: <ExclamationCircleOutlined />,
       content: '',
       okText: '确认',
@@ -302,7 +305,7 @@ function TableList(props) {
       onOk: async (close) => {
         let res = await batchAddRelease(param)
         if (res.code === '0') {
-          message.success(`批量添加到待发布清单成功${res.body}`)
+          message.success(`批量添加到待验证清单成功${res.body}`)
           actionRef.current.reload()
         } else {
           close()
@@ -443,7 +446,7 @@ function TableList(props) {
           x: 2000,
         }}
         toolBarRender={() => [
-          <AuthWrapper key="handle" auth={['scene_contract:edit']}>
+          <AuthWrapper key="handle" auth={['scene_contract:edit','B00000012']}>
             <Space>
               <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
                 批量申请上线
@@ -451,13 +454,16 @@ function TableList(props) {
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                 批量申请下线
               </Button>
-              <Button
+              
+            </Space>
+          </AuthWrapper>,
+          <AuthWrapper key="handle2" auth={['shopping_cart:add','B00000074']}>
+            <Button
                 key="add"
                 disabled={selectedRowKeys.length === 0}
                 onClick={handleBatchAddRelease}>
-                批量添加到待发布清单
+                批量添加到待验证清单
               </Button>
-            </Space>
           </AuthWrapper>,
         ]}></ProTable>
 

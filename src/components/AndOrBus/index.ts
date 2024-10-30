@@ -19,6 +19,7 @@ interface IProps {
   mode: 'edit' | 'view'
   extend: any
   isRuleFlag?: boolean
+  configType: string
 }
 
 export enum NodeTypes {
@@ -55,6 +56,7 @@ export default class AndOrBus {
             treeSelectData: props.treeSelectData,
             isRuleFlag: props?.isRuleFlag,
             mode: props.mode,
+            configType: props.configType,
             operatorData: formatOperator(props.operatorData),
             extend: props.extend,
           },

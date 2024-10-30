@@ -1,6 +1,13 @@
 import React from 'react'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
-import { getEnv, platformEnum, platform as siteType, uniqueArr, urlTypeEnum } from '@/utils'
+import {
+  getEnv,
+  platformEnum,
+  platform as siteType,
+  uniqueArr,
+  urlTypeEnum,
+  isTeant,
+} from '@/utils'
 
 import { Button, Input, Radio, Select } from 'antd'
 const { TextArea } = Input
@@ -36,6 +43,7 @@ import { uploadFileWithUrl } from '@/utils/file'
 import AuthWrapper from '@/components/AuthWrapper'
 import './index.ctc.css'
 import { async } from '@antv/x6/lib/registry/marker/async'
+import { getTenants } from '@/services/common'
 let qconfigData = {}
 @MyHocPage
 class Index extends MyBasePage {
@@ -58,6 +66,7 @@ class Index extends MyBasePage {
   isCanFetch = true //防抖功能用
   state = {
     reportFile: {},
+    tenantList: [],
     selectedBypPass: '3',
     newRuleGroup: [],
     selectedBypDataSource: 'REALTIME_FLOW',
@@ -94,6 +103,7 @@ class Index extends MyBasePage {
     }
   }
   componentDidMount = async () => {
+    console.log('this.props---', this.props)
     await this.getCommEnum()
     qconfigData = this.initData()
 
@@ -106,6 +116,12 @@ class Index extends MyBasePage {
       )
     } catch (e) {
       console.log(e)
+    }
+    if (isTeant) {
+      const { body } = await getTenants()
+      this.setState({
+        tenantList: body,
+      })
     }
     this.setState({
       cartQuery: shoppingCart,
@@ -152,7 +168,6 @@ class Index extends MyBasePage {
       shoppingCart.body = cart.body.data
       totalCount = cart.body.totalCount
     }
-
     if (shoppingCart?.body) {
       shoppingCart.body.map((item, index) => {
         item.key = item.id //表格渲染时每行数据都要有个key
@@ -233,7 +248,8 @@ class Index extends MyBasePage {
       publishRedux: { publishType },
     } = this.props
     const { selectedRowKeys } = this.ProTableRef.current.state
-    const { selectedBypPass, selectedBypDataSource, reportFile, offlineBypass } = this.state
+    const { selectedBypPass, selectedBypDataSource, reportFile, offlineBypass, selectedTenantIds } =
+      this.state
     const { releaseTarName, releaseDesc, releaseVerifyRemark, isCanFetch } = this
     let errTitle = []
     if (this.checkPlatform() == false) {
@@ -281,6 +297,9 @@ class Index extends MyBasePage {
       releaseVerifyRemark,
       ids: selectedRowKeys,
       dataSource: selectedBypDataSource,
+    }
+    if (isTeant) {
+      addModel['relatedTenantIds'] = selectedTenantIds
     }
     if (offlineBypass == '0') {
       //跳过离线验证
@@ -340,6 +359,11 @@ class Index extends MyBasePage {
     })
     //数据来源切换时清空下旁路验证小结
     this['releaseVerifyRemark'] = ''
+  }
+  onTenantChange = (val) => {
+    this.setState({
+      selectedTenantIds: val,
+    })
   }
   onOfflineTypeChange = (val) => {
     this.setState({
@@ -491,7 +515,7 @@ class Index extends MyBasePage {
     let isctrip = false,
       isqunar = false,
       teamList = [],
-      ruleCartTypeList=[]
+      ruleCartTypeList = []
     if (selectedRowKeys.length < 1) {
       WarningView({
         title: '请先选择规则编号',
@@ -514,7 +538,7 @@ class Index extends MyBasePage {
           if (item.platform && item.platform.toUpperCase() == 'QUNAR') {
             isqunar = true
           }
-          teamList.push(item.team || 'BASE')
+          teamList.push(item.riskDomain)
           ruleCartTypeList.push(item.ruleCartType)
           return
         }
@@ -530,14 +554,16 @@ class Index extends MyBasePage {
     if (uniqueArr(teamList).length > 1) {
       WarningView({
         title: '警告:验证提醒',
-        content: <div className="mt20">一个旁路验证任务只允许验证同一团队的规则，不允许跨团队</div>,
+        content: (
+          <div className="mt20">一个旁路验证任务只允许验证同一风险域的规则，不允许跨风险域</div>
+        ),
       })
       return
     }
-    const sceneList= ruleCartTypeList.filter((item)=>{
-      return item=='SCENE_CONTRACT'
+    const sceneList = ruleCartTypeList.filter((item) => {
+      return item == 'SCENE_CONTRACT'
     })
-    if(uniqueArr(ruleCartTypeList).length>1 && sceneList.length>0){
+    if (uniqueArr(ruleCartTypeList).length > 1 && sceneList.length > 0) {
       WarningView({
         title: '警告:验证提醒',
         content: <div className="mt20">因发布依赖限制，场景只能单独发布，请检查配置</div>,
@@ -552,7 +578,7 @@ class Index extends MyBasePage {
         'CONTRACT_ATTRIBUTES',
         'DECISION_CUT_FLOW',
         'FEATURE_MAKEUP',
-        'TRIP_FULL_LINK'
+        'TRIP_FULL_LINK',
       ].includes(item?.ruleCartType)
     })
     this.setState({
@@ -654,11 +680,39 @@ class Index extends MyBasePage {
     })
   }
   renderPublishParam = () => {
-    const { offlineBypass, selectedBypDataSource, isNoopFlow, selectedBypPass } = this.state
+    const {
+      offlineBypass,
+      selectedBypDataSource,
+      isNoopFlow,
+      selectedBypPass,
+      selectedTenantIds,
+      tenantList,
+    } = this.state
     //选了离线验证，隐藏其它参数
     if (offlineBypass == '1') return <></>
     return (
       <>
+        {isTeant && (
+          <div className="df mb10 aic mt20">
+            <div className="fwb w120 fs15">数据来源租户：</div>
+
+            <Select
+              allowClear
+              options={tenantList}
+              filterOption={(input, option) =>
+                (option?.value ?? '').toLowerCase().includes(input.toLowerCase())
+              }
+              style={{ width: 200 }}
+              mode="multiple"
+              showSearch
+              fieldNames={{ label: 'value', value: 'key' }}
+              // defaultValue={selectedBypDataSource}
+              value={selectedTenantIds}
+              disabled={isNoopFlow}
+              onChange={(val) => this.onTenantChange(val)}
+            />
+          </div>
+        )}
         <div className="df mb10 aic mt20">
           <div className="fwb w120 fs15">数据来源：</div>
           <SelectBox
@@ -700,17 +754,21 @@ class Index extends MyBasePage {
                 onChange={(e) => this.onDescChange(e, 'releaseVerifyRemark')}
               />
             </div>
-            <div className="mt10 fwb df">
-              <div className="fwb w120 fs15">上线申请报告：</div>
-              <UploadFile
-                accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg"
-                msgList={[
-                  '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg（最大可上传10M）',
-                  '报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。 ',
-                ]}
-                onUpload={this.onUpload.bind(this)}
-              />
-            </div>
+            {isCanOption(this.props.roles, ['B00000078', 'FP31954']) && (
+              <>
+                <div className="mt10 fwb df">
+                  <div className="fwb w120 fs15">上线申请报告：</div>
+                  <UploadFile
+                    accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg"
+                    msgList={[
+                      '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg（最大可上传10M）',
+                      '报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。 ',
+                    ]}
+                    onUpload={this.onUpload.bind(this)}
+                  />
+                </div>
+              </>
+            )}
           </>
         )}
       </>
@@ -727,6 +785,7 @@ class Index extends MyBasePage {
     const {
       publishRedux: { publishType },
     } = this.props
+    console.log('创建旁路验证任务props-', this.props)
     return (
       <ModalView
         title={'创建旁路验证任务'}
@@ -755,7 +814,8 @@ class Index extends MyBasePage {
           dataSource={shoppingCart}
           pagination={{ pageSize: 4 }}
         />
-        {publishType == '0' && (
+        {/* B00000076   管理平台去掉这项表单 */}
+        {publishType == '0' && isCanOption(this.props.roles, ['B00000076']) && (
           <div className="df mb10 aic mt20">
             <div className="fwb w120 fs15">离线验证：</div>
             <Radio.Group
@@ -783,7 +843,7 @@ class Index extends MyBasePage {
     return (
       <>
         <div className="p24 bgcfff search">
-          {platformEnum.NSE == siteType && (
+          {window.tenantAndDomain?.rsk_tenant_id == 'finance' && (
             <div className="df">
               <div className="df aic searchItem w30b">
                 <label className="w20b tar">发布类型</label>
@@ -800,15 +860,17 @@ class Index extends MyBasePage {
           {publishType == '0' && (
             <>
               <div className="df mt30">
-                <div className="df aic searchItem w30b">
-                  <label className="w20b tar">接入点</label>
-                  <div className="w80b pl10 pr10">
-                    <SelectView
-                      option={eventPointRead?.readList}
-                      onChange={(val) => this.onEnumChange(val, 'epNos')}
-                    />
+                {!isTeant && (
+                  <div className="df aic searchItem w30b">
+                    <label className="w20b tar">接入点</label>
+                    <div className="w80b pl10 pr10">
+                      <SelectView
+                        option={eventPointRead?.readList}
+                        onChange={(val) => this.onEnumChange(val, 'epNos')}
+                      />
+                    </div>
                   </div>
-                </div>
+                )}
                 <div className="df aic searchItem w30b">
                   <label className="w20b tar">规则类型 </label>
                   <div className="w80b pl10 pr10">
@@ -920,16 +982,16 @@ class Index extends MyBasePage {
         </div>
         <div className="content bgcfff mt30">
           <div className="tar pr20 pt10">
-            <AuthWrapper auth={['release_order_bypass_verify:create']}>
-              <Button type="primary" className="mr10" onClick={() => this.onCreate()}>
-                创建旁路验证任务单
-              </Button>
-            </AuthWrapper>
-            <AuthWrapper auth={['shopping_cart:delete']}>
-              <Button type="primary" danger onClick={() => this.onDel()}>
-                批量删除
-              </Button>
-            </AuthWrapper>
+            {/* <AuthWrapper auth={['release_order_bypass_verify:create', 'FP30644', 'B00000076']}> */}
+            <Button type="primary" className="mr10" onClick={() => this.onCreate()}>
+              创建旁路验证任务单
+            </Button>
+            {/* </AuthWrapper> */}
+            {/* <AuthWrapper auth={['shopping_cart:delete', 'FP30642', 'B00000076']}> */}
+            <Button type="primary" danger onClick={() => this.onDel()}>
+              批量删除
+            </Button>
+            {/* </AuthWrapper> */}
           </div>
           {publishType == '0' && (
             <PageQueryProTableView

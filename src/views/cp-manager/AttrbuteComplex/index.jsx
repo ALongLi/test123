@@ -137,7 +137,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = [
-          <AuthWrapper auth={['complex_attribute:view']} key="view">
+          <AuthWrapper auth={['complex_attribute:view','B00000022']} key="view">
             <LinkButton
               key="view"
               href={`/cp-manager/attrbute-complex/detailsView?ruleNo=${record?.configKey}`}
@@ -145,7 +145,7 @@ function TableList(props) {
               查看
             </LinkButton>
           </AuthWrapper>,
-          <AuthWrapper auth={['complex_attribute:edit']} key="copy">
+          <AuthWrapper auth={['complex_attribute:edit','B00000023']} key="copy">
             <Space>
               <LinkButton
                 key="copy"
@@ -153,15 +153,20 @@ function TableList(props) {
                 href={`/cp-manager/attrbute-complex/details?ruleNo=${record?.configKey}&type=copy`}>
                 复制
               </LinkButton>
-              <CommonShoping
-                record={record}
-                key="shopping"
-                ruleCartType={'COMPLEX_ATTRIBUTE'}
-                reload={reload}
-                ruleNo={record?.configKey}
-              />
+             
             </Space>
           </AuthWrapper>,
+          <AuthWrapper auth={['B00000074']} key="shopping">
+         
+            <CommonShoping
+              record={record}
+              key="shopping"
+              ruleCartType={'COMPLEX_ATTRIBUTE'}
+              reload={reload}
+              ruleNo={record?.configKey}
+            />
+         
+        </AuthWrapper>,
         ]
         return arr
       },
@@ -169,7 +174,7 @@ function TableList(props) {
   ]
 
   /**
-   * 批量添加到待发布清单
+   * 批量添加到待验证清单
    */
   const handleBatchAddRelease = async () => {
     const param = selectedRowKeys.map((item) => {
@@ -179,7 +184,7 @@ function TableList(props) {
       }
     })
     Modal.confirm({
-      title: '确认批量添加到待发布清单吗？',
+      title: '确认批量添加到待验证清单吗？',
       icon: <ExclamationCircleOutlined />,
       content: '',
       okText: '确认',
@@ -318,7 +323,7 @@ function TableList(props) {
               icon={<PlusOutlined />}
               key="submit2"
               type="primary"
-              disabled={!isCanOption(roles, ['complex_attribute:edit'])}
+              disabled={!isCanOption(roles, ['complex_attribute:edit','B00000023'])}
               onClick={() => {
                 goto(`/cp-manager/attrbute-complex/details?type=add`)
               }}>
@@ -337,14 +342,14 @@ function TableList(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = [
-            <AuthWrapper key="handle" auth={['complex_attribute:delete']}>
+            <AuthWrapper key="handle" auth={['complex_attribute:delete','B00000024']}>
               <Space>
                 <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                   批量删除
                 </Button>
               </Space>
             </AuthWrapper>,
-            <AuthWrapper key="handle2" auth={['complex_attribute:edit']}>
+            <AuthWrapper key="handle2" auth={['complex_attribute:edit','B00000023']}>
               <Space>
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
                   批量申请上线
@@ -352,12 +357,7 @@ function TableList(props) {
                 <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                   批量申请下线
                 </Button>
-                <Button
-                  key="add"
-                  disabled={selectedRowKeys.length === 0}
-                  onClick={handleBatchAddRelease}>
-                  批量添加到待发布清单
-                </Button>
+               
                 <Button
                   type="primary"
                   key="import"
@@ -367,6 +367,14 @@ function TableList(props) {
                   导入
                 </Button>
               </Space>
+            </AuthWrapper>,
+            <AuthWrapper key="handle3" auth={['shopping_cart:add','B00000074']}>
+                 <Button
+                  key="add"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={handleBatchAddRelease}>
+                  批量添加到待验证清单
+                </Button>
             </AuthWrapper>,
           ]
           return arr

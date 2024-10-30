@@ -125,7 +125,7 @@ export default function DetailsView(props) {
       <CommonHistoryList
         historyType="DECISION_TABLE"
         ruleNo={details.decisionName}
-        editAuth={isCanOption(roles, ['nse_decision_table:edit'])}
+        editAuth={isCanOption(roles, ['nse_decision_table:edit','B00000102'])}
       />
       <div className={styles.fmDetails_footer}>
         <div className={styles.fmDetails_footer_left}></div>

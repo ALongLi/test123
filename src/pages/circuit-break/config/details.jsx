@@ -30,24 +30,24 @@ class Details extends BasePage {
         details,
       })
     }
-  
+
   }
   componentDidMount = async () => {
     await this.getInitialState()
     const riskdomain = await getAllRiskDomains()
     if (riskdomain.code == '0') {
-     
+
       this.setState({
         authDomainList:riskdomain.body,
       })
-    }   
+    }
 
 
   }
   renderView = () => {
     const { type, id } = this.props.query || {}
     const {
-      userInfo: { roles, authDomainTree },
+      userInfo: { roles },
       goto,
       eventPoint,
       eventPointRead,
@@ -62,7 +62,7 @@ class Details extends BasePage {
           goto={goto}
           roles={roles}
           eventPoint={eventPoint}
-          eventPointRead={eventPointRead} 
+          eventPointRead={eventPointRead}
           eventPointWrite={eventPointWrite}
            authDomains={this?.state?.authDomainList}
           details={details}></Detail>
@@ -75,7 +75,7 @@ class Details extends BasePage {
           goto={goto}
           roles={roles}
           eventPoint={eventPoint}
-          eventPointRead={eventPointRead} 
+          eventPointRead={eventPointRead}
            eventPointWrite={eventPointWrite}
           authDomains={this?.state?.authDomainList}
           details={details}></Detail>

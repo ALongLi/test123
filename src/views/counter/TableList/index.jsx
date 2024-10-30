@@ -11,7 +11,9 @@ import CommonStatus from '@/components/CommonStatus'
 import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
 import './index.scss'
+import './index.ctc.css'
 import { runtimeStatus } from '@/utils/enum'
+import { useSelector } from 'react-redux'
 export const getEnumMap = (enumMap = []) => {
   let newEnumMap = {}
   enumMap.forEach((item) => {
@@ -22,16 +24,6 @@ export const getEnumMap = (enumMap = []) => {
     }
   })
   return newEnumMap
-}
-export const siteEnum = {
-  cn: {
-    text: 'CN-中国',
-    color: 'green',
-  },
-  sg: {
-    text: 'SG-新加坡',
-    color: 'blue',
-  },
 }
 function TableList(props) {
   const {
@@ -46,6 +38,9 @@ function TableList(props) {
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
+  const { webSite } = useSelector(({ common }) => {
+    return { webSite: common.webSite }
+  })
   // 批量上下线 --end
   const eventPointMap = getEnumMap(eventPointRead?.readList)
   const initColumns = [
@@ -95,13 +90,13 @@ function TableList(props) {
     {
       title: '运行站点',
       dataIndex: 'platform',
-      valueEnum: siteEnum,
+      valueEnum: webSite.map,
       render: (_, record) => {
         const site = record?.platform || []
         return site
           ? site?.map((item, i) => (
-              <Tag color={siteEnum?.[item]?.color} key={i}>
-                {siteEnum?.[item]?.text}
+              <Tag color={item == 'TRIP' ? 'blue' : 'green'} key={i} style={{ marginRight: '5px' }}>
+                {webSite.map[item]}
               </Tag>
             ))
           : '-'
@@ -111,6 +106,7 @@ function TableList(props) {
       title: '是否验证完成',
       dataIndex: 'valid',
       hideInSearch: true,
+      hideInTable: window.tenantAndDomain?.rsk_tenant_id != 'finance',
       valueEnum: {
         false: {
           text: '未验证',
@@ -170,7 +166,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = [
-          <AuthWrapper auth={['counter_data_flow:view']} key="view">
+          <AuthWrapper auth={['counter_data_flow:view', 'B00000164']} key="view">
             <LinkButton
               key="view"
               href={`/counter/detailsView?ruleNo=${record.flowName}`}
@@ -178,7 +174,7 @@ function TableList(props) {
               查看
             </LinkButton>
           </AuthWrapper>,
-          <AuthWrapper auth={['counter_data_flow:view']} key="query">
+          <AuthWrapper auth={['counter_data_flow:view', 'B00000164']} key="query">
             <LinkButton
               key="query"
               href={`/counter/query?ruleNo=${record.flowName}`}
@@ -187,16 +183,18 @@ function TableList(props) {
               实时查询
             </LinkButton>
           </AuthWrapper>,
-          <AuthWrapper auth={['counter_data_flow:view']} key="verify">
-            <LinkButton
-              key="verify"
-              href={`/counter/verify?ruleNo=${record.flowName}`}
-              disabled={!(record?.draftEnable === true)}
-              goto={goto}>
-              验证
-            </LinkButton>
+          <AuthWrapper auth={['counter_data_flow:view', 'B00000164']} key="verify">
+            {window.tenantAndDomain?.rsk_tenant_id == 'finance' && (
+              <LinkButton
+                key="verify"
+                href={`/counter/verify?ruleNo=${record.flowName}`}
+                disabled={!(record?.draftEnable === true)}
+                goto={goto}>
+                验证
+              </LinkButton>
+            )}
           </AuthWrapper>,
-          <AuthWrapper auth={['counter_data_flow:edit']} key="copy">
+          <AuthWrapper auth={['counter_data_flow:edit', 'B00000163']} key="copy">
             <LinkButton
               key="copy"
               href={`/counter/details?type=copy&ruleNo=${record.flowName}`}
@@ -205,13 +203,15 @@ function TableList(props) {
               复制
             </LinkButton>
           </AuthWrapper>,
-          <CommonShoping
-            record={record}
-            key="shopping"
-            ruleCartType={'COUNTER_FLOW_DATA'}
-            reload={reload}
-            ruleNo={record?.flowName}
-          />,
+          <AuthWrapper auth={['B00000074']} key="edit">
+            <CommonShoping
+              record={record}
+              key="shopping"
+              ruleCartType={'COUNTER_FLOW_DATA'}
+              reload={reload}
+              ruleNo={record?.flowName}
+            />
+          </AuthWrapper>,
         ]
         return arr
       },
@@ -227,7 +227,7 @@ function TableList(props) {
   }
 
   /**
-   * 批量添加到待发布清单
+   * 批量添加到待验证清单
    */
   const handleBatchAddRelease = async () => {
     const param = selectedRowKeys.map((item) => {
@@ -237,7 +237,7 @@ function TableList(props) {
       }
     })
     Modal.confirm({
-      title: '确认批量添加到待发布清单吗？',
+      title: '确认批量添加到待验证清单吗？',
       icon: <ExclamationCircleOutlined />,
       content: '',
       okText: '确认',
@@ -352,7 +352,7 @@ function TableList(props) {
               icon={<PlusOutlined />}
               key="submit1"
               type="primary"
-              disabled={!isCanOption(roles, ['counter_data_flow:edit'])}
+              disabled={!isCanOption(roles, ['counter_data_flow:edit', 'B00000163'])}
               onClick={() => {
                 goto(`/counter/details?type=add`)
               }}>
@@ -371,7 +371,7 @@ function TableList(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['counter_data_flow:edit'])) {
+          if (isCanOption(roles, ['counter_data_flow:edit', 'B00000163'])) {
             arr.push(
               ...[
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
@@ -380,16 +380,20 @@ function TableList(props) {
                 <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                   批量申请下线
                 </Button>,
-                <Button
-                  key="add"
-                  disabled={selectedRowKeys.length === 0}
-                  onClick={handleBatchAddRelease}>
-                  批量添加到待发布清单
-                </Button>,
               ]
             )
           }
-          if (isCanOption(roles, ['counter_data_flow:del'])) {
+          if (isCanOption(roles, ['shopping_cart:add', 'B00000074'])) {
+            arr.push(
+              <Button
+                key="add"
+                disabled={selectedRowKeys.length === 0}
+                onClick={handleBatchAddRelease}>
+                批量添加到待验证清单
+              </Button>
+            )
+          }
+          if (isCanOption(roles, ['counter_data_flow:del', 'B00000165'])) {
             arr.push(
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除

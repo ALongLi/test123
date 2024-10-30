@@ -1,4 +1,4 @@
-import { getEnumAndEP, getInfo } from '@/store/stateSlice/commonSlice'
+import { getEnumAndEP, getInfo, tenantAndDomain, getWebSite } from '@/store/stateSlice/commonSlice'
 import {
   CaretDownFilled,
   ExclamationCircleOutlined,
@@ -7,25 +7,45 @@ import {
   RightCircleTwoTone,
   SettingFilled,
   ArrowUpOutlined,
+  UsergroupAddOutlined,
 } from '@ant-design/icons'
 import { ModalForm, ProFormText } from '@ant-design/pro-form'
-import { Dropdown, Layout, Menu, message, Modal, Form, Select, BackTop } from 'antd'
+import { Dropdown, Layout, Menu, message, Modal, Form, Select, BackTop, Button, Space } from 'antd'
 const { Option } = Select
 import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Link, matchRoutes, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom'
+import {
+  Link,
+  matchRoutes,
+  Outlet,
+  useLocation,
+  useMatch,
+  useNavigate,
+  useRouteLoaderData,
+} from 'react-router-dom'
 
 import { isCanOption } from '@/components/AuthWrapper'
 import ScrollBar from '@/components/ScrollBar'
+import NoForbidden from '@/pages/forbidden'
 import { routeList } from '@/routers'
-import { filterMenuRoutes, getAuthDomainKey, getEnv, platform, platformEnum } from '@/utils'
+import {
+  filterMenuRoutes,
+  getAuthDomainKey,
+  getEnv,
+  isTeant,
+  platform,
+  platformEnum,
+} from '@/utils'
 import LinkButton from '@/components/LinkButton'
 import { getOpenSite } from '@/config/website'
 import { getDefaultImg, logOut } from '@/utils/member'
+import { getTenantGenerate, domainGenerate } from '@/services/tenant/tenAndUser'
 import { setCookie } from '@ctrip/nfes-util'
 import './index.ctc.css'
 import './index.less'
 import { modifyPassword } from '@/services/user'
+import multiplePlatformText from '@/config/multiplePlatformText'
+import { getQConfig } from '@/services/common'
 const { Header, Sider, Content } = Layout
 const style = {
   height: 40,
@@ -38,32 +58,36 @@ const style = {
   fontSize: 20,
   fontWeight: 'bold',
 }
+const { title, subTitle, headBackground } = multiplePlatformText[platform]
 export default function Index() {
-  const title =
-    platform == platformEnum.NSE ? 'NSE' : platform == platformEnum.SC ? 'dms-copilot' : 'VL-NSE'
-  const subTitle =
-    platform == platformEnum.NSE
-      ? '新版决策引擎'
-      : platform == platformEnum.SC
-      ? '行智辅助管理平台'
-      : '围栏决策引擎'
   const [form] = Form.useForm()
   const [collapsed, setCollapsed] = useState(false)
-  const userInfo = useSelector(({ common }) => common?.userInfo)
-  const { roles } = userInfo
+  const [notice, setNotice] = useState({})
+  const { userInfo } = useSelector(({ common }) => {
+    const { userInfo } = common
+    return {
+      userInfo,
+    }
+  })
+  const { roles } = userInfo || {}
+  const tenantDomain = useRouteLoaderData('root-layout') || {}
+  const { rsk_tenant_id = '' } = tenantDomain
   let uselocation = useLocation()
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const env = getEnv()
   // const match = useMatch(uselocation.pathname)
-  //test
+  //test test
   const [defaultSelectedKeys, setDefaultSelectedKeys] = useState(uselocation.pathname)
   const routes = matchRoutes(routeList, uselocation.pathname) // 返回匹配到的路由数组对象，每一个对象都是一个路由对象
   const lastRoute = routes[routes.length - 1]
-  document.title = `${lastRoute?.route?.label || ''} 风控决策引擎`
-  if (lastRoute.route?.role && roles?.length > 0) {
-    if (!isCanOption(roles, lastRoute.route?.role)) {
-      navigate('/403', { replace: true })
+  document.title = `${lastRoute?.route?.label || ''} ${subTitle}`
+  let forbidden = false
+  if (lastRoute.route?.role) {
+    if (userInfo.userName && !isCanOption(roles, lastRoute.route?.role)) {
+      //用户信息返回了，再判断下有没权限
+      forbidden = true
+      // navigate('/403', { replace: true })
     }
   }
   const pathArr = []
@@ -83,7 +107,11 @@ export default function Index() {
     sideMenuList.forEach((item) => {
       item.label = <span className="fwb">{item.label}</span>
       const labTitle = item.label
-      if (item.key.indexOf('event-query') > -1 || item.key.indexOf('app-list') > -1) {
+      if (
+        item.key.indexOf('event-query') > -1 ||
+        item.key.indexOf('app-list') > -1 ||
+        !item.children
+      ) {
         //事件查询没有子菜单就一级，给它加个LinkButton, 其它一级目录不加
         item.label = (
           <LinkButton
@@ -134,16 +162,49 @@ export default function Index() {
   const toggle = () => {
     setCollapsed(!collapsed)
   }
-  // 获取用户信息和应用全局初始化
+
   useEffect(() => {
-    dispatch(getInfo())
+    dispatch(getInfo(tenantDomain?.rsk_tenant_token))
     dispatch(getEnumAndEP())
+    // if (!isTeant) {
+    dispatch(getWebSite())
+    // }
+  }, [])
+
+  const handleStorageChange = (event) => {
+    if (event.key == 'domainId') {
+      // ctrlDownRef.current = false
+    }
+  }
+  useEffect(() => {
+    window.addEventListener('storage', handleStorageChange)
+    window.addEventListener('vite:preloadError', (event) => {
+      console.log('preloadError', event)
+      window.location.reload() // 例如，刷新页面
+    })
+    return () => {
+      window.removeEventListener('storage', handleStorageChange)
+    }
   }, [])
 
   useEffect(() => {
     setDefaultSelectedKeys(uselocation.pathname)
   }, [location.href])
-
+  function trimUrl(url) {
+    // 使用 URL 对象解析传入的 URL 字符串
+    const parsedUrl = new URL(url)
+    // 构造新的 URL 字符串，仅保留协议、主机名和端口
+    return `${parsedUrl.protocol}//${parsedUrl.host}`
+  }
+  useEffect(() => {
+    const getconfig = async () => {
+      const { code, data } = await getQConfig('notice')
+      if (code == '0' && Object.keys(data).length > 0) {
+        setNotice(data)
+      }
+    }
+    getconfig()
+  }, [])
   const handleChange = (value) => {
     const url = getOpenSite(value, env)
     window.open(url)
@@ -159,7 +220,7 @@ export default function Index() {
       content: '风险域切换后刷新当前页面',
       okText: '确认',
       cancelText: '取消',
-      onOk: (close) => {
+      onOk: async (close) => {
         setCookie(
           authDomainKey,
           JSON.stringify(domainObj),
@@ -167,7 +228,10 @@ export default function Index() {
           '/',
           ''
         )
+        localStorage.setItem('domainId', authDomain[0])
 
+        //切换风险域时重新调下接口
+        const result = await domainGenerate({ domainId: authDomain[0] })
         const matchArr = location.href.match(
           /flow|feature-manage|detailsView|details|strategy-manage|type=add/g
         )
@@ -183,50 +247,70 @@ export default function Index() {
       },
     })
   }
+  const authTenantChange = ({ key }) => {
+    Modal.confirm({
+      title: '确认切换租户吗？',
+      icon: <ExclamationCircleOutlined />,
+      content: '租户切换后刷新当前页面',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async (close) => {
+        //切换风险域时重新调下接口
+        const tenToken = await getTenantGenerate({ tenantId: key })
+        const newOriginUrl = trimUrl(location.href)
+        console.log('newOriginUrl', newOriginUrl)
+        location.href = newOriginUrl
+        // const matchArr = location.href.match(
+        //   /flow|feature-manage|detailsView|details|strategy-manage|type=add/g
+        // )
+        // if (matchArr && matchArr.length == 2) {
+        //   //  在查看或者编辑页面切换风险域 移除 url 种最后 detailsView 或 details
+        //   const hrefArr = location.href.split('/')
+        //   hrefArr.pop()
+        //   location.href = hrefArr.join('/')
+        // } else {
+        //   location.reload()
+        // }
+        close()
+      },
+    })
+  }
   const renderRiskDomain = () => {
+    // return tenantDomain.domainList?.map((item) => {
+    //   return {
+    //     key: `${item.domainId}-${item.domainName}`,
+    //     label: item.domainName,
+    //   }
+    // })
+
     let riskDomain = []
     userInfo?.authDomainTree?.forEach((item) => {
-      //let children=[]
       const children = item.children.map((childItem) => {
-        return (
-          // <Menu.Item key={`${childItem?.code}-${childItem?.title}`}>
-          //   <div className="w60" style={{ wordBreak: 'keep-all' }}>
-          //     {childItem.title}
-          //   </div>
-          // </Menu.Item>
-          {
-            key: `${childItem?.code}-${childItem?.title}`,
-            label: (
-              <div className="w150" style={{ wordBreak: 'keep-all' }}>
-                {childItem.title}
-              </div>
-            ),
-            // type: 'group',
-          }
-        )
-      })
-      riskDomain.push(
-        // <Menu.ItemGroup key={item.code} title={item.title}>
-        //   {children}
-        // </Menu.ItemGroup>
-
-        {
-          key: item.code,
-          children,
-          label: item.title,
-          type: 'group',
+        return {
+          key: `${childItem?.code}-${childItem?.title}`,
+          label: <div style={{ wordBreak: 'keep-all' }}>{childItem.title}</div>,
+          // type: 'group',
         }
-      )
+      })
+      riskDomain.push({
+        key: item.code,
+        children,
+        label: item.title,
+        type: 'group',
+      })
     })
 
-    // const itemGroup = {
-    //   key: item.code,
-    //   children,
-    //   label: item.title,
-    //   type:'group',
-    // }
     return riskDomain
-    // return <Menu onClick={authDomainsChange}>{riskDomain}</Menu>
+  }
+
+  const renderTenand = () => {
+    const tenand = tenantDomain.tenantList?.map((item) => {
+      return {
+        key: item.tenantId,
+        label: item.tenantName,
+      }
+    })
+    return tenand
   }
 
   const dropMenu = (
@@ -336,90 +420,90 @@ export default function Index() {
       icon: <SettingFilled />,
       label: <Link to="/user/profile">个人资料</Link>,
     },
-    {
-      key: '2',
-      icon: <EyeInvisibleOutlined />,
-      label: (
-        <ModalForm
-          title="修改密码"
-          trigger={<a>修改密码</a>}
-          form={form}
-          autoFocusFirstInput
-          modalProps={{
-            destroyOnClose: true,
-            onCancel: () => console.log('run'),
-          }}
-          submitTimeout={2000}
-          onFinish={async (values) => {
-            const { code } = await modifyPassword(values)
-            console.log(values.name)
-            if (code != -1) {
-              form.resetFields()
-              message.success('修改成功，请重新登录')
-              return true
-            }
-          }}>
-          <ProFormText.Password
-            name="oldPassword"
-            label="旧密码"
-            placeholder={'请输入旧密码'}
-            rules={[
-              {
-                required: true,
-                message: '请输入旧密码',
-              },
-            ]}
-          />
+    // {
+    //   key: '2',
+    //   icon: <EyeInvisibleOutlined />,
+    //   label: (
+    //     <ModalForm
+    //       title="修改密码"
+    //       trigger={<a>修改密码</a>}
+    //       form={form}
+    //       autoFocusFirstInput
+    //       modalProps={{
+    //         destroyOnClose: true,
+    //         onCancel: () => console.log('run'),
+    //       }}
+    //       submitTimeout={2000}
+    //       onFinish={async (values) => {
+    //         const { code } = await modifyPassword(values)
+    //         console.log(values.name)
+    //         if (code != -1) {
+    //           form.resetFields()
+    //           message.success('修改成功，请重新登录')
+    //           return true
+    //         }
+    //       }}>
+    //       <ProFormText.Password
+    //         name="oldPassword"
+    //         label="旧密码"
+    //         placeholder={'请输入旧密码'}
+    //         rules={[
+    //           {
+    //             required: true,
+    //             message: '请输入旧密码',
+    //           },
+    //         ]}
+    //       />
 
-          <ProFormText.Password
-            name="newPassword"
-            label="新密码"
-            dependencies={['oldPassword']}
-            placeholder={'请输入新密码'}
-            rules={[
-              {
-                required: true,
-                message: '请输入新密码！',
-              },
-              //密码强度正则，最少6位，包括至少1个大写字母，1个小写字母，1个数字，1个特殊字符 var pPattern = /^.*(?=.{6,})(?=.*\d)(?=.*[A-Z])(?=.*[a-z])(?=.*[!@#$%^&*? ]).*$/;
-              ({ getFieldValue }) => ({
-                validator(_, value) {
-                  const pPattern = /^.*(?=.{6,})(?=.*\d)(?=.*[A-Za-z]).*$/
-                  if (getFieldValue('oldPassword') == value) {
-                    return Promise.reject(new Error('新密码不能与旧密码一样!'))
-                  } else if (pPattern.test(value)) {
-                    return Promise.resolve()
-                  } else {
-                    return Promise.reject(new Error('最少6位，至少包含英文字母和数字!'))
-                  }
-                },
-              }),
-            ]}
-          />
+    //       <ProFormText.Password
+    //         name="newPassword"
+    //         label="新密码"
+    //         dependencies={['oldPassword']}
+    //         placeholder={'请输入新密码'}
+    //         rules={[
+    //           {
+    //             required: true,
+    //             message: '请输入新密码！',
+    //           },
+    //           //密码强度正则，最少6位，包括至少1个大写字母，1个小写字母，1个数字，1个特殊字符 var pPattern = /^.*(?=.{6,})(?=.*\d)(?=.*[A-Z])(?=.*[a-z])(?=.*[!@#$%^&*? ]).*$/;
+    //           ({ getFieldValue }) => ({
+    //             validator(_, value) {
+    //               const pPattern = /^.*(?=.{6,})(?=.*\d)(?=.*[A-Za-z]).*$/
+    //               if (getFieldValue('oldPassword') == value) {
+    //                 return Promise.reject(new Error('新密码不能与旧密码一样!'))
+    //               } else if (pPattern.test(value)) {
+    //                 return Promise.resolve()
+    //               } else {
+    //                 return Promise.reject(new Error('最少6位，至少包含英文字母和数字!'))
+    //               }
+    //             },
+    //           }),
+    //         ]}
+    //       />
 
-          <ProFormText.Password
-            name="confirmPassword"
-            label="确认密码"
-            dependencies={['newPassword']}
-            placeholder={'请再次输入新密码！'}
-            rules={[
-              {
-                required: true,
-                message: '请再次输入新密码！',
-              },
-              ({ getFieldValue }) => ({
-                validator(_, value) {
-                  if (!value || getFieldValue('newPassword') === value) {
-                    return Promise.resolve()
-                  }
-                  return Promise.reject(new Error('两次输入密码不匹配!'))
-                },
-              }),
-            ]}
-          />
-        </ModalForm>
-      ),
-    },
+    //       <ProFormText.Password
+    //         name="confirmPassword"
+    //         label="确认密码"
+    //         dependencies={['newPassword']}
+    //         placeholder={'请再次输入新密码！'}
+    //         rules={[
+    //           {
+    //             required: true,
+    //             message: '请再次输入新密码！',
+    //           },
+    //           ({ getFieldValue }) => ({
+    //             validator(_, value) {
+    //               if (!value || getFieldValue('newPassword') === value) {
+    //                 return Promise.resolve()
+    //               }
+    //               return Promise.reject(new Error('两次输入密码不匹配!'))
+    //             },
+    //           }),
+    //         ]}
+    //       />
+    //     </ModalForm>
+    //   ),
+    // },
     {
       key: '4',
       icon: <ExportOutlined />,
@@ -433,7 +517,7 @@ export default function Index() {
           className="header h-14"
           style={{
             height: '54px',
-            background: platform == platformEnum.SC ? '#0049B0' : '#0049B0',
+            background: headBackground,
             position: 'fixed',
           }}>
           <div className="pl20 pr20 df h100b aic ml-4">
@@ -444,7 +528,7 @@ export default function Index() {
             <img className="w20 h14" src={'/img/sidebar-toggle-light.png'} onClick={toggle} />
             <div className="df w48 h30 bgcf36a5a aic jcc cFFF ml20">{env.toUpperCase()}</div>
 
-            {platformEnum.NSE == platform && isCanOption(roles, ['system_tools_c:view']) && (
+            {isCanOption(roles, ['system_tools_c:view', 'B00000254']) && (
               <div className="w200 ml20">
                 <Select
                   placeholder={'决策引擎版本切换'}
@@ -456,38 +540,137 @@ export default function Index() {
                 </Select>
               </div>
             )}
+            <div className="pl20">{notice.showTitle == true && notice.title}</div>
 
             <div className="pa df r50 aic jcc">
-              {userInfo.currentDomain?.title ? (
-                <Dropdown
-                  // overlay={renderRiskDomain()}
-                  menu={{ items: renderRiskDomain(), onClick: authDomainsChange }}
-                  placement="bottomRight">
-                  <div className="cFFFFFF mr20 fwb">
-                    <RightCircleTwoTone className="fs16" />
-                    <span className="ml5">切换当前风险域：</span>
-                    <span className="fwb">{`${userInfo.currentDomain?.title}(${userInfo.currentDomain?.code})`}</span>
-                    <CaretDownFilled className="fs11" />
-                  </div>
-                </Dropdown>
-              ) : (
-                <div className="cFFFFFF mr20 fwb">
-                  <RightCircleTwoTone className="fs16" />
-                  <span className="ml5">切换当前风险域：</span>
-                  <span className="fwb">没有风险域权限</span>
-                  <CaretDownFilled className="fs11" />
-                </div>
+              {platformEnum.TENANT == platform ? null : (
+                <>
+                  {tenantDomain && tenantDomain['rsk_tenant_id'] ? (
+                    <>
+                      <Dropdown
+                        // overlay={renderRiskDomain()}
+                        menu={{ items: renderTenand(), onClick: authTenantChange }}
+                        placement="bottomRight">
+                        <div className="cFFFFFF mr20 fwb">
+                          <RightCircleTwoTone className="fs16" />
+                          <span className="ml5">当前租户：</span>
+                          <span className="fwb">{tenantDomain['rsk_tenant_name']}</span>
+                          <CaretDownFilled className="fs11" />
+                        </div>
+                      </Dropdown>
+                    </>
+                  ) : (
+                    <div className="cFFFFFF mr20 fwb">
+                      <RightCircleTwoTone className="fs16" />
+                      <span className="ml5">切换租户：</span>
+                      <span className="fwb">没有租户</span>
+                      <CaretDownFilled className="fs11" />
+                    </div>
+                  )}
+                  {tenantDomain && tenantDomain['rsk_domain_id'] ? (
+                    <>
+                      <Dropdown
+                        // overlay={renderRiskDomain()}
+                        // overlayClassName="testClassname"
+                        overlayStyle={{ maxHeight: 'calc(100vh - 120px)', overflow: 'auto' }}
+                        menu={{ items: renderRiskDomain(), onClick: authDomainsChange }}
+                        placement="bottomRight">
+                        <div className="cFFFFFF mr20 fwb">
+                          <RightCircleTwoTone className="fs16" />
+                          <span className="ml5">当前风险域：</span>
+                          <span className="fwb">{`${tenantDomain['rsk_domain_name']}`}</span>
+                          <CaretDownFilled className="fs11" />
+                        </div>
+                      </Dropdown>
+                    </>
+                  ) : (
+                    <div className="cFFFFFF mr20 fwb">
+                      <RightCircleTwoTone className="fs16" />
+                      <span className="ml5">当前风险域：</span>
+                      <span className="fwb">没有风险域权限</span>
+                      <CaretDownFilled className="fs11" />
+                    </div>
+                  )}
+                </>
               )}
-              <Dropdown menu={{ items: dropMenuItem }} placement="bottomRight">
+              {/* 管理平台只有退出登陆 */}
+              <Dropdown
+                menu={{ items: platformEnum.TENANT == platform ? [dropMenuItem[1]] : dropMenuItem }}
+                placement="bottomRight">
                 <div className="fs14 cFFFFFF mr10 flex items-center">
-                  {userInfo.userName}
+                  {userInfo?.userName}
                   <img
                     className="w39 h39 br50b mr10 ml10 ml-3"
-                    src={userInfo.userImg}
+                    src={userInfo?.userImg}
                     onError={(event) => getDefaultImg(event)}
                   />
                 </div>
               </Dropdown>
+
+              {!isTeant && (
+                <Space>
+                  <a
+                    key="edit"
+                    href={`https://c.ctrip.cn/s/e/TPHL00078`}
+                    target="_blank"
+                    style={{ cursor: 'pointer' }}
+                    title="一键报障"
+                    rel="noreferrer">
+                    <svg
+                      width="24px"
+                      height="24px"
+                      id="图层_1"
+                      x="0px"
+                      y="0px"
+                      viewBox="0 0 30 30"
+                      xmlSpace="preserve"
+                      className="jss48">
+                      <g>
+                        <path
+                          d="M0.5,20.825l29,3v-17L2.843,3.149C1.604,2.978,0.5,3.94,0.5,5.191V20.825z"
+                          // style="fill: rgb(213, 224, 238);"
+                          style={{ fill: 'rgb(213, 224, 238)' }}></path>
+                        <path
+                          d="M0.5,9.761v14.874c0,0.637,0.551,1.133,1.184,1.068l20.892-2.161 c0.225-0.023,0.451,0.025,0.647,0.138l5.389,3.111c0.395,0.228,0.888-0.057,0.888-0.513v-3.453v-6V6.057 c0-0.651-0.575-1.152-1.22-1.063L1.427,8.697C0.896,8.771,0.5,9.225,0.5,9.761z"
+                          // style="fill: rgb(40, 123, 247);"
+                          style={{ fill: 'rgb(40, 123, 247)' }}></path>
+                        <g>
+                          <path
+                            d="M5.224,13.384v4.591H4.021v-4.591H2.649v-1.02h3.947v1.02H5.224z"
+                            style={{ fill: 'rgb(255, 255, 255)' }}></path>
+                          <path
+                            d="M7.7,15.181c0.11-0.365,0.268-0.639,0.473-0.819c0.206-0.182,0.46-0.272,0.765-0.272 c0.069,0,0.183,0.013,0.341,0.038c0.031,0.006,0.054,0.01,0.069,0.012l-0.165,1.173c-0.082-0.033-0.164-0.059-0.247-0.075 s-0.17-0.024-0.263-0.024c-0.332,0-0.571,0.085-0.716,0.255c-0.146,0.17-0.218,0.454-0.218,0.853v1.655H6.646v-3.759h1.077 L7.7,15.181z"
+                            style={{ fill: 'rgb(255, 255, 255)' }}></path>
+                          <path
+                            d="M9.788,12.671c0-0.174,0.062-0.323,0.188-0.448c0.125-0.125,0.274-0.188,0.448-0.188 c0.176,0,0.328,0.062,0.454,0.186s0.189,0.274,0.189,0.45c0,0.177-0.063,0.327-0.189,0.452s-0.278,0.188-0.454,0.188 c-0.174,0-0.323-0.064-0.448-0.192C9.851,12.992,9.788,12.843,9.788,12.671z M9.884,17.975v-3.759h1.088v3.759H9.884z"
+                            style={{ fill: 'rgb(255, 255, 255)' }}></path>
+                          <path
+                            d="M12.08,19.684v-5.468h1.046v0.62c0.143-0.25,0.319-0.438,0.527-0.562 c0.208-0.123,0.451-0.186,0.727-0.186c0.534,0,0.952,0.177,1.253,0.531c0.302,0.354,0.452,0.847,0.452,1.48 c0,0.61-0.151,1.101-0.456,1.47c-0.304,0.369-0.704,0.554-1.199,0.554c-0.299,0-0.553-0.056-0.761-0.167 c-0.208-0.11-0.387-0.285-0.535-0.522c0.013,0.095,0.022,0.197,0.029,0.309c0.006,0.11,0.01,0.237,0.01,0.381v1.56H12.08z  M13.076,16.089c0,0.34,0.084,0.604,0.251,0.794c0.167,0.188,0.4,0.283,0.7,0.283c0.299,0,0.532-0.095,0.699-0.283 c0.167-0.189,0.251-0.454,0.251-0.794c0-0.339-0.085-0.607-0.255-0.803s-0.404-0.293-0.703-0.293 c-0.289,0-0.518,0.099-0.688,0.295C13.161,15.485,13.076,15.752,13.076,16.089z"
+                            style={{ fill: 'rgb(255, 255, 255)' }}></path>
+                          <path
+                            d="M17.012,17.975v-5.61h1.379c0.736,0,1.279,0.141,1.631,0.422s0.527,0.715,0.527,1.303 c0,0.544-0.178,0.971-0.531,1.28c-0.354,0.309-0.844,0.463-1.47,0.463h-0.329v2.143H17.012z M18.219,14.898h0.172 c0.327,0,0.565-0.067,0.713-0.203c0.148-0.136,0.223-0.353,0.223-0.651c0-0.276-0.074-0.478-0.223-0.604 c-0.147-0.127-0.386-0.189-0.713-0.189h-0.172V14.898z"
+                            style={{ fill: 'rgb(255, 255, 255)' }}></path>
+                          <path
+                            d="M24.768,17.975H23.71l0.016-0.54c-0.148,0.237-0.327,0.412-0.535,0.522 c-0.208,0.111-0.462,0.167-0.761,0.167c-0.498,0-0.899-0.186-1.205-0.556c-0.305-0.37-0.458-0.859-0.458-1.468 c0-0.634,0.15-1.127,0.45-1.48c0.301-0.354,0.718-0.531,1.252-0.531c0.278,0,0.522,0.062,0.733,0.188 c0.211,0.126,0.388,0.312,0.53,0.56v-0.62h1.035V17.975z M23.772,16.089c0-0.337-0.085-0.604-0.255-0.801 c-0.17-0.196-0.399-0.295-0.688-0.295c-0.296,0-0.529,0.098-0.699,0.293s-0.255,0.464-0.255,0.803c0,0.34,0.084,0.604,0.251,0.794 c0.168,0.188,0.399,0.283,0.696,0.283c0.301,0,0.535-0.095,0.701-0.283C23.689,16.693,23.772,16.429,23.772,16.089z"
+                            style={{ fill: 'rgb(255, 255, 255)' }}></path>
+                          <path
+                            d="M25.837,17.975v-5.939h1.088v5.939H25.837z"
+                            style={{ fill: 'rgb(255, 255, 255)' }}></path>
+                        </g>
+                      </g>
+                    </svg>
+                  </a>
+                  <LinkButton
+                    key="edit"
+                    href={`${rsk_tenant_id}`}
+                    onClick={() => {
+                      navigate(`${rsk_tenant_id}`)
+                    }}
+                    style={{ cursor: 'pointer' }}>
+                    <UsergroupAddOutlined title="权限申请" style={{ fontSize: '25px' }} />
+                  </LinkButton>
+                </Space>
+              )}
             </div>
           </div>
         </Header>
@@ -512,7 +695,7 @@ export default function Index() {
             </ScrollBar>
           </Sider>
           <Content id="content" className="p-6 relative">
-            <Outlet key={location.pathname + location.search} />
+            {forbidden ? <NoForbidden /> : <Outlet key={location.pathname + location.search} />}
           </Content>
         </Layout>
         <BackTop
@@ -527,6 +710,15 @@ export default function Index() {
           </div>
         </BackTop>
       </section>
+      <Modal title="升级通知" open={notice.showModel} footer={null} closable={false}>
+        <div>
+          <span>{notice.modelTitle}</span>
+          <a href="https://c.ctrip.cn/s/e/TPHL00078" target="_blank" rel="noreferrer">
+            点击打开
+          </a>
+          <div>紧急情况，联系郑佰云</div>
+        </div>
+      </Modal>
     </>
   )
 }

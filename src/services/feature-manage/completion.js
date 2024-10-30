@@ -27,7 +27,6 @@ export async function saveFeatureMakeup(param) {
     url: 'featureMakeup/edit',
     method: 'POST',
     param,
-    showMsg: true,
   })
 }
 

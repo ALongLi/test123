@@ -8,12 +8,13 @@
 import React from 'react'
 import { Form, Card, Row, Col, Select, Input, Checkbox, InputNumber } from 'antd'
 import { Expression } from '@/components/index'
-import { connect } from 'react-redux'
+import { connect, useSelector } from 'react-redux'
 import { convertStrToExpression } from '@/utils/expression'
 import { checkQualifiedCp } from '@/utils/common'
 import CommonHistoryList from '@/components/CommonHistoryList'
 import { isCanOption } from '@/utils/member'
 import './index.scss'
+import AuthWrapper from '@/components/AuthWrapper/index'
 const FormItem = Form.Item
 const layout = {
   labelCol: {
@@ -56,6 +57,8 @@ const Details = (props) => {
     teamRiskDomainSelect,
     roles,
   } = props
+  const webSite = useSelector(({ common }) => common.webSite)
+
   const [form] = Form.useForm()
   return (
     <div>
@@ -124,6 +127,21 @@ const Details = (props) => {
                 />
               </FormItem>
             </Col>
+            <AuthWrapper auth="B00000158">
+              <Col span={8}>
+                <FormItem
+                  label="站点:"
+                  name="website"
+                  // rules={[{ required: true, message: '请选择' }]}
+                >
+                  <Select
+                    showSearch
+                    placeholder="请选择"
+                    disabled={type === 'view' || type === 'edit'}
+                    options={webSite.list}></Select>
+                </FormItem>
+              </Col>
+            </AuthWrapper>
             <Col span={24}>
               <FormItem
                 label="风险域:"
@@ -132,6 +150,9 @@ const Details = (props) => {
                 rules={[{ required: true, message: '请选择风险域!' }]}>
                 <Checkbox.Group disabled={type === 'view'}>
                   {teamRiskDomainSelect?.map((item, i) => {
+                    if (item.riskDomainList.length == 0) {
+                      return null
+                    }
                     return (
                       <div key={i} className="item_row">
                         <span className="item_lable">{item.teamName}:</span>
@@ -172,7 +193,7 @@ const Details = (props) => {
         <CommonHistoryList
           historyType="SCENE_CONTRACT"
           ruleNo={details?.sceneCode}
-          editAuth={isCanOption(roles, ['scene_contract:edit'])}
+          editAuth={isCanOption(roles, ['scene_contract:edit', 'B00000012'])}
         />
       </div>
     </div>

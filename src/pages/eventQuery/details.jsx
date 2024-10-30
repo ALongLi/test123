@@ -2,7 +2,7 @@ import { withNavigation } from '@/components/BasePage'
 import React, { useState } from 'react'
 import { view } from '@/services/event-query'
 import { useAsyncEffect } from 'ahooks'
-import { Card, Table, Tabs, Button, Tag, Switch, Typography,message } from 'antd'
+import { Card, Table, Tabs, Button, Tag, Switch, Typography, message } from 'antd'
 const { Paragraph } = Typography
 import EventPath from './components/EventPath'
 import RuleDetail from './components/RuleDetail'
@@ -19,7 +19,9 @@ import './details.ctc.css'
 import { CodeEditor } from '@/components/CodeEditor'
 import { handleCopyInfo } from '@/utils/expression'
 
-export default withNavigation(({ query, roles }) => {
+export default withNavigation(({ query, roles, tenantDomain }) => {
+  console.log('tenantDomain--', tenantDomain)
+  const { rsk_tenant_id } = tenantDomain
   function callback(key) {
     setTabKey(key)
   }
@@ -402,8 +404,8 @@ export default withNavigation(({ query, roles }) => {
   }
 
   // 修改reactjson组件中默认的复制的逻辑--改成不带引号
-  const handleCopy=(copyitem)=>{
-    const copyContent=copyitem['src']
+  const handleCopy = (copyitem) => {
+    const copyContent = copyitem['src']
     handleCopyInfo(copyContent)
   }
 
@@ -439,19 +441,17 @@ export default withNavigation(({ query, roles }) => {
             <Paragraph
               className="mr10 fs14 fwb"
               style={{ color: '#0909e1' }}
-               copyable={{ text: JSON.stringify(genRequestInfo()) }}
-              >
+              copyable={{ text: JSON.stringify(genRequestInfo()) }}>
               复制报文
             </Paragraph>
             <Paragraph
               className="mr10  fs14 fwb"
               style={{ color: '#0909e1' }}
-               copyable={{ text: JSON.stringify(genRequestAndProp()) }}
-              >
+              copyable={{ text: JSON.stringify(genRequestAndProp()) }}>
               复制报文(含属性和特征)
             </Paragraph>
           </div>
-          <ReactJson src={genRequestInfo()} style={{ wordBreak: 'break-all' }}/>
+          <ReactJson src={genRequestInfo()} style={{ wordBreak: 'break-all' }} />
         </>
       ),
     },
@@ -529,7 +529,9 @@ export default withNavigation(({ query, roles }) => {
         </>
       ),
     },
-    isCanOption(roles, ['risk_event_feature:view']) && {
+    // 后端说这个权限是sc的，直接去掉
+    // isCanOption(roles, ['risk_event_feature:view']) && {
+    {
       label: '特征列表',
       key: '3',
       children: (
@@ -697,7 +699,7 @@ export default withNavigation(({ query, roles }) => {
         </>
       ),
     },
-    {
+    rsk_tenant_id=='finance'&& {
       label: '指标列表',
       key: '4',
       children: (
@@ -764,7 +766,7 @@ export default withNavigation(({ query, roles }) => {
         </>
       ),
     },
-    isCanOption(roles, ['system_tools_d:view']) && {
+    isCanOption(roles, ['system_tools_d:view', 'B00000235']) && {
       label: '稽核路径（开发版）',
       key: '6',
       children: (
@@ -840,7 +842,7 @@ export default withNavigation(({ query, roles }) => {
               </Tag>
             )}
 
-            {platformEnum.NSE == platform && (
+            {platformEnum.NSE == platform && rsk_tenant_id == 'finance' && (
               <>
                 <Button
                   type="primary"

@@ -114,7 +114,7 @@ function TableList(props) {
       fixed: 'right',
       align: 'left',
       render: (_, record) => {
-        const { attributeType } = record
+        const { attributeType, isGlobal } = record
         let menu = [
           <a
             key="view"
@@ -124,7 +124,7 @@ function TableList(props) {
             查看
           </a>,
         ]
-        if (attributeType == 'Single' && isCanOption(roles, ['attribute_dict:edit'])) {
+        if (attributeType == 'Single' && isCanOption(roles, ['attribute_dict:edit','B00000029'])) {
           // 单属性
           menu = menu.concat([
             <a
@@ -144,7 +144,7 @@ function TableList(props) {
           ])
         } else if (
           attributeType == 'Complex' &&
-          isCanOption(roles, ['attribute_dict_complex:edit'])
+          isCanOption(roles, ['attribute_dict_complex:edit','B00000029'])
         ) {
           // 拼接属性
           menu = menu.concat([
@@ -165,7 +165,8 @@ function TableList(props) {
           ])
         } else if (
           attributeType == 'System' &&
-          isCanOption(roles, ['attribute_dict_complex:edit'])
+          !isGlobal &&
+          isCanOption(roles, ['attribute_dict_complex:edit','B00000029','FP30607'])
         ) {
           // 拼接属性
           menu = menu.concat([
@@ -308,6 +309,7 @@ function TableList(props) {
         actionRef.current.reload()
         message.success('保存成功')
       } else {
+        //
       }
     } else {
       message.error(msg)
@@ -361,7 +363,9 @@ function TableList(props) {
           labelWidth: 'auto',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = [...dom.reverse()]
-            if (isCanOption(roles, ['attribute_dict:edit', 'attribute_dict_complex:edit'])) {
+            if (
+              isCanOption(roles, ['attribute_dict:edit', 'attribute_dict_complex:edit','B00000029','FP30607'])
+            ) {
               arr.push(
                 <Button
                   icon={<PlusOutlined />}

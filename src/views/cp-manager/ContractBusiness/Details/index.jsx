@@ -51,8 +51,8 @@ export const arrayTreeAddId = (list = [], idName = 'id', childrenName = 'childre
 }
 
 const Details = (props) => {
-  const { details, eventPointSelect,eventPointWrite, type, goto } = props
-  console.log("eventPointWrite---详情页",eventPointWrite)
+  const { details, eventPointSelect, eventPointWrite, type, goto } = props
+  console.log('eventPointWrite---详情页', eventPointWrite)
   const [form] = Form.useForm()
   const cpChange = useRef(0)
   // 契约-入参信息
@@ -269,9 +269,9 @@ const Details = (props) => {
 }
 function mapStateToProps(state) {
   const {
-    enumList: { eventPointSelect, teamRiskDomainSelect },
+    enumList: { eventPointSelect },
     userInfo: { roles },
   } = state.common
-  return { eventPointSelect, teamRiskDomainSelect, roles }
+  return { eventPointSelect, roles }
 }
 export default connect(mapStateToProps)(Details)

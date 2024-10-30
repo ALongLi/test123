@@ -956,7 +956,10 @@ export default function Index(props) {
     })
     const isshow = isCanOption(props.roles, ['risk_event_feature:view'])
     return (
-      <div className="traceLoggerBorder" style={{ display: isshow ? 'block' : null }}>
+      <div className="traceLoggerBorder"
+      style={{ display: 'block' }}
+      //  style={{ display: isshow ? 'block' : null }}
+      >
         {dom}
       </div>
     )
@@ -1064,7 +1067,7 @@ export default function Index(props) {
   }
 
   const getAllPanelKey = (nodes) => {
-    const iterator = nodes.map((item, index) => {
+    const iterator = nodes?.map((item, index) => {
       AllPanelKey.push(item.data.logPrefix)
       {
         item.nodes && getAllPanelKey(item.nodes)

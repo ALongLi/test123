@@ -4,7 +4,7 @@
  */
 // import { SelectView } from '@/components/index'
 import { getBloodLine, getDataBloodLine, queryAssociateFlow } from '@/services/blood-line'
-import { getEnumMap } from '@/utils'
+import { getEnumMap, isFinance } from '@/utils'
 import { getDetailLink } from '@/utils/common'
 import { Link } from 'react-router-dom'
 import { Button, Col, Form, Input, Row, Select, Modal, Tree } from 'antd'
@@ -162,10 +162,12 @@ export default function Index(props) {
               ]}>
               <Select
                 options={[
-                  {
-                    label: 'counter名称',
-                    value: 'Counter',
-                  },
+                  isFinance
+                    ? {
+                        label: 'counter名称',
+                        value: 'Counter',
+                      }
+                    : null,
                   {
                     label: '名单名称',
                     value: 'BWList',
@@ -178,11 +180,13 @@ export default function Index(props) {
                     label: '模型名称',
                     value: 'Model',
                   },
-                  {
-                    label: 'maxx名称',
-                    value: 'Maxx',
-                  },
-                ]}></Select>
+                  isFinance
+                    ? {
+                        label: 'maxx名称',
+                        value: 'Maxx',
+                      }
+                    : null,
+                ].filter(Boolean)}></Select>
               {/* <SelectView option={nodeTypeSelect}></SelectView> */}
             </Form.Item>
           </Col>

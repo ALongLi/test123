@@ -1,17 +1,18 @@
-import React, { useEffect, useRef, useState } from 'react'
-import ProDescriptions from '@ant-design/pro-descriptions'
-import { Button, Space, Card, Table, Modal, message, Input, Select } from 'antd'
 import { CodeEditor } from '@/components/CodeEditor'
 import CommonHistoryList from '@/components/CommonHistoryList'
-import { useSetState } from 'ahooks'
 import { ModalTest } from '@/components/ScriptTest/index'
-import { isCanOption } from '@/utils/member'
-import { getCookie, querystring } from '@ctrip/nfes-util'
-import { getAuthDomainKey } from '@/utils'
-import { compile } from '@/services/script'
 import { view } from '@/services/func'
-import { useNavigate } from 'react-router-dom'
+import { compile } from '@/services/script'
+import { platform, platformEnum } from '@/utils'
+import { getWorkDomain } from '@/utils/common'
+import { isCanOption } from '@/utils/member'
+import ProDescriptions from '@ant-design/pro-descriptions'
+import { querystring } from '@ctrip/nfes-util'
+import { useSetState } from 'ahooks'
+import { Button, Card, Input, message, Modal, Select, Space, Table } from 'antd'
+import { useEffect, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
+import { useNavigate } from 'react-router-dom'
 
 const DetailsView = () => {
   const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
@@ -20,8 +21,7 @@ const DetailsView = () => {
   const actionRef = useRef()
   const [isModalVisible, setIsModalVisible] = useState(false)
   const [details, setDetails] = useState({})
-  const authDomainKey = getAuthDomainKey() //取风险域的key名
-  const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey))).code
+  const workDomain = getWorkDomain() //取当前工作域
   const [scriptInfo, setScriptInfo] = useSetState({
     sceneType: 'Function',
     scriptBody: '',
@@ -195,26 +195,33 @@ const DetailsView = () => {
           ]}
         />
       </Card>
-      <Card
-        title="脚本信息"
-        bordered={false}
-        style={{
-          marginTop: '20px',
-        }}>
-        <CodeEditor
-          side={false}
-          value={details?.scriptBody}
-          onTest={onTest}
-          originalScript={details?.scriptBody}
-          historyType="FUNCTION"
-          ruleNo={details?.funcName}
-          onCompile={onCompile}
-        />
-      </Card>
+      {!details.isGlobal && (
+        <Card
+          title="脚本信息"
+          bordered={false}
+          style={{
+            marginTop: '20px',
+          }}>
+          <CodeEditor
+            side={false}
+            value={details?.scriptBody}
+            onTest={onTest}
+            originalScript={details?.scriptBody}
+            historyType="FUNCTION"
+            ruleNo={details?.funcName}
+            onCompile={onCompile}
+          />
+        </Card>
+      )}
+
       <CommonHistoryList
         historyType="FUNCTION"
         ruleNo={details?.funcName}
-        editAuth={workDomain == 'common' && isCanOption(roles, ['nse_feature_function:edit'])}
+        editAuth={
+          (workDomain == 'common' || platform == platformEnum.TENANT) &&
+          isCanOption(roles, ['nse_feature_function:edit','B00000179','FP29179']) &&
+          !details?.isGlobal
+        }
       />
       <div className="details_footer">
         <Space size={'large'}>

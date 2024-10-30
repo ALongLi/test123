@@ -1,11 +1,11 @@
 import { getEnv } from '@/utils'
-import {getFetchUrl} from '@/config/serviceUrl'
-import service from '@/services/request'
+import { getFetchUrl } from '@/config/serviceUrl'
+import service, { requestNSE, requestNSEBlob } from '@/services/request'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 
 const env = getEnv()
 
-export const uploadFileWithUrl = async (url, file,opts) => {
+export const uploadFileWithUrl = async (url, file, opts) => {
   if (!file || !url) {
     return
   }
@@ -29,7 +29,7 @@ export const uploadFileWithUrl = async (url, file,opts) => {
         'content-type': 'multipart/form-data',
       },
       data: params,
-      url
+      url,
     }
     const options = Object.assign({}, defaultOptions, opts)
     res = await service(options)
@@ -54,61 +54,46 @@ export const uploadNSEFileWithUrl = async (param) => {
     }
     param.param = formData
   }
-  return requestNSE({ ...param, contentType: 'multipart/form-data', isForm: true})
+  return requestNSE({ ...param, contentType: 'multipart/form-data', isForm: true })
 }
 
 export const downloadNSEFFileWithUrl = async (url, file) => {
   if (!url) {
     return
   }
-  const serviceUrl = getFetchUrl(url)
-  var xhr = new XMLHttpRequest()
-  xhr.open('POST', serviceUrl, true)
-  xhr.responseType = 'blob'
-  xhr.withCredentials = true
-  xhr.onload = function () {
-    if (this.status === 200) {
-      var blob = this.response
-      downloadFileWithBlob(blob, file.name)
-    }
-  }
-  xhr.send()
+  return requestNSEBlob(
+    {
+      url,
+      showMsg: true,
+    },
+    file?.fileName
+  )
 }
 
-export const downloadNSEFFileWithUrlAndFileName = async (url, filename) => {
+export const downloadFileWithUrl = async (url, file, publishType) => {
   if (!url) {
     return
   }
-  const serviceUrl = getFetchUrl(url)
-  var xhr = new XMLHttpRequest()
-  xhr.open('POST', serviceUrl, true)
-  xhr.responseType = 'blob'
-  xhr.withCredentials = true
-  xhr.onload = function () {
-    if (this.status === 200) {
-      var blob = this.response
-      downloadFileWithBlob(blob, filename)
-    }
+  // var xhr = new XMLHttpRequest()
+  // xhr.open('POST', url, true)
+  // xhr.responseType = 'blob'
+  // xhr.withCredentials = true
+  // xhr.onload = function () {
+  //   if (this.status === 200) {
+  //     var blob = this.response
+  //     downloadFileWithBlob(blob, file.name)
+  //   }
+  // }
+  // xhr.send()
+  // urlType: urlTypeEnum.OLD,
+  const params = {
+    url,
+    showMsg: true,
   }
-  xhr.send()
-}
-
-
-export const downloadFileWithUrl = async (url, file) => {
-  if (!url) {
-    return
+  if (publishType != 0) {
+    params.urlType = 'old'
   }
-  var xhr = new XMLHttpRequest()
-  xhr.open('POST', url, true)
-  xhr.responseType = 'blob'
-  xhr.withCredentials = true
-  xhr.onload = function () {
-    if (this.status === 200) {
-      var blob = this.response
-      downloadFileWithBlob(blob, file.name)
-    }
-  }
-  xhr.send()
+  return requestNSEBlob(params, file?.fileName)
 }
 
 export const downloadFileWithBlob = (blob, filename) => {

@@ -2,35 +2,29 @@
  * Action推送管理详情页
  */
 
-import React, { useState, useRef,useEffect } from 'react'
+import { Expression } from '@/components/index'
+import { getAllScenesInCp, saveCutFlow } from '@/services/strategy-manage/cut-flow'
+import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import {
-  Form,
+  Button,
   Card,
-  Row,
   Col,
-  Select,
+  Form,
   Input,
   InputNumber,
-  Space,
-  Button,
   message,
-  Modal,
-  Radio
+  Radio,
+  Row,
+  Select,
+  Space,
 } from 'antd'
-import { Expression } from '@/components/index'
-import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
-import { saveCutFlow,getAllScenesInCp } from '@/services/strategy-manage/cut-flow'
+import { useEffect, useState } from 'react'
 
-
-
-
-
-import { useSetState } from 'ahooks'
-import { paramsToActions, actionsToParams } from '../../utils'
-import styles from './index.module.scss'
-import './index.ctc.css'
+import { withNavigation } from '@/components/BasePage'
 import LoadingButton from '@/components/LoadingButton'
-import {platform, platformEnum } from '@/utils'
+import { useSetState } from 'ahooks'
+import './index.ctc.css'
+import styles from './index.module.scss'
 const FormItem = Form.Item
 
 const layout = {
@@ -56,23 +50,14 @@ const formItemLayout = {
 const { Option } = Select
 const { TextArea } = Input
 
-
 const Details = (props) => {
-  const {
-    details,
-    goto,
-    type = 'add',
-    eventPoint: { list },
-
-  } = props
-  const [scenes,setScenes]=useState({list:[],map:{}})
+  const { details, goto, type = 'add', eventPointWrite } = props
+  const [scenes, setScenes] = useState({ list: [], map: {} })
   const [form] = Form.useForm()
 
-  const [invalidTypeVal,setInvalidTypeVal] = useState('TIMES')
+  const [invalidTypeVal, setInvalidTypeVal] = useState('TIMES')
 
   // const [dataSource, setDataSource] = useSetState(paramsToActions(details?.actions || []))
-
-
 
   /**
    * 保存
@@ -80,52 +65,48 @@ const Details = (props) => {
    */
   const submit = async () => {
     const values = await form.validateFields()
-    const {identifyCondition,identifyCondition_condition,identifyCondition_expr,...params }= values || {}
+    const { identifyCondition, identifyCondition_condition, identifyCondition_expr, ...params } =
+      values || {}
     let res = await saveCutFlow({
       ...params,
       id: type === 'edit' ? details?.id : null,
-    
-      configNo:type === 'edit' ? details?.configNo: null,
+
+      configNo: type === 'edit' ? details?.configNo : null,
       condition: convertExpressionToStr(values?.identifyCondition),
-    
     })
     if (res.code === '0') {
       message.success('保存成功')
       goto('/tool/cutflow-rules')
     }
   }
-  
+
   const [state, setState] = useSetState({
     details: [],
-   
- })
+  })
   useEffect(() => {
-  
-   if(type == 'add'){
-  
-    setInvalidTypeVal("TIMES")
-   }
-    if(details && type !="add"){
+    if (type == 'add') {
+      setInvalidTypeVal('TIMES')
+    }
+    if (details && type != 'add') {
       setInvalidTypeVal(details.invalidType)
     }
     setState({
-      details
+      details,
     })
   }, [])
   useEffect(() => {
-    (async () => {
-      if(details && details?.epNo){
-        const res = await getAllScenesInCp({epNo:details.epNo})
-        const {body = []} = res || {}
+    ;(async () => {
+      if (details && details?.epNo) {
+        const res = await getAllScenesInCp({ epNo: details.epNo })
+        const { body = [] } = res || {}
         if (res.code === '0') {
-          const newBody = body?.map(item => ({  
-            ...item,   
-            label: `${item.key}-${item.value}` 
+          const newBody = body?.map((item) => ({
+            ...item,
+            label: `${item.key}-${item.value}`,
           }))
-          setScenes({list:newBody,map:{}})
+          setScenes({ list: newBody, map: {} })
         }
       }
-        
     })()
   }, [])
   const onRadioChange = (e) => {
@@ -142,8 +123,8 @@ const Details = (props) => {
           ...details,
           comment: '',
           invalidType: details?.invalidType || 'TIMES',
-          maxRunTimes:details?.maxRunTimes || 30,
-          maxRunDays:details?.maxRunDays || 7,
+          maxRunTimes: details?.maxRunTimes || 30,
+          maxRunDays: details?.maxRunDays || 7,
           identifyCondition: convertStrToExpression(details?.condition),
         }}>
         <Card title="基础信息">
@@ -160,21 +141,18 @@ const Details = (props) => {
                   allowClear
                   //mode="multiple"
                   disabled={type === 'edit'}
-                  onChange={async(value)=>{
-                    
-                    const res = await getAllScenesInCp({epNo:value})
-                    const {body = []} = res ||  {}
+                  onChange={async (value) => {
+                    const res = await getAllScenesInCp({ epNo: value })
+                    const { body = [] } = res || {}
                     if (res.code === '0') {
-                      const newBody = body?.map(item => ({  
-                        ...item, // 复制当前对象  
-                        label: `${item.key}-${item.value}` // 在这里添加label属性，值为key后跟一个短横线  
+                      const newBody = body?.map((item) => ({
+                        ...item, // 复制当前对象
+                        label: `${item.key}-${item.value}`, // 在这里添加label属性，值为key后跟一个短横线
                       }))
-                      setScenes({list:newBody,map:{}})
+                      setScenes({ list: newBody, map: {} })
                     }
-                    
-                  }}
-                  >
-                  {list?.map((v) => {
+                  }}>
+                  {eventPointWrite.writeList?.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
                         {v.desc}
@@ -185,7 +163,7 @@ const Details = (props) => {
               </FormItem>
             </Col>
             <Col span={24}>
-            <FormItem
+              <FormItem
                 label="场景:"
                 name="sceneCode"
                 rules={[{ required: true, message: '请选择场景' }]}>
@@ -194,10 +172,8 @@ const Details = (props) => {
                   showSearch
                   style={{ width: '100%' }}
                   allowClear
-                  disabled={type === 'edit'}
-                  
-                  >
-                   {scenes?.list?.map((v) => {
+                  disabled={type === 'edit'}>
+                  {scenes?.list?.map((v) => {
                     return (
                       <Option key={v.key} value={v.key}>
                         {v.label}
@@ -208,52 +184,53 @@ const Details = (props) => {
               </FormItem>
             </Col>
             <Col span={24} className="">
-              <FormItem label="决策区域:" name="decisionLoc" rules={[{ required: true, message: '请选择决策区域' }]}>
-                
-                <Radio.Group  >
+              <FormItem
+                label="决策区域:"
+                name="decisionLoc"
+                rules={[{ required: true, message: '请选择决策区域' }]}>
+                <Radio.Group>
                   <Radio value={'SIN'}>海外（SIN）</Radio>
                   <Radio value={'CHN'}>国内（CHN）</Radio>
-                
                 </Radio.Group>
               </FormItem>
             </Col>
             <Col span={24} className="">
-              <FormItem label="失效类型:" name="invalidType" 
+              <FormItem
+                label="失效类型:"
+                name="invalidType"
                 rules={[{ required: true, message: '请选择失效类型' }]}
-              onChange={onRadioChange}>
-                
-                <Radio.Group >
+                onChange={onRadioChange}>
+                <Radio.Group>
                   <Radio value={'TIMES'}>次数</Radio>
                   <Radio value={'DAYS'}>天数</Radio>
-                  
                 </Radio.Group>
               </FormItem>
             </Col>
-            {invalidTypeVal =="TIMES" && (<Col span={24} className="">
-              
-              <FormItem label="自动失效次数:" name="maxRunTimes">
-                <InputNumber 
-                  className='w30b'
-                  min={1}
-                  max={1000}
-                  // onChange={(val) => this.onCreateListPramChange(val, 'accuracy')}
-                />
-              </FormItem>
-            </Col>)}
-            {invalidTypeVal =="DAYS" &&(
-                <Col span={24} className="">
-                <FormItem label="自动失效天数:" name="maxRunDays">
-                  <InputNumber 
-                    className='w30b'
+            {invalidTypeVal == 'TIMES' && (
+              <Col span={24} className="">
+                <FormItem label="自动失效次数:" name="maxRunTimes">
+                  <InputNumber
+                    className="w30b"
                     min={1}
                     max={1000}
                     // onChange={(val) => this.onCreateListPramChange(val, 'accuracy')}
                   />
                 </FormItem>
               </Col>
-            )
-            }
-          
+            )}
+            {invalidTypeVal == 'DAYS' && (
+              <Col span={24} className="">
+                <FormItem label="自动失效天数:" name="maxRunDays">
+                  <InputNumber
+                    className="w30b"
+                    min={1}
+                    max={1000}
+                    // onChange={(val) => this.onCreateListPramChange(val, 'accuracy')}
+                  />
+                </FormItem>
+              </Col>
+            )}
+
             <Col span={24}>
               <FormItem label="切流描述:" name="desc">
                 <TextArea placeholder="请输入白名单描述" rows={4} maxLength={256} />
@@ -266,7 +243,7 @@ const Details = (props) => {
             <Expression title="" name="identifyCondition" type={type} />
           </FormItem>
         </Card>
-   
+
         {type === 'edit' && (
           <Card>
             <Row gutter={16}>
@@ -304,4 +281,4 @@ const Details = (props) => {
   )
 }
 
-export default Details
+export default withNavigation(Details)

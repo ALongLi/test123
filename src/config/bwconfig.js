@@ -3,15 +3,27 @@ export const scenesStatus = [
   { value: '0', desc: '禁用', key: 'scenesStatus_0' },
   { value: '1', desc: '启用', key: 'scenesStatus_1' },
 ]
-export const logType =platform==platformEnum.NSE?[
+let logType=[
   { value: '0', desc: '名单库定义日志', key: 'logType_0' },
   { value: '1', desc: '场景定义日志', key: 'logType_1' },
   { value: '2', desc: '场景数据批量导入日志', key: 'logType_2' },
   { value: '3', desc: '名单图谱日志', key: 'logType_3' },
-]:[
-  { value: '0', desc: '名单库定义日志', key: 'logType_0' },
-  { value: '1', desc: '场景定义日志', key: 'logType_1' }
 ]
+if([platformEnum.JD,platformEnum.SC].includes(platform)){
+  logType=[
+    { value: '0', desc: '名单库定义日志', key: 'logType_0' },
+    { value: '1', desc: '场景定义日志', key: 'logType_1' }
+  ]
+}
+if(window.tenantAndDomain.rsk_tenant_id!='finance'){
+  logType=[
+    { value: '0', desc: '名单库定义日志', key: 'logType_0' },
+    { value: '1', desc: '场景定义日志', key: 'logType_1' },
+    { value: '2', desc: '场景数据批量导入日志', key: 'logType_2' },
+  ]
+}
+export {logType}
+
 export const optType = [
   { value: '0', desc: '新增', key: 'optType_0' },
   { value: '1', desc: '修改', key: 'optType_1' },

@@ -130,7 +130,7 @@ const TableList = () => {
       fixed: 'right',
       align: 'center',
       render: (_, record) => [
-        <AuthWrapper key="edit" auth={['post_route:edit']}>
+        <AuthWrapper key="edit" auth={['post_route:edit','B00000056']}>
           <a
             id="btnDetail"
             href={`/post-routing/detailsView?type=see&ruleNo=${record.ruleNo}&epNo=${record.epNo}`}
@@ -139,13 +139,8 @@ const TableList = () => {
             查看
           </a>
         </AuthWrapper>,
-        <AuthWrapper key="edit" auth={['post_route:edit']}>
-          {/* <a
-            onClick={() => {
-              onEdit(record)
-            }}>
-            编辑
-          </a> */}
+        <AuthWrapper key="edit" auth={['B00000074']}>
+         
           <CommonShoping
             record={record}
             key="shopping"
@@ -154,14 +149,7 @@ const TableList = () => {
             ruleNo={record?.ruleNo}
           />
         </AuthWrapper>,
-        // <AuthWrapper key="del" auth={['post_route:delete']}>
-        //   <a
-        //     onClick={() => {
-        //       onDelete(record)
-        //     }}>
-        //     删除
-        //   </a>
-        // </AuthWrapper>,
+        
       ],
     },
   ]
@@ -325,7 +313,7 @@ const TableList = () => {
           labelWidth: 80,
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            <AuthWrapper key="add" auth={['post_route:edit']}>
+            <AuthWrapper key="add" auth={['post_route:edit','B00000057']}>
               <Button
                 type="primary"
                 onClick={() => {
@@ -343,7 +331,7 @@ const TableList = () => {
         }}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['post_route:edit'])) {
+          if (isCanOption(roles, ['post_route:edit','B00000057'])) {
             arr.push(
               ...[
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
@@ -352,6 +340,13 @@ const TableList = () => {
                 <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                   批量申请下线
                 </Button>,
+               
+              ]
+            )
+          }
+          if (isCanOption(roles, ['shopping_cart:add','B00000074'])) {
+            arr.push(
+              ...[
                 <Button
                   key="add"
                   disabled={selectedRowKeys.length === 0}
@@ -361,7 +356,7 @@ const TableList = () => {
               ]
             )
           }
-          if (isCanOption(roles, ['post_route:delete'])) {
+          if (isCanOption(roles, ['post_route:delete','B00000205'])) {
             arr.push(
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除

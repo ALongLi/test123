@@ -5,6 +5,7 @@ import { get, post, requestNSEBlob as requestBlob } from './request'
 import { convertListToMap } from '@/utils/common'
 import { APPID_JD, APPID_NSE } from '@/config/appid'
 import { platformEnum, platform } from '@/utils'
+import multiplePlatformText from '@/config/multiplePlatformText'
 // 属性字典-枚举值
 export function getViConfigSelectList(data) {
   return get({
@@ -111,14 +112,13 @@ export async function getEventPointRoleMap() {
   }
 }
 //  获取用户信息
-export function getUserInfo(data) {
+export function getTenantUserInfo(data) {
   return get({
-    url: 'user/info',
+    url: 'auth/user-info?sysCode=SYS00816',
     data,
   })
 }
 // 获取所有引擎名单库编号
-
 export function getAllBwListNos(param) {
   return get({
     url: 'common/getNewAllBwListNos',
@@ -138,6 +138,38 @@ export function getAllRiskDomains(data) {
   return get({
     url: 'common/getAllRiskDomains',
     data,
+  })
+}
+
+//  获取租户Topic枚举
+export function getTenantTopicTypeList(data) {
+  return get({
+    url: 'common/tenantTopicType',
+    data,
+  })
+}
+
+//  获取启用租户
+export function getTenants(data) {
+  return get({
+    url: 'common/allTenants',
+    data,
+  })
+}
+
+//  根据发布单号获取租户
+export function getTenantsByReleaseNo(releaseOrderNo) {
+  return get({
+    url: 'common/relatedTenants',
+    params: { releaseOrderNo },
+  })
+}
+
+//  获取租户数据源平台枚举
+export function getWebSites(tenantId) {
+  return get({
+    url: 'common/platForms',
+    params: { tenantId },
   })
 }
 
@@ -199,13 +231,12 @@ export async function getAllScenesForCPS(param) {
 }
 // 获取接入点
 export function getQConfig(property = 'domain') {
-  let appID = ''
-  if (platform == platformEnum.JD) {
-    appID = APPID_JD
-  } else if (platform == platformEnum.NSE) {
-    appID = APPID_NSE
-  }
-
+  let appID = multiplePlatformText[platform].appId
+  // if (platform == platformEnum.JD) {
+  //   appID = APPID_JD
+  // } else if (platform == platformEnum.NSE) {
+  //   appID = APPID_NSE
+  // }
   return get({
     url: 'slef/qconfig',
     method: 'GET',
@@ -214,5 +245,53 @@ export function getQConfig(property = 'domain') {
       fileType: 'json',
       appID,
     },
+  })
+}
+
+// 获取风险域
+export function getRiskDomain() {
+  return get({
+    url: 'riskDomain/query',
+  })
+}
+
+// 保存风险域
+export function saveRiskDomain(data) {
+  const { level, domainCategoryName, categoryId, name, code, desc, domainCategoryId } = data
+
+  let url = 'riskDomainCategory/save',
+    values = {
+      id: domainCategoryId,
+      desc,
+      name: domainCategoryName,
+    }
+  if (level == 2) {
+    url = 'riskDomain/save'
+    values = {
+      categoryId,
+      name,
+      code,
+    }
+  }
+  return post({
+    url,
+    data: values,
+    showMsg: true,
+  })
+}
+
+// 删除风险域分类
+export function delRiskDomain(ids) {
+  return post({
+    url: 'riskDomainCategory/delete',
+    data: {
+      ids,
+    },
+    showMsg: true,
+  })
+}
+export function siteCorps() {
+  return get({
+    url: 'common/platForms',
   })
 }

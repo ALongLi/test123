@@ -1,19 +1,19 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react'
 import ProTable from '@ant-design/pro-table'
-import { TreeSelect, Button, Modal, Tag, message,Tooltip } from 'antd'
+import { TreeSelect, Button, Modal, Tag, message, Tooltip } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import { isCanOption } from '@/utils/member'
 import { getAllScenes } from '@/services/scenes'
 import { getAllScenesInCp, getbyId } from '@/services/circuit-break'
 import { queryConfigList, bacthEnable } from '@/services/circuit-break'
-import { computeTypeEnum, thresholdTypeEnum } from "@/config/circiutbreak"
+import { computeTypeEnum, thresholdTypeEnum } from '@/config/circiutbreak'
 
 const { confirm } = Modal
 function TableList(props) {
-  const { goto, roles, eventPoint, eventPointRead,authDomains, } = props
+  const { goto, roles, eventPoint, eventPointRead, authDomains } = props
   const newAuthDomains = {}
-  authDomains?.map(item => {
-    newAuthDomains[item?.key]=item?.key + '-' + item?.value
+  authDomains?.map((item) => {
+    newAuthDomains[item?.key] = item?.key + '-' + item?.value
   })
   const actionRef = useRef()
   const formRef = useRef()
@@ -45,7 +45,7 @@ function TableList(props) {
       fieldProps: {
         showSearch: true,
         allowClear: true,
-      }
+      },
     },
     {
       title: '风险域',
@@ -62,9 +62,7 @@ function TableList(props) {
       title: '接入点',
       dataIndex: 'epNo',
       hideInSearch: true,
-      render:(_, { epNo }) => (
-        <Tag color='cyan'>{epNo}</Tag>
-      ),
+      render: (_, { epNo }) => <Tag color="cyan">{epNo}</Tag>,
     },
     {
       title: '场景',
@@ -72,16 +70,20 @@ function TableList(props) {
       hideInSearch: true,
       width: 150,
       ellipsis: true,
-      render:(_, { scenes }) => {
+      render: (_, { scenes }) => {
         const len = scenes?.length
-       return   (len && len > 0) ?(
-        scenes?.map((item,i) => {
-          return <Tooltip  title={item} key={i}>{item}<br/></Tooltip> 
-        })
-       ) : (
+        return len && len > 0 ? (
+          scenes?.map((item, i) => {
+            return (
+              <Tooltip title={item} key={i}>
+                {item}
+                <br />
+              </Tooltip>
+            )
+          })
+        ) : (
           <span>{'全部'}</span>
-       )
-       
+        )
       },
     },
     {
@@ -91,45 +93,47 @@ function TableList(props) {
       valueEnum: newAuthDomains,
       ellipsis: true,
       render: (_, { riskDomains }) => {
-        return   (riskDomains && riskDomains?.length > 0) ?(
-          
-          riskDomains?.map((item,i) => {
+        return riskDomains && riskDomains?.length > 0 ? (
+          riskDomains?.map((item, i) => {
             // return <span key={i}>{newAuthDomains?.[item]}<br/></span>
-            return <Tooltip title={newAuthDomains?.[item]} key={i}>{newAuthDomains?.[item]}<br/></Tooltip>
+            return (
+              <Tooltip title={newAuthDomains?.[item]} key={i}>
+                {newAuthDomains?.[item]}
+                <br />
+              </Tooltip>
+            )
           })
-       ) : (
+        ) : (
           <span>{'全部'}</span>
-       )
+        )
       },
-      
-      
     },
-    {
-      title: '熔断配置编号',
-      dataIndex: 'configId',
-      hideInTable: true
-    },
+    // {
+    //   title: '熔断配置编号',
+    //   dataIndex: 'configId',
+    //   hideInTable: true,
+    // },
 
     {
       title: '熔断配置编号',
-      dataIndex: 'id',
-      hideInSearch: true
+      dataIndex: 'configNo',
     },
     {
       title: '熔断配置类型',
       dataIndex: 'computeType',
       hideInSearch: true,
-      hideInTable:true, //nse熔断目前全是同步，目前用不到，先隐藏
+      hideInTable: true, //nse熔断目前全是同步，目前用不到，先隐藏
       valueEnum: computeTypeEnum,
       render: (_, { computeType }) => (
-        <Tag color={computeTypeEnum?.[computeType]?.color}>{computeTypeEnum?.[computeType]?.text}</Tag>
+        <Tag color={computeTypeEnum?.[computeType]?.color}>
+          {computeTypeEnum?.[computeType]?.text}
+        </Tag>
       ),
     },
     {
       title: '熔断描述',
       dataIndex: 'desc',
       hideInSearch: true,
-      
     },
     {
       title: '最后更新人',
@@ -142,11 +146,13 @@ function TableList(props) {
       hideInSearch: true,
     },
     {
-      title: '状态',//是否启用
+      title: '状态', //是否启用
       dataIndex: 'circuitBreakEnabled',
       hideInSearch: true,
       render: (_, { circuitBreakEnabled }) => (
-        <Tag color={circuitBreakEnabled == true ? 'cyan' : 'red'}>{circuitBreakEnabled == true ? '启用' : '禁用'}</Tag>
+        <Tag color={circuitBreakEnabled == true ? 'cyan' : 'red'}>
+          {circuitBreakEnabled == true ? '启用' : '禁用'}
+        </Tag>
       ),
     },
     {
@@ -155,7 +161,9 @@ function TableList(props) {
       hideInSearch: true,
       valueEnum: thresholdTypeEnum,
       render: (_, { thresholdType }) => (
-        <Tag color={thresholdTypeEnum?.[thresholdType]?.color}>{thresholdTypeEnum?.[thresholdType]?.text}</Tag>
+        <Tag color={thresholdTypeEnum?.[thresholdType]?.color}>
+          {thresholdTypeEnum?.[thresholdType]?.text}
+        </Tag>
       ),
     },
     {
@@ -170,38 +178,38 @@ function TableList(props) {
       valueType: 'option',
       fixed: 'right',
       align: 'center',
-      render: (_, { id, epNo, thresholdType, desc }) => {
+      render: (_, { id, epNo, thresholdType, desc, configNo }) => {
         let arr = []
-        if (isCanOption(roles, ['rule_circuit_break:view'])) {
+        if (isCanOption(roles, ['rule_circuit_break:view', 'B00000170'])) {
           arr.push(
             <a
               key="view"
               href={`/circuit-break/config/details?id=${id}&type=view`}
-              target='_blank'
+              target="_blank"
               rel="noreferrer"
               id="btnFeatureDetail">
               查看
             </a>
           )
         }
-        if (isCanOption(roles, ['rule_circuit_break:edit'])) {
+        if (isCanOption(roles, ['rule_circuit_break:edit', 'B00000171'])) {
           arr.push(
             <a
               key="edit"
               href={`/circuit-break/config/details?id=${id}&type=edit`}
-              target='_blank'
+              target="_blank"
               rel="noreferrer"
               id="btnFeatureDetail">
               修改
             </a>
           )
         }
-        if (isCanOption(roles, ['rule_circuit_break:view'])) {
+        if (isCanOption(roles, ['rule_circuit_break:view', 'B00000170'])) {
           arr.push(
             <a
               key="sample"
-              href={`/circuit-break/config/sample?configId=${id}&eventPoint=${epNo}&thresholdType=${thresholdType}&desc=${desc}`}
-              target='_blank'
+              href={`/circuit-break/config/sample?id=${id}&configNo=${configNo}&eventPoint=${epNo}&thresholdType=${thresholdType}&desc=${desc}`}
+              target="_blank"
               rel="noreferrer"
               id="btnFeatureDetail">
               抽样
@@ -213,10 +221,9 @@ function TableList(props) {
     },
   ]
 
-
   useEffect(() => {
-    (async () => {
-      const { code, body, message:msg} = await getAllScenes()
+    ;(async () => {
+      const { code, body, message: msg } = await getAllScenes()
       if (code == '0') {
         let newObj = {}
         body.forEach((item) => {
@@ -253,10 +260,10 @@ function TableList(props) {
       cancelText: '取消',
       onOk: async () => {
         const param = {
-          configIds: selectedRowKeys,
-          enableSwitch: enable
+          ids: selectedRowKeys,
+          enableSwitch: enable,
         }
-        const { code, message:msg } = await bacthEnable(param)
+        const { code, message: msg } = await bacthEnable(param)
         if (code == '0') {
           message.success(enable == true ? '启用成功' : '禁用成功')
           setSelectedRowKeys([])
@@ -264,7 +271,7 @@ function TableList(props) {
         } else {
           message.error(msg)
         }
-      }
+      },
     })
   }
 
@@ -287,11 +294,11 @@ function TableList(props) {
           delete params.current
           delete params.pageSize
           const { data, total } = await queryConfigList(params)
-          data.map(item => {
+          data.map((item) => {
             // item.sceneCodeTable = item.scenes
-            item.thresholdType == 'absolute' ?
-              item.perThreshold = item.absoluteThreshold + '笔/' + item.statTimeRange + '分钟' :
-              item.perThreshold = item.threshold + '%/' + item.statTimeRange + '分钟'
+            item.thresholdType == 'absolute'
+              ? (item.perThreshold = item.absoluteThreshold + '笔/' + item.statTimeRange + '分钟')
+              : (item.perThreshold = item.threshold + '%/' + item.statTimeRange + '分钟')
           })
           return {
             data,
@@ -304,7 +311,7 @@ function TableList(props) {
           labelWidth: 'auto',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = [...dom.reverse()]
-            if (isCanOption(roles, ['rule_circuit_break:edit'])) {
+            if (isCanOption(roles, ['rule_circuit_break:edit', 'B00000171'])) {
               arr.push(
                 <Button
                   icon={<PlusOutlined />}
@@ -329,15 +336,24 @@ function TableList(props) {
         }}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['rule_circuit_break:edit'])) {
+          if (isCanOption(roles, ['rule_circuit_break:edit', 'B00000171'])) {
             arr.push(
               ...[
-                <Button key="enable" type='primary' disabled={selectedRowKeys.length === 0} onClick={() => batchHandle(true)}>
+                <Button
+                  key="enable"
+                  type="primary"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={() => batchHandle(true)}>
                   批量启用
                 </Button>,
-                <Button key="disable" type='danger' disabled={selectedRowKeys.length === 0} onClick={() => batchHandle(false)}>
+                <Button
+                  key="disable"
+                  type="danger"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={() => batchHandle(false)}>
                   批量禁用
-                </Button>]
+                </Button>,
+              ]
             )
           }
           return arr
@@ -353,9 +369,7 @@ function TableList(props) {
           setting: true,
           reload: false,
         }}></ProTable>
-
     </>
   )
 }
 export default TableList
-

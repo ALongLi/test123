@@ -157,7 +157,7 @@ function Index(props) {
       render: (_, record) => {
         return [
           <>
-            <AuthWrapper auth={['nse_master_flow:view']}>
+            <AuthWrapper auth={['nse_master_flow:view','B00000114']}>
               <a
                 key="edit"
                 onClick={()=>{
@@ -166,16 +166,8 @@ function Index(props) {
                 查看
               </a>
             </AuthWrapper>
-            {/* <AuthWrapper auth={['nse_master_flow:edit']}>
-              <a
-                key="copy"
-                onClick={() => {
-                  goto(`/flow/deciFlow/details?type=copy&ruleNo=${record.flowNo}`)
-                }}>
-                复制
-              </a>
-            </AuthWrapper> */}
-            <AuthWrapper auth={['nse_master_flow:edit']}>
+           
+            <AuthWrapper auth={['B00000074']}>
               <CommonShoping
                 record={record}
                 key="shopping"
@@ -378,7 +370,7 @@ function Index(props) {
                   icon={<PlusOutlined />}
                   key="submit"
                   type="primary"
-                  disabled={!isCanOption(roles, ['nse_master_flow:edit'])}
+                  disabled={!isCanOption(roles, ['nse_master_flow:edit','B00000115'])}
                   onClick={() => {
                     goto(`/flow/deciFlow/details`)
                   }}>
@@ -400,7 +392,7 @@ function Index(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_master_flow:edit'])) {
+          if (isCanOption(roles, ['nse_master_flow:edit','B00000115'])) {
             arr.push(
               ...[
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
@@ -409,6 +401,14 @@ function Index(props) {
                 <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                   批量申请下线
                 </Button>,
+               
+              ]
+            )
+          }
+          if (isCanOption(roles, ['shopping_cart:add','B00000074'])) {
+            arr.push(
+              ...[
+                
                 <Button
                   key="add"
                   disabled={selectedRowKeys.length === 0}
@@ -418,7 +418,7 @@ function Index(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['nse_master_flow:delete'])) {
+          if (isCanOption(roles, ['nse_master_flow:delete','B00000116'])) {
             arr.push(
               <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除

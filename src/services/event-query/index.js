@@ -1,7 +1,7 @@
 /**
  * 自定义决策相关接口
  */
-import { get, post,requestNSE } from '@/config/request'
+import { get, post, requestNSE } from '@/config/request'
 
 //  获取表格列表
 export function getPageList(param) {
@@ -15,28 +15,24 @@ export function getPageList(param) {
 export function getCPQuery(epNo) {
   return post({
     url: `eventquery/getCriteriaByEventPoint?eventPoint=${epNo}`,
-    param:{}
+    param: {},
   })
 }
 
-
-
-
-
-
 // 查看
-export function view(eventId ) {
+export function view(eventId) {
   return post({
-    url: `eventquery/getDetail?eventId=${eventId }`,
-    param:{},
+    url: `eventquery/getDetail?eventId=${eventId}`,
+    param: {},
+    showMsg: true,
   })
 }
 
 //查看event结果
-export function viewEvent(eventId ) {
+export function viewEvent(eventId) {
   return post({
-    url: `eventquery/getFlowDetail?eventId=${eventId }`,
-    param:{},
+    url: `eventquery/getFlowDetail?eventId=${eventId}`,
+    param: {},
   })
 }
 

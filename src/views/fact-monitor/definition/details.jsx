@@ -3,13 +3,17 @@ import React, { useEffect, useRef, useState } from 'react'
 
 import { Metric } from '@/components/FactMonitor/Metric'
 import { Expression } from '@/components/index'
-import { getMonitorEnums, saveDefinition } from '@/services/fact-monitor/definition'
+import { saveDefinition } from '@/services/fact-monitor/definition'
+import { getMonitorEnum } from '@/services/fact-monitor/dashboard'
+
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import './details.ctc.css'
 import styles from './details.module.scss'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import { platform, platformEnum } from '@/utils'
+import { useSelector } from 'react-redux'
+import { useRouteLoaderData } from 'react-router-dom'
 
 const { warning } = Modal
 
@@ -41,15 +45,17 @@ const Details = (props) => {
     details,
     goto,
     type = 'add',
-    eventPoint: { list },
+    eventPointWrite: { writeList },
     id,
   } = props
+  const { domainList } = useRouteLoaderData('root-layout')
+
   const [enumData, setEnumData] = useState({})
   const [form] = Form.useForm()
   const metricRef = useRef(null)
   useEffect(() => {
     ;(async () => {
-      const monitorEnum = await getMonitorEnums()
+      const monitorEnum = await getMonitorEnum()
       setEnumData(monitorEnum.body || {})
     })()
   }, [])
@@ -78,6 +84,7 @@ const Details = (props) => {
     // })
     const items = metricRef.current.getData()
     const param = {
+      ...values,
       condition,
       epNos,
       enabled,
@@ -86,6 +93,23 @@ const Details = (props) => {
       ruleGroup,
       items,
       sitemonConfig,
+    }
+    let alertFlag = false
+    items.forEach(({ alertConfigs }) => {
+      alertConfigs.forEach(({ alertConditions }) => {
+        alertConditions.forEach(({ nparam, xparam }) => {
+          if (!(nparam && xparam)) {
+            alertFlag = true
+          }
+        })
+      })
+    })
+    if (alertFlag) {
+      warning({
+        title: `请检查报警条件参数`,
+        content: <>{`报警条件 N 和 X 参数不能为空`}</>,
+      })
+      return
     }
     if (type == 'edit') {
       param.id = id
@@ -125,7 +149,7 @@ const Details = (props) => {
                   style={{ width: '100%' }}
                   allowClear
                   mode="multiple">
-                  {list.map((v) => {
+                  {writeList?.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
                         {v.desc}
@@ -145,25 +169,21 @@ const Details = (props) => {
             </Col>
             <Col span={24}>
               <FormItem
-                label="所属团队:"
-                name="ruleGroup"
-                rules={[{ required: true, message: '请选择团队' }]}>
-                <Select placeholder="请选择团队" showSearch style={{ width: '100%' }} allowClear>
-                  {enumData.allRuleGroup?.map((v) => {
-                    return (
-                      <Option key={v.key} value={v.value}>
-                        {v.label}
-                      </Option>
-                    )
-                  })}
-                </Select>
+                label="所属风险域:"
+                name="riskDomain"
+                rules={[{ required: true, message: '请选择' }]}>
+                <Select
+                  placeholder="请选择"
+                  showSearch
+                  style={{ width: '100%' }}
+                  options={domainList}
+                  fieldNames={{ label: 'domainName', value: 'domainId' }}
+                  allowClear></Select>
               </FormItem>
             </Col>
             <Col span={24}>
               <FormItem label="状态:" name="enabled" valuePropName="checked">
-                <Checkbox>
-                  启用
-                </Checkbox>
+                <Checkbox>启用</Checkbox>
               </FormItem>
             </Col>
             <Col span={24}>

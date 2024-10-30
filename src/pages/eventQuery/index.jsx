@@ -1,5 +1,5 @@
 import React, { useState, useRef, useCallback } from 'react'
-import { Tooltip, Tag } from 'antd'
+import { Tooltip, Tag, message } from 'antd'
 import { QuestionCircleTwoTone } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import Apply from './components/Apply'
@@ -9,7 +9,7 @@ import { getEnumMap, getNewEnumMap, platform, platformEnum, getR } from '@/utils
 import { useLocalStorageState } from 'ahooks'
 import moment from 'moment'
 import DecisionScore from './components/DecisionScore'
-import AuthWrapper from '@/components/AuthWrapper'
+import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
 import { getCPQuery, getPageList, getDetailByEpNo } from '@/services/event-query'
 import {
   resultCode,
@@ -17,6 +17,8 @@ import {
   verifyOpt,
   sourcePlatOpt,
   requestOrigin,
+  sourceChannelOrig,
+  requestChannelOrig,
 } from '@/components/flow/config'
 // import { getPageList } from '@/services/custom-decision'
 import useUrlState from '@/hooks/useUrlState'
@@ -24,8 +26,9 @@ import useUrlState from '@/hooks/useUrlState'
 import './index.scss'
 import { useEffect } from 'react'
 import { withNavigation } from '@/components/BasePage'
+import { cloneDeep } from 'lodash-es'
 
-function Index(props) {
+function Index({ roles, tenantDomain }) {
   const actionRef = useRef()
   const formRef = useRef()
   const tableRef = useRef()
@@ -33,6 +36,9 @@ function Index(props) {
   const eventPointSelect = useSelector(({ common }) => {
     return common?.enumList?.eventPointSelect
   })
+
+  const { rsk_tenant_id } = tenantDomain
+  const webSite = useSelector(({ common }) => common?.webSite)
   // CP列表--读取
   const eventPointReadSelect = useSelector(({ common }) => {
     return common?.eventPointRead
@@ -74,11 +80,18 @@ function Index(props) {
   const getByPassType = () => {
     if (platform == platformEnum.NSE) {
       bypassInitValue = bypassInitValue || '0' //nse默认0
-      return {
-        0: '正式',
-        1: '旁路',
-        2: '场景迁移',
+      let obj = {}
+      if (isCanOption(roles, 'B00000117')) {
+        obj['0'] = '正式'
       }
+      if (isCanOption(roles, 'B00000118')) {
+        obj['1'] = '旁路'
+      }
+      if (isCanOption(roles, 'B00000119')) {
+        obj['2'] = '场景迁移'
+      }
+
+      return obj
     } else if (platform == platformEnum.JD) {
       bypassInitValue = bypassInitValue || '0' //VL默认0
       return {
@@ -88,11 +101,11 @@ function Index(props) {
     } else if (platform == platformEnum.SC) {
       //sc, bypassInitValue默认值还要分权限
       const obj = {}
-      if (props.roles.includes('risk_event:view')) {
+      if (roles.includes('risk_event:view')) {
         bypassInitValue = bypassInitValue || '0'
         obj['0'] = '正式'
       }
-      if (props.roles.includes('risk_event_bypass:view')) {
+      if (roles.includes('risk_event_bypass:view')) {
         bypassInitValue = bypassInitValue || '1'
         obj['1'] = '旁路'
       }
@@ -117,11 +130,12 @@ function Index(props) {
           //切换CP点时，把URL上参数清空
           setUrlState({})
           // 获取每个接入点下对应的列表筛选项
-          const { body, code } = await getCPQuery(value)
-          if (code == '-1') {
-            setCPQuery([])
-          } else {
+          const { body, code, message: msg } = await getCPQuery(value)
+          if (code == '0') {
             setCPQuery(body)
+          } else {
+            message.error(msg)
+            setCPQuery([])
           }
           //获取决策分结果
           if (value) {
@@ -151,17 +165,63 @@ function Index(props) {
       hideInTable: true,
     },
     {
-      title: '请求渠道',
+      title: '决策区域',
+      dataIndex: 'riskDecision',
+      // width: 120,
+      hideInSearch: rsk_tenant_id != 'finance',
+      valueType: 'select',
+      hideInTable: true,
+      initialValue: urlState.riskDecision ||  localStorage.getItem('riskDecision') || 'CHN',
+      fieldProps: {
+        options: cloudOrigin,
+        allowClear: false,
+        onChange: async (value) => {
+          localStorage.setItem('riskDecision', value || '')
+        },
+      },
+    },
+    {
+      title: '请求区域',
       dataIndex: 'sourceChannel',
       // width: 120,
       valueType: 'select',
       hideInTable: true,
-      initialValue: urlState?.sourceChannel || localStorage.getItem('sourceChannel') || 'CHN-Trip',
+      hideInSearch: rsk_tenant_id != 'finance',
+      initialValue: urlState?.sourceChannel,
       fieldProps: {
-        options: requestOrigin,
+        options:sourceChannelOrig ,
+        allowClear: true,
+      },
+    },
+    {
+      title: '渠道',
+      dataIndex: 'requestChannel',
+      // width: 120,
+      valueType: 'select',
+      hideInTable: true,
+      hideInSearch: rsk_tenant_id != 'finance',
+      initialValue: urlState?.requestChannel,
+      fieldProps: {
+        options: requestChannelOrig,
+        allowClear: true,
+      },
+    },
+    {
+      title: '请求站点',
+      dataIndex: 'requestPlatform',
+      // width: 120,
+      valueType: 'select',
+      hideInTable: true,
+      hideInSearch: rsk_tenant_id == 'finance',
+      initialValue:
+        urlState?.requestPlatform ||
+        localStorage.getItem(rsk_tenant_id + 'requestPlatform') ||
+        webSite.list[0].value,
+      fieldProps: {
+        options: webSite.list,
         allowClear: false,
         onChange: async (value) => {
-          localStorage.setItem('sourceChannel', value)
+          localStorage.setItem(rsk_tenant_id + 'requestPlatform', value)
         },
       },
       formItemProps: {
@@ -305,16 +365,6 @@ function Index(props) {
   if (platform == platformEnum.NSE) {
     staticColumns.push(
       ...[
-        {
-          title: '决策区域',
-          dataIndex: 'riskDecision',
-          // width: 120,
-          valueType: 'select',
-          hideInTable: true,
-          fieldProps: {
-            options: cloudOrigin,
-          },
-        },
         // {
         //   title: '事件来源',
         //   dataIndex: 'natureSource',
@@ -330,6 +380,7 @@ function Index(props) {
           dataIndex: 'isVerify',
           valueType: 'select',
           hideInTable: true,
+          hideInSearch: !isCanOption(roles, 'B00000120'),
           allowClear: true,
           fieldProps: {
             options: verifyOpt,
@@ -383,7 +434,7 @@ function Index(props) {
       fixed: 'right',
       align: 'left',
       render: (_, record) => [
-        <AuthWrapper key="view" auth={['risk_event:view', 'risk_event_bypass:view']}>
+        <AuthWrapper key="view" auth={['risk_event:view', 'risk_event_bypass:view', 'B00000001']}>
           <a
             className="clickDetail"
             onClick={() => {
@@ -467,8 +518,13 @@ function Index(props) {
           }))
           setDecisionResult(decisionList)
         }
-        const { body } = await getCPQuery(urlState?.eventPoint)
-        setCPQuery(body)
+        const { body, code, message: msg } = await getCPQuery(urlState?.eventPoint)
+        if (code == '0') {
+          setCPQuery(body)
+        } else {
+          message.error(msg)
+          setCPQuery([])
+        }
       }
     })()
   }, [])
@@ -582,8 +638,6 @@ function Index(props) {
                   pageNo: params.current,
                   pageSize: params.pageSize,
                 },
-                sourceChannel: params.sourceChannel.split('-')[0],
-                requestChannel: params.sourceChannel.split('-')[1],
                 bypass: params.bypass == '1' ? true : false,
                 minLevel: params?.risklevel?.[0] || '',
                 maxLevel: params?.risklevel?.[1] || '',
@@ -595,6 +649,10 @@ function Index(props) {
                 endDate: params?.dateRange?.[1],
                 ruleRisklevel: undefined,
                 sceneRisklevel: undefined,
+              }
+              if (rsk_tenant_id == 'finance') {
+                relParams.sourceChannel = params.sourceChannel
+                relParams.requestChannel = params.requestChannel
               }
               if (params.bypass == '2') {
                 //选了场景切流多传个字段

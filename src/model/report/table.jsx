@@ -1,7 +1,7 @@
 import { Space, Button, Tooltip } from 'antd'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import './table.ctc.css'
-import { getEnv } from '@/utils'
+import { getEnv, isTeant } from '@/utils'
 import { getConfigInfosec } from '@/config/website'
 
 // 旁路验证报告的表格项
@@ -51,7 +51,10 @@ export const reportColumns = (req, isNSETarNO) => {
       title: '接入点',
       dataIndex: 'epNo',
     },
- 
+    {
+      title: '请求来源',
+      dataIndex: 'requestSource',
+    },
     {
       title: (
         <Tooltip title="旁路验证时间段内的所有请求">
@@ -189,21 +192,23 @@ export const reportColumns = (req, isNSETarNO) => {
             </div>
           ),
         },
-       
+
         {
           title: (
             <Tooltip>
               <span>
-                 旁路结果校验不通过量
+                旁路结果校验不通过量
                 {/* <QuestionCircleOutlined className="ml3" /> */}
               </span>
             </Tooltip>
           ),
           key: 'resultValidateFailCount',
-        
-          render:(record) => (
-            <span className="fwb" style={{color:'#ff0033'}}>{record?.resultValidateFailCount}</span>
-          )
+
+          render: (record) => (
+            <span className="fwb" style={{ color: '#ff0033' }}>
+              {record?.resultValidateFailCount}
+            </span>
+          ),
         },
         {
           title: (
@@ -240,6 +245,8 @@ export const reportColumns = (req, isNSETarNO) => {
       dataIndex: 'orginEventId',
       width: 150,
       render: (text, record) => {
+        if (isTeant) return text
+
         const url =
           record.newEngine == false
             ? `${getConfigInfosec(env)}/event/${text}`
@@ -256,6 +263,8 @@ export const reportColumns = (req, isNSETarNO) => {
       dataIndex: 'bypassEventId',
       width: 150,
       render: (text, record) => {
+        if (isTeant) return text
+
         const url =
           record.newEngine == false
             ? `${getConfigInfosec(env)}/event/${text}`
@@ -315,6 +324,7 @@ export const reportColumns = (req, isNSETarNO) => {
       title: '异常事事件ID',
       dataIndex: 'eventId',
       render: (text) => {
+        if (isTeant) return text
         return (
           <a href={`/event-query/detailsView?eventId=${text}`} target="_blank" rel="noreferrer">
             {text}
@@ -333,6 +343,8 @@ export const reportColumns = (req, isNSETarNO) => {
       title: '旁路eventID',
       dataIndex: 'bypassEventId',
       render: (text) => {
+        if (isTeant) return text
+
         return (
           <a href={`/event-query/detailsView?eventId=${text}`} target="_blank" rel="noreferrer">
             {text}
@@ -344,9 +356,7 @@ export const reportColumns = (req, isNSETarNO) => {
       title: '校验详情',
       dataIndex: 'errors',
       render: (text) => {
-        return (
-          text?.join(',')
-        )
+        return text?.join(',')
       },
     },
   ]
@@ -362,22 +372,22 @@ export const reportColumns = (req, isNSETarNO) => {
     {
       title: '抽样总量',
       dataIndex: 'totalCount',
-      render: (text) => {
-        return <span className="fwb cFF0000">{text}</span>
+      render: (text, { totalCount, tripTotalCount, releaseTarNo, ...rest }) => {
+        return releaseTarNo && <span className="fwb cFF0000">{totalCount + tripTotalCount}</span>
       },
     },
     {
       title: '差异总量',
       dataIndex: 'diffCount',
-      render: (text) => {
-        return <span className="fwb cFF0000">{text}</span>
+      render: (text, { diffCount, tripDiffCount, releaseTarNo, ...rest }) => {
+        return releaseTarNo && <span className="fwb cFF0000">{diffCount + tripDiffCount}</span>
       },
     },
     {
       title: '旁路报告',
       dataIndex: 'releaseTarNo',
-      render: (text, record) => {
-        if (record.totalCount > 0) {
+      render: (text, { tripTotalCount, totalCount, ...record }) => {
+        if (tripTotalCount + totalCount > 0) {
           return (
             <a href={`/publish/report?releaseOrderNo=${text}`} target="blank">
               查看
@@ -418,6 +428,6 @@ export const reportColumns = (req, isNSETarNO) => {
     detailForTarNo,
     ganntForDesc,
     eventErrDetail,
-    resultErrDetail
+    resultErrDetail,
   }
 }

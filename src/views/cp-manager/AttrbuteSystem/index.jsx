@@ -21,7 +21,7 @@ import { isCanOption } from '@/utils/member'
 import { connect } from 'react-redux'
 import CommonShoping from '@/components/CommonShoping'
 import CommonStatus from '@/components/CommonStatus'
-import { getEnumMap } from '@/utils'
+import { getEnumMap, isTeant } from '@/utils'
 import { runtimeStatus } from '@/utils/enum'
 import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
@@ -39,7 +39,7 @@ function TableList(props) {
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
-  const [bloodCheck,setBloodCheck] = useState([])
+  const [bloodCheck, setBloodCheck] = useState([])
   // 批量上下线 --end
   const initColumns = [
     {
@@ -50,7 +50,7 @@ function TableList(props) {
     {
       title: '属性描述',
       dataIndex: 'attributeName',
-     // ellipsis: true,
+      // ellipsis: true,
     },
     {
       title: '运行状态',
@@ -88,7 +88,7 @@ function TableList(props) {
       dataIndex: 'createAt',
       hideInSearch: true,
       valueType: 'dateTime',
-     // ellipsis: true,
+      // ellipsis: true,
     },
     {
       title: '更新时间',
@@ -96,7 +96,7 @@ function TableList(props) {
       hideInSearch: true,
       valueType: 'dateTime',
       sorter: (a, b) => a.updateAt - b.updateAt,
-     // ellipsis: true,
+      // ellipsis: true,
     },
     {
       title: '更新人',
@@ -112,7 +112,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = [
-          <AuthWrapper auth={['system_attribute:view']} key="view">
+          <AuthWrapper auth={['system_attribute:view', 'FP30609', 'B00000206']} key="view">
             <LinkButton
               key="view"
               href={`/cp-manager/attrbute-system/detailsView?ruleNo=${record?.code}`}
@@ -120,22 +120,30 @@ function TableList(props) {
               查看
             </LinkButton>
           </AuthWrapper>,
-          <AuthWrapper auth={['system_attribute:edit']} key="copy">
-            <Space>
-              <LinkButton
-                key="copy"
-                goto={goto}
-                href={`/cp-manager/attrbute-system/details?ruleNo=${record?.code}&type=copy`}>
-                复制
-              </LinkButton>
-              <CommonShoping
-                record={record}
-                key="shopping"
-                ruleCartType={'SYSTEM_ATTRIBUTE'}
-                reload={reload}
-                ruleNo={record?.code}
-              />
-            </Space>
+          <AuthWrapper auth={['system_attribute:edit', 'FP30610', 'B00000207']} key="copy">
+            {!record.isGlobal && (
+              <Space>
+                <LinkButton
+                  key="copy"
+                  goto={goto}
+                  href={`/cp-manager/attrbute-system/details?ruleNo=${record?.code}&type=copy`}>
+                  复制
+                </LinkButton>
+              </Space>
+            )}
+          </AuthWrapper>,
+          <AuthWrapper auth={['B00000074', 'FP31953']} key="shopping">
+            {!record.isGlobal && (
+              <Space>
+                <CommonShoping
+                  record={record}
+                  key="shopping"
+                  ruleCartType={'SYSTEM_ATTRIBUTE'}
+                  reload={reload}
+                  ruleNo={record?.code}
+                />
+              </Space>
+            )}
           </AuthWrapper>,
         ]
         return arr
@@ -144,7 +152,7 @@ function TableList(props) {
   ]
 
   /**
-   * 批量添加到待发布清单
+   * 批量添加到待验证清单
    */
   const handleBatchAddRelease = async () => {
     const param = selectedRowKeys.map((item) => {
@@ -154,7 +162,7 @@ function TableList(props) {
       }
     })
     Modal.confirm({
-      title: '确认批量添加到待发布清单吗？',
+      title: '确认批量添加到待验证清单吗？',
       icon: <ExclamationCircleOutlined />,
       content: '',
       okText: '确认',
@@ -242,16 +250,23 @@ function TableList(props) {
     setBatchType('online')
     setBatchVisible(true)
   }, [])
-  const handleOffline =async() => {
+  const handleOffline = async () => {
     setBatchType('offline')
-    let {body,code,message:msg} = await confirmDisable(selectedRowKeys)
-    if(code=='0'){
-      const checkinfo=[]
-      body.map(item => checkinfo.push({ key: item.ruleNo, ruleNo: item.extra.attributeCode, msg: item.msg, nodeType: item.extra.nodeType }))
+    let { body, code, message: msg } = await confirmDisable(selectedRowKeys)
+    if (code == '0') {
+      const checkinfo = []
+      body.map((item) =>
+        checkinfo.push({
+          key: item.ruleNo,
+          ruleNo: item.extra.attributeCode,
+          msg: item.msg,
+          nodeType: item.extra.nodeType,
+        })
+      )
       setBloodCheck(checkinfo)
       setBatchVisible(true)
-    }else{
-      message.error('血缘检查失败'+msg)
+    } else {
+      message.error('血缘检查失败' + msg)
     }
   }
   const onSelectChange = (selectedRowKeys) => {
@@ -286,16 +301,18 @@ function TableList(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            <Button
-              icon={<PlusOutlined />}
-              key="submit"
-              type="primary"
-              disabled={!isCanOption(roles, ['system_attribute:edit'])}
-              onClick={() => {
-                goto(`/cp-manager/attrbute-system/details?type=add`)
-              }}>
-              新建
-            </Button>,
+            isTeant ? (
+              <Button
+                icon={<PlusOutlined />}
+                key="submit"
+                type="primary"
+                disabled={!isCanOption(roles, ['system_attribute:edit', 'FP30610'])}
+                onClick={() => {
+                  goto(`/cp-manager/attrbute-system/details?type=add`)
+                }}>
+                新建
+              </Button>
+            ) : null,
           ],
         }}
         manualRequest={false}
@@ -305,18 +322,21 @@ function TableList(props) {
         rowSelection={{
           selectedRowKeys,
           onChange: onSelectChange,
+          getCheckboxProps: (record) => ({
+            disabled: record.isGlobal,
+          }),
         }}
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = [
-            <AuthWrapper key="handle" auth={['system_attribute:delete']}>
+            <AuthWrapper key="handle" auth={['system_attribute:delete', 'FP30611', 'B00000208']}>
               <Space>
                 <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                   批量删除
                 </Button>
               </Space>
             </AuthWrapper>,
-            <AuthWrapper key="handle2" auth={['system_attribute:edit']}>
+            <AuthWrapper key="handle2" auth={['system_attribute:edit', 'FP30610', 'B00000207']}>
               <Space>
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
                   批量申请上线
@@ -324,13 +344,15 @@ function TableList(props) {
                 <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                   批量申请下线
                 </Button>
-                <Button
-                  key="add"
-                  disabled={selectedRowKeys.length === 0}
-                  onClick={handleBatchAddRelease}>
-                  批量添加到待发布清单
-                </Button>
               </Space>
+            </AuthWrapper>,
+            <AuthWrapper key="handle3" auth={['shopping_cart:add', 'B00000074', 'FP31953']}>
+              <Button
+                key="add"
+                disabled={selectedRowKeys.length === 0}
+                onClick={handleBatchAddRelease}>
+                批量添加到待验证清单
+              </Button>
             </AuthWrapper>,
           ]
           return arr
@@ -353,7 +375,8 @@ function TableList(props) {
         bloodTest={true}
         setBatchVisible={setBatchVisible}
         handleBatchONOFF={handleBatchONOFF}
-        bloodCheck={bloodCheck}/>
+        bloodCheck={bloodCheck}
+      />
     </>
   )
 }

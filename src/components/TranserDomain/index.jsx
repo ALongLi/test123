@@ -1,4 +1,4 @@
-import { Button, Modal, Radio, Checkbox,Input } from 'antd'
+import { Button, Modal, Radio, Checkbox, Input } from 'antd'
 const CheckboxGroup = Checkbox.Group
 import React, { useState, useEffect, useRef } from 'react'
 import { useSelector } from 'react-redux'
@@ -11,7 +11,9 @@ export default function Index(props) {
   const [radioValue, setRadioValue] = useState('')
   const [checkedList, setCheckedList] = useState({})
   const userInfo = useSelector(({ common }) => common?.userInfo)
-  const [suffixVal,setSuffixVal]=useState('_copy')
+  const teamRiskDomainSelect = useSelector(({ common }) => common?.enumList?.teamRiskDomainSelect)
+
+  const [suffixVal, setSuffixVal] = useState('_copy')
 
   const checkChange = (e) => {
     setChecked(e.target.checked)
@@ -22,7 +24,6 @@ export default function Index(props) {
       setRadioValue('')
       setChecked(false)
       setSuffixVal('_copy')
-
     }
   }, [isModalOpen])
 
@@ -60,15 +61,13 @@ export default function Index(props) {
       })
       return
     }
-    if(type=='feature'){
+    if (type == 'feature') {
       handleOk({ targetDomain: radioValue, share: checked })
-    }else if(type=='fastRule'){
-      handleOk({ targetDomain: radioValue, nameSuffix:suffixVal })
-    }else if(type=='deepRule'){
-      handleOk({ targetDomain: radioValue,  nameSuffix: suffixVal })
+    } else if (type == 'fastRule') {
+      handleOk({ targetDomain: radioValue, nameSuffix: suffixVal })
+    } else if (type == 'deepRule') {
+      handleOk({ targetDomain: radioValue, nameSuffix: suffixVal })
     }
-
-    
   }
   return (
     <Modal width={'50%'} title="风险域信息" open={isModalOpen} onOk={onOk} onCancel={handleCancel}>
@@ -78,20 +77,51 @@ export default function Index(props) {
           <span className="cd67878">*</span>风险域：
         </div>
         <div>
-          {userInfo.authDomainTree?.map((item) => {
+          {teamRiskDomainSelect?.map((item) => {
+            if (item.riskDomainList.length == 0) {
+              return null
+            }
             return (
-              <div className="df mb20">
-                <div className="w100">{item.title}：</div>
+              <div className="df mb20" key={item.teamName}>
+                <div className="w100">{item.teamName}：</div>
                 <div>
-                  <Radio.Group onChange={(e) => onRadioChange(e, item.code)} value={radioValue}>
-                    {item.children?.map((childItem) => {
-                      return <Radio disabled={childItem.code==userInfo.currentDomain.code} value={childItem.code}>{childItem.title}</Radio>
+                  <Radio.Group onChange={(e) => onRadioChange(e)} value={radioValue}>
+                    {item.riskDomainList?.map((childItem) => {
+                      return (
+                        <Radio
+                          key={childItem.key}
+                          disabled={childItem.key == userInfo.currentDomain.code}
+                          value={childItem.key}>
+                          {childItem.value}
+                        </Radio>
+                      )
                     })}
                   </Radio.Group>
                 </div>
               </div>
             )
           })}
+
+          {/* {userInfo.authDomainTree?.map((item) => {
+            return (
+              <div className="df mb20">
+                <div className="w100">{item.title}：</div>
+                <div>
+                  <Radio.Group onChange={(e) => onRadioChange(e, item.code)} value={radioValue}>
+                    {item.children?.map((childItem) => {
+                      return (
+                        <Radio
+                          disabled={childItem.code == userInfo.currentDomain.code}
+                          value={childItem.code}>
+                          {childItem.title}
+                        </Radio>
+                      )
+                    })}
+                  </Radio.Group>
+                </div>
+              </div>
+            )
+          })} */}
         </div>
       </div>
       {type == 'feature' && (
@@ -99,14 +129,18 @@ export default function Index(props) {
           同时共享特征
         </Checkbox>
       )}
-      {
-        type=='fastRule' &&  <div className="df aic">
-        <span className='mr10 fwb'>复制规则命名后缀：</span>
-        <Input  value={suffixVal} style={{width:'50%'}} onChange={(e)=>{
-          setSuffixVal(e.target.value)
-        }} />
-      </div>
-      }
+      {type == 'fastRule' && (
+        <div className="df aic">
+          <span className="mr10 fwb">复制规则命名后缀：</span>
+          <Input
+            value={suffixVal}
+            style={{ width: '50%' }}
+            onChange={(e) => {
+              setSuffixVal(e.target.value)
+            }}
+          />
+        </div>
+      )}
     </Modal>
   )
 }

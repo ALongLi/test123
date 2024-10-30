@@ -1,3 +1,4 @@
+import AuthWrapper from '@/components/AuthWrapper'
 import { bwLog } from '@/services/bwlist'
 import { MenuUnfoldOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
@@ -111,8 +112,8 @@ export default function LogButton({ record, ...props }) {
     },
   ]
   const openLog = async () => {
-    const { id, bwNo } = record
-    const { code, body } = await bwLog(id, bwNo)
+    const { id, bwNo, corp } = record
+    const { code, body } = await bwLog(id, bwNo, corp)
     const { history } = body
     globalData.current = history
     setDataSource(history)
@@ -120,12 +121,14 @@ export default function LogButton({ record, ...props }) {
   }
   return (
     <>
-      <Button type="primary" size="small">
-        <a target="blank" onClick={openLog}>
-          {/* href={`${getConfigInfosec(getEnv())}/bwlist/${record['id']}/log?bwNo=${record['bwNo']}`}> */}
-          查看
-        </a>
-      </Button>
+      <AuthWrapper auth={['B00000200']}>
+        <Button type="primary" size="small">
+          <a target="blank" onClick={openLog}>
+            {/* href={`${getConfigInfosec(getEnv())}/bwlist/${record['id']}/log?bwNo=${record['bwNo']}`}> */}
+            查看
+          </a>
+        </Button>
+      </AuthWrapper>
       <Modal
         title={'名单更新日志'}
         width={'90vw'}

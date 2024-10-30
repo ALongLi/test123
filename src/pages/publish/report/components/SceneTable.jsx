@@ -51,6 +51,10 @@ export default function SceneTable({
       dataIndex: 'epNo',
     },
     {
+      title: '请求来源',
+      dataIndex: 'requestSource',
+    },
+    {
       title: '场景',
       dataIndex: 'scene',
     },
@@ -205,7 +209,7 @@ export default function SceneTable({
       title: (
         <Tooltip title="异常事件中一分钟抽样一笔">
           <span>
-            异常事抽样
+            异常事件抽样
             <QuestionCircleOutlined className="ml3" />
           </span>
         </Tooltip>
@@ -229,15 +233,17 @@ export default function SceneTable({
       title: (
         <Tooltip>
           <span>
-          旁路结果校验不通过量
+            旁路结果校验不通过量
             {/* <QuestionCircleOutlined className="ml3" /> */}
           </span>
         </Tooltip>
       ),
       key: 'resultValidateFailCount',
-      render:(record) => (
-        <span className="fwb" style={{color:'#ff0033'}}>{record?.resultValidateFailCount}</span>
-      )
+      render: (record) => (
+        <span className="fwb" style={{ color: '#ff0033' }}>
+          {record?.resultValidateFailCount}
+        </span>
+      ),
     },
     {
       title: (
@@ -254,7 +260,9 @@ export default function SceneTable({
           <Space size="middle">
             {record?.resultValidateFailCount > 0 && (
               <Button type="primary" size="small">
-                <a className="resultEvent" onClick={() => onEventSampleClick(record)}>查看</a>
+                <a className="resultEvent" onClick={() => onEventSampleClick(record)}>
+                  查看
+                </a>
               </Button>
             )}
           </Space>
@@ -269,10 +277,10 @@ export default function SceneTable({
     if (radioValue == 'CTRIP') {
       setDataSources(sceneData.sceneCtripReportData)
       setSummaryData(sceneData.sceneCtripSummaryReport)
-    } else if(radioValue=='TRIP'){
+    } else if (radioValue == 'TRIP') {
       setDataSources(sceneData.sceneTripReportData)
       setSummaryData(sceneData.sceneTripSummaryReport)
-    }else if(radioValue=='TRAVIX'){
+    } else if (radioValue == 'TRAVIX') {
       setDataSources(sceneData.sceneTravixReportData)
       setSummaryData(sceneData.sceneTravixSummaryReport)
     }

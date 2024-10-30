@@ -194,7 +194,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_deep_rule:view'])) {
+        if (isCanOption(roles, ['nse_deep_rule:view','B00000047'])) {
           arr.push(
             <a
               key="view"
@@ -205,7 +205,7 @@ function TableList(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['nse_deep_rule:edit'])) {
+        if (isCanOption(roles, ['nse_deep_rule:edit','B00000048'])) {
           arr.push(
             ...[
               <LinkButton
@@ -214,6 +214,13 @@ function TableList(props) {
                 href={`/strategy-manage/rule-depth/details?type=copy&ruleNo=${record.ruleNo}`}>
                 复制
               </LinkButton>,
+             
+            ]
+          )
+        }
+        if(isCanOption(roles, ['B00000074'])){
+          arr.push(
+            ...[
               <CommonShoping
                 record={record}
                 key="shopping"
@@ -481,7 +488,7 @@ function TableList(props) {
               icon={<PlusOutlined />}
               key="add"
               type="primary"
-              disabled={!isCanOption(roles, ['nse_deep_rule:edit'])}
+              disabled={!isCanOption(roles, ['nse_deep_rule:edit','B00000048'])}
               onClick={() => {
                 goto(`/strategy-manage/rule-depth/details?type=add`)
               }}>
@@ -499,7 +506,7 @@ function TableList(props) {
         }}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_deep_rule:edit'])) {
+          if (isCanOption(roles, ['nse_deep_rule:edit','B00000048'])) {
             arr.push(
               ...[
                 <Button
@@ -522,6 +529,14 @@ function TableList(props) {
                 <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                   批量申请下线
                 </Button>,
+              
+              ]
+            )
+          }
+          if (isCanOption(roles, ['shopping_cart:add','B00000074'])) {
+            arr.push(
+              ...[
+               
                 <Button
                   key="add"
                   disabled={selectedRowKeys.length === 0}
@@ -531,7 +546,7 @@ function TableList(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['nse_deep_rule:delete'])) {
+          if (isCanOption(roles, ['nse_deep_rule:delete','B00000049'])) {
             arr.push(
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除

@@ -138,7 +138,7 @@ const DetailsView = (props) => {
                 })
               },
             },
-            platform == platformEnum.NSE && {
+            (platform == platformEnum.NSE && isCanOption(roles, ['B00000253'])) && {
               title: '决策操作',
               dataIndex: 'actions',
               render: (item) => {
@@ -155,7 +155,7 @@ const DetailsView = (props) => {
       <CommonHistoryList
         historyType="DEEP_RULE"
         ruleNo={details.ruleNo}
-        editAuth={isCanOption(roles, ['nse_deep_rule:edit'])}
+        editAuth={isCanOption(roles, ['nse_deep_rule:edit','B00000048'])}
       />
       <div className="details_footer">
         <Space size={'large'}>

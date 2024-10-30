@@ -7,7 +7,7 @@ export async function queryConfigList(param) {
     param,
     showMsg: true,
   })
- 
+
   if (res.code === '0') {
     return {
       data: res?.body || res?.data || [],
@@ -24,7 +24,7 @@ export async function queryConfigList(param) {
 
 //批量启用/禁用
 export async function bacthEnable(param) {
-  return  request({
+  return request({
     url: 'circuit-breaker/nse/circuit-break/batchEnableSwitch',
     method: 'POST',
     param,
@@ -34,7 +34,7 @@ export async function bacthEnable(param) {
 
 //保存熔断配置--编辑/新增 saveCircuit
 export async function saveCircuit(param) {
-  return  request({
+  return request({
     url: 'circuit-breaker/nse/circuit-break/save',
     method: 'POST',
     param,
@@ -44,7 +44,7 @@ export async function saveCircuit(param) {
 
 //通过id获取详情
 export async function getDetailById(id) {
-  return  request({
+  return request({
     url: `circuit-breaker/nse/circuit-break/getById/${id}`,
     method: 'GET',
     showMsg: false,
@@ -53,7 +53,7 @@ export async function getDetailById(id) {
 
 //获取采样列表 getSampleList
 export async function getSampleList(param) {
-  return  request({
+  return request({
     url: 'circuit-breaker/nse/circuit-break/sample/queryList',
     method: 'POST',
     param,
@@ -69,7 +69,7 @@ export async function queryFusedConfigList(param) {
     param,
     showMsg: true,
   })
- 
+
   if (res.code === '0') {
     return {
       data: res?.body || res?.data || [],
@@ -86,7 +86,7 @@ export async function queryFusedConfigList(param) {
 
 //批量解除熔断 bacthRefuse
 export async function bacthRefuse(param) {
-  return  request({
+  return request({
     url: 'circuit-breaker/nse/circuit-break/batchReleaseRefuse',
     method: 'POST',
     param,
@@ -96,7 +96,7 @@ export async function bacthRefuse(param) {
 
 //熔断日志
 export async function queryLogConfigList(param) {
-  let res = await  request({
+  let res = await request({
     url: 'circuit-breaker/nse/circuit-break/log/queryList',
     method: 'POST',
     param,
@@ -116,7 +116,6 @@ export async function queryLogConfigList(param) {
   }
 }
 
-
 // 获取Cp点下所有场景
 export async function getAllScenesInCp(param) {
   return request({
@@ -128,11 +127,10 @@ export async function getAllScenesInCp(param) {
 }
 
 // 熔断策略配置-生成熔断配置id
-export async function genConfigId() {
+export async function genConfigNo() {
   return request({
-    url: 'circuit-breaker/nse/circuit-break/genConfigId',
+    url: 'circuit-breaker/nse/circuit-break/genConfigNo',
     method: 'GET',
     showMsg: true,
   })
 }
-

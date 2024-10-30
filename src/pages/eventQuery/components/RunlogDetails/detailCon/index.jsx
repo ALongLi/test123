@@ -149,7 +149,8 @@ export default function logDetail(props) {
       return <div key={index+logPrefix} style={{wordBreak:'break-all'}}>{item}</div>
     })
 
-    const isshow=isCanOption(roles, ['risk_event_feature:view'])
+    // const isshow=isCanOption(roles, ['risk_event_feature:view'])
+    const isshow= true
     return <div className='traceLoggerBorder'  style={{display: isshow?'block':null}}>{dom}</div>
   }
   // 树节点点击锚点

@@ -8,8 +8,9 @@ import {
   platformEnum,
   platform as siteType,
   urlTypeEnum,
+  isTeant,
 } from '@/utils'
-import { Button, Input, message, Radio, Spin, Table } from 'antd'
+import { Button, Input, message, Radio, Select, Spin, Table } from 'antd'
 import { querystring } from '@ctrip/nfes-util'
 const { TextArea } = Input
 import { SearchOutlined, MenuUnfoldOutlined } from '@ant-design/icons'
@@ -30,11 +31,10 @@ import { byPassConfig, byPassConfigMap, dataSourceSelectArr, publishTypeOpt } fr
 import { publishColumns } from '@/model/publish/table'
 import { publishColumns as shoppingColumns } from '@/model/shoppingCart/table'
 import { filterRuleGroup } from '@/model/common'
-import { isCanOption } from '@/utils/member'
 import { getReleaseOrderEvent, getPublishUrl, getStatusByPage } from '@/utils/publish'
 import ReactDiffViewer from 'react-diff-viewer-esm'
 import { connect } from 'react-redux'
-import { setPublishEnum, setPublishType } from '@/store/stateSlice/publish'
+import { setPublishEnum, setPublishType, setRelatedTenants } from '@/store/stateSlice/publish'
 import AuthWrapper from '@/components/AuthWrapper'
 import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
 import DiffEditor from '@/components/CodeEditor/DiffEditor'
@@ -70,7 +70,7 @@ class List extends MyBasePage {
     selectedBypDataSource: 'REALTIME_FLOW',
     columnsStateMap: {
       relatedEpNosDesc: {
-        show: false,
+        show: isTeant ? true : false,
       },
       teamdesc: {
         show: false,
@@ -95,9 +95,9 @@ class List extends MyBasePage {
     totalCount: 0,
     lastParam: {}, //保存上一次
   }
-  // constructor(props) {
-  //   super(props)
-  // }
+  constructor(props) {
+    super(props)
+  }
   initData() {
     const releaseOrderNo = querystring('releaseOrderNo', location.href)
     let qconfigList = this.getQConfig('publish', 'publish_list')
@@ -221,6 +221,7 @@ class List extends MyBasePage {
       releaseTar.body = list.body.data
       totalCount = list.body.totalCount
     }
+    commEnum.MapObj.ruleGroupMap
     if (releaseTar.body) {
       releaseTar.body.map((item, index) => {
         item.key = item.releaseTarNo //表格渲染时每行数据都要有个key
@@ -284,7 +285,6 @@ class List extends MyBasePage {
         item['teamdesc'] = item.team ? ruleGroupMap[team] : ''
         item.importType = item.type
         const isLink = urlForLink.includes(ruleCartType)
-        debugger
         item['linkUrl'] = getPublishUrl(ruleRootUrl, item, isLink)
       })
     }
@@ -577,7 +577,9 @@ class List extends MyBasePage {
     const {
       userInfo: { account },
       publishRedux,
+      dispatch,
     } = this.props
+
     const isUserName = account === createUserId
     const { className } = event.target
 
@@ -592,6 +594,7 @@ class List extends MyBasePage {
         method: 'GET',
       })
 
+      await dispatch(setRelatedTenants(releaseTar.body[0]?.relatedTenants))
       this.setState(
         {
           currentTar: releaseTar.body[0],
@@ -628,7 +631,7 @@ class List extends MyBasePage {
     }
     // cancelAudit 取消审核
     if (className == 'cancelAudit') {
-      console.log("releaseTar---",releaseTar)
+      console.log('releaseTar---', releaseTar)
       this.setState(
         {
           currentTar: releaseTar.body[0],
@@ -842,52 +845,78 @@ class List extends MyBasePage {
       publishRedux: { publishType },
     } = this.props
     const { currentTar } = this.state
+    console.log('this.state', this.state)
+    console.log('this.props', this.props)
     if (currentTar.status == 'OFFLINE_VERIFYING') {
       return (
-        <AuthWrapper auth={['release_order_bypass_verify:apply']}>
-          <div className="mt20 tar">
-            {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
-            <Button type="primary" onClick={() => this.onByPass('OFFLINE_FAIL')}>
-              终止离线验证
-            </Button>
-            <Button
-              type="primary"
-              onClick={() => this.onByPass('OFFLINE_SUCCESS')}
-              className="ml10">
-              离线验证完成
-            </Button>
-          </div>
-        </AuthWrapper>
+        // <AuthWrapper
+        //   auth={[
+        //     'release_order_bypass_verify:apply',
+        //     'B00000080',
+        //     'B00000085',
+        //     'FP30650',
+        //     'B00000089',
+        //     'B00000091',
+        //     'B00000093',
+        //   ]}>
+        <div className="mt20 tar">
+          {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
+          <Button type="primary" onClick={() => this.onByPass('OFFLINE_FAIL')}>
+            终止离线验证
+          </Button>
+          <Button type="primary" onClick={() => this.onByPass('OFFLINE_SUCCESS')} className="ml10">
+            离线验证完成
+          </Button>
+        </div>
+        // </AuthWrapper>
       )
     }
     if (currentTar.status == 'OFFLINE_VERIFIED') {
       return (
-        <AuthWrapper auth={['release_order_bypass_verify:apply']}>
-          <div className="mt20 tar">
-            {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
-            <Button type="primary" onClick={() => this.onByPass('DISCARDED')}>
-              终止发布
-            </Button>
-            <Button type="primary" onClick={() => this.onByPass('START_BYPASS')} className="ml10">
-              开始旁路验证
-            </Button>
-          </div>
-        </AuthWrapper>
+        // <AuthWrapper
+        //   auth={[
+        //     'release_order_bypass_verify:apply',
+        //     'B00000080',
+        //     'B00000085',
+        //     'FP30650',
+        //     'B00000089',
+        //     'B00000091',
+        //     'B00000093',
+        //   ]}>
+        <div className="mt20 tar">
+          {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
+          <Button type="primary" onClick={() => this.onByPass('DISCARDED')}>
+            终止发布
+          </Button>
+          <Button type="primary" onClick={() => this.onByPass('START_BYPASS')} className="ml10">
+            开始旁路验证
+          </Button>
+        </div>
+        // </AuthWrapper>
       )
     }
     if (currentTar.status == 'VERIFYING' && currentTar.verifyStartTime) {
       return (
-        <AuthWrapper auth={['release_order_bypass_verify:apply']}>
-          <div className="mt20 tar">
-            {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
-            <Button type="primary" onClick={() => this.onByPass('VERIFY_FAIL')}>
-              终止{this.pageTitle}
-            </Button>
-            <Button type="primary" onClick={() => this.onByPass('VERIFIED')} className="ml10">
-              {this.pageTitle}通过
-            </Button>
-          </div>
-        </AuthWrapper>
+        // <AuthWrapper
+        //   auth={[
+        //     'release_order_bypass_verify:apply',
+        //     'B00000080',
+        //     'B00000085',
+        //     'FP30650',
+        //     'B00000089',
+        //     'B00000091',
+        //     'B00000093',
+        //   ]}>
+        <div className="mt20 tar">
+          {/*验证中的发布单 如验证验证失败NSE用VERIFY_FAIL,老的发布单用CANCELED */}
+          <Button type="primary" onClick={() => this.onByPass('VERIFY_FAIL')}>
+            终止{this.pageTitle}
+          </Button>
+          <Button type="primary" onClick={() => this.onByPass('VERIFIED')} className="ml10">
+            {this.pageTitle}通过
+          </Button>
+        </div>
+        // </AuthWrapper>
       )
     }
     if (currentTar.status == 'VERIFIED') {
@@ -1086,6 +1115,7 @@ class List extends MyBasePage {
             '报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。 ',
           ]}
           onUpload={this.onUpload.bind(this)}
+          publishType={publishType}
           defaultFileList={
             currentTar.reportFileId
               ? [
@@ -1123,7 +1153,7 @@ class List extends MyBasePage {
             />
             <span className="ml5 cFF0000">*</span>
           </div>
-          {uploadView}
+          <AuthWrapper auth={['B00000078', 'FP31954']}>{uploadView}</AuthWrapper>
         </>
       )
     } else if (currentTar.releaseVerifyRemark) {
@@ -1137,7 +1167,7 @@ class List extends MyBasePage {
               readOnly={true}
             />
           </div>
-          {uploadView}
+          <AuthWrapper auth={['B00000078', 'FP31954']}>{uploadView}</AuthWrapper>
         </>
       )
     }
@@ -1188,6 +1218,16 @@ class List extends MyBasePage {
   renderReport() {
     const { report, currentTar } = this.state
     if (report == true) {
+      if (isTeant) {
+        const tenantId = currentTar.relatedTenants[0].code
+        return (
+          <a
+            href={`/publish/report?releaseOrderNo=${currentTar.releaseTarNo}&tenantId=${tenantId}`}
+            target="blank">
+            <span className="fwb">查看报告</span>
+          </a>
+        )
+      }
       return (
         <a href={`/publish/report?releaseOrderNo=${currentTar.releaseTarNo}`} target="blank">
           <span className="fwb">查看报告</span>
@@ -1566,7 +1606,16 @@ class List extends MyBasePage {
       releaseTar,
       newRuleGroup,
       columnsStateMap,
-      selectParam: { epNo, platform, releaseTarName, releaseTarNo, team, status, onlyCareMine },
+      selectParam: {
+        epNo,
+        platform,
+        releaseTarName,
+        releaseTarNo,
+        riskDomain,
+        team,
+        status,
+        onlyCareMine,
+      },
       statusForSearch,
       current,
       pageSize,
@@ -1577,11 +1626,13 @@ class List extends MyBasePage {
       eventPointRead,
       eventPointWrite,
       publishRedux: { publishType },
+      tenantDomain: { domainList },
     } = this.props
+    const columns = publishColummns?.list(publishType)
     return (
       <>
         <div className="p24 bgcfff search">
-          {platformEnum.NSE == siteType && (
+          {window.tenantAndDomain?.rsk_tenant_id == 'finance' && (
             <div className="df">
               <div className="df aic searchItem w30b">
                 <label className="w20b tar">发布类型</label>
@@ -1596,18 +1647,22 @@ class List extends MyBasePage {
             </div>
           )}
 
-          <div className="df mt30">
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">接入点</label>
-              <div className="w80b pl10 pr10">
-                <SelectView
-                  value={epNo}
-                  option={eventPointRead?.readList}
-                  onChange={(val) => this.onEnumChange(val, 'epNos')}
-                />
+          <div className="df " style={{ flexWrap: 'wrap' }}>
+            {/* 租户管理不显示接入点 */}
+            {!isTeant && (
+              <div className="df aic searchItem w30b mt-[20px]">
+                <label className="w20b tar">接入点</label>
+                <div className="w80b pl10 pr10">
+                  <SelectView
+                    value={epNo}
+                    option={eventPointRead?.readList}
+                    onChange={(val) => this.onEnumChange(val, 'epNos')}
+                  />
+                </div>
               </div>
-            </div>
-            <div className="df aic searchItem w30b">
+            )}
+
+            <div className="df aic searchItem w30b mt-[20px]">
               <label className="w22b tar">{this.pageTitle}名称 </label>
               <div className="w78b pl10 pr10">
                 <Input
@@ -1616,19 +1671,44 @@ class List extends MyBasePage {
                 />
               </div>
             </div>
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">所属团队 </label>
-              <div className="w80b pl10 pr10">
-                <SelectView
-                  value={team}
-                  option={newRuleGroup}
-                  onChange={(val) => this.onEnumChange(val, 'team')}
-                />
-              </div>
-            </div>
-          </div>
-          <div className="df mt20">
-            <div className="df aic searchItem w30b">
+            {!isTeant &&
+              (publishType == '0' ? (
+                <>
+                  <div className="df aic searchItem w30b mt-[20px]">
+                    <label className="w20b tar">所属风险域 </label>
+                    <div className="w80b pl10 pr10">
+                      <Select
+                        style={{ width: '100%' }}
+                        value={riskDomain}
+                        allowClear
+                        showSearch
+                        options={domainList}
+                        fieldNames={{ label: 'domainName', value: 'domainId' }}
+                        onChange={(val) => this.onEnumChange(val, 'riskDomain')}
+                      />
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="df aic searchItem w30b mt-[20px]">
+                    <label className="w20b tar">所属团队 </label>
+                    <div className="w80b pl10 pr10">
+                      <Select
+                        style={{ width: '100%' }}
+                        value={team}
+                        allowClear
+                        showSearch
+                        options={newRuleGroup}
+                        fieldNames={{ label: 'desc', value: 'name' }}
+                        onChange={(val) => this.onEnumChange(val, 'team')}
+                      />
+                    </div>
+                  </div>
+                </>
+              ))}
+
+            <div className="df aic searchItem w30b mt-[20px]">
               <label className="w22b tar">{this.pageTitle}编号 </label>
               <div className="w78b pl10 pr10">
                 <Input
@@ -1637,7 +1717,7 @@ class List extends MyBasePage {
                 />
               </div>
             </div>
-            <div className="df aic searchItem w30b">
+            <div className="df aic searchItem w30b mt-[20px]">
               <label className="w22b tar">{this.pageTitle}状态 </label>
               <div className="w78b pl10 pr10">
                 <SelectView
@@ -1649,6 +1729,7 @@ class List extends MyBasePage {
               </div>
             </div>
           </div>
+
           <div className="df mt30">
             <div className="df aic searchItem w30b">
               <label className="w20b tar">查看范围</label>
@@ -1672,7 +1753,7 @@ class List extends MyBasePage {
 
         <div className="content bgcfff mt30">
           <PageQueryProTableView
-            columns={publishColummns?.list}
+            columns={columns}
             dataSource={releaseTar.body || []}
             onRowClick={this.onRowClick}
             columnsState={{

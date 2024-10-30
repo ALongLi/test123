@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux'
 // import Forbidden from '@/pages/forbidden'
 import qConfigData from '@/config/qconfig'
 import service from '@/services/request'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useRouteLoaderData, useSearchParams } from 'react-router-dom'
 import queryString from 'query-string'
 
 class MyBasePage extends Component {
@@ -19,7 +19,7 @@ class MyBasePage extends Component {
     try {
       const defaultOptions = {
         method: 'POST',
-        showMsg:true
+        showMsg: true,
       }
       const options = Object.assign({}, defaultOptions, params)
       const response = await service(options)
@@ -76,6 +76,7 @@ export const MyHocPage = (Component) => {
       eventPointWrite={useSelector(({ common }) => common?.eventPointWrite)}
       roles={useSelector(({ common }) => common?.userInfo.roles)}
       searchParams={useSearchParams()[0]}
+      tenantDomain={useRouteLoaderData('root-layout') || {}}
       // query={Object.fromEntries(useSearchParams()[0].entries())}
       query={queryString.parse(location.search)}
       type={useSearchParams()[0].get('type')}

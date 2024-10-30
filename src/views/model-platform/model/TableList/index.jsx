@@ -88,7 +88,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_model:view'])) {
+        if (isCanOption(roles, ['nse_model:view','B00000096'])) {
           arr.push(
             <LinkButton
               key="view"
@@ -98,7 +98,7 @@ function TableList(props) {
             </LinkButton>
           )
         }
-        if (isCanOption(roles, ['nse_model:edit'])) {
+        if (isCanOption(roles, ['nse_model:edit','B00000097'])) {
           arr.push(
             ...[
               <LinkButton
@@ -113,7 +113,14 @@ function TableList(props) {
                 href={`/model-platform/model/auto-model-file?modelName=${record.modelName}`}>
                 历史版本
               </LinkButton>,
-              <CommonShoping
+              
+            ]
+          )
+        }
+        if(isCanOption(roles, ['B00000074'])){
+          arr.push(
+            ...[
+            <CommonShoping
                 record={record}
                 key="shopping"
                 ruleCartType={'MODEL'}
@@ -254,7 +261,7 @@ function TableList(props) {
               icon={<PlusOutlined />}
               key="submit"
               type="primary"
-              disabled={!isCanOption(roles, ['nse_model:edit'])}
+              disabled={!isCanOption(roles, ['nse_model:edit','B00000097'])}
               onClick={() => {
                 goto(`/model-platform/model/details?type=add`)
               }}>
@@ -273,7 +280,7 @@ function TableList(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_model:edit'])) {
+          if (isCanOption(roles, ['shopping_cart:add','B00000074'])) {
             arr.push(
               ...[
                 // <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
@@ -291,7 +298,7 @@ function TableList(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['nse_model:delete'])) {
+          if (isCanOption(roles, ['nse_model:delete','B00000098'])) {
             arr.push(
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除

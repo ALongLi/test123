@@ -1,8 +1,21 @@
-import { Form, Select, Input, Card, Space, Button, Row, Col, Tag, Table, Modal, message } from 'antd'
+import {
+  Form,
+  Select,
+  Input,
+  Card,
+  Space,
+  Button,
+  Row,
+  Col,
+  Tag,
+  Table,
+  Modal,
+  message,
+} from 'antd'
 import React, { useEffect, useRef, useState } from 'react'
 import ProForm, { ProFormText, ProFormTextArea, ProFormSelect } from '@ant-design/pro-form'
 import { getSampleList } from '@/services/circuit-break'
-import { thresholdTypeEnum } from "@/config/circiutbreak"
+import { thresholdTypeEnum } from '@/config/circiutbreak'
 
 const layout = {
   labelCol: {
@@ -16,14 +29,8 @@ const layout = {
 }
 
 function Sample(props) {
-  const {
-    goto,
-    configId,
-    eventPoint,
-    desc,
-    thresholdType
-  } = props
-  const [form] = Form.useForm();
+  const { goto, configId, eventPoint, desc, thresholdType, configNo } = props
+  const [form] = Form.useForm()
   const formRef = useRef()
   const [data, setData] = useState([])
   const [newCols, setNewCols] = useState([])
@@ -60,7 +67,9 @@ function Sample(props) {
       key: 'thresholdType',
       valueEnum: thresholdTypeEnum,
       render: (_, { thresholdType }) => (
-        <Tag color={thresholdTypeEnum?.[thresholdType]?.color}>{thresholdTypeEnum?.[thresholdType]?.text}</Tag>
+        <Tag color={thresholdTypeEnum?.[thresholdType]?.color}>
+          {thresholdTypeEnum?.[thresholdType]?.text}
+        </Tag>
       ),
     },
     {
@@ -83,42 +92,59 @@ function Sample(props) {
               content: (
                 <>
                   <p>规则编号：{record.maxCountRuleNo}</p>
-                  {(record?.fastMolecule && record?.fastMolecule[record?.maxCountRuleNo] ) &&
+                  {record?.fastMolecule && record?.fastMolecule[record?.maxCountRuleNo] && (
                     <>
                       <h3>快速规则-分子条件</h3>
                       <p>逻辑操作：{record?.fastMoleculeLogic}</p>
-                      <Table dataSource={record?.fastMolecule[record?.maxCountRuleNo]} columns={detailColumns} style={{ width: '700px' }} scroll={{ y: 300 }} />
+                      <Table
+                        dataSource={record?.fastMolecule[record?.maxCountRuleNo]}
+                        columns={detailColumns}
+                        style={{ width: '700px' }}
+                        scroll={{ y: 300 }}
+                      />
                     </>
-                  }
-                   {(record?.deepMolecule && record?.deepMolecule[record?.maxCountRuleNo]) &&
+                  )}
+                  {record?.deepMolecule && record?.deepMolecule[record?.maxCountRuleNo] && (
                     <>
                       <h3>深度规则-分子条件</h3>
                       <p>逻辑操作：{record?.deepMoleculeLogic}</p>
-                      <Table dataSource={record?.deepMolecule[record?.maxCountRuleNo]} columns={detailColumns} style={{ width: '700px' }} scroll={{ y: 300 }} />
+                      <Table
+                        dataSource={record?.deepMolecule[record?.maxCountRuleNo]}
+                        columns={detailColumns}
+                        style={{ width: '700px' }}
+                        scroll={{ y: 300 }}
+                      />
                     </>
-                  }
+                  )}
                   {/* 分母逻辑取值与分子的不一样 */}
-                  {(record.denominator && record.denominator?.length > 0) &&
+                  {record.denominator && record.denominator?.length > 0 && (
                     <>
                       <h3>分母条件</h3>
                       <p>逻辑操作：{record.denominatorLogic}</p>
-                      <Table dataSource={record.denominator} columns={detailColumns} style={{ width: '700px' }} scroll={{ y: 300 }} />
+                      <Table
+                        dataSource={record.denominator}
+                        columns={detailColumns}
+                        style={{ width: '700px' }}
+                        scroll={{ y: 300 }}
+                      />
                     </>
-                  }
+                  )}
                 </>
               ),
             })
-          }}>详情</a>
+          }}>
+          详情
+        </a>
       ),
     },
-  ];
+  ]
 
   const detailColumns = [
     {
       title: '条件编号',
       dataIndex: 'code',
       key: 'code',
-      render: (text) => <Tag color='cyan'>{text}</Tag>,
+      render: (text) => <Tag color="cyan">{text}</Tag>,
     },
     {
       title: '条件取值路径',
@@ -154,16 +180,16 @@ function Sample(props) {
       setNewCols([...newcol])
     }
 
-    (async () => {
+    ;(async () => {
       if (configId) {
-        const { code, message:msg, body } = await getSampleList({ configId, timeRange: 'oneHour' })
+        const { code, message: msg, body } = await getSampleList({ configId, timeRange: 'oneHour' })
         if (code != '0') {
           message.error(msg)
         } else {
-          body.map(item => {
-            item.thresholdType == 'absolute' ?
-              item.perThreshold = item.absoluteThreshold + '笔/' + item.statTimeRange + '分钟' :
-              item.perThreshold = item.threshold + '%/' + item.statTimeRange + '分钟'
+          body.map((item) => {
+            item.thresholdType == 'absolute'
+              ? (item.perThreshold = item.absoluteThreshold + '笔/' + item.statTimeRange + '分钟')
+              : (item.perThreshold = item.threshold + '%/' + item.statTimeRange + '分钟')
           })
           setData(body)
         }
@@ -171,21 +197,20 @@ function Sample(props) {
     })()
   }, [configId])
 
-
   /**
    * 搜索
    * @param {Object} values
    */
   const submit = async (values) => {
-    values.configId = configId
-    const { code, message:msg, body } = await getSampleList(values)
+    values.configNo = configNo
+    const { code, message: msg, body } = await getSampleList(values)
     if (code != '0') {
       message.error(msg)
     } else {
-      body.map(item => {
-        item.thresholdType == 'absolute' ?
-          item.perThreshold = item.absoluteThreshold + '笔/' + item.statTimeRange + '分钟' :
-          item.perThreshold = item.threshold + '%/' + item.statTimeRange + '分钟'
+      body.map((item) => {
+        item.thresholdType == 'absolute'
+          ? (item.perThreshold = item.absoluteThreshold + '笔/' + item.statTimeRange + '分钟')
+          : (item.perThreshold = item.threshold + '%/' + item.statTimeRange + '分钟')
       })
       setData(body)
     }
@@ -200,8 +225,7 @@ function Sample(props) {
         layout="horizontal"
         labelAlign="right"
         submitter={false}
-        onFinish={submit}
-      >
+        onFinish={submit}>
         <Card title="查询条件">
           <Row>
             <Col span={24}>
@@ -213,17 +237,15 @@ function Sample(props) {
                   oneHour: '一小时内',
                   oneDay: '一天内',
                 }}
-                initialValue='oneHour'
-                rules={[
-                  { required: true, message: '请输入决策表名称' },
-                ]}
+                initialValue="oneHour"
+                rules={[{ required: true, message: '请输入决策表名称' }]}
               />
             </Col>
             <Col span={24}>
               <ProFormText
                 name="configId"
-                value={configId ? configId : ''}
-                label="熔断配置id"
+                value={configNo ? configNo : ''}
+                label="熔断配置编号"
                 placeholder="请输入熔断配置id"
                 disabled={true}
               />
@@ -244,7 +266,7 @@ function Sample(props) {
                 label="熔断描述"
                 placeholder=" "
                 disabled={true}
-                value={(desc === 'null' || !desc) ? ' ' : desc}
+                value={desc === 'null' || !desc ? ' ' : desc}
               />
             </Col>
           </Row>
@@ -260,7 +282,6 @@ function Sample(props) {
         <Card title="查询结果">
           <Table columns={newCols} dataSource={data} />
         </Card>
-
 
         <div className="details_footer">
           <div className="details_footer_left"></div>

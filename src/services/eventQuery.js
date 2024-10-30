@@ -33,6 +33,7 @@ export function view(eventId) {
   return post({
     url: `eventquery/getDetail?eventId=${eventId}`,
     data: {},
+    showMsg: true,
   })
 }
 

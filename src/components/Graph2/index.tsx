@@ -50,6 +50,7 @@ const GraphView = memo((props) => {
     configVersion = '',
     configType = '',
   } = props
+  debugger
   const actionRef = useRef()
   const testGraphDataRef = useRef()
   const [form] = Form.useForm()
@@ -294,6 +295,7 @@ const GraphView = memo((props) => {
         data: getData(graphData),
         isRuleFlag: isRuleFlag,
         mode,
+        configType,
         extend: { masterFlowNo },
         treeSelectData: attrResult?.list,
         operatorData: operResult?.list,

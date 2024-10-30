@@ -124,7 +124,7 @@ const Details = (props) => {
         <CommonHistoryList
           historyType="NSE_MERGE_DATA"
           ruleNo={details?.mergeDataNo}
-          editAuth={isCanOption(roles, ['nse_merge_data:edit'])}
+          editAuth={isCanOption(roles, ['nse_merge_data:edit', 'B00000026'])}
         />
       </div>
     </div>
@@ -132,9 +132,9 @@ const Details = (props) => {
 }
 function mapStateToProps(state) {
   const {
-    enumList: { eventPointSelect, teamRiskDomainSelect },
+    enumList: { eventPointSelect },
     userInfo: { roles },
   } = state.common
-  return { eventPointSelect, teamRiskDomainSelect, roles }
+  return { eventPointSelect, roles }
 }
 export default connect(mapStateToProps)(Details)

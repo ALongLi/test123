@@ -1,353 +1,269 @@
-/*
- * @Author: ziqian.wang
- * @Date: 2021/6/2
- * @LastEditTime: 2022-10-13
- * @LastEditors:Zhenwang Yang
- * @Description: 迁移到京东云部署
- */
-import React from 'react'
-import MyBasePage, { MyHocPage } from '@/components/BasePage'
-import { getEnv } from '@/utils'
-export { getConfigInfosec } from '@/config/website'
-// import Loading from '@ctrip/nfes-ui/lib/components/Loading'
-import { Button, message, Select, Modal, Spin } from 'antd'
-import { SearchOutlined } from '@ant-design/icons'
-import { SelectBox, ConfirmView, ProTableView } from '@/components/index'
+import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
+import ProTable from '@ant-design/pro-table'
+import { Button, message, Modal, Popover, Space } from 'antd'
+import { useCallback, useRef, useState } from 'react'
 
-import { eventPointListColumns } from '@/model/basicconfig/eventPointTable'
-import { isCanOption } from '@/utils/member'
-import { getFetchUrlOld } from '@/config/serviceUrl'
+import AuthWrapper from '@/components/AuthWrapper'
+import { withNavigation } from '@/components/BasePage'
+import { get, post } from '@/services/request'
+import { useAsyncEffect } from 'ahooks'
+import { Link } from 'react-router-dom'
 
-import './eventpoint.scss'
-import './eventpoint.ctc.css'
-const { Option } = Select
-@MyHocPage
-class EventPoint extends MyBasePage {
-  static menuRule = ['base_configs:view']
-  pageName = 'event-point'
+function Index(props) {
+  const { goto, eventPoint } = props
+  const actionRef = useRef()
+  const formRef = useRef()
 
-  CreateEpModalRef = React.createRef()
-
-  // the params of sreach
-  searchParam = { epNo: '', engineRoute: '', enabled: true }
-
-  state = {
-    epColumns: [],
-    eventPointList: [],
-    eventPointDeleteInfoTable: [],
-    eventPointDeleteInfoList: [], // 接入点禁用失败提示信息列表
-    // bizList: [],
-    engineRoute: {},
-    bizSelect: [],
-    eventPointSelect: [],
-    // engineRouteSelect: [],
-    oldUrl: '',
-    env: 'dev',
-    basicConfigEditRule: false,
-    isInfoModalVisible: false,
-    basicConfig: {},
-    ctxQueryEpNo: '',
-    loading: true,
-  }
-
-  // init
-  getInitialState = async () => {
-    const { searchParams } = this.props
-    // let ctxQueryEpNo = ctx?.query?.epNo
-    let ctxQueryEpNo = searchParams.get('epNo')
-    let initSearch = ctxQueryEpNo ? { epNo: ctxQueryEpNo } : { enabled: true }
-    let eventPointList = await this.getEventPointList(initSearch)
-    this.setState({
-      eventPointList,
-      ctxQueryEpNo,
-    })
-  }
-  componentDidMount = async () => {
-    await this.getInitialState()
-    const env = getEnv()
-    const oldUrl = getFetchUrlOld(env)
-    let { basicConfig } = await this.getQConfig('basicConfig')
-    // let bizSelect = await this.getBizSelect()
-    // let engineRouteSelect = await this.getEngineRouteSelect()
-    let eventPointSelect = this.getEventPointSelect()
-    let basicConfigEditRule = isCanOption(
-      this.props.userInfo.roles,
-      basicConfig.basicConfigEditRule
-    )
-    const { epColumns, eventPointDeleteInfoTable } = eventPointListColumns(env, basicConfigEditRule)
-    this.setState({
-      // bizSelect,
-      // engineRouteSelect,
-      eventPointSelect,
-      basicConfigEditRule,
-      epColumns,
-      eventPointDeleteInfoTable,
-      basicConfig,
-      env,
-      oldUrl,
-    })
-  }
-
-  getEventPointList = async (param = {}) => {
-    // 只展示规则依赖和日志记录为true的项
-    this.setState({
-      loading: true,
-    })
-    let eventPointRes = await this.fetchData({
-      url: 'ep/getEventPointList',
-      param: {
-        ...param,
-        pageSize: 1000,
+  const [bizSelect, setBizSelect] = useState([])
+  // 批量上下线 --end
+  const initColumns = [
+    {
+      title: '接入点',
+      dataIndex: 'epNo',
+      width: 100,
+      valueEnum: eventPoint.selectMap,
+      fieldProps: {
+        showSearch: true,
+        // fieldNames: {
+        //   value: 'bizNo',
+        //   desc: 'bizName',
+        // },
       },
-    })
-    this.setState({
-      loading: false,
-    })
-    if (eventPointRes.code != '0') {
-      return []
-    }
-    eventPointRes.body?.data?.forEach((item) => {
-      item.key = item.epNo
-      if (!item.enabled) {
-        item.rowColor = true
-      }
-    })
-    return eventPointRes.body?.data || []
-  }
+      // sorter: (a, b) => a.epNo > b.epNo,
+    },
+    {
+      title: '业务线',
+      dataIndex: 'bizNo',
+      width: 200,
+      valueType: 'select',
+      fieldProps: {
+        options: bizSelect,
+        showSearch: true,
+        // fieldNames: {
+        //   value: 'bizNo',
+        //   desc: 'bizName',
+        // },
+      },
+    },
+    {
+      title: '描述',
+      dataIndex: 'funcDesc',
+      hideInSearch: true,
+      width: 200,
+    },
+    {
+      title: '状态',
+      dataIndex: 'enabled',
+      initialValue: 'true',
+      width: 100,
+      valueEnum: {
+        true: { text: '启用', status: 'success' },
+        false: { text: '禁用', status: 'error' },
+      },
+    },
+    {
+      title: '所属风险域',
+      dataIndex: 'riskDomains',
+      hideInSearch: true,
+      render: (riskDomains) => {
+        return (
+          <Space size={[8, 16]} wrap>
+            {riskDomains?.map((text) => text)}
+          </Space>
+        )
+      },
+    },
 
-  getEventPointSelect = () => {
-    return this.props.eventPoint.list
-  }
+    {
+      title: '操作',
+      key: 'action',
+      width: 100,
+      fixed: 'right',
+      align: 'left',
+      hideInSearch: true,
+      render: (record) => (
+        <Space>
+          <AuthWrapper key="more" auth={['B00000007']}>
+            <Link to={`/basicconfig/detail?type=edit&epNo=${record.epNo}`}>
+              <Button
+                type="primary"
+                className="bgcF1C40F bdcF1C40F mr0"
+                size="small"
+                // href={`/basicconfig/eventpoint/detail?type=edit&epNo=${record.epNo}`}
+              >
+                修改
+              </Button>
+            </Link>
+          </AuthWrapper>
+          {/* <AuthWrapper key="more" auth={['B00000141']}>
+            <Link to={`/basicconfig/eventpoint/more?epNo=${record.epNo}`}>
+              <Button
+                type="primary"
+                className="bgcF1C40F bdcF1C40F mr0"
+                size="small"
+                // href={`/basicconfig/eventpoint/more?epNo=${record.epNo}`}
+              >
+                更多
+              </Button>
+            </Link>
+          </AuthWrapper> */}
+          {record.enabled == true && (
+            <AuthWrapper key="more" auth={['B00000007']}>
+              <Button type="danger" size="small" onClick={() => disabledByEpNo(record.epNo)}>
+                <a className="lookrow" name="delete">
+                  禁用
+                </a>
+              </Button>
+            </AuthWrapper>
+          )}
+        </Space>
+      ),
+    },
+  ]
 
-  // getBizSelect = async () => {
-  //   let bizList = await this.fetchData({ url: 'ep/getBizList', method: 'GET' })
-  //   let bizSelect = []
-  //   bizList.body.forEach((item) => {
-  //     bizSelect.push({
-  //       key: `Biz_${item.bizNo}`,
-  //       value: item.bizNo,
-  //       desc: `${item.bizNo}-${item.bizName}`,
-  //     })
-  //   })
-
-  //   return bizSelect
-  // }
-
-  // getEngineRouteSelect = async () => {
-  //   let engineRouteList = await this.fetchData({ url: 'ep/getEngineRouteList', method: 'GET' })
-  //   let engineRouteSelect = []
-  //   engineRouteList.body.forEach((item) => {
-  //     engineRouteSelect.push({ key: item.uname, value: item.uname, desc: `${item.label}` })
-  //   })
-
-  //   return engineRouteSelect
-  // }
-
-  onSearchParamChange = (value, type) => {
-    this.searchParam[type] = value
-  }
-
-  search = async () => {
-    let eventPointList = await this.getEventPointList(this.searchParam)
-    this.setState({
-      eventPointList,
-      // loading: false,
-    })
-  }
-
-  onRowClick = async (record, event) => {
-    let target = event.target
-    if (target.className != 'lookrow') {
-      return
-    }
-
-    const { epNo } = record
-    if (target.name === 'delete') {
-      ConfirmView({
-        title: '禁用',
-        content: (
-          <>
-            <div>确认禁用当前记录?</div>
-          </>
-        ),
-        onOk: () => {
-          this.deleteByEpNo(epNo)
-        },
+  const getBizSelect = async () => {
+    let { body } = await get({ url: 'ep/getBizList', method: 'GET' })
+    let bizSelect = []
+    body.forEach((item) => {
+      bizSelect.push({
+        key: `Biz_${item.bizNo}`,
+        value: item.bizNo,
+        label: `${item.bizNo}-${item.bizName}`,
       })
-    }
-  }
-
-  deleteByEpNo = async (epNo) => {
-    // Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
-    let result = await this.fetchData({
-      url: `ep/deleteEventPoint/${epNo}`,
-      method: 'GET',
-      loading: true,
     })
-    // Loading.hide()
-    if (result.code === '0') {
-      message.success('接入点已禁用')
-      this.refreshEventPointTable()
-    } else if (result.body) {
-      let eventPointDeleteInfoList = result.body
-      this.updateDisableInfoModal(eventPointDeleteInfoList, true)
-    } else {
-      message.error(`接入点不可禁用!`)
-      this.refreshEventPointTable()
-    }
+    setBizSelect(bizSelect)
+    return bizSelect
   }
 
-  refreshEventPointTable = async () => {
-    let eventPointList = await this.getEventPointList(this.searchParam)
-    this.setState({
-      eventPointList,
-    })
-  }
-
-  updateDisableInfoModal = (eventPointDeleteInfoList, isInfoModalVisible) => {
-    this.setState({
-      eventPointDeleteInfoList,
-      isInfoModalVisible: true,
+  /**
+   * 禁用
+   * @param {string} id
+   */
+  const disabledByEpNo = (epNo) => {
+    Modal.confirm({
+      title: '确认禁用当前记录？',
+      icon: <ExclamationCircleOutlined />,
+      content: '',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async (close) => {
+        let res = await get({
+          url: `ep/deleteEventPoint/${epNo}`,
+          params: { epNo },
+        })
+        if (res.code === '0') {
+          message.success(res.message || '操作成功')
+          actionRef.current.reload()
+        } else if (res.code == 1) {
+          message.warning(res?.message)
+          actionRef.current.reload()
+        } else {
+          close()
+        }
+      },
+      // centered: true,
     })
   }
 
-  closeDisableInfoModal = () => {
-    this.setState({
-      isInfoModalVisible: false,
-    })
-  }
+  useAsyncEffect(async () => {
+    getBizSelect()
+  }, [])
+  const reload = useCallback(() => {
+    actionRef.current.reload()
+  }, [])
 
-  renderModalView = () => {
-    const { eventPointDeleteInfoTable, eventPointDeleteInfoList, isInfoModalVisible } = this.state
-    let childElem = (
-      <Modal
-        title="接入点下有启用的规则，不可禁用 ！"
-        cancelText="关闭"
-        okText="确定"
-        open={isInfoModalVisible}
-        onOk={this.closeDisableInfoModal}
-        onCancel={this.closeDisableInfoModal}
-        width={1000}>
-        <ProTableView
-          columns={eventPointDeleteInfoTable}
-          dataSource={eventPointDeleteInfoList}
-          isShowHeaderTitle={false}
-          toolBarRender={false}
-        />
-      </Modal>
-    )
-    return childElem
-  }
+  return (
+    <>
+      <ProTable
+        headerTitle=""
+        rowKey="funcName"
+        actionRef={actionRef}
+        formRef={formRef}
+        request={async (params, sorter) => {
+          const relParams = {
+            epNo: '',
+            engineRoute: '',
+            enabled: true,
+            ...params,
+            pageNo: params.current,
+          }
+          delete relParams.current
+          const { body } = await post({
+            url: 'ep/getEventPointList',
+            data: relParams,
+            showMsg: true,
+          })
+          // setUrlState(params)
+          return {
+            data: body?.data || [],
+            success: true,
+            total: body?.totalCount || 0,
+          }
+        }}
+        columns={initColumns}
+        pagination={{
+          pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
+        }}
+        search={{
+          defaultCollapsed: false,
+          labelWidth: '100',
+          optionRender: (searchConfig, formProps, dom) => [
+            ...dom.reverse(),
+            <AuthWrapper key="add" auth={['base_configs:edit', 'B00000007']}>
+              <Button
+                id="btnAdd"
+                icon={<PlusOutlined />}
+                key="add"
+                type="primary"
+                onClick={() => {
+                  goto('/basicconfig/detail?type=add')
+                }}>
+                新建
+              </Button>
+            </AuthWrapper>,
+          ],
+        }}
+        manualRequest={false}
+        // scroll={{
+        //   x: 1500,
+        // }}
 
-  render() {
-    const {
-      epColumns,
-      eventPointList,
-      // bizSelect,
-      // engineRouteSelect,
-      eventPointSelect,
-      // oldUrl,
-      basicConfigEditRule,
-      ctxQueryEpNo,
-      loading,
-    } = this.state
-    return (
-      <div>
-        {/* <span className="c697882 fs22 mb20">接入点管理</span> */}
-        <div className="p24 bgcfff search">
-          <div className="df jcsb title">
-            <div className="fs16 fwb">查询条件</div>
-            {
-              <div>
-                <Button
-                  type="primary"
-                  className="mr10 bgcF1C40F bdcF1C40F"
-                  onClick={() => {
-                    this.props.goto('/basicconfig/actionlog')
-                  }}>
-                  查询日志
-                </Button>
-                {basicConfigEditRule && (
-                  <Button
-                    type="primary"
-                    onClick={() => {
-                      this.props.goto('/basicconfig/detail?type=add')
-                    }}>
-                    新建接入点
-                  </Button>
-                )}
-              </div>
-            }
-          </div>
-          <div className="df mt30">
-            {/* <div className="df aic searchItem w30b">
-              <label className="w20b tar">业务线 </label>
-              <div className="w80b pl10 pr10">
-                <SelectView
-                  option={bizSelect || []}
-                  onChange={(val) => this.onSearchParamChange(val, 'bizNo')}
-                />
-              </div>
-            </div> */}
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">接入点编号 </label>
-              <SelectBox
-                defaultValue={ctxQueryEpNo}
-                options={eventPointSelect || []}
-                onChange={(val) => this.onSearchParamChange(val, 'epNo')}
-              />
-            </div>
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">状态 </label>
-              <div className="w80b pl10 pr10">
-                <Select
-                  style={{ width: '100%' }}
-                  defaultValue={ctxQueryEpNo ? '' : true}
-                  onChange={(value) => {
-                    this.onSearchParamChange(value, 'enabled')
-                  }}
-                  allowClear={true}>
-                  <Option value={true} key="valid_status">
-                    启用
-                  </Option>
-                  <Option value={false} key="invalid_status">
-                    禁用
-                  </Option>
-                </Select>
-              </div>
-            </div>
-          </div>
-          {/* <div className="df mt20">
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">引擎分组 </label>
-              <div className="w80b pl10 pr10">
-                <SelectView
-                  option={engineRouteSelect || []}
-                  onChange={(val) => this.onSearchParamChange(val, 'engineRoute')}
-                />
-              </div>
-            </div>
-          </div> */}
-          <div className="mt30 tac borderTSearch">
-            <Button type="primary" icon={<SearchOutlined />} onClick={this.search.bind(this)}>
-              搜索
-            </Button>
-          </div>
-        </div>
+        tableAlertRender={false}
+        // tableAlertRender={({ selectedRowKeys, selectedRows, onCleanSelected }) => (
+        //   <Space size={24}>
+        //     <span>
+        //       已选 {selectedRowKeys.length} 项
+        //       <a style={{ marginLeft: 8 }} onClick={onCleanSelected}>
+        //         取消选择
+        //       </a>
+        //     </span>
+        //   </Space>
+        // )}
+        toolBarRender={() => {
+          let arr = [
+            <Button
+              id="btnAdd"
+              key="add"
+              type="primary"
+              onClick={() => {
+                goto('/basicconfig/actionlog')
+              }}>
+              查询日志
+            </Button>,
+          ]
 
-        <div className="content bgcfff mt30">
-          <Spin spinning={loading}>
-            <ProTableView
-              scroll={{ x: 2500 }}
-              columns={epColumns}
-              dataSource={eventPointList ? eventPointList : []}
-              onRowClick={this.onRowClick}
-            />
-          </Spin>
-        </div>
-        {this.renderModalView()}
-      </div>
-    )
-  }
+          return arr
+        }}
+        options={{
+          search: false,
+          show: false,
+          density: false,
+          fullScreen: true,
+          setting: true,
+          reload: false,
+        }}></ProTable>
+    </>
+  )
 }
-export default EventPoint
+
+export default withNavigation(Index)

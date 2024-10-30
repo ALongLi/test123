@@ -136,7 +136,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         return [
-          <AuthWrapper auth={['nse_merge_data:view']} key="view">
+          <AuthWrapper auth={['nse_merge_data:view','B00000025']} key="view">
             <LinkButton
               key="view"
               href={`/cp-manager/data-merge/detailsView?ruleNo=${record?.mergeDataNo}`}
@@ -144,7 +144,7 @@ function TableList(props) {
               查看
             </LinkButton>
           </AuthWrapper>,
-          <AuthWrapper auth={['nse_merge_data:edit']} key="shopping">
+          <AuthWrapper auth={['nse_merge_data:edit','B00000026']} key="copy">
             <Space>
               <LinkButton
                 key="copy"
@@ -152,15 +152,21 @@ function TableList(props) {
                 goto={goto}>
                 复制
               </LinkButton>
-              <CommonShoping
-                record={record}
-                key="shopping"
-                ruleCartType={'NSE_MERGE_DATA'}
-                reload={reload}
-                ruleNo={record?.mergeDataNo}
-              />
+             
             </Space>
           </AuthWrapper>,
+          <AuthWrapper auth={['B00000074']} key="shopping">
+          
+         
+            <CommonShoping
+              record={record}
+              key="shopping"
+              ruleCartType={'NSE_MERGE_DATA'}
+              reload={reload}
+              ruleNo={record?.mergeDataNo}
+            />
+        
+        </AuthWrapper>,
         ]
       },
     },
@@ -197,7 +203,7 @@ function TableList(props) {
   }
 
   /**
-   * 批量添加到待发布清单
+   * 批量添加到待验证清单
    */
   const handleBatchAddRelease = async () => {
     const param = selectedRowKeys.map((item) => {
@@ -207,7 +213,7 @@ function TableList(props) {
       }
     })
     Modal.confirm({
-      title: '确认批量添加到待发布清单吗？',
+      title: '确认批量添加到待验证清单吗？',
       icon: <ExclamationCircleOutlined />,
       content: '',
       okText: '确认',
@@ -295,7 +301,7 @@ function TableList(props) {
             ...dom.reverse(),
             <Button
               icon={<PlusOutlined />}
-              disabled={!isCanOption(roles, ['nse_merge_data:edit'])}
+              disabled={!isCanOption(roles, ['nse_merge_data:edit','B00000026'])}
               key="submit2"
               type="primary"
               onClick={() => {
@@ -322,7 +328,7 @@ function TableList(props) {
           x: 1600,
         }}
         toolBarRender={() => [
-          <AuthWrapper key="handle" auth={['nse_merge_data:edit']}>
+          <AuthWrapper key="handle" auth={['nse_merge_data:edit','B00000026']}>
             <Space>
               <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
                 批量申请上线
@@ -330,18 +336,21 @@ function TableList(props) {
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                 批量申请下线
               </Button>
-              <Button
-                key="add"
-                disabled={selectedRowKeys.length === 0}
-                onClick={handleBatchAddRelease}>
-                批量添加到待发布清单
-              </Button>
+
             </Space>
           </AuthWrapper>,
-          <AuthWrapper key="handle2" auth={['nse_merge_data:delete']}>
+          <AuthWrapper key="handle2" auth={['nse_merge_data:delete','B00000027']}>
             <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
               批量删除
             </Button>
+          </AuthWrapper>,
+          <AuthWrapper key="handle3" auth={['shopping_cart:add','B00000074']}>
+            <Button
+                key="add"
+                disabled={selectedRowKeys.length === 0}
+                onClick={handleBatchAddRelease}>
+                批量添加到待验证清单
+              </Button>
           </AuthWrapper>,
         ]}></ProTable>
 
@@ -356,8 +365,8 @@ function TableList(props) {
 }
 function mapStateToProps(state) {
   const {
-    enumList: { eventPointSelect, riskDomainSelect },
+    enumList: { eventPointSelect },
   } = state.common
-  return { eventPointSelect, riskDomainSelect }
+  return { eventPointSelect }
 }
 export default connect(mapStateToProps)(TableList)

@@ -2,7 +2,7 @@ import React from 'react'
 import { Modal, Form, Select, Button } from 'antd'
 import Uploader from '@/views/FeatureManage/Components/Uploader'
 import { platform, platformEnum } from '@/utils'
-
+import { useRouteLoaderData } from 'react-router-dom'
 const FormItem = Form.Item
 const typeOptions = [
   // {
@@ -14,24 +14,7 @@ const typeOptions = [
     value: 'upload',
   },
 ]
-const typeFeatureType = [
-  {
-    label: '通用特征模板',
-    value: 'common',
-  },
-  // {
-  //   label: 'counter名单库特征',
-  //   value: 'counter_list_repo',
-  // },
-  {
-    label: '决策表特征',
-    value: 'decision_table',
-  },
-  {
-    label: '宽表特征',
-    value: 'maxx',
-  },
-]
+
 const typeFeatureTypeSC = [
   {
     label: '通用特征模板',
@@ -51,7 +34,44 @@ const formItemLayout = {
   },
 }
 function Import(props) {
+  console.log('props特征导入', props)
   const { importVisible, setImportVisible, reload } = props
+  const tenantDomain = useRouteLoaderData('root-layout')
+  console.log('平台tenantDomain', tenantDomain)
+  const { rsk_tenant_id } = tenantDomain || {}
+
+  // 跟盛爷对了下，特征批量导入里这个决策表导入，是针对老引擎决策表的，跟之前一样，针对所有租户下掉吧
+  const typeFeatureType =
+    rsk_tenant_id == 'finance'
+      ? [
+          {
+            label: '通用特征模板',
+            value: 'common',
+          },
+          // {
+          //   label: 'counter名单库特征',
+          //   value: 'counter_list_repo',
+          // },
+          // {
+          //   label: '决策表特征',
+          //   value: 'decision_table',
+          // },
+          {
+            label: '宽表特征',
+            value: 'maxx',
+          },
+        ]
+      : [
+          {
+            label: '通用特征模板',
+            value: 'common',
+          },
+
+          // {
+          //   label: '决策表特征',
+          //   value: 'decision_table',
+          // },
+        ]
   const normFile = (e) => {
     console.log('Upload event:', e)
     if (Array.isArray(e)) {
