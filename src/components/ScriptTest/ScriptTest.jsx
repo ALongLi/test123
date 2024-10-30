@@ -1,7 +1,7 @@
 import React, { useRef, useState, useImperativeHandle, useReducer, useEffect } from 'react'
-import ProTable, { EditableProTable } from '@ant-design/pro-table'
+import { EditableProTable } from '@ant-design/pro-table'
 // import ProCard from '@ant-design/pro-card'
-import { Button, Col, Modal, message, Radio, Popover } from 'antd'
+import { Button, Col, Modal, message, Radio, Popover, Table } from 'antd'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { CodeEditor } from '@/components/CodeEditor'
 import { platformEnum, platform } from '@/utils'
@@ -531,7 +531,6 @@ export default function ModalTest(props) {
       return
     }
     const result = await testHis({ configNo: scriptInfo.ruleNo, sceneType: scriptInfo.sceneType })
-    debugger
     if (result.code == '0') {
       setTestHisBody({ visible: true, data: result.body })
       // setVisible(false)
@@ -703,7 +702,7 @@ export default function ModalTest(props) {
             关闭
           </Button>,
         ]}>
-        <ProTable
+        <Table
           headerTitle=""
           rowKey="indicatorRuleNo"
           columns={testHisColumns}
@@ -711,7 +710,7 @@ export default function ModalTest(props) {
           toolBarRender={false}
           bordered
           dataSource={testHisBody.data}
-          search={false}></ProTable>
+          search={false}></Table>
       </Modal>
     </>
   )
