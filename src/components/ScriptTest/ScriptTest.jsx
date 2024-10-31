@@ -298,12 +298,13 @@ export default function ModalTest(props) {
         if (inputParams?.length < 3) {
           return (
             <>
-              <p>
-                {inputParams[0].paramName} : {inputParams[0].value}
-              </p>
-              <p>
-                {inputParams[1].paramName} : {inputParams[0].value}
-              </p>
+              <div>
+                {inputParams?.map((item, index) => (
+                  <p key={`team_${index}`}>
+                    {item.paramName} : {item.value}
+                  </p>
+                ))}
+              </div>
             </>
           )
         } else {
