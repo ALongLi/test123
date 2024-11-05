@@ -12,7 +12,7 @@ import { isCanOption } from '@/utils/member'
 import LinkButton from '@/components/LinkButton'
 
 function TableList(props) {
-  const { goto, roles,query } = props
+  const { goto, roles, query } = props
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRows, setSelectedRows] = useState([])
@@ -20,22 +20,22 @@ function TableList(props) {
     {
       title: '模型名',
       dataIndex: 'modelName',
-      initialValue:query.modelName
+      initialValue: query.modelName
     },
     {
       title: '模型版本',
       dataIndex: 'ruleVersion',
-      hideInSearch:true
+      hideInSearch: true
     },
     {
       title: '文件版本',
       dataIndex: 'fileVersion',
-      hideInSearch:true
+      hideInSearch: true
     },
     {
       title: '来源',
       dataIndex: 'sourceDesc',
-      hideInSearch:true
+      hideInSearch: true
     },
     {
       title: '时间',
@@ -44,9 +44,9 @@ function TableList(props) {
       //initialValue:[moment('00:00:00', 'HH:mm:ss'), moment('11:59:59', 'HH:mm:ss')],
       hideInTable: true,
       fieldProps: {
-         showTime:{
+        showTime: {
           defaultValue: [moment('00:00:00', 'HH:mm:ss'), moment('23:59:59', 'HH:mm:ss')],
-         },
+        },
       },
     },
     {
@@ -89,7 +89,7 @@ function TableList(props) {
             pageNo: params.current,
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
-            modelName:params.modelName,
+            modelName: params.modelName,
             createAtStart: params.dateRange?.[0],
             createAtEnd: params.dateRange?.[1],
           }
@@ -100,7 +100,7 @@ function TableList(props) {
         search={{
           defaultCollapsed: false,
           //labelWidth: '120',
-           labelWidth: 'auto',
+          labelWidth: 'auto',
           collapseRender: false,
         }}
         manualRequest={false}

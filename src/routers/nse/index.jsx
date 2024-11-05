@@ -311,6 +311,13 @@ const nseRouteList = [
             role: ['nse_model:view', 'B00000096'],
           },
           {
+            path: 'model/uniform-model-file',
+            label: '归一化模型历史版本下载',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/model-platform/uniform-model')),
+            role: ['nse_model:view', 'B00000096'],
+          },
+          {
             path: 'model/history-model-file',
             label: '历史模型下载',
             element: lazyLoad(() => import('@/pages/model-platform/history-model')),

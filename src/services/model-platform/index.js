@@ -195,3 +195,25 @@ export async function downloadNewModel(files) {
     )
   )
 }
+
+//  模型归一化文件-列表
+export async function getModelUniformList(param) {
+  let res = await request({
+    url: 'model-uniform-file/list',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+  if (res.code === '0') {
+    return {
+      data: res.body?.data || [],
+      success: true,
+      total: res.body?.totalCount || 0,
+    }
+  }
+  return {
+    data: [],
+    success: true,
+    total: 0,
+  }
+}
