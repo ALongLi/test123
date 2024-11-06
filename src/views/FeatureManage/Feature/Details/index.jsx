@@ -32,10 +32,12 @@ import { ModalTest } from '@/components/ScriptTest/index'
 import styles from './index.module.scss'
 import { useSetState } from 'ahooks'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
+import { isCanOption } from '@/utils/member'
 
 import { querystring } from '@ctrip/nfes-util'
 import ProForm, { ProFormList, ProFormSelect, ProFormText } from '@ant-design/pro-form'
 import { illegalValuesOptions } from '@/views/cp-manager/AttrbuteComplex/Details'
+import AuthWrapper from '@/components/AuthWrapper/index'
 // import CommonHistoryList from '@/components/CommonHistoryList'
 // import SelectTable from '../../Components/SelectTable'
 const FormItem = Form.Item
@@ -73,7 +75,7 @@ const formItemLayout2 = {
 const { TextArea } = Input
 
 const Details = (props) => {
-  const { details, goto, treeData, type = 'add', featureEnum, currentDomain, query } = props
+  const { details, goto, treeData, type = 'add',roles, featureEnum, currentDomain, query } = props
   // 辑器所有数据 - 特征、函数、数据视图,属性
   const [dataSource, setDataSource] = useState([[], [], [], []])
   const [form] = Form.useForm()
@@ -472,19 +474,23 @@ const Details = (props) => {
             />
           </FormItem>
         </Card>
-        <Card
-          title="血缘关系 "
-          style={{
-            marginTop: '20px',
-            marginBottom: '20px',
-          }}>
-          <a
-            href={`/feature-manage/blood-line/list?nodeType=feature&ruleNo=${query.ruleNo}`}
-            target="_blank"
-            rel="noreferrer">
-            特征血缘关系查询
-          </a>
-        </Card>
+        {isCanOption(roles, ['M00000020']) && (
+            <Card
+              title="血缘关系 "
+              style={{
+                marginTop: '20px',
+                marginBottom: '20px',
+              }}>
+              <a
+                href={`/feature-manage/blood-line/list?nodeType=feature&ruleNo=${query.ruleNo}`}
+                target="_blank"
+                rel="noreferrer">
+                特征血缘关系查询
+              </a>
+            </Card>
+
+        )}
+        
         {type === 'edit' && (
           <Row gutter={16}>
             <Col span={24}>
@@ -500,13 +506,15 @@ const Details = (props) => {
         <div className={styles.fmDetails_footer}>
           <div className={styles.fmDetails_footer_left}></div>
           <Space size={'large'}>
-            <Button
-              type="primary"
-              onClick={() => {
-                submitAndPublish(true)
-              }}>
-              保存并加入待发布清单
-            </Button>
+            <AuthWrapper auth="B00000074">
+              <Button
+                type="primary"
+                onClick={() => {
+                  submitAndPublish(true)
+                }}>
+                保存并加入待发布清单
+              </Button>
+            </AuthWrapper>
             <Button type="primary" htmlType="submit" id="btnSubmit">
               保存
             </Button>

@@ -1,3 +1,4 @@
+//页面 未上线
 import Apply from '@/components/Apply'
 import CommonShoping from '@/components/CommonShoping'
 import CommonStatus from '@/components/CommonStatus'
@@ -121,7 +122,7 @@ function Index(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['attribute_makeup:edit'])) {
+        if (isCanOption(roles, ['B00000074'])) {
           if (workDomain == 'common') {
             arr.push(
               ...[
@@ -350,6 +351,14 @@ function Index(props) {
                   onClick={handleOffline}>
                   批量申请下线
                 </Button>,
+                
+              ]
+            )
+          }
+          if (isCanOption(roles, ['shopping_cart:add','B00000074']) && workDomain == 'common') {
+            arr.push(
+              ...[
+               
                 <Button
                   id="btnBatchPulish"
                   key="add"

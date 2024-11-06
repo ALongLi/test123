@@ -6,7 +6,7 @@ import importExcel from '@/utils/importExcel'
 import { importDetails } from '@/services/decision-table'
 import { getNSEFetchUrl } from '@/config'
 
-import {  getEnv } from '@/utils'
+import { getEnv } from '@/utils'
 const FormItem = Form.Item
 
 const formItemLayout = {
@@ -42,6 +42,9 @@ function Import(props) {
     ...action,
     withCredentials: true,
     accept: '.xls,.xlsx',
+    headers: {
+      ...window.cusReqHeads,
+    },
 
     // headers: {
     //   'rsk-sso-token': getCookie(ssokey),
@@ -71,7 +74,7 @@ function Import(props) {
     onChange(info) {
       if (info.file.status === 'done') {
         const { code, body, message } = info.file.response
-        if(type === 'matrix') {
+        if (type === 'matrix') {
           if (code == 0) {
             props.onChange(body)
           } else {
@@ -132,7 +135,7 @@ function Import(props) {
           valuePropName="fileList"
           getValueFromEvent={normFile}
           extra="">
-          <Upload {...uploadProps}  >
+          <Upload {...uploadProps}>
             <Button icon={<UploadOutlined />} type="primary">
               选择文件
             </Button>

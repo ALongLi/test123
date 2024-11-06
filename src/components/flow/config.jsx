@@ -60,6 +60,15 @@ export const unit = {
   month: '月',
   year: '年',
 }
+export const sourceChannelOrig   = [
+  { label: '国内', value: 'CHN' },
+  { label: '海外', value: 'SIN' },
+]
+export const requestChannelOrig = [
+  { label: 'Ctrip', value: 'Ctrip' },
+  { label: 'Trip', value: 'Trip' },
+  { label: 'Travix', value: 'Travix' },
+]
 export const requestOrigin = [
   {
     label: '国内请求-Ctrip',
@@ -72,6 +81,10 @@ export const requestOrigin = [
   {
     label: '海外请求-Trip',
     value: 'SIN-Trip',
+  },
+  {
+    label: '海外请求-Ctrip',
+    value: 'SIN-Ctrip',
   },
   {
     label: '海外请求-Travix',
@@ -102,14 +115,14 @@ export const verifyOpt = [
 export const sourcePlatOpt = [
   {
     label: 'Ctrip',
-    value: 'Ctrip',
+    name: 'Ctrip',
   },
   {
     label: 'Trip',
-    value: 'Trip',
+    name: 'Trip',
   },
   {
     label: 'Travix',
-    value: 'Travix',
+    name: 'Travix',
   },
 ]

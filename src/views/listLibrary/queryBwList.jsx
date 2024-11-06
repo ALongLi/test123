@@ -11,6 +11,7 @@ import {
   queryBwList,
 } from '@/services/bwlist'
 import { getEnv } from '@/utils'
+import { useSelector } from 'react-redux'
 import { msgTip, convertObjToQuery } from '@/utils/common'
 import {
   ExclamationCircleFilled,
@@ -18,6 +19,7 @@ import {
   QuestionCircleOutlined,
 } from '@ant-design/icons'
 import { useAsyncEffect, useSetState } from 'ahooks'
+import AuthWrapper from '@/components/AuthWrapper'
 import ManualEntry from './ManualEntry'
 import Import from './component/Import'
 import LogButton from './LogButton'
@@ -29,7 +31,10 @@ function TableList(props) {
   const globalData = useRef()
   const formRef = useRef()
   const bwListRef = useRef()
-  const corpRef = useRef('0')
+  const { webSite } = useSelector(({ common }) => {
+    return { webSite: common.webSite }
+  })
+  const corpRef = useRef(webSite.list[0].value)
 
   const [state, setState] = useSetState({})
   const [dataSource, setDataSource] = useState([])
@@ -47,7 +52,11 @@ function TableList(props) {
   })
   const queryLCColumns = localeType?.map((item, index) => {
     return {
-      title: item,
+      title: (
+        <Tooltip title={item} placement="topLeft">
+          {item.length > 15 ? `${item.substr(0, 14)}...` : item}
+        </Tooltip>
+      ),
       width: 100,
       dataIndex: 'params&' + item,
       hideInTable: true,
@@ -63,7 +72,11 @@ function TableList(props) {
   })
   const querySCColumns = scType?.map((item, index) => {
     return {
-      title: item,
+      title: (
+        <Tooltip title={item} placement="topLeft">
+          {item.length >= 15 ? `${item.substr(0, 14)}...` : item}
+        </Tooltip>
+      ),
       width: 100,
       dataIndex: 'params&' + item,
       hideInTable: true,
@@ -93,11 +106,12 @@ function TableList(props) {
     {
       title: '名单库编号',
       width: 300,
-      valueEnum: state.inputListNo,
-      // valueEnum: bwListRef.current[corpRef.current]  ,
       dataIndex: 'bwNo',
       hideInSearch: true,
       sorter: (a, b) => a.bwNo.localeCompare(b.bwNo, 'zh-CN'),
+      render: (val, record) => {
+        return <span>{`${record.bwNo}(${record.bwName})`}</span>
+      },
     },
     {
       title: '名单库编号',
@@ -145,7 +159,7 @@ function TableList(props) {
         const typeList = record?.type?.split('&&')
         const valueList = record?.value?.split(splitSybol)
         console.log('valueList', valueList, typeList)
-        const result = typeList.map((type, index) => ({ key: type, value: valueList[index] }))
+        const result = typeList?.map((type, index) => ({ key: type, value: valueList[index] }))
         return result?.map(({ key, value }) => {
           return (
             <>
@@ -221,6 +235,13 @@ function TableList(props) {
         4: '海外',
       },
       sorter: (a, b) => a.source.localeCompare(b.source, 'zh-CN'),
+    },
+    {
+      title: '站点',
+      dataIndex: 'corp',
+      hideInSearch: true,
+      width: 80,
+      // sorter: (a, b) => a.corp - b.corp,
     },
     {
       title: '状态',
@@ -377,7 +398,7 @@ function TableList(props) {
       hideInSearch: true,
       render: (record) => {
         const { id, status, type, bwNo, value, relationId } = record
-        const params = formRef.current.getFieldsValue()
+        const params = formRef.current?.getFieldsValue() || {}
         return (
           <div className="w40">
             <Space size="middle">
@@ -536,7 +557,7 @@ function TableList(props) {
     {
       title: '扩展字段',
       hideInSearch: true,
-
+      width: 200,
       dataIndex: 'exContext',
     },
     {
@@ -570,16 +591,7 @@ function TableList(props) {
         onChange: (val) => {
           console.log('globalData.current', globalData)
 
-          if (val == 1) {
-            // 场景查询
-
-            setDataSource([])
-          } else {
-            // 本地查询
-            console.log('globalData.current111', globalData.current)
-
-            setDataSource(globalData.current)
-          }
+          setDataSource([])
           setSearchType(val)
         },
       },
@@ -588,11 +600,12 @@ function TableList(props) {
       title: '站点',
       dataIndex: 'corp',
       hideInTable: true,
-      valueEnum: {
-        0: { text: 'CN' },
-        1: { text: 'SG' },
-      },
-      initialValue: '0',
+      //  valueEnum: {
+      //   0: { text: 'CN' },
+      //   1: { text: 'SG' },
+      // },
+      valueEnum: webSite.map,
+      initialValue: webSite.list[0].value,
       fieldProps: {
         onChange: (val) => {
           corpRef.current = val
@@ -738,11 +751,11 @@ function TableList(props) {
       code,
       message: msg,
     } = await queryBwList({
-      cfQueryDto: {},
+      cfQueryDto: { corp: corpRef.current },
       pageNo: 1,
       pageSize: 1000,
       queryType: '0',
-      scQueryDto: {},
+      scQueryDto: { corp: corpRef.current },
     })
     if (code != 0) {
       message.error(msg)
@@ -751,12 +764,12 @@ function TableList(props) {
     setDataSource(body.lists)
   }
 
-  const queryInputListNo = async (corp = '0') => {
-    if (bwListRef?.current?.[corp]) {
-      setState({ inputListNo: bwListRef.current[corp] })
+  const queryInputListNo = async (corps = 'CTRIP') => {
+    if (bwListRef?.current?.[corps]) {
+      setState({ inputListNo: bwListRef.current[corps] })
       return
     }
-    const { body } = await getInputListNo(corp)
+    const { body } = await getInputListNo(corps)
     for (const key in body) {
       if (Object.hasOwnProperty.call(body, key)) {
         const element = body[key]
@@ -764,7 +777,7 @@ function TableList(props) {
       }
     }
     bwListRef.current = {
-      [corp]: body,
+      [corps]: body,
     }
     setState({ inputListNo: body })
   }
@@ -785,7 +798,7 @@ function TableList(props) {
         scenesNoBody[key] = `${key}(${element})`
       }
     }
-    await queryInputListNo()
+    await queryInputListNo(webSite.list[0].value)
     setState({ localField: localBody, alreadyConfigScenesNo: scenesNoBody })
   }, [])
   // getInputListNo
@@ -826,22 +839,27 @@ function TableList(props) {
             ]
             if (searchType == 0) {
               arr.push(
-                <ManualEntry
-                  inputListNo={state.inputListNo}
-                  bwEnumObj={bwEnumObj}
-                  resetDataSource={resetDataSource}
-                  key="add"
-                />
+                <AuthWrapper auth={['B00000201']}>
+                  <ManualEntry
+                    inputListNo={[]}
+                    bwEnumObj={bwEnumObj}
+                    resetDataSource={resetDataSource}
+                    key="add"
+                    // corps={[corpRef.current]}
+                  />
+                </AuthWrapper>
               )
 
               arr.push(
-                <Button
-                  key="batch"
-                  onClick={() => {
-                    setImportVisible(true)
-                  }}>
-                  批量录入
-                </Button>
+                <AuthWrapper auth={['B00000201']}>
+                  <Button
+                    key="batch"
+                    onClick={() => {
+                      setImportVisible(true)
+                    }}>
+                    批量录入
+                  </Button>
+                </AuthWrapper>
               )
             }
             return arr

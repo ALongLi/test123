@@ -81,10 +81,13 @@ export default function Manager({ goto }) {
       fixed: 'right',
       align: 'left',
       render: (_, record) => [
-        <LinkButton key="look" href={`/fact-monitor/dashboard?id=${record.id}`} goto={goto}>
-          查看
-        </LinkButton>,
-        <AuthWrapper key="edit" auth={['biz_monitor:edit']}>
+        <AuthWrapper key="edit" auth={['B00000232']}>
+          <LinkButton key="look" href={`/fact-monitor/dashboard?id=${record.id}`} goto={goto}>
+            查看
+          </LinkButton>
+        </AuthWrapper>,
+
+        <AuthWrapper key="edit" auth={['biz_monitor:edit', 'B00000233']}>
           <LinkButton
             onClick={() => {
               setModalState({
@@ -185,7 +188,7 @@ export default function Manager({ goto }) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            <AuthWrapper key="edit" auth={['biz_monitor:edit']}>
+            <AuthWrapper key="edit" auth={['biz_monitor:edit', 'B00000233']}>
               <Button
                 icon={<PlusOutlined />}
                 key="add"
@@ -212,7 +215,7 @@ export default function Manager({ goto }) {
         }}
         tableAlertRender={false}
         toolBarRender={() => [
-          <AuthWrapper key="adjust" auth={['biz_monitor_admin']}>
+          <AuthWrapper key="adjust" auth={['biz_monitor_admin', 'B00000113']}>
             <ModalForm
               title="调整创建人"
               key="adjust"
@@ -226,15 +229,29 @@ export default function Manager({ goto }) {
               }}
               onFinish={async (values) => {
                 values.ids = selectedRowKeys
-                await adjustCreator(values)
+                await adjustCreator({
+                  // values,
+                  ids: selectedRowKeys,
+                  userId: values.userObj.key,
+                  userName: values.userObj.label,
+                })
                 message.success('提交成功')
                 reload()
                 return true
               }}>
-              <ProFormSelect name="userId" label="用户列表" showSearch options={userList} />
+              <ProFormSelect
+                labelInValue
+                name="userObj"
+                label="用户列表"
+                showSearch
+                fieldProps={{
+                  labelInValue: true,
+                }}
+                options={userList}
+              />
             </ModalForm>
           </AuthWrapper>,
-          <AuthWrapper key="del" auth={['biz_monitor:delete']}>
+          <AuthWrapper key="del" auth={['biz_monitor:delete', 'B00000234']}>
             <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
               批量删除
             </Button>

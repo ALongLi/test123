@@ -7,7 +7,7 @@
  */
 import React from 'react'
 import BasePage, { MyHocPage } from '@/components/BasePage'
-import Sample from  '@/views/CircuitBreak/Config/Sample'
+import Sample from '@/views/CircuitBreak/Config/Sample'
 
 @MyHocPage
 class Details extends BasePage {
@@ -17,22 +17,22 @@ class Details extends BasePage {
   }
 
   render() {
-    const {  configId,eventPoint,desc,thresholdType } = this.props.query || {}
+    const { configId, eventPoint, desc, thresholdType, configNo } = this.props.query || {}
     const {
       userInfo: { roles },
       goto,
     } = this.props
     return (
       <div className="main-con">
-        <Sample 
-          configId={configId} 
-          goto={goto}  
-          eventPoint={eventPoint} 
-          desc={desc} 
+        <Sample
+          configId={configId}
+          configNo={configNo}
+          goto={goto}
+          eventPoint={eventPoint}
+          desc={desc}
           thresholdType={thresholdType}></Sample>
       </div>
     )
   }
 }
 export default Details
-

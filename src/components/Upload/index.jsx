@@ -26,6 +26,7 @@ export const UploadFile = (props) => {
     showRemoveIcon = true,
     showUploadButton = true,
     maxSize = 10 * 1024 * 1024,
+    publishType = 0,
   } = props
 
   const beforeUploadFile = async (file, fileList) => {
@@ -53,7 +54,7 @@ export const UploadFile = (props) => {
     if (file.blobUrl) {
       downloadFileWithBlobUrl(file.blobUrl, file.name)
     } else if (file.downloadUrl) {
-      downloadFileWithUrl(file.downloadUrl, file)
+      downloadFileWithUrl(file.downloadUrl, file, publishType)
     }
   }
 
@@ -85,18 +86,22 @@ export const UploadFile = (props) => {
   }
 
   return (
-      <Upload {...uploadProps}>
-        {showUploadButton && (
-          <>
-            <Button className="mb8" disabled={disabled} icon={<UploadOutlined />}>
-              上传文件
-            </Button>
-            {
-              msgList && msgList.map(msg => <><span className="ml10 fs14 fwn mb5">{msg}</span><br /></> )
-            }
-          </>
-        )}
-      </Upload>
+    <Upload {...uploadProps}>
+      {showUploadButton && (
+        <>
+          <Button className="mb8" disabled={disabled} icon={<UploadOutlined />}>
+            上传文件
+          </Button>
+          {msgList &&
+            msgList.map((msg) => (
+              <>
+                <span className="ml10 fs14 fwn mb5">{msg}</span>
+                <br />
+              </>
+            ))}
+        </>
+      )}
+    </Upload>
   )
 }
 

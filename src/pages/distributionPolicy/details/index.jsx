@@ -27,7 +27,7 @@ import DistributeCondition from '../components/DistributeCondition'
 import { getDetail, createOrUpdate } from '@/services/distributionPolicy'
 import { useAsyncEffect } from 'ahooks'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { platform, platformEnum } from '@/utils'
+import { isTeant, platform, platformEnum } from '@/utils'
 
 const FormItem = Form.Item
 const { TextArea } = Input
@@ -77,6 +77,9 @@ const Index = () => {
     let values = await form.validateFields()
     let res = await createOrUpdate({
       ...values,
+      // 隐藏，默认为true
+      eventDataRulesEnabled: true,
+      eventDataScenesEnabled: true,
       id: query?.id,
     })
     if (res.code === '0') {
@@ -174,7 +177,17 @@ const Index = () => {
 
   return (
     <div>
-      <Card title="数据分发策略">
+      <Card
+        title={
+          <>
+            数据分发策略
+            {!isTeant && (
+              <span style={{ fontSize: 13, color: 'red', marginLeft: 10 }}>
+                默认存储时间30天，如需修改请联系管理员
+              </span>
+            )}
+          </>
+        }>
         <Spin spinning={loading}>
           <Form
             form={form}
@@ -217,7 +230,7 @@ const Index = () => {
                   tooltip="持久化保存，不允许使用明文字段!"
                   name="databaseColumns"
                   {...layout2}>
-                  <DistributeCondition />
+                  <DistributeCondition tenantId={details?.tenantId} />
                 </FormItem>
               </Col>
               <Col span={24}>
@@ -225,28 +238,33 @@ const Index = () => {
                   <TextArea placeholder="请输入" rows={4} />
                 </FormItem>
               </Col>
-              <Col span={24}>
-                <FormItem
-                  label="风险事件-Rules表"
-                  name="eventDataRulesEnabled"
-                  valuePropName="checked">
-                  <Switch checkedChildren="开启" unCheckedChildren="关闭" />
-                </FormItem>
-              </Col>
-              <Col span={24}>
-                <FormItem
-                  label="风险事件-Scenes表"
-                  name="eventDataScenesEnabled"
-                  valuePropName="checked">
-                  <Switch checkedChildren="开启" unCheckedChildren="关闭" />
-                </FormItem>
-              </Col>
+              {isTeant && (
+                <>
+                  <Col span={24}>
+                    <FormItem
+                      label="风险事件-Rules表"
+                      name="eventDataRulesEnabled"
+                      valuePropName="checked">
+                      <Switch checkedChildren="开启" unCheckedChildren="关闭" />
+                    </FormItem>
+                  </Col>
+                  <Col span={24}>
+                    <FormItem
+                      label="风险事件-Scenes表"
+                      name="eventDataScenesEnabled"
+                      valuePropName="checked">
+                      <Switch checkedChildren="开启" unCheckedChildren="关闭" />
+                    </FormItem>
+                  </Col>
+                </>
+              )}
+
               <Col span={24}>
                 <FormItem label="是否启用" name="enabled" valuePropName="checked">
                   <Switch checkedChildren="开启" unCheckedChildren="关闭" />
                 </FormItem>
               </Col>
-              {platform == platformEnum.NSE && (
+              {isTeant && (
                 <>
                   <Col span={24}>
                     <FormItem label="是否为核心" name="core" valuePropName="checked">

@@ -84,7 +84,7 @@ export async function getBWNSEEnum(result) {
 }
 export async function getHisById(param) {
   return get({
-    url: 'bw/his',
+    url: 'rsk-bwlist/bw/his',
     param,
   })
 }
@@ -92,9 +92,8 @@ export async function getHisById(param) {
 //获取名单库维度映射接口
 export function getQuery2Local(param) {
   let opts = {
-    url: 'bw/getDimMap/q2l',
+    url: 'rsk-bwlist/bw/getDimMap/q2l',
     showMsg: true,
-    urlType: 'old',
     param,
   }
   return request(opts)
@@ -102,10 +101,8 @@ export function getQuery2Local(param) {
 
 export function queryList(param) {
   let opts = {
-    url: 'bw/queryBWListDefine',
+    url: 'rsk-bwlist/bw/queryBWListDefine',
     showMsg: true,
-    urlType: 'old',
-
     param,
   }
   return request(opts)
@@ -113,9 +110,8 @@ export function queryList(param) {
 
 export function delList(param) {
   let opts = {
-    url: 'bw/deleteBWList',
+    url: 'rsk-bwlist/bw/deleteBWList',
     showMsg: true,
-    urlType: 'old',
     method: 'GET',
     param,
   }
@@ -124,10 +120,8 @@ export function delList(param) {
 
 export function operate(param) {
   let opts = {
-    url: 'bw/changeBWListStatus',
+    url: 'rsk-bwlist/bw/changeBWListStatus',
     showMsg: false,
-    urlType: 'old',
-
     param,
   }
   return request(opts)
@@ -137,17 +131,15 @@ export function operate(param) {
 export function getOriginNameList(sourceNo) {
   if (!sourceNo) return
   let opts = {
-    url: 'bw/getOriginNameList?source=' + sourceNo,
+    url: 'rsk-bwlist/bw/getOriginNameList?source=' + sourceNo,
     showMsg: false,
-    urlType: 'old',
-
     param: {},
   }
   return request(opts)
 }
 export function getQueryDimension(sourceNo, createOriginListNo = '') {
   if (!sourceNo) return
-  let url = 'bw/getSourceFiled?source=' + sourceNo
+  let url = 'rsk-bwlist/bw/getSourceFiled?source=' + sourceNo
   let queryDimension = []
   //6:count黑名单,8:offline业务名单库
   if (['6', '8'].includes('' + sourceNo)) {
@@ -160,8 +152,6 @@ export function getQueryDimension(sourceNo, createOriginListNo = '') {
   let opts = {
     url,
     // showMsg: true,
-    urlType: 'old',
-
     param: {},
   }
   return request(opts)
@@ -171,10 +161,8 @@ export function getQueryDimension(sourceNo, createOriginListNo = '') {
 
 export function queryBwList(param) {
   let opts = {
-    url: 'bw/getBWList',
+    url: 'rsk-bwlist/bw/getBWList',
     showMsg: true,
-    urlType: 'old',
-
     param,
   }
   return request(opts)
@@ -182,9 +170,7 @@ export function queryBwList(param) {
 
 export function addBWList(param) {
   let opts = {
-    url: 'bw/addBWList',
-    urlType: 'old',
-
+    url: 'rsk-bwlist/bw/addBWList',
     showMsg: true,
     param,
   }
@@ -193,21 +179,17 @@ export function addBWList(param) {
 
 export function editBWList(param) {
   let opts = {
-    url: 'bw/editBWList',
+    url: 'rsk-bwlist/bw/editBWList',
     showMsg: true,
-    urlType: 'old',
-
     param,
   }
   return request(opts)
 }
 
-export function disableBwList({ bwNo, keyType, value }) {
+export function disableBwList({ bwNo, keyType, value,corp }) {
   let opts = {
-    url: `bw/bwDisable`,
+    url: `rsk-bwlist/bw/bwDisable?corp=${corp}`,
     // showMsg: true,
-    urlType: 'old',
-
     param: {
       listNo: bwNo,
       keyType,
@@ -216,22 +198,18 @@ export function disableBwList({ bwNo, keyType, value }) {
   }
   return request(opts)
 }
-export function getInputListNo(corp = '0') {
+export function getInputListNo(corps = 'CTRIP') {
   let opts = {
-    url: 'bw/getInputListNo',
+    url: 'rsk-bwlist/bw/getInputListNo',
     showMsg: true,
-    urlType: 'old',
-
-    param: { corp },
+    param: { corps },
   }
   return request(opts)
 }
 
 export function getLocalField() {
   let opts = {
-    url: 'bw/getLocalField',
-    urlType: 'old',
-
+    url: 'rsk-bwlist/bw/getLocalField',
     param: {},
   }
   return request(opts)
@@ -239,10 +217,8 @@ export function getLocalField() {
 
 export function getAlreadyConfigScenesNo() {
   let opts = {
-    url: 'bw/getAlreadyConfigScenesNo',
+    url: 'rsk-bwlist/bw/getAlreadyConfigScenesNo',
     showMsg: true,
-    urlType: 'old',
-
     param: {},
   }
   return request(opts)
@@ -250,10 +226,8 @@ export function getAlreadyConfigScenesNo() {
 
 export function getListLibraryInfo(listNo) {
   let opts = {
-    url: `bw/getListLibraryInfo?listNo=${listNo}`,
+    url: `rsk-bwlist/bw/getListLibraryInfo?listNo=${listNo}`,
     showMsg: true,
-    urlType: 'old',
-
     param: {},
   }
   return request(opts)
@@ -266,10 +240,8 @@ export function getListLibraryInfo(listNo) {
  */
 export function getExtDimension(listNo) {
   let opts = {
-    url: `bw/getExtDimension?listNo=${listNo}`,
+    url: `rsk-bwlist/bw/getExtDimension?listNo=${listNo}`,
     showMsg: true,
-    urlType: 'old',
-
     param: {},
   }
   return request(opts)
@@ -277,44 +249,36 @@ export function getExtDimension(listNo) {
 
 export function inputBWList(param) {
   let opts = {
-    url: `bw/inputBWList`,
-    showMsg: true,
-    urlType: 'old',
-
+    url: `rsk-bwlist/bw/inputBWList`,
     param,
   }
   return request(opts)
 }
-
 export function downloadTemplate(listNo) {
   let opts = {
-    url: `bw/downloadTemplate`,
+    url: `rsk-bwlist/bw/downloadTemplate`,
     showMsg: true,
     method: 'GET',
-    urlType: 'old',
     param: { listNo },
   }
   return requestNSEBlob(opts)
 }
 
-export function bwLog(id, bwNo) {
+export function bwLog(id, bwNo,corp) {
   let opts = {
-    url: `bw/log`,
+    url: `rsk-bwlist/bw/log`,
     showMsg: true,
-    method: 'GET',
-    urlType: 'old',
-    param: { bwNo, id },
+    method: 'POST',
+    param: { bwNo, id ,corp},
   }
   return request(opts)
 }
 
 export function importDetails(fileId) {
   let opts = {
-    url: `bw/downloadImportResult`,
+    url: `rsk-bwlist/bw/downloadImportResult`,
     showMsg: true,
     method: 'GET',
-    urlType: 'old',
-
     param: {
       fileId,
     },
@@ -324,10 +288,8 @@ export function importDetails(fileId) {
 
 export function getLocalField2(param) {
   let opts = {
-    url: `bw/getLocalField/v2`,
+    url: `rsk-bwlist/bw/getLocalField/v2`,
     showMsg: true,
-    urlType: 'old',
-
     param,
   }
   return request(opts)
@@ -336,10 +298,8 @@ export function getLocalField2(param) {
 // 获取已配置的名单库名单列表-区分名单库加密方式
 export function getBWListNoByEnType(param) {
   let opts = {
-    url: `bw/getBWListNoByEnType`,
+    url: `rsk-bwlist/bw/getBWListNoByEnType`,
     showMsg: true,
-    urlType: 'old',
-
     param,
   }
   return request(opts)
@@ -348,10 +308,8 @@ export function getBWListNoByEnType(param) {
 // 获取已配置的名单库名单列表-区分名单库加密方式,站点，性质
 export function getBWListNoByParams(param) {
   let opts = {
-    url: `bw/getBWListNo/v2`,
+    url: `rsk-bwlist/bw/getBWListNo/v2`,
     showMsg: true,
-    urlType: 'old',
-
     param,
   }
   return request(opts)
@@ -360,10 +318,8 @@ export function getBWListNoByParams(param) {
 // 名单库场景配置查询
 export function queryScenesConfig(param) {
   let opts = {
-    url: `bw/queryScenesConfig`,
+    url: `rsk-bwlist/bw/queryScenesConfig`,
     showMsg: true,
-    urlType: 'old',
-
     param,
   }
   return request(opts)
@@ -372,10 +328,8 @@ export function queryScenesConfig(param) {
 // 名单库定义页面、场景页面 批量启用/禁用
 export function changeBWListStatus(param) {
   let opts = {
-    url: `bw/changeBWListStatus`,
+    url: `rsk-bwlist/bw/changeBWListStatus`,
     showMsg: true,
-    urlType: 'old',
-
     param,
   }
   return request(opts)
@@ -384,10 +338,8 @@ export function changeBWListStatus(param) {
 // 新增场景配置
 export function addScenesConfig(param) {
   let opts = {
-    url: `bw/addScenesConfig`,
+    url: `rsk-bwlist/bw/addScenesConfig`,
     showMsg: true,
-    urlType: 'old',
-
     param,
   }
   return request(opts)
@@ -396,20 +348,18 @@ export function addScenesConfig(param) {
 // 编辑场景配置
 export function editScenesConfig(param) {
   let opts = {
-    url: `bw/editScenesConfig`,
+    url: `rsk-bwlist/bw/editScenesConfig`,
     showMsg: true,
     param,
-    urlType: 'old',
   }
   return request(opts)
 }
 
 export function operateScenes(param) {
   let opts = {
-    url: 'bw/changeBWListStatus',
+    url: 'rsk-bwlist/bw/changeBWListStatus',
     showMsg: true,
     param,
-    urlType: 'old',
   }
   return request(opts)
 }

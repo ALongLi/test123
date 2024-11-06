@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from 'react'
+import React, { useRef, useEffect,useState } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { Button, Space, Card, Tag } from 'antd'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
@@ -10,7 +10,6 @@ import { actionsMap } from '@/views/config/dataType'
 import { paramsToActions } from '../../utils'
 import { platformEnum, platform } from '@/utils'
 import { getDetailByEpNo } from '@/services/strategy-manage/rule-speed'
-
 // import { codeToVal } from '@/utils'
 // import { connect } from 'react-redux'
 // import styles from './index.module.scss'
@@ -22,6 +21,8 @@ const DetailsView = (props) => {
   const [state, setState] = useSetState({
     details: [],
   })
+  const [decisionTable, setDecisionTable] = useState([])
+  const [decisionEnum, setDecisionEnum] = useState({})
   useEffect(() => {
     if (details) {
       const { offlineKeyRules = [], conditionExpression = '' } = details || {}
@@ -53,6 +54,31 @@ const DetailsView = (props) => {
       })
     }
   }, [])
+  useEffect(() => {
+    ;(async () => {
+      if (details && details?.epNos && details?.epNos?.length > 0) {
+        const res = await getDetailByEpNo({ epNo: details?.epNos[0] })
+        const { code, body, message } = res || { code: '', body: {} }
+
+        if (code == '0') {
+          const { id, descriptions } = body || { id: '', descriptions: [] }
+          
+          setDecisionTable(descriptions)
+
+          const decisionTypeEnum = descriptions?.reduce((acc, item) => {  
+           
+            acc[item.code] = item.name;  
+            return acc;  
+        }, {}); 
+        setDecisionEnum(decisionTypeEnum)
+        
+
+         
+        } 
+       
+      }
+    })()
+  }, [details])
   return (
     <div className="con-bg">
       <Card title="基础信息">
@@ -141,13 +167,7 @@ const DetailsView = (props) => {
             {
               title: '决策结果',
               dataIndex: 'decisionType',
-              valueEnum: {
-                pass: { text: '通过', status: 'Success' },
-                refuse: {
-                  text: '拒绝',
-                  status: 'Error',
-                },
-              },
+              valueEnum:decisionEnum
             },
             {
               title: '决策分',
@@ -163,7 +183,7 @@ const DetailsView = (props) => {
                 })
               },
             },
-            platform == platformEnum.NSE && {
+            (platform == platformEnum.NSE &&  isCanOption(roles, ['B00000251'])) && {
               title: '决策操作',
               dataIndex: 'actions',
               render: (item = []) => {
@@ -180,7 +200,7 @@ const DetailsView = (props) => {
       <CommonHistoryList
         historyType="FAST_RULE"
         ruleNo={details.ruleNo}
-        editAuth={isCanOption(roles, ['nse_fast_rule:edit'])}
+        editAuth={isCanOption(roles, ['nse_fast_rule:edit','B00000181'])}
       />
 
       <div className="details_footer">

@@ -1,7 +1,7 @@
 import { ModalView, ProTableView } from '@/components/antdView'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
-import { getEnv, platform, platformEnum, uniqueArr, urlTypeEnum } from '@/utils'
-import { Button, Radio } from 'antd'
+import { getEnv, isTeant, platform, platformEnum, uniqueArr, urlTypeEnum } from '@/utils'
+import { Button, Radio, Select } from 'antd'
 import React from 'react'
 //import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 import { renderGanntView } from '@/components/Chart/Gannt'
@@ -16,9 +16,11 @@ import ByPassRes from './components/ByPassRes'
 import SceneTable from './components/SceneTable'
 import './index.ctc.css'
 import './index.less'
+import { connect } from 'react-redux'
+import { getTenantsByReleaseNo, getWebSites } from '@/services/common'
 
 @MyHocPage
-export default class Index extends MyBasePage {
+class Index extends MyBasePage {
   // Initial Page
   static title = '发布单|风控决策引擎'
   pageName = 'publish-list'
@@ -35,8 +37,11 @@ export default class Index extends MyBasePage {
   isRenderEchart = false
   state = {
     reportData: {},
-    radioValue: 'CTRIP',
+    radioValue: this.props?.webSite.list[0]?.value || 'TRIP',
+    webSiteList: this.props?.webSite.list || [],
     divideRadioValue: 'TIME',
+    relatedTenants: [],
+    tenantId: this.props.query.tenantId,
     sceneData: {
       sceneCtripReportData: [],
       sceneCtripSummaryReport: [],
@@ -57,11 +62,29 @@ export default class Index extends MyBasePage {
   }
 
   componentDidMount = async () => {
+    this.initBackData()
+  }
+
+  initBackData = async () => {
     const { rpColummns } = this.initData()
+
     if (!this.releaseTarNo) {
       return
     }
-    const reportData = await this.queryReport()
+    if (isTeant) {
+      const { body } = await getTenantsByReleaseNo(this.releaseTarNo)
+      // relatedTenants = body
+      const { body: webSiteList } = await getWebSites(this.state.tenantId)
+      this.setState(
+        {
+          webSiteList,
+          relatedTenants: body,
+          radioValue: webSiteList[0]?.name || 'TRIP',
+        },
+        async () => {}
+      )
+    }
+    const reportData = (await this.queryReport()) || {}
     if (reportData.associatedReleaseTars?.length > 0) {
       //这段逻辑是甘特图显示的数据，除了关联发布单，还要把当前发布单信息也加到数组里
       let epNos = []
@@ -77,17 +100,25 @@ export default class Index extends MyBasePage {
       })
       reportData.associatedReleaseTars = associatedReleaseTars
     }
-    this.setState({
-      reportData,
-      rpColummns,
-    })
+    reportData.associatedReleaseTars = reportData.associatedReleaseTars || []
+
+    this.setState(
+      {
+        reportData,
+        rpColummns,
+      },
+      () => {
+        this.ganntView()
+      }
+    )
     await this.queryReportByScene()
   }
   componentDidUpdate = () => {
-    if (!this.isRenderEchart) {
-      this.ganntView()
-      this.isRenderEchart = true
-    }
+    this.isRenderEchart
+    // if (!this.isRenderEchart) {
+    //   this.ganntView()
+    //   this.isRenderEchart = true
+    // }
   }
   onRowClick = async (record, event) => {
     if (event.target.className == 'lookrow') {
@@ -95,16 +126,14 @@ export default class Index extends MyBasePage {
         diffItems: record.diffItems,
       })
       this.MyModalRef.current.show()
-
-    } 
+    }
     // 查看按钮点击事件 旁路报告
     else if (event.target.className == 'errorEvent') {
       this.setState({
         expEventSamples: record.expEventSamples,
       })
       this.MyErrorEventRef.current.show()
-    }
-    else if (event.target.className == 'resultEvent') {
+    } else if (event.target.className == 'resultEvent') {
       this.setState({
         resultValidateSamples: record.resultValidateSamples,
       })
@@ -144,8 +173,12 @@ export default class Index extends MyBasePage {
       bypassEventId: record.bypassEventId,
     }
     //Loading.show({ content: '正在处理', isShowCancel: false, needMask: true })
+    let url = `configs/diff/riskResultCompare?originEventId=${record.orginEventId}&bypassEventId=${record.bypassEventId}`
+    if (isTeant) {
+      url = url + `&tenantId=${this.state.tenantId}`
+    }
     const result = await this.fetchData({
-      url: `configs/diff/riskResultCompare?originEventId=${record.orginEventId}&bypassEventId=${record.bypassEventId}`,
+      url,
       loading: true,
     })
     if (result.code == '0') {
@@ -246,6 +279,9 @@ export default class Index extends MyBasePage {
               dataIndex: 'orginEventId',
               width: 150,
               render: (text, record) => {
+                if (isTeant) {
+                  return text
+                }
                 const url =
                   record.newEngine == false
                     ? `${getConfigInfosec(env)}/event/${text}`
@@ -262,6 +298,9 @@ export default class Index extends MyBasePage {
               dataIndex: 'bypassEventId',
               width: 150,
               render: (text, record) => {
+                if (isTeant) {
+                  return text
+                }
                 const url =
                   record.newEngine == false
                     ? `${getConfigInfosec(env)}/event/${text}`
@@ -344,29 +383,39 @@ export default class Index extends MyBasePage {
   }
   queryReport = async () => {
     let result = {}
-    if (/^RO\w+/.test(this.releaseTarNo)) {
-      const url =
-        platformEnum.SC == platform
-          ? 'configs/bypass/report/query/' + this.releaseTarNo
-          : 'bypass_monitor/configs/bypass/report/query/' + this.releaseTarNo
-      result = await this.fetchData({
-        url: url,
-        method: 'GET',
-      })
-    } else {
-      result = await this.fetchData({
-        url: 'bypass_monitor/configs/bypass/report/query/' + this.releaseTarNo,
-        method: 'GET',
-        urlType: urlTypeEnum.OLD,
-      })
+    // if (/^RO\w+/.test(this.releaseTarNo)) {
+    let url =
+      platformEnum.SC == platform
+        ? 'configs/bypass/report/query/' + this.releaseTarNo
+        : 'bypass_monitor/configs/bypass/report/query/' + this.releaseTarNo
+
+    if (isTeant) {
+      url = url + '/' + this.state.tenantId
     }
+    result = await this.fetchData({
+      url: url,
+      method: 'GET',
+      // urlType: urlTypeEnum.OLD,
+    })
+    // }
+    // else {
+
+    //   result = await this.fetchData({
+    //     url: 'bypass_monitor/configs/bypass/report/query/' + this.releaseTarNo,
+    //     method: 'GET',
+    //     // urlType: urlTypeEnum.OLD,
+    //   })
+    // }
     if (result.code == '0') {
       return result.body
     }
     return {}
   }
   queryReportByScene = async () => {
-    const url = 'bypass_monitor/configs/bypass/report/query_scene/' + this.releaseTarNo
+    let url = 'bypass_monitor/configs/bypass/report/query_scene/' + this.releaseTarNo
+    if (isTeant) {
+      url = url + '/' + this.state.tenantId
+    }
     const { body } = await this.fetchData({
       url: url,
       method: 'GET',
@@ -491,6 +540,7 @@ export default class Index extends MyBasePage {
         })
         this.epNos.push(epNo)
         const reportItem = {
+          ...epnoItem,
           key: index + '_' + epNo,
           verifyTime: `${item.startReportTime} <b>至</b> ${item.endReportTime}`,
           startReportTime: item.startReportTime,
@@ -527,7 +577,6 @@ export default class Index extends MyBasePage {
       releaseTarNo,
     } = this.state.reportData
     if (associatedReleaseTars.length < 1) return
-
     // let epNos = []
     // associatedReleaseTars.forEach((item) => {
     //   epNos = epNos.concat(item.epNos)
@@ -581,6 +630,21 @@ export default class Index extends MyBasePage {
       radioValue: radioValue,
     })
   }
+  tenantChange = async (val) => {
+    // const { body: webSiteList } = await getWebSites(val)
+    // await this.queryReportByScene()
+
+    this.setState(
+      {
+        // webSiteList,
+        // radioValue: webSiteList[0]?.name || 'TRIP',
+        tenantId: val,
+      },
+      async () => {
+        await this.initBackData()
+      }
+    )
+  }
   divideRadioChange = async (event) => {
     const radioValue = event.target.value
     this.setState({
@@ -588,13 +652,34 @@ export default class Index extends MyBasePage {
     })
   }
   render() {
-    const { rpColummns, radioValue, divideRadioValue, reportData, sceneData } = this.state
+    const {
+      rpColummns,
+      radioValue,
+      divideRadioValue,
+      reportData,
+      sceneData,
+      relatedTenants,
+      tenantId,
+      webSiteList,
+    } = this.state
+    const { webSite } = this.props
     const ep = this.props.eventPoint.map
     const reportList = this.genTableData()
     const isNSE = /^RO\w+/.test(this.releaseTarNo) //是否是新引擎的发布单
     return (
       <div className="bgcffffff p24">
         <>
+          {isTeant && (
+            <div>
+              <Select
+                value={tenantId}
+                style={{ width: 300 }}
+                options={relatedTenants}
+                fieldNames={{ label: 'name', value: 'code' }}
+                onChange={this.tenantChange}></Select>
+            </div>
+          )}
+
           <div className="mb10 fs16 fwb">旁路验证报告</div>
           <div className="mt10 mb20 df">
             <div className="mr100">
@@ -616,20 +701,28 @@ export default class Index extends MyBasePage {
         {this.renderErrorEventModal()}
         {this.renderSceneEventModal()}
         {this.renderResultEventModal()}
-        <ByPassRes reportData={reportData} eventPoint={ep}    radioValue={radioValue} />
+        <ByPassRes reportData={reportData} eventPoint={ep} radioValue={radioValue} />
         <div className="p10 diffBorder">
-          {platformEnum.NSE == platform && isNSE && (
+          {
             //nse站点且是新引擎发布单才有切换按钮
             <div className="df mb10">
               <div className="mb10">
                 <span className="fs16 mr10 fwb c1890ff">平台:</span>
                 <Radio.Group
                   onChange={this.radioChange}
-                  defaultValue={radioValue}
+                  // defaultValue={radioValue}
+                  value={radioValue}
                   buttonStyle="solid">
-                  <Radio.Button value="CTRIP">CTRIP</Radio.Button>
-                  <Radio.Button value="TRIP">TRIP</Radio.Button>
-                  <Radio.Button value="TRAVIX">TRAVIX</Radio.Button>
+                  {webSiteList.map(({ value, name }) => {
+                    const val = value || name
+                    return (
+                      <Radio.Button value={val} key={val}>
+                        {val}
+                      </Radio.Button>
+                    )
+                  })}
+                  {/* <Radio.Button value="TRIP">TRIP</Radio.Button> */}
+                  {/* <Radio.Button value="TRAVIX">TRAVIX</Radio.Button> */}
                 </Radio.Group>
               </div>
               <div className="mb10 ml100">
@@ -643,9 +736,9 @@ export default class Index extends MyBasePage {
                 </Radio.Group>
               </div>
             </div>
-          )}
-          
-            {/* 旁路验证报告 */}
+          }
+
+          {/* 旁路验证报告 */}
           {divideRadioValue == 'TIME' && (
             <>
               <ProTableView
@@ -659,7 +752,8 @@ export default class Index extends MyBasePage {
                 }}
                 onRowClick={this.onRowClick}
               />
-              {isNSE && <DiffStat platform={radioValue} />}
+              {/* {isNSE && <DiffStat platform={radioValue} tenantId={tenantId} />} */}
+              {<DiffStat platform={radioValue} tenantId={tenantId} />}
             </>
           )}
           {divideRadioValue == 'SCENE' && (
@@ -680,3 +774,9 @@ export default class Index extends MyBasePage {
     )
   }
 }
+
+function mapStateToProps({ common }) {
+  const { webSite = {} } = common || {}
+  return { webSite }
+}
+export default connect(mapStateToProps)(Index)

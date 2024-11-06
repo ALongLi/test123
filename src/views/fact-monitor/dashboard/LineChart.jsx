@@ -43,7 +43,7 @@ export default function LineChart({
       title: '名称',
       dataIndex: 'name',
       key: 'name',
-      width:'150px',
+      width: '150px',
       fixed: 'left',
     },
     ...timeColumn,
@@ -203,6 +203,14 @@ export default function LineChart({
         name: item.name,
         type: 'line',
         showSymbol: true,
+        // symbolSize: 10, // default 4 设置拐点大小
+        itemStyle: {
+          emphasis: {
+            borderWidth: showTable ? 10 : 0, // 高亮状态下边框宽度
+            // borderColor: '#ff0000', // 高亮状态下边框颜色
+            // color: 'rgba(0,0,0,0)', // 使拐点背景透明
+          },
+        },
         data: item.yData,
       })),
     }
@@ -264,7 +272,7 @@ export default function LineChart({
         //获得图表中我们想要的数据
         const searchParams = new URL(location.href).searchParams
         const id = searchParams.get('id') || ''
-       // params.seriesIndex 就是点击的点所在的线的索引
+        // params.seriesIndex 就是点击的点所在的线的索引
         var seriesIndex = params.seriesIndex
         const selectedItem = graphData[seriesIndex]
         const { seriesName, dataType } = selectedItem

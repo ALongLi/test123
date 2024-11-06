@@ -13,10 +13,10 @@ import { SettingOutlined, PlusOutlined } from '@ant-design/icons'
 import { ModalView, ConfirmView, WarningView, ProTableView } from '@/components/index'
 
 import { bizListColumns } from '@/model/basicconfig/bizTable'
-import { isCanOption } from '@/utils/member'
 
 import './biz.scss'
 import './biz.ctc.css'
+import { isCanOption } from '@/components/AuthWrapper'
 
 const { TextArea } = Input
 
@@ -54,14 +54,14 @@ export default class Biz extends MyBasePage {
     await this.getInitialState()
     let { basicConfig } = await this.getQConfig('basicConfig')
     let bizList = await this.getBizList()
-    let basicConfigEditRule = isCanOption(
-      this.props.userInfo.roles,
-      basicConfig.basicConfigEditRule
-    )
-    let basicConfigDeleteRule = isCanOption(
-      this.props.userInfo.roles,
-      basicConfig.basicConfigDeleteRule
-    )
+    let basicConfigEditRule = isCanOption(this.props.userInfo.roles, [
+      basicConfig.basicConfigEditRule,
+      'B00000227',
+    ])
+    let basicConfigDeleteRule = isCanOption(this.props.userInfo.roles, [
+      basicConfig.basicConfigDeleteRule,
+      'B00000211',
+    ])
     const { bizColumns } = bizListColumns(basicConfigEditRule, basicConfigDeleteRule)
     this.setState({
       bizList,
@@ -103,6 +103,7 @@ export default class Biz extends MyBasePage {
   onCreate = () => {
     const { bizNo, bizName } = this.saveBizParam
     let errTitle = []
+    const { modalViewType } = this.state
 
     if (!bizNo || bizNo.trim().length > 20) {
       errTitle.push(<div>业务线数字编号长度不能超过20</div>)
@@ -116,8 +117,10 @@ export default class Biz extends MyBasePage {
     if (!bizName || bizName.replace(/\s/g, '').length === 0) {
       errTitle.push(<div>业务线名称不能为空</div>)
     }
-    if (bizNo && !/^[0-9]+$/.test(bizNo)) {
-      errTitle.push(<div>业务线编号必须为数字</div>)
+    if (modalViewType === 'add') {
+      if (bizNo && !/^[0-9]+$/.test(bizNo)) {
+        errTitle.push(<div>业务线编号必须为数字</div>)
+      }
     }
 
     if (errTitle.length > 0) {

@@ -85,7 +85,7 @@ export default function Index(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_decision_table:view'])) {
+        if (isCanOption(roles, ['nse_decision_table:view','B00000101'])) {
           arr.push(
             <a
               href={`/decision-table/detailsView?ruleNo=${record.decisionName}`}
@@ -103,7 +103,7 @@ export default function Index(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['nse_decision_table:edit'])) {
+        if (isCanOption(roles, ['nse_decision_table:edit','B00000102'])) {
           arr.push(
             ...[
               <LinkButton
@@ -113,13 +113,21 @@ export default function Index(props) {
                 复制
               </LinkButton>,
 
-              <CommonShoping
-                record={record}
-                key="shopping"
-                ruleCartType={'DECISION_TABLE'}
-                reload={reload}
-                ruleNo={record?.decisionName}
-              />,
+             
+            ]
+          )
+          
+        }
+        if(isCanOption(roles, ['B00000074'])){
+          arr.push(
+            ...[
+            <CommonShoping
+              record={record}
+              key="shopping"
+              ruleCartType={'DECISION_TABLE'}
+              reload={reload}
+              ruleNo={record?.decisionName}
+              />
             ]
           )
         }
@@ -255,7 +263,7 @@ export default function Index(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = [...dom.reverse()]
-            if (isCanOption(roles, ['nse_decision_table:edit'])) {
+            if (isCanOption(roles, ['nse_decision_table:edit','B00000102'])) {
               arr.push(
                 ...[
                   <Button
@@ -295,7 +303,7 @@ export default function Index(props) {
         // )}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_decision_table:edit'])) {
+          if (isCanOption(roles, ['nse_decision_table:edit','B00000102'])) {
             arr.push(
               ...[
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
@@ -304,6 +312,13 @@ export default function Index(props) {
                 <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                   批量申请下线
                 </Button>,
+               
+              ]
+            )
+          }
+          if (isCanOption(roles, ['shopping_cart:add','B00000074'])) {
+            arr.push(
+              ...[
                 <Button
                   key="add"
                   disabled={selectedRowKeys.length === 0}
@@ -313,7 +328,7 @@ export default function Index(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['nse_decision_table:delete'])) {
+          if (isCanOption(roles, ['nse_decision_table:delete','B00000103'])) {
             arr.push(
               <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除

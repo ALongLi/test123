@@ -1,9 +1,9 @@
 import { DownloadOutlined, UploadOutlined } from '@ant-design/icons'
 import { Button, Form, message, Modal, Upload } from 'antd'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { getEnv } from '@/utils'
 import { downloadTemplate, importDetails, getListLibraryInfo } from '@/services/bwlist'
-import { getFetchUrlOld } from '@/config/serviceUrl'
+import { getFetchUrl } from '@/config/serviceUrl'
 import ProForm, { ProFormSelect } from '@ant-design/pro-form'
 const FormItem = Form.Item
 
@@ -18,11 +18,32 @@ const formItemLayout = {
 
 function Import(props) {
   const { importVisible, setImportVisible, reload, params = {}, inputListNo } = props
-  const [listNo, setListNo] = useState('') // 保存当前名单库编号
+  const [corpsMap, setCorpsMap] = useState({})
+  const [listVal, setListVal] = useState({ listNo: '', corpNo: [] })
+  const formRef = useRef()
   const handleBwChange = async (val) => {
-    // const { body, code } = await getListLibraryInfo(val)
+    if (!val) {
+      setCorpsMap({})
+      setListVal({
+        listNo: '',
+        corpNo: [],
+      })
+      formRef.current.setFieldsValue({ corps: [] })
+      return
+    }
+
     console.log('val---', val)
-    setListNo(val)
+    const data = await getListLibraryInfo(val)
+    const mapVal = {}
+    data.body.corps.split(',').forEach((item) => {
+      mapVal[item] = item
+    })
+    setCorpsMap(mapVal)
+    setListVal({
+      listNo: val,
+      corpNo: [],
+    })
+    formRef.current.setFieldsValue({ corps: [] })
     // if (code == 0) {
     //   const { extDimension, inputDimension, enType, showFlag } = body
     //   setState({
@@ -36,7 +57,7 @@ function Import(props) {
     // }
   }
   const env = getEnv()
-  const serviceUrl = getFetchUrlOld(env, 'bw/importBWList')
+  const serviceUrl = getFetchUrl('rsk-bwlist/bw/importBWList')
   const normFile = (e) => {
     console.log('Upload event:', e)
     if (Array.isArray(e)) {
@@ -54,6 +75,9 @@ function Import(props) {
     action: serviceUrl,
     withCredentials: true,
     accept: '.xls,.xlsx',
+    headers: {
+      ...window.cusReqHeads,
+    },
     // headers: {
     //   'rsk-sso-token': getCookie(ssokey),
     //   'user-work-domain': workDomain,
@@ -62,6 +86,15 @@ function Import(props) {
       let pattern = /^.*\.(?:xls|xlsx)$/i
       let fileType = pattern.test(file.name)
       const isLt20M = file.size / 1024 / 1024 < 20
+      const { listNo, corpNo } = listVal
+      if (listNo == '') {
+        message.error('名单库编号不可为空')
+        return false
+      }
+      if (corpNo.length == 0) {
+        message.error('站点不可为空')
+        return false
+      }
       if (!fileType) {
         message.error(`${file.name} 不是excel文件`)
         return false
@@ -135,7 +168,7 @@ function Import(props) {
       }
     },
     showUploadList: false,
-    data: { listNo: listNo },
+    data: { listNo: listVal.listNo, corps: listVal.corpNo.join(',') }, //
   }
 
   // const downloadTemplate = () => {
@@ -147,7 +180,10 @@ function Import(props) {
 
   // 下载模板方法 新增入参listNo
   const dowloadBtn = () => {
-    downloadTemplate(listNo)
+    if (!listVal.listNo) {
+      return message.error('名单库编号不可为空')
+    }
+    downloadTemplate(listVal.listNo)
   }
   return (
     <Modal
@@ -159,6 +195,7 @@ function Import(props) {
       }}>
       <Form
         name="import"
+        ref={formRef}
         {...formItemLayout}
         initialValues={{
           type: 'upload',
@@ -171,6 +208,20 @@ function Import(props) {
           //rules={[{ required: true, message: '请选择' }]}
           fieldProps={{
             showSearch: true,
+          }}
+        />
+        <ProFormSelect
+          valueEnum={corpsMap}
+          name="corps"
+          onChange={(val) => {
+            setListVal({
+              ...listVal,
+              corpNo: val,
+            })
+          }}
+          label="录入站点"
+          fieldProps={{
+            mode: 'multiple',
           }}
         />
         <FormItem label="批量录入模板" name="template">

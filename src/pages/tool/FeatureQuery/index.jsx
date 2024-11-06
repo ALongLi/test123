@@ -144,7 +144,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_feature:view'])) {
+        if (isCanOption(roles, ['nse_feature:view','B00000032'])) {
           arr.push(
             <LinkButton
               key="view"
@@ -201,7 +201,7 @@ function TableList(props) {
               icon={<PlusOutlined />}
               key="add"
               type="primary"
-              disabled={!isCanOption(roles, ['nse_feature:edit'])}
+              disabled={!isCanOption(roles, ['nse_feature:edit','B00000031'])}
               onClick={() => {
                 goto(`/feature-manage/feature/details?type=add`)
               }}>

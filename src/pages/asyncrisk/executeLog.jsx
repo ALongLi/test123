@@ -191,17 +191,17 @@ function TableList({ goto }) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = [
-            <AuthWrapper key="edit" auth="async_risk_task:edit">
+            <AuthWrapper key="edit" auth={["async_risk_task:edit","B00000214"]}>
               <Button key="show" disabled={selectedRowKeys.length === 0} onClick={()=>operation('cancel')}>
                 批量取消
               </Button>
             </AuthWrapper>,
-            <AuthWrapper key="edit" auth="async_risk_task:edit">
+            <AuthWrapper key="edit"  auth={["async_risk_task:edit","B00000214"]}>
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={()=>operation('pause')}>
                 批量暂停
               </Button>
             </AuthWrapper>,
-            <AuthWrapper key="edit" auth="async_risk_task:edit">
+            <AuthWrapper key="edit"  auth={["async_risk_task:edit","B00000214"]}>
               <Button key="add" disabled={selectedRowKeys.length === 0} onClick={()=>operation('retry')}>
                 批量重试
               </Button>

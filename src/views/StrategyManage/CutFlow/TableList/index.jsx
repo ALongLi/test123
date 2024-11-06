@@ -2,22 +2,22 @@ import CommonShoping from '@/components/CommonShoping'
 import CommonStatus from '@/components/CommonStatus'
 import { batchAddRelease } from '@/services/strategy-manage'
 import {
-  getExecutionTypes,
-  getActionList,
   applyEnable,
   deleteActionPush,
+  getActionList,
+  getExecutionTypes,
 } from '@/services/strategy-manage/cut-flow'
 
+import { withNavigation } from '@/components/BasePage'
+import { cloudOrigin } from '@/components/flow/config'
+import LinkButton from '@/components/LinkButton'
+import { runtimeStatus } from '@/utils/enum'
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Modal, TreeSelect } from 'antd'
-import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { connect } from 'react-redux'
+import { Button, message, Modal } from 'antd'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Apply from '../Modal/Apply'
-import { resultCode, cloudOrigin } from '@/components/flow/config'
-import LinkButton from '@/components/LinkButton'
-import { runtimeStatus } from '@/utils/enum'
 import './index.scss'
 export const getEnumMap = (enumMap = []) => {
   let newEnumMap = {}
@@ -36,21 +36,24 @@ function TableList(props) {
     roles,
     treeData,
     eventPoint: { list },
+    eventPointRead,
   } = props
   const actionRef = useRef()
   const formRef = useRef()
   const [syncExecuteEmun, setSyncExecuteEmun] = useState({})
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  const eventPointMap = getEnumMap(eventPointRead?.readList)
+
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
   // 批量上下线 --end
-  const eventPointMap = getEnumMap(list)
-  const cloudOriginObj = cloudOrigin.reduce((acc, curr) => {  
-    acc[curr.value] = `${curr.label}（${curr.value}）`;  
-    return acc;  
-  }, {});  
-  console.log("cloudOriginObj--",cloudOriginObj)
+  // const eventPointMap = getEnumMap(list)
+  const cloudOriginObj = cloudOrigin.reduce((acc, curr) => {
+    acc[curr.value] = `${curr.label}（${curr.value}）`
+    return acc
+  }, {})
+  console.log('cloudOriginObj--', cloudOriginObj)
   const initColumns = [
     {
       title: 'CP点',
@@ -58,24 +61,21 @@ function TableList(props) {
       render: (_, record) => {
         return record.epNo
       },
-      valueEnum: eventPointMap,
+      valueEnum: eventPointRead.selectMap,
       fieldProps: {
         showSearch: true,
         allowClear: true,
-        onChange: async (value) => {
-          
-        },
+        // onChange: async (value) => {},
       },
       width: 200,
       ellipsis: true,
     },
-   
+
     {
       title: '场景',
       dataIndex: 'sceneCode',
       valueEnum: eventPointMap,
       hideInSearch: true,
-    
     },
     {
       title: '切流描述',
@@ -87,17 +87,16 @@ function TableList(props) {
       dataIndex: 'decisionLoc',
       // width: 120,
       valueType: 'select',
-     
+
       fieldProps: {
         options: cloudOrigin,
       },
       render: (_, record) => {
-        if(record?.decisionLoc){
+        if (record?.decisionLoc) {
           return cloudOriginObj[record?.decisionLoc]
-        }else{
+        } else {
           return '-'
         }
-       
       },
     },
     {
@@ -111,7 +110,7 @@ function TableList(props) {
       hideInTable: true,
       dataIndex: 'createUserName',
     },
-    
+
     {
       title: '更新人',
       hideInTable: true,
@@ -122,38 +121,35 @@ function TableList(props) {
       dataIndex: 'runTimes',
       hideInSearch: true,
       render: (_, record) => {
-        if(record?.runTimes != null && record?.maxRunTimes != null){
+        if (record?.runTimes != null && record?.maxRunTimes != null) {
           return <span>{`${record?.runTimes}/${record?.maxRunTimes}`}</span>
-        }else{
+        } else {
           return '-'
         }
-         
       },
-
     },
     {
       title: '已运行天数/最大运行天数',
       dataIndex: 'runDays',
       hideInSearch: true,
       render: (_, record) => {
-        if(record?.runDays != null && record?.maxRunDays != null){
+        if (record?.runDays != null && record?.maxRunDays != null) {
           return <span>{`${record?.runDays}/${record?.maxRunDays}`}</span>
-        }else{
+        } else {
           return '-'
         }
-     },
+      },
     },
-     {
+    {
       title: '是否自动失效',
       dataIndex: 'syncExecute',
       hideInSearch: true,
       render: (_, record) => {
-     
         return record?.expire == true ? '是' : record?.expire == false ? '否' : ' - '
       },
     },
-    
-     {
+
+    {
       title: '状态',
       dataIndex: 'draftEnable',
       hideInSearch: true,
@@ -161,8 +157,7 @@ function TableList(props) {
         return <CommonStatus record={record} />
       },
     },
-  
-    
+
     // {
     //   title: '场景',
     //   dataIndex: 'sceneCodes',
@@ -176,7 +171,7 @@ function TableList(props) {
     //     return record.sceneCodes?.join(',')
     //   },
     // },
-    
+
     // {
     //   title: '状态',
     //   dataIndex: 'draftEnable',
@@ -193,7 +188,7 @@ function TableList(props) {
     //     return record?.syncExecute && <span>{syncExecuteEmun[record?.syncExecute]}</span>
     //   },
     // },
-    
+
     {
       title: '创建人',
       dataIndex: 'createUserName',
@@ -230,7 +225,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['decision_cut_flow:view'])) {
+        if (isCanOption(roles, ['decision_cut_flow:view', 'B00000148'])) {
           arr.push(
             <a
               key="view"
@@ -241,7 +236,7 @@ function TableList(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['decision_cut_flow:edit'])) {
+        if (isCanOption(roles, ['decision_cut_flow:edit', 'B00000149'])) {
           arr.push(
             ...[
               <LinkButton
@@ -250,6 +245,12 @@ function TableList(props) {
                 href={`/tool/cutflow-rules/details?type=copy&configNo=${record.configNo}`}>
                 复制
               </LinkButton>,
+            ]
+          )
+        }
+        if (isCanOption(roles, ['B00000074'])) {
+          arr.push(
+            ...[
               <CommonShoping
                 record={record}
                 key="shopping"
@@ -410,7 +411,7 @@ function TableList(props) {
               icon={<PlusOutlined />}
               key="add"
               type="primary"
-              disabled={!isCanOption(roles, ['decision_cut_flow:edit'])}
+              disabled={!isCanOption(roles, ['decision_cut_flow:edit', 'B00000149'])}
               onClick={() => {
                 goto(`/tool/cutflow-rules/details?type=add`)
               }}>
@@ -428,7 +429,7 @@ function TableList(props) {
         }}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['decision_cut_flow:edit'])) {
+          if (isCanOption(roles, ['decision_cut_flow:edit', 'B00000149'])) {
             arr.push(
               ...[
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
@@ -437,6 +438,12 @@ function TableList(props) {
                 <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                   批量申请下线
                 </Button>,
+              ]
+            )
+          }
+          if (isCanOption(roles, ['shopping_cart:add', 'B00000074'])) {
+            arr.push(
+              ...[
                 <Button
                   key="add"
                   disabled={selectedRowKeys.length === 0}
@@ -446,7 +453,7 @@ function TableList(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['decision_cut_flow:delete'])) {
+          if (isCanOption(roles, ['decision_cut_flow:delete', 'B00000150'])) {
             arr.push(
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除
@@ -474,8 +481,5 @@ function TableList(props) {
     </>
   )
 }
-function mapStateToProps(state) {
-  const { userInfo } = state.common
-  return { userInfo }
-}
-export default connect(mapStateToProps)(TableList)
+
+export default withNavigation(TableList)

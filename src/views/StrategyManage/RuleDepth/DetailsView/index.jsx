@@ -12,39 +12,30 @@ const DetailsView = (props) => {
   const { goto, details, roles, ruleNo, ruleVersion } = props
   const myGraphRef = useRef()
   const actionRef = useRef()
-  const [state, setState] = useSetState({
-    details: [],
-  })
+  const getConditionExpression=()=>{
+    const { offlineKeyRules = [], conditionExpression = '' } = details || {}
+    const conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : {}
+    const conditionsArr = conditionExpressionObj?.conditions
+    if (offlineKeyRules && offlineKeyRules?.length > 0) {
+      // 循环遍历 offlineKeyRules 数组
+      offlineKeyRules?.forEach((rule) => {
+        // 在 conditionsArr 下的 conditions 数组中查找匹配条件的对象
 
-  useEffect(() => {
-    if (details) {
-      const { offlineKeyRules = [], conditionExpression = '' } = details || {}
-      const conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : {}
-      const conditionsArr = conditionExpressionObj?.conditions
-      if (offlineKeyRules && offlineKeyRules?.length > 0) {
-        // 循环遍历 offlineKeyRules 数组
-        offlineKeyRules?.forEach((rule) => {
-          // 在 conditionsArr 下的 conditions 数组中查找匹配条件的对象
-
-          conditionsArr?.forEach((conditionGroup) => {
-            conditionGroup?.conditions?.forEach((condition) => {
-              if (rule?.ruleNo === condition?.leftValue && rule?.ruleType === condition?.leftType) {
-                // 匹配成功，给条件对象添加 flagStatus 属性
-                condition.flagStatus = 'light'
-              }
-            })
+        conditionsArr?.forEach((conditionGroup) => {
+          conditionGroup?.conditions?.forEach((condition) => {
+            if (rule?.ruleNo === condition?.leftValue && rule?.ruleType === condition?.leftType) {
+              // 匹配成功，给条件对象添加 flagStatus 属性
+              condition.flagStatus = 'light'
+            }
           })
         })
-      }
-
-      conditionExpressionObj.conditions = conditionsArr
-      details.conditionExpression = JSON.stringify(conditionExpressionObj)
-
-      setState({
-        details,
       })
     }
-  }, [])
+    conditionExpressionObj.conditions = conditionsArr
+    const expressObj= JSON.stringify(conditionExpressionObj)
+    return expressObj
+  }
+  const conditionExpression=getConditionExpression()
   return (
     <div className="con-bg">
       <Card title="基础信息(深度规则)">
@@ -107,7 +98,7 @@ const DetailsView = (props) => {
           configNo={ruleNo}
           configVersion={ruleVersion}
           configType="deepRule"
-          graphData={state.details?.conditionExpression || ''}
+          graphData={conditionExpression || ''}
           highlightID={[]}
           isRuleFlag
         />
@@ -147,7 +138,7 @@ const DetailsView = (props) => {
                 })
               },
             },
-            platform == platformEnum.NSE && {
+            (platform == platformEnum.NSE && isCanOption(roles, ['B00000253'])) && {
               title: '决策操作',
               dataIndex: 'actions',
               render: (item) => {
@@ -164,7 +155,7 @@ const DetailsView = (props) => {
       <CommonHistoryList
         historyType="DEEP_RULE"
         ruleNo={details.ruleNo}
-        editAuth={isCanOption(roles, ['nse_deep_rule:edit'])}
+        editAuth={isCanOption(roles, ['nse_deep_rule:edit','B00000048'])}
       />
       <div className="details_footer">
         <Space size={'large'}>

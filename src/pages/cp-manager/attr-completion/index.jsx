@@ -112,7 +112,7 @@ function Index(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['feature_makeup:view'])) {
+        if (isCanOption(roles, ['feature_makeup:view','B00000036'])) {
           arr.push(
             <a
               id="btnDetail"
@@ -123,7 +123,7 @@ function Index(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['feature_makeup:edit'])) {
+        if (isCanOption(roles, ['B00000074'])) {
           if (workDomain == 'common') {
             arr.push(
               ...[
@@ -293,7 +293,7 @@ function Index(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = []
-            if (isCanOption(roles, ['feature_makeup:edit'])) {
+            if (isCanOption(roles, ['feature_makeup:edit','B00000037'])) {
               arr.push(
                 ...[
                   ...dom.reverse(),
@@ -302,7 +302,7 @@ function Index(props) {
                     icon={<PlusOutlined />}
                     key="add"
                     type="primary"
-                    disabled={!isCanOption(roles, ['feature_makeup:edit'])}
+                    disabled={!isCanOption(roles, ['feature_makeup:edit','B00000037'])}
                     onClick={() => {
                       goto(`/feature-manage/feature/completion/details?type=add`)
                     }}>
@@ -335,7 +335,7 @@ function Index(props) {
         // )}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['feature_makeup:edit']) && workDomain == 'common') {
+          if (isCanOption(roles, ['feature_makeup:edit','B00000037']) && workDomain == 'common') {
             arr.push(
               ...[
                 <Button
@@ -352,6 +352,14 @@ function Index(props) {
                   onClick={handleOffline}>
                   批量申请下线
                 </Button>,
+              
+              ]
+            )
+          }
+          if (isCanOption(roles, ['shopping_cart:add','B00000074']) && workDomain == 'common') {
+            arr.push(
+              ...[
+              
                 <Button
                   id="btnBatchPulish"
                   key="add"
@@ -362,7 +370,7 @@ function Index(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['feature_makeup:delete']) && workDomain == 'common') {
+          if (isCanOption(roles, ['feature_makeup:delete','B00000038']) && workDomain == 'common') {
             arr.push(
               <Button
                 id="btnBatchDel"

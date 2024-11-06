@@ -2,7 +2,7 @@ import React from 'react'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
 // import { getEnv } from '@/utils'
 
-import { Button, Input } from 'antd'
+import { Button, Input, Select } from 'antd'
 // const { TextArea } = Input
 import { SearchOutlined } from '@ant-design/icons'
 import { SelectView, ProTableView } from '@/components/antdView'
@@ -64,7 +64,7 @@ class History extends MyBasePage {
         commEnum: { MapObj },
       },
     } = this.props
-    console.log("eventPoint----",eventPoint,eventPointRead)
+    console.log('eventPoint----', eventPoint, eventPointRead)
     const ruleRootUrl = qconfigData.common.ruleRootPublishUrl
     const urlForLink = qconfigData.common.urlForLink
     const historyUrl = qconfigData.common.historyPublishUrl
@@ -79,20 +79,30 @@ class History extends MyBasePage {
     if (publishType == '1') {
       const list = await this.fetchData({
         url: 'configs/rule/release-tar/history/queryPage',
-        param: {...param,pageNo: 1, pageSize: 100,epNos: param?.epNos ? [param.epNos] : undefined},
+        param: {
+          ...param,
+          pageNo: 1,
+          pageSize: 100,
+          epNos: param?.epNos ? [param.epNos] : undefined,
+        },
         urlType: urlTypeEnum.OLD,
       })
       historyQuery.body = list.body.data
     } else {
       const list = await this.fetchData({
         url: 'configs/rule/release_order/history/query',
-        param: { ...param, pageNo: 1, pageSize: 100,epNos: param?.epNos ? [param.epNos] : undefined },
+        param: {
+          ...param,
+          pageNo: 1,
+          pageSize: 100,
+          epNos: param?.epNos ? [param.epNos] : undefined,
+        },
       })
       historyQuery.body = list.body.data
     }
 
     let newData = []
-    console.log("historyQuery.body---",historyQuery.body)
+    console.log('historyQuery.body---', historyQuery.body)
     if (historyQuery.body) {
       historyQuery.body.map((item, index) => {
         const { releaseTarNo, epNos } = item
@@ -230,13 +240,14 @@ class History extends MyBasePage {
       // searchType,
       // globalHistoryQuery,
       newRuleGroup,
-    
     } = this.state
+    debugger
     const {
       eventPoint,
       eventPointRead,
       eventPointWrite,
       publishRedux: { publishType, commEnum },
+      tenantDomain: { domainList },
     } = this.props
     return (
       <>
@@ -258,7 +269,7 @@ class History extends MyBasePage {
               <label className="w20b tar">接入点</label>
               <div className="w80b pl10 pr10">
                 <SelectView
-                   option={eventPointRead?.readList}
+                  option={eventPointRead?.readList}
                   onChange={(val) => this.onEnumChange(val, 'epNos')}
                 />
               </div>
@@ -280,15 +291,55 @@ class History extends MyBasePage {
                 <Input onChange={(e) => this.onEnumChange(e.target.value, 'ruleNo')} />
               </div>
             </div>
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">所属团队 </label>
+            {/* <div className="df aic searchItem w30b">
+              <label className="w20b tar">所属风险域 </label>
               <div className="w80b pl10 pr10">
-                <SelectView
-                  option={newRuleGroup}
-                  onChange={(val) => this.onEnumChange(val, 'team')}
+                <Select
+                  style={{ width: '100%' }}
+                  // value={team}
+                  allowClear
+                  showSearch
+                  options={domainList}
+                  fieldNames={{ label: 'domainName', value: 'domainId' }}
+                  onChange={(val) => this.onEnumChange(val, 'riskDomain')}
                 />
               </div>
-            </div>
+            </div> */}
+
+            {publishType == '0' ? (
+              <>
+                <div key={'riskDomain'} className="df aic searchItem w30b ">
+                  <label className="w20b tar">所属风险域 </label>
+                  <div className="w80b pl10 pr10">
+                    <Select
+                      style={{ width: '100%' }}
+                      allowClear
+                      showSearch
+                      // value={riskDomain}
+                      options={domainList}
+                      fieldNames={{ label: 'domainName', value: 'domainId' }}
+                      onChange={(val) => this.onEnumChange(val, 'riskDomain')}
+                    />
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <div key={'team'} className="df aic searchItem w30b ">
+                  <label className="w20b tar">所属团队 </label>
+                  <div className="w80b pl10 pr10">
+                    <Select
+                      style={{ width: '100%' }}
+                      allowClear
+                      showSearch
+                      fieldNames={{ label: 'desc', value: 'name' }}
+                      options={newRuleGroup}
+                      onChange={(val) => this.onEnumChange(val, 'team')}
+                    />
+                  </div>
+                </div>
+              </>
+            )}
             <div className="df aic searchItem w30b">
               <label className="w20b tar">发布人 </label>
               <div className="w80b pl10 pr10">

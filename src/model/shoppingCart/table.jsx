@@ -1,7 +1,7 @@
 import { Space, Button } from 'antd'
 import AuthWrapper from '@/components/AuthWrapper'
 import './table.ctc.css'
-import { getEnv } from '@/utils'
+import { isTeant } from '@/utils/index'
 //export const shoppingList = (req, anyRule) => {
 const columns = [
   {
@@ -50,16 +50,15 @@ const columns = [
     title: '操作',
     key: 'action',
     render: (text, record) => {
-
       return (
         <div className="w120">
           <Space size="middle">
             <Button type="primary" size="small">
-              <a href={record.linkUrl} target="_blank" name="look">
+              <a href={record.linkUrl} target="_blank" name="look" rel="noreferrer">
                 查看
               </a>
             </Button>
-            <AuthWrapper auth={['shopping_cart:delete']}>
+            <AuthWrapper auth={['shopping_cart:delete', 'FP30642']}>
               <Button type="primary" size="small" danger>
                 <a className="delrow" name="delete">
                   删除
@@ -90,15 +89,18 @@ const columnsNSE = [
       const text = epNosDesc.length > 0 && epNosDesc.join('\n\r')
       return <span className="wspre">{text}</span>
     },
+    hideInTable: isTeant,
   },
   {
     title: '风险域',
     dataIndex: 'riskDomain',
+    hideInTable: isTeant,
   },
-  {
-    title: '所属团队',
-    dataIndex: 'teamdesc',
-  },
+  // {
+  //   title: '所属团队',
+  //   dataIndex: 'teamdesc',
+  //   hideInTable: isTeant,
+  // },
   {
     title: '变更描述',
     dataIndex: 'comment',
@@ -123,11 +125,11 @@ const columnsNSE = [
         <div className="w120">
           <Space size="middle">
             <Button type="primary" size="small">
-              <a href={record.linkUrl} target="_blank" name="look">
+              <a href={record.linkUrl} target="_blank" name="look" rel="noreferrer">
                 查看
               </a>
             </Button>
-            <AuthWrapper auth={['shopping_cart:delete']}>
+            <AuthWrapper auth={['shopping_cart:delete', 'FP30642']}>
               <Button type="primary" size="small" danger>
                 <a className="delrow" name="delete">
                   删除
@@ -225,6 +227,7 @@ const nsePublishColumns = [
       const text = epNosDesc.length > 0 && epNosDesc.join('\n\r')
       return <span className="wbba wsbs">{text}</span>
     },
+    hideInTable: isTeant,
   },
   {
     title: '所属平台',
@@ -233,10 +236,12 @@ const nsePublishColumns = [
   {
     title: '所属团队',
     dataIndex: 'teamdesc',
+    hideInTable: isTeant,
   },
   {
     title: '风险域',
     dataIndex: 'riskDomain',
+    hideInTable: isTeant,
   },
   {
     title: '变更描述',
@@ -299,10 +304,12 @@ const nseDetailForCart = [
   {
     title: '所属平台',
     dataIndex: 'platform',
+    hideInTable: true,
   },
   {
-    title: '所属团队',
-    dataIndex: 'teamdesc',
+    title: '所属风险域',
+    dataIndex: 'riskDomain',
+    hideInTable: isTeant,
   },
   {
     title: '操作人',

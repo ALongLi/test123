@@ -25,8 +25,7 @@ function Uploader(props) {
     name: 'batchFile',
     action: serviceUrl,
     headers: {
-      'rsk-sso-token': getCookie(ssokey),
-      'user-work-domain': workDomain,
+      ...window.cusReqHeads,
     },
     withCredentials: true,
     beforeUpload: (file) => {

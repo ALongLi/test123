@@ -154,7 +154,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_push_action:view'])) {
+        if (isCanOption(roles, ['nse_push_action:view','B00000067'])) {
           arr.push(
             <a
               key="view"
@@ -165,7 +165,7 @@ function TableList(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['nse_push_action:edit'])) {
+        if (isCanOption(roles, ['nse_push_action:edit','B00000068'])) {
           arr.push(
             ...[
               <LinkButton
@@ -174,6 +174,14 @@ function TableList(props) {
                 href={`/strategy-manage/push-action/details?type=copy&actionNo=${record.actionNo}`}>
                 复制
               </LinkButton>,
+             
+            ]
+          )
+        }
+        if(isCanOption(roles, ['B00000074'])){
+          arr.push(
+            ...[
+              
               <CommonShoping
                 record={record}
                 key="shopping"
@@ -335,7 +343,7 @@ function TableList(props) {
               icon={<PlusOutlined />}
               key="add"
               type="primary"
-              disabled={!isCanOption(roles, ['nse_push_action:edit'])}
+              disabled={!isCanOption(roles, ['nse_push_action:edit','B00000068'])}
               onClick={() => {
                 goto(`/strategy-manage/push-action/details?type=add`)
               }}>
@@ -353,7 +361,7 @@ function TableList(props) {
         }}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_push_action:edit'])) {
+          if (isCanOption(roles, ['nse_push_action:edit','B00000068'])) {
             arr.push(
               ...[
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
@@ -362,6 +370,13 @@ function TableList(props) {
                 <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                   批量申请下线
                 </Button>,
+               
+              ]
+            )
+          }
+          if (isCanOption(roles, ['shopping_cart:add','B00000074'])) {
+            arr.push(
+              ...[
                 <Button
                   key="add"
                   disabled={selectedRowKeys.length === 0}
@@ -371,7 +386,7 @@ function TableList(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['nse_push_action:delete'])) {
+          if (isCanOption(roles, ['nse_push_action:delete','B00000069'])) {
             arr.push(
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除

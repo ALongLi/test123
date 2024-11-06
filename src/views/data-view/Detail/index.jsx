@@ -71,6 +71,8 @@ const scriptLayout = {
 let allDvType = {}
 
 import { runModeEnum, valueTypeEnum } from '../operate'
+import ProFormBeforeText from '@/components/ProFormBeforeText'
+import { isFinance } from '@/utils/index'
 
 export default function Detail(props) {
   const { details, goto, type } = props
@@ -464,10 +466,12 @@ export default function Detail(props) {
               //   label: '不记录',
               //   value: '',
               // },
-              {
-                label: 'counter名称',
-                value: 'Counter',
-              },
+              isFinance
+                ? {
+                    label: 'counter名称',
+                    value: 'Counter',
+                  }
+                : null,
               {
                 label: '名单名称',
                 value: 'BWList',
@@ -480,11 +484,13 @@ export default function Detail(props) {
                 label: '模型名称',
                 value: 'Model',
               },
-              {
-                label: 'maxx名称',
-                value: 'Maxx',
-              },
-            ]}
+              isFinance
+                ? {
+                    label: 'maxx名称',
+                    value: 'Maxx',
+                  }
+                : null,
+            ].filter(Boolean)}
             value={record.dataBloodLineType || undefined}
             allowClear
             disabled={publishStatus && dataBloodLineTypeDisabledRef.current}
@@ -945,7 +951,7 @@ export default function Detail(props) {
         <Card title="基础信息">
           <Row>
             <Col span={24}>
-              <ProFormText
+              <ProFormBeforeText
                 name="dvName"
                 label="视图名称"
                 disabled={type == 'edit' ? true : false}

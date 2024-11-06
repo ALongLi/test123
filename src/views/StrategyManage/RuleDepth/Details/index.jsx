@@ -30,6 +30,8 @@ import styles from './index.module.scss'
 import './index.ctc.css'
 import LoadingButton from '@/components/LoadingButton'
 import { platform, platformEnum } from '@/utils'
+import { isCanOption } from '@/utils/member'
+import { cloneDeep } from 'lodash-es'
 // import CommonHistoryList from '@/components/CommonHistoryList'
 // import { ridUrlParam } from '@/util'
 // import { querystring } from '@ctrip/nfes/util'
@@ -66,7 +68,14 @@ const content = (
   </div>
 )
 const Details = (props) => {
-  const { details, goto, treeData, treeDataDecision, type = 'add', ruleNo, ruleVersion } = props
+  const { details, goto, treeData, type = 'add', ruleNo, ruleVersion, roles } = props
+  let treeDataDecision = props.treeDataDecision
+  if (treeDataDecision.length > 0) {
+    treeDataDecision = cloneDeep(treeDataDecision)
+    treeDataDecision.forEach((item) => {
+      item.disabled = true
+    })
+  }
   const [form] = Form.useForm()
   const myGraphRef = useRef()
   // action决策配置
@@ -127,39 +136,32 @@ const Details = (props) => {
   const handleChange = (vals) => {
     setActionsType(vals)
   }
-  const [state, setState] = useSetState({
-    details: [],
-  })
-  useEffect(() => {
+  const getConditionExpression = () => {
     console.log('details--', details)
     const { offlineKeyRules = [], conditionExpression = '' } = details || {}
-    if (details) {
-      const conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : null
-      const conditionsArr = conditionExpressionObj ? conditionExpressionObj?.conditions : []
-      if (offlineKeyRules && offlineKeyRules?.length > 0) {
-        // 循环遍历 offlineKeyRules 数组
-        offlineKeyRules?.forEach((rule) => {
-          // 在 conditionsArr 下的 conditions 数组中查找匹配条件的对象
-          conditionsArr?.forEach((conditionGroup) => {
-            conditionGroup?.conditions?.forEach((condition) => {
-              if (rule?.ruleNo === condition?.leftValue && rule?.ruleType === condition?.leftType) {
-                // 匹配成功，给条件对象添加 flagStatus 属性
-                condition.flagStatus = 'light'
-              }
-            })
+
+    const conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : {}
+    const conditionsArr = conditionExpressionObj ? conditionExpressionObj?.conditions : []
+    if (offlineKeyRules && offlineKeyRules?.length > 0) {
+      // 循环遍历 offlineKeyRules 数组
+      offlineKeyRules?.forEach((rule) => {
+        // 在 conditionsArr 下的 conditions 数组中查找匹配条件的对象
+        conditionsArr?.forEach((conditionGroup) => {
+          conditionGroup?.conditions?.forEach((condition) => {
+            if (rule?.ruleNo === condition?.leftValue && rule?.ruleType === condition?.leftType) {
+              // 匹配成功，给条件对象添加 flagStatus 属性
+              condition.flagStatus = 'light'
+            }
           })
         })
-      }
-
-      if (conditionExpressionObj) {
-        conditionExpressionObj.conditions = conditionsArr
-        details.conditionExpression = JSON.stringify(conditionExpressionObj)
-      }
+      })
     }
-    setState({
-      details,
-    })
-  }, [])
+    conditionExpressionObj.conditions = conditionsArr
+    const expressObj = JSON.stringify(conditionExpressionObj)
+    return expressObj
+  }
+  const conditionExpression = getConditionExpression()
+
   // action决策配置 --end
   /**
    * 保存
@@ -326,7 +328,7 @@ const Details = (props) => {
             configNo={ruleNo}
             configVersion={ruleVersion}
             configType="deepRule"
-            graphData={state.details?.conditionExpression || ''}
+            graphData={conditionExpression || ''}
             highlightID={[]}
             isRuleFlag
           />
@@ -372,7 +374,7 @@ const Details = (props) => {
               treeDefaultExpandAll
             />
           </FormItem>
-          {platform == platformEnum.NSE && (
+          {platform == platformEnum.NSE && isCanOption(roles, ['B00000253']) && (
             <FormItem
               label="决策操作:"
               {...formItemLayout2}

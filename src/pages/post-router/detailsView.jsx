@@ -340,7 +340,7 @@ function Index(props) {
         <CommonHistoryList
           historyType="POST_ROUTE"
           ruleNo={details?.ruleNo}
-          editAuth={isCanOption(roles, ['post_route:edit'])}
+          editAuth={isCanOption(roles, ['post_route:edit','B00000057'])}
         />
         <div className="details_footer">
           <Space size={'large'}>

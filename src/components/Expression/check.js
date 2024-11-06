@@ -67,39 +67,49 @@ function logicalIsOk(str) {
 
 // 校验逻辑表达式
 function exprCommonCheck(conditions, logical) {
-   // 条件和逻辑都是为空
-   if (!logical && conditions.length <= 0) return "";
+  // 条件和逻辑都是为空
+  if (!logical && conditions.length <= 0) return ''
 
-   if (!bracketsIsMatch(logical)) return "括号不匹配！"
+  if (!bracketsIsMatch(logical)) return '括号不匹配！'
 
-   // 判断逻辑表达式是否正确
-   if (!logicalIsOk(logical)) return "表达式错误！";
+  // 判断逻辑表达式是否正确
+  if (!logicalIsOk(logical)) return '表达式错误！'
 
-   // 按照长度进行排序
-   conditions.sort(function (a, b) {
-       return b.length - a.length;
-   });
+  // 按照长度进行排序
+  conditions.sort(function (a, b) {
+    return b.length - a.length
+  })
 
-   // 校验逻辑表达式是否包含条件
-   let expression = logical;
-   for (let i = 0, length = conditions.length; i < length; ++i) {
-       let condition = conditions[i];
-       expression = expression.replace(new RegExp(condition, "gm"), "@");
-       if (!logical.includes(condition)) {
-           return "逻辑表达式需包含所有条件！";
-       }
-   }
+  // 校验逻辑表达式是否包含条件
+  let expression = logical
+  for (let i = 0, length = conditions.length; i < length; ++i) {
+    let condition = conditions[i]
+    expression = expression.replace(new RegExp(condition, 'gm'), '@')
+    if (!logical.includes(condition)) {
+      return '逻辑表达式需包含所有条件！'
+    }
+  }
 
-   if (/\w/.test(expression)) return "逻辑表达式有不存在的表达式！";
+  if (/\w/.test(expression)) return '逻辑表达式有不存在的表达式！'
 
-   // 校验表达式是否有非法包含字符
-   if (!(/^[\s()&|!@]*$/.test(expression))) return "逻辑表达式有非法字符！";
+  // 校验表达式是否有非法包含字符
+  if (!/^[\s()&|!@]*$/.test(expression)) return '逻辑表达式有非法字符！'
 
-   // 尝试解析逻辑表达式
-   try {
-       eval(expression.replace(/@/g, "true"));
-   } catch (e) {
-       return "逻辑表达式错误！";
-   }
-   return "";
+  // 尝试解析逻辑表达式
+  try {
+    eval(expression.replace(/@/g, 'true'))
+  } catch (e) {
+    return '逻辑表达式错误！'
+  }
+
+  // 对& 和 | 进行优化
+  const arr = expression
+    .split('@')
+    .filter(Boolean)
+    .filter((item) => item.trim() == '&' || item.trim() == '|')
+  if (arr.length > 0) {
+    return '检查逻辑表达式中的& 和 | ！'
+  }
+
+  return ''
 }

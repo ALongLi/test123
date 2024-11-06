@@ -17,6 +17,7 @@ import { fuzzyQueryAttribute } from '@/services/cp-manager'
 import { checkQualified } from '@/utils/common'
 import GraphView from '@/components/Graph2'
 import EditTable from '../Components/EditTable'
+import { useSelector } from 'react-redux'
 // import { QuestionCircleOutlined } from '@ant-design/icons'
 import './index.scss'
 // import { useSetState } from 'ahooks'
@@ -84,16 +85,6 @@ export const splitStrategyList = [
     value: 'BOTH_CROSS_JOIN',
   },
 ]
-export const siteList = [
-  {
-    label: 'CN-中国',
-    value: 'cn',
-  },
-  {
-    label: 'SG-新加坡',
-    value: 'sg',
-  },
-]
 const Details = (props) => {
   const {
     details,
@@ -104,6 +95,9 @@ const Details = (props) => {
     ruleNo,
     ruleVersion,
   } = props
+  const { webSite } = useSelector(({ common }) => {
+    return { webSite: common.webSite }
+  })
   const [form] = Form.useForm()
   const myGraphRef = useRef()
   //统计项相关props
@@ -247,7 +241,7 @@ const Details = (props) => {
                   allowClear
                   mode="multiple"
                   // disabled={type === 'edit'}
-                  options={siteList}
+                  options={webSite.list}
                 />
               </FormItem>
             </Col>

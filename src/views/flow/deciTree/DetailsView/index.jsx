@@ -43,6 +43,7 @@ import { useAsyncEffect, useSetState } from 'ahooks'
 import { WorksheetTypeEnum } from '@/config/strategyManager'
 import { getExtDimensions, getOfflineBlackTypes } from '@/services/common'
 import { platformEnum, platform } from '@/utils'
+import { cloneDeep } from 'lodash-es'
 
 const customLayout = {
   labelCol: {
@@ -62,7 +63,15 @@ const riskLevelContent = (
 )
 const unitList = ['MI', 'mi', 'HH', 'hh']
 function DetailsView(props) {
-  const { details, goto, roles, treeData, nodeDetail } = props
+  const { details, goto, roles, nodeDetail } = props
+
+  let treeData = props.treeData
+  if (treeData.length > 0) {
+    treeData = cloneDeep(treeData)
+    treeData.forEach((item) => {
+      item.disabled = true
+    })
+  }
   const actionRef = useRef()
 
   const drawFormRef = useRef()
@@ -142,7 +151,7 @@ function DetailsView(props) {
         console.log('res--', res)
 
         if (code == '0') {
-          const { id, descriptions } = body || { id: '', desription: [] }
+          const { id, descriptions } = body || { id: '', descriptions: [] }
           setDecisionTable(descriptions)
           setRiskLevelConfigId(id)
         }
@@ -161,8 +170,8 @@ function DetailsView(props) {
             ...colItem,
             label:
               colItem.name == 'data_key'
-                ? `${colItem.name || colItem.comment }(主键)`
-                :  colItem.name || colItem.comment,
+                ? `${colItem.name || colItem.comment}(主键)`
+                : colItem.name || colItem.comment,
             value: colItem.name,
           }
         }),
@@ -868,7 +877,7 @@ function DetailsView(props) {
         width={'70%'}
         destroyOnClose={true}
         onClose={onClose}
-        visible={visible}
+        open={visible}
         // bodyStyle={{ paddingBottom: 80 }}
         // extra={
         // }
@@ -922,7 +931,7 @@ function DetailsView(props) {
         width={'50%'}
         destroyOnClose={true}
         onClose={onClose}
-        visible={deciVisible}>
+        open={deciVisible}>
         <Form
           ref={drawFormRef}
           onFinish={onOK}
@@ -969,24 +978,10 @@ function DetailsView(props) {
                 name="result"
                 label="决策结果"
                 rules={[{ required: true, message: '请选择决策结果' }]}>
-                <Radio.Group>
-                  {resultCode?.map((v) => {
-                    return (
-                      <Radio value={v.value} key={v.value + v.label}>
-                        {v.label}
-                      </Radio>
-                    )
-                  })}
-                </Radio.Group>
+                  <span style={{color:'red'}}> 该接入点下未配置决策分，请先去决策分管理配置。</span>
               </Form.Item>
             )}
-            {/* <Form.Item
-              {...customLayout}
-              name="result"
-              label="决策结果"
-              rules={[{ required: true, message: '请输入决策结果' }]}>
-              <Radio.Group options={resultCode}></Radio.Group>
-            </Form.Item> */}
+           
           </Col>
           <Col span={24}>
             <Form.Item
@@ -1018,7 +1013,7 @@ function DetailsView(props) {
               />
             </Form.Item>
           </Col>
-          {platform == platformEnum.NSE && (
+          {platform == platformEnum.NSE && isCanOption(roles, ['B00000252']) && (
             <Col span={24}>
               <div className="desc">
                 <Popover content={<ActionContent />} title="输入说明">
@@ -1043,7 +1038,7 @@ function DetailsView(props) {
       <CommonHistoryList
         historyType="DECISION_TREE"
         ruleNo={details.treeNo}
-        editAuth={isCanOption(roles, ['nse_decision_tree:edit'])}
+        editAuth={isCanOption(roles, ['nse_decision_tree:edit', 'B00000051'])}
       />
       <div className={styles.fmDetails_footer}>
         <div className={styles.fmDetails_footer_left}></div>

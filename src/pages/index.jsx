@@ -1,13 +1,23 @@
 import React, { Component } from 'react'
 import { Result } from 'antd'
 import { SmileOutlined } from '@ant-design/icons'
-import {  platform, platformEnum } from '@/utils'
+import { platform, platformEnum } from '@/utils'
+import multiplePlatformText from '@/config/multiplePlatformText'
+import {siteCorps} from '@/services/common'
 
 export default class Index extends Component {
-  // componentDidMount() {}
+ async componentDidMount() {
+    //  const result =await siteCorps()
+  }
 
   render() {
-    const resultTitle=platform == platformEnum.NSE ? '新版决策引擎' : platform == platformEnum.SC ? '行智辅助管理平台' : '围栏决策引擎'
+    const resultTitle = multiplePlatformText[platform].subTitle || 'Welcome to CloudWeb'
+    // const resultTitle =
+    //   platform == platformEnum.NSE
+    //     ? '新版决策引擎'
+    //     : platform == platformEnum.SC
+    //     ? '行智辅助管理平台'
+    //     : '围栏决策引擎'
     return (
       <div
         style={{

@@ -8,37 +8,38 @@
 import React, { Component } from 'react'
 import { MyHocPage } from '@/components/BasePage'
 import TableList from '@/views/CircuitBreak/Log'
-import {getAllRiskDomains} from '@/services/common'
+import { getAllRiskDomains } from '@/services/common'
 
 @MyHocPage
 class Index extends Component {
   state = {
-    authDomainList:[],
+    authDomainList: [],
   }
   async componentDidMount() {
     const riskdomain = await getAllRiskDomains()
     if (riskdomain.code == '0') {
-     
       this.setState({
-        authDomainList:riskdomain.body,
+        authDomainList: riskdomain.body,
       })
-    }   
-   
+    }
   }
   render() {
     const {
-      userInfo: { roles, authDomainTree },
+      userInfo: { roles },
       goto,
       eventPoint,
       eventPointRead,
-      eventPointWrite
+      eventPointWrite,
     } = this.props
     return (
       <div className="main-con">
-        <TableList roles={roles} goto={goto} eventPoint={eventPoint} 
-          eventPointRead={eventPointRead} eventPointWrite={eventPointWrite}
-          authDomains={this?.state?.authDomainList}
-        ></TableList>
+        <TableList
+          roles={roles}
+          goto={goto}
+          eventPoint={eventPoint}
+          eventPointRead={eventPointRead}
+          eventPointWrite={eventPointWrite}
+          authDomains={this?.state?.authDomainList}></TableList>
       </div>
     )
   }

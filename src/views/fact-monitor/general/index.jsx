@@ -1,36 +1,31 @@
 import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
-import {
-  add,
-  del,
-  disabled,
-  enable,
-  getList,
-  getMonitorEnums,
-} from '@/services/fact-monitor/general'
+import { add, del, disabled, enable, getList } from '@/services/fact-monitor/general'
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal } from 'antd'
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { connect } from 'react-redux'
 import Apply from './Modal/Apply'
 
+import { useRouteLoaderData } from 'react-router-dom'
 import './index.ctc.css'
 
 function Index(props) {
-  const { goto, roles, userInfo, eventPoint } = props
+  const { goto, roles, eventPointRead = {} } = props
   const actionRef = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const [enumData, setEnumData] = useState({})
+  const { domainList } = useRouteLoaderData('root-layout')
+  // const [enumData, setEnumData] = useState({})
   const [isVisible, setIsVisible] = useState(false)
-  useEffect(() => {
-    ;(async () => {
-      const monitorEnum = await getMonitorEnums()
-      setEnumData(monitorEnum.body || {})
-    })()
-  }, [])
+  // useEffect(() => {
+  //   ;(async () => {
+  //     const monitorEnum = await getMonitorEnums()
+  //     setEnumData(monitorEnum.body || {})
+  //   })()
+  // }, [])
 
   const initColumns = [
     {
@@ -39,10 +34,10 @@ function Index(props) {
       width: 200,
       render: (_, record) => {
         return record.epNos.map((item, index) => {
-          return <div key={`${record.id}-${item}`}>{`${item}-${eventPoint.map[item]}`}</div>
+          return <div key={`${record.id}-${item}`}>{`${item}-${eventPointRead.map[item]}`}</div>
         })
       },
-      valueEnum: eventPoint.selectMap,
+      valueEnum: eventPointRead.selectMap,
       fieldProps: {
         showSearch: true,
         allowClear: true,
@@ -71,11 +66,17 @@ function Index(props) {
       },
     },
     {
-      title: '所属团队',
-      dataIndex: 'ruleGroup',
-      valueEnum: enumData.ruleGroupMap,
-      render: (_, record) => {
-        return <span>{enumData.ruleGroupMap?.[record.ruleGroup]}</span>
+      title: '所属风险域',
+      dataIndex: 'riskDomain',
+      valueType: 'select',
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+        options: domainList.map(({ domainName, domainId }) => ({
+          value: domainId,
+          label: domainName,
+        })),
+        // fieldNames: { label: 'domainName', value: 'domainId' },
       },
     },
     {
@@ -108,7 +109,7 @@ function Index(props) {
       render: (_, record) => {
         return [
           <>
-            <AuthWrapper auth={['generic_monitor:view']}>
+            <AuthWrapper auth={['generic_monitor:view', 'B00000107']}>
               <LinkButton
                 key="look"
                 goto={goto}
@@ -116,7 +117,7 @@ function Index(props) {
                 图表(正式)
               </LinkButton>
             </AuthWrapper>
-            <AuthWrapper auth={['generic_monitor:view']}>
+            <AuthWrapper auth={['generic_monitor:view', 'B00000107']}>
               <LinkButton
                 key="look"
                 goto={goto}
@@ -124,16 +125,8 @@ function Index(props) {
                 图表(旁路)
               </LinkButton>
             </AuthWrapper>
-            {/* <AuthWrapper auth={['nse_data_view:edit']}>
-              <a
-                key="copy"
-                onClick={() => {
-                  goto(`/flow/selector/details?type=copy&ruleNo=${record.selectorNo}`)
-                }}>
-                复制
-              </a>
-            </AuthWrapper> */}
-            <AuthWrapper auth={['generic_monitor:edit']}>
+
+            <AuthWrapper auth={['generic_monitor:edit', 'B00000108']}>
               <LinkButton
                 key="copy"
                 goto={goto}
@@ -147,7 +140,7 @@ function Index(props) {
                 修改
               </LinkButton>
             </AuthWrapper>
-            <AuthWrapper auth={['generic_monitor:delete']}>
+            <AuthWrapper auth={['generic_monitor:delete', 'B00000109']}>
               <LinkButton key="del">
                 <span className="cFF005A" onClick={() => onDelete('single', record.id)}>
                   删除
@@ -258,7 +251,12 @@ function Index(props) {
       },
     })
   }
- 
+
+  useEffect(() => {
+    if (Object.keys(eventPointRead?.selectMap || {}).length > 0) {
+      reload()
+    }
+  }, [Object.keys(eventPointRead?.selectMap || {}).length])
   return (
     <>
       <ProTable
@@ -271,6 +269,7 @@ function Index(props) {
             ...params,
             pageNo: params.current,
             pageSize: 20,
+            roleEpNos: Object.keys(eventPointRead?.selectMap || {}),
           }
           const res = await getList(relParams)
           if (res.code === '0') {
@@ -295,17 +294,16 @@ function Index(props) {
           defaultCollapsed: false,
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
-            let arr = []
-            if (isCanOption(roles, ['generic_monitor:edit'])) {
+            let arr = [...dom.reverse()]
+            if (isCanOption(roles, ['generic_monitor:edit', 'B00000108'])) {
               arr.push(
                 ...[
-                  ...dom.reverse(),
                   <Button
                     icon={<PlusOutlined />}
                     key="submit"
                     type="primary"
                     onClick={() => {
-                      goto(`/fact-monitor/definition/details?type=add`)
+                      goto(`/fact-monitor/general/details?type=add`)
                     }}>
                     新建
                   </Button>,
@@ -326,7 +324,7 @@ function Index(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['generic_monitor:edit'])) {
+          if (isCanOption(roles, ['generic_monitor:edit', 'B00000108'])) {
             arr.push(
               ...[
                 <Button
@@ -351,7 +349,7 @@ function Index(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['generic_monitor:delete'])) {
+          if (isCanOption(roles, ['generic_monitor:delete', 'B00000109'])) {
             arr.push(
               <Button
                 danger
@@ -372,8 +370,8 @@ function mapStateToProps(state) {
   const {
     featureList: { treeData },
     userInfo,
-    eventPoint,
+    eventPointRead,
   } = state.common
-  return { treeData, userInfo, eventPoint }
+  return { treeData, userInfo, eventPointRead }
 }
 export default connect(mapStateToProps)(Index)

@@ -552,7 +552,7 @@ function Detail(props) {
         width={'70%'}
         destroyOnClose={true}
         onClose={onClose}
-        visible={visible}>
+        open={visible}>
         <Form
           ref={drawFormRef}
           onFinish={onOK}
@@ -604,7 +604,7 @@ function Detail(props) {
         width={'70%'}
         destroyOnClose={true}
         onClose={onClose}
-        visible={flowVisible}>
+        open={flowVisible}>
         <Form
           hideRequiredMark
           ref={drawFormRef}

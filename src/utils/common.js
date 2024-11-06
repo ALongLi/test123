@@ -1,5 +1,7 @@
 import { message } from 'antd'
 import cloneDeep from 'lodash/cloneDeep'
+import { getCookie } from '@ctrip/nfes-util'
+
 // import moment from 'moment'
 import { getEnv } from './env'
 import { FlowNodeType } from '@/config/ruleTypeEnum'
@@ -80,6 +82,12 @@ export function getAuthDomainKey(req = {}) {
     authDomainKey = 'auth-Domain-test'
   }
   return authDomainKey
+}
+
+export function getWorkDomain() {
+  const authDomainKey = getAuthDomainKey() //取风险域的key名
+  const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey) || '{}')).code
+  return workDomain
 }
 export const riskPublishTypeKey = 'risk-publishType'
 

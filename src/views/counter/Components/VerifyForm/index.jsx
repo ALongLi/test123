@@ -4,8 +4,7 @@ import ProDescriptions from '@ant-design/pro-descriptions'
 import ProTable from '@ant-design/pro-table'
 import ModalTable from '../../Modal/VerityTable'
 import { mark, valid, getVerifyActionKeyOptions, getValidList } from '@/services/counter'
-import { siteList } from '../../Details'
-import { siteEnum } from '../../TableList'
+import { useSelector } from 'react-redux'
 import moment from 'moment'
 import { useSetState } from 'ahooks'
 import './index.scss'
@@ -37,6 +36,9 @@ const Index = (props) => {
     actionKeyOptions: [],
     loading: false,
     data: [],
+  })
+  const { webSite } = useSelector(({ common }) => {
+    return { webSite: common.webSite }
   })
   const [list, setList] = useState({ columns: [], dataSource: [] })
   const [isModalVisible, setIsModalVisible] = useState(false)
@@ -73,7 +75,7 @@ const Index = (props) => {
       dataIndex: 'platform',
       title: '运行站点',
       ellipsis: true,
-      valueEnum: siteEnum,
+      valueEnum: webSite.map,
     },
     {
       dataIndex: 'operator',
@@ -240,7 +242,7 @@ const Index = (props) => {
             showSearch
             style={{ width: '100%' }}
             allowClear
-            options={siteList.filter((item) => details?.platform?.includes(item.value))}
+            options={webSite.list.filter((item) => details?.platform?.includes(item.value))}
           />
         </Form.Item>
         <Form.Item label="统计项" name="actionKey" rules={[{ required: true, message: '请选择' }]}>

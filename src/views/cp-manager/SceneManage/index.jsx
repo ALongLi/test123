@@ -16,6 +16,7 @@ import {
   batchAddRelease,
   enableBasicInfo,
 } from '@/services/cp-manager'
+import { useParams } from 'react-router-dom'
 import { getEnumMap, getNewEnumMap } from '@/utils'
 // import { isCanOption } from '@/utils/member'
 import { connect } from 'react-redux'
@@ -23,10 +24,10 @@ import CommonStatus from '@/components/CommonStatus'
 import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
 import CommonShoping from '@/components/CommonShoping'
 import { runtimeStatus } from '@/utils/enum'
-import AuthWrapper from '@/components/AuthWrapper'
+import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
 function TableList(props) {
-  const { goto, eventPointSelect, riskDomainSelect, eventPointRead, eventPointWrite } = props
+  const { goto, eventPointSelect, riskDomainSelect, eventPointRead, eventPointWrite, roles } = props
   const actionRef = useRef()
   const formRef = useRef()
   const eventPointSelectMap = getNewEnumMap(eventPointRead?.readList)
@@ -36,6 +37,8 @@ function TableList(props) {
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
+  const { tenantId } = useParams()
+  console.log('tenantId', window.tenantAndDomain?.rsk_tenant_id)
   // 批量上下线 --end
   const initColumns = [
     {
@@ -111,12 +114,14 @@ function TableList(props) {
       title: '流量比例',
       dataIndex: 'flowRatio',
       hideInSearch: true,
+      hideInTable: !isCanOption(roles, 'B00000159'),
       ellipsis: true,
     },
     {
       title: 'Trip流量比例',
       dataIndex: 'tripFlowRatio',
       hideInSearch: true,
+      hideInTable: !isCanOption(roles, 'B00000160'),
       ellipsis: true,
     },
     {
@@ -124,6 +129,7 @@ function TableList(props) {
       dataIndex: 'bypassRatio',
       hideInSearch: true,
       ellipsis: true,
+      hideInTable: !isCanOption(roles, 'B00000161'),
     },
     {
       title: '验证流量转发',
@@ -135,6 +141,7 @@ function TableList(props) {
         true: '启用',
         false: '停用',
       },
+      hideInTable: !isCanOption(roles, 'B00000162'),
     },
 
     {
@@ -180,7 +187,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = [
-          <AuthWrapper key="handle" auth={['scene_contract:view']}>
+          <AuthWrapper key="handle" auth={['scene_contract:view', 'B00000011']}>
             <LinkButton
               key="view"
               href={`/cp-manager/scene-manage/detailsView?ruleNo=${record.sceneCode}`}
@@ -188,15 +195,16 @@ function TableList(props) {
               基础信息
             </LinkButton>
           </AuthWrapper>,
-          <AuthWrapper key="handle" auth={['scene_setting:view']}>
-            <LinkButton
-              key="manage"
-              href={`/cp-manager/scene-admin/detailsView?ruleNo=${record.sceneCode}`}
-              goto={goto}>
-              后台配置
-            </LinkButton>
-          </AuthWrapper>,
-          <AuthWrapper key="handle2" auth={['scene_contract:view']}>
+          <AuthWrapper key="handle" auth={['scene_setting:view', 'B00000015']}>
+          <LinkButton
+            key="manage"
+            href={`/cp-manager/scene-admin/detailsView?ruleNo=${record.sceneCode}`}
+            goto={goto}>
+            后台配置
+          </LinkButton>
+        </AuthWrapper>,
+          
+          <AuthWrapper key="handle2" auth={['B00000074']}>
             <Space>
               <CommonShoping
                 record={record}
@@ -208,6 +216,19 @@ function TableList(props) {
             </Space>
           </AuthWrapper>,
         ]
+        // arr.push(
+        //   ...[<AuthWrapper key="handle" auth={['scene_setting:view', 'B00000015']}>
+        //   <LinkButton
+        //     key="manage"
+        //     href={`/cp-manager/scene-admin/detailsView?ruleNo=${record.sceneCode}`}
+        //     goto={goto}>
+        //     后台配置
+        //   </LinkButton>
+        // </AuthWrapper>]
+        // )
+        // if(window.tenantAndDomain?.rsk_tenant_id == 'finance'){
+         
+        // }
 
         return arr
       },
@@ -247,7 +268,7 @@ function TableList(props) {
   }
 
   /**
-   * 批量添加到待发布清单
+   * 批量添加到待验证清单
    */
   const handleBatchAddRelease = async () => {
     const param = selectedRowKeys.map((item) => {
@@ -257,7 +278,7 @@ function TableList(props) {
       }
     })
     Modal.confirm({
-      title: '确认批量添加到待发布清单吗？',
+      title: '确认批量添加到待验证清单吗？',
       icon: <ExclamationCircleOutlined />,
       content: '',
       okText: '确认',
@@ -366,24 +387,26 @@ function TableList(props) {
           x: 2000,
         }}
         toolBarRender={() => [
-          <AuthWrapper key="handle" auth={['scene_contract:edit']}>
-            <Space>
-              <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
-                批量删除
-              </Button>
-              <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
-                批量申请上线
-              </Button>
-              <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
-                批量申请下线
-              </Button>
-              <Button
-                key="add"
-                disabled={selectedRowKeys.length === 0}
-                onClick={handleBatchAddRelease}>
-                批量添加到待发布清单
-              </Button>
-            </Space>
+          <AuthWrapper key="handle" auth={['scene_contract:edit', 'B00000013']}>
+            <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
+              批量删除
+            </Button>
+          </AuthWrapper>,
+          <AuthWrapper key="handle" auth={['scene_contract:edit', 'B00000012']}>
+            <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
+              批量申请上线
+            </Button>
+            <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
+              批量申请下线
+            </Button>
+          </AuthWrapper>,
+          <AuthWrapper key="handle" auth={['shopping_cart:add','B00000074']}>
+            <Button
+              key="add"
+              disabled={selectedRowKeys.length === 0}
+              onClick={handleBatchAddRelease}>
+              批量添加到待验证清单
+            </Button>
           </AuthWrapper>,
         ]}></ProTable>
 

@@ -5,7 +5,7 @@
   "homepage": ".",
   "packageManager": "pnpm@9.6.0",
   "scripts": {
-    "start": "vite --force",
+    "start": "vite --force --host",
     "dev": "vite",
     "dev:sc": "vite --mode sc",
     "build:sc": "vite build --mode sc",

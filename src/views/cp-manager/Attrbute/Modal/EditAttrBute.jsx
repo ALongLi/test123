@@ -7,6 +7,8 @@ import { useAsyncEffect } from 'ahooks'
 import styles from './EditAttrBute.module.scss'
 import { ProFormDependency } from '@ant-design/pro-form'
 import { queryAllAttributes } from '@/services/cp-manager'
+import { isTeant, platform, platformEnum } from '@/utils'
+import ProFormBeforeText from '@/components/ProFormBeforeText'
 const FormItem = Form.Item
 const { Option } = Select
 const formLayout = {
@@ -39,8 +41,19 @@ function CreateForm(props) {
   const [attribuMap, setAttribuMap] = useState([])
 
   useEffect(() => {
+    //     attributeType
+    // :
+    // "System"
+    // categoryCode
+    // :
+    // "system"
+    // if (isTeant) {
+    //   demandFormValues.attributeType = 'System'
+    //   demandFormValues.categoryCode = 'sys_system'
+    // }
     demandForm.setFieldsValue({
       ...demandFormValues,
+      categoryCodess: 'invalid fields',
     })
   }, [demandFormValues, demandForm])
   // 脚本编辑
@@ -172,7 +185,10 @@ function CreateForm(props) {
           //   ...demandFormValues,
           // }}
           {...formLayout}>
-          <FormItem label="属性分类">
+          <FormItem
+            label="属性分类"
+            name="categoryCodess"
+            rules={[{ required: true, message: '请选择属性分类！' }]}>
             <Space>
               <FormItem
                 noStyle
@@ -192,17 +208,19 @@ function CreateForm(props) {
                   ))}
                 </Select>
               </FormItem>
-              <Tooltip title="添加属性">
-                <Button
-                  key="button"
-                  icon={<PlusOutlined />}
-                  type="primary"
-                  onClick={() => {
-                    setAttrVisible(true)
-                  }}>
-                  添加
-                </Button>
-              </Tooltip>
+              {platform == platformEnum.TENANT ? null : (
+                <Tooltip title="添加属性">
+                  <Button
+                    key="button"
+                    icon={<PlusOutlined />}
+                    type="primary"
+                    onClick={() => {
+                      setAttrVisible(true)
+                    }}>
+                    添加
+                  </Button>
+                </Tooltip>
+              )}
             </Space>
           </FormItem>
 
@@ -215,23 +233,32 @@ function CreateForm(props) {
               placeholder="请选择属性类型"
               disabled={type === 'view' || type === 'edit'}
               onChange={attributeTypeChange}
-              options={[
-                {
-                  label: '单属性',
-                  value: 'Single',
-                  disabled: !roles?.includes('attribute_dict:edit'),
-                },
-                {
-                  label: '拼接属性',
-                  value: 'Complex',
-                  disabled: !roles?.includes('attribute_dict_complex:edit'),
-                },
-                {
-                  label: '系统属性',
-                  value: 'System',
-                  disabled: !roles?.includes('attribute_dict_complex:edit'),
-                },
-              ].filter(Boolean)}></Select>
+              options={
+                platform == platformEnum.TENANT
+                  ? [
+                      {
+                        label: '系统属性',
+                        value: 'System',
+                      },
+                    ]
+                  : [
+                      {
+                        label: '单属性',
+                        value: 'Single',
+                        // disabled: !roles?.includes('B00000020'),
+                      },
+                      {
+                        label: '拼接属性',
+                        value: 'Complex',
+                        // disabled: !roles?.includes('B00000023'),
+                      },
+                      // {
+                      //   label: '系统属性',
+                      //   value: 'System',
+                      //   disabled: !roles?.includes('attribute_dict_complex:edit'),
+                      // },
+                    ].filter(Boolean)
+              }></Select>
           </FormItem>
 
           <ProFormDependency name={['attributeType']}>
@@ -255,9 +282,13 @@ function CreateForm(props) {
               }
             }}
           </ProFormDependency>
-          <FormItem name="code" label="属性名称" rules={[{ required: true, message: '请输入！' }]}>
-            <Input placeholder="请输入" disabled={type === 'view' || type === 'edit'}></Input>
-          </FormItem>
+          <ProFormBeforeText
+            name="code"
+            label="属性名称"
+            rules={[{ required: true, message: '请输入！' }]}
+            disabled={type === 'view' || type === 'edit'}>
+            {/* <Input placeholder="请输入" disabled={type === 'view' || type === 'edit'}></Input> */}
+          </ProFormBeforeText>
           <FormItem name="name" label="属性描述" rules={[{ required: true, message: '请输入！' }]}>
             <Input placeholder="请输入" disabled={type === 'view'}></Input>
           </FormItem>

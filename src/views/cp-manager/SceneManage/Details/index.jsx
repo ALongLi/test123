@@ -20,12 +20,13 @@ import {
   InputNumber,
 } from 'antd'
 import { Expression } from '@/components/index'
-import { connect } from 'react-redux'
+import { connect, useSelector } from 'react-redux'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import { saveBasicInfo } from '@/services/cp-manager'
 import { checkQualified, checkQualifiedCp } from '@/utils/common'
 
 import './index.scss'
+import AuthWrapper from '@/components/AuthWrapper/index'
 const FormItem = Form.Item
 const layout = {
   labelCol: {
@@ -60,6 +61,7 @@ const { TextArea } = Input
 
 const Details = (props) => {
   const { details, eventPointSelect, eventPointWrite, type, goto, teamRiskDomainSelect } = props
+  const webSite = useSelector(({ common }) => common.webSite)
   const [form] = Form.useForm()
   /**
    * 保存
@@ -155,6 +157,21 @@ const Details = (props) => {
                 />
               </FormItem>
             </Col>
+            <AuthWrapper auth="B00000158">
+              <Col span={8}>
+                <FormItem
+                  label="站点:"
+                  name="website"
+                  // rules={[{ required: true, message: '请选择' }]}
+                >
+                  <Select
+                    showSearch
+                    placeholder="请选择"
+                    // disabled={type === 'view' || type === 'edit'}
+                    options={webSite.list}></Select>
+                </FormItem>
+              </Col>
+            </AuthWrapper>
             <Col span={24}>
               <FormItem
                 label="风险域:"
@@ -163,20 +180,24 @@ const Details = (props) => {
                 rules={[{ required: true, message: '请选择风险域!' }]}>
                 <Checkbox.Group disabled={type === 'view'}>
                   {teamRiskDomainSelect.map((item, i) => {
-                    return (
-                      <div key={i} className="item_row">
-                        <span className="item_lable">{item.teamName}:</span>
-                        <Row gutter={16}>
-                          {item.riskDomainList.map((item) => {
-                            return (
-                              <Col span={4} key={item.key}>
-                                <Checkbox value={item.key}>{item.value}</Checkbox>
-                              </Col>
-                            )
-                          })}
-                        </Row>
-                      </div>
-                    )
+                    if (item.riskDomainList?.length) {
+                      return (
+                        <div key={i} className="item_row">
+                          <span className="item_lable">{item.teamName}:</span>
+                          <Row gutter={16}>
+                            {item.riskDomainList.map((item) => {
+                              return (
+                                <Col span={4} key={item.key}>
+                                  <Checkbox value={item.key}>{item.value}</Checkbox>
+                                </Col>
+                              )
+                            })}
+                          </Row>
+                        </div>
+                      )
+                    } else {
+                      return null
+                    }
                   })}
                 </Checkbox.Group>
               </FormItem>

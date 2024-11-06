@@ -1,22 +1,29 @@
 import React from 'react'
 
-import { ModalView, ProTableView, PageQueryProTableView, SelectView, UploadFile, WarningView } from '@/components/antdView'
+import {
+  ModalView,
+  ProTableView,
+  PageQueryProTableView,
+  SelectView,
+  UploadFile,
+  WarningView,
+} from '@/components/antdView'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import { detailColumn, detailForNSEColumn, approvelistColumn } from '@/model/approve/table'
 import { filterRuleGroup } from '@/model/common'
 import { reportColumns } from '@/model/report/table'
 import { setPublishEnum } from '@/store/stateSlice/publish'
-import { getEnv, platform as siteType, platformEnum, urlTypeEnum } from '@/utils'
+import { getEnv, isTeant, urlTypeEnum } from '@/utils'
 import { publishTypeOpt, dataSourceSelectArr } from '@/config/bypass'
 import { isCanOption } from '@/utils/member'
 import { getPublishUrl, getReleaseOrderEvent } from '@/utils/publish'
 import { SearchOutlined } from '@ant-design/icons'
 import { querystring } from '@ctrip/nfes-util'
-import { Button, Input, Spin,Table } from 'antd'
+import { Button, Input, Select, Spin, Table } from 'antd'
 import ReactDiffViewer from 'react-diff-viewer-esm'
 import { connect } from 'react-redux'
 import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
-import DiffEditor  from '@/components/CodeEditor/DiffEditor'
+import DiffEditor from '@/components/CodeEditor/DiffEditor'
 // import Loading from '@ctrip/nfes-ui/lib/components/Loading'
 const { TextArea } = Input
 
@@ -63,7 +70,7 @@ class Index extends MyBasePage {
     current: 1,
     pageSize: 10,
     totalCount: 0,
-    lastParam: {} //保存上一次
+    lastParam: {}, //保存上一次
   }
   constructor(props) {
     super(props)
@@ -109,9 +116,9 @@ class Index extends MyBasePage {
       param.status = ['PENDING', 'SECOND_PENDING']
     }
     //防止以下情况：点击搜索，切换搜索条件但不点击搜索，点击页码时把搜索条件带入;
-    if(!(Object.keys(searchParam).length == 1 && searchParam?.releaseTarNo)){ 
+    if (!(Object.keys(searchParam).length == 1 && searchParam?.releaseTarNo)) {
       //releaseTarNo特殊，点击查看时也会调用同一接口
-      this.setState({ lastParam: { ...param} })
+      this.setState({ lastParam: { ...param } })
     }
 
     let releaseTar = {}
@@ -119,7 +126,13 @@ class Index extends MyBasePage {
     if (publishType == '1') {
       const list = await this.fetchData({
         url: 'configs/rule/release-tar/queryPage',
-        param: { ...param, source: 'approve',pageNo: cur, pageSize,epNos: param?.epNos ? [param.epNos] : [] },
+        param: {
+          ...param,
+          source: 'approve',
+          pageNo: cur,
+          pageSize,
+          epNos: param?.epNos ? [param.epNos] : [],
+        },
         urlType: urlTypeEnum.OLD,
       })
       releaseTar.body = list?.body?.data
@@ -127,7 +140,13 @@ class Index extends MyBasePage {
     } else {
       const list = await this.fetchData({
         url: 'configs/rule/release_order/list',
-        param: { ...param, source: 'approve', pageNo: cur, pageSize,epNos: param?.epNos ? [param.epNos] : [] },
+        param: {
+          ...param,
+          source: 'approve',
+          pageNo: cur,
+          pageSize,
+          epNos: param?.epNos ? [param.epNos] : [],
+        },
       })
       releaseTar.body = list?.body?.data
       totalCount = list?.body?.totalCount
@@ -171,7 +190,7 @@ class Index extends MyBasePage {
       newRuleGroup,
       qconfigData,
       reptColumns,
-      totalCount 
+      totalCount,
     })
   }
   onAudit = async (status, type) => {
@@ -190,6 +209,7 @@ class Index extends MyBasePage {
     } = this.state
     const { publishRedux } = this.props
     const puhlishEvent = getReleaseOrderEvent(status)
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
     const that = this
 
     let fileObj = { reportFileId, reportFileName }
@@ -262,13 +282,17 @@ class Index extends MyBasePage {
         param[key] = this.selectParam[key]
       }
     })
-    const { releaseTar, totalCount } = await this.getReleaseTarList(this.selectParam, 1, this.state.pageSize)
+    const { releaseTar, totalCount } = await this.getReleaseTarList(
+      this.selectParam,
+      1,
+      this.state.pageSize
+    )
     this.selectedRows = []
     this.setState({
       releaseTar,
       selectedRowKeys: [],
       totalCount,
-      current:1, //关闭后重新请求，页码更新
+      current: 1, //关闭后重新请求，页码更新
     })
   }
   onRowClick = async (record, event) => {
@@ -287,9 +311,9 @@ class Index extends MyBasePage {
         urlType: urlTypeEnum.OLD,
       })
       report = await this.fetchData({
-        url: `configs/bypass/report/query/${releaseTarNo}`,
+        url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
         method: 'GET',
-        urlType: urlTypeEnum.OLD,
+        // urlType: urlTypeEnum.OLD,
       })
       result.body = list.body
     } else {
@@ -298,8 +322,9 @@ class Index extends MyBasePage {
         param: { releaseTarNo, source: 'approve', status: [status] },
       })
       report = await this.fetchData({
-        url: `configs/bypass/report/query/${releaseTarNo}`,
+        url: `bypass_monitor/configs/bypass/report/query/${releaseTarNo}`,
         method: 'GET',
+        // urlType: urlTypeEnum.OLD,
       })
       result.body = list.body.data
     }
@@ -351,13 +376,13 @@ class Index extends MyBasePage {
       loading: false,
     })
     if (result.code == '0') {
-      let { rightValue, leftValue,scenesScriptDiff } = result.body
+      let { rightValue, leftValue, scenesScriptDiff } = result.body
       leftValue = leftValue || {}
       for (let key in rightValue) {
-        if (['ruleContent','content','valueScript','scriptBody'].includes(key)) {
+        if (['ruleContent', 'content', 'valueScript', 'scriptBody'].includes(key)) {
           //scriptBody要走codeEdit组件
           diffList.push(
-              <DiffEditor original={leftValue[key]} modified={rightValue[key]}></DiffEditor>
+            <DiffEditor original={leftValue[key]} modified={rightValue[key]}></DiffEditor>
           )
           break
         }
@@ -382,25 +407,33 @@ class Index extends MyBasePage {
           </div>
         )
       }
-      if(scenesScriptDiff && scenesScriptDiff.length>0){
+      if (scenesScriptDiff && scenesScriptDiff.length > 0) {
         //只有场景下有多个脚本框，庆安搞出来的玩意，V1.8
-        const colums= [ {
-          title: 'sceneCodes',
-          dataIndex: 'sceneCodes',
-        },
-        {
-          title: 'value',
-          dataIndex: 'age',
-          render:(value,record)=>{
-            return <ReactDiffViewer
-              leftTitle={`left`}
-              rightTitle={`right`}
-              oldValue={record.left || ''}
-              newValue={record.right || ''}
-            />
-          }
-        }]
-        const table= <div className='mt20'><Table columns={colums} dataSource={scenesScriptDiff} bordered pagination={false} /></div>
+        const colums = [
+          {
+            title: 'sceneCodes',
+            dataIndex: 'sceneCodes',
+          },
+          {
+            title: 'value',
+            dataIndex: 'age',
+            render: (value, record) => {
+              return (
+                <ReactDiffViewer
+                  leftTitle={`left`}
+                  rightTitle={`right`}
+                  oldValue={record.left || ''}
+                  newValue={record.right || ''}
+                />
+              )
+            },
+          },
+        ]
+        const table = (
+          <div className="mt20">
+            <Table columns={colums} dataSource={scenesScriptDiff} bordered pagination={false} />
+          </div>
+        )
         diffList.push(table)
       }
       ModalView.show({
@@ -468,7 +501,15 @@ class Index extends MyBasePage {
     const { diffCount, releaseTarNo, totalCount, verifyEndTime, verifyStartTime } =
       this.state.report || {}
     return [
-      { diffCount, releaseTarNo, totalCount, verifyEndTime, verifyStartTime, key: releaseTarNo },
+      {
+        ...this.state.report,
+        diffCount,
+        releaseTarNo,
+        totalCount,
+        verifyEndTime,
+        verifyStartTime,
+        key: releaseTarNo,
+      },
     ]
   }
   renderBtn() {
@@ -513,32 +554,34 @@ class Index extends MyBasePage {
             disabled={true}
           />
         </div>
-        {currentTar.reportFileId && (
-          <div className="df mt10">
-            <div className="fwb w100">上线申请报告：</div>
-            <UploadFile
-              showUploadButton={false}
-              showRemoveIcon={false}
-              defaultFileList={[
-                {
-                  key: currentTar.reportFileId,
-                  uid: currentTar.reportFileId,
-                  name: currentTar.reportFileName,
-                  status: 'done',
-                  downloadUrl:
-                    publishType == '0'
-                      ? getFetchUrl(
-                          `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
-                        )
-                      : getFetchUrlOld(
-                          this.env,
-                          `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`
-                        ),
-                },
-              ]}
-            />
-          </div>
-        )}
+        {currentTar.reportFileId &&
+          isCanOption(this.props.userInfo.roles, ['B00000078', 'FP31954']) && (
+            <div className="df mt10">
+              <div className="fwb w100">上线申请报告：</div>
+              <UploadFile
+                showUploadButton={false}
+                showRemoveIcon={false}
+                publishType={publishType}
+                defaultFileList={[
+                  {
+                    key: currentTar.reportFileId,
+                    uid: currentTar.reportFileId,
+                    name: currentTar.reportFileName,
+                    status: 'done',
+                    downloadUrl:
+                      publishType == '0'
+                        ? getFetchUrl(
+                            `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
+                          )
+                        : getFetchUrlOld(
+                            this.env,
+                            `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`
+                          ),
+                  },
+                ]}
+              />
+            </div>
+          )}
       </>
     )
   }
@@ -570,7 +613,17 @@ class Index extends MyBasePage {
         title={'发布单详情'}
         width={'60%'}
         ref={this.MyModalRef}
-        isButtonShow={isCanOption(this.props.userInfo.roles, ['release_order:apply'])}
+        // isButtonShow={isCanOption(this.props.userInfo.roles, [
+        //   'release_order:apply',
+        //   'B00000079',
+        //   'B00000080',
+        //   'FP30662',
+        //   'B00000085',
+        //   'B00000089',
+        //   'B00000091',
+        //   'B00000093',
+        // ])}
+        isButtonShow
         okText={okText}
         cancelText={cancelText}
         onOk={() => this.onAudit(eventStatus)}
@@ -636,26 +689,26 @@ class Index extends MyBasePage {
     }
     this.selectParam[type] = value
   }
-  search = async (param = this.selectParam,newCur = 1, newPageSize = 10) => {
+  search = async (param = this.selectParam, newCur = 1, newPageSize = 10) => {
     const { releaseTar, totalCount } = await this.getReleaseTarList(param, newCur, newPageSize)
     this.setState({
       releaseTar,
       searchType: 'search',
-      totalCount
+      totalCount,
     })
   }
 
   //处理当前页数
   handlePageStatus = async (newCur, newPageSize) => {
-    this.setState({ current: newCur, pageSize: newPageSize });
+    this.setState({ current: newCur, pageSize: newPageSize })
     // 切换后重新请求
-    await this.search(this.state.lastParam,newCur, newPageSize)
+    await this.search(this.state.lastParam, newCur, newPageSize)
   }
 
   //点击搜索按钮时--需要把currentPage变为1
   handleSearch = async () => {
-    this.setState({ current: 1 });
-    await this.search(this.selectParam,1,this.state.pageSize)
+    this.setState({ current: 1 })
+    await this.search(this.selectParam, 1, this.state.pageSize)
   }
 
   globalSearch = (val) => {
@@ -682,7 +735,9 @@ class Index extends MyBasePage {
         ) {
           isCheck = true
         }
-      } catch (e) {}
+      } catch (e) {
+        console.log(e)
+      }
       return isCheck
     })
     this.setState({
@@ -694,11 +749,15 @@ class Index extends MyBasePage {
   onPublishTypChange = async (value) => {
     const { dispatch } = this.props
     await dispatch(setPublishEnum(value))
-    let { releaseTar, totalCount } = await this.getReleaseTarList(this.selectParam,1,this.state.pageSize)
+    let { releaseTar, totalCount } = await this.getReleaseTarList(
+      this.selectParam,
+      1,
+      this.state.pageSize
+    )
     this.setState({
       releaseTar,
       totalCount,
-      current:1
+      current: 1,
     })
   }
   renderDOM() {
@@ -712,18 +771,19 @@ class Index extends MyBasePage {
       newRuleGroup,
       current,
       pageSize,
-      totalCount
+      totalCount,
     } = this.state
     const {
       eventPoint,
       eventPointRead,
       eventPointWrite,
       publishRedux: { publishType, commEnum },
+      tenantDomain: { domainList },
     } = this.props
     return (
       <>
         <div className="p24 bgcfff search">
-          {platformEnum.NSE == siteType && (
+          {window.tenantAndDomain?.rsk_tenant_id == 'finance' && (
             <div className="df">
               <div className="df aic searchItem w30b">
                 <label className="w20b tar">发布类型</label>
@@ -737,40 +797,69 @@ class Index extends MyBasePage {
               </div>
             </div>
           )}
-          <div className="df mt30">
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">接入点</label>
-              <div className="w80b pl10 pr10">
-                <SelectView
-                  option={eventPointRead?.readList}
-                  onChange={(val) => this.onEnumChange(val, 'epNos')}
-                />
+          <div className="df " style={{ flexWrap: 'wrap' }}>
+            {!isTeant && (
+              <div className="df aic searchItem w30b mt-[20px]">
+                <label className="w20b tar">接入点</label>
+                <div className="w80b pl10 pr10">
+                  <SelectView
+                    option={eventPointRead?.readList}
+                    onChange={(val) => this.onEnumChange(val, 'epNos')}
+                  />
+                </div>
               </div>
-            </div>
-            <div className="df aic searchItem w30b">
+            )}
+
+            <div className="df aic searchItem w30b mt-[20px]">
               <label className="w20b tar">发布单名称 </label>
               <div className="w80b pl10 pr10">
                 <Input onChange={(e) => this.onEnumChange(e.target.value, 'releaseTarName')} />
               </div>
             </div>
-            <div className="df aic searchItem w30b">
-              <label className="w20b tar">所属团队 </label>
-              <div className="w80b pl10 pr10">
-                <SelectView
-                  option={newRuleGroup}
-                  onChange={(val) => this.onEnumChange(val, 'team')}
-                />
-              </div>
-            </div>
-          </div>
-          <div className="df mt20">
-            <div className="df aic searchItem w30b">
+            {!isTeant &&
+              (publishType == '0' ? (
+                <>
+                  <div className="df aic searchItem w30b mt-[20px]">
+                    <label className="w20b tar">所属风险域 </label>
+                    <div className="w80b pl10 pr10">
+                      <Select
+                        style={{ width: '100%' }}
+                        // value={riskDomain}
+                        allowClear
+                        showSearch
+                        options={domainList}
+                        fieldNames={{ label: 'domainName', value: 'domainId' }}
+                        onChange={(val) => this.onEnumChange(val, 'riskDomain')}
+                      />
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="df aic searchItem w30b mt-[20px]">
+                    <label className="w20b tar">所属团队 </label>
+                    <div className="w80b pl10 pr10">
+                      <Select
+                        style={{ width: '100%' }}
+                        // value={team}
+                        allowClear
+                        showSearch
+                        options={newRuleGroup}
+                        fieldNames={{ label: 'desc', value: 'name' }}
+                        onChange={(val) => this.onEnumChange(val, 'team')}
+                      />
+                    </div>
+                  </div>
+                </>
+              ))}
+
+            <div className="df aic searchItem w30b mt-[20px]">
               <label className="w20b tar">发布单编号 </label>
               <div className="w80b pl10 pr10">
                 <Input onChange={(e) => this.onEnumChange(e.target.value, 'releaseTarNo')} />
               </div>
             </div>
-            <div className="df aic searchItem w30b">
+            <div className="df aic searchItem w30b mt-[20px]">
               <label className="w20b tar">发布单状态 </label>
               <div className="w80b pl10 pr10">
                 <SelectView
@@ -781,11 +870,11 @@ class Index extends MyBasePage {
                       code: 'PENDING',
                       desc: `待审核`,
                     },
-                    {
-                      key: 'SECOND_PENDING',
-                      code: 'SECOND_PENDING',
-                      desc: `待复审`,
-                    },
+                    // {
+                    //   key: 'SECOND_PENDING',
+                    //   code: 'SECOND_PENDING',
+                    //   desc: `待复审`,
+                    // },
                   ]}
                   onChange={(val) => this.onEnumChange(val, 'status')}
                 />
@@ -801,7 +890,7 @@ class Index extends MyBasePage {
 
         <div className="content bgcfff mt30">
           <PageQueryProTableView
-            columns={approvelistColumn}
+            columns={approvelistColumn(publishType)}
             dataSource={releaseTar.body || []}
             columnsState={{
               value: this.state.columnsStateMap,
@@ -813,7 +902,7 @@ class Index extends MyBasePage {
             handlePageStatus={this.handlePageStatus}
             totalCount={totalCount}
             pagination={{
-              showSizeChanger: true
+              showSizeChanger: true,
             }}
           />
         </div>
@@ -823,8 +912,7 @@ class Index extends MyBasePage {
 
   render() {
     const { loading } = this.state
-    const { eventPoint, publishRedux, eventPointRead,
-      eventPointWrite } = this.props
+    const { eventPoint, publishRedux, eventPointRead, eventPointWrite } = this.props
 
     return (
       <div>

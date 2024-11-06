@@ -18,16 +18,16 @@ class Index extends Component {
   async componentDidMount() {
     const riskdomain = await getAllRiskDomains()
     if (riskdomain.code == '0') {
-     
+
       this.setState({
         authDomainList:riskdomain.body,
       })
-    }   
-   
+    }
+
   }
   render() {
     const {
-      userInfo: { roles, authDomainTree },
+      userInfo: { roles },
       goto,
       eventPoint,
       eventPointRead,
@@ -35,7 +35,7 @@ class Index extends Component {
     } = this.props
     return (
       <div className="main-con">
-        <TableList roles={roles} goto={goto} eventPoint={eventPoint} 
+        <TableList roles={roles} goto={goto} eventPoint={eventPoint}
          eventPointRead={eventPointRead} eventPointWrite={eventPointWrite} authDomains={this?.state?.authDomainList}></TableList>
       </div>
     )

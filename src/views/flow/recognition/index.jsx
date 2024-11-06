@@ -142,7 +142,7 @@ function Index(props) {
       render: (_, record) => {
         return [
           <>
-            <AuthWrapper auth={['nse_identification_tree:view']}>
+            <AuthWrapper auth={['nse_identification_tree:view','B00000187']}>
               <a
                 key="edit"
                 onClick={() => {
@@ -151,7 +151,7 @@ function Index(props) {
                 查看
               </a>
             </AuthWrapper>
-            <AuthWrapper auth={['nse_identification_tree:edit']}>
+            <AuthWrapper auth={['nse_identification_tree:edit','B00000041']}>
               <LinkButton
                 key="copy"
                 goto={goto}
@@ -159,7 +159,7 @@ function Index(props) {
                 复制
               </LinkButton>
             </AuthWrapper>
-            <AuthWrapper auth={['nse_identification_tree:edit']}>
+            <AuthWrapper auth={['B00000074']}>
               <CommonShoping
                 record={record}
                 key="shopping"
@@ -375,7 +375,7 @@ function Index(props) {
                   icon={<PlusOutlined />}
                   key="submit"
                   type="primary"
-                  disabled={!isCanOption(roles, ['nse_identification_tree:edit'])}
+                  disabled={!isCanOption(roles, ['nse_identification_tree:edit','B00000041'])}
                   onClick={() => {
                     goto(`/flow/recognition/details`)
                   }}>
@@ -398,7 +398,7 @@ function Index(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_identification_tree:edit'])) {
+          if (isCanOption(roles, ['nse_identification_tree:edit','B00000041'])) {
             arr.push(
               ...[
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
@@ -407,6 +407,14 @@ function Index(props) {
                 <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                   批量申请下线
                 </Button>,
+               
+              ]
+            )
+          }
+          if (isCanOption(roles, ['shopping_cart:add','B00000074'])) {
+            arr.push(
+              ...[
+               
                 <Button
                   key="add"
                   disabled={selectedRowKeys.length === 0}
@@ -416,7 +424,7 @@ function Index(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['nse_identification_tree:delete'])) {
+          if (isCanOption(roles, ['nse_identification_tree:delete','B00000188'])) {
             arr.push(
               <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除

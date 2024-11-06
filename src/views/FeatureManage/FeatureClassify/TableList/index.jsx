@@ -106,7 +106,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_feature:edit'])) {
+        if (isCanOption(roles, ['nse_feature:edit','B00000031'])) {
           arr.push(
             <a
             id="link_edit"
@@ -123,7 +123,7 @@ function TableList(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['nse_feature:delete'])) {
+        if (isCanOption(roles, ['nse_feature:delete','B00000033'])) {
           arr.push(
             <a
             id="link_del"
@@ -250,7 +250,7 @@ function TableList(props) {
             icon={<PlusOutlined />}
             key="submit"
             type="primary"
-            disabled={!isCanOption(roles, ['nse_feature:edit'])}
+            disabled={!isCanOption(roles, ['nse_feature:edit','B00000031'])}
             onClick={() => {
               setDemandFormValues({})
               setType('save')

@@ -115,7 +115,7 @@ const TableList = () => {
       fixed: 'right',
       render: (_, record) => {
         let arr = []
-        if (roles.includes('nse_trip_full_link:view')) {
+        if (isCanOption(roles,['nse_trip_full_link:view','B00000258'])) {
           arr.push(
             <a
               key="look"
@@ -126,7 +126,7 @@ const TableList = () => {
             </a>
           )
         }
-        if (roles.includes('nse_trip_full_link:edit')) {
+        if (isCanOption(roles,['nse_trip_full_link:edit','B00000259'])) {
           arr.push(...[
             <CommonShoping
               record={record}
@@ -287,7 +287,7 @@ const TableList = () => {
             <Button
               key="add"
               type="primary"
-              disabled={!isCanOption(roles, ['nse_trip_full_link:edit'])}
+              disabled={!isCanOption(roles, ['nse_trip_full_link:edit','B00000260'])}
               onClick={() => {
                 goto(`details`)
               }}>
@@ -323,7 +323,7 @@ const TableList = () => {
             )
 
           }
-          if (isCanOption(roles, ['nse_trip_full_link:delete'])) {
+          if (isCanOption(roles, ['nse_trip_full_link:delete','B00000260'])) {
             arr.push(
               <Button
                 key="delete"

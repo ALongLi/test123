@@ -75,7 +75,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['system_tools_d:view'])) {
+        if (isCanOption(roles, ['system_tools_d:view','B00000242'])) {
           arr.push(
             <a
               key="view"
@@ -173,7 +173,7 @@ function TableList(props) {
         toolBarRender={() => {
           let arr = []
           
-          if (isCanOption(roles, ['nse_fast_rule:delete'])) {
+          if (isCanOption(roles, ['B00000243'])) {
             arr.push(
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除

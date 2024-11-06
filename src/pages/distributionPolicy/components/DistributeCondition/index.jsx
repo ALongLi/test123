@@ -1,15 +1,17 @@
-import React, { useRef, useState, useEffect } from 'react'
-import { Form, Select, Input } from 'antd'
+import { Form, Input, Select } from 'antd'
+import { useEffect, useRef, useState } from 'react'
 // import { PlusOutlined } from '@ant-design/icons'
-import { EditableProTable } from '@ant-design/pro-table'
 import { fuzzyProperties } from '@/services/distributionPolicy'
-import { property } from 'lodash-es'
-import { platform, platformEnum } from '@/utils'
+import { isTeant } from '@/utils'
+import { EditableProTable } from '@ant-design/pro-table'
+import { useRouteLoaderData } from 'react-router-dom'
 // import { useSafeState } from 'ahooks'
 const { Option } = Select
 const getEditableKeys = (value) => value?.map((item) => item?.columnName)
 function Index(props) {
-  const { value, onChange } = props
+  const { value, onChange, tenantId } = props
+  const tenantDomain = useRouteLoaderData('root-layout') || {}
+
   const actionRef = useRef()
   const formRef = useRef()
   const [proTableForm] = Form.useForm()
@@ -18,9 +20,13 @@ function Index(props) {
   const [optionsList, setOptionsList] = useState([])
   const handleSearch = async (val) => {
     if (val) {
-      let res = await fuzzyProperties({
+      const params = {
         text: val,
-      })
+      }
+      if (isTeant) {
+        params.tenantId = tenantId
+      }
+      let res = await fuzzyProperties(params)
       if (res.code === '0') {
         const { attributes = [], features = [] } = res.body
         setOptionsList([...attributes, ...features])
@@ -40,6 +46,7 @@ function Index(props) {
       align: 'center',
       readonly: true,
       width: '15%',
+      hideInTable: tenantDomain?.rsk_tenant_id == 'finance' || isTeant ? false : true,
       tooltip: '落地字段唯一标识，反欺诈平台将使用此名称展示，必填',
       valueType: 'text',
       renderFormItem: (_, { defaultRender, recordKey, type }) => {
@@ -49,9 +56,7 @@ function Index(props) {
         return defaultRender(_)
       },
     },
-  ]
-  if (platform == platformEnum.NSE) {
-    columns.push({
+    {
       title: '反欺诈PATH',
       dataIndex: 'antiFraudColumnSource',
       readonly: true,
@@ -59,17 +64,18 @@ function Index(props) {
       width: '15%',
       tooltip: '兼容反欺诈，如：eventBody.uid',
       valueType: 'text',
+      hideInTable: tenantDomain?.rsk_tenant_id == 'finance' || isTeant ? false : true, //金融租户或租户口平台显示这一列，其它不显示
       renderFormItem: (_, { defaultRender, recordKey, type }) => {
         if (type === 'form') {
           return <Input placeholder="eventBody.XXX" />
         }
         return defaultRender(_)
       },
-    })
-  }
+    },
+  ]
   const otherColumn = [
     {
-      title: 'NSE属性特征',
+      title: '属性特征',
       dataIndex: 'newColumnSource',
       align: 'center',
       fieldProps: () => {
@@ -105,6 +111,7 @@ function Index(props) {
       align: 'center',
       readonly: true,
       width: '10%',
+      hideInTable: isTeant == true ? false : true,
     },
     {
       title: '敏感字段',
@@ -112,6 +119,7 @@ function Index(props) {
       align: 'center',
       valueType: 'switch',
       width: '10%',
+      hideInTable: isTeant == true ? false : true,
     },
     {
       title: '索引',

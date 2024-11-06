@@ -157,7 +157,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = [
-          <AuthWrapper auth={['standard_attribute:view']} key="view">
+          <AuthWrapper auth={['standard_attribute:view','B00000019']} key="view">
             <LinkButton
               key="view"
               href={`/cp-manager/attrbute-script/detailsView?ruleNo=${record?.code}`}
@@ -165,7 +165,7 @@ function TableList(props) {
               查看
             </LinkButton>
           </AuthWrapper>,
-          <AuthWrapper auth={['standard_attribute:edit']} key="copy">
+          <AuthWrapper auth={['standard_attribute:edit','B00000020']} key="copy">
             <Space>
               <LinkButton
                 key="copy"
@@ -173,14 +173,17 @@ function TableList(props) {
                 href={`/cp-manager/attrbute-script/details?ruleNo=${record?.code}&type=copy`}>
                 复制
               </LinkButton>
-              <CommonShoping
+             
+            </Space>
+          </AuthWrapper>,
+          <AuthWrapper auth={['B00000074']} key="edit">
+             <CommonShoping
                 record={record}
                 key="shopping"
                 ruleCartType={'STANDARD_ATTRIBUTE'}
                 reload={reload}
                 ruleNo={record?.code}
               />
-            </Space>
           </AuthWrapper>,
         ]
         return arr
@@ -189,7 +192,7 @@ function TableList(props) {
   ]
 
   /**
-   * 批量添加到待发布清单
+   * 批量添加到待验证清单
    */
   const handleBatchAddRelease = async () => {
     const param = selectedRowKeys.map((item) => {
@@ -199,7 +202,7 @@ function TableList(props) {
       }
     })
     Modal.confirm({
-      title: '确认批量添加到待发布清单吗？',
+      title: '确认批量添加到待验证清单吗？',
       icon: <ExclamationCircleOutlined />,
       content: '',
       okText: '确认',
@@ -378,7 +381,7 @@ function TableList(props) {
               icon={<PlusOutlined />}
               key="submit2"
               type="primary"
-              disabled={!isCanOption(roles, ['standard_attribute:edit'])}
+              disabled={!isCanOption(roles, ['standard_attribute:edit','B00000020'])}
               onClick={() => {
                 goto(`/cp-manager/attrbute-script/details?type=add`)
               }}>
@@ -397,14 +400,14 @@ function TableList(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = [
-            <AuthWrapper key="handle" auth={['standard_attribute:delete']}>
+            <AuthWrapper key="handle" auth={['standard_attribute:delete','B00000021']}>
               <Space>
                 <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                   批量删除
                 </Button>
               </Space>
             </AuthWrapper>,
-            <AuthWrapper key="handle2" auth={['standard_attribute:edit']}>
+            <AuthWrapper key="handle2" auth={['standard_attribute:edit','B00000020']}>
               <Space>
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
                   批量申请上线
@@ -412,12 +415,7 @@ function TableList(props) {
                 <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                   批量申请下线
                 </Button>
-                <Button
-                  key="add"
-                  disabled={selectedRowKeys.length === 0}
-                  onClick={handleBatchAddRelease}>
-                  批量添加到待发布清单
-                </Button>
+               
 
                 <Button
                   type="primary"
@@ -427,7 +425,17 @@ function TableList(props) {
                   }}>
                   导入
                 </Button>
+                
                 <Button
+
+                  type="primary"
+                  onClick={handleAddScenes}>
+                  批量添加场景
+                </Button>
+              </Space>
+            </AuthWrapper>,
+            <AuthWrapper key="handle4" auth={['B00000019']}>
+              <Button
                   type="primary"
                   key="export"
                   onClick={() => {
@@ -437,13 +445,14 @@ function TableList(props) {
                   >
                   导出全部
                 </Button>
-                <Button
-
-                  type="primary"
-                  onClick={handleAddScenes}>
-                  批量添加场景
+            </AuthWrapper>,
+             <AuthWrapper key="handle3" auth={['shopping_cart:add','B00000074']}>
+               <Button
+                  key="add"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={handleBatchAddRelease}>
+                  批量添加到待验证清单
                 </Button>
-              </Space>
             </AuthWrapper>,
           ]
           return arr

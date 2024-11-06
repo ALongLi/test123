@@ -119,7 +119,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         return [
-          <AuthWrapper auth={['contract_attributes:view']} key="view">
+          <AuthWrapper auth={['contract_attributes:view', 'B00000008']} key="view">
             <Space>
               <LinkButton
                 key="view"
@@ -129,20 +129,21 @@ function TableList(props) {
               </LinkButton>
             </Space>
           </AuthWrapper>,
-          featureMakeup ? (
-            <AuthWrapper auth={['contract_attributes:view']} key="view">
-              <Space>
-                <LinkButton
-                  key="view"
-                  href={`/cp-manager/contract-feature/detailsView?ruleNo=${record?.code}`}
-                  goto={goto}>
-                  查看特征
-                </LinkButton>
-              </Space>
-            </AuthWrapper>
-          ) : null,
+          // 切换为特征补齐，切完了，干掉
+          // featureMakeup ? (
+          //   <AuthWrapper auth={['contract_attributes:view', 'B00000008']} key="view">
+          //     <Space>
+          //       <LinkButton
+          //         key="view"
+          //         href={`/cp-manager/contract-feature/detailsView?ruleNo=${record?.code}`}
+          //         goto={goto}>
+          //         查看特征
+          //       </LinkButton>
+          //     </Space>
+          //   </AuthWrapper>
+          // ) : null,
 
-          <AuthWrapper auth={['contract_attributes:edit']} key="shopping">
+          <AuthWrapper auth={['B00000074']} key="shopping">
             <Space>
               <CommonShoping
                 record={record}
@@ -189,7 +190,7 @@ function TableList(props) {
   }
 
   /**
-   * 批量添加到待发布清单
+   * 批量添加到待验证清单
    */
   const handleBatchAddRelease = async () => {
     const param = selectedRowKeys.map((item) => {
@@ -199,7 +200,7 @@ function TableList(props) {
       }
     })
     Modal.confirm({
-      title: '确认批量添加到待发布清单吗？',
+      title: '确认批量添加到待验证清单吗？',
       icon: <ExclamationCircleOutlined />,
       content: '',
       okText: '确认',
@@ -300,14 +301,14 @@ function TableList(props) {
           x: 1600,
         }}
         toolBarRender={() => [
-          <AuthWrapper key="handle" auth={['contract_attributes:delete']}>
+          <AuthWrapper key="handle" auth={['contract_attributes:delete', 'B00000010']}>
             <Space>
               <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除
               </Button>
             </Space>
           </AuthWrapper>,
-          <AuthWrapper key="handle2" auth={['contract_attributes:edit']}>
+          <AuthWrapper key="handle2" auth={['contract_attributes:edit', 'B00000009']}>
             <Space>
               <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
                 批量申请上线
@@ -315,13 +316,15 @@ function TableList(props) {
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                 批量申请下线
               </Button>
-              <Button
-                key="add"
-                disabled={selectedRowKeys.length === 0}
-                onClick={handleBatchAddRelease}>
-                批量添加到待发布清单
-              </Button>
             </Space>
+          </AuthWrapper>,
+          <AuthWrapper key="handle3" auth={['shopping_cart:add', 'B00000074']}>
+            <Button
+              key="add"
+              disabled={selectedRowKeys.length === 0}
+              onClick={handleBatchAddRelease}>
+              批量添加到待验证清单
+            </Button>
           </AuthWrapper>,
         ]}></ProTable>
 
@@ -336,8 +339,8 @@ function TableList(props) {
 }
 function mapStateToProps(state) {
   const {
-    enumList: { eventPointSelect, riskDomainSelect },
+    enumList: { eventPointSelect },
   } = state.common
-  return { eventPointSelect, riskDomainSelect }
+  return { eventPointSelect }
 }
 export default connect(mapStateToProps)(TableList)

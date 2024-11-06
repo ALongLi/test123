@@ -15,10 +15,10 @@ import {
 import { ExclamationCircleFilled, MenuUnfoldOutlined } from '@ant-design/icons'
 import { useAsyncEffect, useSetState } from 'ahooks'
 const { confirm } = Modal
-
+import { useRouteLoaderData } from 'react-router-dom'
 import { msgTip } from '@/utils/common'
 import { DrawerForm, ProFormSelect, ProFormText, ProFormTextArea } from '@ant-design/pro-form'
-import { corpEnum } from './define/Enum'
+import { useSelector } from 'react-redux'
 
 const layout = {
   labelCol: {
@@ -42,9 +42,12 @@ function TableList(props) {
 
   const [bwList, setBwList] = useState([])
   const [visible, setVisible] = useState(false)
-
+  const tenantDomain = useRouteLoaderData('root-layout')
+  const { webSite } = useSelector(({ common }) => {
+    return { webSite: common.webSite }
+  })
   useAsyncEffect(async () => {
-    const { body } = await getInputListNo()
+    const { body } = await getInputListNo(webSite.list[0].value)
     const { body: localBody } = await getLocalField()
     const { body: scenesNoBody } = await getAlreadyConfigScenesNo()
 
@@ -94,12 +97,17 @@ function TableList(props) {
     },
     {
       title: '站点',
-      dataIndex: 'corp',
+      dataIndex: 'corps',
       width: 80,
-
-      // hideInSearch: true,
-      valueEnum: corpEnum,
-      render: (_, { corp }) => <Tag color={corpEnum?.[corp]?.color}>{corpEnum?.[corp]?.text}</Tag>,
+      valueEnum: webSite.map,
+      initialValue: webSite.list[0].value,
+      render: (_, { corp }) => {
+        const arr = corp.split(',')
+        return arr.map((item) => {
+          return <Tag color={item == 'CTRIP' ? 'green' : 'blue'}>{webSite.map[item]}</Tag>
+        })
+      },
+      
       // initialValue: '0',
     },
     {
@@ -206,6 +214,7 @@ function TableList(props) {
                 form.setFieldsValue({
                   ...record,
                   status: record.status == '启用' ? '1' : '0',
+                  corps:record.corp.split(',')
                 })
                 setState({
                   type: 'edit',
@@ -247,11 +256,13 @@ function TableList(props) {
   }
   const resetDataSource = async () => {
     actionRef.current.reset()
+    const params = formRef.current.getFieldsValue()
     const {
       body,
       code,
       message: msg,
     } = await queryScenesConfig({
+      ...params,
       pageNo: 1,
       pageSize: 1000,
       queryType: '0',
@@ -268,14 +279,14 @@ function TableList(props) {
   }, [])
 
   const handleSelectChange = async (init) => {
-    const { corp, libraryType, enType } = form.getFieldsValue()
+    const { corps, libraryType, enType } = form.getFieldsValue()
     if (init !== true) {
       form.setFieldsValue({
         listNos: undefined,
       })
     }
-    if (corp && libraryType && enType) {
-      const { body } = await getBWListNoByParams({ corp, libraryType, enType })
+    if (corps && libraryType && enType) {
+      const { body } = await getBWListNoByParams({ corps:corps.join(','), libraryType, enType })
 
       for (const key in body || {}) {
         if (Object.hasOwnProperty.call(body, key)) {
@@ -438,11 +449,12 @@ function TableList(props) {
           // await waitTime(2000)
           console.log(values)
           const { type, id } = state
+          values.corps = values.corps.join(',')
           if (type == 'edit') {
-            //
             const { code } = await editScenesConfig({
               id,
               ...values,
+              scenesNo:values.scenesNo || state.scenesNo   //非金融租户不展示场景编号，from表单中拿不到，取该行上的
             })
             if (code == 0) {
               message.success('操作成功')
@@ -460,12 +472,26 @@ function TableList(props) {
 
           // 不返回不会关闭弹框
         }}>
-        <ProFormText
-          name="scenesNo"
-          label="场景编号"
+        <ProFormSelect
+          name="corps"
+          label="站点"
+          onChange={handleSelectChange}
           disabled={state.type == 'edit'}
           rules={[{ required: true, message: '请选择' }]}
+          valueEnum={webSite.map}
+          fieldProps={{
+            mode: 'multiple',
+          }}
         />
+        {tenantDomain['rsk_tenant_id'] == 'finance' && (
+          <ProFormText
+            name="scenesNo"
+            label="场景编号"
+            disabled={state.type == 'edit'}
+            rules={[{ required: true, message: '请选择' }]}
+          />
+        )}
+
         <ProFormText
           name="scenesName"
           label="场景名称"
@@ -482,14 +508,6 @@ function TableList(props) {
           }}
         />
         <ProFormTextArea name="scenesDesc" label="场景描述" />
-
-        <ProFormSelect
-          name="corp"
-          label="站点"
-          onChange={handleSelectChange}
-          rules={[{ required: true, message: '请选择' }]}
-          valueEnum={corpEnum}
-        />
         <ProFormSelect
           name="libraryType"
           label="名单库性质"
@@ -520,7 +538,7 @@ function TableList(props) {
           label="名单库编号"
           rules={[{ required: true, message: '请选择' }]}
           fieldProps={{
-            showSearch: true,
+            mode: 'multiple',
           }}
         />
       </DrawerForm>

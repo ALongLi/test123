@@ -28,7 +28,7 @@ import CommonHistoryList from '@/components/CommonHistoryList'
 import { isCanOption } from '@/utils/member'
 import TestModal from '../Modal/TestModal'
 import './index.ctc.css'
-import { FileTextOutlined,CopyTwoTone } from '@ant-design/icons'
+import { FileTextOutlined, CopyTwoTone } from '@ant-design/icons'
 const layout = {
   labelCol: {
     span: 2,
@@ -63,6 +63,9 @@ const DetailsView = (props) => {
       showUploadList: {
         showDownloadIcon: true,
         showRemoveIcon: false,
+      },
+      headers: {
+        ...window.cusReqHeads,
       },
     },
     labelCol: {
@@ -228,9 +231,11 @@ const DetailsView = (props) => {
                                   className="engineClassName"
                                   {...paramLayout}
                                   addonAfter={
-                                    <CopyTwoTone className='ml-8 pt5' onClick={() => copyToPaste(index)}  />
-                                  }
-                                  >
+                                    <CopyTwoTone
+                                      className="ml-8 pt5"
+                                      onClick={() => copyToPaste(index)}
+                                    />
+                                  }>
                                   <Cascader
                                     style={{ width: '230px' }}
                                     options={modelInputValueMap || []}
@@ -334,7 +339,7 @@ const DetailsView = (props) => {
         <CommonHistoryList
           historyType="MODEL"
           ruleNo={details?.modelName}
-          editAuth={isCanOption(roles, ['nse_model:edit'])}
+          editAuth={isCanOption(roles, ['nse_model:edit', 'B00000097'])}
         />
       </ProForm>
       <div className={styles.fmDetails_footer}>
