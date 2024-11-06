@@ -968,7 +968,7 @@ const nseRouteList = [
             path: 'wide-table',
             label: '实时宽表',
             // role: ['M00000050'],
-            element: lazyLoad(() => import('@/pages/decision-table')),
+            element: lazyLoad(() => import('@/pages/wide-table')),
           },
         ],
       },
