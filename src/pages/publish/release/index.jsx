@@ -207,6 +207,7 @@ class List extends MyBasePage {
 
     let releaseTar = {}
     let totalCount = 0
+    // 老引擎
     if (publishRedux.publishType == '1') {
       const list = await this.fetchData({
         url: 'configs/rule/release-tar/queryPage ',
@@ -221,9 +222,24 @@ class List extends MyBasePage {
       })
       releaseTar.body = list?.body?.data
       totalCount = list?.body?.totalCount
+    } else if (param?.releaseTarNo) {
+      // 新引擎，releaseTarNo存在,请求detail
+      const list = await this.fetchData({
+        url: 'configs/rule/release_order/detail',
+        param: {
+          ...param,
+          source: 'list',
+          pageNo: cur,
+          pageSize,
+          epNos: param?.epNos ? [param.epNos] : [],
+        },
+      })
+      releaseTar.body = list.body.data
+      totalCount = list.body.totalCount
     } else {
       const list = await this.fetchData({
-        url: 'configs/rule/release_order/list',
+        // 新引擎，releaseTarNo不存在,请求listAll
+        url: 'configs/rule/release_order/listAll',
         param: {
           ...param,
           source: 'list',
@@ -881,22 +897,22 @@ class List extends MyBasePage {
           defaultFileList={
             currentTar.reportFileId
               ? [
-                  {
-                    key: currentTar.reportFileId,
-                    uid: currentTar.reportFileId,
-                    name: currentTar.reportFileName,
-                    status: 'done',
-                    downloadUrl:
-                      publishType == '0'
-                        ? getFetchUrl(
-                            `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
-                          )
-                        : getFetchUrlOld(
-                            this.env,
-                            `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`
-                          ),
-                  },
-                ]
+                {
+                  key: currentTar.reportFileId,
+                  uid: currentTar.reportFileId,
+                  name: currentTar.reportFileName,
+                  status: 'done',
+                  downloadUrl:
+                    publishType == '0'
+                      ? getFetchUrl(
+                        `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
+                      )
+                      : getFetchUrlOld(
+                        this.env,
+                        `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`
+                      ),
+                },
+              ]
               : []
           }
           showUploadButton={currentTar.releaseVerifyRemark ? false : true} //currentTar.releaseVerifyRemark有值说明已经提交上线申请了，就不能再上传报告

@@ -193,6 +193,7 @@ class List extends MyBasePage {
 
     let releaseTar = {}
     let totalCount = 0
+    // 老引擎
     if (publishType == '1') {
       const list = await this.fetchData({
         url: 'configs/rule/release-tar/queryPage',
@@ -208,7 +209,7 @@ class List extends MyBasePage {
       releaseTar.body = list?.body?.data
       totalCount = list?.body?.totalCount
     } else if (param?.releaseTarNo) {
-      // releaseTarNo存在,请求detail
+      // 新引擎，releaseTarNo存在,请求detail
       const list = await this.fetchData({
         url: 'configs/rule/release_order/detail',
         param: {
@@ -223,7 +224,7 @@ class List extends MyBasePage {
       totalCount = list.body.totalCount
     } else {
       const list = await this.fetchData({
-        // releaseTarNo不存在,请求listAll
+        // 新引擎，releaseTarNo不存在,请求listAll
         url: 'configs/rule/release_order/listAll',
         param: {
           ...param,
