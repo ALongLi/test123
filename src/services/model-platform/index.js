@@ -217,3 +217,25 @@ export async function getModelUniformList(param) {
     total: 0,
   }
 }
+
+// model - 解析归一化文件
+export async function parseUniformFlie(formdata) {
+  return request({
+    url: 'model-uniform-file/parse',
+    headers: {
+      'content-type': 'multipart/form-data',
+    },
+    method: 'POST',
+    data: formdata,
+    showMsg: true,
+  })
+}
+
+// 模型-归一化缓存列表查询
+export async function getUniformCacheList(param) {
+  return request({
+    url: 'model-uniform-file/cache/list',
+    method: 'POST',
+    param,
+  })
+}

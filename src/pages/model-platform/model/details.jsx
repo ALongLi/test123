@@ -27,6 +27,9 @@ class Index extends BasePage {
       if (res.code === '0') {
         details = res.body
         details.file = [{ name: details?.fileName, status: 'done', fileId: details?.fileId }]
+        if (details?.uniformFileId) {
+          details.uniformFile = [{ name: details?.uniformFileName, status: 'done', fileId: details?.uniformFileId }]
+        }
         details?.inputs.map((input) => (input.valueSelect = [input?.valueType, input?.value]))
       }
     }
