@@ -45,9 +45,10 @@ const Details = (props) => {
     details,
     goto,
     type = 'add',
-    eventPointWrite: { writeList },
+    eventPointWrite={},
     id,
   } = props
+  const {writeList=[]}=eventPointWrite
   const { domainList } = useRouteLoaderData('root-layout')
 
   const [enumData, setEnumData] = useState({})
