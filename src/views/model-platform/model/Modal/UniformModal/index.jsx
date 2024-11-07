@@ -27,12 +27,12 @@ const UniformModal = (props) => {
       pageSize: 10,
     },
   });
-
+  const title = params.type == 'INPUT' ? `${params.name}-入参-归一化映射` : `${params.name}-出参-归一化映射`
   const fetchData = async () => {
     setLoading(true);
     const res = await getUniformCacheList({
       ...params,
-      pageNo: tableParams.pagination?.current - 1,
+      pageNo: tableParams.pagination?.current,
       pageSize: tableParams.pagination?.pageSize
     })
     setData(res?.body?.data);
@@ -68,11 +68,17 @@ const UniformModal = (props) => {
     setUniformModalOpen(false);
   };
   const handleCancel = () => {
+    setTableParams({
+      pagination: {
+        current: 1,
+        pageSize: 10,
+      },
+    })
     setUniformModalOpen(false);
   };
 
   return (
-    <Modal title="归一化映射" open={isUniformModalOpen} onOk={handleOk} onCancel={handleCancel} centered footer={null}>
+    <Modal title={title} open={isUniformModalOpen} onOk={handleOk} onCancel={handleCancel} centered footer={null} width={1000}>
       <Table
         columns={columns}
         rowKey={(record) => `${record.range}-${record.value}`}

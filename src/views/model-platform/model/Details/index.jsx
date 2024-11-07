@@ -482,7 +482,7 @@ const Details = (props) => {
                               alignItems: 'baseline',
                               //width: '90%',
                             }}>
-                            <Col span={6}>
+                            <Col span={8}>
                               <ProFormText
                                 disabled={details?.inputs[index]?.source == 'manual' ? false : true} //手动添加的参数可改，导入文件添加的不可改
                                 name="key"
@@ -522,7 +522,7 @@ const Details = (props) => {
                                 {...paramLayout}
                               />
                             </Col>
-                            <Col span={8}>
+                            <Col span={5}>
                               <ProForm.Item
                                 width="md"
                                 name="valueSelect"
@@ -569,7 +569,7 @@ const Details = (props) => {
                                 {...paramLayout}
                               />
                             </Col>
-                            <Col span={4}>
+                            <Col span={5}>
                               <ProFormSelect
                                 options={dataTypeSelect}
                                 width="md"
@@ -643,7 +643,7 @@ const Details = (props) => {
                           <Row
                             span={24}
                             style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
-                            <Col span={7}>
+                            <Col span={8}>
                               <ProFormText
                                 disabled={true}
                                 width="md"
@@ -653,7 +653,7 @@ const Details = (props) => {
                                 rules={[{ required: true, message: '请输入参数名称' }]}
                               />
                             </Col>
-                            <Col span={8}>
+                            <Col span={7}>
                               <ProFormText
                                 width="md"
                                 name="desc"
@@ -662,7 +662,7 @@ const Details = (props) => {
                                 rules={[{ required: true, message: '请输入参数描述' }]}
                               />
                             </Col>
-                            <Col span={8}>
+                            <Col span={7}>
                               <ProFormSelect
                                 options={dataTypeSelect}
                                 width="md"
@@ -742,7 +742,7 @@ const Details = (props) => {
           fileId: uniformFileId,
           fileName: uniformFileName,
           name: targetUniformParam,
-          type: targetUniformParamType
+          type: targetUniformParamType,
         }}
       />
 
