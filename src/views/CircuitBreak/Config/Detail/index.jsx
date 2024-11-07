@@ -23,6 +23,7 @@ import {
   convertStrToExpression,
 } from '@/utils/expression'
 import { ruleTypeList } from '@/utils/enum'
+import { useSelector } from 'react-redux'
 const { warning } = Modal
 const { Option } = Select
 const FormItem = Form.Item
@@ -62,6 +63,9 @@ function Detail(props) {
   const newAuthDomains = {}
   const newAuthDomainsArr = [{ key: 'all', value: '全部风险域' }, ...authDomains]
   console.log('newAuthDomainsArr--', newAuthDomainsArr)
+  const { webSite } = useSelector(({ common }) => {
+    return { webSite: common.webSite }
+  })
   newAuthDomainsArr?.map((inItem) => {
     newAuthDomains[inItem?.key] = inItem?.key + '-' + inItem?.value
   })
@@ -353,6 +357,21 @@ function Detail(props) {
                       </Option>
                     )
                   })}
+                </Select>
+              </FormItem>
+            </Col>
+            <Col span={24}>
+              <FormItem
+                label="站点:"
+                name="platform"
+                rules={[{ required: true, message: '请选择风险域' }]}>
+                <Select
+                  placeholder="请选择站点"
+                  showSearch
+                  style={{ width: '100%' }}
+                  value={selectedDomains}
+                  options={webSite.list}
+                  disabled={type == 'view' || type == 'edit' ? true : false}>
                 </Select>
               </FormItem>
             </Col>
