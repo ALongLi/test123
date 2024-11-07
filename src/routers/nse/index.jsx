@@ -1332,7 +1332,39 @@ const nseRouteList = [
           // },
         ],
       },
+      {
+        path: '',
+        key: 'approval-center',
+        role: ['administrator'],
+        icon: <UsergroupAddOutlined />,
+        label: '审批中心',
+        children: [
+          {
+            path: 'approval/permission/application',
+            label: '权限申请',
+            role: ['administrator', 'M00000082'],
+            element: lazyLoad(() => import('@/pages/access-manage/access-group')),
+          },
 
+          {
+            path: 'approval/personal/application',
+            label: '我的申请',
+            role: ['administrator', 'M00000081'],
+            // element: lazyLoad(() => import('@/pages/perm')),
+            element: lazyLoad(() => import('@/pages/access-manage/role-manage')),
+          },
+        
+          {
+            path: 'approval/personal/approvals',
+            label: '我的审批',
+            role: ['administrator', 'M00000080'],
+            // element: lazyLoad(() => import('@/pages/user')),
+            element: lazyLoad(() => import('@/pages/access-manage/user-manage')),
+          },
+        
+
+        ],
+      },
       {
         path: '403',
         name: '无权限',
