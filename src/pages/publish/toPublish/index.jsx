@@ -782,6 +782,7 @@ class Index extends MyBasePage {
       isNoopFlow,
       offlineBypass,
     } = this.state
+    console.log("🚀 ~ Index ~ shoppingCart:", shoppingCart)
     const {
       publishRedux: { publishType },
     } = this.props
@@ -812,6 +813,7 @@ class Index extends MyBasePage {
           columns={publishType == '0' ? detail.nse : detail.old}
           toolBarRender={false}
           dataSource={shoppingCart}
+
           pagination={{ pageSize: 4 }}
         />
         {/* B00000076   管理平台去掉这项表单 */}

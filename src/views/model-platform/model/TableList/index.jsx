@@ -117,7 +117,7 @@ function TableList(props) {
                 key="down"
                 goto={goto}
                 href={`/model-platform/model/uniform-model-file?modelName=${record.modelName}`}>
-                历史版本（归一化）
+                归一化
               </LinkButton>,
             ]
           )
