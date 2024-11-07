@@ -63,10 +63,11 @@ export default function Index() {
   const [form] = Form.useForm()
   const [collapsed, setCollapsed] = useState(false)
   const [notice, setNotice] = useState({})
-  const { userInfo } = useSelector(({ common }) => {
-    const { userInfo } = common
+  const { userInfo, eventPoint } = useSelector(({ common }) => {
+    const { userInfo = {}, eventPoint = {} } = common
     return {
       userInfo,
+      eventPoint,
     }
   })
   const { roles } = userInfo || {}
@@ -695,7 +696,14 @@ export default function Index() {
             </ScrollBar>
           </Sider>
           <Content id="content" className="p-6 relative">
-            {forbidden ? <NoForbidden /> : <Outlet key={location.pathname + location.search} />}
+            {forbidden ? (
+              <NoForbidden />
+            ) : (
+              userInfo.account &&
+              Object.keys(eventPoint.map).length > 0 && (
+                <Outlet key={location.pathname + location.search} />
+              )
+            )}
           </Content>
         </Layout>
         <BackTop
