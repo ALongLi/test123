@@ -1643,7 +1643,7 @@ class List extends MyBasePage {
       ),
       afterClose: () => {
         if (result.code == '0') {
-          this.MyModalRef.current.hide()
+          this.byPassModalRef.current.hide()
           this.destroy()
         }
       },
