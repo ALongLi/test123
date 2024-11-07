@@ -1,3 +1,13 @@
+/*
+ * @Author: binbinyu
+ * @Date: 2024-11-07 15:03:16
+ * @LastEditors: binbinyu
+ * @LastEditTime: 2024-11-07 15:05:35
+ * @FilePath: \cloudweb\src\pages\approve-center\permision-application\index.jsx
+ * @Description: 审批中心---权限申请页
+ * Copyright (c) 2024 by trip finance, All Rights Reserved. 
+ */
+
 import { Button, Card, Checkbox, Col, Form, message, Row, Space } from 'antd'
 import React, { useEffect, useRef, useState } from 'react'
 

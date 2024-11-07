@@ -1343,7 +1343,7 @@ const nseRouteList = [
             path: 'approval/permission/application',
             label: '权限申请',
             role: ['administrator', 'M00000082'],
-            element: lazyLoad(() => import('@/pages/access-manage/access-group')),
+            element: lazyLoad(() => import('@/pages/approve-center/permission-application')),
           },
 
           {
