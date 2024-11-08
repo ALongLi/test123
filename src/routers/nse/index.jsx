@@ -817,7 +817,7 @@ const nseRouteList = [
           },
           {
             path: 'toOnline',
-            label: '待上线(删)',
+            label: '待上线',
             role: ['M00000041'],
             element: lazyLoad(() => import('@/pages/publish/release')),
           },

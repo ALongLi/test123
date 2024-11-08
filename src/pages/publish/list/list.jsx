@@ -996,14 +996,20 @@ class List extends MyBasePage {
       })
       return
     }
+    let content = ''
+    if (status == 'PENDING' || (status == 'START_BYPASS' && this.state.selectedBypPass == '5')) {
+      content = '确认后发布单将流转至待审核状态。'
+    } else {
+      content = '确定要继续操作吗?'
+    }
     ConfirmView({
       title: '操作提示',
       content: isUserName ? (
-        '确定要继续操作吗?'
+        content
       ) : (
         <>
-          <span className="info-waring">当前操作人和{this.pageTitle}创建人不一致,</span>
-          确定要继续操作吗?
+          <div className="info-waring">当前操作人和{this.pageTitle}创建人不一致,</div>
+          {content}
         </>
       ),
       onOk: async () => await this.onByPassOk(status),
@@ -1020,13 +1026,17 @@ class List extends MyBasePage {
     } else if (status == 'CANCELED') {
       resultTitle = `${this.pageTitle}流程终止`
     } else if (status == 'PENDING') {
-      resultTitle = `已提交${this.pageTitle}上线申请,进入待上线流程`
+      resultTitle = `已提交${this.pageTitle}上线申请,进入待审核流程`
     } else if (status == 'OFFLINE_FAIL') {
       resultTitle = '终止离线验证成功'
     } else if (status == 'OFFLINE_SUCCESS') {
       resultTitle = '离线验证完成，进入旁路验证操作'
     } else if (status == 'START_BYPASS') {
-      resultTitle = '开始旁路验证流程'
+      if (this.state.selectedBypPass != '5') {
+        resultTitle = '开始旁路验证流程'
+      } else {
+        resultTitle = `已提交${this.pageTitle}上线申请,进入待审核流程`
+      }
     } else if (status == 'DISCARDED') {
       resultTitle = '终止发布完成'
     }

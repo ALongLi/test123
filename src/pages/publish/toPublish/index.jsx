@@ -250,7 +250,7 @@ class Index extends MyBasePage {
     const { selectedRowKeys } = this.ProTableRef.current.state
     const { selectedBypPass, selectedBypDataSource, reportFile, offlineBypass, selectedTenantIds } =
       this.state
-    const { releaseTarName, releaseDesc, releaseVerifyRemark, isCanFetch } = this
+    const { releaseTarName, releaseDesc, releaseVerifyRemark } = this
     let errTitle = []
     if (this.checkPlatform() == false) {
       return
@@ -317,41 +317,54 @@ class Index extends MyBasePage {
         return
       }
     }
-    if (!isCanFetch) {
-      return
-    }
-    this.isCanFetch = false
-    let result = {}
-    if (publishType == '0') {
-      result = await this.fetchData({
-        url: 'configs/rule/release_order/create',
-        param: addModel,
-        showMsg: false,
-      })
-    } else {
-      result = await this.fetchData({
-        url: 'configs/rule/release-tar/create',
-        param: addModel,
-        urlType: urlTypeEnum.OLD,
-        showMsg: false,
-      })
-    }
 
-    this.isCanFetch = true
-    WarningView({
-      title: '创建旁路验证任务',
-      content: (
-        <>
-          <div dangerouslySetInnerHTML={{ __html: result.message }} />
-        </>
-      ),
-      afterClose: () => {
-        if (result.code == '0') {
-          this.MyModalRef.current.hide()
-          this.destroy()
-        }
-      },
-    })
+    const handleFetchAndShowWarning = async (publishType, addModel) => {
+      if (!this.isCanFetch) {
+        return
+      }
+      this.isCanFetch = false
+      let result = {}
+      if (publishType == '0') {
+        result = await this.fetchData({
+          url: 'configs/rule/release_order/create',
+          param: addModel,
+          showMsg: false,
+        })
+      } else {
+        result = await this.fetchData({
+          url: 'configs/rule/release-tar/create',
+          param: addModel,
+          urlType: urlTypeEnum.OLD,
+          showMsg: false,
+        })
+      }
+      this.isCanFetch = true
+      WarningView({
+        title: '创建旁路验证任务',
+        content: (
+          <>
+            <div dangerouslySetInnerHTML={{ __html: result.message }} />
+          </>
+        ),
+        afterClose: () => {
+          if (result.code == '0') {
+            this.MyModalRef.current.hide()
+            this.destroy()
+          }
+        },
+      })
+    }
+    if (selectedBypPass === '5') {
+      ConfirmView({
+        title: '操作提示',
+        content: '确认后，发布单将流转至待审核状态',
+        onOk: async () => {
+          await handleFetchAndShowWarning(publishType, addModel);
+        },
+      });
+    } else {
+      await handleFetchAndShowWarning(publishType, addModel);
+    }
   }
   onDataSourceChange = (val) => {
     this.setState({

@@ -1485,13 +1485,13 @@ class List extends MyBasePage {
           <>
             {otherUserContent || currentUserContent ? (
               <>
-                <div>点击确认后，将自动为您生成草稿版本，并自动提交至待发布清单。</div>
+                <div>点击确认后，现存草稿版本将会被替换，并自动提交至待发布清单。</div>
                 <div>草稿明细：</div>
                 {otherUserContent && <div>{otherUserContent}</div>}
                 {currentUserContent && <div>{currentUserContent}</div>}
               </>
             ) : (
-              <span>点击确认后，先存草稿版本将会被替换，并自动提交至待发布清单。</span>
+              <span>点击确认后，将自动为您生成草稿版本，并自动提交至待发布清单。</span>
             )}
           </>
         ),
