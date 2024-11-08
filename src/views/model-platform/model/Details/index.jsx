@@ -69,7 +69,6 @@ const paramLayout = {
 const Details = (props) => {
   const { goto, type = 'add', dataTypeSelect = [], modelInputValueMap = [] } = props
   const [details, setDetail] = useState(props.details || {})
-  console.log("🚀 ~ Details ~ details:", details)
   const formRef = useRef()
   const actionRef = useRef()
   const [modalVisible, setModalVisible] = useState(false)
@@ -117,13 +116,11 @@ const Details = (props) => {
       if (info.file.status === 'done') {
         const res = info.file.response
         if (res.code === '0' && res.success) {
-          info.file.fileId = res?.body?.fileId
           const inputs = fillNewWithOld(formRef.current.getFieldValue('inputs'), res?.body?.inputs)
           const outputs = fillNewWithOld(
             formRef.current.getFieldValue('outputs'),
             res?.body?.outputs
           )
-          // const
           formRef.current.setFieldsValue({
             inputs: inputs,
             outputs: outputs,
@@ -131,6 +128,7 @@ const Details = (props) => {
             fileName: res?.body?.fileName,
             fileVersion: res?.body?.fileVersion,
           })
+
           const newdata = deepClone(details)
           setDetail({
             ...newdata,
@@ -152,6 +150,7 @@ const Details = (props) => {
           outputs: [],
           fileId: '',
           fileName: '',
+          fileVersion: ''
         })
       }
     },
@@ -172,7 +171,7 @@ const Details = (props) => {
       withCredentials: true,
       listType: 'text',
       onDownload: (uniformFile) => {
-        return downloadNSEFFileWithUrl('model-uniform-file/download/' + uniformFile?.uniformFileId, uniformFile)
+        return downloadNSEFFileWithUrl('model-uniform-file/download?fileId=' + uniformFile?.uniformFileId, uniformFile)
       },
       showUploadList: {
         showDownloadIcon: true,
@@ -191,13 +190,12 @@ const Details = (props) => {
       if (info.file.status === 'done') {
         const res = info.file.response
         if (res.code === '0' && res.success) {
-          info.file.uniformFileId = res?.body?.fileId
-          setUniformFileId(res?.body?.fileId)
-          setUniformFileName(res?.body?.fileName)
           formRef.current.setFieldsValue({
             uniformFileId: res?.body?.fileId,
             uniformFileName: res?.body?.fileName,
           })
+          setUniformFileId(res?.body?.fileId)
+          setUniformFileName(res?.body?.fileName)
         } else {
           info.file.status = 'error'
           notification['error']({
@@ -218,13 +216,11 @@ const Details = (props) => {
     },
   }
   useEffect(() => {
-    ; (async () => {
-      if (details && details.modelName) {
-        details.modelName = type === 'copy' ? `${details?.modelName}_copy` : details?.modelName
-        formRef.current.setFieldsValue({ ...details })
-      }
-    })()
-  }, [details?.modelName])
+    if (details && details.modelName) {
+      details.modelName = type === 'copy' ? `${details?.modelName}_copy` : details?.modelName
+      formRef.current.setFieldsValue({ ...details })
+    }
+  }, [])
 
   // 旧的输入输出的值赋给新的输入输出
   const fillNewWithOld = (oldList, newList) => {
@@ -472,7 +468,7 @@ const Details = (props) => {
                       span: 24,
                     }}>
                     {(f, index, action) => {
-                      console.log(f, index, action)
+                      // console.log(f, index, action)
                       const row = actionRef.current?.get(index)
                       return (
                         <ProForm.Group key="intputGroup">
