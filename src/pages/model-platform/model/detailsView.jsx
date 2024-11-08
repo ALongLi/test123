@@ -27,12 +27,15 @@ class Index extends BasePage {
       })
       if (res.code === '0') {
         details = res.body
-        details.file = [{"name": details?.fileName, status: 'done', "fileId": details?.fileId}]
+        details.file = [{ "name": details?.fileName, status: 'done', "fileId": details?.fileId }]
+        if (details?.uniformFileId) {
+          details.uniformFile = [{ name: details?.uniformFileName, status: 'done', fileId: details?.uniformFileId }]
+        }
         details?.inputs.map(input => input.valueSelect = [input?.valueType, input?.value])
       }
     }
     this.setState({ ...this.state, details, ruleVersion })
-    const { dispatch, modelList} = this.props
+    const { dispatch, modelList } = this.props
     if (!modelList?.modelInputValueMap || modelList?.modelInputValueMap?.length === 0) {
       await dispatch(getModelInputValueTreeData())
     }

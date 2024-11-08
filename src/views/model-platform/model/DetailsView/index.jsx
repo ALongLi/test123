@@ -11,6 +11,7 @@ import {
   notification,
   Collapse,
   message,
+  Popover
 } from 'antd'
 const { Panel } = Collapse
 import styles from './index.module.scss'
@@ -28,7 +29,7 @@ import CommonHistoryList from '@/components/CommonHistoryList'
 import { isCanOption } from '@/utils/member'
 import TestModal from '../Modal/TestModal'
 import './index.ctc.css'
-import { FileTextOutlined, CopyTwoTone } from '@ant-design/icons'
+import { FileTextOutlined, CopyTwoTone, InfoCircleOutlined } from '@ant-design/icons'
 const layout = {
   labelCol: {
     span: 2,
@@ -76,9 +77,41 @@ const DetailsView = (props) => {
     },
     max: 1,
   }
-
+  const uploadUniformProps = {
+    name: 'uniformFile',
+    title: '添加文件',
+    label: (
+      <Space>
+        <Popover content={<a href={'/static/入出参归一化模板.json'} download>入参归一化模板下载</a>} trigger="click" ><InfoCircleOutlined /></Popover>
+        归一化文件
+      </Space>
+    ),
+    accept: '.json',
+    fieldProps: {
+      withCredentials: true,
+      listType: 'text',
+      onDownload: (uniformFile) => {
+        console.log("🚀 ~ DetailsView ~ uniformFile:", uniformFile)
+        return downloadNSEFFileWithUrl('model-uniform-file/download?fileId=' + uniformFile?.fileId, uniformFile)
+      },
+      showUploadList: {
+        showDownloadIcon: true,
+        showRemoveIcon: false,
+      },
+      headers: {
+        ...window.cusReqHeads,
+      },
+    },
+    labelCol: {
+      span: 2,
+    },
+    wrapperCol: {
+      span: 8,
+    },
+    max: 1,
+  }
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       formRef.current.setFieldsValue({ ...details })
     })()
   }, [details?.modelName])
@@ -177,6 +210,7 @@ const DetailsView = (props) => {
             disabled={true}
           />
           <ProFormUploadButton {...uploadProps} />
+          <ProFormUploadButton  {...uploadUniformProps} />
         </Card>
         <Card
           title="配置信息"

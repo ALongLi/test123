@@ -116,6 +116,8 @@ const Details = (props) => {
       if (info.file.status === 'done') {
         const res = info.file.response
         if (res.code === '0' && res.success) {
+          info.file.fileId = res?.body?.fileId
+          info.file.fileName = res?.body?.fileName
           const inputs = fillNewWithOld(formRef.current.getFieldValue('inputs'), res?.body?.inputs)
           const outputs = fillNewWithOld(
             formRef.current.getFieldValue('outputs'),
@@ -171,7 +173,7 @@ const Details = (props) => {
       withCredentials: true,
       listType: 'text',
       onDownload: (uniformFile) => {
-        return downloadNSEFFileWithUrl('model-uniform-file/download?fileId=' + uniformFile?.uniformFileId, uniformFile)
+        return downloadNSEFFileWithUrl('model-uniform-file/download?fileId=' + uniformFile?.fileId, uniformFile)
       },
       showUploadList: {
         showDownloadIcon: true,
@@ -190,6 +192,8 @@ const Details = (props) => {
       if (info.file.status === 'done') {
         const res = info.file.response
         if (res.code === '0' && res.success) {
+          info.file.fileId = res?.body?.fileId
+          info.file.fileName = res?.body?.fileName
           formRef.current.setFieldsValue({
             uniformFileId: res?.body?.fileId,
             uniformFileName: res?.body?.fileName,
