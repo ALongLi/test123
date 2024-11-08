@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-06 19:48:26
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-06 19:55:04
+ * @LastEditTime: 2024-11-08 15:12:10
  * @FilePath: \cloudweb\src\views\wide-table\index.jsx
  * @Description: 
  * Copyright (c) 2024 by trip fiance, All Rights Reserved. 
@@ -11,7 +11,7 @@
 import CommonShoping from '@/components/CommonShoping'
 import CommonStatus from '@/components/CommonStatus'
 import LinkButton from '@/components/LinkButton'
-import { del, enable, getList } from '@/services/decision-table'
+import { del, enable, getList } from '@/services/wide-table'
 import { batchAddRelease } from '@/services/feature-manage'
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
@@ -53,6 +53,12 @@ export default function Index(props) {
       title: '更新人',
       dataIndex: 'updateUserName',
       hideInTable: true,
+    },
+    {
+      title: '查看范围',
+      dataIndex: 'updateAt',
+      hideInTable: true,
+      valueType: 'radioButton',
     },
     {
       title: '实时宽表名称',
