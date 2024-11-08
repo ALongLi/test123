@@ -765,12 +765,43 @@ const nseRouteList = [
           },
         ],
       },
-
+      // {
+      //   icon: <CheckSquareOutlined />,
+      //   label: '旁路验证',
+      //   path: 'bypass',
+      //   role: ['P00000014'],
+      //   children: [
+      //     {
+      //       path: 'toPublish',
+      //       label: '待验证清单',
+      //       role: ['M00000036'],
+      //       element: lazyLoad(() => import('@/pages/publish/toPublish')),
+      //     },
+      //     {
+      //       path: 'task',
+      //       label: '旁路验证任务',
+      //       role: ['M00000036'],
+      //       element: lazyLoad(() => import('@/pages/publish/list/list')),
+      //     },
+      //     // {
+      //     //   path: 'list',
+      //     //   label: '旁路验证记录',
+      //     //   role: ['M00000036'],
+      //     //   element: lazyLoad(() => import('@/pages/publish/list/list')),
+      //     // },
+      //     // {
+      //     //   path: 'bypass-verify',
+      //     //   label: '旁路验证',
+      //     //   role: ['M00000036'],
+      //     //   element: lazyLoad(() => import('@/pages/tool/BypassVerify')),
+      //     // },
+      //   ],
+      // },
       {
-        icon: <CheckSquareOutlined />,
-        label: '旁路验证',
-        path: 'bypass',
-        role: ['P00000014'],
+        icon: <SendOutlined />,
+        label: '发布管理',
+        path: 'publish',
+        role: ['P00000015'],
         children: [
           {
             path: 'toPublish',
@@ -785,28 +816,8 @@ const nseRouteList = [
             element: lazyLoad(() => import('@/pages/publish/list/list')),
           },
           {
-            path: 'list',
-            label: '旁路验证记录',
-            role: ['M00000036'],
-            element: lazyLoad(() => import('@/pages/publish/list/list')),
-          },
-          // {
-          //   path: 'bypass-verify',
-          //   label: '旁路验证',
-          //   role: ['M00000036'],
-          //   element: lazyLoad(() => import('@/pages/tool/BypassVerify')),
-          // },
-        ],
-      },
-      {
-        icon: <SendOutlined />,
-        label: '发布管理',
-        path: 'publish',
-        role: ['P00000015'],
-        children: [
-          {
             path: 'toOnline',
-            label: '待上线',
+            label: '待上线(删)',
             role: ['M00000041'],
             element: lazyLoad(() => import('@/pages/publish/release')),
           },

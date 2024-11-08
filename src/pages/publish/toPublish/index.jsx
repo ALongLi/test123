@@ -1000,6 +1000,7 @@ class Index extends MyBasePage {
               columns={shoppingCartColumns.nse}
               pagination={{
                 showSizeChanger: true,
+                pageSize: 20
               }}
               ref={this.ProTableRef}
               onRowClick={this.onRowClick}
@@ -1016,6 +1017,7 @@ class Index extends MyBasePage {
               columns={shoppingCartColumns.old}
               pagination={{
                 showSizeChanger: true,
+                pageSize: 20
               }}
               ref={this.ProTableRef}
               onRowClick={this.onRowClick}
