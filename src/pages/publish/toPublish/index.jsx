@@ -79,7 +79,7 @@ class Index extends MyBasePage {
     cartQuery: {},
     isNoopFlow: false,
     current: 1,
-    pageSize: 10,
+    pageSize: 20,
     totalCount: 0,
     lastParam: {}, //保存上一次查询参数
   }
@@ -1011,7 +1011,6 @@ class Index extends MyBasePage {
               columns={shoppingCartColumns.nse}
               pagination={{
                 showSizeChanger: true,
-                pageSize: 20
               }}
               ref={this.ProTableRef}
               onRowClick={this.onRowClick}
@@ -1028,7 +1027,6 @@ class Index extends MyBasePage {
               columns={shoppingCartColumns.old}
               pagination={{
                 showSizeChanger: true,
-                pageSize: 20
               }}
               ref={this.ProTableRef}
               onRowClick={this.onRowClick}
