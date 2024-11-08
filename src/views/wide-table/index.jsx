@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-06 19:48:26
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-08 15:12:10
+ * @LastEditTime: 2024-11-08 15:29:01
  * @FilePath: \cloudweb\src\views\wide-table\index.jsx
  * @Description: 
  * Copyright (c) 2024 by trip fiance, All Rights Reserved. 
@@ -59,7 +59,12 @@ export default function Index(props) {
       dataIndex: 'updateAt',
       hideInTable: true,
       valueType: 'radioButton',
+      valueEnum: {
+        '1': '仅自己',
+        '2': '全部',
+      },
     },
+  
     {
       title: '实时宽表名称',
       dataIndex: 'decisionName',
@@ -77,6 +82,18 @@ export default function Index(props) {
       render: (_, record) => {
         return <CommonStatus record={record} />
       },
+    },
+    {
+      title: '创建人',
+      dataIndex: 'createUserName',
+      hideInSearch: true,
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'createAt',
+      hideInSearch: true,
+      valueType: 'dateTime',
+      sorter: (a, b) => a.createAt - b.createAt,
     },
 
     {

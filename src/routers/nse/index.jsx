@@ -970,6 +970,27 @@ const nseRouteList = [
             // role: ['M00000050'],
             element: lazyLoad(() => import('@/pages/wide-table')),
           },
+          {
+            path: 'wide-table/detailsView',
+            label: '实时宽表查看',
+           // role: ['nse_decision_table:view', 'B00000101'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/decision-table/detailsView')),
+          },
+          {
+            path: 'decision-table/details',
+            label: '实时宽表详情',
+            //role: ['nse_decision_table:view', 'B00000102'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/decision-table/details')),
+          },
+          {
+            path: 'decision-table/data-config',
+            label: '实时宽表数据配置',
+            //role: ['nse_decision_table:view', 'B00000101'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/decision-table/data-config')),
+          },
         ],
       },
 
