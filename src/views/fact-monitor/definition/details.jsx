@@ -99,7 +99,7 @@ const Details = (props) => {
     items.forEach(({ alertConfigs }) => {
       alertConfigs.forEach(({ alertConditions }) => {
         alertConditions.forEach(({ nparam, xparam }) => {
-          if (!(nparam && xparam)) {
+          if (!(nparam.toString() && xparam.toString())) {
             alertFlag = true
           }
         })
