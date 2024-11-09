@@ -263,7 +263,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     },
   ]
 
-  debugger
+  // debugger
   const lastColumns = [
     {
       title: '操作',
@@ -283,7 +283,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     return {
       title: item,
       dataIndex: item,
-      hideInTable: true,
+      // hideInTable: true,
       initialValue: urlState?.[item],
     }
   })
@@ -298,7 +298,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   }, [])
   useEffect(() => {
     if (query?.processCode) {
-      ;(async () => {
+      ; (async () => {
         const { body, code } = await getQuery(query?.processCode)
         if (code === '0') {
           setCPQuery(body || [])
