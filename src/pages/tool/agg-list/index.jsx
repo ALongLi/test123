@@ -11,13 +11,13 @@ import { getAggProcesses, getEventPoints, getPageList, getQuery } from '@/servic
 
 import { withNavigation } from '@/components/BasePage'
 
-import { Button, Card, Drawer, Empty, Input, message, Select, Space, Tag } from 'antd'
+import { Button, Card, Drawer, Empty, Input, message, Select, Space, Tag, Divider } from 'antd'
 
 import { getFatEnv } from '@/utils/common'
 
 import { sourcePlatOpt } from '@/components/flow/config'
 import useUrlState from '@/hooks/useUrlState'
-import { FunctionOutlined } from '@ant-design/icons'
+import { FunctionOutlined, PlusCircleOutlined, MinusCircleOutlined } from '@ant-design/icons'
 import { cloneDeep, isEmpty } from 'lodash-es'
 import DecisionScore from './DecisionScore'
 import './index.scss'
@@ -31,6 +31,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const webSite = useSelector(({ common }) => common?.webSite)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
+  const [expandedDataMap, setExpandedDataMap] = useState({});
+  console.log("🚀 ~ withNavigation ~ expandedDataMap:", expandedDataMap)
   const [cpQuery, setCPQuery] = useState([])
   const [currentCpOptions, setCurrentCpOptions] = useState([])
   // 聚合查询配置
@@ -64,10 +66,18 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       dataIndex: 'epNo',
       valueEnum: eventPointSelectEnum,
       hideInSearch: true,
+      width: 250,
       render: (text, record) => {
+        console.log("🚀 ~ record:", record)
         if (record?.isNewEngine && record?.isVerify) {
           return (
             <div>
+              {record.isExpandable ? (
+                <Button onClick={() => handleExpand(record)}>
+                  {/* {record.expanded ? '收起' : '展开'} */}111
+                </Button>
+              ) : null}
+              111
               {text}
               <Tag color="red" style={{ marginLeft: '5px' }}>
                 新
@@ -80,6 +90,11 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         } else if (record?.isNewEngine || record?.isVerify) {
           return record?.isNewEngine ? (
             <div>
+              {record.isExpandable ? (
+                <Button onClick={() => handleExpand(record)}>
+                  {/* {record.expanded ? '收起' : '展开'} */}111
+                </Button>
+              ) : null}
               {text}
               <Tag color="red" style={{ marginLeft: '5px' }}>
                 新
@@ -94,7 +109,18 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
             </div>
           )
         } else {
-          return text
+          return (
+            <div style={{ display: 'flex' }}>
+              {
+                record.isExpandable ? (
+                  <a onClick={() => handleExpand(record)} style={{ marginRight: '10px' }}>
+                    {record.isExpanded ? <MinusCircleOutlined /> : <PlusCircleOutlined />}
+                  </a>
+                ) : null
+              }
+              {text}
+            </div>
+          )
         }
         // return record?.isNewEngine ? (
         //   <div>
@@ -339,7 +365,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   const [keys, setKeys] = useState([])
   const [filters, setFilters] = useState([])
   const [data, setData] = useState([])
-  const [mirroData, setMirrorData] = useState([])
+  const [mirrorData, setMirrorData] = useState([])
+  console.log("🚀 ~ withNavigation ~ mirrorData:", mirrorData)
 
   const [filterCp, setFilterCp] = useState([])
   const [filterEngine, setFilterEngine] = useState('')
@@ -411,10 +438,100 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         return row.contentMap[filter.key] == filter.value
       })
     )
-    setMirrorData(filteredData)
+    handleFolding(filteredData, 3)
+    // setMirrorData(filteredData)
     setOpen(false)
   }
+  // 处理折叠
+  // minConsecutiveRows最小折叠行数
+  // isExpandable 当前行是否可展开
+  // expandedDataMap 存储的展开行与第一行的eventId映射
+  // isExpanded 当前行是否展开
+  const handleFolding = (data, minConsecutiveRows = 2) => {
+    let consecutiveEpNos = [];
+    let currentGroup = [];
+    let lastEpNo = null;
+    let expandedDataMap = {};
+    data?.forEach((row) => {
+      const currentEpNo = row.epNo;
+      if (currentGroup.length === 0 || currentEpNo === lastEpNo) {
+        // 如果当前组为空，或者当前行的 epNo 与上一行的 epNo 相同，则添加到当前组
+        currentGroup.push(row);
+      } else {
+        // 如果当前行的 epNo 与上一行的 epNo 不同，则检查当前组是否满足最小连续行数条件
+        if (currentGroup.length >= minConsecutiveRows) {
+          // 只保留每个满足条件的数据段的第一条数据，并添加展开标志
+          const firstItem = { ...currentGroup[0] };
+          const firstItemId = currentGroup[0].eventId;
+          expandedDataMap[firstItemId] = currentGroup;
+          firstItem.isExpandable = true;
+          consecutiveEpNos.push(firstItem);
+        } else {
+          consecutiveEpNos.push(...currentGroup);
+        }
+        // 不满足条件的数据段（如果有的话）将被忽略
+        // 开始新的数据段
+        currentGroup = [row];
+      }
+      // 更新 lastEpNo 以供下次迭代使用
+      lastEpNo = currentEpNo;
+    });
+    // 检查最后一个数据段，以防它是连续的且满足条件（虽然这通常会在下一次迭代中处理，但这里是安全的）
+    if (currentGroup.length >= minConsecutiveRows) {
+      const lastGroupFirstItem = { ...currentGroup[0] };
+      const lastGroupFirstItemId = currentGroup[0].eventId;
+      expandedDataMap[lastGroupFirstItemId] = currentGroup;
+      lastGroupFirstItem.isExpandable = true;
+      consecutiveEpNos.push(lastGroupFirstItem);
+    }
+    setMirrorData(consecutiveEpNos.map(item => ({
+      ...item,
+      isExpanded: false, // 默认不展开
+    })))
+    setExpandedDataMap(expandedDataMap);
+  }
+  const handleExpand = (record) => {
+    const recordId = record?.eventId || ''
+    let itemsToExpandOrCollapse = expandedDataMap[recordId]?.slice(1) || [];
+    itemsToExpandOrCollapse = itemsToExpandOrCollapse.map(item => ({
+      ...item,
+      isExpandedItem: true, // 添加展开项的类型
+    }))
+    let insertIndex = -1;
+    const updatedData = mirrorData.map((item, index) => {
+      if (item.eventId === recordId) {
+        insertIndex = index
+        return {
+          ...item,
+          isExpanded: !item.isExpanded,
+        };
+      }
+      return item;
+    });
 
+    if (!record?.isExpanded) {
+      if (insertIndex !== -1) {
+        updatedData.splice(insertIndex + 1, 0, ...itemsToExpandOrCollapse);
+      }
+      setMirrorData(updatedData)
+    } else {
+      const remainingData = updatedData.filter((item, index) => {
+        if (!itemsToExpandOrCollapse.some(subItem => subItem.eventId === item.eventId)) {
+          return true;
+        }
+        return false;
+      });
+      setMirrorData(remainingData)
+    }
+  };
+
+  const rowClassName = (record, index) => {
+    if (record?.isExpandedItem || record.isExpandable) {
+      return 'isExpand'; // 返回 CSS 类名
+    } else {
+      return '' // 返回另一个 CSS 类名
+    }
+  };
   return (
     <>
       <>
@@ -450,7 +567,20 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                 mode="multiple"
                 onChange={(value) => {
                   setFilterCp(value)
-                }}>
+                }}
+                dropdownRender={(menu) => (
+
+                  <div>
+                    {menu}
+                    <Divider style={{ margin: '8px 0' }} />
+                    <Space style={{ padding: '0 8px 4px', display: 'flex', justifyContent: 'flex-end' }}>
+                      <Button type="primary" onClick={() => setFilterCp(currentCpOptions.map(option => option))} disabled={filterCp.length === currentCpOptions.length}>
+                        全选
+                      </Button>
+                    </Space>
+                  </div>
+                )}
+              >
                 {currentCpOptions.map((option, index) => (
                   <Option key={option} value={option} showSearch showArrow>
                     {eventPointSelectEnum[option]?.text}
@@ -529,7 +659,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         rowKey="eventId"
         actionRef={actionRef}
         formRef={formRef}
-        dataSource={mirroData}
+        dataSource={mirrorData}
+        rowClassName={rowClassName}
         form={{
           ignoreRules: false,
           // syncToUrl: true,
@@ -589,19 +720,22 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
 
             if (filters.length > 0 || !isEmpty(filterCp) || !isEmpty(filterEngine)) {
               filterConfirmnButtonRef.current.click()
+            } else {
+              handleFolding(clone, 3)
             }
-            return {
-              data: mirroData,
-              success: true,
-              total: body?.length || 0,
-            }
+
+            // return {
+            //   data: mirrorData,
+            //   success: true,
+            //   // total: mirrorData?.length || 0,
+            // }
           } else {
             setCPQuery([])
-            return {
-              data: [],
-              success: true,
-              total: 0,
-            }
+            // return {
+            //   data: [],
+            //   success: true,
+            //   // total: 0,
+            // }
           }
         }}
         columns={initColumns}
