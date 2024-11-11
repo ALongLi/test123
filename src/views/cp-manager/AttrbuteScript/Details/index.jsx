@@ -424,7 +424,6 @@ const Details = (props) => {
                     type: 'link',
                     style: { width: 'unset' },
                   }}
-                  min={1}
                   copyIconProps={false}
                   deleteIconProps={{ tooltipText: '删除' }}
                   itemRender={({ listDom, action }) => (
