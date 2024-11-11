@@ -767,7 +767,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               />
             }
             onClick={advancedFilter}>
-            AdvancedFilter
+            高级筛选
           </Button>,
         ]}
         options={{
