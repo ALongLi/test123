@@ -978,14 +978,14 @@ const nseRouteList = [
             element: lazyLoad(() => import('@/pages/decision-table/detailsView')),
           },
           {
-            path: 'decision-table/details',
+            path: 'wide-table/details',
             label: '实时宽表详情',
             //role: ['nse_decision_table:view', 'B00000102'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/decision-table/details')),
           },
           {
-            path: 'decision-table/data-config',
+            path: 'wide-table/data-config',
             label: '实时宽表数据配置',
             //role: ['nse_decision_table:view', 'B00000101'],
             hidden: true,
