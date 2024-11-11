@@ -29,6 +29,7 @@ import CommonHistoryList from '@/components/CommonHistoryList'
 import { isCanOption } from '@/utils/member'
 import TestModal from '../Modal/TestModal'
 import './index.ctc.css'
+import UniformModal from '../Modal/UniformModal'
 import { FileTextOutlined, CopyTwoTone, InfoCircleOutlined } from '@ant-design/icons'
 const layout = {
   labelCol: {
@@ -52,6 +53,9 @@ const DetailsView = (props) => {
   const { details, goto, dataTypeSelect = [], ruleVersion, roles, modelInputValueMap = [] } = props
 
   const [testModalVisible, setTestModalVisible] = useState(false)
+  const [targetUniformParam, setTargetUniformParam] = useState('')
+  const [targetUniformParamType, setTargetUniformParamType] = useState('')
+  const [isUniformModalOpen, setUniformModalOpen] = useState(false);
   const formRef = useRef()
   const uploadProps = {
     name: 'file',
@@ -154,6 +158,19 @@ const DetailsView = (props) => {
     }
   }
 
+  const uniformModalClick = async (index, type) => {
+    switch (type) {
+      case 'INPUT':
+        setTargetUniformParam(details.inputs[index].key)
+        setTargetUniformParamType('INPUT')
+        break
+      case 'OUTPUT':
+        setTargetUniformParam(details.outputs[index].key)
+        setTargetUniformParamType('OUTPUT')
+        break
+    }
+    setUniformModalOpen(true)
+  }
   return (
     <div className="con-bg">
       <ProForm
@@ -247,7 +264,7 @@ const DetailsView = (props) => {
                               alignItems: 'baseline',
                               //width: '90%',
                             }}>
-                            <Col span={6}>
+                            <Col span={8}>
                               <ProFormText
                                 disabled={true}
                                 name="key"
@@ -256,7 +273,7 @@ const DetailsView = (props) => {
                                 {...paramLayout}
                               />
                             </Col>
-                            <Col span={8}>
+                            <Col span={5}>
                               <div>
                                 <ProForm.Item
                                   width="md"
@@ -289,7 +306,7 @@ const DetailsView = (props) => {
                                 {...paramLayout}
                               />
                             </Col>
-                            <Col span={4}>
+                            <Col span={5}>
                               <ProFormSelect
                                 disabled={true}
                                 options={dataTypeSelect}
@@ -299,6 +316,12 @@ const DetailsView = (props) => {
                                 {...paramLayout}
                               />
                             </Col>
+                            {
+                              details?.uniformFileId
+                                ? <a style={{ position: 'relative', top: '-2px', left: '10px' }} onClick={() => uniformModalClick(index, 'INPUT')}>归一化</a>
+                                : null
+                            }
+
                           </Row>
                         </ProForm.Group>
                       )
@@ -324,38 +347,46 @@ const DetailsView = (props) => {
                     wrapperCol={{
                       span: 24,
                     }}>
-                    <ProForm.Group key="outputsGroup">
-                      <Row>
-                        <Col span={8}>
-                          <ProFormText
-                            disabled={true}
-                            width="md"
-                            name="key"
-                            label="参数名称"
-                            {...paramLayout}
-                          />
-                        </Col>
-                        <Col span={8}>
-                          <ProFormText
-                            disabled={true}
-                            width="md"
-                            name="desc"
-                            label="参数描述"
-                            {...paramLayout}
-                          />
-                        </Col>
-                        <Col span={8}>
-                          <ProFormSelect
-                            disabled={true}
-                            options={dataTypeSelect}
-                            width="md"
-                            name="dataType"
-                            label="数据类型"
-                            {...paramLayout}
-                          />
-                        </Col>
-                      </Row>
-                    </ProForm.Group>
+                    {(f, index, action) => {
+                      return (
+                        <ProForm.Group key="outputsGroup">
+                          <Row>
+                            <Col span={8}>
+                              <ProFormText
+                                disabled={true}
+                                width="md"
+                                name="key"
+                                label="参数名称"
+                                {...paramLayout}
+                              />
+                            </Col>
+                            <Col span={7}>
+                              <ProFormText
+                                disabled={true}
+                                width="md"
+                                name="desc"
+                                label="参数描述"
+                                {...paramLayout}
+                              />
+                            </Col>
+                            <Col span={7}>
+                              <ProFormSelect
+                                disabled={true}
+                                options={dataTypeSelect}
+                                width="md"
+                                name="dataType"
+                                label="数据类型"
+                                {...paramLayout}
+                              />
+                            </Col>
+                            {
+                              details?.uniformFileId
+                                ? <a style={{ position: 'relative', top: '3px', left: '20px' }} onClick={() => uniformModalClick(index, 'OUTPUT')}>归一化</a>
+                                : null
+                            }
+                          </Row>
+                        </ProForm.Group>)
+                    }}
                   </ProFormList>
                 </Panel>
               </Collapse>
@@ -392,6 +423,16 @@ const DetailsView = (props) => {
         form={formRef}
         testModalVisible={testModalVisible}
         setTestModalVisible={setTestModalVisible}></TestModal>
+      <UniformModal
+        isUniformModalOpen={isUniformModalOpen}
+        setUniformModalOpen={setUniformModalOpen}
+        params={{
+          fileId: details?.uniformFileId,
+          fileName: details?.uniformFileName,
+          name: targetUniformParam,
+          type: targetUniformParamType,
+        }}
+      />
     </div>
   )
 }
