@@ -195,6 +195,18 @@ export async function downloadNewModel(files) {
     )
   )
 }
+// 归一化下载
+export async function downloadUniformModel(files) {
+  files.map((file) =>
+    requestNSEBlob(
+      {
+        url: 'model-uniform-file/download?fileId=' + file?.fileId + '&fileName=' + file?.fileName,
+        showMsg: true,
+      },
+      file?.fileName
+    )
+  )
+}
 
 //  模型归一化文件-列表
 export async function getModelUniformList(param) {

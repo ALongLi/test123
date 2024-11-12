@@ -5,8 +5,7 @@ import { Button, message, Modal, TreeSelect } from 'antd'
 import moment from 'moment'
 import {
   getModelUniformList,
-  downloadFile,
-  downloadNewModel
+  downloadUniformModel
 } from '@/services/model-platform'
 import { isCanOption } from '@/utils/member'
 import LinkButton from '@/components/LinkButton'
@@ -25,6 +24,11 @@ function TableList(props) {
     {
       title: '模型版本',
       dataIndex: 'ruleVersion',
+      hideInSearch: true
+    },
+    {
+      title: '归一化文件名',
+      dataIndex: 'fileName',
       hideInSearch: true
     },
     {
@@ -65,7 +69,7 @@ function TableList(props) {
       render: (_, record) => {
         let arr = []
         arr.push(
-          <LinkButton key="download" onClick={() => downloadNewModel([record])}>
+          <LinkButton key="download" onClick={() => downloadUniformModel([record])}>
             下载
           </LinkButton>
         )

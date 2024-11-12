@@ -77,7 +77,9 @@ const Details = (props) => {
   const [testModalVisible, setTestModalVisible] = useState(false)
   // 归一化参数
   const [uniformFileId, setUniformFileId] = useState(props.details?.uniformFileId || '')
+  console.log("🚀 ~ Details ~ uniformFileId:", uniformFileId)
   const [uniformFileName, setUniformFileName] = useState(props.details?.uniformFileName || '')
+  console.log("🚀 ~ Details ~ uniformFileName:", uniformFileName)
   const [targetUniformParam, setTargetUniformParam] = useState('')
   const [targetUniformParamType, setTargetUniformParamType] = useState('')
   const [isUniformModalOpen, setUniformModalOpen] = useState(false);
@@ -173,7 +175,7 @@ const Details = (props) => {
       withCredentials: true,
       listType: 'text',
       onDownload: (uniformFile) => {
-        return downloadNSEFFileWithUrl('model-uniform-file/download?fileId=' + uniformFile?.fileId, uniformFile)
+        return downloadNSEFFileWithUrl(`model-uniform-file/download?fileId=${uniformFile?.fileId}&fileName=${uniformFileName}`, uniformFile)
       },
       showUploadList: {
         showDownloadIcon: true,

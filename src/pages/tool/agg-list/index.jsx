@@ -72,12 +72,13 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         if (record?.isNewEngine && record?.isVerify) {
           return (
             <div>
-              {record.isExpandable ? (
-                <Button onClick={() => handleExpand(record)}>
-                  {/* {record.expanded ? '收起' : '展开'} */}111
-                </Button>
-              ) : null}
-              111
+              {
+                record.isExpandable ? (
+                  <a onClick={() => handleExpand(record)} style={{ marginRight: '10px' }}>
+                    {record.isExpanded ? <MinusCircleOutlined /> : <PlusCircleOutlined />}
+                  </a>
+                ) : null
+              }
               {text}
               <Tag color="red" style={{ marginLeft: '5px' }}>
                 新
@@ -90,11 +91,13 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         } else if (record?.isNewEngine || record?.isVerify) {
           return record?.isNewEngine ? (
             <div>
-              {record.isExpandable ? (
-                <Button onClick={() => handleExpand(record)}>
-                  {/* {record.expanded ? '收起' : '展开'} */}111
-                </Button>
-              ) : null}
+              {
+                record.isExpandable ? (
+                  <a onClick={() => handleExpand(record)} style={{ marginRight: '10px' }}>
+                    {record.isExpanded ? <MinusCircleOutlined /> : <PlusCircleOutlined />}
+                  </a>
+                ) : null
+              }
               {text}
               <Tag color="red" style={{ marginLeft: '5px' }}>
                 新
