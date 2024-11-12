@@ -523,6 +523,13 @@ function DetailsView(props) {
           )
           break
         }
+        // 推送实时宽表
+        case ACTIONS_TYPE.PUSH_WIDETABLE:
+          dom = (
+            <div className="df mb20" key={`${ACTIONS_TYPE.PUSH_WIDETABLE}_${index}`}>
+              11111
+            </div>
+          )
         // 推送实时变量
         case ACTIONS_TYPE.PUSH_VARIABLE:
           dom = (

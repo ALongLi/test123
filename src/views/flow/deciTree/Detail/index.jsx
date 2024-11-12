@@ -682,6 +682,10 @@ function Detail(props) {
         })
         subjectJson = { columns: columns }
         break
+      // 推送实时宽表 
+     case ACTIONS_TYPE.PUSH_WIDETABLE:
+      subjectJson = { tableName: '', columns: [] }
+      break
       // 推送实时变量action入参
       case ACTIONS_TYPE.PUSH_VARIABLE:
         subjectJson = { tableName: '', columns: [] }
@@ -1294,6 +1298,13 @@ function Detail(props) {
           )
           break
         }
+          // 推送实时宽表
+        case ACTIONS_TYPE.PUSH_WIDETABLE:
+          dom = (
+            <div className="df mb20" key={`${ACTIONS_TYPE.PUSH_WIDETABLE}_${index}`}>
+              111
+            </div>
+          )
         // 推送实时变量
         case ACTIONS_TYPE.PUSH_VARIABLE:
           dom = (
@@ -1675,6 +1686,10 @@ function Detail(props) {
           if (!item.subjectJson[key] && key !== 'relationId' && !key.startsWith('extDataMap')) {
             isNotEmpty = false
           }
+        }
+        // 推送实时宽表 保存入参
+        if (item.action == 'PUSH_WIDETABLE') {
+           console.log('推送实时宽表 保存入参item', item)
         }
         if (item.action == 'PUSH_VARIABLE') {
           const dataKeyCol = item.subjectJson.columns.filter((item) => {

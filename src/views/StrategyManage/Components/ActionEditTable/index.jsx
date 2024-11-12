@@ -1315,7 +1315,44 @@ const Index = (props) => {
           controlled={true}
         />
       )}
-
+      {/* 推送实时宽表 */}
+      {actionsType.includes('PUSH_WIDETABLE') && (
+        <EditableProTable
+            rowKey="id"
+            //  editableFormRef={editorFormRefQmq}
+            value={dataSourceVARIABLE}
+            onChange={(val) => {
+              setDataSource({
+                dataSourceVARIABLE: val,
+              })
+            }}
+            headerTitle="推送实时宽表"
+            recordCreatorProps={{
+              position: 'bottom',
+              record: () => ({ id: `0${Date.now()}`, action: 'PUSH_WIDETABLE' }),
+              // newRecordType: 'dataSource',
+              creatorButtonText: '推送实时宽表',
+              newRecordType: 'dataSource',
+            }}
+            toolBarRender={() => []}
+            columns={columnsVariable}
+            editable={{
+              type: 'multiple',
+              form: formPushVar,
+              editableKeys: editableKeys?.editableKeysVARIABLE,
+              onChange: (val) => {
+                setEditableRowKeys({
+                  editableKeysVARIABLE: val,
+                })
+              },
+              actionRender: (row, config, defaultDom) => {
+                return [defaultDom.delete || defaultDom.cancel]
+              },
+            }}
+            controlled={true}
+            bordered
+          />
+      )}
       {/* 推送实时变量 */}
       {actionsType.includes('PUSH_VARIABLE') && (
         <EditableProTable

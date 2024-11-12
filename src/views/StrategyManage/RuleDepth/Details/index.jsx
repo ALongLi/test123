@@ -101,6 +101,7 @@ const Details = (props) => {
       dataSourceQmq,
       dataSourceEmail,
       dataSourceEngine,
+      dataSourceWIDETABLE = [],
       dataSourceVARIABLE,
       dataSourceMerchant,
       dataSourceWorkOrder,
@@ -118,9 +119,14 @@ const Details = (props) => {
     if (dataSourceEngine.length > 0) {
       arr.push('PUSH_ENGINE_LIST')
     }
+      // 推送实时宽表
+    if (dataSourceWIDETABLE.length > 0) {
+      arr.push('PUSH_WIDETABLE')
+    }
     if (dataSourceVARIABLE.length > 0) {
       arr.push('PUSH_VARIABLE')
     }
+    
     if (dataSourceMerchant.length > 0) {
       arr.push('MERCHANT_DISPOSAL')
     }
@@ -182,6 +188,9 @@ const Details = (props) => {
     }
     if (actionsType.includes('PUSH_ENGINE_LIST')) {
       await formEngine.validateFields()
+    }
+    if (actionsType.includes('PUSH_WIDETABLE')){
+      //await formPushVar.validateFields()
     }
     if (actionsType.includes('PUSH_VARIABLE')) {
       await formPushVar.validateFields()

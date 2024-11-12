@@ -30,6 +30,7 @@ export const actions = [
   { key: 'SEND_EMAIL', value: 'SEND_EMAIL', label: '发送邮件' },
   { key: 'PUSH_ENGINE_LIST', value: 'PUSH_ENGINE_LIST', label: '推送引擎名单库' },
   { key: 'MERCHANT_DISPOSAL', value: 'MERCHANT_DISPOSAL', label: '商户综合处置服务' },
+  { key: 'PUSH_WIDETABLE', value: 'PUSH_WIDETABLE', label: '推送实时宽表' },
   { key: 'PUSH_VARIABLE', value: 'PUSH_VARIABLE', label: '推送实时变量' },
   { key: 'CREATE_WORKSHEET', value: 'CREATE_WORKSHEET', label: '创建工单' },
   { key: 'OFFLINE_AUTO_WORKSHEET', value: 'OFFLINE_AUTO_WORKSHEET', label: '自动定性且录黑服务' },
@@ -50,6 +51,7 @@ export enum ACTIONS_TYPE {
   SEND_TRIPPAL = 'SEND_TRIPPAL',
   CREATE_WORKSHEET = 'CREATE_WORKSHEET',
   PUSH_VARIABLE = 'PUSH_VARIABLE',
+  PUSH_WIDETABLE = 'PUSH_WIDETABLE', // 推送实时宽表
   MERCHANT_DISPOSAL = 'MERCHANT_DISPOSAL',
   OFFLINE_AUTO_WORKSHEET = 'OFFLINE_AUTO_WORKSHEET' // 自动定性且录黑
 }
