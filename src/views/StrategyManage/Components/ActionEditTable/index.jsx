@@ -50,6 +50,7 @@ const Index = (props) => {
   const editorFormRefCounter = useRef()
   const {
     dataSourceEngine,
+    dataSourceWIDETABLE,//推送实时宽表
     dataSourceVARIABLE,
     dataSourceAutoMatic, //自动定性且录黑
     dataSourceMerchant,
@@ -196,6 +197,117 @@ const Index = (props) => {
             const { dataSourceMerchant } = dataSource
             setDataSource({
               dataSourceMerchant: dataSourceMerchant.filter((item) => item.id !== record.id),
+            })
+          }}>
+          删除
+        </a>,
+      ],
+    },
+  ]
+  const columnsWidetable = [
+    {
+      title: '变量表名',
+      dataIndex: 'tableName',
+      valueType: 'select',
+      fieldProps: (from, { rowKey, rowIndex }) => {
+        return {
+          showSearch: true,
+          allowClear: false,
+          options: state.varList,
+          onChange: async (value) => {
+            const beginTime = new Date().getTime()
+            // 通过表名的value值 筛选出第二列所映射展示的数据
+            const table = state.varList.filter((item) => {
+              return item.value == value
+            })[0]
+
+            let tmpCol = []
+            table?.columns?.forEach((item, index) => {
+              tmpCol.push({ columnName: item.name, columnValue: '', columnValueType: '' })
+            })
+            dataSourceWIDETABLE[rowIndex].columns = tmpCol
+            dataSourceWIDETABLE[rowIndex].tableName = value
+
+            console.log('formPushVar', formPushVar.getFieldsValue())
+            console.log('rowKey,rowIndex', rowKey, rowIndex)
+           
+            const endTime = new Date().getTime()
+            setTimeout(() => {
+              setDataSource({
+                dataSourceWIDETABLE: [...dataSourceWIDETABLE],
+              })
+            }, 100)
+          },
+        }
+      },
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+      ellipsis: true,
+    },
+    {
+      title: '列数据',
+      dataIndex: 'columns',
+      width: 600,
+      renderFormItem: (_, { record, recordKey, ...rest }) => {
+        let table = {}
+        if (record?.tableName) {
+          table = state.varList.filter((item) => {
+            return item.value == record.tableName
+          })[0]
+        }
+        return (
+          <VarInput
+            attrFeature={state.attrFeature}
+            recordKey={recordKey}
+            tableObj={table || {}}
+            columnsData={record?.columns}
+          />
+        )
+      },
+      ellipsis: true,
+      render(_, { columns, action }) {
+        return columns?.map(({ columnName, columnValue, splitKey }) => {
+          return (
+            <>
+              <Tag style={{ marginBottom: '5px' }}>
+                <span>列名：{columnName}</span>
+                <span>值：{columnValue}</span>
+                {columnName === 'data_key' && (
+                  <>
+                    <Checkbox
+                      checked={splitKey}
+                      style={{ marginLeft: '5px', marginRight: '5px' }}
+                    />
+                    <span>拆</span>
+                  </>
+                )}
+              </Tag>
+              <br />
+            </>
+          )
+        })
+      },
+    },
+    {
+      title: '操作',
+      valueType: 'option',
+      render: (text, record, _, action) => [
+        <a
+          key="editable"
+          onClick={() => {
+            action?.startEditable?.(record.id)
+          }}>
+          编辑
+        </a>,
+        <a
+          key="delete"
+          onClick={() => {
+            const { dataSourceWIDETABLE } = dataSource
+            setDataSource({
+              dataSourceWIDETABLE: dataSourceWIDETABLE.filter((item) => item.id !== record.id),
             })
           }}>
           删除
@@ -991,6 +1103,10 @@ const Index = (props) => {
     setEditableRowKeys({
       editableKeysCounter: dataSourceEngine?.map((item) => item.id),
     })
+    // 推送实时宽表
+    setEditableRowKeys({
+      editableKeysWIDETABLE: dataSourceWIDETABLE?.map((item) => item.id),
+    })
     setEditableRowKeys({
       editableKeysVARIABLE: dataSourceVARIABLE?.map((item) => item.id),
     })
@@ -1320,10 +1436,10 @@ const Index = (props) => {
         <EditableProTable
             rowKey="id"
             //  editableFormRef={editorFormRefQmq}
-            value={dataSourceVARIABLE}
+            value={dataSourceWIDETABLE}
             onChange={(val) => {
               setDataSource({
-                dataSourceVARIABLE: val,
+                dataSourceWIDETABLE: val,
               })
             }}
             headerTitle="推送实时宽表"
@@ -1335,14 +1451,14 @@ const Index = (props) => {
               newRecordType: 'dataSource',
             }}
             toolBarRender={() => []}
-            columns={columnsVariable}
+            columns={columnsWidetable}
             editable={{
               type: 'multiple',
               form: formPushVar,
-              editableKeys: editableKeys?.editableKeysVARIABLE,
+              editableKeys: editableKeys?.editableKeysWIDETABLE,
               onChange: (val) => {
                 setEditableRowKeys({
-                  editableKeysVARIABLE: val,
+                  editableKeysWIDETABLE: val,
                 })
               },
               actionRender: (row, config, defaultDom) => {

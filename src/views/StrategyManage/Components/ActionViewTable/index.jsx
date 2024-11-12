@@ -88,6 +88,39 @@ const Index = (props) => {
       },
     },
   ]
+  // 推送实时宽表
+  const columnsWidetable = [
+    {
+      title: '变量表名',
+      dataIndex: 'tableName',
+      ellipsis: true,
+    },
+    {
+      title: '列数据',
+      dataIndex: 'columns',
+      ellipsis: true,
+      render(_, { columns }) {
+        return columns?.map(({ columnName, columnValue,splitKey}) => {
+          return (
+            <>
+              <Tag style={{ marginBottom: '5px' }}>
+                <span>列名：{columnName} </span>
+                <span>值：{columnValue}</span>
+                {columnName === 'data_key' && 
+                  <>
+                    <Checkbox checked={splitKey} style={{marginLeft:'5px',marginRight:'5px'}}/>
+                    <span>拆</span>
+                  </>
+                }
+              </Tag>
+              <br />
+            </>
+          )
+        })
+      },
+    },
+  ]
+
 // 推送实时变量
   const columnsVariable = [
     {
@@ -369,7 +402,18 @@ const columnsTP = [
           bordered
         />
       )}
-
+      {dataSource?.dataSourceWIDETABLE?.length > 0 && (
+        <ProTable
+          rowKey="id"
+          columns={columnsWidetable}
+          headerTitle="推送实时宽表"
+          dataSource={dataSource?.dataSourceWIDETABLE}
+          search={false}
+          options={false}
+          pagination={false}
+          bordered
+        />
+      )}
       {dataSource?.dataSourceVARIABLE?.length > 0 && (
         <ProTable
           rowKey="id"

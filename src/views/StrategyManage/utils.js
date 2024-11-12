@@ -12,6 +12,7 @@ export const paramsToActions = (actions) => {
     dataSourceEmail: [],
     dataSourceCounter: [],
     dataSourceEngine: [],
+    dataSourceWIDETABLE = [],
     dataSourceVARIABLE: [],
     dataSourceMerchant: [],
     dataSourceWorkOrder: [],
@@ -90,7 +91,7 @@ export const paramsToActions = (actions) => {
         }
         // 推送实时宽表
         case 'PUSH_WIDETABLE':
-          newActions.dataSourceVARIABLE.push({
+          newActions.dataSourceWIDETABLE.push({
             action: item.action,
             id: `00${i}`,
             ...subjectJson,
@@ -147,6 +148,7 @@ export const actionsToParams = (
     dataSourceEmail = [],
     dataSourceCounter = [],
     dataSourceEngine = [],
+    dataSourceWIDETABLE = [],
     dataSourceVARIABLE = [],
     dataSourceMerchant = [],
     dataSourceWorkOrder = [],
@@ -237,7 +239,7 @@ export const actionsToParams = (
     })
    // 推送实时宽表
    actionsType.includes('PUSH_WIDETABLE') &&
-   dataSourceVARIABLE?.forEach(({ tableName, columns, action }) => {
+   dataSourceWIDETABLE?.forEach(({ tableName, columns, action }) => {
      const subjectJson = { tableName, columns }
      actions.push({
        action,
