@@ -14,9 +14,6 @@ const columns = [
   },
 ];
 
-
-
-
 const UniformModal = (props) => {
   const { isUniformModalOpen, setUniformModalOpen, params } = props
   const [data, setData] = useState();
@@ -47,33 +44,23 @@ const UniformModal = (props) => {
   }
 
   const handleTableChange = (pagination, filters, sorter) => {
+    console.log("🚀 ~ handleTableChange ~ pagination:", pagination)
     setTableParams({
       pagination,
-      filters,
-      sortOrder: Array.isArray(sorter) ? undefined : sorter.order,
-      sortField: Array.isArray(sorter) ? undefined : sorter.field,
     });
-
-    // `dataSource` is useless since `pageSize` changed
-    if (pagination.pageSize !== tableParams.pagination?.pageSize) {
-      setData([]);
-    }
   };
 
   useEffect(() => {
-    fetchData()
+    console.log('请求了')
+    if (params.name) {
+      fetchData()
+    }
   }, [params, tableParams.pagination?.current, tableParams.pagination?.pageSize])
 
   const handleOk = () => {
     setUniformModalOpen(false);
   };
   const handleCancel = () => {
-    setTableParams({
-      pagination: {
-        current: 1,
-        pageSize: 10,
-      },
-    })
     setUniformModalOpen(false);
   };
 
@@ -81,7 +68,7 @@ const UniformModal = (props) => {
     <Modal title={title} open={isUniformModalOpen} onOk={handleOk} onCancel={handleCancel} centered footer={null} width={1000}>
       <Table
         columns={columns}
-        rowKey={(record) => `${record.range}-${record.value}`}
+        // rowKey={(record) => `${record.range}-${record.value}`}
         dataSource={data}
         pagination={tableParams.pagination}
         loading={loading}
