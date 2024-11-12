@@ -313,6 +313,18 @@ export default function Index() {
     })
     return tenand
   }
+  const renderContent = () => {
+    if (forbidden) return <NoForbidden />
+    if (tenantDomain.tenantList.length == 0) {
+      //没有租户，可直接显示
+      return <Outlet key={location.pathname + location.search} />
+    } else {
+       //有租户，还要等用户信息，CP点数据都返回后再显示
+      if (userInfo.account && eventPoint?.map && Object.keys(eventPoint?.map).length > 0) {
+        return <Outlet key={location.pathname + location.search} />
+      }
+    }
+  }
 
   const dropMenu = (
     <Menu
@@ -421,90 +433,6 @@ export default function Index() {
       icon: <SettingFilled />,
       label: <Link to="/user/profile">个人资料</Link>,
     },
-    // {
-    //   key: '2',
-    //   icon: <EyeInvisibleOutlined />,
-    //   label: (
-    //     <ModalForm
-    //       title="修改密码"
-    //       trigger={<a>修改密码</a>}
-    //       form={form}
-    //       autoFocusFirstInput
-    //       modalProps={{
-    //         destroyOnClose: true,
-    //         onCancel: () => console.log('run'),
-    //       }}
-    //       submitTimeout={2000}
-    //       onFinish={async (values) => {
-    //         const { code } = await modifyPassword(values)
-    //         console.log(values.name)
-    //         if (code != -1) {
-    //           form.resetFields()
-    //           message.success('修改成功，请重新登录')
-    //           return true
-    //         }
-    //       }}>
-    //       <ProFormText.Password
-    //         name="oldPassword"
-    //         label="旧密码"
-    //         placeholder={'请输入旧密码'}
-    //         rules={[
-    //           {
-    //             required: true,
-    //             message: '请输入旧密码',
-    //           },
-    //         ]}
-    //       />
-
-    //       <ProFormText.Password
-    //         name="newPassword"
-    //         label="新密码"
-    //         dependencies={['oldPassword']}
-    //         placeholder={'请输入新密码'}
-    //         rules={[
-    //           {
-    //             required: true,
-    //             message: '请输入新密码！',
-    //           },
-    //           //密码强度正则，最少6位，包括至少1个大写字母，1个小写字母，1个数字，1个特殊字符 var pPattern = /^.*(?=.{6,})(?=.*\d)(?=.*[A-Z])(?=.*[a-z])(?=.*[!@#$%^&*? ]).*$/;
-    //           ({ getFieldValue }) => ({
-    //             validator(_, value) {
-    //               const pPattern = /^.*(?=.{6,})(?=.*\d)(?=.*[A-Za-z]).*$/
-    //               if (getFieldValue('oldPassword') == value) {
-    //                 return Promise.reject(new Error('新密码不能与旧密码一样!'))
-    //               } else if (pPattern.test(value)) {
-    //                 return Promise.resolve()
-    //               } else {
-    //                 return Promise.reject(new Error('最少6位，至少包含英文字母和数字!'))
-    //               }
-    //             },
-    //           }),
-    //         ]}
-    //       />
-
-    //       <ProFormText.Password
-    //         name="confirmPassword"
-    //         label="确认密码"
-    //         dependencies={['newPassword']}
-    //         placeholder={'请再次输入新密码！'}
-    //         rules={[
-    //           {
-    //             required: true,
-    //             message: '请再次输入新密码！',
-    //           },
-    //           ({ getFieldValue }) => ({
-    //             validator(_, value) {
-    //               if (!value || getFieldValue('newPassword') === value) {
-    //                 return Promise.resolve()
-    //               }
-    //               return Promise.reject(new Error('两次输入密码不匹配!'))
-    //             },
-    //           }),
-    //         ]}
-    //       />
-    //     </ModalForm>
-    //   ),
-    // },
     {
       key: '4',
       icon: <ExportOutlined />,
@@ -696,14 +624,7 @@ export default function Index() {
             </ScrollBar>
           </Sider>
           <Content id="content" className="p-6 relative">
-            {forbidden ? (
-              <NoForbidden />
-            ) : (
-              userInfo.account &&
-              Object.keys(eventPoint.map).length > 0 && (
-                <Outlet key={location.pathname + location.search} />
-              )
-            )}
+            {renderContent()}
           </Content>
         </Layout>
         <BackTop
