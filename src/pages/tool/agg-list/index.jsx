@@ -24,6 +24,16 @@ import './index.scss'
 
 let bypassEnum = {}
 export default withNavigation(({ query, roles, tenantDomain }) => {
+  const [open, setOpen] = useState(false)
+  const [keys, setKeys] = useState([])
+  const [filters, setFilters] = useState([])
+  const [data, setData] = useState([])
+  console.log("🚀 ~ withNavigation ~ data:", data)
+  const [mirrorData, setMirrorData] = useState([])
+  console.log("🚀 ~ withNavigation ~ mirrorData:", mirrorData)
+  const [filterCp, setFilterCp] = useState([])
+  const [filterEngine, setFilterEngine] = useState('')
+  const [adnancedFilterActive, setAdnancedFilterActive] = useState(false)
   const actionRef = useRef()
   const formRef = useRef()
   const filterConfirmnButtonRef = useRef()
@@ -363,18 +373,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     }
   }
 
-  const [open, setOpen] = useState(false)
 
-  const [keys, setKeys] = useState([])
-  const [filters, setFilters] = useState([])
-  const [data, setData] = useState([])
-  const [mirrorData, setMirrorData] = useState([])
-  console.log("🚀 ~ withNavigation ~ mirrorData:", mirrorData)
-
-  const [filterCp, setFilterCp] = useState([])
-  const [filterEngine, setFilterEngine] = useState('')
-
-  const [adnancedFilterActive, setAdnancedFilterActive] = useState(false)
 
   useEffect(() => {
     updateAdvancedFilterActive()
@@ -479,13 +478,17 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       // 更新 lastEpNo 以供下次迭代使用
       lastEpNo = currentEpNo;
     });
-    // 检查最后一个数据段，以防它是连续的且满足条件（虽然这通常会在下一次迭代中处理，但这里是安全的）
-    if (currentGroup.length >= minConsecutiveRows) {
-      const lastGroupFirstItem = { ...currentGroup[0] };
-      const lastGroupFirstItemId = currentGroup[0].eventId;
-      expandedDataMap[lastGroupFirstItemId] = currentGroup;
-      lastGroupFirstItem.isExpandable = true;
-      consecutiveEpNos.push(lastGroupFirstItem);
+    // 检查循环结束后 currentGroup 是否还有数据
+    if (currentGroup.length > 0) {
+      if (currentGroup.length >= minConsecutiveRows) {
+        const firstItem = { ...currentGroup[0] };
+        const firstItemId = currentGroup[0].eventId;
+        expandedDataMap[firstItemId] = currentGroup;
+        firstItem.isExpandable = true;
+        consecutiveEpNos.push(firstItem);
+      } else {
+        consecutiveEpNos.push(...currentGroup);
+      }
     }
     setMirrorData(consecutiveEpNos.map(item => ({
       ...item,
