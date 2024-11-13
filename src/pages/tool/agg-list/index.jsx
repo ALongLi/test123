@@ -318,6 +318,9 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       dataIndex: item,
       // hideInTable: true,
       initialValue: urlState?.[item],
+      render: (_, record) => [
+        record?.customFields?.[item]
+      ],
     }
   })
   const initColumns = [...staticColumns, ...queryColumns, ...lastColumns]
