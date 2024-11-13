@@ -103,7 +103,7 @@ function TableList(props) {
       title: '描述',
       dataIndex: 'ruleDesc',
       //  ellipsis: true,
-      width: 150,
+      width: 250,
     },
     {
       title: '运行状态',
@@ -170,6 +170,7 @@ function TableList(props) {
       dataIndex: 'createAt',
       hideInSearch: true,
       valueType: 'dateTime',
+      width: 100,
       // hideInTable: true,
     },
     {
@@ -183,6 +184,7 @@ function TableList(props) {
       dataIndex: 'updateAt',
       hideInSearch: true,
       valueType: 'dateTime',
+      width: 100,
       sorter: (a, b) => a.updateAt - b.updateAt,
     },
     {
