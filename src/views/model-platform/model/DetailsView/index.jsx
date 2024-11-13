@@ -57,6 +57,7 @@ const DetailsView = (props) => {
   const [targetUniformParamType, setTargetUniformParamType] = useState('')
   const [isUniformModalOpen, setUniformModalOpen] = useState(false);
   const formRef = useRef()
+  const actionRef = useRef()
   const uploadProps = {
     name: 'file',
     label: '模型文件上传',
@@ -249,6 +250,7 @@ const DetailsView = (props) => {
                     copyIconProps={false}
                     deleteIconProps={false}
                     creatorButtonProps={false}
+                    actionRef={actionRef}
                     labelCol={{
                       span: 0,
                     }}
@@ -340,6 +342,7 @@ const DetailsView = (props) => {
                     alwaysShowItemLabel
                     copyIconProps={false}
                     deleteIconProps={false}
+                    actionRef={actionRef}
                     creatorButtonProps={false}
                     labelCol={{
                       span: 0,
