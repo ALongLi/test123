@@ -65,7 +65,7 @@ function Index(props) {
       title: '所属风险域',
       dataIndex: 'riskDomains',
       hideInSearch: true,
-      render: (riskDomains) => {
+      render: (_, { riskDomains }) => {
         return (
           <Space size={[8, 16]} wrap>
             {riskDomains?.map((text) => text)}
