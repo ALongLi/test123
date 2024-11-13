@@ -65,7 +65,9 @@ const DetailsView = (props) => {
     fieldProps: {
       withCredentials: true,
       listType: 'text',
-      onDownload: (file) => downloadNSEFFileWithUrl('file/download/' + file?.fileId, file),
+      onDownload: (file) => {
+        return downloadNSEFFileWithUrl(`modelFile/download?fileId=${file?.fileId}&fileName=${file?.name}`, file)
+      },
       showUploadList: {
         showDownloadIcon: true,
         showRemoveIcon: false,

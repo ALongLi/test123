@@ -97,7 +97,7 @@ const Details = (props) => {
       withCredentials: true,
       listType: 'text',
       onDownload: (file) => {
-        return downloadNSEFFileWithUrl('file/download/' + file?.fileId, file)
+        return downloadNSEFFileWithUrl(`modelFile/download?fileId=${file?.fileId}&fileName=${file?.name}`, file)
       },
       showUploadList: {
         showDownloadIcon: true,
