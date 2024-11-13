@@ -125,7 +125,7 @@ function TableList(props) {
       ellipsis: true,
     },
     {
-      title: '旁路笔数上限',
+      title: '旁路笔数上限（每分钟）',
       dataIndex: 'bypassQpm',
       hideInSearch: true,
       ellipsis: true,
