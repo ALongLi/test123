@@ -226,7 +226,7 @@ const Details = (props) => {
               {/* {platform == platformEnum.NSE && ( */}
               <Col span={8}>
                 <FormItem
-                  label="旁路笔数上限"
+                  label="旁路笔数上限（每分钟）"
                   name="bypassQpm"
                   rules={[{ required: true, message: '请输入' }]}>
                   <InputNumber
