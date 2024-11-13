@@ -88,7 +88,7 @@ const Details = (props) => {
       dataSourceQmq,
       dataSourceEmail,
       dataSourceEngine,
-      dataSourceWIDETABLE = [],
+      dataSourceWIDETABLE,
       dataSourceVARIABLE = [],
       dataSourceMerchant,
       dataSourceWorkOrder,

@@ -12,7 +12,7 @@ export const paramsToActions = (actions) => {
     dataSourceEmail: [],
     dataSourceCounter: [],
     dataSourceEngine: [],
-    dataSourceWIDETABLE = [],
+    dataSourceWIDETABLE:[],
     dataSourceVARIABLE: [],
     dataSourceMerchant: [],
     dataSourceWorkOrder: [],
