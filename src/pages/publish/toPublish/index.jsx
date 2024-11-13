@@ -129,7 +129,7 @@ class Index extends MyBasePage {
       totalCount,
     })
   }
-  cartQuery = async (selectParam, cur = 1, pageSize = 10) => {
+  cartQuery = async (selectParam, cur = 1, pageSize = 20) => {
     const { ruleRootUrl, urlForLink } = qconfigData.common
     console.log('发布单props', this.props)
     const {
