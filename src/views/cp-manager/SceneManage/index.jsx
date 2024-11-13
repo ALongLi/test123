@@ -130,6 +130,7 @@ function TableList(props) {
       hideInSearch: true,
       ellipsis: true,
       hideInTable: !isCanOption(roles, 'B00000161'),
+      width: 170,
     },
     {
       title: '验证流量转发',
