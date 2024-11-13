@@ -188,13 +188,15 @@ export async function downloadNewModel(files) {
   files.map((file) =>
     requestNSEBlob(
       {
-        url: 'modelFile/download?fileId=' + file?.fileId,
+        // url: 'modelFile/download?fileId=' + file?.fileId,
+        url: `modelFile/download?fileId=${file?.fileId}&fileName=${file?.fileName}`,
         showMsg: true,
       },
       file?.fileName
     )
   )
 }
+
 // 归一化下载
 export async function downloadUniformModel(files) {
   files.map((file) =>

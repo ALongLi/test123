@@ -28,7 +28,12 @@ function TableList(props) {
       hideInSearch: true
     },
     {
-      title: '文件版本',
+      title: '模型文件名',
+      dataIndex: 'fileName',
+      hideInSearch: true
+    },
+    {
+      title: '模型文件版本',
       dataIndex: 'fileVersion',
       hideInSearch: true
     },
