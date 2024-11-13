@@ -158,14 +158,14 @@ const DetailsView = (props) => {
     }
   }
 
-  const uniformModalClick = async (index, type) => {
+  const uniformModalClick = async (key, type) => {
     switch (type) {
       case 'INPUT':
-        setTargetUniformParam(details.inputs[index].key)
+        setTargetUniformParam(key)
         setTargetUniformParamType('INPUT')
         break
       case 'OUTPUT':
-        setTargetUniformParam(details.outputs[index].key)
+        setTargetUniformParam(key)
         setTargetUniformParamType('OUTPUT')
         break
     }
@@ -318,7 +318,7 @@ const DetailsView = (props) => {
                             </Col>
                             {
                               details?.uniformFileId
-                                ? <a style={{ position: 'relative', top: '-2px', left: '10px' }} onClick={() => uniformModalClick(index, 'INPUT')}>归一化</a>
+                                ? <a style={{ position: 'relative', top: '-2px', left: '10px' }} onClick={() => uniformModalClick(actionRef.current?.get(index)?.key, 'INPUT')} >归一化</a>
                                 : null
                             }
 
@@ -381,7 +381,7 @@ const DetailsView = (props) => {
                             </Col>
                             {
                               details?.uniformFileId
-                                ? <a style={{ position: 'relative', top: '3px', left: '20px' }} onClick={() => uniformModalClick(index, 'OUTPUT')}>归一化</a>
+                                ? <a style={{ position: 'relative', top: '3px', left: '20px' }} onClick={() => uniformModalClick(actionRef.current?.get(index)?.key, 'OUTPUT')}>归一化</a>
                                 : null
                             }
                           </Row>

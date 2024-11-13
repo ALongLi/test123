@@ -77,9 +77,7 @@ const Details = (props) => {
   const [testModalVisible, setTestModalVisible] = useState(false)
   // 归一化参数
   const [uniformFileId, setUniformFileId] = useState(props.details?.uniformFileId || '')
-  console.log("🚀 ~ Details ~ uniformFileId:", uniformFileId)
   const [uniformFileName, setUniformFileName] = useState(props.details?.uniformFileName || '')
-  console.log("🚀 ~ Details ~ uniformFileName:", uniformFileName)
   const [targetUniformParam, setTargetUniformParam] = useState('')
   const [targetUniformParamType, setTargetUniformParamType] = useState('')
   const [isUniformModalOpen, setUniformModalOpen] = useState(false);
@@ -352,14 +350,14 @@ const Details = (props) => {
     }
   }
 
-  const uniformModalClick = async (index, type) => {
+  const uniformModalClick = async (key, type) => {
     switch (type) {
       case 'INPUT':
-        setTargetUniformParam(details.inputs[index].key)
+        setTargetUniformParam(key)
         setTargetUniformParamType('INPUT')
         break
       case 'OUTPUT':
-        setTargetUniformParam(details.outputs[index].key)
+        setTargetUniformParam(key)
         setTargetUniformParamType('OUTPUT')
         break
     }
@@ -474,7 +472,6 @@ const Details = (props) => {
                       span: 24,
                     }}>
                     {(f, index, action) => {
-                      // console.log(f, index, action)
                       const row = actionRef.current?.get(index)
                       return (
                         <ProForm.Group key="intputGroup">
@@ -599,7 +596,7 @@ const Details = (props) => {
                             )}
                             {
                               uniformFileId
-                                ? <a style={{ position: 'relative', top: '-2px', left: '10px' }} onClick={() => uniformModalClick(index, 'INPUT')}>归一化</a>
+                                ? <a style={{ position: 'relative', top: '-2px', left: '10px' }} onClick={() => uniformModalClick(actionRef.current?.get(index)?.key, 'INPUT')}>归一化</a>
                                 : null
                             }
 
@@ -640,6 +637,7 @@ const Details = (props) => {
                     }}>
                     {(f, index, action) => {
                       const row = actionRef.current?.get(index)
+                      console.log("🚀 ~ Details ~ row:", row)
                       return (
                         <ProForm.Group key="outputsGroup">
                           <Row
@@ -685,7 +683,7 @@ const Details = (props) => {
                             </a>
                             {
                               uniformFileId
-                                ? <a style={{ position: 'relative', top: '-2px', left: '10px' }} onClick={() => uniformModalClick(index, 'OUTPUT')}>归一化</a>
+                                ? <a style={{ position: 'relative', top: '-2px', left: '10px' }} onClick={() => uniformModalClick(actionRef.current?.get(index)?.key, 'OUTPUT')}>归一化</a>
                                 : null
                             }
                           </Row>
