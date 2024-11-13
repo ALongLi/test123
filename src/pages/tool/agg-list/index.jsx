@@ -28,9 +28,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   const [keys, setKeys] = useState([])
   const [filters, setFilters] = useState([])
   const [data, setData] = useState([])
-  console.log("🚀 ~ withNavigation ~ data:", data)
   const [mirrorData, setMirrorData] = useState([])
-  console.log("🚀 ~ withNavigation ~ mirrorData:", mirrorData)
   const [filterCp, setFilterCp] = useState([])
   const [filterEngine, setFilterEngine] = useState('')
   const [adnancedFilterActive, setAdnancedFilterActive] = useState(false)
@@ -42,7 +40,6 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   const webSite = useSelector(({ common }) => common?.webSite)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
   const [expandedDataMap, setExpandedDataMap] = useState({});
-  console.log("🚀 ~ withNavigation ~ expandedDataMap:", expandedDataMap)
   const [cpQuery, setCPQuery] = useState([])
   const [currentCpOptions, setCurrentCpOptions] = useState([])
   // 聚合查询配置
@@ -78,7 +75,6 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       hideInSearch: true,
       width: 250,
       render: (text, record) => {
-        console.log("🚀 ~ record:", record)
         if (record?.isNewEngine && record?.isVerify) {
           return (
             <div>
@@ -180,9 +176,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       valueType: 'dateTime',
       ellipsis: true,
       hideInSearch: true,
-      sorter: (a, b) => {
-        return moment(a.date).unix() - moment(b.date).unix()
-      },
+      sorter: true,
       render: (_, record) => {
         return record?.date ? moment(record?.date).format('YYYY-MM-DD HH:mm:ss') : '-'
       },
@@ -444,6 +438,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     // setMirrorData(filteredData)
     setOpen(false)
   }
+
   // 处理折叠
   // minConsecutiveRows最小折叠行数
   // isExpandable 当前行是否可展开
@@ -672,7 +667,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
           // syncToUrl: true,
           // isKeyPressSubmit: true,
         }}
-        request={async (params) => {
+        request={async (params, sort, filter) => {
           if (params.processCode) {
             const relParams = {
               //   ...params,
@@ -719,7 +714,11 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               })
               setKeys(localKeys)
             }
-
+            if (sort?.date === "descend") {
+              body.sort((a, b) => {
+                return new Date(b.date) - new Date(a.date);
+              });
+            }
             setData(body)
             const clone = body.map((item) => ({ ...item }))
             setMirrorData(clone)
@@ -729,19 +728,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
             } else {
               handleFolding(clone, 3)
             }
-
-            // return {
-            //   data: mirrorData,
-            //   success: true,
-            //   // total: mirrorData?.length || 0,
-            // }
           } else {
             setCPQuery([])
-            // return {
-            //   data: [],
-            //   success: true,
-            //   // total: 0,
-            // }
           }
         }}
         columns={initColumns}
