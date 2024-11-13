@@ -38,6 +38,7 @@ const Index = (props) => {
     formQmq,
     formEmail,
     formEngine,
+    formWideTable,//推送实时宽表
     formPushVar,
     formAutoMatic, //自动定性且录黑 表单
     formMerchat,
@@ -227,10 +228,6 @@ const Index = (props) => {
             })
             dataSourceWIDETABLE[rowIndex].columns = tmpCol
             dataSourceWIDETABLE[rowIndex].tableName = value
-
-            console.log('formPushVar', formPushVar.getFieldsValue())
-            console.log('rowKey,rowIndex', rowKey, rowIndex)
-           
             const endTime = new Date().getTime()
             setTimeout(() => {
               setDataSource({
@@ -339,12 +336,6 @@ const Index = (props) => {
             })
             dataSourceVARIABLE[rowIndex].columns = tmpCol
             dataSourceVARIABLE[rowIndex].tableName = value
-
-            console.log('formPushVar', formPushVar.getFieldsValue())
-            console.log('rowKey,rowIndex', rowKey, rowIndex)
-            // setDataSource({
-            //   dataSourceVARIABLE: [...dataSourceVARIABLE],
-            // })
             const endTime = new Date().getTime()
             setTimeout(() => {
               setDataSource({
@@ -1454,7 +1445,7 @@ const Index = (props) => {
             columns={columnsWidetable}
             editable={{
               type: 'multiple',
-              form: formPushVar,
+              form: formWideTable,
               editableKeys: editableKeys?.editableKeysWIDETABLE,
               onChange: (val) => {
                 setEditableRowKeys({

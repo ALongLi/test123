@@ -83,6 +83,7 @@ const Details = (props) => {
   const [formQmq] = Form.useForm()
   const [formEmail] = Form.useForm()
   const [formEngine] = Form.useForm()
+  const [formWideTable] = Form.useForm() //实时宽表
   const [formPushVar] = Form.useForm()
   const [formAutoMatic] = Form.useForm() // 自动定性且录黑服务
   const [formMerchat] = Form.useForm()
@@ -190,7 +191,7 @@ const Details = (props) => {
       await formEngine.validateFields()
     }
     if (actionsType.includes('PUSH_WIDETABLE')){
-      //await formPushVar.validateFields()
+      //await formWideTable.validateFields()
     }
     if (actionsType.includes('PUSH_VARIABLE')) {
       await formPushVar.validateFields()
@@ -407,6 +408,7 @@ const Details = (props) => {
                 formQmq={formQmq}
                 formEmail={formEmail}
                 formEngine={formEngine}
+                formWideTable={formWideTable}
                 formPushVar={formPushVar}
                 formMerchat={formMerchat}
                 formWorkOrder={formWorkOrder}

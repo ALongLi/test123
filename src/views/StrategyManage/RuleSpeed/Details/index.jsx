@@ -95,7 +95,6 @@ const Details = (props) => {
       item.disabled = true
     })
   }
-  console.log('roles---', roles)
   const [form] = Form.useForm()
   const myGraphRef = useRef()
   // action决策配置
@@ -103,7 +102,8 @@ const Details = (props) => {
   const [formQmq] = Form.useForm()
   const [formEmail] = Form.useForm()
   const [formEngine] = Form.useForm()
-  const [formPushVar] = Form.useForm()
+  const [formPushVar] = Form.useForm() // 推送实时变量表单
+  const [formWideTable] = Form.useForm() // 推送实时宽表
   const [formMerchat] = Form.useForm()
   const [formWorkOrder] = Form.useForm()
   const [formAutoMatic] = Form.useForm() // 自动定性且录黑服务
@@ -140,10 +140,11 @@ const Details = (props) => {
     if (dataSourceEngine.length > 0) {
       arr.push('PUSH_ENGINE_LIST')
     }
-      // 推送实时宽表
-      if (dataSourceWIDETABLE.length > 0) {
-        arr.push('PUSH_WIDETABLE')
-      }
+    // 推送实时宽表
+    if (dataSourceWIDETABLE.length > 0) {
+      arr.push('PUSH_WIDETABLE')
+    }
+    // 推送实时变量
     if (dataSourceVARIABLE.length > 0) {
       arr.push('PUSH_VARIABLE')
     }
@@ -230,18 +231,6 @@ const Details = (props) => {
     //   epNo,
     // })
     const { list, map } = await getAllScenesForCPS({ epNos: [epNo], enabled: true })
-
-    // if (res.code === '0') {
-    //   const scenes =
-    //     res?.body?.scenes?.map((item) => {
-    //       return {
-    //         label: `${item?.key}-${item?.label}`,
-    //         value: item?.key,
-    //       }
-    //     }) || []
-
-    //   setSceneOpt(list)
-    // }
     setSceneOpt(list)
   }
 
@@ -270,8 +259,9 @@ const Details = (props) => {
     if (actionsType.includes('PUSH_ENGINE_LIST')) {
       await formEngine.validateFields()
     }
+    // 处理实时宽表的入参
     if (actionsType.includes('PUSH_WIDETABLE')){
-      //await formPushVar.validateFields()
+      //await formWideTable.validateFields()
     }
     if (actionsType.includes('PUSH_VARIABLE')) {
       await formPushVar.validateFields()
@@ -310,7 +300,7 @@ const Details = (props) => {
 
     await handleSubmit(values)
   }
-  // 快速规则保存
+  // 快速规则保存 提交接口
   const handleSubmit = async (values) => {
     const graphData = await myGraphRef.current.getGraphData()
     if (Array.isArray(values?.epNos)) {
@@ -576,6 +566,7 @@ const Details = (props) => {
                 formEmail={formEmail}
                 formEngine={formEngine}
                 formPushVar={formPushVar}
+                formWideTable={formWideTable}
                 formAutoMatic={formAutoMatic}
                 formMerchat={formMerchat}
                 formWorkOrder={formWorkOrder}
