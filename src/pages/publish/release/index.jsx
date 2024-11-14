@@ -436,9 +436,11 @@ class List extends MyBasePage {
     })
   }
   onRowClick = async (record, event) => {
-    console.log("🚀 ~ List ~ onRowClick= ~ event:", event)
-    console.log("🚀 ~ List ~ onRowClick= ~ record:", record)
     const { releaseTarNo, createUserId } = record
+    const {
+      publishRedux: { publishType },
+
+    } = this.props
     // const { publishRedux } = this.props
     const {
       userInfo: { account },
@@ -462,7 +464,7 @@ class List extends MyBasePage {
         method: 'GET',
       })
       const res = await checkBeforeReCreate({ releaseOrderNo: result?.body[0]?.releaseTarNo }, false)
-      const republishable = record?.status === "PUBLISHED" && res?.code === '0'
+      const republishable = record?.status === "PUBLISHED" && res?.code === '0' && publishType === '0'
       this.setState(
         {
           currentTar: result.body[0],
@@ -1297,6 +1299,7 @@ class List extends MyBasePage {
       pageSize,
       totalCount,
     } = this.state
+
     const {
       eventPoint,
       eventPointRead,
