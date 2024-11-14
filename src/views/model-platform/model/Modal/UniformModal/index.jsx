@@ -65,7 +65,7 @@ const UniformModal = (props) => {
     {
       title: '参数范围',
       dataIndex: 'range',
-
+      render: (text) => text.toString()
     },
     {
       title: '参数类型',
