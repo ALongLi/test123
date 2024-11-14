@@ -98,8 +98,7 @@ const DetailsView = (props) => {
       withCredentials: true,
       listType: 'text',
       onDownload: (uniformFile) => {
-        console.log("🚀 ~ DetailsView ~ uniformFile:", uniformFile)
-        return downloadNSEFFileWithUrl('model-uniform-file/download?fileId=' + uniformFile?.fileId, uniformFile)
+        return downloadNSEFFileWithUrl(`model-uniform-file/download?fileId=${uniformFile?.fileId}&fileName=${uniformFile?.name}`, uniformFile)
       },
       showUploadList: {
         showDownloadIcon: true,
