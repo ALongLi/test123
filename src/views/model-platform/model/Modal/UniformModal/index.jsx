@@ -1,22 +1,14 @@
 import React, { useState, useEffect } from 'react'
 import { Modal, message, notification, Table } from 'antd'
-import { getUniformCacheList } from '@/services/model-platform'
+import { getUniformCacheList, getUniformParamTypes } from '@/services/model-platform'
 import { async } from '@antv/x6/lib/registry/marker/async';
 
-const columns = [
-  {
-    title: '参数范围',
-    dataIndex: 'range',
-  },
-  {
-    title: '映射值',
-    dataIndex: 'value',
-  },
-];
+
 
 const UniformModal = (props) => {
   const { isUniformModalOpen, setUniformModalOpen, params } = props
   const [data, setData] = useState();
+  const [uniformParamTypes, setUniformParamTypes] = useState();
   const [loading, setLoading] = useState(false);
   const [tableParams, setTableParams] = useState({
     pagination: {
@@ -42,20 +34,25 @@ const UniformModal = (props) => {
       },
     });
   }
-
+  const fetchUniformParamTypes = async () => {
+    const res = await getUniformParamTypes()
+    setUniformParamTypes(res?.body)
+  }
   const handleTableChange = (pagination, filters, sorter) => {
-    console.log("🚀 ~ handleTableChange ~ pagination:", pagination)
     setTableParams({
       pagination,
     });
   };
 
   useEffect(() => {
-    console.log('请求了')
     if (params.name) {
       fetchData()
     }
   }, [params, tableParams.pagination?.current, tableParams.pagination?.pageSize])
+
+  useEffect(() => {
+    fetchUniformParamTypes();
+  }, [])
 
   const handleOk = () => {
     setUniformModalOpen(false);
@@ -64,11 +61,31 @@ const UniformModal = (props) => {
     setUniformModalOpen(false);
   };
 
+  const columns = [
+    {
+      title: '参数范围',
+      dataIndex: 'range',
+    },
+    {
+      title: '参数类型',
+      dataIndex: 'paramType',
+      render: (code) => {
+        const item = uniformParamTypes?.find((item) => {
+          return item?.code == code
+        })
+        return item ? item.desc : code;
+      }
+    },
+    {
+      title: '映射值',
+      dataIndex: 'value',
+    },
+  ];
+
   return (
     <Modal title={title} open={isUniformModalOpen} onOk={handleOk} onCancel={handleCancel} centered footer={null} width={1000}>
       <Table
         columns={columns}
-        // rowKey={(record) => `${record.range}-${record.value}`}
         dataSource={data}
         pagination={tableParams.pagination}
         loading={loading}

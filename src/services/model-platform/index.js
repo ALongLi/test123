@@ -253,3 +253,13 @@ export async function getUniformCacheList(param) {
     param,
   })
 }
+
+// 模型-详情
+export async function getUniformParamTypes(param) {
+  return request({
+    url: 'common/modelUniformParamTypes',
+    method: 'GET',
+    param,
+    showMsg: true,
+  })
+}
