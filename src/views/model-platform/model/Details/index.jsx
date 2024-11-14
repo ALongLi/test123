@@ -71,6 +71,7 @@ const Details = (props) => {
   const [details, setDetail] = useState(props.details || {})
   const formRef = useRef()
   const actionRef = useRef()
+  const actionRef2 = useRef()
   const [modalVisible, setModalVisible] = useState(false)
   const [uniformModalVisible, setUniformModalVisible] = useState(false)
   const [batchInputsModalVisible, setBatchInputsModalVisible] = useState(false)
@@ -351,6 +352,7 @@ const Details = (props) => {
   }
 
   const uniformModalClick = async (key, type) => {
+    console.log("🚀 ~ uniformModalClick ~ key:", key)
     switch (type) {
       case 'INPUT':
         setTargetUniformParam(key)
@@ -629,6 +631,7 @@ const Details = (props) => {
                     copyIconProps={false}
                     deleteIconProps={false}
                     creatorButtonProps={false}
+                    actionRef={actionRef2}
                     labelCol={{
                       span: 0,
                     }}
@@ -636,7 +639,7 @@ const Details = (props) => {
                       span: 24,
                     }}>
                     {(f, index, action) => {
-                      const row = actionRef.current?.get(index)
+                      const row = actionRef2.current?.get(index)
                       console.log("🚀 ~ Details ~ row:", row)
                       return (
                         <ProForm.Group key="outputsGroup">
@@ -683,7 +686,7 @@ const Details = (props) => {
                             </a>
                             {
                               uniformFileId
-                                ? <a style={{ position: 'relative', top: '-2px', left: '10px' }} onClick={() => uniformModalClick(actionRef.current?.get(index)?.key, 'OUTPUT')}>归一化</a>
+                                ? <a style={{ position: 'relative', top: '-2px', left: '10px' }} onClick={() => uniformModalClick(actionRef2.current?.get(index)?.key, 'OUTPUT')}>归一化</a>
                                 : null
                             }
                           </Row>

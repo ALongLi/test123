@@ -58,6 +58,7 @@ const DetailsView = (props) => {
   const [isUniformModalOpen, setUniformModalOpen] = useState(false);
   const formRef = useRef()
   const actionRef = useRef()
+  const actionRef2 = useRef()
   const uploadProps = {
     name: 'file',
     label: '模型文件上传',
@@ -343,7 +344,7 @@ const DetailsView = (props) => {
                     alwaysShowItemLabel
                     copyIconProps={false}
                     deleteIconProps={false}
-                    actionRef={actionRef}
+                    actionRef={actionRef2}
                     creatorButtonProps={false}
                     labelCol={{
                       span: 0,
@@ -385,7 +386,7 @@ const DetailsView = (props) => {
                             </Col>
                             {
                               details?.uniformFileId
-                                ? <a style={{ position: 'relative', top: '3px', left: '20px' }} onClick={() => uniformModalClick(actionRef.current?.get(index)?.key, 'OUTPUT')}>归一化</a>
+                                ? <a style={{ position: 'relative', top: '3px', left: '20px' }} onClick={() => uniformModalClick(actionRef2.current?.get(index)?.key, 'OUTPUT')}>归一化</a>
                                 : null
                             }
                           </Row>
