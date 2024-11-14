@@ -98,6 +98,7 @@ class List extends MyBasePage {
     totalCount: 0,
     lastParam: {}, //保存上一次
     isNoopFlow: false,
+    republishable: false //是否可以重新发布
   }
   constructor(props) {
     super(props)
@@ -435,6 +436,8 @@ class List extends MyBasePage {
     })
   }
   onRowClick = async (record, event) => {
+    console.log("🚀 ~ List ~ onRowClick= ~ event:", event)
+    console.log("🚀 ~ List ~ onRowClick= ~ record:", record)
     const { releaseTarNo, createUserId } = record
     // const { publishRedux } = this.props
     const {
@@ -458,11 +461,14 @@ class List extends MyBasePage {
         url: url,
         method: 'GET',
       })
+      const res = await checkBeforeReCreate({ releaseOrderNo: result?.body[0]?.releaseTarNo }, false)
+      const republishable = record?.status === "PUBLISHED" && res?.code === '0'
       this.setState(
         {
           currentTar: result.body[0],
           modalViewType: 'edit',
           report: report.body,
+          republishable: republishable
         },
         () => {
           this.MyModalRef.current && this.MyModalRef.current.show()
@@ -1012,6 +1018,7 @@ class List extends MyBasePage {
       report,
       qconfigData = {},
       selectedBypDataSource,
+      republishable
     } = this.state
     const { publishRedux } = this.props
     let isReportView = true
@@ -1161,7 +1168,7 @@ class List extends MyBasePage {
           title={`${this.pageTitle}详情`}
           width={'60%'}
           ref={this.MyModalRef}
-          isButtonShow
+          isButtonShow={republishable}
           okText={'重新创建发布单'}
           onOk={() => this.onRePublish()}
           cancelButtonProps={{ style: { display: 'none' } }}

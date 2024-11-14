@@ -85,6 +85,7 @@ service.interceptors.request.use(
       config.url = originUrl.replace('slef', getSLAppUrl())
       return config
     }
+
     if (urlType != urlTypeEnum.OLD) {
       //新引擎接口，还要加上user-work-domain
       const authDomain = getCookie(authDomainKey)
@@ -124,6 +125,15 @@ service.interceptors.request.use(
       // config.url = getFetchUrlOld(env, url)
       config.url = getFetchUrl(url, urlType)
     }
+
+    const precheckUrlList = [
+      'model/update',
+    ];
+    const shouldPrecheck = precheckUrlList.some(precheckUrl => url.startsWith(precheckUrl));
+    if (shouldPrecheck) {
+      debugger
+    }
+
     return config
   },
   (err) => Promise.reject(err)
