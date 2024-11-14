@@ -750,7 +750,6 @@ const Details = (props) => {
           type: targetUniformParamType,
         }}
       />
-
     </div >
   )
 }
