@@ -57,7 +57,6 @@ const Index = (props) => {
     dataSourceMerchant,
     dataSourceWorkOrder,
   } = dataSource
-  console.log('dataSourceEngine---', dataSourceEngine)
   const [state, setState] = useSetState({
     bwList: [],
     varList: [],
@@ -205,11 +204,13 @@ const Index = (props) => {
       ],
     },
   ]
+  // 推送实时宽表
   const columnsWidetable = [
     {
       title: '变量表名',
       dataIndex: 'tableName',
       valueType: 'select',
+      width: 300,
       fieldProps: (from, { rowKey, rowIndex }) => {
         return {
           showSearch: true,
@@ -226,7 +227,7 @@ const Index = (props) => {
             table?.columns?.forEach((item, index) => {
               tmpCol.push({ columnName: item.name, columnValue: '', columnValueType: '' })
             })
-            dataSourceWIDETABLE[rowIndex].columns = tmpCol
+            dataSourceWIDETABLE[rowIndex].inputs = tmpCol
             dataSourceWIDETABLE[rowIndex].tableName = value
             const endTime = new Date().getTime()
             setTimeout(() => {
@@ -245,9 +246,50 @@ const Index = (props) => {
       ellipsis: true,
     },
     {
-      title: '列数据',
-      dataIndex: 'columns',
-      width: 600,
+      title: '入参',
+      dataIndex: 'inputs',
+      width: 500,
+      renderFormItem: (_, { record, recordKey, ...rest }) => {
+        let table = {}
+        if (record?.tableName) {
+          table = state.varList.filter((item) => {
+            return item.value == record.tableName
+          })[0]
+        }
+        return (
+          <VarInput
+            attrFeature={state.attrFeature}
+            recordKey={recordKey}
+            tableObj={table || {}}
+            columnsData={record?.columns}
+          />
+        )
+      },
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+      ellipsis: true,
+      render(_, { columns, action }) {
+        return columns?.map(({ columnName, columnValue, splitKey }) => {
+          return (
+            <>
+              <Tag style={{ marginBottom: '5px' }}>
+                <span>参数名：{columnName}</span>
+                <span>值：{columnValue}</span>
+               
+              </Tag>
+              <br />
+            </>
+          )
+        })
+      },
+    },
+    {
+      title: '出参',
+      dataIndex: 'outputs',
+      width: 500,
       renderFormItem: (_, { record, recordKey, ...rest }) => {
         let table = {}
         if (record?.tableName) {
@@ -270,17 +312,9 @@ const Index = (props) => {
           return (
             <>
               <Tag style={{ marginBottom: '5px' }}>
-                <span>列名：{columnName}</span>
+                <span>参数名：{columnName}</span>
                 <span>值：{columnValue}</span>
-                {columnName === 'data_key' && (
-                  <>
-                    <Checkbox
-                      checked={splitKey}
-                      style={{ marginLeft: '5px', marginRight: '5px' }}
-                    />
-                    <span>拆</span>
-                  </>
-                )}
+               
               </Tag>
               <br />
             </>
@@ -290,6 +324,7 @@ const Index = (props) => {
     },
     {
       title: '操作',
+      width: 200,
       valueType: 'option',
       render: (text, record, _, action) => [
         <a
@@ -1079,6 +1114,7 @@ const Index = (props) => {
       ],
     },
   ]
+  // 存储编辑的key值
   useUpdateEffect(() => {
     const { dataSourceTP, dataSourceQmq, dataSourceEmail, dataSourceEngine, dataSourceAutoMatic } =
       dataSource
@@ -1121,7 +1157,7 @@ const Index = (props) => {
       value,
     }))
 
-    //所有变量
+    //所有变量 获取所有实时变量列表
     const { body: allVar } = await getAllVariable()
     const varList = allVar.map((item) => ({
       label: item.name,
@@ -1179,8 +1215,6 @@ const Index = (props) => {
     // })
   }, [])
   useEffect(() => {
-    // dataSourceAutoMatic[rowIndex].blackList = state.generateNotRequiredList
-
     const dataSourceAutoMaticModified = dataSourceAutoMatic?.map((item) => {
       const filteredColumnsA = item?.columns?.filter(
         (column) => column.columnName === 'judgeType' && column.columnValue === 'A'
