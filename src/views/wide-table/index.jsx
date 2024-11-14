@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-06 19:48:26
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-08 15:29:01
+ * @LastEditTime: 2024-11-14 11:32:19
  * @FilePath: \cloudweb\src\views\wide-table\index.jsx
  * @Description: 
  * Copyright (c) 2024 by trip fiance, All Rights Reserved. 
@@ -36,14 +36,14 @@ export default function Index(props) {
   const initColumns = [
     {
       title: '宽表名称',
-      dataIndex: 'decisionName',
+      dataIndex: 'name',
       hideInTable: true,
       width: 200,
      // ellipsis:true
     },
     {
       title: '宽表描述',
-      dataIndex: 'param',
+      dataIndex: 'desc',
       hideInTable: true,
       width: 150,
       ellipsis:true
@@ -56,12 +56,13 @@ export default function Index(props) {
     },
     {
       title: '查看范围',
-      dataIndex: 'updateAt',
+      dataIndex: 'onlyViewMyself',
       hideInTable: true,
-      valueType: 'radioButton',
+      valueType: 'radio',
+      initialValue: 'true',
       valueEnum: {
-        '1': '仅自己',
-        '2': '全部',
+        false: { text: '全部' },
+        true: { text: '只看自己' },
       },
     },
   
