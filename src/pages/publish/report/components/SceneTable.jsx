@@ -60,7 +60,7 @@ export default function SceneTable({
     },
     {
       title: (
-        <Tooltip title="旁路验证时间段内的所有请求">
+        <Tooltip title="旁路验证请求数量">
           <span>
             总量
             <QuestionCircleOutlined className="ml3" />
