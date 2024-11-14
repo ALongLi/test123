@@ -1510,7 +1510,7 @@ class List extends MyBasePage {
                 item['ruleCartTypeDesc'] = `${commEnum.MapObj.cartTypeMap[ruleCartType]}`
               })
             }
-            let isNoopFlow = newCartList?.every((item) => {
+            let isNoopFlow = shoppingCart?.every((item) => {
               return [
                 'RISK_CONTRACT',
                 'CONTRACT_ATTRIBUTES',
@@ -1518,16 +1518,17 @@ class List extends MyBasePage {
                 'FEATURE_MAKEUP',
                 'TRIP_FULL_LINK',
               ].includes(item?.ruleCartType)
-            }) || newCartList?.every((item) => {
+            }) || shoppingCart?.every((item) => {
               return [
                 'COUNTER_FLOW_DATA',
                 'DECISION_TABLE'
               ].includes(item?.ruleCartType)
             })
-
             this.setState({
               shoppingCart,
-              isNoopFlow
+              isNoopFlow,
+              selectedBypDataSource: isNoopFlow ? 'NOOP_FLOW' : 'REALTIME_FLOW',
+              selectedBypPass: isNoopFlow ? '5' : '3',
             })
             message.success('添加到待发布清单成功，请创建旁路验证任务')
             close()
