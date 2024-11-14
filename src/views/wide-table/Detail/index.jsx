@@ -4,7 +4,7 @@ import React, { useRef, useState } from 'react'
 import ProForm, { ProFormText, ProFormTextArea } from '@ant-design/pro-form'
 import { EditableProTable } from '@ant-design/pro-table'
 
-import { save } from '@/services/decision-table'
+import { save } from '@/services/wide-table'
 import { checkQualified } from '@/utils/common'
 import debounce from 'lodash/debounce'
 import { useSelector } from 'react-redux'
@@ -28,6 +28,26 @@ const customLayout = {
     span: 22,
   },
 }
+const validTypeEnum = [
+  {
+    key: 'never',
+    value: '永久有效',
+  },
+  {
+    key: 'customize',
+    value: '自定义有效期',
+  }
+]
+const calculatedEnum= [
+  {
+    key: 'system',
+    value: '默认',
+  },
+  {
+    key: 'customize',
+    value: '自定义',
+  }
+]
 
 export default function Detail(props) {
   const { details, goto, type } = props
@@ -234,19 +254,19 @@ export default function Detail(props) {
         onFinish={debounce(submit, 500, { leading: true })}
         initialValues={{
           ...details,
-          version: details.version || '',
-          decisionName: type === 'copy' ? `${details.decisionName}_copy` : details?.decisionName,
-          comment: '',
+          // version: details.version || '',
+          // decisionName: type === 'copy' ? `${details.decisionName}_copy` : details?.decisionName,
+          // comment: '',
         }}>
         <Card title="基础信息">
           <Row>
             <Col span={24}>
               <ProFormText
-                name="decisionName"
-                label="决策表名称"
-                placeholder="请输入决策表名称"
+                name="name"
+                label="实时宽表名称"
+                placeholder="请输入实时宽表名称"
                 rules={[
-                  { required: true, message: '请输入决策表名称' },
+                  { required: true, message: '请输入实时宽表名称' },
                   { validator: checkQualified },
                 ]}
                 disabled={type === 'edit'}
@@ -256,9 +276,9 @@ export default function Detail(props) {
             <Col span={24}>
               <ProFormText
                 name="desc"
-                label="决策表描述"
-                placeholder="请输入决策表描述"
-                rules={[{ required: true, message: '请输入决策表描述' }]}
+                label="实时宽表描述"
+                placeholder="请输入实时宽表描述"
+                rules={[{ required: true, message: '请输入实时宽表描述' }]}
               />
             </Col>
 
@@ -393,6 +413,22 @@ export default function Detail(props) {
               </Col>
             )}
           </Row>
+        </Card>
+        <Card title="有效期设置">
+            <Row>
+              <Col span={24}>
+                <ProFormText
+                  name="name"
+                  label="实时宽表名称"
+                  placeholder="请输入实时宽表名称"
+                  rules={[
+                    { required: true, message: '请输入实时宽表名称' },
+                    { validator: checkQualified },
+                  ]}
+                  disabled={type === 'edit'}
+                />
+              </Col>
+            </Row>
         </Card>
         <div className={styles.fmDetails_footer}>
           <div className={styles.fmDetails_footer_left}></div>

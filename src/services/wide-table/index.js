@@ -13,6 +13,7 @@
 import { get, post, requestNSEBlob } from '@/config/request'
 
 //  获取表格列表
+
 export function getList(param) {
   return post({
     url: 'widetablelist/list',
@@ -99,3 +100,4 @@ export function exportExcel(param) {
    showMsg: 'notification',
   })
 }
+

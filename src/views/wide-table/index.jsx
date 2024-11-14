@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-06 19:48:26
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-14 11:32:19
+ * @LastEditTime: 2024-11-14 14:47:56
  * @FilePath: \cloudweb\src\views\wide-table\index.jsx
  * @Description: 
  * Copyright (c) 2024 by trip fiance, All Rights Reserved. 
@@ -118,17 +118,17 @@ export default function Index(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_decision_table:view','B00000101'])) {
+        if (isCanOption(roles, ['B00000264'])) {
           arr.push(
             <a
-              href={`/decision-table/detailsView?ruleNo=${record.decisionName}`}
+              href={`/wide-table/detailsView?ruleNo=${record.decisionName}`}
               target="_blank" 
               rel="noreferrer">
               查看配置
             </a>,
             <a
               key="data"
-              href={`/decision-table/data-config?ruleNo=${record.decisionName}`}
+              href={`/wide-table/data-config?ruleNo=${record.decisionName}`}
               target="_blank"
               rel="noreferrer"
               >
@@ -136,12 +136,12 @@ export default function Index(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['nse_decision_table:edit','B00000102'])) {
+        if (isCanOption(roles, ['B00000265'])) {
           arr.push(
             ...[
               <LinkButton
                 key="copy"
-                href={`/decision-table/details?type=copy&ruleNo=${record.decisionName}`}
+                href={`/wide-table/details?type=copy&ruleNo=${record.decisionName}`}
                 goto={goto}>
                 复制
               </LinkButton>,
@@ -296,7 +296,7 @@ export default function Index(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = [...dom.reverse()]
-            if (isCanOption(roles, ['nse_decision_table:edit','B00000102'])) {
+            if (isCanOption(roles, ['B00000265'])) {
               arr.push(
                 ...[
                   <Button
@@ -305,7 +305,7 @@ export default function Index(props) {
                     type="primary"
                     // disabled={!isCanOption(roles, ['nse_feature_function:edit'])}
                     onClick={() => {
-                      goto(`/decision-table/details?type=add`)
+                      goto(`/wide-table/details?type=add`)
                     }}>
                     新建
                   </Button>,
@@ -336,7 +336,7 @@ export default function Index(props) {
         // )}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_decision_table:edit','B00000102'])) {
+          if (isCanOption(roles, ['B00000265'])) {
             arr.push(
               ...[
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
@@ -361,7 +361,7 @@ export default function Index(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['nse_decision_table:delete','B00000103'])) {
+          if (isCanOption(roles, ['B00000266'])) {
             arr.push(
               <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除

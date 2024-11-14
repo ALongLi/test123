@@ -11,9 +11,9 @@
 import React from 'react'
 import BasePage,{ MyHocPage } from '@/components/BasePage'
 import { connect } from 'react-redux'
-import DetailsView from '@/views/DecisionTable/DetailsView'
+import DetailsView from '@/views/wide-table/details'
 // import { getFeatureTreeData } from '@/redux/actions'
-import { detail } from '@/services/decision-table'
+import { detail } from '@/services/wide-table'
 @MyHocPage
 class Index extends BasePage {
   constructor(props) {

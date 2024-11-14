@@ -11,7 +11,7 @@
 import React from 'react'
 import BasePage,{ MyHocPage } from '@/components/BasePage'
 // import { connect } from 'react-redux'
-import TableList from '@/views/DecisionTable/Detail'
+import TableList from '@/views/wide-table/Detail'
 
 
 import { detail } from '@/services/wide-table'
