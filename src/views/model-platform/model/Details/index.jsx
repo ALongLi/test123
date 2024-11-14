@@ -408,9 +408,13 @@ const Details = (props) => {
           <ProFormUploadButton
             {...uploadUniformProps}
           />
-          <Col span={2} style={{ display: 'flex', justifyContent: 'flex-end', paddingRight: '13.042px' }}>
-            <a href={'/static/入出参归一化模板.json'} download>入参归一化模板下载</a>
-          </Col>
+          <ProFormText
+            width="md"
+            label="入参归一化模板"
+            disabled={true}
+            value={<a href={'/static/入出参归一化模板.json'} download>下载</a>}
+            readonly
+          />
           <ProFormText hidden={true} name="fileId" />
           <ProFormText hidden={true} name="fileName" />
           <ProFormText hidden={true} name="fileVersion" />
