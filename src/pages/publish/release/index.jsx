@@ -302,7 +302,8 @@ class List extends MyBasePage {
 
   checkPlatform(selectedRowKeys) {
     // const { selectedRowKeys } = this.ProTableRef.current.state
-    const { selectedBypPass, shoppingCart } = this.state
+    const { selectedBypPass, shoppingCart, isNoopFlow } = this.state
+    console.log("🚀 ~ List ~ checkPlatform ~ shoppingCart:", shoppingCart)
     const rowkeys = selectedRowKeys.join(',')
     let isctrip = false,
       isqunar = false,
@@ -345,7 +346,7 @@ class List extends MyBasePage {
         //异步规则必须跳过旁路(计算规则除外)
         title.push('观察规则，请选择跳过旁路')
       }
-      if (isSync == true && selectedBypPass == '5') {
+      if (isSync == true && selectedBypPass == '5' && !isNoopFlow) {
         title.push('正式规则，不可跳过旁路')
       }
       if (haveComputeRule && selectedBypPass == '5') {

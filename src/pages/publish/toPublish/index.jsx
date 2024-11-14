@@ -632,6 +632,7 @@ class Index extends MyBasePage {
   checkPlatform() {
     console.log('thisstate---', this.state)
     const { selectedBypPass, shoppingCart, isNoopFlow } = this.state
+    console.log("🚀 ~ Index ~ checkPlatform ~ shoppingCart:", shoppingCart)
     let isctrip = false,
       isqunar = false,
       isSync = false
