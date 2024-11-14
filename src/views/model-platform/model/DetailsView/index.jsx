@@ -88,12 +88,7 @@ const DetailsView = (props) => {
   const uploadUniformProps = {
     name: 'uniformFile',
     title: '添加文件',
-    label: (
-      <Space>
-        <Popover content={<a href={'/static/入出参归一化模板.json'} download>入参归一化模板下载</a>} trigger="click" ><InfoCircleOutlined /></Popover>
-        归一化文件
-      </Space>
-    ),
+    label: '归一化文件',
     accept: '.json',
     fieldProps: {
       withCredentials: true,
@@ -230,7 +225,11 @@ const DetailsView = (props) => {
             disabled={true}
           />
           <ProFormUploadButton {...uploadProps} />
+
           <ProFormUploadButton  {...uploadUniformProps} />
+          <Col span={2} style={{ display: 'flex', justifyContent: 'flex-end', paddingRight: '13.042px' }}>
+            <a href={'/static/入出参归一化模板.json'} download>入参归一化模板下载</a>
+          </Col>
         </Card>
         <Card
           title="配置信息"
