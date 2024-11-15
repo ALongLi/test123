@@ -51,6 +51,7 @@ const paramLayout = {
 
 const DetailsView = (props) => {
   const { details, goto, dataTypeSelect = [], ruleVersion, roles, modelInputValueMap = [] } = props
+  console.log("🚀 ~ DetailsView ~ details:", details)
 
   const [testModalVisible, setTestModalVisible] = useState(false)
   const [targetUniformParam, setTargetUniformParam] = useState('')
@@ -225,8 +226,16 @@ const DetailsView = (props) => {
             disabled={true}
           />
           <ProFormUploadButton {...uploadProps} />
+          {
+            details?.uniformFile ? <ProFormUploadButton  {...uploadUniformProps} /> : <ProFormText
+              width="md"
+              label="归一化文件"
+              disabled={true}
+              value='无'
+              readonly
+            />
+          }
 
-          <ProFormUploadButton  {...uploadUniformProps} />
 
           <ProFormText
             width="md"
