@@ -289,477 +289,477 @@ const Details = (props) => {
   // } catch (error) {
   //   console.error('草稿预检错误:', error);
   // }
-}
-const delOutput = (index, action) => {
-  const outputs = formRef.current.getFieldValue('outputs')
-  if (outputs?.length == 1) {
-    warning({
-      title: '不可删除',
-      content: '出参至少有一个',
-    })
-    return
-  }
-  action.remove(index)
-}
 
-const batchInputCallback = (inputs) => {
-  const newdata = deepClone(details)
-  newdata.inputs = inputs
-  setDetail(newdata)
-}
-
-const filter = (inputValue, path) =>
-  path.some((option) => option.label.toLowerCase().indexOf(inputValue.toLowerCase()) > -1)
-
-const copyToPaste = (index) => {
-  const copyValueArr = formRef.current.getFieldValue('inputs')[index].valueSelect
-  // 遍历，转换成中文label
-  // let copyContent = ''
-  // modelInputValueMap.map(item => {
-  //   const type = copyValueArr[0]
-  //   const param = copyValueArr[1]
-  //   if (item.value == type) {
-  //     copyContent += item.label
-  //     item?.children.map(inItem => {
-  //       if (inItem.value == param) {
-  //         copyContent += ' / ' + inItem.label
-  //       }
-  //     })
-  //   }
-  // })
-  if (!copyValueArr) {
-    message.error('复制失败,引擎参数名为空')
-    return
-  }
-  let copyContent = copyValueArr[1]
-  // 复制
-  if (navigator.clipboard && window.isSecureContext) {
-    navigator.clipboard
-      .writeText(copyContent) //https下才能用
-      .then(() => {
-        message.success('复制成功')
+  const delOutput = (index, action) => {
+    const outputs = formRef.current.getFieldValue('outputs')
+    if (outputs?.length == 1) {
+      warning({
+        title: '不可删除',
+        content: '出参至少有一个',
       })
-      .catch((error) => {
-        message.error('复制失败', error)
-      })
-  } else {
-    const textarea = document.createElement('textarea')
-    textarea.value = copyContent
-    document.body.appendChild(textarea)
-    textarea.select()
-    document.execCommand('copy')
-    document.body.removeChild(textarea)
-    message.success('复制成功')
+      return
+    }
+    action.remove(index)
   }
-}
 
-const uniformModalClick = async (key, type) => {
-  console.log("🚀 ~ uniformModalClick ~ key:", key)
-  switch (type) {
-    case 'INPUT':
-      setTargetUniformParam(key)
-      setTargetUniformParamType('INPUT')
-      break
-    case 'OUTPUT':
-      setTargetUniformParam(key)
-      setTargetUniformParamType('OUTPUT')
-      break
+  const batchInputCallback = (inputs) => {
+    const newdata = deepClone(details)
+    newdata.inputs = inputs
+    setDetail(newdata)
   }
-  setUniformModalOpen(true)
-}
-return (
-  <div className={styles.fmDetails}>
-    <ProForm
-      {...layout}
-      formRef={formRef}
-      layout="horizontal"
-      onFinish={submit}
-      submitter={false}>
-      <Card title="基础信息">
-        <ProFormText
-          width="md"
-          name="modelName"
-          label="模型名称"
-          disabled={type === 'edit' || type === 'view'}
-          rules={[{ required: true, message: '请输入模型名称' }, { validator: checkQualified }]}
-        />
-        <ProFormText
-          width="md"
-          name="desc"
-          label="模型描述"
-          rules={[{ required: true, message: '请输入模型描述' }]}
-        />
-        <ProFormTextArea width="xl" name="remark" label="模型备注" />
-      </Card>
-      <Card title="文件信息">
-        <ProFormSelect
-          options={[
-            {
-              value: true,
-              label: '是',
-            },
-            {
-              value: false,
-              label: '否',
-            },
-          ]}
-          width="md"
-          name="iteration"
-          label="是否自动迭代"
-          rules={[{ required: true, message: '请选择是否自动迭代' }]}
-        />
-        <ProFormUploadButton
-          {...uploadProps}
-          rules={[{ required: true, message: '请上传文件' }]}
-        />
-        <ProFormUploadButton
-          {...uploadUniformProps}
-        />
-        <ProFormText
-          width="md"
-          label="入参归一化模板"
-          disabled={true}
-          value={<a href={'/static/入出参归一化模板.json'} download>下载</a>}
-          readonly
-        />
-        <ProFormText hidden={true} name="fileId" />
-        <ProFormText hidden={true} name="fileName" />
-        <ProFormText hidden={true} name="fileVersion" />
-        <ProFormText hidden={true} name="uniformFileId" />
-        <ProFormText hidden={true} name="uniformFileName" />
-      </Card>
-      <Card
-        title="配置信息"
-        extra={
-          <Space>
-            <Button type="primary" onClick={() => setBatchInputsModalVisible(true)}>
-              批量添加引擎参数（文件）
-            </Button>
-            {/* <Button type="primary" onClick={() => setModalVisible(true)}>批量添加引擎参数</Button> */}
-            <Button type="primary" onClick={() => setTestModalVisible(true)}>
-              模型测试
-            </Button>
-          </Space>
-        }>
-        <div className="tar mb10">
-          <Button
-            type="primary"
-            onClick={() => {
-              const obj = {
-                dataType: '',
-                desc: '',
-                key: '',
-                value: '',
-                valueType: '',
-                source: 'manual',
-              }
-              actionRef.current?.add(obj)
-              const newdata = deepClone(details)
-              newdata.inputs = newdata.inputs || []
-              newdata.inputs.push(obj)
-              setDetail(newdata)
-            }}>
-            新增入参
-          </Button>
-        </div>
-        <Row>
-          <Col span={24}>
-            <Collapse
-              defaultActiveKey={(type == 'add' || details?.inputs?.length) < 20 ? '1' : ''}
-              className="mb20"
-            >
-              <Panel header="入参明细" key="1" forceRender>
-                <ProFormList
-                  name="inputs"
-                  alwaysShowItemLabel
-                  copyIconProps={false}
-                  deleteIconProps={false}
-                  creatorButtonProps={false}
-                  actionRef={actionRef}
-                  labelCol={{
-                    span: 0,
-                  }}
-                  wrapperCol={{
-                    span: 24,
-                  }}>
-                  {(f, index, action) => {
-                    const row = actionRef.current?.get(index)
-                    return (
-                      <ProForm.Group key="intputGroup">
-                        <Row
-                          style={{
-                            justifyContent: 'space-between',
-                            alignItems: 'baseline',
-                            //width: '90%',
-                          }}>
-                          <Col span={8}>
-                            <ProFormText
-                              disabled={details?.inputs[index]?.source == 'manual' ? false : true} //手动添加的参数可改，导入文件添加的不可改
-                              name="key"
-                              width="md"
-                              label="模型入参名"
-                              onChange={debounce(
-                                ({ target: { value } }) => {
-                                  if (value) {
-                                    let selectItem,
-                                      type = 'feature'
-                                    // 特征"feature"
-                                    selectItem = modelInputValueMap[0].children.filter(
-                                      (item) => value == item.value
-                                    )[0]
 
-                                    if (!selectItem) {
-                                      // 属性"attribute"
-                                      type = 'attribute'
-                                      selectItem = modelInputValueMap[1].children.filter(
+  const filter = (inputValue, path) =>
+    path.some((option) => option.label.toLowerCase().indexOf(inputValue.toLowerCase()) > -1)
+
+  const copyToPaste = (index) => {
+    const copyValueArr = formRef.current.getFieldValue('inputs')[index].valueSelect
+    // 遍历，转换成中文label
+    // let copyContent = ''
+    // modelInputValueMap.map(item => {
+    //   const type = copyValueArr[0]
+    //   const param = copyValueArr[1]
+    //   if (item.value == type) {
+    //     copyContent += item.label
+    //     item?.children.map(inItem => {
+    //       if (inItem.value == param) {
+    //         copyContent += ' / ' + inItem.label
+    //       }
+    //     })
+    //   }
+    // })
+    if (!copyValueArr) {
+      message.error('复制失败,引擎参数名为空')
+      return
+    }
+    let copyContent = copyValueArr[1]
+    // 复制
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard
+        .writeText(copyContent) //https下才能用
+        .then(() => {
+          message.success('复制成功')
+        })
+        .catch((error) => {
+          message.error('复制失败', error)
+        })
+    } else {
+      const textarea = document.createElement('textarea')
+      textarea.value = copyContent
+      document.body.appendChild(textarea)
+      textarea.select()
+      document.execCommand('copy')
+      document.body.removeChild(textarea)
+      message.success('复制成功')
+    }
+  }
+
+  const uniformModalClick = async (key, type) => {
+    console.log("🚀 ~ uniformModalClick ~ key:", key)
+    switch (type) {
+      case 'INPUT':
+        setTargetUniformParam(key)
+        setTargetUniformParamType('INPUT')
+        break
+      case 'OUTPUT':
+        setTargetUniformParam(key)
+        setTargetUniformParamType('OUTPUT')
+        break
+    }
+    setUniformModalOpen(true)
+  }
+  return (
+    <div className={styles.fmDetails}>
+      <ProForm
+        {...layout}
+        formRef={formRef}
+        layout="horizontal"
+        onFinish={submit}
+        submitter={false}>
+        <Card title="基础信息">
+          <ProFormText
+            width="md"
+            name="modelName"
+            label="模型名称"
+            disabled={type === 'edit' || type === 'view'}
+            rules={[{ required: true, message: '请输入模型名称' }, { validator: checkQualified }]}
+          />
+          <ProFormText
+            width="md"
+            name="desc"
+            label="模型描述"
+            rules={[{ required: true, message: '请输入模型描述' }]}
+          />
+          <ProFormTextArea width="xl" name="remark" label="模型备注" />
+        </Card>
+        <Card title="文件信息">
+          <ProFormSelect
+            options={[
+              {
+                value: true,
+                label: '是',
+              },
+              {
+                value: false,
+                label: '否',
+              },
+            ]}
+            width="md"
+            name="iteration"
+            label="是否自动迭代"
+            rules={[{ required: true, message: '请选择是否自动迭代' }]}
+          />
+          <ProFormUploadButton
+            {...uploadProps}
+            rules={[{ required: true, message: '请上传文件' }]}
+          />
+          <ProFormUploadButton
+            {...uploadUniformProps}
+          />
+          <ProFormText
+            width="md"
+            label="入参归一化模板"
+            disabled={true}
+            value={<a href={'/static/入出参归一化模板.json'} download>下载</a>}
+            readonly
+          />
+          <ProFormText hidden={true} name="fileId" />
+          <ProFormText hidden={true} name="fileName" />
+          <ProFormText hidden={true} name="fileVersion" />
+          <ProFormText hidden={true} name="uniformFileId" />
+          <ProFormText hidden={true} name="uniformFileName" />
+        </Card>
+        <Card
+          title="配置信息"
+          extra={
+            <Space>
+              <Button type="primary" onClick={() => setBatchInputsModalVisible(true)}>
+                批量添加引擎参数（文件）
+              </Button>
+              {/* <Button type="primary" onClick={() => setModalVisible(true)}>批量添加引擎参数</Button> */}
+              <Button type="primary" onClick={() => setTestModalVisible(true)}>
+                模型测试
+              </Button>
+            </Space>
+          }>
+          <div className="tar mb10">
+            <Button
+              type="primary"
+              onClick={() => {
+                const obj = {
+                  dataType: '',
+                  desc: '',
+                  key: '',
+                  value: '',
+                  valueType: '',
+                  source: 'manual',
+                }
+                actionRef.current?.add(obj)
+                const newdata = deepClone(details)
+                newdata.inputs = newdata.inputs || []
+                newdata.inputs.push(obj)
+                setDetail(newdata)
+              }}>
+              新增入参
+            </Button>
+          </div>
+          <Row>
+            <Col span={24}>
+              <Collapse
+                defaultActiveKey={(type == 'add' || details?.inputs?.length) < 20 ? '1' : ''}
+                className="mb20"
+              >
+                <Panel header="入参明细" key="1" forceRender>
+                  <ProFormList
+                    name="inputs"
+                    alwaysShowItemLabel
+                    copyIconProps={false}
+                    deleteIconProps={false}
+                    creatorButtonProps={false}
+                    actionRef={actionRef}
+                    labelCol={{
+                      span: 0,
+                    }}
+                    wrapperCol={{
+                      span: 24,
+                    }}>
+                    {(f, index, action) => {
+                      const row = actionRef.current?.get(index)
+                      return (
+                        <ProForm.Group key="intputGroup">
+                          <Row
+                            style={{
+                              justifyContent: 'space-between',
+                              alignItems: 'baseline',
+                              //width: '90%',
+                            }}>
+                            <Col span={8}>
+                              <ProFormText
+                                disabled={details?.inputs[index]?.source == 'manual' ? false : true} //手动添加的参数可改，导入文件添加的不可改
+                                name="key"
+                                width="md"
+                                label="模型入参名"
+                                onChange={debounce(
+                                  ({ target: { value } }) => {
+                                    if (value) {
+                                      let selectItem,
+                                        type = 'feature'
+                                      // 特征"feature"
+                                      selectItem = modelInputValueMap[0].children.filter(
                                         (item) => value == item.value
                                       )[0]
-                                    }
-                                    if (selectItem) {
-                                      // 找到了
-                                      action.setCurrentRowData({
-                                        desc: selectItem.desc,
-                                        valueSelect: [type, selectItem.value],
-                                      })
-                                    }
-                                    //
-                                  }
-                                },
-                                500,
-                                { leading: false }
-                              )}
-                              rules={[{ required: true, message: '请输入模型入参名称' }]}
-                              {...paramLayout}
-                            />
-                          </Col>
-                          <Col span={5}>
-                            <ProForm.Item
-                              width="md"
-                              name="valueSelect"
-                              label="引擎参数名"
-                              className="engineClassName"
-                              allowClear
-                              {...paramLayout}
-                              addonAfter={
-                                <CopyTwoTone
-                                  className="ml-8 pt5"
-                                  onClick={() => copyToPaste(index)}
-                                />
-                              }
-                              rules={[{ required: true, message: '引擎参数名称' }]}
-                              fieldProps={{
-                                showSearch: true,
-                              }}>
-                              <Cascader
-                                style={{ width: '230px' }}
-                                onChange={(value) => {
-                                  if (value && value.length > 0) {
-                                    const selectItem =
-                                      modelInputValueMap
-                                        .filter((item) => value[0] == item.value)[0]
-                                        .children.filter((item) => value[1] == item.value)[0] ||
-                                      {}
 
-                                    //
-                                    action.setCurrentRowData({ desc: selectItem.desc })
-                                  }
-                                }}
-                                options={modelInputValueMap || []}
-                                showSearch={{ filter }}
+                                      if (!selectItem) {
+                                        // 属性"attribute"
+                                        type = 'attribute'
+                                        selectItem = modelInputValueMap[1].children.filter(
+                                          (item) => value == item.value
+                                        )[0]
+                                      }
+                                      if (selectItem) {
+                                        // 找到了
+                                        action.setCurrentRowData({
+                                          desc: selectItem.desc,
+                                          valueSelect: [type, selectItem.value],
+                                        })
+                                      }
+                                      //
+                                    }
+                                  },
+                                  500,
+                                  { leading: false }
+                                )}
+                                rules={[{ required: true, message: '请输入模型入参名称' }]}
+                                {...paramLayout}
                               />
-                            </ProForm.Item>
-                            {/* <CopySelect modelInputValueMap={modelInputValueMap} filter={filter}/> */}
-                          </Col>
-                          <Col span={5}>
-                            <ProFormText
-                              name="desc"
-                              width="md"
-                              label="参数描述"
-                              rules={[{ required: true, message: '请输入参数描述' }]}
-                              {...paramLayout}
-                            />
-                          </Col>
-                          <Col span={5}>
-                            <ProFormSelect
-                              options={dataTypeSelect}
-                              width="md"
-                              name="dataType"
-                              label="数据类型"
-                              {...paramLayout}
-                            />
-                          </Col>
+                            </Col>
+                            <Col span={5}>
+                              <ProForm.Item
+                                width="md"
+                                name="valueSelect"
+                                label="引擎参数名"
+                                className="engineClassName"
+                                allowClear
+                                {...paramLayout}
+                                addonAfter={
+                                  <CopyTwoTone
+                                    className="ml-8 pt5"
+                                    onClick={() => copyToPaste(index)}
+                                  />
+                                }
+                                rules={[{ required: true, message: '引擎参数名称' }]}
+                                fieldProps={{
+                                  showSearch: true,
+                                }}>
+                                <Cascader
+                                  style={{ width: '230px' }}
+                                  onChange={(value) => {
+                                    if (value && value.length > 0) {
+                                      const selectItem =
+                                        modelInputValueMap
+                                          .filter((item) => value[0] == item.value)[0]
+                                          .children.filter((item) => value[1] == item.value)[0] ||
+                                        {}
 
-                          {details?.inputs[index]?.source == 'manual' ? (
-                            <a
-                              className="fs16"
-                              onClick={() => {
-                                action.remove(index)
-                                const newdata = deepClone(details)
-                                newdata.inputs.splice(index, 1)
-                                setDetail(newdata)
-                              }}>
-                              <DeleteTwoTone />
-                            </a>
-                          ) : (
-                            <Tooltip title="模型自动解析，不允许删除">
-                              <QuestionCircleOutlined />
-                            </Tooltip>
-                          )}
-                          {
-                            uniformFileId
-                              ? <a style={{ position: 'relative', top: '-2px', left: '10px' }} onClick={() => uniformModalClick(actionRef.current?.get(index)?.key, 'INPUT')}>归一化</a>
-                              : null
-                          }
+                                      //
+                                      action.setCurrentRowData({ desc: selectItem.desc })
+                                    }
+                                  }}
+                                  options={modelInputValueMap || []}
+                                  showSearch={{ filter }}
+                                />
+                              </ProForm.Item>
+                              {/* <CopySelect modelInputValueMap={modelInputValueMap} filter={filter}/> */}
+                            </Col>
+                            <Col span={5}>
+                              <ProFormText
+                                name="desc"
+                                width="md"
+                                label="参数描述"
+                                rules={[{ required: true, message: '请输入参数描述' }]}
+                                {...paramLayout}
+                              />
+                            </Col>
+                            <Col span={5}>
+                              <ProFormSelect
+                                options={dataTypeSelect}
+                                width="md"
+                                name="dataType"
+                                label="数据类型"
+                                {...paramLayout}
+                              />
+                            </Col>
+
+                            {details?.inputs[index]?.source == 'manual' ? (
+                              <a
+                                className="fs16"
+                                onClick={() => {
+                                  action.remove(index)
+                                  const newdata = deepClone(details)
+                                  newdata.inputs.splice(index, 1)
+                                  setDetail(newdata)
+                                }}>
+                                <DeleteTwoTone />
+                              </a>
+                            ) : (
+                              <Tooltip title="模型自动解析，不允许删除">
+                                <QuestionCircleOutlined />
+                              </Tooltip>
+                            )}
+                            {
+                              uniformFileId
+                                ? <a style={{ position: 'relative', top: '-2px', left: '10px' }} onClick={() => uniformModalClick(actionRef.current?.get(index)?.key, 'INPUT')}>归一化</a>
+                                : null
+                            }
 
 
 
-                        </Row>
-                        {/* <Col span={2}>
+                          </Row>
+                          {/* <Col span={2}>
                       {row.source == 'manual' && (
                           <a className="fs16" onClick={() => action.remove(index)}>
                             <DeleteTwoTone />
                           </a>
                         )}
                       </Col> */}
-                      </ProForm.Group>
-                    )
-                  }}
-                </ProFormList>
-              </Panel>
-            </Collapse>
-          </Col>
-        </Row>
-        <Row>
-          <Col span={24}>
-            <Collapse
-              defaultActiveKey={(type == 'add' || details?.outputs?.length) < 20 ? '1' : ''}
-            >
-              <Panel header="出参明细" key="1" forceRender>
-                <ProFormList
-                  name="outputs"
-                  alwaysShowItemLabel
-                  copyIconProps={false}
-                  deleteIconProps={false}
-                  creatorButtonProps={false}
-                  actionRef={actionRef2}
-                  labelCol={{
-                    span: 0,
-                  }}
-                  wrapperCol={{
-                    span: 24,
-                  }}>
-                  {(f, index, action) => {
-                    const row = actionRef2.current?.get(index)
-                    console.log("🚀 ~ Details ~ row:", row)
-                    return (
-                      <ProForm.Group key="outputsGroup">
-                        <Row
-                          span={24}
-                          style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
-                          <Col span={8}>
-                            <ProFormText
-                              disabled={true}
-                              width="md"
-                              name="key"
-                              label="参数名称"
-                              {...paramLayout}
-                              rules={[{ required: true, message: '请输入参数名称' }]}
-                            />
-                          </Col>
-                          <Col span={7}>
-                            <ProFormText
-                              width="md"
-                              name="desc"
-                              label="参数描述"
-                              {...paramLayout}
-                              rules={[{ required: true, message: '请输入参数描述' }]}
-                            />
-                          </Col>
-                          <Col span={7}>
-                            <ProFormSelect
-                              options={dataTypeSelect}
-                              width="md"
-                              name="dataType"
-                              label="数据类型"
-                              {...paramLayout}
-                            />
-                          </Col>
-                          <a
-                            className="fs16"
-                            onClick={() => {
-                              delOutput(index, action)
-                              const newdata = deepClone(details)
-                              newdata.outputs.splice(index, 1)
-                              setDetail(newdata)
-                            }}>
-                            <DeleteTwoTone />
-                          </a>
-                          {
-                            uniformFileId
-                              ? <a style={{ position: 'relative', top: '-2px', left: '10px' }} onClick={() => uniformModalClick(actionRef2.current?.get(index)?.key, 'OUTPUT')}>归一化</a>
-                              : null
-                          }
-                        </Row>
-                      </ProForm.Group>
-                    )
-                  }}
-                </ProFormList>
-              </Panel>
-            </Collapse>
-          </Col>
-        </Row>
-      </Card>
-      {type === 'edit' && (
-        <Card>
-          <ProFormTextArea
-            width="xl"
-            name="comment"
-            label="变更描述"
-            rules={[{ required: true, message: '请输入变更描述' }]}
-          />
+                        </ProForm.Group>
+                      )
+                    }}
+                  </ProFormList>
+                </Panel>
+              </Collapse>
+            </Col>
+          </Row>
+          <Row>
+            <Col span={24}>
+              <Collapse
+                defaultActiveKey={(type == 'add' || details?.outputs?.length) < 20 ? '1' : ''}
+              >
+                <Panel header="出参明细" key="1" forceRender>
+                  <ProFormList
+                    name="outputs"
+                    alwaysShowItemLabel
+                    copyIconProps={false}
+                    deleteIconProps={false}
+                    creatorButtonProps={false}
+                    actionRef={actionRef2}
+                    labelCol={{
+                      span: 0,
+                    }}
+                    wrapperCol={{
+                      span: 24,
+                    }}>
+                    {(f, index, action) => {
+                      const row = actionRef2.current?.get(index)
+                      console.log("🚀 ~ Details ~ row:", row)
+                      return (
+                        <ProForm.Group key="outputsGroup">
+                          <Row
+                            span={24}
+                            style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
+                            <Col span={8}>
+                              <ProFormText
+                                disabled={true}
+                                width="md"
+                                name="key"
+                                label="参数名称"
+                                {...paramLayout}
+                                rules={[{ required: true, message: '请输入参数名称' }]}
+                              />
+                            </Col>
+                            <Col span={7}>
+                              <ProFormText
+                                width="md"
+                                name="desc"
+                                label="参数描述"
+                                {...paramLayout}
+                                rules={[{ required: true, message: '请输入参数描述' }]}
+                              />
+                            </Col>
+                            <Col span={7}>
+                              <ProFormSelect
+                                options={dataTypeSelect}
+                                width="md"
+                                name="dataType"
+                                label="数据类型"
+                                {...paramLayout}
+                              />
+                            </Col>
+                            <a
+                              className="fs16"
+                              onClick={() => {
+                                delOutput(index, action)
+                                const newdata = deepClone(details)
+                                newdata.outputs.splice(index, 1)
+                                setDetail(newdata)
+                              }}>
+                              <DeleteTwoTone />
+                            </a>
+                            {
+                              uniformFileId
+                                ? <a style={{ position: 'relative', top: '-2px', left: '10px' }} onClick={() => uniformModalClick(actionRef2.current?.get(index)?.key, 'OUTPUT')}>归一化</a>
+                                : null
+                            }
+                          </Row>
+                        </ProForm.Group>
+                      )
+                    }}
+                  </ProFormList>
+                </Panel>
+              </Collapse>
+            </Col>
+          </Row>
         </Card>
-      )}
-      <div className={styles.fmDetails_footer}>
-        <div className={styles.fmDetails_footer_left}></div>
-        <Space size={'large'}>
-          <Button type="primary" htmlType="submit">
-            保存
-          </Button>
-          <Button
-            onClick={() => {
-              goto('/model-platform/model')
-            }}>
-            返回列表页
-          </Button>
-        </Space>
-      </div>
-    </ProForm>
-    <TestModal
-      form={formRef}
-      testModalVisible={testModalVisible}
-      setTestModalVisible={setTestModalVisible}></TestModal>
-    <BatchInputValues
-      form={formRef}
-      modalVisible={modalVisible}
-      setModalVisible={setModalVisible}></BatchInputValues>
-    <BatchInputModal
-      form={formRef}
-      modalVisible={batchInputsModalVisible}
-      setModalVisible={setBatchInputsModalVisible}
-      callback={batchInputCallback}
-    />
-    <UniformModal
-      isUniformModalOpen={isUniformModalOpen}
-      setUniformModalOpen={setUniformModalOpen}
-      params={{
-        fileId: uniformFileId,
-        fileName: uniformFileName,
-        name: targetUniformParam,
-        type: targetUniformParamType,
-      }}
-    />
-  </div >
-)
+        {type === 'edit' && (
+          <Card>
+            <ProFormTextArea
+              width="xl"
+              name="comment"
+              label="变更描述"
+              rules={[{ required: true, message: '请输入变更描述' }]}
+            />
+          </Card>
+        )}
+        <div className={styles.fmDetails_footer}>
+          <div className={styles.fmDetails_footer_left}></div>
+          <Space size={'large'}>
+            <Button type="primary" htmlType="submit">
+              保存
+            </Button>
+            <Button
+              onClick={() => {
+                goto('/model-platform/model')
+              }}>
+              返回列表页
+            </Button>
+          </Space>
+        </div>
+      </ProForm>
+      <TestModal
+        form={formRef}
+        testModalVisible={testModalVisible}
+        setTestModalVisible={setTestModalVisible}></TestModal>
+      <BatchInputValues
+        form={formRef}
+        modalVisible={modalVisible}
+        setModalVisible={setModalVisible}></BatchInputValues>
+      <BatchInputModal
+        form={formRef}
+        modalVisible={batchInputsModalVisible}
+        setModalVisible={setBatchInputsModalVisible}
+        callback={batchInputCallback}
+      />
+      <UniformModal
+        isUniformModalOpen={isUniformModalOpen}
+        setUniformModalOpen={setUniformModalOpen}
+        params={{
+          fileId: uniformFileId,
+          fileName: uniformFileName,
+          name: targetUniformParam,
+          type: targetUniformParamType,
+        }}
+      />
+    </div >
+  )
 }
 function mapStateToProps(state) {
   const {
