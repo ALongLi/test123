@@ -460,8 +460,8 @@ const Details = (props) => {
               <Collapse
                 defaultActiveKey={(type == 'add' || details?.inputs?.length) < 20 ? '1' : ''}
                 className="mb20"
-                forceRender={true}>
-                <Panel header="入参明细" key="1">
+              >
+                <Panel header="入参明细" key="1" forceRender>
                   <ProFormList
                     name="inputs"
                     alwaysShowItemLabel
@@ -625,8 +625,9 @@ const Details = (props) => {
           <Row>
             <Col span={24}>
               <Collapse
-                defaultActiveKey={(type == 'add' || details?.outputs?.length) < 20 ? '1' : ''}>
-                <Panel header="出参明细" key="1">
+                defaultActiveKey={(type == 'add' || details?.outputs?.length) < 20 ? '1' : ''}
+              >
+                <Panel header="出参明细" key="1" forceRender>
                   <ProFormList
                     name="outputs"
                     alwaysShowItemLabel
