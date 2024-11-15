@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-08 15:01:22
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-08 15:02:27
+ * @LastEditTime: 2024-11-14 19:38:49
  * @FilePath: \cloudweb\src\services\wide-table\index.js
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -21,25 +21,25 @@ export function getList(param) {
   })
 }
 
-//  决策表配置保存
+//  实时宽表配置保存
 export function save(param) {
   return post({
-    url: 'decisionTable/save',
+    url: 'widetablelist/save',
     param,
     showMsg: 'notification',
 
   })
 }
-// 查询决策表配置详情
+// 查询实时宽表配置详情
 export function detail(param) {
   return get({
-    url: `decisionTable/detail`,
+    url: `widetablelist/detail`,
     param,
     showMsg: 'notification',
   })
 }
 
-//  删除决策表配置
+//  删除实时宽表配置
 
 export function del(decisionNames) {
   return post({
@@ -51,7 +51,7 @@ export function del(decisionNames) {
   })
 }
 
-//  查询决策表数据
+//  查询实时宽表数据
 export function queryData(param) {
   return post({
     url: 'decisionTable/data/query',
@@ -63,7 +63,7 @@ export function queryData(param) {
   })
 }
 
-//  决策表数据保存
+//  实时宽表数据保存
 export function saveData(param) {
   return post({
     url: 'decisionTable/data/save',
@@ -72,7 +72,7 @@ export function saveData(param) {
   })
 }
 
-//  决策表数启用停用
+//  实时宽表数启用停用
 export function enable(param) {
   return post({
     url: 'decisionTable/enable',
@@ -81,7 +81,7 @@ export function enable(param) {
   })
 }
 
-// 下载决策表导入模板
+// 下载实时宽表导入模板
 export async function importDetails(param) {
   return requestNSEBlob({
     url: `decisionTable/data/template`,
@@ -91,7 +91,7 @@ export async function importDetails(param) {
   })
 }
 
-// 下载决策表导入模板
+// 下载实时宽表导入模板
 export function exportExcel(param) {
   return requestNSEBlob({
     url: `decisionTable/data/export`,

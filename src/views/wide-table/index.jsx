@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-06 19:48:26
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-14 14:47:56
+ * @LastEditTime: 2024-11-15 14:17:24
  * @FilePath: \cloudweb\src\views\wide-table\index.jsx
  * @Description: 
  * Copyright (c) 2024 by trip fiance, All Rights Reserved. 
@@ -59,7 +59,7 @@ export default function Index(props) {
       dataIndex: 'onlyViewMyself',
       hideInTable: true,
       valueType: 'radio',
-      initialValue: 'true',
+      initialValue: 'false',
       valueEnum: {
         false: { text: '全部' },
         true: { text: '只看自己' },
@@ -68,12 +68,12 @@ export default function Index(props) {
   
     {
       title: '实时宽表名称',
-      dataIndex: 'decisionName',
+      dataIndex: 'name',
       hideInSearch: true,
     },
     {
       title: '实时宽表描述',
-      dataIndex: 'decisionName',
+      dataIndex: 'desc',
       hideInSearch: true,
     },
     {
@@ -157,7 +157,7 @@ export default function Index(props) {
             <CommonShoping
               record={record}
               key="shopping"
-              ruleCartType={'DECISION_TABLE'}
+              ruleCartType={'WIDE_TABLE'}
               reload={reload}
               ruleNo={record?.decisionName}
               />
@@ -175,7 +175,7 @@ export default function Index(props) {
   const handleBatchAddRelease = async () => {
     const param = selectedRowKeys.map((item) => {
       return {
-        ruleCartType: 'DECISION_TABLE',
+        ruleCartType: 'WIDE_TABLE',
         ruleNo: item,
       }
     })
@@ -268,7 +268,7 @@ export default function Index(props) {
     <>
       <ProTable
         headerTitle=""
-        rowKey="decisionName"
+        rowKey="name"
         actionRef={actionRef}
         formRef={formRef}
         request={async (params, sorter) => {

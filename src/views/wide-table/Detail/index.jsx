@@ -1,7 +1,7 @@
 import { Button, Card, Col, Form, message, Row, Space } from 'antd'
 import React, { useRef, useState } from 'react'
 
-import ProForm, { ProFormText, ProFormTextArea } from '@ant-design/pro-form'
+import ProForm, { ProFormSelect, ProFormText, ProFormTextArea,ProFormDigit } from '@ant-design/pro-form'
 import { EditableProTable } from '@ant-design/pro-table'
 
 import { save } from '@/services/wide-table'
@@ -28,26 +28,18 @@ const customLayout = {
     span: 22,
   },
 }
-const validTypeEnum = [
-  {
-    key: 'never',
-    value: '永久有效',
-  },
-  {
-    key: 'customize',
-    value: '自定义有效期',
-  }
-]
-const calculatedEnum= [
-  {
-    key: 'system',
-    value: '默认',
-  },
-  {
-    key: 'customize',
-    value: '自定义',
-  }
-]
+const validTypeEnum = 
+{
+  'never': '永久有效',
+  'customize': '自定义有效期',
+}
+
+const validFieldEnum = 
+{
+  'system': '默认',
+  'customize': '自定义',
+}
+
 
 export default function Detail(props) {
   const { details, goto, type } = props
@@ -214,32 +206,33 @@ export default function Detail(props) {
    * @param {Object} values
    */
   const submit = async (values) => {
+    console.log("values--",values)
     // const arr = [...values.params, ...values.fields].map((item) => item.name)
-    const arr2 = [...dataSource, ...outDataSource].map((item) => item.name)
-    const set = new Set(arr2)
-    const params = {
-      version: details.version,
-      ...values,
-      params: dataSource,
-      fields: outDataSource,
-    }
-    if (type == 'copy') delete params.version
-    if (set.size !== arr2.length) {
-      message.error('参数名称不能重复')
-      return
-    }
-    await editableForm.validateFields()
-    await paramsForm.validateFields()
+    // const arr2 = [...dataSource, ...outDataSource].map((item) => item.name)
+    // const set = new Set(arr2)
+    // const params = {
+    //   version: details.version,
+    //   ...values,
+    //   params: dataSource,
+    //   fields: outDataSource,
+    // }
+    // if (type == 'copy') delete params.version
+    // if (set.size !== arr2.length) {
+    //   message.error('参数名称不能重复')
+    //   return
+    // }
+    // await editableForm.validateFields()
+    // await paramsForm.validateFields()
 
-    // 后端通过 decisionName 判断是新增还是编辑
-    const { code } = await save({
-      ...params,
-    })
+    // // 后端通过 decisionName 判断是新增还是编辑
+    // const { code } = await save({
+    //   ...params,
+    // })
 
-    if (code === '0') {
-      message.success('保存成功')
-      goto('/decision-table')
-    }
+    // if (code === '0') {
+    //   message.success('保存成功')
+    //   goto('/decision-table')
+    // }
   }
 
   return (
@@ -417,15 +410,61 @@ export default function Detail(props) {
         <Card title="有效期设置">
             <Row>
               <Col span={24}>
-                <ProFormText
-                  name="name"
-                  label="实时宽表名称"
-                  placeholder="请输入实时宽表名称"
-                  rules={[
-                    { required: true, message: '请输入实时宽表名称' },
-                    { validator: checkQualified },
-                  ]}
-                  disabled={type === 'edit'}
+                <>
+                <ProFormSelect
+                  name="evictionPolicy"
+                  label="有效期类型"
+                  placeholder="请选择"
+                  //disabled
+                  valueEnum={validTypeEnum}
+                  fieldProps={{
+                   // mode: 'multiple',
+                    // options: scenes.list,
+                    // fieldNames: { label: 'value', value: 'key' },
+                  }}
+                  rules={[{ required: true, message: '这是必填项' }]}
+                />
+                <span>11111</span>
+                </>
+              </Col>
+
+              <Col span={24}>
+                  <ProFormDigit
+                    name="validPeriods"
+                    label="有效期（天数）"
+                    placeholder="请输入天数"
+                    min={0} // 设置最小值
+                    max={10000} // 设置最大值
+                  />
+              </Col>
+              <Col span={24}>
+                <ProFormSelect
+                  name="validField"
+                  label="有效期计算字段"
+                  placeholder="请选择"
+                  //disabled
+                  valueEnum={validFieldEnum}
+                  fieldProps={{
+                   // mode: 'multiple',
+                    // options: scenes.list,
+                    // fieldNames: { label: 'value', value: 'key' },
+                  }}
+                  rules={[{ required: true, message: '这是必填项' }]}
+                />
+              </Col>
+              <Col span={24}>
+                <ProFormSelect
+                  name="customField"
+                  label="表定义字段"
+                  placeholder="请选择"
+                  //disabled
+                  valueEnum={validTypeEnum}
+                  fieldProps={{
+                   // mode: 'multiple',
+                    // options: scenes.list,
+                    // fieldNames: { label: 'value', value: 'key' },
+                  }}
+                  rules={[{ required: true, message: '这是必填项' }]}
                 />
               </Col>
             </Row>

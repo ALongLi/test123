@@ -123,7 +123,7 @@ export default function DetailsView(props) {
       </Card>
 
       <CommonHistoryList
-        historyType="DECISION_TABLE"
+        historyType='WIDE_TABLE'
         ruleNo={details.decisionName}
         editAuth={isCanOption(roles, ['nse_decision_table:edit','B00000102'])}
       />
