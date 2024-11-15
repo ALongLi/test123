@@ -304,7 +304,7 @@ export const draftPreCheck = (historyType, ruleNo) => {
         // 不能直接保存，需要用户确认
         Modal.confirm({
           title: '确认替换草稿',
-          content: '当前存在草稿状态数据，编辑后将会替换原草稿！确认后替换草稿',
+          content: '当前存在草稿状态数据，编辑后将会替换原草稿！确认后进行编辑',
           onOk: () => {
             resolve(true);
           },

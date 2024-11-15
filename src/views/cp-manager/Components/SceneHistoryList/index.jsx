@@ -3,6 +3,7 @@ import ProTable from '@ant-design/pro-table'
 import { querystring } from '@ctrip/nfes-util'
 import { Link } from 'react-router-dom'
 import { getSceneSettingHistory } from '@/services/cp-manager'
+import { draftPreCheck } from '@/services/request'
 const CommonHistoryList = (props) => {
   const { ruleNo, editAuth = true, title = '版本信息' } = props
   const actionRef = useRef()
@@ -65,7 +66,19 @@ const CommonHistoryList = (props) => {
         if (editAuth) {
           btns.push(
             <Link
-              to={`${pagePath}/details?ruleNo=${ruleNo}&ruleVersion=${record?.version}&type=edit`}
+              // to={`${pagePath}/details?ruleNo=${ruleNo}&ruleVersion=${record?.version}&type=edit`}
+              onClick={async (e) => {
+                e.preventDefault();
+                try {
+                  const canSave = await draftPreCheck(historyType, ruleNo)
+                  if (canSave) {
+                    const to = `${pagePath}/details?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`
+                    window.location.href = to;
+                  }
+                } catch (error) {
+                  console.error('草稿预检错误:', error);
+                }
+              }}
               key="edit">
               编辑
             </Link>
