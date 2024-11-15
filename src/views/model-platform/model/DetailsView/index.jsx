@@ -235,15 +235,12 @@ const DetailsView = (props) => {
               readonly
             />
           }
-
-
           <ProFormText
             width="md"
             label="入参归一化模板"
             disabled={true}
             value={<a href={'/static/入出参归一化模板.json'} download>下载</a>}
             readonly
-
           />
         </Card>
         <Card
