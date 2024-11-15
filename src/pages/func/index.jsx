@@ -71,6 +71,11 @@ function Index(props) {
       dataIndex: 'updateUserName',
     },
     {
+      title: '脚本内容',
+      dataIndex: 'scriptBody',
+      hideInTable: true,
+    },
+    {
       title: '更新时间',
       dataIndex: 'updateAt',
       hideInSearch: true,
@@ -86,7 +91,7 @@ function Index(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_feature_function:view','B00000178','FP29178'])) {
+        if (isCanOption(roles, ['nse_feature_function:view', 'B00000178', 'FP29178'])) {
           arr.push(
             <a
               id="btnDetail"
@@ -97,7 +102,7 @@ function Index(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['nse_feature_function:edit','B00000179','FP29179'])) {
+        if (isCanOption(roles, ['nse_feature_function:edit', 'B00000179', 'FP29179'])) {
           // 租户管理没有风险域
           if (record.isGlobal) {
             // 系统函数策略平台不能操作
@@ -112,21 +117,20 @@ function Index(props) {
                     goto={goto}>
                     复制
                   </LinkButton>,
-                 
                 ]
               )
-              if(isCanOption(roles, ['B00000074','FP31953'])){
+              if (isCanOption(roles, ['B00000074', 'FP31953'])) {
                 arr.push(
-                    <CommonShoping
+                  <CommonShoping
                     record={record}
                     key="shopping"
                     ruleCartType={'FUNCTION'}
                     reload={reload}
                     ruleNo={record?.funcName}
-                  />,
+                  />
                 )
               }
-            } else  if(isCanOption(roles, ['B00000074','FP31953'])){
+            } else if (isCanOption(roles, ['B00000074', 'FP31953'])) {
               arr.push(
                 ...[
                   <CommonShoping
@@ -282,7 +286,7 @@ function Index(props) {
                 'nse_feature_function:edit',
                 'nse_feature_function:view',
                 'FP29179',
-                'B00000179'
+                'B00000179',
               ])
             ) {
               if (workDomain == 'common' || isTeant) {
@@ -294,7 +298,9 @@ function Index(props) {
                       icon={<PlusOutlined />}
                       key="add"
                       type="primary"
-                      disabled={!isCanOption(roles, ['nse_feature_function:edit','B00000179','FP29179'])}
+                      disabled={
+                        !isCanOption(roles, ['nse_feature_function:edit', 'B00000179', 'FP29179'])
+                      }
                       onClick={() => {
                         goto(`/feature-manage/func/details?type=add`)
                       }}>
@@ -334,7 +340,7 @@ function Index(props) {
         toolBarRender={() => {
           let arr = []
           if (
-            isCanOption(roles, ['nse_feature_function:edit','B00000179','FP29179']) &&
+            isCanOption(roles, ['nse_feature_function:edit', 'B00000179', 'FP29179']) &&
             (workDomain == 'common' || isTeant)
           ) {
             arr.push(
@@ -353,12 +359,11 @@ function Index(props) {
                   onClick={handleOffline}>
                   批量申请下线
                 </Button>,
-                
               ]
             )
           }
           if (
-            isCanOption(roles, ['shopping_cart:add','B00000074','FP31953']) &&
+            isCanOption(roles, ['shopping_cart:add', 'B00000074', 'FP31953']) &&
             (workDomain == 'common' || isTeant)
           ) {
             arr.push(
@@ -374,7 +379,7 @@ function Index(props) {
             )
           }
           if (
-            isCanOption(roles, ['nse_feature_function:delete','B00000180','FP30600']) &&
+            isCanOption(roles, ['nse_feature_function:delete', 'B00000180', 'FP30600']) &&
             (workDomain == 'common' || isTeant)
           ) {
             arr.push(

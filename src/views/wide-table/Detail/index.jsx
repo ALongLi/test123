@@ -286,18 +286,6 @@ export default function Detail(props) {
         </Card>
         <Card title="配置信息">
           <Row>
-            {/* <Col span={24}>
-              <FormItem
-                label="入参配置:"
-                name="fname"
-                {...customLayout}
-                wrapperCol={{
-                  span: 22,
-                }}>
-                <Params name="inputs" defaultLayout={false} localOpt={true} />
-              </FormItem>
-            </Col> */}
-
             <Col span={24}>
               <FormItem
                 label="入参配置:"

@@ -303,7 +303,7 @@ const Details = (props) => {
                 label="深度规则描述:"
                 name="ruleDesc"
                 rules={[{ required: true, message: '请输入深度规则描述' }]}>
-                <Input placeholder="请输入深度规则中文名,如:规则" />
+                <TextArea placeholder="请输入深度规则中文名,如:规则" rows={4} maxLength={256} />
               </FormItem>
             </Col>
             <Col span={24}>
