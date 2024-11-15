@@ -424,7 +424,7 @@ export default function Detail(props) {
                   }}
                   rules={[{ required: true, message: '这是必填项' }]}
                 />
-                <span>11111</span>
+                
                 </>
               </Col>
 
