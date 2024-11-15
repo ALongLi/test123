@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-06 19:48:26
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-15 14:17:24
+ * @LastEditTime: 2024-11-15 14:48:53
  * @FilePath: \cloudweb\src\views\wide-table\index.jsx
  * @Description: 
  * Copyright (c) 2024 by trip fiance, All Rights Reserved. 
@@ -121,14 +121,14 @@ export default function Index(props) {
         if (isCanOption(roles, ['B00000264'])) {
           arr.push(
             <a
-              href={`/wide-table/detailsView?ruleNo=${record.decisionName}`}
+              href={`/wide-table/detailsView?ruleNo=${record.name}`}
               target="_blank" 
               rel="noreferrer">
               查看配置
             </a>,
             <a
               key="data"
-              href={`/wide-table/data-config?ruleNo=${record.decisionName}`}
+              href={`/wide-table/data-config?ruleNo=${record.name}`}
               target="_blank"
               rel="noreferrer"
               >
@@ -141,7 +141,7 @@ export default function Index(props) {
             ...[
               <LinkButton
                 key="copy"
-                href={`/wide-table/details?type=copy&ruleNo=${record.decisionName}`}
+                href={`/wide-table/details?type=copy&ruleNo=${record.name}`}
                 goto={goto}>
                 复制
               </LinkButton>,
@@ -159,7 +159,7 @@ export default function Index(props) {
               key="shopping"
               ruleCartType={'WIDE_TABLE'}
               reload={reload}
-              ruleNo={record?.decisionName}
+              ruleNo={record?.name}
               />
             ]
           )
@@ -209,7 +209,7 @@ export default function Index(props) {
     let res = await enable({
       ...val,
       enable: batchType === 'online' ? true : false,
-      decisionNames: selectedRowKeys,
+      names: selectedRowKeys,
     })
     if (res.code === '0') {
       message.success(res.message)
