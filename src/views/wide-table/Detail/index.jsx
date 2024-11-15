@@ -55,10 +55,12 @@ export default function Detail(props) {
     'system': '默认',
     'customize': '自定义',
   }
+
+  // 入参colums
   const columns = [
     {
       title: '入参(发布后不支持编辑)',
-      dataIndex: 'name',
+      dataIndex: 'fieldName',
       formItemProps: () => {
         return {
           rules: [{ required: true, message: '此项为必填项' }],
@@ -77,16 +79,21 @@ export default function Detail(props) {
     {
       title: '类型',
       dataIndex: 'paramType',
+      valueType: 'select',
       formItemProps: () => {
         return {
           rules: [{ required: true, message: '此项为必填项' }],
         }
       },
-      valueEnum: {
-        SINGLE: '单值',
-        REGION: '区间',
-        REGEX:'正则'
-      },
+      fieldProps: () => ({
+        options: dataTypeOpt,
+      }),
+      // valueEnum: {
+      //   STRING:"字符型",
+      //   LONG:"整数型",
+      //   DOUBLE:"浮点型",
+      //   BOOLEAN:"布尔型",
+      // },
     },
     {
       title: '操作',
@@ -118,10 +125,12 @@ export default function Detail(props) {
     },
   ]
 
+
+  // 出参colums
   const outColumns = [
     {
-      title: '出参(发布后不支持编辑，仅可增删)',
-      dataIndex: 'name',
+      title: '出参(发布后不支持编辑，仅可增)',
+      dataIndex: 'fieldName',
       formItemProps: () => {
         return {
           rules: [{ required: true, message: '此项为必填项' }],
@@ -149,14 +158,16 @@ export default function Detail(props) {
       fieldProps: () => ({
         options: dataTypeOpt,
       }),
-      // valueEnum: dataTypeOpt,
+      //valueEnum: dataTypeOpt,
     },
     {
       title: '操作',
       valueType: 'option',
       width: 200,
-      render: (text, record, _, action) => [
-        !publishStatus && (
+      render: (text, record, _, action) => 
+        publishStatus
+        ? [] : [
+        (
           <a
             key="editable"
             onClick={() => {
@@ -182,7 +193,7 @@ export default function Detail(props) {
           }}>
           删除
         </a>,
-      ],
+        ],
     },
   ]
 
@@ -289,14 +300,14 @@ export default function Detail(props) {
             <Col span={24}>
               <FormItem
                 label="入参配置:"
-                name="params"
+                name="inputParams"
                 {...customLayout}
                 wrapperCol={{
                   span: 22,
                 }}>
                 <EditableProTable
                   rowKey="id"
-                  // controlled={true}
+                  controlled={true}
                   columns={columns}
                   value={dataSource}
                   onChange={setDataSource}
@@ -321,7 +332,7 @@ export default function Detail(props) {
                     onValuesChange: (record, recordList) => {
                       setDataSource(recordList)
                       form.setFieldsValue({
-                        params: recordList,
+                        inputParams: recordList,
                       })
                     },
                     actionRender: (row, config, defaultDoms) => {
@@ -338,7 +349,7 @@ export default function Detail(props) {
             <Col span={24}>
               <FormItem
                 label="出参配置:"
-                name="fields"
+                name="outputParams"
                 {...customLayout}
                 wrapperCol={{
                   span: 22,
@@ -365,7 +376,7 @@ export default function Detail(props) {
                     onValuesChange: (record, recordList) => {
                       setOutDataSource(recordList)
                       form.setFieldsValue({
-                        fields: recordList,
+                        outputParams: recordList,
                       })
                     },
                     actionRender: (row, config, defaultDoms) => {
