@@ -28,17 +28,7 @@ const customLayout = {
     span: 22,
   },
 }
-const validTypeEnum = 
-{
-  'never': '永久有效',
-  'customize': '自定义有效期',
-}
 
-const validFieldEnum = 
-{
-  'system': '默认',
-  'customize': '自定义',
-}
 
 
 export default function Detail(props) {
@@ -56,7 +46,15 @@ export default function Detail(props) {
   const [outDataSource, setOutDataSource] = useState(() => details.fields || [])
   const [editableKeys, setEditableRowKeys] = useState(() => [])
   const [outEditableKeys, setOutEditableKeys] = useState(() => [])
-
+  const validTypeEnum = {
+    'never': '永久有效',
+    'customize': '自定义有效期',
+  }
+  
+  const validFieldEnum = {
+    'system': '默认',
+    'customize': '自定义',
+  }
   const columns = [
     {
       title: '入参(发布后不支持编辑)',
