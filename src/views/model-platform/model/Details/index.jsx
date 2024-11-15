@@ -46,6 +46,7 @@ import './index.ctc.css'
 import { CopySelect } from '@/components/CopySelect'
 import { debounce } from 'lodash-es'
 import { async } from '@antv/x6/lib/registry/marker/async'
+import { draftPreCheck } from '@/services/request'
 const { confirm, warning, info, error, success } = Modal
 
 const layout = {
@@ -260,27 +261,33 @@ const Details = (props) => {
       input.valueType = input.valueSelect[0]
       input.value = input.valueSelect[1]
     })
-
-    if (type === 'edit') {
-      res = await updateModel({
-        ...values,
-      })
-    } else if (type === 'add' || type === 'copy') {
-      res = await saveModel({
-        ...values,
-        modelName: values?.modelName,
-      })
-    }
-    if (res.code === '0') {
-      message.success('保存成功')
-      goto('/model-platform/model')
-    } else {
-      notification['error']({
-        message: '保存失败!!!',
-        description: res.message,
-        duration: 5,
-        key: 'error',
-      })
+    try {
+      const canSave = await draftPreCheck('MODEL', values.modelName)
+      if (canSave) {
+        if (type === 'edit') {
+          res = await updateModel({
+            ...values,
+          })
+        } else if (type === 'add' || type === 'copy') {
+          res = await saveModel({
+            ...values,
+            modelName: values?.modelName,
+          })
+        }
+        if (res.code === '0') {
+          message.success('保存成功')
+          goto('/model-platform/model')
+        } else {
+          notification['error']({
+            message: '保存失败!!!',
+            description: res.message,
+            duration: 5,
+            key: 'error',
+          })
+        }
+      }
+    } catch (error) {
+      console.error('草稿预检错误:', error);
     }
   }
   const delOutput = (index, action) => {

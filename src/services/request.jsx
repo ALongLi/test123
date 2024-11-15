@@ -1,7 +1,7 @@
 import { message, notification, Spin } from 'antd'
 import axios from 'axios'
 import ReactDOM from 'react-dom/client'
-
+import { Modal } from 'antd'
 import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
 import { excelDownload, getAuthDomainKey, getEnv, urlTypeEnum } from '@/utils'
 import { getCookie } from '@ctrip/nfes-util'
@@ -124,14 +124,6 @@ service.interceptors.request.use(
     } else {
       // config.url = getFetchUrlOld(env, url)
       config.url = getFetchUrl(url, urlType)
-    }
-
-    const precheckUrlList = [
-      'model/update',
-    ];
-    const shouldPrecheck = precheckUrlList.some(precheckUrl => url.startsWith(precheckUrl));
-    if (shouldPrecheck) {
-      debugger
     }
 
     return config
@@ -296,5 +288,35 @@ export const postRequest = async (url, param) => {
     message(res.message, res.code)
   }
 }
+// v1.11.2 针对所有模块的版本编辑，添加预检逻辑
+export const draftPreCheck = (historyType, ruleNo) => {
+  return new Promise((resolve, reject) => {
+    const options = {
+      method: 'GET',
+      url: 'history/canDirectSave',
+      params: { historyType, ruleNo },
+    };
+    service(options).then(response => {
+      const canDirectSave = response.body;
+      if (canDirectSave) {
+        resolve(true);
+      } else {
+        // 不能直接保存，需要用户确认
+        Modal.confirm({
+          title: '确认替换草稿',
+          content: '当前存在草稿状态数据，编辑后将会替换原草稿！确认后替换草稿',
+          onOk: () => {
+            resolve(true);
+          },
+          onCancel: () => {
+            resolve(false);
+          },
+        });
+      }
+    }).catch(error => {
+      reject(new Error(`预检失败: ${error.message}`));
+    });
+  });
+};
 
 export default service
