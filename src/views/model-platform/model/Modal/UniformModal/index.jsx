@@ -33,7 +33,6 @@ const UniformModal = (props) => {
     setUniformModalOpen(false);
   };
   const handleCancel = () => {
-    console.log("🚀 ~ handleCancel ~ formRef?.current?:", formRef?.current)
     setUniformModalOpen(false);
     formRef?.current?.resetFields();
   };
@@ -89,7 +88,8 @@ const UniformModal = (props) => {
           collapsed: false,
         }}
         pagination={{
-          pageSize: 10,
+          // pageSize: 10,
+          defaultPageSize: 10,
           showSizeChanger: true,
         }}
         toolBarRender={false}
