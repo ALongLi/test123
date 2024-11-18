@@ -43,9 +43,9 @@ export default function Detail(props) {
   const [paramsForm] = Form.useForm()
 
 // 入参配置
-  const [dataSource, setDataSource] = useState(() => details.params || [])
+  const [dataSource, setDataSource] = useState(() => details.inputParams || [])
   //出参配置
-  const [outDataSource, setOutDataSource] = useState(() => details.fields || [])
+  const [outDataSource, setOutDataSource] = useState(() => details.outputParams || [])
   const [editableKeys, setEditableRowKeys] = useState(() => [])
   const [outEditableKeys, setOutEditableKeys] = useState(() => [])
   const [isShowValidDay, setIsShowValidDay] = useState(false)
@@ -120,7 +120,7 @@ export default function Detail(props) {
                   const filterData = dataSource.filter((item) => item.id !== record.id)
                   setDataSource(filterData)
                   form.setFieldsValue({
-                    params: filterData,
+                    inputParams: filterData,
                   })
                 }}>
                 删除
@@ -192,7 +192,7 @@ export default function Detail(props) {
             const filterData = outDataSource.filter((item) => item.id !== record.id)
             setOutDataSource(filterData)
             form.setFieldsValue({
-              fields: filterData,
+              outputParams: filterData,
             })
           }}>
           删除
@@ -220,7 +220,7 @@ export default function Detail(props) {
    */
   const submit = async (values) => {
     console.log("values--",values)
-    // const arr = [...values.params, ...values.fields].map((item) => item.name)
+    // const arr = [...values.inputParams, ...values.outputParams].map((item) => item.name)
     // const arr2 = [...dataSource, ...outDataSource].map((item) => item.name)
     // const set = new Set(arr2)
     const params = {
