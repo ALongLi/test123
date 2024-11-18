@@ -42,11 +42,14 @@ export default function Detail(props) {
   const [editableForm] = Form.useForm()
   const [paramsForm] = Form.useForm()
 
+// 入参配置
   const [dataSource, setDataSource] = useState(() => details.params || [])
+  //出参配置
   const [outDataSource, setOutDataSource] = useState(() => details.fields || [])
   const [editableKeys, setEditableRowKeys] = useState(() => [])
   const [outEditableKeys, setOutEditableKeys] = useState(() => [])
-  const [outParamsList,setOutParamsList] =  useState([])
+  const [isShowValidDay, setIsShowValidDay] = useState(false)
+
   const validTypeEnum = {
     'NEVER': '永久有效',
     'CUSTOMIZE': '自定义有效期',
@@ -419,22 +422,32 @@ export default function Detail(props) {
                    // mode: 'multiple',
                     // options: scenes.list,
                     // fieldNames: { label: 'value', value: 'key' },
+                    onChange: (value) => {
+                      console.log('evictionPolicy',value)
+                      setIsShowValidDay(value=='CUSTOMIZE')
+                    }
+                    
                   }}
+
                   rules={[{ required: true, message: '这是必填项' }]}
                 />
                 
                 </>
               </Col>
-
-              <Col span={24}>
-                  <ProFormDigit
-                    name="validPeriods"
-                    label="有效期（天数）"
-                    placeholder="请输入天数"
-                    min={0} // 设置最小值
-                    max={10000} // 设置最大值
-                  />
-              </Col>
+              {isShowValidDay && (
+                <Col span={24}>
+                    <ProFormDigit
+                      name="validPeriods"
+                      label="有效期（天数）"
+                      placeholder="请输入天数"
+                      min={0} // 设置最小值
+                      max={10000} // 设置最大值
+                    />
+                </Col>
+              
+              
+              ) }
+              
               <Col span={24}>
                 <ProFormSelect
                   name="validField"
