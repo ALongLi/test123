@@ -258,8 +258,8 @@ export default function Detail(props) {
         onFinish={debounce(submit, 500, { leading: true })}
         initialValues={{
           ...details,
-          // version: details.version || '',
-          // decisionName: type === 'copy' ? `${details.decisionName}_copy` : details?.decisionName,
+          version: details.version || '',
+          name: type === 'copy' ? `${details.name}_copy` : details?.name,
           // comment: '',
         }}>
         <Card title="基础信息">
