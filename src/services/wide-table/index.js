@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-08 15:01:22
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-15 14:30:57
+ * @LastEditTime: 2024-11-18 15:33:19
  * @FilePath: \cloudweb\src\services\wide-table\index.js
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -46,7 +46,7 @@ export function del(decisionNames) {
     url: 'widetablelist/delete',
     showMsg: 'notification',
     param: {
-      decisionNames,
+      names,
     },
   })
 }
@@ -79,6 +79,9 @@ export function saveData(param) {
     showMsg: 'notification',
   })
 }
+
+
+
 
 
 
