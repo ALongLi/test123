@@ -195,17 +195,14 @@ export default function DetailsView(props) {
               title: '备注信息',
               dataIndex: 'remark',
             },
-            // {
-            //   title: '变更描述',
-            //   dataIndex: 'comment',
-            // },
+            
           ]}
         />
       </Card>
       <Card
         title={
           <RenderTitle
-            title="实时宽表数据"
+            title="实时宽表数据信息"
             text="查看配置"
             goto={goto}
             link={
