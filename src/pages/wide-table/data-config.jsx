@@ -25,8 +25,8 @@ class Index extends BasePage {
     let details = {}
     if (ruleNo) {
       let res = await detail({
-        decisionName: ruleNo,
-        version: ruleVersion,
+        wideTableName: ruleNo,
+        version: ruleVersion ? ruleVersion : undefined,
       })
       if (res.code === '0') {
         details = res.body
@@ -45,8 +45,8 @@ class Index extends BasePage {
     let details = {}
     if (ruleNo) {
       let res = await detail({
-        decisionName: ruleNo,
-        version: ruleVersion,
+        wideTableName: ruleNo,
+        version: ruleVersion ? ruleVersion : undefined,
       })
       if (res.code === '0') {
         details = res.body
