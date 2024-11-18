@@ -73,7 +73,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       dataIndex: 'epNo',
       valueEnum: eventPointSelectEnum,
       hideInSearch: true,
-      width: 350,
+      width: 300,
       render: (text, record) => {
         if (record?.isNewEngine && record?.isVerify) {
           return (
@@ -177,6 +177,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       ellipsis: true,
       hideInSearch: true,
       sorter: true,
+      width: 200,
       render: (_, record) => {
         return record?.date ? moment(record?.date).format('YYYY-MM-DD HH:mm:ss') : '-'
       },
@@ -273,7 +274,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       title: '内容',
       dataIndex: 'content',
       hideInSearch: true,
-      width: '30%',
+      width: '25%',
       ellipsis: false,
     },
     {
