@@ -46,14 +46,15 @@ export default function Detail(props) {
   const [outDataSource, setOutDataSource] = useState(() => details.fields || [])
   const [editableKeys, setEditableRowKeys] = useState(() => [])
   const [outEditableKeys, setOutEditableKeys] = useState(() => [])
+  const [outParamsList,setOutParamsList] =  useState([])
   const validTypeEnum = {
-    'never': '永久有效',
-    'customize': '自定义有效期',
+    'NEVER': '永久有效',
+    'CUSTOMIZE': '自定义有效期',
   }
   
   const validFieldEnum = {
-    'system': '默认',
-    'customize': '自定义',
+    'SYSTEM': '默认',
+    'CUSTOMIZE': '自定义',
   }
 
   // 入参colums
@@ -219,13 +220,11 @@ export default function Detail(props) {
     // const arr = [...values.params, ...values.fields].map((item) => item.name)
     // const arr2 = [...dataSource, ...outDataSource].map((item) => item.name)
     // const set = new Set(arr2)
-    // const params = {
-    //   version: details.version,
-    //   ...values,
-    //   params: dataSource,
-    //   fields: outDataSource,
-    // }
-    // if (type == 'copy') delete params.version
+    const params = {
+      version: details.version,
+      ...values,
+    }
+    if (type == 'copy' || type == 'add') delete params.version
     // if (set.size !== arr2.length) {
     //   message.error('参数名称不能重复')
     //   return
@@ -234,14 +233,14 @@ export default function Detail(props) {
     // await paramsForm.validateFields()
 
     // // 后端通过 decisionName 判断是新增还是编辑
-    // const { code } = await save({
-    //   ...params,
-    // })
+    const { code } = await save({
+      ...params,
+    })
 
-    // if (code === '0') {
-    //   message.success('保存成功')
-    //   goto('/decision-table')
-    // }
+    if (code === '0') {
+      message.success('保存成功')
+      goto('/wide-table')
+    }
   }
 
   return (
@@ -331,6 +330,7 @@ export default function Detail(props) {
                     onCancel: handleCancel,
                     onValuesChange: (record, recordList) => {
                       setDataSource(recordList)
+                      
                       form.setFieldsValue({
                         inputParams: recordList,
                       })
@@ -375,6 +375,7 @@ export default function Detail(props) {
                     onCancel: handleOutCancel,
                     onValuesChange: (record, recordList) => {
                       setOutDataSource(recordList)
+                      console.log('recordList', recordList)
                       form.setFieldsValue({
                         outputParams: recordList,
                       })
@@ -455,11 +456,11 @@ export default function Detail(props) {
                   label="表定义字段"
                   placeholder="请选择"
                   //disabled
-                  valueEnum={validTypeEnum}
+                  // valueEnum={validTypeEnum}
                   fieldProps={{
-                   // mode: 'multiple',
-                    // options: scenes.list,
-                    // fieldNames: { label: 'value', value: 'key' },
+                  //  mode: 'multiple',
+                    options: outDataSource,
+                    fieldNames: { label: 'fieldName', value: 'fieldName' },
                   }}
                   rules={[{ required: true, message: '这是必填项' }]}
                 />
