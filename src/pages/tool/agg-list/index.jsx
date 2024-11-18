@@ -73,7 +73,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       dataIndex: 'epNo',
       valueEnum: eventPointSelectEnum,
       hideInSearch: true,
-      width: 250,
+      width: 350,
       render: (text, record) => {
         if (record?.isNewEngine && record?.isVerify) {
           return (
