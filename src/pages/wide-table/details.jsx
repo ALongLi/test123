@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-11 11:02:17
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-12 11:31:00
+ * @LastEditTime: 2024-11-18 14:08:48
  * @FilePath: \cloudweb\src\pages\wide-table\details.jsx
  * @Description: 宽表详情页 新建/编辑
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -26,8 +26,8 @@ class Index extends BasePage {
     let details = {}
     if (ruleNo) {
       let res = await detail({
-        decisionName:ruleNo,
-        version:ruleVersion,
+        wideTableName: ruleNo,
+        version: ruleVersion ? ruleVersion : undefined,
       })
       if (res.code === '0') {
        
