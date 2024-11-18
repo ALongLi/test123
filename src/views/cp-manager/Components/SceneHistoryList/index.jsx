@@ -66,19 +66,7 @@ const CommonHistoryList = (props) => {
         if (editAuth) {
           btns.push(
             <Link
-              // to={`${pagePath}/details?ruleNo=${ruleNo}&ruleVersion=${record?.version}&type=edit`}
-              onClick={async (e) => {
-                e.preventDefault();
-                try {
-                  const canSave = await draftPreCheck(historyType, ruleNo)
-                  if (canSave) {
-                    const to = `${pagePath}/details?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`
-                    window.location.href = to;
-                  }
-                } catch (error) {
-                  console.error('草稿预检错误:', error);
-                }
-              }}
+              to={`${pagePath}/details?ruleNo=${ruleNo}&ruleVersion=${record?.version}&type=edit`}
               key="edit">
               编辑
             </Link>
