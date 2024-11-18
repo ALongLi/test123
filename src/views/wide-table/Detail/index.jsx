@@ -442,6 +442,7 @@ export default function Detail(props) {
                       placeholder="请输入天数"
                       min={0} // 设置最小值
                       max={10000} // 设置最大值
+                      rules={[{ required: true, message: '这是必填项' }]}
                     />
                 </Col>
               

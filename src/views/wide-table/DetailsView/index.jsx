@@ -27,12 +27,12 @@ export default function DetailsView(props) {
           column={1}
           columns={[
             {
-              title: '决策表名称',
-              dataIndex: 'decisionName',
+              title: '实时宽表名称',
+              dataIndex: 'name',
               copyable: true,
             },
             {
-              title: '决策表描述',
+              title: '实时宽表描述',
               dataIndex: 'desc',
               ellipsis: true,
             },
@@ -51,12 +51,12 @@ export default function DetailsView(props) {
       <Card
         title={
           <RenderTitle
-            title="决策表配置"
+            title="实时宽表配置"
             text="查看数据"
             goto={goto}
             link={
-              '/decision-table/data-config?ruleNo=' +
-              details.decisionName +
+              '/wide-table/data-config?ruleNo=' +
+              details.name +
               '&ruleVersion=' +
               ruleVersion
             }
@@ -68,12 +68,12 @@ export default function DetailsView(props) {
         }}>
         <Card title="入参信息" bordered={false}>
           <Table
-            dataSource={details?.params}
+            dataSource={details?.inputParams}
             pagination={false}
             columns={[
               {
                 title: '参数名',
-                dataIndex: 'name',
+                dataIndex: 'fieldName',
               },
               {
                 title: '参数描述',
@@ -81,18 +81,7 @@ export default function DetailsView(props) {
               },
               {
                 title: '参数类型',
-                dataIndex: 'paramType',
-                render: (text) => {
-                  let title = ''
-                  if (text === 'SINGLE') {
-                    title = '单值'
-                  } else if (text == 'REGION') {
-                    title = '区间'
-                  } else if ((text = 'REGEX')) {
-                    title = '正则'
-                  }
-                  return title
-                },
+                dataIndex: 'dataType',
                 ellipsis: true,
               },
             ]}
@@ -101,12 +90,12 @@ export default function DetailsView(props) {
 
         <Card title="出参信息" bordered={false}>
           <Table
-            dataSource={details?.fields}
+            dataSource={details?.outputParams}
             pagination={false}
             columns={[
               {
                 title: '参数名',
-                dataIndex: 'name',
+                dataIndex: 'fieldName',
               },
               {
                 title: '参数描述',
@@ -121,19 +110,53 @@ export default function DetailsView(props) {
           />
         </Card>
       </Card>
+      <Card title="有效期设置">
+      <ProDescriptions
+          actionRef={actionRef}
+          labelStyle={{
+            width: '120px',
+            justifyContent: 'flex-end',
+          }}
+          dataSource={details}
+          column={1}
+          columns={[
+            {
+              title: '有效期类型',
+              dataIndex: 'evictionPolicy',
+             
+            },
+            {
+              title: '有效期（天数）',
+              dataIndex: 'validPeriods',
+            
+            },
 
+            {
+              title: '有效期计算字段',
+              dataIndex: 'validField',
+            },
+            {
+              title: '表定义字段',
+              dataIndex: 'customField',
+            },
+          ]}
+        />
+
+      </Card>
       <CommonHistoryList
         historyType='WIDE_TABLE'
-        ruleNo={details.decisionName}
-        editAuth={isCanOption(roles, ['nse_decision_table:edit','B00000102'])}
+        ruleNo={details.name}
+        editAuth={isCanOption(roles, ['B00000265'])}
       />
+
+      {/* 跳转列表页 */}
       <div className={styles.fmDetails_footer}>
         <div className={styles.fmDetails_footer_left}></div>
         <Space size={'large'}>
           <Button
             type="primary"
             onClick={() => {
-              goto('/decision-table')
+              goto('/wide-table')
             }}>
             返回列表页
           </Button>

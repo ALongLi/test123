@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-11 11:02:17
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-15 15:10:01
+ * @LastEditTime: 2024-11-18 13:56:57
  * @FilePath: \cloudweb\src\pages\wide-table\detailsView.jsx
  * @Description:  实时宽表详情 查看页
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -24,8 +24,8 @@ class Index extends BasePage {
     let details = {}
     if (ruleNo) {
       let res = await detail({
-        decisionName: ruleNo,
-        version: ruleVersion,
+        wideTableName: ruleNo,
+        version: ruleVersion ? ruleVersion : undefined,
       })
       if (res.code === '0') {
         details = res.body
@@ -56,6 +56,7 @@ class Index extends BasePage {
   }
 }
 function mapStateToProps(state) {
+  // 取特征枚举值
   const { featureList } = state.common
   return { featureList }
 }
