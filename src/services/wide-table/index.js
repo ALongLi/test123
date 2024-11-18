@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-08 15:01:22
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-18 15:33:19
+ * @LastEditTime: 2024-11-18 15:34:51
  * @FilePath: \cloudweb\src\services\wide-table\index.js
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -41,7 +41,7 @@ export function detail(param) {
 
 //  删除实时宽表配置
 
-export function del(decisionNames) {
+export function del(names) {
   return post({
     url: 'widetablelist/delete',
     showMsg: 'notification',
