@@ -426,14 +426,15 @@ export default class Layout {
     let graphData = this.flowRef.getGraphData()
     const { edges, needPickOutEdge } = this.initEdge(graphData?.edges)
     graphData.edges = edges
-    graphData = this.getFormatPositionYData(this.flowRef.rootNodeId, graphData)
-    graphData = this.getFormatLayoutXData(this.flowRef.rootNodeId, graphData)
-    graphData = this.getFormatParentPositionXToCenterData(graphData)
+    graphData = this.getFormatLayoutXData_COORD_Y_new(this.flowRef.rootNodeId, graphData)
+    // graphData = this.getFormatPositionYData(this.flowRef.rootNodeId, graphData)
+    // graphData = this.getFormatLayoutXData(this.flowRef.rootNodeId, graphData)
+    // graphData = this.getFormatParentPositionXToCenterData(graphData)
     // 计算完x坐标后 节点整体右移了；
     // 所以所有节点以根节点坐标为准 整体左移回来
-    const { x, y } = this?.getRootNodePosition() || {}
-    graphData = this.getTranslateNodeToTargetData(graphData, { x, y })
-    this.updateGraphNodePosition(graphData?.nodes)
+    // const { x, y } = this?.getRootNodePosition() || {}
+    // graphData = this.getTranslateNodeToTargetData(graphData, { x, y })
+    // this.updateGraphNodePosition(graphData?.nodes)
     //格式化时只保留第一条线，因为有多条线的时候节点会乱
     //格式化完，再把线加上，不然线会丢失
     needPickOutEdge.forEach((edge) => {
@@ -556,6 +557,117 @@ export default class Layout {
   }
 
   /**
+   * 竖向坐标轴布局时，重新计算(x,y)新坐标 
+   * yunli5 11.18
+   * 思路：如果只有一条路径的--那么就从从根到叶子的顺序设置节点位置
+   *       否则，就按照从叶子到根的顺序设置节点位置
+   */
+  getFormatLayoutXData_COORD_Y_new(nodeId = this.flowRef.rootNodeId, graphData: GraphData) {
+    //函数功能:递归找到叶子节点，并在每层考虑routerLevel
+    const getLeafNodesByRouterLevel = (nodeId: string, graphData: GraphData, level: number) => { //level为当前节点距离根节点的层数
+      const directChildNodes = this.flowRef.dataManager.sortChildNodeByRouteLevel(nodeId, graphData)
+      if (directChildNodes.length > 0) {
+        if (directChildNodes.length > 1) isOnePath = false
+        directChildNodes.map(childNode => {
+          graphDataNodesMap[childNode.id] = childNode
+          getLeafNodesByRouterLevel(childNode.id, graphData, level + 1)
+        })
+      } else {
+        const nodeitem = this.flowRef._graphRef.getCellById(nodeId)
+        sortedLeafNodes.push({
+          ...nodeitem.getProp(),
+          level: level //表示距离根节点的层数
+        })
+      }
+    }
+    // 函数功能：计算节点坐标 =>单条路径
+    const calculateForY_onePath = (nodeId: string, graphData: GraphData) => {
+      const childNodes = this.flowRef.dataManager.sortChildNodeByRouteLevel(nodeId, graphData)
+      if (childNodes.length != 0) {
+        const fatherNode = graphDataNodesMap[nodeId]//父节点
+        const preSize = fatherNode.size //父节点的宽高
+        // 更新当前节点的孩子的位置
+        graphDataNodesMap[childNodes[0].id].position = {
+          x: fatherNode.position.x,
+          y: fatherNode.position.y + preSize.height + this.layoutMargin.y,
+        }
+
+        calculateForY_onePath(childNodes[0].id, graphData)
+      }
+    }
+    // 从叶子节点往前爬，计算节点坐标,直到根节点
+    const dealNodesPosition = (curNode: INode) => {
+      // 因为已经处理过edge，现在一个节点只会有一个父亲
+      const parents = this.flowRef.nodeManager.getParentNode(curNode.id)
+      if (parents.length == 0) return
+      const parentNodeId = parents[0]?.id
+      const parentNode = graphDataNodesMap[parentNodeId]
+      // 说明：父亲位置 = 孩子的中间
+      const directChildNodes = this.flowRef.dataManager.getChildNode(parentNodeId)
+      let childMaxX: number =  graphDataNodesMap[directChildNodes[0].id].position.x
+      let childMinX: number =  graphDataNodesMap[directChildNodes[0].id].position.x
+      directChildNodes.map(item => {
+        childMaxX = graphDataNodesMap[item.id].position.x > childMaxX ? graphDataNodesMap[item.id].position.x : childMaxX
+        childMinX = graphDataNodesMap[item.id].position.x < childMinX ? graphDataNodesMap[item.id].position.x : childMinX
+      })
+      graphDataNodesMap[parentNodeId].position = {
+        x: childMinX + ((childMaxX + curNode.size.width) - childMinX) / 2 - 0.5 * parentNode.size.width,
+        y: curNode.position.y - this.layoutMargin.y - parentNode.size.height
+      }
+      dealNodesPosition(parentNode)
+    }
+
+
+    // step1:得到根据；路由排序后的叶子结点 =>同时确认是否整个图只有一条路径
+    const sortedLeafNodes: any = []
+    let isOnePath: boolean = true //getCellById(item, graphData?.nodes)
+    const graphDataNodesMap: any = { [nodeId]: this.flowRef.dataManager.getCellById(nodeId,graphData?.nodes) } //初始元素是根节点
+    getLeafNodesByRouterLevel(nodeId, graphData, 0)
+
+    // step2:设置节点位置 --分两种情况
+    if (isOnePath) { //只有一条路径，从根开始设置
+      calculateForY_onePath(nodeId, graphData)
+    } else {
+      // 1.计算叶子节点位置 --根据叶子结点的奇偶
+      const rootNode = graphDataNodesMap[nodeId]//根节点
+      const leafNodesNum = sortedLeafNodes.length
+      sortedLeafNodes?.map((leafNode: INode, index: number) => {
+        let x_position
+        if (leafNodesNum % 2 === 0) {  //偶数
+          if (index < (leafNodesNum / 2)) { //在中心左侧
+            x_position = (rootNode.position.x + rootNode.size.width / 2) - (leafNodesNum / 2 - index) * (this.layoutMargin.x + leafNode.size.width) + 0.5 * this.layoutMargin.x
+          } else { //在中心右侧
+            x_position = (rootNode.position.x + rootNode.size.width / 2) + (index - leafNodesNum / 2) * (this.layoutMargin.x + leafNode.size.width) + 0.5 * this.layoutMargin.x
+          }
+        } else { //奇数
+          if (index < ((leafNodesNum - 1) / 2)) { //中心左侧
+            x_position = rootNode.position.x - ((leafNodesNum - 1) / 2 - index) * (this.layoutMargin.x + leafNode.size.width)
+          } else if (index == ((leafNodesNum - 1) / 2)) { //中心
+            x_position = rootNode.position.x
+          } else {//中心右侧
+            x_position = rootNode.position.x + (index - (leafNodesNum - 1) / 2) * (this.layoutMargin.x + leafNode.size.width)
+          }
+        }
+        graphDataNodesMap[leafNode.id].position = {
+          x: x_position,
+          y: rootNode.position.y + leafNode.level * (this.layoutMargin.y + rootNode.size.height)
+        }
+        // graphDataNodesMap[leafNode.id].position = {
+        // x: rootNode.position.x + leafNode.level * (this.layoutMargin.x + leafNode.size.width),//leafNode.level
+        // y: rootNode.position.y + index * (this.layoutMargin.y + leafNode.size.height)
+        // }
+      })
+      // 2.从叶子节点往前递归，设置位置
+      sortedLeafNodes?.map((leafNode: INode) => {
+        dealNodesPosition(graphDataNodesMap[leafNode.id], graphData)
+      })
+
+    }
+
+    return graphData
+  }
+
+  /**
    * 轴向坐标轴布局时，重新计算X轴新的坐标 
    * yunli5 11.13
    * 思路：如果只有一条路径的--那么就从从根到叶子的顺序设置节点位置
@@ -606,7 +718,7 @@ export default class Layout {
           y: curNode.position.y
         }
         // 把处理过的节点加进去
-        console.log('梳理后父节点的位置--',curNode.position.x - (this.layoutMargin.x + parentNode.size.width),curNode.position.y)
+        console.log('梳理后父节点的位置--', curNode.position.x - (this.layoutMargin.x + parentNode.size.width), curNode.position.y)
         dealedChilds[parentNodeId] = parentNode
 
         // 现在开始递归处理父亲的父亲,直到处理到根节点
@@ -633,8 +745,8 @@ export default class Layout {
       const rootNode = graphDataNodesMap[nodeId]//根节点
       sortedLeafNodes?.map((leafNode: INode, index: number) => {
         graphDataNodesMap[leafNode.id].position = {
-          x: rootNode.position.x + leafNode.level * (this.layoutMargin.x + leafNode.size.width),//leafNode.level
-          y: rootNode.position.y + index * (this.layoutMargin.y + leafNode.size.height)
+          x: rootNode.position.x + leafNode.level * (this.layoutMargin.x + rootNode.size.width),//leafNode.level
+          y: rootNode.position.y + index * (this.layoutMargin.y + rootNode.size.height)
         }
       })
       // 2.从叶子节点往前递归，设置位置
