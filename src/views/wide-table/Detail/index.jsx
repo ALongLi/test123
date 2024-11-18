@@ -394,18 +394,6 @@ export default function Detail(props) {
               </FormItem>
             </Col>
 
-            {type == 'edit' && (
-              <Col span={24}>
-                <ProFormTextArea
-                  label="变更描述:"
-                  name="comment"
-                  placeholder="请输入变更描述"
-                  rules={[{ required: true, message: '请输入变更描述' }]}
-                  rows={4}
-                  maxLength={256}
-                />
-              </Col>
-            )}
           </Row>
         </Card>
         <Card title="有效期设置">
@@ -479,8 +467,22 @@ export default function Detail(props) {
                   rules={[{ required: true, message: '这是必填项' }]}
                 />
               </Col>
+              
+            {type == 'edit' && (
+              <Col span={24}>
+                <ProFormTextArea
+                  label="变更描述:"
+                  name="comment"
+                  placeholder="请输入变更描述"
+                  rules={[{ required: true, message: '请输入变更描述' }]}
+                  rows={4}
+                  maxLength={256}
+                />
+              </Col>
+            )}
             </Row>
         </Card>
+        
         <div className={styles.fmDetails_footer}>
           <div className={styles.fmDetails_footer_left}></div>
           <Space size={'large'}>
