@@ -24,7 +24,6 @@ function TableList(props) {
       dataIndex: 'eventPoint',
       valueEnum: eventPointRead?.selectMap,
       ellipsis: true,
-      hideInTable: true,
       fieldProps: {
         showSearch: true,
         allowClear: false,
@@ -33,26 +32,12 @@ function TableList(props) {
           formRef?.current?.resetFields(['sceneCode'])
         },
       },
-    },
-    {
-      title: '接入点',
-      dataIndex: 'epNo',
-      hideInSearch: true,
       render: (_, { epNo }) => <Tag color="cyan">{epNo}</Tag>,
     },
     {
-      title: '场景',
-      dataIndex: 'sceneCode',
-      valueEnum: sceneCodeEnum,
-      hideInTable: true,
-      ellipsis: true,
+      title: '站点',
+      dataIndex: 'platform',
     },
-    // {
-    //   title: '场景',
-    //   dataIndex: 'sceneCodeIntable',
-    //   hideInSearch: true,
-    // },
-
     {
       title: '风险域',
       dataIndex: 'riskDomain',
@@ -63,7 +48,7 @@ function TableList(props) {
     {
       title: '场景',
       dataIndex: 'scenes',
-      hideInSearch: true,
+      valueEnum: sceneCodeEnum,
       width: 150,
       ellipsis: true,
       render: (_, { scenes }) => {

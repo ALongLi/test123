@@ -3,10 +3,14 @@ import ProTable from '@ant-design/pro-table'
 import { Button, Modal, Tag,Tooltip } from 'antd'
 import { queryLogConfigList } from '@/services/circuit-break'
 import { ruleTypeEnum } from "@/config/circiutbreak"
+import { useSelector } from 'react-redux'
 
 function TableList(props) {
   const { eventPoint, authDomains ,eventPointRead} = props
   const newAuthDomains = {}
+  const { webSite } = useSelector(({ common }) => {
+    return { webSite: common.webSite }
+  })
   authDomains?.map(item => {
     newAuthDomains[item?.key]=item?.key + '-' + item?.value
   })
@@ -15,11 +19,21 @@ function TableList(props) {
   const initColumns = [
     {
       title: '接入点',
-      dataIndex: 'epNo',
-      hideInSearch: true,
+      dataIndex: 'eventPoint',
+      valueEnum: eventPointRead?.selectMap,
+      ellipsis: true,
+      fieldProps: {
+        showSearch: true,
+        allowClear: true
+      },
       render: (_, { epNo }) => (
         <Tag color='cyan'>{epNo}</Tag>
       ),
+    },
+    {
+      title: '站点',
+      dataIndex: 'platform',
+      valueEnum: webSite.map,
     },
     {
       title: '动作',
@@ -28,17 +42,6 @@ function TableList(props) {
       render: (_, { action }) => (
         <Tag color={action == 'handle' ? 'blue' : 'red'}>{action == 'handle' ? '解除熔断' : '触发熔断'}</Tag>
       ),
-    },
-    {
-      title: '接入点',
-      dataIndex: 'eventPoint',
-      hideInTable: true,
-      valueEnum: eventPointRead?.selectMap,
-      ellipsis: true,
-      fieldProps: {
-        showSearch: true,
-        allowClear: true
-      },
     },
     {
       title: '风险域',

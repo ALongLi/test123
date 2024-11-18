@@ -6,7 +6,7 @@ function BeforeText({ onChange, value, ...props }) {
   const addonBefore = props?.addonBefore
   return (
     <Input
-      value={value?.substring(addonBefore?.length) || ''}
+      value={addonBefore ? value?.substring(addonBefore?.length) || '' : value}
       placeholder={props.placeholder}
       {...props}
       onChange={(e) => onChange(addonBefore + e.target.value)}
