@@ -15,7 +15,7 @@ import MatrixTable from '../component/MatrixTable'
 import { getCookie } from '@ctrip/nfes-util'
 import { getAuthDomainKey } from '@/utils'
 import { exportExcel, queryData, saveData } from '@/services/wide-table'
-
+import { useSelector } from 'react-redux'
 const { Option } = Select
 const { TabPane } = Tabs
 
@@ -23,6 +23,11 @@ export default function DetailsView(props) {
   const { goto, details, roles, ruleNo, ruleVersion, type } = props
   const actionRef = useRef()
   const onRef = useRef()
+  const { webSite } = useSelector(({ common }) => {
+    return { webSite: common.webSite }
+  })
+
+console.log('webSite--',webSite)
   const [importVisible, setImportVisible] = useState(false)
   const [tabKey, setTabKey] = useState(1)
   const { params = [], fields = [] } = details
@@ -33,47 +38,39 @@ export default function DetailsView(props) {
   const [delList, setDelList] = useState([])
   const [dataSource, setDataSource] = useState(() => [])
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-
+ 
   // const [checkOutput, setCheckOutput] = useState(fields[0].name)
 
-  // const paramsColumns = params?.map((param) => {
-  //   return {
-  //     title: param?.name,
-  //     dataIndex: param?.name,
-  //     // tooltip: '只读，使用form.getFieldValue获取不到值',
-  //     formItemProps: (form, { rowIndex }) => {
-  //       return {
-  //         rules: rowIndex > 1 ? [{ required: true, message: '此项为必填项' }] : [],
-  //       }
-  //     },
-  //     render: (text) => text.toString(),
-  //   }
-  // })
-  // const outputColumns = fields?.map((param) => {
-  //   return {
-  //     title: param?.name,
-  //     dataIndex: param?.name,
-  //     hideInSearch: true,
-  //     render: (text) => text.toString(),
+  const paramsColumns = params?.map((param) => {
+    return {
+      title: param?.name,
+      dataIndex: param?.name,
+      // tooltip: '只读，使用form.getFieldValue获取不到值',
+      formItemProps: (form, { rowIndex }) => {
+        return {
+          rules: rowIndex > 1 ? [{ required: true, message: '此项为必填项' }] : [],
+        }
+      },
+      render: (text) => text.toString(),
+    }
+  })
+  const outputColumns = fields?.map((param) => {
+    return {
+      title: param?.name,
+      dataIndex: param?.name,
+      hideInSearch: true,
+      render: (text) => text.toString(),
 
-  //     // formItemProps: (form, { rowIndex }) => {
-  //     //   return {
-  //     //     rules: rowIndex > 1 ? [{ required: true, message: '此项为必填项' }] : [],
-  //     //   }
-  //     // },
-  //   }
-  // })
+      // formItemProps: (form, { rowIndex }) => {
+      //   return {
+      //     rules: rowIndex > 1 ? [{ required: true, message: '此项为必填项' }] : [],
+      //   }
+      // },
+    }
+  })
   const columns = [
-    // ...paramsColumns,
-    // // {
-    // //   title: "<=入参，出参=>",
-    // //   dataIndex: "<=入参，出参=>",
-    // //   hideInSearch: true,
-    // //   render: () => '',
-    // //   width: '150px',
-
-    // // },
-    // ...outputColumns,
+    ...paramsColumns,
+    ...outputColumns,
   ]
   if (type == 'edit')
     columns.push({
@@ -217,7 +214,123 @@ export default function DetailsView(props) {
         style={{
           marginTop: '20px',
         }}>
-        
+         <EditableProTable
+              rowKey="decisionTable$Id"
+              scroll={{
+                x: 960,
+              }}
+              loading={false}
+              columns={columns}
+              actionRef={actionRef}
+              request={async (tableParams) => {
+                const formatParam = params.reduce((pre, next) => {
+                  if (tableParams[next.name]) {
+                    pre[next.name] = tableParams[next.name]
+                  }
+                  return pre
+                }, {})
+                const relParams = {
+                  ...tableParams,
+                  params: formatParam,
+                  decisionName: details?.decisionName,
+                  version: ruleVersion,
+                }
+                delete relParams.current
+                const { body } = await queryData(relParams)
+                const formatData = body?.map((item) => ({
+                  ...item,
+                  decisionTable$Id: item.dataId,
+                  ...Object.assign({}, item.params, item.outputs),
+                }))
+
+                setDataSource(formatData)
+                return {
+                  data: formatData || [],
+                  success: true,
+                  total: 0,
+                }
+              }}
+              tableAlertRender={false}
+              toolBarRender={() =>
+                type == 'edit'
+                  ? [
+                      <Button
+                        key="import"
+                        onClick={() => {
+                          setImportVisible(true)
+                        }}>
+                        批量录入
+                      </Button>,
+                      <Button
+                        key="import"
+                        onClick={() => {
+                          exportExcel({
+                            decisionName: details?.decisionName,
+                            version: ruleVersion,
+                          })
+                        }}>
+                        导出数据
+                      </Button>,
+                      <Button
+                        key="del"
+                        disabled={selectedRowKeys.length === 0}
+                        onClick={() => {
+                          onDelete(selectedRowKeys)
+                        }}>
+                        批量删除
+                      </Button>,
+                    ]
+                  : []
+              }
+              recordCreatorProps={
+                type == 'edit'
+                  ? {
+                      position: 'bottom',
+                      newRecordType: 'dataSource',
+                      record: () => ({ decisionTable$Id: uuidv4() }),
+
+                      // creatorButtonText: '添加测试case',
+                    }
+                  : false
+              }
+              rowSelection={
+                type == 'edit'
+                  ? {
+                      selectedRowKeys,
+                      onChange: setSelectedRowKeys,
+                    }
+                  : false
+              }
+              search={
+                type == 'edit'
+                  ? false
+                  : {
+                      defaultCollapsed: false,
+                      labelWidth: 'auto',
+                      optionRender: (searchConfig, formProps, dom) => {
+                        return dom
+                      },
+                    }
+              }
+              value={dataSource}
+              onChange={setDataSource}
+              editable={{
+                type: 'multiple',
+                editableKeys,
+                onSave: async (rowKey, data, row) => {
+                  console.log(rowKey, data, row)
+                  // await waitTime(2000);
+                },
+                onChange: setEditableRowKeys,
+                // onCancel: handleCancel,
+                onValuesChange: (record, recordList) => {
+                  setDataSource(recordList)
+                },
+                actionRender: (row, config, defaultDoms) => {
+                  return [defaultDoms.delete]
+                },
+              }}
+            />
       </Card>
 
       <CommonHistoryList
