@@ -30,7 +30,7 @@ export default function DetailsView(props) {
 console.log('webSite--',webSite)
   const [importVisible, setImportVisible] = useState(false)
   const [tabKey, setTabKey] = useState(1)
-  const { inputParams = [] } = details
+  const { inputParams = [],outputParams = [] } = details
   const authDomainKey = getAuthDomainKey() //取风险域的key名
   const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey))).code
 
@@ -40,10 +40,24 @@ console.log('webSite--',webSite)
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
  
 
-  const paramsColumns = inputParams?.map((param) => {
+  const inputColumns = inputParams?.map((param) => {
     return {
       title: param?.fieldName,
       dataIndex: param?.fieldName,
+      // tooltip: '只读，使用form.getFieldValue获取不到值',
+      formItemProps: (form, { rowIndex }) => {
+        return {
+          rules: rowIndex > 1 ? [{ required: true, message: '此项为必填项' }] : [],
+        }
+      },
+      render: (text) => text.toString(),
+    }
+  })
+  const outputColumns = outputParams?.map((param) => {
+    return {
+      title: param?.fieldName,
+      dataIndex: param?.fieldName,
+      hideInSearch: true,
       // tooltip: '只读，使用form.getFieldValue获取不到值',
       formItemProps: (form, { rowIndex }) => {
         return {
@@ -65,7 +79,8 @@ console.log('webSite--',webSite)
       }),
      
     },
-    ...paramsColumns,
+    ...inputColumns,
+    ...outputColumns,
     {
       title: '创建时间',
       dataIndex: 'platform',
@@ -81,9 +96,7 @@ console.log('webSite--',webSite)
       dataIndex: 'platform',
       hideInSearch: true,
     },
-  ]
-  if (type == 'edit')
-    columns.push({
+    {
       title: '操作',
       valueType: 'option',
       width: 200,
@@ -108,7 +121,35 @@ console.log('webSite--',webSite)
           删除
         </a>,
       ],
-    })
+    }
+  ]
+  // if (type == 'edit')
+  //   columns.push({
+  //     title: '操作',
+  //     valueType: 'option',
+  //     width: 200,
+  //     render: (text, record, _, action) => [
+  //       <a
+  //         key="editable"
+  //         onClick={() => {
+  //           action?.startEditable?.(record.decisionTable$Id)
+  //         }}>
+  //         编辑
+  //       </a>,
+  //       <a
+  //         key="delete"
+  //         onClick={() => {
+  //           if (record.dataId) {
+  //             setDelList([...delList, record.dataId])
+  //           }
+  //           setDataSource(
+  //             dataSource.filter((item) => item.decisionTable$Id !== record.decisionTable$Id)
+  //           )
+  //         }}>
+  //         删除
+  //       </a>,
+  //     ],
+  //   })
 
   /**
    * 删除
@@ -265,65 +306,57 @@ console.log('webSite--',webSite)
               }}
               tableAlertRender={false}
               toolBarRender={() =>
-                type == 'edit'
-                  ? [
-                      <Button
-                        key="import"
-                        onClick={() => {
-                          setImportVisible(true)
-                        }}>
-                        批量录入
-                      </Button>,
-                      <Button
-                        key="import"
-                        onClick={() => {
-                          exportExcel({
-                            decisionName: details?.decisionName,
-                            version: ruleVersion,
-                          })
-                        }}>
-                        导出数据
-                      </Button>,
-                      <Button
-                        key="del"
-                        disabled={selectedRowKeys.length === 0}
-                        onClick={() => {
-                          onDelete(selectedRowKeys)
-                        }}>
-                        批量删除
-                      </Button>,
-                    ]
-                  : []
+                [
+                  <Button
+                    key="import"
+                    onClick={() => {
+                      setImportVisible(true)
+                    }}>
+                    批量录入
+                  </Button>,
+                  <Button
+                    key="import"
+                    onClick={() => {
+                      exportExcel({
+                        name: details?.name,
+                        version: ruleVersion,
+                      })
+                    }}>
+                    导出数据
+                  </Button>,
+                  <Button
+                    key="del"
+                    disabled={selectedRowKeys.length === 0}
+                    onClick={() => {
+                      onDelete(selectedRowKeys)
+                    }}>
+                    批量删除
+                  </Button>,
+                ]
               }
               recordCreatorProps={
-                type == 'edit'
-                  ? {
-                      position: 'bottom',
-                      newRecordType: 'dataSource',
-                      record: () => ({ decisionTable$Id: uuidv4() }),
+                {
+                  position: 'bottom',
+                  newRecordType: 'dataSource',
+                  record: () => ({ decisionTable$Id: uuidv4() }),
 
-                      // creatorButtonText: '添加测试case',
-                    }
-                  : false
+                  // creatorButtonText: '添加测试case',
+                }
               }
               rowSelection={
-                type == 'edit'
-                  ? {
-                      selectedRowKeys,
-                      onChange: setSelectedRowKeys,
-                    }
-                  : false
+                {
+                  selectedRowKeys,
+                  onChange: setSelectedRowKeys,
+                }
               }
               search={
-                type == 'edit'
-                  ? false
-                  : {
-                      defaultCollapsed: false,
-                      labelWidth: 'auto',
-                      optionRender: (searchConfig, formProps, dom) => {
-                        return dom
-                      },
-                    }
+                {
+                  defaultCollapsed: false,
+                  labelWidth: 'auto',
+                  optionRender: (searchConfig, formProps, dom) => {
+                    return dom
+                  },
+                }
               }
               value={dataSource}
               onChange={setDataSource}
@@ -363,8 +396,7 @@ console.log('webSite--',webSite)
       <div className={styles.fmDetails_footer}>
         <div className={styles.fmDetails_footer_left}></div>
         <Space size={'large'}>
-          {type == 'edit' && (
-            <Button
+          <Button
               type="primary"
               htmlType="submit"
               onClick={() => {
@@ -372,7 +404,6 @@ console.log('webSite--',webSite)
               }}>
               保存
             </Button>
-          )}
           <Button
             onClick={() => {
               goto('/wide-table')
