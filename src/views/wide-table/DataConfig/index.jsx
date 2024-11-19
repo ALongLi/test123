@@ -42,8 +42,8 @@ console.log('webSite--',webSite)
 
   const paramsColumns = inputParams?.map((param) => {
     return {
-      title: param?.name,
-      dataIndex: param?.name,
+      title: param?.fieldName,
+      dataIndex: param?.fieldName,
       // tooltip: '只读，使用form.getFieldValue获取不到值',
       formItemProps: (form, { rowIndex }) => {
         return {
@@ -55,7 +55,32 @@ console.log('webSite--',webSite)
   })
   
   const columns = [
+    {
+      title: '站点',
+      dataIndex: 'platform',
+      valueType: 'select',
+      hideInTable: true,
+      fieldProps: () => ({
+        options: webSite.list,
+      }),
+     
+    },
     ...paramsColumns,
+    {
+      title: '创建时间',
+      dataIndex: 'platform',
+      hideInSearch: true,
+    },
+    {
+      title: '更新时间',
+      dataIndex: 'platform',
+      hideInSearch: true,
+    },
+    {
+      title: '失效时间',
+      dataIndex: 'platform',
+      hideInSearch: true,
+    },
   ]
   if (type == 'edit')
     columns.push({
@@ -213,13 +238,15 @@ console.log('webSite--',webSite)
                 const relParams = {
                   ...tableParams,
                   // "inputParams": {
-                  //   "additionalProp1": "string",
+                  //   "aaa": "1",
                   //   "additionalProp2": "string",
                   //   "additionalProp3": "string"
                   // },
+                  "pageNo": 0,
+                  "pageSize": 10,
                   name: details?.name,
-                  version: ruleVersion,
-                  "platform": "CTRIP"
+                  // version: ruleVersion,
+                  // "platform": "CTRIP"
                 }
                 delete relParams.current
                 const { body } = await queryData(relParams)
@@ -319,11 +346,11 @@ console.log('webSite--',webSite)
             />
       </Card>
 
-      <CommonHistoryList
+      {/* <CommonHistoryList
         historyType="WIDE_TABLE"
         ruleNo={details.name}
         editAuth={isCanOption(roles, ['B00000264'])}
-      />
+      /> */}
 
       <Import
         importVisible={importVisible}
