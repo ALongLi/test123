@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { v4 as uuidv4 } from 'uuid'
 
@@ -10,7 +10,7 @@ import { EditableProTable } from '@ant-design/pro-table'
 
 import RenderTitle from '../component/RenderTitle'
 import Import from '../component/Import'
-import MatrixTable from '../component/MatrixTable'
+
 
 import { getCookie } from '@ctrip/nfes-util'
 import { getAuthDomainKey } from '@/utils'
@@ -39,7 +39,9 @@ console.log('webSite--',webSite)
   const [dataSource, setDataSource] = useState(() => [])
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
  
-
+  useEffect(() => {
+    console.log("details---",details)
+  }, [])
   const inputColumns = inputParams?.map((param) => {
     return {
       title: param?.fieldName,
@@ -123,33 +125,7 @@ console.log('webSite--',webSite)
       ],
     }
   ]
-  // if (type == 'edit')
-  //   columns.push({
-  //     title: '操作',
-  //     valueType: 'option',
-  //     width: 200,
-  //     render: (text, record, _, action) => [
-  //       <a
-  //         key="editable"
-  //         onClick={() => {
-  //           action?.startEditable?.(record.decisionTable$Id)
-  //         }}>
-  //         编辑
-  //       </a>,
-  //       <a
-  //         key="delete"
-  //         onClick={() => {
-  //           if (record.dataId) {
-  //             setDelList([...delList, record.dataId])
-  //           }
-  //           setDataSource(
-  //             dataSource.filter((item) => item.decisionTable$Id !== record.decisionTable$Id)
-  //           )
-  //         }}>
-  //         删除
-  //       </a>,
-  //     ],
-  //   })
+ 
 
   /**
    * 删除
@@ -283,11 +259,11 @@ console.log('webSite--',webSite)
                   //   "additionalProp2": "string",
                   //   "additionalProp3": "string"
                   // },
-                  "pageNo": 0,
-                  "pageSize": 10,
+                  "pageNo": 1,
+                  "pageSize": 20,
                   name: details?.name,
-                  // version: ruleVersion,
-                  // "platform": "CTRIP"
+                  "platform": "CTRIP"
+                 
                 }
                 delete relParams.current
                 const { body } = await queryData(relParams)
