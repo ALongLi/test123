@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-08 15:01:22
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-18 15:34:51
+ * @LastEditTime: 2024-11-19 10:31:16
  * @FilePath: \cloudweb\src\services\wide-table\index.js
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -60,10 +60,10 @@ export function enable(param) {
 }
 
 
-//  查询实时宽表数据
+//  查询实时宽表数据详情
 export function queryData(param) {
   return post({
-    url: 'widetablelist/detail',
+    url: 'widetabledata/query',
     showMsg: 'notification',
     param,
 
@@ -74,28 +74,28 @@ export function queryData(param) {
 //  实时宽表数据保存
 export function saveData(param) {
   return post({
-    url: 'widetablelist/save',
+    url: 'widetabledata/save',
     param,
     showMsg: 'notification',
   })
 }
 
-
-
-
-
-
-
-
-// 下载实时宽表导入模板
+// 批量导入实时宽表
 export async function importDetails(param) {
   return requestNSEBlob({
-    url: `decisionTable/data/template`,
-    method: 'GET',
+    url: `widetabledata/import`,
+    method: 'POST',
     param,
    showMsg: 'notification',
   })
 }
+
+
+
+
+
+
+
 
 // 下载实时宽表导入模板
 export function exportExcel(param) {

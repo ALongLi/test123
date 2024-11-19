@@ -30,7 +30,7 @@ export default function DetailsView(props) {
 console.log('webSite--',webSite)
   const [importVisible, setImportVisible] = useState(false)
   const [tabKey, setTabKey] = useState(1)
-  const { params = [], fields = [] } = details
+  const { inputParams = [] } = details
   const authDomainKey = getAuthDomainKey() //取风险域的key名
   const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey))).code
 
@@ -39,9 +39,8 @@ console.log('webSite--',webSite)
   const [dataSource, setDataSource] = useState(() => [])
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
  
-  // const [checkOutput, setCheckOutput] = useState(fields[0].name)
 
-  const paramsColumns = params?.map((param) => {
+  const paramsColumns = inputParams?.map((param) => {
     return {
       title: param?.name,
       dataIndex: param?.name,
@@ -54,23 +53,9 @@ console.log('webSite--',webSite)
       render: (text) => text.toString(),
     }
   })
-  const outputColumns = fields?.map((param) => {
-    return {
-      title: param?.name,
-      dataIndex: param?.name,
-      hideInSearch: true,
-      render: (text) => text.toString(),
-
-      // formItemProps: (form, { rowIndex }) => {
-      //   return {
-      //     rules: rowIndex > 1 ? [{ required: true, message: '此项为必填项' }] : [],
-      //   }
-      // },
-    }
-  })
+  
   const columns = [
     ...paramsColumns,
-    ...outputColumns,
   ]
   if (type == 'edit')
     columns.push({
@@ -122,15 +107,11 @@ console.log('webSite--',webSite)
    */
   const submit = async (delList = []) => {
     const data = dataSource.map((item) => {
-      params.map(({ name }) => ({ [name]: item[name] }))
+      inputParams.map(({ name }) => ({ [name]: item[name] }))
       return {
         dataId: item.dataId,
-        params: params.reduce((pre, next) => {
+        inputParams: inputParams.reduce((pre, next) => {
           pre[next.name] = item[next.name]?.toString()?.trim()
-          return pre
-        }, {}),
-        outputs: fields.reduce((pre, next) => {
-          pre[next.name] = item[next.name]?.toString().trim()
           return pre
         }, {}),
       }
@@ -223,7 +204,7 @@ console.log('webSite--',webSite)
               columns={columns}
               actionRef={actionRef}
               request={async (tableParams) => {
-                const formatParam = params.reduce((pre, next) => {
+                const formatParam = inputParams.reduce((pre, next) => {
                   if (tableParams[next.name]) {
                     pre[next.name] = tableParams[next.name]
                   }
@@ -231,16 +212,21 @@ console.log('webSite--',webSite)
                 }, {})
                 const relParams = {
                   ...tableParams,
-                  params: formatParam,
-                  decisionName: details?.decisionName,
+                  // "inputParams": {
+                  //   "additionalProp1": "string",
+                  //   "additionalProp2": "string",
+                  //   "additionalProp3": "string"
+                  // },
+                  name: details?.name,
                   version: ruleVersion,
+                  "platform": "CTRIP"
                 }
                 delete relParams.current
                 const { body } = await queryData(relParams)
                 const formatData = body?.map((item) => ({
                   ...item,
                   decisionTable$Id: item.dataId,
-                  ...Object.assign({}, item.params, item.outputs),
+                  ...Object.assign({}, item.inputParams, item.outputs),
                 }))
 
                 setDataSource(formatData)
