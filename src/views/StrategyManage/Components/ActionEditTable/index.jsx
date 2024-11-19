@@ -18,6 +18,7 @@ import { ExclamationCircleOutlined, InfoCircleOutlined } from '@ant-design/icons
 import { useEffect, useRef } from 'react'
 import TimeInput from './TimeInput'
 import VarInput from './VarInput'
+import WideInput from './WideInput'
 import AutoMatic from './AutoMatic'
 import BlackList from './BlackList'
 import MerchatInput from './MerchatInput'
@@ -257,7 +258,7 @@ const Index = (props) => {
           })[0]
         }
         return (
-          <VarInput
+          <WideInput
             attrFeature={state.attrFeature}
             recordKey={recordKey}
             tableObj={table || {}}
@@ -298,7 +299,7 @@ const Index = (props) => {
           })[0]
         }
         return (
-          <VarInput
+          <WideInput
             attrFeature={state.attrFeature}
             recordKey={recordKey}
             tableObj={table || {}}
