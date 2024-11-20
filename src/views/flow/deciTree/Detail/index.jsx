@@ -832,10 +832,16 @@ function Detail(props) {
         newdata.data.busiData.actions[rowIndex].subjectJson[key] = itemVal
         newdata.data.busiData.actions[rowIndex].subjectJson['inputs'] = inputs
         newdata.data.busiData.actions[rowIndex].subjectJson['outputs'] = outputs
-      } else if (key == 'columnValue') {
-        newdata.data.busiData.actions[rowIndex].subjectJson.columns[columnsIndex]['columnValue'] =
+      } else if (key == 'inputColumnValue') {
+        newdata.data.busiData.actions[rowIndex].subjectJson.inputs[columnsIndex]['columnValue'] =
           itemVal.value
-        newdata.data.busiData.actions[rowIndex].subjectJson.columns[columnsIndex][
+        newdata.data.busiData.actions[rowIndex].subjectJson.inputs[columnsIndex][
+          'columnValueType'
+        ] = itemVal.ruleType
+      } else if (key == 'outputColumnValue') {
+        newdata.data.busiData.actions[rowIndex].subjectJson.outputs[columnsIndex]['columnValue'] =
+          itemVal.value
+        newdata.data.busiData.actions[rowIndex].subjectJson.outputs[columnsIndex][
           'columnValueType'
         ] = itemVal.ruleType
       } 
@@ -1400,7 +1406,7 @@ function Detail(props) {
                                 value={columnsItem.columnValue}
                                 attrFeature={state.attrFeature}
                                 onChange={(val) =>
-                                  actionOptWideTable('change', index, columnIndex, 'columnValue', val)
+                                  actionOptWideTable('change', index, columnIndex, 'inputColumnValue', val)
                                 }
                               />
                             </div>
@@ -1435,7 +1441,7 @@ function Detail(props) {
                                 value={columnsItem.columnValue}
                                 attrFeature={state.attrFeature}
                                 onChange={(val) =>
-                                  actionOptWideTable('change', index, columnIndex, 'columnValue', val)
+                                  actionOptWideTable('change', index, columnIndex, 'outputColumnValue', val)
                                 }
                               />
                             </div>
