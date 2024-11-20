@@ -453,11 +453,12 @@ export default class Layout {
     const { edges, needPickOutEdge } = this.initEdge(graphData?.edges) //初始化边
     console.log('needPickOutEdge', needPickOutEdge) //needPickOutEdge节点其它父节点的线
     graphData.edges = edges
-    // graphData = this.getFormatLayoutXData_COORD_X(this.flowRef.rootNodeId, graphData)
-    graphData = this.getFormatLayoutXData_COORD_X_new(this.flowRef.rootNodeId, graphData)
+    graphData = this.getFormatLayoutXData_COORD_X(this.flowRef.rootNodeId, graphData)
+    // graphData = this.getFormatLayoutXData_COORD_X_new(this.flowRef.rootNodeId, graphData)
+    // console.log(new Date())
     // const { x, y } = this?.getRootNodePosition() || {}
-    //graphData = this.getTranslateNodeToTargetData(graphData, { x, y })
-    //this.updateGraphNodePosition(graphData?.nodes)
+    // graphData = this.getTranslateNodeToTargetData(graphData, { x, y })
+    // this.updateGraphNodePosition(graphData?.nodes)
     //格式化时只保留第一条线，因为有多条线的时候节点会乱
     //格式化完，再把线加上，不然线会丢失
     needPickOutEdge.forEach((edge) => {
@@ -620,7 +621,7 @@ export default class Layout {
 
     // step1:得到根据；路由排序后的叶子结点 =>同时确认是否整个图只有一条路径
     const sortedLeafNodes: any = []
-    let isOnePath: boolean = true //getCellById(item, graphData?.nodes)
+    let isOnePath: boolean = true
     const graphDataNodesMap: any = { [nodeId]: this.flowRef.dataManager.getCellById(nodeId,graphData?.nodes) } //初始元素是根节点
     getLeafNodesByRouterLevel(nodeId, graphData, 0)
 
@@ -717,8 +718,6 @@ export default class Layout {
           x: curNode.position.x - (this.layoutMargin.x + parentNode.size.width),
           y: curNode.position.y
         }
-        // 把处理过的节点加进去
-        console.log('梳理后父节点的位置--', curNode.position.x - (this.layoutMargin.x + parentNode.size.width), curNode.position.y)
         dealedChilds[parentNodeId] = parentNode
 
         // 现在开始递归处理父亲的父亲,直到处理到根节点
