@@ -48,9 +48,11 @@ const WideInput: React.FC<{
                         showSearch
                         // disabled
                         onChange={(val) => handSelectName(val, index)}>
-                        {inputs?.map((colItem: { name: React.Key; comment: any }) => (
-                          <Option key={colItem.name} value={colItem.name}>
-                            { colItem.name || colItem.comment }
+                        {inputs?.map((colItem: { columnName: React.Key; desc: any }) => (
+                          <Option key={colItem.columnName} value={colItem.columnName}>
+                            {colItem.columnName+'('+colItem.desc+')' }
+                           
+                           
                           </Option>
                         ))}
                       </Select>
