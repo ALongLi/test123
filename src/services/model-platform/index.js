@@ -188,10 +188,78 @@ export async function downloadNewModel(files) {
   files.map((file) =>
     requestNSEBlob(
       {
-        url: 'modelFile/download?fileId=' + file?.fileId,
+        // url: 'modelFile/download?fileId=' + file?.fileId,
+        url: `modelFile/download?fileId=${file?.fileId}&fileName=${file?.fileName}`,
         showMsg: true,
       },
       file?.fileName
     )
   )
+}
+
+// 归一化下载
+export async function downloadUniformModel(files) {
+  files.map((file) =>
+    requestNSEBlob(
+      {
+        url: 'model-uniform-file/download?fileId=' + file?.fileId + '&fileName=' + file?.fileName,
+        showMsg: true,
+      },
+      file?.fileName
+    )
+  )
+}
+
+//  模型归一化文件-列表
+export async function getModelUniformList(param) {
+  let res = await request({
+    url: 'model-uniform-file/list',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+  if (res.code === '0') {
+    return {
+      data: res.body?.data || [],
+      success: true,
+      total: res.body?.totalCount || 0,
+    }
+  }
+  return {
+    data: [],
+    success: true,
+    total: 0,
+  }
+}
+
+// model - 解析归一化文件
+export async function parseUniformFlie(formdata) {
+  return request({
+    url: 'model-uniform-file/parse',
+    headers: {
+      'content-type': 'multipart/form-data',
+    },
+    method: 'POST',
+    data: formdata,
+    showMsg: true,
+  })
+}
+
+// 模型-归一化缓存列表查询
+export async function getUniformCacheList(param) {
+  return request({
+    url: 'model-uniform-file/cache/list',
+    method: 'POST',
+    param,
+  })
+}
+
+// 模型-详情
+export async function getUniformParamTypes(param) {
+  return request({
+    url: 'common/modelUniformParamTypes',
+    method: 'GET',
+    param,
+    showMsg: true,
+  })
 }

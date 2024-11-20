@@ -3,6 +3,7 @@ import ProTable from '@ant-design/pro-table'
 import { querystring } from '@ctrip/nfes-util'
 import { Link } from 'react-router-dom'
 import { getSceneSettingHistory } from '@/services/cp-manager'
+import { draftPreCheck } from '@/services/request'
 const CommonHistoryList = (props) => {
   const { ruleNo, editAuth = true, title = '版本信息' } = props
   const actionRef = useRef()

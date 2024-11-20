@@ -47,7 +47,7 @@ class ModalView extends Component {
     }
   }
   render() {
-    const { title, width, isShow, okText, cancelText, isButtonShow, okButtonProps } = this.props
+    const { title, width, isShow, okText, cancelText, isButtonShow, okButtonProps, cancelButtonProps } = this.props
     const buttonshow = isButtonShow == undefined ? true : isButtonShow //未传默认显示
     return (
       <>
@@ -62,7 +62,10 @@ class ModalView extends Component {
             style: { display: buttonshow ? 'inline-block' : 'none' },
             ...okButtonProps,
           }}
-          cancelButtonProps={{ style: { display: buttonshow ? 'inline-block' : 'none' } }}
+          cancelButtonProps={{
+            style: { display: buttonshow ? 'inline-block' : 'none' },
+            ...cancelButtonProps,
+          }}
           cancelText={cancelText || '取消'}
           okText={okText || '确定'}>
           {this.props.children}

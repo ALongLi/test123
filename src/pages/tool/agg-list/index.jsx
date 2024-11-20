@@ -11,19 +11,27 @@ import { getAggProcesses, getEventPoints, getPageList, getQuery } from '@/servic
 
 import { withNavigation } from '@/components/BasePage'
 
-import { Button, Card, Drawer, Empty, Input, message, Select, Space, Tag } from 'antd'
+import { Button, Card, Drawer, Empty, Input, message, Select, Space, Tag, Divider } from 'antd'
 
 import { getFatEnv } from '@/utils/common'
 
 import { sourcePlatOpt } from '@/components/flow/config'
 import useUrlState from '@/hooks/useUrlState'
-import { FunctionOutlined } from '@ant-design/icons'
+import { FunctionOutlined, PlusCircleOutlined, MinusCircleOutlined } from '@ant-design/icons'
 import { cloneDeep, isEmpty } from 'lodash-es'
 import DecisionScore from './DecisionScore'
 import './index.scss'
 
 let bypassEnum = {}
 export default withNavigation(({ query, roles, tenantDomain }) => {
+  const [open, setOpen] = useState(false)
+  const [keys, setKeys] = useState([])
+  const [filters, setFilters] = useState([])
+  const [data, setData] = useState([])
+  const [mirrorData, setMirrorData] = useState([])
+  const [filterCp, setFilterCp] = useState([])
+  const [filterEngine, setFilterEngine] = useState('')
+  const [adnancedFilterActive, setAdnancedFilterActive] = useState(false)
   const actionRef = useRef()
   const formRef = useRef()
   const filterConfirmnButtonRef = useRef()
@@ -31,6 +39,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const webSite = useSelector(({ common }) => common?.webSite)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
+  const [expandedDataMap, setExpandedDataMap] = useState({});
   const [cpQuery, setCPQuery] = useState([])
   const [currentCpOptions, setCurrentCpOptions] = useState([])
   // 聚合查询配置
@@ -64,10 +73,18 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       dataIndex: 'epNo',
       valueEnum: eventPointSelectEnum,
       hideInSearch: true,
+      width: 300,
       render: (text, record) => {
         if (record?.isNewEngine && record?.isVerify) {
           return (
             <div>
+              {
+                record.isExpandable ? (
+                  <a onClick={() => handleExpand(record)} style={{ marginRight: '10px' }}>
+                    {record.isExpanded ? <MinusCircleOutlined /> : <PlusCircleOutlined />}
+                  </a>
+                ) : null
+              }
               {text}
               <Tag color="red" style={{ marginLeft: '5px' }}>
                 新
@@ -80,6 +97,13 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         } else if (record?.isNewEngine || record?.isVerify) {
           return record?.isNewEngine ? (
             <div>
+              {
+                record.isExpandable ? (
+                  <a onClick={() => handleExpand(record)} style={{ marginRight: '10px' }}>
+                    {record.isExpanded ? <MinusCircleOutlined /> : <PlusCircleOutlined />}
+                  </a>
+                ) : null
+              }
               {text}
               <Tag color="red" style={{ marginLeft: '5px' }}>
                 新
@@ -94,7 +118,18 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
             </div>
           )
         } else {
-          return text
+          return (
+            <div style={{ display: 'flex' }}>
+              {
+                record.isExpandable ? (
+                  <a onClick={() => handleExpand(record)} style={{ marginRight: '10px' }}>
+                    {record.isExpanded ? <MinusCircleOutlined /> : <PlusCircleOutlined />}
+                  </a>
+                ) : null
+              }
+              {text}
+            </div>
+          )
         }
         // return record?.isNewEngine ? (
         //   <div>
@@ -141,9 +176,8 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       valueType: 'dateTime',
       ellipsis: true,
       hideInSearch: true,
-      sorter: (a, b) => {
-        return moment(a.date).unix() - moment(b.date).unix()
-      },
+      sorter: true,
+      width: 200,
       render: (_, record) => {
         return record?.date ? moment(record?.date).format('YYYY-MM-DD HH:mm:ss') : '-'
       },
@@ -240,7 +274,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
       title: '内容',
       dataIndex: 'content',
       hideInSearch: true,
-      width: '30%',
+      width: '25%',
       ellipsis: false,
     },
     {
@@ -263,7 +297,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     },
   ]
 
-  debugger
+  // debugger
   const lastColumns = [
     {
       title: '操作',
@@ -283,8 +317,11 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     return {
       title: item,
       dataIndex: item,
-      hideInTable: true,
+      // hideInTable: true,
       initialValue: urlState?.[item],
+      render: (_, record) => [
+        record?.customFields?.[item]
+      ],
     }
   })
   const initColumns = [...staticColumns, ...queryColumns, ...lastColumns]
@@ -298,7 +335,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
   }, [])
   useEffect(() => {
     if (query?.processCode) {
-      ;(async () => {
+      ; (async () => {
         const { body, code } = await getQuery(query?.processCode)
         if (code === '0') {
           setCPQuery(body || [])
@@ -334,17 +371,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
     }
   }
 
-  const [open, setOpen] = useState(false)
 
-  const [keys, setKeys] = useState([])
-  const [filters, setFilters] = useState([])
-  const [data, setData] = useState([])
-  const [mirroData, setMirrorData] = useState([])
-
-  const [filterCp, setFilterCp] = useState([])
-  const [filterEngine, setFilterEngine] = useState('')
-
-  const [adnancedFilterActive, setAdnancedFilterActive] = useState(false)
 
   useEffect(() => {
     updateAdvancedFilterActive()
@@ -411,10 +438,105 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         return row.contentMap[filter.key] == filter.value
       })
     )
-    setMirrorData(filteredData)
+    handleFolding(filteredData, 3)
+    // setMirrorData(filteredData)
     setOpen(false)
   }
 
+  // 处理折叠
+  // minConsecutiveRows最小折叠行数
+  // isExpandable 当前行是否可展开
+  // expandedDataMap 存储的展开行与第一行的eventId映射
+  // isExpanded 当前行是否展开
+  const handleFolding = (data, minConsecutiveRows = 2) => {
+    let consecutiveEpNos = [];
+    let currentGroup = [];
+    let lastEpNo = null;
+    let expandedDataMap = {};
+    data?.forEach((row) => {
+      const currentEpNo = row.epNo;
+      if (currentGroup.length === 0 || currentEpNo === lastEpNo) {
+        // 如果当前组为空，或者当前行的 epNo 与上一行的 epNo 相同，则添加到当前组
+        currentGroup.push(row);
+      } else {
+        // 如果当前行的 epNo 与上一行的 epNo 不同，则检查当前组是否满足最小连续行数条件
+        if (currentGroup.length >= minConsecutiveRows) {
+          // 只保留每个满足条件的数据段的第一条数据，并添加展开标志
+          const firstItem = { ...currentGroup[0] };
+          const firstItemId = currentGroup[0].eventId;
+          expandedDataMap[firstItemId] = currentGroup;
+          firstItem.isExpandable = true;
+          consecutiveEpNos.push(firstItem);
+        } else {
+          consecutiveEpNos.push(...currentGroup);
+        }
+        // 不满足条件的数据段（如果有的话）将被忽略
+        // 开始新的数据段
+        currentGroup = [row];
+      }
+      // 更新 lastEpNo 以供下次迭代使用
+      lastEpNo = currentEpNo;
+    });
+    // 检查循环结束后 currentGroup 是否还有数据
+    if (currentGroup.length > 0) {
+      if (currentGroup.length >= minConsecutiveRows) {
+        const firstItem = { ...currentGroup[0] };
+        const firstItemId = currentGroup[0].eventId;
+        expandedDataMap[firstItemId] = currentGroup;
+        firstItem.isExpandable = true;
+        consecutiveEpNos.push(firstItem);
+      } else {
+        consecutiveEpNos.push(...currentGroup);
+      }
+    }
+    setMirrorData(consecutiveEpNos.map(item => ({
+      ...item,
+      isExpanded: false, // 默认不展开
+    })))
+    setExpandedDataMap(expandedDataMap);
+  }
+  const handleExpand = (record) => {
+    const recordId = record?.eventId || ''
+    let itemsToExpandOrCollapse = expandedDataMap[recordId]?.slice(1) || [];
+    itemsToExpandOrCollapse = itemsToExpandOrCollapse.map(item => ({
+      ...item,
+      isExpandedItem: true, // 添加展开项的类型
+    }))
+    let insertIndex = -1;
+    const updatedData = mirrorData.map((item, index) => {
+      if (item.eventId === recordId) {
+        insertIndex = index
+        return {
+          ...item,
+          isExpanded: !item.isExpanded,
+        };
+      }
+      return item;
+    });
+
+    if (!record?.isExpanded) {
+      if (insertIndex !== -1) {
+        updatedData.splice(insertIndex + 1, 0, ...itemsToExpandOrCollapse);
+      }
+      setMirrorData(updatedData)
+    } else {
+      const remainingData = updatedData.filter((item, index) => {
+        if (!itemsToExpandOrCollapse.some(subItem => subItem.eventId === item.eventId)) {
+          return true;
+        }
+        return false;
+      });
+      setMirrorData(remainingData)
+    }
+  };
+
+  const rowClassName = (record, index) => {
+    if (record?.isExpandedItem || record.isExpandable) {
+      return 'isExpand'; // 返回 CSS 类名
+    } else {
+      return '' // 返回另一个 CSS 类名
+    }
+  };
   return (
     <>
       <>
@@ -450,7 +572,20 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
                 mode="multiple"
                 onChange={(value) => {
                   setFilterCp(value)
-                }}>
+                }}
+                dropdownRender={(menu) => (
+
+                  <div>
+                    {menu}
+                    <Divider style={{ margin: '8px 0' }} />
+                    <Space style={{ padding: '0 8px 4px', display: 'flex', justifyContent: 'flex-end' }}>
+                      <Button type="primary" onClick={() => setFilterCp(currentCpOptions.map(option => option))} disabled={filterCp.length === currentCpOptions.length}>
+                        全选
+                      </Button>
+                    </Space>
+                  </div>
+                )}
+              >
                 {currentCpOptions.map((option, index) => (
                   <Option key={option} value={option} showSearch showArrow>
                     {eventPointSelectEnum[option]?.text}
@@ -529,13 +664,14 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
         rowKey="eventId"
         actionRef={actionRef}
         formRef={formRef}
-        dataSource={mirroData}
+        dataSource={mirrorData}
+        rowClassName={rowClassName}
         form={{
           ignoreRules: false,
           // syncToUrl: true,
           // isKeyPressSubmit: true,
         }}
-        request={async (params) => {
+        request={async (params, sort, filter) => {
           if (params.processCode) {
             const relParams = {
               //   ...params,
@@ -582,26 +718,22 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               })
               setKeys(localKeys)
             }
-
+            if (sort?.date === "descend") {
+              body.sort((a, b) => {
+                return new Date(b.date) - new Date(a.date);
+              });
+            }
             setData(body)
             const clone = body.map((item) => ({ ...item }))
             setMirrorData(clone)
 
             if (filters.length > 0 || !isEmpty(filterCp) || !isEmpty(filterEngine)) {
               filterConfirmnButtonRef.current.click()
-            }
-            return {
-              data: mirroData,
-              success: true,
-              total: body?.length || 0,
+            } else {
+              handleFolding(clone, 3)
             }
           } else {
             setCPQuery([])
-            return {
-              data: [],
-              success: true,
-              total: 0,
-            }
           }
         }}
         columns={initColumns}
@@ -633,7 +765,7 @@ export default withNavigation(({ query, roles, tenantDomain }) => {
               />
             }
             onClick={advancedFilter}>
-            AdvancedFilter
+            高级筛选
           </Button>,
         ]}
         options={{

@@ -10,6 +10,7 @@ import {
   Cascader,
   notification,
   Tooltip,
+  Popover,
   Collapse,
 } from 'antd'
 const { Panel } = Collapse
@@ -31,6 +32,7 @@ import {
   EyeOutlined,
   FileTextOutlined,
   CopyTwoTone,
+  InfoCircleOutlined
 } from '@ant-design/icons'
 import { downloadNSEFFileWithUrl } from '@/utils/file'
 import { getNSEFetchUrl } from '@/config'
@@ -39,9 +41,12 @@ import { checkQualified, deepClone } from '@/utils/common'
 import BatchInputValues from '../Modal/BatchInputValues'
 import BatchInputModal from '../Modal/BatchInputModal'
 import TestModal from '../Modal/TestModal'
+import UniformModal from '../Modal/UniformModal'
 import './index.ctc.css'
 import { CopySelect } from '@/components/CopySelect'
 import { debounce } from 'lodash-es'
+import { async } from '@antv/x6/lib/registry/marker/async'
+import { draftPreCheck } from '@/services/request'
 const { confirm, warning, info, error, success } = Modal
 
 const layout = {
@@ -64,12 +69,21 @@ const paramLayout = {
 
 const Details = (props) => {
   const { goto, type = 'add', dataTypeSelect = [], modelInputValueMap = [] } = props
+  const filteredDataType = dataTypeSelect?.filter(item => item.key !== 'MAP') || []
   const [details, setDetail] = useState(props.details || {})
   const formRef = useRef()
   const actionRef = useRef()
+  const actionRef2 = useRef()
   const [modalVisible, setModalVisible] = useState(false)
+  const [uniformModalVisible, setUniformModalVisible] = useState(false)
   const [batchInputsModalVisible, setBatchInputsModalVisible] = useState(false)
   const [testModalVisible, setTestModalVisible] = useState(false)
+  // 归一化参数
+  const [uniformFileId, setUniformFileId] = useState(props.details?.uniformFileId || '')
+  const [uniformFileName, setUniformFileName] = useState(props.details?.uniformFileName || '')
+  const [targetUniformParam, setTargetUniformParam] = useState('')
+  const [targetUniformParamType, setTargetUniformParamType] = useState('')
+  const [isUniformModalOpen, setUniformModalOpen] = useState(false);
   const uploadProps = {
     name: 'file',
     action: getNSEFetchUrl('model/parseAndCheckPmml'),
@@ -85,7 +99,9 @@ const Details = (props) => {
       maxCount: 1,
       withCredentials: true,
       listType: 'text',
-      onDownload: (file) => downloadNSEFFileWithUrl('file/download/' + file?.fileId, file),
+      onDownload: (file) => {
+        return downloadNSEFFileWithUrl(`modelFile/download?fileId=${file?.fileId}&fileName=${file?.name}`, file)
+      },
       showUploadList: {
         showDownloadIcon: true,
       },
@@ -104,12 +120,12 @@ const Details = (props) => {
         const res = info.file.response
         if (res.code === '0' && res.success) {
           info.file.fileId = res?.body?.fileId
+          info.file.fileName = res?.body?.fileName
           const inputs = fillNewWithOld(formRef.current.getFieldValue('inputs'), res?.body?.inputs)
           const outputs = fillNewWithOld(
             formRef.current.getFieldValue('outputs'),
             res?.body?.outputs
           )
-          // const
           formRef.current.setFieldsValue({
             inputs: inputs,
             outputs: outputs,
@@ -117,6 +133,7 @@ const Details = (props) => {
             fileName: res?.body?.fileName,
             fileVersion: res?.body?.fileVersion,
           })
+
           const newdata = deepClone(details)
           setDetail({
             ...newdata,
@@ -138,19 +155,74 @@ const Details = (props) => {
           outputs: [],
           fileId: '',
           fileName: '',
+          fileVersion: ''
         })
       }
     },
   }
-
-  useEffect(() => {
-    ;(async () => {
-      if (details && details.modelName) {
-        details.modelName = type === 'copy' ? `${details?.modelName}_copy` : details?.modelName
-        formRef.current.setFieldsValue({ ...details })
+  const uploadUniformProps = {
+    name: 'uniformFile',
+    action: getNSEFetchUrl('model-uniform-file/parse'),
+    title: '添加文件',
+    label: '归一化文件',
+    accept: '.json',
+    fieldProps: {
+      maxCount: 1,
+      withCredentials: true,
+      listType: 'text',
+      onDownload: (uniformFile) => {
+        return downloadNSEFFileWithUrl(`model-uniform-file/download?fileId=${uniformFile?.fileId}&fileName=${uniformFileName}`, uniformFile)
+      },
+      showUploadList: {
+        showDownloadIcon: true,
+      },
+      headers: {
+        ...window.cusReqHeads,
+      },
+    },
+    labelCol: {
+      span: 2,
+    },
+    wrapperCol: {
+      span: 8,
+    },
+    onChange(info) {
+      if (info.file.status === 'done') {
+        const res = info.file.response
+        if (res.code === '0' && res.success) {
+          info.file.fileId = res?.body?.fileId
+          info.file.fileName = res?.body?.fileName
+          formRef.current.setFieldsValue({
+            uniformFileId: res?.body?.fileId,
+            uniformFileName: res?.body?.fileName,
+          })
+          setUniformFileId(res?.body?.fileId)
+          setUniformFileName(res?.body?.fileName)
+        } else {
+          info.file.status = 'error'
+          notification['error']({
+            message: '上传失败!!!',
+            description: res?.message,
+            duration: 5,
+            key: 'error',
+          })
+        }
+      } else if (info.file.status === 'removed') {
+        formRef.current.setFieldsValue({
+          uniformFileId: '',
+          uniformFileName: '',
+        })
+        setUniformFileId('')
+        setUniformFileName('')
       }
-    })()
-  }, [details?.modelName])
+    },
+  }
+  useEffect(() => {
+    if (details && details.modelName) {
+      details.modelName = type === 'copy' ? `${details?.modelName}_copy` : details?.modelName
+      formRef.current.setFieldsValue({ ...details })
+    }
+  }, [])
 
   // 旧的输入输出的值赋给新的输入输出
   const fillNewWithOld = (oldList, newList) => {
@@ -190,7 +262,9 @@ const Details = (props) => {
       input.valueType = input.valueSelect[0]
       input.value = input.valueSelect[1]
     })
-
+    // try {
+    //   const canSave = await draftPreCheck('MODEL', values.modelName)
+    //   if (canSave) {
     if (type === 'edit') {
       res = await updateModel({
         ...values,
@@ -213,6 +287,10 @@ const Details = (props) => {
       })
     }
   }
+  // } catch (error) {
+  //   console.error('草稿预检错误:', error);
+  // }
+
   const delOutput = (index, action) => {
     const outputs = formRef.current.getFieldValue('outputs')
     if (outputs?.length == 1) {
@@ -276,6 +354,20 @@ const Details = (props) => {
     }
   }
 
+  const uniformModalClick = async (key, type) => {
+    console.log("🚀 ~ uniformModalClick ~ key:", key)
+    switch (type) {
+      case 'INPUT':
+        setTargetUniformParam(key)
+        setTargetUniformParamType('INPUT')
+        break
+      case 'OUTPUT':
+        setTargetUniformParam(key)
+        setTargetUniformParamType('OUTPUT')
+        break
+    }
+    setUniformModalOpen(true)
+  }
   return (
     <div className={styles.fmDetails}>
       <ProForm
@@ -321,9 +413,21 @@ const Details = (props) => {
             {...uploadProps}
             rules={[{ required: true, message: '请上传文件' }]}
           />
+          <ProFormUploadButton
+            {...uploadUniformProps}
+          />
+          <ProFormText
+            width="md"
+            label="入参归一化模板"
+            disabled={true}
+            value={<a href={'/static/入出参归一化模板.json'} download>下载</a>}
+            readonly
+          />
           <ProFormText hidden={true} name="fileId" />
           <ProFormText hidden={true} name="fileName" />
           <ProFormText hidden={true} name="fileVersion" />
+          <ProFormText hidden={true} name="uniformFileId" />
+          <ProFormText hidden={true} name="uniformFileName" />
         </Card>
         <Card
           title="配置信息"
@@ -364,8 +468,8 @@ const Details = (props) => {
               <Collapse
                 defaultActiveKey={(type == 'add' || details?.inputs?.length) < 20 ? '1' : ''}
                 className="mb20"
-                forceRender={true}>
-                <Panel header="入参明细" key="1">
+              >
+                <Panel header="入参明细" key="1" forceRender>
                   <ProFormList
                     name="inputs"
                     alwaysShowItemLabel
@@ -380,7 +484,6 @@ const Details = (props) => {
                       span: 24,
                     }}>
                     {(f, index, action) => {
-                      console.log(f, index, action)
                       const row = actionRef.current?.get(index)
                       return (
                         <ProForm.Group key="intputGroup">
@@ -390,7 +493,7 @@ const Details = (props) => {
                               alignItems: 'baseline',
                               //width: '90%',
                             }}>
-                            <Col span={6}>
+                            <Col span={8}>
                               <ProFormText
                                 disabled={details?.inputs[index]?.source == 'manual' ? false : true} //手动添加的参数可改，导入文件添加的不可改
                                 name="key"
@@ -430,7 +533,7 @@ const Details = (props) => {
                                 {...paramLayout}
                               />
                             </Col>
-                            <Col span={8}>
+                            <Col span={5}>
                               <ProForm.Item
                                 width="md"
                                 name="valueSelect"
@@ -477,9 +580,9 @@ const Details = (props) => {
                                 {...paramLayout}
                               />
                             </Col>
-                            <Col span={4}>
+                            <Col span={5}>
                               <ProFormSelect
-                                options={dataTypeSelect}
+                                options={filteredDataType}
                                 width="md"
                                 name="dataType"
                                 label="数据类型"
@@ -503,6 +606,14 @@ const Details = (props) => {
                                 <QuestionCircleOutlined />
                               </Tooltip>
                             )}
+                            {
+                              uniformFileId
+                                ? <a style={{ position: 'relative', top: '-2px', left: '10px' }} onClick={() => uniformModalClick(actionRef.current?.get(index)?.key, 'INPUT')}>归一化</a>
+                                : null
+                            }
+
+
+
                           </Row>
                           {/* <Col span={2}>
                       {row.source == 'manual' && (
@@ -522,14 +633,16 @@ const Details = (props) => {
           <Row>
             <Col span={24}>
               <Collapse
-                defaultActiveKey={(type == 'add' || details?.outputs?.length) < 20 ? '1' : ''}>
-                <Panel header="出参明细" key="1">
+                defaultActiveKey={(type == 'add' || details?.outputs?.length) < 20 ? '1' : ''}
+              >
+                <Panel header="出参明细" key="1" forceRender>
                   <ProFormList
                     name="outputs"
                     alwaysShowItemLabel
                     copyIconProps={false}
                     deleteIconProps={false}
                     creatorButtonProps={false}
+                    actionRef={actionRef2}
                     labelCol={{
                       span: 0,
                     }}
@@ -537,13 +650,14 @@ const Details = (props) => {
                       span: 24,
                     }}>
                     {(f, index, action) => {
-                      const row = actionRef.current?.get(index)
+                      const row = actionRef2.current?.get(index)
+                      console.log("🚀 ~ Details ~ row:", row)
                       return (
                         <ProForm.Group key="outputsGroup">
                           <Row
                             span={24}
                             style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
-                            <Col span={7}>
+                            <Col span={8}>
                               <ProFormText
                                 disabled={true}
                                 width="md"
@@ -553,7 +667,7 @@ const Details = (props) => {
                                 rules={[{ required: true, message: '请输入参数名称' }]}
                               />
                             </Col>
-                            <Col span={8}>
+                            <Col span={7}>
                               <ProFormText
                                 width="md"
                                 name="desc"
@@ -562,9 +676,9 @@ const Details = (props) => {
                                 rules={[{ required: true, message: '请输入参数描述' }]}
                               />
                             </Col>
-                            <Col span={8}>
+                            <Col span={7}>
                               <ProFormSelect
-                                options={dataTypeSelect}
+                                options={filteredDataType}
                                 width="md"
                                 name="dataType"
                                 label="数据类型"
@@ -581,6 +695,11 @@ const Details = (props) => {
                               }}>
                               <DeleteTwoTone />
                             </a>
+                            {
+                              uniformFileId
+                                ? <a style={{ position: 'relative', top: '-2px', left: '10px' }} onClick={() => uniformModalClick(actionRef2.current?.get(index)?.key, 'OUTPUT')}>归一化</a>
+                                : null
+                            }
                           </Row>
                         </ProForm.Group>
                       )
@@ -630,7 +749,17 @@ const Details = (props) => {
         setModalVisible={setBatchInputsModalVisible}
         callback={batchInputCallback}
       />
-    </div>
+      <UniformModal
+        isUniformModalOpen={isUniformModalOpen}
+        setUniformModalOpen={setUniformModalOpen}
+        params={{
+          fileId: uniformFileId,
+          fileName: uniformFileName,
+          name: targetUniformParam,
+          type: targetUniformParamType,
+        }}
+      />
+    </div >
   )
 }
 function mapStateToProps(state) {

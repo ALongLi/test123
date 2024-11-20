@@ -315,14 +315,14 @@ export default function Index() {
   }
   const renderContent = () => {
     if (forbidden) return <NoForbidden />
-    if (tenantDomain.tenantList.length == 0) {
-      //没有租户，可直接显示
-      return <Outlet key={location.pathname + location.search} />
-    } else {
-       //有租户，还要等用户信息，CP点数据都返回后再显示， code=='0'说明eventpoint接口已返回了 
-      if (userInfo.account && eventPoint?.code=='0') {
+    if (tenantDomain.tenantList?.length > 0) {
+      //有租户，还要等用户信息，CP点数据都返回后再显示， code=='0'说明eventpoint接口已返回了
+      if (userInfo.account && eventPoint?.code == '0') {
         return <Outlet key={location.pathname + location.search} />
       }
+    } else {
+      //没有租户，可直接显示
+      return <Outlet key={location.pathname + location.search} />
     }
   }
 

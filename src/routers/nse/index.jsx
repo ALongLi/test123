@@ -311,6 +311,13 @@ const nseRouteList = [
             role: ['nse_model:view', 'B00000096'],
           },
           {
+            path: 'model/uniform-model-file',
+            label: '归一化模型历史版本下载',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/model-platform/uniform-model')),
+            role: ['nse_model:view', 'B00000096'],
+          },
+          {
             path: 'model/history-model-file',
             label: '历史模型下载',
             element: lazyLoad(() => import('@/pages/model-platform/history-model')),
@@ -758,12 +765,43 @@ const nseRouteList = [
           },
         ],
       },
-
+      // {
+      //   icon: <CheckSquareOutlined />,
+      //   label: '旁路验证',
+      //   path: 'bypass',
+      //   role: ['P00000014'],
+      //   children: [
+      //     {
+      //       path: 'toPublish',
+      //       label: '待验证清单',
+      //       role: ['M00000036'],
+      //       element: lazyLoad(() => import('@/pages/publish/toPublish')),
+      //     },
+      //     {
+      //       path: 'task',
+      //       label: '旁路验证任务',
+      //       role: ['M00000036'],
+      //       element: lazyLoad(() => import('@/pages/publish/list/list')),
+      //     },
+      //     // {
+      //     //   path: 'list',
+      //     //   label: '旁路验证记录',
+      //     //   role: ['M00000036'],
+      //     //   element: lazyLoad(() => import('@/pages/publish/list/list')),
+      //     // },
+      //     // {
+      //     //   path: 'bypass-verify',
+      //     //   label: '旁路验证',
+      //     //   role: ['M00000036'],
+      //     //   element: lazyLoad(() => import('@/pages/tool/BypassVerify')),
+      //     // },
+      //   ],
+      // },
       {
-        icon: <CheckSquareOutlined />,
-        label: '旁路验证',
-        path: 'bypass',
-        role: ['P00000014'],
+        icon: <SendOutlined />,
+        label: '发布管理',
+        path: 'publish',
+        role: ['P00000015'],
         children: [
           {
             path: 'toPublish',
@@ -777,26 +815,6 @@ const nseRouteList = [
             role: ['M00000036'],
             element: lazyLoad(() => import('@/pages/publish/list/list')),
           },
-          {
-            path: 'list',
-            label: '旁路验证记录',
-            role: ['M00000036'],
-            element: lazyLoad(() => import('@/pages/publish/list/list')),
-          },
-          // {
-          //   path: 'bypass-verify',
-          //   label: '旁路验证',
-          //   role: ['M00000036'],
-          //   element: lazyLoad(() => import('@/pages/tool/BypassVerify')),
-          // },
-        ],
-      },
-      {
-        icon: <SendOutlined />,
-        label: '发布管理',
-        path: 'publish',
-        role: ['P00000015'],
-        children: [
           {
             path: 'toOnline',
             label: '待上线',
