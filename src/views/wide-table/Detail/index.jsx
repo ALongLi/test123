@@ -48,7 +48,7 @@ export default function Detail(props) {
   const [outDataSource, setOutDataSource] = useState(() => details.outputParams || [])
   const [editableKeys, setEditableRowKeys] = useState(() => [])
   const [outEditableKeys, setOutEditableKeys] = useState(() => [])
-  const [isShowValidDay, setIsShowValidDay] = useState(false)
+  const [isShowValidDay, setIsShowValidDay] = useState(details?.evictionPolicy == 'CUSTOMIZE')
 
   const validTypeEnum = {
     'NEVER': '永久有效',
@@ -423,50 +423,51 @@ export default function Detail(props) {
                 </>
               </Col>
               {isShowValidDay && (
-                <Col span={24}>
-                    <ProFormDigit
-                      name="validPeriods"
-                      label="有效期（天数）"
-                      placeholder="请输入天数"
-                      min={0} // 设置最小值
-                      max={10000} // 设置最大值
+                 <>
+                  <Col span={24}>
+                        <ProFormDigit
+                          name="validPeriods"
+                          label="有效期（天数）"
+                          placeholder="请输入天数"
+                          min={0} // 设置最小值
+                          max={10000} // 设置最大值
+                          rules={[{ required: true, message: '这是必填项' }]}
+                        />
+                    </Col>
+                    <Col span={24}>
+                    <ProFormSelect
+                      name="validField"
+                      label="有效期计算字段"
+                      placeholder="请选择"
+                      //disabled
+                      valueEnum={validFieldEnum}
+                      fieldProps={{
+                      // mode: 'multiple',
+                        // options: scenes.list,
+                        // fieldNames: { label: 'value', value: 'key' },
+                      }}
                       rules={[{ required: true, message: '这是必填项' }]}
                     />
-                </Col>
-              
-              
+                  </Col>
+                  <Col span={24}>
+                    <ProFormSelect
+                      name="customField"
+                      label="表定义字段"
+                      placeholder="请选择"
+                      //disabled
+                      // valueEnum={validTypeEnum}
+                      fieldProps={{
+                      //  mode: 'multiple',
+                        options: outDataSource,
+                        fieldNames: { label: 'fieldName', value: 'fieldName' },
+                      }}
+                      rules={[{ required: true, message: '这是必填项' }]}
+                    />
+                  </Col>
+                </>
               ) }
               
-              <Col span={24}>
-                <ProFormSelect
-                  name="validField"
-                  label="有效期计算字段"
-                  placeholder="请选择"
-                  //disabled
-                  valueEnum={validFieldEnum}
-                  fieldProps={{
-                   // mode: 'multiple',
-                    // options: scenes.list,
-                    // fieldNames: { label: 'value', value: 'key' },
-                  }}
-                  rules={[{ required: true, message: '这是必填项' }]}
-                />
-              </Col>
-              <Col span={24}>
-                <ProFormSelect
-                  name="customField"
-                  label="表定义字段"
-                  placeholder="请选择"
-                  //disabled
-                  // valueEnum={validTypeEnum}
-                  fieldProps={{
-                  //  mode: 'multiple',
-                    options: outDataSource,
-                    fieldNames: { label: 'fieldName', value: 'fieldName' },
-                  }}
-                  rules={[{ required: true, message: '这是必填项' }]}
-                />
-              </Col>
+            
               
             {type == 'edit' && (
               <Col span={24}>
