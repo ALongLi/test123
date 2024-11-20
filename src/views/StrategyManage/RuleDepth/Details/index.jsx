@@ -191,7 +191,7 @@ const Details = (props) => {
       await formEngine.validateFields()
     }
     if (actionsType.includes('WIDE_TABLE')){
-      //await formWideTable.validateFields()
+       await formWideTable.validateFields()
     }
     if (actionsType.includes('PUSH_VARIABLE')) {
       await formPushVar.validateFields()

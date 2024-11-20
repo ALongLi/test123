@@ -261,7 +261,7 @@ const Details = (props) => {
     }
     // 处理实时宽表的入参
     if (actionsType.includes('WIDE_TABLE')){
-      //await formWideTable.validateFields()
+       await formWideTable.validateFields()
     }
     if (actionsType.includes('PUSH_VARIABLE')) {
       await formPushVar.validateFields()
