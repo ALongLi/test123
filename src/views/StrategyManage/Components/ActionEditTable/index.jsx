@@ -9,7 +9,7 @@ import {
   getOfflineAutoWorksheetActionFields,
   getOfflineBlackTypes,
 } from '@/services/common'
-import { getAllVariable, getMerchantAction } from '@/services/strategy-manage/action'
+import { getAllVariable, getMerchantAction,getAllOnlineWideTables,getSingerWideTable } from '@/services/strategy-manage/action'
 import { getAttrFeature } from '@/services/graph'
 import { EditableProTable } from '@ant-design/pro-table'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
@@ -19,6 +19,7 @@ import { useEffect, useRef } from 'react'
 import TimeInput from './TimeInput'
 import VarInput from './VarInput'
 import WideInput from './WideInput'
+import WideOutput from './WideOutput'
 import AutoMatic from './AutoMatic'
 import BlackList from './BlackList'
 import MerchatInput from './MerchatInput'
@@ -60,7 +61,8 @@ const Index = (props) => {
   } = dataSource
   const [state, setState] = useSetState({
     bwList: [],
-    varList: [],
+    varList: [],// 实时变量表名
+    wideTableList: [], //  实时宽表 表名list 
     merchantList: [],
     dimensionList: [], // 扩展维度的枚举
     judgeType: '', // 自动定性且录黑 服务名称
@@ -216,19 +218,25 @@ const Index = (props) => {
         return {
           showSearch: true,
           allowClear: false,
-          options: state.varList,
+          options: state.wideTableList,
           onChange: async (value) => {
             const beginTime = new Date().getTime()
             // 通过表名的value值 筛选出第二列所映射展示的数据
-            const table = state.varList.filter((item) => {
+            const table = state.wideTableList.filter((item) => {
               return item.value == value
             })[0]
+            console.log("table--",table)
 
-            let tmpCol = []
-            table?.columns?.forEach((item, index) => {
-              tmpCol.push({ columnName: item.name, columnValue: '', columnValueType: '' })
+            let tmpInput = []
+            let tmpOutput = []
+            table?.inputs?.forEach((item, index) => {
+              tmpInput.push({ columnName: item.columnName, columnValue: item.columnValue, columnValueType: item.columnValueType })
             })
-            dataSourceWIDETABLE[rowIndex].inputs = tmpCol
+            table?.outputs?.forEach((item, index) => {
+              tmpOutput.push({ columnName: item.columnName, columnValue:  item.columnValue, columnValueType: '' })
+            })
+            dataSourceWIDETABLE[rowIndex].inputs = tmpInput
+            dataSourceWIDETABLE[rowIndex].outputs = tmpOutput
             dataSourceWIDETABLE[rowIndex].tableName = value
             const endTime = new Date().getTime()
             setTimeout(() => {
@@ -253,16 +261,18 @@ const Index = (props) => {
       renderFormItem: (_, { record, recordKey, ...rest }) => {
         let table = {}
         if (record?.tableName) {
-          table = state.varList.filter((item) => {
+          table = state.wideTableList.filter((item) => {
             return item.value == record.tableName
           })[0]
         }
+        
+        console.log("table入参--",table,record)
         return (
           <WideInput
             attrFeature={state.attrFeature}
             recordKey={recordKey}
             tableObj={table || {}}
-            columnsData={record?.columns}
+            columnsData={record?.inputs}
           />
         )
       },
@@ -294,16 +304,16 @@ const Index = (props) => {
       renderFormItem: (_, { record, recordKey, ...rest }) => {
         let table = {}
         if (record?.tableName) {
-          table = state.varList.filter((item) => {
+          table = state.wideTableList.filter((item) => {
             return item.value == record.tableName
           })[0]
         }
         return (
-          <WideInput
+          <WideOutput
             attrFeature={state.attrFeature}
             recordKey={recordKey}
             tableObj={table || {}}
-            columnsData={record?.columns}
+            columnsData={record?.outputs}
           />
         )
       },
@@ -399,6 +409,7 @@ const Index = (props) => {
             return item.value == record.tableName
           })[0]
         }
+        console.log("table入参222--",table,record)
         return (
           <VarInput
             attrFeature={state.attrFeature}
@@ -1165,6 +1176,15 @@ const Index = (props) => {
       value: item.name,
       columns: item.columns,
     }))
+    // 获取所有宽表表名
+    const { body: allWideList } = await getAllOnlineWideTables()
+    const wideTableList = allWideList.map((item) => ({
+      label: item.tableName,
+      value: item.tableName,
+      inputs: item.inputs,
+      outputs: item.outputs,
+    }))
+    
 
     //所有商户类型
     const { body: merchant } = await getMerchantAction()
@@ -1185,8 +1205,9 @@ const Index = (props) => {
     setState({
       bwList,
       varList,
+      wideTableList,
       merchantList,
-      attrFeature,
+      attrFeature, // 特征 属性
       dimensionList,
       autoRequiredList: allAutoWork?.autoRequired, // 自动定性必填枚举值
       autoNotRequiredList: allAutoWork?.autoNotRequired, // 自动定性可选枚举值
