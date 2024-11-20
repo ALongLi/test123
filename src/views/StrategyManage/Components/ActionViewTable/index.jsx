@@ -96,22 +96,36 @@ const Index = (props) => {
       ellipsis: true,
     },
     {
-      title: '列数据',
-      dataIndex: 'columns',
+      title: '入参',
+      dataIndex: 'inputs',
       ellipsis: true,
-      render(_, { columns }) {
-        return columns?.map(({ columnName, columnValue,splitKey}) => {
+      render(_, { inputs }) {
+        return inputs?.map(({ columnName, columnValue}) => {
           return (
             <>
               <Tag style={{ marginBottom: '5px' }}>
                 <span>列名：{columnName} </span>
                 <span>值：{columnValue}</span>
-                {columnName === 'data_key' && 
-                  <>
-                    <Checkbox checked={splitKey} style={{marginLeft:'5px',marginRight:'5px'}}/>
-                    <span>拆</span>
-                  </>
-                }
+               
+              </Tag>
+              <br />
+            </>
+          )
+        })
+      },
+    },
+    {
+      title: '出参',
+      dataIndex: 'outputs',
+      ellipsis: true,
+      render(_, { outputs }) {
+        return outputs?.map(({ columnName, columnValue}) => {
+          return (
+            <>
+              <Tag style={{ marginBottom: '5px' }}>
+                <span>列名：{columnName} </span>
+                <span>值：{columnValue}</span>
+               
               </Tag>
               <br />
             </>
