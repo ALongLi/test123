@@ -197,18 +197,18 @@ const listForNSEColumn = [
     title: '发布单编号',
     ellipsis: true,
     dataIndex: 'releaseTarNo',
-    render(_, row) {
-      return {
-        children: (
-          <a href={`/bypass/list?releaseOrderNo=${row.releaseTarNo}`} target="blank">
-            {row.releaseTarNo}
-          </a>
-        ),
-        props: {
-          rowSpan: row.rowSpan,
-        },
-      }
-    },
+    // render(_, row) {
+    //   return {
+    //     children: (
+    //       <a href={`/bypass/list?releaseOrderNo=${row.releaseTarNo}`} target="blank">
+    //         {row.releaseTarNo}
+    //       </a>
+    //     ),
+    //     props: {
+    //       rowSpan: row.rowSpan,
+    //     },
+    //   }
+    // },
   },
   {
     title: '接入点',
