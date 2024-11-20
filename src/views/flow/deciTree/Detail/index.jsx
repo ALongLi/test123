@@ -1379,7 +1379,7 @@ function Detail(props) {
                     <span className="leftTitle">入参</span>
                     <div className="w100b infoBorderColor p5">
                       {item.subjectJson['inputs']?.map((columnsItem, columnIndex) => {
-                        const childData = state.varList.filter((varItem) => {
+                        const childData = state.wideTableList.filter((varItem) => {
                           return varItem.value == item.subjectJson.tableName
                         })
                         return (
@@ -1392,7 +1392,7 @@ function Detail(props) {
                               // disabled
                               style={{ width: '250px' }}
                               defaultValue={columnsItem.columnName}
-                              options={childData[0]?.columns}
+                              options={childData[0]?.inputs}
                             />
                             <div className="w250 ml3">
                               <LeftInput
@@ -1414,7 +1414,7 @@ function Detail(props) {
                     <span className="leftTitle">出参</span>
                     <div className="w100b infoBorderColor p5">
                       {item.subjectJson['outputs']?.map((columnsItem, columnIndex) => {
-                        const childData = state.varList.filter((varItem) => {
+                        const childData = state.wideTableList.filter((varItem) => {
                           return varItem.value == item.subjectJson.tableName
                         })
                         return (
@@ -1427,7 +1427,7 @@ function Detail(props) {
                               // disabled
                               style={{ width: '250px' }}
                               defaultValue={columnsItem.columnName}
-                              options={childData[0]?.columns}
+                              options={childData[0]?.outputs}
                             />
                             <div className="w250 ml3">
                               <LeftInput
