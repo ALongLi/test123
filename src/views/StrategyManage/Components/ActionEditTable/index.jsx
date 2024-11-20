@@ -282,8 +282,8 @@ const Index = (props) => {
         }
       },
       ellipsis: true,
-      render(_, { columns, action }) {
-        return columns?.map(({ columnName, columnValue, splitKey }) => {
+      render(_, { inputs, action }) {
+        return inputs?.map(({ columnName, columnValue }) => {
           return (
             <>
               <Tag style={{ marginBottom: '5px' }}>
@@ -318,8 +318,8 @@ const Index = (props) => {
         )
       },
       ellipsis: true,
-      render(_, { columns, action }) {
-        return columns?.map(({ columnName, columnValue, splitKey }) => {
+      render(_, { outputs, action }) {
+        return outputs?.map(({ columnName, columnValue }) => {
           return (
             <>
               <Tag style={{ marginBottom: '5px' }}>
