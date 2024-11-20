@@ -69,6 +69,7 @@ const paramLayout = {
 
 const Details = (props) => {
   const { goto, type = 'add', dataTypeSelect = [], modelInputValueMap = [] } = props
+  const filteredDataType = dataTypeSelect?.filter(item => item.key !== 'MAP') || []
   const [details, setDetail] = useState(props.details || {})
   const formRef = useRef()
   const actionRef = useRef()
@@ -581,7 +582,7 @@ const Details = (props) => {
                             </Col>
                             <Col span={5}>
                               <ProFormSelect
-                                options={dataTypeSelect}
+                                options={filteredDataType}
                                 width="md"
                                 name="dataType"
                                 label="数据类型"
@@ -677,7 +678,7 @@ const Details = (props) => {
                             </Col>
                             <Col span={7}>
                               <ProFormSelect
-                                options={dataTypeSelect}
+                                options={filteredDataType}
                                 width="md"
                                 name="dataType"
                                 label="数据类型"
