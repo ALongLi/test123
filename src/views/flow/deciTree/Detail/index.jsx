@@ -683,7 +683,7 @@ function Detail(props) {
         subjectJson = { columns: columns }
         break
       // 推送实时宽表 
-     case ACTIONS_TYPE.PUSH_WIDETABLE:
+     case ACTIONS_TYPE.WIDE_TABLE:
       subjectJson = { tableName: '', columns: [] }
       break
       // 推送实时变量action入参
@@ -1299,9 +1299,9 @@ function Detail(props) {
           break
         }
           // 推送实时宽表
-        case ACTIONS_TYPE.PUSH_WIDETABLE:
+        case ACTIONS_TYPE.WIDE_TABLE:
           dom = (
-            <div className="df mb20" key={`${ACTIONS_TYPE.PUSH_WIDETABLE}_${index}`}>
+            <div className="df mb20" key={`${ACTIONS_TYPE.WIDE_TABLE}_${index}`}>
               111
             </div>
           )
@@ -1688,7 +1688,7 @@ function Detail(props) {
           }
         }
         // 推送实时宽表 保存入参
-        if (item.action == 'PUSH_WIDETABLE') {
+        if (item.action == 'WIDE_TABLE') {
            console.log('推送实时宽表 保存入参item', item)
         }
         if (item.action == 'PUSH_VARIABLE') {

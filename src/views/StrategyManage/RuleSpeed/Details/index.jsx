@@ -142,7 +142,7 @@ const Details = (props) => {
     }
     // 推送实时宽表
     if (dataSourceWIDETABLE.length > 0) {
-      arr.push('PUSH_WIDETABLE')
+      arr.push('WIDE_TABLE')
     }
     // 推送实时变量
     if (dataSourceVARIABLE.length > 0) {
@@ -260,7 +260,7 @@ const Details = (props) => {
       await formEngine.validateFields()
     }
     // 处理实时宽表的入参
-    if (actionsType.includes('PUSH_WIDETABLE')){
+    if (actionsType.includes('WIDE_TABLE')){
       //await formWideTable.validateFields()
     }
     if (actionsType.includes('PUSH_VARIABLE')) {

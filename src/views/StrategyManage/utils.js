@@ -90,7 +90,7 @@ export const paramsToActions = (actions) => {
           break
         }
         // 推送实时宽表
-        case 'PUSH_WIDETABLE':
+        case 'WIDE_TABLE':
           newActions.dataSourceWIDETABLE.push({
             action: item.action,
             id: `00${i}`,
@@ -159,7 +159,7 @@ export const actionsToParams = (
     'SEND_QMQ',
     'SEND_EMAIL',
     'PUSH_ENGINE_LIST',
-    'PUSH_WIDETABLE',// 推送实时宽表
+    'WIDE_TABLE',// 推送实时宽表
     'PUSH_VARIABLE',
     'MERCHANT_DISPOSAL',
     'CREATE_WORKSHEET',
@@ -238,9 +238,11 @@ export const actionsToParams = (
       })
     })
    // 推送实时宽表
-   actionsType.includes('PUSH_WIDETABLE') &&
-   dataSourceWIDETABLE?.forEach(({ tableName, columns, action }) => {
-     const subjectJson = { tableName, columns }
+   actionsType.includes('WIDE_TABLE') &&
+
+   dataSourceWIDETABLE?.forEach(({ tableName, inputs,outputs, action }) => {
+     const subjectJson = { tableName, inputs,outputs }
+     console.log('subjectJson---',subjectJson)
      actions.push({
        action,
        subjectJson: JSON.stringify(subjectJson),

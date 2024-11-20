@@ -111,7 +111,7 @@ const Details = (props) => {
     }
     // 推送实时宽表
     if (dataSourceWIDETABLE.length > 0) {
-      arr.push('PUSH_WIDETABLE')
+      arr.push('WIDE_TABLE')
     }
     if (dataSourceVARIABLE.length > 0) {
       arr.push('PUSH_VARIABLE')
@@ -154,7 +154,7 @@ const Details = (props) => {
     if (actionsType.includes('PUSH_ENGINE_LIST')) {
       await formEngine.validateFields()
     }
-    if (actionsType.includes('PUSH_WIDETABLE')){
+    if (actionsType.includes('WIDE_TABLE')){
       //await formWideTable.validateFields()
     }
     if (actionsType.includes('PUSH_VARIABLE')) {

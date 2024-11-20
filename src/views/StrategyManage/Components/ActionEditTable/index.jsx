@@ -1479,7 +1479,7 @@ const Index = (props) => {
         />
       )}
       {/* 推送实时宽表 */}
-      {actionsType.includes('PUSH_WIDETABLE') && (
+      {actionsType.includes('WIDE_TABLE') && (
         <EditableProTable
             rowKey="id"
             //  editableFormRef={editorFormRefQmq}
@@ -1492,7 +1492,7 @@ const Index = (props) => {
             headerTitle="推送实时宽表"
             recordCreatorProps={{
               position: 'bottom',
-              record: () => ({ id: `0${Date.now()}`, action: 'PUSH_WIDETABLE' }),
+              record: () => ({ id: `0${Date.now()}`, action: 'WIDE_TABLE' }),
               // newRecordType: 'dataSource',
               creatorButtonText: '推送实时宽表',
               newRecordType: 'dataSource',
