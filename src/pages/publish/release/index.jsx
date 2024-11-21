@@ -1532,7 +1532,6 @@ class List extends MyBasePage {
             }) || shoppingCart?.every((item) => {
               return [
                 'COUNTER_FLOW_DATA',
-                'DECISION_TABLE'
               ].includes(item?.ruleCartType)
             })
             this.setState({
