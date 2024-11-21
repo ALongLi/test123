@@ -126,12 +126,17 @@ export default function DetailsView(props) {
         <a
           key="delete"
           onClick={() => {
-            if (record.dataId) {
-              setDelList([...delList, record.dataId])
+            console.log("record删除--",record)
+            if(record.id){
+              deleteData({ids:[record.id]}).then(res=>{
+                if(res.code=='0'){
+                  message.success('删除成功')
+                  actionRef.current.reload()
+                  //setDataSource( dataSource.filter((item) => item.id !== record.id))
+                }
+              })
             }
-            setDataSource(
-              dataSource.filter((item) => item.wideTable$Id !== record.wideTable$Id)
-            )
+           
           }}>
           删除
         </a>,
@@ -145,8 +150,9 @@ export default function DetailsView(props) {
    * @param {string} id
    */
   const onDelete = (idList) => {
-    setDelList([...delList, ...idList])
-    setDataSource(dataSource.filter((item) => !idList.includes(item.wideTable$Id)))
+    console.log("idList--",idList)
+    // setDelList([...delList, ...idList])
+    // setDataSource(dataSource.filter((item) => !idList.includes(item.wideTable$Id)))
 
     // submit(delList)
   }
@@ -389,6 +395,7 @@ export default function DetailsView(props) {
                   }
                  
                 },
+               
                 onChange: setEditableRowKeys,
                 // onCancel: handleCancel,
                 onValuesChange: (record, recordList) => {
@@ -396,7 +403,7 @@ export default function DetailsView(props) {
                 },
                 actionRender: (row, config, defaultDoms) => {
                  // return [defaultDoms.delete]
-                   return [defaultDoms.save, defaultDoms.delete, defaultDoms.cancel]
+                   return [defaultDoms.save, defaultDoms.cancel]
                 },
               }}
             />
