@@ -82,7 +82,7 @@ export default function Detail(props) {
     },
     {
       title: '类型',
-      dataIndex: 'paramType',
+      dataIndex: 'dataType',
       valueType: 'select',
       formItemProps: () => {
         return {
@@ -92,12 +92,7 @@ export default function Detail(props) {
       fieldProps: () => ({
         options: dataTypeOpt,
       }),
-      // valueEnum: {
-      //   STRING:"字符型",
-      //   LONG:"整数型",
-      //   DOUBLE:"浮点型",
-      //   BOOLEAN:"布尔型",
-      // },
+      
     },
     {
       title: '操作',
