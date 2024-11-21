@@ -287,16 +287,7 @@ console.log('webSite--',webSite)
                     }}>
                     批量录入
                   </Button>,
-                  <Button
-                    key="import"
-                    onClick={() => {
-                      exportExcel({
-                        name: details?.name,
-                        version: ruleVersion,
-                      })
-                    }}>
-                    导出数据
-                  </Button>,
+                 
                   <Button
                     key="del"
                     disabled={selectedRowKeys.length === 0}
