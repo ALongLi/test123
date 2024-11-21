@@ -202,7 +202,31 @@ export default function DetailsView(props) {
       setDataSource(dataSource.filter((item) => item.id !== key))
     }
   }
-
+  function classifyParams(dataParam, detail) {
+    const inputs = {};
+    const fields = {};
+   
+    // Helper function to find if a fieldName exists in a given param array
+    function existsInParams(fieldName, params) {
+      return params.some(param => param.fieldName === fieldName);
+    }
+   
+    // Iterate over the keys in dataParam
+    for (const key in dataParam) {
+      if (dataParam.hasOwnProperty(key)) {
+        if (existsInParams(key, detail.inputParams)) {
+          inputs[key] = dataParam[key];
+        } else if (existsInParams(key, detail.outputParams)) {
+          fields[key] = dataParam[key];
+        }
+      }
+    }
+   
+    return {
+      inputs,
+      fields
+    };
+  }
   return (
     <div className="con-bg">
       <Card title="基本信息" bordered={false}>
@@ -346,6 +370,8 @@ export default function DetailsView(props) {
                 onSave: async (rowKey, data, row) => {
                   console.log("1111",rowKey, data, row)
 
+                  const updatedParam = classifyParams(data, details);
+                  console.log("updatedParam---",updatedParam)
                   const {
                   res,
                   code,
@@ -355,22 +381,13 @@ export default function DetailsView(props) {
                   name: details?.name,
                   platform:'CTRIP',
                   updateList:[
-                    {
-                      "fields": {
-                        'area': "CN",
-                        'ip': "10.23.114.133"
-                       
-                      },
-                      "inputs": {
-                        "user_id":"www1111",
-                      }
-                    }
+                    updatedParam
                   ]
                 })
                   if (code =='0') {
                     message.success('操作成功')
                   }
-                  // await waitTime(2000);
+                 
                 },
                 onChange: setEditableRowKeys,
                 // onCancel: handleCancel,
