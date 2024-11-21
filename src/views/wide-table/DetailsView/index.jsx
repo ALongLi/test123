@@ -123,6 +123,9 @@ export default function DetailsView(props) {
             {
               title: '有效期类型',
               dataIndex: 'evictionPolicy',
+              // render: (val, record) => {
+              //   return <span>{111}</span>
+              // },
              
             },
             {
