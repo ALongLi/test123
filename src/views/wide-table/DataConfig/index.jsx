@@ -261,23 +261,17 @@ console.log('webSite--',webSite)
               columns={columns}
               actionRef={actionRef}
               request={async (tableParams) => {
-                const formatParam = inputParams.reduce((pre, next) => {
-                  if (tableParams[next.name]) {
-                    pre[next.name] = tableParams[next.name]
-                  }
-                  return pre
-                }, {})
+               
+                console.log('tableParams--',tableParams) 
+                const {platform,  ...inputParams} = tableParams || {} 
+                console.log('inputParams--',inputParams) 
                 const relParams = {
-                  ...tableParams,
-                  // "inputParams": {
-                  //   "aaa": "1",
-                  //   "additionalProp2": "string",
-                  //   "additionalProp3": "string"
-                  // },
+                  platform:platform,
+                  inputParams: inputParams,
                   "pageNo": 1,
                   "pageSize": 20,
                   name: details?.name,
-                  "platform": "CTRIP"
+                  //"platform": "CTRIP"
                  
                 }
                 delete relParams.current
@@ -340,6 +334,11 @@ console.log('webSite--',webSite)
                   },
                 }
               }
+              form={{
+                initialValues: {
+                    platform: 'TRIP', // 设置平台字段的默认值为 TRIP
+                },
+              }}
               value={dataSource}
               onChange={setDataSource}
               editable={{
@@ -361,11 +360,6 @@ console.log('webSite--',webSite)
             />
       </Card>
 
-      {/* <CommonHistoryList
-        historyType="WIDE_TABLE"
-        ruleNo={details.name}
-        editAuth={isCanOption(roles, ['B00000264'])}
-      /> */}
 
       <Import
         importVisible={importVisible}
