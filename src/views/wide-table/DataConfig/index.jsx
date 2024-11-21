@@ -151,10 +151,14 @@ export default function DetailsView(props) {
    */
   const onDelete = (idList) => {
     console.log("idList--",idList)
-    // setDelList([...delList, ...idList])
-    // setDataSource(dataSource.filter((item) => !idList.includes(item.wideTable$Id)))
-
-    // submit(delList)
+    deleteData({ids:idList}).then(res=>{
+      if(res.code=='0'){
+        message.success('批量删除成功')
+        actionRef.current.reload()
+        //setDataSource( dataSource.filter((item) => item.id !== record.id))
+      }
+    })
+    
   }
 
   // 批量导入
@@ -163,51 +167,16 @@ export default function DetailsView(props) {
     setImportVisible(false)
   }
 
-  /**
-   * 保存
-   * @param {Object} values
-   */
-  const submit = async (delList = []) => {
-    const data = dataSource.map((item) => {
-      inputParams.map(({ name }) => ({ [name]: item[name] }))
-      return {
-        dataId: item.dataId,
-        inputParams: inputParams.reduce((pre, next) => {
-          pre[next.name] = item[next.name]?.toString()?.trim()
-          return pre
-        }, {}),
-      }
-    })
-    console.log({ dataSource, data })
 
-    let matrixData = {}
-    if (tabKey == 2) {
-      matrixData = onRef.current.getData()
-      console.log({ matrixData })
-    }
-    const {
-      res,
-      code,
-      message: msg,
-    } = await saveData({
-      data,
-      name: details?.name,
-      version: details?.version || '',
-      delList,
-      ...matrixData,
-    })
-    if (code =='0') {
-      actionRef.current.reload()
-      message.success('操作成功')
-      goto('/wide-table')
-    }
-  }
+ 
   const handleCancel = (key, row, originRow) => {
     const { field } = originRow
     if (!field) {
       setDataSource(dataSource.filter((item) => item.id !== key))
     }
   }
+
+  // 处理编辑入参
   function classifyParams(dataParam, detail) {
     const inputs = {};
     const fields = {};
@@ -421,14 +390,14 @@ export default function DetailsView(props) {
       <div className={styles.fmDetails_footer}>
         <div className={styles.fmDetails_footer_left}></div>
         <Space size={'large'}>
-          <Button
+          {/* <Button
               type="primary"
               htmlType="submit"
               onClick={() => {
                 submit(delList)
               }}>
               保存
-            </Button>
+            </Button> */}
           <Button
             onClick={() => {
               goto('/wide-table')
