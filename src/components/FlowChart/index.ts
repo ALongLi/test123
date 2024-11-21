@@ -224,6 +224,7 @@ export default class FlowChart {
     const { isFormatLayout = true } = options || {}
 
     this._graphRef.direction = graphData.direction //更新画布方向
+    this.direction = graphData.direction
     const connecting = connectingConfig(graphData.direction || this.direction)
     // this._graphRef.connecting.set({
     //   ...this._graphRef.connecting,
