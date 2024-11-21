@@ -373,10 +373,10 @@ export default function DetailsView(props) {
                   const updatedParam = classifyParams(data, details);
                   console.log("updatedParam---",updatedParam)
                   const {
-                  res,
-                  code,
-                  message: msg,
-                } = await saveData({
+                    res,
+                    code,
+                    message: msg,
+                  } = await saveData({
                  
                   name: details?.name,
                   platform:'CTRIP',
