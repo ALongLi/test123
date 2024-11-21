@@ -662,9 +662,7 @@ class Index extends MyBasePage {
         title.push('观察规则，请选择跳过旁路')
       }
       if (isSync == true && selectedBypPass == '5' && !isNoopFlow) {
-        if (shoppingCart.some(item => item.ruleCartType !== "DECISION_TABLE")) {
-          title.push('正式规则，不可跳过旁路')
-        }
+        title.push('正式规则，不可跳过旁路')
       }
       if (haveComputeRule && selectedBypPass == '5') {
         title.push('计算规则，不可跳过旁路')
