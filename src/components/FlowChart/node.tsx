@@ -242,7 +242,7 @@ export default class NodeManager {
         // step4: 其余节点整体下移
         first1?.forEach((item) => {
           const { position } = item
-          position.y = position.y + sortedLeafNodes.length * (this.layoutMargin.y)
+          position.y = position.y + (sortedLeafNodes.length-1) * (this.layoutMargin.y)
           const nodeitem = this.flowRef._graphRef.getCellById(item.id)
           nodeitem.setProp('position', {
             ...position,
