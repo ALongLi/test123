@@ -82,17 +82,17 @@ console.log('webSite--',webSite)
     ...outputColumns,
     {
       title: '创建时间',
-      dataIndex: 'platform',
+      dataIndex: 'createAt',
       hideInSearch: true,
     },
     {
       title: '更新时间',
-      dataIndex: 'platform',
+      dataIndex: 'updateAt',
       hideInSearch: true,
     },
     {
       title: '失效时间',
-      dataIndex: 'platform',
+      dataIndex: 'expireAt',
       hideInSearch: true,
     },
     {
