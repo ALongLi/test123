@@ -26,8 +26,6 @@ export default function DetailsView(props) {
   const { webSite } = useSelector(({ common }) => {
     return { webSite: common.webSite }
   })
-
-console.log('webSite--',webSite)
   const [importVisible, setImportVisible] = useState(false)
   const [tabKey, setTabKey] = useState(1)
   const { inputParams = [],outputParams = [] } = details
@@ -90,7 +88,7 @@ console.log('webSite--',webSite)
         return false
       },
       // render: () => {
-      //   return <span>商户综合处理服务</span>
+      //   return <span>创建时间</span>
       // },
     },
     {
@@ -153,6 +151,7 @@ console.log('webSite--',webSite)
     // submit(delList)
   }
 
+  // 批量导入
   const handleFileChange = (data) => {
     setDataSource([...dataSource, ...data])
     setImportVisible(false)
@@ -242,9 +241,7 @@ console.log('webSite--',webSite)
             goto={goto}
             link={
               '/wide-table/detailsView?ruleNo=' +
-              details.name +
-              '&ruleVersion=' +
-              ruleVersion
+              details.name
             }
           />
         }

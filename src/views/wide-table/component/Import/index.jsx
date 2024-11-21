@@ -21,7 +21,7 @@ const formItemLayout = {
 function Import(props) {
   const { importVisible, setImportVisible, ruleNo, ruleVersion, type = 'list', params = {} } = props
   const env = getEnv()
-  const serviceUrl = getNSEFetchUrl('decisionTable/data/import')
+  const serviceUrl = getNSEFetchUrl('widetabledata/import')
   const normFile = (e) => {
     console.log('Upload event:', e)
     if (Array.isArray(e)) {
@@ -96,7 +96,7 @@ function Import(props) {
 
   const downloadTemplate = () => {
     importDetails({
-      decisionName: ruleNo,
+      name: ruleNo,
       version: ruleVersion,
     })
   }
@@ -116,17 +116,11 @@ function Import(props) {
         }}>
         <FormItem label="批量录入模板" name="template">
           <Button type="link">
-            {type === 'list' ? (
-              <a
+            <a
                 // href="javascript:void(0)"
                 onClick={downloadTemplate}>
                 下载
               </a>
-            ) : (
-              <a href="/static/矩阵.xlsx" target="_blank" download={ruleNo + '.xlsx'}>
-                下载
-              </a>
-            )}
           </Button>
         </FormItem>
         <Form.Item
