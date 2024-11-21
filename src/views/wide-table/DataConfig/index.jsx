@@ -14,7 +14,7 @@ import Import from '../component/Import'
 
 import { getCookie } from '@ctrip/nfes-util'
 import { getAuthDomainKey } from '@/utils'
-import { exportExcel, queryData, saveData } from '@/services/wide-table'
+import { queryData, saveData, deleteData} from '@/services/wide-table'
 import { useSelector } from 'react-redux'
 const { Option } = Select
 const { TabPane } = Tabs
@@ -241,7 +241,9 @@ export default function DetailsView(props) {
             goto={goto}
             link={
               '/wide-table/detailsView?ruleNo=' +
-              details.name
+              details.name +
+              '&ruleVersion=' +
+              details?.version
             }
           />
         }
@@ -343,6 +345,18 @@ export default function DetailsView(props) {
                 editableKeys,
                 onSave: async (rowKey, data, row) => {
                   console.log("1111",rowKey, data, row)
+
+                  const {
+                  res,
+                  code,
+                  message: msg,
+                } = await saveData({
+                  data: data,
+                  name: details?.name,
+                })
+                  if (code =='0') {
+                    message.success('操作成功')
+                  }
                   // await waitTime(2000);
                 },
                 onChange: setEditableRowKeys,
@@ -351,7 +365,8 @@ export default function DetailsView(props) {
                   setDataSource(recordList)
                 },
                 actionRender: (row, config, defaultDoms) => {
-                  return [defaultDoms.delete]
+                 // return [defaultDoms.delete]
+                   return [defaultDoms.save, defaultDoms.delete, defaultDoms.cancel]
                 },
               }}
             />
