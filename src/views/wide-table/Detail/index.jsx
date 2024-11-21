@@ -220,22 +220,13 @@ export default function Detail(props) {
    */
   const submit = async (values) => {
     console.log("values--",values)
-    // const arr = [...values.inputParams, ...values.outputParams].map((item) => item.name)
-    // const arr2 = [...dataSource, ...outDataSource].map((item) => item.name)
-    // const set = new Set(arr2)
     const params = {
-      version: details.version,
+      version: details?.version ? details.version : undefined,
       ...values,
     }
     if (type == 'copy' || type == 'add') delete params.version
-    // if (set.size !== arr2.length) {
-    //   message.error('参数名称不能重复')
-    //   return
-    // }
-    // await editableForm.validateFields()
-    // await paramsForm.validateFields()
+  
 
-    // // 后端通过 decisionName 判断是新增还是编辑
     const { code } = await save({
       ...params,
     })
