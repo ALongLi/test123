@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-21 17:15:20
+ * @LastEditTime: 2024-11-21 17:23:03
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -79,7 +79,12 @@ export default function DetailsView(props) {
       hideInTable: true,
       fieldProps: () => ({
         options: webSite.list,
+        onChange: async (value) => {
+          console.log("value平台--",value)
+          setCheckPlatform(value)
+        }
       }),
+
      
     },
     ...inputColumns,
@@ -269,7 +274,7 @@ export default function DetailsView(props) {
                 console.log('tableParams--',tableParams) 
                 const {platform,  ...inputParams} = tableParams || {} 
                 console.log('inputParams--',inputParams) 
-                setCheckPlatform(platform)
+               
                 const relParams = {
                   platform:platform,
                   inputParams: inputParams,
@@ -367,6 +372,7 @@ export default function DetailsView(props) {
                 })
                   if (code =='0') {
                     message.success('操作成功')
+                    actionRef.current.reload()
                   }
                  
                 },

@@ -180,10 +180,7 @@ export default function Detail(props) {
         <a
           key="delete"
           onClick={() => {
-            // const tableDataSource = formRef.current?.getFieldValue('table')
-            // formRef.current?.setFieldsValue({
-            //   table: dataSource.filter((item) => item.id !== record.id),
-            // })
+           
             const filterData = outDataSource.filter((item) => item.id !== record.id)
             setOutDataSource(filterData)
             form.setFieldsValue({
