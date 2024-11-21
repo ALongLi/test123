@@ -84,16 +84,34 @@ console.log('webSite--',webSite)
       title: '创建时间',
       dataIndex: 'createAt',
       hideInSearch: true,
+      ellipsis: true,
+      readonly: true,
+      editable: (text, record, index) => {
+        return false
+      },
+      // render: () => {
+      //   return <span>商户综合处理服务</span>
+      // },
     },
     {
       title: '更新时间',
       dataIndex: 'updateAt',
       hideInSearch: true,
+      ellipsis: true,
+      readonly: true,
+      editable: (text, record, index) => {
+        return false
+      },
     },
     {
       title: '失效时间',
       dataIndex: 'expireAt',
       hideInSearch: true,
+      ellipsis: true,
+      readonly: true,
+      editable: (text, record, index) => {
+        return false
+      },
     },
     {
       title: '操作',
