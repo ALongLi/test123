@@ -3,7 +3,7 @@ import { Modal, Form, Button, message } from 'antd'
 import { Upload } from 'antd'
 import { UploadOutlined } from '@ant-design/icons'
 import importExcel from '@/utils/importExcel'
-import { importDetails } from '@/services/decision-table'
+import { importDetails } from '@/services/wide-table'
 import { getNSEFetchUrl } from '@/config'
 
 import { getEnv } from '@/utils'

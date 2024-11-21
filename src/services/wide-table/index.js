@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-08 15:01:22
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-19 10:31:16
+ * @LastEditTime: 2024-11-21 14:25:30
  * @FilePath: \cloudweb\src\services\wide-table\index.js
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -80,16 +80,16 @@ export function saveData(param) {
   })
 }
 
-// 批量导入实时宽表
+
+// 下载宽表导入模板
 export async function importDetails(param) {
   return requestNSEBlob({
-    url: `widetabledata/import`,
-    method: 'POST',
+    url: `widetabledata/downloadTmpl`,
+    method: 'GET',
     param,
    showMsg: 'notification',
   })
 }
-
 
 
 
