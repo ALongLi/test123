@@ -141,8 +141,8 @@ export default class Layout {
     const { x: rightmostX } = rightmostNode?.position || {}
     const newX = rightmostX
       ? rightmostX +
-      this.layoutMargin.x +
-      this.flowRef.nodeManager.getNodeBBoxSize(rightmostNode?.id)?.width
+        this.layoutMargin.x +
+        this.flowRef.nodeManager.getNodeBBoxSize(rightmostNode?.id)?.width
       : x
     const newY =
       y + this.layoutMargin.y + this.flowRef.nodeManager.getNodeBBoxSize(node?.id)?.height
@@ -312,27 +312,61 @@ export default class Layout {
    *  2 从节点开始 依次遍历子节点 重新计算子节点 x坐标,并将其右边的节点统一右移
    * @param nodeId
    */
-  getFormatLayoutXData(nodeId = this.flowRef.rootNodeId, graphData: GraphData) {
+  getFormatLayoutXData(
+    nodeId = this.flowRef.rootNodeId,
+    graphData: GraphData,
+    newChilds?: INode[]
+  ) {
     const node = this.flowRef.dataManager.getCellById(nodeId, graphData?.nodes)
-    const childNodes = this.flowRef.dataManager.sortChildNodeByRouteLevel(nodeId, graphData)
+    const childNodes =
+      newChilds || this.flowRef.dataManager.sortChildNodeByRouteLevel(nodeId, graphData)
     // console.log('getFormatLayoutXData-childNodes', nodeId, childNodes)
+    // childNodes.forEach((childNode, i) => {
+    //   const preSiblingNode = childNodes[i - 1]
+    //   const preSiblingNodePosition = preSiblingNode?.position
+    //   const preSiblingNodeBBoxSize = this.flowRef.nodeManager.getNodeBBoxSize(preSiblingNode?.id)
+    //   const x =
+    //     i > 0
+    //       ? preSiblingNodePosition?.x + preSiblingNodeBBoxSize?.width + this.layoutMargin.x
+    //       : node?.position?.x
+    //   this.flowRef.dataManager.updateNodePositionMeta(childNode, {
+    //     x,
+    //   })
+    //   if (i >= 1) {
+    //     graphData = this.getFormatAtNodeTreeRightNodesData(childNode.id, graphData, nodeId)
+    //   }
+    // })
+    // childNodes.forEach((childNode) => {
+    //   graphData = this.getFormatLayoutXData(childNode?.id, graphData)
+    // })
+
+    //右侧节点，画布上绘制节点后，它后则的节点要统一往后移，不然会遮挡
     childNodes.forEach((childNode, i) => {
-      const preSiblingNode = childNodes[i - 1]
-      const preSiblingNodePosition = preSiblingNode?.position
-      const preSiblingNodeBBoxSize = this.flowRef.nodeManager.getNodeBBoxSize(preSiblingNode?.id)
-      const x =
-        i > 0
-          ? preSiblingNodePosition?.x + preSiblingNodeBBoxSize?.width + this.layoutMargin.x
-          : node?.position?.x
+      const y = node?.position.y + this.layoutMargin.y + node.size.height
+      //取它相临节点所有子节点
+      let x = 0
+      if (i > 0) {
+        x = this.lastNode.position.x + childNode.size.width + this.layoutMargin.x
+      } else {
+        x = node.position.x
+      }
       this.flowRef.dataManager.updateNodePositionMeta(childNode, {
         x,
+        y,
       })
-      if (i >= 1) {
-        graphData = this.getFormatAtNodeTreeRightNodesData(childNode.id, graphData, nodeId)
+      this.lastNode = childNode
+      const newChild = this.flowRef.dataManager.sortChildNodeByRouteLevel(childNode?.id, graphData)
+      if (newChild.length > 0) {
+        //有子节点，再次递归
+        this.getFormatLayoutXData(childNode?.id, graphData, newChild)
+        if (newChild.length > 1) {
+          //递归完成，子节点数量大于1，父节点再移下，让其居中
+          const newXEnd = newChild[newChild.length - 1].position.x //子节点最后结束位置
+          const newXBegin = newChild[0].position.x
+          childNode.position.x =
+            newChild[0].position.x + Number(((newXEnd - newXBegin) / 2).toFixed())
+        }
       }
-    })
-    childNodes.forEach((childNode) => {
-      graphData = this.getFormatLayoutXData(childNode?.id, graphData)
     })
     return graphData
   }
@@ -424,26 +458,46 @@ export default class Layout {
     this.isFormating = true
     this.showAllNodes()
     let graphData = this.flowRef.getGraphData()
-    const { edges, needPickOutEdge } = this.initEdge(graphData?.edges)
-    graphData.edges = edges
-    graphData = this.getFormatLayoutXData_COORD_Y_new(this.flowRef.rootNodeId, graphData)
-    // graphData = this.getFormatPositionYData(this.flowRef.rootNodeId, graphData)
-    // graphData = this.getFormatLayoutXData(this.flowRef.rootNodeId, graphData)
+    const {edges,needPickOutEdge} = this.initEdge(graphData?.edges)
+    graphData.edges=edges
+    const beginTime1=new Date().getTime()
+     //graphData = this.getFormatPositionYData(this.flowRef.rootNodeId, graphData)
+     const endTime1=new Date().getTime()
+      graphData = this.getFormatLayoutXData(this.flowRef.rootNodeId, graphData)
+      console.log('sub1-end',new Date().getTime()-endTime1)
+      const beginRouterLevel=new Date().getTime()
+      const rootNodeChild = this.flowRef.dataManager.sortChildNodeByRouteLevel(this.flowRef.rootNodeId, graphData)
+      console.log('subRouterLevel',new Date().getTime()-beginRouterLevel)
+      if(rootNodeChild.length>1){
+        //最后再把根节点也居中下
+        const newXEnd=(rootNodeChild[rootNodeChild.length-1].position.x)  //子节点最后结束位置
+        const newXBegin=rootNodeChild[0].position.x
+        graphData.nodes[0].position.x=rootNodeChild[0].position.x+ Number(((newXEnd-newXBegin)/2).toFixed())
+      }
+      const endTime2=new Date().getTime()
+      console.log('sub2',endTime2-endTime1)
+      
     // graphData = this.getFormatParentPositionXToCenterData(graphData)
     // 计算完x坐标后 节点整体右移了；
     // 所以所有节点以根节点坐标为准 整体左移回来
-    // const { x, y } = this?.getRootNodePosition() || {}
-    // graphData = this.getTranslateNodeToTargetData(graphData, { x, y })
+   // const { x, y } = this?.getRootNodePosition() || {}
+   // graphData = this.getTranslateNodeToTargetData(graphData, { x, y })
     // this.updateGraphNodePosition(graphData?.nodes)
     //格式化时只保留第一条线，因为有多条线的时候节点会乱
     //格式化完，再把线加上，不然线会丢失
-    needPickOutEdge.forEach((edge) => {
+    needPickOutEdge.forEach((edge)=>{
       edges.push(edge)
     })
     this.isFormating = false
     console.log('isFormating-end', graphData)
+    const begin22=new Date().getTime()
     this.graphRef.clearCells()
+    const begin44=new Date().getTime()
+    console.log('sub22',new Date().getTime()-begin22)
+    console.log('sub44',new Date().getTime()-begin44)
+    const begin33=new Date().getTime()
     this.graphRef.fromJSON(graphData)
+    console.log('sub33',new Date().getTime()-begin33)
     this.formatFreeNode()
   }
   //沿着X轴重新排列下节点坐标
@@ -478,7 +532,6 @@ export default class Layout {
   }
   //轴向坐标轴布局时，重新计算X轴新的坐标
   getFormatLayoutXData_COORD_X(nodeId = this.flowRef.rootNodeId, graphData: GraphData) {
-
     const node = this.flowRef.dataManager.getCellById(nodeId, graphData?.nodes)
     const childNodes = this.flowRef.dataManager.sortChildNodeByRouteLevel(nodeId, graphData)
 
@@ -557,18 +610,19 @@ export default class Layout {
   }
 
   /**
-   * 竖向坐标轴布局时，重新计算(x,y)新坐标 
+   * 竖向坐标轴布局时，重新计算(x,y)新坐标
    * yunli5 11.18
    * 思路：如果只有一条路径的--那么就从从根到叶子的顺序设置节点位置
    *       否则，就按照从叶子到根的顺序设置节点位置
    */
   getFormatLayoutXData_COORD_Y_new(nodeId = this.flowRef.rootNodeId, graphData: GraphData) {
     //函数功能:递归找到叶子节点，并在每层考虑routerLevel
-    const getLeafNodesByRouterLevel = (nodeId: string, graphData: GraphData, level: number) => { //level为当前节点距离根节点的层数
+    const getLeafNodesByRouterLevel = (nodeId: string, graphData: GraphData, level: number) => {
+      //level为当前节点距离根节点的层数
       const directChildNodes = this.flowRef.dataManager.sortChildNodeByRouteLevel(nodeId, graphData)
       if (directChildNodes.length > 0) {
         if (directChildNodes.length > 1) isOnePath = false
-        directChildNodes.map(childNode => {
+        directChildNodes.map((childNode) => {
           graphDataNodesMap[childNode.id] = childNode
           getLeafNodesByRouterLevel(childNode.id, graphData, level + 1)
         })
@@ -576,7 +630,7 @@ export default class Layout {
         const nodeitem = this.flowRef._graphRef.getCellById(nodeId)
         sortedLeafNodes.push({
           ...nodeitem.getProp(),
-          level: level //表示距离根节点的层数
+          level: level, //表示距离根节点的层数
         })
       }
     }
@@ -584,7 +638,7 @@ export default class Layout {
     const calculateForY_onePath = (nodeId: string, graphData: GraphData) => {
       const childNodes = this.flowRef.dataManager.sortChildNodeByRouteLevel(nodeId, graphData)
       if (childNodes.length != 0) {
-        const fatherNode = graphDataNodesMap[nodeId]//父节点
+        const fatherNode = graphDataNodesMap[nodeId] //父节点
         const preSize = fatherNode.size //父节点的宽高
         // 更新当前节点的孩子的位置
         graphDataNodesMap[childNodes[0].id].position = {
@@ -604,53 +658,83 @@ export default class Layout {
       const parentNode = graphDataNodesMap[parentNodeId]
       // 说明：父亲位置 = 孩子的中间
       const directChildNodes = this.flowRef.dataManager.getChildNode(parentNodeId)
-      let childMaxX: number =  graphDataNodesMap[directChildNodes[0].id].position.x
-      let childMinX: number =  graphDataNodesMap[directChildNodes[0].id].position.x
-      directChildNodes.map(item => {
-        childMaxX = graphDataNodesMap[item.id].position.x > childMaxX ? graphDataNodesMap[item.id].position.x : childMaxX
-        childMinX = graphDataNodesMap[item.id].position.x < childMinX ? graphDataNodesMap[item.id].position.x : childMinX
+      let childMaxX: number = graphDataNodesMap[directChildNodes[0].id].position.x
+      let childMinX: number = graphDataNodesMap[directChildNodes[0].id].position.x
+      directChildNodes.map((item) => {
+        childMaxX =
+          graphDataNodesMap[item.id].position.x > childMaxX
+            ? graphDataNodesMap[item.id].position.x
+            : childMaxX
+        childMinX =
+          graphDataNodesMap[item.id].position.x < childMinX
+            ? graphDataNodesMap[item.id].position.x
+            : childMinX
       })
       graphDataNodesMap[parentNodeId].position = {
-        x: childMinX + ((childMaxX + curNode.size.width) - childMinX) / 2 - 0.5 * parentNode.size.width,
-        y: curNode.position.y - this.layoutMargin.y - parentNode.size.height
+        x:
+          childMinX +
+          (childMaxX + curNode.size.width - childMinX) / 2 -
+          0.5 * parentNode.size.width,
+        y: curNode.position.y - this.layoutMargin.y - parentNode.size.height,
       }
       dealNodesPosition(parentNode)
     }
 
-
     // step1:得到根据；路由排序后的叶子结点 =>同时确认是否整个图只有一条路径
     const sortedLeafNodes: any = []
     let isOnePath: boolean = true //getCellById(item, graphData?.nodes)
-    const graphDataNodesMap: any = { [nodeId]: this.flowRef.dataManager.getCellById(nodeId,graphData?.nodes) } //初始元素是根节点
+    const graphDataNodesMap: any = {
+      [nodeId]: this.flowRef.dataManager.getCellById(nodeId, graphData?.nodes),
+    } //初始元素是根节点
     getLeafNodesByRouterLevel(nodeId, graphData, 0)
 
     // step2:设置节点位置 --分两种情况
-    if (isOnePath) { //只有一条路径，从根开始设置
+    if (isOnePath) {
+      //只有一条路径，从根开始设置
       calculateForY_onePath(nodeId, graphData)
     } else {
       // 1.计算叶子节点位置 --根据叶子结点的奇偶
-      const rootNode = graphDataNodesMap[nodeId]//根节点
+      const rootNode = graphDataNodesMap[nodeId] //根节点
       const leafNodesNum = sortedLeafNodes.length
       sortedLeafNodes?.map((leafNode: INode, index: number) => {
         let x_position
-        if (leafNodesNum % 2 === 0) {  //偶数
-          if (index < (leafNodesNum / 2)) { //在中心左侧
-            x_position = (rootNode.position.x + rootNode.size.width / 2) - (leafNodesNum / 2 - index) * (this.layoutMargin.x + leafNode.size.width) + 0.5 * this.layoutMargin.x
-          } else { //在中心右侧
-            x_position = (rootNode.position.x + rootNode.size.width / 2) + (index - leafNodesNum / 2) * (this.layoutMargin.x + leafNode.size.width) + 0.5 * this.layoutMargin.x
+        if (leafNodesNum % 2 === 0) {
+          //偶数
+          if (index < leafNodesNum / 2) {
+            //在中心左侧
+            x_position =
+              rootNode.position.x +
+              rootNode.size.width / 2 -
+              (leafNodesNum / 2 - index) * (this.layoutMargin.x + leafNode.size.width) +
+              0.5 * this.layoutMargin.x
+          } else {
+            //在中心右侧
+            x_position =
+              rootNode.position.x +
+              rootNode.size.width / 2 +
+              (index - leafNodesNum / 2) * (this.layoutMargin.x + leafNode.size.width) +
+              0.5 * this.layoutMargin.x
           }
-        } else { //奇数
-          if (index < ((leafNodesNum - 1) / 2)) { //中心左侧
-            x_position = rootNode.position.x - ((leafNodesNum - 1) / 2 - index) * (this.layoutMargin.x + leafNode.size.width)
-          } else if (index == ((leafNodesNum - 1) / 2)) { //中心
+        } else {
+          //奇数
+          if (index < (leafNodesNum - 1) / 2) {
+            //中心左侧
+            x_position =
+              rootNode.position.x -
+              ((leafNodesNum - 1) / 2 - index) * (this.layoutMargin.x + leafNode.size.width)
+          } else if (index == (leafNodesNum - 1) / 2) {
+            //中心
             x_position = rootNode.position.x
-          } else {//中心右侧
-            x_position = rootNode.position.x + (index - (leafNodesNum - 1) / 2) * (this.layoutMargin.x + leafNode.size.width)
+          } else {
+            //中心右侧
+            x_position =
+              rootNode.position.x +
+              (index - (leafNodesNum - 1) / 2) * (this.layoutMargin.x + leafNode.size.width)
           }
         }
         graphDataNodesMap[leafNode.id].position = {
           x: x_position,
-          y: rootNode.position.y + leafNode.level * (this.layoutMargin.y + rootNode.size.height)
+          y: rootNode.position.y + leafNode.level * (this.layoutMargin.y + rootNode.size.height),
         }
         // graphDataNodesMap[leafNode.id].position = {
         // x: rootNode.position.x + leafNode.level * (this.layoutMargin.x + leafNode.size.width),//leafNode.level
@@ -661,25 +745,25 @@ export default class Layout {
       sortedLeafNodes?.map((leafNode: INode) => {
         dealNodesPosition(graphDataNodesMap[leafNode.id], graphData)
       })
-
     }
 
     return graphData
   }
 
   /**
-   * 轴向坐标轴布局时，重新计算X轴新的坐标 
+   * 轴向坐标轴布局时，重新计算X轴新的坐标
    * yunli5 11.13
    * 思路：如果只有一条路径的--那么就从从根到叶子的顺序设置节点位置
    *       否则，就按照从叶子到根的顺序设置节点位置
    */
   getFormatLayoutXData_COORD_X_new(nodeId = this.flowRef.rootNodeId, graphData: GraphData) {
     //函数功能:递归找到叶子节点，并在每层考虑routerLevel
-    const getLeafNodesByRouterLevel = (nodeId: string, graphData: GraphData, level: number) => { //level为当前节点距离根节点的层数
+    const getLeafNodesByRouterLevel = (nodeId: string, graphData: GraphData, level: number) => {
+      //level为当前节点距离根节点的层数
       const directChildNodes = this.flowRef.dataManager.sortChildNodeByRouteLevel(nodeId, graphData)
       if (directChildNodes.length > 0) {
         if (directChildNodes.length > 1) isOnePath = false
-        directChildNodes.map(childNode => {
+        directChildNodes.map((childNode) => {
           graphDataNodesMap[childNode.id] = childNode
           getLeafNodesByRouterLevel(childNode.id, graphData, level + 1)
         })
@@ -687,7 +771,7 @@ export default class Layout {
         const nodeitem = this.flowRef._graphRef.getCellById(nodeId)
         sortedLeafNodes.push({
           ...nodeitem.getProp(),
-          level: level //表示距离根节点的层数
+          level: level, //表示距离根节点的层数
         })
       }
     }
@@ -695,7 +779,7 @@ export default class Layout {
     const calculateForX_onePath = (nodeId: string, graphData: GraphData) => {
       const childNodes = this.flowRef.dataManager.sortChildNodeByRouteLevel(nodeId, graphData)
       if (childNodes.length != 0) {
-        const fatherNode = graphDataNodesMap[nodeId]//父节点
+        const fatherNode = graphDataNodesMap[nodeId] //父节点
         const preSize = fatherNode.size //父节点的宽高
         // 更新当前节点的孩子的位置
         graphDataNodesMap[childNodes[0].id].position = {
@@ -711,14 +795,19 @@ export default class Layout {
       // 因为已经处理过edge，现在一个节点只会有一个父亲
       const parentNodeId = this.flowRef.nodeManager.getParentNode(curNode.id)[0].id
       const parentNode = graphDataNodesMap[parentNodeId]
-      if (!dealedChilds.hasOwnProperty(parentNodeId)) { //dealedChilds需要考虑如果两个孩子都有同一个父亲，那么其实父亲已经处理过了，那么就不处理了
+      if (!dealedChilds.hasOwnProperty(parentNodeId)) {
+        //dealedChilds需要考虑如果两个孩子都有同一个父亲，那么其实父亲已经处理过了，那么就不处理了
         // 设置父亲的Y轴位置和最上面的孩子一样，x坐标不变
         graphDataNodesMap[parentNodeId].position = {
           x: curNode.position.x - (this.layoutMargin.x + parentNode.size.width),
-          y: curNode.position.y
+          y: curNode.position.y,
         }
         // 把处理过的节点加进去
-        console.log('梳理后父节点的位置--', curNode.position.x - (this.layoutMargin.x + parentNode.size.width), curNode.position.y)
+        console.log(
+          '梳理后父节点的位置--',
+          curNode.position.x - (this.layoutMargin.x + parentNode.size.width),
+          curNode.position.y
+        )
         dealedChilds[parentNodeId] = parentNode
 
         // 现在开始递归处理父亲的父亲,直到处理到根节点
@@ -728,8 +817,6 @@ export default class Layout {
       }
     }
 
-
-
     // step1:得到根据；路由排序后的叶子结点 =>同时确认是否整个图只有一条路径
     const sortedLeafNodes: any = []
     let isOnePath: boolean = true
@@ -738,22 +825,23 @@ export default class Layout {
 
     // step2:设置节点位置 --分两种情况
     const dealedChilds: any = {} //保存已经处理过的节点 => 考虑到有多个子节点有同一个父节点的情况，不用重复设置
-    if (isOnePath) { //只有一条路径，从根开始设置
+    if (isOnePath) {
+      //只有一条路径，从根开始设置
       calculateForX_onePath(nodeId, graphData)
-    } else { //从叶子节点往根设置节点位置
+    } else {
+      //从叶子节点往根设置节点位置
       // 1.计算叶子节点位置
-      const rootNode = graphDataNodesMap[nodeId]//根节点
+      const rootNode = graphDataNodesMap[nodeId] //根节点
       sortedLeafNodes?.map((leafNode: INode, index: number) => {
         graphDataNodesMap[leafNode.id].position = {
-          x: rootNode.position.x + leafNode.level * (this.layoutMargin.x + rootNode.size.width),//leafNode.level
-          y: rootNode.position.y + index * (this.layoutMargin.y + rootNode.size.height)
+          x: rootNode.position.x + leafNode.level * (this.layoutMargin.x + rootNode.size.width), //leafNode.level
+          y: rootNode.position.y + index * (this.layoutMargin.y + rootNode.size.height),
         }
       })
       // 2.从叶子节点往前递归，设置位置
       sortedLeafNodes?.map((leafNode: INode) => {
         dealNodesPosition(graphDataNodesMap[leafNode.id])
       })
-
     }
 
     return graphData
