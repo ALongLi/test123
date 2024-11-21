@@ -39,9 +39,6 @@ console.log('webSite--',webSite)
   const [dataSource, setDataSource] = useState(() => [])
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
  
-  useEffect(() => {
-    console.log("details---",details)
-  }, [])
   const inputColumns = inputParams?.map((param) => {
     return {
       title: param?.fieldName,
@@ -106,7 +103,7 @@ console.log('webSite--',webSite)
         <a
           key="editable"
           onClick={() => {
-            action?.startEditable?.(record.decisionTable$Id)
+            action?.startEditable?.(record.wideTable$Id)
           }}>
           编辑
         </a>,
@@ -117,7 +114,7 @@ console.log('webSite--',webSite)
               setDelList([...delList, record.dataId])
             }
             setDataSource(
-              dataSource.filter((item) => item.decisionTable$Id !== record.decisionTable$Id)
+              dataSource.filter((item) => item.wideTable$Id !== record.wideTable$Id)
             )
           }}>
           删除
@@ -133,7 +130,7 @@ console.log('webSite--',webSite)
    */
   const onDelete = (idList) => {
     setDelList([...delList, ...idList])
-    setDataSource(dataSource.filter((item) => !idList.includes(item.decisionTable$Id)))
+    setDataSource(dataSource.filter((item) => !idList.includes(item.wideTable$Id)))
 
     // submit(delList)
   }
@@ -238,7 +235,7 @@ console.log('webSite--',webSite)
           marginTop: '20px',
         }}>
          <EditableProTable
-              rowKey="decisionTable$Id"
+              rowKey="wideTable$Id"
               scroll={{
                 x: 960,
               }}
@@ -267,12 +264,12 @@ console.log('webSite--',webSite)
                 }
                 delete relParams.current
                 const { body } = await queryData(relParams)
-                const formatData = body?.map((item) => ({
+                const formatData = body?.data?.map((item) => ({
                   ...item,
-                  decisionTable$Id: item.dataId,
-                  ...Object.assign({}, item.inputParams, item.outputs),
+                  wideTable$Id: item.dataId,
+                  ...Object.assign({}, item.inputs, item.fields),
                 }))
-
+                console.log('formatData--',formatData)
                 setDataSource(formatData)
                 return {
                   data: formatData || [],
@@ -314,7 +311,7 @@ console.log('webSite--',webSite)
                 {
                   position: 'bottom',
                   newRecordType: 'dataSource',
-                  record: () => ({ decisionTable$Id: uuidv4() }),
+                  record: () => ({ wideTable$Id: uuidv4() }),
 
                   // creatorButtonText: '添加测试case',
                 }
