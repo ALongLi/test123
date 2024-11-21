@@ -277,7 +277,7 @@ export default function DetailsView(props) {
                 const { body } = await queryData(relParams)
                 const formatData = body?.data?.map((item) => ({
                   ...item,
-                  wideTable$Id: item.dataId,
+                  wideTable$Id: item.id,
                   ...Object.assign({}, item.inputs, item.fields),
                 }))
                 console.log('formatData--',formatData)
@@ -335,7 +335,7 @@ export default function DetailsView(props) {
               }
               form={{
                 initialValues: {
-                    platform: 'TRIP', // 设置平台字段的默认值为 TRIP
+                    platform: 'CTRIP', // 设置平台字段的默认值为 CTRIP
                 },
               }}
               value={dataSource}
@@ -351,8 +351,21 @@ export default function DetailsView(props) {
                   code,
                   message: msg,
                 } = await saveData({
-                  data: data,
+                 
                   name: details?.name,
+                  platform:'CTRIP',
+                  updateList:[
+                    {
+                      "fields": {
+                        'area': "CN",
+                        'ip': "10.23.114.133"
+                       
+                      },
+                      "inputs": {
+                        "user_id":"www1111",
+                      }
+                    }
+                  ]
                 })
                   if (code =='0') {
                     message.success('操作成功')
