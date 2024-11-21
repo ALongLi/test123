@@ -1,3 +1,13 @@
+/*
+ * @Author: binbinyu
+ * @Date: 2024-11-14 17:03:18
+ * @LastEditors: binbinyu
+ * @LastEditTime: 2024-11-21 17:15:20
+ * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
+ * @Description: 
+ * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
+ */
+
 import React, { useEffect, useRef, useState } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { v4 as uuidv4 } from 'uuid'
@@ -5,19 +15,15 @@ import { v4 as uuidv4 } from 'uuid'
 import { Button, Space, Card, Tabs, Select, Row, message } from 'antd'
 import { isCanOption } from '@/utils/member'
 import styles from './index.module.scss'
-import CommonHistoryList from '@/components/CommonHistoryList'
 import { EditableProTable } from '@ant-design/pro-table'
 
 import RenderTitle from '../component/RenderTitle'
 import Import from '../component/Import'
-
-
 import { getCookie } from '@ctrip/nfes-util'
 import { getAuthDomainKey } from '@/utils'
 import { queryData, saveData, deleteData} from '@/services/wide-table'
 import { useSelector } from 'react-redux'
 const { Option } = Select
-const { TabPane } = Tabs
 
 export default function DetailsView(props) {
   const { goto, details, roles, ruleNo, ruleVersion, type } = props
@@ -33,10 +39,10 @@ export default function DetailsView(props) {
   const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey))).code
 
   const [editableKeys, setEditableRowKeys] = useState([])
-  const [delList, setDelList] = useState([])
   const [dataSource, setDataSource] = useState(() => [])
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
- 
+  const  [checkPlatform, setCheckPlatform] = useState("CTRIP")
+  // 表格colums配置
   const inputColumns = inputParams?.map((param) => {
     return {
       title: param?.fieldName,
@@ -263,13 +269,13 @@ export default function DetailsView(props) {
                 console.log('tableParams--',tableParams) 
                 const {platform,  ...inputParams} = tableParams || {} 
                 console.log('inputParams--',inputParams) 
+                setCheckPlatform(platform)
                 const relParams = {
                   platform:platform,
                   inputParams: inputParams,
                   "pageNo": 1,
                   "pageSize": 20,
                   name: details?.name,
-                  //"platform": "CTRIP"
                  
                 }
                 delete relParams.current
@@ -334,7 +340,7 @@ export default function DetailsView(props) {
               }
               form={{
                 initialValues: {
-                    platform: 'CTRIP', // 设置平台字段的默认值为 CTRIP
+                    platform: checkPlatform, // 设置平台字段的默认值为 CTRIP
                 },
               }}
               value={dataSource}
@@ -353,8 +359,8 @@ export default function DetailsView(props) {
                     message: msg,
                   } = await saveData({
                  
-                  name: details?.name,
-                  platform:'CTRIP',
+                  name: details?.name, // 表名
+                  platform:checkPlatform, // 站点
                   updateList:[
                     updatedParam
                   ]
