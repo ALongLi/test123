@@ -22,7 +22,6 @@ function Import(props) {
   const { importVisible, setImportVisible, name, ruleVersion, type = 'list', params = {} } = props
   const env = getEnv()
   const serviceUrl = getNSEFetchUrl('widetabledata/import')
-  console.log("导入type222222---",type)
   const normFile = (e) => {
     console.log('Upload event:', e)
     if (Array.isArray(e)) {
@@ -31,12 +30,7 @@ function Import(props) {
     return e && e.fileList
   }
 
-  const action =
-    type == 'list'
-      ? {}
-      : {
-          action: serviceUrl,
-        }
+  
   const uploadProps = {
     name: 'batchFile',
     action: serviceUrl,
@@ -69,15 +63,13 @@ function Import(props) {
     onChange(info) {
       if (info.file.status === 'done') {
         const { code, body, message } = info.file.response
-        if (type === 'matrix') {
-          if (code == 0) {
-            props.onChange(body)
-          } else {
-            Modal.warning({
-              title: '导入失败',
-              content: <div>{message}</div>,
-            })
-          }
+        if (code == 0) {
+          props.onChange(body)
+        } else {
+          Modal.warning({
+            title: '导入失败',
+            content: <div>{message}</div>,
+          })
         }
         setImportVisible(false)
         // reload()
