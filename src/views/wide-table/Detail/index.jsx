@@ -156,6 +156,7 @@ export default function Detail(props) {
       },
       fieldProps: () => ({
         options: dataTypeOpt,
+       
       }),
       //valueEnum: dataTypeOpt,
     },
@@ -302,7 +303,7 @@ export default function Detail(props) {
                       : {
                           position: 'bottom',
                           newRecordType: 'dataSource',
-                          record: () => ({ id: Date.now().toString() }),
+                          record: () => ({ id: Date.now().toString(),dataType: 'STRING' }),
                           // creatorButtonText: '添加测试case',
                         }
                   }
@@ -327,6 +328,13 @@ export default function Detail(props) {
                       // return [defaultDom.save, defaultDom.delete, defaultDom.cancel]
                       // return [defaultDom.save, defaultDom.delete]
                     },
+                    // 使用 initialValues 来设置默认值
+                    initialValues: (record) => {
+                      if (!record.id) { // 假设新添加的行没有 id
+                        return { dataType: 'STRING' }; // 设置默认值为 'STRING'
+                      }
+                      return {};
+                    },
                   }}
                 />
               </FormItem>
@@ -349,7 +357,7 @@ export default function Detail(props) {
                   recordCreatorProps={{
                     position: 'bottom',
                     newRecordType: 'dataSource',
-                    record: () => ({ id: Date.now().toString() }),
+                    record: () => ({ id: Date.now().toString(),dataType: 'STRING' }),
                     // creatorButtonText: '添加测试case',
                   }}
                   editable={{
