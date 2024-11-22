@@ -45,7 +45,7 @@ const getSLAppUrl = () => {
     }
     return 'http://jd.fat78.qa.nt.ctripcorp.com'
   }
-  if(querystring['env']=='prod'){
+  if(querystring('env')=='prod'){
     return 'http://nse.risk.ctripcorp.com'
   }
   return ''
