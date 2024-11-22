@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-22 10:13:49
+ * @LastEditTime: 2024-11-22 13:18:38
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -32,6 +32,7 @@ export default function DetailsView(props) {
   const { webSite } = useSelector(({ common }) => {
     return { webSite: common.webSite }
   })
+  const isPublishOnline = details?.online && details?.publish
   const [importVisible, setImportVisible] = useState(false)
   const [tabKey, setTabKey] = useState(1)
   const { inputParams = [],outputParams = [] } = details
@@ -125,7 +126,8 @@ export default function DetailsView(props) {
       title: '操作',
       valueType: 'option',
       width: 200,
-      render: (text, record, _, action) => [
+      render: (text, record, _, action) => 
+      isPublishOnline ? [
         <a
           key="editable"
           onClick={() => {
@@ -150,7 +152,7 @@ export default function DetailsView(props) {
           }}>
           删除
         </a>,
-      ],
+      ] : [],
     }
   ]
  
@@ -299,6 +301,7 @@ export default function DetailsView(props) {
               }}
               tableAlertRender={false}
               toolBarRender={() =>
+                isPublishOnline?
                 [
                   <Button
                     key="import"
@@ -316,16 +319,17 @@ export default function DetailsView(props) {
                     }}>
                     批量删除
                   </Button>,
-                ]
+                ] : []
               }
               recordCreatorProps={
+                isPublishOnline?
                 {
                   position: 'bottom',
                   newRecordType: 'dataSource',
                   record: () => ({ wideTable$Id: uuidv4() }),
 
                   // creatorButtonText: '添加测试case',
-                }
+                } : false
               }
               rowSelection={
                 {
