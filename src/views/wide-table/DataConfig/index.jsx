@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-22 14:13:21
+ * @LastEditTime: 2024-11-22 17:51:03
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -271,11 +271,8 @@ export default function DetailsView(props) {
               columns={columns}
               actionRef={actionRef}
               request={async (tableParams) => {
-               
-                console.log('tableParams--',tableParams) 
                 const {platform,  ...inputParams} = tableParams || {} 
-                console.log('inputParams--',inputParams) 
-               
+              
                 const relParams = {
                   platform:platform,
                   inputParams: inputParams,

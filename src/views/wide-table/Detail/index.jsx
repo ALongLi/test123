@@ -207,19 +207,52 @@ export default function Detail(props) {
       setOutDataSource(outDataSource.filter((item) => item.id !== key))
     }
   }
+  function hasDuplicateFieldNames(inputParams, outputParams) {
+    // 创建一个Set来存储已经遇到的fieldName
+    const fieldNameSet = new Set();
+ 
+    // 遍历inputParams，将它们的fieldName添加到Set中
+    for (const param of inputParams) {
+        if (fieldNameSet.has(param.fieldName)) {
+            // 如果已经存在相同的fieldName，理论上这里应该处理错误或返回false，
+            // 但根据题目要求，我们只关注inputParams和outputParams之间的重复
+            // 所以这里仅做记录，不直接返回false
+            console.warn(`Duplicate fieldName in inputParams: ${param.fieldName}`);
+        } else {
+            fieldNameSet.add(param.fieldName);
+        }
+    }
+ 
+    // 遍历outputParams，检查是否有重复的fieldName
+    for (const param of outputParams) {
+        if (fieldNameSet.has(param.fieldName)) {
+            // 如果outputParams中的fieldName在inputParams中已经存在，则返回false
+            return false;
+        } else {
+            // 理论上也可以在这里处理inputParams中没有但outputParams中有的fieldName的情况，
+            // 但根据题目要求，我们只需要检查重复情况
+        }
+    }
+ 
+    // 如果没有发现重复，返回true
+    return true;
+}
   /**
    * 保存
    * @param {Object} values
    */
   const submit = async (values) => {
     console.log("values--",values)
+    
     const params = {
       version: details?.version ? details.version : undefined,
       ...values,
     }
     if (type == 'copy' || type == 'add') delete params.version
-  
-
+    const   { inputParams, outputParams } = params || {}
+    if(!hasDuplicateFieldNames(inputParams, outputParams)){
+      return message.error('入参和出参不能有重复字段')
+    }
     const { code } = await save({
       ...params,
     })
