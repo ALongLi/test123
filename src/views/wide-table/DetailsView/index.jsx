@@ -13,7 +13,15 @@ export default function DetailsView(props) {
   const actionRef = useRef()
   const authDomainKey = getAuthDomainKey() //取风险域的key名
   const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey))).code
-
+  const validTypeEnum = {
+    'NEVER': '永久有效',
+    'CUSTOMIZE': '自定义有效期',
+  }
+  
+  const validFieldEnum = {
+    'SYSTEM': '默认',
+    'CUSTOMIZE': '自定义',
+  }
   return (
     <div className="con-bg">
       <Card title="基本信息" bordered={false}>
@@ -119,13 +127,23 @@ export default function DetailsView(props) {
           }}
           dataSource={details}
           column={1}
-          columns={[
+          columns={details?.evictionPolicy === 'NEVER' ?  [
             {
               title: '有效期类型',
               dataIndex: 'evictionPolicy',
-              // render: (val, record) => {
-              //   return <span>{111}</span>
-              // },
+              render: (val, record) => {
+                return <span>{validTypeEnum[val]}</span>
+              },
+             
+            },
+            
+          ] : [
+            {
+              title: '有效期类型',
+              dataIndex: 'evictionPolicy',
+              render: (val, record) => {
+                return <span>{validTypeEnum[val]}</span>
+              },
              
             },
             {
@@ -137,6 +155,9 @@ export default function DetailsView(props) {
             {
               title: '有效期计算字段',
               dataIndex: 'validField',
+              render: (val, record) => {
+                return <span>{validFieldEnum[val]}</span>
+              },
             },
             {
               title: '表定义字段',
