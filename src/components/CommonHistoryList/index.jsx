@@ -107,16 +107,16 @@ const CommonHistoryList = (props) => {
             </Link>
           )
         }
-        if (editAuth && historyType === 'WIDE_TABLE' && record.status !== 'RELEASE') {
-          btns.push(
-            <Link
-              id="editData"
-              to={`${pagePath}/data-config?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`}
-              key="edit">
-              编辑数据
-            </Link>
-          )
-        }
+        // if (editAuth && historyType === 'WIDE_TABLE' && record.status !== 'RELEASE') {
+        //   btns.push(
+        //     <Link
+        //       id="editData"
+        //       to={`${pagePath}/data-config?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`}
+        //       key="edit">
+        //       编辑数据
+        //     </Link>
+        //   )
+        // }
         if (editAuth && record.canAddCart) {
           btns.push(
             <AuthWrapper auth={['B00000074','FP31953']} key="shopping">
