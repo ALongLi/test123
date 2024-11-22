@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-22 13:18:38
+ * @LastEditTime: 2024-11-22 14:13:21
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -400,9 +400,14 @@ export default function DetailsView(props) {
       <Import
         importVisible={importVisible}
         setImportVisible={setImportVisible}
-        ruleNo={ruleNo}
+        name={ruleNo}
         ruleVersion={ruleVersion}
         onChange={handleFileChange}
+        params = {{
+          name: details.name,
+          platform : checkPlatform,
+         
+        }}
       />
 
       <div className={styles.fmDetails_footer}>

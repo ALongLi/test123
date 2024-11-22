@@ -19,9 +19,10 @@ const formItemLayout = {
 }
 
 function Import(props) {
-  const { importVisible, setImportVisible, ruleNo, ruleVersion, type = 'list', params = {} } = props
+  const { importVisible, setImportVisible, name, ruleVersion, type = 'list', params = {} } = props
   const env = getEnv()
   const serviceUrl = getNSEFetchUrl('widetabledata/import')
+  console.log("导入type222222---",type)
   const normFile = (e) => {
     console.log('Upload event:', e)
     if (Array.isArray(e)) {
@@ -38,18 +39,14 @@ function Import(props) {
         }
   const uploadProps = {
     name: 'batchFile',
-    // action: serviceUrl,
-    ...action,
+    action: serviceUrl,
     withCredentials: true,
     accept: '.xls,.xlsx',
     headers: {
       ...window.cusReqHeads,
     },
 
-    // headers: {
-    //   'rsk-sso-token': getCookie(ssokey),
-    //   'user-work-domain': workDomain,
-    // },
+   
     beforeUpload: async (file) => {
       let pattern = /^.*\.(?:xls|xlsx)$/i
       let fileType = pattern.test(file.name)
@@ -64,10 +61,8 @@ function Import(props) {
         })
         return false
       }
-      if (type === 'list') {
-        const excelData = await importExcel(file)
-        props.onChange(excelData)
-      }
+      const excelData = await importExcel(file)
+      props.onChange(excelData)
 
       return fileType && isLt20M ? true : Upload.LIST_IGNORE
     },
@@ -96,7 +91,7 @@ function Import(props) {
 
   const downloadTemplate = () => {
     importDetails({
-      name: ruleNo,
+      name: name,
       version: ruleVersion,
     })
   }
