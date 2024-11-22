@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-11 11:06:55
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-11 11:08:40
+ * @LastEditTime: 2024-11-21 17:48:07
  * @FilePath: \cloudweb\src\pages\wide-table\data-config.jsx
  * @Description: 实时宽表 数据内容
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -66,7 +66,6 @@ class Index extends BasePage {
     const { details, ruleVersion, ruleNo,type } = this.state
     return (
       <div className="main-con">
-        {/* <h3 className="main-title">函数详情</h3> */}
         {details && <DetailsView
           goto={this.props.goto}
           roles={roles}

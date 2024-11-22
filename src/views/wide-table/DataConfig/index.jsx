@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-21 17:23:03
+ * @LastEditTime: 2024-11-22 10:13:49
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -80,7 +80,6 @@ export default function DetailsView(props) {
       fieldProps: () => ({
         options: webSite.list,
         onChange: async (value) => {
-          console.log("value平台--",value)
           setCheckPlatform(value)
         }
       }),
@@ -358,6 +357,9 @@ export default function DetailsView(props) {
 
                   const updatedParam = classifyParams(data, details);
                   console.log("updatedParam---",updatedParam)
+                  if(data && data?.id) {
+                    updatedParam.id = data?.id
+                  }
                   const {
                     res,
                     code,

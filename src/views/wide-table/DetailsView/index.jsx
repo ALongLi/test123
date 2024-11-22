@@ -111,7 +111,7 @@ export default function DetailsView(props) {
         </Card>
       </Card>
       <Card title="有效期设置">
-      <ProDescriptions
+        <ProDescriptions
           actionRef={actionRef}
           labelStyle={{
             width: '120px',
