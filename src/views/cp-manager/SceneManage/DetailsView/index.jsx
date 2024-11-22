@@ -5,16 +5,17 @@
  * @LastEditors: zhenwangYang
  * @Description: 场景管理
  */
-import React from 'react'
-import { Form, Card, Row, Col, Select, Input, Checkbox, InputNumber } from 'antd'
-import { Expression } from '@/components/index'
-import { connect, useSelector } from 'react-redux'
-import { convertStrToExpression } from '@/utils/expression'
-import { checkQualifiedCp } from '@/utils/common'
-import CommonHistoryList from '@/components/CommonHistoryList'
-import { isCanOption } from '@/utils/member'
-import './index.scss'
 import AuthWrapper from '@/components/AuthWrapper/index'
+import CommonHistoryList from '@/components/CommonHistoryList'
+import { Expression } from '@/components/index'
+import { getAllDomains } from '@/services/userGroup'
+import { convertStrToExpression } from '@/utils/expression'
+import { isCanOption } from '@/utils/member'
+import { useAsyncEffect } from 'ahooks'
+import { Card, Checkbox, Col, Form, Input, InputNumber, Row, Select } from 'antd'
+import { useState } from 'react'
+import { connect, useSelector } from 'react-redux'
+import './index.scss'
 const FormItem = Form.Item
 const layout = {
   labelCol: {
@@ -48,17 +49,13 @@ const { Option } = Select
 const { TextArea } = Input
 
 const Details = (props) => {
-  const {
-    details,
-    eventPointSelect,
-    eventPointRead,
-    eventPointWrite,
-    type = 'view',
-    teamRiskDomainSelect,
-    roles,
-  } = props
+  const { details, eventPointWrite, type = 'view', roles } = props
   const webSite = useSelector(({ common }) => common.webSite)
-
+  const [teamRiskDomainSelect, setTeamRiskDomainSelect] = useState([])
+  useAsyncEffect(async () => {
+    const { body } = await getAllDomains()
+    setTeamRiskDomainSelect(body)
+  }, [])
   const [form] = Form.useForm()
   return (
     <div>
@@ -149,24 +146,25 @@ const Details = (props) => {
                 {...formItemLayout2}
                 rules={[{ required: true, message: '请选择风险域!' }]}>
                 <Checkbox.Group disabled={type === 'view'}>
-                  {teamRiskDomainSelect?.map((item, i) => {
-                    if (item.riskDomainList.length == 0) {
+                  {teamRiskDomainSelect.map((item, i) => {
+                    if (item.domainVos?.length) {
+                      return (
+                        <div key={i} className="item_row">
+                          <span className="item_lable">{item.teamName}:</span>
+                          <Row gutter={16}>
+                            {item.domainVos.map((item) => {
+                              return (
+                                <Col span={4} key={item.domainCode}>
+                                  <Checkbox value={item.domainCode}>{item.domainName}</Checkbox>
+                                </Col>
+                              )
+                            })}
+                          </Row>
+                        </div>
+                      )
+                    } else {
                       return null
                     }
-                    return (
-                      <div key={i} className="item_row">
-                        <span className="item_lable">{item.teamName}:</span>
-                        <Row gutter={16}>
-                          {item.riskDomainList.map((item) => {
-                            return (
-                              <Col span={4} key={item.key}>
-                                <Checkbox value={item.key}>{item.value}</Checkbox>
-                              </Col>
-                            )
-                          })}
-                        </Row>
-                      </div>
-                    )
                   })}
                 </Checkbox.Group>
               </FormItem>
