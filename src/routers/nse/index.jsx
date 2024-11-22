@@ -815,12 +815,12 @@ const nseRouteList = [
             role: ['M00000036'],
             element: lazyLoad(() => import('@/pages/publish/list/list')),
           },
-          {
-            path: 'toOnline',
-            label: '待上线',
-            role: ['M00000041'],
-            element: lazyLoad(() => import('@/pages/publish/release')),
-          },
+          // {
+          //   path: 'toOnline',
+          //   label: '待上线',
+          //   role: ['M00000041'],
+          //   element: lazyLoad(() => import('@/pages/publish/release')),
+          // },
           {
             path: 'approve',
             label: '待审核',
