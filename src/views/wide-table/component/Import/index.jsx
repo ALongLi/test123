@@ -109,7 +109,7 @@ function Import(props) {
         initialValues={{
           type: 'upload',
         }}>
-        <FormItem label="批量录入模板" name="template">
+        <FormItem label="宽表数据模板" name="template">
           <Button type="link">
             <a
                 // href="javascript:void(0)"
@@ -120,7 +120,7 @@ function Import(props) {
         </FormItem>
         <Form.Item
           name="upload"
-          label="文件录入"
+          label="文件上传"
           valuePropName="fileList"
           getValueFromEvent={normFile}
           extra="">
