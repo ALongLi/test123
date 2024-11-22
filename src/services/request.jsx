@@ -7,6 +7,7 @@ import { excelDownload, getAuthDomainKey, getEnv, urlTypeEnum } from '@/utils'
 import { getCookie } from '@ctrip/nfes-util'
 import { getEnvMap } from '@/utils/env'
 import { platformEnum, platform } from '@/utils'
+import { querystring } from '@ctrip/nfes-util'
 const authDomainKey = getAuthDomainKey() //取风险域的key名
 
 //创建一个axios示例
