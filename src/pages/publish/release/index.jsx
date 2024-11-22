@@ -463,8 +463,12 @@ class List extends MyBasePage {
         url: url,
         method: 'GET',
       })
-      const res = await checkBeforeReCreate({ releaseOrderNo: result?.body[0]?.releaseTarNo }, false)
-      const republishable = record?.status === "PUBLISHED" && res?.code === '0' && publishType === '0'
+      let republishable = false
+      if (publishType === '0') {
+        const res = await checkBeforeReCreate({ releaseOrderNo: result?.body[0]?.releaseTarNo }, false)
+        republishable = record?.status === "PUBLISHED" && res?.code === '0'
+      }
+
       this.setState(
         {
           currentTar: result.body[0],
