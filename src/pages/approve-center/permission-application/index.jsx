@@ -2,14 +2,14 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-25 18:12:28
+ * @LastEditTime: 2024-11-25 19:53:58
  * @FilePath: \cloudweb\src\pages\approve-center\permission-application\index.jsx
  * @Description: 审批中心---权限申请页
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
  */
 
 import ProTable from '@ant-design/pro-table'
-import { Button, Card, Checkbox, Col, Form, message, Row, Space } from 'antd'
+import { Button, Card, Checkbox, Col, Form, message, Modal, Row, Space } from 'antd'
 import React, { useEffect, useRef, useState } from 'react'
 import { useParams, useRouteLoaderData, useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
@@ -17,11 +17,13 @@ import { withNavigation } from '@/components/BasePage'
 import { 
   getApproveRoleList,
   getAllDomains,
-  getAllRoleGroup
+  getAllRoleGroup,
+  getApproveEnums
 } from '@/services/userGroup'
 import { getTenantUserInfo } from '@/services/common'
 import { useAsyncEffect } from 'ahooks'
 import { isCanOption } from '@/components/AuthWrapper/index'
+import { set } from 'lodash-es'
 
 const FormItem = Form.Item
 const layout = {
@@ -55,8 +57,18 @@ function ApprovePer({ goto, query, roles, userInfo }) {
   // 选中申请的角色
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
 
+  // 所有下拉枚举
+  const [approveEnums, setApproveEnums] = useState([])
+
+  // 下拉枚举的map值
+
+  const [approveEnumsMap, setApproveEnumsMap] = useState({})
+
+  //数据风险域 弹窗
+  const [dataModalVisible,setDataModalVisible] = useState(false)
 
   useAsyncEffect(async () => {
+    // 获取所有角色下拉
     const { body: roleGroup } = await getAllRoleGroup({
       tenantId: rsk_tenant_id ? rsk_tenant_id : tenantId,
     })
@@ -66,17 +78,33 @@ function ApprovePer({ goto, query, roles, userInfo }) {
     }))
     setRoleGroupList(idMapObjects)
 
-    // // 调用获取所有风险域
+     // 调用获取所有风险域
     const { body: dataGroupBody } = await getAllDomains()
    
-  const  domainList = dataGroupBody.flatMap(item => item.domainVos); 
-  console.log('domainList', domainList)
-  const domainMapList = domainList?.map(({ domainCode, domainName}) => ({
-    value: domainCode,
-    label: domainCode + ' - ' + domainName,
-  }))
-  setDataGroupList(domainMapList)
+      const  domainList = dataGroupBody.flatMap(item => item.domainVos); 
+      console.log('domainList', domainList)
+      const domainMapList = domainList?.map(({ domainCode, domainName}) => ({
+        value: domainCode,
+        label: domainCode + ' - ' + domainName,
+      }))
+      setDataGroupList(domainMapList)
+      // 获取所有枚举
+      const { body: approveEnums } = await getApproveEnums()
+      const approveEnumsMap = approveEnums?.ApprovalApplyStatus.map(({ code, desc }) => ({
+        value: code,
+        label: desc,
+      }))
+      
+      setApproveEnums(approveEnumsMap)
+      const mapObj = approveEnumsMap.reduce((obj, item) => {
+        obj[item.value] = item.label;
+        return obj;
+    }, {});
+      setApproveEnumsMap(mapObj)
+      console.log('approveEnumsMap', mapObj)
   }, [])
+
+  // 选中多个角色
   const onSelectChange = (selectedRowKeys) => {
     setSelectedRowKeys(selectedRowKeys)
   }
@@ -116,13 +144,16 @@ function ApprovePer({ goto, query, roles, userInfo }) {
     },
     {
       title: '是否拥有',
-      dataIndex: 'roleId',
+      dataIndex: 'approvalApplyStatus',
       hideInSearch: true,
       width: 200,
+      render: (_, record) => {
+        return <div>{approveEnumsMap?.[record?.approvalApplyStatus]}</div>
+      },
     },
     {
       title: '更新时间',
-      dataIndex: 'createUserName',
+      dataIndex: 'updateAt',
       hideInSearch: true,
       width: 200,
     },
@@ -140,8 +171,8 @@ function ApprovePer({ goto, query, roles, userInfo }) {
         arr.push(
           <a
             key="view"
-            onClick={() => {
-              window.open(`/strategy-manage/rule-speed/detailsView?ruleNo=${record.ruleNo}`)
+            onClick={(record) => {
+              setDataModalVisible(true)
             }}>
             查看
           </a>
@@ -269,7 +300,24 @@ function ApprovePer({ goto, query, roles, userInfo }) {
        
 
         </Card>
-            
+        
+        <Modal
+          width={600}
+          title="数据权限（风险域）"
+          open={dataModalVisible}
+          maskClosable={false}
+          onOk={() => {
+            console.log(1111)
+            setDataModalVisible(false)
+          }}
+          onCancel={()=>{
+            setDataModalVisible(false)
+          }}
+          zIndex={1001}>
+        <div >
+          角色名称：11
+        </div>
+      </Modal>
        
 
     

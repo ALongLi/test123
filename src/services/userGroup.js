@@ -237,3 +237,12 @@ export function getApproveRoleList(data) {
     showMsg: true,
   })
 }
+
+// 获取审批中心接口
+
+export function getApproveEnums(params) {
+  return get({
+    url: 'access-manage/common/enums',
+    params,
+  })
+}
