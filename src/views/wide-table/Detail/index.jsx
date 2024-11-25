@@ -3,7 +3,7 @@ import React, { useRef, useState } from 'react'
 
 import ProForm, { ProFormSelect, ProFormText, ProFormTextArea,ProFormDigit } from '@ant-design/pro-form'
 import { EditableProTable } from '@ant-design/pro-table'
-
+import RenderTitle from '../component/RenderTitle'
 import { save } from '@/services/wide-table'
 import { checkQualified } from '@/utils/common'
 import debounce from 'lodash/debounce'
@@ -33,8 +33,8 @@ const customLayout = {
 
 export default function Detail(props) {
   const { details, goto, type } = props
-  let { publishStatus = '' } = details
-  if (type == 'copy') publishStatus = false
+
+  const publishStatus = details?.online && details?.publish && type !== 'copy'
   const [form] = Form.useForm()
   const dataTypeOpt = useSelector(({ common }) => common?.featureList?.featureEnum)
 
@@ -314,7 +314,23 @@ export default function Detail(props) {
             </Col>
           </Row>
         </Card>
-        <Card title="配置信息">
+        <Card 
+           title = "配置信息"
+          //  title={
+          //   <div style={{ display: 'flex', justifyContent: 'justify-between' }}>
+          //       <span>配置信息</span>
+          //       <Button
+          //         type="button"
+          //         onClick={() => {
+          //           // setPublishStatus(true)
+          //         }}
+          //         style={{ marginLeft: '10px',color: '#1890ff' }}
+          //       >
+          //         批量添加出入参
+          //       </Button>
+          //   </div>
+          // }
+        >
           <Row>
             <Col span={24}>
               <FormItem
