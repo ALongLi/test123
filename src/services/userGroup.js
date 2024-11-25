@@ -264,3 +264,24 @@ export function approveApplication(data) {
     showMsg: 'notification',
   })
 }
+
+//审批中心  获取我的申请列表
+
+
+export function getApplyList(data) {
+  return post({
+    url: 'access-manage/approve-apply/my/apply/list',
+    data,
+    showMsg: true,
+  })
+}
+//审批中心  获取我的审批列表
+
+
+export function getApproveList(data) {
+  return post({
+    url: 'access-manage/approve-apply/my/approval/list',
+    data,
+    showMsg: true,
+  })
+}

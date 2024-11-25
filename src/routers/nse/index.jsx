@@ -1369,7 +1369,7 @@ const nseRouteList = [
             label: '我的申请',
             role: ['administrator', 'M00000081'],
             // element: lazyLoad(() => import('@/pages/perm')),
-            element: lazyLoad(() => import('@/pages/access-manage/role-manage')),
+            element: lazyLoad(() => import('@/pages/approve-center/my-application')),
           },
         
           {
@@ -1377,7 +1377,7 @@ const nseRouteList = [
             label: '我的审批',
             role: ['administrator', 'M00000080'],
             // element: lazyLoad(() => import('@/pages/user')),
-            element: lazyLoad(() => import('@/pages/access-manage/user-manage')),
+            element: lazyLoad(() => import('@/pages/approve-center/my-approves')),
           },
         
 
