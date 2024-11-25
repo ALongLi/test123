@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-25 17:50:22
+ * @LastEditTime: 2024-11-25 18:12:28
  * @FilePath: \cloudweb\src\pages\approve-center\permission-application\index.jsx
  * @Description: 审批中心---权限申请页
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -51,6 +51,11 @@ function ApprovePer({ goto, query, roles, userInfo }) {
   const [dataGroupList,setDataGroupList] = useState([])
   // 角色下拉
   const [roleGroupList, setRoleGroupList] = useState([])
+
+  // 选中申请的角色
+  const [selectedRowKeys, setSelectedRowKeys] = useState([])
+
+
   useAsyncEffect(async () => {
     const { body: roleGroup } = await getAllRoleGroup({
       tenantId: rsk_tenant_id ? rsk_tenant_id : tenantId,
@@ -72,7 +77,9 @@ function ApprovePer({ goto, query, roles, userInfo }) {
   }))
   setDataGroupList(domainMapList)
   }, [])
-
+  const onSelectChange = (selectedRowKeys) => {
+    setSelectedRowKeys(selectedRowKeys)
+  }
   
   useEffect(() => {
    
@@ -101,7 +108,102 @@ function ApprovePer({ goto, query, roles, userInfo }) {
         // fieldNames: { label: 'userGroupName', value: 'userGroupNo' },
       },
     },
+    {
+      title: '角色编号',
+      dataIndex: 'roleId',
+      hideInSearch: true,
+      width: 200,
+    },
+    {
+      title: '是否拥有',
+      dataIndex: 'roleId',
+      hideInSearch: true,
+      width: 200,
+    },
+    {
+      title: '更新时间',
+      dataIndex: 'createUserName',
+      hideInSearch: true,
+      width: 200,
+    },
+    {
+      title: '数据权限',
+      key: 'allowViewRiskDomain',
+      width: 150,
+      valueType: 'option',
+      fixed: 'right',
+      align: 'left',
+      render: (_, record) => {
+        let arr = [
+          
+        ]
+        arr.push(
+          <a
+            key="view"
+            onClick={() => {
+              window.open(`/strategy-manage/rule-speed/detailsView?ruleNo=${record.ruleNo}`)
+            }}>
+            查看
+          </a>
+        )
+       
+        
+        return arr
+      },
+    },
+    {
+      title: '审批流详情',
+      key: 'reviewerIds',
+      width: 150,
+      valueType: 'option',
+      fixed: 'right',
+      align: 'left',
+      render: (_, record) => {
+        let arr = [
+          
+        ]
+        arr.push(
+          <a
+            key="view"
+            onClick={() => {
+              window.open(`/strategy-manage/rule-speed/detailsView?ruleNo=${record.ruleNo}`)
+            }}>
+            查看
+          </a>
+        )
+       
+        
+        return arr
+      },
+    },
+    
+    {
+      title: '操作',
+      key: 'option',
+      width: 150,
+      valueType: 'option',
+      fixed: 'right',
+      align: 'left',
+      render: (_, record) => {
+        let arr = [
+          
+        ]
+        arr.push(
+          <a
+            key="view"
+            onClick={() => {
+              window.open(`/strategy-manage/rule-speed/detailsView?ruleNo=${record.ruleNo}`)
+            }}>
+            申请角色
+          </a>
+        )
+       
+        
+        return arr
+      },
+    }
   ]
+  
 
 
   return (
@@ -135,16 +237,34 @@ function ApprovePer({ goto, query, roles, userInfo }) {
                 collapseRender: false,
                 optionRender: (searchConfig, formProps, dom) => [...dom.reverse()],
               }}
-              manualRequest={false}
+              
               scroll={{
                 x: 1500,
               }}
               request={async (params) => {
+                const relParams = {
+                  ...params,
+                 
+                  pageNo: params.current || 1,
+                  pageSize: params.pageSize || 20,
                 
+                }
+                delete relParams.current
+                const { body } = await getApproveRoleList(relParams)
+                return {
+                  data: body?.data || [],
+                  success: true,
+                  total: body?.totalCount || 0,
+                }
+
               }}
-            
+              manualRequest={false}
               tableAlertRender={false}
-              pagination={false}
+              rowSelection={{
+                selectedRowKeys,
+                onChange: onSelectChange,
+              }}
+             
             />
        
 
