@@ -140,7 +140,7 @@ export default function DetailsView(props) {
           onClick={() => {
             console.log("record删除--",record)
             if(record.id){
-              Modal.comfirm({
+              Modal.confirm({
                 title: '确定删除该数据？',
                 onOk() {
                   deleteData({ids:[record.id]}).then(res=>{
