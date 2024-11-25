@@ -34,7 +34,7 @@ const customLayout = {
 export default function Detail(props) {
   const { details, goto, type } = props
 
-  const publishStatus = details?.online && details?.publish && type !== 'copy'
+  const publishStatus = details?.publishStatus && details?.onlineStatus && type !== 'copy'
   const [form] = Form.useForm()
   const dataTypeOpt = useSelector(({ common }) => common?.featureList?.featureEnum)
 
