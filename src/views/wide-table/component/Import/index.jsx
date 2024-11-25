@@ -8,6 +8,7 @@ import { getNSEFetchUrl } from '@/config'
 
 
 import { getEnv } from '@/utils'
+import WideInput from '@/views/StrategyManage/Components/ActionEditTable/WideInput'
 const FormItem = Form.Item
 
 const formItemLayout = {
@@ -20,7 +21,10 @@ const formItemLayout = {
 }
 
 function Import(props) {
-  const { importVisible, setImportVisible, name, ruleVersion, type = 'list', params = {} } = props
+  const { importVisible, setImportVisible, 
+    name, ruleVersion, type = 'list', params = {},
+    tableRef
+  } = props
   const env = getEnv()
   const serviceUrl = getNSEFetchUrl('widetabledata/import')
   const normFile = (e) => {
@@ -76,6 +80,9 @@ function Import(props) {
             Modal.success({
               title: '导入成功',
               content: <div>{`共导入${body?.totalCnt}条;成功${body?.successCnt}条`}</div>,
+              onOk:()=>{
+                tableRef.current.reload()
+              }
             })
           })
 
