@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-25 13:43:23
+ * @LastEditTime: 2024-11-25 14:23:03
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -12,7 +12,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { v4 as uuidv4 } from 'uuid'
 
-import { Button, Space, Card, Tabs, Select, Row, message } from 'antd'
+import { Button, Space, Card, Tabs, Select, Row, message,Modal } from 'antd'
 import { isCanOption } from '@/utils/member'
 import styles from './index.module.scss'
 import { EditableProTable } from '@ant-design/pro-table'
@@ -140,13 +140,19 @@ export default function DetailsView(props) {
           onClick={() => {
             console.log("record删除--",record)
             if(record.id){
-              deleteData({ids:[record.id]}).then(res=>{
-                if(res.code=='0'){
-                  message.success('删除成功')
-                  actionRef.current.reload()
-                  //setDataSource( dataSource.filter((item) => item.id !== record.id))
-                }
+              Modal.comfirm({
+                title: '确定删除该数据？',
+                onOk() {
+                  deleteData({ids:[record.id]}).then(res=>{
+                    if(res.code=='0'){
+                      message.success('删除成功')
+                      actionRef.current.reload()
+                      //setDataSource( dataSource.filter((item) => item.id !== record.id))
+                    }
+                  })
+                },
               })
+             
             }
            
           }}>
