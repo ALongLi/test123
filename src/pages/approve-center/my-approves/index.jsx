@@ -2,13 +2,14 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-25 22:01:08
+ * @LastEditTime: 2024-11-25 22:30:31
  * @FilePath: \cloudweb\src\pages\approve-center\my-approves\index.jsx
  * @Description: 审批中心---我的申请
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
  */
 
 import ProTable from '@ant-design/pro-table'
+import { ModalForm, ProFormTextArea } from '@ant-design/pro-form'
 import { Button, Card, Checkbox, Col, 
   Form,Descriptions , message, Modal, Row, Space,Tabs,Tag } from 'antd'
 import React, { useEffect, useRef, useState } from 'react'
@@ -21,7 +22,8 @@ import {
   getAllRoleGroup,
   getApproveEnums,
   getApplyList,
-  getApproveList
+  getApproveList,
+  approveApplication
 
 } from '@/services/userGroup'
 import moment from 'moment'
@@ -39,12 +41,13 @@ const layout = {
     span: 10,
   },
 }
-const customLayout = {
+
+const modalLayout = {
   labelCol: {
-    span: 3,
+    span: 4,
   },
   wrapperCol: {
-    span: 20,
+    span: 18,
   },
 }
 
@@ -82,6 +85,12 @@ function ApprovePer({ goto, query, roles, userInfo }) {
       label: '已审批',
     },
   ])
+    // 申请权限弹窗
+    const  [applyModalVisible,setApplyModalVisible] = useState(false)
+
+    // 申请权限 数据
+    const [applyData,setApplyData] = useState({})
+      
 
     // 申请角色弹窗
   useAsyncEffect(async () => {
@@ -260,8 +269,8 @@ function ApprovePer({ goto, query, roles, userInfo }) {
             <a
               key="apply"
               onClick={() => {
-                // setApplyData(record)
-                // setApplyModalVisible(true)
+                setApplyData(record)
+                setApplyModalVisible(true)
               }}>
               审批
             </a>
@@ -283,7 +292,62 @@ function ApprovePer({ goto, query, roles, userInfo }) {
       },
     }    
   ]
-
+  const handleApplyChange = (visible) => {
+    if (visible) {
+      modalRef?.current?.resetFields()
+    }
+    setApplyModalVisible(visible)
+  }
+  const handleApply = async () => {
+    // 使用 formRef 获取表单实例，并调用 validateFields 方法进行验证
+    const values = await modalRef.current?.validateFields();
+    console.log('values', values,applyData)
+    const { approveId } = applyData || {}
+    const {comment } = values || {}
+    const params = {
+      approveId,
+      action:1,
+      comment,
+      
+    }
+    const { code,body,message } = await approveApplication(params)
+    setApplyModalVisible(false)
+    if(code == '0'){
+      message.success(message)
+      setApplyModalVisible(false)
+      await getApproveList({
+        pageNo: 1,
+        pageSize: 20,
+      })
+      actionRef.current.reload()
+      formRef.current.resetFields()
+    }
+  }
+  const handleConfuse = async () => {
+     // 使用 formRef 获取表单实例，并调用 validateFields 方法进行验证
+     const values = await modalRef.current?.validateFields();
+    console.log('values', values,applyData)
+    const { approveId } = applyData || {}
+    const {comment } = values || {}
+    const params = {
+      approveId,
+      action:-1,
+      comment,
+      
+    }
+    const { code,body,message } = await approveApplication(params)
+    setApplyModalVisible(false)
+    if(code == '0'){
+      message.success(message)
+      setApplyModalVisible(false)
+      await getApproveList({
+        pageNo: 1,
+        pageSize: 20,
+      })
+      actionRef.current.reload()
+      formRef.current.reload()
+    }
+  }
   return (
     <div>
      
@@ -334,7 +398,39 @@ function ApprovePer({ goto, query, roles, userInfo }) {
              
             />
        
-
+       <ModalForm
+          title={'权限审批'}
+          formRef={modalRef}
+          width="500px"
+          okText="提交"
+          visible={applyModalVisible}
+          onFinish={handleApply}
+          onVisibleChange={handleApplyChange}
+          {...modalLayout}
+          layout="horizontal"
+          labelAlign="left"
+          submitter={{
+            render: (_, dom) => [
+               // 自定义取消/重置按钮（如果需要）
+               <Button key="cancel" onClick={handleConfuse}>
+               拒绝
+             </Button>,
+              // 自定义提交按钮
+              <Button type="primary" key="submit"onClick={handleApply}>
+                通过
+              </Button>,
+             
+            ],
+          }}
+          >
+          <ProFormTextArea
+            width="xl"
+            label="审批备注"
+            name="comment"
+            rules={[{ required: true, message: '请输入审批备注' }]}
+          />
+        </ModalForm>
+      
         
     
     </div>
