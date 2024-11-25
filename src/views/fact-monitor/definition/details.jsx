@@ -45,9 +45,10 @@ const Details = (props) => {
     details,
     goto,
     type = 'add',
-    eventPointWrite: { writeList },
+    eventPointWrite={},
     id,
   } = props
+  const {writeList=[]}=eventPointWrite
   const { domainList } = useRouteLoaderData('root-layout')
 
   const [enumData, setEnumData] = useState({})
@@ -98,7 +99,7 @@ const Details = (props) => {
     items.forEach(({ alertConfigs }) => {
       alertConfigs.forEach(({ alertConditions }) => {
         alertConditions.forEach(({ nparam, xparam }) => {
-          if (!(nparam && xparam)) {
+          if (!(nparam.toString() && xparam.toString())) {
             alertFlag = true
           }
         })

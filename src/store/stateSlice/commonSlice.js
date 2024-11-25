@@ -399,6 +399,7 @@ export const getEnumAndEP = createAsyncThunk('common/getEnumAndEP', async () => 
   if (cpNo.list.length > 0) {
     eventPoint = { ...cpNo }
   }
+  eventPoint['code']="0"  //加个标识，说明接口已返回结果了，这个字段在layout里renderContent函数用到
 
   console.log('eventPoint接口返回的', eventPointRisk)
   // 模拟接口返回时间晚

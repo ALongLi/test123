@@ -106,10 +106,6 @@ export function delAccessGroup(params) {
   })
 }
 
-
-
-
-
 // 角色管理 列表
 
 export function getRoleList(data) {
@@ -133,7 +129,6 @@ export function getAllDomains(params) {
     params,
   })
 }
-
 
 // 角色编辑
 export function saveRoleEdit(data) {
@@ -174,7 +169,6 @@ export function getRoleDetail(params) {
   })
 }
 
-
 //用户管理
 
 export function getUserList(data) {
@@ -184,7 +178,6 @@ export function getUserList(data) {
     showMsg: true,
   })
 }
-
 
 // 用户编辑
 export function saveUserEdit(data) {
@@ -225,7 +218,6 @@ export function getNewUseInfo(params) {
   })
 }
 
-
 // 获取日志
 
 export function getAccessLog(params) {
@@ -234,4 +226,3 @@ export function getAccessLog(params) {
     params,
   })
 }
-

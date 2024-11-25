@@ -120,6 +120,9 @@ const DetailsView = (props) => {
               title: '特征描述',
               dataIndex: 'desc',
               ellipsis: true,
+              render:(_,record)=>{
+                return <span>{record.desc}</span>
+              }
             },
             {
               title: '特征分类',

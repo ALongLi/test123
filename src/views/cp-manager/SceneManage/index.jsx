@@ -125,11 +125,12 @@ function TableList(props) {
       ellipsis: true,
     },
     {
-      title: '旁路流量比例',
-      dataIndex: 'bypassRatio',
+      title: '旁路笔数上限（每分钟）',
+      dataIndex: 'bypassQpm',
       hideInSearch: true,
       ellipsis: true,
       hideInTable: !isCanOption(roles, 'B00000161'),
+      width: 170,
     },
     {
       title: '验证流量转发',
@@ -196,14 +197,14 @@ function TableList(props) {
             </LinkButton>
           </AuthWrapper>,
           <AuthWrapper key="handle" auth={['scene_setting:view', 'B00000015']}>
-          <LinkButton
-            key="manage"
-            href={`/cp-manager/scene-admin/detailsView?ruleNo=${record.sceneCode}`}
-            goto={goto}>
-            后台配置
-          </LinkButton>
-        </AuthWrapper>,
-          
+            <LinkButton
+              key="manage"
+              href={`/cp-manager/scene-admin/detailsView?ruleNo=${record.sceneCode}`}
+              goto={goto}>
+              后台配置
+            </LinkButton>
+          </AuthWrapper>,
+
           <AuthWrapper key="handle2" auth={['B00000074']}>
             <Space>
               <CommonShoping
@@ -227,7 +228,7 @@ function TableList(props) {
         // </AuthWrapper>]
         // )
         // if(window.tenantAndDomain?.rsk_tenant_id == 'finance'){
-         
+
         // }
 
         return arr
@@ -400,7 +401,7 @@ function TableList(props) {
               批量申请下线
             </Button>
           </AuthWrapper>,
-          <AuthWrapper key="handle" auth={['shopping_cart:add','B00000074']}>
+          <AuthWrapper key="handle" auth={['shopping_cart:add', 'B00000074']}>
             <Button
               key="add"
               disabled={selectedRowKeys.length === 0}

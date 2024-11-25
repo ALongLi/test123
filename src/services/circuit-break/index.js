@@ -38,7 +38,6 @@ export async function saveCircuit(param) {
     url: 'circuit-breaker/nse/circuit-break/save',
     method: 'POST',
     param,
-    showMsg: true,
   })
 }
 

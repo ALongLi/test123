@@ -184,8 +184,8 @@ const Details = (props) => {
                     checked={ruleEnable}
                     onChange={() => setRuleEnable(!ruleEnable)}>
                     启用
-                    </Checkbox>
-                  </FormItem>
+                  </Checkbox>
+                </FormItem>
               </Col>
             </AuthWrapper>
 
@@ -204,8 +204,7 @@ const Details = (props) => {
                 />
               </Col>
             </AuthWrapper>
-            <AuthWrapper auth="B00000161">
-              {/* {platform == platformEnum.NSE && ( */}
+            {/* <AuthWrapper auth="B00000161">
               <Col span={8}>
                 <FormItem
                   label="旁路流量比例"
@@ -217,6 +216,25 @@ const Details = (props) => {
                     max={100}
                     formatter={(value) => `${value}%`}
                     parser={(value) => value.replace('%', '')}
+                    style={{ width: '100%' }}
+                    disabled={isView}
+                  />
+                </FormItem>
+              </Col>
+            </AuthWrapper> */}
+            <AuthWrapper auth="B00000161">
+              {/* {platform == platformEnum.NSE && ( */}
+              <Col span={8}>
+                <FormItem
+                  label="旁路笔数上限（每分钟）"
+                  name="bypassQpm"
+                  rules={[{ required: true, message: '请输入' }]}>
+                  <InputNumber
+                    placeholder="请输入"
+                    // min={0}
+                    // max={100}
+                    // formatter={(value) => `${value}%`}
+                    // parser={(value) => value.replace('%', '')}
                     style={{ width: '100%' }}
                     disabled={isView}
                   />
