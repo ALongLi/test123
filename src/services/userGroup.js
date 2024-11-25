@@ -226,3 +226,14 @@ export function getAccessLog(params) {
     params,
   })
 }
+
+//审批中心  获取角色列表list 表格
+
+
+export function getApproveRoleList(data) {
+  return post({
+    url: 'access-manage/approve-apply/role/list',
+    data,
+    showMsg: true,
+  })
+}
