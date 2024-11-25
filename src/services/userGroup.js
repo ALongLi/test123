@@ -246,3 +246,21 @@ export function getApproveEnums(params) {
     params,
   })
 }
+
+// 申请权限
+export function applyPermission(data) {
+  return post({
+    url: 'access-manage/approve-apply/apply',
+    data,
+    showMsg: 'notification',
+  })
+}
+
+// 审批权限 
+export function approveApplication(data) {
+  return post({
+    url: 'access-manage/approve-apply/approval',
+    data,
+    showMsg: 'notification',
+  })
+}

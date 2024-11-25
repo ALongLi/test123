@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-25 20:52:30
+ * @LastEditTime: 2024-11-25 21:28:06
  * @FilePath: \cloudweb\src\pages\approve-center\permission-application\index.jsx
  * @Description: 审批中心---权限申请页
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -11,6 +11,7 @@
 import ProTable from '@ant-design/pro-table'
 import { Button, Card, Checkbox, Col, 
   Form,Descriptions , message, Modal, Row, Space,Tabs } from 'antd'
+import { ModalForm, ProFormTextArea } from '@ant-design/pro-form'
 import React, { useEffect, useRef, useState } from 'react'
 import { useParams, useRouteLoaderData, useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
@@ -19,7 +20,9 @@ import {
   getApproveRoleList,
   getAllDomains,
   getAllRoleGroup,
-  getApproveEnums
+  getApproveEnums,
+  applyPermission,
+  getUserDetail
 } from '@/services/userGroup'
 import { getTenantUserInfo } from '@/services/common'
 import { useAsyncEffect } from 'ahooks'
@@ -43,13 +46,23 @@ const customLayout = {
     span: 20,
   },
 }
+const modalLayout = {
+  labelCol: {
+    span: 4,
+  },
+  wrapperCol: {
+    span: 18,
+  },
+}
 function ApprovePer({ goto, query, roles, userInfo }) {
   const [form] = Form.useForm()
   const { rsk_tenant_id } = useRouteLoaderData('root-layout')
-  const { account, userName } = userInfo
+  const { account, userName } = userInfo // account 就是userid
   const { tenantId } = useParams()
   const actionRef = useRef()
   const formRef = useRef()
+  const  modalRef = useRef()
+  console.log('userInfo', userInfo)
   // 风险域下拉
   const [dataGroupList,setDataGroupList] = useState([])
   // 角色下拉
@@ -78,6 +91,14 @@ function ApprovePer({ goto, query, roles, userInfo }) {
   
     const [reviewerData,setReviewerData] = useState({})
 
+    // 申请权限弹窗
+    const  [applyModalVisible,setApplyModalVisible] = useState(false)
+
+    // 申请权限 数据
+    const [applyData,setApplyData] = useState({})
+    
+
+    // 申请角色弹窗
   useAsyncEffect(async () => {
     // 获取所有角色下拉
     const { body: roleGroup } = await getAllRoleGroup({
@@ -236,9 +257,10 @@ function ApprovePer({ goto, query, roles, userInfo }) {
         ]
         arr.push(
           <a
-            key="view"
+            key="apply"
             onClick={() => {
-              window.open(`/strategy-manage/rule-speed/detailsView?ruleNo=${record.ruleNo}`)
+              setApplyData(record)
+              setApplyModalVisible(true)
             }}>
             申请角色
           </a>
@@ -250,7 +272,25 @@ function ApprovePer({ goto, query, roles, userInfo }) {
     }
   ]
   
+  const handleApplyChange = (visible) => {
+    if (visible) {
+      modalRef?.current?.resetFields()
+    }
+    setApplyModalVisible(visible)
+  }
 
+  const handleApply = async (values) => {
+    console.log('values', values,applyData)
+    const { id } = applyData || {}
+    const {applyReason } = values || {}
+    const params = {
+      userId:account,
+      tenantId: rsk_tenant_id ? rsk_tenant_id : tenantId,
+      applyReason,
+      ids: [id],
+    }
+    const { code,body,message } = await applyPermission(params)
+  }
 
   return (
     <div>
@@ -407,7 +447,24 @@ function ApprovePer({ goto, query, roles, userInfo }) {
           </Tabs>
         </Modal>
         
-       
+        <ModalForm
+          title={'权限申请'}
+          formRef={modalRef}
+          width="500px"
+          visible={applyModalVisible}
+          onFinish={handleApply}
+          onVisibleChange={handleApplyChange}
+          {...modalLayout}
+          layout="horizontal"
+          labelAlign="left">
+          <ProFormTextArea
+            width="xl"
+            label="申请理由"
+            name="applyReason"
+            rules={[{ required: true, message: '请输入申请理由' }]}
+          />
+        </ModalForm>
+      
 
     
     </div>
