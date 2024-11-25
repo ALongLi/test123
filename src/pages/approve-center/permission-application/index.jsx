@@ -2,14 +2,15 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-25 19:53:58
+ * @LastEditTime: 2024-11-25 20:52:30
  * @FilePath: \cloudweb\src\pages\approve-center\permission-application\index.jsx
  * @Description: 审批中心---权限申请页
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
  */
 
 import ProTable from '@ant-design/pro-table'
-import { Button, Card, Checkbox, Col, Form, message, Modal, Row, Space } from 'antd'
+import { Button, Card, Checkbox, Col, 
+  Form,Descriptions , message, Modal, Row, Space,Tabs } from 'antd'
 import React, { useEffect, useRef, useState } from 'react'
 import { useParams, useRouteLoaderData, useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
@@ -23,7 +24,7 @@ import {
 import { getTenantUserInfo } from '@/services/common'
 import { useAsyncEffect } from 'ahooks'
 import { isCanOption } from '@/components/AuthWrapper/index'
-import { set } from 'lodash-es'
+const { TabPane } = Tabs
 
 const FormItem = Form.Item
 const layout = {
@@ -64,8 +65,18 @@ function ApprovePer({ goto, query, roles, userInfo }) {
 
   const [approveEnumsMap, setApproveEnumsMap] = useState({})
 
-  //数据风险域 弹窗
-  const [dataModalVisible,setDataModalVisible] = useState(false)
+
+    //数据风险域 弹窗
+    const [dataModalVisible,setDataModalVisible] = useState(false)
+    // 数据风险域  数据
+  
+    const [riskData,setRiskData] = useState({})
+  
+    // 审批流详情 弹窗
+    const [reviewerVisible,setReviewerVisible] = useState(false)
+    // 审批流详情  数据
+  
+    const [reviewerData,setReviewerData] = useState({})
 
   useAsyncEffect(async () => {
     // 获取所有角色下拉
@@ -153,7 +164,7 @@ function ApprovePer({ goto, query, roles, userInfo }) {
     },
     {
       title: '更新时间',
-      dataIndex: 'updateAt',
+      dataIndex: 'updateTime',
       hideInSearch: true,
       width: 200,
     },
@@ -171,7 +182,8 @@ function ApprovePer({ goto, query, roles, userInfo }) {
         arr.push(
           <a
             key="view"
-            onClick={(record) => {
+            onClick={() => {
+              setRiskData(record)
               setDataModalVisible(true)
             }}>
             查看
@@ -195,9 +207,12 @@ function ApprovePer({ goto, query, roles, userInfo }) {
         ]
         arr.push(
           <a
-            key="view"
+            key="viewReviewer"
             onClick={() => {
-              window.open(`/strategy-manage/rule-speed/detailsView?ruleNo=${record.ruleNo}`)
+              console.log('record?.roleReviewer--',record?.roleReviewer)
+              setReviewerData(record?.roleReviewer)
+              setReviewerVisible(true)
+             
             }}>
             查看
           </a>
@@ -300,7 +315,6 @@ function ApprovePer({ goto, query, roles, userInfo }) {
        
 
         </Card>
-        
         <Modal
           width={600}
           title="数据权限（风险域）"
@@ -313,11 +327,86 @@ function ApprovePer({ goto, query, roles, userInfo }) {
           onCancel={()=>{
             setDataModalVisible(false)
           }}
-          zIndex={1001}>
+          zIndex={1001}
+        >
         <div >
-          角色名称：11
+          角色名称：{riskData?.roleName}
         </div>
-      </Modal>
+        <Tabs defaultActiveKey={1} >
+            <TabPane tab="查看" key="1">
+              {riskData?.allowViewRiskDomain && riskData?.allowViewRiskDomain != {} ? Object.values(riskData?.allowViewRiskDomain)?.map((item, index) => {
+                  return (
+                    <div key={index}>
+                      {item}
+                    </div>
+                  )
+                }) : '暂无数据'}
+                
+            </TabPane>
+            <TabPane tab="编辑" key="2">
+              {riskData?.allowEditRiskDomain && riskData?.allowEditRiskDomain != {} ? Object.values(riskData?.allowEditRiskDomain)?.map((item, index) => {
+                  return (
+                    <div key={index}>
+                      {item}
+                    </div>
+                  )
+                }) : '暂无数据'}
+                
+            </TabPane>
+            <TabPane tab="发布" key="3">
+                {riskData?.allowPublishRiskDomain && riskData?.allowPublishRiskDomain != {} ? Object.values(riskData?.allowPublishRiskDomain)?.map((item, index) => {
+                  return (
+                    <div key={index}>
+                      {item}
+                    </div>
+                  )
+                }) : '暂无数据'}
+                
+            </TabPane>
+          
+          </Tabs>
+          
+        </Modal>
+
+        <Modal
+          width={600}
+          title="审批流详情"
+          open={reviewerVisible}
+          maskClosable={false}
+          onOk={() => {
+           
+            setReviewerVisible(false)
+          }}
+          onCancel={()=>{
+            
+            setReviewerVisible(false)
+          }}
+          zIndex={1001}
+        >
+        <div >
+          角色名称：{reviewerData?.roleName}
+        </div>
+          <Tabs defaultActiveKey={1} >
+            <TabPane tab="审批节点" key="1">
+              <Descriptions title="" column={2}>
+                {Object.entries(reviewerData).map(([key, value]) => (
+                  <>
+                    <Descriptions.Item  label="审批人工号"key={key}  span={1}>
+                      {key}
+                    </Descriptions.Item>
+                    <Descriptions.Item  label="审批人姓名"key={key}  span={2}>
+                      {value}
+                    </Descriptions.Item>
+                  </>
+                  
+                ))}
+              </Descriptions>
+            </TabPane>
+           
+          
+          </Tabs>
+        </Modal>
+        
        
 
     
