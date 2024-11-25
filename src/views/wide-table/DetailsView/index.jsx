@@ -66,7 +66,7 @@ export default function DetailsView(props) {
               '/wide-table/data-config?ruleNo=' +
               details.name +
               '&ruleVersion=' +
-              version
+              details.version
             }
           />
         }
