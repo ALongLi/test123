@@ -1,0 +1,30 @@
+[
+    {
+        "name": "age_bins_mean_value",
+        "range": "(0.1,0.77]",
+        "type": "INPUT",
+        "paramType":"REGION",
+        "value": 0.1
+    },
+    {
+        "name": "age_bins_mean_value",
+        "range": "(0.6,0.89]",
+        "type": "INPUT",
+        "paramType":"REGION",
+        "value": 0.2
+    },
+    {
+        "name": "probability(0)",
+        "range": "D",
+        "type": "OUTPUT",
+        "paramType":"SINGLE",
+        "value": "C"
+    },
+    {
+        "name": "probability(1)",
+        "range": "D",
+        "type": "OUTPUT",
+        "paramType":"SINGLE",
+        "value": "Z"
+    }
+]

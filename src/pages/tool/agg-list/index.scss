@@ -1,7 +1,15 @@
 @keyframes blink {
-    0% { color: #c09853; }
-    50% { color: #ee2222; }
-    100% { color: #c09853; }
+    0% {
+        color: #c09853;
+    }
+
+    50% {
+        color: #ee2222;
+    }
+
+    100% {
+        color: #c09853;
+    }
 }
 
 .blink {
@@ -11,9 +19,22 @@
     -o-animation: blink 3s infinite;
 }
 
-.ant-space-item a:visited{
-color: red
+.ant-space-item a:visited {
+    color: red
 }
-.ant-space-item a:active{
-color: red
+
+.ant-space-item a:active {
+    color: red
+}
+
+.isExpand {
+    background: rgb(251, 251, 251);
+
+    .ant-table-cell-fix-right {
+        background: rgb(251, 251, 251)
+    }
+
+    .ant-table-cell-fix-left {
+        background: rgb(251, 251, 251)
+    }
 }

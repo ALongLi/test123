@@ -5,28 +5,29 @@
  * @LastEditors: zhenwangYang
  * @Description: 场景管理
  */
-import React, { useRef } from 'react'
-import {
-  Form,
-  Card,
-  Row,
-  Col,
-  Select,
-  Input,
-  Space,
-  Button,
-  message,
-  Checkbox,
-  InputNumber,
-} from 'antd'
 import { Expression } from '@/components/index'
-import { connect, useSelector } from 'react-redux'
-import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import { saveBasicInfo } from '@/services/cp-manager'
-import { checkQualified, checkQualifiedCp } from '@/utils/common'
+import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
+import {
+  Button,
+  Card,
+  Checkbox,
+  Col,
+  Form,
+  Input,
+  InputNumber,
+  message,
+  Row,
+  Select,
+  Space,
+} from 'antd'
+import { useState } from 'react'
+import { connect, useSelector } from 'react-redux'
 
-import './index.scss'
 import AuthWrapper from '@/components/AuthWrapper/index'
+import { getAllDomains } from '@/services/userGroup'
+import { useAsyncEffect } from 'ahooks'
+import './index.scss'
 const FormItem = Form.Item
 const layout = {
   labelCol: {
@@ -60,7 +61,9 @@ const { Option } = Select
 const { TextArea } = Input
 
 const Details = (props) => {
-  const { details, eventPointSelect, eventPointWrite, type, goto, teamRiskDomainSelect } = props
+  const { details, eventPointWrite, type, goto } = props
+
+  const [teamRiskDomainSelect, setTeamRiskDomainSelect] = useState([])
   const webSite = useSelector(({ common }) => common.webSite)
   const [form] = Form.useForm()
   /**
@@ -83,6 +86,11 @@ const Details = (props) => {
       goto('/cp-manager/scene-manage')
     }
   }
+
+  useAsyncEffect(async () => {
+    const { body } = await getAllDomains()
+    setTeamRiskDomainSelect(body)
+  }, [])
   return (
     <div>
       <Form
@@ -180,15 +188,15 @@ const Details = (props) => {
                 rules={[{ required: true, message: '请选择风险域!' }]}>
                 <Checkbox.Group disabled={type === 'view'}>
                   {teamRiskDomainSelect.map((item, i) => {
-                    if (item.riskDomainList?.length) {
+                    if (item.domainVos?.length) {
                       return (
                         <div key={i} className="item_row">
                           <span className="item_lable">{item.teamName}:</span>
                           <Row gutter={16}>
-                            {item.riskDomainList.map((item) => {
+                            {item.domainVos.map((item) => {
                               return (
-                                <Col span={4} key={item.key}>
-                                  <Checkbox value={item.key}>{item.value}</Checkbox>
+                                <Col span={4} key={item.domainCode}>
+                                  <Checkbox value={item.domainCode}>{item.domainName}</Checkbox>
                                 </Col>
                               )
                             })}

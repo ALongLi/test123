@@ -2,7 +2,6 @@ const qconfig = require('tripcore').qconfig
 
 const handler = async (ctx) => {
   const { appID = '100040417', fileName = 'domain', fileType = 'json' } = ctx.request.query
-
   const configFileName = appID + ':' + fileName + '.' + fileType
   console.log('QConfig configFileName:', configFileName)
   let _qconfig = qconfig.getConfig(configFileName)

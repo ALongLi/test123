@@ -11,10 +11,10 @@ import {
   isTeant,
 } from '@/utils'
 
-import { Button, Input, message, Radio, Spin, Table, Space, Select } from 'antd'
+import { Button, Input, message, Radio, Spin, Table, Space, Select, Modal } from 'antd'
 import { querystring } from '@ctrip/nfes-util'
 const { TextArea } = Input
-import { SearchOutlined, MenuUnfoldOutlined } from '@ant-design/icons'
+import { SearchOutlined, MenuUnfoldOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import {
   SelectView,
   ModalView,
@@ -27,7 +27,7 @@ import {
   UploadFile,
 } from '@/components/antdView'
 import { uploadFileWithUrl } from '@/utils/file'
-
+import { checkBeforeReCreate, reCreateAndAddCart } from '@/services/feature-manage'
 import { byPassConfig, byPassConfigMap, dataSourceSelectArr, publishTypeOpt } from '@/config/bypass'
 import { publishColumns } from '@/model/publish/table'
 import { filterRuleGroup } from '@/model/common'
@@ -38,6 +38,8 @@ import { connect } from 'react-redux'
 import { setPublishEnum, setPublishType } from '@/store/stateSlice/publish'
 import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
 import DiffEditor from '@/components/CodeEditor/DiffEditor'
+import { detail, shoppingCartColumns } from '@/model/shoppingCart/table'
+import { getTenants } from '@/services/common'
 import './index.less'
 import './index.ctc.css'
 
@@ -48,6 +50,7 @@ class List extends MyBasePage {
   pageTitle = '发布单'
   pageFlag = location.pathname.substring(location.pathname.lastIndexOf('/') + 1) //左侧菜单：待上线、待发布、发布历史进的同一个页面，用一个标识来区分这三个页面
   MyModalRef = React.createRef()
+  byPassModalRef = React.createRef()
   ProTableRef = React.createRef()
   clickIndex = 0
   releaseTarName = ''
@@ -56,6 +59,7 @@ class List extends MyBasePage {
   isCanFetch = true //防抖功能用
   env = getEnv()
   state = {
+    tenantList: [],
     selectedBypPass: '3',
     pub: {},
     dataPP: {},
@@ -75,6 +79,7 @@ class List extends MyBasePage {
         show: false,
       },
     },
+    offlineBypass: '0',
     loading: false,
     releaseTarNo: '',
     selectParam: {
@@ -92,6 +97,8 @@ class List extends MyBasePage {
     pageSize: 10,
     totalCount: 0,
     lastParam: {}, //保存上一次
+    isNoopFlow: false,
+    republishable: false //是否可以重新发布
   }
   constructor(props) {
     super(props)
@@ -156,6 +163,12 @@ class List extends MyBasePage {
     } catch (e) {
       console.log(e)
     }
+    if (isTeant) {
+      const { body } = await getTenants()
+      this.setState({
+        tenantList: body,
+      })
+    }
     this.setState({
       releaseTar,
       newRuleGroup,
@@ -207,6 +220,7 @@ class List extends MyBasePage {
 
     let releaseTar = {}
     let totalCount = 0
+    // 老引擎
     if (publishRedux.publishType == '1') {
       const list = await this.fetchData({
         url: 'configs/rule/release-tar/queryPage ',
@@ -221,9 +235,24 @@ class List extends MyBasePage {
       })
       releaseTar.body = list?.body?.data
       totalCount = list?.body?.totalCount
+    } else if (param?.releaseTarNo) {
+      // 新引擎，releaseTarNo存在,请求detail
+      const list = await this.fetchData({
+        url: 'configs/rule/release_order/detail',
+        param: {
+          ...param,
+          source: 'list',
+          pageNo: cur,
+          pageSize,
+          epNos: param?.epNos ? [param.epNos] : [],
+        },
+      })
+      releaseTar.body = list.body.data
+      totalCount = list.body.totalCount
     } else {
       const list = await this.fetchData({
-        url: 'configs/rule/release_order/list',
+        // 新引擎，releaseTarNo不存在,请求listAll
+        url: 'configs/rule/release_order/listAll',
         param: {
           ...param,
           source: 'list',
@@ -258,15 +287,7 @@ class List extends MyBasePage {
     return { releaseTar, totalCount }
   }
   onDescChange = (e, type) => {
-    const { modalViewType } = this.state
     this[type] = e.target.value.trim()
-    // if(modalViewType=="add"){
-    //     this[type]=e.target.value
-    // }else{
-    //     this.setState({
-    //         desc:e.target.value
-    //     })
-    // }
   }
   onByPassChange = (val) => {
     this.setState({
@@ -278,58 +299,12 @@ class List extends MyBasePage {
       selectedBypDataSource: val,
     })
   }
-  onOk = (e) => {
-    const { selectedRowKeys } = this.ProTableRef.current.state
-    const { selectedBypPass, modalViewType } = this.state
-    const { releaseTarName, releaseDesc, releaseVerifyRemark } = this
-    let errTitle = []
-    if (this.checkPlatform() == false) {
-      return
-    }
-    if (selectedRowKeys.length < 1) {
-      errTitle.push(<div>没有选中任何项</div>)
-    }
-    if (releaseTarName == '') {
-      errTitle.push(<div>{this.pageTitle}名称不能为空</div>)
-    } else if (releaseTarName.length < 2) {
-      errTitle.push(<div>{this.pageTitle}名称不能少于2位</div>)
-    } else if (releaseTarName.length > 20) {
-      errTitle.push(<div>{this.pageTitle}名称不能大于20位`</div>)
-    }
 
-    if (releaseDesc == '') {
-      errTitle.push(<div>{this.pageTitle}描述不能为空</div>)
-    } else if (releaseDesc.length < 2) {
-      errTitle.push(<div>{this.pageTitle}描述小能少于2位</div>)
-    } else if (releaseDesc.length > 50) {
-      errTitle.push(<div>{this.pageTitle}描述不能大于50位</div>)
-    }
 
-    if (!selectedBypPass) {
-      errTitle.push(<div>旁路配置不能为空</div>)
-    }
-    if (selectedBypPass == '5' && modalViewType == 'add' && releaseVerifyRemark == '') {
-      errTitle.push(<div>旁路验证小结不能为空</div>)
-    }
-    if (modalViewType == 'edit' && releaseVerifyRemark == '') {
-      errTitle.push(<div>旁路验证小结不能为空</div>)
-    }
-    if (releaseVerifyRemark && releaseVerifyRemark.length < 10) {
-      errTitle.push(<div>旁路验证小结不能小于10位</div>)
-    }
-
-    if (errTitle.length > 0) {
-      WarningView({
-        title: '警告:缺少必填项',
-        content: <div className="mt20">{errTitle}</div>,
-      })
-      return
-    }
-    this.savePublish()
-  }
-  checkPlatform() {
-    const { selectedRowKeys } = this.ProTableRef.current.state
-    const { selectedBypPass, shoppingCart } = this.state
+  checkPlatform(selectedRowKeys) {
+    // const { selectedRowKeys } = this.ProTableRef.current.state
+    const { selectedBypPass, shoppingCart, isNoopFlow } = this.state
+    console.log("🚀 ~ List ~ checkPlatform ~ shoppingCart:", shoppingCart)
     const rowkeys = selectedRowKeys.join(',')
     let isctrip = false,
       isqunar = false,
@@ -372,7 +347,7 @@ class List extends MyBasePage {
         //异步规则必须跳过旁路(计算规则除外)
         title.push('观察规则，请选择跳过旁路')
       }
-      if (isSync == true && selectedBypPass == '5') {
+      if (isSync == true && selectedBypPass == '5' && !isNoopFlow) {
         title.push('正式规则，不可跳过旁路')
       }
       if (haveComputeRule && selectedBypPass == '5') {
@@ -462,6 +437,10 @@ class List extends MyBasePage {
   }
   onRowClick = async (record, event) => {
     const { releaseTarNo, createUserId } = record
+    const {
+      publishRedux: { publishType },
+
+    } = this.props
     // const { publishRedux } = this.props
     const {
       userInfo: { account },
@@ -484,11 +463,18 @@ class List extends MyBasePage {
         url: url,
         method: 'GET',
       })
+      let republishable = false
+      if (publishType === '0') {
+        const res = await checkBeforeReCreate({ releaseOrderNo: result?.body[0]?.releaseTarNo }, false)
+        republishable = record?.status === "PUBLISHED" && res?.code === '0'
+      }
+
       this.setState(
         {
           currentTar: result.body[0],
           modalViewType: 'edit',
           report: report.body,
+          republishable: republishable
         },
         () => {
           this.MyModalRef.current && this.MyModalRef.current.show()
@@ -881,22 +867,22 @@ class List extends MyBasePage {
           defaultFileList={
             currentTar.reportFileId
               ? [
-                  {
-                    key: currentTar.reportFileId,
-                    uid: currentTar.reportFileId,
-                    name: currentTar.reportFileName,
-                    status: 'done',
-                    downloadUrl:
-                      publishType == '0'
-                        ? getFetchUrl(
-                            `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
-                          )
-                        : getFetchUrlOld(
-                            this.env,
-                            `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`
-                          ),
-                  },
-                ]
+                {
+                  key: currentTar.reportFileId,
+                  uid: currentTar.reportFileId,
+                  name: currentTar.reportFileName,
+                  status: 'done',
+                  downloadUrl:
+                    publishType == '0'
+                      ? getFetchUrl(
+                        `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
+                      )
+                      : getFetchUrlOld(
+                        this.env,
+                        `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`
+                      ),
+                },
+              ]
               : []
           }
           showUploadButton={currentTar.releaseVerifyRemark ? false : true} //currentTar.releaseVerifyRemark有值说明已经提交上线申请了，就不能再上传报告
@@ -1038,6 +1024,7 @@ class List extends MyBasePage {
       report,
       qconfigData = {},
       selectedBypDataSource,
+      republishable
     } = this.state
     const { publishRedux } = this.props
     let isReportView = true
@@ -1187,7 +1174,11 @@ class List extends MyBasePage {
           title={`${this.pageTitle}详情`}
           width={'60%'}
           ref={this.MyModalRef}
-          isButtonShow={false}>
+          isButtonShow={republishable}
+          okText={'重新创建发布单'}
+          onOk={() => this.onRePublish()}
+          cancelButtonProps={{ style: { display: 'none' } }}
+        >
           <ProTableView
             columns={
               publishRedux.publishType == '0' ? publishColumns.detailForNSE : publishColumns.detail
@@ -1312,6 +1303,7 @@ class List extends MyBasePage {
       pageSize,
       totalCount,
     } = this.state
+
     const {
       eventPoint,
       eventPointRead,
@@ -1490,7 +1482,366 @@ class List extends MyBasePage {
       </>
     )
   }
+  // 历史版本重新发布
+  onRePublish = async () => {
+    const { currentTar } = this.state
+    const {
+      publishRedux: { commEnum },
+    } = this.props
+    const res = await checkBeforeReCreate({ releaseOrderNo: currentTar.releaseTarNo })
+    if (res?.success) {
+      const otherUserContent = res?.body?.DRAFT_BY_OTHER_USER ? `${res?.body?.DRAFT_BY_OTHER_USER.join()}：草稿（非本人）\n` : ''
+      const currentUserContent = res?.body?.DRAFT_BY_CURRENT_USER ? `${res?.body?.DRAFT_BY_CURRENT_USER.join()}：草稿（本人）\n` : ''
+      Modal.confirm({
+        title: '确认要发布此版本？',
+        icon: <ExclamationCircleOutlined />,
+        width: 600,
+        content: (
+          <>
+            {otherUserContent || currentUserContent ? (
+              <>
+                <div>点击确认后，现存草稿版本将会被替换，并自动提交至待发布清单。</div>
+                <div>草稿明细：</div>
+                {otherUserContent && <div>{otherUserContent}</div>}
+                {currentUserContent && <div>{currentUserContent}</div>}
+              </>
+            ) : (
+              <span>点击确认后，将自动为您生成草稿版本，并自动提交至待发布清单。</span>
+            )}
+          </>
+        ),
+        okText: '确认',
+        cancelText: '取消',
+        onOk: async (close) => {
+          let res = await reCreateAndAddCart({
+            releaseOrderNo: currentTar.releaseTarNo
+          })
+          if (res.code === '0') {
+            const shoppingCart = res?.body
+            if (shoppingCart) {
+              shoppingCart.map((item, index) => {
+                item.key = item.id //表格渲染时每行数据都要有个key
+                const ruleCartType = item['ruleCartType']
+                item['ruleCartTypeDesc'] = `${commEnum.MapObj.cartTypeMap[ruleCartType]}`
+              })
+            }
+            let isNoopFlow = shoppingCart?.every((item) => {
+              return [
+                'RISK_CONTRACT',
+                'CONTRACT_ATTRIBUTES',
+                'DECISION_CUT_FLOW',
+                'FEATURE_MAKEUP',
+                'TRIP_FULL_LINK',
+              ].includes(item?.ruleCartType)
+            }) || shoppingCart?.every((item) => {
+              return [
+                'COUNTER_FLOW_DATA',
+              ].includes(item?.ruleCartType)
+            })
+            this.setState({
+              shoppingCart,
+              isNoopFlow,
+              selectedBypDataSource: isNoopFlow ? 'NOOP_FLOW' : 'REALTIME_FLOW',
+              selectedBypPass: isNoopFlow ? '5' : '3',
+            })
+            message.success('添加到待发布清单成功，请创建旁路验证任务')
+            close()
+            this.MyModalRef.current.hide()
+            this.byPassModalRef.current.show()
+          } else {
+            close()
+          }
+        },
+      })
+    }
+  }
+  submitByPass = async () => {
+    const {
+      publishRedux: { publishType },
+    } = this.props
+    const { shoppingCart, selectedBypPass, selectedBypDataSource, reportFile, offlineBypass, selectedTenantIds } = this.state
+    const { releaseTarName, releaseDesc, releaseVerifyRemark, isCanFetch } = this
+    const selectedRowKeys = []
+    if (shoppingCart) {
+      shoppingCart.map((item, index) => {
+        selectedRowKeys.push(item.id)
+      })
+    }
 
+    let errTitle = []
+    if (this.checkPlatform(selectedRowKeys) == false) {
+      return
+    }
+    if (releaseTarName == '') {
+      errTitle.push(<div>旁路验证任务名称不能为空</div>)
+    } else if (releaseTarName.length < 2) {
+      errTitle.push(<div>旁路验证任务名称不能少于2位</div>)
+    } else if (releaseTarName.length > 20) {
+      errTitle.push(<div>旁路验证任务名称不能大于20位</div>)
+    }
+
+    if (releaseDesc == '') {
+      errTitle.push(<div>旁路验证任务描述不能为空</div>)
+    } else if (releaseDesc.length < 2) {
+      errTitle.push(<div>旁路验证任务描述小能少于2位</div>)
+    } else if (releaseDesc.length > 50) {
+      errTitle.push(<div>旁路验证任务描述小能大于50位</div>)
+    }
+
+    if (!selectedBypPass) {
+      errTitle.push(<div>旁路配置不能为空</div>)
+    }
+    if (selectedBypPass == '5' && releaseVerifyRemark == '') {
+      errTitle.push(<div>旁路验证任务小结不能为空</div>)
+    }
+    if (releaseVerifyRemark && releaseVerifyRemark.length < 10) {
+      errTitle.push(<div>旁路验证任务小结不能小于10位</div>)
+    }
+    if (errTitle.length > 0) {
+      WarningView({
+        title: '警告:缺少必填项',
+        content: <div className="mt20">{errTitle}</div>,
+      })
+      return
+    }
+    let time = 120
+    if (selectedBypDataSource != 'AUTONOMOUS_PUSH') {
+      time = byPassConfigMap[selectedBypPass]
+    }
+    let addModel = {
+      releaseTarName,
+      releaseDesc,
+      releaseVerifyRemark,
+      ids: selectedRowKeys,
+      dataSource: selectedBypDataSource,
+    }
+    if (isTeant) {
+      addModel['relatedTenantIds'] = selectedTenantIds
+    }
+    if (offlineBypass == '0') {
+      //跳过离线验证
+      addModel['time'] = time
+      addModel['offlineBypass'] = false
+    } else {
+      //选了离线验证
+      addModel['time'] = time
+      addModel['offlineBypass'] = true
+    }
+    if (Object.keys(reportFile).length > 0) {
+      let success = await this.addFileId(reportFile, addModel)
+      if (!success) {
+        InfoView('文件上传失败，请重试', 'error')
+        return
+      }
+    }
+    if (!isCanFetch) {
+      return
+    }
+    this.isCanFetch = false
+    let result = {}
+    if (publishType == '0') {
+      result = await this.fetchData({
+        url: 'configs/rule/release_order/create',
+        param: addModel,
+        showMsg: false,
+      })
+    } else {
+      result = await this.fetchData({
+        url: 'configs/rule/release-tar/create',
+        param: addModel,
+        urlType: urlTypeEnum.OLD,
+        showMsg: false,
+      })
+    }
+
+    this.isCanFetch = true
+    WarningView({
+      title: '创建旁路验证任务',
+      content: (
+        <>
+          <div dangerouslySetInnerHTML={{ __html: result.message }} />
+        </>
+      ),
+      afterClose: () => {
+        if (result.code == '0') {
+          this.byPassModalRef.current.hide()
+          this.destroy()
+        }
+      },
+    })
+  }
+  onOfflineTypeChange = (val) => {
+    this.setState({
+      offlineBypass: val,
+      selectedBypPass: '3',
+      selectedBypDataSource: 'REALTIME_FLOW',
+    })
+    //
+    this['releaseVerifyRemark'] = ''
+  }
+  onTenantChange = (val) => {
+    this.setState({
+      selectedTenantIds: val,
+    })
+  }
+  onBypassChange = (val) => {
+    this.setState({
+      selectedBypPass: val,
+    })
+    //旁路配置切换时清空下旁路验证小结
+    this['releaseVerifyRemark'] = this['desc'] = ''
+  }
+  renderPublishParam = () => {
+    const {
+      offlineBypass,
+      selectedBypDataSource,
+      isNoopFlow,
+      selectedBypPass,
+      selectedTenantIds,
+      tenantList,
+    } = this.state
+    //选了离线验证，隐藏其它参数
+    if (offlineBypass == '1') return <></>
+    return (
+      <>
+        {isTeant && (
+          <div className="df mb10 aic mt20">
+            <div className="fwb w120 fs15">数据来源租户：</div>
+            <Select
+              allowClear
+              options={tenantList}
+              filterOption={(input, option) =>
+                (option?.value ?? '').toLowerCase().includes(input.toLowerCase())
+              }
+              style={{ width: 200 }}
+              mode="multiple"
+              showSearch
+              fieldNames={{ label: 'value', value: 'key' }}
+              // defaultValue={selectedBypDataSource}
+              value={selectedTenantIds}
+              disabled={isNoopFlow}
+              onChange={(val) => this.onTenantChange(val)}
+            />
+          </div>
+        )}
+        <div className="df mb10 aic mt20">
+          <div className="fwb w120 fs15">数据来源：</div>
+          <SelectBox
+            allowClear={false}
+            options={dataSourceSelectArr}
+            style={{ width: 200 }}
+            // defaultValue={selectedBypDataSource}
+            value={selectedBypDataSource}
+            disabled={isNoopFlow}
+            onChange={(val) => this.onDataSourceChange(val)}
+          />
+        </div>
+        {selectedBypDataSource != 'AUTONOMOUS_PUSH' && (
+          <div className="df mb10 aic mt20">
+            <div className="fwb w120 fs15">旁路配置：</div>
+            <SelectView
+              option={byPassConfig}
+              style={{ width: 200 }}
+              // defaultValue={selectedBypPass}
+              value={selectedBypPass}
+              disabled={isNoopFlow}
+              onChange={(val) => this.onBypassChange(val)}
+            />
+            {!isNoopFlow && <span className="ml10 cFF0000">设置时间后会接入生产流量</span>}
+          </div>
+        )}
+        {selectedBypDataSource === 'AUTONOMOUS_PUSH' && (
+          <div className="df mb10 aic mt20">
+            <div className="fwb w120 fs15">旁路配置：</div>
+            <SelectView style={{ width: 200 }} defaultValue="120分钟" disabled={true} />
+          </div>
+        )}
+        {selectedBypPass == '5' && (
+          <>
+            <div className="mt10 fwb df">
+              <div className="fwb w120 fs15">旁路验证小结：</div>
+              <TextArea
+                style={{ height: 50, width: '90%' }}
+                onChange={(e) => this.onDescChange(e, 'releaseVerifyRemark')}
+              />
+            </div>
+            {isCanOption(this.props.roles, ['B00000078', 'FP31954']) && (
+              <>
+                <div className="mt10 fwb df">
+                  <div className="fwb w120 fs15">上线申请报告：</div>
+                  <UploadFile
+                    accept=".doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg"
+                    msgList={[
+                      '格式：.doc,.docx,.xls,.xlsx,.email,.eml,.oft,.msg（最大可上传10M）',
+                      '报告内容建议包含：策略变更内容，策略调整评估数据，旁路验证总结。 ',
+                    ]}
+                    onUpload={this.onUpload.bind(this)}
+                  />
+                </div>
+              </>
+            )}
+          </>
+        )}
+      </>
+    )
+  }
+  // 创建旁路任务弹窗
+  renderBypassModalView = () => {
+    const {
+      offlineBypass,
+      isNoopFlow,
+      shoppingCart
+    } = this.state
+    const {
+      publishRedux: { publishType },
+    } = this.props
+
+    return (
+      <ModalView
+        title={'创建旁路验证任务'}
+        width={'60%'}
+        ref={this.byPassModalRef}
+        onCancel={this.destroy}
+        onOk={this.submitByPass}
+      >
+        <div className="df mb10 aic w80b">
+          <div className="fwb w16b fs15">旁路验证任务编号：</div>
+          <Input defaultValue="系统自动生成" disabled={true} style={{ width: '31%' }} />
+          <div className="fwb w16b fs15" style={{ marginLeft: '6%' }}>
+            旁路验证任务名称：
+          </div>
+          <Input
+            style={{ width: '31%' }}
+            onChange={(e) => this.onDescChange(e, 'releaseTarName')}
+          />
+        </div>
+        <div className="df mb10 aic w80b">
+          <div className="fwb w16b fs15">旁路验证任务描述：</div>
+          <Input style={{ width: '84%' }} onChange={(e) => this.onDescChange(e, 'releaseDesc')} />
+        </div>
+        <ProTableView
+          columns={publishType == '0' ? detail.nse : detail.old}
+          toolBarRender={false}
+          dataSource={shoppingCart}
+          pagination={{ pageSize: 4 }}
+        />
+        {/* B00000076   管理平台去掉这项表单 */}
+        {publishType == '0' && isCanOption(this.props.roles, ['B00000076']) && (
+          <div className="df mb10 aic mt20">
+            <div className="fwb w120 fs15">离线验证：</div>
+            <Radio.Group
+              onChange={(e) => this.onOfflineTypeChange(e.target.value)}
+              value={offlineBypass}
+              disabled={isNoopFlow}>
+              <Radio value={'0'}>跳过离线验证</Radio>
+              <Radio value={'1'}>离线验证</Radio>
+            </Radio.Group>
+          </div>
+        )}
+        {this.renderPublishParam()}
+      </ModalView>
+    )
+  }
   render() {
     const { publishRedux } = this.props
     const { loading } = this.state
@@ -1500,6 +1851,7 @@ class List extends MyBasePage {
           {/* <span className="c697882 fs22 mb20">发布单</span> */}
           {this.renderDOM()}
           {this.renderModalView()}
+          {this.renderBypassModalView()}
         </Spin>
       </div>
     )

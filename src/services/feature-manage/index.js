@@ -179,3 +179,42 @@ export async function batchUpdatDomain(param) {
     showMsg: false,
   })
 }
+
+// 历史版本发布单-保存前检查
+export async function checkBeforeSave(param) {
+  return request({
+    url: 'release/rollback/checkBeforeSave',
+    method: 'GET',
+    param,
+    showMsg: true,
+  })
+}
+// 历史版本发布单-复制历史版本并发布
+export async function copyReleaseAndAddCart(param) {
+  return request({
+    url: 'release/rollback/copyReleaseAndAddCart',
+    method: 'GET',
+    param,
+    showMsg: true,
+  })
+}
+
+// 重新创建发布单-保存前检查
+export async function checkBeforeReCreate(param, showMsg = true) {
+  return request({
+    url: 'release/rollback/checkBeforeReCreate',
+    method: 'GET',
+    param,
+    showMsg: showMsg
+  })
+}
+
+// 重新创建发布单-回滚历史版本并发布
+export async function reCreateAndAddCart(param) {
+  return request({
+    url: 'release/rollback/releaseOrder/copyReleaseAndAddCart',
+    method: 'GET',
+    param,
+    showMsg: true,
+  })
+}

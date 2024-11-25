@@ -13,6 +13,10 @@ const columns = [
     dataIndex: 'ruleCartTypeDesc',
   },
   {
+    title: '版本号',
+    dataIndex: 'ruleVersion',
+  },
+  {
     title: '接入点',
     dataIndex: 'epNosDesc',
     width: 200,
@@ -79,6 +83,10 @@ const columnsNSE = [
   {
     title: '类型',
     dataIndex: 'ruleCartTypeDesc',
+  },
+  {
+    title: '版本号',
+    dataIndex: 'ruleVersion',
   },
   {
     title: '接入点',

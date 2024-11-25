@@ -11,6 +11,7 @@ import {
   notification,
   Collapse,
   message,
+  Popover
 } from 'antd'
 const { Panel } = Collapse
 import styles from './index.module.scss'
@@ -28,7 +29,8 @@ import CommonHistoryList from '@/components/CommonHistoryList'
 import { isCanOption } from '@/utils/member'
 import TestModal from '../Modal/TestModal'
 import './index.ctc.css'
-import { FileTextOutlined, CopyTwoTone } from '@ant-design/icons'
+import UniformModal from '../Modal/UniformModal'
+import { FileTextOutlined, CopyTwoTone, InfoCircleOutlined } from '@ant-design/icons'
 const layout = {
   labelCol: {
     span: 2,
@@ -49,9 +51,15 @@ const paramLayout = {
 
 const DetailsView = (props) => {
   const { details, goto, dataTypeSelect = [], ruleVersion, roles, modelInputValueMap = [] } = props
+  console.log("🚀 ~ DetailsView ~ details:", details)
 
   const [testModalVisible, setTestModalVisible] = useState(false)
+  const [targetUniformParam, setTargetUniformParam] = useState('')
+  const [targetUniformParamType, setTargetUniformParamType] = useState('')
+  const [isUniformModalOpen, setUniformModalOpen] = useState(false);
   const formRef = useRef()
+  const actionRef = useRef()
+  const actionRef2 = useRef()
   const uploadProps = {
     name: 'file',
     label: '模型文件上传',
@@ -59,7 +67,9 @@ const DetailsView = (props) => {
     fieldProps: {
       withCredentials: true,
       listType: 'text',
-      onDownload: (file) => downloadNSEFFileWithUrl('file/download/' + file?.fileId, file),
+      onDownload: (file) => {
+        return downloadNSEFFileWithUrl(`modelFile/download?fileId=${file?.fileId}&fileName=${file?.name}`, file)
+      },
       showUploadList: {
         showDownloadIcon: true,
         showRemoveIcon: false,
@@ -76,9 +86,35 @@ const DetailsView = (props) => {
     },
     max: 1,
   }
-
+  const uploadUniformProps = {
+    name: 'uniformFile',
+    title: '添加文件',
+    label: '归一化文件',
+    accept: '.json',
+    fieldProps: {
+      withCredentials: true,
+      listType: 'text',
+      onDownload: (uniformFile) => {
+        return downloadNSEFFileWithUrl(`model-uniform-file/download?fileId=${uniformFile?.fileId}&fileName=${uniformFile?.name}`, uniformFile)
+      },
+      showUploadList: {
+        showDownloadIcon: true,
+        showRemoveIcon: false,
+      },
+      headers: {
+        ...window.cusReqHeads,
+      },
+    },
+    labelCol: {
+      span: 2,
+    },
+    wrapperCol: {
+      span: 8,
+    },
+    max: 1,
+  }
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       formRef.current.setFieldsValue({ ...details })
     })()
   }, [details?.modelName])
@@ -121,6 +157,19 @@ const DetailsView = (props) => {
     }
   }
 
+  const uniformModalClick = async (key, type) => {
+    switch (type) {
+      case 'INPUT':
+        setTargetUniformParam(key)
+        setTargetUniformParamType('INPUT')
+        break
+      case 'OUTPUT':
+        setTargetUniformParam(key)
+        setTargetUniformParamType('OUTPUT')
+        break
+    }
+    setUniformModalOpen(true)
+  }
   return (
     <div className="con-bg">
       <ProForm
@@ -177,6 +226,22 @@ const DetailsView = (props) => {
             disabled={true}
           />
           <ProFormUploadButton {...uploadProps} />
+          {
+            details?.uniformFile ? <ProFormUploadButton  {...uploadUniformProps} /> : <ProFormText
+              width="md"
+              label="归一化文件"
+              disabled={true}
+              value='无'
+              readonly
+            />
+          }
+          <ProFormText
+            width="md"
+            label="归一化模板"
+            disabled={true}
+            value={<a href={'/static/入出参归一化模板.json'} download>下载</a>}
+            readonly
+          />
         </Card>
         <Card
           title="配置信息"
@@ -198,6 +263,7 @@ const DetailsView = (props) => {
                     copyIconProps={false}
                     deleteIconProps={false}
                     creatorButtonProps={false}
+                    actionRef={actionRef}
                     labelCol={{
                       span: 0,
                     }}
@@ -213,7 +279,7 @@ const DetailsView = (props) => {
                               alignItems: 'baseline',
                               //width: '90%',
                             }}>
-                            <Col span={6}>
+                            <Col span={8}>
                               <ProFormText
                                 disabled={true}
                                 name="key"
@@ -222,7 +288,7 @@ const DetailsView = (props) => {
                                 {...paramLayout}
                               />
                             </Col>
-                            <Col span={8}>
+                            <Col span={5}>
                               <div>
                                 <ProForm.Item
                                   width="md"
@@ -255,7 +321,7 @@ const DetailsView = (props) => {
                                 {...paramLayout}
                               />
                             </Col>
-                            <Col span={4}>
+                            <Col span={5}>
                               <ProFormSelect
                                 disabled={true}
                                 options={dataTypeSelect}
@@ -265,6 +331,12 @@ const DetailsView = (props) => {
                                 {...paramLayout}
                               />
                             </Col>
+                            {
+                              details?.uniformFileId
+                                ? <a style={{ position: 'relative', top: '-2px', left: '10px' }} onClick={() => uniformModalClick(actionRef.current?.get(index)?.key, 'INPUT')} >归一化</a>
+                                : null
+                            }
+
                           </Row>
                         </ProForm.Group>
                       )
@@ -283,6 +355,7 @@ const DetailsView = (props) => {
                     alwaysShowItemLabel
                     copyIconProps={false}
                     deleteIconProps={false}
+                    actionRef={actionRef2}
                     creatorButtonProps={false}
                     labelCol={{
                       span: 0,
@@ -290,38 +363,46 @@ const DetailsView = (props) => {
                     wrapperCol={{
                       span: 24,
                     }}>
-                    <ProForm.Group key="outputsGroup">
-                      <Row>
-                        <Col span={8}>
-                          <ProFormText
-                            disabled={true}
-                            width="md"
-                            name="key"
-                            label="参数名称"
-                            {...paramLayout}
-                          />
-                        </Col>
-                        <Col span={8}>
-                          <ProFormText
-                            disabled={true}
-                            width="md"
-                            name="desc"
-                            label="参数描述"
-                            {...paramLayout}
-                          />
-                        </Col>
-                        <Col span={8}>
-                          <ProFormSelect
-                            disabled={true}
-                            options={dataTypeSelect}
-                            width="md"
-                            name="dataType"
-                            label="数据类型"
-                            {...paramLayout}
-                          />
-                        </Col>
-                      </Row>
-                    </ProForm.Group>
+                    {(f, index, action) => {
+                      return (
+                        <ProForm.Group key="outputsGroup">
+                          <Row>
+                            <Col span={8}>
+                              <ProFormText
+                                disabled={true}
+                                width="md"
+                                name="key"
+                                label="参数名称"
+                                {...paramLayout}
+                              />
+                            </Col>
+                            <Col span={7}>
+                              <ProFormText
+                                disabled={true}
+                                width="md"
+                                name="desc"
+                                label="参数描述"
+                                {...paramLayout}
+                              />
+                            </Col>
+                            <Col span={7}>
+                              <ProFormSelect
+                                disabled={true}
+                                options={dataTypeSelect}
+                                width="md"
+                                name="dataType"
+                                label="数据类型"
+                                {...paramLayout}
+                              />
+                            </Col>
+                            {
+                              details?.uniformFileId
+                                ? <a style={{ position: 'relative', top: '3px', left: '20px' }} onClick={() => uniformModalClick(actionRef2.current?.get(index)?.key, 'OUTPUT')}>归一化</a>
+                                : null
+                            }
+                          </Row>
+                        </ProForm.Group>)
+                    }}
                   </ProFormList>
                 </Panel>
               </Collapse>
@@ -358,6 +439,16 @@ const DetailsView = (props) => {
         form={formRef}
         testModalVisible={testModalVisible}
         setTestModalVisible={setTestModalVisible}></TestModal>
+      <UniformModal
+        isUniformModalOpen={isUniformModalOpen}
+        setUniformModalOpen={setUniformModalOpen}
+        params={{
+          fileId: details?.uniformFileId,
+          fileName: details?.uniformFileName,
+          name: targetUniformParam,
+          type: targetUniformParamType,
+        }}
+      />
     </div>
   )
 }
