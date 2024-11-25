@@ -3,8 +3,9 @@ import { Modal, Form, Button, message } from 'antd'
 import { Upload } from 'antd'
 import { UploadOutlined } from '@ant-design/icons'
 import importExcel from '@/utils/importExcel'
-import { importDetails } from '@/services/wide-table'
+import { queryData,importDetails } from '@/services/wide-table'
 import { getNSEFetchUrl } from '@/config'
+
 
 import { getEnv } from '@/utils'
 const FormItem = Form.Item
@@ -64,7 +65,20 @@ function Import(props) {
       if (info.file.status === 'done') {
         const { code, body, message } = info.file.response
         if (code == 0) {
-          props.onChange(body)
+          // props.onChange(body)
+          queryData({
+            name: params?.name,
+            "pageNo": 1,
+            "pageSize": 20,
+            platform:params?.platform
+          
+          }).then((res) => {
+            Modal.success({
+              title: '导入成功',
+              content: <div>{`共导入${body?.totalCnt}条;成功${body?.successCnt}条`}</div>,
+            })
+          })
+
         } else {
           Modal.warning({
             title: '导入失败',
