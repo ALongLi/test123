@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-26 15:30:24
+ * @LastEditTime: 2024-11-26 15:42:21
  * @FilePath: \cloudweb\src\pages\approve-center\permission-application\index.jsx
  * @Description: 审批中心---权限申请页
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -307,15 +307,16 @@ function ApprovePer({ goto, query, roles, userInfo }) {
 
   const handleApply = async (values) => {
     console.log('values', values,applyData)
-    const { id } = applyData || {}
+    const { id,ids } = applyData || {}
     const {applyReason } = values || {}
     const params = {
       userId:account,
       tenantId: rsk_tenant_id ? rsk_tenant_id : tenantId,
       applyReason,
-      ids: [id],
+      ids: ids? ids : [id],
     }
     const { code,body,message } = await applyPermission(params)
+    setApplyModalVisible(false)
     if (code == '0') {
       message.success(message)
       setApplyModalVisible(false)
@@ -323,26 +324,11 @@ function ApprovePer({ goto, query, roles, userInfo }) {
     }
   }
   const handleBatchApply = () => {
-    // Modal.confirm({
-    //   title: '确认删除吗？',
-    //   icon: <ExclamationCircleOutlined />,
-    //   content: '',
-    //   okText: '确认',
-    //   cancelText: '取消',
-    //   onOk: async (close) => {
-    //     let res = await del(selectedRowKeys)
-    //     if (res.code === '0') {
-    //       message.success(res.message || '删除成功')
-    //       actionRef.current.reload()
-    //     } else if (res.code == 1) {
-    //       message.warning(res?.message)
-    //       actionRef.current.reload()
-    //     } else {
-    //       close()
-    //     }
-    //   },
-    //   // centered: true,
-    // })
+    console.log("selectedRowKeys---",selectedRowKeys)
+    setApplyData({
+      ids: selectedRowKeys,
+    })
+    setApplyModalVisible(true)
   }
 
   return (
@@ -383,7 +369,11 @@ function ApprovePer({ goto, query, roles, userInfo }) {
                 let arr = []
                 
                 arr.push(
-                  <Button key="del" disabled={selectedRowKeys.length === 0} onClick={handleBatchApply}>
+                  <Button key="batchApply" 
+                   style={selectedRowKeys.length === 0 ? 
+                    { color: '#666' ,background: '#fff',cursor: 'not-allowed',width: '120px' }
+                  :{ color: '#fff' ,background: '#1890ff',width: '120px'}}
+                  disabled={selectedRowKeys.length === 0} onClick={handleBatchApply}>
                     批量申请
                   </Button>
                 )
