@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-26 19:51:44
+ * @LastEditTime: 2024-11-26 19:53:19
  * @FilePath: \cloudweb\src\pages\approve-center\permission-application\index.jsx
  * @Description: 审批中心---权限申请页
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -177,7 +177,7 @@ function ApprovePer({ goto, query, roles, userInfo }) {
       initialValue: 'all',
       valueEnum: {
         'all': { text: '全部' },
-        'OWN': { text: '已拥有' },
+        'OWN': { text: '我已拥有' },
       },
     },
     {
