@@ -106,7 +106,7 @@ function ApprovePer({ goto, query, roles, userInfo }) {
       tenantId: rsk_tenant_id ? rsk_tenant_id : tenantId,
     })
     const idMapObjects = roleGroup?.map(({ id, roleName, roleId }) => ({
-      value: id,
+      value: roleName,
       label: roleId + ' - ' + roleName,
     }))
     setRoleGroupList(idMapObjects)
@@ -350,22 +350,7 @@ function ApprovePer({ goto, query, roles, userInfo }) {
                 collapseRender: false,
                 optionRender: (searchConfig, formProps, dom) => {
                   let arr = [...dom.reverse()]
-                  // if (isCanOption(roles, ['nse_decision_table:edit','B00000102'])) {
-                  //   arr.push(
-                  //     ...[
-                  //       <Button
-                  //         icon={<PlusOutlined />}
-                  //         key="submit"
-                  //         type="primary"
-                  //         // disabled={!isCanOption(roles, ['nse_feature_function:edit'])}
-                  //         onClick={() => {
-                  //           goto(`/decision-table/details?type=add`)
-                  //         }}>
-                  //         新建
-                  //       </Button>,
-                  //     ]
-                  //   )
-                  // }
+                  
                   return arr
                 },
               }}
