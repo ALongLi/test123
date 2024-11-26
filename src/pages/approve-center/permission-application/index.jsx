@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-26 10:06:59
+ * @LastEditTime: 2024-11-26 10:18:33
  * @FilePath: \cloudweb\src\pages\approve-center\permission-application\index.jsx
  * @Description: 审批中心---权限申请页
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -27,6 +27,7 @@ import {
 import { getTenantUserInfo } from '@/services/common'
 import { useAsyncEffect } from 'ahooks'
 import { isCanOption } from '@/components/AuthWrapper/index'
+import { on } from 'events'
 const { TabPane } = Tabs
 
 const FormItem = Form.Item
@@ -296,6 +297,28 @@ function ApprovePer({ goto, query, roles, userInfo }) {
       actionRef.current?.reload()
     }
   }
+  const handleBatchApply = () => {
+    // Modal.confirm({
+    //   title: '确认删除吗？',
+    //   icon: <ExclamationCircleOutlined />,
+    //   content: '',
+    //   okText: '确认',
+    //   cancelText: '取消',
+    //   onOk: async (close) => {
+    //     let res = await del(selectedRowKeys)
+    //     if (res.code === '0') {
+    //       message.success(res.message || '删除成功')
+    //       actionRef.current.reload()
+    //     } else if (res.code == 1) {
+    //       message.warning(res?.message)
+    //       actionRef.current.reload()
+    //     } else {
+    //       close()
+    //     }
+    //   },
+    //   // centered: true,
+    // })
+  }
 
   return (
     <div>
@@ -310,8 +333,7 @@ function ApprovePer({ goto, query, roles, userInfo }) {
             </>
           }>
           
-        </Card>
-        <Card>
+      
            <ProTable
               columns={initColumns} 
               actionRef={actionRef}
@@ -326,7 +348,36 @@ function ApprovePer({ goto, query, roles, userInfo }) {
                 // labelWidth: '120',
                 labelWidth: 'auto',
                 collapseRender: false,
-                optionRender: (searchConfig, formProps, dom) => [...dom.reverse()],
+                optionRender: (searchConfig, formProps, dom) => {
+                  let arr = [...dom.reverse()]
+                  // if (isCanOption(roles, ['nse_decision_table:edit','B00000102'])) {
+                  //   arr.push(
+                  //     ...[
+                  //       <Button
+                  //         icon={<PlusOutlined />}
+                  //         key="submit"
+                  //         type="primary"
+                  //         // disabled={!isCanOption(roles, ['nse_feature_function:edit'])}
+                  //         onClick={() => {
+                  //           goto(`/decision-table/details?type=add`)
+                  //         }}>
+                  //         新建
+                  //       </Button>,
+                  //     ]
+                  //   )
+                  // }
+                  return arr
+                },
+              }}
+              toolBarRender={() => {
+                let arr = []
+                
+                arr.push(
+                  <Button key="del" disabled={selectedRowKeys.length === 0} onClick={handleBatchApply}>
+                    批量申请
+                  </Button>
+                )
+                return arr
               }}
               
               scroll={{
