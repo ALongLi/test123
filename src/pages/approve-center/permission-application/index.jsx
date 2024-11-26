@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-25 21:28:06
+ * @LastEditTime: 2024-11-26 10:06:59
  * @FilePath: \cloudweb\src\pages\approve-center\permission-application\index.jsx
  * @Description: 审批中心---权限申请页
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -290,6 +290,11 @@ function ApprovePer({ goto, query, roles, userInfo }) {
       ids: [id],
     }
     const { code,body,message } = await applyPermission(params)
+    if (code == '0') {
+      message.success(message)
+      setApplyModalVisible(false)
+      actionRef.current?.reload()
+    }
   }
 
   return (
