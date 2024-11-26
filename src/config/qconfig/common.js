@@ -28,7 +28,8 @@ export const common = {
     'DECISION_CUT_FLOW',
     'POST_ROUTE',
     'FEATURE_MAKEUP',
-    'TRIP_FULL_LINK'
+    'TRIP_FULL_LINK',
+    
   ],
   //#购物车中用到的类型
   ruleRootUrl: {
