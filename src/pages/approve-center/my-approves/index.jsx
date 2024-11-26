@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-26 13:42:10
+ * @LastEditTime: 2024-11-26 13:47:04
  * @FilePath: \cloudweb\src\pages\approve-center\my-approves\index.jsx
  * @Description: 审批中心---我的申请
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -192,6 +192,16 @@ function ApprovePer({ goto, query, roles, userInfo }) {
       dataIndex: 'roleDaoId',
       hideInSearch: true,
       width: 200,
+      render: (text, record) => {
+       
+        return (
+          <>
+              <div>
+                {record.roleId + '-'+ record.roleName}
+              </div>
+          </>
+        )
+     }
     },
      {
       title: '申请人',
