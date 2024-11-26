@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-26 15:42:21
+ * @LastEditTime: 2024-11-26 15:51:41
  * @FilePath: \cloudweb\src\pages\approve-center\permission-application\index.jsx
  * @Description: 审批中心---权限申请页
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -151,6 +151,7 @@ function ApprovePer({ goto, query, roles, userInfo }) {
       dataIndex: 'roleName',
       width: 200,
       valueType: 'select',
+      hideInTable: true,
       fieldProps: {
         options: roleGroupList,
         showSearch: true,
@@ -179,6 +180,12 @@ function ApprovePer({ goto, query, roles, userInfo }) {
         'false': { text: '未拥有' },
         'OWN': { text: '已拥有' },
       },
+    },
+    {
+      title: '角色名称',
+      dataIndex: 'roleName',
+      hideInSearch: true,
+      width: 200,
     },
     {
       title: '角色编号',

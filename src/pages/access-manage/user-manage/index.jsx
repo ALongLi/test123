@@ -26,8 +26,8 @@ function TableList({ goto }) {
 
   const initColumns = [
     {
-      title: '用户名',
-      dataIndex: 'userId',
+      title: '用户姓名',
+      dataIndex: 'userName',
       width: 200,
       // hideInSearch: true,
     },
