@@ -82,6 +82,27 @@ function TableList({ goto }) {
       },
     },
     {
+      title: '在职状态',
+      dataIndex: 'employeeStatus',
+      hideInSearch: true,
+      width: 200,
+      render: (_, { employeeStatus }) => {
+        return (
+          <>
+            <span>
+              {employeeStatus == '1' ? (
+                 <Tag style={{ marginLeft: '8px' }} color="green">
+                 在职
+               </Tag>
+              ) : ( <Tag style={{ marginLeft: '8px' }} color="red">
+              离职
+            </Tag>)}
+            </span>
+          </>
+        )
+      },
+    },
+    {
       title: '角色',
       dataIndex: 'roles',
       hideInSearch: true,
