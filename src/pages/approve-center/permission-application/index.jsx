@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-26 19:53:19
+ * @LastEditTime: 2024-11-26 20:12:51
  * @FilePath: \cloudweb\src\pages\approve-center\permission-application\index.jsx
  * @Description: 审批中心---权限申请页
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -321,12 +321,14 @@ function ApprovePer({ goto, query, roles, userInfo }) {
       applyReason,
       ids: ids? ids : [id],
     }
-    const { code,body,message } = await applyPermission(params)
-    setApplyModalVisible(false)
-    if (code == '0') {
-      message.success(message)
+    let res = await applyPermission(params)
+    console.log(res,'res')
+    if (res?.code == '0') {
+      message.success('申请已提交，请等待审批！')
       setApplyModalVisible(false)
       actionRef.current?.reload()
+    }else{
+      message.error(res?.message || '角色已申请，请等待审批')
     }
   }
   const handleBatchApply = () => {
@@ -409,6 +411,9 @@ function ApprovePer({ goto, query, roles, userInfo }) {
               manualRequest={false}
               tableAlertRender={false}
               rowSelection={{
+                getCheckboxProps: (record) => ({
+                  disabled: record.approvalApplyStatus == 'OWN',
+                }),
                 selectedRowKeys,
                 onChange: onSelectChange,
               }}
