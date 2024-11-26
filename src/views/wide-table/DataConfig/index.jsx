@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-25 14:23:03
+ * @LastEditTime: 2024-11-26 16:12:28
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -168,14 +168,20 @@ export default function DetailsView(props) {
    * @param {string} id
    */
   const onDelete = (idList) => {
-    console.log("idList--",idList)
-    deleteData({ids:idList}).then(res=>{
-      if(res.code=='0'){
-        message.success('批量删除成功')
-        actionRef.current.reload()
-        //setDataSource( dataSource.filter((item) => item.id !== record.id))
-      }
+  
+    Modal.confirm({
+      title: '确定批量删除数据？',
+      onOk() {
+        deleteData({ids:idList}).then(res=>{
+          if(res.code=='0'){
+            message.success('批量删除成功')
+            actionRef.current.reload()
+            //setDataSource( dataSource.filter((item) => item.id !== record.id))
+          }
+        })
+      },
     })
+    
     
   }
 
@@ -367,6 +373,7 @@ export default function DetailsView(props) {
                   if(data && data?.id) {
                     updatedParam.id = data?.id
                   }
+                  
                   const {
                     res,
                     code,
