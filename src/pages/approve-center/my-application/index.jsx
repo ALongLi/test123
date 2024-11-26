@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-26 13:51:11
+ * @LastEditTime: 2024-11-26 18:03:44
  * @FilePath: \cloudweb\src\pages\approve-center\my-application\index.jsx
  * @Description: 审批中心---我的申请
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -48,7 +48,7 @@ const customLayout = {
   },
 }
 
-function ApprovePer({ goto, query, roles, userInfo }) {
+function ApplyPer({ goto, query, roles, userInfo }) {
   const [form] = Form.useForm()
   const { rsk_tenant_id } = useRouteLoaderData('root-layout')
   const { account, userName } = userInfo // account 就是userid
@@ -57,8 +57,7 @@ function ApprovePer({ goto, query, roles, userInfo }) {
   const formRef = useRef()
   const  modalRef = useRef()
   console.log('userInfo', userInfo)
-  // 风险域下拉
-  const [dataGroupList,setDataGroupList] = useState([])
+ 
   // 角色下拉
   const [roleGroupList, setRoleGroupList] = useState([])
 
@@ -72,21 +71,11 @@ function ApprovePer({ goto, query, roles, userInfo }) {
 
   const [approveEnumsMap, setApproveEnumsMap] = useState({})
 
+ 
   const [applyStatusList, setApplyStatusList] = useState([
-    {
-      value: 'WAIT_APPROVE',
-      label: '待审批',
-    },
-    {
-      value: 'APPROVED',
-      label: '已审批',
-    },
   ])
-
   const [applyStatusMap, setApplyStatusMap] = useState({
-    'WAIT_APPROVE' : '待审批',
-    'APPROVED':'已审批',
-  
+   
 })
     // 申请角色弹窗
   useAsyncEffect(async () => {
@@ -100,30 +89,19 @@ function ApprovePer({ goto, query, roles, userInfo }) {
     }))
     setRoleGroupList(idMapObjects)
 
-     // 调用获取所有风险域
-    const { body: dataGroupBody } = await getAllDomains()
-   
-      const  domainList = dataGroupBody.flatMap(item => item.domainVos); 
-      console.log('domainList', domainList)
-      const domainMapList = domainList?.map(({ domainCode, domainName}) => ({
-        value: domainCode,
-        label: domainCode + ' - ' + domainName,
-      }))
-      setDataGroupList(domainMapList)
       // 获取所有枚举
-      const { body: approveEnums } = await getApproveEnums()
-      const approveEnumsMap = approveEnums?.ApprovalApplyStatus.map(({ code, desc }) => ({
+      const { body: allEnum } = await getApproveEnums()
+      const applyStatusList = allEnum?.ApplyStatus.map(({ code, desc }) => ({
         value: code,
         label: desc,
       }))
       
-      setApproveEnums(approveEnumsMap)
-      const mapObj = approveEnumsMap.reduce((obj, item) => {
+      setApplyStatusList(applyStatusList)
+      const mapObj = applyStatusList.reduce((obj, item) => {
         obj[item.value] = item.label;
         return obj;
     }, {});
-      setApproveEnumsMap(mapObj)
-      console.log('approveEnumsMap', mapObj)
+      setApplyStatusMap(mapObj)
   }, [])
 
   // 选中多个角色
@@ -298,4 +276,4 @@ function ApprovePer({ goto, query, roles, userInfo }) {
   )
 }
 
-export default withNavigation(ApprovePer)
+export default withNavigation(ApplyPer)

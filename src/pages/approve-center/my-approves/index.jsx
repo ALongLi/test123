@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-26 15:11:53
+ * @LastEditTime: 2024-11-26 18:01:33
  * @FilePath: \cloudweb\src\pages\approve-center\my-approves\index.jsx
  * @Description: 审批中心---我的申请
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -14,33 +14,20 @@ import { Button, Card, Checkbox, Col,
   Form,Descriptions , message, Modal, Row, Space,Tabs,Tag } from 'antd'
 import React, { useEffect, useRef, useState } from 'react'
 import { useParams, useRouteLoaderData, useLocation } from 'react-router-dom'
-import { useSelector } from 'react-redux'
 import { withNavigation } from '@/components/BasePage'
 import { 
-  getApproveRoleList,
   getAllDomains,
   getAllRoleGroup,
   getApproveEnums,
-  getApplyList,
   getApproveList,
   approveApplication
 
 } from '@/services/userGroup'
 import moment from 'moment'
-import { getTenantUserInfo } from '@/services/common'
 import { useAsyncEffect } from 'ahooks'
 import { isCanOption } from '@/components/AuthWrapper/index'
-const { TabPane } = Tabs
 
-const FormItem = Form.Item
-const layout = {
-  labelCol: {
-    span: 4,
-  },
-  wrapperCol: {
-    span: 10,
-  },
-}
+
 
 const modalLayout = {
   labelCol: {
@@ -54,49 +41,30 @@ const modalLayout = {
 function ApprovePer({ goto, query, roles, userInfo }) {
   const [form] = Form.useForm()
   const { rsk_tenant_id } = useRouteLoaderData('root-layout')
-  const { account, userName } = userInfo // account 就是userid
   const { tenantId } = useParams()
   const actionRef = useRef()
   const formRef = useRef()
   const  modalRef = useRef()
   console.log('userInfo', userInfo)
-  // 风险域下拉
-  const [dataGroupList,setDataGroupList] = useState([])
   // 角色下拉
   const [roleGroupList, setRoleGroupList] = useState([])
 
   // 选中申请的角色
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
 
-  // 所有下拉枚举
-  const [approveEnums, setApproveEnums] = useState([])
-
-  // 下拉枚举的map值
-
-  const [approveEnumsMap, setApproveEnumsMap] = useState({})
 
   const [applyStatusList, setApplyStatusList] = useState([
-    {
-      value: 'WAIT_APPROVE',
-      label: '待审批',
-    },
-    {
-      value: 'APPROVED',
-      label: '已审批',
-    },
   ])
   const [applyStatusMap, setApplyStatusMap] = useState({
-    'WAIT_APPROVE' : '待审批',
-    'APPROVED':'已审批',
-  
+   
 })
-    // 申请权限弹窗
+    // 审批弹窗
     const  [applyModalVisible,setApplyModalVisible] = useState(false)
 
-    // 申请权限 数据
+    // 审批权限 数据
     const [applyData,setApplyData] = useState({})
 
-    //权限详情 弹窗
+    //审批详情 弹窗
       
   const [approveDetailVisible,setApproveDetailVisible] = useState(false)
   const [approveDetailData,setApproveDetailData] = useState({})
@@ -112,30 +80,19 @@ function ApprovePer({ goto, query, roles, userInfo }) {
     }))
     setRoleGroupList(idMapObjects)
 
-     // 调用获取所有风险域
-    const { body: dataGroupBody } = await getAllDomains()
-   
-      const  domainList = dataGroupBody.flatMap(item => item.domainVos); 
-      console.log('domainList', domainList)
-      const domainMapList = domainList?.map(({ domainCode, domainName}) => ({
-        value: domainCode,
-        label: domainCode + ' - ' + domainName,
-      }))
-      setDataGroupList(domainMapList)
       // 获取所有枚举
-      const { body: approveEnums } = await getApproveEnums()
-      const approveEnumsMap = approveEnums?.ApprovalApplyStatus.map(({ code, desc }) => ({
+      const { body: allEnum } = await getApproveEnums()
+      const applyStatusList = allEnum?.ApplyStatus.map(({ code, desc }) => ({
         value: code,
         label: desc,
       }))
       
-      setApproveEnums(approveEnumsMap)
-      const mapObj = approveEnumsMap.reduce((obj, item) => {
+      setApplyStatusList(applyStatusList)
+      const mapObj = applyStatusList.reduce((obj, item) => {
         obj[item.value] = item.label;
         return obj;
     }, {});
-      setApproveEnumsMap(mapObj)
-      console.log('approveEnumsMap', mapObj)
+      setApplyStatusMap(mapObj)
   }, [])
 
   // 选中多个角色
@@ -148,7 +105,7 @@ function ApprovePer({ goto, query, roles, userInfo }) {
   }, [])
   const initColumns = [
     {
-      title: '审批角色列表',
+      title: '审批角色',
       dataIndex: 'roleId',
       width: 200,
       hideInTable: true,
