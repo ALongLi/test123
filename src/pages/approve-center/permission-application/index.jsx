@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-26 10:18:33
+ * @LastEditTime: 2024-11-26 15:30:24
  * @FilePath: \cloudweb\src\pages\approve-center\permission-application\index.jsx
  * @Description: 审批中心---权限申请页
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -170,11 +170,23 @@ function ApprovePer({ goto, query, roles, userInfo }) {
       },
     },
     {
+      title: '查看角色范围',
+      dataIndex: 'approvalApplyStatus',
+      hideInTable: true,
+      valueType: 'radio',
+      initialValue: 'false',
+      valueEnum: {
+        'false': { text: '未拥有' },
+        'OWN': { text: '已拥有' },
+      },
+    },
+    {
       title: '角色编号',
       dataIndex: 'roleId',
       hideInSearch: true,
       width: 200,
     },
+
     {
       title: '是否拥有',
       dataIndex: 'approvalApplyStatus',
@@ -256,16 +268,29 @@ function ApprovePer({ goto, query, roles, userInfo }) {
         let arr = [
           
         ]
-        arr.push(
-          <a
-            key="apply"
-            onClick={() => {
-              setApplyData(record)
-              setApplyModalVisible(true)
-            }}>
-            申请角色
-          </a>
-        )
+        if(record?.approvalApplyStatus === 'NOT_OWN'){
+          arr.push(
+            <Button
+              key="apply"
+              type='primary'
+              onClick={() => {
+                setApplyData(record)
+                setApplyModalVisible(true)
+              }}>
+              申请角色
+            </Button>
+          )
+        }else{
+          arr.push(
+            <Button
+              key="detail"
+              style={{ color: '#fff' ,background: '#ccc',cursor: 'not-allowed' }}
+             >
+              申请角色
+            </Button>
+            )
+        } 
+        
        
         
         return arr
