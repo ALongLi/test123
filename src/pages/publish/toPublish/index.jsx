@@ -597,11 +597,11 @@ class Index extends MyBasePage {
         'DECISION_CUT_FLOW',
         'FEATURE_MAKEUP',
         'TRIP_FULL_LINK',
-        'WIDE_TABLE'
       ].includes(item?.ruleCartType)
     }) || newCartList?.every((item) => {
       return [
         'COUNTER_FLOW_DATA',
+        'WIDE_TABLE'
       ].includes(item?.ruleCartType)
     })
 
