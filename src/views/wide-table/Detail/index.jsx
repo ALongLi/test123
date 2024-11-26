@@ -49,7 +49,7 @@ export default function Detail(props) {
   const [editableKeys, setEditableRowKeys] = useState(() => [])
   const [outEditableKeys, setOutEditableKeys] = useState(() => [])
   const [isShowValidDay, setIsShowValidDay] = useState(details?.evictionPolicy == 'CUSTOMIZE')
-
+  const [isShowCode, setIsShowCode] = useState(details?.validField == 'CUSTOMIZE')
   const validTypeEnum = {
     'NEVER': '永久有效',
     'CUSTOMIZE': '自定义有效期',
@@ -485,25 +485,32 @@ export default function Detail(props) {
                       // mode: 'multiple',
                         // options: scenes.list,
                         // fieldNames: { label: 'value', value: 'key' },
+                        onChange: (value) => {
+                          console.log('validField',value)
+                          setIsShowCode(value=='CUSTOMIZE')
+                        }
                       }}
                       rules={[{ required: true, message: '这是必填项' }]}
                     />
                   </Col>
-                  <Col span={24}>
-                    <ProFormSelect
-                      name="customField"
-                      label="表定义字段"
-                      placeholder="请选择"
-                      //disabled
-                      // valueEnum={validTypeEnum}
-                      fieldProps={{
-                      //  mode: 'multiple',
-                        options: outDataSource,
-                        fieldNames: { label: 'fieldName', value: 'fieldName' },
-                      }}
-                      rules={[{ required: true, message: '这是必填项' }]}
-                    />
-                  </Col>
+                  {isShowCode && (
+                    <Col span={24}>
+                      <ProFormSelect
+                        name="customField"
+                        label="表定义字段"
+                        placeholder="请选择"
+                        //disabled
+                        // valueEnum={validTypeEnum}
+                        fieldProps={{
+                        //  mode: 'multiple',
+                          options: outDataSource,
+                          fieldNames: { label: 'fieldName', value: 'fieldName' },
+                        }}
+                        rules={[{ required: true, message: '这是必填项' }]}
+                      />
+                    </Col>
+                  )}
+                  
                 </>
               ) }
               
