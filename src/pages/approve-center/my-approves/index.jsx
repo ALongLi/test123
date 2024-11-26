@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-26 13:54:43
+ * @LastEditTime: 2024-11-26 14:57:30
  * @FilePath: \cloudweb\src\pages\approve-center\my-approves\index.jsx
  * @Description: 审批中心---我的申请
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -243,7 +243,6 @@ function ApprovePer({ goto, query, roles, userInfo }) {
       render: (text, record) => {
         const idMapArray = Object.entries(record?.reviewerEmployees);  
         const idMapObjects = idMapArray.map(([key, value]) => ({ key, value }));  
-        console.log("idMapObjects---",idMapObjects)
         return (
           <>
              {Array.isArray(idMapObjects) ? (
@@ -328,7 +327,7 @@ function ApprovePer({ goto, query, roles, userInfo }) {
     const params = {
       approveId,
       action:1,
-      comment,
+      comment:comment ? comment : undefined,
       
     }
     const { code,body,message } = await approveApplication(params)
@@ -353,7 +352,7 @@ function ApprovePer({ goto, query, roles, userInfo }) {
     const params = {
       approveId,
       action:-1,
-      comment,
+      comment:comment ? comment : undefined,
       
     }
     const { code,body,message } = await approveApplication(params)
@@ -451,7 +450,7 @@ function ApprovePer({ goto, query, roles, userInfo }) {
             width="xl"
             label="审批备注"
             name="comment"
-            rules={[{ required: true, message: '请输入审批备注' }]}
+           
           />
         </ModalForm>
       
