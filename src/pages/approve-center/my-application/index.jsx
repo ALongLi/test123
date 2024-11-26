@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-26 13:27:53
+ * @LastEditTime: 2024-11-26 13:51:11
  * @FilePath: \cloudweb\src\pages\approve-center\my-application\index.jsx
  * @Description: 审批中心---我的申请
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -72,8 +72,22 @@ function ApprovePer({ goto, query, roles, userInfo }) {
 
   const [approveEnumsMap, setApproveEnumsMap] = useState({})
 
+  const [applyStatusList, setApplyStatusList] = useState([
+    {
+      value: 'WAIT_APPROVE',
+      label: '待审批',
+    },
+    {
+      value: 'APPROVED',
+      label: '已审批',
+    },
+  ])
 
-
+  const [applyStatusMap, setApplyStatusMap] = useState({
+    'WAIT_APPROVE' : '待审批',
+    'APPROVED':'已审批',
+  
+})
     // 申请角色弹窗
   useAsyncEffect(async () => {
     // 获取所有角色下拉
@@ -173,6 +187,14 @@ function ApprovePer({ goto, query, roles, userInfo }) {
       dataIndex: 'status',
       hideInSearch: true,
       width: 200,
+      render: (text, record) => {
+        return (
+          <>
+            {applyStatusMap[text]}
+          </>
+        )
+       
+      },
     },
     {
       title: '审批人列表',
