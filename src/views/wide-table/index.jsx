@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-06 19:48:26
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-15 14:48:53
+ * @LastEditTime: 2024-11-26 10:04:22
  * @FilePath: \cloudweb\src\views\wide-table\index.jsx
  * @Description: 
  * Copyright (c) 2024 by trip fiance, All Rights Reserved. 
@@ -59,7 +59,7 @@ export default function Index(props) {
       dataIndex: 'onlyViewMyself',
       hideInTable: true,
       valueType: 'radio',
-      initialValue: 'false',
+      initialValue: 'true',
       valueEnum: {
         false: { text: '全部' },
         true: { text: '只看自己' },
