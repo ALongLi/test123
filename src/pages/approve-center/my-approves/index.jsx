@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-25 22:30:31
+ * @LastEditTime: 2024-11-26 10:07:51
  * @FilePath: \cloudweb\src\pages\approve-center\my-approves\index.jsx
  * @Description: 审批中心---我的申请
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -77,11 +77,11 @@ function ApprovePer({ goto, query, roles, userInfo }) {
 
   const [applyStatusList, setApplyStatusList] = useState([
     {
-      value: '1',
+      value: 'WAIT_APPROVE',
       label: '待审批',
     },
     {
-      value: '2',
+      value: 'APPROVED',
       label: '已审批',
     },
   ])
@@ -177,7 +177,7 @@ function ApprovePer({ goto, query, roles, userInfo }) {
       hideInTable: true,
       valueType: 'select',
       fieldProps: {
-        options: approveEnums,
+        options: applyStatusList,
         
         // fieldNames: { label: 'userGroupName', value: 'userGroupNo' },
       },
