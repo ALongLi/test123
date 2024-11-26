@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-26 15:51:41
+ * @LastEditTime: 2024-11-26 18:06:24
  * @FilePath: \cloudweb\src\pages\approve-center\permission-application\index.jsx
  * @Description: 审批中心---权限申请页
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -106,7 +106,7 @@ function ApprovePer({ goto, query, roles, userInfo }) {
       tenantId: rsk_tenant_id ? rsk_tenant_id : tenantId,
     })
     const idMapObjects = roleGroup?.map(({ id, roleName, roleId }) => ({
-      value: roleName,
+      value: id,
       label: roleId + ' - ' + roleName,
     }))
     setRoleGroupList(idMapObjects)
