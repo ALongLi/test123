@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-26 14:57:30
+ * @LastEditTime: 2024-11-26 15:11:53
  * @FilePath: \cloudweb\src\pages\approve-center\my-approves\index.jsx
  * @Description: 审批中心---我的申请
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -95,8 +95,11 @@ function ApprovePer({ goto, query, roles, userInfo }) {
 
     // 申请权限 数据
     const [applyData,setApplyData] = useState({})
-      
 
+    //权限详情 弹窗
+      
+  const [approveDetailVisible,setApproveDetailVisible] = useState(false)
+  const [approveDetailData,setApproveDetailData] = useState({})
     // 申请角色弹窗
   useAsyncEffect(async () => {
     // 获取所有角色下拉
@@ -210,7 +213,7 @@ function ApprovePer({ goto, query, roles, userInfo }) {
     },
      {
       title: '申请人',
-      dataIndex: 'roleDaoId',
+      dataIndex: 'applicantUserName',
       hideInSearch: true,
       width: 200,
     },
@@ -299,8 +302,8 @@ function ApprovePer({ goto, query, roles, userInfo }) {
           arr.push(<a
               key="detail"
               onClick={() => {
-                // setApplyData(record)
-                // setApplyModalVisible(true)
+                setApproveDetailData(record)
+                setApproveDetailVisible(true)
               }}>
               详情
             </a>)
@@ -453,6 +456,27 @@ function ApprovePer({ goto, query, roles, userInfo }) {
            
           />
         </ModalForm>
+         <Modal
+          title={'权限审批详情'}
+          open={approveDetailVisible}
+          maskClosable={false}
+          onOk={() => {
+           
+            setApproveDetailVisible(false)
+          }}
+          onCancel={()=>{
+            
+            setApproveDetailVisible(false)
+          }}
+          
+
+          >
+            <div>
+              <span>审批备注:</span>
+              <span>{approveDetailData?.comment}</span>
+            </div>
+
+         </Modal>
       
         
     
