@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-26 18:01:33
+ * @LastEditTime: 2024-11-26 20:24:46
  * @FilePath: \cloudweb\src\pages\approve-center\my-approves\index.jsx
  * @Description: 审批中心---我的申请
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -290,10 +290,10 @@ function ApprovePer({ goto, query, roles, userInfo }) {
       comment:comment ? comment : undefined,
       
     }
-    const { code,body,message } = await approveApplication(params)
-    setApplyModalVisible(false)
-    if(code == '0'){
-      message.success(message)
+    let res = await approveApplication(params)
+    
+    if(res?.code == '0'){
+      message.success(res?.message)
       setApplyModalVisible(false)
       await getApproveList({
         pageNo: 1,
@@ -301,6 +301,10 @@ function ApprovePer({ goto, query, roles, userInfo }) {
       })
       actionRef.current.reload()
       formRef.current.resetFields()
+    }else{
+      message.error(res?.message)
+      actionRef.current.reload()
+      formRef.current.reload()
     }
   }
   const handleConfuse = async () => {
@@ -315,15 +319,19 @@ function ApprovePer({ goto, query, roles, userInfo }) {
       comment:comment ? comment : undefined,
       
     }
-    const { code,body,message } = await approveApplication(params)
+    let res  = await approveApplication(params)
     setApplyModalVisible(false)
-    if(code == '0'){
-      message.success(message)
+    if(res?.code == '0'){
+      message.success(res?.message)
       setApplyModalVisible(false)
       await getApproveList({
         pageNo: 1,
         pageSize: 20,
       })
+      actionRef.current.reload()
+      formRef.current.reload()
+    }else{
+      message.error(res?.message)
       actionRef.current.reload()
       formRef.current.reload()
     }
