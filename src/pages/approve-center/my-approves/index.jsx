@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-26 10:07:51
+ * @LastEditTime: 2024-11-26 13:42:10
  * @FilePath: \cloudweb\src\pages\approve-center\my-approves\index.jsx
  * @Description: 审批中心---我的申请
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -154,16 +154,14 @@ function ApprovePer({ goto, query, roles, userInfo }) {
     },
     {
       title: '申请时间',
-      dataIndex: 'createTimeStart',
-      valueType: 'dateRange',
-     
+      dataIndex: 'dateTimeRange',
+      valueType: 'dateTimeRange',
       hideInTable: true,
-      // fieldProps: {
-      //   showTime: {
-      //     defaultValue: [moment('HH:mm:ss'), moment( 'HH:mm:ss')],
-      //   },
-      // },
-      //initialValue: [startTime, endTime],
+      fieldProps: {
+        showTime: {
+          defaultValue: [moment('00:00:00', 'HH:mm:ss'), moment('23:59:59', 'HH:mm:ss')],
+        },
+      },
     },
     {
       title: '申请人姓名',
@@ -378,9 +376,12 @@ function ApprovePer({ goto, query, roles, userInfo }) {
                  
                   pageNo: params.current || 1,
                   pageSize: params.pageSize || 20,
+                  createTimeStart: params?.dateTimeRange?.[0] ? params?.dateTimeRange?.[0] :undefined,
+                  createTimeEnd: params?.dateTimeRange?.[1] ? params?.dateTimeRange?.[1] :undefined,
                 
                 }
                 delete relParams.current
+                delete relParams.dateTimeRange
                 const { body } = await getApproveList(relParams)
                 return {
                   data: body?.data || [],
