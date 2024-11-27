@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-27 17:02:05
+ * @LastEditTime: 2024-11-27 17:31:20
  * @FilePath: \cloudweb\src\pages\approve-center\permission-application\index.jsx
  * @Description: 审批中心---权限申请页
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -203,11 +203,16 @@ function ApprovePer({ goto, query, roles, userInfo }) {
         return (
           <>
             <span>
-              {record?.approvalApplyStatus == 'NOT_OWN' ? (
+              {record?.approvalApplyStatus == 'OWN' ? (
                  <Tag style={{ marginLeft: '8px' }} color="green">
                  {approveEnumsMap?.[record?.approvalApplyStatus]}
                </Tag>
-              ) : ( <Tag style={{ marginLeft: '8px' }} color="red">
+              ) : record?.approvalApplyStatus == 'WAIT_APPROVE' ?(
+                <Tag style={{ marginLeft: '8px' }} color="blue">
+                 {approveEnumsMap?.[record?.approvalApplyStatus]}
+               </Tag>
+              ) :
+               ( <Tag style={{ marginLeft: '8px' }} color="red">
               {approveEnumsMap?.[record?.approvalApplyStatus]}
             </Tag>)}
             </span>
