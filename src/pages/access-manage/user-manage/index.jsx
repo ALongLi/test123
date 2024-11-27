@@ -29,7 +29,7 @@ function TableList({ goto }) {
       title: '用户姓名',
       dataIndex: 'userName',
       width: 200,
-      // hideInSearch: true,
+      hideInTable: true,
     },
     {
       hideInTable: true,
@@ -60,7 +60,12 @@ function TableList({ goto }) {
       dataIndex: 'updateUserName',
       hideInTable: true,
     },
-
+    {
+      title: '用户名',
+      dataIndex: 'userId',
+      width: 200,
+      hideInSearch: true,
+    },
     {
       title: '姓名',
       dataIndex: 'userName',
