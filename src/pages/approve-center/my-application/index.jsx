@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-26 18:03:44
+ * @LastEditTime: 2024-11-27 17:18:51
  * @FilePath: \cloudweb\src\pages\approve-center\my-application\index.jsx
  * @Description: 审批中心---我的申请
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -10,7 +10,7 @@
 
 import ProTable from '@ant-design/pro-table'
 import { Button, Card, Checkbox, Col, 
-  Form,Descriptions , message, Modal, Row, Space,Tabs } from 'antd'
+  Form,Descriptions , message, Tag,Modal, Row, Space,Tabs } from 'antd'
 import React, { useEffect, useRef, useState } from 'react'
 import { useParams, useRouteLoaderData, useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
@@ -166,9 +166,18 @@ function ApplyPer({ goto, query, roles, userInfo }) {
       hideInSearch: true,
       width: 200,
       render: (text, record) => {
+       
         return (
           <>
-            {applyStatusMap[text]}
+            <span>
+              {text == 'WAIT_APPROVE' ? (
+                 <Tag style={{ marginLeft: '8px' }} color="blue">
+                 {applyStatusMap[text]}
+               </Tag>
+              ) : text == 'APPROVED' ? ( <Tag style={{ marginLeft: '8px' }} color="green">
+               {applyStatusMap[text]}
+            </Tag>) : ( <Tag style={{ marginLeft: '8px' }} color="red"> {applyStatusMap[text]}</Tag>)}
+            </span>
           </>
         )
        
@@ -262,10 +271,10 @@ function ApplyPer({ goto, query, roles, userInfo }) {
               }}
               manualRequest={false}
               tableAlertRender={false}
-              rowSelection={{
-                selectedRowKeys,
-                onChange: onSelectChange,
-              }}
+              // rowSelection={{
+              //   selectedRowKeys,
+              //   onChange: onSelectChange,
+              // }}
              
             />
        

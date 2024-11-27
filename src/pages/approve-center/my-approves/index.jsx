@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-27 13:40:14
+ * @LastEditTime: 2024-11-27 17:19:31
  * @FilePath: \cloudweb\src\pages\approve-center\my-approves\index.jsx
  * @Description: 审批中心---我的申请
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -189,9 +189,18 @@ function ApprovePer({ goto, query, roles, userInfo }) {
       render: (text, record) => {
         return (
           <>
-            {applyStatusMap[text]}
+            <span>
+              {text == 'WAIT_APPROVE' ? (
+                 <Tag style={{ marginLeft: '8px' }} color="blue">
+                 {applyStatusMap[text]}
+               </Tag>
+              ) : text == 'APPROVED' ? ( <Tag style={{ marginLeft: '8px' }} color="green">
+               {applyStatusMap[text]}
+            </Tag>) : ( <Tag style={{ marginLeft: '8px' }} color="red"> {applyStatusMap[text]}</Tag>)}
+            </span>
           </>
         )
+       
        
       },
     },
@@ -382,10 +391,7 @@ function ApprovePer({ goto, query, roles, userInfo }) {
               }}
               manualRequest={false}
               tableAlertRender={false}
-              rowSelection={{
-                selectedRowKeys,
-                onChange: onSelectChange,
-              }}
+             
              
             />
        
