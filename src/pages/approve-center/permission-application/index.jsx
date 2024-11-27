@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-27 17:31:20
+ * @LastEditTime: 2024-11-27 17:33:01
  * @FilePath: \cloudweb\src\pages\approve-center\permission-application\index.jsx
  * @Description: 审批中心---权限申请页
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -520,11 +520,11 @@ function ApprovePer({ goto, query, roles, userInfo }) {
                   {Object.entries(reviewerData).map(([key, value]) => (
                   <>
                    <Descriptions.Item  >
-                      {value?.match(/([^(]+)\(([^)]+)\)/)?.[1]}
+                      {value?.match(/([^(]+)\(([^)]+)\)/)?.[2]}
                     </Descriptions.Item>
                     <Descriptions.Item  >
                       <span style={{marginRight: '10px'}}>
-                         {value?.match(/([^(]+)\(([^)]+)\)/)?.[2]}
+                         {value?.match(/([^(]+)\(([^)]+)\)/)?.[1]}
                       </span>
                   
                       <a
