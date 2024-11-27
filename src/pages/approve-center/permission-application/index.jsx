@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-26 20:12:51
+ * @LastEditTime: 2024-11-27 13:28:51
  * @FilePath: \cloudweb\src\pages\approve-center\permission-application\index.jsx
  * @Description: 审批中心---权限申请页
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -27,7 +27,7 @@ import {
 import { getTenantUserInfo } from '@/services/common'
 import { useAsyncEffect } from 'ahooks'
 import { isCanOption } from '@/components/AuthWrapper/index'
-import { on } from 'events'
+
 const { TabPane } = Tabs
 
 const FormItem = Form.Item
@@ -147,7 +147,7 @@ function ApprovePer({ goto, query, roles, userInfo }) {
   const initColumns = [
     {
       title: '角色名称',
-      dataIndex: 'roleName',
+      dataIndex: 'id',
       width: 200,
       valueType: 'select',
       hideInTable: true,
