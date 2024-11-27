@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-27 16:46:02
+ * @LastEditTime: 2024-11-27 17:02:05
  * @FilePath: \cloudweb\src\pages\approve-center\permission-application\index.jsx
  * @Description: 审批中心---权限申请页
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -10,7 +10,7 @@
 
 import ProTable from '@ant-design/pro-table'
 import { Button, Card, Checkbox, Col, 
-  Form,Descriptions , message, Modal, Row, Space,Tabs } from 'antd'
+  Form,Descriptions , message, Modal,Tag, Row, Space,Tabs } from 'antd'
 import { ModalForm, ProFormTextArea } from '@ant-design/pro-form'
 import React, { useEffect, useRef, useState } from 'react'
 import { useParams, useRouteLoaderData, useLocation } from 'react-router-dom'
@@ -200,7 +200,19 @@ function ApprovePer({ goto, query, roles, userInfo }) {
       hideInSearch: true,
       width: 200,
       render: (_, record) => {
-        return <div>{approveEnumsMap?.[record?.approvalApplyStatus]}</div>
+        return (
+          <>
+            <span>
+              {record?.approvalApplyStatus == 'NOT_OWN' ? (
+                 <Tag style={{ marginLeft: '8px' }} color="green">
+                 {approveEnumsMap?.[record?.approvalApplyStatus]}
+               </Tag>
+              ) : ( <Tag style={{ marginLeft: '8px' }} color="red">
+              {approveEnumsMap?.[record?.approvalApplyStatus]}
+            </Tag>)}
+            </span>
+          </>
+        )
       },
     },
     // {
