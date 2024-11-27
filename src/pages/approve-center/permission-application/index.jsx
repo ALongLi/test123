@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-27 13:28:51
+ * @LastEditTime: 2024-11-27 16:46:02
  * @FilePath: \cloudweb\src\pages\approve-center\permission-application\index.jsx
  * @Description: 审批中心---权限申请页
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -170,14 +170,15 @@ function ApprovePer({ goto, query, roles, userInfo }) {
       },
     },
     {
-      title: '查看角色范围',
+      title: '角色范围',
       dataIndex: 'approvalApplyStatus',
       hideInTable: true,
-      valueType: 'radio',
-      initialValue: 'all',
-      valueEnum: {
-        'all': { text: '全部' },
-        'OWN': { text: '我已拥有' },
+      width: 200,
+      valueType: 'select',
+      fieldProps: {
+        options: approveEnums,
+        showSearch: true,
+        // fieldNames: { label: 'userGroupName', value: 'userGroupNo' },
       },
     },
     {
@@ -202,12 +203,12 @@ function ApprovePer({ goto, query, roles, userInfo }) {
         return <div>{approveEnumsMap?.[record?.approvalApplyStatus]}</div>
       },
     },
-    {
-      title: '更新时间',
-      dataIndex: 'updateTime',
-      hideInSearch: true,
-      width: 200,
-    },
+    // {
+    //   title: '更新时间',
+    //   dataIndex: 'updateTime',
+    //   hideInSearch: true,
+    //   width: 200,
+    // },
     {
       title: '数据权限',
       key: 'allowViewRiskDomain',
@@ -412,7 +413,7 @@ function ApprovePer({ goto, query, roles, userInfo }) {
               tableAlertRender={false}
               rowSelection={{
                 getCheckboxProps: (record) => ({
-                  disabled: record.approvalApplyStatus == 'OWN',
+                  disabled: record.approvalApplyStatus != 'NOT_OWN',
                 }),
                 selectedRowKeys,
                 onChange: onSelectChange,
