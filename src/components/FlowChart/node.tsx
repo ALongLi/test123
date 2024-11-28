@@ -137,7 +137,9 @@ export default class NodeManager {
   }
   toggleCollapse(node: Node, collapsed: boolean) {
     const graphData = this.flowRef.dataManager.getGraphData()
-    const { edges, nodes, direction } = graphData
+    const { nodes } = graphData
+    const { edges, needPickOutEdge } = this.flowRef.layout.initEdge(graphData?.edges) //初始化边
+    graphData.edges = edges
     const allChilds = this.flowRef.nodeManager.getSuccessors(node.id)
     const childsMap = {}
     allChilds?.sort((a, b) => {
@@ -242,7 +244,7 @@ export default class NodeManager {
         // step4: 其余节点整体下移
         first1?.forEach((item) => {
           const { position } = item
-          position.y = position.y + (sortedLeafNodes.length-1) * (this.layoutMargin.y)
+          position.y = position.y + (sortedLeafNodes.length - 1) * (this.layoutMargin.y)
           const nodeitem = this.flowRef._graphRef.getCellById(item.id)
           nodeitem.setProp('position', {
             ...position,
@@ -268,7 +270,7 @@ export default class NodeManager {
       dealedChilds[parentNode?.id] = parentNode
 
       // 现在开始递归处理父亲的父亲,直到处理到所点击的收缩/展开节点
-      if (this.flowRef.nodeManager.getParentNode(parentNode.id)[0].id != clickNode.id) {
+      if (parentNode.id != clickNode.id) {
         this.flowRef.nodeManager.dealExpandNodesPosition(parentNode, dealedChilds, clickNode)
       }
     }
