@@ -273,6 +273,23 @@ export default function Detail(props) {
     }
     setBatchVisible(visible)
   }
+  function parseInputParams(input) {
+    const lines = input?.split('\n');
+    console.log("lines--",lines)
+    const result = [];
+ 
+    lines?.forEach((line,index) => {
+        const [fieldName, desc] = line.split(':');
+        result.push({
+             'id':Date.now().toString()+index,
+            "fieldName": fieldName?.trim(), // 使用 trim() 去除可能存在的空白字符
+            "desc": desc?.trim(),           // 同样去除描述中的空白字符
+            "dataType": "STRING"
+        });
+    });
+ 
+    return result;
+}
   return (
     <div className={styles.fmDetails}>
       <ProForm
@@ -542,21 +559,34 @@ export default function Detail(props) {
             </Row>
         </Card>
         <ModalForm
-          title={'批量添加入参'}
+          title={'批量添加出入参'}
           formRef={modalRef}
           width="500px"
           visible={batchVisible}
           onFinish={async (val) => {
             console.log("val--",val)
-
-            
+            const inputList = parseInputParams(val?.inputParamsList);
+            const outputList = parseInputParams(val?.outputParamsList);
+            console.log("inputList--",inputList,outputList)
             setDataSource([
-              ...dataSource
+              ...dataSource,
+              ...inputList
             ])
-                      
+            setOutDataSource(
+              [
+                ...outDataSource,
+                ...outputList
+              ]
+            )
+              
             form.setFieldsValue({
               inputParams: [
-                ...dataSource
+                ...dataSource,
+                ...inputList
+              ],
+              outputParams: [
+                ...outDataSource,
+              ...outputList
               ],
             })
            setBatchVisible(false)
@@ -569,7 +599,13 @@ export default function Detail(props) {
           <ProFormTextArea
             width="xl"
             label="入参"
-            name="inputParams"
+            name="inputParamsList"
+            
+          />
+          <ProFormTextArea
+            width="xl"
+            label="出参"
+            name="outputParamsList"
             
           />
         </ModalForm>
