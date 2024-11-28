@@ -378,7 +378,7 @@ export default function Detail(props) {
                   value={dataSource}
                   onChange={setDataSource}
                   recordCreatorProps={
-                    publishStatus
+                    publishStatus 
                       ? false
                       : {
                           position: 'bottom',
@@ -434,7 +434,9 @@ export default function Detail(props) {
                   columns={outColumns}
                   value={outDataSource}
                   onChange={setOutDataSource}
-                  recordCreatorProps={{
+                  recordCreatorProps={ outDataSource?.length > 99
+                    ? false
+                    : {
                     position: 'bottom',
                     newRecordType: 'dataSource',
                     record: () => ({ id: Date.now().toString(),dataType: 'STRING' }),
