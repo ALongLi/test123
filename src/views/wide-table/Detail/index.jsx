@@ -28,7 +28,10 @@ const customLayout = {
     span: 22,
   },
 }
-
+const placeholderText = `参数名1:参数描述1
+参数名2:参数描述2
+参数名3:参数描述3
+`;
 
 
 export default function Detail(props) {
@@ -599,12 +602,15 @@ export default function Detail(props) {
           <ProFormTextArea
             width="xl"
             label="入参"
+            placeholder={placeholderText} 
             name="inputParamsList"
+
             
           />
           <ProFormTextArea
             width="xl"
             label="出参"
+            placeholder={placeholderText} 
             name="outputParamsList"
             
           />
