@@ -1,6 +1,13 @@
 import { getWebSites } from '@/services/common'
 import { saveTenant, tenantDetail } from '@/services/tenant/user'
-import { ModalForm, ProFormCheckbox, ProFormText, ProFormTextArea } from '@ant-design/pro-form'
+import { getEmpInfo } from '@/services/userGroup'
+import {
+  ModalForm,
+  ProFormCheckbox,
+  ProFormSelect,
+  ProFormText,
+  ProFormTextArea,
+} from '@ant-design/pro-form'
 import { useAsyncEffect } from 'ahooks'
 import { Col, Form, message, Row } from 'antd'
 import { useRef, useState } from 'react'
@@ -19,6 +26,8 @@ export default (props) => {
   const webSiteList = useSelector(({ common }) => common.webSite.list)
   const [sitesList, setSitesList] = useState([])
 
+  // 人员列表
+  const [rolePreviewList, setRolePreviewList] = useState([])
   // 详情数据
   const [detail, setDetail] = useState({})
 
@@ -64,6 +73,40 @@ export default (props) => {
     }
   }, [visible])
 
+  const fetchRoleReview = (value, callback) => {
+    let timeout = null
+    let currentValue = ''
+    if (timeout) {
+      clearTimeout(timeout)
+      timeout = null
+    }
+    currentValue = value
+
+    const getRoleName = async () => {
+      const { body: accountInfo } = await getEmpInfo({ account: value })
+      const { name, account, empCode } = accountInfo
+      if (name && account && empCode) {
+        const data = [
+          {
+            value: empCode + '-' + account + '(' + name + ')',
+            text: empCode + '-' + account + '(' + name + ')',
+          },
+        ]
+        callback(data)
+      }
+    }
+
+    timeout = setTimeout(getRoleName, 300)
+  }
+  const handleSearch = (newValue) => {
+    if (newValue) {
+      console.log('newValue', newValue)
+
+      fetchRoleReview(newValue, setRolePreviewList)
+    } else {
+      setRolePreviewList([])
+    }
+  }
   return (
     <>
       <ModalForm
@@ -172,12 +215,30 @@ export default (props) => {
             />
           </Col>
           <Col span={24}>
-            <ProFormText
+            {/* <ProFormText
               name="administrator"
               label="管理员"
               disabled={modalType == 'edit'}
               placeholder="请输入管理员邮箱前缀"
               rules={[{ required: true, message: '不能为空' }]}
+            /> */}
+            <ProFormSelect
+              name="administrator"
+              label="管理员"
+              className="select"
+              showSearch
+              fieldProps={{
+                options: rolePreviewList,
+                onSearch: handleSearch,
+              }}
+              // onChange={(val) => handleChange(val, calcIndex)}
+              // valueEnum={eventPointSelectEnum}
+              // request={async (params) => [
+              //   { label: params.name, value: 'all' },
+              //   { label: 'Unresolved', value: 'open' },
+              //   { label: 'Resolved', value: 'closed' },
+              //   { label: 'Resolving', value: 'processing' },
+              // ]}
             />
           </Col>
           <Col span={24}>

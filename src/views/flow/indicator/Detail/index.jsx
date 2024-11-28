@@ -407,6 +407,7 @@ function Detail(props) {
    */
   const submit = async (values) => {
     let newDetail = JSON.parse(JSON.stringify(details))
+    debugger
 
     //temporaryTag如果是暂存则传true，默认是false
     newDetail.temporaryTag = values.temporaryTag == undefined ? false : values.temporaryTag
@@ -528,7 +529,20 @@ function Detail(props) {
         let result = await identiSave(newDetail)
         warning({
           title: `保存指标规则`,
-          content: <>{result.code == '0' ? '操作成功' : result.message}</>,
+          content: (
+            <>
+              {result.code == '0' ? (
+                '操作成功'
+              ) : (
+                <>
+                  <p
+                    dangerouslySetInnerHTML={{
+                      __html: result.message.replace(/\n/g, '<br/>').replace(/\s/g, '&nbsp;'),
+                    }}></p>
+                </>
+              )}
+            </>
+          ),
           afterClose: () => {
             if (result.code == '0') {
               goto(
@@ -571,7 +585,18 @@ function Detail(props) {
         let result = await identiRuleV2Save(newDetail)
         warning({
           title: `保存指标规则`,
-          content: <>{result.code == '0' ? '操作成功' : result.message}</>,
+          content: (
+            <>
+              {result.code == '0' ? (
+                '操作成功'
+              ) : (
+                <p
+                  dangerouslySetInnerHTML={{
+                    __html: result.message.replace(/\n/g, '<br/>').replace(/\s/g, '&nbsp;'),
+                  }}></p>
+              )}
+            </>
+          ),
           afterClose: () => {
             if (result.code == '0') {
               goto(

@@ -83,12 +83,33 @@ export function saveTenantAccess(data) {
   })
 }
 // 获取数结构的所有权限列表 tree
-export function getAccessTree(params) {
-  return get({
+export function getAccessTree(data) {
+  return post({
     url: 'access-manage/access-detail/tree',
-    params,
+    data,
   })
 }
+
+// 新增,更新
+export function saveAccess(data) {
+  return post({
+    url: 'access-detail/save',
+    data,
+    urlType: 'tacWeb',
+    showMsg: true,
+  })
+}
+
+// 删除权限
+export function delAccess(params) {
+  return get({
+    url: 'access-detail/delete',
+    params,
+    urlType: 'tacWeb',
+    showMsg: true,
+  })
+}
+
 // 保存权限组数据
 export function saveAccessGroup(data) {
   return post({

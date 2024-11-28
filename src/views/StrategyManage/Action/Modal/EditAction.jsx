@@ -3,9 +3,13 @@ import { Form, Button, Modal, Input, Select } from 'antd'
 import { actionDefinition } from '@/services/strategy-manage/action'
 import { EditableProTable } from '@ant-design/pro-table'
 import styles from './EditAction.module.scss'
+import { actions } from '@/views/config/dataType'
+import { ProFormSelect } from '@ant-design/pro-form'
+import { useAsyncEffect } from 'ahooks'
+import { getTenants } from '@/services/common'
+
 // import { useSetState } from 'ahooks'
 const FormItem = Form.Item
-const { Option } = Select
 const { TextArea } = Input
 const formLayout = {
   labelCol: { span: 4 },
@@ -17,6 +21,10 @@ const formItemLayout2 = {
 }
 function CreateForm(props) {
   const { createModalVisible, onSubmit, onCancel, type, actionsList, demandFormValues } = props
+
+  const [tenantList, setTenantList] = React.useState([])
+  // const  filerActions = actionsList.filter(function(v){ return .indexOf(v.key) > -1 })
+
   const [demandForm] = Form.useForm()
   const columns = [
     {
@@ -56,12 +64,16 @@ function CreateForm(props) {
       },
     },
   ]
+
+  useAsyncEffect(async () => {
+    const { body } = await getTenants()
+    setTenantList(body.map((item) => ({ label: item.value, value: item.key })))
+  }, [])
   useEffect(() => {
     demandForm.setFieldsValue({
       ...demandFormValues,
     })
     // demandForm.resetFields()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demandFormValues])
   /**
    * 提交
@@ -115,19 +127,35 @@ function CreateForm(props) {
             placeholder="请选择"
             disabled={type === 'edit'}
             onSelect={handelSelect}
+            options={actions}
+            fieldNames={{ label: 'value', value: 'value' }}
             style={{
               width: '100%',
             }}>
-            {actionsList?.map((item) => (
+            {/* 不取交集了,直接用前端定义的actions */}
+            {/* {actionsList?.map((item) => (
               <Option value={item.key} key={item.key}>
                 {item.key}
               </Option>
-            ))}
+            ))} */}
           </Select>
         </FormItem>
         <FormItem name="desc" label="描述" rules={[{ required: true, message: '请输入' }]}>
           <Input placeholder="请输入" disabled={true}></Input>
         </FormItem>
+
+        <ProFormSelect
+          name="relatedTenantIds"
+          label="关联租户"
+          showSearch
+          fieldProps={{
+            options: tenantList,
+            // filterOption: (input, option) =>
+            //   (option?.value ?? '').toLowerCase().includes(input.toLowerCase()),
+            mode: 'multiple',
+          }}
+          rules={[{ required: true, message: '请选择' }]}></ProFormSelect>
+
         <FormItem name="remark" label="备注" rules={[{ required: false, message: '请输入' }]}>
           <TextArea rows={4} placeholder="请输入"></TextArea>
         </FormItem>

@@ -228,26 +228,7 @@ const nseRouteList = [
           //   hidden: true,
           //   element: lazyLoad(() => import('@/pages/cp-manager/cp-info/details')),
           // },
-          {
-            path: 'cp-manager/data-merge',
-            label: '数据合并',
-            role: ['M00000013'],
-            element: lazyLoad(() => import('@/pages/cp-manager/data-merge')),
-          },
-          {
-            path: 'cp-manager/data-merge/detailsView',
-            label: '数据合并-查看',
-            role: ['B00000025'],
-            hidden: true,
-            element: lazyLoad(() => import('@/pages/cp-manager/data-merge/detailsView')),
-          },
-          {
-            path: 'cp-manager/data-merge/details',
-            label: '数据合并-详情',
-            role: ['nse_merge_data:edit', 'B00000026'],
-            hidden: true,
-            element: lazyLoad(() => import('@/pages/cp-manager/data-merge/details')),
-          },
+
           {
             path: 'cp-manager/attribute',
             label: '属性字典',
@@ -723,12 +704,7 @@ const nseRouteList = [
                 role: ['M00000031'],
                 element: lazyLoad(() => import('@/pages/strategy-manage/decision-code')),
               },
-              {
-                path: 'strategy-manage/decision-point',
-                label: '决策分管理',
-                role: ['M00000032'],
-                element: lazyLoad(() => import('@/pages/strategy-manage/decision-point')),
-              },
+
               {
                 path: 'strategy-manage/rule-classify',
                 label: '规则分类管理',
@@ -982,6 +958,26 @@ const nseRouteList = [
               },
             ],
           },
+          {
+            path: 'cp-manager/data-merge',
+            label: '数据合并',
+            role: ['M00000013'],
+            element: lazyLoad(() => import('@/pages/cp-manager/data-merge')),
+          },
+          {
+            path: 'cp-manager/data-merge/detailsView',
+            label: '数据合并-查看',
+            role: ['B00000025'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/cp-manager/data-merge/detailsView')),
+          },
+          {
+            path: 'cp-manager/data-merge/details',
+            label: '数据合并-详情',
+            role: ['nse_merge_data:edit', 'B00000026'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/cp-manager/data-merge/details')),
+          },
         ],
       },
 
@@ -1188,6 +1184,12 @@ const nseRouteList = [
             label: '风险域管理',
             element: lazyLoad(() => import('@/pages/basicconfig/riskDomain')),
             role: ['administrator', 'M00000088'],
+          },
+          {
+            path: 'strategy-manage/decision-point',
+            label: '决策分管理',
+            role: ['M00000032'],
+            element: lazyLoad(() => import('@/pages/strategy-manage/decision-point')),
           },
         ],
       },

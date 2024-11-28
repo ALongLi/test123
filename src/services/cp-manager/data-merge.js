@@ -1,7 +1,7 @@
 /**
  * CP管理 缓存-数据合并相关数据接口
  */
-import { requestNSE as request } from '@/config/request'
+import { post, requestNSE as request } from '@/config/request'
 // 列表查询
 export async function queryPageList(param) {
   let res = await request({
@@ -75,6 +75,15 @@ export async function getSaveSelectOption(param) {
     url: 'nseMergeData/getSaveSelectOption',
     method: 'GET',
     param,
+    showMsg: 'notification',
+  })
+}
+
+// 数据合并增加关联行为
+export async function saveNseMergeDataRelatedAction(data) {
+  return post({
+    url: 'nseMergeData/saveNseMergeDataRelatedAction',
+    data,
     showMsg: 'notification',
   })
 }

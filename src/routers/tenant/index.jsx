@@ -4,6 +4,7 @@ import {
   AlignCenterOutlined,
   CheckSquareOutlined,
   FunctionOutlined,
+  InteractionOutlined,
   MacCommandOutlined,
   SendOutlined,
   UsergroupAddOutlined,
@@ -62,9 +63,8 @@ const tenantRouteList = [
           },
           {
             path: 'function/module',
-            label: '功能模块',
-            role: ['FP29187'],
-            hidden: true,
+            label: '权限字典',
+            role: ['FP29187', 'FP29186'],
             element: lazyLoad(() => import('@/pages/tenant/fx')),
           },
           {
@@ -253,6 +253,13 @@ const tenantRouteList = [
         // role: [],
         hidden: true,
         element: lazyLoad(() => import('@/pages/distributionPolicy/details')),
+      },
+      {
+        path: 'strategy-manage/action',
+        label: 'Action管理',
+        role: ['FP35402'],
+        element: lazyLoad(() => import('@/pages/strategy-manage/action')),
+        icon: <InteractionOutlined />,
       },
     ],
   },
