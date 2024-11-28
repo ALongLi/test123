@@ -137,7 +137,7 @@ export default function DetailsView(props) {
              
             },
             
-          ] : [
+          ] : details?.validField === 'CUSTOMIZE' ? [
             {
               title: '有效期类型',
               dataIndex: 'evictionPolicy',
@@ -162,6 +162,28 @@ export default function DetailsView(props) {
             {
               title: '表定义字段',
               dataIndex: 'customField',
+            },
+          ] :[
+            {
+              title: '有效期类型',
+              dataIndex: 'evictionPolicy',
+              render: (val, record) => {
+                return <span>{validTypeEnum[val]}</span>
+              },
+             
+            },
+            {
+              title: '有效期（天数）',
+              dataIndex: 'validPeriods',
+            
+            },
+
+            {
+              title: '有效期计算字段',
+              dataIndex: 'validField',
+              render: (val, record) => {
+                return <span>{validFieldEnum[val]}</span>
+              },
             },
           ]}
         />
