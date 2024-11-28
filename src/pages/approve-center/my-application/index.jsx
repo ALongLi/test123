@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-28 15:05:48
+ * @LastEditTime: 2024-11-28 15:08:02
  * @FilePath: \cloudweb\src\pages\approve-center\my-application\index.jsx
  * @Description: 审批中心---我的申请
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -190,16 +190,16 @@ function ApplyPer({ goto, query, roles, userInfo }) {
       width: 300,
       render: (text, record) => {
         const idMapArray = Object.entries(record?.reviewerEmployeeNos);  
-        console.log("idMapArray---",idMapArray)
-        const idMapObjects = idMapArray.map(([key, value]) => ({ key, value }));  
-        console.log("idMapObjects---",idMapObjects)
+
+        const idMapObjects = idMapArray?.map(([key, value]) => ({ key, value }));  
+       
         return (
           <>
              {Array.isArray(idMapObjects) ? (
               <div >
-                {idMapObjects.map((item) => (
-                  <div key={item.key} style={{ display: 'flex',lineHeight: '30px' }}>
-                    <div style={{ marginRight: '10px' }}>{item.value}</div>
+                {idMapObjects?.map((item) => (
+                  <div key={item?.key} style={{ display: 'flex',lineHeight: '30px' }}>
+                    <div style={{ marginRight: '10px' }}>{item?.value}</div>
                     <a
                         key="edit"
                         href={`https://c.ctrip.cn/s/e/${item.key}`}
