@@ -1,7 +1,6 @@
 import { Button, Card, Col, Form, message, Row, Space } from 'antd'
 import React, { useRef, useState } from 'react'
-
-import ProForm, { ProFormSelect, ProFormText, ProFormTextArea,ProFormDigit } from '@ant-design/pro-form'
+import ProForm, {ModalForm, ProFormSelect, ProFormText, ProFormTextArea,ProFormDigit } from '@ant-design/pro-form'
 import { EditableProTable } from '@ant-design/pro-table'
 import RenderTitle from '../component/RenderTitle'
 import { save } from '@/services/wide-table'
@@ -9,6 +8,7 @@ import { checkQualified } from '@/utils/common'
 import debounce from 'lodash/debounce'
 import { useSelector } from 'react-redux'
 import styles from './index.module.scss'
+import { set } from 'lodash-es'
 
 const FormItem = Form.Item
 const layout = {
@@ -39,6 +39,7 @@ export default function Detail(props) {
   const dataTypeOpt = useSelector(({ common }) => common?.featureList?.featureEnum)
 
   const formRef = useRef()
+  const modalRef = useRef()
   const [editableForm] = Form.useForm()
   const [paramsForm] = Form.useForm()
 
@@ -50,6 +51,10 @@ export default function Detail(props) {
   const [outEditableKeys, setOutEditableKeys] = useState(() => [])
   const [isShowValidDay, setIsShowValidDay] = useState(details?.evictionPolicy == 'CUSTOMIZE')
   const [isShowCode, setIsShowCode] = useState(details?.validField == 'CUSTOMIZE')
+  
+  // 批量添加
+  const [batchVisible, setBatchVisible] = useState(false)
+
   const validTypeEnum = {
     'NEVER': '永久有效',
     'CUSTOMIZE': '自定义有效期',
@@ -262,7 +267,12 @@ export default function Detail(props) {
       goto('/wide-table')
     }
   }
-
+  const handleChange = (visible) => {
+    if (visible) {
+      modalRef?.current?.resetFields()
+    }
+    setBatchVisible(visible)
+  }
   return (
     <div className={styles.fmDetails}>
       <ProForm
@@ -315,21 +325,22 @@ export default function Detail(props) {
           </Row>
         </Card>
         <Card 
-           title = "配置信息"
-          //  title={
-          //   <div style={{ display: 'flex', justifyContent: 'justify-between' }}>
-          //       <span>配置信息</span>
-          //       <Button
-          //         type="button"
-          //         onClick={() => {
-          //           // setPublishStatus(true)
-          //         }}
-          //         style={{ marginLeft: '10px',color: '#1890ff' }}
-          //       >
-          //         批量添加出入参
-          //       </Button>
-          //   </div>
-          // }
+          // title = "配置信息"
+           title={
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <div>配置信息</div>
+                <Button
+                  type="button"
+                  onClick={() => {
+                    setBatchVisible(true)
+                  }}
+                  style={{ background:'#1890ff', color: '#fff' }}
+                  
+                >
+                  批量添加出入参
+                </Button>
+            </div>
+          }
         >
           <Row>
             <Col span={24}>
@@ -530,7 +541,39 @@ export default function Detail(props) {
             )}
             </Row>
         </Card>
-        
+        <ModalForm
+          title={'批量添加入参'}
+          formRef={modalRef}
+          width="500px"
+          visible={batchVisible}
+          onFinish={async (val) => {
+            console.log("val--",val)
+
+            
+            setDataSource([
+              ...dataSource
+            ])
+                      
+            form.setFieldsValue({
+              inputParams: [
+                ...dataSource
+              ],
+            })
+           setBatchVisible(false)
+            
+          }}
+          onVisibleChange={handleChange}
+          
+          layout="horizontal"
+          labelAlign="left">
+          <ProFormTextArea
+            width="xl"
+            label="入参"
+            name="inputParams"
+            
+          />
+        </ModalForm>
+
         <div className={styles.fmDetails_footer}>
           <div className={styles.fmDetails_footer_left}></div>
           <Space size={'large'}>
