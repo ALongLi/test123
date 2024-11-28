@@ -22,7 +22,7 @@ import Import from '../component/Import'
 import { getCookie } from '@ctrip/nfes-util'
 import { getAuthDomainKey } from '@/utils'
 import moment from 'moment'
-import { queryData, saveData, queryWideTableLog} from '@/services/wide-table'
+import { queryData, saveData, queryWideTableLog,deleteData } from '@/services/wide-table'
 import { useSelector } from 'react-redux'
 const { Option } = Select
 
