@@ -1,3 +1,12 @@
+/*
+ * @Author: binbinyu
+ * @Date: 2024-11-28 10:29:49
+ * @LastEditors: binbinyu
+ * @LastEditTime: 2024-11-28 10:41:34
+ * @FilePath: \cloudweb\src\views\StrategyManage\Components\ActionEditTable\WideInput.tsx
+ * @Description: 
+ * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
+ */
 import React, { useRef, useState, useEffect } from 'react'
 import { Col, Row, Select,Form } from 'antd'
 import LeftInput from '@/components/LeftInput'
@@ -63,9 +72,11 @@ const WideInput: React.FC<{
                       {...field}
                       name={[field.name, 'columnValue']}
                     
-                      rules={[{ required: true, message: '此项为必填项' }]}>
+                      rules={[{ required: true, message: '此项为必填项' }]}
+                      >
                       <LeftInput
                         attrFeature={attrFeature}
+                        
                         onChange={(val: any) => handSelectVal(val, index)}
                       />
                     </Form.Item>
