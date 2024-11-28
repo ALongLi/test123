@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-26 16:12:28
+ * @LastEditTime: 2024-11-28 13:51:21
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -16,18 +16,22 @@ import { Button, Space, Card, Tabs, Select, Row, message,Modal } from 'antd'
 import { isCanOption } from '@/utils/member'
 import styles from './index.module.scss'
 import { EditableProTable } from '@ant-design/pro-table'
-
+import ProTable from '@ant-design/pro-table'
 import RenderTitle from '../component/RenderTitle'
 import Import from '../component/Import'
 import { getCookie } from '@ctrip/nfes-util'
 import { getAuthDomainKey } from '@/utils'
-import { queryData, saveData, deleteData} from '@/services/wide-table'
+import moment from 'moment'
+import { queryData, saveData, queryWideTableLog} from '@/services/wide-table'
 import { useSelector } from 'react-redux'
 const { Option } = Select
 
 export default function DetailsView(props) {
   const { goto, details, roles, ruleNo, ruleVersion, type } = props
   const actionRef = useRef()
+
+  const formRef = useRef()
+  const logTableRef = useRef()
   const onRef = useRef()
   const { webSite } = useSelector(({ common }) => {
     return { webSite: common.webSite }
@@ -199,6 +203,78 @@ export default function DetailsView(props) {
       setDataSource(dataSource.filter((item) => item.id !== key))
     }
   }
+  const initColumns = [
+    {
+      title: '操作人id',
+      dataIndex: 'optUserId',
+      width: 200,
+      fieldProps: {
+        showSearch: true,
+        allowClear: false,
+        
+      },
+      formItemProps: {
+        rules: [
+          {
+            required: true,
+            message: '操作人id必填',
+          },
+        ],
+      },
+      hideInTable: true,
+ 
+    },
+    {
+      title: '操作时间',
+      dataIndex: 'dateRange',
+      valueType: 'dateTimeRange',
+      hideInTable: true,
+      fieldProps: {
+        showTime: {
+          defaultValue: [moment('00:00:00', 'HH:mm:ss'), moment('23:59:59', 'HH:mm:ss')],
+        },
+      },
+    },
+    {
+      title: '表名',
+      dataIndex: 'tableName',
+      hideInSearch: true,
+      width: 150,
+      ellipsis:true
+    },
+    {
+      title: '日志类型',
+      dataIndex: 'optScene',
+      hideInSearch: true,
+      // render: (_, record) => {
+      //   return <CommonStatus record={record} />
+      // },
+    },
+    {
+      title: '操作类型',
+      dataIndex: 'optType',
+      hideInSearch: true,
+    
+    },
+    {
+      title: '操作时间',
+      dataIndex: 'optTime',
+      hideInSearch: true,
+    
+    },
+    {
+      title: '操作人',
+      dataIndex: 'optUserId',
+      hideInSearch: true,
+    
+    },
+    {
+      title: '操作内容',
+      dataIndex: 'detail',
+      hideInSearch: true,
+    
+    },
+  ]
 
   // 处理编辑入参
   function classifyParams(dataParam, detail) {
@@ -406,7 +482,59 @@ export default function DetailsView(props) {
             />
       </Card>
 
-
+      <Card title="日志记录" bordered={false}>
+        <ProTable
+          headerTitle=""
+          rowKey="optTime"
+          actionRef={logTableRef}
+          formRef={formRef}
+          form={{
+            ignoreRules: false,
+          }}
+          request={async (params) => {
+           
+            const relParams = {
+              ...params,
+              name:details.name,
+              pageNo: params.current,
+              pageSize: params.pageSize,
+            
+            }
+            delete relParams.current
+            const { body } = await queryWideTableLog(relParams)
+          
+            return {
+              data: body?.data || [],
+              success: true,
+              total: body?.totalCount || 0,
+            }
+          }}
+          columns={initColumns}
+          search={{
+            defaultCollapsed: false,
+            labelWidth: '100',
+            optionRender: (searchConfig, formProps, dom) => {
+              let arr = [...dom.reverse()]
+             
+              return arr
+            },
+          }}
+          manualRequest={false}
+        
+          tableAlertRender={false}
+        
+          toolBarRender={() => {}}
+          options={{
+            search: false,
+            show: false,
+            density: false,
+            fullScreen: true,
+            setting: true,
+            reload: false,
+          }}>
+          
+          </ProTable>
+      </Card>
       <Import
         importVisible={importVisible}
         setImportVisible={setImportVisible}

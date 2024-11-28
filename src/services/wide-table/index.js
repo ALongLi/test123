@@ -86,6 +86,16 @@ export function deleteData(param) {
     showMsg: 'notification',
   })
 }
+// 日志记录
+
+export async function queryWideTableLog(param) {
+  return post({
+    url: 'widetabledata/history',
+    param,
+    showMsg: 'notification',
+  })
+}
+
 
 
 
@@ -98,6 +108,8 @@ export async function importDetails(param) {
    showMsg: 'notification',
   })
 }
+
+
 
 
 
