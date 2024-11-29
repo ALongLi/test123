@@ -491,9 +491,12 @@ export default function DetailsView(props) {
               name:details.name,
               pageNo: params.current,
               pageSize: params.pageSize,
+              timeStart:params?.dateRange ? params?.dateRange?.[0] : undefined,
+              timeEnd:params?.dateRange ? params?.dateRange?.[1] : undefined,
             
             }
             delete relParams.current
+            delete relParams.dateRange
             const { body } = await queryWideTableLog(relParams)
           
             return {
