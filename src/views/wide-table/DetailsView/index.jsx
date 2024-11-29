@@ -192,7 +192,7 @@ export default function DetailsView(props) {
       <CommonHistoryList
         historyType='WIDE_TABLE'
         ruleNo={details.name}
-        editAuth={isCanOption(roles, ['B00000265'])}
+        editAuth={isCanOption(roles, ['B00000261'])}
       />
 
       {/* 跳转列表页 */}

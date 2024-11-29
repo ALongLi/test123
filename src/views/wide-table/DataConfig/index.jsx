@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-28 16:06:30
+ * @LastEditTime: 2024-11-29 15:39:01
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -131,7 +131,7 @@ export default function DetailsView(props) {
       valueType: 'option',
       width: 200,
       render: (text, record, _, action) => 
-      isPublishOnline ? [
+      (isPublishOnline && (isCanOption(roles, ['B00000264']))) ? [
         <a
           key="editable"
           onClick={() => {
@@ -379,7 +379,7 @@ export default function DetailsView(props) {
               }}
               tableAlertRender={false}
               toolBarRender={() =>
-                isPublishOnline?
+                (isPublishOnline && (isCanOption(roles, ['B00000264']))) ?
                 [
                   <Button
                     key="import"
@@ -400,7 +400,7 @@ export default function DetailsView(props) {
                 ] : []
               }
               recordCreatorProps={
-                isPublishOnline?
+                (isPublishOnline && (isCanOption(roles, ['B00000265']))) ?
                 {
                   position: 'bottom',
                   newRecordType: 'dataSource',

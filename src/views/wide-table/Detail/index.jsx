@@ -9,6 +9,7 @@ import debounce from 'lodash/debounce'
 import { useSelector } from 'react-redux'
 import styles from './index.module.scss'
 import { set } from 'lodash-es'
+import { isCanOption } from '@/utils/member'
 
 const FormItem = Form.Item
 const layout = {
@@ -35,7 +36,7 @@ const placeholderText = `参数名1:参数描述1
 
 
 export default function Detail(props) {
-  const { details, goto, type } = props
+  const { details, goto, type,roles } = props
 
   const publishStatus = details?.publishStatus && details?.onlineStatus && type !== 'copy'
   const [form] = Form.useForm()
@@ -107,7 +108,7 @@ export default function Detail(props) {
       valueType: 'option',
       width: 200,
       render: (text, record, _, action) =>
-        publishStatus
+        publishStatus || !(isCanOption(roles, ['B00000261']))
           ? []
           : [
               <a
@@ -173,7 +174,7 @@ export default function Detail(props) {
       valueType: 'option',
       width: 200,
       render: (text, record, _, action) => 
-        publishStatus
+        publishStatus || !(isCanOption(roles, ['B00000261']))
         ? [] : [
         (
           <a
@@ -349,16 +350,21 @@ export default function Detail(props) {
            title={
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <div>配置信息</div>
-                <Button
-                  type="button"
-                  onClick={() => {
-                    setBatchVisible(true)
-                  }}
-                  style={{ background:'#1890ff', color: '#fff' }}
-                  
-                >
-                  批量添加出入参
-                </Button>
+                {!publishStatus && (isCanOption(roles, ['B00000261'])) ? (
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      setBatchVisible(true)
+                    }}
+                    style={{ background:'#1890ff', color: '#fff' }}
+                    
+                  >
+                    批量添加出入参
+                  </Button>
+                ) : null}
+                
+                
+                
             </div>
           }
         >
@@ -378,7 +384,7 @@ export default function Detail(props) {
                   value={dataSource}
                   onChange={setDataSource}
                   recordCreatorProps={
-                    publishStatus 
+                    publishStatus || !(isCanOption(roles, ['B00000261']))
                       ? false
                       : {
                           position: 'bottom',
