@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-06 19:48:26
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-28 13:20:57
+ * @LastEditTime: 2024-11-29 14:35:00
  * @FilePath: \cloudweb\src\views\wide-table\index.jsx
  * @Description: 
  * Copyright (c) 2024 by trip fiance, All Rights Reserved. 
@@ -118,7 +118,7 @@ export default function Index(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['B00000264'])) {
+        if (isCanOption(roles, ['B00000260'])) {
           arr.push(
             <a
               href={`/wide-table/detailsView?ruleNo=${record.name}`}
@@ -126,6 +126,12 @@ export default function Index(props) {
               rel="noreferrer">
               查看配置
             </a>,
+           
+          )
+        }
+        if (isCanOption(roles, ['B00000263'])) {
+          arr.push(
+            
             <a
               key="data"
               href={`/wide-table/data-config?ruleNo=${record.name}`}
@@ -136,7 +142,7 @@ export default function Index(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['B00000265'])) {
+        if (isCanOption(roles, ['B00000261'])) {
           arr.push(
             ...[
               <LinkButton
@@ -297,14 +303,14 @@ export default function Index(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = [...dom.reverse()]
-            if (isCanOption(roles, ['B00000265'])) {
+            if (isCanOption(roles, ['B00000261'])) {
               arr.push(
                 ...[
                   <Button
                     icon={<PlusOutlined />}
                     key="submit"
                     type="primary"
-                    // disabled={!isCanOption(roles, ['nse_feature_function:edit'])}
+                    disabled={!isCanOption(roles, ['B00000261'])}
                     onClick={() => {
                       goto(`/wide-table/details?type=add`)
                     }}>
@@ -325,19 +331,10 @@ export default function Index(props) {
           onChange: onSelectChange,
         }}
         tableAlertRender={false}
-        // tableAlertRender={({ selectedRowKeys, selectedRows, onCleanSelected }) => (
-        //   <Space size={24}>
-        //     <span>
-        //       已选 {selectedRowKeys.length} 项
-        //       <a style={{ marginLeft: 8 }} onClick={onCleanSelected}>
-        //         取消选择
-        //       </a>
-        //     </span>
-        //   </Space>
-        // )}
+       
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['B00000265'])) {
+          if (isCanOption(roles, ['B00000261'])) {
             arr.push(
               ...[
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
@@ -362,7 +359,7 @@ export default function Index(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['B00000266'])) {
+          if (isCanOption(roles, ['B00000262'])) {
             arr.push(
               <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除
