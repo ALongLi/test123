@@ -763,6 +763,26 @@ const nseRouteList = [
               },
             ],
           },
+          {
+            path: 'backstop-rule',
+            label: '兜底规则',
+            element: lazyLoad(() => import('@/pages/backstop-rule')),
+           // role: ['M00000092'],
+          },
+          {
+            path: 'backstop-rule/details',
+            label: '兜底规则-详情',
+            // role: ['B00000057'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/backstop-rule/details')),
+          },
+          {
+            path: 'backstop-rule/detailsView',
+            label: '兜底规则-详情',
+            // role: ['B00000056'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/backstop-rule/detailsView')),
+          },
         ],
       },
       // {

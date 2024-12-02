@@ -505,6 +505,9 @@ export function getLinkForRename(type, ruleNo, ruleVersion) {
     case 'POST_ROUTE':
       url = `/post-routing/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
       break
+    case 'BACKSTOP_RULE':
+      url = `/bottom-online-rule/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+      break
     case FlowNodeType.PUSH_ACTION:
       url = `/strategy-manage/push-action/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
       break

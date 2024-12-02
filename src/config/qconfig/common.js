@@ -26,6 +26,7 @@ export const common = {
     'PUSH_ACTION',
     'DECISION_CUT_FLOW',
     'POST_ROUTE',
+    'BACKSTOP_RULE',
     'FEATURE_MAKEUP',
     'TRIP_FULL_LINK'
   ],
@@ -45,6 +46,7 @@ export const common = {
     DATA_VIEW: 'feature-manage/data-view/detailsView',
     FUNCTION: 'feature-manage/func/detailsView',
     POST_ROUTE: 'post-routing/detailsView',
+    BACKSTOP_RULE: 'backstop-rule/detailsView',
     FEATURE_MAKEUP: 'feature-manage/feature/completion/detailsView',
     FEATURE: 'feature-manage/feature/detailsView',
     CUSTOM_DECISION: 'strategy-manage/custom-decision/detailsView',
@@ -111,6 +113,7 @@ export const common = {
     PUSH_ACTION: 'strategy-manage/push-action/detailsView',
     DECISION_CUT_FLOW: 'tool/cutflow-rules/detailsView',
     POST_ROUTE: 'post-routing/detailsView',
+    BACKSTOP_RULE:'backstop-rule/detailsView',
     FEATURE_MAKEUP: 'feature-manage/feature/completion/detailsView',
   },
   historyPublishUrl: { D_FLOW: 'configs/rule/release/view' },
