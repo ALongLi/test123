@@ -50,6 +50,7 @@ class Index extends MyBasePage {
   static title = '待验证清单|风控决策引擎'
   pageName = 'toPublish'
   pageId = '1111'
+  pageTitle = '发布单'
   selectParam = {
     epNo: '',
     platform: '',
@@ -636,7 +637,8 @@ class Index extends MyBasePage {
     console.log("🚀 ~ Index ~ checkPlatform ~ shoppingCart:", shoppingCart)
     let isctrip = false,
       isqunar = false,
-      isSync = false
+      isSync = false,
+      teamList = []
     let title = []
     let haveComputeRule = false
 
@@ -654,7 +656,18 @@ class Index extends MyBasePage {
       if (item.ruleAction === 'COMPUTE') {
         haveComputeRule = true
       }
+      teamList.push(item.team || 'BASE')
     })
+
+    //通用条件判断
+    if (isctrip && isqunar) {
+      title.push(`一个${this.pageTitle}只允许发布一个平台的策略，不允许跨平台`)
+    } else if (isctrip == false && isqunar && selectedBypPass != '5') {
+      title.push('只有Q端策略,请选择跳过旁路')
+    } else if (uniqueArr(teamList).length > 1) {
+      title.push(`一个${this.pageTitle}只允许发布同一团队的规则，不允许跨团队`)
+    }
+
 
     if (isctrip == false && isqunar && selectedBypPass != '5') {
       title.push('只有Q端策略，请选择跳过旁路')
