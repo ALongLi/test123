@@ -122,8 +122,8 @@ function Import(props) {
               linkUrl = '/static/决策表特征导入模板.xlsx'
               linkTitle = '决策表特征模板'
             } else if (featureType == 'maxx') {
-              linkUrl = '/static/宽表特征导入模板.xlsx'
-              linkTitle = '宽表特征模板'
+              linkUrl = '/static/变量特征导入模板.xlsx'
+              linkTitle = '变量特征模板'
             } else if (featureType == 'common') {
               linkUrl = '/static/特征导入模板1213.xlsx'
               linkTitle = '特征模板'
