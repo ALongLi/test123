@@ -820,17 +820,17 @@ const nseRouteList = [
       {
         icon: <SendOutlined />,
         label: '发布管理',
-        path: 'publish',
+        path: '',
         role: ['P00000015'],
         children: [
           {
-            path: 'toPublish',
+            path: 'bypass/toPublish',
             label: '待验证清单',
             role: ['M00000036'],
             element: lazyLoad(() => import('@/pages/publish/toPublish')),
           },
           {
-            path: 'task',
+            path: 'bypass/task',
             label: '旁路验证任务',
             role: ['M00000036'],
             element: lazyLoad(() => import('@/pages/publish/list/list')),
@@ -842,31 +842,31 @@ const nseRouteList = [
           //   element: lazyLoad(() => import('@/pages/publish/release')),
           // },
           {
-            path: 'approve',
+            path: 'publish/approve',
             label: '待审核',
             role: ['M00000042'],
             element: lazyLoad(() => import('@/pages/publish/approve')),
           },
           {
-            path: 'release',
+            path: 'publish/release',
             label: '待发布',
             role: ['M00000043'],
             element: lazyLoad(() => import('@/pages/publish/release')),
           },
           {
-            path: 'releaseHis',
+            path: 'publish/releaseHis',
             label: '发布历史',
             role: ['M00000043'],
             element: lazyLoad(() => import('@/pages/publish/release')),
           },
           {
-            path: 'history',
+            path: 'publish/history',
             label: '发布历史(策略维度)',
             role: ['M00000044'],
             element: lazyLoad(() => import('@/pages/publish/history/history')),
           },
           {
-            path: 'report',
+            path: 'publish/report',
             label: '旁路报告',
             // role: ['B00000081'],
             hidden: true,
