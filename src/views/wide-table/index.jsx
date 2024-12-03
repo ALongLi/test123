@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-06 19:48:26
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-29 14:35:00
+ * @LastEditTime: 2024-12-03 13:41:35
  * @FilePath: \cloudweb\src\views\wide-table\index.jsx
  * @Description: 
  * Copyright (c) 2024 by trip fiance, All Rights Reserved. 
@@ -118,7 +118,7 @@ export default function Index(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['B00000260'])) {
+        if (isCanOption(roles, ['B00000261'])) {
           arr.push(
             <a
               href={`/wide-table/detailsView?ruleNo=${record.name}`}
@@ -129,7 +129,7 @@ export default function Index(props) {
            
           )
         }
-        if (isCanOption(roles, ['B00000263'])) {
+        if (isCanOption(roles, ['B00000264'])) {
           arr.push(
             
             <a
@@ -142,7 +142,7 @@ export default function Index(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['B00000261'])) {
+        if (isCanOption(roles, ['B00000262'])) {
           arr.push(
             ...[
               <LinkButton
@@ -303,14 +303,14 @@ export default function Index(props) {
           labelWidth: '100',
           optionRender: (searchConfig, formProps, dom) => {
             let arr = [...dom.reverse()]
-            if (isCanOption(roles, ['B00000261'])) {
+            if (isCanOption(roles, ['B00000262'])) {
               arr.push(
                 ...[
                   <Button
                     icon={<PlusOutlined />}
                     key="submit"
                     type="primary"
-                    disabled={!isCanOption(roles, ['B00000261'])}
+                    disabled={!isCanOption(roles, ['B00000262'])}
                     onClick={() => {
                       goto(`/wide-table/details?type=add`)
                     }}>
@@ -334,7 +334,7 @@ export default function Index(props) {
        
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['B00000261'])) {
+          if (isCanOption(roles, ['B00000262'])) {
             arr.push(
               ...[
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
@@ -359,7 +359,7 @@ export default function Index(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['B00000262'])) {
+          if (isCanOption(roles, ['B00000263'])) {
             arr.push(
               <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除

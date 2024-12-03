@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-29 15:39:01
+ * @LastEditTime: 2024-12-03 13:46:05
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -131,7 +131,7 @@ export default function DetailsView(props) {
       valueType: 'option',
       width: 200,
       render: (text, record, _, action) => 
-      (isPublishOnline && (isCanOption(roles, ['B00000264']))) ? [
+      (isPublishOnline && (isCanOption(roles, ['B00000265']))) ? [
         <a
           key="editable"
           onClick={() => {
@@ -379,7 +379,7 @@ export default function DetailsView(props) {
               }}
               tableAlertRender={false}
               toolBarRender={() =>
-                (isPublishOnline && (isCanOption(roles, ['B00000264']))) ?
+                (isPublishOnline && (isCanOption(roles, ['B00000265'])) && (isCanOption(roles, ['B00000266']))) ?
                 [
                   <Button
                     key="import"
@@ -388,7 +388,6 @@ export default function DetailsView(props) {
                     }}>
                     批量录入
                   </Button>,
-                 
                   <Button
                     key="del"
                     disabled={selectedRowKeys.length === 0}
@@ -396,7 +395,28 @@ export default function DetailsView(props) {
                       onDelete(selectedRowKeys)
                     }}>
                     批量删除
-                  </Button>,
+                  </Button>
+                ] :
+                (isPublishOnline && (isCanOption(roles, ['B00000265']))) ?
+                [
+                  <Button
+                    key="import"
+                    onClick={() => {
+                      setImportVisible(true)
+                    }}>
+                    批量录入
+                  </Button>
+                 
+                 
+                ]: (isPublishOnline && (isCanOption(roles, ['B00000266']))) ? [
+                  <Button
+                  key="del"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={() => {
+                    onDelete(selectedRowKeys)
+                  }}>
+                  批量删除
+                </Button>
                 ] : []
               }
               recordCreatorProps={

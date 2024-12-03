@@ -108,7 +108,7 @@ export default function Detail(props) {
       valueType: 'option',
       width: 200,
       render: (text, record, _, action) =>
-        publishStatus || !(isCanOption(roles, ['B00000261']))
+        publishStatus || !(isCanOption(roles, ['B00000262']))
           ? []
           : [
               <a
@@ -174,7 +174,7 @@ export default function Detail(props) {
       valueType: 'option',
       width: 200,
       render: (text, record, _, action) => 
-        publishStatus || !(isCanOption(roles, ['B00000261']))
+        publishStatus || !(isCanOption(roles, ['B00000262']))
         ? [] : [
         (
           <a
@@ -350,7 +350,7 @@ export default function Detail(props) {
            title={
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <div>配置信息</div>
-                {!publishStatus && (isCanOption(roles, ['B00000261'])) ? (
+                {!publishStatus && (isCanOption(roles, ['B00000262'])) ? (
                   <Button
                     type="button"
                     onClick={() => {
