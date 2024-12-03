@@ -57,7 +57,7 @@ function Import(props) {
           //   value: 'decision_table',
           // },
           {
-            label: '宽表特征',
+            label: '变量特征',
             value: 'maxx',
           },
         ]
