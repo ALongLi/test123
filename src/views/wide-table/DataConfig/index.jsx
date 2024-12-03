@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-03 13:46:05
+ * @LastEditTime: 2024-12-03 14:16:37
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -39,7 +39,7 @@ export default function DetailsView(props) {
   const isPublishOnline = details?.publishStatus && details?.onlineStatus
   const [importVisible, setImportVisible] = useState(false)
   const [tabKey, setTabKey] = useState(1)
-  const { inputParams = [],outputParams = [] } = details
+  const { inputParams = [],outputParams = [],customField } = details
   const authDomainKey = getAuthDomainKey() //取风险域的key名
   const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey))).code
 
@@ -63,7 +63,7 @@ export default function DetailsView(props) {
   })
   const outputColumns = outputParams?.map((param) => {
     return {
-      title: param?.fieldName,
+      title: param?.fieldName === customField ? (param?.fieldName+'(字段格式:yyyy-MM-dd HH:mm:ss)') : param?.fieldName,
       dataIndex: param?.fieldName,
       hideInSearch: true,
       // tooltip: '只读，使用form.getFieldValue获取不到值',
@@ -558,6 +558,7 @@ export default function DetailsView(props) {
         ruleVersion={ruleVersion}
         onChange={handleFileChange}
         tableRef = {actionRef}
+        webSite={webSite}
         params = {{
           name: details.name,
           platform : checkPlatform,

@@ -1,5 +1,5 @@
-import React from 'react'
-import { Modal, Form, Button, message } from 'antd'
+import React, { useEffect, useRef, useState } from 'react'
+import { Modal, Form, Button, message,Select } from 'antd'
 import { Upload } from 'antd'
 import { UploadOutlined } from '@ant-design/icons'
 import importExcel from '@/utils/importExcel'
@@ -23,10 +23,12 @@ const formItemLayout = {
 function Import(props) {
   const { importVisible, setImportVisible, 
     name, ruleVersion, type = 'list', params = {},
-    tableRef
+    tableRef,
+    webSite
   } = props
   const env = getEnv()
   const serviceUrl = getNSEFetchUrl('widetabledata/import')
+  const  [checkPlatform, setCheckPlatform] = useState(params?.platform)
   const normFile = (e) => {
     console.log('Upload event:', e)
     if (Array.isArray(e)) {
@@ -66,15 +68,16 @@ function Import(props) {
       return fileType && isLt20M ? true : Upload.LIST_IGNORE
     },
     onChange(info) {
+
       if (info.file.status === 'done') {
-        const { code, body, message } = info.file.response
-        if (code == 0) {
+        const { code, body, message,success } = info.file.response
+        if (code == 0 && success ) {
           // props.onChange(body)
           queryData({
             name: params?.name,
             "pageNo": 1,
             "pageSize": 20,
-            platform:params?.platform
+            platform:checkPlatform
           
           }).then((res) => {
             Modal.success({
@@ -99,7 +102,10 @@ function Import(props) {
       }
     },
     showUploadList: false,
-    data: params,
+    data: {
+      ...params,
+      platform:checkPlatform
+    },
   }
 
   const downloadTemplate = () => {
@@ -130,6 +136,19 @@ function Import(props) {
                 下载
               </a>
           </Button>
+        </FormItem>
+        <FormItem label="站点选择" name="platform"
+          rules={[{ required: true, message: '请选择' }]}
+        >
+           <Select 
+            placeholder="请选择站点" 
+            options={webSite?.list} 
+          
+            onChange={(value)=>{
+              console.log(1111,value)
+              setCheckPlatform(value)
+            }}
+            />
         </FormItem>
         <Form.Item
           name="upload"
