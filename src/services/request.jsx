@@ -37,7 +37,7 @@ const getSLAppUrl = () => {
     if (platform == platformEnum.JD) {
       return 'http://jd.fat78.qa.nt.ctripcorp.com'
     } else if (platform == platformEnum.NSE) {
-      return 'http://nse.fat1305.qa.nt.ctripcorp.com'
+      return 'http://nse.fat4058.qa.nt.ctripcorp.com'
     } else if (platform == platformEnum.TENANT) {
       return 'http://tenant.fat78.qa.nt.ctripcorp.com'
     }
@@ -295,28 +295,30 @@ export const draftPreCheck = (historyType, ruleNo) => {
       method: 'GET',
       url: 'history/canDirectSave',
       params: { historyType, ruleNo },
-    };
-    service(options).then(response => {
-      const canDirectSave = response.body;
-      if (canDirectSave) {
-        resolve(true);
-      } else {
-        // 不能直接保存，需要用户确认
-        Modal.confirm({
-          title: '确认替换草稿',
-          content: '当前存在草稿状态数据，编辑后将会替换原草稿！确认后进行编辑',
-          onOk: () => {
-            resolve(true);
-          },
-          onCancel: () => {
-            resolve(false);
-          },
-        });
-      }
-    }).catch(error => {
-      reject(new Error(`预检失败: ${error.message}`));
-    });
-  });
-};
+    }
+    service(options)
+      .then((response) => {
+        const canDirectSave = response.body
+        if (canDirectSave) {
+          resolve(true)
+        } else {
+          // 不能直接保存，需要用户确认
+          Modal.confirm({
+            title: '确认替换草稿',
+            content: '当前存在草稿状态数据，编辑后将会替换原草稿！确认后进行编辑',
+            onOk: () => {
+              resolve(true)
+            },
+            onCancel: () => {
+              resolve(false)
+            },
+          })
+        }
+      })
+      .catch((error) => {
+        reject(new Error(`预检失败: ${error.message}`))
+      })
+  })
+}
 
 export default service

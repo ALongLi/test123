@@ -739,6 +739,27 @@ const nseRouteList = [
               },
             ],
           },
+          {
+            path: 'strategy-manage/completion/rule',
+            label: '补齐规则',
+            // hidden: true,
+            element: lazyLoad(() => import('@/pages/strategy-manage/completion-rule')),
+            role: ['feature_makeup:view', 'B00000036'],
+          },
+          {
+            path: 'strategy-manage/completion/rule/details',
+            label: '补齐规则编辑',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/strategy-manage/completion-rule/details')),
+            role: ['feature_makeup:edit', 'B00000037'],
+          },
+          {
+            path: 'strategy-manage/completion/rule/detailsView',
+            label: '补齐规则详情',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/strategy-manage/completion-rule/detailsView')),
+            role: ['feature_makeup:view', 'B00000036'],
+          },
         ],
       },
       // {

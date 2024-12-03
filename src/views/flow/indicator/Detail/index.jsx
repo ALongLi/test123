@@ -529,6 +529,7 @@ function Detail(props) {
         let result = await identiSave(newDetail)
         warning({
           title: `保存指标规则`,
+          width: result.code == '0' ? 600 : 1000,
           content: (
             <>
               {result.code == '0' ? (
@@ -585,6 +586,7 @@ function Detail(props) {
         let result = await identiRuleV2Save(newDetail)
         warning({
           title: `保存指标规则`,
+          width: result.code == '0' ? 600 : 1000,
           content: (
             <>
               {result.code == '0' ? (
