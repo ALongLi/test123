@@ -991,14 +991,14 @@ const nseRouteList = [
           {
             path: 'wide-table/detailsView',
             label: '实时宽表查看',
-             role: ['B00000260'],
+             role: ['B00000261'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/wide-table/detailsView')),
           },
           {
             path: 'wide-table/details',
             label: '实时宽表详情',
-            role: ['B00000261'],
+            role: ['B00000262'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/wide-table/details')),
           },
