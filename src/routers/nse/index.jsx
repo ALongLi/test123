@@ -975,6 +975,19 @@ const nseRouteList = [
                 element: lazyLoad(() => import('@/pages/nse/bwlist/queryLog')),
               },
               {
+                path: 'bwlist/ruleConfig',
+                label: '名单库规则配置',
+                role: ['M00000075'],
+                element: lazyLoad(() => import('@/pages/nse/bwlist/ruleConfig')),
+              },
+              {
+                path: 'bwlist/ruleConfig/detail',
+                label: '名单库规则配置详情',
+                role: ['M00000075'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/nse/bwlist/ruleConfig/detail')),
+              },
+              {
                 path: 'bwgraph',
                 label: '名单图谱',
                 hidden: true,
