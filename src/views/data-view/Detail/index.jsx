@@ -485,7 +485,7 @@ export default function Detail(props) {
                 value: 'Model',
               },
               {
-                label: '实时宽表',
+                label: '实时宽表名称',
                 value: 'WideTable',
               },
               isFinance

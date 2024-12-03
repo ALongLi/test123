@@ -181,7 +181,7 @@ export default function Index(props) {
                     value: 'Model',
                   },
                   {
-                    label: '宽表名称',
+                    label: '实时宽表',
                     value: 'WideTable',
                   },
                    
