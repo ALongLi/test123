@@ -1,7 +1,7 @@
 /*
  * @Author: Zhenwang Yang
  * @Date: 2022/12/29
- * @LastEditTime: 2024-12-03 03:57:14
+ * @LastEditTime: 2024-12-03 10:46:47
  * @LastEditors: binbinyu
  * @Description: 后置路由-详情
  */
@@ -310,7 +310,7 @@ function Index(props) {
                 <CodeEditor
                   side={{ dataSource: dataSource, width: 404 }}
                   originalScript={details?.scriptContent}
-                  historyType="backstop_rule"
+                  historyType="BACKSTOP_RULE"
                   ruleNo={details?.ruleNo}
                   onTest={onTest}
                   onCompile={onCompile}></CodeEditor>
