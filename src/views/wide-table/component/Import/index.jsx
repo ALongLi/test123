@@ -100,8 +100,9 @@ function Import(props) {
         } else {
           Modal.warning({
             title: '导入失败',
-            content: <div>{message}</div>,
+            content: <div>{`共导入${totalCnt}条;成功${successCnt}条,失败${failCnt}条`}</div>,
           })
+          
         }
         setImportVisible(false)
         // reload()
@@ -135,6 +136,7 @@ function Import(props) {
         {...formItemLayout}
         initialValues={{
           type: 'upload',
+          platform:checkPlatform
         }}>
         <FormItem label="宽表数据模板" name="template">
           <Button type="link">
@@ -153,7 +155,7 @@ function Import(props) {
             options={webSite?.list} 
           
             onChange={(value)=>{
-              console.log(1111,value)
+            
               setCheckPlatform(value)
             }}
             />
