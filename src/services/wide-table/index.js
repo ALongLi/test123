@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-08 15:01:22
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-03 17:59:11
+ * @LastEditTime: 2024-12-04 17:48:04
  * @FilePath: \cloudweb\src\services\wide-table\index.js
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -75,7 +75,7 @@ export function saveData(param) {
   return post({
     url: 'widetabledata/save',
     param,
-    showMsg: 'notification',
+    showMsg: false,
   })
 }
 //  实时宽表数据删除

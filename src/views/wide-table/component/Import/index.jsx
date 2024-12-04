@@ -76,7 +76,7 @@ function Import(props) {
     onChange : async(info)=> {
 
       if (info.file.status === 'done') {
-        console.log('info.file.response', info.file.response)
+        console.log('info.file.response', info)
         const { code, body, message,success } = info.file.response
         const  { resultFileId  =  '',totalCnt,successCnt,failCnt} = body || {}
          

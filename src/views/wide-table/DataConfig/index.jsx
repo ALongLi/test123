@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-04 14:03:40
+ * @LastEditTime: 2024-12-04 17:48:49
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -484,7 +484,10 @@ export default function DetailsView(props) {
                   ]
                 })
                   if (code =='0') {
-                    message.success('操作成功')
+                    message.success(msg || '保存成功')
+                    actionRef.current.reload()
+                  }else{
+                    message.error(msg || '保存失败')
                     actionRef.current.reload()
                   }
                  
