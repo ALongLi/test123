@@ -90,6 +90,7 @@ function Import(props) {
           
           }).then((res) => {
             if(failCnt && failCnt >0 && resultFileId){
+              tableRef.current.reload()
               Modal.warning({
                 title: '导入结果',
                 content: (
@@ -125,6 +126,7 @@ function Import(props) {
           })
 
         } else {
+          tableRef.current.reload()
           Modal.error({
             title: '导入失败',
             content: (
