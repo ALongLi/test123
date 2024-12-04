@@ -432,7 +432,7 @@ export default function Detail(props) {
 
             <Col span={24}>
               <FormItem
-                label="出参配置:"
+                label="出参配置(最多配置100行):"
                 name="outputParams"
                 {...customLayout}
                 wrapperCol={{
