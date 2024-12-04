@@ -13,9 +13,20 @@ import { convertListToMap } from '@/utils/common'
 import './index.ctc.css'
 const { confirm } = Modal
 
+
+const statusEnum = {
+  [false]: {
+    text: '禁用',
+    color: 'red',
+  },
+  [true]: {
+    text: '启用',
+    color: 'green',
+  }
+}
 function TableList(props) {
   const { goto, allEnumObj } = props
-  const { listNos, validityUnits, listNoMap} = allEnumObj
+  const { listNos, validityUnits, listNoMap } = allEnumObj
   const listNoEnum = {}
   listNos?.map(item => listNoEnum[item] = item)
   const validityUnitsEnum = convertListToMap('code', 'name', validityUnits)
@@ -24,6 +35,7 @@ function TableList(props) {
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [dataSource, setDataSource] = useState([])
+  const [draftRuleNoMap, setDraftRuleNoMap] = useState([])
 
 
   const initColumns = [
@@ -63,7 +75,7 @@ function TableList(props) {
       title: '在线版本',
       dataIndex: 'ruleVersion',
       hideInSearch: true,
-      sorter: (a, b) => a.ruleVersion-b.ruleVersion,
+      sorter: (a, b) => a.ruleVersion - b.ruleVersion,
     },
     {
       title: '状态',
@@ -81,16 +93,13 @@ function TableList(props) {
       valueType: 'select',
       hideInSearch: true,
       sorter: (a, b) => a.source.localeCompare(b.source, 'zh-CN'),
-      valueEnum: {
-        [false]: {
-          text: '禁用',
-          status: 'Error',
-        },
-        [true]: {
-          text: '启用',
-          status: 'Success',
-        },
-      },
+      valueEnum: statusEnum,
+      render: (_, { status, ruleNo }) => {
+        return <Tag color={statusEnum?.[status].color}>
+          {statusEnum?.[status].text}
+          {draftRuleNoMap.includes(ruleNo) ? ' (草稿)' : null}
+        </Tag>
+      }
     },
     {
       title: '有效期', //确认，好像是个枚举
@@ -166,6 +175,7 @@ function TableList(props) {
     }
     globalData.current = body.results
     setDataSource(body.results)
+    setDraftRuleNoMap(Object.keys(body?.draftRuleMap) || [])
   }
   /**
    * 重置
@@ -178,6 +188,7 @@ function TableList(props) {
     }
     globalData.current = body.results
     setDataSource(body.results)
+    setDraftRuleNoMap(Object.keys(body?.draftRuleMap) || [])
   }
 
   /** 

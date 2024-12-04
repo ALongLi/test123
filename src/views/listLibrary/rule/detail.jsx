@@ -103,9 +103,9 @@ const detail = ({ allEnumObj, goto, type }) => {
    * @param {String} editorVal  编辑器输入得内容
    */
   const onCompile = async (editorVal) => {
-    console.log(formRef.current.getFieldValue('listNo'))
+    let {listNo} = await formRef.current.validateFields(['listNo'])
     const { code, message: msg } = await ruleCompile({
-      listNo: formRef.current.getFieldValue('listNo'),
+      listNo,
       scriptBody: editorVal
     })
     code == '0' ? message.success(msg || '编译成功') : message.info(msg || '编译失败')
@@ -135,7 +135,7 @@ const detail = ({ allEnumObj, goto, type }) => {
             label="配置编号"
             placeholder='不填则系统默认生成'
           />
-          <ProFormSelect name="listNo" label="名单库编号" valueEnum={listNoEnum} />
+          <ProFormSelect name="listNo" label="名单库编号" valueEnum={listNoEnum}  rules={[{ required: true, message: '请选择' }]}/>
           <FormItem name='validate' label='有效期' labelCol={{ flex: '125px' }}>
             <Space className='validity-container'>
               <ProFormText name="validity" disabled={type == 'view'} noStyle />
@@ -149,7 +149,6 @@ const detail = ({ allEnumObj, goto, type }) => {
           <ProForm.Item
             label="配置信息:"
             name="scriptBody"
-            rules={[{ required: true, message: '请输入实现逻辑' }]}
             {...scriptLayout}
             wrapperCol={{
               span: 22,
@@ -164,7 +163,7 @@ const detail = ({ allEnumObj, goto, type }) => {
         </Card>
 
         {id && <Card title='其他信息'>
-          <ProFormTextArea name='comment' label='变更描述' disabled={type == 'view'} />
+          <ProFormTextArea name='comment' label='变更描述' rules={[{ required: true, message: '请输入变更描述' }]} />
         </Card>}
 
 
