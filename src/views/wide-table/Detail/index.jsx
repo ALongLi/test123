@@ -14,7 +14,7 @@ import { isCanOption } from '@/utils/member'
 const FormItem = Form.Item
 const layout = {
   labelCol: {
-    span: 2,
+    span: 3,
   },
   wrapperCol: {
     span: 10,

@@ -122,8 +122,8 @@ export default function DetailsView(props) {
         <ProDescriptions
           actionRef={actionRef}
           labelStyle={{
-            width: '120px',
-            justifyContent: 'flex-end',
+            
+            justifyContent: 'flex-start',
           }}
           dataSource={details}
           column={1}

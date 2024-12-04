@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-04 19:13:19
+ * @LastEditTime: 2024-12-04 19:17:49
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -55,6 +55,7 @@ export default function DetailsView(props) {
     return {
       title: param?.fieldName,
       dataIndex: param?.fieldName,
+      minWidth: 120, // 设置最小宽度
       // tooltip: '只读，使用form.getFieldValue获取不到值',
       formItemProps: (form, { rowIndex }) => {
         return {
@@ -72,6 +73,7 @@ export default function DetailsView(props) {
     return {
       title: param?.fieldName === customField ? (param?.fieldName+'(字段格式:yyyy-MM-dd HH:mm:ss)') : param?.fieldName,
       dataIndex: param?.fieldName,
+      minWidth: 500, // 设置最小宽度
       hideInSearch: true,
       // tooltip: '只读，使用form.getFieldValue获取不到值',
       formItemProps: (form, { rowIndex }) => {
