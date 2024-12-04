@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-04 17:48:49
+ * @LastEditTime: 2024-12-04 18:36:38
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -12,7 +12,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { v4 as uuidv4 } from 'uuid'
 
-import { Button, Space, Card, Tabs, Select, Row, message,Modal } from 'antd'
+import { Button, Space, Card, Tabs, Select, Row, message,Modal,Tooltip  } from 'antd'
 import { isCanOption } from '@/utils/member'
 import styles from './index.module.scss'
 import { EditableProTable } from '@ant-design/pro-table'
@@ -61,7 +61,11 @@ export default function DetailsView(props) {
           rules: rowIndex > 1 ? [{ required: true, message: '此项为必填项' }] : [],
         }
       },
-      render: (text) => text.toString(),
+      render: (text) => (
+        <Tooltip title={`${text}`}>
+          <span>{text.toString()}</span>
+        </Tooltip>
+      ),
     }
   })
   const outputColumns = outputParams?.map((param) => {
@@ -75,7 +79,11 @@ export default function DetailsView(props) {
           rules: rowIndex > 1 ? [{ required: true, message: '此项为必填项' }] : [],
         }
       },
-      render: (text) => text.toString(),
+      render: (text) => (
+        <Tooltip title={`${text}`}>
+          <span>{text.toString()}</span>
+        </Tooltip>
+      ),
     }
   })
   
@@ -105,9 +113,12 @@ export default function DetailsView(props) {
       editable: (text, record, index) => {
         return false
       },
-      // render: () => {
-      //   return <span>创建时间</span>
-      // },
+      render: (text,{createAt}) => (
+        <Tooltip title={createAt}>
+          <span>{createAt}</span>
+        </Tooltip>
+      ),
+    
     },
     {
       title: '更新时间',
@@ -115,9 +126,15 @@ export default function DetailsView(props) {
       hideInSearch: true,
       ellipsis: true,
       readonly: true,
+      
       editable: (text, record, index) => {
         return false
       },
+      render: (text,{updateAt}) => (
+        <Tooltip title={updateAt}>
+          <span>{updateAt}</span>
+        </Tooltip>
+      ),
     },
     {
       title: '失效时间',
@@ -125,6 +142,11 @@ export default function DetailsView(props) {
       hideInSearch: true,
       ellipsis: true,
       readonly: true,
+      render: (text,{expireAt}) => (
+        <Tooltip title={expireAt}>
+          <span>{expireAt}</span>
+        </Tooltip>
+      ),
       editable: (text, record, index) => {
         return false
       },
