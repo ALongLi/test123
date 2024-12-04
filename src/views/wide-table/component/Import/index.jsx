@@ -89,7 +89,7 @@ function Import(props) {
             platform:checkPlatform
           
           }).then((res) => {
-            if(resultFileId){
+            if(failCnt && failCnt >0 && resultFileId){
               tableRef.current.reload()
               Modal.warning({
                 title: '导入结果',
