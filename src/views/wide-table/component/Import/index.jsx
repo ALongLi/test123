@@ -80,7 +80,7 @@ function Import(props) {
         const { code, body, message,success } = info.file.response
         const  { resultFileId  =  '',totalCnt,successCnt,failCnt} = body || {}
          
-        if (code == 0 && success  && successCnt) {
+        if (code == 0 ) {
           // props.onChange(body)
           queryData({
             name: params?.name,
@@ -89,7 +89,7 @@ function Import(props) {
             platform:checkPlatform
           
           }).then((res) => {
-            if(failCnt && failCnt >0 && resultFileId){
+            if(resultFileId){
               tableRef.current.reload()
               Modal.warning({
                 title: '导入结果',

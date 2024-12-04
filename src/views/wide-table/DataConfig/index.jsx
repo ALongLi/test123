@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-04 18:36:38
+ * @LastEditTime: 2024-12-04 19:00:45
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -92,6 +92,7 @@ export default function DetailsView(props) {
       title: '站点',
       dataIndex: 'platform',
       valueType: 'select',
+      
       hideInTable: true,
       fieldProps: () => ({
         options: webSite.list,
@@ -110,6 +111,7 @@ export default function DetailsView(props) {
       hideInSearch: true,
       ellipsis: true,
       readonly: true,
+      width: 120,
       editable: (text, record, index) => {
         return false
       },
@@ -126,7 +128,7 @@ export default function DetailsView(props) {
       hideInSearch: true,
       ellipsis: true,
       readonly: true,
-      
+      width: 120,
       editable: (text, record, index) => {
         return false
       },
@@ -142,6 +144,7 @@ export default function DetailsView(props) {
       hideInSearch: true,
       ellipsis: true,
       readonly: true,
+      width: 120,
       render: (text,{expireAt}) => (
         <Tooltip title={expireAt}>
           <span>{expireAt}</span>
@@ -383,7 +386,7 @@ export default function DetailsView(props) {
          <EditableProTable
               rowKey="wideTable$Id"
               scroll={{
-                x: 960,
+                x: 1500,
               }}
               loading={false}
               columns={columns}
