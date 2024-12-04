@@ -6,7 +6,7 @@ import { CodeEditor } from '@/components/CodeEditor'
 import { useAsyncEffect, useSetState, useLockFn } from 'ahooks'
 
 import { convertListToMap } from '@/utils/common'
-import { getViewDetailByVersion, auditAndEnable, saveRule,ruleCompile} from '@/services/bwlist/rule'
+import { getViewDetailByVersion, auditAndEnable, saveRule, ruleCompile } from '@/services/bwlist/rule'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { withNavigation } from '@/components/BasePage'
 
@@ -33,7 +33,7 @@ const scriptLayout = {
   },
 }
 
-const detail = ({ allEnumObj, goto,type}) => {
+const detail = ({ allEnumObj, goto, type }) => {
   const { listNos, listNoMap, validityUnits, statusList } = allEnumObj
   const listNoEnum = {}
   listNos?.map(item => listNoEnum[item] = item + '-' + listNoMap[item])
@@ -47,15 +47,26 @@ const detail = ({ allEnumObj, goto,type}) => {
   const [details, setDetails] = useState({})
 
   useAsyncEffect(async () => {
-    console.log('5555',id)
     if (id) {
       let { body } = await getViewDetailByVersion({ id })
-      form.setFieldsValue({ 
+      form.setFieldsValue({
         ...body?.ruleHistory,
         scriptBody: body?.ruleHistory?.ruleContent,
         validityUnit: body?.ruleHistory?.validityUnit + '', //后端传的枚举中是string，这里将数字转为string
       })
-      setDetails(body?.ruleHistory)
+      const newHistories = body?.histories?.map(item => {
+        return {
+          comment: item?.comment || '',
+          scriptBody: item?.ruleContent || '',
+          updateAt: item?.datachangeLasttime || '',
+          updateUserName: item?.updateUserName || '',
+          version: item?.ruleVersion || '',
+        }
+      })
+      setDetails({ 
+        ...body?.ruleHistory, 
+        historyList: newHistories, 
+        scriptBody: body?.ruleHistory?.ruleContent })
     }
   }, [])
 
@@ -91,7 +102,7 @@ const detail = ({ allEnumObj, goto,type}) => {
    *编译
    * @param {String} editorVal  编辑器输入得内容
    */
-   const onCompile = async (editorVal) => {
+  const onCompile = async (editorVal) => {
     console.log(formRef.current.getFieldValue('listNo'))
     const { code, message: msg } = await ruleCompile({
       listNo: formRef.current.getFieldValue('listNo'),
@@ -128,7 +139,7 @@ const detail = ({ allEnumObj, goto,type}) => {
           <FormItem name='validate' label='有效期' labelCol={{ flex: '125px' }}>
             <Space className='validity-container'>
               <ProFormText name="validity" disabled={type == 'view'} noStyle />
-              <ProFormSelect name='validityUnit' placeholder='请选择' valueEnum={validityUnitsEnum}  />
+              <ProFormSelect name='validityUnit' placeholder='请选择' valueEnum={validityUnitsEnum} />
             </Space>
           </FormItem>
           <ProFormTextArea name='ruleDesc' label='配置描述' />
@@ -146,10 +157,8 @@ const detail = ({ allEnumObj, goto,type}) => {
             <CodeEditor
               side={false}
               originalScript={details?.scriptBody}
-              // historyList={historyList}
-              historyType="FUNCTION"
-              ruleNo={details?.funcName}
-              onTest={null}
+              historyList={details?.historyList}
+              isTestBtnShow={false}
               onCompile={onCompile}></CodeEditor>
           </ProForm.Item>
         </Card>
@@ -170,7 +179,7 @@ const detail = ({ allEnumObj, goto,type}) => {
               onClick={() => {
                 goto('/bwlist/ruleConfig')
               }}>
-              返回
+              返回列表页
             </Button>
           </Space>
         </div>

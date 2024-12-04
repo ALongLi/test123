@@ -8,7 +8,8 @@ import { querystring } from '@ctrip/nfes-util'
 import { useSetState } from 'ahooks'
 
 import { convertListToMap } from '@/utils/common'
-import { getViewDetail, getViewDetailByVersion, auditAndEnable,ruleCompile } from '@/services/bwlist/rule'
+import { getViewDetail, getViewDetailByVersion, auditAndEnable, ruleCompile } from '@/services/bwlist/rule'
+import { comment } from 'postcss'
 
 const DetailsView = ({ allEnumObj, ruleNo, goto, id }) => {
   const { listNos, listNoMap, validityUnits, statusList } = allEnumObj
@@ -114,25 +115,61 @@ const DetailsView = ({ allEnumObj, ruleNo, goto, id }) => {
 
   useEffect(() => {
     ; (async () => {
-      if (id) {
-        let { body } = await getViewDetailByVersion({ id })
-        setDetails(body?.ruleHistory)
-      } else {
-        let { body } = await getViewDetail({ ruleNo })
-        setDetails(body?.ruleConfig)
-        setDataSource(body?.histories)
-        globalData.current = body?.histories
+      let res
+      if (id) {//从历史版本点进来
+        res = await getViewDetailByVersion({ id })
+      } else {//从列表页点进来
+        res = await getViewDetail({ ruleNo })
       }
+
+      const { body } = res
+      const newHistories = body?.histories?.map(item => {
+        return {
+          comment: item?.comment || '',
+          scriptBody: item?.ruleContent || '',
+          updateAt: item?.datachangeLasttime || '',
+          updateUserName: item?.updateUserName || '',
+          version: item?.ruleVersion || '',
+        }
+      })
+      setDetails({ //不同接口的字段名不一样
+        ...id ? body?.ruleHistory : body?.ruleConfig,
+        historyList: newHistories,
+        scriptBody: id ? body?.ruleHistory?.ruleContent :  body?.ruleConfig?.scriptBody,
+      })
+      setDataSource(body?.histories)
+      !id ? globalData.current = body?.histories : null
 
     })()
   }, [])
 
   /**
-  *
-  * @param {String} editorVal  编辑器输入得内容
-  */
-  const onTest = async (editorVal) => {
+   * 审核并启用
+   * @param {*} id 版本信息列表中的id
+   */
+  const reviewAndEnable = (id) => {
+    Modal.confirm({
+      title: '确认启用',
+      icon: <ExclamationCircleOutlined />,
+      content: <>确认要启用此版本？</>,
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async (close) => {
+        let res = await auditAndEnable({ id })
+        if (res.code === '0') {
+          message.success('启用成功')
+          // 当前页面刷新
+          let { body } = await getViewDetail({ ruleNo })
+          setDetails(body?.ruleConfig)
+          setDataSource(body?.histories)
+          globalData.current = body?.histories
+        } else {
+          close()
+        }
+      },
+    })
   }
+
   /**
    *编译
    * @param {String} editorVal  编辑器输入得内容
@@ -184,6 +221,10 @@ const DetailsView = ({ allEnumObj, ruleNo, goto, id }) => {
               title: '版本号',
               dataIndex: 'ruleVersion',
             },
+            id ? {
+              title: '变更描述',
+              dataIndex: 'comment',
+            } : null
           ]}>
         </ProDescriptions>
       </Card>
@@ -196,11 +237,11 @@ const DetailsView = ({ allEnumObj, ruleNo, goto, id }) => {
         <CodeEditor
           side={false}
           value={details?.scriptBody}
-          onTest={onTest}
           originalScript={details?.scriptBody}
-          historyType="FUNCTION"
-          ruleNo={details?.funcName}
+          // historyType="FUNCTION"
+          historyList={details?.historyList}
           onCompile={onCompile}
+          isTestBtnShow={false}
         />
       </Card>
       {!id && <Card title='版本信息'>
@@ -213,7 +254,7 @@ const DetailsView = ({ allEnumObj, ruleNo, goto, id }) => {
             show: false,
             density: false,
             fullScreen: false,
-            setting: true,
+            setting: false,
             reload: false,
             search: {
               onSearch: (value) => {
@@ -238,6 +279,17 @@ const DetailsView = ({ allEnumObj, ruleNo, goto, id }) => {
           }}
         />
       </Card>}
+
+      <div className="details_footer">
+        <Space size={'large'}>
+          <Button
+            onClick={() => {
+              goto('/bwlist/ruleConfig')
+            }}>
+            返回列表页
+          </Button>
+        </Space>
+      </div>
     </>
   )
 }
