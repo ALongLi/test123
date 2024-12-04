@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Modal, Form, Button, message,Select } from 'antd'
 import { Upload } from 'antd'
-import { UploadOutlined } from '@ant-design/icons'
+import { UploadOutlined,DownloadOutlined } from '@ant-design/icons'
 import importExcel from '@/utils/importExcel'
 import { queryData,importDetails,downLoadTmpl } from '@/services/wide-table'
 import { getNSEFetchUrl } from '@/config'
@@ -36,7 +36,13 @@ function Import(props) {
     }
     return e && e.fileList
   }
-
+  const handleDown = async (id) => {
+    if (id) {
+      importDetails({
+        fileId: id,
+      })
+    }
+  }
   
   const uploadProps = {
     name: 'batchFile',
@@ -73,11 +79,7 @@ function Import(props) {
         console.log('info.file.response', info.file.response)
         const { code, body, message,success } = info.file.response
         const  { resultFileId  =  '',totalCnt,successCnt,failCnt} = body || {}
-         if(resultFileId) {
-          const  fileResult =  await importDetails({fileId:resultFileId})
-          console.log('fileResult----',fileResult)
-         }
-
+         
         if (code == 0 && success  && successCnt) {
           // props.onChange(body)
           queryData({
@@ -87,20 +89,50 @@ function Import(props) {
             platform:checkPlatform
           
           }).then((res) => {
-
-            Modal.success({
-              title: '导入成功',
-              content: <div>{`共导入${totalCnt}条;成功${successCnt}条,失败${failCnt}条`}</div>,
-              onOk:()=>{
-                tableRef.current.reload()
-              }
-            })
+            if(failCnt && failCnt >0 && resultFileId){
+              Modal.warning({
+                title: '导入结果',
+                content: (
+                  <div>
+                    <p>{`共导入${totalCnt}条;成功${successCnt}条,失败${failCnt}条`}</p>
+                    <p>失败明细:<Button
+                        type="primary"
+                        style={{
+                          marginLeft: '5px',
+                        }}
+                        icon={<DownloadOutlined />}
+                        onClick={() => {
+                          handleDown(resultFileId)
+                        }}>
+                        下载
+                      </Button>
+                      </p>
+                  </div>
+                )
+                ,
+              })
+              
+            }else{
+              Modal.success({
+                title: '导入成功',
+                content: <div>{`共导入${totalCnt}条;成功${successCnt}条,失败${failCnt}条`}</div>,
+                onOk:()=>{
+                  tableRef.current.reload()
+                }
+              })
+            }
+           
           })
 
         } else {
-          Modal.warning({
+          Modal.error({
             title: '导入失败',
-            content: <div>{`共导入${totalCnt}条;成功${successCnt}条,失败${failCnt}条`}</div>,
+            content: (
+              <div>
+                {message}
+              </div>
+            )
+            ,
           })
           
         }

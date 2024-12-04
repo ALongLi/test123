@@ -109,14 +109,15 @@ export async function downLoadTmpl(param) {
   })
 }
 
-// 批量导入 查看结果详情
+// 批量导入 失败详情下载
 export async function importDetails(param) {
-  
-  return get({
+  return requestNSEBlob({
     url: `widetabledata/import_detail`,
+    method: 'GET',
     param,
-    showMsg: 'notification',
+   showMsg: 'notification',
   })
+  
 }
 
 
