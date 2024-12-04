@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-04 13:18:24
+ * @LastEditTime: 2024-12-04 14:03:40
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -21,6 +21,7 @@ import RenderTitle from '../component/RenderTitle'
 import Import from '../component/Import'
 import { getCookie } from '@ctrip/nfes-util'
 import { getAuthDomainKey } from '@/utils'
+import { useParams, useRouteLoaderData, useLocation } from 'react-router-dom'
 import moment from 'moment'
 import { queryData, saveData, queryWideTableLog,deleteData } from '@/services/wide-table'
 import { useSelector } from 'react-redux'
@@ -36,6 +37,7 @@ export default function DetailsView(props) {
   const { webSite } = useSelector(({ common }) => {
     return { webSite: common.webSite }
   })
+  const { rsk_tenant_id } = useRouteLoaderData('root-layout')
   const isPublishOnline = details?.publishStatus && details?.onlineStatus
   const [importVisible, setImportVisible] = useState(false)
   const [tabKey, setTabKey] = useState(1)
@@ -46,7 +48,8 @@ export default function DetailsView(props) {
   const [editableKeys, setEditableRowKeys] = useState([])
   const [dataSource, setDataSource] = useState(() => [])
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const  [checkPlatform, setCheckPlatform] = useState("CTRIP")
+  const  [checkPlatform, setCheckPlatform] = useState(rsk_tenant_id === 'hc5d5c' ? "TRIP" : "CTRIP")
+  console.log("rsk_tenant_id--",rsk_tenant_id)
   // 表格colums配置
   const inputColumns = inputParams?.map((param) => {
     return {
@@ -364,6 +367,7 @@ export default function DetailsView(props) {
               columns={columns}
               actionRef={actionRef}
               request={async (tableParams) => {
+                console.log('tableParams--',tableParams)
                 const {platform,  ...inputParams} = tableParams || {} 
               
                 const relParams = {
@@ -390,47 +394,39 @@ export default function DetailsView(props) {
                 }
               }}
               tableAlertRender={false}
-              toolBarRender={() =>
-                (isPublishOnline && (isCanOption(roles, ['B00000265'])) && (isCanOption(roles, ['B00000266']))) ?
-                [
-                  <Button
-                    key="import"
-                    onClick={() => {
-                      setImportVisible(true)
-                    }}>
-                    批量录入
-                  </Button>,
-                  <Button
-                    key="del"
-                    disabled={selectedRowKeys.length === 0}
-                    onClick={() => {
-                      onDelete(selectedRowKeys)
-                    }}>
-                    批量删除
-                  </Button>
-                ] :
-                (isPublishOnline && (isCanOption(roles, ['B00000265']))) ?
-                [
-                  <Button
-                    key="import"
-                    onClick={() => {
-                      setImportVisible(true)
-                    }}>
-                    批量录入
-                  </Button>
-                 
-                 
-                ]: (isPublishOnline && (isCanOption(roles, ['B00000266']))) ? [
-                  <Button
-                  key="del"
-                  disabled={selectedRowKeys.length === 0}
-                  onClick={() => {
-                    onDelete(selectedRowKeys)
-                  }}>
-                  批量删除
-                </Button>
-                ] : []
-              }
+              toolBarRender={() =>{
+                let arr = []
+                  if (isPublishOnline && isCanOption(roles, ['B00000265'])) {
+                    arr.push(
+                      ...[
+                        <Button
+                        key="import"
+                        onClick={() => {
+                          setImportVisible(true)
+                        }}>
+                        批量录入
+                      </Button>,
+                      
+                      ]
+                    )
+                  }
+                  if (isPublishOnline && isCanOption(roles, ['B00000266'])) {
+                    arr.push(
+                      ...[
+                        <Button
+                          key="del"
+                          disabled={selectedRowKeys.length === 0}
+                          onClick={() => {
+                            onDelete(selectedRowKeys)
+                          }}>
+                          批量删除
+                        </Button>
+                      
+                      ]
+                    )
+                  }
+                  return arr
+              }}
               recordCreatorProps={
                 (isPublishOnline && (isCanOption(roles, ['B00000265']))) ?
                 {
@@ -458,7 +454,7 @@ export default function DetailsView(props) {
               }
               form={{
                 initialValues: {
-                    platform: checkPlatform, // 设置平台字段的默认值为 CTRIP
+                    platform: checkPlatform, // 设置平台字段的默认值为
                 },
               }}
               value={dataSource}
