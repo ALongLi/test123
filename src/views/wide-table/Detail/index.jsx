@@ -583,6 +583,12 @@ export default function Detail(props) {
             const inputList = parseInputParams(val?.inputParamsList);
             const outputList = parseInputParams(val?.outputParamsList);
             console.log("inputList--",inputList,outputList)
+            let outTotalList = outDataSource.concat(outputList)
+            console.log("outTotalList--",outTotalList)
+            if(outTotalList && outTotalList.length > 100){
+              message.error('出参配置最多支持100行')
+              return false
+            }
             setDataSource([
               ...dataSource,
               ...inputList
