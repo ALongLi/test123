@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-04 19:17:49
+ * @LastEditTime: 2024-12-04 19:52:27
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -55,13 +55,14 @@ export default function DetailsView(props) {
     return {
       title: param?.fieldName,
       dataIndex: param?.fieldName,
-      minWidth: 120, // 设置最小宽度
+      width:200,
       // tooltip: '只读，使用form.getFieldValue获取不到值',
       formItemProps: (form, { rowIndex }) => {
         return {
           rules: rowIndex > 1 ? [{ required: true, message: '此项为必填项' }] : [],
         }
       },
+    
       render: (text) => (
         <Tooltip title={`${text}`}>
           <span>{text.toString()}</span>
@@ -73,7 +74,7 @@ export default function DetailsView(props) {
     return {
       title: param?.fieldName === customField ? (param?.fieldName+'(字段格式:yyyy-MM-dd HH:mm:ss)') : param?.fieldName,
       dataIndex: param?.fieldName,
-      minWidth: 500, // 设置最小宽度
+      width: param?.fieldName === customField ? 400 : 200, // 设置最小宽度
       hideInSearch: true,
       // tooltip: '只读，使用form.getFieldValue获取不到值',
       formItemProps: (form, { rowIndex }) => {
@@ -81,9 +82,10 @@ export default function DetailsView(props) {
           rules: rowIndex > 1 ? [{ required: true, message: '此项为必填项' }] : [],
         }
       },
+    
       render: (text) => (
         <Tooltip title={`${text}`}>
-          <span>{text.toString()}</span>
+          <span >{text.toString()}</span>
         </Tooltip>
       ),
     }
@@ -389,7 +391,7 @@ export default function DetailsView(props) {
          <EditableProTable
               rowKey="wideTable$Id"
               scroll={{
-                x: 1500,
+                x: 2000,
               }}
               loading={false}
               columns={columns}
