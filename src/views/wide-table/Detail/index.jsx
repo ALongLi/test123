@@ -173,33 +173,37 @@ export default function Detail(props) {
       title: '操作',
       valueType: 'option',
       width: 200,
-      render: (text, record, _, action) => 
-        publishStatus || !(isCanOption(roles, ['B00000262']))
-        ? [] : [
-        (
-          <a
-            key="editable"
-            onClick={() => {
-              console.log(record)
-              action?.startEditable?.(record.id)
-            }}>
-            编辑
-          </a>
-        ),
-
-        <a
-          key="delete"
-          onClick={() => {
-           
-            const filterData = outDataSource.filter((item) => item.id !== record.id)
-            setOutDataSource(filterData)
-            form.setFieldsValue({
-              outputParams: filterData,
-            })
-          }}>
-          删除
-        </a>,
-        ],
+      render: (text, record, _, action) => {
+        let arr = []
+        if (!publishStatus && isCanOption(roles, ['B00000262'])){
+          arr.push(
+            <a
+                key="editable"
+                onClick={() => {
+                  console.log(record)
+                  action?.startEditable?.(record.id)
+                }}>
+                编辑
+              </a>,
+               <a
+               key="delete"
+               onClick={() => {
+               
+               const filterData = outDataSource.filter((item) => item.id !== record.id)
+               setOutDataSource(filterData)
+               form.setFieldsValue({
+                 outputParams: filterData,
+               })
+             }}>
+           删除
+         </a>,
+              
+          )
+        }
+        
+        return arr
+      }
+       
     },
   ]
 

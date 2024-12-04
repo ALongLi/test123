@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-03 14:16:37
+ * @LastEditTime: 2024-12-04 13:18:24
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -130,39 +130,51 @@ export default function DetailsView(props) {
       title: '操作',
       valueType: 'option',
       width: 200,
-      render: (text, record, _, action) => 
-      (isPublishOnline && (isCanOption(roles, ['B00000265']))) ? [
-        <a
-          key="editable"
-          onClick={() => {
-            action?.startEditable?.(record.wideTable$Id)
-          }}>
-          编辑
-        </a>,
-        <a
-          key="delete"
-          onClick={() => {
-            console.log("record删除--",record)
-            if(record.id){
-              Modal.confirm({
-                title: '确定删除该数据？',
-                onOk() {
-                  deleteData({ids:[record.id]}).then(res=>{
-                    if(res.code=='0'){
-                      message.success('删除成功')
-                      actionRef.current.reload()
-                      //setDataSource( dataSource.filter((item) => item.id !== record.id))
-                    }
+      render: (text, record, _, action) => {
+        let arr = []
+        if (isPublishOnline && isCanOption(roles, ['B00000265'])){
+          arr.push(
+                <a
+              key="editable"
+              onClick={() => {
+                action?.startEditable?.(record.wideTable$Id)
+              }}>
+              编辑
+            </a>,
+              
+          )
+        }
+        if(isPublishOnline && isCanOption(roles, ['B00000266'])){
+          arr.push(
+            <a
+              key="delete"
+              onClick={() => {
+                console.log("record删除--",record)
+                if(record.id){
+                  Modal.confirm({
+                    title: '确定删除该数据？',
+                    onOk() {
+                      deleteData({ids:[record.id]}).then(res=>{
+                        if(res.code=='0'){
+                          message.success('删除成功')
+                          actionRef.current.reload()
+                          //setDataSource( dataSource.filter((item) => item.id !== record.id))
+                        }
+                      })
+                    },
                   })
-                },
-              })
-             
-            }
-           
-          }}>
-          删除
-        </a>,
-      ] : [],
+                
+                }
+              
+              }}>
+              删除
+            </a>
+              
+          )
+        }
+        return arr
+      }
+    
     }
   ]
  
