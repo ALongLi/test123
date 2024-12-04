@@ -135,6 +135,7 @@ export default (props) => {
             let { code } = await saveTenant({
               ...detail,
               ...values,
+              isCreate: modalType == 'create',
             })
 
             if (code == 0) {

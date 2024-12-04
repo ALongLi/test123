@@ -711,32 +711,60 @@ const nseRouteList = [
                 role: ['M00000033'],
                 element: lazyLoad(() => import('@/pages/strategy-manage/rule-classify')),
               },
+            ],
+          },
+          {
+            label: '推送管理',
+            role: ['P00000013'],
+            path: '',
+            key: 'push-manage',
+            children: [
+              {
+                path: 'strategy-manage/push-config',
+                label: 'Action推送配置',
+                role: ['M00000034'],
+                element: lazyLoad(() => import('@/pages/strategy-manage/push-config')),
+              },
+              {
+                path: 'strategy-manage/push-config/detailsView',
+                label: 'Action推送配置查看',
+
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/strategy-manage/push-config/detailsView')),
+              },
+              {
+                path: 'strategy-manage/push-config/details',
+                label: 'Action推送配置详情',
+                role: ['B00000067'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/strategy-manage/push-config/details')),
+              },
               {
                 path: 'strategy-manage/push-action',
-                label: 'Action推送管理',
+                label: '推送规则',
                 role: ['M00000034'],
                 element: lazyLoad(() => import('@/pages/strategy-manage/push-action')),
               },
               {
                 path: 'strategy-manage/push-action/detailsView',
-                label: 'Action推送管理查看',
+                label: '推送规则查看',
 
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/strategy-manage/push-action/detailsView')),
               },
               {
                 path: 'strategy-manage/push-action/details',
-                label: 'Action推送管理详情',
+                label: '推送规则详情',
                 role: ['B00000067'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/strategy-manage/push-action/details')),
               },
-              {
-                path: 'strategy-manage/action',
-                label: 'Action管理',
-                role: ['M00000035'],
-                element: lazyLoad(() => import('@/pages/strategy-manage/action')),
-              },
+              // {
+              //   path: 'strategy-manage/action',
+              //   label: 'Action管理', 移动到管理平台
+              //   role: ['M00000035'],
+              //   element: lazyLoad(() => import('@/pages/strategy-manage/action')),
+              // },
             ],
           },
           {
