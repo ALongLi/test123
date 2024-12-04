@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-11-27 17:33:01
+ * @LastEditTime: 2024-12-04 10:38:46
  * @FilePath: \cloudweb\src\pages\approve-center\permission-application\index.jsx
  * @Description: 审批中心---权限申请页
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -446,7 +446,7 @@ function ApprovePer({ goto, query, roles, userInfo }) {
           open={dataModalVisible}
           maskClosable={false}
           onOk={() => {
-            console.log(1111)
+           
             setDataModalVisible(false)
           }}
           onCancel={()=>{
@@ -461,9 +461,10 @@ function ApprovePer({ goto, query, roles, userInfo }) {
             <TabPane tab="查看" key="1">
               {riskData?.allowViewRiskDomain && riskData?.allowViewRiskDomain != {} ? Object.values(riskData?.allowViewRiskDomain)?.map((item, index) => {
                   return (
-                    <div key={index}>
+                    
+                    <Tag key={index} style={{ marginLeft: '2px' ,marginBottom:'10px'}} color="blue">
                       {item}
-                    </div>
+                    </Tag>
                   )
                 }) : '暂无数据'}
                 
@@ -471,9 +472,10 @@ function ApprovePer({ goto, query, roles, userInfo }) {
             <TabPane tab="编辑" key="2">
               {riskData?.allowEditRiskDomain && riskData?.allowEditRiskDomain != {} ? Object.values(riskData?.allowEditRiskDomain)?.map((item, index) => {
                   return (
-                    <div key={index}>
+                    
+                    <Tag key={index} style={{ marginLeft: '2px' ,marginBottom:'10px'}} color="blue">
                       {item}
-                    </div>
+                    </Tag>
                   )
                 }) : '暂无数据'}
                 
@@ -481,9 +483,10 @@ function ApprovePer({ goto, query, roles, userInfo }) {
             <TabPane tab="发布" key="3">
                 {riskData?.allowPublishRiskDomain && riskData?.allowPublishRiskDomain != {} ? Object.values(riskData?.allowPublishRiskDomain)?.map((item, index) => {
                   return (
-                    <div key={index}>
+                   
+                    <Tag key={index} style={{ marginLeft: '2px' ,marginBottom:'10px'}} color="blue">
                       {item}
-                    </div>
+                    </Tag>
                   )
                 }) : '暂无数据'}
                 
