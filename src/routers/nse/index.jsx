@@ -32,6 +32,7 @@ const nseRouteList = [
         return window.tenantAndDomain
       }
       const res = await getTenantAndDomain()
+   
       return res || null
     },
     children: [
@@ -1353,8 +1354,9 @@ const nseRouteList = [
       {
         path: '',
         key: 'approval-center',
-        // role: ['administrator'],
+        role: ['notBlankUser'],
         icon: <UsergroupAddOutlined />,
+        // hidden: true,
         label: '审批中心',
         children: [
           {
