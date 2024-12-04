@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-07 15:03:16
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-04 10:38:46
+ * @LastEditTime: 2024-12-04 10:54:13
  * @FilePath: \cloudweb\src\pages\approve-center\permission-application\index.jsx
  * @Description: 审批中心---权限申请页
  * Copyright (c) 2024 by trip finance, All Rights Reserved. 
@@ -454,8 +454,8 @@ function ApprovePer({ goto, query, roles, userInfo }) {
           }}
           zIndex={1001}
         >
-        <div >
-          角色名称：{riskData?.roleName}
+        <div style={{marginBottom: '10px'}}>
+          角色名称：<span style={{marginLeft: '5px'}}>{riskData?.roleName}</span>
         </div>
         <Tabs defaultActiveKey={1} >
             <TabPane tab="查看" key="1">
