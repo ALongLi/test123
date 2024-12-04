@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-04 19:00:45
+ * @LastEditTime: 2024-12-04 19:13:19
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -111,7 +111,7 @@ export default function DetailsView(props) {
       hideInSearch: true,
       ellipsis: true,
       readonly: true,
-      width: 120,
+      width: 200,
       editable: (text, record, index) => {
         return false
       },
@@ -128,7 +128,7 @@ export default function DetailsView(props) {
       hideInSearch: true,
       ellipsis: true,
       readonly: true,
-      width: 120,
+      width: 200,
       editable: (text, record, index) => {
         return false
       },
@@ -144,7 +144,7 @@ export default function DetailsView(props) {
       hideInSearch: true,
       ellipsis: true,
       readonly: true,
-      width: 120,
+      width: 200,
       render: (text,{expireAt}) => (
         <Tooltip title={expireAt}>
           <span>{expireAt}</span>
@@ -157,7 +157,8 @@ export default function DetailsView(props) {
     {
       title: '操作',
       valueType: 'option',
-      width: 200,
+      fixed: 'right',
+      width: 120,
       render: (text, record, _, action) => {
         let arr = []
         if (isPublishOnline && isCanOption(roles, ['B00000265'])){
