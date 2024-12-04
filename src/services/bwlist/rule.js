@@ -48,3 +48,23 @@ export function auditAndEnable(param) {
     param,
   })
 }
+
+//名单规则保存 saveRule
+export function saveRule(param) {
+  let opts = {
+    url: 'rsk-bwlist/list-rule/save',
+    showMsg: true,
+    param,
+  }
+  return request(opts)
+}
+
+//编译 ruleCompile
+export function ruleCompile(param) {
+  let opts = {
+    url: 'rsk-bwlist/list-rule/compile',
+    showMsg: true,
+    param,
+  }
+  return request(opts)
+}

@@ -9,22 +9,21 @@ import {
 } from '@ant-design/icons'
 import { queryList, batchEnable, deleteListRule } from '@/services/bwlist/rule'
 import { msgTip } from '@/utils/common'
+import { convertListToMap } from '@/utils/common'
 import './index.ctc.css'
 const { confirm } = Modal
 
 function TableList(props) {
   const { goto, allEnumObj } = props
-  const { listNos, validityUnits } = allEnumObj
+  const { listNos, validityUnits, listNoMap} = allEnumObj
   const listNoEnum = {}
   listNos?.map(item => listNoEnum[item] = item)
-  const validityUnitsEnum = {}
-  validityUnits?.map(item => validityUnitsEnum[item?.code] = item)
+  const validityUnitsEnum = convertListToMap('code', 'name', validityUnits)
   const actionRef = useRef()
   const globalData = useRef()
   const formRef = useRef()
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [dataSource, setDataSource] = useState([])
-  const [listNoMap, setListNoMap] = useState({})
 
 
   const initColumns = [
@@ -43,7 +42,7 @@ function TableList(props) {
       title: '配置描述',
       dataIndex: 'ruleDesc',
       hideInSearch: true,
-      sorter: (a, b) => a.listName.localeCompare(b.listName, 'zh-CN'),
+      sorter: (a, b) => a.ruleDesc.localeCompare(b.ruleDesc, 'zh-CN'),
     },
     {
       title: '名单库编号', //枚举
@@ -55,7 +54,7 @@ function TableList(props) {
       title: '名单库描述', //根据名单库编号从
       dataIndex: 'listDesc',
       hideInSearch: true,
-      sorter: (a, b) => a.listName.localeCompare(b.listName, 'zh-CN'),
+      sorter: (a, b) => a.listDesc.localeCompare(b.listDesc, 'zh-CN'),
       render: (_, { listNo }) => {
         return <>{listNoMap?.[listNo]}</>
       }
@@ -64,7 +63,7 @@ function TableList(props) {
       title: '在线版本',
       dataIndex: 'ruleVersion',
       hideInSearch: true,
-      sorter: (a, b) => a.listName.localeCompare(b.listName, 'zh-CN'),
+      sorter: (a, b) => a.ruleVersion-b.ruleVersion,
     },
     {
       title: '状态',
@@ -98,7 +97,7 @@ function TableList(props) {
       dataIndex: 'validity',
       hideInSearch: true,
       render: (_, { validity, validityUnit }) => {
-        return <>{validity != 0 ? validity : null}{validityUnitsEnum?.[validityUnit]?.desc}</>
+        return <>{validity != 0 ? validity : null}{validityUnitsEnum?.[validityUnit]}</>
       }
     },
     {
@@ -122,25 +121,25 @@ function TableList(props) {
       hideInSearch: true,
       fixed: 'right',
       align: 'left',
-      render: (text, {id,ruleNo}) => (
+      render: (text, { id, ruleNo }) => (
         <Space size="middle">
           {/* <AuthWrapper auth={['ist_library:edit', 'B00000194']}> */}
-            <a
-              className="lookrow"
-              name="view"
-              onClick={() => {
-                window.open(`/bwlist/ruleConfig/detail?type=view&ruleNo=${ruleNo}`)
-              }}>
-              查看
-            </a>
+          <a
+            className="lookrow"
+            name="view"
+            onClick={() => {
+              window.open(`/bwlist/ruleConfig/detail?type=view&ruleNo=${ruleNo}`)
+            }}>
+            查看
+          </a>
           {/* </AuthWrapper> */}
           {/* <AuthWrapper auth={['B00000193']}> */}
-            <a
-              className="lookrow"
-              name="check"
-              onClick={() => {deleteRuleConfig(id)}}>
-              删除
-            </a>
+          <a
+            className="lookrow"
+            name="check"
+            onClick={() => { deleteRuleConfig(id) }}>
+            删除
+          </a>
           {/* </AuthWrapper> */}
         </Space>
       ),
@@ -150,8 +149,8 @@ function TableList(props) {
   /**
    * 删除
    */
-  const deleteRuleConfig=async(id)=>{
-    const {code,body,message:msg} = await deleteListRule(id)
+  const deleteRuleConfig = async (id) => {
+    const { code, body, message: msg } = await deleteListRule(id)
     resetDataSource()
   }
 
@@ -165,7 +164,6 @@ function TableList(props) {
     if (code != 0) {
       message.error(msg)
     }
-    setListNoMap(body?.listNoMap)
     globalData.current = body.results
     setDataSource(body.results)
   }
@@ -180,7 +178,6 @@ function TableList(props) {
     }
     globalData.current = body.results
     setDataSource(body.results)
-    setListNoMap(body?.listNoMap)
   }
 
   /** 
@@ -254,7 +251,7 @@ function TableList(props) {
                 key="add"
                 type="primary"
                 onClick={() => {
-                  goto('detail')
+                  goto('detail?type=add')
                 }}>
                 新增
               </Button>
