@@ -3,7 +3,7 @@ import { Modal, Form, Button, message,Select } from 'antd'
 import { Upload } from 'antd'
 import { UploadOutlined } from '@ant-design/icons'
 import importExcel from '@/utils/importExcel'
-import { queryData,importDetails } from '@/services/wide-table'
+import { queryData,importDetails,downLoadTmpl } from '@/services/wide-table'
 import { getNSEFetchUrl } from '@/config'
 
 
@@ -67,11 +67,18 @@ function Import(props) {
 
       return fileType && isLt20M ? true : Upload.LIST_IGNORE
     },
-    onChange(info) {
+    onChange : async(info)=> {
 
       if (info.file.status === 'done') {
+        console.log('info.file.response', info.file.response)
         const { code, body, message,success } = info.file.response
-        if (code == 0 && success ) {
+        const  { resultFileId  =  '',totalCnt,successCnt,failCnt} = body || {}
+         if(resultFileId) {
+          const  fileResult =  await importDetails({fileId:resultFileId})
+          console.log('fileResult----',fileResult)
+         }
+
+        if (code == 0 && success  && successCnt) {
           // props.onChange(body)
           queryData({
             name: params?.name,
@@ -80,9 +87,10 @@ function Import(props) {
             platform:checkPlatform
           
           }).then((res) => {
+
             Modal.success({
               title: '导入成功',
-              content: <div>{`共导入${body?.totalCnt}条;成功${body?.successCnt}条`}</div>,
+              content: <div>{`共导入${totalCnt}条;成功${successCnt}条,失败${failCnt}条`}</div>,
               onOk:()=>{
                 tableRef.current.reload()
               }
@@ -109,7 +117,7 @@ function Import(props) {
   }
 
   const downloadTemplate = () => {
-    importDetails({
+    downLoadTmpl({
       name: name,
       version: ruleVersion,
     })
