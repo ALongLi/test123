@@ -24,10 +24,11 @@ export const common = {
     'COMPLEX_ATTRIBUTE',
     'SYSTEM_ATTRIBUTE',
     'PUSH_ACTION',
+    'COMMON_PUSH_ACTION',
     'DECISION_CUT_FLOW',
     'POST_ROUTE',
     'FEATURE_MAKEUP',
-    'TRIP_FULL_LINK'
+    'TRIP_FULL_LINK',
   ],
   //#购物车中用到的类型
   ruleRootUrl: {
@@ -67,8 +68,9 @@ export const common = {
     SCENE_CONTRACT: 'cp-manager/scene-manage/detailsView',
     SYSTEM_ATTRIBUTE: 'cp-manager/attrbute-system/detailsView',
     PUSH_ACTION: 'strategy-manage/push-action/detailsView',
+    COMMON_PUSH_ACTION: 'strategy-manage/push-config/detailsView',
     DECISION_CUT_FLOW: 'tool/cutflow-rules/detailsView',
-    TRIP_FULL_LINK:'tool/fulllink-cloud/detailsView'
+    TRIP_FULL_LINK: 'tool/fulllink-cloud/detailsView',
   },
   //#发布单中用到的类型
   ruleRootPublishUrl: {
@@ -109,6 +111,8 @@ export const common = {
     SCENE_CONTRACT: 'cp-manager/scene-manage/detailsView',
     SYSTEM_ATTRIBUTE: 'cp-manager/attrbute-system/detailsView',
     PUSH_ACTION: 'strategy-manage/push-action/detailsView',
+    COMMON_PUSH_ACTION: 'strategy-manage/push-config/detailsView',
+
     DECISION_CUT_FLOW: 'tool/cutflow-rules/detailsView',
     POST_ROUTE: 'post-routing/detailsView',
     FEATURE_MAKEUP: 'feature-manage/feature/completion/detailsView',

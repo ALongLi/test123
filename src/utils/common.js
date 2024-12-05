@@ -508,6 +508,9 @@ export function getLinkForRename(type, ruleNo, ruleVersion) {
     case FlowNodeType.PUSH_ACTION:
       url = `/strategy-manage/push-action/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
       break
+    case FlowNodeType.COMMON_PUSH_ACTION:
+      url = `/strategy-manage/push-config/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+      break
   }
   return url
 }

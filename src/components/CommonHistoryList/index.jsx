@@ -71,65 +71,34 @@ const CommonHistoryList = (props) => {
       align: 'left',
       render: (_, record) => {
         let btns = [
-          historyType === 'PUSH_ACTION' ? (
-            <Link
-              id="view"
-              to={`${pagePath}/detailsView?actionNo=${ruleNo}&ruleVersion=${record.ruleVersion}`}
-              key="view">
-              查看
-            </Link>
-          ) : (
-            <Link
-              id="view"
-              to={`${pagePath}/detailsView?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}`}
-              key="view">
-              查看
-            </Link>
-          ),
+          <Link
+            id="view"
+            to={`${pagePath}/detailsView?ruleNo=${ruleNo}&actionNo=${ruleNo}&ruleVersion=${record.ruleVersion}`}
+            key="view">
+            查看
+          </Link>,
         ]
         if (editAuth) {
           btns.push(
-            historyType === 'PUSH_ACTION' ? (
-              <Link
-                id="edit"
-                // to={`${pagePath}/details?actionNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`}
-                onClick={async (e) => {
-                  e.preventDefault()
-                  try {
-                    const canSave = await draftPreCheck(historyType, ruleNo)
-                    if (canSave) {
-                      const to = `${pagePath}/details?actionNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`
-                      // window.location.href = to
-                      navigate(to)
-                    }
-                  } catch (error) {
-                    console.error('草稿预检错误:', error)
+            <Link
+              id="edit"
+              // to={`${pagePath}/details?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`}
+              onClick={async (e) => {
+                e.preventDefault()
+                try {
+                  const canSave = await draftPreCheck(historyType, ruleNo)
+                  if (canSave) {
+                    const to = `${pagePath}/details?ruleNo=${ruleNo}&actionNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`
+                    // window.location.href = to
+                    navigate(to)
                   }
-                }}
-                key="edit">
-                编辑
-              </Link>
-            ) : (
-              <Link
-                id="edit"
-                // to={`${pagePath}/details?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`}
-                onClick={async (e) => {
-                  e.preventDefault()
-                  try {
-                    const canSave = await draftPreCheck(historyType, ruleNo)
-                    if (canSave) {
-                      const to = `${pagePath}/details?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`
-                      // window.location.href = to
-                      navigate(to)
-                    }
-                  } catch (error) {
-                    console.error('草稿预检错误:', error)
-                  }
-                }}
-                key="edit">
-                编辑
-              </Link>
-            )
+                } catch (error) {
+                  console.error('草稿预检错误:', error)
+                }
+              }}
+              key="edit">
+              编辑
+            </Link>
           )
         }
         if (editAuth && historyType === 'DECISION_TABLE' && record.status !== 'RELEASE') {

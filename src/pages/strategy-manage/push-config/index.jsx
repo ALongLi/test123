@@ -3,16 +3,15 @@ import CommonShoping from '@/components/CommonShoping'
 import CommonStatus from '@/components/CommonStatus'
 import { batchAddRelease } from '@/services/strategy-manage'
 import {
-  applyEnable,
-  deleteActionPush,
-  getActionList,
-  getExecutionTypes,
+  applyPushConfigEnable,
+  deleteActionPushConfig,
+  getActionConfigList,
 } from '@/services/strategy-manage/push-action'
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal } from 'antd'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 
 import LinkButton from '@/components/LinkButton'
 import { runtimeStatus } from '@/utils/enum'
@@ -41,7 +40,7 @@ function TableList(props) {
   const initColumns = [
     {
       title: 'Action推送配置编号',
-      dataIndex: 'actionNo',
+      dataIndex: 'actionCode',
     },
     {
       title: 'Action推送配置描述',
@@ -110,7 +109,7 @@ function TableList(props) {
             <a
               key="view"
               onClick={() => {
-                window.open(`/strategy-manage/push-config/detailsView?actionNo=${record.actionNo}`)
+                window.open(`/strategy-manage/push-config/detailsView?ruleNo=${record.actionCode}`)
               }}>
               查看
             </a>
@@ -122,7 +121,7 @@ function TableList(props) {
               <LinkButton
                 key="copy"
                 goto={goto}
-                href={`/strategy-manage/push-config/details?type=copy&actionNo=${record.actionNo}`}>
+                href={`/strategy-manage/push-config/details?type=copy&ruleNo=${record.actionCode}`}>
                 复制
               </LinkButton>,
             ]
@@ -134,9 +133,9 @@ function TableList(props) {
               <CommonShoping
                 record={record}
                 key="shopping"
-                ruleCartType={'PUSH_ACTION'}
+                ruleCartType={'COMMON_PUSH_ACTION'}
                 reload={reload}
-                ruleNo={record?.actionNo}
+                ruleNo={record?.actionCode}
               />,
             ]
           )
@@ -152,7 +151,7 @@ function TableList(props) {
   const handleBatchAddRelease = async () => {
     const param = selectedRowKeys.map((item) => {
       return {
-        ruleCartType: 'PUSH_ACTION',
+        ruleCartType: 'COMMON_PUSH_ACTION',
         ruleNo: item,
       }
     })
@@ -183,10 +182,10 @@ function TableList(props) {
    * 批量申请上线/下线
    */
   const handleBatchONOFF = async (val) => {
-    let res = await applyEnable({
+    let res = await applyPushConfigEnable({
       ...val,
       enable: batchType === 'online' ? true : false,
-      actionNos: selectedRowKeys,
+      actionCodes: selectedRowKeys,
     })
     if (res.code === '0') {
       message.success(res.message)
@@ -210,8 +209,8 @@ function TableList(props) {
       okText: '确认',
       cancelText: '取消',
       onOk: async (close) => {
-        let res = await deleteActionPush({
-          actionNos: selectedRowKeys,
+        let res = await deleteActionPushConfig({
+          actionCodes: selectedRowKeys,
         })
         if (res.code === '0') {
           message.success(res.message)
@@ -247,7 +246,7 @@ function TableList(props) {
     <>
       <ProTable
         headerTitle=""
-        rowKey="actionNo"
+        rowKey="actionCode"
         tableClassName={'myProTable'}
         actionRef={actionRef}
         formRef={formRef}
@@ -257,12 +256,11 @@ function TableList(props) {
           const relParams = {
             ...params,
             pageNo: params.current,
-            epNos: params?.epNos ? [params.epNos] : [],
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
           }
           delete relParams.current
-          return getActionList(relParams)
+          return getActionConfigList(relParams)
         }}
         columns={initColumns}
         pagination={{

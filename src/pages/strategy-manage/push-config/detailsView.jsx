@@ -9,11 +9,11 @@ import { withNavigation } from '@/components/BasePage'
 import { platform, platformEnum } from '@/utils'
 import { paramsToActions } from '@/views/StrategyManage/utils'
 import { useAsyncEffect } from 'ahooks'
-import { getPushActionDetail } from '@/services/strategy-manage/push-action'
+import { getPushActionDetail, getPushConfigDetail } from '@/services/strategy-manage/push-action'
 
 const DetailsView = (props) => {
   const { goto, roles, query } = props
-  const { actionNo = '', ruleNo = '', ruleVersion = '' } = query || {}
+  const { ruleNo = '', ruleVersion = '' } = query || {}
 
   const [details, setDetails] = useState({})
 
@@ -21,8 +21,8 @@ const DetailsView = (props) => {
   const actionRef = useRef()
 
   useAsyncEffect(async () => {
-    const { code, body } = await getPushActionDetail({
-      actionNo: actionNo || ruleNo,
+    const { code, body } = await getPushConfigDetail({
+      actionCode: ruleNo,
       ruleVersion,
     })
     if (code === '0') {
@@ -46,7 +46,7 @@ const DetailsView = (props) => {
           columns={[
             {
               title: 'Action推送配置编号',
-              dataIndex: 'actionNo',
+              dataIndex: 'actionCode',
               copyable: true,
             },
             {
@@ -87,8 +87,8 @@ const DetailsView = (props) => {
           ]}></ProDescriptions>
       </Card>
       <CommonHistoryList
-        historyType="PUSH_ACTION"
-        ruleNo={details?.actionNo}
+        historyType="COMMON_PUSH_ACTION"
+        ruleNo={details?.actionCode}
         editAuth={isCanOption(roles, ['nse_push_action:edit', 'B00000068'])}
       />
 
