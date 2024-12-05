@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-04 19:52:27
+ * @LastEditTime: 2024-12-05 10:14:24
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -521,6 +521,10 @@ export default function DetailsView(props) {
                     actionRef.current.reload()
                   }
                  
+                },
+                onCancel: (rowKey, data, row) => {
+                  
+                  actionRef.current.reload()
                 },
                
                 onChange: setEditableRowKeys,
