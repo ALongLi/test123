@@ -180,6 +180,11 @@ export default function Index(props) {
                     label: '模型名称',
                     value: 'Model',
                   },
+                  {
+                    label: '实时宽表',
+                    value: 'WideTable',
+                  },
+                   
                   isFinance
                     ? {
                         label: 'maxx名称',

@@ -13,6 +13,7 @@ export enum FlowNodeType{
     IDENTIFICATION_TREE = 'IDENTIFICATION_TREE', //识别子流
     COUNTER_FLOW_DATA = 'COUNTER_FLOW_DATA', //counter流量配置
     DECISION_TABLE = 'DECISION_TABLE', //决策表
+    WIDE_TABLE = 'WIDE_TABLE',// 实时宽表
     DECISION_TREE = 'DECISION_TREE', //决策子流
     RISK_CONTRACT = 'RISK_CONTRACT', //业务契约
     NSE_MERGE_DATA = 'NSE_MERGE_DATA', //数据合并

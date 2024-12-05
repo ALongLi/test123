@@ -590,6 +590,7 @@ class Index extends MyBasePage {
     // 2023-4-18 契约属性异步补齐、业务契约配置在创建发布单时,数据来源默认选：无需流量，仅更新配置（新增枚举），旁路配置默认选
     //2024-02-19 1.8.2新增切流规则 默认跳过旁路
     // 2024-11-08 1.11.2 counter发布跳过旁路验证
+     // 2024-11-26 宽表发布跳过旁路验证
     let isNoopFlow = newCartList?.every((item) => {
       return [
         'RISK_CONTRACT',
@@ -601,6 +602,7 @@ class Index extends MyBasePage {
     }) || newCartList?.every((item) => {
       return [
         'COUNTER_FLOW_DATA',
+        'WIDE_TABLE'
       ].includes(item?.ruleCartType)
     })
 

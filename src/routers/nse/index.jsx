@@ -983,6 +983,33 @@ const nseRouteList = [
               },
             ],
           },
+          {
+            path: 'wide-table',
+            label: '实时宽表',
+            role: ['M00000085'],
+            element: lazyLoad(() => import('@/pages/wide-table')),
+          },
+          {
+            path: 'wide-table/detailsView',
+            label: '实时宽表查看',
+             role: ['B00000261'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/wide-table/detailsView')),
+          },
+          {
+            path: 'wide-table/details',
+            label: '实时宽表详情',
+            role: ['B00000262'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/wide-table/details')),
+          },
+          {
+            path: 'wide-table/data-config',
+            label: '实时宽表数据配置',
+            role: ['M00000086'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/wide-table/data-config.jsx')),
+          },
         ],
       },
 

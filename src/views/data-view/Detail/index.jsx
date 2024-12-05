@@ -484,6 +484,10 @@ export default function Detail(props) {
                 label: '模型名称',
                 value: 'Model',
               },
+              {
+                label: '实时宽表名称',
+                value: 'WideTable',
+              },
               isFinance
                 ? {
                     label: 'maxx名称',

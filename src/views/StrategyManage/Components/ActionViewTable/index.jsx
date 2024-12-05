@@ -88,6 +88,53 @@ const Index = (props) => {
       },
     },
   ]
+  // 推送实时宽表
+  const columnsWidetable = [
+    {
+      title: '变量表名',
+      dataIndex: 'tableName',
+      ellipsis: true,
+    },
+    {
+      title: '入参',
+      dataIndex: 'inputs',
+      ellipsis: true,
+      render(_, { inputs }) {
+        return inputs?.map(({ columnName, columnValue}) => {
+          return (
+            <>
+              <Tag style={{ marginBottom: '5px' }}>
+                <span>列名：{columnName} </span>
+                <span>值：{columnValue}</span>
+               
+              </Tag>
+              <br />
+            </>
+          )
+        })
+      },
+    },
+    {
+      title: '出参',
+      dataIndex: 'outputs',
+      ellipsis: true,
+      render(_, { outputs }) {
+        return outputs?.map(({ columnName, columnValue}) => {
+          return (
+            <>
+              <Tag style={{ marginBottom: '5px' }}>
+                <span>列名：{columnName} </span>
+                <span>值：{columnValue}</span>
+               
+              </Tag>
+              <br />
+            </>
+          )
+        })
+      },
+    },
+  ]
+
 // 推送实时变量
   const columnsVariable = [
     {
@@ -369,7 +416,18 @@ const columnsTP = [
           bordered
         />
       )}
-
+      {dataSource?.dataSourceWIDETABLE?.length > 0 && (
+        <ProTable
+          rowKey="id"
+          columns={columnsWidetable}
+          headerTitle="推送实时宽表"
+          dataSource={dataSource?.dataSourceWIDETABLE}
+          search={false}
+          options={false}
+          pagination={false}
+          bordered
+        />
+      )}
       {dataSource?.dataSourceVARIABLE?.length > 0 && (
         <ProTable
           rowKey="id"
