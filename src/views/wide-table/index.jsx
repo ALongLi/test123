@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-06 19:48:26
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-03 13:41:35
+ * @LastEditTime: 2024-12-05 16:50:26
  * @FilePath: \cloudweb\src\views\wide-table\index.jsx
  * @Description: 
  * Copyright (c) 2024 by trip fiance, All Rights Reserved. 
@@ -26,9 +26,6 @@ export default function Index(props) {
   const formRef = useRef()
 
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  // const authDomainKey = getAuthDomainKey() //取风险域的key名
-  // const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey))).code
-
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
@@ -61,8 +58,9 @@ export default function Index(props) {
       valueType: 'radio',
       initialValue: 'true',
       valueEnum: {
-        false: { text: '全部' },
         true: { text: '只看自己' },
+        false: { text: '全部' },
+       
       },
     },
   
