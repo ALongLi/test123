@@ -55,7 +55,7 @@ export default function Detail(props) {
   const [outEditableKeys, setOutEditableKeys] = useState(() => [])
   const [isShowValidDay, setIsShowValidDay] = useState(details?.evictionPolicy == 'CUSTOMIZE')
   const [isShowCode, setIsShowCode] = useState(details?.validField == 'CUSTOMIZE')
-  
+  const [checkCustomField, setCheckCustomField] = useState(details?.customField)
   // 批量添加
   const [batchVisible, setBatchVisible] = useState(false)
 
@@ -181,7 +181,7 @@ export default function Detail(props) {
                 key="editable"
                 onClick={() => {
                   console.log(record)
-                  if(record?.fieldName === details?.customField){
+                  if(record?.fieldName === details?.checkCustomField){
                     form.setFieldsValue({
                       customField: '',
                     })
@@ -199,7 +199,7 @@ export default function Detail(props) {
                form.setFieldsValue({
                  outputParams: filterData,
                })
-               if(record?.fieldName === details?.customField){
+               if(record?.fieldName === details?.checkCustomField){
                 form.setFieldsValue({
                   customField: '',
                 })
@@ -539,7 +539,6 @@ export default function Detail(props) {
                         // options: scenes.list,
                         // fieldNames: { label: 'value', value: 'key' },
                         onChange: (value) => {
-                          console.log('validField',value)
                           setIsShowCode(value=='CUSTOMIZE')
                         }
                       }}
@@ -558,6 +557,9 @@ export default function Detail(props) {
                         //  mode: 'multiple',
                           options: outDataSource,
                           fieldNames: { label: 'fieldName', value: 'fieldName' },
+                          onChange: (value) => {
+                            setCheckCustomField(value)
+                          }
                         }}
                         rules={[{ required: true, message: '这是必填项' }]}
                       />
