@@ -181,6 +181,11 @@ export default function Detail(props) {
                 key="editable"
                 onClick={() => {
                   console.log(record)
+                  if(record?.fieldName === details?.customField){
+                    form.setFieldsValue({
+                      customField: '',
+                    })
+                  }
                   action?.startEditable?.(record.id)
                 }}>
                 编辑
@@ -188,12 +193,17 @@ export default function Detail(props) {
                <a
                key="delete"
                onClick={() => {
-               
+                console.log('删除--', record)
                const filterData = outDataSource.filter((item) => item.id !== record.id)
                setOutDataSource(filterData)
                form.setFieldsValue({
                  outputParams: filterData,
                })
+               if(record?.fieldName === details?.customField){
+                form.setFieldsValue({
+                  customField: '',
+                })
+              }
              }}>
            删除
          </a>,
