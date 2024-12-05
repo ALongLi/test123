@@ -180,7 +180,7 @@ export default function Detail(props) {
             <a
                 key="editable"
                 onClick={() => {
-                  console.log(record)
+                
                   if(record?.fieldName === checkCustomField){
                     form.setFieldsValue({
                       customField: '',
@@ -193,7 +193,7 @@ export default function Detail(props) {
                <a
                key="delete"
                onClick={() => {
-                console.log('删除--', record)
+               
                const filterData = outDataSource.filter((item) => item.id !== record.id)
                setOutDataSource(filterData)
                form.setFieldsValue({
@@ -237,10 +237,8 @@ export default function Detail(props) {
     // 遍历inputParams，将它们的fieldName添加到Set中
     for (const param of inputParams) {
         if (fieldNameSet.has(param.fieldName)) {
-            // 如果已经存在相同的fieldName，理论上这里应该处理错误或返回false，
-            // 但根据题目要求，我们只关注inputParams和outputParams之间的重复
-            // 所以这里仅做记录，不直接返回false
-            console.warn(`Duplicate fieldName in inputParams: ${param.fieldName}`);
+            // 如果fieldName在Set中已经存在，则返回false
+            return false;
         } else {
             fieldNameSet.add(param.fieldName);
         }
@@ -265,8 +263,7 @@ export default function Detail(props) {
    * @param {Object} values
    */
   const submit = async (values) => {
-    console.log("values--",values)
-    
+  
     const params = {
       version: details?.version ? details.version : undefined,
       ...values,
@@ -293,11 +290,10 @@ export default function Detail(props) {
   }
   function parseInputParams(input) {
     const lines = input?.split('\n');
-    console.log("lines--",lines)
     const result = [];
  
     lines?.forEach((line,index) => {
-        const [fieldName, desc] = line.split(':');
+        const [fieldName, desc] = line?.split(':');
         result.push({
              'id':Date.now().toString()+index,
             "fieldName": fieldName?.trim(), // 使用 trim() 去除可能存在的空白字符
@@ -474,9 +470,7 @@ export default function Detail(props) {
                     onCancel: handleOutCancel,
                     onValuesChange: (record, recordList) => {
                       setOutDataSource(recordList)
-                      console.log('recordList', recordList)
                       const isFieldPresent = recordList?.some(record => record?.fieldName === checkCustomField);
-                      
                       form.setFieldsValue({
                         outputParams: recordList,
                       })
@@ -517,7 +511,7 @@ export default function Detail(props) {
                     // options: scenes.list,
                     // fieldNames: { label: 'value', value: 'key' },
                     onChange: (value) => {
-                      console.log('evictionPolicy',value)
+                     
                       setIsShowValidDay(value=='CUSTOMIZE')
                     }
                     
@@ -604,12 +598,12 @@ export default function Detail(props) {
           width="500px"
           visible={batchVisible}
           onFinish={async (val) => {
-            console.log("val--",val)
+           
             const inputList = parseInputParams(val?.inputParamsList);
             const outputList = parseInputParams(val?.outputParamsList);
-            console.log("inputList--",inputList,outputList)
-            let outTotalList = outDataSource.concat(outputList)
-            console.log("outTotalList--",outTotalList)
+           
+            let outTotalList = outDataSource?.concat(outputList)
+        
             if(outTotalList && outTotalList.length > 100){
               message.error('出参配置最多支持100行')
               return false

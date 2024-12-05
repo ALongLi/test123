@@ -49,7 +49,6 @@ export default function DetailsView(props) {
   const [dataSource, setDataSource] = useState(() => [])
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const  [checkPlatform, setCheckPlatform] = useState(rsk_tenant_id === 'hc5d5c' ? "TRIP" : "CTRIP")
-  console.log("rsk_tenant_id--",rsk_tenant_id)
   // 表格colums配置
   const inputColumns = inputParams?.map((param) => {
     return {
@@ -182,7 +181,6 @@ export default function DetailsView(props) {
             <a
               key="delete"
               onClick={() => {
-                console.log("record删除--",record)
                 if(record.id){
                   Modal.confirm({
                     title: '确定删除该数据？',
@@ -397,7 +395,7 @@ export default function DetailsView(props) {
               columns={columns}
               actionRef={actionRef}
               request={async (params, sorter) => {
-                console.log('tableParams--',params,params.current)
+              
                 const {platform,  ...inputParams} = params || {} 
               
                 const relParams = {
@@ -416,7 +414,7 @@ export default function DetailsView(props) {
                   wideTable$Id: item.id,
                   ...Object.assign({}, item.inputs, item.fields),
                 }))
-                console.log('formatData--',formatData)
+               
                 setDataSource(formatData)
                 return {
                   data: formatData || [],
@@ -497,10 +495,9 @@ export default function DetailsView(props) {
                 type: 'multiple',
                 editableKeys,
                 onSave: async (rowKey, data, row) => {
-                  console.log("1111",rowKey, data, row)
-
+                 
                   const updatedParam = classifyParams(data, details);
-                  console.log("updatedParam---",updatedParam)
+                 
                   if(data && data?.id) {
                     updatedParam.id = data?.id
                   }
