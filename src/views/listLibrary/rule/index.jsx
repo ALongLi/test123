@@ -172,10 +172,11 @@ function TableList(props) {
     const { body, code, message: msg } = await queryList(params)
     if (code != 0) {
       message.error(msg)
+    }else{
+      globalData.current = body.results
+      setDataSource(body.results)
+      setDraftRuleNoMap(Object.keys(body?.draftRuleMap) || [])
     }
-    globalData.current = body.results
-    setDataSource(body.results)
-    setDraftRuleNoMap(Object.keys(body?.draftRuleMap) || [])
   }
   /**
    * 重置
@@ -204,11 +205,11 @@ function TableList(props) {
       icon: <ExclamationCircleFilled />,
       async onOk() {
         try {
-          const { code, message: msg } = await batchEnable({
+          const { code, body, message: msg } = await batchEnable({
             enable,
             ids: selectedRowKeys,
           })
-          msgTip(code, msg)
+          msgTip(code, body)
           setSelectedRowKeys([])
           requestDataSource()
         } catch (error) {
@@ -238,9 +239,7 @@ function TableList(props) {
         }}
         rowSelection={{
           selectedRowKeys,
-          // onChange: onSelectChange,
           onChange: (selectedRowKeys) => {
-            console.log('selectedRowKeys changed: ', selectedRowKeys)
             setSelectedRowKeys(selectedRowKeys)
           },
         }}

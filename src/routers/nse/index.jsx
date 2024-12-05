@@ -988,6 +988,12 @@ const nseRouteList = [
                 element: lazyLoad(() => import('@/pages/nse/bwlist/ruleConfig/detail')),
               },
               {
+                path: 'bwlist/ruleHistory',
+                label: '规则发布历史',
+                role: ['M00000075'],
+                element: lazyLoad(() => import('@/pages/nse/bwlist/ruleHistory')),
+              },
+              {
                 path: 'bwgraph',
                 label: '名单图谱',
                 hidden: true,

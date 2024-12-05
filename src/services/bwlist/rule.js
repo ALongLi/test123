@@ -59,10 +59,20 @@ export function saveRule(param) {
   return request(opts)
 }
 
-//编译 ruleCompile
+//编译 
 export function ruleCompile(param) {
   let opts = {
     url: 'rsk-bwlist/list-rule/compile',
+    showMsg: true,
+    param,
+  }
+  return request(opts)
+}
+
+// 名单规则历史列表 queryHistoryList
+export function queryHistoryList(param) {
+  let opts = {
+    url: 'rsk-bwlist/list-rule/history/list',
     showMsg: true,
     param,
   }
