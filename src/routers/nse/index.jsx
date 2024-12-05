@@ -977,20 +977,19 @@ const nseRouteList = [
               {
                 path: 'bwlist/ruleConfig',
                 label: '名单库规则配置',
-                role: ['M00000075'],
+                role: ['M00000070'],
                 element: lazyLoad(() => import('@/pages/nse/bwlist/ruleConfig')),
               },
               {
                 path: 'bwlist/ruleConfig/detail',
                 label: '名单库规则配置详情',
-                role: ['M00000075'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/nse/bwlist/ruleConfig/detail')),
               },
               {
                 path: 'bwlist/ruleHistory',
                 label: '规则发布历史',
-                role: ['M00000075'],
+                role: ['M00000071'],
                 element: lazyLoad(() => import('@/pages/nse/bwlist/ruleHistory')),
               },
               {

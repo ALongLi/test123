@@ -132,24 +132,24 @@ function TableList(props) {
       align: 'left',
       render: (text, { id, ruleNo }) => (
         <Space size="middle">
-          {/* <AuthWrapper auth={['ist_library:edit', 'B00000194']}> */}
-          <a
-            className="lookrow"
-            name="view"
-            onClick={() => {
-              window.open(`/bwlist/ruleConfig/detail?type=view&ruleNo=${ruleNo}`)
-            }}>
-            查看
-          </a>
-          {/* </AuthWrapper> */}
-          {/* <AuthWrapper auth={['B00000193']}> */}
-          <a
-            className="lookrow"
-            name="check"
-            onClick={() => { deleteRuleConfig(id) }}>
-            删除
-          </a>
-          {/* </AuthWrapper> */}
+          <AuthWrapper auth={['list_rule:view', 'B00000190']}>
+            <a
+              className="lookrow"
+              name="view"
+              onClick={() => {
+                window.open(`/bwlist/ruleConfig/detail?type=view&ruleNo=${ruleNo}`)
+              }}>
+              查看
+            </a>
+          </AuthWrapper>
+          <AuthWrapper auth={['list_rule:edit','B00000203']}>
+            <a
+              className="lookrow"
+              name="check"
+              onClick={() => { deleteRuleConfig(id) }}>
+              删除
+            </a>
+          </AuthWrapper>
         </Space>
       ),
     },
@@ -172,7 +172,7 @@ function TableList(props) {
     const { body, code, message: msg } = await queryList(params)
     if (code != 0) {
       message.error(msg)
-    }else{
+    } else {
       globalData.current = body.results
       setDataSource(body.results)
       setDraftRuleNoMap(Object.keys(body?.draftRuleMap) || [])
@@ -304,12 +304,12 @@ function TableList(props) {
         }}
         manualRequest={false}
         toolBarRender={() => [
-          <AuthWrapper auth={['B00000196', 'list_library:edit']}>
+          <AuthWrapper auth={['B00000203', 'list_rule:edit']}>
             <Button type="primary" key="primary" onClick={() => batchOperation(1)}>
               启用
             </Button>
           </AuthWrapper>,
-          <AuthWrapper auth={['B00000196', 'list_library:edit']}>
+          <AuthWrapper auth={['B00000203', 'list_rule:edit']}>
             <Button type="primary" key="danger" danger onClick={() => batchOperation(0)}>
               禁用
             </Button>

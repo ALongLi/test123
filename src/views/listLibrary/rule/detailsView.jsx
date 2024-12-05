@@ -88,26 +88,30 @@ const DetailsView = ({ allEnumObj, ruleNo, goto, id }) => {
       align: 'left',
       render: (_, { ruleNo, ruleVersion, status, id }) => (
         <Space size="middle">
-          {/* <AuthWrapper auth={['ist_library:edit', 'B00000194']}> */}
-          <a
-            key="view"
-            onClick={() => {
-              goto(`/bwlist/ruleConfig/detail?type=view&id=${id}`)
-            }}>
-            查看
-          </a>
-          {/* </AuthWrapper> */}
-          {/* <AuthWrapper auth={['B00000193']}> */}
-          <a
-            key="edit"
-            onClick={() => { goto(`/bwlist/ruleConfig/detail?type=edit&id=${id}`) }}>
-            编辑
-          </a>
-          {/* </AuthWrapper> */}
-          {status == '1' && <a
-            onClick={() => { reviewAndEnable(id) }}>
-            审核并启用
-          </a>}
+          <AuthWrapper auth={['list_rule:view', 'B00000190']}>
+            <a
+              key="view"
+              onClick={() => {
+                goto(`/bwlist/ruleConfig/detail?type=view&id=${id}`)
+              }}>
+              查看
+            </a>
+          </AuthWrapper>
+          <AuthWrapper auth={['list_rule:edit', 'B00000203']}>
+            <a
+              key="edit"
+              onClick={() => { goto(`/bwlist/ruleConfig/detail?type=edit&id=${id}`) }}>
+              编辑
+            </a>
+          </AuthWrapper>
+          {status == '1' &&
+            <AuthWrapper auth={['list_rule:edit', 'B00000203']}>
+              <a
+                onClick={() => { reviewAndEnable(id) }}>
+                审核并启用
+              </a>
+            </AuthWrapper>
+          }
         </Space>
       ),
     },
@@ -135,7 +139,7 @@ const DetailsView = ({ allEnumObj, ruleNo, goto, id }) => {
       setDetails({ //不同接口的字段名不一样
         ...id ? body?.ruleHistory : body?.ruleConfig,
         historyList: newHistories,
-        scriptBody: id ? body?.ruleHistory?.ruleContent :  body?.ruleConfig?.scriptBody,
+        scriptBody: id ? body?.ruleHistory?.ruleContent : body?.ruleConfig?.scriptBody,
       })
       setDataSource(body?.histories)
       !id ? globalData.current = body?.histories : null
