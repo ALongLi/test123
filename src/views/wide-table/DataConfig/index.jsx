@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-05 14:19:50
+ * @LastEditTime: 2024-12-05 18:00:00
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -19,8 +19,6 @@ import { EditableProTable } from '@ant-design/pro-table'
 import ProTable from '@ant-design/pro-table'
 import RenderTitle from '../component/RenderTitle'
 import Import from '../component/Import'
-import { getCookie } from '@ctrip/nfes-util'
-import { getAuthDomainKey } from '@/utils'
 import { useParams, useRouteLoaderData, useLocation } from 'react-router-dom'
 import moment from 'moment'
 import { queryData, saveData, queryWideTableLog,deleteData } from '@/services/wide-table'
@@ -33,21 +31,17 @@ export default function DetailsView(props) {
 
   const formRef = useRef()
   const logTableRef = useRef()
-  const onRef = useRef()
   const { webSite } = useSelector(({ common }) => {
     return { webSite: common.webSite }
   })
   const { rsk_tenant_id } = useRouteLoaderData('root-layout')
   const isPublishOnline = details?.publishStatus && details?.onlineStatus
   const [importVisible, setImportVisible] = useState(false)
-  const [tabKey, setTabKey] = useState(1)
-  const { inputParams = [],outputParams = [],customField } = details
-  const authDomainKey = getAuthDomainKey() //取风险域的key名
-  const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey))).code
-
+  const { inputParams = [],outputParams = [],customField = '' } = details
   const [editableKeys, setEditableRowKeys] = useState([])
   const [dataSource, setDataSource] = useState(() => [])
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  // Trip租户 默认选中TRIP
   const  [checkPlatform, setCheckPlatform] = useState(rsk_tenant_id === 'hc5d5c' ? "TRIP" : "CTRIP")
   // 表格colums配置
   const inputColumns = inputParams?.map((param) => {
@@ -55,7 +49,6 @@ export default function DetailsView(props) {
       title: param?.fieldName,
       dataIndex: param?.fieldName,
       width:120,
-      // tooltip: '只读，使用form.getFieldValue获取不到值',
       formItemProps: (form, { rowIndex }) => {
         return {
           rules: rowIndex > 1 ? [{ required: true, message: '此项为必填项' }] : [],
@@ -75,7 +68,6 @@ export default function DetailsView(props) {
       dataIndex: param?.fieldName,
       width: param?.fieldName === customField ? 300 : 120, // 设置最小宽度
       hideInSearch: true,
-      // tooltip: '只读，使用form.getFieldValue获取不到值',
       formItemProps: (form, { rowIndex }) => {
         return {
           rules: rowIndex > 1 ? [{ required: true, message: '此项为必填项' }] : [],
@@ -148,9 +140,6 @@ export default function DetailsView(props) {
       readonly: true,
       width: 200,
       render: (text,{expireAt}) => (
-        // <Tooltip title={expireAt}>
-        //   <span>{expireAt}</span>
-        // </Tooltip>
         <span>{expireAt}</span>
       ),
       editable: (text, record, index) => {
@@ -185,7 +174,7 @@ export default function DetailsView(props) {
                   Modal.confirm({
                     title: '确定删除该数据？',
                     onOk() {
-                      deleteData({ids:[record.id]}).then(res=>{
+                      deleteData({ids:[record?.id]}).then(res=>{
                         if(res.code=='0'){
                           message.success('删除成功')
                           actionRef.current.reload()
@@ -486,7 +475,7 @@ export default function DetailsView(props) {
               }
               form={{
                 initialValues: {
-                    platform: checkPlatform, // 设置平台字段的默认值为
+                    platform: checkPlatform, // 设置平台字段的默认值
                 },
               }}
               value={dataSource}
@@ -529,7 +518,6 @@ export default function DetailsView(props) {
                 },
                
                 onChange: setEditableRowKeys,
-                // onCancel: handleCancel,
                 onValuesChange: (record, recordList) => {
                   setDataSource(recordList)
                 },
@@ -586,6 +574,9 @@ export default function DetailsView(props) {
           tableAlertRender={false}
         
           toolBarRender={() => {}}
+          pagination={{
+            pageSize: 20,
+          }}
           options={{
             search: false,
             show: false,
@@ -615,14 +606,6 @@ export default function DetailsView(props) {
       <div className={styles.fmDetails_footer}>
         <div className={styles.fmDetails_footer_left}></div>
         <Space size={'large'}>
-          {/* <Button
-              type="primary"
-              htmlType="submit"
-              onClick={() => {
-                submit(delList)
-              }}>
-              保存
-            </Button> */}
           <Button
             onClick={() => {
               goto('/wide-table')
