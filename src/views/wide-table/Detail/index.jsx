@@ -436,6 +436,9 @@ export default function Detail(props) {
                       return {};
                     },
                   }}
+                  pagination={{
+                    pageSize: 20,
+                  }}
                 />
               </FormItem>
             </Col>
@@ -489,6 +492,9 @@ export default function Detail(props) {
                       // return [defaultDom.save, defaultDom.delete, defaultDom.cancel]
                       // return [defaultDom.save, defaultDom.delete]
                     },
+                  }}
+                  pagination={{
+                    pageSize: 20,
                   }}
                 />
               </FormItem>
