@@ -24,6 +24,7 @@ export const common = {
     'COMPLEX_ATTRIBUTE',
     'SYSTEM_ATTRIBUTE',
     'PUSH_ACTION',
+    'COMPLETION_RULE',
     'COMMON_PUSH_ACTION',
     'DECISION_CUT_FLOW',
     'POST_ROUTE',
@@ -68,6 +69,7 @@ export const common = {
     SCENE_CONTRACT: 'cp-manager/scene-manage/detailsView',
     SYSTEM_ATTRIBUTE: 'cp-manager/attrbute-system/detailsView',
     PUSH_ACTION: 'strategy-manage/push-action/detailsView',
+    COMPLETION_RULE: 'strategy-manage/completion/rule/detailsView',
     COMMON_PUSH_ACTION: 'strategy-manage/push-config/detailsView',
     DECISION_CUT_FLOW: 'tool/cutflow-rules/detailsView',
     TRIP_FULL_LINK: 'tool/fulllink-cloud/detailsView',
@@ -112,6 +114,7 @@ export const common = {
     SYSTEM_ATTRIBUTE: 'cp-manager/attrbute-system/detailsView',
     PUSH_ACTION: 'strategy-manage/push-action/detailsView',
     COMMON_PUSH_ACTION: 'strategy-manage/push-config/detailsView',
+    COMPLETION_RULE: 'strategy-manage/completion/rule/detailsView',
 
     DECISION_CUT_FLOW: 'tool/cutflow-rules/detailsView',
     POST_ROUTE: 'post-routing/detailsView',

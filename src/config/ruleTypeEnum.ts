@@ -21,4 +21,5 @@ export enum FlowNodeType {
   COMPLEX_ATTRIBUTE = 'COMPLEX_ATTRIBUTE', //拼接属性
   PUSH_ACTION = 'PUSH_ACTION', // 推送Action
   COMMON_PUSH_ACTION = 'COMMON_PUSH_ACTION', // 推送Action config
+  COMPLETION_RULE = 'COMPLETION_RULE', // 补齐规则
 }

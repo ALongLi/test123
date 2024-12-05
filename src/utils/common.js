@@ -511,6 +511,10 @@ export function getLinkForRename(type, ruleNo, ruleVersion) {
     case FlowNodeType.COMMON_PUSH_ACTION:
       url = `/strategy-manage/push-config/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
       break
+
+    case FlowNodeType.COMPLETION_RULE:
+      url = `/strategy-manage/completion/rule/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+      break
   }
   return url
 }

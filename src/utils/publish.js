@@ -101,6 +101,7 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
       'SCENE_CONTRACT',
       'NSE_MERGE_DATA',
       'PUSH_ACTION',
+      'COMPLETION_RULE',
       'COMMON_PUSH_ACTION',
       'DECISION_CUT_FLOW',
       'POST_ROUTE',
