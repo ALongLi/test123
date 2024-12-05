@@ -4,7 +4,7 @@ import ProForm, { ProFormText, ProFormSelect, ProFormTextArea } from '@ant-desig
 import { querystring } from '@ctrip/nfes-util'
 import { CodeEditor } from '@/components/CodeEditor'
 import { useAsyncEffect, useSetState, useLockFn } from 'ahooks'
-
+import AuthWrapper from '@/components/AuthWrapper'
 import { convertListToMap } from '@/utils/common'
 import { getViewDetailByVersion, auditAndEnable, saveRule, ruleCompile } from '@/services/bwlist/rule'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -12,7 +12,6 @@ import { withNavigation } from '@/components/BasePage'
 
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import './detail.scss'
-import { l } from 'dist/assets/js/index-3644d88f'
 
 const FormItem = Form.Item
 const layout = {
@@ -63,10 +62,11 @@ const detail = ({ allEnumObj, goto, type }) => {
           version: item?.ruleVersion || '',
         }
       })
-      setDetails({ 
-        ...body?.ruleHistory, 
-        historyList: newHistories, 
-        scriptBody: body?.ruleHistory?.ruleContent })
+      setDetails({
+        ...body?.ruleHistory,
+        historyList: newHistories,
+        scriptBody: body?.ruleHistory?.ruleContent
+      })
     }
   }, [])
 
@@ -103,7 +103,7 @@ const detail = ({ allEnumObj, goto, type }) => {
    * @param {String} editorVal  编辑器输入得内容
    */
   const onCompile = async (editorVal) => {
-    let {listNo} = await formRef.current.validateFields(['listNo'])
+    let { listNo } = await formRef.current.validateFields(['listNo'])
     const { code, message: msg } = await ruleCompile({
       listNo,
       scriptBody: editorVal
@@ -135,7 +135,7 @@ const detail = ({ allEnumObj, goto, type }) => {
             label="配置编号"
             placeholder='不填则系统默认生成'
           />
-          <ProFormSelect name="listNo" label="名单库编号" valueEnum={listNoEnum}  rules={[{ required: true, message: '请选择' }]}/>
+          <ProFormSelect name="listNo" label="名单库编号" valueEnum={listNoEnum} rules={[{ required: true, message: '请选择' }]} />
           <FormItem name='validate' label='有效期' labelCol={{ flex: '125px' }}>
             <Space className='validity-container'>
               <ProFormText name="validity" disabled={type == 'view'} noStyle />
@@ -170,9 +170,11 @@ const detail = ({ allEnumObj, goto, type }) => {
         <div className="details_footer">
           <Space size={'large'}>
             {type != 'view' && (
-              <Button type="primary" htmlType="submit">
-                保存
-              </Button>
+              <AuthWrapper auth={['list_rule:edit', 'B00000203']}>
+                <Button type="primary" htmlType="submit">
+                  保存
+                </Button>
+              </AuthWrapper>
             )}
             <Button
               onClick={() => {

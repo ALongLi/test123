@@ -5,6 +5,7 @@ import { queryHistoryList } from '@/services/bwlist/rule'
 import { convertListToMap } from '@/utils/common'
 import moment from 'moment'
 import { MenuUnfoldOutlined } from '@ant-design/icons'
+import AuthWrapper from '@/components/AuthWrapper'
 import './index.ctc.css'
 
 const statusEnum = {
@@ -150,10 +151,12 @@ function TableList({ goto, allEnumObj }) {
         search={{
           defaultCollapsed: false,
           labelWidth: 120,
-          optionRender: (value) => [
-            <Button key="sreach" type="primary" onClick={requestDataSource}>
-              查询
-            </Button>,
+          optionRender: () => [
+            <AuthWrapper auth={['list_rule_log:view', 'B00000204']}>
+              <Button key="sreach" type="primary" onClick={requestDataSource}>
+                查询
+              </Button>
+            </AuthWrapper>,
             <Button key="reset" onClick={resetDataSource}>
               重置
             </Button>,

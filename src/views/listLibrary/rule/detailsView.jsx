@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Form, Card, Row, Col, Space, Button, Tag, message, notification, Modal } from 'antd'
 import { CodeEditor } from '@/components/CodeEditor'
-
+import AuthWrapper from '@/components/AuthWrapper'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import ProTable from '@ant-design/pro-table'
 import { querystring } from '@ctrip/nfes-util'
