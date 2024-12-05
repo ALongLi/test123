@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-05 10:14:24
+ * @LastEditTime: 2024-12-05 13:28:51
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -55,7 +55,7 @@ export default function DetailsView(props) {
     return {
       title: param?.fieldName,
       dataIndex: param?.fieldName,
-      width:200,
+      width:120,
       // tooltip: '只读，使用form.getFieldValue获取不到值',
       formItemProps: (form, { rowIndex }) => {
         return {
@@ -74,7 +74,7 @@ export default function DetailsView(props) {
     return {
       title: param?.fieldName === customField ? (param?.fieldName+'(字段格式:yyyy-MM-dd HH:mm:ss)') : param?.fieldName,
       dataIndex: param?.fieldName,
-      width: param?.fieldName === customField ? 400 : 200, // 设置最小宽度
+      width: param?.fieldName === customField ? 300 : 120, // 设置最小宽度
       hideInSearch: true,
       // tooltip: '只读，使用form.getFieldValue获取不到值',
       formItemProps: (form, { rowIndex }) => {
@@ -85,7 +85,7 @@ export default function DetailsView(props) {
     
       render: (text) => (
         <Tooltip title={`${text}`}>
-          <span >{text.toString()}</span>
+          <div>{text.toString()}</div>
         </Tooltip>
       ),
     }
@@ -120,9 +120,7 @@ export default function DetailsView(props) {
         return false
       },
       render: (text,{createAt}) => (
-        <Tooltip title={createAt}>
-          <span>{createAt}</span>
-        </Tooltip>
+        <span>{createAt}</span>
       ),
     
     },
@@ -137,9 +135,10 @@ export default function DetailsView(props) {
         return false
       },
       render: (text,{updateAt}) => (
-        <Tooltip title={updateAt}>
-          <span>{updateAt}</span>
-        </Tooltip>
+        // <Tooltip title={updateAt}>
+        //   <span>{updateAt}</span>
+        // </Tooltip>
+        <span>{updateAt}</span>
       ),
     },
     {
@@ -150,9 +149,10 @@ export default function DetailsView(props) {
       readonly: true,
       width: 200,
       render: (text,{expireAt}) => (
-        <Tooltip title={expireAt}>
-          <span>{expireAt}</span>
-        </Tooltip>
+        // <Tooltip title={expireAt}>
+        //   <span>{expireAt}</span>
+        // </Tooltip>
+        <span>{expireAt}</span>
       ),
       editable: (text, record, index) => {
         return false
