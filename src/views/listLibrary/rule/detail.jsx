@@ -1,16 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Form, Card, Row, Col, Space, Button, message, notification, Modal } from 'antd'
 import ProForm, { ProFormText, ProFormSelect, ProFormTextArea } from '@ant-design/pro-form'
-import { querystring } from '@ctrip/nfes-util'
 import { CodeEditor } from '@/components/CodeEditor'
-import { useAsyncEffect, useSetState, useLockFn } from 'ahooks'
+import { useAsyncEffect, useLockFn } from 'ahooks'
 import AuthWrapper from '@/components/AuthWrapper'
 import { convertListToMap } from '@/utils/common'
 import { getViewDetailByVersion, auditAndEnable, saveRule, ruleCompile } from '@/services/bwlist/rule'
-import { useNavigate, useSearchParams } from 'react-router-dom'
-import { withNavigation } from '@/components/BasePage'
-
-import { ExclamationCircleOutlined } from '@ant-design/icons'
+import { useSearchParams } from 'react-router-dom'
 import './detail.scss'
 
 const FormItem = Form.Item
@@ -71,11 +67,10 @@ const detail = ({ allEnumObj, goto, type }) => {
   }, [])
 
   /**
-  * 保存
+  * 保存 useLockFn禁用提交按钮以防止多次提交
   * @param {Object} values
   */
   const submit = useLockFn(async (values) => {
-    const type = querystring('type', location.href)
     const { code, message: msg } = await saveRule(values)
     if (code === '0') {
       message.success('保存成功')

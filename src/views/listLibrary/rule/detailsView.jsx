@@ -4,12 +4,8 @@ import { CodeEditor } from '@/components/CodeEditor'
 import AuthWrapper from '@/components/AuthWrapper'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import ProTable from '@ant-design/pro-table'
-import { querystring } from '@ctrip/nfes-util'
-import { useSetState } from 'ahooks'
-
 import { convertListToMap } from '@/utils/common'
 import { getViewDetail, getViewDetailByVersion, auditAndEnable, ruleCompile } from '@/services/bwlist/rule'
-import { comment } from 'postcss'
 
 const DetailsView = ({ allEnumObj, ruleNo, goto, id }) => {
   const { listNos, listNoMap, validityUnits, statusList } = allEnumObj
