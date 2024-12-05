@@ -4,15 +4,10 @@ import ProDescriptions from '@ant-design/pro-descriptions'
 import { Button, Card, Space, Table } from 'antd'
 import React, { useRef } from 'react'
 import styles from './index.module.scss'
-
-import { getAuthDomainKey } from '@/utils'
-import { getCookie } from '@ctrip/nfes-util'
 import RenderTitle from '../component/RenderTitle'
 export default function DetailsView(props) {
   const { goto, details, roles, ruleVersion } = props
   const actionRef = useRef()
-  const authDomainKey = getAuthDomainKey() //取风险域的key名
-  const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey))).code
   const validTypeEnum = {
     'NEVER': '永久有效',
     'CUSTOMIZE': '自定义有效期',
@@ -49,10 +44,7 @@ export default function DetailsView(props) {
               title: '备注信息',
               dataIndex: 'remark',
             },
-            // {
-            //   title: '变更描述',
-            //   dataIndex: 'comment',
-            // },
+           
           ]}
         />
       </Card>
@@ -64,20 +56,20 @@ export default function DetailsView(props) {
             goto={goto}
             link={
               '/wide-table/data-config?ruleNo=' +
-              details.name +
+              details?.name +
               '&ruleVersion=' +
-              details.version
+              details?.version
             }
           />
         }
         bordered={false}
-        style={{
-          marginTop: '20px',
-        }}>
+      >
         <Card title="入参信息" bordered={false}>
           <Table
             dataSource={details?.inputParams}
-            pagination={false}
+            pagination={{
+              pageSize: 20,
+            }}
             columns={[
               {
                 title: '参数名',
@@ -99,7 +91,9 @@ export default function DetailsView(props) {
         <Card title="出参信息" bordered={false}>
           <Table
             dataSource={details?.outputParams}
-            pagination={false}
+            pagination={{
+              pageSize: 20,
+            }}
             columns={[
               {
                 title: '参数名',
@@ -196,8 +190,8 @@ export default function DetailsView(props) {
       />
 
       {/* 跳转列表页 */}
-      <div className={styles.fmDetails_footer}>
-        <div className={styles.fmDetails_footer_left}></div>
+      <div className={styles?.fmDetails_footer}>
+        <div className={styles?.fmDetails_footer_left}></div>
         <Space size={'large'}>
           <Button
             type="primary"

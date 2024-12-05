@@ -8,7 +8,6 @@ import { checkQualified } from '@/utils/common'
 import debounce from 'lodash/debounce'
 import { useSelector } from 'react-redux'
 import styles from './index.module.scss'
-import { set } from 'lodash-es'
 import { isCanOption } from '@/utils/member'
 
 const FormItem = Form.Item
@@ -32,6 +31,7 @@ const customLayout = {
 const placeholderText = `参数名1:参数描述1
 参数名2:参数描述2
 参数名3:参数描述3
+一行代表一个参数，换行代表第二个参数
 `;
 
 
@@ -48,9 +48,9 @@ export default function Detail(props) {
   const [paramsForm] = Form.useForm()
 
 // 入参配置
-  const [dataSource, setDataSource] = useState(() => details.inputParams || [])
+  const [dataSource, setDataSource] = useState(() => details?.inputParams || [])
   //出参配置
-  const [outDataSource, setOutDataSource] = useState(() => details.outputParams || [])
+  const [outDataSource, setOutDataSource] = useState(() => details?.outputParams || [])
   const [editableKeys, setEditableRowKeys] = useState(() => [])
   const [outEditableKeys, setOutEditableKeys] = useState(() => [])
   const [isShowValidDay, setIsShowValidDay] = useState(details?.evictionPolicy == 'CUSTOMIZE')
@@ -107,6 +107,7 @@ export default function Detail(props) {
       title: '操作',
       valueType: 'option',
       width: 200,
+      hideInTable:publishStatus,
       render: (text, record, _, action) =>
         publishStatus || !(isCanOption(roles, ['B00000262']))
           ? []
@@ -121,7 +122,7 @@ export default function Detail(props) {
               <a
                 key="delete"
                 onClick={() => {
-                  const filterData = dataSource.filter((item) => item.id !== record.id)
+                  const filterData = dataSource?.filter((item) => item?.id !== record?.id)
                   setDataSource(filterData)
                   form.setFieldsValue({
                     inputParams: filterData,
@@ -173,6 +174,7 @@ export default function Detail(props) {
       title: '操作',
       valueType: 'option',
       width: 200,
+      hideInTable:publishStatus,
       render: (text, record, _, action) => {
         let arr = []
         if (!publishStatus && isCanOption(roles, ['B00000262'])){
@@ -356,7 +358,6 @@ export default function Detail(props) {
           </Row>
         </Card>
         <Card 
-          // title = "配置信息"
            title={
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <div>配置信息</div>
@@ -383,10 +384,11 @@ export default function Detail(props) {
               <FormItem
                 label="入参配置:"
                 name="inputParams"
-                {...customLayout}
                 wrapperCol={{
-                  span: 22,
-                }}>
+                  span: 21,
+                }}
+                labelCol={{ span: 3 }}
+                >
                 <EditableProTable
                   rowKey="id"
                   controlled={true}
@@ -441,12 +443,18 @@ export default function Detail(props) {
 
             <Col span={24}>
               <FormItem
-                label="出参配置(最多配置100行):"
+              
+                label={ <span>
+                  出参配置<br />
+                  (最多配置100行)
+                </span>}
                 name="outputParams"
-                {...customLayout}
                 wrapperCol={{
-                  span: 22,
-                }}>
+                  span: 21,
+                }}
+                labelCol={{ span: 3 }}
+                
+                >
                 <EditableProTable
                   rowKey="id"
                   controlled={true}
@@ -507,9 +515,7 @@ export default function Detail(props) {
                   //disabled
                   valueEnum={validTypeEnum}
                   fieldProps={{
-                   // mode: 'multiple',
-                    // options: scenes.list,
-                    // fieldNames: { label: 'value', value: 'key' },
+                   
                     onChange: (value) => {
                      
                       setIsShowValidDay(value=='CUSTOMIZE')
@@ -641,6 +647,7 @@ export default function Detail(props) {
             label="入参"
             placeholder={placeholderText} 
             name="inputParamsList"
+            fieldProps={{ rows: 5 }}
 
             
           />
@@ -649,6 +656,7 @@ export default function Detail(props) {
             label="出参"
             placeholder={placeholderText} 
             name="outputParamsList"
+            fieldProps={{ rows: 5 }}
             
           />
         </ModalForm>
