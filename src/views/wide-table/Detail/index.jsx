@@ -472,7 +472,7 @@ export default function Detail(props) {
                     onValuesChange: (record, recordList) => {
                       setOutDataSource(recordList)
                       console.log('recordList', recordList)
-                      const isFieldPresent = recordList.some(record => record.fieldName === checkCustomField);
+                      const isFieldPresent = recordList?.some(record => record?.fieldName === checkCustomField);
                       
                       form.setFieldsValue({
                         outputParams: recordList,
