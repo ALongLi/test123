@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-05 13:28:51
+ * @LastEditTime: 2024-12-05 14:19:50
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -396,15 +396,16 @@ export default function DetailsView(props) {
               loading={false}
               columns={columns}
               actionRef={actionRef}
-              request={async (tableParams) => {
-                console.log('tableParams--',tableParams)
-                const {platform,  ...inputParams} = tableParams || {} 
+              request={async (params, sorter) => {
+                console.log('tableParams--',params,params.current)
+                const {platform,  ...inputParams} = params || {} 
               
                 const relParams = {
+                  ...params,
                   platform:platform,
                   inputParams: inputParams,
-                  "pageNo": 1,
-                  "pageSize": 20,
+                  pageNo: params.current,
+                  pageSize: params.pageSize,
                   name: details?.name,
                  
                 }
@@ -420,7 +421,7 @@ export default function DetailsView(props) {
                 return {
                   data: formatData || [],
                   success: true,
-                  total: 0,
+                  total: body?.totalCount || 0,
                 }
               }}
               tableAlertRender={false}
@@ -473,6 +474,9 @@ export default function DetailsView(props) {
                   onChange: setSelectedRowKeys,
                 }
               }
+              pagination={{
+                pageSize: 20,
+              }}
               search={
                 {
                   defaultCollapsed: false,
