@@ -181,7 +181,7 @@ export default function Detail(props) {
                 key="editable"
                 onClick={() => {
                   console.log(record)
-                  if(record?.fieldName === details?.checkCustomField){
+                  if(record?.fieldName === checkCustomField){
                     form.setFieldsValue({
                       customField: '',
                     })
@@ -199,7 +199,7 @@ export default function Detail(props) {
                form.setFieldsValue({
                  outputParams: filterData,
                })
-               if(record?.fieldName === details?.checkCustomField){
+               if(record?.fieldName === checkCustomField){
                 form.setFieldsValue({
                   customField: '',
                 })
