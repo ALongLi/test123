@@ -283,7 +283,6 @@ function TableList(props) {
           reload: false,
           search: {
             onSearch: (value) => {
-              console.log('6666', value)
               if (!value) {
                 setDataSource(globalData.current)
               } else {

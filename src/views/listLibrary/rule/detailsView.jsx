@@ -258,7 +258,6 @@ const DetailsView = ({ allEnumObj, ruleNo, goto, id }) => {
             reload: false,
             search: {
               onSearch: (value) => {
-                console.log('6666', value)
                 if (!value) {
                   setDataSource(globalData.current)
                 } else {

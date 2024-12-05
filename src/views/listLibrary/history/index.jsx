@@ -100,7 +100,7 @@ function TableList({ goto, allEnumObj }) {
   * 查询
   */
   const requestDataSource = async () => {
-    const params = formRef.current.getFieldsValue()
+    const params = await formRef.current.validateFields()
     const newParams = {
       ...params,
       startDay: params?.operateDateRange[0].format('YYYY-MM-DD'),
@@ -117,17 +117,11 @@ function TableList({ goto, allEnumObj }) {
       })
       let newDataSource = []
       Object.keys(ruleNoMap).map(key => {
-        console.log('111', key, ruleHistoryMap[key])
         newDataSource = [...newDataSource, ...Object.values(ruleHistoryMap[key])]
       })
       setDataSource(newDataSource)
       globalData.current = newDataSource
     }
-    // if (code != 0) {
-    //   message.error(msg)
-    // }
-    // globalData.current = body.results
-    // setDataSource(body.results)
   }
   /**
    * 重置
