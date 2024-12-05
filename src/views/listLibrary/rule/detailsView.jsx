@@ -6,6 +6,9 @@ import ProDescriptions from '@ant-design/pro-descriptions'
 import ProTable from '@ant-design/pro-table'
 import { convertListToMap } from '@/utils/common'
 import { getViewDetail, getViewDetailByVersion, auditAndEnable, ruleCompile } from '@/services/bwlist/rule'
+import {
+  ExclamationCircleOutlined,
+} from '@ant-design/icons'
 
 const DetailsView = ({ allEnumObj, ruleNo, goto, id }) => {
   const { listNos, listNoMap, validityUnits, statusList } = allEnumObj

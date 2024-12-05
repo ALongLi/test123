@@ -29,28 +29,6 @@ const CommonHistoryList = (props) => {
     setDataSource(data)
   }, [data])
 
-  const handlStatus = async (hisId) => {
-    Modal.confirm({
-      title: `确认启用吗`,
-      icon: <ExclamationCircleOutlined />,
-      content: '',
-      okText: '确认',
-      cancelText: '取消',
-      onOk: async (close) => {
-        let res = await auditEnabled({
-          historyId: String(hisId),
-        })
-        if (res.code === '0') {
-          message.success(`操作成功`)
-          reload()
-        } else {
-          message.error(res?.message)
-          close()
-        }
-      },
-      // centered: true,
-    })
-  }
 
   const initColumns = [
     {
@@ -138,6 +116,29 @@ const CommonHistoryList = (props) => {
       },
     },
   ]
+  
+  const handlStatus = async (hisId) => {
+    Modal.confirm({
+      title: `确认启用吗`,
+      icon: <ExclamationCircleOutlined />,
+      content: '',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async (close) => {
+        let res = await auditEnabled({
+          historyId: String(hisId),
+        })
+        if (res.code === '0') {
+          message.success(`操作成功`)
+          reload()
+        } else {
+          message.error(res?.message)
+          close()
+        }
+      },
+      // centered: true,
+    })
+  }
 
 
   return !ruleVersion ? (
