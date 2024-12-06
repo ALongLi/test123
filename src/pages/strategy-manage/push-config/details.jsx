@@ -16,6 +16,7 @@ import { withNavigation } from '@/components/BasePage'
 import LoadingButton from '@/components/LoadingButton'
 import { platform, platformEnum } from '@/utils'
 import { actionsToParams, paramsToActions } from '@/views/StrategyManage/utils'
+import { getRuleActions } from '@/services/common'
 const FormItem = Form.Item
 const { warning } = Modal
 const layout = {
@@ -104,6 +105,11 @@ const Details = (props) => {
     return arr
   })
 
+  const [ruleActions, setRuleActions] = useState([])
+  useAsyncEffect(async () => {
+    const { code, body } = await getRuleActions()
+    setRuleActions(body)
+  }, [])
   useAsyncEffect(async () => {
     if (ruleNo) {
       const { code, body } = await getPushConfigDetail({
@@ -319,7 +325,11 @@ const Details = (props) => {
               rules={[{ required: false, message: '请选择' }]}>
               <Select
                 placeholder="请选择"
-                options={actions}
+                options={ruleActions}
+                fieldNames={{ label: 'name', value: 'code' }}
+                filterOption={(input, option) =>
+                  (option?.name ?? '').toLowerCase().includes(input.toLowerCase())
+                }
                 style={{ width: '55.5%' }}
                 mode="multiple"
                 value={actionsType}

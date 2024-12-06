@@ -295,3 +295,18 @@ export function siteCorps() {
     url: 'common/platForms',
   })
 }
+
+export function getRuleActions() {
+  return get({
+    url: 'common/ruleActions',
+  })
+}
+
+export function getFuzzyActions(text) {
+  return get({
+    url: 'common/fuzzyActions',
+    params: {
+      text,
+    },
+  })
+}

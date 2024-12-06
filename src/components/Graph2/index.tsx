@@ -50,7 +50,6 @@ const GraphView = memo((props) => {
     configVersion = '',
     configType = '',
   } = props
-  debugger
   const actionRef = useRef()
   const testGraphDataRef = useRef()
   const [form] = Form.useForm()
