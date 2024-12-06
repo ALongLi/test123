@@ -1,6 +1,5 @@
-import { getWebSites } from '@/services/common'
 import { saveTenant, tenantDetail } from '@/services/tenant/user'
-import { getEmpInfo, getUserByAccount } from '@/services/userGroup'
+import { getUserByAccount } from '@/services/userGroup'
 import {
   ModalForm,
   ProFormCheckbox,
@@ -76,7 +75,6 @@ export default (props) => {
 
   const handleSearch = debounce(async (value) => {
     if (!value) return setRolePreviewList([])
-    debugger
     const { code, body } = await getUserByAccount(value)
     setRolePreviewList([
       {

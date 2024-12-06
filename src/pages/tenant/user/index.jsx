@@ -1,14 +1,13 @@
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Popconfirm } from 'antd'
-import React, { useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 
-import { del } from '@/services/email'
 import EditorForm from './Form'
 
-import { MyHocPage } from '@/components/BasePage'
-import { PlusOutlined } from '@ant-design/icons'
-import { delTenant, enableTenant, getPageList } from '@/services/tenant/user'
 import AuthWrapper from '@/components/AuthWrapper'
+import { MyHocPage } from '@/components/BasePage'
+import { delTenant, enableTenant, getPageList } from '@/services/tenant/user'
+import { PlusOutlined } from '@ant-design/icons'
 import FxModuleForm from './FxModuleForm'
 
 function TableList() {
