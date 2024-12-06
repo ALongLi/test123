@@ -247,3 +247,11 @@ export function getAccessLog(params) {
     params,
   })
 }
+export function getUserByAccount(account) {
+  return get({
+    url: 'auth/query-emp-info',
+    params: {
+      account,
+    },
+  })
+}

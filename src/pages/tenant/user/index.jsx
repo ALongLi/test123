@@ -38,6 +38,9 @@ function TableList() {
     {
       title: '管理员',
       dataIndex: 'administrator',
+      render: (text, { administrators }) => {
+        return administrators?.join(',')
+      },
     },
     {
       title: '租户描述',

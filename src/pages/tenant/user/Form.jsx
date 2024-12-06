@@ -1,6 +1,6 @@
 import { getWebSites } from '@/services/common'
 import { saveTenant, tenantDetail } from '@/services/tenant/user'
-import { getEmpInfo } from '@/services/userGroup'
+import { getEmpInfo, getUserByAccount } from '@/services/userGroup'
 import {
   ModalForm,
   ProFormCheckbox,
@@ -10,6 +10,7 @@ import {
 } from '@ant-design/pro-form'
 import { useAsyncEffect } from 'ahooks'
 import { Col, Form, message, Row } from 'antd'
+import { debounce } from 'lodash-es'
 import { useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
 
@@ -73,40 +74,18 @@ export default (props) => {
     }
   }, [visible])
 
-  const fetchRoleReview = (value, callback) => {
-    let timeout = null
-    let currentValue = ''
-    if (timeout) {
-      clearTimeout(timeout)
-      timeout = null
-    }
-    currentValue = value
-
-    const getRoleName = async () => {
-      const { body: accountInfo } = await getEmpInfo({ account: value })
-      const { name, account, empCode } = accountInfo
-      if (name && account && empCode) {
-        const data = [
-          {
-            value: empCode + '-' + account + '(' + name + ')',
-            text: empCode + '-' + account + '(' + name + ')',
-          },
-        ]
-        callback(data)
-      }
-    }
-
-    timeout = setTimeout(getRoleName, 300)
-  }
-  const handleSearch = (newValue) => {
-    if (newValue) {
-      console.log('newValue', newValue)
-
-      fetchRoleReview(newValue, setRolePreviewList)
-    } else {
-      setRolePreviewList([])
-    }
-  }
+  const handleSearch = debounce(async (value) => {
+    if (!value) return setRolePreviewList([])
+    debugger
+    const { code, body } = await getUserByAccount(value)
+    setRolePreviewList([
+      {
+        ...body,
+        value: body.account,
+        label: body.empCode + '-' + body.account + '(' + body.name + ')',
+      },
+    ])
+  }, 500)
   return (
     <>
       <ModalForm
@@ -133,8 +112,10 @@ export default (props) => {
           try {
             // await form.validateFields()
             let { code } = await saveTenant({
+              enabled: false, // 新增时默认不启用
               ...detail,
               ...values,
+              administrators: values?.administrators.map((item) => item.value),
               isCreate: modalType == 'create',
             })
 
@@ -224,11 +205,13 @@ export default (props) => {
               rules={[{ required: true, message: '不能为空' }]}
             /> */}
             <ProFormSelect
-              name="administrator"
+              name="administrators"
               label="管理员"
               className="select"
               showSearch
               fieldProps={{
+                labelInValue: true,
+                mode: 'multiple',
                 options: rolePreviewList,
                 onSearch: handleSearch,
               }}
