@@ -44,9 +44,9 @@ const getSLAppUrl = () => {
     }
     return 'http://jd.fat78.qa.nt.ctripcorp.com'
   }
-  if(querystring('env')=='prod'){ //后门
-    return 'http://nse.risk.ctripcorp.com'
-  }
+  // if(querystring('env')=='prod'){ //后门
+  //   return 'http://nse.risk.ctripcorp.com'
+  // }
   return ''
 }
 // 设置拦截器
