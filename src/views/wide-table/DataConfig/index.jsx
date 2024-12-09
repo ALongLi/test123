@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-05 18:00:00
+ * @LastEditTime: 2024-12-09 13:09:03
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -384,11 +384,11 @@ export default function DetailsView(props) {
               columns={columns}
               actionRef={actionRef}
               request={async (params, sorter) => {
-              
-                const {platform,  ...inputParams} = params || {} 
+              console.log(params,'params')
+                const {platform, current,pageSize,...inputParams } = params || {} 
               
                 const relParams = {
-                  ...params,
+                  
                   platform:platform,
                   inputParams: inputParams,
                   pageNo: params.current,
@@ -539,9 +539,9 @@ export default function DetailsView(props) {
             ignoreRules: false,
           }}
           request={async (params) => {
-           
+           console.log("params---",params)
             const relParams = {
-              ...params,
+              
               name:details.name,
               pageNo: params.current,
               pageSize: params.pageSize,
