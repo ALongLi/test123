@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-09 13:10:30
+ * @LastEditTime: 2024-12-09 14:17:15
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -392,7 +392,7 @@ export default function DetailsView(props) {
                   platform:platform,
                   inputParams: inputParams,
                   pageNo: params.current,
-                  pageSize: params.pageSize,
+                  pageSize: 20,
                   name: details?.name,
                  
                 }
@@ -403,12 +403,12 @@ export default function DetailsView(props) {
                   wideTable$Id: item.id,
                   ...Object.assign({}, item.inputs, item.fields),
                 }))
-               
-                setDataSource(formatData)
+                setDataSource((dataSource) => [...dataSource, ...formatData]);
+              
                 return {
                   data: formatData || [],
                   success: true,
-                  total: body?.totalCount || 0,
+                  total: (pageSize * current) +1,
                 }
               }}
               tableAlertRender={false}
@@ -463,6 +463,9 @@ export default function DetailsView(props) {
               }
               pagination={{
                 pageSize: 20,
+                showTotal:false,
+                showQuickJumper: false,
+                showSizeChanger: false,
               }}
               search={
                 {
