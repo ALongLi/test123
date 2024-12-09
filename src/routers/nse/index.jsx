@@ -32,6 +32,7 @@ const nseRouteList = [
         return window.tenantAndDomain
       }
       const res = await getTenantAndDomain()
+
       return res || null
     },
     children: [
@@ -1008,24 +1009,31 @@ const nseRouteList = [
             ],
           },
           {
-            path: 'cp-manager/data-merge',
-            label: '数据合并',
-            role: ['M00000013'],
-            element: lazyLoad(() => import('@/pages/cp-manager/data-merge')),
+            path: 'wide-table',
+            label: '实时宽表',
+            role: ['M00000085'],
+            element: lazyLoad(() => import('@/pages/wide-table')),
           },
           {
-            path: 'cp-manager/data-merge/detailsView',
-            label: '数据合并-查看',
-            role: ['B00000025'],
+            path: 'wide-table/detailsView',
+            label: '实时宽表查看',
+            role: ['B00000261'],
             hidden: true,
-            element: lazyLoad(() => import('@/pages/cp-manager/data-merge/detailsView')),
+            element: lazyLoad(() => import('@/pages/wide-table/detailsView')),
           },
           {
-            path: 'cp-manager/data-merge/details',
-            label: '数据合并-详情',
-            role: ['nse_merge_data:edit', 'B00000026'],
+            path: 'wide-table/details',
+            label: '实时宽表详情',
+            role: ['B00000262'],
             hidden: true,
-            element: lazyLoad(() => import('@/pages/cp-manager/data-merge/details')),
+            element: lazyLoad(() => import('@/pages/wide-table/details')),
+          },
+          {
+            path: 'wide-table/data-config',
+            label: '实时宽表数据配置',
+            role: ['M00000086'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/wide-table/data-config.jsx')),
           },
         ],
       },
@@ -1401,7 +1409,38 @@ const nseRouteList = [
           // },
         ],
       },
+      {
+        path: '',
+        key: 'approval-center',
+        role: ['notBlankUser'],
+        icon: <UsergroupAddOutlined />,
+        // hidden: true,
+        label: '审批中心',
+        children: [
+          {
+            path: 'approval/permission/application',
+            label: '权限申请',
+            // role: ['administrator', 'M00000082'],
+            element: lazyLoad(() => import('@/pages/approve-center/permission-application')),
+          },
 
+          {
+            path: 'approval/personal/application',
+            label: '我的申请',
+            // role: ['administrator', 'M00000081'],
+            // element: lazyLoad(() => import('@/pages/perm')),
+            element: lazyLoad(() => import('@/pages/approve-center/my-application')),
+          },
+
+          {
+            path: 'approval/personal/approvals',
+            label: '我的审批',
+            // role: ['administrator', 'M00000080'],
+            // element: lazyLoad(() => import('@/pages/user')),
+            element: lazyLoad(() => import('@/pages/approve-center/my-approves')),
+          },
+        ],
+      },
       {
         path: '403',
         name: '无权限',

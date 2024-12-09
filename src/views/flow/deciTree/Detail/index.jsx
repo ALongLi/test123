@@ -46,7 +46,12 @@ import { connect } from 'react-redux'
 
 import { getEnableFlowList, deciTreeSave, getSelectorList, getEpNoByFlowNo } from '@/services/flow'
 import { getDetailByEpNo } from '@/services/strategy-manage/rule-speed'
-import { getAllVariable, getMerchantAction } from '@/services/strategy-manage/action'
+import {
+  getAllVariable,
+  getMerchantAction,
+  getAllOnlineWideTables,
+  getSingerWideTable,
+} from '@/services/strategy-manage/action'
 import { getAttrFeature } from '@/services/graph'
 import { checkQualified } from '@/utils/common'
 import ProTable from '@ant-design/pro-table'
@@ -134,6 +139,7 @@ function Detail(props) {
   const [state, setState] = useSetState({
     bwList: [],
     varList: [],
+    wideTableList: [],
     merchantList: [],
     attrFeature: {},
     dimensionList: [], // 扩展维度的枚举
@@ -241,6 +247,26 @@ function Detail(props) {
           }
         }),
       }))
+      // 获取所有宽表表名
+      const { body: allWideList } = await getAllOnlineWideTables()
+      const wideTableList = allWideList.map((item) => ({
+        label: item.tableName,
+        value: item.tableName,
+        inputs: item.inputs.map((colItem) => {
+          return {
+            ...colItem,
+            label: colItem.columnName,
+            value: colItem.columnName,
+          }
+        }),
+        outputs: item.outputs.map((colItem) => {
+          return {
+            ...colItem,
+            label: colItem.columnName,
+            value: colItem.columnName,
+          }
+        }),
+      }))
 
       //所有商户类型
       const { body: merchant } = await getMerchantAction()
@@ -253,6 +279,7 @@ function Detail(props) {
       const attrFeature = await getAttrFeature({ masterDecisionFlowNo: '' })
       setState({
         varList,
+        wideTableList,
         merchantList,
         attrFeature,
       })
@@ -649,6 +676,7 @@ function Detail(props) {
       return
     }
     let columns = []
+    console.log('actionAdd', action)
     // 新增决策操作
     switch (action) {
       case ACTIONS_TYPE.SEND_TRIPPAL:
@@ -685,6 +713,10 @@ function Detail(props) {
           return { columnName: item.value, columnValue: '', columnValueType: '' }
         })
         subjectJson = { columns: columns }
+        break
+      // 推送实时宽表
+      case ACTIONS_TYPE.WIDE_TABLE:
+        subjectJson = { tableName: '', inputs: [], outputs: [] }
         break
       // 推送实时变量action入参
       case ACTIONS_TYPE.PUSH_VARIABLE:
@@ -783,6 +815,44 @@ function Detail(props) {
       } else if (key == 'splitKey') {
         newdata.data.busiData.actions[rowIndex].subjectJson.columns[columnsIndex]['splitKey'] =
           itemVal?.target?.checked
+      }
+    }
+    if (type == 'del') {
+      newdata.data.busiData.actions.splice(rowIndex, 1)
+    }
+    setCurrentNode(newdata)
+  }
+  // 推送实时宽表tablename
+  const actionOptWideTable = (type, rowIndex, columnsIndex, key, itemVal) => {
+    //商户处理action中subjectJson数据结构为:{columns:[{columnName:'',columnValue:'',columnValueType:''}]}
+    //推送实时变量action中subjectJson数据结构为:{tableName:'',columns:[{columnName:'',columnValue:'',columnValueType:''}]}
+    let newdata = Object.assign({}, currentNode)
+    if (type == 'change') {
+      if (key == 'tableName') {
+        const child = state.wideTableList.filter((item) => {
+          return item.value == itemVal
+        })[0]
+        const inputs = child.inputs.map((item) => {
+          return { columnName: item.columnName, columnValue: '', columnValueType: '' }
+        })
+        const outputs = child.outputs.map((item) => {
+          return { columnName: item.columnName, columnValue: '', columnValueType: '' }
+        })
+        newdata.data.busiData.actions[rowIndex].subjectJson[key] = itemVal
+        newdata.data.busiData.actions[rowIndex].subjectJson['inputs'] = inputs
+        newdata.data.busiData.actions[rowIndex].subjectJson['outputs'] = outputs
+      } else if (key == 'inputColumnValue') {
+        newdata.data.busiData.actions[rowIndex].subjectJson.inputs[columnsIndex]['columnValue'] =
+          itemVal.value
+        newdata.data.busiData.actions[rowIndex].subjectJson.inputs[columnsIndex][
+          'columnValueType'
+        ] = itemVal.ruleType
+      } else if (key == 'outputColumnValue') {
+        newdata.data.busiData.actions[rowIndex].subjectJson.outputs[columnsIndex]['columnValue'] =
+          itemVal.value
+        newdata.data.busiData.actions[rowIndex].subjectJson.outputs[columnsIndex][
+          'columnValueType'
+        ] = itemVal.ruleType
       }
     }
     if (type == 'del') {
@@ -923,7 +993,9 @@ function Detail(props) {
     setCurrentNode(newdata)
   }
   const renderActions = (actions = []) => {
+    console.log('actions---回显', actions)
     const actionDom = actions.map((item, index) => {
+      console.log('item---', item)
       let dom = <></>
       switch (item.action) {
         case ACTIONS_TYPE.SEND_TRIPPAL:
@@ -1298,6 +1370,114 @@ function Detail(props) {
           )
           break
         }
+        // 推送实时宽表
+        case ACTIONS_TYPE.WIDE_TABLE:
+          console.log('item--', item)
+          dom = (
+            <div className="df mb20" key={`${ACTIONS_TYPE.WIDE_TABLE}_${index}`}>
+              <div className="w17b pr10 tar">操作{index + 1}:</div>
+              <div className="customerInput w70b">
+                <Input className="mb5" addonBefore="类型" defaultValue={'推送实时宽表'} disabled />
+                <div className="df mb5">
+                  <span className="leftTitle">表名</span>
+                  <Select
+                    placeholder="请选择"
+                    showSearch
+                    defaultValue={item.subjectJson.tableName}
+                    style={{ width: '100%' }}
+                    onChange={(e) => actionOptWideTable('change', index, 0, 'tableName', e)}
+                    options={state.wideTableList}
+                  />
+                </div>
+                <div className="df mb5">
+                  <span className="leftTitle">入参</span>
+                  <div className="w100b infoBorderColor p5">
+                    {item.subjectJson['inputs']?.map((columnsItem, columnIndex) => {
+                      const childData = state.wideTableList.filter((varItem) => {
+                        return varItem.value == item.subjectJson.tableName
+                      })
+                      return (
+                        <div
+                          key={`${item.subjectJson.tableName}-${columnsItem.columnName}-${index}`}
+                          className="df">
+                          <Select
+                            placeholder="请选择"
+                            showSearch
+                            // disabled
+                            style={{ width: '250px' }}
+                            defaultValue={columnsItem.columnName}
+                            options={childData[0]?.inputs}
+                          />
+                          <div className="w250 ml3">
+                            <LeftInput
+                              style={{ width: '100%' }}
+                              value={columnsItem.columnValue}
+                              attrFeature={state.attrFeature}
+                              onChange={(val) =>
+                                actionOptWideTable(
+                                  'change',
+                                  index,
+                                  columnIndex,
+                                  'inputColumnValue',
+                                  val
+                                )
+                              }
+                            />
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+                <div className="df mb5">
+                  <span className="leftTitle">出参</span>
+                  <div className="w100b infoBorderColor p5">
+                    {item.subjectJson['outputs']?.map((columnsItem, columnIndex) => {
+                      const childData = state.wideTableList.filter((varItem) => {
+                        return varItem.value == item.subjectJson.tableName
+                      })
+                      return (
+                        <div
+                          key={`${item.subjectJson.tableName}-${columnsItem.columnName}-${index}`}
+                          className="df">
+                          <Select
+                            placeholder="请选择"
+                            showSearch
+                            // disabled
+                            style={{ width: '250px' }}
+                            defaultValue={columnsItem.columnName}
+                            options={childData[0]?.outputs}
+                          />
+                          <div className="w250 ml3">
+                            <LeftInput
+                              style={{ width: '100%' }}
+                              value={columnsItem.columnValue}
+                              attrFeature={state.attrFeature}
+                              onChange={(val) =>
+                                actionOptWideTable(
+                                  'change',
+                                  index,
+                                  columnIndex,
+                                  'outputColumnValue',
+                                  val
+                                )
+                              }
+                            />
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              </div>
+              <DeleteTwoTone
+                twoToneColor="#F90000"
+                className="ml20 fs18 h30"
+                onClick={() => actionOpt('del', index)}
+              />
+            </div>
+          )
+          break
         // 推送实时变量
         case ACTIONS_TYPE.PUSH_VARIABLE:
           dom = (

@@ -393,6 +393,7 @@ const Details = (props) => {
                 formQmq={formQmq}
                 formEmail={formEmail}
                 formEngine={formEngine}
+                formWideTable={formWideTable}
                 formPushVar={formPushVar}
                 formAutoMatic={formAutoMatic}
                 formMerchat={formMerchat}

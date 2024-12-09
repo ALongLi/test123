@@ -86,6 +86,7 @@ const Details = (props) => {
   const [formQmq] = Form.useForm()
   const [formEmail] = Form.useForm()
   const [formEngine] = Form.useForm()
+  const [formWideTable] = Form.useForm() //实时宽表
   const [formPushVar] = Form.useForm()
   const [formAutoMatic] = Form.useForm() // 自动定性且录黑服务
   const [formMerchat] = Form.useForm()
@@ -104,6 +105,7 @@ const Details = (props) => {
       dataSourceQmq,
       dataSourceEmail,
       dataSourceEngine,
+      dataSourceWIDETABLE,
       dataSourceVARIABLE,
       dataSourceMerchant,
       dataSourceWorkOrder,
@@ -121,9 +123,14 @@ const Details = (props) => {
     if (dataSourceEngine.length > 0) {
       arr.push('PUSH_ENGINE_LIST')
     }
+    // 推送实时宽表
+    if (dataSourceWIDETABLE.length > 0) {
+      arr.push('WIDE_TABLE')
+    }
     if (dataSourceVARIABLE.length > 0) {
       arr.push('PUSH_VARIABLE')
     }
+
     if (dataSourceMerchant.length > 0) {
       arr.push('MERCHANT_DISPOSAL')
     }
@@ -185,6 +192,9 @@ const Details = (props) => {
     }
     if (actionsType.includes('PUSH_ENGINE_LIST')) {
       await formEngine.validateFields()
+    }
+    if (actionsType.includes('WIDE_TABLE')) {
+      await formWideTable.validateFields()
     }
     if (actionsType.includes('PUSH_VARIABLE')) {
       await formPushVar.validateFields()
