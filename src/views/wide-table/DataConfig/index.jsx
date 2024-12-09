@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-09 16:31:21
+ * @LastEditTime: 2024-12-09 16:43:30
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -43,6 +43,7 @@ export default function DetailsView(props) {
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   // Trip租户 默认选中TRIP
   const  [checkPlatform, setCheckPlatform] = useState(rsk_tenant_id === 'hc5d5c' ? "TRIP" : "CTRIP")
+  const  [logPlatform, setLogPlatform] = useState(rsk_tenant_id === 'hc5d5c' ? "TRIP" : "CTRIP")
   // 表格colums配置
   const inputColumns = inputParams?.map((param) => {
     return {
@@ -236,6 +237,22 @@ export default function DetailsView(props) {
     }
   }
   const initColumns = [
+    {
+      title: '站点',
+      dataIndex: 'platform',
+      valueType: 'select',
+     
+      hideInTable: true,
+      fieldProps: () => ({
+        options: webSite.list,
+        allowClear: false,
+        onChange: async (value) => {
+          setLogPlatform(value)
+        }
+      }),
+
+     
+    },
     {
       title: '操作人id',
       dataIndex: 'optUserId',
@@ -601,7 +618,11 @@ export default function DetailsView(props) {
             },
           }}
           manualRequest={false}
-        
+          form={{
+            initialValues: {
+                platform: logPlatform, // 设置平台字段的默认值
+            },
+          }}
           tableAlertRender={false}
         
           toolBarRender={() => {}}
