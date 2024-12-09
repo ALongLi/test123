@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-09 14:17:15
+ * @LastEditTime: 2024-12-09 16:31:21
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -327,6 +327,24 @@ export default function DetailsView(props) {
       fields
     };
   }
+   // 自定义分页项的渲染
+   const customPaginationItemRender = (current, type, originalElement) => {
+    if (type === 'prev') {
+      // 自定义“上一页”按钮的渲染（如果需要的话）
+      // 这里直接返回原始元素，或者你可以返回一个新的 React 元素
+      return <span>上一页</span>;
+    } else if (type === 'next') {
+      // 自定义“下一页”按钮的渲染（如果需要的话）
+      return <span>下一页</span>;
+    }
+    
+    // else if (type === 'page' || type === 'jump-prev' || type === 'jump-next') {
+    //   // 对于页码、快速跳转的前一页和后一页按钮，返回 null 以隐藏它们
+    //   return <span style={{ display: 'none' }}>{current}</span>;
+    // }
+    // 对于其他类型的分页项（如大小切换器），返回原始元素或进行自定义渲染
+    return null;
+  };
   return (
     <div className="con-bg">
       <Card title="基本信息" bordered={false}>
@@ -408,7 +426,7 @@ export default function DetailsView(props) {
                 return {
                   data: formatData || [],
                   success: true,
-                  total: (pageSize * current) +1,
+                  total: pageSize >= dataSource?.length ? (pageSize * current) +1 : null,
                 }
               }}
               tableAlertRender={false}
@@ -463,6 +481,8 @@ export default function DetailsView(props) {
               }
               pagination={{
                 pageSize: 20,
+               // itemRender: customPaginationItemRender,
+                // 禁用快速跳转和页面大小选择器（可选，取决于你的需求）
                 showTotal:false,
                 showQuickJumper: false,
                 showSizeChanger: false,
@@ -508,10 +528,16 @@ export default function DetailsView(props) {
                 })
                   if (code =='0') {
                     message.success(msg || '保存成功')
-                    actionRef.current.reload()
+                    await queryData({
+                      inputParams: {},
+                      name: details?.name,
+                      pageNo:1,
+                      pageSize: 20,
+                    })
+                    // actionRef.current.reload()
                   }else{
                     message.error(msg || '保存失败')
-                    actionRef.current.reload()
+                    // actionRef.current.reload()
                   }
                  
                 },
@@ -543,6 +569,7 @@ export default function DetailsView(props) {
           }}
           request={async (params) => {
            console.log("params---",params)
+           const { pageSize, current } = params
             const relParams = {
               ...params,
               name:details.name,
@@ -558,8 +585,9 @@ export default function DetailsView(props) {
           
             return {
               data: body?.data || [],
-              success: true,
-              total: body?.totalCount || 0,
+           
+              // total: body?.totalCount || 0,
+              total:pageSize >= body?.data?.length ? (pageSize * current) +1 : null,
             }
           }}
           columns={initColumns}
@@ -579,6 +607,10 @@ export default function DetailsView(props) {
           toolBarRender={() => {}}
           pagination={{
             pageSize: 20,
+            success: true,
+            showTotal:false,
+            showQuickJumper: false,
+            showSizeChanger: false,
           }}
           options={{
             search: false,
