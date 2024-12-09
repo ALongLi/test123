@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-09 17:24:54
+ * @LastEditTime: 2024-12-09 18:01:43
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -552,10 +552,10 @@ export default function DetailsView(props) {
                       pageNo:1,
                       pageSize: 20,
                     })
-                    // actionRef.current.reload()
+                    actionRef.current.reload()
                   }else{
                     message.error(msg || '保存失败')
-                    // actionRef.current.reload()
+                     actionRef.current.reload()
                   }
                  
                 },
