@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-09 18:01:43
+ * @LastEditTime: 2024-12-09 19:13:05
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -24,6 +24,7 @@ import moment from 'moment'
 import { queryData, saveData, queryWideTableLog,deleteData } from '@/services/wide-table'
 import { useSelector } from 'react-redux'
 const { Option } = Select
+import './index.css'
 
 export default function DetailsView(props) {
   const { goto, details, roles, ruleNo, ruleVersion, type } = props
@@ -349,16 +350,20 @@ export default function DetailsView(props) {
     if (type === 'prev') {
       // 自定义“上一页”按钮的渲染（如果需要的话）
       // 这里直接返回原始元素，或者你可以返回一个新的 React 元素
-      return <span>上一页</span>;
+      return <div style={{marginRight:'10px'}}>上一页</div>;
     } else if (type === 'next') {
       // 自定义“下一页”按钮的渲染（如果需要的话）
-      return <span>下一页</span>;
+      return <div style={{marginLeft:'10px'}}>下一页</div>;
     }
     
-    // else if (type === 'page' || type === 'jump-prev' || type === 'jump-next') {
-    //   // 对于页码、快速跳转的前一页和后一页按钮，返回 null 以隐藏它们
-    //   return <span style={{ display: 'none' }}>{current}</span>;
-    // }
+    else if (type === 'page' || type === 'jump-prev' || type === 'jump-next') {
+      // 返回 null 或一个不可点击的元素来表示该页码不可点击
+      return <div style={{ color: '#ccc', cursor: 'not-allowed',pointerEvents: 'none' }}
+        onClick={(e) => {
+          e.preventDefault();
+        }}
+      >{current}</div>
+    }
     // 对于其他类型的分页项（如大小切换器），返回原始元素或进行自定义渲染
     return null;
   };
@@ -500,7 +505,7 @@ export default function DetailsView(props) {
               pagination={{
                 pageSize: 20,
                // itemRender: customPaginationItemRender,
-                // 禁用快速跳转和页面大小选择器（可选，取决于你的需求）
+               
                 showTotal:false,
                 showQuickJumper: false,
                 showSizeChanger: false,
@@ -546,12 +551,12 @@ export default function DetailsView(props) {
                 })
                   if (code =='0') {
                     message.success(msg || '保存成功')
-                    await queryData({
-                      inputParams: {},
-                      name: details?.name,
-                      pageNo:1,
-                      pageSize: 20,
-                    })
+                    // await queryData({
+                    //   inputParams: {},
+                    //   name: details?.name,
+                    //   pageNo:1,
+                    //   pageSize: 20,
+                    // })
                     actionRef.current.reload()
                   }else{
                     message.error(msg || '保存失败')
@@ -582,6 +587,7 @@ export default function DetailsView(props) {
           rowKey="optTime"
           actionRef={logTableRef}
           formRef={formRef}
+         
           form={{
             ignoreRules: false,
             initialValues: {
@@ -628,10 +634,11 @@ export default function DetailsView(props) {
           toolBarRender={() => {}}
           pagination={{
             pageSize: 20,
-            success: true,
+         
             showTotal:false,
             showQuickJumper: false,
             showSizeChanger: false,
+             itemRender: customPaginationItemRender,
           }}
           options={{
             search: false,

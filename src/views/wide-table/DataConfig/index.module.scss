@@ -16,4 +16,8 @@
   .fmDetails_footer_left {
     flex: 1 1;
   }
+ 
+}
+.fmDetails .ant-pagination-item{
+  pointer-events: none!important;
 }
