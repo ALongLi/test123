@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-09 13:09:03
+ * @LastEditTime: 2024-12-09 13:10:30
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -541,7 +541,7 @@ export default function DetailsView(props) {
           request={async (params) => {
            console.log("params---",params)
             const relParams = {
-              
+              ...params,
               name:details.name,
               pageNo: params.current,
               pageSize: params.pageSize,
