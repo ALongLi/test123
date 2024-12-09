@@ -327,15 +327,7 @@ const Details = (props) => {
                   allowClear
                   options={actionsList}
                   fieldNames={{ label: 'code', value: 'code' }}
-                  mode="multiple">
-                  {/* {eventPointWrite?.writeList?.map((v) => {
-                    return (
-                      <Option key={v.key} value={v.code}>
-                        {v.desc}
-                      </Option>
-                    )
-                  })} */}
-                </Select>
+                  mode="multiple"></Select>
               </FormItem>
             </Col>
 

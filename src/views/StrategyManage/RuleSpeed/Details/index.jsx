@@ -38,9 +38,9 @@ import './index.ctc.css'
 import LoadingButton from '@/components/LoadingButton'
 import { platform, platformEnum } from '@/utils'
 import { getSaveSelectOption } from '@/services/cp-manager/data-merge'
-import { getAllScenesForCPS } from '@/services/common'
+import { getAllScenesForCPS, getFuzzyActions } from '@/services/common'
 import { isCanOption } from '@/utils/member'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep, debounce } from 'lodash-es'
 const FormItem = Form.Item
 const { warning } = Modal
 const layout = {
@@ -75,7 +75,6 @@ const { TextArea } = Input
 //   </div>
 // )
 
-
 const Details = (props) => {
   const {
     details,
@@ -95,6 +94,9 @@ const Details = (props) => {
       item.disabled = true
     })
   }
+
+  const [actionsList, setActionsList] = useState([])
+
   console.log('roles---', roles)
   const [form] = Form.useForm()
   const myGraphRef = useRef()
@@ -160,7 +162,7 @@ const Details = (props) => {
   const [sceneOpt, setSceneOpt] = useState([])
 
   const [decisionTable, setDecisionTable] = useState([])
-  const [noDecisionTips,setNoDecisionTips] = useState('')
+  const [noDecisionTips, setNoDecisionTips] = useState('')
 
   const nestedColumns = [
     {
@@ -209,7 +211,7 @@ const Details = (props) => {
       setSelectNos(vals)
       getSaveSelectOptionFun(vals)
       const res = await getDetailByEpNo({ epNo: vals })
-      const { code, body,message:msg } = res || { code: '', body: {} }
+      const { code, body, message: msg } = res || { code: '', body: {} }
       if (code == '0') {
         const { id, descriptions } = body || { id: '', descriptions: [] }
         setDecisionTable(descriptions)
@@ -369,18 +371,22 @@ const Details = (props) => {
       if (details && details?.epNos && details?.epNos?.length > 0) {
         getSaveSelectOptionFun(details?.epNos[0])
         const res = await getDetailByEpNo({ epNo: details?.epNos[0] })
-        const { code, body, message } = res || { code: '', body: {} }
+        const { code, body, message: msg } = res || { code: '', body: {} }
 
         if (code == '0') {
           const { id, descriptions } = body || { id: '', descriptions: [] }
           setDecisionTable(descriptions)
           setRiskLevelConfigId(id)
           setNoDecisionTips(msg)
-        } 
+        }
       }
     })()
   }, [details])
-
+  const handleSearch = debounce(async (value) => {
+    if (!value) setActionsList([])
+    const { code, body } = await getFuzzyActions(value)
+    setActionsList(body)
+  }, 500)
   return (
     <div className={styles.fmDetails}>
       <Form
@@ -392,6 +398,8 @@ const Details = (props) => {
           comment: '',
           decisionCodes: details?.decisionCodes || [],
           scenes: details?.scenes || [],
+          pushActionCodes: type === 'edit' ? details?.pushActionCodes || undefined : [],
+
           // actions: details?.actions || [],
         }}>
         <Card title="基础信息">
@@ -506,11 +514,14 @@ const Details = (props) => {
             </FormItem>
           ) : (
             <FormItem
-            label="决策结果:"
-            name="decisionType"
-            rules={[{ required: true, message: '请选择决策结果' }]}>
-              <span style={{color:'red'}}> {noDecisionTips || '该接入点下未配置决策分，请先去决策分管理配置。'}</span>
-          </FormItem>
+              label="决策结果:"
+              name="decisionType"
+              rules={[{ required: true, message: '请选择决策结果' }]}>
+              <span style={{ color: 'red' }}>
+                {' '}
+                {noDecisionTips || '该接入点下未配置决策分，请先去决策分管理配置。'}
+              </span>
+            </FormItem>
           )}
 
           <FormItem label="决策分:">
@@ -544,35 +555,51 @@ const Details = (props) => {
             />
           </FormItem>
           {platform == platformEnum.NSE && isCanOption(roles, ['B00000251']) && (
-            <FormItem
-              label="决策操作:"
-              {...formItemLayout2}
-              rules={[{ required: false, message: '请选择' }]}>
-              <Select
-                placeholder="请选择"
-                options={actions}
-                style={{ width: '55.5%' }}
-                mode="multiple"
-                defaultValue={actionsType}
-                onChange={handleChange}
-              />
-              <ActionPop />
-              <ActionEditTable
-                dataSource={dataSource}
-                setDataSource={setDataSource}
-                editableKeys={editableKeys}
-                setEditableRowKeys={setEditableRowKeys}
-                actionsType={actionsType}
-                formTP={formTP}
-                formQmq={formQmq}
-                formEmail={formEmail}
-                formEngine={formEngine}
-                formPushVar={formPushVar}
-                formAutoMatic={formAutoMatic}
-                formMerchat={formMerchat}
-                formWorkOrder={formWorkOrder}
-              />
-            </FormItem>
+            <>
+              {/* <FormItem
+                label="决策操作:"
+                {...formItemLayout2}
+                rules={[{ required: false, message: '请选择' }]}>
+                <Select
+                  placeholder="请选择"
+                  options={actions}
+                  style={{ width: '55.5%' }}
+                  mode="multiple"
+                  defaultValue={actionsType}
+                  onChange={handleChange}
+                />
+                <ActionPop />
+                <ActionEditTable
+                  dataSource={dataSource}
+                  setDataSource={setDataSource}
+                  editableKeys={editableKeys}
+                  setEditableRowKeys={setEditableRowKeys}
+                  actionsType={actionsType}
+                  formTP={formTP}
+                  formQmq={formQmq}
+                  formEmail={formEmail}
+                  formEngine={formEngine}
+                  formPushVar={formPushVar}
+                  formAutoMatic={formAutoMatic}
+                  formMerchat={formMerchat}
+                  formWorkOrder={formWorkOrder}
+                />
+              </FormItem> */}
+              <FormItem
+                label="Action配置编号:"
+                name="pushActionCodes"
+                rules={[{ required: true, message: '请选择' }]}>
+                <Select
+                  placeholder="请输入关键字搜索"
+                  showSearch
+                  style={{ width: '100%' }}
+                  onSearch={handleSearch}
+                  allowClear
+                  options={actionsList}
+                  fieldNames={{ label: 'code', value: 'code' }}
+                  mode="multiple"></Select>
+              </FormItem>
+            </>
           )}
         </Card>
         {type === 'edit' && (

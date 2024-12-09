@@ -937,6 +937,7 @@ function DetailsView(props) {
           onFinish={onOK}
           initialValues={{
             ...currentNode.data.busiData,
+            pushActionCodes: currentNode.data.busiData?.pushActionCodes || undefined,
           }}>
           <div className="fwb mb10">基本信息</div>
           <Col span={24}>
@@ -978,10 +979,12 @@ function DetailsView(props) {
                 name="result"
                 label="决策结果"
                 rules={[{ required: true, message: '请选择决策结果' }]}>
-                  <span style={{color:'red'}}> 该接入点下未配置决策分，请先去决策分管理配置。</span>
+                <span style={{ color: 'red' }}>
+                  {' '}
+                  该接入点下未配置决策分，请先去决策分管理配置。
+                </span>
               </Form.Item>
             )}
-           
           </Col>
           <Col span={24}>
             <Form.Item
@@ -1014,14 +1017,33 @@ function DetailsView(props) {
             </Form.Item>
           </Col>
           {platform == platformEnum.NSE && isCanOption(roles, ['B00000252']) && (
-            <Col span={24}>
-              <div className="desc">
-                <Popover content={<ActionContent />} title="输入说明">
-                  脚本说明
-                </Popover>
-              </div>
-              {renderActions(currentNode.data.busiData.actions)}
-            </Col>
+            // <Col span={24}>
+            //   <div className="desc">
+            //     <Popover content={<ActionContent />} title="输入说明">
+            //       脚本说明
+            //     </Popover>
+            //   </div>
+            //   {renderActions(currentNode.data.busiData.actions)}
+
+            // </Col>
+            <>
+              <Col span={24}>
+                <Form.Item
+                  label="Action配置编号:"
+                  name="pushActionCodes"
+                  rules={[{ required: true, message: '请选择' }]}>
+                  <Select
+                    placeholder="请输入关键字搜索"
+                    showSearch
+                    style={{ width: '100%' }}
+                    // onSearch={handleActionSearch}
+                    allowClear
+                    // options={actionsList}
+                    fieldNames={{ label: 'code', value: 'code' }}
+                    mode="multiple"></Select>
+                </Form.Item>
+              </Col>
+            </>
           )}
 
           <div className="jcfe mt10 df pa b0 r10">
