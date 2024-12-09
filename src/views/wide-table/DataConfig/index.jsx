@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-09 19:13:05
+ * @LastEditTime: 2024-12-09 19:17:39
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -350,10 +350,10 @@ export default function DetailsView(props) {
     if (type === 'prev') {
       // 自定义“上一页”按钮的渲染（如果需要的话）
       // 这里直接返回原始元素，或者你可以返回一个新的 React 元素
-      return <div style={{marginRight:'10px'}}>上一页</div>;
+      return <div style={{marginRight:'10px'}}><Button type="link">上一页</Button></div>;
     } else if (type === 'next') {
       // 自定义“下一页”按钮的渲染（如果需要的话）
-      return <div style={{marginLeft:'10px'}}>下一页</div>;
+      return <div style={{marginLeft:'10px'}}><Button type="link">下一页</Button></div>;
     }
     
     else if (type === 'page' || type === 'jump-prev' || type === 'jump-next') {
@@ -504,7 +504,7 @@ export default function DetailsView(props) {
               }
               pagination={{
                 pageSize: 20,
-               // itemRender: customPaginationItemRender,
+                itemRender: customPaginationItemRender,
                
                 showTotal:false,
                 showQuickJumper: false,
