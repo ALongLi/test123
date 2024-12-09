@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-09 16:43:30
+ * @LastEditTime: 2024-12-09 17:07:23
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -443,7 +443,7 @@ export default function DetailsView(props) {
                 return {
                   data: formatData || [],
                   success: true,
-                  total: pageSize >= dataSource?.length ? (pageSize * current) +1 : null,
+                  total: (pageSize * current) +1 ,
                 }
               }}
               tableAlertRender={false}
@@ -583,6 +583,9 @@ export default function DetailsView(props) {
           formRef={formRef}
           form={{
             ignoreRules: false,
+            initialValues: {
+              platform: logPlatform, // 设置平台字段的默认值
+          },
           }}
           request={async (params) => {
            console.log("params---",params)
@@ -604,7 +607,7 @@ export default function DetailsView(props) {
               data: body?.data || [],
            
               // total: body?.totalCount || 0,
-              total:pageSize >= body?.data?.length ? (pageSize * current) +1 : null,
+              total:(pageSize * current) +1,
             }
           }}
           columns={initColumns}
@@ -618,11 +621,7 @@ export default function DetailsView(props) {
             },
           }}
           manualRequest={false}
-          form={{
-            initialValues: {
-                platform: logPlatform, // 设置平台字段的默认值
-            },
-          }}
+         
           tableAlertRender={false}
         
           toolBarRender={() => {}}
