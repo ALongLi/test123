@@ -462,11 +462,6 @@ export default class Layout {
     const { edges, needPickOutEdge } = this.initEdge(graphData?.edges) //初始化边
     graphData.edges = edges
     graphData = this.getFormatLayoutXData_COORD_X(this.flowRef.rootNodeId, graphData)
-    // graphData = this.getFormatLayoutXData_COORD_X_new(this.flowRef.rootNodeId, graphData)
-    // console.log(new Date())
-    // const { x, y } = this?.getRootNodePosition() || {}
-    // graphData = this.getTranslateNodeToTargetData(graphData, { x, y })
-    // this.updateGraphNodePosition(graphData?.nodes)
     //格式化时只保留第一条线，因为有多条线的时候节点会乱
     //格式化完，再把线加上，不然线会丢失
     needPickOutEdge.forEach((edge) => {
