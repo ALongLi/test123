@@ -50,6 +50,7 @@ class Index extends MyBasePage {
   static title = '待验证清单|风控决策引擎'
   pageName = 'toPublish'
   pageId = '1111'
+  pageTitle = '发布单'
   selectParam = {
     epNo: '',
     platform: '',
@@ -79,7 +80,7 @@ class Index extends MyBasePage {
     cartQuery: {},
     isNoopFlow: false,
     current: 1,
-    pageSize: 10,
+    pageSize: 20,
     totalCount: 0,
     lastParam: {}, //保存上一次查询参数
   }
@@ -129,7 +130,7 @@ class Index extends MyBasePage {
       totalCount,
     })
   }
-  cartQuery = async (selectParam, cur = 1, pageSize = 10) => {
+  cartQuery = async (selectParam, cur = 1, pageSize = 20) => {
     const { ruleRootUrl, urlForLink } = qconfigData.common
     console.log('发布单props', this.props)
     const {
@@ -250,7 +251,7 @@ class Index extends MyBasePage {
     const { selectedRowKeys } = this.ProTableRef.current.state
     const { selectedBypPass, selectedBypDataSource, reportFile, offlineBypass, selectedTenantIds } =
       this.state
-    const { releaseTarName, releaseDesc, releaseVerifyRemark, isCanFetch } = this
+    const { releaseTarName, releaseDesc, releaseVerifyRemark } = this
     let errTitle = []
     if (this.checkPlatform() == false) {
       return
@@ -317,41 +318,54 @@ class Index extends MyBasePage {
         return
       }
     }
-    if (!isCanFetch) {
-      return
-    }
-    this.isCanFetch = false
-    let result = {}
-    if (publishType == '0') {
-      result = await this.fetchData({
-        url: 'configs/rule/release_order/create',
-        param: addModel,
-        showMsg: false,
-      })
-    } else {
-      result = await this.fetchData({
-        url: 'configs/rule/release-tar/create',
-        param: addModel,
-        urlType: urlTypeEnum.OLD,
-        showMsg: false,
-      })
-    }
 
-    this.isCanFetch = true
-    WarningView({
-      title: '创建旁路验证任务',
-      content: (
-        <>
-          <div dangerouslySetInnerHTML={{ __html: result.message }} />
-        </>
-      ),
-      afterClose: () => {
-        if (result.code == '0') {
-          this.MyModalRef.current.hide()
-          this.destroy()
-        }
-      },
-    })
+    const handleFetchAndShowWarning = async (publishType, addModel) => {
+      if (!this.isCanFetch) {
+        return
+      }
+      this.isCanFetch = false
+      let result = {}
+      if (publishType == '0') {
+        result = await this.fetchData({
+          url: 'configs/rule/release_order/create',
+          param: addModel,
+          showMsg: false,
+        })
+      } else {
+        result = await this.fetchData({
+          url: 'configs/rule/release-tar/create',
+          param: addModel,
+          urlType: urlTypeEnum.OLD,
+          showMsg: false,
+        })
+      }
+      this.isCanFetch = true
+      WarningView({
+        title: '创建旁路验证任务',
+        content: (
+          <>
+            <div dangerouslySetInnerHTML={{ __html: result.message }} />
+          </>
+        ),
+        afterClose: () => {
+          if (result.code == '0') {
+            this.MyModalRef.current.hide()
+            this.destroy()
+          }
+        },
+      })
+    }
+    if (selectedBypPass === '5') {
+      ConfirmView({
+        title: '操作提示',
+        content: '确认后，发布单将流转至待审核状态',
+        onOk: async () => {
+          await handleFetchAndShowWarning(publishType, addModel);
+        },
+      });
+    } else {
+      await handleFetchAndShowWarning(publishType, addModel);
+    }
   }
   onDataSourceChange = (val) => {
     this.setState({
@@ -538,7 +552,10 @@ class Index extends MyBasePage {
           if (item.platform && item.platform.toUpperCase() == 'QUNAR') {
             isqunar = true
           }
-          teamList.push(item.riskDomain)
+          if (item.riskDomain) {
+            teamList.push(item.riskDomain)
+          }
+
           ruleCartTypeList.push(item.ruleCartType)
           return
         }
@@ -572,6 +589,8 @@ class Index extends MyBasePage {
     }
     // 2023-4-18 契约属性异步补齐、业务契约配置在创建发布单时,数据来源默认选：无需流量，仅更新配置（新增枚举），旁路配置默认选
     //2024-02-19 1.8.2新增切流规则 默认跳过旁路
+    // 2024-11-08 1.11.2 counter发布跳过旁路验证
+     // 2024-11-26 宽表发布跳过旁路验证
     let isNoopFlow = newCartList?.every((item) => {
       return [
         'RISK_CONTRACT',
@@ -580,7 +599,14 @@ class Index extends MyBasePage {
         'FEATURE_MAKEUP',
         'TRIP_FULL_LINK',
       ].includes(item?.ruleCartType)
+    }) || newCartList?.every((item) => {
+      return [
+        'COUNTER_FLOW_DATA',
+        'WIDE_TABLE'
+      ].includes(item?.ruleCartType)
     })
+
+
     this.setState({
       shoppingCart: newCartList,
       isNoopFlow,
@@ -608,9 +634,11 @@ class Index extends MyBasePage {
   checkPlatform() {
     console.log('thisstate---', this.state)
     const { selectedBypPass, shoppingCart, isNoopFlow } = this.state
+    console.log("🚀 ~ Index ~ checkPlatform ~ shoppingCart:", shoppingCart)
     let isctrip = false,
       isqunar = false,
-      isSync = false
+      isSync = false,
+      teamList = []
     let title = []
     let haveComputeRule = false
 
@@ -628,7 +656,18 @@ class Index extends MyBasePage {
       if (item.ruleAction === 'COMPUTE') {
         haveComputeRule = true
       }
+      teamList.push(item.team || 'BASE')
     })
+
+    //通用条件判断
+    if (isctrip && isqunar) {
+      title.push(`一个${this.pageTitle}只允许发布一个平台的策略，不允许跨平台`)
+    } else if (isctrip == false && isqunar && selectedBypPass != '5') {
+      title.push('只有Q端策略,请选择跳过旁路')
+    } else if (uniqueArr(teamList).length > 1) {
+      title.push(`一个${this.pageTitle}只允许发布同一团队的规则，不允许跨团队`)
+    }
+
 
     if (isctrip == false && isqunar && selectedBypPass != '5') {
       title.push('只有Q端策略，请选择跳过旁路')
@@ -782,6 +821,7 @@ class Index extends MyBasePage {
       isNoopFlow,
       offlineBypass,
     } = this.state
+    console.log("🚀 ~ Index ~ shoppingCart:", shoppingCart)
     const {
       publishRedux: { publishType },
     } = this.props
@@ -812,6 +852,7 @@ class Index extends MyBasePage {
           columns={publishType == '0' ? detail.nse : detail.old}
           toolBarRender={false}
           dataSource={shoppingCart}
+
           pagination={{ pageSize: 4 }}
         />
         {/* B00000076   管理平台去掉这项表单 */}

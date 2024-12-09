@@ -58,6 +58,9 @@ const DetailsView = (props) => {
               title: '深度规则描述',
               dataIndex: 'ruleDesc',
               ellipsis: true,
+              render:(_,record)=>{
+                return <span>{record.ruleDesc}</span>
+              }
             },
             // {
             //   title: '规则分类',

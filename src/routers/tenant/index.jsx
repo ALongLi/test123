@@ -189,10 +189,11 @@ const tenantRouteList = [
         ],
       },
       {
-        icon: <CheckSquareOutlined />,
-        label: '旁路验证',
-        path: 'bypass',
+        icon: <SendOutlined />,
+        label: '发布管理',
+        path: 'publish',
         // role: [],
+
         children: [
           {
             path: 'toPublish',
@@ -206,28 +207,12 @@ const tenantRouteList = [
             role: ['FP31952'],
             element: lazyLoad(() => import('@/pages/publish/list/list')),
           },
-          {
-            path: 'list',
-            label: '旁路验证记录',
-            role: ['FP31952'],
-            element: lazyLoad(() => import('@/pages/publish/list/list')),
-          },
-        ],
-      },
-
-      {
-        icon: <SendOutlined />,
-        label: '发布管理',
-        path: 'publish',
-        // role: [],
-
-        children: [
-          {
-            path: 'toOnline',
-            label: '待上线',
-            role: ['FP31955'],
-            element: lazyLoad(() => import('@/pages/publish/release')),
-          },
+          // {
+          //   path: 'toOnline',
+          //   label: '待上线',
+          //   role: ['FP31955'],
+          //   element: lazyLoad(() => import('@/pages/publish/release')),
+          // },
           {
             path: 'approve',
             label: '待审核',
@@ -246,7 +231,6 @@ const tenantRouteList = [
             role: ['FP30664'],
             element: lazyLoad(() => import('@/pages/publish/release')),
           },
-
           {
             path: 'report',
             label: '旁路报告',

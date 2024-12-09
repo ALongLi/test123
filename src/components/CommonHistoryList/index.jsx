@@ -5,11 +5,14 @@ import { Link } from 'react-router-dom'
 import { requestNSE as request } from '@/config/request'
 import CommonShoping from '@/components/CommonShoping'
 import { isCanOption } from '../AuthWrapper'
+import { draftPreCheck } from '@/services/request'
 import AuthWrapper from '@/components/AuthWrapper'
+import { async } from '@antv/x6/lib/registry/marker/main'
 // const { confirm } = Modal
 
+
 const CommonHistoryList = (props) => {
-  console.log("props历史--",props)
+  console.log("props历史--", props)
   const { ruleNo, historyType, editAuth = true, title = '版本信息' } = props
   const actionRef = useRef()
   // const [pagePath, setPagePath] = useState('')
@@ -69,53 +72,100 @@ const CommonHistoryList = (props) => {
       render: (_, record) => {
         let btns = [
           historyType === 'PUSH_ACTION' ? <Link
-          id="view"
-          to={`${pagePath}/detailsView?actionNo=${ruleNo}&ruleVersion=${record.ruleVersion}`}
-          key="view">
-          查看
-        </Link>
-          : (<Link
             id="view"
-            to={`${pagePath}/detailsView?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}`}
+            to={`${pagePath}/detailsView?actionNo=${ruleNo}&ruleVersion=${record.ruleVersion}`}
             key="view">
             查看
-          </Link>),
+          </Link>
+            : (<Link
+              id="view"
+              to={`${pagePath}/detailsView?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}`}
+              key="view">
+              查看
+            </Link>),
         ]
         if (editAuth) {
           btns.push(
             historyType === 'PUSH_ACTION' ? (<Link
               id="edit"
-              to={`${pagePath}/details?actionNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`}
+              // to={`${pagePath}/details?actionNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`}
+              onClick={async (e) => {
+                e.preventDefault();
+                try {
+                  const canSave = await draftPreCheck(historyType, ruleNo)
+                  if (canSave) {
+                    const to = `${pagePath}/details?actionNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`;
+                    window.location.href = to;
+                  }
+                } catch (error) {
+                  console.error('草稿预检错误:', error);
+                }
+              }}
               key="edit">
               编辑
             </Link>)
-            : (<Link
-              id="edit"
-              to={`${pagePath}/details?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`}
-              key="edit">
-              编辑
-            </Link>)
+              : (<Link
+                id="edit"
+                // to={`${pagePath}/details?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`}
+                onClick={async (e) => {
+                  e.preventDefault();
+                  try {
+                    const canSave = await draftPreCheck(historyType, ruleNo)
+                    if (canSave) {
+                      const to = `${pagePath}/details?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`
+                      window.location.href = to;
+                    }
+                  } catch (error) {
+                    console.error('草稿预检错误:', error);
+                  }
+                }}
+                key="edit">
+                编辑
+              </Link>)
           )
         }
         if (editAuth && historyType === 'DECISION_TABLE' && record.status !== 'RELEASE') {
           btns.push(
             <Link
               id="editData"
-              to={`${pagePath}/data-config?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`}
+              // to={`${pagePath}/data-config?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`}
+              onClick={async (e) => {
+                e.preventDefault();
+                try {
+                  const canSave = await draftPreCheck(historyType, ruleNo)
+                  if (canSave) {
+                    const to = `${pagePath}/data-config?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`
+                    window.location.href = to;
+                  }
+                } catch (error) {
+                  console.error('草稿预检错误:', error);
+                }
+              }}
               key="edit">
               编辑数据
             </Link>
           )
         }
+        // if (editAuth && historyType === 'WIDE_TABLE' && record.status !== 'RELEASE') {
+        //   btns.push(
+        //     <Link
+        //       id="editData"
+        //       to={`${pagePath}/data-config?ruleNo=${ruleNo}&ruleVersion=${record.ruleVersion}&type=edit`}
+        //       key="edit">
+        //       编辑数据
+        //     </Link>
+        //   )
+        // }
         if (editAuth && record.canAddCart) {
           btns.push(
-            <AuthWrapper auth={['B00000074','FP31953']} key="shopping">
+            <AuthWrapper auth={['B00000074', 'FP31953']} key="shopping">
               <CommonShoping
                 record={record}
                 key="shopping"
                 ruleCartType={historyType}
                 reload={reload}
                 ruleNo={ruleNo}
+                ruleVersion={record?.ruleVersion}
               />
             </AuthWrapper>
           )

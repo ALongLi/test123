@@ -989,7 +989,6 @@ export default class Layout {
         isFullScreen ? screen.width : parentElement?.offsetWidth,
         isFullScreen ? screen.height : parentElement?.offsetHeight
       )
-    debugger
     if (this.graphRef.direction == Direction.X) {
       //模向坐标跟容器对齐全，因为它是从最左侧开始
       this.graphRef.positionContent('top-left', { padding: { left: 30, top: 100 } })

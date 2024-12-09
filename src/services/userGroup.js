@@ -106,10 +106,6 @@ export function delAccessGroup(params) {
   })
 }
 
-
-
-
-
 // 角色管理 列表
 
 export function getRoleList(data) {
@@ -133,7 +129,6 @@ export function getAllDomains(params) {
     params,
   })
 }
-
 
 // 角色编辑
 export function saveRoleEdit(data) {
@@ -174,7 +169,6 @@ export function getRoleDetail(params) {
   })
 }
 
-
 //用户管理
 
 export function getUserList(data) {
@@ -184,7 +178,6 @@ export function getUserList(data) {
     showMsg: true,
   })
 }
-
 
 // 用户编辑
 export function saveUserEdit(data) {
@@ -225,7 +218,6 @@ export function getNewUseInfo(params) {
   })
 }
 
-
 // 获取日志
 
 export function getAccessLog(params) {
@@ -235,3 +227,61 @@ export function getAccessLog(params) {
   })
 }
 
+//审批中心  获取角色列表list 表格
+
+
+export function getApproveRoleList(data) {
+  return post({
+    url: 'access-manage/approve-apply/role/list',
+    data,
+    showMsg: true,
+  })
+}
+
+// 获取审批中心接口
+
+export function getApproveEnums(params) {
+  return get({
+    url: 'access-manage/common/enums',
+    params,
+  })
+}
+
+// 申请权限
+export function applyPermission(data) {
+  return post({
+    url: 'access-manage/approve-apply/apply',
+    data,
+    showMsg: 'notification',
+  })
+}
+
+// 审批权限 
+export function approveApplication(data) {
+  return post({
+    url: 'access-manage/approve-apply/approval',
+    data,
+    showMsg: 'notification',
+  })
+}
+
+//审批中心  获取我的申请列表
+
+
+export function getApplyList(data) {
+  return post({
+    url: 'access-manage/approve-apply/my/apply/list',
+    data,
+    showMsg: true,
+  })
+}
+//审批中心  获取我的审批列表
+
+
+export function getApproveList(data) {
+  return post({
+    url: 'access-manage/approve-apply/my/approval/list',
+    data,
+    showMsg: true,
+  })
+}

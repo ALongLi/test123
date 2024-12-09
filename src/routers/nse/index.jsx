@@ -32,6 +32,7 @@ const nseRouteList = [
         return window.tenantAndDomain
       }
       const res = await getTenantAndDomain()
+   
       return res || null
     },
     children: [
@@ -308,6 +309,13 @@ const nseRouteList = [
             label: '自动迭代模型下载',
             hidden: true,
             element: lazyLoad(() => import('@/pages/model-platform/auto-model')),
+            role: ['nse_model:view', 'B00000096'],
+          },
+          {
+            path: 'model/uniform-model-file',
+            label: '归一化模型历史版本下载',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/model-platform/uniform-model')),
             role: ['nse_model:view', 'B00000096'],
           },
           {
@@ -758,77 +766,88 @@ const nseRouteList = [
           },
         ],
       },
-
+      // {
+      //   icon: <CheckSquareOutlined />,
+      //   label: '旁路验证',
+      //   path: 'bypass',
+      //   role: ['P00000014'],
+      //   children: [
+      //     {
+      //       path: 'toPublish',
+      //       label: '待验证清单',
+      //       role: ['M00000036'],
+      //       element: lazyLoad(() => import('@/pages/publish/toPublish')),
+      //     },
+      //     {
+      //       path: 'task',
+      //       label: '旁路验证任务',
+      //       role: ['M00000036'],
+      //       element: lazyLoad(() => import('@/pages/publish/list/list')),
+      //     },
+      //     // {
+      //     //   path: 'list',
+      //     //   label: '旁路验证记录',
+      //     //   role: ['M00000036'],
+      //     //   element: lazyLoad(() => import('@/pages/publish/list/list')),
+      //     // },
+      //     // {
+      //     //   path: 'bypass-verify',
+      //     //   label: '旁路验证',
+      //     //   role: ['M00000036'],
+      //     //   element: lazyLoad(() => import('@/pages/tool/BypassVerify')),
+      //     // },
+      //   ],
+      // },
       {
-        icon: <CheckSquareOutlined />,
-        label: '旁路验证',
-        path: 'bypass',
-        role: ['P00000014'],
+        icon: <SendOutlined />,
+        label: '发布管理',
+        path: '',
+        role: ['P00000015'],
         children: [
           {
-            path: 'toPublish',
+            path: 'bypass/toPublish',
             label: '待验证清单',
             role: ['M00000036'],
             element: lazyLoad(() => import('@/pages/publish/toPublish')),
           },
           {
-            path: 'task',
+            path: 'bypass/task',
             label: '旁路验证任务',
             role: ['M00000036'],
             element: lazyLoad(() => import('@/pages/publish/list/list')),
           },
-          {
-            path: 'list',
-            label: '旁路验证记录',
-            role: ['M00000036'],
-            element: lazyLoad(() => import('@/pages/publish/list/list')),
-          },
           // {
-          //   path: 'bypass-verify',
-          //   label: '旁路验证',
-          //   role: ['M00000036'],
-          //   element: lazyLoad(() => import('@/pages/tool/BypassVerify')),
+          //   path: 'toOnline',
+          //   label: '待上线',
+          //   role: ['M00000041'],
+          //   element: lazyLoad(() => import('@/pages/publish/release')),
           // },
-        ],
-      },
-      {
-        icon: <SendOutlined />,
-        label: '发布管理',
-        path: 'publish',
-        role: ['P00000015'],
-        children: [
           {
-            path: 'toOnline',
-            label: '待上线',
-            role: ['M00000041'],
-            element: lazyLoad(() => import('@/pages/publish/release')),
-          },
-          {
-            path: 'approve',
+            path: 'publish/approve',
             label: '待审核',
             role: ['M00000042'],
             element: lazyLoad(() => import('@/pages/publish/approve')),
           },
           {
-            path: 'release',
+            path: 'publish/release',
             label: '待发布',
             role: ['M00000043'],
             element: lazyLoad(() => import('@/pages/publish/release')),
           },
           {
-            path: 'releaseHis',
+            path: 'publish/releaseHis',
             label: '发布历史',
             role: ['M00000043'],
             element: lazyLoad(() => import('@/pages/publish/release')),
           },
           {
-            path: 'history',
+            path: 'publish/history',
             label: '发布历史(策略维度)',
             role: ['M00000044'],
             element: lazyLoad(() => import('@/pages/publish/history/history')),
           },
           {
-            path: 'report',
+            path: 'publish/report',
             label: '旁路报告',
             // role: ['B00000081'],
             hidden: true,
@@ -963,6 +982,33 @@ const nseRouteList = [
                 element: lazyLoad(() => import('@/pages/bwgraph')),
               },
             ],
+          },
+          {
+            path: 'wide-table',
+            label: '实时宽表',
+            role: ['M00000085'],
+            element: lazyLoad(() => import('@/pages/wide-table')),
+          },
+          {
+            path: 'wide-table/detailsView',
+            label: '实时宽表查看',
+             role: ['B00000261'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/wide-table/detailsView')),
+          },
+          {
+            path: 'wide-table/details',
+            label: '实时宽表详情',
+            role: ['B00000262'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/wide-table/details')),
+          },
+          {
+            path: 'wide-table/data-config',
+            label: '实时宽表数据配置',
+            role: ['M00000086'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/wide-table/data-config.jsx')),
           },
         ],
       },
@@ -1332,7 +1378,40 @@ const nseRouteList = [
           // },
         ],
       },
+      {
+        path: '',
+        key: 'approval-center',
+        role: ['notBlankUser'],
+        icon: <UsergroupAddOutlined />,
+        // hidden: true,
+        label: '审批中心',
+        children: [
+          {
+            path: 'approval/permission/application',
+            label: '权限申请',
+            // role: ['administrator', 'M00000082'],
+            element: lazyLoad(() => import('@/pages/approve-center/permission-application')),
+          },
 
+          {
+            path: 'approval/personal/application',
+            label: '我的申请',
+            // role: ['administrator', 'M00000081'],
+            // element: lazyLoad(() => import('@/pages/perm')),
+            element: lazyLoad(() => import('@/pages/approve-center/my-application')),
+          },
+        
+          {
+            path: 'approval/personal/approvals',
+            label: '我的审批',
+            // role: ['administrator', 'M00000080'],
+            // element: lazyLoad(() => import('@/pages/user')),
+            element: lazyLoad(() => import('@/pages/approve-center/my-approves')),
+          },
+        
+
+        ],
+      },
       {
         path: '403',
         name: '无权限',

@@ -1,16 +1,19 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { TreeSelect, Button, Modal, Tag, message, Tooltip } from 'antd'
+const { confirm } = Modal
 import { PlusOutlined } from '@ant-design/icons'
 import { isCanOption } from '@/utils/member'
 import { getAllScenes } from '@/services/scenes'
-import { getAllScenesInCp, getbyId } from '@/services/circuit-break'
-import { queryConfigList, bacthEnable } from '@/services/circuit-break'
+import {getAllScenesInCp, queryConfigList, bacthEnable } from '@/services/circuit-break'
 import { computeTypeEnum, thresholdTypeEnum } from '@/config/circiutbreak'
+import { useSelector } from 'react-redux'
 
-const { confirm } = Modal
 function TableList(props) {
   const { goto, roles, eventPoint, eventPointRead, authDomains } = props
+  const { webSite } = useSelector(({ common }) => {
+    return { webSite: common.webSite }
+  })
   const newAuthDomains = {}
   authDomains?.map((item) => {
     newAuthDomains[item?.key] = item?.key + '-' + item?.value
@@ -24,7 +27,7 @@ function TableList(props) {
     {
       title: '接入点',
       dataIndex: 'eventPoint',
-      hideInTable: true,
+     // hideInTable: true,
       valueEnum: eventPointRead?.selectMap,
       ellipsis: true,
       fieldProps: {
@@ -35,41 +38,18 @@ function TableList(props) {
           formRef?.current?.resetFields(['sceneCode'])
         },
       },
+      render: (_, { epNo }) => <Tag color="cyan">{epNo}</Tag>,
     },
     {
       title: '场景',
       dataIndex: 'sceneCode',
       valueEnum: sceneCodeEnum,
-      hideInTable: true,
       ellipsis: true,
       fieldProps: {
         showSearch: true,
         allowClear: true,
       },
-    },
-    {
-      title: '风险域',
-      dataIndex: 'riskDomain',
-      valueEnum: newAuthDomains,
-      hideInTable: true,
-      fieldProps: {
-        showSearch: true,
-        allowClear: true,
-      },
-      ellipsis: true,
-    },
-    {
-      title: '接入点',
-      dataIndex: 'epNo',
-      hideInSearch: true,
-      render: (_, { epNo }) => <Tag color="cyan">{epNo}</Tag>,
-    },
-    {
-      title: '场景',
-      dataIndex: 'scenes',
-      hideInSearch: true,
       width: 150,
-      ellipsis: true,
       render: (_, { scenes }) => {
         const len = scenes?.length
         return len && len > 0 ? (
@@ -88,9 +68,12 @@ function TableList(props) {
     },
     {
       title: '风险域',
-      dataIndex: 'riskDomains',
-      hideInSearch: true,
+      dataIndex: 'riskDomain',
       valueEnum: newAuthDomains,
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+      },
       ellipsis: true,
       render: (_, { riskDomains }) => {
         return riskDomains && riskDomains?.length > 0 ? (
@@ -108,6 +91,29 @@ function TableList(props) {
         )
       },
     },
+    {
+      title: '站点',
+      dataIndex: 'platform',
+      valueEnum: webSite.map,
+    },
+    // {
+    //   title: '接入点',
+    //   dataIndex: 'epNo',
+    //   hideInSearch: true,
+   
+    // },
+    // {
+    //   title: '场景',
+    //   dataIndex: 'scenes',
+    //   hideInSearch: true,
+    // },
+    // {
+    //   title: '风险域',
+    //   dataIndex: 'riskDomains',
+    //   hideInSearch: true,
+    //   valueEnum: newAuthDomains,
+    //   ellipsis: true,
+    // },
     // {
     //   title: '熔断配置编号',
     //   dataIndex: 'configId',

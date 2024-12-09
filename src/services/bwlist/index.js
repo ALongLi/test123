@@ -186,7 +186,7 @@ export function editBWList(param) {
   return request(opts)
 }
 
-export function disableBwList({ bwNo, keyType, value,corp }) {
+export function disableBwList({ bwNo, keyType, value,corp,orderId }) {
   let opts = {
     url: `rsk-bwlist/bw/bwDisable?corp=${corp}`,
     // showMsg: true,
@@ -194,6 +194,7 @@ export function disableBwList({ bwNo, keyType, value,corp }) {
       listNo: bwNo,
       keyType,
       keyValue: value,
+      orderId
     },
   }
   return request(opts)

@@ -139,7 +139,7 @@ class Index extends MyBasePage {
       totalCount = list?.body?.totalCount
     } else {
       const list = await this.fetchData({
-        url: 'configs/rule/release_order/list',
+        url: 'configs/rule/release_order/listAll',
         param: {
           ...param,
           source: 'approve',
@@ -318,7 +318,7 @@ class Index extends MyBasePage {
       result.body = list.body
     } else {
       const list = await this.fetchData({
-        url: 'configs/rule/release_order/list',
+        url: 'configs/rule/release_order/detail',
         param: { releaseTarNo, source: 'approve', status: [status] },
       })
       report = await this.fetchData({
@@ -571,12 +571,12 @@ class Index extends MyBasePage {
                     downloadUrl:
                       publishType == '0'
                         ? getFetchUrl(
-                            `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
-                          )
+                          `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
+                        )
                         : getFetchUrlOld(
-                            this.env,
-                            `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`
-                          ),
+                          this.env,
+                          `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`
+                        ),
                   },
                 ]}
               />

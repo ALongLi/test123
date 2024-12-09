@@ -328,7 +328,7 @@ const Details = (props) => {
                 label="特征描述:"
                 name="desc"
                 rules={[{ required: true, message: '请输入特征描述' }]}>
-                <Input placeholder="请输入特征中文名,如:特征" />
+                <TextArea placeholder="请输入特征中文名,如:特征" rows={4} maxLength={256} />
               </FormItem>
             </Col>
             <Col span={24}>
@@ -408,7 +408,6 @@ const Details = (props) => {
                     type: 'link',
                     style: { width: 'unset' },
                   }}
-                  min={1}
                   copyIconProps={false}
                   deleteIconProps={{ tooltipText: '删除' }}
                   itemRender={({ listDom, action }) => (
