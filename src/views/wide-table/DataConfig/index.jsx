@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-10 13:59:05
+ * @LastEditTime: 2024-12-10 14:28:57
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -180,7 +180,9 @@ export default function DetailsView(props) {
                   Modal.confirm({
                     title: '确定删除该数据？',
                     onOk() {
-                      deleteData({ids:[record?.id]}).then(res=>{
+                      deleteData({ids:[record?.id],  
+                        name:details?.name,
+                        platform: checkPlatform}).then(res=>{
                         if(res.code=='0'){
                           message.success('删除成功')
                           actionRef.current.reload()
@@ -214,7 +216,11 @@ export default function DetailsView(props) {
     Modal.confirm({
       title: '确定批量删除数据？',
       onOk() {
-        deleteData({ids:idList}).then(res=>{
+        deleteData({
+          ids:idList,
+          name:details?.name,
+          platform: checkPlatform
+      }).then(res=>{
           if(res.code=='0'){
             message.success('批量删除成功')
             actionRef.current.reload()
