@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-10 10:17:33
+ * @LastEditTime: 2024-12-10 13:29:37
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -16,6 +16,9 @@ import { Button, Space, Card, Tabs, Select, Row, message,Modal,Tooltip  } from '
 import { isCanOption } from '@/utils/member'
 import styles from './index.module.scss'
 import { EditableProTable } from '@ant-design/pro-table'
+import {
+  PlusOutlined
+} from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import RenderTitle from '../component/RenderTitle'
 import Import from '../component/Import'
@@ -45,6 +48,7 @@ export default function DetailsView(props) {
   // Trip租户 默认选中TRIP
   const  [checkPlatform, setCheckPlatform] = useState(rsk_tenant_id === 'hc5d5c' ? "TRIP" : "CTRIP")
   const  [logPlatform, setLogPlatform] = useState(rsk_tenant_id === 'hc5d5c' ? "TRIP" : "CTRIP")
+  const  [currentPage, setCurrentPage] = useState(1)
   // 表格colums配置
   const inputColumns = inputParams?.map((param) => {
     return {
@@ -350,10 +354,10 @@ export default function DetailsView(props) {
     if (type === 'prev') {
       // 自定义“上一页”按钮的渲染（如果需要的话）
       // 这里直接返回原始元素，或者你可以返回一个新的 React 元素
-      return <div style={{marginRight:'10px'}}>上一页</div>;
+      return <div style={{marginRight:'10px'}} className='pageChangeBtn'>上一页</div>;
     } else if (type === 'next') {
       // 自定义“下一页”按钮的渲染（如果需要的话）
-      return <div style={{marginLeft:'10px'}}>下一页</div>;
+      return <div style={{marginLeft:'10px'}} className='pageChangeBtn'>下一页</div>;
     }
     
     else if (type === 'page' || type === 'jump-prev' || type === 'jump-next') {
@@ -362,10 +366,24 @@ export default function DetailsView(props) {
         onClick={(e) => {
           e.preventDefault();
         }}
-      >{current}</div>
+      >{}</div>
     }
     // 对于其他类型的分页项（如大小切换器），返回原始元素或进行自定义渲染
     return null;
+  };
+
+  const [count, setCount] = useState(0); // 用于生成唯一的key
+   // 自定义添加新记录的逻辑
+   const addRecord = () => {
+    setDataSource([
+      {
+        wideTable$Id: uuidv4() // 使用count生成唯一的key
+        
+        // 可以添加其他需要的初始字段
+      },
+      ...dataSource, // 将现有数据放在新记录之后（实际上实现了放在顶部的效果，因为后续会重新排序）
+    ]);
+    setCount(count + 1); // 更新count以生成下一个唯一key
   };
   return (
     <div className="con-bg">
@@ -424,7 +442,7 @@ export default function DetailsView(props) {
               request={async (params, sorter) => {
               console.log(params,'params')
                 const {platform, current,pageSize,...inputParams } = params || {} 
-              
+               
                 const relParams = {
                   
                   platform:platform,
@@ -434,6 +452,7 @@ export default function DetailsView(props) {
                   name: details?.name,
                  
                 }
+                setCurrentPage(current)
                 delete relParams.current
                 const { body } = await queryData(relParams)
                 const formatData = body?.data?.map((item) => ({
@@ -443,7 +462,7 @@ export default function DetailsView(props) {
                 }))
                
                 setDataSource(formatData);
-              console.log(formatData,'dataSource')
+                console.log(formatData,'dataSource')
                 return {
                   data: formatData || [],
                   success: true,
@@ -485,11 +504,17 @@ export default function DetailsView(props) {
                   return arr
               }}
               recordCreatorProps={
-                (isPublishOnline && (isCanOption(roles, ['B00000265']))) ?
+                
+                (isPublishOnline && (isCanOption(roles, ['B00000265']))) && currentPage == 1 ?
                 {
-                  position: 'bottom',
+                  position: 'top',
                   newRecordType: 'dataSource',
-                  record: () => ({ wideTable$Id: uuidv4() }),
+                  record: () => (
+                    
+                    { 
+                    
+                    wideTable$Id: uuidv4()
+                   }),
 
                   // creatorButtonText: '添加测试case',
                 } : false
@@ -569,6 +594,7 @@ export default function DetailsView(props) {
                
                 onChange: setEditableRowKeys,
                 onValuesChange: (record, recordList) => {
+                  console.log('record--', record,recordList)
                   setDataSource(recordList)
                 },
                 actionRender: (row, config, defaultDoms) => {
@@ -576,6 +602,15 @@ export default function DetailsView(props) {
                    return [defaultDoms.save, defaultDoms.cancel]
                 },
               }}
+              // toolBarRender={() => [
+              //   <a
+              //     key="add"
+              //     onClick={addRecord}
+              //     style={{ marginRight: 8 }}
+              //   >
+              //     <PlusOutlined /> Add a row
+              //   </a>,
+              // ]}
             />
       </Card>
 

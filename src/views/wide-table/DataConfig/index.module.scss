@@ -20,4 +20,12 @@
 }
 .fmDetails .ant-pagination-item{
   pointer-events: none!important;
+  visibility: hidden;
+  border:0 none!important;
+  display: none!important;
+
 }
+.fmDetails .ant-pagination-item-active{
+  border:0 none!important;
+}
+
