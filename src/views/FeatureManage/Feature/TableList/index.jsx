@@ -1,7 +1,7 @@
 import React, { useState, useRef, useCallback } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
-import { Alert, Button, message, Modal, Select, TreeSelect } from 'antd'
+import { Alert, Button, message, Modal, TreeSelect } from 'antd'
 import {
   getFeatureList,
   deleteFeature,
@@ -22,9 +22,10 @@ import TransDomain from '@/components/TranserDomain'
 import './index.scss'
 import './index.ctc.css'
 import { runtimeStatus } from '@/utils/enum'
-import ProForm, { ModalForm, ProFormSelect } from '@ant-design/pro-form'
+import { ModalForm, ProFormSelect } from '@ant-design/pro-form'
 import { getAllScenesInCp } from '@/services/cp-manager/contract-manage'
-import { batchMakeUp } from '@/services/feature-manage/completion'
+import { debounce } from 'lodash-es'
+import { batchSaveAndAddToCart, getFuzzyCompletionRules } from '@/services/rule-completion'
 // const getEnumMap = (enumMap = []) => {
 //   let newEnumMap = {}
 //   enumMap.forEach((item) => {
@@ -43,6 +44,7 @@ function TableList(props) {
   const eventPointSelect = useSelector(({ common }) => common?.eventPointWrite?.writeList)
   const [scenes, setScenes] = useState({})
 
+  const [completionRules, setCompletionRules] = useState([])
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [importVisible, setImportVisible] = useState(false)
   // const [bloodVisible, setBloodVisible] = useState(false)
@@ -195,14 +197,12 @@ function TableList(props) {
                 href={`/feature-manage/feature/details?type=copy&ruleNo=${record.fname}`}>
                 复制
               </LinkButton>,
-             
             ]
           )
         }
         if (isCanOption(roles, ['B00000074']) && record.currentDomain) {
           arr.push(
             ...[
-              
               <CommonShoping
                 record={record}
                 key="shopping"
@@ -393,6 +393,11 @@ function TableList(props) {
       defaultValue,
     }
   }
+  const handleSearch = debounce(async (value) => {
+    if (!value) setCompletionRules([])
+    const { code, body } = await getFuzzyCompletionRules(value)
+    setCompletionRules(body)
+  }, 500)
   return (
     <>
       <ProTable
@@ -449,80 +454,92 @@ function TableList(props) {
         toolBarRender={() => {
           let arr = []
           if (isCanOption(roles, ['feature_makeup:edit', 'B00000037'])) {
-            // arr.push(
-            //   <ModalForm
-            //     title="特征批量补齐"
-            //     layout="horizontal"
-            //     trigger={
-            //       <Button
-            //         key="btnMakeupFeature"
-            //         id="btnMakeupFeature"
-            //         disabled={selectedRowKeys.length === 0}>
-            //         特征批量补齐
-            //       </Button>
-            //     }
-            //     // form={form}
-            //     autoFocusFirstInput
-            //     modalProps={{
-            //       destroyOnClose: true,
-            //       onCancel: () => console.log('run'),
-            //     }}
-            //     submitTimeout={2000}
-            //     onFinish={async (values) => {
-            //       // selectedRowKeys
-            //       const { code, body } = await batchMakeUp({
-            //         ...values,
-            //         features: selectedRowKeys,
-            //       })
-            //       if (code === '0') {
-            //         message.success('操作成功')
-            //         return true
-            //       }
-            //     }}>
-            //     <Alert
-            //       message="确认批量添加特征补齐至待发布清单？"
-            //       type="warning"
-            //       showIcon
-            //       className="mb20"
-            //     />
-            //     <ProForm.Item
-            //       label="接入点"
-            //       name="epNo"
-            //       rules={[{ required: true, message: '请选择' }]}>
-            //       <Select
-            //         placeholder="请选择"
-            //         showSearch
-            //         style={{ width: '100%' }}
-            //         allowClear
-            //         onChange={async (value) => {
-            //           // const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:'',ruleType:''})
-            //           const scenes = await getAllScenesInCpFun(value)
-            //           setScenes(scenes)
-            //           // console.log("list--",list,map)
-            //           // setScenes({list,map})
-            //         }}
-            //         // disabled={epNo}
-            //       >
-            //         {eventPointSelect?.map((v) => {
-            //           return (
-            //             <Select.Option key={v.key} value={v.code}>
-            //               {v.desc}
-            //             </Select.Option>
-            //           )
-            //         })}
-            //       </Select>
-            //     </ProForm.Item>
-            //     <ProFormSelect
-            //       name="scenes"
-            //       valueEnum={scenes.scenesListEnum}
-            //       allowClear={false}
-            //       label="场景"
-            //       mode="multiple"
-            //       multiple
-            //       rules={[{ required: true, message: '不能为空' }]}
-            //     />
-            //   </ModalForm>
-            // )
+            arr.push(
+              <ModalForm
+                title="特征批量补齐"
+                layout="horizontal"
+                trigger={
+                  <Button
+                    key="btnMakeupFeature"
+                    id="btnMakeupFeature"
+                    disabled={selectedRowKeys.length === 0}>
+                    特征批量补齐
+                  </Button>
+                }
+                // form={form}
+                autoFocusFirstInput
+                modalProps={{
+                  destroyOnClose: true,
+                  onCancel: () => console.log('run'),
+                }}
+                submitTimeout={2000}
+                onFinish={async (values) => {
+                  // selectedRowKeys
+                  const { code, body } = await batchSaveAndAddToCart({
+                    ...values,
+                    rules: selectedRowKeys.map((ruleNo) => ({
+                      ruleNo,
+                      type: 'feature',
+                    })),
+                  })
+                  if (code === '0') {
+                    message.success('操作成功')
+                    return true
+                  }
+                }}>
+                <Alert
+                  message="确认批量添加特征补齐至待发布清单？"
+                  type="warning"
+                  showIcon
+                  className="mb20"
+                />
+                {/* <ProForm.Item
+                  label="接入点"
+                  name="epNo"
+                  rules={[{ required: true, message: '请选择' }]}>
+                  <Select
+                    placeholder="请选择"
+                    showSearch
+                    style={{ width: '100%' }}
+                    allowClear
+                    onChange={async (value) => {
+                      // const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:'',ruleType:''})
+                      const scenes = await getAllScenesInCpFun(value)
+                      setScenes(scenes)
+                      // console.log("list--",list,map)
+                      // setScenes({list,map})
+                    }}
+                    // disabled={epNo}
+                  >
+                    {eventPointSelect?.map((v) => {
+                      return (
+                        <Select.Option key={v.key} value={v.code}>
+                          {v.desc}
+                        </Select.Option>
+                      )
+                    })}
+                  </Select>
+                </ProForm.Item> */}
+                <ProFormSelect
+                  name="ruleNos"
+                  // valueEnum={scenes.scenesListEnum}
+                  allowClear={false}
+                  label="补齐规则编号"
+                  mode="multiple"
+                  fieldProps={{
+                    showSearch: true,
+                    onSearch: handleSearch,
+                    options: completionRules,
+                    // optionItemRender(item) {
+                    //   return item.label + ' - ' + item.value;
+                    // },
+                    fieldNames: { label: 'ruleNo', value: 'ruleNo' },
+                  }}
+                  multiple
+                  rules={[{ required: true, message: '不能为空' }]}
+                />
+              </ModalForm>
+            )
           }
           if (isCanOption(roles, ['nse_rename_task:view', 'B00000035'])) {
             arr.push(
@@ -558,7 +575,6 @@ function TableList(props) {
                   onClick={handleOffline}>
                   批量申请下线
                 </Button>,
-               
 
                 <Button
                   type="primary"
@@ -596,7 +612,7 @@ function TableList(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['shopping_cart:add','B00000074'])) {
+          if (isCanOption(roles, ['shopping_cart:add', 'B00000074'])) {
             arr.push(
               ...[
                 <Button

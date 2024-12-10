@@ -44,3 +44,23 @@ export function getCompletionRuleList(data) {
     showMsg: true,
   })
 }
+
+// 补齐规则--模糊搜索
+export async function getFuzzyCompletionRules(text) {
+  return get({
+    url: 'completionRule/fuzzyCompletionRules',
+    params: {
+      text,
+    },
+    showMsg: true,
+  })
+}
+
+// 补齐规则--模糊搜索
+export async function batchSaveAndAddToCart(data) {
+  return post({
+    url: 'completionRule/saveAndAddToCart',
+    data,
+    showMsg: true,
+  })
+}
