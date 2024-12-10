@@ -17,7 +17,8 @@
     color: #B7B7B7;
   }
   .ant-btn-dashed{
-    /* background-color: #1890ff; */
-    color:#1890ff
+    background-color: #1890ff; 
+    color:#fff;
+  
   }
   
