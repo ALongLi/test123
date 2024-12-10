@@ -70,11 +70,14 @@ function CreateForm(props) {
     setTenantList(body.map((item) => ({ label: item.value, value: item.key })))
   }, [])
   useEffect(() => {
-    demandForm.setFieldsValue({
-      ...demandFormValues,
-    })
+    if (createModalVisible) {
+      demandForm.setFieldsValue({
+        ...demandFormValues,
+      })
+    }
+
     // demandForm.resetFields()
-  }, [demandFormValues])
+  }, [demandFormValues, createModalVisible])
   /**
    * 提交
    */
