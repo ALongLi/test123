@@ -224,6 +224,7 @@ export default class FlowChart {
     const { isFormatLayout = true } = options || {}
 
     this._graphRef.direction = graphData.direction //更新画布方向
+    this.direction = graphData.direction
     const connecting = connectingConfig(graphData.direction || this.direction)
     // this._graphRef.connecting.set({
     //   ...this._graphRef.connecting,
@@ -355,7 +356,6 @@ export default class FlowChart {
       // x: node.getSize()?.width - 40,
     })
     edges?.forEach((item) => {
-      console.log(item)
       item.defaultLabel.attrs.fo = {
         x: 30,
         y: -15,
@@ -443,9 +443,6 @@ export default class FlowChart {
       item.tools.items[0].args.markup[0].attrs.y = -20
       // y:this.flowRef.direction==Direction.X?25: -20, //沿X排布tools往下点，不然会挡住联接桩
       // x: node.getSize()?.width - 40,
-    })
-    edges?.forEach((item) => {
-      console.log(item)
     })
 
     this.updateGraphData({
