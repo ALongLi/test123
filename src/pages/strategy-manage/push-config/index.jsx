@@ -71,7 +71,7 @@ function TableList(props) {
     {
       title: '创建人',
       dataIndex: 'createUserName',
-      hideInSearch: true,
+      // hideInSearch: true,
       width: 80,
       // hideInTable: true,
     },

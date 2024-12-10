@@ -7,7 +7,7 @@ import {
   applyEnable,
   deleteActionPush,
 } from '@/services/strategy-manage/push-action'
-import { getAllScenesForCPS } from '@/services/common'
+import { getAllScenesForCPS, getFuzzyActions } from '@/services/common'
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
@@ -19,6 +19,7 @@ import Apply from '../Modal/Apply'
 import LinkButton from '@/components/LinkButton'
 import { runtimeStatus } from '@/utils/enum'
 import './index.scss'
+import { debounce } from 'lodash-es'
 export const getEnumMap = (enumMap = []) => {
   let newEnumMap = {}
   enumMap.forEach((item) => {
@@ -43,12 +44,20 @@ function TableList(props) {
   const formRef = useRef()
   const [syncExecuteEmun, setSyncExecuteEmun] = useState({})
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  const [actionsList, setActionsList] = useState([])
+
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
   const [scenes, setScenes] = useState({ list: [], map: {} })
   // 批量上下线 --end
   const eventPointMap = getEnumMap(eventPointRead?.readList)
+
+  const handleSearch = debounce(async (value) => {
+    if (!value) setActionsList([])
+    const { code, body } = await getFuzzyActions(value)
+    setActionsList(body)
+  }, 500)
   const initColumns = [
     {
       title: '接入点',
@@ -101,6 +110,14 @@ function TableList(props) {
       dataIndex: 'pushActionCodes',
       render: (_, record) => {
         return <p className="wsbs">{record?.pushActionCodes?.join('\n\r')}</p>
+      },
+      valueType: 'select',
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+        onSearch: handleSearch,
+        options: actionsList,
+        fieldNames: { label: 'code', value: 'code' },
       },
     },
     {
@@ -329,6 +346,7 @@ function TableList(props) {
             ...params,
             pageNo: params.current,
             epNos: params?.epNos ? [params.epNos] : [],
+            pushActionCodes: params?.pushActionCodes ? [params.pushActionCodes] : [],
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
           }
