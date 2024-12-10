@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-10 13:43:37
+ * @LastEditTime: 2024-12-10 13:59:05
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -623,7 +623,7 @@ export default function DetailsView(props) {
       <Card title="日志记录" bordered={false}>
         <ProTable
           headerTitle=""
-          rowKey="optTime"
+          rowKey={(record) => record?.optTime+uuidv4()}
           actionRef={logTableRef}
           formRef={formRef}
          
@@ -651,15 +651,15 @@ export default function DetailsView(props) {
           
             return {
               data: body?.data || [],
-           
-              // total: body?.totalCount || 0,
+              success: true,
+            
               total:  body?.data?.length < pageSize ? (pageSize * current) : (pageSize * current) +1 ,
             }
           }}
           columns={initColumns}
           search={{
             defaultCollapsed: false,
-            labelWidth: '100',
+            labelWidth: 'auto',
             optionRender: (searchConfig, formProps, dom) => {
               let arr = [...dom.reverse()]
              
