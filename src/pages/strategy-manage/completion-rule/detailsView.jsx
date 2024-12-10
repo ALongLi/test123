@@ -136,7 +136,7 @@ const Details = (props) => {
         <CommonHistoryList
           historyType="COMPLETION_RULE"
           ruleNo={details?.ruleNo}
-          editAuth={isCanOption(roles, ['feature_makeup:edit', 'B00000037'])}
+          editAuth={isCanOption(roles, ['B00000268'])}
         />
       </div>
     </div>

@@ -7,21 +7,20 @@ import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal } from 'antd'
 import { useCallback, useRef, useState } from 'react'
 
-import { isCanOption } from '@/components/AuthWrapper'
+import AuthWrapper from '@/components/AuthWrapper'
 import { withNavigation } from '@/components/BasePage'
 import {
   deleteCompletionRule,
   enableCompletionRule,
   getCompletionRuleList,
 } from '@/services/rule-completion'
-import { getAuthDomainKey, getNewEnumMap } from '@/utils'
+import { getNewEnumMap } from '@/utils'
 import { runtimeStatus } from '@/utils/enum'
-import { getCookie } from '@ctrip/nfes-util'
 import { useSelector } from 'react-redux'
 
 function Index(props) {
   const { goto } = props
-  const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
+  // const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
   const eventPointSelect = useSelector(({ common }) => common?.eventPointRead)
   const eventPointSelectEnum = getNewEnumMap(eventPointSelect?.readList)
 
@@ -29,8 +28,6 @@ function Index(props) {
   const formRef = useRef()
 
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const authDomainKey = getAuthDomainKey() //取风险域的key名
-  const workDomain = JSON.parse(decodeURIComponent(getCookie(authDomainKey))).code
 
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
@@ -113,55 +110,75 @@ function Index(props) {
       valueType: 'option',
       fixed: 'right',
       align: 'left',
-      render: (_, record) => {
-        let arr = []
-        if (isCanOption(roles, ['feature_makeup:view', 'B00000036'])) {
-          arr.push(
-            <a
-              id="btnDetail"
-              href={`/strategy-manage/completion/rule/detailsView?ruleNo=${record.configNo}`}
-              target="_blank"
-              rel="noreferrer">
-              查看
-            </a>
-          )
-        }
-        if (isCanOption(roles, ['B00000074'])) {
-          if (workDomain == 'common') {
-            arr.push(
-              ...[
-                // <LinkButton
-                //   id="btnCopy"
-                //   key="copy"
-                //   href={`/feature-manage/func/details?type=copy&ruleNo=${record.funcName}`}
-                //   goto={goto}>
-                //   复制
-                // </LinkButton>,
-                <CommonShoping
-                  record={record}
-                  key="shopping"
-                  ruleCartType={'COMPLETION_RULE'}
-                  reload={reload}
-                  ruleNo={record?.configNo}
-                />,
-              ]
-            )
-          } else {
-            arr.push(
-              ...[
-                <CommonShoping
-                  record={record}
-                  key="shopping"
-                  ruleCartType={'COMPLETION_RULE'}
-                  reload={reload}
-                  ruleNo={record?.configNo}
-                />,
-              ]
-            )
-          }
-        }
-        return arr
-      },
+      // render: (_, record) => {
+      //   let arr = []
+      //   if (isCanOption(roles, ['feature_makeup:view', 'B00000036'])) {
+      //     arr.push(
+      //       <a
+      //         id="btnDetail"
+      //         href={`/strategy-manage/completion/rule/detailsView?ruleNo=${record.configNo}`}
+      //         target="_blank"
+      //         rel="noreferrer">
+      //         查看
+      //       </a>
+      //     )
+      //   }
+      //   if (isCanOption(roles, ['B00000074'])) {
+      //     if (workDomain == 'common') {
+      //       arr.push(
+      //         ...[
+      //           // <LinkButton
+      //           //   id="btnCopy"
+      //           //   key="copy"
+      //           //   href={`/feature-manage/func/details?type=copy&ruleNo=${record.funcName}`}
+      //           //   goto={goto}>
+      //           //   复制
+      //           // </LinkButton>,
+      //           <CommonShoping
+      //             record={record}
+      //             key="shopping"
+      //             ruleCartType={'COMPLETION_RULE'}
+      //             reload={reload}
+      //             ruleNo={record?.configNo}
+      //           />,
+      //         ]
+      //       )
+      //     } else {
+      //       arr.push(
+      //         ...[
+      //           <CommonShoping
+      //             record={record}
+      //             key="shopping"
+      //             ruleCartType={'COMPLETION_RULE'}
+      //             reload={reload}
+      //             ruleNo={record?.configNo}
+      //           />,
+      //         ]
+      //       )
+      //     }
+      //   }
+      //   return arr
+      // },
+      render: (_, record) => [
+        <AuthWrapper auth={['B00000267']} key="btnDetail">
+          <a
+            id="btnDetail"
+            href={`/strategy-manage/completion/rule/detailsView?ruleNo=${record.configNo}`}
+            target="_blank"
+            rel="noreferrer">
+            查看
+          </a>
+        </AuthWrapper>,
+        <AuthWrapper auth={['B00000074']} key="shopping">
+          <CommonShoping
+            record={record}
+            key="shopping"
+            ruleCartType={'COMPLETION_RULE'}
+            reload={reload}
+            ruleNo={record?.configNo}
+          />
+        </AuthWrapper>,
+      ],
     },
   ]
 
@@ -294,28 +311,22 @@ function Index(props) {
         search={{
           defaultCollapsed: false,
           labelWidth: '100',
-          optionRender: (searchConfig, formProps, dom) => {
-            let arr = []
-            if (isCanOption(roles, ['feature_makeup:edit', 'B00000037'])) {
-              arr.push(
-                ...[
-                  ...dom.reverse(),
-                  <Button
-                    id="btnAdd"
-                    icon={<PlusOutlined />}
-                    key="add"
-                    type="primary"
-                    disabled={!isCanOption(roles, ['feature_makeup:edit', 'B00000037'])}
-                    onClick={() => {
-                      goto(`/strategy-manage/completion/rule/details?type=add`)
-                    }}>
-                    新建
-                  </Button>,
-                ]
-              )
-            }
-            return arr
-          },
+
+          optionRender: (searchConfig, formProps, dom) => [
+            ...dom.reverse(),
+            <AuthWrapper auth={['B00000268']} key="add">
+              <Button
+                id="btnAdd"
+                icon={<PlusOutlined />}
+                key="add"
+                type="primary"
+                onClick={() => {
+                  goto(`/strategy-manage/completion/rule/details?type=add`)
+                }}>
+                新建分发策略
+              </Button>
+            </AuthWrapper>,
+          ],
         }}
         manualRequest={false}
         // scroll={{
@@ -326,67 +337,85 @@ function Index(props) {
           onChange: onSelectChange,
         }}
         tableAlertRender={false}
-        // tableAlertRender={({ selectedRowKeys, selectedRows, onCleanSelected }) => (
-        //   <Space size={24}>
-        //     <span>
-        //       已选 {selectedRowKeys.length} 项
-        //       <a style={{ marginLeft: 8 }} onClick={onCleanSelected}>
-        //         取消选择
-        //       </a>
-        //     </span>
-        //   </Space>
-        // )}
-        toolBarRender={() => {
-          let arr = []
-          if (isCanOption(roles, ['feature_makeup:edit', 'B00000037']) && workDomain == 'common') {
-            arr.push(
-              ...[
-                <Button
-                  id="btnBatchOnline"
-                  key="show"
-                  disabled={selectedRowKeys.length === 0}
-                  onClick={handleOnline}>
-                  批量申请上线
-                </Button>,
-                <Button
-                  id="btnBatchOffline"
-                  key="out"
-                  disabled={selectedRowKeys.length === 0}
-                  onClick={handleOffline}>
-                  批量申请下线
-                </Button>,
-              ]
-            )
-          }
-          if (isCanOption(roles, ['shopping_cart:add', 'B00000074']) && workDomain == 'common') {
-            arr.push(
-              ...[
-                <Button
-                  id="btnBatchPulish"
-                  key="add"
-                  disabled={selectedRowKeys.length === 0}
-                  onClick={handleBatchAddRelease}>
-                  批量添加到待验证清单
-                </Button>,
-              ]
-            )
-          }
-          if (
-            isCanOption(roles, ['feature_makeup:delete', 'B00000038']) &&
-            workDomain == 'common'
-          ) {
-            arr.push(
-              <Button
-                id="btnBatchDel"
-                key="del"
-                disabled={selectedRowKeys.length === 0}
-                onClick={onDelete}>
-                批量删除
-              </Button>
-            )
-          }
-          return arr
-        }}
+        // toolBarRender={() => {
+        //   let arr = []
+        //   if (isCanOption(roles, ['B00000268'])) {
+        //     arr.push(
+        //       ...[
+        //         <Button
+        //           id="btnBatchOnline"
+        //           key="show"
+        //           disabled={selectedRowKeys.length === 0}
+        //           onClick={handleOnline}>
+        //           批量申请上线
+        //         </Button>,
+        //         <Button
+        //           id="btnBatchOffline"
+        //           key="out"
+        //           disabled={selectedRowKeys.length === 0}
+        //           onClick={handleOffline}>
+        //           批量申请下线
+        //         </Button>,
+        //       ]
+        //     )
+        //   }
+        //   if (isCanOption(roles, ['shopping_cart:add', 'B00000074'])) {
+        //     arr.push(
+        //       ...[
+        //         <Button
+        //           id="btnBatchPulish"
+        //           key="add"
+        //           disabled={selectedRowKeys.length === 0}
+        //           onClick={handleBatchAddRelease}>
+        //           批量添加到待验证清单
+        //         </Button>,
+        //       ]
+        //     )
+        //   }
+        //   if (isCanOption(roles, ['B00000269'])) {
+        //     arr.push(
+        //       <Button
+        //         id="btnBatchDel"
+        //         key="del"
+        //         disabled={selectedRowKeys.length === 0}
+        //         onClick={onDelete}>
+        //         批量删除
+        //       </Button>
+        //     )
+        //   }
+        //   return arr
+        // }}
+        toolBarRender={() => [
+          <AuthWrapper key="edit" auth={['B00000268']}>
+            <Button
+              id="btnBatchOnline"
+              key="show"
+              disabled={selectedRowKeys.length === 0}
+              onClick={handleOnline}>
+              批量申请上线
+            </Button>
+            <Button
+              id="btnBatchOffline"
+              key="out"
+              disabled={selectedRowKeys.length === 0}
+              onClick={handleOffline}>
+              批量申请下线
+            </Button>
+          </AuthWrapper>,
+          <AuthWrapper key="add" auth={['shopping_cart:add', 'B00000074']}>
+            <Button
+              id="addPublish"
+              disabled={selectedRowKeys.length === 0}
+              onClick={handleBatchAddRelease}>
+              批量添加到待验证清单
+            </Button>
+          </AuthWrapper>,
+          <AuthWrapper key="del" auth={['B00000269']}>
+            <Button id="batchDelete" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
+              批量删除
+            </Button>
+          </AuthWrapper>,
+        ]}
         options={{
           search: false,
           show: false,
