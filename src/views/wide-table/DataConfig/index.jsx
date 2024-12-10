@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-10 13:29:37
+ * @LastEditTime: 2024-12-10 13:43:37
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -352,10 +352,18 @@ export default function DetailsView(props) {
    // 自定义分页项的渲染
   const customPaginationItemRender = (current, type, originalElement) => {
     if (type === 'prev') {
-      return <div style={{marginRight:'10px'}} className='pageChangeBtn'>上一页</div>;
+      return <div style={{marginRight:'10px'}} className='pageChangeBtn'
+      onClick={(e) => {
+        actionRef.current.reload()
+      }}
+      >上一页</div>;
     } else if (type === 'next') {
      
-      return <div style={{marginLeft:'10px'}} className='pageChangeBtn'>下一页</div>;
+      return <div style={{marginLeft:'10px'}} className='pageChangeBtn'
+      onClick={(e) => {
+        actionRef.current.reload()
+      }}
+      >下一页</div>;
     }
     
     else if (type === 'page' || type === 'jump-prev' || type === 'jump-next') {
