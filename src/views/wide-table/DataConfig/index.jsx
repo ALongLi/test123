@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-09 19:20:41
+ * @LastEditTime: 2024-12-10 10:17:33
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -346,7 +346,7 @@ export default function DetailsView(props) {
     };
   }
    // 自定义分页项的渲染
-   const customPaginationItemRender = (current, type, originalElement) => {
+  const customPaginationItemRender = (current, type, originalElement) => {
     if (type === 'prev') {
       // 自定义“上一页”按钮的渲染（如果需要的话）
       // 这里直接返回原始元素，或者你可以返回一个新的 React 元素
@@ -405,9 +405,7 @@ export default function DetailsView(props) {
             goto={goto}
             link={
               '/wide-table/detailsView?ruleNo=' +
-              details.name +
-              '&ruleVersion=' +
-              details?.version
+              details.name 
             }
           />
         }
@@ -634,11 +632,10 @@ export default function DetailsView(props) {
           toolBarRender={() => {}}
           pagination={{
             pageSize: 20,
-         
             showTotal:false,
             showQuickJumper: false,
             showSizeChanger: false,
-             itemRender: customPaginationItemRender,
+            itemRender: customPaginationItemRender,
           }}
           options={{
             search: false,
