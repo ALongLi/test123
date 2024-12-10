@@ -352,39 +352,37 @@ export default function DetailsView(props) {
    // 自定义分页项的渲染
   const customPaginationItemRender = (current, type, originalElement) => {
     if (type === 'prev') {
-      // 自定义“上一页”按钮的渲染（如果需要的话）
-      // 这里直接返回原始元素，或者你可以返回一个新的 React 元素
       return <div style={{marginRight:'10px'}} className='pageChangeBtn'>上一页</div>;
     } else if (type === 'next') {
-      // 自定义“下一页”按钮的渲染（如果需要的话）
+     
       return <div style={{marginLeft:'10px'}} className='pageChangeBtn'>下一页</div>;
     }
     
     else if (type === 'page' || type === 'jump-prev' || type === 'jump-next') {
-      // 返回 null 或一个不可点击的元素来表示该页码不可点击
+      
       return <div style={{ color: '#ccc', cursor: 'not-allowed',pointerEvents: 'none' }}
         onClick={(e) => {
           e.preventDefault();
         }}
       >{}</div>
     }
-    // 对于其他类型的分页项（如大小切换器），返回原始元素或进行自定义渲染
+   
     return null;
   };
 
-  const [count, setCount] = useState(0); // 用于生成唯一的key
-   // 自定义添加新记录的逻辑
-   const addRecord = () => {
-    setDataSource([
-      {
-        wideTable$Id: uuidv4() // 使用count生成唯一的key
+  // const [count, setCount] = useState(0); // 用于生成唯一的key
+  //  // 自定义添加新记录的逻辑
+  //  const addRecord = () => {
+  //   setDataSource([
+  //     {
+  //       wideTable$Id: uuidv4() // 使用count生成唯一的key
         
-        // 可以添加其他需要的初始字段
-      },
-      ...dataSource, // 将现有数据放在新记录之后（实际上实现了放在顶部的效果，因为后续会重新排序）
-    ]);
-    setCount(count + 1); // 更新count以生成下一个唯一key
-  };
+  //       // 可以添加其他需要的初始字段
+  //     },
+  //     ...dataSource, // 将现有数据放在新记录之后（实际上实现了放在顶部的效果，因为后续会重新排序）
+  //   ]);
+  //   setCount(count + 1); // 更新count以生成下一个唯一key
+  // };
   return (
     <div className="con-bg">
       <Card title="基本信息" bordered={false}>
