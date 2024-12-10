@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-09 13:10:30
+ * @LastEditTime: 2024-12-10 14:28:57
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -16,6 +16,9 @@ import { Button, Space, Card, Tabs, Select, Row, message,Modal,Tooltip  } from '
 import { isCanOption } from '@/utils/member'
 import styles from './index.module.scss'
 import { EditableProTable } from '@ant-design/pro-table'
+import {
+  PlusOutlined
+} from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import RenderTitle from '../component/RenderTitle'
 import Import from '../component/Import'
@@ -24,6 +27,7 @@ import moment from 'moment'
 import { queryData, saveData, queryWideTableLog,deleteData } from '@/services/wide-table'
 import { useSelector } from 'react-redux'
 const { Option } = Select
+import './index.css'
 
 export default function DetailsView(props) {
   const { goto, details, roles, ruleNo, ruleVersion, type } = props
@@ -43,6 +47,8 @@ export default function DetailsView(props) {
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   // Trip租户 默认选中TRIP
   const  [checkPlatform, setCheckPlatform] = useState(rsk_tenant_id === 'hc5d5c' ? "TRIP" : "CTRIP")
+  const  [logPlatform, setLogPlatform] = useState(rsk_tenant_id === 'hc5d5c' ? "TRIP" : "CTRIP")
+  const  [currentPage, setCurrentPage] = useState(1)
   // 表格colums配置
   const inputColumns = inputParams?.map((param) => {
     return {
@@ -174,7 +180,9 @@ export default function DetailsView(props) {
                   Modal.confirm({
                     title: '确定删除该数据？',
                     onOk() {
-                      deleteData({ids:[record?.id]}).then(res=>{
+                      deleteData({ids:[record?.id],  
+                        name:details?.name,
+                        platform: checkPlatform}).then(res=>{
                         if(res.code=='0'){
                           message.success('删除成功')
                           actionRef.current.reload()
@@ -208,7 +216,11 @@ export default function DetailsView(props) {
     Modal.confirm({
       title: '确定批量删除数据？',
       onOk() {
-        deleteData({ids:idList}).then(res=>{
+        deleteData({
+          ids:idList,
+          name:details?.name,
+          platform: checkPlatform
+      }).then(res=>{
           if(res.code=='0'){
             message.success('批量删除成功')
             actionRef.current.reload()
@@ -236,6 +248,22 @@ export default function DetailsView(props) {
     }
   }
   const initColumns = [
+    {
+      title: '站点',
+      dataIndex: 'platform',
+      valueType: 'select',
+     
+      hideInTable: true,
+      fieldProps: () => ({
+        options: webSite.list,
+        allowClear: false,
+        onChange: async (value) => {
+          setLogPlatform(value)
+        }
+      }),
+
+     
+    },
     {
       title: '操作人id',
       dataIndex: 'optUserId',
@@ -327,6 +355,48 @@ export default function DetailsView(props) {
       fields
     };
   }
+   // 自定义分页项的渲染
+  const customPaginationItemRender = (current, type, originalElement) => {
+    if (type === 'prev') {
+      return <div style={{marginRight:'10px'}} className='pageChangeBtn'
+      onClick={(e) => {
+        actionRef.current.reload()
+      }}
+      >上一页</div>;
+    } else if (type === 'next') {
+     
+      return <div style={{marginLeft:'10px'}} className='pageChangeBtn'
+      onClick={(e) => {
+        actionRef.current.reload()
+      }}
+      >下一页</div>;
+    }
+    
+    else if (type === 'page' || type === 'jump-prev' || type === 'jump-next') {
+      
+      return <div style={{ color: '#ccc', cursor: 'not-allowed',pointerEvents: 'none' }}
+        onClick={(e) => {
+          e.preventDefault();
+        }}
+      >{}</div>
+    }
+   
+    return null;
+  };
+
+  // const [count, setCount] = useState(0); // 用于生成唯一的key
+  //  // 自定义添加新记录的逻辑
+  //  const addRecord = () => {
+  //   setDataSource([
+  //     {
+  //       wideTable$Id: uuidv4() // 使用count生成唯一的key
+        
+  //       // 可以添加其他需要的初始字段
+  //     },
+  //     ...dataSource, // 将现有数据放在新记录之后（实际上实现了放在顶部的效果，因为后续会重新排序）
+  //   ]);
+  //   setCount(count + 1); // 更新count以生成下一个唯一key
+  // };
   return (
     <div className="con-bg">
       <Card title="基本信息" bordered={false}>
@@ -365,9 +435,7 @@ export default function DetailsView(props) {
             goto={goto}
             link={
               '/wide-table/detailsView?ruleNo=' +
-              details.name +
-              '&ruleVersion=' +
-              details?.version
+              details.name 
             }
           />
         }
@@ -386,16 +454,17 @@ export default function DetailsView(props) {
               request={async (params, sorter) => {
               console.log(params,'params')
                 const {platform, current,pageSize,...inputParams } = params || {} 
-              
+               
                 const relParams = {
                   
                   platform:platform,
                   inputParams: inputParams,
                   pageNo: params.current,
-                  pageSize: params.pageSize,
+                  pageSize: 20,
                   name: details?.name,
                  
                 }
+                setCurrentPage(current)
                 delete relParams.current
                 const { body } = await queryData(relParams)
                 const formatData = body?.data?.map((item) => ({
@@ -404,11 +473,12 @@ export default function DetailsView(props) {
                   ...Object.assign({}, item.inputs, item.fields),
                 }))
                
-                setDataSource(formatData)
+                setDataSource(formatData);
+                console.log(formatData,'dataSource')
                 return {
                   data: formatData || [],
                   success: true,
-                  total: body?.totalCount || 0,
+                  total: formatData?.length < pageSize ? (pageSize * current) : (pageSize * current) +1 ,
                 }
               }}
               tableAlertRender={false}
@@ -446,11 +516,17 @@ export default function DetailsView(props) {
                   return arr
               }}
               recordCreatorProps={
-                (isPublishOnline && (isCanOption(roles, ['B00000265']))) ?
+                
+                (isPublishOnline && (isCanOption(roles, ['B00000265']))) && currentPage == 1 ?
                 {
-                  position: 'bottom',
+                  position: 'top',
                   newRecordType: 'dataSource',
-                  record: () => ({ wideTable$Id: uuidv4() }),
+                  record: () => (
+                    
+                    { 
+                    
+                    wideTable$Id: uuidv4()
+                   }),
 
                   // creatorButtonText: '添加测试case',
                 } : false
@@ -463,6 +539,11 @@ export default function DetailsView(props) {
               }
               pagination={{
                 pageSize: 20,
+                itemRender: customPaginationItemRender,
+               
+                showTotal:false,
+                showQuickJumper: false,
+                showSizeChanger: false,
               }}
               search={
                 {
@@ -505,10 +586,16 @@ export default function DetailsView(props) {
                 })
                   if (code =='0') {
                     message.success(msg || '保存成功')
+                    // await queryData({
+                    //   inputParams: {},
+                    //   name: details?.name,
+                    //   pageNo:1,
+                    //   pageSize: 20,
+                    // })
                     actionRef.current.reload()
                   }else{
                     message.error(msg || '保存失败')
-                    actionRef.current.reload()
+                     actionRef.current.reload()
                   }
                  
                 },
@@ -519,6 +606,7 @@ export default function DetailsView(props) {
                
                 onChange: setEditableRowKeys,
                 onValuesChange: (record, recordList) => {
+                  console.log('record--', record,recordList)
                   setDataSource(recordList)
                 },
                 actionRender: (row, config, defaultDoms) => {
@@ -526,20 +614,34 @@ export default function DetailsView(props) {
                    return [defaultDoms.save, defaultDoms.cancel]
                 },
               }}
+              // toolBarRender={() => [
+              //   <a
+              //     key="add"
+              //     onClick={addRecord}
+              //     style={{ marginRight: 8 }}
+              //   >
+              //     <PlusOutlined /> Add a row
+              //   </a>,
+              // ]}
             />
       </Card>
 
       <Card title="日志记录" bordered={false}>
         <ProTable
           headerTitle=""
-          rowKey="optTime"
+          rowKey={(record) => record?.optTime+uuidv4()}
           actionRef={logTableRef}
           formRef={formRef}
+         
           form={{
             ignoreRules: false,
+            initialValues: {
+              platform: logPlatform, // 设置平台字段的默认值
+          },
           }}
           request={async (params) => {
            console.log("params---",params)
+           const { pageSize, current } = params
             const relParams = {
               ...params,
               name:details.name,
@@ -556,13 +658,14 @@ export default function DetailsView(props) {
             return {
               data: body?.data || [],
               success: true,
-              total: body?.totalCount || 0,
+            
+              total:  body?.data?.length < pageSize ? (pageSize * current) : (pageSize * current) +1 ,
             }
           }}
           columns={initColumns}
           search={{
             defaultCollapsed: false,
-            labelWidth: '100',
+            labelWidth: 'auto',
             optionRender: (searchConfig, formProps, dom) => {
               let arr = [...dom.reverse()]
              
@@ -570,12 +673,16 @@ export default function DetailsView(props) {
             },
           }}
           manualRequest={false}
-        
+         
           tableAlertRender={false}
         
           toolBarRender={() => {}}
           pagination={{
             pageSize: 20,
+            showTotal:false,
+            showQuickJumper: false,
+            showSizeChanger: false,
+            itemRender: customPaginationItemRender,
           }}
           options={{
             search: false,
