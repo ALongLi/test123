@@ -9,7 +9,12 @@ import {
   getOfflineAutoWorksheetActionFields,
   getOfflineBlackTypes,
 } from '@/services/common'
-import { getAllVariable, getMerchantAction,getAllOnlineWideTables,getSingerWideTable } from '@/services/strategy-manage/action'
+import {
+  getAllVariable,
+  getMerchantAction,
+  getAllOnlineWideTables,
+  getSingerWideTable,
+} from '@/services/strategy-manage/action'
 import { getAttrFeature } from '@/services/graph'
 import { EditableProTable } from '@ant-design/pro-table'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
@@ -40,7 +45,7 @@ const Index = (props) => {
     formQmq,
     formEmail,
     formEngine,
-    formWideTable,//推送实时宽表
+    formWideTable, //推送实时宽表
     formPushVar,
     formAutoMatic, //自动定性且录黑 表单
     formMerchat,
@@ -53,16 +58,17 @@ const Index = (props) => {
   const editorFormRefCounter = useRef()
   const {
     dataSourceEngine,
-    dataSourceWIDETABLE,//推送实时宽表
+    dataSourceWIDETABLE, //推送实时宽表
     dataSourceVARIABLE,
     dataSourceAutoMatic, //自动定性且录黑
     dataSourceMerchant,
     dataSourceWorkOrder,
   } = dataSource
+  console.log('dataSourceAutoMatic', dataSourceAutoMatic)
   const [state, setState] = useSetState({
     bwList: [],
-    varList: [],// 实时变量表名
-    wideTableList: [], //  实时宽表 表名list 
+    varList: [], // 实时变量表名
+    wideTableList: [], //  实时宽表 表名list
     merchantList: [],
     dimensionList: [], // 扩展维度的枚举
     judgeType: '', // 自动定性且录黑 服务名称
@@ -225,15 +231,23 @@ const Index = (props) => {
             const table = state.wideTableList.filter((item) => {
               return item.value == value
             })[0]
-            console.log("table--",table)
+            console.log('table--', table)
 
             let tmpInput = []
             let tmpOutput = []
             table?.inputs?.forEach((item, index) => {
-              tmpInput.push({ columnName: item.columnName, columnValue: item.columnValue, columnValueType: item.columnValueType })
+              tmpInput.push({
+                columnName: item.columnName,
+                columnValue: item.columnValue,
+                columnValueType: item.columnValueType,
+              })
             })
             table?.outputs?.forEach((item, index) => {
-              tmpOutput.push({ columnName: item.columnName, columnValue:  item.columnValue, columnValueType: '' })
+              tmpOutput.push({
+                columnName: item.columnName,
+                columnValue: item.columnValue,
+                columnValueType: '',
+              })
             })
             dataSourceWIDETABLE[rowIndex].inputs = tmpInput
             dataSourceWIDETABLE[rowIndex].outputs = tmpOutput
@@ -265,8 +279,8 @@ const Index = (props) => {
             return item.value == record.tableName
           })[0]
         }
-        
-        console.log("table入参--",table,record)
+
+        console.log('table入参--', table, record)
         return (
           <WideInput
             attrFeature={state.attrFeature}
@@ -289,7 +303,6 @@ const Index = (props) => {
               <Tag style={{ marginBottom: '5px' }}>
                 <span>参数名：{columnName}</span>
                 <span>值：{columnValue}</span>
-               
               </Tag>
               <br />
             </>
@@ -325,7 +338,6 @@ const Index = (props) => {
               <Tag style={{ marginBottom: '5px' }}>
                 <span>参数名：{columnName}</span>
                 <span>值：{columnValue}</span>
-               
               </Tag>
               <br />
             </>
@@ -409,7 +421,7 @@ const Index = (props) => {
             return item.value == record.tableName
           })[0]
         }
-        console.log("table入参222--",table,record)
+        console.log('table入参222--', table, record)
         return (
           <VarInput
             attrFeature={state.attrFeature}
@@ -1184,7 +1196,6 @@ const Index = (props) => {
       inputs: item.inputs,
       outputs: item.outputs,
     }))
-    
 
     //所有商户类型
     const { body: merchant } = await getMerchantAction()
@@ -1275,7 +1286,6 @@ const Index = (props) => {
         return item
       }
     })
-
     setDataSource({
       dataSourceAutoMatic: dataSourceAutoMaticModified,
     })
@@ -1286,7 +1296,7 @@ const Index = (props) => {
           ? dataSourceAutoMaticModified[0].judgeType
           : '',
     })
-  }, [])
+  }, [dataSourceAutoMatic.length])
   return (
     <div className="action-table mt10">
       {actionsType.includes('SEND_TRIPPAL') && (
@@ -1481,40 +1491,40 @@ const Index = (props) => {
       {/* 推送实时宽表 */}
       {actionsType.includes('WIDE_TABLE') && (
         <EditableProTable
-            rowKey="id"
-            //  editableFormRef={editorFormRefQmq}
-            value={dataSourceWIDETABLE}
-            onChange={(val) => {
-              setDataSource({
-                dataSourceWIDETABLE: val,
+          rowKey="id"
+          //  editableFormRef={editorFormRefQmq}
+          value={dataSourceWIDETABLE}
+          onChange={(val) => {
+            setDataSource({
+              dataSourceWIDETABLE: val,
+            })
+          }}
+          headerTitle="推送实时宽表"
+          recordCreatorProps={{
+            position: 'bottom',
+            record: () => ({ id: `0${Date.now()}`, action: 'WIDE_TABLE' }),
+            // newRecordType: 'dataSource',
+            creatorButtonText: '推送实时宽表',
+            newRecordType: 'dataSource',
+          }}
+          toolBarRender={() => []}
+          columns={columnsWidetable}
+          editable={{
+            type: 'multiple',
+            form: formWideTable,
+            editableKeys: editableKeys?.editableKeysWIDETABLE,
+            onChange: (val) => {
+              setEditableRowKeys({
+                editableKeysWIDETABLE: val,
               })
-            }}
-            headerTitle="推送实时宽表"
-            recordCreatorProps={{
-              position: 'bottom',
-              record: () => ({ id: `0${Date.now()}`, action: 'WIDE_TABLE' }),
-              // newRecordType: 'dataSource',
-              creatorButtonText: '推送实时宽表',
-              newRecordType: 'dataSource',
-            }}
-            toolBarRender={() => []}
-            columns={columnsWidetable}
-            editable={{
-              type: 'multiple',
-              form: formWideTable,
-              editableKeys: editableKeys?.editableKeysWIDETABLE,
-              onChange: (val) => {
-                setEditableRowKeys({
-                  editableKeysWIDETABLE: val,
-                })
-              },
-              actionRender: (row, config, defaultDom) => {
-                return [defaultDom.delete || defaultDom.cancel]
-              },
-            }}
-            controlled={true}
-            bordered
-          />
+            },
+            actionRender: (row, config, defaultDom) => {
+              return [defaultDom.delete || defaultDom.cancel]
+            },
+          }}
+          controlled={true}
+          bordered
+        />
       )}
       {/* 推送实时变量 */}
       {actionsType.includes('PUSH_VARIABLE') && (

@@ -56,7 +56,7 @@ function TableList(props) {
   const handleSearch = debounce(async (value) => {
     if (!value) setActionsList([])
     const { code, body } = await getFuzzyActions(value)
-    setActionsList(body)
+    setActionsList(body.map(({ name, code }) => ({ label: code + ' - ' + name, value: code })))
   }, 500)
   const initColumns = [
     {
@@ -117,7 +117,9 @@ function TableList(props) {
         allowClear: true,
         onSearch: handleSearch,
         options: actionsList,
-        fieldNames: { label: 'code', value: 'code' },
+        filterOption: (input, option) =>
+          (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
+        // fieldNames: { label: 'code', value: 'code' },
       },
     },
     {

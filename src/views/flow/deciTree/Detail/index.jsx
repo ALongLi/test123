@@ -1995,7 +1995,7 @@ function Detail(props) {
   const handleActionSearch = debounce(async (value) => {
     if (!value) setActionsList([])
     const { code, body } = await getFuzzyActions(value)
-    setActionsList(body)
+    setActionsList(body.map(({ name, code }) => ({ label: code + ' - ' + name, value: code })))
   }, 500)
   // 进入页面获取枚举值
   useAsyncEffect(async () => {
@@ -2401,7 +2401,9 @@ function Detail(props) {
                     onSearch={handleActionSearch}
                     allowClear
                     options={actionsList}
-                    fieldNames={{ label: 'code', value: 'code' }}
+                    filterOption={(input, option) =>
+                      (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                    }
                     mode="multiple"></Select>
                 </Form.Item>
               </Col>

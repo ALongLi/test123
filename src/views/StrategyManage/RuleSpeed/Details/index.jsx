@@ -384,7 +384,7 @@ const Details = (props) => {
   const handleSearch = debounce(async (value) => {
     if (!value) setActionsList([])
     const { code, body } = await getFuzzyActions(value)
-    setActionsList(body)
+    setActionsList(body.map(({ name, code }) => ({ label: code + ' - ' + name, value: code })))
   }, 500)
   return (
     <div className={styles.fmDetails}>
@@ -555,7 +555,7 @@ const Details = (props) => {
           </FormItem>
           {platform == platformEnum.NSE && isCanOption(roles, ['B00000251']) && (
             <>
-              {/* <FormItem
+              <FormItem
                 label="决策操作:"
                 {...formItemLayout2}
                 rules={[{ required: false, message: '请选择' }]}>
@@ -583,7 +583,7 @@ const Details = (props) => {
                   formMerchat={formMerchat}
                   formWorkOrder={formWorkOrder}
                 />
-              </FormItem> */}
+              </FormItem>
               <FormItem
                 label="Action配置编号:"
                 name="pushActionCodes"
@@ -595,7 +595,9 @@ const Details = (props) => {
                   onSearch={handleSearch}
                   allowClear
                   options={actionsList}
-                  fieldNames={{ label: 'code', value: 'code' }}
+                  filterOption={(input, option) =>
+                    (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                  }
                   mode="multiple"></Select>
               </FormItem>
             </>

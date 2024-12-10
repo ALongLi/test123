@@ -239,7 +239,7 @@ const Details = (props) => {
   const handleSearch = debounce(async (value) => {
     if (!value) setActionsList([])
     const { code, body } = await getFuzzyActions(value)
-    setActionsList(body)
+    setActionsList(body.map(({ name, code }) => ({ label: code + ' - ' + name, value: code })))
   }, 500)
   return (
     <div className={styles.fmDetails}>
@@ -325,8 +325,15 @@ const Details = (props) => {
                   style={{ width: '100%' }}
                   onSearch={handleSearch}
                   allowClear
+                  filterOption={(input, option) =>
+                    (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                  }
+                  // optionItemRender={(item, { inputValue }) => {
+                  //   return item.label + ' - ' + item.value
+                  // }}
+
                   options={actionsList}
-                  fieldNames={{ label: 'code', value: 'code' }}
+                  // fieldNames={{ label: 'code', value: 'code' }}
                   mode="multiple"></Select>
               </FormItem>
             </Col>
