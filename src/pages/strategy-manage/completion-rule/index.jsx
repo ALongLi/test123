@@ -4,7 +4,7 @@ import CommonStatus from '@/components/CommonStatus'
 import { batchAddRelease } from '@/services/feature-manage'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Modal } from 'antd'
+import { Button, message, Modal, Space } from 'antd'
 import { useCallback, useRef, useState } from 'react'
 
 import AuthWrapper from '@/components/AuthWrapper'
@@ -17,12 +17,14 @@ import {
 import { getNewEnumMap } from '@/utils'
 import { runtimeStatus } from '@/utils/enum'
 import { useSelector } from 'react-redux'
+import { getAllScenesForCPS } from '@/services/common'
 
 function Index(props) {
   const { goto } = props
   // const roles = useSelector(({ common }) => common?.userInfo?.roles || [])
   const eventPointSelect = useSelector(({ common }) => common?.eventPointRead)
   const eventPointSelectEnum = getNewEnumMap(eventPointSelect?.readList)
+  const [scenes, setScenes] = useState({ list: [], map: {} })
 
   const actionRef = useRef()
   const formRef = useRef()
@@ -37,7 +39,7 @@ function Index(props) {
     {
       title: '补齐规则编号',
       dataIndex: 'configNo',
-      hideInSearch: true,
+      // hideInSearch: true,
     },
     {
       title: '接入点',
@@ -59,10 +61,34 @@ function Index(props) {
       valueEnum: eventPointSelectEnum,
     },
     {
-      title: '场景',
+      title: '场景英文名',
+      dataIndex: 'sceneCode',
+      valueType: 'select',
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+        options: scenes.list,
+        onSearch: async (val) => {
+          const { list, map } = await getAllScenesForCPS({
+            epNos: [],
+            ruleNo: '',
+            ruleType: '',
+            queryText: val,
+          })
+          setScenes({ list, map })
+        },
+      },
+      hideInTable: true,
+    },
+    {
+      title: '场景英文名',
       dataIndex: 'sceneCodes',
-      ellipsis: true,
       hideInSearch: true,
+      render: (_, record) => {
+        return record.sceneCodes?.map((item) => {
+          return <div key={item}>{item}</div>
+        })
+      },
     },
     {
       title: '运行状态',
@@ -110,55 +136,7 @@ function Index(props) {
       valueType: 'option',
       fixed: 'right',
       align: 'left',
-      // render: (_, record) => {
-      //   let arr = []
-      //   if (isCanOption(roles, ['feature_makeup:view', 'B00000036'])) {
-      //     arr.push(
-      //       <a
-      //         id="btnDetail"
-      //         href={`/strategy-manage/completion/rule/detailsView?ruleNo=${record.configNo}`}
-      //         target="_blank"
-      //         rel="noreferrer">
-      //         查看
-      //       </a>
-      //     )
-      //   }
-      //   if (isCanOption(roles, ['B00000074'])) {
-      //     if (workDomain == 'common') {
-      //       arr.push(
-      //         ...[
-      //           // <LinkButton
-      //           //   id="btnCopy"
-      //           //   key="copy"
-      //           //   href={`/feature-manage/func/details?type=copy&ruleNo=${record.funcName}`}
-      //           //   goto={goto}>
-      //           //   复制
-      //           // </LinkButton>,
-      //           <CommonShoping
-      //             record={record}
-      //             key="shopping"
-      //             ruleCartType={'COMPLETION_RULE'}
-      //             reload={reload}
-      //             ruleNo={record?.configNo}
-      //           />,
-      //         ]
-      //       )
-      //     } else {
-      //       arr.push(
-      //         ...[
-      //           <CommonShoping
-      //             record={record}
-      //             key="shopping"
-      //             ruleCartType={'COMPLETION_RULE'}
-      //             reload={reload}
-      //             ruleNo={record?.configNo}
-      //           />,
-      //         ]
-      //       )
-      //     }
-      //   }
-      //   return arr
-      // },
+
       render: (_, record) => [
         <AuthWrapper auth={['B00000267']} key="btnDetail">
           <a
@@ -323,7 +301,7 @@ function Index(props) {
                 onClick={() => {
                   goto(`/strategy-manage/completion/rule/details?type=add`)
                 }}>
-                新建分发策略
+                新建
               </Button>
             </AuthWrapper>,
           ],
@@ -387,20 +365,22 @@ function Index(props) {
         // }}
         toolBarRender={() => [
           <AuthWrapper key="edit" auth={['B00000268']}>
-            <Button
-              id="btnBatchOnline"
-              key="show"
-              disabled={selectedRowKeys.length === 0}
-              onClick={handleOnline}>
-              批量申请上线
-            </Button>
-            <Button
-              id="btnBatchOffline"
-              key="out"
-              disabled={selectedRowKeys.length === 0}
-              onClick={handleOffline}>
-              批量申请下线
-            </Button>
+            <Space>
+              <Button
+                id="btnBatchOnline"
+                key="show"
+                disabled={selectedRowKeys.length === 0}
+                onClick={handleOnline}>
+                批量申请上线
+              </Button>
+              <Button
+                id="btnBatchOffline"
+                key="out"
+                disabled={selectedRowKeys.length === 0}
+                onClick={handleOffline}>
+                批量申请下线
+              </Button>
+            </Space>
           </AuthWrapper>,
           <AuthWrapper key="add" auth={['shopping_cart:add', 'B00000074']}>
             <Button
