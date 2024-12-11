@@ -89,6 +89,12 @@ function TableList(props) {
       // hideInSearch: true,
     },
     {
+      title: '变量表名',
+      dataIndex: 'variableTableName',
+      width: 80,
+      hideInTable: true,
+    },
+    {
       title: '更新时间',
       dataIndex: 'updateAt',
       hideInSearch: true,

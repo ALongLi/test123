@@ -85,6 +85,8 @@ function TableList(props) {
     {
       title: 'Action配置编号',
       dataIndex: 'pushActionCodes',
+      hideInSearch: true,
+
       render: (_, record) => {
         return <p className="wsbs">{record?.pushActionCodes?.join('\n\r')}</p>
       },

@@ -115,6 +115,7 @@ function TableList(props) {
       fieldProps: {
         showSearch: true,
         allowClear: true,
+        placeholder: '输入关键字模糊搜索',
         onSearch: handleSearch,
         options: actionsList,
         filterOption: (input, option) =>
