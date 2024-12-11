@@ -18,7 +18,6 @@ import { platform, platformEnum } from '@/utils'
 import { actionsToParams, paramsToActions } from '@/views/StrategyManage/utils'
 import { getRuleActions } from '@/services/common'
 const FormItem = Form.Item
-const { warning } = Modal
 const layout = {
   labelCol: {
     xs: { span: 10 },
