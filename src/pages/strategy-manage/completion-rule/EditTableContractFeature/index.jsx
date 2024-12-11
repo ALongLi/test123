@@ -294,6 +294,7 @@ const EditTable = (props) => {
       const record = excelData.map((item, index) => {
         return { id: item.decisionTable$Id, type: item['类型'], ruleNo: item['名称'] }
       })
+      debugger
       data.unshift(...record)
       setDataSource(data)
     } else {
@@ -378,7 +379,6 @@ const EditTable = (props) => {
                 trigger={<Button type="primary">批量操作</Button>}
                 onFinish={async (val) => {
                   const excelData = await importExcel(val.upload[0].originFileObj)
-                  debugger
                   val.excelData = excelData
                   await handleOk(val)
                   return true

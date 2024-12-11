@@ -58,6 +58,7 @@ function Index(props) {
           ...details,
           ...body,
           epNo: body.epNos[0],
+          sceneCodes: body.sceneCodes || [],
         })
         setDetails({
           ...details,
