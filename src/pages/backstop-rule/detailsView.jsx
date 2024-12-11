@@ -1,7 +1,7 @@
 /*
  * @Author: Zhenwang Yang
  * @Date: 2022/12/29
- * @LastEditTime: 2024-12-03 10:42:59
+ * @LastEditTime: 2024-12-11 13:54:37
  * @LastEditors: binbinyu
  * @Description: 后置路由-详情
  */
@@ -340,7 +340,7 @@ function Index(props) {
         <CommonHistoryList
           historyType="BACKSTOP_RULE"
           ruleNo={details?.ruleNo}
-          editAuth={isCanOption(roles, ['B00000057'])}
+          editAuth={isCanOption(roles, ['B00000277'])}
         />
         <div className="details_footer">
           <Space size={'large'}>

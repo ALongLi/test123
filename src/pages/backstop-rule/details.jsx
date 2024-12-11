@@ -1,10 +1,4 @@
-/*
- * @Author: Zhenwang Yang
- * @Date: 2022/12/29
- * @LastEditTime: 2024-12-03 15:43:32
- * @LastEditors: binbinyu
- * @Description: 后置路由-详情
- */
+
 import React, { useState, useRef } from 'react'
 import { MyHocPage } from '@/components/BasePage'
 import {

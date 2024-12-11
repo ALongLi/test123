@@ -1,7 +1,7 @@
 /*
  * @Author: Zhenwang Yang
  * @Date: 2022-12-30
- * @LastEditTime: 2024-12-03 04:11:04
+ * @LastEditTime: 2024-12-11 13:53:15
  * @LastEditors: binbinyu
  * @Description: 兜底规则
  */
@@ -122,7 +122,7 @@ const TableList = () => {
       fixed: 'right',
       align: 'center',
       render: (_, record) => [
-        <AuthWrapper key="edit" auth={['BACKSTOP_RULE:edit','B00000056']}>
+        <AuthWrapper key="edit" auth={['B00000276']}>
           <a
             id="btnDetail"
             href={`/backstop-rule/detailsView?type=see&ruleNo=${record.ruleNo}&epNo=${record.epNo}`}
@@ -277,7 +277,7 @@ const TableList = () => {
           labelWidth: 80,
           optionRender: (searchConfig, formProps, dom) => [
             ...dom.reverse(),
-            <AuthWrapper key="add" auth={['B00000057']}>
+            <AuthWrapper key="add" auth={['B00000277']}>
               <Button
                 type="primary"
                 onClick={() => {
@@ -295,7 +295,7 @@ const TableList = () => {
         }}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['B00000057'])) {
+          if (isCanOption(roles, ['B00000277'])) {
             arr.push(
               ...[
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
@@ -320,7 +320,7 @@ const TableList = () => {
               ]
             )
           }
-          if (isCanOption(roles, ['B00000205'])) {
+          if (isCanOption(roles, ['B00000278'])) {
             arr.push(
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除
