@@ -1009,6 +1009,26 @@ const nseRouteList = [
             ],
           },
           {
+            path: 'cp-manager/data-merge',
+            label: '数据合并',
+            role: ['M00000013'],
+            element: lazyLoad(() => import('@/pages/cp-manager/data-merge')),
+          },
+          {
+            path: 'cp-manager/data-merge/detailsView',
+            label: '数据合并-查看',
+            role: ['B00000025'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/cp-manager/data-merge/detailsView')),
+          },
+          {
+            path: 'cp-manager/data-merge/details',
+            label: '数据合并-详情',
+            role: ['nse_merge_data:edit', 'B00000026'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/cp-manager/data-merge/details')),
+          },
+          {
             path: 'wide-table',
             label: '实时宽表',
             role: ['M00000085'],
