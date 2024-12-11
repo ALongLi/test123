@@ -32,23 +32,23 @@ function hideLoading() {
   document.body.removeChild(document.getElementById('loading'))
 }
 // 开发环境调试设置本地接口调用
-const getSLAppUrl = () => {
-  const { env } = getEnvMap()
-  if (env == 'dev') {
-    if (platform == platformEnum.JD) {
+  const getSLAppUrl = () => {
+    const { env } = getEnvMap()
+    if (env == 'dev') {
+      if (platform == platformEnum.JD) {
+        return 'http://jd.fat78.qa.nt.ctripcorp.com'
+      } else if (platform == platformEnum.NSE) {
+        return 'http://nse.fat254.qa.nt.ctripcorp.com'
+      } else if (platform == platformEnum.TENANT) {
+        return 'http://tenant.fat78.qa.nt.ctripcorp.com'
+      }
       return 'http://jd.fat78.qa.nt.ctripcorp.com'
-    } else if (platform == platformEnum.NSE) {
-      return 'http://nse.fat13215.qa.nt.ctripcorp.com'
-    } else if (platform == platformEnum.TENANT) {
-      return 'http://tenant.fat78.qa.nt.ctripcorp.com'
     }
-    return 'http://jd.fat78.qa.nt.ctripcorp.com'
+    // if(querystring('env')=='prod'){ //后门
+    //   return 'http://nse.risk.ctripcorp.com'
+    // }
+    return ''
   }
-  // if(querystring('env')=='prod'){ //后门
-  //   return 'http://nse.risk.ctripcorp.com'
-  // }
-  return ''
-}
 // 设置拦截器
 service.interceptors.request.use(
   (config) => {
