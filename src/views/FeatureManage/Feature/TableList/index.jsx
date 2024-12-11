@@ -453,7 +453,7 @@ function TableList(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['feature_makeup:edit', 'B00000037'])) {
+          if (isCanOption(roles, ['feature_makeup:edit', 'B00000268'])) {
             arr.push(
               <ModalForm
                 title="特征批量补齐"

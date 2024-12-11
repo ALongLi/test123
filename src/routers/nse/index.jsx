@@ -1192,6 +1192,7 @@ const nseRouteList = [
         label: '基础配置',
         role: ['administrator', 'P00000030'],
         path: '',
+        key: 'basicconfig',
         children: [
           {
             path: 'basicconfig/event/polymers',

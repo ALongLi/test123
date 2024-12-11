@@ -7,8 +7,8 @@
  */
 import React, { useState, useRef, useCallback } from 'react'
 import ProTable from '@ant-design/pro-table'
-import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
-import { Button, message, Modal, Space, Tag,Table } from 'antd'
+import { PlusOutlined, ExclamationCircleOutlined, AlignCenterOutlined } from '@ant-design/icons'
+import { Button, message, Modal, Space, Tag, Table } from 'antd'
 import {
   queryPageList,
   deleteById,
@@ -16,7 +16,7 @@ import {
   applyEnable,
   confirmDisable,
   exportExcel,
-  batchImportScene
+  batchImportScene,
 } from '@/services/cp-manager/attrbute-script'
 import { batchAddRelease } from '@/services/cp-manager'
 import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
@@ -25,23 +25,36 @@ import { isCanOption } from '@/utils/member'
 import { connect } from 'react-redux'
 import CommonShoping from '@/components/CommonShoping'
 import CommonStatus from '@/components/CommonStatus'
-import { getEnumMap ,getNewEnumMap} from '@/utils'
+import { getEnumMap, getNewEnumMap } from '@/utils'
 import { runtimeStatus } from '@/utils/enum'
 import AuthWrapper from '@/components/AuthWrapper'
 import LinkButton from '@/components/LinkButton'
 import Import from '../Components/ModalImportAttrbute'
+import { debounce } from 'lodash-es'
+import { ModalForm, ProFormSelect } from '@ant-design/pro-form'
+import { batchSaveAndAddToCart, getFuzzyCompletionRules } from '@/services/rule-completion'
 // import './index.scss'
 // const LINK_URL =
 //   'https://pages.c-ctrip.com/creditcard/risk/template/standardAttribute.xlsx'
 const LINK_URL = '/static/standardAttribute.xlsx'
 function TableList(props) {
-  const { goto, roles, attributeCategorySelect, eventPointSelect, eventPointRead,eventPointWrite,attributeDataTypeSelect } = props
+  const {
+    goto,
+    roles,
+    attributeCategorySelect,
+    eventPointSelect,
+    eventPointRead,
+    eventPointWrite,
+    attributeDataTypeSelect,
+  } = props
   const actionRef = useRef()
   const formRef = useRef()
+  const [completionRules, setCompletionRules] = useState([])
+
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [importVisible, setImportVisible] = useState(false)
-  const [tipTable,setTipsTable] = useState([])
-  const [isTipTable,setIsTipTable] = useState(false)
+  const [tipTable, setTipsTable] = useState([])
+  const [isTipTable, setIsTipTable] = useState(false)
   const attributeCategoryEnum = getEnumMap(attributeCategorySelect)
   const attributeDataTypeEnum = getEnumMap(attributeDataTypeSelect)
   const eventPointSelectMap = getNewEnumMap(eventPointRead?.readList)
@@ -49,12 +62,12 @@ function TableList(props) {
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
   const [bloodCheck, setBloodCheck] = useState([])
-  const [exportPar,setExportPar] = useState({})
+  const [exportPar, setExportPar] = useState({})
   // 批量上下线 --end
 
   //批量添加场景
-  const [scenesAddVisible,setScenesAddVisible] = useState(false)
-  console.log("eventPointSelectMap--",eventPointSelectMap,eventPointSelect)
+  const [scenesAddVisible, setScenesAddVisible] = useState(false)
+  console.log('eventPointSelectMap--', eventPointSelectMap, eventPointSelect)
   const initColumns = [
     {
       title: 'CP名称',
@@ -89,7 +102,7 @@ function TableList(props) {
     {
       title: '属性描述',
       dataIndex: 'attributeName',
-     //  ellipsis: true,
+      //  ellipsis: true,
     },
     {
       title: '运行状态',
@@ -141,7 +154,7 @@ function TableList(props) {
       hideInSearch: true,
       valueType: 'dateTime',
       sorter: (a, b) => a.updateAt - b.updateAt,
-     // ellipsis: true,
+      // ellipsis: true,
     },
     {
       title: '更新人',
@@ -157,7 +170,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = [
-          <AuthWrapper auth={['standard_attribute:view','B00000019']} key="view">
+          <AuthWrapper auth={['standard_attribute:view', 'B00000019']} key="view">
             <LinkButton
               key="view"
               href={`/cp-manager/attrbute-script/detailsView?ruleNo=${record?.code}`}
@@ -165,7 +178,7 @@ function TableList(props) {
               查看
             </LinkButton>
           </AuthWrapper>,
-          <AuthWrapper auth={['standard_attribute:edit','B00000020']} key="copy">
+          <AuthWrapper auth={['standard_attribute:edit', 'B00000020']} key="copy">
             <Space>
               <LinkButton
                 key="copy"
@@ -173,17 +186,16 @@ function TableList(props) {
                 href={`/cp-manager/attrbute-script/details?ruleNo=${record?.code}&type=copy`}>
                 复制
               </LinkButton>
-             
             </Space>
           </AuthWrapper>,
           <AuthWrapper auth={['B00000074']} key="edit">
-             <CommonShoping
-                record={record}
-                key="shopping"
-                ruleCartType={'STANDARD_ATTRIBUTE'}
-                reload={reload}
-                ruleNo={record?.code}
-              />
+            <CommonShoping
+              record={record}
+              key="shopping"
+              ruleCartType={'STANDARD_ATTRIBUTE'}
+              reload={reload}
+              ruleNo={record?.code}
+            />
           </AuthWrapper>,
         ]
         return arr
@@ -291,20 +303,25 @@ function TableList(props) {
     setBatchVisible(true)
   }, [])
 
-
-  const handleOffline = async() => {
+  const handleOffline = async () => {
     setBatchType('offline')
     let { body, code, message: msg } = await confirmDisable(selectedRowKeys)
     if (code == '0') {
       const checkinfo = []
-      body.map(item => checkinfo.push({ key: item.ruleNo, ruleNo: item.extra.attributeCode, msg: item.msg, nodeType: item.extra.nodeType }))
+      body.map((item) =>
+        checkinfo.push({
+          key: item.ruleNo,
+          ruleNo: item.extra.attributeCode,
+          msg: item.msg,
+          nodeType: item.extra.nodeType,
+        })
+      )
       setBloodCheck(checkinfo)
       setBatchVisible(true)
     } else {
       message.error('血缘检查失败', msg)
     }
   }
-
 
   const onSelectChange = (selectedRowKeys) => {
     setSelectedRowKeys(selectedRowKeys)
@@ -318,37 +335,41 @@ function TableList(props) {
   //   await exportExcel(exportPar)
   // }
 
-  const handleAddScenes = async() =>{
+  const handleAddScenes = async () => {
     setScenesAddVisible(true)
   }
 
   const handleTipsModal = () => {
-    setIsTipTable(false);
-  };
-    /**
+    setIsTipTable(false)
+  }
+  /**
    * 批量添加场景
    */
-    const onSubmit = async (values) => {
-
-      const res = await batchImportScene(values)
-      const {code , body,cusRenderType} = res || {}
-      const { success = false,tableResults = [] } = body || {}
-      if (code === '0' ) {
-        if(success === true){
-          reload()
-          setScenesAddVisible(false)
-          message.success('批量添加场景成功')
-        }else{
-          setScenesAddVisible(false)
-          setTipsTable(tableResults)
-          setIsTipTable(true)
-        }
-
-      }else{
+  const onSubmit = async (values) => {
+    const res = await batchImportScene(values)
+    const { code, body, cusRenderType } = res || {}
+    const { success = false, tableResults = [] } = body || {}
+    if (code === '0') {
+      if (success === true) {
         reload()
-        // message.error(res?.message || '添加失败')
+        setScenesAddVisible(false)
+        message.success('批量添加场景成功')
+      } else {
+        setScenesAddVisible(false)
+        setTipsTable(tableResults)
+        setIsTipTable(true)
       }
+    } else {
+      reload()
+      // message.error(res?.message || '添加失败')
     }
+  }
+
+  const handleSearch = debounce(async (value) => {
+    if (!value) setCompletionRules([])
+    const { code, body } = await getFuzzyCompletionRules(value)
+    setCompletionRules(body)
+  }, 500)
   return (
     <>
       <ProTable
@@ -381,7 +402,7 @@ function TableList(props) {
               icon={<PlusOutlined />}
               key="submit2"
               type="primary"
-              disabled={!isCanOption(roles, ['standard_attribute:edit','B00000020'])}
+              disabled={!isCanOption(roles, ['standard_attribute:edit', 'B00000020'])}
               onClick={() => {
                 goto(`/cp-manager/attrbute-script/details?type=add`)
               }}>
@@ -398,69 +419,119 @@ function TableList(props) {
           onChange: onSelectChange,
         }}
         tableAlertRender={false}
-        toolBarRender={() => {
-          let arr = [
-            <AuthWrapper key="handle" auth={['standard_attribute:delete','B00000021']}>
-              <Space>
-                <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
-                  批量删除
-                </Button>
-              </Space>
-            </AuthWrapper>,
-            <AuthWrapper key="handle2" auth={['standard_attribute:edit','B00000020']}>
-              <Space>
-                <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
-                  批量申请上线
-                </Button>
-                <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
-                  批量申请下线
-                </Button>
-               
-
+        toolBarRender={() => [
+          <AuthWrapper key="handle" auth={['B00000268']}>
+            <ModalForm
+              title="属性批量补齐"
+              layout="horizontal"
+              trigger={
                 <Button
-                  type="primary"
-                  key="import"
-                  onClick={() => {
-                    setImportVisible(true)
-                  }}>
-                  导入
+                  key="btnMakeupFeature"
+                  id="btnMakeupFeature"
+                  disabled={selectedRowKeys.length === 0}>
+                  属性批量补齐
                 </Button>
-                
-                <Button
+              }
+              // form={form}
+              autoFocusFirstInput
+              modalProps={{
+                destroyOnClose: true,
+                onCancel: () => console.log('run'),
+              }}
+              submitTimeout={2000}
+              onFinish={async (values) => {
+                // selectedRowKeys
+                const { code, body } = await batchSaveAndAddToCart({
+                  ...values,
+                  rules: selectedRowKeys.map((ruleNo) => ({
+                    ruleNo,
+                    type: 'attribute',
+                  })),
+                })
+                if (code === '0') {
+                  message.success('操作成功')
+                  return true
+                }
+              }}>
+              {/* <AlignCenterOutlined
+                message="确认批量添加特征补齐至待发布清单？"
+                type="warning"
+                showIcon
+                className="mb20"
+              /> */}
 
-                  type="primary"
-                  onClick={handleAddScenes}>
-                  批量添加场景
-                </Button>
-              </Space>
-            </AuthWrapper>,
-            <AuthWrapper key="handle4" auth={['B00000019']}>
+              <ProFormSelect
+                name="ruleNos"
+                // valueEnum={scenes.scenesListEnum}
+                allowClear={false}
+                label="补齐规则编号"
+                mode="multiple"
+                fieldProps={{
+                  showSearch: true,
+                  onSearch: handleSearch,
+                  options: completionRules,
+                  // optionItemRender(item) {
+                  //   return item.label + ' - ' + item.value;
+                  // },
+                  fieldNames: { label: 'ruleNo', value: 'ruleNo' },
+                }}
+                multiple
+                rules={[{ required: true, message: '不能为空' }]}
+              />
+            </ModalForm>
+          </AuthWrapper>,
+          <AuthWrapper key="handle" auth={['standard_attribute:delete', 'B00000021']}>
+            <Space>
+              <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
+                批量删除
+              </Button>
+            </Space>
+          </AuthWrapper>,
+          <AuthWrapper key="handle2" auth={['standard_attribute:edit', 'B00000020']}>
+            <Space>
+              <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
+                批量申请上线
+              </Button>
+              <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
+                批量申请下线
+              </Button>
+
               <Button
-                  type="primary"
-                  key="export"
-                  onClick={() => {
-                    exportExcel(exportPar)
-                  }}
+                type="primary"
+                key="import"
+                onClick={() => {
+                  setImportVisible(true)
+                }}>
+                导入
+              </Button>
 
-                  >
-                  导出全部
-                </Button>
-            </AuthWrapper>,
-             <AuthWrapper key="handle3" auth={['shopping_cart:add','B00000074']}>
-               <Button
-                  key="add"
-                  disabled={selectedRowKeys.length === 0}
-                  onClick={handleBatchAddRelease}>
-                  批量添加到待验证清单
-                </Button>
-            </AuthWrapper>,
-          ]
-          return arr
-        }}
+              <Button type="primary" onClick={handleAddScenes}>
+                批量添加场景
+              </Button>
+            </Space>
+          </AuthWrapper>,
+          <AuthWrapper key="handle4" auth={['B00000019']}>
+            <Button
+              type="primary"
+              key="export"
+              onClick={() => {
+                exportExcel(exportPar)
+              }}>
+              导出全部
+            </Button>
+          </AuthWrapper>,
+          <AuthWrapper key="handle3" auth={['shopping_cart:add', 'B00000074']}>
+            <Button
+              key="add"
+              disabled={selectedRowKeys.length === 0}
+              onClick={handleBatchAddRelease}>
+              批量添加到待验证清单
+            </Button>
+          </AuthWrapper>,
+        ]}
         pagination={{
           pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
-          showSizeChanger:true
-
+          showSizeChanger: true,
         }}
         options={{
           search: false,
@@ -498,42 +569,35 @@ function TableList(props) {
         onSubmit={onSubmit}
         onCancel={() => {
           setScenesAddVisible(false)
-
         }}
       />
-       <Modal
-        title="场景批量导入结果"
-        open={isTipTable}
-        onCancel={handleTipsModal}
-        footer={null}
-      >
-         <div
-        style={{
-          maxHeight:'60vh' ,
-          overflow: 'auto',
-          padding: '10px',
-        }}
-      >
-        {tipTable?.map((table, index) => (
-          <div key={index}>
-            <h3>{table.tableName}</h3>
-            <Table
-              dataSource={table.rows}
-              columns={table.columnNames.map((columnName, columnIndex) => ({
-                title: columnName,
-                dataIndex: `column-${columnIndex}`,
-                key: `column-${columnIndex}`,
-                render: (_, record) => {
-                  console.log("record--",record)
-                  return record[columnIndex]
-                },
-              }))}
-              pagination={false}
-            />
-          </div>
-      ))}
-      </div>
-    </Modal>
+      <Modal title="场景批量导入结果" open={isTipTable} onCancel={handleTipsModal} footer={null}>
+        <div
+          style={{
+            maxHeight: '60vh',
+            overflow: 'auto',
+            padding: '10px',
+          }}>
+          {tipTable?.map((table, index) => (
+            <div key={index}>
+              <h3>{table.tableName}</h3>
+              <Table
+                dataSource={table.rows}
+                columns={table.columnNames.map((columnName, columnIndex) => ({
+                  title: columnName,
+                  dataIndex: `column-${columnIndex}`,
+                  key: `column-${columnIndex}`,
+                  render: (_, record) => {
+                    console.log('record--', record)
+                    return record[columnIndex]
+                  },
+                }))}
+                pagination={false}
+              />
+            </div>
+          ))}
+        </div>
+      </Modal>
     </>
   )
 }
