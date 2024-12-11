@@ -150,17 +150,14 @@ function Details({ goto, query, roles }) {
           {
             title: '熔断阈值(百分比)',
             dataIndex: 'threshold',
-            render: (text) => `${text}%`
           },
           {
-            title: '请求量',
+            title: '请求量(笔数)',
             dataIndex: 'requestVolume',
-            render: (text) => `${text}笔`
           },
           {
-            title: '统计窗口',
-            dataIndex: 'timeRange',
-            render: (text) => `${text}分钟`
+            title: '统计窗口(分钟)',
+            dataIndex: 'timeRange'
           },
           {
             title: '告警接收人',
@@ -192,13 +189,11 @@ function Details({ goto, query, roles }) {
           },
           {
             title: '熔断阈值(笔数)',
-            dataIndex: 'absoluteThreshold',
-            render: (text) => `${text}笔`
+            dataIndex: 'absoluteThreshold'
           },
           {
-            title: '统计窗口',
-            dataIndex: 'timeRange',
-            render: (text) => `${text}分钟`
+            title: '统计窗口(分钟)',
+            dataIndex: 'timeRange'
           },
           {
             title: '告警接收人',

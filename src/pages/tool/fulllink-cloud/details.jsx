@@ -234,7 +234,7 @@ function Details({ goto, query }) {
               <Form.Item noStyle dependencies={['thresholdType']}>
                 {({ getFieldValue }) => {
                   return getFieldValue('thresholdType') === 'absolute' && (
-                    <ProFormDigit width='lg' label="熔断阈值(笔数)" name="absoluteThreshold" placeholder="请输入熔断阈值" addonAfter='笔' min={1} initialValue={10} fieldProps={{ precision: 0 }
+                    <ProFormDigit width='lg' label="熔断阈值(笔数)" name="absoluteThreshold" placeholder="请输入熔断阈值" min={1} initialValue={10} fieldProps={{ precision: 0 }
                     }
                       rules={[{
                         required: true,
@@ -247,7 +247,7 @@ function Details({ goto, query }) {
               <Form.Item noStyle dependencies={['thresholdType']} >
                 {({ getFieldValue }) => {
                   return getFieldValue('thresholdType') === 'percentage' && (
-                    <ProFormDigit width='lg' label="熔断阈值(百分比)" name="threshold" placeholder="请输入熔断阈值" addonAfter='%' min={0} max={100} initialValue={50}
+                    <ProFormDigit width='lg' label="熔断阈值(百分比)" name="threshold" placeholder="请输入熔断阈值" min={0} max={100} initialValue={50}
                       rules={[
                         {
                           required: true,
@@ -269,7 +269,7 @@ function Details({ goto, query }) {
               <Form.Item noStyle dependencies={['thresholdType']} >
                 {({ getFieldValue }) => {
                   return getFieldValue('thresholdType') === 'percentage' && (
-                    <ProFormText width='lg' label="请求量" name="requestVolume" placeholder="请输入请求量" addonAfter='笔' initialValue={5} min={1} fieldProps={{ precision: 0 }}
+                    <ProFormText width='lg' label="请求量(笔数)" name="requestVolume" placeholder="请输入请求量" initialValue={5} min={1} fieldProps={{ precision: 0 }}
                       rules={[{
                         required: true,
                         message: '请输入请求量！',
@@ -278,7 +278,7 @@ function Details({ goto, query }) {
                   )
                 }}
               </Form.Item>
-              <ProFormDigit width='lg' label="统计窗口" name="timeRange" addonAfter='分钟' fieldProps={{ precision: 0 }}
+              <ProFormDigit width='lg' label="统计窗口(分钟)" name="timeRange" fieldProps={{ precision: 0 }}
                 rules={[{
                   required: true,
                   message: '请输入统计窗口！',
