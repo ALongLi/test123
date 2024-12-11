@@ -89,7 +89,7 @@ const DetailsView = (props) => {
       <CommonHistoryList
         historyType="COMMON_PUSH_ACTION"
         ruleNo={details?.actionCode}
-        editAuth={isCanOption(roles, ['nse_push_action:edit', 'B00000068'])}
+        editAuth={isCanOption(roles, ['B00000246'])}
       />
 
       <div className="details_footer">

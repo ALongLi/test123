@@ -723,20 +723,20 @@ const nseRouteList = [
               {
                 path: 'strategy-manage/push-config',
                 label: 'Action推送配置',
-                role: ['M00000034'],
+                role: ['M00000093'],
                 element: lazyLoad(() => import('@/pages/strategy-manage/push-config')),
               },
               {
                 path: 'strategy-manage/push-config/detailsView',
                 label: 'Action推送配置查看',
-
+                role: ['B00000245'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/strategy-manage/push-config/detailsView')),
               },
               {
                 path: 'strategy-manage/push-config/details',
                 label: 'Action推送配置详情',
-                role: ['B00000067'],
+                role: ['B00000246'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/strategy-manage/push-config/details')),
               },
