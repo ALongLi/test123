@@ -219,7 +219,7 @@ const Index = (props) => {
       title: '变量表名',
       dataIndex: 'tableName',
       valueType: 'select',
-      width: 300,
+      width: 200,
       fieldProps: (from, { rowKey, rowIndex }) => {
         return {
           showSearch: true,
@@ -347,7 +347,7 @@ const Index = (props) => {
     },
     {
       title: '操作',
-      width: 200,
+      width: 100,
       valueType: 'option',
       render: (text, record, _, action) => [
         <a
