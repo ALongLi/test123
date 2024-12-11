@@ -16,6 +16,7 @@ export const common = {
     'IDENTIFICATION_TREE',
     'DECISION_TREE',
     'DECISION_TABLE',
+    'WIDE_TABLE',
     'MODEL',
     'RISK_CONTRACT',
     'NSE_MERGE_DATA',
@@ -28,7 +29,8 @@ export const common = {
     'POST_ROUTE',
     'BACKSTOP_RULE',
     'FEATURE_MAKEUP',
-    'TRIP_FULL_LINK'
+    'TRIP_FULL_LINK',
+    
   ],
   //#购物车中用到的类型
   ruleRootUrl: {
@@ -60,6 +62,7 @@ export const common = {
     IDENTIFICATION_TREE: 'flow/recognition/detailsView',
     DECISION_TREE: 'flow/deciTree/detailsView',
     DECISION_TABLE: 'decision-table/detailsView',
+    WIDE_TABLE:'wide-table/detailsView',
     MODEL: 'model-platform/model/detailsView',
     RISK_CONTRACT: 'cp-manager/contract-business/detailsView',
     NSE_MERGE_DATA: 'cp-manager/data-merge/detailsView',
@@ -102,6 +105,7 @@ export const common = {
     IDENTIFICATION_TREE: 'flow/recognition/detailsView',
     DECISION_TREE: 'flow/deciTree/detailsView',
     DECISION_TABLE: 'decision-table/detailsView',
+    WIDE_TABLE: 'wide-table/detailsView',
     MODEL: 'model-platform/model/detailsView',
     RISK_CONTRACT: 'cp-manager/contract-business/detailsView',
     NSE_MERGE_DATA: 'cp-manager/data-merge/detailsView',

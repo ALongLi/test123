@@ -26,10 +26,10 @@ function TableList({ goto }) {
 
   const initColumns = [
     {
-      title: '用户名',
-      dataIndex: 'userId',
+      title: '用户姓名',
+      dataIndex: 'userName',
       width: 200,
-      // hideInSearch: true,
+      hideInTable: true,
     },
     {
       hideInTable: true,
@@ -60,7 +60,12 @@ function TableList({ goto }) {
       dataIndex: 'updateUserName',
       hideInTable: true,
     },
-
+    {
+      title: '用户名',
+      dataIndex: 'userId',
+      width: 200,
+      hideInSearch: true,
+    },
     {
       title: '姓名',
       dataIndex: 'userName',
@@ -76,6 +81,27 @@ function TableList({ goto }) {
                   管理员
                 </Tag>
               )}
+            </span>
+          </>
+        )
+      },
+    },
+    {
+      title: '在职状态',
+      dataIndex: 'employeeStatus',
+      hideInSearch: true,
+      width: 200,
+      render: (_, { employeeStatus }) => {
+        return (
+          <>
+            <span>
+              {employeeStatus == '1' ? (
+                 <Tag style={{ marginLeft: '8px' }} color="green">
+                 在职
+               </Tag>
+              ) : ( <Tag style={{ marginLeft: '8px' }} color="red">
+              离职
+            </Tag>)}
             </span>
           </>
         )

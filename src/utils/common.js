@@ -308,6 +308,7 @@ export const ruleTypeEnum = {
   decisionTree: { text: '决策树', link: '/flow/deciTree' },
   action: { text: '决策动作', link: '' },
   decision_table: { text: '决策表', link: '/decision-table' },
+  wide_table: { text: '实时宽表', link: '/wide-table' },
   risk_contract: { text: '业务契约', link: '/cp-manager/contract-business' },
   nseMergeData: { text: '数据合并', link: '/cp-manager/data-merge' },
   standardAttribute: { text: '标准属性', link: '/cp-manager/attrbute-script' },

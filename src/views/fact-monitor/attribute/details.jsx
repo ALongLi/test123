@@ -396,7 +396,7 @@ const Details = (props) => {
                   allowClear
                   disabled={type === 'view' || type === 'edit'}
                   onChange={(val, dataRecord) => cpChange(val, dataRecord)}>
-                  {list.map((v) => {
+                  {writeList?.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
                         {v.desc}

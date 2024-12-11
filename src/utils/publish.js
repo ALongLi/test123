@@ -92,6 +92,7 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
       'IDENTIFICATION_TREE',
       'DECISION_TREE',
       'DECISION_TABLE',
+      'WIDE_TABLE',
       'MODEL',
       'RISK_CONTRACT',
       'SYSTEM_ATTRIBUTE',
