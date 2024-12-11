@@ -229,7 +229,7 @@ const nseRouteList = [
                 path: 'business-contract/detailsView',
                 label: '业务契约详情',
                 hidden:true,
-                element: lazyLoad(() => import('@/pages/contract/business-contract/DetailsView')),
+                element: lazyLoad(() => import('@/pages/contract/business-contract/detailsView')),
               },
               {
                 path: 'business-contract/details',
