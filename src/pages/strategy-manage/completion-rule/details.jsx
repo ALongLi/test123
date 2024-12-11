@@ -214,7 +214,7 @@ function Index(props) {
                 label="场景"
                 mode="multiple"
                 multiple
-                rules={[{ required: true, message: '不能为空' }]}
+                // rules={[{ required: true, message: '不能为空' }]}
               />
             </Col>
 
