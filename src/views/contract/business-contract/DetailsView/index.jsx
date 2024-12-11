@@ -1,0 +1,84 @@
+import React, { useEffect, useRef, useState } from 'react'
+import ProDescriptions from '@ant-design/pro-descriptions'
+import { Button, Space, Card, Modal, message, Table } from 'antd'
+import { connect } from 'react-redux'
+import { useSelector } from 'react-redux'
+import { EditTableBus, History } from '../../component'
+
+import styles from './index.module.scss'
+
+const DetailsView = (props) => {
+  const { goto, query } = props
+  const type = query.type
+  const [details, setDetail] = useState(props.details)
+  const [param, setParam] = useState(() => {
+    let tmp = { input: [], output: [] }
+      details.fields?.forEach((item) => {
+        if (item.validateType == 'REQUEST') {
+          tmp.input.push(item)
+        } else {
+          tmp.output.push(item)
+        }
+      })
+    return tmp
+  })
+  const eventPointWrite = useSelector(({ common }) => common?.eventPointWrite)
+  // 契约-入参信息
+  const inputTableRef = useRef()
+  // 契约-出参信息
+  const outputTableRef = useRef()
+  return (
+    <div className="con-bg">
+      <Card title="基础信息">
+        <ProDescriptions
+          labelStyle={{
+            width: '100px',
+            justifyContent: 'flex-end',
+          }}
+          column={1}
+          title=""
+          dataSource={details}
+          columns={[
+            {
+              title: '接入点',
+              dataIndex: 'epNo',
+              render: (value) => {
+                return <span>{eventPointWrite.selectMap[value]}</span>
+              },
+            },
+            {
+              title: '业务契约描述',
+              dataIndex: 'desc',
+            },
+          ]}></ProDescriptions>
+      </Card>
+      <EditTableBus
+        tableRef={inputTableRef}
+        validateType="REQUEST"
+        query={query}
+        fieldsData={param.input}
+      />
+      <EditTableBus
+        tableRef={outputTableRef}
+        validateType="RESPONSE"
+        query={query}
+        fieldsData={param.output}
+      />
+      <History goto={goto} query={query} />
+      <div className={styles.fmDetails_footer}>
+        <div className={styles.fmDetails_footer_left}></div>
+        <Space size={'large'}>
+          <Button
+            type="primary"
+            onClick={() => {
+              goto('/feature-manage/feature')
+            }}>
+            返回列表页
+          </Button>
+        </Space>
+      </div>
+    </div>
+  )
+}
+
+export default DetailsView

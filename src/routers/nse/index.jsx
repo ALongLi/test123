@@ -149,7 +149,7 @@ const nseRouteList = [
               {
                 path: 'cp-manager/contract-business/details',
                 label: '业务契约配置-详情',
-                role: ['risk_contract:edit'],
+                role: ['risk_contract:edit','B00000016'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/cp-manager/contract-business/details')),
               },
@@ -215,19 +215,30 @@ const nseRouteList = [
               },
             ],
           },
-          // {
-          //   path: 'cp-manager/cp-info',
-          //   label: '场景管理(旧)',
-          //   role: ['scene_contract:view'],
-          //   element: lazyLoad(() => import('@/pages/cp-manager/cp-info')),
-          // },
-          // {
-          //   path: 'cp-manager/cp-info/details',
-          //   label: '场景管理-详情(旧)',
-          //   role: ['scene_contract:edit', 'scene_contract:view'],
-          //   hidden: true,
-          //   element: lazyLoad(() => import('@/pages/cp-manager/cp-info/details')),
-          // },
+          {
+            path: '',
+            label: '业务契约',
+            key: 'business-contract',
+            children: [
+              {
+                path: 'business-contract/contract-list',
+                label: '业务契约列表',
+                element: lazyLoad(() => import('@/pages/contract/business-contract')),
+              },
+              {
+                path: 'business-contract/detailsView',
+                label: '业务契约详情',
+                hidden:true,
+                element: lazyLoad(() => import('@/pages/contract/business-contract/DetailsView')),
+              },
+              {
+                path: 'business-contract/details',
+                label: '业务契约编辑',
+                hidden:true,
+                element: lazyLoad(() => import('@/pages/contract/business-contract/details')),
+              },
+            ],
+          },
           {
             path: 'cp-manager/data-merge',
             label: '数据合并',
