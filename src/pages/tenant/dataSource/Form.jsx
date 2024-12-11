@@ -1,9 +1,8 @@
 import { saveTenant, tenantDetail } from '@/services/tenant/user'
 import { ModalForm, ProFormCheckbox, ProFormText, ProFormTextArea } from '@ant-design/pro-form'
 import { useAsyncEffect } from 'ahooks'
-import { Button, Col, Form, message, Row } from 'antd'
-import { B } from 'dist/assets/js/lodash-b85193e9'
-import { useEffect, useRef, useState } from 'react'
+import { Col, Form, message, Row } from 'antd'
+import { useRef, useState } from 'react'
 // import ProCard from '@ant-design/pro-card'
 
 export default (props) => {
