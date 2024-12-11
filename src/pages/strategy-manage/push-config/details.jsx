@@ -57,6 +57,8 @@ const Details = (props) => {
   const [formMerchat] = Form.useForm()
   const [formWorkOrder] = Form.useForm()
   const [formAutoMatic] = Form.useForm() // 自动定性且录黑服务
+  const [formWideTable] = Form.useForm() // 实时宽表
+
   const [dataSource, setDataSource] = useSetState(paramsToActions(details?.actions || []))
   const [editableKeys, setEditableRowKeys] = useSetState({
     editableKeysTP: [],
@@ -130,10 +132,16 @@ const Details = (props) => {
           dataSourceEmail,
           dataSourceEngine,
           dataSourceVARIABLE = [],
+          dataSourceWIDETABLE,
+
           dataSourceMerchant,
           dataSourceWorkOrder,
           dataSourceAutoMatic = [],
         } = dataSource
+        // 推送实时宽表
+        if (dataSourceWIDETABLE.length > 0) {
+          arr.push('WIDE_TABLE')
+        }
         if (dataSourceTP.length > 0) {
           arr.push('SEND_TRIPPAL')
         }
@@ -189,6 +197,9 @@ const Details = (props) => {
     }
     if (actionsType.includes('PUSH_ENGINE_LIST')) {
       await formEngine.validateFields()
+    }
+    if (actionsType.includes('WIDE_TABLE')) {
+      await formWideTable.validateFields()
     }
     if (actionsType.includes('PUSH_VARIABLE')) {
       await formPushVar.validateFields()
@@ -349,6 +360,7 @@ const Details = (props) => {
                 formPushVar={formPushVar}
                 formAutoMatic={formAutoMatic}
                 formMerchat={formMerchat}
+                formWideTable={formWideTable}
                 formWorkOrder={formWorkOrder}
               />
             </FormItem>
