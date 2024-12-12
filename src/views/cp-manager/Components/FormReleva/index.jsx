@@ -206,7 +206,19 @@ function Index(props) {
                 <ProFormText
                   label="英文名称"
                   name="code"
-                  rules={[{ required: true, message: '请输入' }]}
+                  rules={[
+                    { required: true, message: '请输入' },
+                    {
+                      validator: (rule, value) => {
+                        // 只能输入中文
+                        const pattern = /^[a-z_]+$/
+                        if (!pattern.test(value)) {
+                          return Promise.reject('只能输入小写英文和下划线')
+                        }
+                        return Promise.resolve()
+                      },
+                    },
+                  ]}
                 />
                 <ProFormText
                   label="中文名称"
