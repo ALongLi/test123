@@ -52,8 +52,9 @@ function Index(props) {
         ruleNo,
         ruleVersion,
       })
-      handleScenesInCp(body.epNos[0])
+      // handleScenesInCp(body.epNos[0])
       if (code === '0') {
+        const epNo = body.epNos[0] || []
         form.setFieldsValue({
           ...details,
           ...body,
@@ -65,7 +66,6 @@ function Index(props) {
           ...body,
         })
 
-        const { epNo } = body
         const scenesRes = await getAllScenesInCpFun(epNo)
         setScenes(scenesRes)
       }
@@ -187,7 +187,6 @@ function Index(props) {
                   onChange={async (value) => {
                     // const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:'',ruleType:''})
                     const scenes = await getAllScenesInCpFun(value)
-
                     setScenes(scenes)
                     form.setFieldsValue({
                       sceneCodes: undefined,
