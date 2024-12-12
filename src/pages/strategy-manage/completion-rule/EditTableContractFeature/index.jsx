@@ -133,15 +133,6 @@ const EditTable = (props) => {
 
   const columns2 = [
     {
-      title: '类型',
-      dataIndex: 'type',
-      valueEnum: {
-        feature: { text: '特征' },
-        attribute: { text: '属性' },
-      },
-      width: 100,
-    },
-    {
       title: '特征/属性',
       dataIndex: 'ruleNo',
       width: 150,
@@ -168,8 +159,8 @@ const EditTable = (props) => {
           options: dataSource[rowIndex]?.['options'] || [],
           //options:featureObj.list,
           onSearch: (value) => {
-            const { type } = entry
-            if (!type) return message.error('请先选择类型')
+            // const { type } = entry
+            // if (!type) return message.error('请先选择类型')
             const run = debounce(async () => {
               const result = await fuzzyProperties({
                 text: value,
@@ -186,14 +177,23 @@ const EditTable = (props) => {
                 // ;<Option key={i} value={Object.keys(item)?.[0]}>{`${Object.keys(item)?.[0]}-${
                 //   Object.values(item)?.[0]
                 // }`}</Option>
-                const options = list.map((item) => {
+                const attributeOptions = attributes.map((item) => {
                   return {
                     label: `${Object.keys(item)?.[0]}-${Object.values(item)?.[0]}`,
                     value: Object.keys(item)?.[0],
-                    featureName: item.fName,
+                    type: 'attribute',
                     featureDataType: item.dataType,
                   }
                 })
+                const featureOptions = features.map((item) => {
+                  return {
+                    label: `${Object.keys(item)?.[0]}-${Object.values(item)?.[0]}`,
+                    value: Object.keys(item)?.[0],
+                    type: 'feature',
+                    featureDataType: item.dataType,
+                  }
+                })
+                const options = [...attributeOptions, ...featureOptions]
                 const newData = deepClone(dataSource)
                 newData[rowIndex]['options'] = options
                 newData.forEach((item) => {
@@ -208,13 +208,22 @@ const EditTable = (props) => {
           },
           onChange: (value, option) => {
             const newData = deepClone(dataSource)
+            let type = ''
             newData.forEach((item) => {
               if (item.id === entry.id) {
                 item.ruleNo = option.value
+                item.type = option.type
+                type = option.type
                 // item.featureCode = option.value
                 // item.featureName = option.featureName
                 // item.featureDataType = option.featureDataType
               }
+            })
+            setDataSource(newData)
+            from?.setFieldsValue({
+              [rowKey || '']: {
+                type: type,
+              },
             })
             setDataSource(newData)
           },
@@ -225,6 +234,18 @@ const EditTable = (props) => {
           rules: [{ required: true, message: '此项为必填项' }],
         }
       },
+    },
+    {
+      title: '类型',
+      dataIndex: 'type',
+      valueEnum: {
+        feature: { text: '特征' },
+        attribute: { text: '属性' },
+      },
+      fieldProps: {
+        disabled: true,
+      },
+      width: 100,
     },
   ]
   // const debounce = (func, wait, param) => {
@@ -493,6 +514,7 @@ const EditTable = (props) => {
               onChange: setEditableRowKeys,
               //实时保存
               onValuesChange: (record, recordList) => {
+                debugger
                 const data = deepClone(recordList)
                 setDataSource(data)
               },
