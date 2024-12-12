@@ -161,6 +161,10 @@ export default function Index(props) {
               ]}>
               <Select
                 options={nodeTypeSelect}
+                showSearch
+                filterOption={(input, option) =>
+                  (option?.desc ?? '').toLowerCase().includes(input.toLowerCase())
+                }
                 fieldNames={{
                   label: 'desc',
                   value: 'value',

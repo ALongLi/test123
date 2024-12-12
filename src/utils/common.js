@@ -316,6 +316,9 @@ export const ruleTypeEnum = {
   complexAttribute: { text: '拼接属性', link: '/cp-manager/attrbute-complex' },
   systemAttribute: { text: '系统属性', link: '/cp-manager/attrbute-system' },
   counter: { text: 'counter流量统计', link: '/counter' },
+  completionRule: { text: '补齐规则', link: '/strategy-manage/completion/rule' },
+  pushAction: { text: 'Action推送规则', link: '/strategy-manage/push-action' },
+  commonPushAction: { text: '统一Action推送配置', link: '/strategy-manage/push-config' },
 }
 
 export function deepClone(data) {
