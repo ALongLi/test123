@@ -141,17 +141,14 @@ const EditTable = (props) => {
       valueType: 'select',
       render: (val, row) => {
         // const type = row.type != undefined ? `(${row.featureDataType})` : ''
+        const type = row.type || ''
         let linkUrl = `/feature-manage/feature/detailsView?ruleNo=${row.ruleNo}`
         if (type == 'attribute') {
           linkUrl = `/cp-manager/attribute?ruleNo=${row.ruleNo}`
         }
         // const name = row.featureName != undefined ? `(${row.featureName})` : ''
 
-        return (
-          <a href={linkUrl} target="_blank" rel="noreferrer">{`${
-            row.ruleNo || ''
-          }${type}${name}`}</a>
-        )
+        return <a href={linkUrl} target="_blank" rel="noreferrer">{`${row.ruleNo || ''}`}</a>
       },
       fieldProps: (from, { rowKey, rowIndex, entry }) => {
         return {

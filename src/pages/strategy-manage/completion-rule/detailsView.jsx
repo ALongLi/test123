@@ -125,7 +125,7 @@ const Details = (props) => {
         />
       </Card>
       <EditTableContractFeature
-        title="特征异步补全"
+        title="特征属性补齐"
         type="look"
         tableRef={featureAsyncRef}
         dataSource={details?.rules}
