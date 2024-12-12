@@ -96,6 +96,7 @@ export default (props) => {
             <ProFormTreeSelect
               name="parentCode"
               label="父级"
+              allowClear
               fieldProps={{
                 treeData: treeData,
                 showSearch: true,

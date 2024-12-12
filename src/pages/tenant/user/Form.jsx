@@ -1,6 +1,6 @@
 import { saveTenant, tenantDetail } from '@/services/tenant/user'
 import { getUserByAccount } from '@/services/userGroup'
-import {
+import ProForm, {
   ModalForm,
   ProFormCheckbox,
   ProFormSelect,
@@ -8,7 +8,7 @@ import {
   ProFormTextArea,
 } from '@ant-design/pro-form'
 import { useAsyncEffect } from 'ahooks'
-import { Col, Form, message, Row } from 'antd'
+import { Col, Form, message, Row, Select } from 'antd'
 import { debounce } from 'lodash-es'
 import { useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
@@ -76,13 +76,17 @@ export default (props) => {
   const handleSearch = debounce(async (value) => {
     if (!value) return setRolePreviewList([])
     const { code, body } = await getUserByAccount(value)
-    setRolePreviewList([
-      {
-        ...body,
-        value: body.account,
-        label: body.empCode + '-' + body.account + '(' + body.name + ')',
-      },
-    ])
+    if (body.account) {
+      setRolePreviewList([
+        {
+          ...body,
+          value: body.account,
+          label: body.empCode + '-' + body.account + '(' + body.name + ')',
+        },
+      ])
+    } else {
+      setRolePreviewList([])
+    }
   }, 500)
   return (
     <>
@@ -195,33 +199,43 @@ export default (props) => {
             />
           </Col>
           <Col span={24}>
-            {/* <ProFormText
-              name="administrator"
-              label="管理员"
-              disabled={modalType == 'edit'}
-              placeholder="请输入管理员邮箱前缀"
-              rules={[{ required: true, message: '不能为空' }]}
-            /> */}
-            <ProFormSelect
+            <ProForm.Item
+              label="管理员:"
+              name="administrators"
+              rules={[{ required: true, message: '请输入' }]}>
+              <Select
+                placeholder="请输入域账户名搜索"
+                showSearch
+                labelInValue
+                // value={rolePreviewValue}
+                style={{ width: '100%' }}
+                allowClear
+                defaultActiveFirstOption={false}
+                showArrow={false}
+                filterOption={false}
+                notFoundContent={null}
+                onSearch={handleSearch}
+                // onChange={handleChange}
+                mode="multiple"
+                options={rolePreviewList || []}></Select>
+            </ProForm.Item>
+            {/* <ProFormSelect
               name="administrators"
               label="管理员"
               className="select"
               showSearch
               fieldProps={{
-                labelInValue: true,
+                // labelInValue: true,
                 mode: 'multiple',
                 options: rolePreviewList,
                 onSearch: handleSearch,
+                allowClear: true,
+                defaultActiveFirstOption: false,
+                showArrow: false,
+                filterOption: false,
+                notFoundContent: null,
               }}
-              // onChange={(val) => handleChange(val, calcIndex)}
-              // valueEnum={eventPointSelectEnum}
-              // request={async (params) => [
-              //   { label: params.name, value: 'all' },
-              //   { label: 'Unresolved', value: 'open' },
-              //   { label: 'Resolved', value: 'closed' },
-              //   { label: 'Resolving', value: 'processing' },
-              // ]}
-            />
+            /> */}
           </Col>
           <Col span={24}>
             <ProFormTextArea name="desc" label="租户描述" placeholder="请输入" />
