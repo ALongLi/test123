@@ -114,7 +114,7 @@ export default (props) => {
               ...detail,
               ...values,
               administrators: values?.administrators.map((item) => item.value),
-              isCreate: modalType == 'create',
+              create: modalType == 'create',
             })
 
             if (code == 0) {

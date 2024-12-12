@@ -100,7 +100,9 @@ const EditTable = (props) => {
       return fileType && isLt20M ? true : Upload.LIST_IGNORE
     },
     maxCount: 1,
-    onChange(info) {},
+    onChange(info) {
+      //
+    },
     // showUploadList: false,
     // data: params,
   }
@@ -167,12 +169,6 @@ const EditTable = (props) => {
               })
               if (result.code == '0') {
                 const { attributes = [], features = [] } = result.body
-                let list = []
-                if (type == 'attribute') {
-                  list = attributes
-                } else {
-                  list = features
-                }
 
                 // ;<Option key={i} value={Object.keys(item)?.[0]}>{`${Object.keys(item)?.[0]}-${
                 //   Object.values(item)?.[0]
@@ -315,7 +311,6 @@ const EditTable = (props) => {
       const record = excelData.map((item, index) => {
         return { id: item.decisionTable$Id, type: item['类型'], ruleNo: item['名称'] }
       })
-      debugger
       data.unshift(...record)
       setDataSource(data)
     } else {
@@ -514,7 +509,6 @@ const EditTable = (props) => {
               onChange: setEditableRowKeys,
               //实时保存
               onValuesChange: (record, recordList) => {
-                debugger
                 const data = deepClone(recordList)
                 setDataSource(data)
               },
