@@ -34,6 +34,6 @@
   // "include": ["src/**/*.ts", "src/**/*.tsx", "typings/**/*.d.ts"],
   // "include": ["src"],
 
-  "exclude": ["node_modules"],
+  "exclude": ["node_modules", "dist", "**/__tests__", "**/*.test.ts", "**/*.spec.ts"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

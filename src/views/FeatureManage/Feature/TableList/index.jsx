@@ -475,13 +475,20 @@ function TableList(props) {
                 submitTimeout={2000}
                 onFinish={async (values) => {
                   // selectedRowKeys
-                  const { code, body } = await batchSaveAndAddToCart({
+                  const {
+                    code,
+                    body,
+                    message: msg,
+                  } = await batchSaveAndAddToCart({
                     ...values,
                     rules: selectedRowKeys.map((ruleNo) => ({
                       ruleNo,
                       type: 'feature',
                     })),
                   })
+                  if (code == 1) {
+                    message.warning(msg)
+                  }
                   if (code === '0') {
                     message.success('操作成功')
                     return true

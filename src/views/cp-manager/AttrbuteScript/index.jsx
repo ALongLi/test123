@@ -441,24 +441,31 @@ function TableList(props) {
               submitTimeout={2000}
               onFinish={async (values) => {
                 // selectedRowKeys
-                const { code, body } = await batchSaveAndAddToCart({
+                const {
+                  code,
+                  body,
+                  message: msg,
+                } = await batchSaveAndAddToCart({
                   ...values,
                   rules: selectedRowKeys.map((ruleNo) => ({
                     ruleNo,
                     type: 'attribute',
                   })),
                 })
+                if (code == 1) {
+                  message.warning(msg)
+                }
                 if (code === '0') {
                   message.success('操作成功')
                   return true
                 }
               }}>
-              {/* <AlignCenterOutlined
-                message="确认批量添加特征补齐至待发布清单？"
+              <AlignCenterOutlined
+                message="确认批量添加属性补齐至待发布清单？"
                 type="warning"
                 showIcon
                 className="mb20"
-              /> */}
+              />
 
               <ProFormSelect
                 name="ruleNos"
