@@ -1258,7 +1258,7 @@ const Index = (props) => {
       const filteredBlackColums = item?.columns?.filter((column) =>
         column.columnName.includes('blackListData')
       )
-      if (filteredColumnsA.length > 0) {
+      if (filteredColumnsA?.length > 0) {
         const newColumns = item?.columns?.filter(
           (column) =>
             !(column.columnName === 'judgeType' && column.columnValue === 'A') &&
@@ -1270,7 +1270,7 @@ const Index = (props) => {
             column.columnName.includes('blackListData')
         )
         return { ...item, columns: newColumns, blackColumns: newBlackColums, judgeType: 'judgeA' }
-      } else if (filteredColumnsM.length > 0) {
+      } else if (filteredColumnsM?.length > 0) {
         const newColumns = item.columns.filter(
           (column) =>
             !(column.columnName === 'judgeType' && column.columnValue === 'M') &&
