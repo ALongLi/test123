@@ -158,6 +158,13 @@ function TableList(props) {
       // hideInSearch: true,
     },
     {
+      title: '备注',
+      dataIndex: 'remark',
+      width: 80,
+      hideInTable: true,
+    },
+
+    {
       title: '更新时间',
       dataIndex: 'updateAt',
       hideInSearch: true,
