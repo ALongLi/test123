@@ -151,21 +151,25 @@ const Details = (props) => {
             </Col>
           </Row>
         </Card>
-        <EditTableBus
-          tableRef={inputTableRef}
-          validateType="REQUEST"
-          query={query}
-          fieldsData={param.input}
-        />
-        <EditTableBus
-          tableRef={outputTableRef}
-          validateType="RESPONSE"
-          query={query}
-          fieldsData={param.output}
-        />
+        <Card title={'契约入参'}>
+          <EditTableBus
+            tableRef={inputTableRef}
+            validateType="REQUEST"
+            query={query}
+            fieldsData={param.input}
+          />
+        </Card>
+        <Card title={'契约出参'}>
+          <EditTableBus
+            tableRef={outputTableRef}
+            validateType="RESPONSE"
+            query={query}
+            fieldsData={param.output}
+          />
+        </Card>
         {type === 'edit' && (
           <>
-            <History goto={goto}   query={query} />
+            <History goto={goto} query={query} />
             <Card>
               <Row gutter={16}>
                 <Col span={24}>

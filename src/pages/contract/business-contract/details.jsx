@@ -8,7 +8,7 @@
 import React, { Component } from 'react'
 import { MyHocPage } from '@/components/BasePage'
 import TableList from '@/views/contract/business-contract/Details'
-import {getDetail} from '@/services/business-contract'
+import {getDetail,queryFieldList} from '@/services/business-contract'
 
 @MyHocPage
 class Index extends Component {
@@ -23,8 +23,13 @@ class Index extends Component {
         epNo,
         isDraft:true
       })
-      if (res.code === '0') {
-        details = res.body
+      const fieldList=await queryFieldList({ epNo})
+
+      if (res.code === '0' && fieldList.code=='0') {
+        details={
+          ...res.body,
+          fields:fieldList.body
+        }
       }
     }
     this.setState({

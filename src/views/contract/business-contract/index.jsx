@@ -104,16 +104,15 @@ function TableList(props) {
    * 批量申请上线/下线
    */
   const handleBatchONOFF = (type) => {
-    debugger
     confirm({
       title:type == 'online' ? '确认上线吗?' : '确认下线吗？',
       icon: <ExclamationCircleOutlined />,
       onOk: async () => {
         let res = {}
         if (type == 'online') {
-          res = await online({ epNo: selectedRowKeys })
+          res = await online({ epNos: selectedRowKeys })
         } else {
-          res = await offline({ epNo: selectedRowKeys })
+          res = await offline({ epNos: selectedRowKeys })
         }
         if (res.code === '0') {
           message.success(res.message || '操作成功')

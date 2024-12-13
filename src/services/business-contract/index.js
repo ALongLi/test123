@@ -3,12 +3,21 @@ export async function getDetail(param) {
   return post({
     url: 'bizContract/detail',
     param,
+    showMsg: 'notification',
+  })
+}
+export async function queryFieldList(param) {
+  return post({
+    url: 'bizContract/queryFieldList',
+    param,
+    showMsg: 'notification',
   })
 }
 export async function queryList(param) {
   return post({
     url: 'bizContract/queryList',
     param,
+    showMsg: 'notification',
   })
 }
 export async function save(param) {
@@ -44,7 +53,7 @@ export async function revert(param) {
   })
 }
 export async function offline(param){
-  return get({
+  return post({
     url: 'bizContract/offline',
     param,
     showMsg: 'notification',
@@ -52,7 +61,7 @@ export async function offline(param){
   })
 }
 export async function online(param){
-  return get({
+  return post({
     url: 'bizContract/online',
     param,
     showMsg: 'notification',

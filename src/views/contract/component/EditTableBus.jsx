@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useImperativeHandle } from 'react'
 import { EditableProTable } from '@ant-design/pro-table'
 import { Form, Card, Button, Select, Popover, message, Popconfirm, Modal } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
-import {getDetail} from '@/services/business-contract'
+import {getDetail,queryFieldList} from '@/services/business-contract'
 import { contractType } from './config'
 import { cloneDeep } from 'lodash-es'
 function Index(props) {
@@ -113,8 +113,8 @@ function Index(props) {
   //根据父节点编辑查下一层级子节点
   const expandRootConfig=async(action,record)=>{
     debugger
-    const childNode=await getDetail({epNo,rootConfigNo:record.path,validateType,isDraft:true})
-    if(childNode.body?.fields?.length==0){
+    const childNode=await queryFieldList({epNo,rootConfigNo:record.configNo})
+    if(childNode.body?.length==0){
       return 
     }
     const mergeData = (data) => {
@@ -127,10 +127,10 @@ function Index(props) {
               item?.children?.length > 0
                 ? [
                     ...item.children,
-                    ...childNode.body.fields
+                    ...childNode.body
                   ]
                 : [
-                  ...childNode.body.fields
+                  ...childNode.body
                 ]
           }
         } else {
@@ -351,12 +351,8 @@ function Index(props) {
       return rowData
     },
     reset:async()=>{
-      let detail = await getDetail({
-        epNo,
-        isDraft:true
-      })
-
-      const param=details.body.fields?.filter((item)=>{
+      const fieldList=await queryFieldList({ epNo})
+      const param=fieldList.body?.filter((item)=>{
         return item.validateType==validateType
       })
       setDataSource(param)
@@ -366,7 +362,7 @@ function Index(props) {
 
   return (
     <div>
-      <Card title={title}>
+
         <EditableProTable
           expandable={{
             defaultExpandAllRows: true,
@@ -447,7 +443,6 @@ function Index(props) {
           }}
           rowSelection={rowSelection}
         />
-      </Card>
     </div>
   )
 }

@@ -11,7 +11,7 @@ import TableList from '@/views/contract/business-contract'
 
 @MyHocPage
 class Index extends Component {
-  static menuRule = ['complex_attribute:view'] //菜单权限所用字段
+  static menuRule = [] //菜单权限所用字段
   render() {
     const {
       userInfo: { roles },

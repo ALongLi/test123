@@ -237,6 +237,23 @@ const nseRouteList = [
                 hidden:true,
                 element: lazyLoad(() => import('@/pages/contract/business-contract/details')),
               },
+              {
+                path: 'business-contract/scene',
+                label: '契约场景列表',
+                element: lazyLoad(() => import('@/pages/contract/contract-scene')),
+              },
+              {
+                path: 'business-contract/scene/detailsView',
+                label: '契约场景详情',
+                hidden:true,
+                element: lazyLoad(() => import('@/pages/contract/contract-scene/detailsView')),
+              },
+              {
+                path: 'business-contract/scene/details',
+                label: '契约场景编辑',
+                hidden:true,
+                element: lazyLoad(() => import('@/pages/contract/contract-scene/details')),
+              },
             ],
           },
           {
