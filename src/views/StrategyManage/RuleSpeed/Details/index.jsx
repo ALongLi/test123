@@ -587,7 +587,7 @@ const Details = (props) => {
               <FormItem
                 label="Action配置编号:"
                 name="pushActionCodes"
-                rules={[{ required: true, message: '请选择' }]}>
+                >
                 <Select
                   placeholder="请输入关键字搜索"
                   showSearch

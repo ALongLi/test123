@@ -584,7 +584,7 @@ function DetailsView(props) {
                           disabled
                           style={{ width: '50%', marginLeft: '3px' }}
                           defaultValue={columnsItem.columnValue}></Select>
-                        
+
                       </div>
                     )
                   })}
@@ -612,7 +612,7 @@ function DetailsView(props) {
                           disabled
                           style={{ width: '50%', marginLeft: '3px' }}
                           defaultValue={columnsItem.columnValue}></Select>
-                        
+
                       </div>
                     )
                   })}
@@ -1130,7 +1130,7 @@ function DetailsView(props) {
                 <Form.Item
                   label="Action配置编号:"
                   name="pushActionCodes"
-                  rules={[{ required: true, message: '请选择' }]}>
+                  >
                   <Select
                     placeholder="请输入关键字搜索"
                     showSearch
