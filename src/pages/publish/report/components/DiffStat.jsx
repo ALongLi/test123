@@ -3,6 +3,7 @@ import { querystring } from '@ctrip/nfes-util'
 import { byPassSample, getByPassDiff } from '@/services/bypass'
 import { Table, Modal } from 'antd'
 import ProTable from '@ant-design/pro-table'
+import CollapseText from './CollapseText.jsx'
 
 import { useSetState } from 'ahooks'
 import './index.scss'
@@ -60,29 +61,29 @@ export default function Diffstat(props) {
   useEffect(() => {
     const releaseTarNo = querystring('releaseOrderNo', location.href)
     console.log({ releaseTarNo })
-    ;(async () => {
-      const { body } = await getByPassDiff(releaseTarNo, platform, tenantId)
-      //const body = servicedata.body
-      const datasource = {}
-      for (let key in body) {
-        let formatBody = body[key].map((e) => e.details).flat()
-        const data = []
-        formatBody.forEach((item) => {
-          data.push(item)
-          if (item.details) {
-            item.details.forEach((e) => {
-              data.push({
-                ...e,
-                parentType: item.ruleType,
-                scenesNo: item.ruleName,
+      ; (async () => {
+        const { body } = await getByPassDiff(releaseTarNo, platform, tenantId)
+        //const body = servicedata.body
+        const datasource = {}
+        for (let key in body) {
+          let formatBody = body[key].map((e) => e.details).flat()
+          const data = []
+          formatBody.forEach((item) => {
+            data.push(item)
+            if (item.details) {
+              item.details.forEach((e) => {
+                data.push({
+                  ...e,
+                  parentType: item.ruleType,
+                  scenesNo: item.ruleName,
+                })
               })
-            })
-          }
-        })
-        datasource[key] = formatBody
-      }
-      setDataSource(datasource)
-    })()
+            }
+          })
+          datasource[key] = formatBody
+        }
+        setDataSource(datasource)
+      })()
   }, [platform, tenantId])
   const columnsFeatAttr = [
     {
@@ -363,7 +364,10 @@ export default function Diffstat(props) {
               title: state.subTitle,
               width: 120,
               render: (value, row) => (
-                <span className="result-w150">{row?.bypassSample?.ruleResult}</span>
+                <div className="result-w150">
+                  <CollapseText content={row?.bypassSample?.ruleResult} />
+                </div>
+
               ),
             },
             {
@@ -397,7 +401,10 @@ export default function Diffstat(props) {
               title: state.subTitle,
               width: 120,
               render: (value, row) => (
-                <span className="result-w150">{row?.onlineSample?.ruleResult}</span>
+                <div className="result-w150">
+                  <CollapseText content={row?.bypassSample?.ruleResult} />
+                </div>
+
               ),
             },
             {

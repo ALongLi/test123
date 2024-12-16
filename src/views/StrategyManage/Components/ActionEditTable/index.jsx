@@ -9,7 +9,7 @@ import {
   getOfflineAutoWorksheetActionFields,
   getOfflineBlackTypes,
 } from '@/services/common'
-import { getAllVariable, getMerchantAction,getAllOnlineWideTables,getSingerWideTable } from '@/services/strategy-manage/action'
+import { getAllVariable, getMerchantAction, getAllOnlineWideTables, getSingerWideTable } from '@/services/strategy-manage/action'
 import { getAttrFeature } from '@/services/graph'
 import { EditableProTable } from '@ant-design/pro-table'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
@@ -213,7 +213,7 @@ const Index = (props) => {
       title: '变量表名',
       dataIndex: 'tableName',
       valueType: 'select',
-      width: 300,
+      width: 200,
       fieldProps: (from, { rowKey, rowIndex }) => {
         return {
           showSearch: true,
@@ -225,7 +225,6 @@ const Index = (props) => {
             const table = state.wideTableList.filter((item) => {
               return item.value == value
             })[0]
-            console.log("table--",table)
 
             let tmpInput = []
             let tmpOutput = []
@@ -233,7 +232,7 @@ const Index = (props) => {
               tmpInput.push({ columnName: item.columnName, columnValue: item.columnValue, columnValueType: item.columnValueType })
             })
             table?.outputs?.forEach((item, index) => {
-              tmpOutput.push({ columnName: item.columnName, columnValue:  item.columnValue, columnValueType: '' })
+              tmpOutput.push({ columnName: item.columnName, columnValue: item.columnValue, columnValueType: '' })
             })
             dataSourceWIDETABLE[rowIndex].inputs = tmpInput
             dataSourceWIDETABLE[rowIndex].outputs = tmpOutput
@@ -265,8 +264,7 @@ const Index = (props) => {
             return item.value == record.tableName
           })[0]
         }
-        
-        console.log("table入参--",table,record)
+
         return (
           <WideInput
             attrFeature={state.attrFeature}
@@ -289,7 +287,6 @@ const Index = (props) => {
               <Tag style={{ marginBottom: '5px' }}>
                 <span>参数名：{columnName}</span>
                 <span>值：{columnValue}</span>
-               
               </Tag>
               <br />
             </>
@@ -325,7 +322,6 @@ const Index = (props) => {
               <Tag style={{ marginBottom: '5px' }}>
                 <span>参数名：{columnName}</span>
                 <span>值：{columnValue}</span>
-               
               </Tag>
               <br />
             </>
@@ -335,7 +331,8 @@ const Index = (props) => {
     },
     {
       title: '操作',
-      width: 200,
+      width: 100,
+      fixed: 'right',
       valueType: 'option',
       render: (text, record, _, action) => [
         <a
@@ -409,7 +406,7 @@ const Index = (props) => {
             return item.value == record.tableName
           })[0]
         }
-        console.log("table入参222--",table,record)
+        console.log("table入参222--", table, record)
         return (
           <VarInput
             attrFeature={state.attrFeature}
@@ -1184,7 +1181,6 @@ const Index = (props) => {
       inputs: item.inputs,
       outputs: item.outputs,
     }))
-    
 
     //所有商户类型
     const { body: merchant } = await getMerchantAction()
@@ -1497,6 +1493,7 @@ const Index = (props) => {
               creatorButtonText: '推送实时宽表',
               newRecordType: 'dataSource',
             }}
+            scroll={{ x: '100%' }}
             toolBarRender={() => []}
             columns={columnsWidetable}
             editable={{
