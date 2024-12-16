@@ -402,7 +402,7 @@ export default function Diffstat(props) {
               width: 120,
               render: (value, row) => (
                 <div className="result-w150">
-                  <CollapseText content={row?.bypassSample?.ruleResult} />
+                  <CollapseText content={row?.onlineSample?.ruleResult} />
                 </div>
 
               ),
