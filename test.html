@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Antd</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.19.3/babel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/antd/4.23.4/antd.min.css" />
+    <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/antd/4.23.4/antd.min.js"></script> -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dayjs/1.11.13/dayjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/antd/5.22.4/antd.min.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script>
+      const App = () => {
+        const [date, setDate] = React.useState(null)
+        const handleChange = (date) => {
+          debugger
+          antd.message.info(`您选择的日期是: ${date ? date.format('YYYY-MM-DD') : '未选择'}`)
+          setDate(date)
+        }
+        return /*#__PURE__*/ React.createElement(
+          antd.ConfigProvider,
+          null,
+          /*#__PURE__*/ React.createElement(
+            'div',
+            {
+              style: {
+                width: 400,
+                margin: '100px auto',
+              },
+            },
+            /*#__PURE__*/ React.createElement(antd.DatePicker, {
+              onChange: handleChange,
+            }),
+            /*#__PURE__*/ React.createElement(
+              'div',
+              {
+                style: {
+                  marginTop: 20,
+                },
+              },
+              '\u5F53\u524D\u65E5\u671F\uFF1A',
+              date ? date.format('YYYY-MM-DD') : '未选择'
+            )
+          )
+        )
+      }
+      ReactDOM.render(/*#__PURE__*/ React.createElement(App, null), document.getElementById('root'))
+    </script>
+  </body>
+</html>

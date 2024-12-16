@@ -252,7 +252,7 @@ const Details = (props) => {
           comment: '',
           actionNo: type === 'edit' ? details?.actionNo : undefined,
           syncExecute: details?.syncExecute || 'async',
-          pushActionCodes: type === 'edit' ? details?.pushActionCodes || undefined : [],
+          pushActionCodes: type !== 'add' ? details?.pushActionCodes || undefined : [],
           // syncExecute: type === 'edit'? details?.syncExecute : 'async',
           // actions: details?.actions || [],
         }}>

@@ -11,7 +11,6 @@ import { Button, Col, Form, Input, Row, Select, Modal, Tree } from 'antd'
 import ProTable from '@ant-design/pro-table'
 import { useCallback, useEffect, useState } from 'react'
 import './index.scss'
-import { async } from '@antv/x6/lib/registry/marker/async'
 
 export default function Index(props) {
   const { query = {}, nodeTypeSelect = [] } = props
