@@ -27,6 +27,7 @@ import { getAllScenesInCp } from '@/services/cp-manager/contract-manage'
 import { debounce } from 'lodash-es'
 import { batchSaveAndAddToCart, getFuzzyCompletionRules } from '@/services/rule-completion'
 import { Link } from 'react-router-dom'
+import { DownDetails } from '@/services/common'
 // const getEnumMap = (enumMap = []) => {
 //   let newEnumMap = {}
 //   enumMap.forEach((item) => {
@@ -488,43 +489,60 @@ function TableList(props) {
                     })),
                   })
                   if (code == 1) {
-                    if (code == 1) {
-                      // message.warning(msg)
+                    // message.warning(msg)
 
-                      Modal.info({
-                        title: msg,
-                        // okText: '',
-                        width: 800,
-                        content: (
-                          <>
-                            <Table
-                              dataSource={body}
-                              columns={[
-                                {
-                                  title: '规则编号',
-                                  dataIndex: 'ruleNo',
-                                  key: 'ruleNo',
-                                  render: (text, record) => {
-                                    return (
-                                      <Link
-                                        to={`/strategy-manage/completion/rule/detailsView?ruleNo=${record.ruleNo}`}>
-                                        {record.ruleNo}
-                                      </Link>
-                                    )
-                                  },
+                    Modal.info({
+                      title: msg,
+                      // okText: '',
+                      width: 800,
+                      content: (
+                        <>
+                          <Table
+                            dataSource={body}
+                            columns={[
+                              {
+                                title: '规则编号',
+                                dataIndex: 'ruleNo',
+                                key: 'ruleNo',
+                                render: (text, record) => {
+                                  return (
+                                    <Link
+                                      to={`/strategy-manage/completion/rule/detailsView?ruleNo=${record.ruleNo}`}>
+                                      {record.ruleNo}
+                                    </Link>
+                                  )
                                 },
-                                {
-                                  title: '错误描述',
-                                  dataIndex: 'desc',
-                                },
-                              ]}
-                              style={{ width: '700px' }}
-                              scroll={{ y: 300 }}
-                            />
-                          </>
-                        ),
-                      })
-                    }
+                              },
+                              {
+                                title: '错误描述',
+                                dataIndex: 'desc',
+                              },
+                            ]}
+                            style={{ width: '700px' }}
+                            scroll={{ y: 300 }}
+                          />
+                        </>
+                      ),
+                    })
+                  }
+                  if (code == '-4') {
+                    Modal.info({
+                      title: '补齐校验不通过',
+                      content: (
+                        <div>
+                          <span>{`总条数:${body.totalCnt}，校验成功:${body.successCnt}`}</span>
+                          <div>
+                            查看错误信息:
+                            <a
+                              onClick={() => {
+                                DownDetails({ fileId: body.fileId })
+                              }}>
+                              下载
+                            </a>
+                          </div>
+                        </div>
+                      ),
+                    })
                   }
                   if (code === '0') {
                     message.success('操作成功')

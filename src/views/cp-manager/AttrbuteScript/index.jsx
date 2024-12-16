@@ -9,6 +9,7 @@ import AuthWrapper from '@/components/AuthWrapper'
 import CommonShoping from '@/components/CommonShoping'
 import CommonStatus from '@/components/CommonStatus'
 import LinkButton from '@/components/LinkButton'
+import { DownDetails } from '@/services/common'
 import { batchAddRelease } from '@/services/cp-manager'
 import {
   // batchAddRelease,
@@ -487,6 +488,25 @@ function TableList(props) {
                           scroll={{ y: 300 }}
                         />
                       </>
+                    ),
+                  })
+                }
+                if (code == '-4') {
+                  Modal.info({
+                    title: '补齐校验不通过',
+                    content: (
+                      <div>
+                        <span>{`总条数:${body.totalCnt}，校验成功:${body.successCnt}`}</span>
+                        <div>
+                          查看错误信息:
+                          <a
+                            onClick={() => {
+                              DownDetails({ fileId: body.fileId })
+                            }}>
+                            下载
+                          </a>
+                        </div>
+                      </div>
                     ),
                   })
                 }
