@@ -5,34 +5,35 @@
  * @LastEditors: zhenwangYang
  * @Description: 标准属性管理
  */
-import React, { useState, useRef, useCallback } from 'react'
-import ProTable from '@ant-design/pro-table'
-import { PlusOutlined, ExclamationCircleOutlined, AlignCenterOutlined } from '@ant-design/icons'
-import { Button, message, Modal, Space, Tag, Table } from 'antd'
-import {
-  queryPageList,
-  deleteById,
-  // batchAddRelease,
-  applyEnable,
-  confirmDisable,
-  exportExcel,
-  batchImportScene,
-} from '@/services/cp-manager/attrbute-script'
-import { batchAddRelease } from '@/services/cp-manager'
-import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
-import ScenesAdd from '@/views/FeatureManage/Feature/Modal/ScenesAdd'
-import { isCanOption } from '@/utils/member'
-import { connect } from 'react-redux'
+import AuthWrapper from '@/components/AuthWrapper'
 import CommonShoping from '@/components/CommonShoping'
 import CommonStatus from '@/components/CommonStatus'
+import LinkButton from '@/components/LinkButton'
+import { batchAddRelease } from '@/services/cp-manager'
+import {
+  // batchAddRelease,
+  applyEnable,
+  batchImportScene,
+  confirmDisable,
+  deleteById,
+  exportExcel,
+  queryPageList,
+} from '@/services/cp-manager/attrbute-script'
+import { batchSaveAndAddToCart, getFuzzyCompletionRules } from '@/services/rule-completion'
 import { getEnumMap, getNewEnumMap } from '@/utils'
 import { runtimeStatus } from '@/utils/enum'
-import AuthWrapper from '@/components/AuthWrapper'
-import LinkButton from '@/components/LinkButton'
-import Import from '../Components/ModalImportAttrbute'
-import { debounce } from 'lodash-es'
+import { isCanOption } from '@/utils/member'
+import Apply from '@/views/FeatureManage/Feature/Modal/Apply'
+import ScenesAdd from '@/views/FeatureManage/Feature/Modal/ScenesAdd'
+import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import { ModalForm, ProFormSelect } from '@ant-design/pro-form'
-import { batchSaveAndAddToCart, getFuzzyCompletionRules } from '@/services/rule-completion'
+import ProTable from '@ant-design/pro-table'
+import { Alert, Button, message, Modal, Space, Table, Tag } from 'antd'
+import { debounce } from 'lodash-es'
+import { useCallback, useRef, useState } from 'react'
+import { connect } from 'react-redux'
+import { Link } from 'react-router-dom'
+import Import from '../Components/ModalImportAttrbute'
 // import './index.scss'
 // const LINK_URL =
 //   'https://pages.c-ctrip.com/creditcard/risk/template/standardAttribute.xlsx'
@@ -453,14 +454,48 @@ function TableList(props) {
                   })),
                 })
                 if (code == 1) {
-                  message.warning(msg)
+                  // message.warning(msg)
+
+                  Modal.info({
+                    title: msg,
+                    // okText: '',
+                    width: 800,
+                    content: (
+                      <>
+                        <Table
+                          dataSource={body}
+                          columns={[
+                            {
+                              title: '规则编号',
+                              dataIndex: 'ruleNo',
+                              key: 'ruleNo',
+                              render: (text, record) => {
+                                return (
+                                  <Link
+                                    to={`/strategy-manage/completion/rule/detailsView?ruleNo=${record.ruleNo}`}>
+                                    {record.ruleNo}
+                                  </Link>
+                                )
+                              },
+                            },
+                            {
+                              title: '错误描述',
+                              dataIndex: 'desc',
+                            },
+                          ]}
+                          style={{ width: '700px' }}
+                          scroll={{ y: 300 }}
+                        />
+                      </>
+                    ),
+                  })
                 }
                 if (code === '0') {
                   message.success('操作成功')
                   return true
                 }
               }}>
-              <AlignCenterOutlined
+              <Alert
                 message="确认批量添加属性补齐至待发布清单？"
                 type="warning"
                 showIcon

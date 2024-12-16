@@ -1,7 +1,7 @@
 import React, { useState, useRef, useCallback } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
-import { Alert, Button, message, Modal, TreeSelect } from 'antd'
+import { Alert, Button, message, Modal, Table, TreeSelect } from 'antd'
 import {
   getFeatureList,
   deleteFeature,
@@ -26,6 +26,7 @@ import { ModalForm, ProFormSelect } from '@ant-design/pro-form'
 import { getAllScenesInCp } from '@/services/cp-manager/contract-manage'
 import { debounce } from 'lodash-es'
 import { batchSaveAndAddToCart, getFuzzyCompletionRules } from '@/services/rule-completion'
+import { Link } from 'react-router-dom'
 // const getEnumMap = (enumMap = []) => {
 //   let newEnumMap = {}
 //   enumMap.forEach((item) => {
@@ -487,7 +488,43 @@ function TableList(props) {
                     })),
                   })
                   if (code == 1) {
-                    message.warning(msg)
+                    if (code == 1) {
+                      // message.warning(msg)
+
+                      Modal.info({
+                        title: msg,
+                        // okText: '',
+                        width: 800,
+                        content: (
+                          <>
+                            <Table
+                              dataSource={body}
+                              columns={[
+                                {
+                                  title: '规则编号',
+                                  dataIndex: 'ruleNo',
+                                  key: 'ruleNo',
+                                  render: (text, record) => {
+                                    return (
+                                      <Link
+                                        to={`/strategy-manage/completion/rule/detailsView?ruleNo=${record.ruleNo}`}>
+                                        {record.ruleNo}
+                                      </Link>
+                                    )
+                                  },
+                                },
+                                {
+                                  title: '错误描述',
+                                  dataIndex: 'desc',
+                                },
+                              ]}
+                              style={{ width: '700px' }}
+                              scroll={{ y: 300 }}
+                            />
+                          </>
+                        ),
+                      })
+                    }
                   }
                   if (code === '0') {
                     message.success('操作成功')
@@ -500,36 +537,9 @@ function TableList(props) {
                   showIcon
                   className="mb20"
                 />
-                {/* <ProForm.Item
-                  label="接入点"
-                  name="epNo"
-                  rules={[{ required: true, message: '请选择' }]}>
-                  <Select
-                    placeholder="请选择"
-                    showSearch
-                    style={{ width: '100%' }}
-                    allowClear
-                    onChange={async (value) => {
-                      // const { list,map} = await getAllScenesForCPS({epNos:[value],ruleNo:'',ruleType:''})
-                      const scenes = await getAllScenesInCpFun(value)
-                      setScenes(scenes)
-                      // console.log("list--",list,map)
-                      // setScenes({list,map})
-                    }}
-                    // disabled={epNo}
-                  >
-                    {eventPointSelect?.map((v) => {
-                      return (
-                        <Select.Option key={v.key} value={v.code}>
-                          {v.desc}
-                        </Select.Option>
-                      )
-                    })}
-                  </Select>
-                </ProForm.Item> */}
+
                 <ProFormSelect
                   name="ruleNos"
-                  // valueEnum={scenes.scenesListEnum}
                   allowClear={false}
                   label="补齐规则编号"
                   mode="multiple"

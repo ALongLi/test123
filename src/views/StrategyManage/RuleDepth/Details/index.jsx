@@ -25,7 +25,7 @@ import { paramsToActions, actionsToParams } from '../../utils'
 import ActionEditTable from '../../Components/ActionEditTable'
 import ActionPop from '../../Components/ActionPopover'
 import { actions } from '@/views/config/dataType'
-import { useSetState } from 'ahooks'
+import { useAsyncEffect, useSetState } from 'ahooks'
 import styles from './index.module.scss'
 import './index.ctc.css'
 import LoadingButton from '@/components/LoadingButton'
@@ -279,10 +279,15 @@ const Details = (props) => {
   }
 
   const handleSearch = debounce(async (value) => {
-    if (!value) setActionsList([])
-    const { code, body } = await getFuzzyActions(value)
+    // if (!value) setActionsList([])
+    const { code, body } = await getFuzzyActions()
     setActionsList(body.map(({ name, code }) => ({ label: code + ' - ' + name, value: code })))
   }, 500)
+
+  useAsyncEffect(async () => {
+    // 量少,不用模糊搜索了,直接全量
+    await handleSearch('')
+  }, [])
   return (
     <div className={styles.fmDetails}>
       <Form
@@ -426,15 +431,12 @@ const Details = (props) => {
                 />
               </FormItem> */}
 
-              <FormItem
-                label="Action配置编号:"
-                name="pushActionCodes"
-                >
+              <FormItem label="Action配置编号:" name="pushActionCodes">
                 <Select
                   placeholder="请输入关键字搜索"
                   showSearch
                   style={{ width: '100%' }}
-                  onSearch={handleSearch}
+                  // onSearch={handleSearch}
                   allowClear
                   options={actionsList}
                   filterOption={(input, option) =>

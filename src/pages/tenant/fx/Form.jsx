@@ -89,7 +89,13 @@ export default (props) => {
         }}>
         <Row>
           <Col span={24}>
-            <ProFormSelect name="type" label="分类" showSearch valueEnum={typeMap} />
+            <ProFormSelect
+              name="type"
+              label="分类"
+              showSearch
+              valueEnum={typeMap}
+              disabled={modalType == 'edit'}
+            />
           </Col>
 
           <Col span={24}>

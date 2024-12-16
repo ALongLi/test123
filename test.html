@@ -11,6 +11,7 @@
     <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/antd/4.23.4/antd.min.js"></script> -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/dayjs/1.11.13/dayjs.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/antd/5.22.4/antd.min.js"></script>
+    <script src="test.js"></script>
   </head>
   <body>
     <div id="root"></div>
@@ -51,6 +52,44 @@
         )
       }
       ReactDOM.render(/*#__PURE__*/ React.createElement(App, null), document.getElementById('root'))
+    </script>
+
+    <script type="text/javascript">
+      const fetchComponent = async (name) => {
+        const text = await fetch(
+          `/test.js?ts=${Date.now()}` // 将打包的放到CDN上，这里填写CDN的地址加载这个打包后的js文件
+        ).then((res) => {
+          if (!res.ok) {
+            throw new Error('Network response was not ok')
+          }
+          return res.text()
+        })
+        debugger
+        const module = getParsedModule(text, name)
+        debugger
+        if (Object.keys(module.exports).includes(name)) {
+          return { default: module.exports[name] } // 这里我们可以得到打包后的组件
+        }
+        return { default: () => '加载失败' }
+      }
+      // const packages = {
+      //   // 需要什么包传什么包(为了减小打包体积)，或者在打包的时候将这些需要的包一起打包进去
+      //   react: React,
+      //   'antd/es': { Button, Form },
+      // }
+      const getParsedModule = (code) => {
+        let module = {
+          exports: {},
+        }
+        const require = (name) => {
+          debugger
+          return window[name]
+        }
+        Function('require, exports, module', code)(require, module.exports, module) // 打包UMD格式的话把这些传进去
+        debugger
+        return module
+      }
+      fetchComponent('App')
     </script>
   </body>
 </html>

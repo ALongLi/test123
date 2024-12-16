@@ -28,7 +28,12 @@ import { FLOW_TYPE } from '@/components/FlowChart/config/flows'
 import { NODE_TYPE } from '@/components/FlowChart/config/nodes'
 import GraphView from '@/components/Graph2'
 import { ActionContent } from '@/components/TipsDesc/flow'
-import { getAllVariable, getMerchantAction,getAllOnlineWideTables,getSingerWideTable } from '@/services/strategy-manage/action'
+import {
+  getAllVariable,
+  getMerchantAction,
+  getAllOnlineWideTables,
+  getSingerWideTable,
+} from '@/services/strategy-manage/action'
 import { getDetailByEpNo } from '@/services/strategy-manage/rule-speed'
 import { getAttrFeature } from '@/services/graph'
 import { isCanOption } from '@/utils/member'
@@ -41,8 +46,8 @@ import styles from './index.module.scss'
 import './index.scss'
 import { useAsyncEffect, useSetState } from 'ahooks'
 import { WorksheetTypeEnum } from '@/config/strategyManager'
-import { getExtDimensions, getOfflineBlackTypes } from '@/services/common'
-import { platformEnum, platform } from '@/utils'
+import { getExtDimensions, getFuzzyActions, getOfflineBlackTypes } from '@/services/common'
+import { platformEnum, platform, debounce } from '@/utils'
 import { cloneDeep } from 'lodash-es'
 
 const customLayout = {
@@ -86,11 +91,13 @@ function DetailsView(props) {
   })
   const [decisionTable, setDecisionTable] = useState([])
   const [selectNos, setSelectNos] = useState('')
+  const [actionsList, setActionsList] = useState([])
+
   const [riskLevelConfigId, setRiskLevelConfigId] = useState('')
   const [state, setState] = useSetState({
     bwList: [],
     varList: [],
-    wideTableList:[],
+    wideTableList: [],
     merchantList: [],
     dimensionList: [], // 扩展维度的枚举
     attrFeature: {},
@@ -177,26 +184,26 @@ function DetailsView(props) {
           }
         }),
       }))
-       // 获取所有宽表表名
-       const { body: allWideList } = await getAllOnlineWideTables()
-       const wideTableList = allWideList.map((item) => ({
-         label: item.tableName,
-         value: item.tableName,
-         inputs: item.inputs.map((colItem) => {
-           return {
-             ...colItem,
-             label:colItem.columnName,
-             value: colItem.columnName,
-           }
-         }),
-         outputs: item.outputs.map((colItem) => {
-           return {
-             ...colItem,
-             label:colItem.columnName,
-             value: colItem.columnName,
-           }
-         }),
-       }))
+      // 获取所有宽表表名
+      const { body: allWideList } = await getAllOnlineWideTables()
+      const wideTableList = allWideList.map((item) => ({
+        label: item.tableName,
+        value: item.tableName,
+        inputs: item.inputs.map((colItem) => {
+          return {
+            ...colItem,
+            label: colItem.columnName,
+            value: colItem.columnName,
+          }
+        }),
+        outputs: item.outputs.map((colItem) => {
+          return {
+            ...colItem,
+            label: colItem.columnName,
+            value: colItem.columnName,
+          }
+        }),
+      }))
       //所有商户类型
       const { body: merchant } = await getMerchantAction()
       const merchantList = merchant.map((item) => ({
@@ -548,78 +555,76 @@ function DetailsView(props) {
         case ACTIONS_TYPE.WIDE_TABLE:
           dom = (
             <div className="df mb20" key={`${ACTIONS_TYPE.WIDE_TABLE}_${index}`}>
-            <div className="w17b pr10 tar">操作{index + 1}:</div>
-            <div className="customerInput w70b">
-              <Input className="mb5" addonBefore="类型" defaultValue={'推送实时宽表'} disabled />
-              <div className="df mb5">
-                <span className="leftTitle">表名</span>
-                <Select
-                  placeholder="请选择"
-                  showSearch
-                  disabled
-                  defaultValue={item.subjectJson.tableName}
-                  style={{ width: '100%' }}
-                />
-              </div>
-
-              <div className="df mb5">
-                <span className="leftTitle">入参</span>
-                <div className="w100b infoBorderColor p5">
-                  {item.subjectJson['inputs']?.map((columnsItem, columnIndex) => {
-                    const childData = state.wideTableList.filter((varItem) => {
-                      return varItem.value == item.subjectJson.tableName
-                    })
-                    return (
-                      <div
-                        key={`${item.subjectJson.tableName}-${columnsItem.columnName}-${index}`}
-                        className="df">
-                        <Select
-                          placeholder="请选择"
-                          showSearch
-                          disabled
-                          style={{ width: '250px' }}
-                          options={childData[0]?.inputs}
-                          defaultValue={columnsItem.columnName}></Select>
-                        <Select
-                          disabled
-                          style={{ width: '50%', marginLeft: '3px' }}
-                          defaultValue={columnsItem.columnValue}></Select>
-
-                      </div>
-                    )
-                  })}
+              <div className="w17b pr10 tar">操作{index + 1}:</div>
+              <div className="customerInput w70b">
+                <Input className="mb5" addonBefore="类型" defaultValue={'推送实时宽表'} disabled />
+                <div className="df mb5">
+                  <span className="leftTitle">表名</span>
+                  <Select
+                    placeholder="请选择"
+                    showSearch
+                    disabled
+                    defaultValue={item.subjectJson.tableName}
+                    style={{ width: '100%' }}
+                  />
                 </div>
-              </div>
-              <div className="df mb5">
-                <span className="leftTitle">出参</span>
-                <div className="w100b infoBorderColor p5">
-                  {item.subjectJson['outputs']?.map((columnsItem, columnIndex) => {
-                    const childData = state.wideTableList.filter((varItem) => {
-                      return varItem.value == item.subjectJson.tableName
-                    })
-                    return (
-                      <div
-                        key={`${item.subjectJson.tableName}-${columnsItem.columnName}-${index}`}
-                        className="df">
-                        <Select
-                          placeholder="请选择"
-                          showSearch
-                          disabled
-                          style={{ width: '250px' }}
-                          options={childData[0]?.outputs}
-                          defaultValue={columnsItem.columnName}></Select>
-                        <Select
-                          disabled
-                          style={{ width: '50%', marginLeft: '3px' }}
-                          defaultValue={columnsItem.columnValue}></Select>
 
-                      </div>
-                    )
-                  })}
+                <div className="df mb5">
+                  <span className="leftTitle">入参</span>
+                  <div className="w100b infoBorderColor p5">
+                    {item.subjectJson['inputs']?.map((columnsItem, columnIndex) => {
+                      const childData = state.wideTableList.filter((varItem) => {
+                        return varItem.value == item.subjectJson.tableName
+                      })
+                      return (
+                        <div
+                          key={`${item.subjectJson.tableName}-${columnsItem.columnName}-${index}`}
+                          className="df">
+                          <Select
+                            placeholder="请选择"
+                            showSearch
+                            disabled
+                            style={{ width: '250px' }}
+                            options={childData[0]?.inputs}
+                            defaultValue={columnsItem.columnName}></Select>
+                          <Select
+                            disabled
+                            style={{ width: '50%', marginLeft: '3px' }}
+                            defaultValue={columnsItem.columnValue}></Select>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+                <div className="df mb5">
+                  <span className="leftTitle">出参</span>
+                  <div className="w100b infoBorderColor p5">
+                    {item.subjectJson['outputs']?.map((columnsItem, columnIndex) => {
+                      const childData = state.wideTableList.filter((varItem) => {
+                        return varItem.value == item.subjectJson.tableName
+                      })
+                      return (
+                        <div
+                          key={`${item.subjectJson.tableName}-${columnsItem.columnName}-${index}`}
+                          className="df">
+                          <Select
+                            placeholder="请选择"
+                            showSearch
+                            disabled
+                            style={{ width: '250px' }}
+                            options={childData[0]?.outputs}
+                            defaultValue={columnsItem.columnName}></Select>
+                          <Select
+                            disabled
+                            style={{ width: '50%', marginLeft: '3px' }}
+                            defaultValue={columnsItem.columnValue}></Select>
+                        </div>
+                      )
+                    })}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
           )
           break
         // 推送实时变量
@@ -920,6 +925,17 @@ function DetailsView(props) {
     }
     onClose()
   }
+
+  const handleActionSearch = debounce(async (value) => {
+    // if (!value) setActionsList([])
+    const { code, body } = await getFuzzyActions()
+    setActionsList(body.map(({ name, code }) => ({ label: code + ' - ' + name, value: code })))
+  }, 500)
+
+  useAsyncEffect(async () => {
+    // 量少,不用模糊搜索了,直接全量
+    await handleActionSearch('')
+  }, [])
   return (
     <div className={styles.fmDetails}>
       <Card title="基本信息" bordered={false}>
@@ -1127,18 +1143,15 @@ function DetailsView(props) {
             // </Col>
             <>
               <Col span={24}>
-                <Form.Item
-                  label="Action配置编号:"
-                  name="pushActionCodes"
-                  >
+                <Form.Item label="Action配置编号:" name="pushActionCodes">
                   <Select
                     placeholder="请输入关键字搜索"
                     showSearch
                     style={{ width: '100%' }}
                     // onSearch={handleActionSearch}
                     allowClear
-                    // options={actionsList}
-                    fieldNames={{ label: 'code', value: 'code' }}
+                    options={actionsList}
+                    // fieldNames={{ label: 'code', value: 'code' }}
                     mode="multiple"></Select>
                 </Form.Item>
               </Col>

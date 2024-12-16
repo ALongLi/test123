@@ -1993,10 +1993,15 @@ function Detail(props) {
   }
 
   const handleActionSearch = debounce(async (value) => {
-    if (!value) setActionsList([])
-    const { code, body } = await getFuzzyActions(value)
+    // if (!value) setActionsList([])
+    const { code, body } = await getFuzzyActions()
     setActionsList(body.map(({ name, code }) => ({ label: code + ' - ' + name, value: code })))
   }, 500)
+
+  useAsyncEffect(async () => {
+    // 量少,不用模糊搜索了,直接全量
+    await handleActionSearch('')
+  }, [])
   // 进入页面获取枚举值
   useAsyncEffect(async () => {
     const { body } = await getAllBwListNos()
@@ -2390,15 +2395,12 @@ function Detail(props) {
               <Col span={24}>{renderActions(currentNode.data.busiData.actions)}</Col> */}
 
               <Col span={24}>
-                <Form.Item
-                  label="Action配置编号:"
-                  name="pushActionCodes"
-                  >
+                <Form.Item label="Action配置编号:" name="pushActionCodes">
                   <Select
                     placeholder="请输入关键字搜索"
                     showSearch
                     style={{ width: '100%' }}
-                    onSearch={handleActionSearch}
+                    // onSearch={handleActionSearch}
                     allowClear
                     options={actionsList}
                     filterOption={(input, option) =>
