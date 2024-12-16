@@ -1493,7 +1493,7 @@ const Index = (props) => {
               creatorButtonText: '推送实时宽表',
               newRecordType: 'dataSource',
             }}
-            scroll={{ x: '100%' }}
+            scroll={{ x:1200  }} //表格外有一层formItem的宽度限制，只要这边开启x滚动,无论数值 超出formItem设置的宽度就会scroll
             toolBarRender={() => []}
             columns={columnsWidetable}
             editable={{
