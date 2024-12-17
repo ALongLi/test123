@@ -231,7 +231,6 @@ const Index = (props) => {
             const table = state.wideTableList.filter((item) => {
               return item.value == value
             })[0]
-            console.log('table--', table)
 
             let tmpInput = []
             let tmpOutput = []
@@ -280,7 +279,6 @@ const Index = (props) => {
           })[0]
         }
 
-        console.log('table入参--', table, record)
         return (
           <WideInput
             attrFeature={state.attrFeature}
@@ -348,6 +346,7 @@ const Index = (props) => {
     {
       title: '操作',
       width: 100,
+      fixed: 'right',
       valueType: 'option',
       render: (text, record, _, action) => [
         <a
@@ -1509,6 +1508,7 @@ const Index = (props) => {
             creatorButtonText: '推送实时宽表',
             newRecordType: 'dataSource',
           }}
+          scroll={{ x: 1200 }} //表格外有一层formItem的宽度限制，只要这边开启x滚动,无论数值 超出formItem设置的宽度就会scroll
           toolBarRender={() => []}
           columns={columnsWidetable}
           editable={{
