@@ -61,6 +61,6 @@ export async function batchSaveAndAddToCart(data) {
   return post({
     url: 'completionRule/saveAndAddToCart',
     data,
-    showMsg: true,
+    // showMsg: true,
   })
 }

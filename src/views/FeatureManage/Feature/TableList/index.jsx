@@ -524,8 +524,7 @@ function TableList(props) {
                         </>
                       ),
                     })
-                  }
-                  if (code == '-4') {
+                  } else if (code == '-4') {
                     Modal.info({
                       title: '补齐校验不通过',
                       content: (
@@ -543,10 +542,11 @@ function TableList(props) {
                         </div>
                       ),
                     })
-                  }
-                  if (code === '0') {
+                  } else if (code === '0') {
                     message.success('操作成功')
                     return true
+                  } else {
+                    message.error(msg)
                   }
                 }}>
                 <Alert
