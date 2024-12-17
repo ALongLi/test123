@@ -62,15 +62,17 @@ const Details = (props) => {
     }
   }
   useAsyncEffect(async () => {
-    const { body } = await getCompletionRuleDetail({
-      ruleNo,
-      ruleVersion,
-    })
+    if (ruleNo) {
+      const { body } = await getCompletionRuleDetail({
+        ruleNo,
+        ruleVersion,
+      })
 
-    const { epNo } = body
-    const scenesRes = await getAllScenesInCpFun(epNo)
-    setScenes(scenesRes)
-    setDetails(body)
+      const { epNo } = body
+      const scenesRes = await getAllScenesInCpFun(epNo)
+      setScenes(scenesRes)
+      setDetails(body)
+    }
   }, [])
   return (
     <div className="cpDetails">
