@@ -20,7 +20,7 @@ export function batchEnable(param) {
 export function deleteListRule(param) {
   let opts = {
     url: `rsk-bwlist/list-rule/delete?id=${param}`,
-    showMsg: true,
+    showMsg: false,
   }
   return request(opts)
 }
@@ -53,7 +53,7 @@ export function auditAndEnable(param) {
 export function saveRule(param) {
   let opts = {
     url: 'rsk-bwlist/list-rule/save',
-    showMsg: true,
+    showMsg: false,
     param,
   }
   return request(opts)
@@ -63,7 +63,7 @@ export function saveRule(param) {
 export function ruleCompile(param) {
   let opts = {
     url: 'rsk-bwlist/list-rule/compile',
-    showMsg: true,
+    showMsg: false,
     param,
   }
   return request(opts)

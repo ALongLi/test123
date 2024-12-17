@@ -60,6 +60,9 @@ function TableList(props) {
       title: '名单库编号', //枚举
       dataIndex: 'listNo',
       valueEnum: listNoEnum,
+      fieldProps: {
+        showSearch: true
+      },
       sorter: (a, b) => a.listNo.localeCompare(b.listNo, 'zh-CN'),
     },
     {
