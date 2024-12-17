@@ -1,5 +1,6 @@
 import LayoutPage from '@/layout'
 import { getQConfig } from '@/services/common'
+import { getPushConfigDetail } from '@/services/strategy-manage/push-action'
 import { getTenantAndDomain } from '@/services/tenant/tenAndUser'
 import {
   AimOutlined,
@@ -16,22 +17,37 @@ import {
   UsergroupAddOutlined,
   WarningOutlined,
 } from '@ant-design/icons'
+import queryString from 'query-string'
 import { EventQueryModule, FactMonitorModule, IndexRouteItem } from '../common'
 import { lazyLoad } from '../lazyload'
-
 // NSE菜单页
 const nseRouteList = [
   {
     path: '',
     element: <LayoutPage />,
     id: 'root-layout',
-    loader: async ({ params }, ...rest) => {
+    loader: async ({ params, ...rest }) => {
       const { data } = await getQConfig()
       window.domainMap = data
       if (window.tenantAndDomain?.rsk_tenant_id) {
         return window.tenantAndDomain
       }
       const res = await getTenantAndDomain()
+      const location = window.location
+      if (location.pathname === '/strategy-manage/push-config/details') {
+        const queryObj = queryString.parse(location.search)
+        const { actionNo, ruleVersion } = queryObj
+        const { code, body } = await getPushConfigDetail({
+          actionCode: actionNo,
+          ruleVersion,
+        })
+        return (
+          {
+            ...res,
+            ...body,
+          } || null
+        )
+      }
 
       return res || null
     },

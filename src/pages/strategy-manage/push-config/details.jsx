@@ -17,6 +17,7 @@ import LoadingButton from '@/components/LoadingButton'
 import { platform, platformEnum } from '@/utils'
 import { actionsToParams, paramsToActions } from '@/views/StrategyManage/utils'
 import { getRuleActions } from '@/services/common'
+import { useRouteLoaderData } from 'react-router-dom'
 const FormItem = Form.Item
 const layout = {
   labelCol: {
@@ -44,7 +45,8 @@ const { TextArea } = Input
 const Details = (props) => {
   const { goto, type = 'add', query } = props
   const { ruleNo = '', ruleVersion = '' } = query || {}
-  const [details, setDetails] = useState({})
+  // const [details, setDetails] = useState({})
+  const details = useRouteLoaderData('root-layout')
 
   const [form] = Form.useForm()
   // action决策配置
@@ -111,66 +113,66 @@ const Details = (props) => {
     const { code, body } = await getRuleActions()
     setRuleActions(body)
   }, [])
-  useAsyncEffect(async () => {
-    if (ruleNo) {
-      const { code, body } = await getPushConfigDetail({
-        actionCode: ruleNo,
-        ruleVersion,
-      })
-      if (code === '0') {
-        // details = res.body
-        setDetails(body)
-        form.setFieldsValue(body)
-        const dataSource = paramsToActions(body.actions || [])
-        setDataSource(dataSource)
+  // useAsyncEffect(async () => {
+  //   if (ruleNo) {
+  //     const { code, body } = await getPushConfigDetail({
+  //       actionCode: ruleNo,
+  //       ruleVersion,
+  //     })
+  //     if (code === '0') {
+  //       // details = res.body
+  //       setDetails(body)
+  //       form.setFieldsValue(body)
+  //       const dataSource = paramsToActions(body.actions || [])
+  //       setDataSource(dataSource)
 
-        let arr = []
-        const {
-          dataSourceTP,
-          dataSourceQmq,
-          dataSourceEmail,
-          dataSourceEngine,
-          dataSourceVARIABLE = [],
-          dataSourceWIDETABLE,
+  //       let arr = []
+  //       const {
+  //         dataSourceTP,
+  //         dataSourceQmq,
+  //         dataSourceEmail,
+  //         dataSourceEngine,
+  //         dataSourceVARIABLE = [],
+  //         dataSourceWIDETABLE,
 
-          dataSourceMerchant,
-          dataSourceWorkOrder,
-          dataSourceAutoMatic = [],
-        } = dataSource
-        // 推送实时宽表
-        if (dataSourceWIDETABLE.length > 0) {
-          arr.push('WIDE_TABLE')
-        }
-        if (dataSourceTP.length > 0) {
-          arr.push('SEND_TRIPPAL')
-        }
-        if (dataSourceQmq.length > 0) {
-          arr.push('SEND_QMQ')
-        }
-        if (dataSourceEmail.length > 0) {
-          arr.push('SEND_EMAIL')
-        }
-        // 推送引擎名单库
-        if (dataSourceEngine.length > 0) {
-          arr.push('PUSH_ENGINE_LIST')
-        }
-        if (dataSourceVARIABLE.length > 0) {
-          arr.push('PUSH_VARIABLE')
-        }
-        // 自动定性且录黑 回显
-        if (dataSourceAutoMatic.length > 0) {
-          arr.push('OFFLINE_AUTO_WORKSHEET')
-        }
-        if (dataSourceWorkOrder.length > 0) {
-          arr.push('CREATE_WORKSHEET')
-        }
-        if (dataSourceMerchant.length > 0) {
-          arr.push('MERCHANT_DISPOSAL')
-        }
-        setActionsType(arr)
-      }
-    }
-  }, [])
+  //         dataSourceMerchant,
+  //         dataSourceWorkOrder,
+  //         dataSourceAutoMatic = [],
+  //       } = dataSource
+  //       // 推送实时宽表
+  //       if (dataSourceWIDETABLE.length > 0) {
+  //         arr.push('WIDE_TABLE')
+  //       }
+  //       if (dataSourceTP.length > 0) {
+  //         arr.push('SEND_TRIPPAL')
+  //       }
+  //       if (dataSourceQmq.length > 0) {
+  //         arr.push('SEND_QMQ')
+  //       }
+  //       if (dataSourceEmail.length > 0) {
+  //         arr.push('SEND_EMAIL')
+  //       }
+  //       // 推送引擎名单库
+  //       if (dataSourceEngine.length > 0) {
+  //         arr.push('PUSH_ENGINE_LIST')
+  //       }
+  //       if (dataSourceVARIABLE.length > 0) {
+  //         arr.push('PUSH_VARIABLE')
+  //       }
+  //       // 自动定性且录黑 回显
+  //       if (dataSourceAutoMatic.length > 0) {
+  //         arr.push('OFFLINE_AUTO_WORKSHEET')
+  //       }
+  //       if (dataSourceWorkOrder.length > 0) {
+  //         arr.push('CREATE_WORKSHEET')
+  //       }
+  //       if (dataSourceMerchant.length > 0) {
+  //         arr.push('MERCHANT_DISPOSAL')
+  //       }
+  //       setActionsType(arr)
+  //     }
+  //   }
+  // }, [])
 
   // 决策信息--决策操作下拉框选择
   const handleChange = (vals) => {

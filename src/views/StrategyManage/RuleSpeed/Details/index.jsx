@@ -562,7 +562,7 @@ const Details = (props) => {
           </FormItem>
           {platform == platformEnum.NSE && isCanOption(roles, ['B00000251']) && (
             <>
-              {/* <FormItem
+              <FormItem
                 label="决策操作:"
                 {...formItemLayout2}
                 rules={[{ required: false, message: '请选择' }]}>
@@ -590,7 +590,7 @@ const Details = (props) => {
                   formMerchat={formMerchat}
                   formWorkOrder={formWorkOrder}
                 />
-              </FormItem> */}
+              </FormItem>
               <FormItem label="Action配置编号:" name="pushActionCodes">
                 <Select
                   placeholder="请输入关键字搜索"
