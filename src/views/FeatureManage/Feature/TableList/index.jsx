@@ -490,10 +490,10 @@ function TableList(props) {
                   })
                   if (code == 1) {
                     // message.warning(msg)
-
                     Modal.info({
                       title: msg,
                       // okText: '',
+                      // getContainer: document.getElementById('content'),
                       width: 800,
                       content: (
                         <>
@@ -506,10 +506,15 @@ function TableList(props) {
                                 key: 'ruleNo',
                                 render: (text, record) => {
                                   return (
-                                    <Link
-                                      to={`/strategy-manage/completion/rule/detailsView?ruleNo=${record.ruleNo}`}>
-                                      {record.ruleNo}
-                                    </Link>
+                                    <a
+                                      key="detail"
+                                      id="detail"
+                                      // goto={goto}
+                                      href={`/strategy-manage/completion/rule/detailsView?ruleNo=${record.ruleNo}`}
+                                      target="_blank"
+                                      rel="noreferrer">
+                                      {text}
+                                    </a>
                                   )
                                 },
                               },
@@ -524,6 +529,44 @@ function TableList(props) {
                         </>
                       ),
                     })
+
+                    // Modal.info({
+                    //   title: msg,
+                    //   width: 800,
+
+                    //   content: (
+                    //     <div>
+                    //       <Table
+                    //         dataSource={body}
+                    //         columns={[
+                    //           {
+                    //             title: '规则编号',
+                    //             dataIndex: 'ruleNo',
+                    //             key: 'ruleNo',
+                    //             render: (text, record) => {
+                    //               return (
+                    //                 <LinkButton
+                    //                   key="detail"
+                    //                   id="detail"
+                    //                   goto={goto}
+                    //                   href={`/strategy-manage/completion/rule/detailsView?ruleNo=${record.ruleNo}`}>
+                    //                   {text}
+                    //                 </LinkButton>
+                    //               )
+                    //             },
+                    //           },
+                    //           {
+                    //             title: '错误描述',
+                    //             dataIndex: 'desc',
+                    //           },
+                    //         ]}
+                    //         style={{ width: '700px' }}
+                    //         scroll={{ y: 300 }}
+                    //       />
+                    //     </div>
+                    //   ),
+                    //   onOk() {},
+                    // })
                   } else if (code == '-4') {
                     Modal.info({
                       title: '补齐校验不通过',
