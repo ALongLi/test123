@@ -1100,16 +1100,19 @@ const Index = (props) => {
           return result
         }, {})
         return extDataMap?.map(({ key, value }) => {
+          const enumLabel = enumObject[key?.replace('extDataMap.', '')]
           debugger
-          return (
-            <>
-              <Tag>
-                {enumObject[key?.replace('extDataMap.', '')]} :{' '}
-                {typeof value === 'string' ? value?.replace('$', '') : ''}{' '}
-              </Tag>{' '}
-              <br />
-            </>
-          )
+          if (enumLabel) {
+            return (
+              <>
+                <Tag>
+                  {enumObject[key?.replace('extDataMap.', '')]} :{' '}
+                  {typeof value === 'string' ? value?.replace('$', '') : ''}{' '}
+                </Tag>{' '}
+                <br />
+              </>
+            )
+          }
         })
       },
     },
@@ -1213,7 +1216,7 @@ const Index = (props) => {
     const dimensionList = allExtDimensions
     const { body: allAutoWork } = await getOfflineAutoWorksheetActionFields()
     const { body: blackTypeList } = await getOfflineBlackTypes()
-
+    debugger
     setState({
       bwList,
       varList,

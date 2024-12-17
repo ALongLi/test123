@@ -24,6 +24,7 @@ const Index = (props) => {
   useAsyncEffect(async () => {
     // 推送引擎名单 扩展维度枚举值
     const { body: dimensionList } = await getExtDimensions()
+    debugger
     const { body: blackTypeList } = await getOfflineBlackTypes()
     console.log('dataSource?.dataSourceAutoMatic--', dataSource?.dataSourceAutoMatic)
     const dataSourceAutoMaticModified = dataSource?.dataSourceAutoMatic?.map((item) => {
@@ -376,15 +377,18 @@ const Index = (props) => {
           return result
         }, {})
         return extDataMap?.map(({ key, value }) => {
-          return (
-            <>
-              <Tag>
-                {enumObject[key?.replace('extDataMap.', '')]} :
-                {typeof value === 'string' ? value?.replace('$', '') : ''}{' '}
-              </Tag>{' '}
-              <br />
-            </>
-          )
+          const enumLabel = enumObject[key?.replace('extDataMap.', '')]
+          debugger
+          if (enumLabel) {
+            return (
+              <>
+                <Tag>
+                  {enumLabel} : {typeof value === 'string' ? value?.replace('$', '') : ''}{' '}
+                </Tag>{' '}
+                <br />
+              </>
+            )
+          }
         })
       },
     },
