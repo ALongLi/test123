@@ -137,7 +137,7 @@ const detail = ({ allEnumObj, goto, type }) => {
               <ProFormSelect name='validityUnit' placeholder='请选择' valueEnum={validityUnitsEnum} />
             </Space>
           </FormItem>
-          <ProFormTextArea name='ruleDesc' label='配置描述' />
+          <ProFormTextArea name='ruleDesc' label='配置描述' rules={[{ required: true, message: '请输入' }]}/>
         </Card>
 
         <Card title="配置信息">
