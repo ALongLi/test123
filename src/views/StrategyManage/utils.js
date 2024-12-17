@@ -7,16 +7,16 @@
  */
 export const paramsToActions = (actions) => {
   let newActions = {
-    dataSourceTP:[],
+    dataSourceTP: [],
     dataSourceQmq: [],
     dataSourceEmail: [],
     dataSourceCounter: [],
     dataSourceEngine: [],
-    dataSourceWIDETABLE:[],
+    dataSourceWIDETABLE: [],
     dataSourceVARIABLE: [],
     dataSourceMerchant: [],
     dataSourceWorkOrder: [],
-    dataSourceAutoMatic:[], // 自动定性且录黑服务
+    dataSourceAutoMatic: [], // 自动定性且录黑服务
   }
   if (actions?.length > 0) {
     actions.forEach((item, i) => {
@@ -50,7 +50,7 @@ export const paramsToActions = (actions) => {
             ...subjectJson,
           })
           break
-          // 推送引擎名单库
+        // 推送引擎名单库
         case 'PUSH_ENGINE_LIST': {
           const formatJson = {
             ...subjectJson,
@@ -72,7 +72,11 @@ export const paramsToActions = (actions) => {
           for (const key in subjectJson) {
             if (Object.hasOwnProperty.call(subjectJson, key)) {
               const element = subjectJson[key]
-              if (key.startsWith('extDataMap') && !key.endsWith('[script]')) {
+              if (
+                key.startsWith('extDataMap') &&
+                !key.endsWith('[script]') &&
+                key !== 'extDataMap.undefined' //异常数据排除掉
+              ) {
                 extDataMap.push({
                   key: key,
                   value: element,
@@ -85,7 +89,7 @@ export const paramsToActions = (actions) => {
             id: `00${i}`,
             ...formatJson,
             dataMap,
-            extDataMap
+            extDataMap,
           })
           break
         }
@@ -105,7 +109,7 @@ export const paramsToActions = (actions) => {
             ...subjectJson,
           })
           break
-        
+
         // 自动定性且录黑 回显数据处理
         case 'OFFLINE_AUTO_WORKSHEET':
           newActions.dataSourceAutoMatic.push({
@@ -113,7 +117,7 @@ export const paramsToActions = (actions) => {
             id: `00${i}`,
             ...subjectJson,
           })
-        break
+          break
         case 'MERCHANT_DISPOSAL':
           newActions.dataSourceMerchant.push({
             action: item.action,
@@ -128,7 +132,7 @@ export const paramsToActions = (actions) => {
             ...subjectJson,
           })
           break
-     
+
         default:
           break
       }
@@ -152,24 +156,24 @@ export const actionsToParams = (
     dataSourceVARIABLE = [],
     dataSourceMerchant = [],
     dataSourceWorkOrder = [],
-    dataSourceAutoMatic = [] ,// 自动定性且录黑服务
+    dataSourceAutoMatic = [], // 自动定性且录黑服务
   },
   actionsType = [
     'SEND_TRIPPAL',
     'SEND_QMQ',
     'SEND_EMAIL',
     'PUSH_ENGINE_LIST',
-    'WIDE_TABLE',// 推送实时宽表
+    'WIDE_TABLE', // 推送实时宽表
     'PUSH_VARIABLE',
     'MERCHANT_DISPOSAL',
     'CREATE_WORKSHEET',
-    'OFFLINE_AUTO_WORKSHEET' // 自动定性且录黑服务
+    'OFFLINE_AUTO_WORKSHEET', // 自动定性且录黑服务
   ]
 ) => {
   let actions = []
-// 发送TP消息
+  // 发送TP消息
   actionsType.includes('SEND_TRIPPAL') &&
-   dataSourceTP?.forEach((item) => {
+    dataSourceTP?.forEach((item) => {
       const subjectJson = {
         receivers: item?.receivers,
         content: item?.content,
@@ -211,43 +215,55 @@ export const actionsToParams = (
   //       subjectJson: JSON.stringify(subjectJson),
   //     })
   //   })
- //提交接口时传入参extDataMap 推送引擎名单库
+  //提交接口时传入参extDataMap 推送引擎名单库
   actionsType.includes('PUSH_ENGINE_LIST') &&
-    dataSourceEngine?.forEach(({ listNo, listHitDetail, dataMap, ttl, action,relationId,extDataMap }) => {
-      const formatDataMap = dataMap.reduce((previous, current) => {
-        previous[current.key] = current.value
-        return previous
-      }, {})
+    dataSourceEngine?.forEach(
+      ({ listNo, listHitDetail, dataMap, ttl, action, relationId, extDataMap }) => {
+        const formatDataMap = dataMap.reduce((previous, current) => {
+          previous[current.key] = current.value
+          return previous
+        }, {})
 
-     const formatExtData = {};
-    for (const key in extDataMap) {
-      if (extDataMap.hasOwnProperty(key) && !extDataMap[key].key) {
-        // const newKey = extDataMap[key].key.replace("extDataMap.", "");
-        // formatExtData[newKey] = extDataMap[key].value;
-        formatExtData[`extDataMap.${key}`] = extDataMap[key];
-      
-      }else if (extDataMap.hasOwnProperty(key) &&  extDataMap[key] &&  extDataMap[key].key && extDataMap[key].key.startsWith("extDataMap.")) {
-        const newKey = extDataMap[key].key
-        formatExtData[newKey] = extDataMap[key].value;
+        const formatExtData = {}
+        for (const key in extDataMap) {
+          if (extDataMap.hasOwnProperty(key) && !extDataMap[key].key) {
+            // const newKey = extDataMap[key].key.replace("extDataMap.", "");
+            // formatExtData[newKey] = extDataMap[key].value;
+            formatExtData[`extDataMap.${key}`] = extDataMap[key]
+          } else if (
+            extDataMap.hasOwnProperty(key) &&
+            extDataMap[key] &&
+            extDataMap[key].key &&
+            extDataMap[key].key.startsWith('extDataMap.')
+          ) {
+            const newKey = extDataMap[key].key
+            formatExtData[newKey] = extDataMap[key].value
+          }
+        }
+        const subjectJson = {
+          listNo,
+          ...formatDataMap,
+          ttl,
+          listHitDetail,
+          relationId,
+          ...formatExtData,
+        }
+        actions.push({
+          action,
+          subjectJson: JSON.stringify(subjectJson),
+        })
       }
-      }
-      const subjectJson = { listNo, ...formatDataMap, ttl, listHitDetail,relationId,...formatExtData }
+    )
+  // 推送实时宽表
+  actionsType.includes('WIDE_TABLE') &&
+    dataSourceWIDETABLE?.forEach(({ tableName, inputs, outputs, action }) => {
+      const subjectJson = { tableName, inputs, outputs }
+      console.log('subjectJson---', subjectJson)
       actions.push({
         action,
         subjectJson: JSON.stringify(subjectJson),
       })
     })
-   // 推送实时宽表
-   actionsType.includes('WIDE_TABLE') &&
-
-   dataSourceWIDETABLE?.forEach(({ tableName, inputs,outputs, action }) => {
-     const subjectJson = { tableName, inputs,outputs }
-     console.log('subjectJson---',subjectJson)
-     actions.push({
-       action,
-       subjectJson: JSON.stringify(subjectJson),
-     })
-   })
   // 推送实时变量
   actionsType.includes('PUSH_VARIABLE') &&
     dataSourceVARIABLE?.forEach(({ tableName, columns, action }) => {
@@ -259,46 +275,45 @@ export const actionsToParams = (
     })
   // 自动定性且录黑服务保存提交 快速规则深度规则提交
   actionsType.includes('OFFLINE_AUTO_WORKSHEET') &&
-    dataSourceAutoMatic?.forEach(({ judgeType, columns, action, blackColumns}) => {
-      const subjectJson = {columns:columns.concat(blackColumns) }
-    
+    dataSourceAutoMatic?.forEach(({ judgeType, columns, action, blackColumns }) => {
+      const subjectJson = { columns: columns.concat(blackColumns) }
+
       // 往数组中添加对象
-      const addObject = (obj) =>{
+      const addObject = (obj) => {
         // 检查是否已存在相同对象
-          const existingIndex =subjectJson?.columns.findIndex(item => {
-            // 对象的唯一属性相同
-            return item.columnValue === obj.columnValue;
-          });
-
-          // 如果找不到相同对象，则将新对象添加到数组中
-          if (existingIndex === -1) {
-            subjectJson?.columns.push(obj);
-            
-          } 
-      }
-      if(judgeType === 'judgeB'){ 
-        addObject( {
-          "columnName":"judgeType",
-          "columnValue":"M",
-          "columnValueType":"RAW"
+        const existingIndex = subjectJson?.columns.findIndex((item) => {
+          // 对象的唯一属性相同
+          return item.columnValue === obj.columnValue
         })
-      }else if(judgeType === 'judgeA'){
-        
+
+        // 如果找不到相同对象，则将新对象添加到数组中
+        if (existingIndex === -1) {
+          subjectJson?.columns.push(obj)
+        }
+      }
+      if (judgeType === 'judgeB') {
         addObject({
-            "columnName":"judgeType",
-            "columnValue":"A",
-            "columnValueType":"RAW"
+          columnName: 'judgeType',
+          columnValue: 'M',
+          columnValueType: 'RAW',
+        })
+      } else if (judgeType === 'judgeA') {
+        addObject({
+          columnName: 'judgeType',
+          columnValue: 'A',
+          columnValueType: 'RAW',
         })
       }
 
-      subjectJson.columns = subjectJson?.columns?.filter(column => column && column.columnName !== undefined && column.columnValue !== undefined);
-     
+      subjectJson.columns = subjectJson?.columns?.filter(
+        (column) => column && column.columnName !== undefined && column.columnValue !== undefined
+      )
+
       actions.push({
         action,
         subjectJson: JSON.stringify(subjectJson),
       })
-     
-  })
+    })
   actionsType.includes('MERCHANT_DISPOSAL') &&
     dataSourceMerchant?.forEach(({ columns, action }) => {
       const subjectJson = { columns }
@@ -308,7 +323,7 @@ export const actionsToParams = (
       })
     })
   actionsType.includes('CREATE_WORKSHEET') &&
-  dataSourceWorkOrder?.forEach(({ worksheetType, action }) => {
+    dataSourceWorkOrder?.forEach(({ worksheetType, action }) => {
       const subjectJson = { worksheetType }
       actions.push({
         action,

@@ -64,7 +64,7 @@ const Index = (props) => {
     dataSourceMerchant,
     dataSourceWorkOrder,
   } = dataSource
-  console.log('dataSourceAutoMatic', dataSourceAutoMatic)
+  console.log('dataSourceEngine', dataSourceEngine)
   const [state, setState] = useSetState({
     bwList: [],
     varList: [], // 实时变量表名
