@@ -128,16 +128,17 @@ const detail = ({ allEnumObj, goto, type }) => {
           <ProFormText
             name="ruleNo"
             label="配置编号"
+            disabled={type == 'edit'}
             placeholder='不填则系统默认生成'
           />
-          <ProFormSelect showSearch name="listNo" label="名单库编号" valueEnum={listNoEnum} rules={[{ required: true, message: '请选择' }]} />
+          <ProFormSelect showSearch name="listNo" label="名单库编号" disabled={type == 'edit'} valueEnum={listNoEnum} rules={[{ required: true, message: '请选择' }]} />
           <FormItem name='validate' label='有效期' labelCol={{ flex: '125px' }}>
             <Space className='validity-container'>
-              <ProFormText name="validity" disabled={type == 'view'} noStyle />
+              <ProFormText name="validity" noStyle />
               <ProFormSelect name='validityUnit' placeholder='请选择' valueEnum={validityUnitsEnum} />
             </Space>
           </FormItem>
-          <ProFormTextArea name='ruleDesc' label='配置描述' rules={[{ required: true, message: '请输入' }]}/>
+          <ProFormTextArea name='ruleDesc' label='配置描述' rules={[{ required: true, message: '请输入' }]} />
         </Card>
 
         <Card title="配置信息">
