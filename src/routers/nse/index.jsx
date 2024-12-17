@@ -716,7 +716,7 @@ const nseRouteList = [
           },
           {
             label: '推送管理',
-            role: ['P00000013'],
+            role: ['P00000033'],
             path: '',
             key: 'push-manage',
             children: [
@@ -756,7 +756,7 @@ const nseRouteList = [
               {
                 path: 'strategy-manage/push-action/details',
                 label: '推送规则详情',
-                role: ['B00000067'],
+                role: ['B00000068'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/strategy-manage/push-action/details')),
               },
