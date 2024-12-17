@@ -12,6 +12,7 @@ export const paramsToActions = (actions) => {
     dataSourceEmail: [],
     dataSourceCounter: [],
     dataSourceEngine: [],
+    dataSourceWIDETABLE:[],
     dataSourceVARIABLE: [],
     dataSourceMerchant: [],
     dataSourceWorkOrder: [],
@@ -88,6 +89,14 @@ export const paramsToActions = (actions) => {
           })
           break
         }
+        // 推送实时宽表
+        case 'WIDE_TABLE':
+          newActions.dataSourceWIDETABLE.push({
+            action: item.action,
+            id: `00${i}`,
+            ...subjectJson,
+          })
+          break
         // 推送变量
         case 'PUSH_VARIABLE':
           newActions.dataSourceVARIABLE.push({
@@ -96,6 +105,7 @@ export const paramsToActions = (actions) => {
             ...subjectJson,
           })
           break
+        
         // 自动定性且录黑 回显数据处理
         case 'OFFLINE_AUTO_WORKSHEET':
           newActions.dataSourceAutoMatic.push({
@@ -138,6 +148,7 @@ export const actionsToParams = (
     dataSourceEmail = [],
     dataSourceCounter = [],
     dataSourceEngine = [],
+    dataSourceWIDETABLE = [],
     dataSourceVARIABLE = [],
     dataSourceMerchant = [],
     dataSourceWorkOrder = [],
@@ -148,6 +159,7 @@ export const actionsToParams = (
     'SEND_QMQ',
     'SEND_EMAIL',
     'PUSH_ENGINE_LIST',
+    'WIDE_TABLE',// 推送实时宽表
     'PUSH_VARIABLE',
     'MERCHANT_DISPOSAL',
     'CREATE_WORKSHEET',
@@ -225,6 +237,17 @@ export const actionsToParams = (
         subjectJson: JSON.stringify(subjectJson),
       })
     })
+   // 推送实时宽表
+   actionsType.includes('WIDE_TABLE') &&
+
+   dataSourceWIDETABLE?.forEach(({ tableName, inputs,outputs, action }) => {
+     const subjectJson = { tableName, inputs,outputs }
+     console.log('subjectJson---',subjectJson)
+     actions.push({
+       action,
+       subjectJson: JSON.stringify(subjectJson),
+     })
+   })
   // 推送实时变量
   actionsType.includes('PUSH_VARIABLE') &&
     dataSourceVARIABLE?.forEach(({ tableName, columns, action }) => {

@@ -33,10 +33,12 @@ export async function getUserInfo(rsk_tenant_token) {
       userInfo.userImg = getUserImg(userInfo.employeeNo)
       userInfo.roles = body.permissions.map(({ code }) => code) || []
       const { administrator, roles } = userInfo
-      if (administrator) roles.push('administrator')
+     
+      if (administrator) roles.push('administrator','notBlankUser')
     }
     return userInfo
   } else {
+
     const authDomainKey = getAuthDomainKey() //取风险域的key名
     currentDomain = getCookie(authDomainKey)
     if (currentDomain) {
@@ -86,7 +88,7 @@ export async function getUserInfo(rsk_tenant_token) {
       if (window.tenantAndDomain.rsk_tenant_id != 'finance') {
         roles = roles.filter((item) => /^(M|B|P)[0-9]+/.test(item))
       }
-
+      roles.push('notBlankUser')
       if (administrator) roles.push('administrator')
       userInfo.roles = roles
       return userInfo
