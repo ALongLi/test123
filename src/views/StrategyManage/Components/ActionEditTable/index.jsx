@@ -1101,10 +1101,12 @@ const Index = (props) => {
           return result
         }, {})
         return extDataMap?.map(({ key, value }) => {
+          debugger
           return (
             <>
               <Tag>
-                {enumObject[key?.replace('extDataMap.', '')]} : {value?.replace('$', '')}{' '}
+                {enumObject[key?.replace('extDataMap.', '')]} :{' '}
+                {typeof value === 'string' ? value?.replace('$', '') : ''}{' '}
               </Tag>{' '}
               <br />
             </>

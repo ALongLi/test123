@@ -1,63 +1,76 @@
 /**
  * 查看决策详情页
- * 
+ *
  */
-import {getExtDimensions,getOfflineBlackTypes } from '@/services/common'
+import { getExtDimensions, getOfflineBlackTypes } from '@/services/common'
 import { Checkbox, Tag } from 'antd'
 import ProTable from '@ant-design/pro-table'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
-import {WorksheetTypeEnum} from '@/config/strategyManager'
+import { WorksheetTypeEnum } from '@/config/strategyManager'
 // import { Button } from 'antd'
 import '../ActionEditTable/index.scss'
 import './index.ctc.css'
 import './index.scss'
 const Index = (props) => {
-  console.log("props--",props)
+  console.log('props--', props)
   const { dataSource } = props
   const [state, setState] = useSetState({
-    dimensionList:[], // 扩展维度的枚举
-    dataSourceAutoMatic:[],
-    judgeType:'',
-    blackTypeList:[], // 录黑类型下拉框
+    dimensionList: [], // 扩展维度的枚举
+    dataSourceAutoMatic: [],
+    judgeType: '',
+    blackTypeList: [], // 录黑类型下拉框
   })
-  
-  useAsyncEffect(async () => {
-     // 推送引擎名单 扩展维度枚举值
-     const { body:dimensionList } = await getExtDimensions()
-     const {body:blackTypeList} = await getOfflineBlackTypes()
-     console.log("dataSource?.dataSourceAutoMatic--",dataSource?.dataSourceAutoMatic)
-     const dataSourceAutoMaticModified = dataSource?.dataSourceAutoMatic?.map(item => {
-          const filteredColumnsA = item.columns.filter(column => column.columnName === "judgeType" && column.columnValue === "A");
-          const filteredColumnsM = item.columns.filter(column => column.columnName === "judgeType" && column.columnValue === "M");
 
-          if (filteredColumnsA.length > 0) {
-              // Remove objects with columnName === "judgeType" and columnValue === "A"
-              const newColumns = item.columns.filter(column => !(column.columnName === "judgeType" && column.columnValue === "A"));
-              // Add new property judgeType = 'judgeA'
-              return { ...item, columns: newColumns, judgeType: '自动定性' };
-          } else if (filteredColumnsM.length > 0) {
-              // Remove objects with columnName === "judgeType" and columnValue === "M"
-              const newColumns = item.columns.filter(column => !(column.columnName === "judgeType" && column.columnValue === "M"));
-              // Add new property judgeType = 'judgeB'
-              return { ...item, columns: newColumns, judgeType: '生成工单' };
-          } else {
-              return item;
-          }
-      });
-     setState({
+  useAsyncEffect(async () => {
+    // 推送引擎名单 扩展维度枚举值
+    const { body: dimensionList } = await getExtDimensions()
+    const { body: blackTypeList } = await getOfflineBlackTypes()
+    console.log('dataSource?.dataSourceAutoMatic--', dataSource?.dataSourceAutoMatic)
+    const dataSourceAutoMaticModified = dataSource?.dataSourceAutoMatic?.map((item) => {
+      const filteredColumnsA = item.columns.filter(
+        (column) => column.columnName === 'judgeType' && column.columnValue === 'A'
+      )
+      const filteredColumnsM = item.columns.filter(
+        (column) => column.columnName === 'judgeType' && column.columnValue === 'M'
+      )
+
+      if (filteredColumnsA.length > 0) {
+        // Remove objects with columnName === "judgeType" and columnValue === "A"
+        const newColumns = item.columns.filter(
+          (column) => !(column.columnName === 'judgeType' && column.columnValue === 'A')
+        )
+        // Add new property judgeType = 'judgeA'
+        return { ...item, columns: newColumns, judgeType: '自动定性' }
+      } else if (filteredColumnsM.length > 0) {
+        // Remove objects with columnName === "judgeType" and columnValue === "M"
+        const newColumns = item.columns.filter(
+          (column) => !(column.columnName === 'judgeType' && column.columnValue === 'M')
+        )
+        // Add new property judgeType = 'judgeB'
+        return { ...item, columns: newColumns, judgeType: '生成工单' }
+      } else {
+        return item
+      }
+    })
+    setState({
       dimensionList,
       dataSourceAutoMatic: dataSourceAutoMaticModified,
-      blackTypeList
+      blackTypeList,
     })
-    setState({judgeType:(dataSourceAutoMaticModified && dataSourceAutoMaticModified.length>0 ) ? dataSourceAutoMaticModified[0].judgeType : ''})
-  },[])
+    setState({
+      judgeType:
+        dataSourceAutoMaticModified && dataSourceAutoMaticModified.length > 0
+          ? dataSourceAutoMaticModified[0].judgeType
+          : '',
+    })
+  }, [])
 
   const columnsWorkOrder = [
     {
       title: '工单类型',
       dataIndex: 'worksheetType',
       ellipsis: true,
-      valueEnum: WorksheetTypeEnum
+      valueEnum: WorksheetTypeEnum,
     },
   ]
   const columnsMerchant = [
@@ -67,7 +80,7 @@ const Index = (props) => {
       ellipsis: true,
       render: () => {
         return <span>商户综合处置服务</span>
-      }
+      },
     },
     {
       title: '列数据',
@@ -100,13 +113,12 @@ const Index = (props) => {
       dataIndex: 'inputs',
       ellipsis: true,
       render(_, { inputs }) {
-        return inputs?.map(({ columnName, columnValue}) => {
+        return inputs?.map(({ columnName, columnValue }) => {
           return (
             <>
               <Tag style={{ marginBottom: '5px' }}>
                 <span>列名：{columnName} </span>
                 <span>值：{columnValue}</span>
-               
               </Tag>
               <br />
             </>
@@ -119,13 +131,12 @@ const Index = (props) => {
       dataIndex: 'outputs',
       ellipsis: true,
       render(_, { outputs }) {
-        return outputs?.map(({ columnName, columnValue}) => {
+        return outputs?.map(({ columnName, columnValue }) => {
           return (
             <>
               <Tag style={{ marginBottom: '5px' }}>
                 <span>列名：{columnName} </span>
                 <span>值：{columnValue}</span>
-               
               </Tag>
               <br />
             </>
@@ -135,7 +146,7 @@ const Index = (props) => {
     },
   ]
 
-// 推送实时变量
+  // 推送实时变量
   const columnsVariable = [
     {
       title: '变量表名',
@@ -147,18 +158,21 @@ const Index = (props) => {
       dataIndex: 'columns',
       ellipsis: true,
       render(_, { columns }) {
-        return columns?.map(({ columnName, columnValue,splitKey}) => {
+        return columns?.map(({ columnName, columnValue, splitKey }) => {
           return (
             <>
               <Tag style={{ marginBottom: '5px' }}>
                 <span>列名：{columnName} </span>
                 <span>值：{columnValue}</span>
-                {columnName === 'data_key' && 
+                {columnName === 'data_key' && (
                   <>
-                    <Checkbox checked={splitKey} style={{marginLeft:'5px',marginRight:'5px'}}/>
+                    <Checkbox
+                      checked={splitKey}
+                      style={{ marginLeft: '5px', marginRight: '5px' }}
+                    />
                     <span>拆</span>
                   </>
-                }
+                )}
               </Tag>
               <br />
             </>
@@ -179,53 +193,61 @@ const Index = (props) => {
       dataIndex: 'columns',
       ellipsis: true,
       render(_, { columns }) {
-        const enumData  = state?.blackTypeList
+        const enumData = state?.blackTypeList
         const enumObject = enumData.reduce((result, item) => {
-          result[item.key] = item.label;
-          return result;
-        }, {});
-        return columns.filter(item => !item.columnName.includes("blackListData"))?.map(({ columnName, columnValue}) => {
-          return (
-            <>
-              <Tag  style={{marginBottom:"5px"}}>
-                <span>列名：{columnName}</span>
-                <span style={{marginLeft:'10px'}}>值：{ columnName === "blackType" ? (enumObject[columnValue]): (columnValue)}</span>        
-              </Tag>
-              <br />
-            </>
-          )
-        })
-      },
-    },
-    {
-      title: '列数据2(录黑内容)',
-      dataIndex: 'columns',
-      hideInTable:state.judgeType === '生成工单' ? true : false,
-      ellipsis: true,
-      // hideInTable: true,
-      render(_, { columns }) {
-        const blackColumns = columns?.filter(item => item.columnName.includes("blackListData"))
-       
-        if(blackColumns && blackColumns.length > 0 ){
-          return blackColumns?.map(({ columnName, columnValue }) => {
+          result[item.key] = item.label
+          return result
+        }, {})
+        return columns
+          .filter((item) => !item.columnName.includes('blackListData'))
+          ?.map(({ columnName, columnValue }) => {
             return (
-  
               <>
                 <Tag style={{ marginBottom: '5px' }}>
-                  <span>列名：{columnName?.split('.')?.length >1 ? columnName?.split('.')[1] :  columnName} </span>
-                  <span style={{marginLeft:'10px'}}>值：{columnValue}</span>
+                  <span>列名：{columnName}</span>
+                  <span style={{ marginLeft: '10px' }}>
+                    值：{columnName === 'blackType' ? enumObject[columnValue] : columnValue}
+                  </span>
                 </Tag>
                 <br />
               </>
             )
           })
-        }else{
+      },
+    },
+    {
+      title: '列数据2(录黑内容)',
+      dataIndex: 'columns',
+      hideInTable: state.judgeType === '生成工单' ? true : false,
+      ellipsis: true,
+      // hideInTable: true,
+      render(_, { columns }) {
+        const blackColumns = columns?.filter((item) => item.columnName.includes('blackListData'))
+
+        if (blackColumns && blackColumns.length > 0) {
+          return blackColumns?.map(({ columnName, columnValue }) => {
+            return (
+              <>
+                <Tag style={{ marginBottom: '5px' }}>
+                  <span>
+                    列名：
+                    {columnName?.split('.')?.length > 1
+                      ? columnName?.split('.')[1]
+                      : columnName}{' '}
+                  </span>
+                  <span style={{ marginLeft: '10px' }}>值：{columnValue}</span>
+                </Tag>
+                <br />
+              </>
+            )
+          })
+        } else {
           return ''
         }
       },
     },
   ]
-const columnsTP = [
+  const columnsTP = [
     {
       title: 'TP账号',
       dataIndex: 'receivers',
@@ -236,7 +258,7 @@ const columnsTP = [
       dataIndex: 'content',
       ellipsis: true,
       valueType: 'textarea',
-    }
+    },
   ]
   const columnsQmq = [
     {
@@ -279,7 +301,7 @@ const columnsTP = [
     {
       title: '名单库编号',
       dataIndex: 'listNo',
-      width:120,
+      width: 120,
       ellipsis: true,
     },
     {
@@ -304,26 +326,26 @@ const columnsTP = [
       title: '有效期',
       dataIndex: 'ttl',
       ellipsis: true,
-      width:100,
+      width: 100,
       render(_, { ttl }) {
         const unitMap = {
-          mi:'分',
-          hh:'时',
+          mi: '分',
+          hh: '时',
           d: '天',
           m: '月',
           y: '年',
         }
-        const  list = ['MI', 'mi', 'HH', 'hh'];      
+        const list = ['MI', 'mi', 'HH', 'hh']
         let unit = '',
-            realVal =  '';
-        if(ttl && list.some(item => ttl?.includes(item))){
+          realVal = ''
+        if (ttl && list.some((item) => ttl?.includes(item))) {
           unit = ttl?.slice(-2)
           realVal = ttl?.slice(0, -2) || ''
-        }else{
+        } else {
           unit = ttl?.slice(-1) || 'd'
           realVal = ttl?.slice(0, -1) || ''
         }
-       
+
         if (ttl == '-1d') {
           return '永久'
         } else {
@@ -333,12 +355,12 @@ const columnsTP = [
     },
     {
       title: '描述',
-      width:120,
+      width: 120,
       dataIndex: 'listHitDetail',
     },
-{
+    {
       title: '关联名单id',
-      width:120,
+      width: 120,
       dataIndex: 'relationId',
     },
     // 详情展示扩展维度
@@ -347,16 +369,18 @@ const columnsTP = [
       dataIndex: 'extDataMap',
       ellipsis: true,
       render(_, { extDataMap }) {
-         const enumData  = state.dimensionList
-         const enumObject = enumData.reduce((result, item) => {
-          result[item.key] = item.label;
-          return result;
-        }, {});
+        debugger
+        const enumData = state.dimensionList
+        const enumObject = enumData.reduce((result, item) => {
+          result[item.key] = item.label
+          return result
+        }, {})
         return extDataMap?.map(({ key, value }) => {
           return (
             <>
               <Tag>
-                {enumObject[key?.replace('extDataMap.', '')]} : {value?.replace('$', '')}{' '}
+                {enumObject[key?.replace('extDataMap.', '')]} :
+                {typeof value === 'string' ? value?.replace('$', '') : ''}{' '}
               </Tag>{' '}
               <br />
             </>
@@ -367,7 +391,6 @@ const columnsTP = [
   ]
   return (
     <div className="action-table mt10">
-
       {dataSource?.dataSourceTP?.length > 0 && (
         <ProTable
           rowKey="id"
@@ -440,7 +463,7 @@ const columnsTP = [
           bordered
         />
       )}
-       {state?.dataSourceAutoMatic?.length > 0 && (
+      {state?.dataSourceAutoMatic?.length > 0 && (
         <ProTable
           rowKey="id"
           columns={columnsAutoMatic}
