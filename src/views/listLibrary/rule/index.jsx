@@ -48,13 +48,13 @@ function TableList(props) {
     {
       title: '配置编号',
       dataIndex: 'ruleNo',
-      sorter: (a, b) => a.listNo.localeCompare(b.listNo, 'zh-CN'),
+      sorter: (a, b) => a?.listNo.localeCompare(b?.listNo, 'zh-CN'),
     },
     {
       title: '配置描述',
       dataIndex: 'ruleDesc',
       hideInSearch: true,
-      sorter: (a, b) => a.ruleDesc.localeCompare(b.ruleDesc, 'zh-CN'),
+      sorter: (a, b) => a?.ruleDesc.localeCompare(b.ruleDesc, 'zh-CN'),
     },
     {
       title: '名单库编号', //枚举
@@ -63,13 +63,13 @@ function TableList(props) {
       fieldProps: {
         showSearch: true
       },
-      sorter: (a, b) => a.listNo.localeCompare(b.listNo, 'zh-CN'),
+      sorter: (a, b) => a?.listNo.localeCompare(b?.listNo, 'zh-CN'),
     },
     {
       title: '名单库描述', //根据名单库编号从
       dataIndex: 'listDesc',
       hideInSearch: true,
-      sorter: (a, b) => a.listDesc.localeCompare(b.listDesc, 'zh-CN'),
+      sorter: (a, b) => (listNoMap?.[a.listNo]||'').localeCompare((listNoMap?.[b.listNo]||''), 'zh-CN'),
       render: (_, { listNo }) => {
         return <>{listNoMap?.[listNo]}</>
       }
@@ -78,7 +78,7 @@ function TableList(props) {
       title: '在线版本',
       dataIndex: 'ruleVersion',
       hideInSearch: true,
-      sorter: (a, b) => a.ruleVersion - b.ruleVersion,
+      sorter: (a, b) => a?.ruleVersion - b?.ruleVersion,
     },
     {
       title: '状态',
@@ -95,7 +95,7 @@ function TableList(props) {
       dataIndex: 'status',
       valueType: 'select',
       hideInSearch: true,
-      sorter: (a, b) => a.source.localeCompare(b.source, 'zh-CN'),
+      sorter: (a, b) => a?.status - b?.status,
       valueEnum: statusEnum,
       render: (_, { status, ruleNo }) => {
         return <Tag color={statusEnum?.[status].color}>
@@ -117,14 +117,14 @@ function TableList(props) {
       dataIndex: 'updator',
       width: 120,
       render: (_, { updateUserName }) => <>{updateUserName}</>,
-      sorter: (a, b) => a.dataUpdateName.localeCompare(b.dataUpdateName, 'zh-CN'),
+      sorter: (a, b) => a?.updateUserName.localeCompare(b?.updateUserName, 'zh-CN'),
     },
     {
       title: '更新时间',
       dataIndex: 'datachangeLasttime',
       hideInSearch: true,
       sorter: (a, b) =>
-        new Date(a.datachangeLasttime).getTime() - new Date(b.datachangeLasttime).getTime(),
+        new Date(a?.datachangeLasttime).getTime() - new Date(b?.datachangeLasttime).getTime(),
     },
     {
       title: '操作',
@@ -145,7 +145,7 @@ function TableList(props) {
               查看
             </a>
           </AuthWrapper>
-          <AuthWrapper auth={['list_rule:edit','B00000203']}>
+          <AuthWrapper auth={['list_rule:edit', 'B00000203']}>
             <a
               className="lookrow"
               name="check"

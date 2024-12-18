@@ -125,23 +125,27 @@ const DetailsView = ({ allEnumObj, ruleNo, goto, id }) => {
         res = await getViewDetail({ ruleNo })
       }
 
-      const { body } = res
-      const newHistories = body?.histories?.map(item => {
-        return {
-          comment: item?.comment || '',
-          scriptBody: item?.ruleContent || '',
-          updateAt: item?.datachangeLasttime || '',
-          updateUserName: item?.updateUserName || '',
-          version: item?.ruleVersion || '',
-        }
-      })
-      setDetails({ //不同接口的字段名不一样
-        ...id ? body?.ruleHistory : body?.ruleConfig,
-        historyList: newHistories,
-        scriptBody: id ? body?.ruleHistory?.ruleContent : body?.ruleConfig?.scriptBody,
-      })
-      setDataSource(body?.histories)
-      !id ? globalData.current = body?.histories : null
+      const { code, body, message: msg } = res
+      if (code == '0') {
+        const newHistories = body?.histories?.map(item => {
+          return {
+            comment: item?.comment || '',
+            scriptBody: item?.ruleContent || '',
+            updateAt: item?.datachangeLasttime || '',
+            updateUserName: item?.updateUserName || '',
+            version: item?.ruleVersion || '',
+          }
+        })
+        setDetails({ //不同接口的字段名不一样,兼容一下
+          ...id ? body?.ruleHistory : body?.ruleConfig,
+          historyList: newHistories,
+          scriptBody: id ? body?.ruleHistory?.ruleContent : body?.ruleConfig?.scriptBody,
+        })
+        setDataSource(body?.histories)
+        !id ? globalData.current = body?.histories : null
+      } else {
+        message.info(msg || '请求出错')
+      }
 
     })()
   }, [])

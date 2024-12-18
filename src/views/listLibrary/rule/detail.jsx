@@ -43,26 +43,30 @@ const detail = ({ allEnumObj, goto, type }) => {
 
   useAsyncEffect(async () => {
     if (id) {
-      let { body } = await getViewDetailByVersion({ id })
-      form.setFieldsValue({
-        ...body?.ruleHistory,
-        scriptBody: body?.ruleHistory?.ruleContent,
-        validityUnit: body?.ruleHistory?.validityUnit + '', //后端传的枚举中是string，这里将数字转为string
-      })
-      const newHistories = body?.histories?.map(item => {
-        return {
-          comment: item?.comment || '',
-          scriptBody: item?.ruleContent || '',
-          updateAt: item?.datachangeLasttime || '',
-          updateUserName: item?.updateUserName || '',
-          version: item?.ruleVersion || '',
-        }
-      })
-      setDetails({
-        ...body?.ruleHistory,
-        historyList: newHistories,
-        scriptBody: body?.ruleHistory?.ruleContent
-      })
+      let { code, body, message: msg } = await getViewDetailByVersion({ id })
+      if (code == '0') {
+        form.setFieldsValue({
+          ...body?.ruleHistory,
+          scriptBody: body?.ruleHistory?.ruleContent,
+          validityUnit: body?.ruleHistory?.validityUnit + '', //后端传的枚举中是string，这里将数字转为string
+        })
+        const newHistories = body?.histories?.map(item => {
+          return {
+            comment: item?.comment || '',
+            scriptBody: item?.ruleContent || '',
+            updateAt: item?.datachangeLasttime || '',
+            updateUserName: item?.updateUserName || '',
+            version: item?.ruleVersion || '',
+          }
+        })
+        setDetails({
+          ...body?.ruleHistory,
+          historyList: newHistories,
+          scriptBody: body?.ruleHistory?.ruleContent
+        })
+      } else {
+        message.info(msg)
+      }
     }
   }, [])
 
