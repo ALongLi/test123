@@ -21,13 +21,15 @@ const DetailsView = (props) => {
   const actionRef = useRef()
 
   useAsyncEffect(async () => {
-    const { code, body } = await getPushConfigDetail({
-      actionCode: ruleNo,
-      ruleVersion,
-    })
-    if (code === '0') {
-      // details = res.body
-      setDetails(body)
+    if (ruleNo) {
+      const { code, body } = await getPushConfigDetail({
+        actionCode: ruleNo,
+        ruleVersion,
+      })
+      if (code === '0') {
+        // details = res.body
+        setDetails(body)
+      }
     }
   }, [])
 
