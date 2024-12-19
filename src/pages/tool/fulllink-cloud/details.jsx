@@ -45,8 +45,7 @@ function Details({ goto, query }) {
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
   const [details, setDetails] = useState({})
-  console.log("🚀 ~ Details ~ details:", details)
-  const [circuitBreakerStatusEnum, setCircuitBreakerStatusEnum] = useState({})
+  const [circuitBreakerStatusEnum, setCircuitBreakerStatusEnum] = useState(circuitBreakerCloseEnum)
   const [allUser, setAllUser] = useState([])
 
   useAsyncEffect(async () => {
@@ -56,11 +55,10 @@ function Details({ goto, query }) {
         // 把circuitBreakerConfig的属性提取出来
         const { circuitBreakerConfig, ...resBody } = body
         const newBody = { ...resBody, ...circuitBreakerConfig }
+        newBody.receivers = newBody.receivers || []
         if (body.circuitBreaker) {
-          console.log("111")
           setCircuitBreakerStatusEnum(circuitBreakerOpenEnum)
         } else {
-          console.log("222")
           setCircuitBreakerStatusEnum(circuitBreakerCloseEnum)
         }
 
@@ -84,6 +82,7 @@ function Details({ goto, query }) {
       }
     }
   }, [ruleNo])
+
 
   useEffect(() => {
     (async () => {
@@ -212,12 +211,12 @@ function Details({ goto, query }) {
         </Card>
 
         <Card title="熔断配置">
-          <ProFormSwitch width='lg' label="开启熔断" name="circuitBreaker"
+          <ProFormSwitch width='lg' label="开启熔断" name="circuitBreaker" initialValue={false}
             rules={[{
               required: true,
             },]}
           />
-          <ProFormSelect width='lg' label="熔断状态" name="circuitBreakerStatus" valueEnum={circuitBreakerStatusEnum}
+          <ProFormSelect width='lg' label="熔断状态" name="circuitBreakerStatus" valueEnum={circuitBreakerStatusEnum} initialValue='close'
             rules={[{
               required: true,
               message: '请选择熔断状态！',

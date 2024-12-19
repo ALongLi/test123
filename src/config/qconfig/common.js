@@ -29,7 +29,6 @@ export const common = {
     'POST_ROUTE',
     'FEATURE_MAKEUP',
     'TRIP_FULL_LINK',
-    
   ],
   //#购物车中用到的类型
   ruleRootUrl: {
@@ -60,7 +59,7 @@ export const common = {
     IDENTIFICATION_TREE: 'flow/recognition/detailsView',
     DECISION_TREE: 'flow/deciTree/detailsView',
     DECISION_TABLE: 'decision-table/detailsView',
-    WIDE_TABLE:'wide-table/detailsView',
+    WIDE_TABLE: 'wide-table/detailsView',
     MODEL: 'model-platform/model/detailsView',
     RISK_CONTRACT: 'cp-manager/contract-business/detailsView',
     NSE_MERGE_DATA: 'cp-manager/data-merge/detailsView',
@@ -71,7 +70,7 @@ export const common = {
     SYSTEM_ATTRIBUTE: 'cp-manager/attrbute-system/detailsView',
     PUSH_ACTION: 'strategy-manage/push-action/detailsView',
     DECISION_CUT_FLOW: 'tool/cutflow-rules/detailsView',
-    TRIP_FULL_LINK:'tool/fulllink-cloud/detailsView'
+    TRIP_FULL_LINK: 'tool/fulllink-cloud/detailsView'
   },
   //#发布单中用到的类型
   ruleRootPublishUrl: {
@@ -116,6 +115,7 @@ export const common = {
     DECISION_CUT_FLOW: 'tool/cutflow-rules/detailsView',
     POST_ROUTE: 'post-routing/detailsView',
     FEATURE_MAKEUP: 'feature-manage/feature/completion/detailsView',
+    TRIP_FULL_LINK: 'tool/fulllink-cloud/detailsView'
   },
   historyPublishUrl: { D_FLOW: 'configs/rule/release/view' },
   //#diff时类型对应的名称=
