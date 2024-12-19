@@ -1,6 +1,6 @@
 export const circuitBreakerStatusEnum = {
-    'run': '运行',
-    'open': '熔断',
+    'run': '启用中',
+    'open': '已熔断',
     'close': '关闭'
 }
 
@@ -11,8 +11,8 @@ const circuitBreakerStatusColorMap = {
 };
 
 export const circuitBreakerOpenEnum = {
-    'run': '运行',
-    'open': '熔断'
+    'run': '启用中',
+    'open': '已熔断'
 }
 
 export const circuitBreakerCloseEnum = {
