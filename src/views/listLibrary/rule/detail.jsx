@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Form, Card, Row, Col, Space, Button, message, notification, Modal } from 'antd'
-import ProForm, { ProFormText, ProFormSelect, ProFormTextArea } from '@ant-design/pro-form'
+import ProForm, { ProFormText, ProFormSelect, ProFormTextArea, ProFormDependency } from '@ant-design/pro-form'
 import { CodeEditor } from '@/components/CodeEditor'
 import { useAsyncEffect, useLockFn } from 'ahooks'
 import AuthWrapper from '@/components/AuthWrapper'
@@ -136,10 +136,17 @@ const detail = ({ allEnumObj, goto, type }) => {
             placeholder='不填则系统默认生成'
           />
           <ProFormSelect showSearch name="listNo" label="名单库编号" disabled={type == 'edit'} valueEnum={listNoEnum} rules={[{ required: true, message: '请选择' }]} />
-          <FormItem name='validate' label='有效期' labelCol={{ flex: '125px' }}>
+          <FormItem name='validate' >
             <Space className='validity-container'>
-              <ProFormText name="validity" noStyle />
-              <ProFormSelect name='validityUnit' placeholder='请选择' valueEnum={validityUnitsEnum} />
+              <ProFormDependency name={['validityUnit']}>
+                {({ validityUnit }) => {
+                  if (validityUnit == '0') {
+                    formRef.current.resetFields(['validity'])
+                  }
+                  return <ProFormText labelCol={{ flex: '125px' }} label='有效期' rules={[validityUnit != '0' ?{ required: true, message: '请输入' }:{required: false}]} name="validity" disabled={validityUnit == '0'} />
+                }}
+              </ProFormDependency>
+              <ProFormSelect name='validityUnit' placeholder='请选择' valueEnum={validityUnitsEnum} rules={[{ required: true, message: '请选择' }]} />
             </Space>
           </FormItem>
           <ProFormTextArea name='ruleDesc' label='配置描述' rules={[{ required: true, message: '请输入' }]} />
