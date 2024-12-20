@@ -136,7 +136,7 @@ const detail = ({ allEnumObj, goto, type }) => {
             placeholder='不填则系统默认生成'
           />
           <ProFormSelect showSearch name="listNo" label="名单库编号" disabled={type == 'edit'} valueEnum={listNoEnum} rules={[{ required: true, message: '请选择' }]} />
-          <FormItem name='validate' >
+          <FormItem name='validate' className='validate-container'>
             <Space className='validity-container'>
               <ProFormDependency name={['validityUnit']}>
                 {({ validityUnit }) => {
