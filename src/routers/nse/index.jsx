@@ -32,7 +32,7 @@ const nseRouteList = [
         return window.tenantAndDomain
       }
       const res = await getTenantAndDomain()
-   
+
       return res || null
     },
     children: [
@@ -811,6 +811,13 @@ const nseRouteList = [
             element: lazyLoad(() => import('@/pages/publish/toPublish')),
           },
           {
+            path: 'publish/toPublish',
+            label: '待验证清单',
+            role: ['M00000036'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/publish/toPublish')),
+          },
+          {
             path: 'bypass/task',
             label: '旁路验证任务',
             role: ['M00000036'],
@@ -1010,7 +1017,7 @@ const nseRouteList = [
           {
             path: 'wide-table/detailsView',
             label: '实时宽表查看',
-             role: ['B00000261'],
+            role: ['B00000261'],
             hidden: true,
             element: lazyLoad(() => import('@/pages/wide-table/detailsView')),
           },
@@ -1418,7 +1425,7 @@ const nseRouteList = [
             // element: lazyLoad(() => import('@/pages/perm')),
             element: lazyLoad(() => import('@/pages/approve-center/my-application')),
           },
-        
+
           {
             path: 'approval/personal/approvals',
             label: '我的审批',
@@ -1426,7 +1433,7 @@ const nseRouteList = [
             // element: lazyLoad(() => import('@/pages/user')),
             element: lazyLoad(() => import('@/pages/approve-center/my-approves')),
           },
-        
+
 
         ],
       },
