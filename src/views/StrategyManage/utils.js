@@ -94,13 +94,23 @@ export const paramsToActions = (actions) => {
           break
         }
         // 推送实时宽表
-        case 'WIDE_TABLE':
+        case 'WIDE_TABLE': {
+          subjectJson?.outputs?.forEach((item) => {
+            if (item.columnValueType === 'RAW') {
+              item.outputType = 'constant'
+            } else {
+              item.outputType = 'variable'
+            }
+          })
+
           newActions.dataSourceWIDETABLE.push({
             action: item.action,
             id: `00${i}`,
             ...subjectJson,
           })
           break
+        }
+
         // 推送变量
         case 'PUSH_VARIABLE':
           newActions.dataSourceVARIABLE.push({

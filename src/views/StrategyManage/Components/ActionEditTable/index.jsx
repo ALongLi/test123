@@ -238,6 +238,7 @@ const Index = (props) => {
               tmpInput.push({
                 columnName: item.columnName,
                 columnValue: item.columnValue,
+                // inputType: item.columnValueType == 'RAW' ? 'constant' : 'variable',
                 columnValueType: item.columnValueType,
               })
             })
@@ -245,13 +246,14 @@ const Index = (props) => {
               tmpOutput.push({
                 columnName: item.columnName,
                 columnValue: item.columnValue,
+                outputType: item.columnValueType == 'RAW' ? 'constant' : 'variable',
+
                 columnValueType: '',
               })
             })
             dataSourceWIDETABLE[rowIndex].inputs = tmpInput
             dataSourceWIDETABLE[rowIndex].outputs = tmpOutput
             dataSourceWIDETABLE[rowIndex].tableName = value
-            const endTime = new Date().getTime()
             setTimeout(() => {
               setDataSource({
                 dataSourceWIDETABLE: [...dataSourceWIDETABLE],

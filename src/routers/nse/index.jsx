@@ -37,16 +37,18 @@ const nseRouteList = [
       if (location.pathname === '/strategy-manage/push-config/details') {
         const queryObj = queryString.parse(location.search)
         const { actionNo, ruleVersion } = queryObj
-        const { code, body } = await getPushConfigDetail({
-          actionCode: actionNo,
-          ruleVersion,
-        })
-        return (
-          {
-            ...res,
-            ...body,
-          } || null
-        )
+        if (actionNo) {
+          const { code, body } = await getPushConfigDetail({
+            actionCode: actionNo,
+            ruleVersion,
+          })
+          return (
+            {
+              ...res,
+              ...body,
+            } || null
+          )
+        }
       }
 
       return res || null

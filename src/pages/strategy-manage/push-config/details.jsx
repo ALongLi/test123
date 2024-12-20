@@ -59,7 +59,7 @@ const Details = (props) => {
   const [formWorkOrder] = Form.useForm()
   const [formAutoMatic] = Form.useForm() // 自动定性且录黑服务
   const [formWideTable] = Form.useForm() // 实时宽表
-
+  debugger
   const [dataSource, setDataSource] = useSetState(paramsToActions(details?.actions || []))
   const [editableKeys, setEditableRowKeys] = useSetState({
     editableKeysTP: [],
@@ -77,8 +77,12 @@ const Details = (props) => {
       dataSourceVARIABLE = [],
       dataSourceMerchant,
       dataSourceWorkOrder,
+      dataSourceWIDETABLE = [],
       dataSourceAutoMatic = [],
     } = dataSource
+    if (dataSourceWIDETABLE.length > 0) {
+      arr.push('WIDE_TABLE')
+    }
     if (dataSourceTP.length > 0) {
       arr.push('SEND_TRIPPAL')
     }
