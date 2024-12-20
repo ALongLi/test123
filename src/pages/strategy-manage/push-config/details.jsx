@@ -184,6 +184,7 @@ const Details = (props) => {
         setActionsType(arr)
       }
     }
+    setDetails({})
   }, [])
 
   // 决策信息--决策操作下拉框选择
