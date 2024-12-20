@@ -36,10 +36,12 @@ const WideOutput: React.FC<{
     if (val == 'constant') {
       value[index].columnValueType = 'RAW'
     }
+    value[index].columnValue = ''
+
     onChange(value)
   }
 
-  const handInputVal = (val: string, index: number) => {
+  const handInputVal = ({ target: { value: val }, index: number }) => {
     value[index].columnValue = val
     value[index].columnValueType = 'RAW'
     onChange(value)
