@@ -94,6 +94,9 @@ function TableList(props) {
     {
       title: '关联租户',
       dataIndex: 'relatedTenantIds',
+      render: (_, { relatedTenantIds }) => {
+        return relatedTenantIds.join(',')
+      },
       ellipsis: true,
 
       hideInSearch: true,
