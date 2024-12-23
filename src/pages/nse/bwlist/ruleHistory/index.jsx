@@ -5,7 +5,6 @@ import TableList from '@/views/listLibrary/history'
 
 @MyHocPage
 export default class Dimension extends MyBasePage {
-  // static menuRule = ['list_library:view']
   pageName = 'rule-history'
   state = {
     allEnumObj: {},

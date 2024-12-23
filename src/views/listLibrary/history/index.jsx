@@ -1,23 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
-import { Button, message, Modal, Popconfirm, Space, Tag } from 'antd'
+import { useRef, useState } from 'react'
+import { Button } from 'antd'
 import ProTable from '@ant-design/pro-table'
 import { queryHistoryList } from '@/services/bwlist/rule'
 import { convertListToMap } from '@/utils/common'
-import moment from 'moment'
 import { MenuUnfoldOutlined } from '@ant-design/icons'
 import AuthWrapper from '@/components/AuthWrapper'
 import './index.ctc.css'
 
-const statusEnum = {
-  [false]: {
-    text: '禁用',
-    color: 'red',
-  },
-  [true]: {
-    text: '启用',
-    color: 'green',
-  }
-}
 function TableList({ goto, allEnumObj }) {
   const statusEnum = convertListToMap('code', 'name', allEnumObj?.statusList)
   const actionRef = useRef()
@@ -146,8 +135,8 @@ function TableList({ goto, allEnumObj }) {
           defaultCollapsed: false,
           labelWidth: 120,
           optionRender: () => [
-            <AuthWrapper auth={['list_rule_log:view', 'B00000204']}>
-              <Button key="sreach" type="primary" onClick={requestDataSource}>
+            <AuthWrapper  key="sreach" auth={['list_rule_log:view', 'B00000204']}>
+              <Button type="primary" onClick={requestDataSource}>
                 查询
               </Button>
             </AuthWrapper>,
@@ -175,7 +164,7 @@ function TableList({ goto, allEnumObj }) {
               if (!value) {
                 setDataSource(globalData.current)
               } else {
-                let globalCartQuery = dataSource.filter((item, index) => {
+                let globalCartQuery = dataSource.filter((item) => {
                   let isCheck = false
                   for (let key in item) {
                     if (String(item[key]).indexOf(value) > -1) {

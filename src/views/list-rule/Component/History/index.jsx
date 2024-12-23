@@ -29,7 +29,6 @@ const CommonHistoryList = (props) => {
     setDataSource(data)
   }, [data])
 
-
   const initColumns = [
     {
       title: '配置编号',

@@ -207,7 +207,7 @@ const DetailsView = () => {
             value={details?.scriptBody}
             onTest={onTest}
             originalScript={details?.scriptBody}
-            // historyType="FUNCTION"
+            historyType="FUNCTION"
             ruleNo={details?.funcName}
             onCompile={onCompile}
           />

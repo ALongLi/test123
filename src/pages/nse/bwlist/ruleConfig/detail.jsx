@@ -2,8 +2,7 @@ import React from 'react'
 import MyBasePage, { MyHocPage } from '@/components/BasePage'
 import DetailForm from '@/views/listLibrary/rule/detail'
 import DetailsView from '@/views/listLibrary/rule/detailsView'
-import { getViewDetail, getViewDetailByVersion } from '@/services/bwlist/rule'
-import { message } from 'antd'
+
 @MyHocPage
 export default class Dimension extends MyBasePage {
   state = {

@@ -5,7 +5,6 @@ import TableList from '@/views/listLibrary/rule'
 
 @MyHocPage
 export default class Dimension extends MyBasePage {
-  // static menuRule = ['list_library:view']
   pageName = 'rule-config'
   pageId = '1111'
   state = {
@@ -20,7 +19,7 @@ export default class Dimension extends MyBasePage {
       url: 'rsk-bwlist/list-rule/common',
       method: 'GET',
     })
-    console.log("所有枚举---", result)
+
     const title = '名单库规则配置|风控决策引擎'
     this.setState({
       title,

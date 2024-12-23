@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useRef } from 'react'
-import { Form, Card, Row, Col, Space, Button, message, notification, Modal } from 'antd'
+import React, { useState, useRef } from 'react'
+import { Form, Card, Space, Button, message, notification } from 'antd'
 import ProForm, { ProFormText, ProFormSelect, ProFormTextArea, ProFormDependency } from '@ant-design/pro-form'
 import { CodeEditor } from '@/components/CodeEditor'
 import { useAsyncEffect, useLockFn } from 'ahooks'
 import AuthWrapper from '@/components/AuthWrapper'
 import { convertListToMap } from '@/utils/common'
-import { getViewDetailByVersion, auditAndEnable, saveRule, ruleCompile } from '@/services/bwlist/rule'
+import { getViewDetailByVersion, saveRule, ruleCompile } from '@/services/bwlist/rule'
 import { useSearchParams } from 'react-router-dom'
 import './detail.scss'
 
@@ -29,7 +29,7 @@ const scriptLayout = {
 }
 
 const detail = ({ allEnumObj, goto, type }) => {
-  const { listNos, listNoMap, validityUnits, statusList } = allEnumObj
+  const { listNos, listNoMap, validityUnits } = allEnumObj
   const listNoEnum = {}
   listNos?.map(item => listNoEnum[item] = item + '-' + listNoMap[item])
   const validityUnitsEnum = convertListToMap('code', 'name', validityUnits)
@@ -91,12 +91,6 @@ const detail = ({ allEnumObj, goto, type }) => {
 
   })
 
-  /**
-   *
-   * @param {String} editorVal  编辑器输入得内容
-   */
-  const onTest = async (editorVal) => {
-  }
   /**
    *编译
    * @param {String} editorVal  编辑器输入得内容

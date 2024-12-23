@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Button, message, Modal, Popconfirm, Space, Tag } from 'antd'
+import { Button, message, Modal, Space, Tag } from 'antd'
 import AuthWrapper from '@/components/AuthWrapper'
 import ProTable from '@ant-design/pro-table'
 import {
   ExclamationCircleFilled,
-  ExclamationCircleOutlined,
   MenuUnfoldOutlined,
 } from '@ant-design/icons'
 import { queryList, batchEnable, deleteListRule } from '@/services/bwlist/rule'
@@ -218,10 +217,7 @@ function TableList(props) {
         } catch (error) {
           console.log(error)
         }
-      },
-      onCancel() {
-        console.log('Cancel')
-      },
+      }
     })
   }
 
@@ -251,8 +247,7 @@ function TableList(props) {
         search={{
           defaultCollapsed: false,
           labelWidth: 120,
-          optionRender: (searchConfig, formProps, dom) => [
-            // ...dom.reverse(),
+          optionRender: () => [
             <Button key="sreach" type="primary" onClick={requestDataSource}>
               查询
             </Button>,
@@ -289,7 +284,7 @@ function TableList(props) {
               if (!value) {
                 setDataSource(globalData.current)
               } else {
-                let globalCartQuery = dataSource.filter((item, index) => {
+                let globalCartQuery = dataSource.filter((item) => {
                   let isCheck = false
                   for (let key in item) {
                     if (String(item[key]).indexOf(value) > -1) {
@@ -306,8 +301,8 @@ function TableList(props) {
         }}
         manualRequest={false}
         toolBarRender={() => [
-          <AuthWrapper auth={['B00000203', 'list_rule:edit']}>
-            <Button type="primary" key="primary" onClick={() => batchOperation(1)}>
+          <AuthWrapper key="enable" auth={['B00000203', 'list_rule:edit']}>
+            <Button type="primary" onClick={() => batchOperation(1)}>
               启用
             </Button>
           </AuthWrapper>,

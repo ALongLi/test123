@@ -1,4 +1,4 @@
-import { getRequest, get, requestNSE as request, requestNSEBlob } from '@/config/request'
+import { get, requestNSE as request } from '@/config/request'
 export function queryList(param) {
   return get({
     url: 'rsk-bwlist/list-rule/list',

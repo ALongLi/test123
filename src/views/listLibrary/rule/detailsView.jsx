@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { Form, Card, Row, Col, Space, Button, Tag, message, notification, Modal } from 'antd'
+import { Card, Space, Button, Tag, message, Modal } from 'antd'
 import { CodeEditor } from '@/components/CodeEditor'
 import AuthWrapper from '@/components/AuthWrapper'
 import ProDescriptions from '@ant-design/pro-descriptions'
@@ -11,7 +11,7 @@ import {
 } from '@ant-design/icons'
 
 const DetailsView = ({ allEnumObj, ruleNo, goto, id }) => {
-  const { listNos, listNoMap, validityUnits, statusList } = allEnumObj
+  const { validityUnits, statusList } = allEnumObj
   const validityUnitsEnum = convertListToMap('code', 'name', validityUnits)
   const statusEnum = convertListToMap('code', 'name', statusList)
   const actionRef = useRef()
