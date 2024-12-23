@@ -213,6 +213,7 @@ function Index(props) {
                 allowClear={false}
                 label="场景"
                 mode="multiple"
+                placholder="不选默认全部"
                 multiple
                 // rules={[{ required: true, message: '不能为空' }]}
               />

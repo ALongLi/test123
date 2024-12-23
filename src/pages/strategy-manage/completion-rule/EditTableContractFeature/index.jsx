@@ -276,7 +276,7 @@ const EditTable = (props) => {
       {
         id,
       },
-      { newRecordType: 'dataSource', position: 'bottom' }
+      { newRecordType: 'dataSource', position: 'top' }
     )
   }
   const onDelete = () => {

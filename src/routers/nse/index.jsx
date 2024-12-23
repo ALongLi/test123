@@ -694,27 +694,6 @@ const nseRouteList = [
           },
 
           {
-            label: '公共配置',
-            role: ['P00000013'],
-            path: '',
-            key: 'strategy-common',
-            children: [
-              {
-                path: 'strategy-manage/decision-code',
-                label: '决策码管理',
-                role: ['M00000031'],
-                element: lazyLoad(() => import('@/pages/strategy-manage/decision-code')),
-              },
-
-              {
-                path: 'strategy-manage/rule-classify',
-                label: '规则分类管理',
-                role: ['M00000033'],
-                element: lazyLoad(() => import('@/pages/strategy-manage/rule-classify')),
-              },
-            ],
-          },
-          {
             label: '推送管理',
             role: ['P00000033'],
             path: '',
@@ -788,6 +767,27 @@ const nseRouteList = [
             hidden: true,
             element: lazyLoad(() => import('@/pages/strategy-manage/completion-rule/detailsView')),
             role: ['B00000267'],
+          },
+          {
+            label: '公共配置',
+            role: ['P00000013'],
+            path: '',
+            key: 'strategy-common',
+            children: [
+              {
+                path: 'strategy-manage/decision-code',
+                label: '决策码管理',
+                role: ['M00000031'],
+                element: lazyLoad(() => import('@/pages/strategy-manage/decision-code')),
+              },
+
+              {
+                path: 'strategy-manage/rule-classify',
+                label: '规则分类管理',
+                role: ['M00000033'],
+                element: lazyLoad(() => import('@/pages/strategy-manage/rule-classify')),
+              },
+            ],
           },
         ],
       },
