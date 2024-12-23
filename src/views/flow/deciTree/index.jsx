@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
-import { Button, message, Modal, Tooltip, Tag } from 'antd'
+import { Button, message, Modal, Tooltip, Tag, Popover } from 'antd'
 import { batchAddRelease } from '@/services/feature-manage'
 import {
   deciTreeList,
@@ -83,7 +83,38 @@ function Index(props) {
       dataIndex: 'pushActionCodes',
       hideInSearch: true,
       render: (_, record) => {
-        return <p className="wsbs">{record?.pushActionCodes?.join('\n\r')}</p>
+        if (!record?.pushActionCodes) {
+          return ''
+        }
+        if (record?.pushActionCodes?.length <= 3) {
+          return (
+            <>
+              {record?.pushActionCodes[0]}
+              <br />
+              {record?.pushActionCodes[1]}
+              <br />
+              {record?.pushActionCodes[2]}
+            </>
+          )
+        } else {
+          const content = (
+            <div>
+              {record?.pushActionCodes.map((item, index) => (
+                <p key={`team_${index}`}>{item}</p>
+              ))}
+            </div>
+          )
+
+          return (
+            <Popover content={content} title="Action配置编号">
+              {record?.pushActionCodes[0]}
+              <br />
+              {record?.pushActionCodes[1]}
+              <br />
+              {record?.pushActionCodes[2]}
+            </Popover>
+          )
+        }
       },
     },
     {
