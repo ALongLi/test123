@@ -834,6 +834,13 @@ const nseRouteList = [
             element: lazyLoad(() => import('@/pages/publish/toPublish')),
           },
           {
+            path: 'publish/toPublish',
+            label: '待验证清单',
+            role: ['M00000036'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/publish/toPublish')),
+          },
+          {
             path: 'bypass/task',
             label: '旁路验证任务',
             role: ['M00000036'],
