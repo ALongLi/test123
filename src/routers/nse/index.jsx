@@ -448,33 +448,35 @@ const nseRouteList = [
         label: '策略平台',
         role: ['P00000008'],
         children: [
+          // {
+          //   label: '快速识别',
+          //   role: ['P00000009'],
+          //   path: '',
+          //   key: 'fastIdentify',
+          //   children: [
+
+          //   ],
+          // },
+
           {
-            label: '快速识别',
-            role: ['P00000009'],
-            path: '',
-            key: 'fastIdentify',
-            children: [
-              {
-                path: 'strategy-manage/rule-speed',
-                label: '快速规则',
-                role: ['M00000023'],
-                element: lazyLoad(() => import('@/pages/strategy-manage/rule-speed')),
-              },
-              {
-                path: 'strategy-manage/rule-speed/detailsView',
-                label: '快速规则查看',
-                role: ['B00000183'],
-                hidden: true,
-                element: lazyLoad(() => import('@/pages/strategy-manage/rule-speed/detailsView')),
-              },
-              {
-                path: 'strategy-manage/rule-speed/details',
-                label: '快速规则详情',
-                role: ['nse_fast_rule:view', 'B00000181'],
-                hidden: true,
-                element: lazyLoad(() => import('@/pages/strategy-manage/rule-speed/details')),
-              },
-            ],
+            path: 'strategy-manage/rule-speed',
+            label: '快速规则',
+            role: ['M00000023'],
+            element: lazyLoad(() => import('@/pages/strategy-manage/rule-speed')),
+          },
+          {
+            path: 'strategy-manage/rule-speed/detailsView',
+            label: '快速规则查看',
+            role: ['B00000183'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/strategy-manage/rule-speed/detailsView')),
+          },
+          {
+            path: 'strategy-manage/rule-speed/details',
+            label: '快速规则详情',
+            role: ['nse_fast_rule:view', 'B00000181'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/strategy-manage/rule-speed/details')),
           },
           {
             path: '',
@@ -616,79 +618,79 @@ const nseRouteList = [
               },
             ],
           },
+          // {
+          //   label: '自定义决策',
+          //   role: ['P00000011'],
+          //   path: '',
+          //   key: 'custom_decision',
+          //   children: [
+
+          //   ],
+          // },
+
           {
-            label: '自定义决策',
-            role: ['P00000011'],
-            path: '',
-            key: 'custom_decision',
-            children: [
-              {
-                path: 'strategy-manage/custom-decision',
-                label: '自定义决策结果',
-                role: ['M00000029'],
-                element: lazyLoad(() => import('@/pages/strategy-manage/custom-decision')),
-              },
-              {
-                path: 'strategy-manage/custom-decision/detailsView',
-                label: '自定义决策结果查看',
-                role: ['custom_decision:view', 'B00000053'],
-                hidden: true,
-                element: lazyLoad(() =>
-                  import('@/pages/strategy-manage/custom-decision/detailsView')
-                ),
-              },
-              {
-                path: 'strategy-manage/custom-decision/details',
-                label: '自定义决策结果详情',
-                role: ['custom_decision:view', 'B00000054'],
-                hidden: true,
-                element: lazyLoad(() => import('@/pages/strategy-manage/custom-decision/details')),
-              },
-            ],
+            path: 'strategy-manage/custom-decision',
+            label: '自定义决策结果',
+            role: ['M00000029'],
+            element: lazyLoad(() => import('@/pages/strategy-manage/custom-decision')),
           },
           {
-            label: '后置路由',
-            role: ['post_route:view', 'P00000012'],
-            path: '',
-            key: 'post-routing',
-            children: [
-              // 下线旧的后置路由
-              {
-                path: 'post-router',
-                label: '后置路由规则(旧)',
-                role: ['M00000030'],
-                hidden: true,
-                element: lazyLoad(() => import('@/pages/post-routing')),
-              },
-              {
-                path: 'post-router/details',
-                label: '后置路由-详情',
-                role: ['B00000056'],
-                hidden: true,
-                element: lazyLoad(() => import('@/pages/post-routing/details')),
-              },
-              {
-                path: 'post-routing',
-                label: '后置路由规则',
-                role: ['M00000030'],
-                element: lazyLoad(() => import('@/pages/post-router')),
-              },
+            path: 'strategy-manage/custom-decision/detailsView',
+            label: '自定义决策结果查看',
+            role: ['custom_decision:view', 'B00000053'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/strategy-manage/custom-decision/detailsView')),
+          },
+          {
+            path: 'strategy-manage/custom-decision/details',
+            label: '自定义决策结果详情',
+            role: ['custom_decision:view', 'B00000054'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/strategy-manage/custom-decision/details')),
+          },
+          // {
+          //   label: '后置路由',
+          //   role: ['post_route:view', 'P00000012'],
+          //   path: '',
+          //   key: 'post-routing',
+          //   children: [],
+          // },
 
-              {
-                path: 'post-routing/details',
-                label: '后置路由-详情',
-                role: ['B00000057'],
-                hidden: true,
-                element: lazyLoad(() => import('@/pages/post-router/details')),
-              },
-              {
-                path: 'post-routing/detailsView',
-                label: '后置路由-详情',
-                role: ['post_route:view', 'B00000056'],
-                hidden: true,
-                element: lazyLoad(() => import('@/pages/post-router/detailsView')),
-              },
-            ],
+          // 下线旧的后置路由
+          {
+            path: 'post-router',
+            label: '后置路由规则(旧)',
+            role: ['M00000030'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/post-routing')),
+          },
+          {
+            path: 'post-router/details',
+            label: '后置路由-详情',
+            role: ['B00000056'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/post-routing/details')),
+          },
+          {
+            path: 'post-routing',
+            label: '后置路由规则',
+            role: ['M00000030'],
+            element: lazyLoad(() => import('@/pages/post-router')),
+          },
+
+          {
+            path: 'post-routing/details',
+            label: '后置路由-详情',
+            role: ['B00000057'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/post-router/details')),
+          },
+          {
+            path: 'post-routing/detailsView',
+            label: '后置路由-详情',
+            role: ['post_route:view', 'B00000056'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/post-router/detailsView')),
           },
 
           {
