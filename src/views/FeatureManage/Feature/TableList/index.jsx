@@ -28,6 +28,7 @@ import { debounce } from 'lodash-es'
 import { batchSaveAndAddToCart, getFuzzyCompletionRules } from '@/services/rule-completion'
 import { Link } from 'react-router-dom'
 import { DownDetails } from '@/services/common'
+import { useAsyncEffect } from 'ahooks'
 // const getEnumMap = (enumMap = []) => {
 //   let newEnumMap = {}
 //   enumMap.forEach((item) => {
@@ -398,8 +399,19 @@ function TableList(props) {
   const handleSearch = debounce(async (value) => {
     if (!value) setCompletionRules([])
     const { code, body } = await getFuzzyCompletionRules(value)
-    setCompletionRules(body)
+    // body.map((item) => ({ label: item.ruleNo + ' - ' + item.desc, value: item.ruleNo }))
+
+    setCompletionRules(
+      body.map((item) => ({ label: item.ruleNo + ' - ' + item.desc, value: item.ruleNo }))
+    )
   }, 500)
+
+  useAsyncEffect(async () => {
+    const { code, body } = await getFuzzyCompletionRules('')
+    setCompletionRules(
+      body.map((item) => ({ label: item.ruleNo + ' - ' + item.desc, value: item.ruleNo }))
+    )
+  }, [])
   return (
     <>
       <ProTable
@@ -609,9 +621,9 @@ function TableList(props) {
                     onSearch: handleSearch,
                     options: completionRules,
                     // optionItemRender(item) {
-                    //   return item.label + ' - ' + item.value;
+                    //   return item.ruleNo + ' - ' + item.desc
                     // },
-                    fieldNames: { label: 'ruleNo', value: 'ruleNo' },
+                    // fieldNames: { value: 'ruleNo' },
                   }}
                   multiple
                   rules={[{ required: true, message: '不能为空' }]}
