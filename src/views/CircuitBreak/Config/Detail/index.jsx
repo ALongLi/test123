@@ -449,13 +449,6 @@ function Detail(props) {
                 />
               </FormItem>
             </Col> */}
-            {thresholdType == 'percentage' && (
-              <Col span={24}>
-                <FormItem label="最小请求量:" name="requestVolume">
-                  <Input addonAfter="笔" disabled={type == 'view' ? true : false} />
-                </FormItem>
-              </Col>
-            )}
             <Col span={24}>
               <FormItem label="阈值类型:" name="thresholdType">
                 <Select
@@ -480,6 +473,13 @@ function Detail(props) {
                 />
               </FormItem>
             </Col>
+            {thresholdType == 'percentage' && (
+              <Col span={24}>
+                <FormItem label="最小请求量:" name="requestVolume">
+                  <Input addonAfter="笔" disabled={type == 'view' ? true : false} />
+                </FormItem>
+              </Col>
+            )}
             {thresholdType == 'absolute' && (
               <Col span={24}>
                 <FormItem label={'熔断阈值(笔数):'} name="absoluteThreshold">
