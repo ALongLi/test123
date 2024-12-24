@@ -1,13 +1,17 @@
-import { message, notification, Spin } from 'antd'
+import { getFetchUrl } from '@/config/serviceUrl'
+import {
+  excelDownload,
+  getAuthDomainKey,
+  getEnv,
+  platform,
+  platformEnum,
+  urlTypeEnum,
+} from '@/utils'
+import { getEnvMap } from '@/utils/env'
+import { getCookie } from '@ctrip/nfes-util'
+import { message, Modal, notification, Spin } from 'antd'
 import axios from 'axios'
 import ReactDOM from 'react-dom/client'
-import { Modal } from 'antd'
-import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
-import { excelDownload, getAuthDomainKey, getEnv, urlTypeEnum } from '@/utils'
-import { getCookie } from '@ctrip/nfes-util'
-import { getEnvMap } from '@/utils/env'
-import { platformEnum, platform } from '@/utils'
-import { querystring } from '@ctrip/nfes-util'
 const authDomainKey = getAuthDomainKey() //取风险域的key名
 
 //创建一个axios示例
