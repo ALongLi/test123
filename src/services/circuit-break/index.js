@@ -142,3 +142,13 @@ export async function genTpGroup() {
     showMsg: true,
   })
 }
+
+//批量删除
+export async function bacthDelete(param) {
+  return request({
+    url: 'circuit-breaker/nse/circuit-break/delete',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}

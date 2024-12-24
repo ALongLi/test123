@@ -5,7 +5,7 @@ const { confirm } = Modal
 import { PlusOutlined } from '@ant-design/icons'
 import { isCanOption } from '@/utils/member'
 import { getAllScenes } from '@/services/scenes'
-import {getAllScenesInCp, queryConfigList, bacthEnable } from '@/services/circuit-break'
+import { getAllScenesInCp, queryConfigList, bacthEnable, bacthDelete } from '@/services/circuit-break'
 import { computeTypeEnum, thresholdTypeEnum } from '@/config/circiutbreak'
 import { useSelector } from 'react-redux'
 
@@ -27,7 +27,7 @@ function TableList(props) {
     {
       title: '接入点',
       dataIndex: 'eventPoint',
-     // hideInTable: true,
+      // hideInTable: true,
       valueEnum: eventPointRead?.selectMap,
       ellipsis: true,
       fieldProps: {
@@ -100,7 +100,7 @@ function TableList(props) {
     //   title: '接入点',
     //   dataIndex: 'epNo',
     //   hideInSearch: true,
-   
+
     // },
     // {
     //   title: '场景',
@@ -180,11 +180,11 @@ function TableList(props) {
     {
       title: '操作',
       key: 'option',
-      width: 150,
+      width: 200,
       valueType: 'option',
       fixed: 'right',
-      align: 'center',
-      render: (_, { id, epNo, thresholdType, desc, configNo }) => {
+      align: 'left',
+      render: (_, { id, epNo, thresholdType, desc, configNo, circuitBreakEnabled }) => {
         let arr = []
         if (isCanOption(roles, ['rule_circuit_break:view', 'B00000170'])) {
           arr.push(
@@ -222,13 +222,48 @@ function TableList(props) {
             </a>
           )
         }
+        if (isCanOption(roles, ['rule_circuit_break:edit', 'B00000171'])) {
+          if (circuitBreakEnabled === false)
+            arr.push(
+              <a
+                key="delete"
+                // href={`/circuit-break/config/details?id=${id}&type=edit`}
+                onClick={() => {
+                  confirm({
+                    title: '确认操作？',
+                    content: '确认要删除该条熔断配置？',
+                    okText: '确认',
+                    cancelText: '取消',
+                    onOk: async () => {
+                      const param = {
+                        ids: [id],
+                      }
+                      console.log("🚀 ~ onOk: ~ param:", param)
+                      const { code, message: msg } = await bacthDelete(param)
+                      if (code == '0') {
+                        message.success('删除成功')
+                        reload()
+                      } else {
+                        message.error(msg)
+                      }
+                    },
+                  })
+                }}
+                style={{ color: 'red' }}
+                target="_blank"
+                rel="noreferrer"
+                id="btnFeatureDelete">
+                删除
+              </a>
+            )
+        }
         return arr
       },
     },
   ]
 
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       const { code, body, message: msg } = await getAllScenes()
       if (code == '0') {
         let newObj = {}
