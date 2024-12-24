@@ -24,6 +24,8 @@ import {
 } from '@/utils/expression'
 import { ruleTypeList } from '@/utils/enum'
 import { useSelector } from 'react-redux'
+import { getMonitorEnum } from '@/services/fact-monitor/dashboard'
+import { genTpGroup } from '@/services/circuit-break'
 const { warning } = Modal
 const { Option } = Select
 const FormItem = Form.Item
@@ -78,8 +80,10 @@ function Detail(props) {
   const [cacheKeyData, setcacheKeyData] = useState([])
   const [selectedDomains, setSelectedDomains] = useState([])
   const [selectedScene, setSelectedScene] = useState([])
+  const [allUser, setAllUser] = useState([])
+  const [allTpGroup, setAllTpGroup] = useState([])
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       if (type == 'add') {
         const { code, body, message: msg } = await genConfigNo()
         if (code == '0') {
@@ -95,20 +99,31 @@ function Detail(props) {
 
   useEffect(() => {
     id ? setThresholdType(details?.thresholdType) : null
-    ;(async () => {
-      const { code, body, message: msg } = await getAllScenes()
-      const newBody = [{ key: 'all', value: '全部场景' }, ...body]
-      if (code == '0') {
-        let newObj = {}
-        newBody.forEach((item) => {
-          newObj[item?.key] = { text: item?.value }
-        })
+      ; (async () => {
+        const { code, body, message: msg } = await getAllScenes()
+        const newBody = [{ key: 'all', value: '全部场景' }, ...body]
+        if (code == '0') {
+          let newObj = {}
+          newBody.forEach((item) => {
+            newObj[item?.key] = { text: item?.value }
+          })
 
-        setSceneCodeEnum(newObj)
-      }
-    })()
+          setSceneCodeEnum(newObj)
+        }
+      })()
   }, [])
 
+  useEffect(() => {
+    (async () => {
+      const monitorEnum = await getMonitorEnum()
+      const tpGroupRes = await genTpGroup()
+      setAllUser(monitorEnum.body?.allUser || [])
+      setAllTpGroup(tpGroupRes?.body?.map(item => ({
+        label: item.groupName,
+        value: item.groupId
+      })) || [])
+    })()
+  }, [])
   // useEffect(() => {
   //   (async () => {
   //     if (id) { //设置初始值
@@ -173,7 +188,7 @@ function Detail(props) {
    */
   const submit = async (values) => {
     console.log(values)
-    const { cacheKeyDeep = [], cacheKeyFast = [] } = values
+    const { cacheKeyDeep = [], cacheKeyFast = [], fastRuleAlarmGroups = [], fastRuleAlarmUsers = [], deepRuleAlarmGroups = [], deepRuleAlarmUsers = [] } = values
     // 监控条件 分母
     const monitorCondition = convertExpressionToStrEmpty(values?.monitorCondition)
 
@@ -189,10 +204,14 @@ function Detail(props) {
       fastRuleConfig: {
         cacheKey: cacheKeyFast,
         hitCondition: fastHitCondition,
+        alarmGroups: fastRuleAlarmGroups,
+        alarmUsers: fastRuleAlarmUsers,
       },
       deepRuleConfig: {
         cacheKey: cacheKeyDeep,
         hitCondition: deepHitCondition,
+        alarmGroups: deepRuleAlarmGroups,
+        alarmUsers: deepRuleAlarmUsers,
       },
     }
     const { scenes, riskDomains } = values
@@ -219,6 +238,10 @@ function Detail(props) {
     delete params.fastHitCondition
     delete params.cacheKeyDeep
     delete params.cacheKeyFast
+    delete params.fastRuleAlarmUsers
+    delete params.fastRuleAlarmGroups
+    delete params.deepRuleAlarmUsers
+    delete params.deepRuleAlarmGroups
 
     console.log('params---', params)
 
@@ -247,6 +270,10 @@ function Detail(props) {
           deepHitCondition: convertStrToExpression(details?.deepRuleConfig?.hitCondition),
           cacheKeyFast: details?.fastRuleConfig?.cacheKey,
           cacheKeyDeep: details?.deepRuleConfig?.cacheKey,
+          fastRuleAlarmUsers: details?.fastRuleConfig?.alarmUsers,
+          fastRuleAlarmGroups: details?.fastRuleConfig?.alarmGroups,
+          deepRuleAlarmUsers: details?.deepRuleConfig?.alarmUsers,
+          deepRuleAlarmGroups: details?.deepRuleConfig?.alarmGroups,
           scenes: details && details?.scenes == null ? ['all'] : details?.scenes,
           riskDomains: details && details?.riskDomains == null ? ['all'] : details?.riskDomains,
           // indicator:[]
@@ -521,6 +548,21 @@ function Detail(props) {
               )}
             </Form.List>
           </FormItem>
+          <FormItem
+            name="fastRuleAlarmUsers"
+            label="告警人员"
+          // {...formItemLayout}
+          >
+            <Select mode='multiple' options={allUser} disabled={type == 'view' ? true : false} />
+          </FormItem>
+          <FormItem
+            name="fastRuleAlarmGroups"
+            label="告警TP群"
+          // {...formItemLayout}
+          >
+            <Select mode='multiple' options={allTpGroup} disabled={type == 'view' ? true : false} />
+          </FormItem>
+
           {/* 1023熔断新增类型*/}
           {/* <FormItem
                 label="类型:"
@@ -587,6 +629,20 @@ function Detail(props) {
                 </>
               )}
             </Form.List>
+          </FormItem>
+          <FormItem
+            name="deepRuleAlarmUsers"
+            label="告警人员"
+          // {...formItemLayout}
+          >
+            <Select mode='multiple' options={allUser} disabled={type == 'view' ? true : false} />
+          </FormItem>
+          <FormItem
+            name="deepRuleAlarmGroups"
+            label="告警TP群"
+          // {...formItemLayout}
+          >
+            <Select mode='multiple' options={allTpGroup} disabled={type == 'view' ? true : false} />
           </FormItem>
         </Card>
         <div className="details_footer">
