@@ -5,11 +5,15 @@ import { isCanOption } from '@/utils/member'
 import { getAllScenes } from '@/services/scenes'
 import { getAllScenesInCp, queryFusedConfigList, bacthRefuse } from '@/services/circuit-break'
 import { ruleTypeEnum } from '@/config/circiutbreak'
+import { useSelector } from 'react-redux'
 
 const { confirm } = Modal
 function TableList(props) {
   const { goto, roles, eventPoint, eventPointRead, authDomains } = props
   const newAuthDomains = {}
+  const { webSite } = useSelector(({ common }) => {
+    return { webSite: common.webSite }
+  })
   authDomains?.map((item) => {
     newAuthDomains[item?.key] = item?.key + '-' + item?.value
   })
@@ -37,6 +41,7 @@ function TableList(props) {
     {
       title: '站点',
       dataIndex: 'platform',
+      valueEnum: webSite.map,
     },
     {
       title: '风险域',
@@ -184,7 +189,7 @@ function TableList(props) {
   }
 
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       const { code, body, message: msg } = await getAllScenes()
       if (code == '0') {
         let newObj = {}
