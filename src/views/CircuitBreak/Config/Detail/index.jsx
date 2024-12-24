@@ -288,6 +288,21 @@ function Detail(props) {
                 <Input placeholder="请输入配置编号" disabled />
               </FormItem>
             </Col>
+            <Col span={24}>
+              <FormItem
+                label="站点:"
+                name="platform"
+                rules={[{ required: true, message: '请选择风险域' }]}>
+                <Select
+                  placeholder="请选择站点"
+                  showSearch
+                  style={{ width: '100%' }}
+                  value={selectedDomains}
+                  options={webSite.list}
+                  disabled={type == 'view' || type == 'edit' ? true : false}>
+                </Select>
+              </FormItem>
+            </Col>
             {/* 1023 熔断引擎新增 */}
             {/* <Col span={24}>
               <FormItem
@@ -387,21 +402,7 @@ function Detail(props) {
                 </Select>
               </FormItem>
             </Col>
-            <Col span={24}>
-              <FormItem
-                label="站点:"
-                name="platform"
-                rules={[{ required: true, message: '请选择风险域' }]}>
-                <Select
-                  placeholder="请选择站点"
-                  showSearch
-                  style={{ width: '100%' }}
-                  value={selectedDomains}
-                  options={webSite.list}
-                  disabled={type == 'view' || type == 'edit' ? true : false}>
-                </Select>
-              </FormItem>
-            </Col>
+
             {/* <Col span={24}>
               <FormItem
                 label="规则域:"
@@ -423,11 +424,7 @@ function Detail(props) {
                 <Switch disabled={type == 'view' ? true : false} />
               </FormItem>
             </Col>
-            <Col span={24}>
-              <FormItem label="最小请求量:" name="requestVolume">
-                <Input addonAfter="笔" disabled={type == 'view' ? true : false} />
-              </FormItem>
-            </Col>
+
             <Col span={24}>
               <FormItem label="统计窗口:" name="statTimeRange">
                 <Input addonAfter="分钟" disabled={type == 'view' ? true : false} />
@@ -452,6 +449,13 @@ function Detail(props) {
                 />
               </FormItem>
             </Col> */}
+            {thresholdType == 'percentage' && (
+              <Col span={24}>
+                <FormItem label="最小请求量:" name="requestVolume">
+                  <Input addonAfter="笔" disabled={type == 'view' ? true : false} />
+                </FormItem>
+              </Col>
+            )}
             <Col span={24}>
               <FormItem label="阈值类型:" name="thresholdType">
                 <Select
