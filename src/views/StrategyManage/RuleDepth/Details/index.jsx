@@ -25,13 +25,14 @@ import { paramsToActions, actionsToParams } from '../../utils'
 import ActionEditTable from '../../Components/ActionEditTable'
 import ActionPop from '../../Components/ActionPopover'
 import { actions } from '@/views/config/dataType'
-import { useSetState } from 'ahooks'
+import { useAsyncEffect, useSetState } from 'ahooks'
 import styles from './index.module.scss'
 import './index.ctc.css'
 import LoadingButton from '@/components/LoadingButton'
 import { platform, platformEnum } from '@/utils'
 import { isCanOption } from '@/utils/member'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep, debounce } from 'lodash-es'
+import { getFuzzyActions } from '@/services/common'
 // import CommonHistoryList from '@/components/CommonHistoryList'
 // import { ridUrlParam } from '@/util'
 // import { querystring } from '@ctrip/nfes/util'
@@ -76,6 +77,8 @@ const Details = (props) => {
       item.disabled = true
     })
   }
+  const [actionsList, setActionsList] = useState([])
+
   const [form] = Form.useForm()
   const myGraphRef = useRef()
   // action决策配置
@@ -120,14 +123,14 @@ const Details = (props) => {
     if (dataSourceEngine.length > 0) {
       arr.push('PUSH_ENGINE_LIST')
     }
-      // 推送实时宽表
+    // 推送实时宽表
     if (dataSourceWIDETABLE.length > 0) {
       arr.push('WIDE_TABLE')
     }
     if (dataSourceVARIABLE.length > 0) {
       arr.push('PUSH_VARIABLE')
     }
-    
+
     if (dataSourceMerchant.length > 0) {
       arr.push('MERCHANT_DISPOSAL')
     }
@@ -190,8 +193,8 @@ const Details = (props) => {
     if (actionsType.includes('PUSH_ENGINE_LIST')) {
       await formEngine.validateFields()
     }
-    if (actionsType.includes('WIDE_TABLE')){
-       await formWideTable.validateFields()
+    if (actionsType.includes('WIDE_TABLE')) {
+      await formWideTable.validateFields()
     }
     if (actionsType.includes('PUSH_VARIABLE')) {
       await formPushVar.validateFields()
@@ -274,6 +277,17 @@ const Details = (props) => {
       })
     }
   }
+
+  const handleSearch = debounce(async (value) => {
+    // if (!value) setActionsList([])
+    const { code, body } = await getFuzzyActions()
+    setActionsList(body.map(({ name, code }) => ({ label: code + ' - ' + name, value: code })))
+  }, 500)
+
+  useAsyncEffect(async () => {
+    // 量少,不用模糊搜索了,直接全量
+    await handleSearch('')
+  }, [])
   return (
     <div className={styles.fmDetails}>
       <Form
@@ -284,6 +298,7 @@ const Details = (props) => {
           ...details,
           comment: '',
           decisionCode: details?.decisionCode || [],
+          pushActionCodes: type === 'edit' ? details?.pushActionCodes || undefined : [],
         }}>
         <Card title="基础信息">
           <Row gutter={16}>
@@ -385,36 +400,51 @@ const Details = (props) => {
             />
           </FormItem>
           {platform == platformEnum.NSE && isCanOption(roles, ['B00000253']) && (
-            <FormItem
-              label="决策操作:"
-              {...formItemLayout2}
-              rules={[{ required: false, message: '请选择' }]}>
-              <Select
-                placeholder="请选择"
-                options={actions}
-                style={{ width: '55.5%' }}
-                mode="multiple"
-                defaultValue={actionsType}
-                onChange={handleChange}
-              />
-              <ActionPop />
-              <ActionEditTable
-                dataSource={dataSource}
-                setDataSource={setDataSource}
-                editableKeys={editableKeys}
-                setEditableRowKeys={setEditableRowKeys}
-                actionsType={actionsType}
-                formTP={formTP}
-                formQmq={formQmq}
-                formEmail={formEmail}
-                formEngine={formEngine}
-                formWideTable={formWideTable}
-                formPushVar={formPushVar}
-                formMerchat={formMerchat}
-                formWorkOrder={formWorkOrder}
-                formAutoMatic={formAutoMatic}
-              />
-            </FormItem>
+            <>
+              {/* <FormItem
+                label="决策操作:"
+                {...formItemLayout2}
+                rules={[{ required: false, message: '请选择' }]}>
+                <Select
+                  placeholder="请选择"
+                  options={actions}
+                  style={{ width: '55.5%' }}
+                  mode="multiple"
+                  defaultValue={actionsType}
+                  onChange={handleChange}
+                />
+                <ActionPop />
+                <ActionEditTable
+                  dataSource={dataSource}
+                  setDataSource={setDataSource}
+                  editableKeys={editableKeys}
+                  setEditableRowKeys={setEditableRowKeys}
+                  actionsType={actionsType}
+                  formTP={formTP}
+                  formQmq={formQmq}
+                  formEmail={formEmail}
+                  formEngine={formEngine}
+                  formPushVar={formPushVar}
+                  formMerchat={formMerchat}
+                  formWorkOrder={formWorkOrder}
+                  formAutoMatic={formAutoMatic}
+                />
+              </FormItem> */}
+
+              <FormItem label="Action配置编号:" name="pushActionCodes">
+                <Select
+                  placeholder="请输入关键字搜索"
+                  showSearch
+                  style={{ width: '100%' }}
+                  // onSearch={handleSearch}
+                  allowClear
+                  options={actionsList}
+                  filterOption={(input, option) =>
+                    (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                  }
+                  mode="multiple"></Select>
+              </FormItem>
+            </>
           )}
         </Card>
         {type === 'edit' && (

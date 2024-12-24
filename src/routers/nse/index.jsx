@@ -7,7 +7,6 @@ import {
   BankOutlined,
   BlockOutlined,
   BranchesOutlined,
-  CheckSquareOutlined,
   FunctionOutlined,
   MenuOutlined,
   SendOutlined,
@@ -18,14 +17,13 @@ import {
 } from '@ant-design/icons'
 import { EventQueryModule, FactMonitorModule, IndexRouteItem } from '../common'
 import { lazyLoad } from '../lazyload'
-
 // NSE菜单页
 const nseRouteList = [
   {
     path: '',
     element: <LayoutPage />,
     id: 'root-layout',
-    loader: async ({ params }, ...rest) => {
+    loader: async ({ params, ...rest }) => {
       const { data } = await getQConfig()
       window.domainMap = data
       if (window.tenantAndDomain?.rsk_tenant_id) {
@@ -229,26 +227,7 @@ const nseRouteList = [
           //   hidden: true,
           //   element: lazyLoad(() => import('@/pages/cp-manager/cp-info/details')),
           // },
-          {
-            path: 'cp-manager/data-merge',
-            label: '数据合并',
-            role: ['M00000013'],
-            element: lazyLoad(() => import('@/pages/cp-manager/data-merge')),
-          },
-          {
-            path: 'cp-manager/data-merge/detailsView',
-            label: '数据合并-查看',
-            role: ['B00000025'],
-            hidden: true,
-            element: lazyLoad(() => import('@/pages/cp-manager/data-merge/detailsView')),
-          },
-          {
-            path: 'cp-manager/data-merge/details',
-            label: '数据合并-详情',
-            role: ['nse_merge_data:edit', 'B00000026'],
-            hidden: true,
-            element: lazyLoad(() => import('@/pages/cp-manager/data-merge/details')),
-          },
+
           {
             path: 'cp-manager/attribute',
             label: '属性字典',
@@ -469,33 +448,35 @@ const nseRouteList = [
         label: '策略平台',
         role: ['P00000008'],
         children: [
+          // {
+          //   label: '快速识别',
+          //   role: ['P00000009'],
+          //   path: '',
+          //   key: 'fastIdentify',
+          //   children: [
+
+          //   ],
+          // },
+
           {
-            label: '快速识别',
-            role: ['P00000009'],
-            path: '',
-            key: 'fastIdentify',
-            children: [
-              {
-                path: 'strategy-manage/rule-speed',
-                label: '快速规则',
-                role: ['M00000023'],
-                element: lazyLoad(() => import('@/pages/strategy-manage/rule-speed')),
-              },
-              {
-                path: 'strategy-manage/rule-speed/detailsView',
-                label: '快速规则查看',
-                role: ['B00000183'],
-                hidden: true,
-                element: lazyLoad(() => import('@/pages/strategy-manage/rule-speed/detailsView')),
-              },
-              {
-                path: 'strategy-manage/rule-speed/details',
-                label: '快速规则详情',
-                role: ['nse_fast_rule:view', 'B00000181'],
-                hidden: true,
-                element: lazyLoad(() => import('@/pages/strategy-manage/rule-speed/details')),
-              },
-            ],
+            path: 'strategy-manage/rule-speed',
+            label: '快速规则',
+            role: ['M00000023'],
+            element: lazyLoad(() => import('@/pages/strategy-manage/rule-speed')),
+          },
+          {
+            path: 'strategy-manage/rule-speed/detailsView',
+            label: '快速规则查看',
+            role: ['B00000183'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/strategy-manage/rule-speed/detailsView')),
+          },
+          {
+            path: 'strategy-manage/rule-speed/details',
+            label: '快速规则详情',
+            role: ['nse_fast_rule:view', 'B00000181'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/strategy-manage/rule-speed/details')),
           },
           {
             path: '',
@@ -637,81 +618,156 @@ const nseRouteList = [
               },
             ],
           },
+          // {
+          //   label: '自定义决策',
+          //   role: ['P00000011'],
+          //   path: '',
+          //   key: 'custom_decision',
+          //   children: [
+
+          //   ],
+          // },
+
           {
-            label: '自定义决策',
-            role: ['P00000011'],
+            path: 'strategy-manage/custom-decision',
+            label: '自定义决策结果',
+            role: ['M00000029'],
+            element: lazyLoad(() => import('@/pages/strategy-manage/custom-decision')),
+          },
+          {
+            path: 'strategy-manage/custom-decision/detailsView',
+            label: '自定义决策结果查看',
+            role: ['custom_decision:view', 'B00000053'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/strategy-manage/custom-decision/detailsView')),
+          },
+          {
+            path: 'strategy-manage/custom-decision/details',
+            label: '自定义决策结果详情',
+            role: ['custom_decision:view', 'B00000054'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/strategy-manage/custom-decision/details')),
+          },
+          // {
+          //   label: '后置路由',
+          //   role: ['post_route:view', 'P00000012'],
+          //   path: '',
+          //   key: 'post-routing',
+          //   children: [],
+          // },
+
+          // 下线旧的后置路由
+          {
+            path: 'post-router',
+            label: '后置路由规则(旧)',
+            role: ['M00000030'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/post-routing')),
+          },
+          {
+            path: 'post-router/details',
+            label: '后置路由-详情',
+            role: ['B00000056'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/post-routing/details')),
+          },
+          {
+            path: 'post-routing',
+            label: '后置路由规则',
+            role: ['M00000030'],
+            element: lazyLoad(() => import('@/pages/post-router')),
+          },
+
+          {
+            path: 'post-routing/details',
+            label: '后置路由-详情',
+            role: ['B00000057'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/post-router/details')),
+          },
+          {
+            path: 'post-routing/detailsView',
+            label: '后置路由-详情',
+            role: ['post_route:view', 'B00000056'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/post-router/detailsView')),
+          },
+
+          {
+            label: '推送管理',
+            role: ['P00000033'],
             path: '',
-            key: 'custom_decision',
+            key: 'push-manage',
             children: [
               {
-                path: 'strategy-manage/custom-decision',
-                label: '自定义决策结果',
-                role: ['M00000029'],
-                element: lazyLoad(() => import('@/pages/strategy-manage/custom-decision')),
+                path: 'strategy-manage/push-config',
+                label: 'Action推送配置',
+                role: ['M00000093'],
+                element: lazyLoad(() => import('@/pages/strategy-manage/push-config')),
               },
               {
-                path: 'strategy-manage/custom-decision/detailsView',
-                label: '自定义决策结果查看',
-                role: ['custom_decision:view', 'B00000053'],
+                path: 'strategy-manage/push-config/detailsView',
+                label: 'Action推送配置查看',
+                role: ['B00000245'],
                 hidden: true,
-                element: lazyLoad(() =>
-                  import('@/pages/strategy-manage/custom-decision/detailsView')
-                ),
+                element: lazyLoad(() => import('@/pages/strategy-manage/push-config/detailsView')),
               },
               {
-                path: 'strategy-manage/custom-decision/details',
-                label: '自定义决策结果详情',
-                role: ['custom_decision:view', 'B00000054'],
+                path: 'strategy-manage/push-config/details',
+                label: 'Action推送配置详情',
+                role: ['B00000246'],
                 hidden: true,
-                element: lazyLoad(() => import('@/pages/strategy-manage/custom-decision/details')),
+                element: lazyLoad(() => import('@/pages/strategy-manage/push-config/details')),
               },
+              {
+                path: 'strategy-manage/push-action',
+                label: '推送规则',
+                role: ['M00000034'],
+                element: lazyLoad(() => import('@/pages/strategy-manage/push-action')),
+              },
+              {
+                path: 'strategy-manage/push-action/detailsView',
+                label: '推送规则查看',
+
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/strategy-manage/push-action/detailsView')),
+              },
+              {
+                path: 'strategy-manage/push-action/details',
+                label: '推送规则详情',
+                role: ['B00000068'],
+                hidden: true,
+                element: lazyLoad(() => import('@/pages/strategy-manage/push-action/details')),
+              },
+              // {
+              //   path: 'strategy-manage/action',
+              //   label: 'Action管理', 移动到管理平台
+              //   role: ['M00000035'],
+              //   element: lazyLoad(() => import('@/pages/strategy-manage/action')),
+              // },
             ],
           },
           {
-            label: '后置路由',
-            role: ['post_route:view', 'P00000012'],
-            path: '',
-            key: 'post-routing',
-            children: [
-              // 下线旧的后置路由
-              {
-                path: 'post-router',
-                label: '后置路由规则(旧)',
-                role: ['M00000030'],
-                hidden: true,
-                element: lazyLoad(() => import('@/pages/post-routing')),
-              },
-              {
-                path: 'post-router/details',
-                label: '后置路由-详情',
-                role: ['B00000056'],
-                hidden: true,
-                element: lazyLoad(() => import('@/pages/post-routing/details')),
-              },
-              {
-                path: 'post-routing',
-                label: '后置路由规则',
-                role: ['M00000030'],
-                element: lazyLoad(() => import('@/pages/post-router')),
-              },
-
-              {
-                path: 'post-routing/details',
-                label: '后置路由-详情',
-                role: ['B00000057'],
-                hidden: true,
-                element: lazyLoad(() => import('@/pages/post-router/details')),
-              },
-              {
-                path: 'post-routing/detailsView',
-                label: '后置路由-详情',
-                role: ['post_route:view', 'B00000056'],
-                hidden: true,
-                element: lazyLoad(() => import('@/pages/post-router/detailsView')),
-              },
-            ],
+            path: 'strategy-manage/completion/rule',
+            label: '补齐规则',
+            // hidden: true,
+            element: lazyLoad(() => import('@/pages/strategy-manage/completion-rule')),
+            role: ['M00000089'],
           },
-
+          {
+            path: 'strategy-manage/completion/rule/details',
+            label: '补齐规则编辑',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/strategy-manage/completion-rule/details')),
+            role: ['B00000268'],
+          },
+          {
+            path: 'strategy-manage/completion/rule/detailsView',
+            label: '补齐规则详情',
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/strategy-manage/completion-rule/detailsView')),
+            role: ['B00000267'],
+          },
           {
             label: '公共配置',
             role: ['P00000013'],
@@ -724,43 +780,12 @@ const nseRouteList = [
                 role: ['M00000031'],
                 element: lazyLoad(() => import('@/pages/strategy-manage/decision-code')),
               },
-              {
-                path: 'strategy-manage/decision-point',
-                label: '决策分管理',
-                role: ['M00000032'],
-                element: lazyLoad(() => import('@/pages/strategy-manage/decision-point')),
-              },
+
               {
                 path: 'strategy-manage/rule-classify',
                 label: '规则分类管理',
                 role: ['M00000033'],
                 element: lazyLoad(() => import('@/pages/strategy-manage/rule-classify')),
-              },
-              {
-                path: 'strategy-manage/push-action',
-                label: 'Action推送管理',
-                role: ['M00000034'],
-                element: lazyLoad(() => import('@/pages/strategy-manage/push-action')),
-              },
-              {
-                path: 'strategy-manage/push-action/detailsView',
-                label: 'Action推送管理查看',
-
-                hidden: true,
-                element: lazyLoad(() => import('@/pages/strategy-manage/push-action/detailsView')),
-              },
-              {
-                path: 'strategy-manage/push-action/details',
-                label: 'Action推送管理详情',
-                role: ['B00000067'],
-                hidden: true,
-                element: lazyLoad(() => import('@/pages/strategy-manage/push-action/details')),
-              },
-              {
-                path: 'strategy-manage/action',
-                label: 'Action管理',
-                role: ['M00000035'],
-                element: lazyLoad(() => import('@/pages/strategy-manage/action')),
               },
             ],
           },
@@ -1009,6 +1034,26 @@ const nseRouteList = [
             ],
           },
           {
+            path: 'cp-manager/data-merge',
+            label: '数据合并',
+            role: ['M00000013'],
+            element: lazyLoad(() => import('@/pages/cp-manager/data-merge')),
+          },
+          {
+            path: 'cp-manager/data-merge/detailsView',
+            label: '数据合并-查看',
+            role: ['B00000025'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/cp-manager/data-merge/detailsView')),
+          },
+          {
+            path: 'cp-manager/data-merge/details',
+            label: '数据合并-详情',
+            role: ['nse_merge_data:edit', 'B00000026'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/cp-manager/data-merge/details')),
+          },
+          {
             path: 'wide-table',
             label: '实时宽表',
             role: ['M00000085'],
@@ -1172,6 +1217,7 @@ const nseRouteList = [
         label: '基础配置',
         role: ['administrator', 'P00000030'],
         path: '',
+        key: 'basicconfig',
         children: [
           {
             path: 'basicconfig/event/polymers',
@@ -1241,6 +1287,12 @@ const nseRouteList = [
             label: '风险域管理',
             element: lazyLoad(() => import('@/pages/basicconfig/riskDomain')),
             role: ['administrator', 'M00000088'],
+          },
+          {
+            path: 'strategy-manage/decision-point',
+            label: '决策分管理',
+            role: ['M00000032'],
+            element: lazyLoad(() => import('@/pages/strategy-manage/decision-point')),
           },
         ],
       },
@@ -1433,8 +1485,6 @@ const nseRouteList = [
             // element: lazyLoad(() => import('@/pages/user')),
             element: lazyLoad(() => import('@/pages/approve-center/my-approves')),
           },
-
-
         ],
       },
       {

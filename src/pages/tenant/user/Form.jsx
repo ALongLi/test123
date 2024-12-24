@@ -1,8 +1,15 @@
-import { getWebSites } from '@/services/common'
 import { saveTenant, tenantDetail } from '@/services/tenant/user'
-import { ModalForm, ProFormCheckbox, ProFormText, ProFormTextArea } from '@ant-design/pro-form'
+import { getUserByAccount } from '@/services/userGroup'
+import ProForm, {
+  ModalForm,
+  ProFormCheckbox,
+  ProFormSelect,
+  ProFormText,
+  ProFormTextArea,
+} from '@ant-design/pro-form'
 import { useAsyncEffect } from 'ahooks'
-import { Col, Form, message, Row } from 'antd'
+import { Col, Form, message, Row, Select } from 'antd'
+import { debounce } from 'lodash-es'
 import { useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
 
@@ -19,6 +26,8 @@ export default (props) => {
   const webSiteList = useSelector(({ common }) => common.webSite.list)
   const [sitesList, setSitesList] = useState([])
 
+  // 人员列表
+  const [rolePreviewList, setRolePreviewList] = useState([])
   // 详情数据
   const [detail, setDetail] = useState({})
 
@@ -64,6 +73,21 @@ export default (props) => {
     }
   }, [visible])
 
+  const handleSearch = debounce(async (value) => {
+    if (!value) return setRolePreviewList([])
+    const { code, body } = await getUserByAccount(value)
+    if (body.account) {
+      setRolePreviewList([
+        {
+          ...body,
+          value: body.account,
+          label: body.empCode + '-' + body.account + '(' + body.name + ')',
+        },
+      ])
+    } else {
+      setRolePreviewList([])
+    }
+  }, 500)
   return (
     <>
       <ModalForm
@@ -90,8 +114,11 @@ export default (props) => {
           try {
             // await form.validateFields()
             let { code } = await saveTenant({
+              enabled: false, // 新增时默认不启用
               ...detail,
               ...values,
+              administrators: values?.administrators.map((item) => item.value),
+              create: modalType == 'create',
             })
 
             if (code == 0) {
@@ -172,13 +199,43 @@ export default (props) => {
             />
           </Col>
           <Col span={24}>
-            <ProFormText
-              name="administrator"
+            <ProForm.Item
+              label="管理员:"
+              name="administrators"
+              rules={[{ required: true, message: '请输入' }]}>
+              <Select
+                placeholder="请输入域账户名搜索"
+                showSearch
+                labelInValue
+                // value={rolePreviewValue}
+                style={{ width: '100%' }}
+                allowClear
+                defaultActiveFirstOption={false}
+                showArrow={false}
+                filterOption={false}
+                notFoundContent={null}
+                onSearch={handleSearch}
+                // onChange={handleChange}
+                mode="multiple"
+                options={rolePreviewList || []}></Select>
+            </ProForm.Item>
+            {/* <ProFormSelect
+              name="administrators"
               label="管理员"
-              disabled={modalType == 'edit'}
-              placeholder="请输入管理员邮箱前缀"
-              rules={[{ required: true, message: '不能为空' }]}
-            />
+              className="select"
+              showSearch
+              fieldProps={{
+                // labelInValue: true,
+                mode: 'multiple',
+                options: rolePreviewList,
+                onSearch: handleSearch,
+                allowClear: true,
+                defaultActiveFirstOption: false,
+                showArrow: false,
+                filterOption: false,
+                notFoundContent: null,
+              }}
+            /> */}
           </Col>
           <Col span={24}>
             <ProFormTextArea name="desc" label="租户描述" placeholder="请输入" />

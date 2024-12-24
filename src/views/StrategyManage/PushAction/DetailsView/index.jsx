@@ -1,42 +1,38 @@
-import React, { useRef,useEffect,useState } from 'react'
+import React, { useRef, useEffect, useState } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { Button, Space, Card, Tag } from 'antd'
 import CommonHistoryList from '@/components/CommonHistoryList'
-import {getExecutionTypes } from '@/services/strategy-manage/push-action'
+import { getExecutionTypes } from '@/services/strategy-manage/push-action'
 import GraphView from '@/components/Graph2'
 import { isCanOption } from '@/utils/member'
 import ActionViewTable from '../../Components/ActionViewTable'
 import { paramsToActions } from '../../utils'
-import { platformEnum,platform } from '@/utils'
-
+import { platformEnum, platform } from '@/utils'
 
 const DetailsView = (props) => {
   const { goto, details, roles } = props
-  console.log("detailView---", details)
+  console.log('detailView---', details)
   const myGraphRef = useRef()
   const actionRef = useRef()
-  const [syncExecuteEmun,setSyncExecuteEmun] = useState([])
+  const [syncExecuteEmun, setSyncExecuteEmun] = useState([])
 
- const getEnumStatus = (enumMap = []) => {
-  let newEnumMap = {}
-  enumMap.forEach((item) => {
-    
-    item?.key ? newEnumMap[item?.key] =item?.desc : ''
-   }
-  )
-  return newEnumMap
-}
- useEffect(() => {
-  (async () => {
-    const { code, body, message: msg } = await getExecutionTypes()
-    if (code == '0') {
-    
-     const pushExcute =  getEnumStatus(body)
-       setSyncExecuteEmun(pushExcute)
-    }
-  })()
-}, [])
-  
+  const getEnumStatus = (enumMap = []) => {
+    let newEnumMap = {}
+    enumMap.forEach((item) => {
+      item?.key ? (newEnumMap[item?.key] = item?.desc) : ''
+    })
+    return newEnumMap
+  }
+  useEffect(() => {
+    ;(async () => {
+      const { code, body, message: msg } = await getExecutionTypes()
+      if (code == '0') {
+        const pushExcute = getEnumStatus(body)
+        setSyncExecuteEmun(pushExcute)
+      }
+    })()
+  }, [])
+
   return (
     <div className="con-bg">
       <Card title="基础信息">
@@ -60,14 +56,23 @@ const DetailsView = (props) => {
               },
             },
             {
-              title: 'Action推送配置编号',
+              title: 'Action规则名称',
               dataIndex: 'actionNo',
               copyable: true,
             },
             {
-              title: 'Action推送配置描述',
+              title: 'Action规则描述',
               dataIndex: 'actionDesc',
               ellipsis: true,
+            },
+            {
+              title: 'Action配置编号',
+              dataIndex: 'pushActionCodes',
+              render: (item) => {
+                return item?.map((v) => {
+                  return <Tag key={v}>{v}</Tag>
+                })
+              },
             },
             {
               title: '推送方式',
@@ -79,7 +84,7 @@ const DetailsView = (props) => {
             {
               title: '备注',
               dataIndex: 'remark',
-            }
+            },
           ]}></ProDescriptions>
       </Card>
       <Card
@@ -95,7 +100,7 @@ const DetailsView = (props) => {
           highlightID={[]}
         />
       </Card>
-      <Card
+      {/* <Card
         title="决策信息"
         style={{
           margin: '20px 0',
@@ -105,7 +110,7 @@ const DetailsView = (props) => {
           dataSource={details}
           column={1}
           columns={[
-            platform==platformEnum.NSE && {
+            platform == platformEnum.NSE && {
               title: '决策操作',
               dataIndex: 'actions',
               render: (item = []) => {
@@ -118,11 +123,11 @@ const DetailsView = (props) => {
               },
             },
           ]}></ProDescriptions>
-      </Card>
+      </Card> */}
       <CommonHistoryList
         historyType="PUSH_ACTION"
         ruleNo={details?.actionNo}
-        editAuth={isCanOption(roles, ['nse_push_action:edit','B00000068'])}
+        editAuth={isCanOption(roles, ['nse_push_action:edit', 'B00000068'])}
       />
 
       <div className="details_footer">
