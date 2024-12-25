@@ -8,7 +8,8 @@ import ReactDiffViewer from 'react-diff-viewer-esm'
 import { querystring } from '@ctrip/nfes-util'
 
 function Index(props) {
-  const { type } = props.query
+  const {goto,query}=props
+  const { type } =query
   const [dataSource, setDataSource] = useState([])
   const [isModalOpen, setIsModalOpen] = useState(false)
   const epNo = querystring('epNo', location.href)
@@ -80,9 +81,18 @@ function Index(props) {
       content: `确定要回退吗`,
       onOk: async () => {
         const result = await revert({ epNo, version })
-        if (result.code == '0') {
-          message.success('回退成功')
-          goto('/business-contract/contract-list')
+        if (result.code == '0') {         
+          Modal.info({
+            title: '回退提示',
+            content: (
+              <div>
+                回退成功
+              </div>
+            ),
+            onOk() {
+              location.reload()
+            },
+          });
         } else {
           message.error('回退失败')
         }

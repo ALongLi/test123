@@ -13,6 +13,7 @@ import {
   notification,
   TreeSelect,
   Modal,
+  Tabs,
 } from 'antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import ProForm, { ProFormList, ProFormSelect, ProFormText } from '@ant-design/pro-form'
@@ -23,7 +24,7 @@ import { CodeEditor } from '@/components/CodeEditor'
 import { ModalTest } from '@/components/ScriptTest/index'
 import { Expression } from '@/components/index'
 import { EditTableScene, History } from '../../component'
-import { save, queryList } from '@/services/business-contract/bizScene'
+import { save, queryList,validateEnum } from '@/services/business-contract/bizScene'
 import { querystring } from '@ctrip/nfes-util'
 import { checkQualified } from '@/utils/common'
 import { compile, parse } from '@/services/script'
@@ -53,12 +54,13 @@ const formItemLayout = {
 
 const Details = (props) => {
   const { query, goto } = props
-  let { type, validateType = '' } = query
-  validateType = validateType.toUpperCase() //这个字段都是大写 REQUEST,RESPONSE
+  let { type} = query
   const [details, setDetail] = useState(() => {
     return {
       ...props.details,
-      condition: props.details || {},
+      condition: props.details.condition ? JSON.parse(props.details.condition) : {},
+      requestFields:props.details.requestFields || [],
+      resultFields:props.details.resultFields || [],
     }
   })
   const [form] = Form.useForm()
@@ -79,7 +81,7 @@ const Details = (props) => {
   const [inputParams, setInputParams] = useState([])
 
   useEffect(() => {
-    const getConfigList = async () => {
+    const initData = async () => {
       const result = await queryList({ pageNo: 1, pageSize: 10000 })
       console.log('result', result)
       if (result.code == '0') {
@@ -92,30 +94,65 @@ const Details = (props) => {
         setFaScene(father)
       }
     }
-    getConfigList()
+    initData()
   }, [])
   const submit = async (values) => {
     let param = {
       epNo: values.epNo,
-      path: values.parant ? `${values.parant}.${values.configNo}` : values.configNo,
+      path: values.parentConfigNo ? `${values.parentConfigNo}.${values.configNo}` : values.configNo,
       configNo: values.configNo,
       desc: values.desc,
       condition: JSON.stringify(values.condition),
-      scriptBody: values.scriptBody,
-      validateType: validateType,
-      fields: [],
+      requestFields:loopConvertField(values.requestFields || []),
+      requestScriptBody: values.requestScriptBody,
+      resultFields:loopConvertField(values.resultFields || []),
+      resultScriptBody:values.resultScriptBody
     }
     if (type == 'edit') {
       param['id'] = details.id
     }
     const result = await save(param)
+    let resMsg = ''
+    if (result.code == '0') {
+      resMsg = result.message || '保存成功'
+    } else {
+      resMsg = result.message || '保存失败'
+    }
     Modal.info({
       title: '保存结果',
-      content: <div>{result.message}</div>,
+      content: <div>{resMsg}</div>,
       onOk() {
-        goto('/business-contract/scene')
+        if (result.code == '0') {
+          goto('/business-contract/scene')
+        }
       },
     })
+  }
+  const loopConvertField=(data)=>{
+    const loopData=(data,parentItem)=>{
+      return  data.map((row)=>{
+        if( row?.children?.length > 0){
+          const newChildren=loopData(row.children,row)
+          return {
+            ...row,
+            id:row.id.indexOf('add_')>-1?null:row.id, //纯新增的时候行号前有add_前缀，提交给后端时去掉，后端根据id来判断是新增还是修改
+            path:row.level>0?`${parentItem.name}.${row.name}`:row.name,
+            required:row.required=='Y'?true:false,
+            children:newChildren
+          }
+        }else{
+          return {
+            ...row,
+            id:row.id.indexOf('add_')>-1?null:row.id, //纯新增的时候行号前有add_前缀，提交给后端时去掉，后端根据id来判断是新增还是修改
+            required:row.required=='Y'?true:false,
+            path:row.level>0?`${parentItem.name}.${row.name}`:row.name
+          }
+        }
+
+       })
+    }
+    const newdata=loopData(data)
+    return newdata
   }
 
   /**
@@ -247,9 +284,7 @@ const Details = (props) => {
               </FormItem>
             </Col>
             <Col span={24}>
-              <FormItem
-                label="父级场景:"
-                name="parant">
+              <FormItem label="父级场景:" name="parentConfigNo">
                 <Select
                   placeholder="父级场景"
                   showSearch
@@ -273,15 +308,85 @@ const Details = (props) => {
             <Expression title="" name="scene" type={type} />
           </FormItem>
         </Card>
-        <Card title="字段配置">
+        <Card title="字段配置222">
+          <Tabs
+            defaultActiveKey="1"
+            type="card"
+            items={[
+              {
+                label: '入参配置',
+                key: '1',
+                children: (
+                  <div>
+                    <FormItem label="" name="requestFields" {...formItemLayout}>
+                      <EditTableScene
+                        tableRef={inputTableRef}
+                        validateType="REQUEST"
+                        query={query}
+                        fieldsData={fieldsData}
+                      />
+                    </FormItem>
+                    <FormItem
+                      label=""
+                      name="requestScriptBody"
+                      {...formItemLayout}
+                      rules={[{ required: true, message: '请输入脚本信息' }]}>
+                      <CodeEditor
+                        side={false}
+                        onCompile={onCompile}
+                        onTest={onTest}
+                        // showHead={false}
+                        historyType="BIZ_CONTRACT_SCENE"
+                        originalScript={details?.requestScriptBody}
+                        ruleNo={details?.configNo}
+                      />
+                    </FormItem>
+                  </div>
+                ),
+              },
+              {
+                label: '出参配置',
+                key: '2',
+                children: (
+                  <div>
+                    <FormItem label="" name="resultFields" {...formItemLayout}>
+                      <EditTableScene
+                        tableRef={inputTableRef}
+                        validateType="RESPONSE"
+                        query={query}
+                        fieldsData={fieldsData}
+                      />
+                    </FormItem>
+                    <FormItem
+                      label=""
+                      name="resultScriptBody"
+                      {...formItemLayout}
+                      rules={[{ required: true, message: '请输入脚本信息' }]}>
+                      <CodeEditor
+                        side={false}
+                        onCompile={onCompile}
+                        onTest={onTest}
+                        // showHead={false}
+                        historyType="BIZ_CONTRACT_SCENE"
+                        originalScript={details?.resultScriptBody}
+                        ruleNo={details?.configNo}
+                      />
+                    </FormItem>
+                  </div>
+                ),
+              },
+            ]}
+          />
+        </Card>
+        {/* <Card title="字段配置">
           <EditTableScene
             tableRef={inputTableRef}
             validateType="REQUEST"
             query={query}
             fieldsData={fieldsData}
           />
-        </Card>
-        <Card title="脚本信息">
+        </Card> */}
+        {/* <Card title="脚本信息">
           <FormItem
             label=""
             name="scriptBody"
@@ -297,7 +402,7 @@ const Details = (props) => {
               ruleNo={details?.configKey}
             />
           </FormItem>
-        </Card>
+        </Card> */}
         {type === 'edit' && (
           <>
             <Card>

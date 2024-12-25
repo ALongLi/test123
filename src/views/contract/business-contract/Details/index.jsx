@@ -63,16 +63,16 @@ const Details = (props) => {
   const submit = async (values) => {
     const inputCheck = await inputTableRef?.current?.checkForm()
     const outputCheck = await outputTableRef?.current?.checkForm()
-    if (inputCheck.code == '-1' && outputCheck.code == '-1') {
+    if (inputCheck.code == '-1' && outputCheck.code == '-1' && type=='add') {
+      //新增契约时必须有字段
       Modal.error({
         title: '缺少保存项',
         content: '请先勾选需提交的入参和出参',
       })
       return
     }
-    //await outputTableRef?.current?.checkForm()
-    const inputRow = inputTableRef.current.getTableData()
-    const outputRow = outputTableRef.current.getTableData()
+    const inputRow = inputTableRef.current.getTableData() ||[]
+    const outputRow = outputTableRef.current.getTableData() || []
     const param = {
       addOrUpdate: inputRow.concat(outputRow),
       ...values,
@@ -82,8 +82,13 @@ const Details = (props) => {
       Modal.info({
         title: '保存结果',
         content: '保存成功',
+        onOk:()=>{
+          goto("/business-contract/contract-list")
+        }
       })
+    
     }
+  
   }
   const del = async () => {
     const delInputRow = inputTableRef.current.getDelRow()
@@ -103,6 +108,7 @@ const Details = (props) => {
         content: '删除成功',
       })
       inputTableRef.current.reset()
+      outputTableRef.current.reset()
     }
   }
 
@@ -130,7 +136,8 @@ const Details = (props) => {
                   showSearch
                   style={{ width: '100%' }}
                   allowClear
-                  disabled={type == 'edit'}>
+                  disabled={type == 'edit'}
+                  >
                   {eventPointWrite?.writeList?.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>

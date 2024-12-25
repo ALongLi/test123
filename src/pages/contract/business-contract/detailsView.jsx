@@ -8,7 +8,7 @@
 import React, { Component } from 'react'
 import { MyHocPage } from '@/components/BasePage'
 import DetailsView from '@/views/contract/business-contract/DetailsView'
-import { getDetail } from '@/services/business-contract'
+import { getDetail,queryFieldList } from '@/services/business-contract'
 @MyHocPage
 class Index extends Component {
   static menuRule = ['nse_feature:view'] //菜单权限所用字段
@@ -22,8 +22,13 @@ class Index extends Component {
         epNo,
         isDraft: true,
       })
-      if (res.code === '0') {
-        details = res.body
+      const fieldList=await queryFieldList({ epNo,isDraft:true})
+
+      if (res.code === '0' && fieldList.code=='0') {
+        details={
+          ...res.body,
+          fields:fieldList.body
+        }
       }
     }
     this.setState({

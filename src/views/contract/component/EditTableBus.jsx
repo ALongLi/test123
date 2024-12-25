@@ -7,10 +7,11 @@ import { contractType } from './config'
 import { cloneDeep } from 'lodash-es'
 function Index(props) {
   const {
-    query: { type,epNo },
+    query: {epNo },
     fieldsData,
     tableRef,
-    validateType  //两个值REQUEST、RESPONSE
+    validateType,  //两个值REQUEST、RESPONSE
+    type
   } = props
   const title=validateType=='REQUEST'?"契约入参":"契约出参"
   const [dataSource, setDataSource] = useState(fieldsData)
@@ -351,7 +352,7 @@ function Index(props) {
       return rowData
     },
     reset:async()=>{
-      const fieldList=await queryFieldList({ epNo})
+      const fieldList=await queryFieldList({ epNo,isDraft:true})
       const param=fieldList.body?.filter((item)=>{
         return item.validateType==validateType
       })

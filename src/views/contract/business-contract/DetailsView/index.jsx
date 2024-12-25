@@ -57,12 +57,14 @@ const DetailsView = (props) => {
         validateType="REQUEST"
         query={query}
         fieldsData={param.input}
+        type="view"
       />
       <EditTableBus
         tableRef={outputTableRef}
         validateType="RESPONSE"
         query={query}
         fieldsData={param.output}
+        type="view"
       />
       <History goto={goto} query={query} />
       <div className={styles.fmDetails_footer}>
@@ -71,7 +73,7 @@ const DetailsView = (props) => {
           <Button
             type="primary"
             onClick={() => {
-              goto('/feature-manage/feature')
+              goto('/business-contract/contract-list')
             }}>
             返回列表页
           </Button>
