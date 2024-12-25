@@ -257,6 +257,14 @@ function Detail(props) {
     }
   }
 
+  // 自定义筛选逻辑，同时基于 label 和 value 进行搜索
+  const customFilterOption = (inputValue, option) => {
+    const inputValueLowerCase = inputValue.toLowerCase();
+    return (
+      option.label.toLowerCase().includes(inputValueLowerCase) ||
+      option.value.toLowerCase().includes(inputValueLowerCase)
+    );
+  };
   return (
     <div className="counter-details">
       <Form
@@ -557,14 +565,14 @@ function Detail(props) {
             label="告警人员"
           // {...formItemLayout}
           >
-            <Select mode='multiple' options={allUser} disabled={type == 'view' ? true : false} />
+            <Select mode='multiple' options={allUser} disabled={type == 'view' ? true : false} filterOption={customFilterOption} />
           </FormItem>
           <FormItem
             name="fastRuleAlarmGroups"
             label="告警TP群"
           // {...formItemLayout}
           >
-            <Select mode='multiple' options={allTpGroup} disabled={type == 'view' ? true : false} />
+            <Select mode='multiple' options={allTpGroup} disabled={type == 'view' ? true : false} filterOption={customFilterOption} />
           </FormItem>
 
           {/* 1023熔断新增类型*/}
@@ -639,14 +647,14 @@ function Detail(props) {
             label="告警人员"
           // {...formItemLayout}
           >
-            <Select mode='multiple' options={allUser} disabled={type == 'view' ? true : false} />
+            <Select mode='multiple' options={allUser} disabled={type == 'view' ? true : false} filterOption={customFilterOption} />
           </FormItem>
           <FormItem
             name="deepRuleAlarmGroups"
             label="告警TP群"
           // {...formItemLayout}
           >
-            <Select mode='multiple' options={allTpGroup} disabled={type == 'view' ? true : false} />
+            <Select mode='multiple' options={allTpGroup} disabled={type == 'view' ? true : false} filterOption={customFilterOption} />
           </FormItem>
         </Card>
         <div className="details_footer">
