@@ -3,15 +3,17 @@ import { EditableProTable } from '@ant-design/pro-table'
 import { Form, Card, Button, Select, Popover, message, Popconfirm, Modal,TreeSelect } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import { getDetail, validateEnum } from '@/services/business-contract/bizScene'
+import {queryFieldList} from '@/services/business-contract'
 import { contractType, getField } from './config'
 import { cloneDeep } from 'lodash-es'
 function Index(props) {
   const {
-    query: { type, epNo },
+    query: { type },
     tableRef,
     validateType, //两个值REQUEST、RESPONSE
     value,
-    onChange,
+    onChange,      
+    epNo
   } = props
   const [dataSource, setDataSource] = useState(value)
   const [enumVal, setEnumVal] = useState({ map: {}, list: {} })
@@ -27,12 +29,11 @@ function Index(props) {
           ids.push(item?.id)
           recursion(item?.children)
         }
-      })
+      })  
     }
     recursion(dataSource)
     return ids
   })
-  const nameList=getField(value)
   const actionRef = useRef()
   const formRef = useRef()
   const [tableForm] = Form.useForm()
@@ -178,25 +179,26 @@ function Index(props) {
             placeholder="Please select"
             allowClear
             treeDefaultExpandAll
-            onSearch={(value)=>{
-              // const namelist = getField(value)
-              // setTreeDatat(nameList)
+            onSearch={async(value)=>{
+              const namelist =await queryFieldList({epNo,name:value})
+              //setTreeDatat(nameList)
+
             }
 
             }
             onChange={(value,label,extra)=>{
               debugger
-              options.record['editColumn']='name'
-              console.log('options',options)
-              const lowestLevel=extra.triggerNode.props.path
-              let aaa=[]
+              // options.record['editColumn']='name'
+              // console.log('options',options)
+              // const lowestLevel=extra.triggerNode.props.path
+              // let aaa=[]
 
              // nameList.
 
              // const dd=
               
             }}
-            treeData={nameList}
+            treeData={treeData}
           />
         )
       },

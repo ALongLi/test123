@@ -323,7 +323,7 @@ const Details = (props) => {
                         tableRef={inputTableRef}
                         validateType="REQUEST"
                         query={query}
-                        fieldsData={fieldsData}
+                        epNo={details.epNo}
                       />
                     </FormItem>
                     <FormItem
@@ -355,6 +355,7 @@ const Details = (props) => {
                         validateType="RESPONSE"
                         query={query}
                         fieldsData={fieldsData}
+                        epNo={details.epNo}
                       />
                     </FormItem>
                     <FormItem

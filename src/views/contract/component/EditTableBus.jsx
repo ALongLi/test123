@@ -93,7 +93,9 @@ function Index(props) {
   */
   const loopConvertDataToMap=(data,parent={},map={})=>{
     for(let i=0;i<data.length;i++){
-         const item=data[i]
+         let item=data[i]
+         const path=item.level==0?item.name:`${parent.path}.${item.name}`
+         item['path']=path
          map[item.id]={
             desc:item.desc,
             id:item.id,
@@ -102,7 +104,8 @@ function Index(props) {
             remark:item.remark,
             required:item.required,
             type:item.type,
-            parent:parent
+            parent:parent,
+            path:path
          }
          if(item.children){
             //第一个参数要遍历的子集数据，第二个参数父级数据(把children去掉此时不需要了),第三个参数当前map对像
@@ -114,7 +117,7 @@ function Index(props) {
   //根据父节点编辑查下一层级子节点
   const expandRootConfig=async(action,record)=>{
     debugger
-    const childNode=await queryFieldList({epNo,rootConfigNo:record.configNo})
+    const childNode=await queryFieldList({epNo,rootConfigNo:record.configNo,isDraft:true})
     if(childNode.body?.length==0){
       return 
     }
@@ -217,7 +220,7 @@ function Index(props) {
           arr=[
             <a
               key="addChildrenItem"
-              disabled={record?.level > 3 || !/list|object/.test(record?.type)}  //类型是list或object的，则可以添加子节点
+              disabled={record?.level > 3 || !/List|Map/.test(record?.type)}  //类型是list或object的，则可以添加子节点
               onClick={() => {
                 onAdd(action, record)
               }}>
@@ -277,7 +280,7 @@ function Index(props) {
             const tmp={
               "desc": row.desc,
               "name": row.name,
-              "path":row.level>0?`${row.parent.name}.${row.name}`:row.name,
+              "path":row.path,
               "required": row.required=='Y'?true:false,
               "type":row.type ,
               "validateType": validateType
@@ -419,7 +422,7 @@ function Index(props) {
               let arr= [
                 <a
                   key="addChildrenItem"
-                  disabled={row?.level > 3 || !/list|object/.test(row?.type)}
+                  disabled={row?.level > 3 || !/List|Map/.test(row?.type)}
                   onClick={() => {
                     onAdd(actionRef, row)
                   }}>

@@ -1,13 +1,13 @@
 export const contractType = {
-  Boolean: 'Boolean',
+  'Boolean': 'Boolean',
   'List<Boolean>': 'List<Boolean>',
-  Integer: 'Integer',
+  'Integer': 'Integer',
   'List<Integer>': 'List<Integer>',
-  Float: 'Float',
+  'Float': 'Float',
   'List<Float>': 'List<Float>',
-  String: 'String',
+  'String': 'String',
   'List<String>': 'List<String>',
-  Map: 'Map',
+  'Map': 'Map',
   'List<Map>': 'List<Map>',
 }
 
