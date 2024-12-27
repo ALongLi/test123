@@ -15,7 +15,7 @@ const handler = async (ctx) => {
       let qconfigData = await _qconfig.get()
       console.log('QConfig Datas:', qconfigData)
       for (let key in qconfigData) {
-        if (subEnv) {
+        if (subEnv && env == 'fws') {
           qconfigData[key] = qconfigData[key].replace(
             '.fws.',
             '.' + subEnv.toLocaleLowerCase() + '.'
