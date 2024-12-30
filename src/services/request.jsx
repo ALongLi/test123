@@ -46,8 +46,9 @@ const getSLAppUrl = () => {
     } else if (platform == platformEnum.TENANT) {
       return 'http://tenant.fat13310.qa.nt.ctripcorp.com'
     }
-    return 'http://jd.fat78.qa.nt.ctripcorp.com'
   }
+  return 'http://jd.fat78.qa.nt.ctripcorp.com'
+
   // if(querystring('env')=='prod'){ //后门
   //   return 'http://nse.risk.ctripcorp.com'
   // }

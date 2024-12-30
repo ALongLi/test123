@@ -31,6 +31,7 @@ const nseRouteList = [
       }
       const res = await getTenantAndDomain()
 
+
       return res || null
     },
     children: [
@@ -827,6 +828,7 @@ const nseRouteList = [
         icon: <SendOutlined />,
         label: '发布管理',
         path: '',
+        key: 'publish-manage',
         role: ['P00000015'],
         children: [
           {
