@@ -11,14 +11,13 @@ export const contractType = {
   'List<Map>': 'List<Map>',
 }
 
-const data = [
+export const treeMockData = [
   {
     value: 'abc123332',
     title: '测试abc123332',
-    path: 'test888.abc123332',
     children: [
       {
-        value: 'a1',
+        value: 'abc123332.aq',
         title: '测试a1',
         path: 'abc123332.aq',
         children: [

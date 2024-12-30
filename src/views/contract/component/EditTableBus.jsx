@@ -105,7 +105,8 @@ function Index(props) {
             required:item.required,
             type:item.type,
             parent:parent,
-            path:path
+            path:path,
+            configNo:item.configNo
          }
          if(item.children){
             //第一个参数要遍历的子集数据，第二个参数父级数据(把children去掉此时不需要了),第三个参数当前map对像
@@ -283,7 +284,8 @@ function Index(props) {
               "path":row.path,
               "required": row.required=='Y'?true:false,
               "type":row.type ,
-              "validateType": validateType
+              "validateType": validateType,
+              "configNo":row.configNo
           }
           if(row.id.indexOf('add_')=='-1'){
             //id前面带add，是表格新增行临时生成的，不用传给后端，已存在的要伟给后端
@@ -347,7 +349,7 @@ function Index(props) {
             "required": row.required=='Y'?true:false,
             "type":row.type ,
             "validateType": validateType,
-            "id":row.id
+            "configNo":row.configNo
         }
         rowData.push(tmp)
       })
@@ -428,7 +430,6 @@ function Index(props) {
                   }}>
                   添加子节点
                 </a>,
-                defaultDom.delete,
               ]
               if(row.hasChild && !row.isExpand){
                 //有父节点，且已经展开过，则不再显示展开子节点入口

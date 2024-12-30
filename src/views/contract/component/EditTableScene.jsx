@@ -1,27 +1,52 @@
 import React, { useState, useRef, useEffect, useImperativeHandle } from 'react'
 import { EditableProTable } from '@ant-design/pro-table'
-import { Form, Card, Button, Select, Popover, message, Popconfirm, Modal,TreeSelect } from 'antd'
+import { Form, Card, Button, Select, Popover, message, Popconfirm, Modal, TreeSelect } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import { getDetail, validateEnum } from '@/services/business-contract/bizScene'
-import {queryFieldList} from '@/services/business-contract'
-import { contractType, getField } from './config'
+import { queryFieldList } from '@/services/business-contract'
+import { contractType, getField, treeMockData } from './config'
 import { cloneDeep } from 'lodash-es'
+import {generateUUID} from '@/utils'
 function Index(props) {
   const {
-    query: { type },
+    query,
+    type,
     tableRef,
     validateType, //两个值REQUEST、RESPONSE
     value,
-    onChange,      
-    epNo
+    onChange,
+    epNo,
+    form,
   } = props
-  const [dataSource, setDataSource] = useState(value)
+  const [dataSource, setDataSource] = useState(()=>{
+    const loopDataSource=(data)=>{
+      return data.map((item) => {
+
+        if (item.children) {
+          const newChildren = loopDataSource(item.children)
+          return {
+            ...item,
+            id:generateUUID(),
+            children: newChildren,
+          }
+        }else{
+          return {
+            ...item,
+            id:generateUUID(),
+            disabled:true
+          }
+        }   
+    })
+  }
+    const newdata=loopDataSource(value)
+    return newdata
+  })
   const [enumVal, setEnumVal] = useState({ map: {}, list: {} })
   const [editableKeys, setEditableRowKeys] = useState([])
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [treeData, setTreeData] = useState([])
-  const [treeVal,setTreeVal]=useState('')
-  const [expandedRowKeys, setExpandedRowKeys] = useState(() => {
+  const [treeVal, setTreeVal] = useState('')
+  const [expandedRowKeys, setExpandedRowKeys] = useState(()=>{
     let ids = []
     const recursion = (dataSource) => {
       dataSource?.forEach((item) => {
@@ -29,7 +54,7 @@ function Index(props) {
           ids.push(item?.id)
           recursion(item?.children)
         }
-      })  
+      })
     }
     recursion(dataSource)
     return ids
@@ -37,77 +62,23 @@ function Index(props) {
   const actionRef = useRef()
   const formRef = useRef()
   const [tableForm] = Form.useForm()
-  const onAdd = async (action, record) => {
-    const isAdd = Number(record?.level) < 3
-    if (isAdd) {
-      setExpandedRowKeys([...expandedRowKeys, record?.id])
-      await handleAdd(action, record)
-    } else {
-      message.warning('默认支持最多4层嵌套')
-    }
-  }
-  const handleAdd = async (action, record) => {
-    const [list, addId] = loopDataSourceAdd(dataSource, record)
-    setDataSource(list)
-    setEditableRowKeys([...editableKeys, addId])
-    onChange(list)
-  }
-  const loopDataSourceAdd = (data, record) => {
-    // const addId = (Math.random() * 1000000).toFixed(0).toString()
-    const addId = `add_0${Date.now()}`
-    const id = record?.id
-    const level = record?.level
-    const loopDataSource = (data, id, level) => {
-      return data.map((item) => {
-        if (item.id === id) {
-          return {
-            ...item,
-            children:
-              item?.children?.length > 0
-                ? [
-                    ...item.children,
-                    {
-                      id: addId,
-                      level: level + 1,
-                    },
-                  ]
-                : [
-                    {
-                      id: addId,
-                      level: level + 1,
-                    },
-                  ],
-          }
-        } else {
-          if (item.children) {
-            const newChildren = loopDataSource(item.children, id, level)
-            return {
-              ...item,
-              children: newChildren.length > 0 ? newChildren : undefined,
-            }
-          }
-          return item
-        }
-      })
-    }
-    return [loopDataSource(data, id, level), addId]
-  }
-
   /* 
     将多层嵌套的数组转换成平铺的map结像
   */
   const loopConvertDataToMap = (data, parent = {}, map = {}) => {
     for (let i = 0; i < data.length; i++) {
       const item = data[i]
-      map[item.id] = {
+      map[item.path] = {
         desc: item.desc,
-        id: item.id,
         level: item.level,
         name: item.name,
         remark: item.remark,
         required: item.required,
         type: item.type,
         parent: parent,
+        path: item.path,
+        configNo: item.configNo,
+        id:item.id
       }
       if (item.children) {
         //第一个参数要遍历的子集数据，第二个参数父级数据(把children去掉此时不需要了),第三个参数当前map对像
@@ -171,7 +142,7 @@ function Index(props) {
             style={{
               width: '100%',
             }}
-            value={"xxx"}
+            value={'xxx'}
             dropdownStyle={{
               maxHeight: 400,
               overflow: 'auto',
@@ -179,24 +150,128 @@ function Index(props) {
             placeholder="Please select"
             allowClear
             treeDefaultExpandAll
-            onSearch={async(value)=>{
-              const namelist =await queryFieldList({epNo,name:value})
-              //setTreeDatat(nameList)
-
+            disabled={
+              options.record?.disabled? true : false
             }
+            onSearch={async (value) => {
+              if (value == '') {
+                return
+              }
+              const namelist = await queryFieldList({
+                epNo,
+                name: value,
+                isOnline: true,
+                validateType,
+              })
+              const loopTree = (data) => {
+                return data.map((item) => {
+                  if (item.children) {
+                    const newChildren = loopTree(item.children)
+                    return {
+                      ...item,
+                      label: item.name,
+                      value: item.path,
+                      children: newChildren.length > 0 ? newChildren : undefined,
+                    }
+                  } else {
+                    return {
+                      ...item,
+                      label: item.name,
+                      value: item.path,
+                    }
+                  }
+                })
+              }
+              if (namelist.code == '0') {
+                const data = loopTree(namelist.body)
+                console.log('data---', data)
+                setTreeData(data)
+              }
+            }}
+            onChange={(value, label, extra) => {
+              let tmpPathArr = value.split('.')
+              let newPath = []
+              for (let i = 0; i < tmpPathArr.length; i++) {
+                if (i == 0) {
+                  newPath.push(tmpPathArr[0])
+                }
+                if (i == 1) {
+                  newPath.push(`${tmpPathArr[0]}.${tmpPathArr[1]}`)
+                }
+                if (i == 2) {
+                  newPath.push(`${tmpPathArr[0]}.${tmpPathArr[1]}.${tmpPathArr[2]}`)
+                }
+                if (i == 3) {
+                  newPath.push(
+                    `${tmpPathArr[0]}.${tmpPathArr[1]}.${tmpPathArr[2]}.${tmpPathArr[3]}`
+                  )
+                }
+                if (i == 4) {
+                  newPath.push(
+                    `${tmpPathArr[0]}.${tmpPathArr[1]}.${tmpPathArr[2]}.${tmpPathArr[3]}..${tmpPathArr[4]}`
+                  )
+                }
+              }
 
-            }
-            onChange={(value,label,extra)=>{
-              debugger
+              const map = loopConvertDataToMap(treeData)
+              let tabledata = []
+              let root = [] //根节点
+              let newExpandKey = []
+              for (let i = 0; i < newPath.length; i++) {
+                const mapItem = map[newPath[i]]
+                const id=generateUUID()
+                const item = {
+                  configNo: mapItem.configNo,
+                  required: mapItem.required,
+                  content: '',
+                  desc: mapItem.desc,
+                  name: mapItem.name,
+                  path: mapItem.path,
+                  remark: mapItem.remark,
+                  type: mapItem.type,
+                  validate: '',
+                  id,
+                  disabled: true, //这个flag是用于输入关键词后，插入到表格中，name不能再修改了
+                }
+                newExpandKey.push(id)
+                if (i == 0) {
+                  root = item
+                }
+                if (i == 1) {
+                  root.children = [item]
+                }
+                if (i == 2) {
+                  root.children[0].children = [item]
+                }
+                if (i == 3) {
+                  root.children[0].children[0].children = [item]
+                }
+                if (i == 4) {
+                  root.children[0].children[0].children[0].children = [item]
+                }
+              }
+              tabledata.push(root)
+              const dsFilt = dataSource.filter((item) => {
+                //dataSource里的当前行去掉，把剩余的行拼接在一起
+                return item.id != options.recordKey
+              })
+              tabledata = tabledata.concat(dsFilt)
+              setTimeout(() => {
+                setDataSource(tabledata)
+                setExpandedRowKeys(newExpandKey)
+                onChange(tabledata)
+                // setEditableRowKeys([...newExpandKey])
+              }, 100)
+
+              //form.setFieldsValue({"requestFields":tabledata})
               // options.record['editColumn']='name'
               // console.log('options',options)
               // const lowestLevel=extra.triggerNode.props.path
               // let aaa=[]
 
-             // nameList.
+              // nameList.
 
-             // const dd=
-              
+              // const dd=
             }}
             treeData={treeData}
           />
@@ -210,6 +285,13 @@ function Index(props) {
       formItemProps: () => {
         return {
           rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+      fieldProps: (from, { rowKey, rowIndex }) => {
+        return {
+          showSearch: true,
+          allowClear: false,
+          disabled: true,
         }
       },
     },
@@ -277,14 +359,6 @@ function Index(props) {
         if (type !== 'view') {
           arr = [
             <a
-              key="addChildrenItem"
-              disabled={record?.level > 3 || !/List|Map/.test(record?.type)} //类型是list或object的，则可以添加子节点
-              onClick={() => {
-                onAdd(action, record)
-              }}>
-              添加子节点
-            </a>,
-            <a
               key="editable"
               onClick={() => {
                 action?.startEditable?.(record.id)
@@ -293,20 +367,6 @@ function Index(props) {
             </a>,
           ]
         }
-
-        if (record.hasChild && !record.isExpand) {
-          //有父节点，且已经展开过，则不再显示展开子节点入口
-          arr.push(
-            <a
-              key="expandChildrenItem"
-              onClick={() => {
-                expandRootConfig(action, record)
-              }}>
-              展开
-            </a>
-          )
-        }
-
         return arr
       },
     },
@@ -393,28 +453,22 @@ function Index(props) {
           onChange: setEditableRowKeys,
           // 实时保存
           onValuesChange: (record, recordList) => {
+            console.log(recordList)
+            // if(!record?.desc) {
+            //   return
+            // }
             setDataSource(recordList)
             onChange(recordList)
           },
           actionRender: (row, config, defaultDom) => {
-            let arr = [
-              <a
-                key="addChildrenItem"
-                disabled={row?.level > 3 || !/List|Map/.test(row?.type)}
-                onClick={() => {
-                  onAdd(actionRef, row)
-                }}>
-                添加子节点
-              </a>,
-              defaultDom.delete,
-            ]
+            let arr = [defaultDom.delete]
             if (row.hasChild && !row.isExpand) {
               //有父节点，且已经展开过，则不再显示展开子节点入口
               arr.push(
                 <a
                   key="expandChildrenItem"
                   onClick={() => {
-                    expandRootConfig(actionRef, row)
+                    // expandRootConfig(actionRef, row)
                   }}>
                   展开
                 </a>

@@ -7,20 +7,20 @@
  */
 import React, { Component } from 'react'
 import { MyHocPage } from '@/components/BasePage'
-import DetailsView from '@/views/contract/business-contract/DetailsView'
-import { getDetail } from '@/services/business-contract'
+import DetailsView from '@/views/contract/contract-scene/DetailsView'
+import { getDetail } from '@/services/business-contract/bizScene'
 @MyHocPage
 class Index extends Component {
   static menuRule = ['nse_feature:view'] //菜单权限所用字段
   state = {}
   async componentDidMount() {
     const query = this.props?.query || {}
-    const { type, epNo } = query
+    const { ruleNo,version='' } = query
     let details = {}
-    if (epNo) {
+    if (ruleNo) {
       let res = await getDetail({
-        epNo,
-        isDraft: true,
+        configNo:ruleNo,
+        version
       })
       if (res.code === '0') {
         details = res.body

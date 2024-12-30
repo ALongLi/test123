@@ -90,19 +90,11 @@ function TableList(props) {
           arr = [
             <a
               key="view"
-              href={`/business-contract/scene/detailsView?configNo=${record.configNo}`}
+              href={`/business-contract/scene/detailsView?ruleNo=${record.configNo}`}
               target="_blank"
               rel="noreferrer"
               id="btnFeatureDetail">
               查看
-            </a>,
-            <a
-              key="view"
-              href={`/business-contract/scene/details?configNo=${record.configNo}&type=edit`}
-              target="_blank"
-              rel="noreferrer"
-              id="btnFeatureDetail">
-              编辑
             </a>,
           ]
           if (record.hasChild && !record.isExpand) {

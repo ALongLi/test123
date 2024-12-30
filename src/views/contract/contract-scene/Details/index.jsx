@@ -63,6 +63,7 @@ const Details = (props) => {
       resultFields:props.details.resultFields || [],
     }
   })
+  const [currentEpNo,setEpNo]=useState(props.details.epNo || '')
   const [form] = Form.useForm()
   const eventPointWrite = useSelector(({ common }) => common?.eventPointWrite)
   const [fieldsData, setFieldsData] = useState([])
@@ -103,10 +104,10 @@ const Details = (props) => {
       configNo: values.configNo,
       desc: values.desc,
       condition: JSON.stringify(values.condition),
-      requestFields:loopConvertField(values.requestFields || []),
+      requestFields:values.requestFields || [],
       requestScriptBody: values.requestScriptBody,
-      resultFields:loopConvertField(values.resultFields || []),
-      resultScriptBody:values.resultScriptBody
+      resultFields:values.resultFields || [],
+      resultScriptBody:values.resultScriptBody || ""
     }
     if (type == 'edit') {
       param['id'] = details.id
@@ -123,7 +124,7 @@ const Details = (props) => {
       content: <div>{resMsg}</div>,
       onOk() {
         if (result.code == '0') {
-          goto('/business-contract/scene')
+        //  goto('/business-contract/scene')
         }
       },
     })
@@ -261,7 +262,11 @@ const Details = (props) => {
                   showSearch
                   style={{ width: '100%' }}
                   allowClear
-                  disabled={type == 'edit'}>
+                  disabled={type == 'edit'}
+                  onChange={(val)=>{
+                    setEpNo(val)
+                  }}
+                  >
                   {eventPointWrite?.writeList?.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
@@ -308,7 +313,7 @@ const Details = (props) => {
             <Expression title="" name="scene" type={type} />
           </FormItem>
         </Card>
-        <Card title="字段配置222">
+        <Card title="字段配置">
           <Tabs
             defaultActiveKey="1"
             type="card"
@@ -316,6 +321,7 @@ const Details = (props) => {
               {
                 label: '入参配置',
                 key: '1',
+                forceRender:true,
                 children: (
                   <div>
                     <FormItem label="" name="requestFields" {...formItemLayout}>
@@ -323,20 +329,21 @@ const Details = (props) => {
                         tableRef={inputTableRef}
                         validateType="REQUEST"
                         query={query}
-                        epNo={details.epNo}
+                        epNo={currentEpNo}
+                        form={form}
                       />
                     </FormItem>
                     <FormItem
                       label=""
                       name="requestScriptBody"
                       {...formItemLayout}
-                      rules={[{ required: true, message: '请输入脚本信息' }]}>
+                      rules={[{ required: false }]}>
                       <CodeEditor
                         side={false}
                         onCompile={onCompile}
                         onTest={onTest}
                         // showHead={false}
-                        historyType="BIZ_CONTRACT_SCENE"
+                        historyType="BIZ_SCENE_CONTRACT"
                         originalScript={details?.requestScriptBody}
                         ruleNo={details?.configNo}
                       />
@@ -347,6 +354,7 @@ const Details = (props) => {
               {
                 label: '出参配置',
                 key: '2',
+                forceRender:true,
                 children: (
                   <div>
                     <FormItem label="" name="resultFields" {...formItemLayout}>
@@ -355,20 +363,20 @@ const Details = (props) => {
                         validateType="RESPONSE"
                         query={query}
                         fieldsData={fieldsData}
-                        epNo={details.epNo}
+                        epNo={currentEpNo}
                       />
                     </FormItem>
                     <FormItem
                       label=""
                       name="resultScriptBody"
                       {...formItemLayout}
-                      rules={[{ required: true, message: '请输入脚本信息' }]}>
+                      rules={[{ required: false }]}>
                       <CodeEditor
                         side={false}
                         onCompile={onCompile}
                         onTest={onTest}
                         // showHead={false}
-                        historyType="BIZ_CONTRACT_SCENE"
+                        historyType="BIZ_SCENE_CONTRACT"
                         originalScript={details?.resultScriptBody}
                         ruleNo={details?.configNo}
                       />
