@@ -26,6 +26,12 @@ function TableList(props) {
       dataIndex: 'epNo',
       width: 200,
       valueEnum: eventPointWrite.selectMap,
+      fieldProps: (from, { rowKey, rowIndex }) => {
+        return {
+          showSearch: true,
+          allowClear: true,
+        }
+      },
     },
     {
       title: '状态',
