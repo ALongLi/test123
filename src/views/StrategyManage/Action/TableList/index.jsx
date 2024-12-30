@@ -16,17 +16,17 @@ const expandedRowRender = (record) => {
     {
       title: '参数名称',
       dataIndex: 'paramName',
-     // ellipsis: true,
+      // ellipsis: true,
     },
     {
       title: '描述',
       dataIndex: 'desc',
-     // ellipsis: true,
+      // ellipsis: true,
     },
     {
       title: '备注',
       dataIndex: 'remark',
-     // ellipsis: true,
+      // ellipsis: true,
     },
   ]
   const data = record?.params || []
@@ -90,6 +90,17 @@ function TableList(props) {
       dataIndex: 'desc',
       ellipsis: true,
     },
+
+    {
+      title: '关联租户',
+      dataIndex: 'relatedTenantIds',
+      render: (_, { relatedTenantIds }) => {
+        return relatedTenantIds.join(',')
+      },
+      ellipsis: true,
+
+      hideInSearch: true,
+    },
     {
       title: '备注',
       dataIndex: 'remark',
@@ -128,7 +139,7 @@ function TableList(props) {
       align: 'center',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_rule_action:edit','B00000072'])) {
+        if (isCanOption(roles, ['FP35404', 'B00000072'])) {
           arr.push(
             <a
               key="edit"
@@ -139,7 +150,7 @@ function TableList(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['nse_rule_action:delete','B00000071'])) {
+        if (isCanOption(roles, ['FP35405', 'B00000071'])) {
           arr.push(
             <a
               key="delete"
@@ -224,7 +235,7 @@ function TableList(props) {
               icon={<PlusOutlined />}
               key="add"
               type="primary"
-              disabled={!isCanOption(roles, ['nse_rule_action:edit','B00000072'])}
+              disabled={!isCanOption(roles, ['FP35404', 'B00000072'])}
               onClick={() => {
                 setDemandFormValues({})
                 setType('add')
@@ -243,7 +254,9 @@ function TableList(props) {
             return expandedRowRender(record)
           },
           rowExpandable: (record) => record.params?.length > 0,
-        }}></ProTable>
+        }}
+      />
+
       <EditAction
         type={type}
         createModalVisible={createModalVisible}

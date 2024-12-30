@@ -102,6 +102,8 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
       'SCENE_CONTRACT',
       'NSE_MERGE_DATA',
       'PUSH_ACTION',
+      'COMPLETION_RULE',
+      'COMMON_PUSH_ACTION',
       'DECISION_CUT_FLOW',
       'POST_ROUTE',
       'BACKSTOP_RULE',
@@ -109,11 +111,7 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
       'TRIP_FULL_LINK',
     ].includes(ruleCartType)
   ) {
-    if (ruleCartType === 'PUSH_ACTION') {
-      linkUrl = `${urlConfig[ruleCartType]}?actionNo=${ruleNo}&ruleVersion=${ruleVersion}`
-    } else {
-      linkUrl = `${urlConfig[ruleCartType]}?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
-    }
+    linkUrl = `${urlConfig[ruleCartType]}?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
   } else {
     linkUrl = `${urlConfig[ruleCartType]}/${ruleNo}/${ruleVersion}`
   }

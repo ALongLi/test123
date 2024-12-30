@@ -11,7 +11,7 @@ import { isCanOption } from '@/utils/member'
 import { getNewEnumMap } from '@/utils'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Modal, TreeSelect, Table } from 'antd'
+import { Button, message, Modal, TreeSelect, Table, Popover } from 'antd'
 import React, { useCallback, useRef, useState } from 'react'
 import { connect } from 'react-redux'
 import Apply from '../Modal/Apply'
@@ -83,6 +83,46 @@ function TableList(props) {
       width: 200,
     },
     {
+      title: 'Action配置编号',
+      dataIndex: 'pushActionCodes',
+      hideInSearch: true,
+
+      render: (_, record) => {
+        if (!record?.pushActionCodes) {
+          return ''
+        }
+        if (record?.pushActionCodes?.length <= 3) {
+          return (
+            <>
+              {record?.pushActionCodes[0]}
+              <br />
+              {record?.pushActionCodes[1]}
+              <br />
+              {record?.pushActionCodes[2]}
+            </>
+          )
+        } else {
+          const content = (
+            <div>
+              {record?.pushActionCodes.map((item, index) => (
+                <p key={`team_${index}`}>{item}</p>
+              ))}
+            </div>
+          )
+
+          return (
+            <Popover content={content} title="Action配置编号">
+              {record?.pushActionCodes[0]}
+              <br />
+              {record?.pushActionCodes[1]}
+              <br />
+              {record?.pushActionCodes[2]}
+            </Popover>
+          )
+        }
+      },
+    },
+    {
       title: '运行状态',
       dataIndex: 'runtimeStatus',
       hideInTable: true,
@@ -149,6 +189,13 @@ function TableList(props) {
       // hideInSearch: true,
     },
     {
+      title: '备注',
+      dataIndex: 'remark',
+      width: 80,
+      hideInTable: true,
+    },
+
+    {
       title: '更新时间',
       dataIndex: 'updateAt',
       hideInSearch: true,
@@ -164,7 +211,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_fast_rule:view','B00000183'])) {
+        if (isCanOption(roles, ['nse_fast_rule:view', 'B00000183'])) {
           arr.push(
             <a
               key="view"
@@ -175,7 +222,7 @@ function TableList(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['nse_fast_rule:edit','B00000181'])) {
+        if (isCanOption(roles, ['nse_fast_rule:edit', 'B00000181'])) {
           arr.push(
             ...[
               <LinkButton
@@ -184,14 +231,12 @@ function TableList(props) {
                 href={`/strategy-manage/rule-speed/details?type=copy&ruleNo=${record.ruleNo}`}>
                 复制
               </LinkButton>,
-           
             ]
           )
         }
         if (isCanOption(roles, ['B00000074'])) {
           arr.push(
             ...[
-             
               <CommonShoping
                 record={record}
                 key="shopping"
@@ -415,7 +460,7 @@ function TableList(props) {
               icon={<PlusOutlined />}
               key="add"
               type="primary"
-              disabled={!isCanOption(roles, ['nse_fast_rule:edit','B00000181'])}
+              disabled={!isCanOption(roles, ['nse_fast_rule:edit', 'B00000181'])}
               onClick={() => {
                 goto(`/strategy-manage/rule-speed/details?type=add`)
               }}>
@@ -433,7 +478,7 @@ function TableList(props) {
         }}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_fast_rule:edit','B00000181'])) {
+          if (isCanOption(roles, ['nse_fast_rule:edit', 'B00000181'])) {
             arr.push(
               ...[
                 <Button
@@ -449,15 +494,13 @@ function TableList(props) {
                 </Button>,
                 <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                   批量申请下线
-                </Button>
-               
+                </Button>,
               ]
             )
           }
-          if (isCanOption(roles, ['shopping_cart:add','B00000074'])) {
+          if (isCanOption(roles, ['shopping_cart:add', 'B00000074'])) {
             arr.push(
               ...[
-                
                 <Button
                   key="add"
                   disabled={selectedRowKeys.length === 0}
@@ -467,7 +510,7 @@ function TableList(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['nse_fast_rule:delete','B00000182'])) {
+          if (isCanOption(roles, ['nse_fast_rule:delete', 'B00000182'])) {
             arr.push(
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除

@@ -98,7 +98,7 @@ class List extends MyBasePage {
     totalCount: 0,
     lastParam: {}, //保存上一次
     isNoopFlow: false,
-    republishable: false //是否可以重新发布
+    republishable: false, //是否可以重新发布
   }
   constructor(props) {
     super(props)
@@ -300,11 +300,10 @@ class List extends MyBasePage {
     })
   }
 
-
   checkPlatform(selectedRowKeys) {
     // const { selectedRowKeys } = this.ProTableRef.current.state
     const { selectedBypPass, shoppingCart, isNoopFlow } = this.state
-    console.log("🚀 ~ List ~ checkPlatform ~ shoppingCart:", shoppingCart)
+    console.log('🚀 ~ List ~ checkPlatform ~ shoppingCart:', shoppingCart)
     const rowkeys = selectedRowKeys.join(',')
     let isctrip = false,
       isqunar = false,
@@ -439,7 +438,6 @@ class List extends MyBasePage {
     const { releaseTarNo, createUserId } = record
     const {
       publishRedux: { publishType },
-
     } = this.props
     // const { publishRedux } = this.props
     const {
@@ -465,8 +463,11 @@ class List extends MyBasePage {
       })
       let republishable = false
       if (publishType === '0') {
-        const res = await checkBeforeReCreate({ releaseOrderNo: result?.body[0]?.releaseTarNo }, false)
-        republishable = record?.status === "PUBLISHED" && res?.code === '0'
+        const res = await checkBeforeReCreate(
+          { releaseOrderNo: result?.body[0]?.releaseTarNo },
+          false
+        )
+        republishable = record?.status === 'PUBLISHED' && res?.code === '0'
       }
 
       this.setState(
@@ -474,7 +475,7 @@ class List extends MyBasePage {
           currentTar: result.body[0],
           modalViewType: 'edit',
           report: report.body,
-          republishable: republishable
+          republishable: republishable,
         },
         () => {
           this.MyModalRef.current && this.MyModalRef.current.show()
@@ -867,22 +868,22 @@ class List extends MyBasePage {
           defaultFileList={
             currentTar.reportFileId
               ? [
-                {
-                  key: currentTar.reportFileId,
-                  uid: currentTar.reportFileId,
-                  name: currentTar.reportFileName,
-                  status: 'done',
-                  downloadUrl:
-                    publishType == '0'
-                      ? getFetchUrl(
-                        `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
-                      )
-                      : getFetchUrlOld(
-                        this.env,
-                        `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`
-                      ),
-                },
-              ]
+                  {
+                    key: currentTar.reportFileId,
+                    uid: currentTar.reportFileId,
+                    name: currentTar.reportFileName,
+                    status: 'done',
+                    downloadUrl:
+                      publishType == '0'
+                        ? getFetchUrl(
+                            `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
+                          )
+                        : getFetchUrlOld(
+                            this.env,
+                            `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`
+                          ),
+                  },
+                ]
               : []
           }
           showUploadButton={currentTar.releaseVerifyRemark ? false : true} //currentTar.releaseVerifyRemark有值说明已经提交上线申请了，就不能再上传报告
@@ -1024,7 +1025,7 @@ class List extends MyBasePage {
       report,
       qconfigData = {},
       selectedBypDataSource,
-      republishable
+      republishable,
     } = this.state
     const { publishRedux } = this.props
     let isReportView = true
@@ -1177,8 +1178,7 @@ class List extends MyBasePage {
           isButtonShow={republishable}
           okText={'重新创建发布单'}
           onOk={() => this.onRePublish()}
-          cancelButtonProps={{ style: { display: 'none' } }}
-        >
+          cancelButtonProps={{ style: { display: 'none' } }}>
           <ProTableView
             columns={
               publishRedux.publishType == '0' ? publishColumns.detailForNSE : publishColumns.detail
@@ -1490,8 +1490,12 @@ class List extends MyBasePage {
     } = this.props
     const res = await checkBeforeReCreate({ releaseOrderNo: currentTar.releaseTarNo })
     if (res?.success) {
-      const otherUserContent = res?.body?.DRAFT_BY_OTHER_USER ? `${res?.body?.DRAFT_BY_OTHER_USER.join()}：草稿（非本人）\n` : ''
-      const currentUserContent = res?.body?.DRAFT_BY_CURRENT_USER ? `${res?.body?.DRAFT_BY_CURRENT_USER.join()}：草稿（本人）\n` : ''
+      const otherUserContent = res?.body?.DRAFT_BY_OTHER_USER
+        ? `${res?.body?.DRAFT_BY_OTHER_USER.join()}：草稿（非本人）\n`
+        : ''
+      const currentUserContent = res?.body?.DRAFT_BY_CURRENT_USER
+        ? `${res?.body?.DRAFT_BY_CURRENT_USER.join()}：草稿（本人）\n`
+        : ''
       Modal.confirm({
         title: '确认要发布此版本？',
         icon: <ExclamationCircleOutlined />,
@@ -1514,7 +1518,7 @@ class List extends MyBasePage {
         cancelText: '取消',
         onOk: async (close) => {
           let res = await reCreateAndAddCart({
-            releaseOrderNo: currentTar.releaseTarNo
+            releaseOrderNo: currentTar.releaseTarNo,
           })
           if (res.code === '0') {
             const shoppingCart = res?.body
@@ -1525,19 +1529,20 @@ class List extends MyBasePage {
                 item['ruleCartTypeDesc'] = `${commEnum.MapObj.cartTypeMap[ruleCartType]}`
               })
             }
-            let isNoopFlow = shoppingCart?.every((item) => {
-              return [
-                'RISK_CONTRACT',
-                'CONTRACT_ATTRIBUTES',
-                'DECISION_CUT_FLOW',
-                'FEATURE_MAKEUP',
-                'TRIP_FULL_LINK',
-              ].includes(item?.ruleCartType)
-            }) || shoppingCart?.every((item) => {
-              return [
-                'COUNTER_FLOW_DATA',
-              ].includes(item?.ruleCartType)
-            })
+            let isNoopFlow =
+              shoppingCart?.every((item) => {
+                return [
+                  'RISK_CONTRACT',
+                  'CONTRACT_ATTRIBUTES',
+                  'DECISION_CUT_FLOW',
+                  'FEATURE_MAKEUP',
+                  'TRIP_FULL_LINK',
+                  'COMPLETION_RULE',
+                ].includes(item?.ruleCartType)
+              }) ||
+              shoppingCart?.every((item) => {
+                return ['COUNTER_FLOW_DATA'].includes(item?.ruleCartType)
+              })
             this.setState({
               shoppingCart,
               isNoopFlow,
@@ -1559,7 +1564,14 @@ class List extends MyBasePage {
     const {
       publishRedux: { publishType },
     } = this.props
-    const { shoppingCart, selectedBypPass, selectedBypDataSource, reportFile, offlineBypass, selectedTenantIds } = this.state
+    const {
+      shoppingCart,
+      selectedBypPass,
+      selectedBypDataSource,
+      reportFile,
+      offlineBypass,
+      selectedTenantIds,
+    } = this.state
     const { releaseTarName, releaseDesc, releaseVerifyRemark, isCanFetch } = this
     const selectedRowKeys = []
     if (shoppingCart) {
@@ -1787,11 +1799,7 @@ class List extends MyBasePage {
   }
   // 创建旁路任务弹窗
   renderBypassModalView = () => {
-    const {
-      offlineBypass,
-      isNoopFlow,
-      shoppingCart
-    } = this.state
+    const { offlineBypass, isNoopFlow, shoppingCart } = this.state
     const {
       publishRedux: { publishType },
     } = this.props
@@ -1802,8 +1810,7 @@ class List extends MyBasePage {
         width={'60%'}
         ref={this.byPassModalRef}
         onCancel={this.destroy}
-        onOk={this.submitByPass}
-      >
+        onOk={this.submitByPass}>
         <div className="df mb10 aic w80b">
           <div className="fwb w16b fs15">旁路验证任务编号：</div>
           <Input defaultValue="系统自动生成" disabled={true} style={{ width: '31%' }} />

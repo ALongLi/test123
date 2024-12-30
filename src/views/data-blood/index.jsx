@@ -3,18 +3,19 @@
  *
  */
 // import { SelectView } from '@/components/index'
-import { getBloodLine, getDataBloodLine, queryAssociateFlow } from '@/services/blood-line'
-import { getEnumMap, isFinance } from '@/utils'
+import { getDataBloodLine, getDataBloodLineType, queryAssociateFlow } from '@/services/blood-line'
+import { getEnumMap } from '@/utils'
 import { getDetailLink } from '@/utils/common'
-import { Link } from 'react-router-dom'
-import { Button, Col, Form, Input, Row, Select, Modal, Tree } from 'antd'
 import ProTable from '@ant-design/pro-table'
-import { useCallback, useEffect, useState } from 'react'
+import { useAsyncEffect } from 'ahooks'
+import { Button, Col, Form, Input, Modal, Row, Select, Tree } from 'antd'
+import { useCallback, useState } from 'react'
+import { Link } from 'react-router-dom'
 import './index.scss'
 
 export default function Index(props) {
   const { query = {}, nodeTypeSelect = [] } = props
-  const [inVos, setInVos] = useState([])
+  const [dataBloodLineType, setDataBloodLineType] = useState([])
   const [outVos, setOutVos] = useState([])
   let typeEnum = getEnumMap(nodeTypeSelect, 'desc')
   console.log({ nodeTypeSelect })
@@ -22,17 +23,7 @@ export default function Index(props) {
   const [modalVisible, setModalVisible] = useState(false)
   const { TreeNode } = Tree
   const [bloodData, setBloodData] = useState([])
-  // useEffect(() => {
-  //   if (searchParams?.nodeType && searchParams?.ruleNo) {
-  //     getBloodLine(searchParams).then((response) => {
-  //       if (response?.code === '0') {
-  //         let { inVos: newInVos = [], outVos: newOutVos = [] } = response?.body || {}
-  //         setOutVos(newOutVos)
-  //         setCurrentOutVos(newOutVos)
-  //       }
-  //     })
-  //   }
-  // }, [searchParams])
+
   const getRandomInt = (min, max) => {
     return Math.floor(Math.random() * (max - min + 1)) + min
   }
@@ -81,6 +72,10 @@ export default function Index(props) {
     setModalVisible(false)
   }
 
+  useAsyncEffect(async () => {
+    const { code, body } = await getDataBloodLineType()
+    setDataBloodLineType(body)
+  }, [])
   const columns = [
     {
       title: '类别',
@@ -160,38 +155,7 @@ export default function Index(props) {
                   message: '请选择类别！',
                 },
               ]}>
-              <Select
-                options={[
-                  isFinance
-                    ? {
-                        label: 'counter名称',
-                        value: 'Counter',
-                      }
-                    : null,
-                  {
-                    label: '名单名称',
-                    value: 'BWList',
-                  },
-                  {
-                    label: '决策表名称',
-                    value: 'DecisionTable',
-                  },
-                  {
-                    label: '模型名称',
-                    value: 'Model',
-                  },
-                  {
-                    label: '实时宽表',
-                    value: 'WideTable',
-                  },
-                   
-                  isFinance
-                    ? {
-                        label: 'maxx名称',
-                        value: 'Maxx',
-                      }
-                    : null,
-                ].filter(Boolean)}></Select>
+              <Select options={dataBloodLineType}></Select>
               {/* <SelectView option={nodeTypeSelect}></SelectView> */}
             </Form.Item>
           </Col>

@@ -5,36 +5,21 @@
  * @LastEditors:Zhenwang Yang
  * @Description: 后置路由-详情
  */
-import React, { useState, useRef } from 'react'
 import { MyHocPage } from '@/components/BasePage'
-import {
-  Form,
-  Card,
-  Row,
-  Col,
-  message,
-  Modal,
-  Select,
-  Space,
-  Button,
-  Spin,
-  Switch,
-  Tabs,
-  notification,
-} from 'antd'
+import { Button, Card, Col, Form, message, Modal, Row, Select, Space } from 'antd'
+import { useRef, useState } from 'react'
 
-import ProForm, { ProFormText, ProFormSelect, ProFormTextArea } from '@ant-design/pro-form'
 import { CodeEditor } from '@/components/CodeEditor'
-import { compile, parse } from '@/services/script'
-import { useSelector } from 'react-redux'
-import { save, getDetail } from '@/services/post-routing'
 import { ModalTest } from '@/components/ScriptTest/index'
 import TabItem from '@/pages/basicconfig/eventpoint/editNormalizeRule/components/TabItem'
-import { useAsyncEffect, useSetState } from 'ahooks'
 import { getAllScenesInCp } from '@/services/cp-manager/attrbute-script'
-import de from 'dist/assets/js/index-2699c087'
 import { getEditorData } from '@/services/feature-manage'
+import { getDetail, save } from '@/services/post-routing'
+import { compile, parse } from '@/services/script'
 import { checkQualified } from '@/utils/common'
+import ProForm, { ProFormSelect, ProFormText, ProFormTextArea } from '@ant-design/pro-form'
+import { useAsyncEffect, useSetState } from 'ahooks'
+import { useSelector } from 'react-redux'
 // import './index.less'
 const FormItem = Form.Item
 const { Option } = Select

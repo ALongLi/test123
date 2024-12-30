@@ -404,6 +404,7 @@ export default function CodeEditor(props) {
     target = '',
     ruleNo = '', // 规则号如果存在就发起请求，否则用 historyList
     sceneNos = [], // 场景码  标准属性场景脚本使用
+    isTestBtnShow = true //是否显示测试按钮--名单库规则配置中不需要
   } = props
   console.log('props', props)
   const { dataSource } = side
@@ -543,6 +544,11 @@ export default function CodeEditor(props) {
   }, [ruleNo])
   useEffect(() => {
     if (originalScript) originalScriptRef.current = originalScript
+    if(historyList.length!=0){
+      setDiffState({
+        tableDataSouce: historyList || [],
+      })
+    }
   }, [originalScript])
   useUpdate(
     () => {
@@ -1070,9 +1076,9 @@ export default function CodeEditor(props) {
               style={{ marginRight: '10px' }}>
               编译
             </Button>
-            <Button id="testBtn" icon={<SafetyOutlined />} onClick={handleTest}>
+            {isTestBtnShow&&<Button id="testBtn" icon={<SafetyOutlined />} onClick={handleTest}>
               测试
-            </Button>
+            </Button>}
           </div>
         )}
       </div>

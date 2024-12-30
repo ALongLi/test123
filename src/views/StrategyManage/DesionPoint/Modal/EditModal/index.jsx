@@ -5,8 +5,8 @@
  * @LastEditors: binbinyu
  * @Description: 决策分管理新增and编辑
  */
-import React, { useState, useMemo, useEffect,useRef } from 'react'
-import { Form, Button, Modal, Input, Select,Descriptions,Space,Tag,Popover } from 'antd'
+import React, { useState, useMemo, useEffect, useRef } from 'react'
+import { Form, Button, Modal, Input, Select, Descriptions, Space, Tag, Popover } from 'antd'
 import { EditableProTable } from '@ant-design/pro-table'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
 import { connect } from 'react-redux'
@@ -27,62 +27,61 @@ function CreateForm(props) {
     onSubmit,
     onCancel,
     type,
-    list
+    list,
   } = props
   const editorFormRefTP = useRef()
   const [form] = Form.useForm()
-   const [editableKeys,setEditableKeys] = useState([]) //可编辑table的key
-   const [dataSourceDes,setDataSourceDes] = useState([])
+  const [editableKeys, setEditableKeys] = useState([]) //可编辑table的key
+  const [dataSourceDes, setDataSourceDes] = useState([])
 
-  const [ formTable] = Form.useForm()
+  const [formTable] = Form.useForm()
 
   // 详情页回显
   useEffect(() => {
-    if(demandFormValues && demandFormValues?.descriptions && type === 'edit'){
-       const updatedDemandFormValues = {
+    if (demandFormValues && demandFormValues?.descriptions && type === 'edit') {
+      const updatedDemandFormValues = {
         ...demandFormValues,
-        descriptions: demandFormValues?.descriptions ?  demandFormValues?.descriptions?.map((description, index) => ({
-          ...description,
-          id: `00${index + 1}`, // 使用递增的数值作为 id
-        })) : "" ,
-      };
+        descriptions: demandFormValues?.descriptions
+          ? demandFormValues?.descriptions?.map((description, index) => ({
+              ...description,
+              id: `00${index + 1}`, // 使用递增的数值作为 id
+            }))
+          : '',
+      }
       form.setFieldsValue({
         ...demandFormValues,
-        ...updatedDemandFormValues
+        ...updatedDemandFormValues,
       })
       setDataSourceDes(updatedDemandFormValues?.descriptions)
     }
     // // 为每个描述对象添加 id 属性
-
-
-
-  }, [ demandFormValues,form,type])
+  }, [demandFormValues, form, type])
   /**
    * 提交
    */
 
   const submit = async () => {
     const fieldsValue = await form.validateFields()
-    const  tableValue = await formTable.validateFields()
+    const tableValue = await formTable.validateFields()
 
     // await formTable.validateFields()
-    if(!fieldsValue?.descriptions  || fieldsValue?.descriptions?.length == 0){
+    if (!fieldsValue?.descriptions || fieldsValue?.descriptions?.length == 0) {
       Modal.error({
         title: '提示',
         content: '请至少添加一条决策结果',
       })
       return
     }
-    if(!fieldsValue?.epNos){
+    if (!fieldsValue?.epNos) {
       fieldsValue.epNos = null
     }
     const fieldsSubValue = {
       ...fieldsValue,
       descriptions: fieldsValue.descriptions.map(({ id, ...rest }) => rest),
-    };
+    }
     await onSubmit({
       ...fieldsSubValue,
-      id:demandFormValues?.id || ''
+      id: demandFormValues?.id || '',
     })
   }
   const columnsDesicion = [
@@ -91,7 +90,9 @@ function CreateForm(props) {
       dataIndex: 'levelRange',
       formItemProps: () => {
         return {
-          rules: [{ required: true, message: '此项为必填项;请输入决策分，例如90、[0,100)、[100,200)' }],
+          rules: [
+            { required: true, message: '此项为必填项;请输入决策分，例如90、[0,100)、[100,200)' },
+          ],
         }
       },
       fieldProps: {
@@ -104,7 +105,12 @@ function CreateForm(props) {
       dataIndex: 'code',
       formItemProps: () => {
         return {
-          rules: [{ required: true, message: '此项为必填项;请输入决策结果名称,例如：pass、reject、valid' }],
+          rules: [
+            {
+              required: true,
+              message: '此项为必填项;请输入决策结果名称,例如：pass、reject、valid',
+            },
+          ],
         }
       },
       fieldProps: {
@@ -159,16 +165,13 @@ function CreateForm(props) {
         <a
           key="delete"
           onClick={() => {
-            const newDataSourseDes = dataSourceDes.filter((item) => item.id!== record.id)
-            setDataSourceDes(
-              newDataSourseDes
-            )
+            const newDataSourseDes = dataSourceDes.filter((item) => item.id !== record.id)
+            setDataSourceDes(newDataSourseDes)
             demandFormValues.descriptions = newDataSourseDes
             form.setFieldsValue({
               ...demandFormValues,
             })
-          }}
-          >
+          }}>
           删除
         </a>,
       ],
@@ -186,73 +189,68 @@ function CreateForm(props) {
           // }}
           {...formLayout}>
           <FormItem
-                label="接入点:"
-                name="epNos"
-                // rules={[{ required: true, message: '请选择接入点' }]}
-                >
-                <Select
-                  placeholder="请选择接入点"
-                  showSearch
-                  style={{ width: '100%' }}
-                  allowClear
-                  mode="multiple"
-                  // disabled={type === 'edit'}
-                  >
-                  {list?.map((v) => {
-                    return (
-                      <Option key={v.key} value={v.code}>
-                        {v.desc}
-                      </Option>
-                    )
-                  })}
-                </Select>
-              </FormItem>
+            label="接入点:"
+            name="epNos"
+            // rules={[{ required: true, message: '请选择接入点' }]}
+          >
+            <Select
+              placeholder="请选择接入点，不选择则为所有接入点默认配置"
+              showSearch
+              style={{ width: '100%' }}
+              allowClear
+              mode="multiple"
+              // disabled={type === 'edit'}
+            >
+              {list?.map((v) => {
+                return (
+                  <Option key={v.key} value={v.code}>
+                    {v.desc}
+                  </Option>
+                )
+              })}
+            </Select>
+          </FormItem>
 
           <FormItem
             name="remark"
             label="备注"
             // rules={[{ required: true, message: '请输入备注！' }]}
-            >
+          >
             <TextArea placeholder="请输入备注" rows={4} maxLength={256} />
           </FormItem>
           <FormItem
             name="descriptions"
             label="分数说明"
             // rules={[{ required: true, message: '请输入分数说明！' }]}
-            >
+          >
             <EditableProTable
-                rowKey="id"
-                editableFormRef={editorFormRefTP}
-                value={dataSourceDes}
-
-                onChange={(val) => {
-                   setDataSourceDes(val)
-
-                }}
-
-                recordCreatorProps={{
-                  position: 'bottom',
-                  newRecordType: 'dataSource',
-                  record: () => ({ id: `0${Date.now()}` }),
-                  creatorButtonText: '新增分数说明项',
-                }}
-
-                columns={columnsDesicion}
-                editable={{
-                  type: 'multiple',
-                  form:formTable ,
-                  editableKeys: editableKeys,// 哪些项是可编辑的项
-                  onChange: (val) => {
-                    setEditableKeys(val)
-
-                  },
-                  actionRender: (row, config, defaultDom) => {
-                    return [defaultDom.delete || defaultDom.cancel]
-                  },
-                }}
-                controlled={true}
-                bordered
-              />
+              rowKey="id"
+              editableFormRef={editorFormRefTP}
+              value={dataSourceDes}
+              onChange={(val) => {
+                setDataSourceDes(val)
+              }}
+              recordCreatorProps={{
+                position: 'bottom',
+                newRecordType: 'dataSource',
+                record: () => ({ id: `0${Date.now()}` }),
+                creatorButtonText: '新增分数说明项',
+              }}
+              columns={columnsDesicion}
+              editable={{
+                type: 'multiple',
+                form: formTable,
+                editableKeys: editableKeys, // 哪些项是可编辑的项
+                onChange: (val) => {
+                  setEditableKeys(val)
+                },
+                actionRender: (row, config, defaultDom) => {
+                  return [defaultDom.delete || defaultDom.cancel]
+                },
+              }}
+              controlled={true}
+              bordered
+            />
           </FormItem>
         </Form>
       </>
