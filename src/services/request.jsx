@@ -38,6 +38,10 @@ function hideLoading() {
 // 开发环境调试设置本地接口调用
 const getSLAppUrl = () => {
   const { env } = getEnvMap()
+  if (env != 'dev') return ''
+
+  // 上面的不要动,下面是本地开发使用
+
   if (env == 'dev') {
     if (platform == platformEnum.JD) {
       return 'http://jd.fat78.qa.nt.ctripcorp.com'
