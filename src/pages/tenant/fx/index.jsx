@@ -1,45 +1,93 @@
-import ProTable from '@ant-design/pro-table'
-import { useRef, useState } from 'react'
-
-import AuthWrapper from '@/components/AuthWrapper'
+import AuthWrapper from '@/components/AuthWrapper/index'
 import { MyHocPage } from '@/components/BasePage'
-import { getPageList } from '@/services/tenant/fx'
-import { useAsyncEffect } from 'ahooks'
-import { getFcModuleEnum } from '@/services/tenant/common'
+import { typeMap } from '@/components/ProFormTree/index'
+import { deleteById } from '@/services/feature-manage'
+import { delAccess, getAccessTree } from '@/services/userGroup'
+import { isCanOption } from '@/utils/member'
+import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
+import ProTable from '@ant-design/pro-table'
+import { Button, message, Modal, Tag } from 'antd'
+import { useCallback, useRef, useState } from 'react'
+import EditorForm from './Form'
 
-function TableList({ goto }) {
+export const getEnumMap = (enumMap = []) => {
+  let newEnumMap = {}
+  enumMap.forEach((item) => {
+    if (item?.value) {
+      newEnumMap[item?.value] = {
+        text: item?.label,
+      }
+    }
+  })
+  return newEnumMap
+}
+const deleteChildren = (data) => {
+  data.map((item) => {
+    if (item?.children?.length === 0) {
+      item.children = undefined
+    } else {
+      deleteChildren(item.children)
+    }
+  })
+  return data
+}
+
+function TableList(props) {
+  const { roles } = props
+  const [editModalVisit, setEditModalVisit] = useState(false)
+  const [editRowData, setEditRowData] = useState({})
+  const [expandedRowKeys, setExpandedRowKeys] = useState([])
+  const [isExpanded, setisExpanded] = useState(false)
+
   const actionRef = useRef()
   const formRef = useRef()
-  const [fxModuleList, setFxModuleList] = useState([])
-
-  useAsyncEffect(async () => {
-    const { body } = await getFcModuleEnum()
-    setFxModuleList(body)
-  }, [])
-
   const initColumns = [
     {
-      title: '功能模块',
-      dataIndex: 'functionModule',
-      valueType: 'select',
-      fieldProps: {
-        options: fxModuleList,
-        fieldNames: {
-          label: 'desc',
-          value: 'name',
-        },
-      },
+      title: '模块',
+      dataIndex: 'moduleName',
+      hideInTable: true,
     },
-
     {
-      title: '菜单功能',
-      dataIndex: 'menuModuleDescList',
-      render: (menus) => {
-        return menus.join(',')
-      },
+      title: '菜单',
+      dataIndex: 'menuName',
+      hideInTable: true,
+    },
+    {
+      title: '操作',
+      dataIndex: 'buttonName',
+      hideInTable: true,
+    },
+    {
+      title: '功能权限名称',
+      dataIndex: 'zhName',
       hideInSearch: true,
     },
-
+    {
+      title: '权限编码',
+      dataIndex: 'code',
+      hideInSearch: true,
+    },
+    {
+      title: '功能权限分类',
+      dataIndex: 'type',
+      valueType: 'select',
+      // valueEnum: typeMap,
+      hideInSearch: true,
+      render: (text, { type }) => {
+        return <Tag color="blue">{typeMap[type]}</Tag>
+      },
+    },
+    {
+      title: '创建人',
+      dataIndex: 'createUserName',
+      hideInSearch: true,
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'createTime',
+      hideInSearch: true,
+      valueType: 'dateTime',
+    },
     {
       title: '更新人',
       dataIndex: 'updateUserName',
@@ -47,90 +95,168 @@ function TableList({ goto }) {
     },
     {
       title: '更新时间',
-      dataIndex: 'updateAt',
+      dataIndex: 'updateTime',
       hideInSearch: true,
+      valueType: 'dateTime',
+      // sorter: (a, b) => a.updateAt - b.updateAt,
     },
     {
       title: '操作',
       key: 'option',
+      width: 140,
       valueType: 'option',
       fixed: 'right',
-      align: 'center',
+      align: 'left',
       render: (_, record) => [
-        <AuthWrapper key="edit" auth="FP29186">
+        <AuthWrapper key="edit" auth="FP29183">
           <a
             onClick={() => {
-              const fxModuleName = fxModuleList.filter(
-                (item) => item.name === record.functionModule
-              )[0]?.desc
-              goto(
-                `/tenant/function/module/detail?fxModuleName=${fxModuleName}&moduleCode=${record.functionModule}`
-              )
+              record.modalType = 'edit'
+              setEditRowData(record)
+              setEditModalVisit(true)
               // onEdit(record)
             }}>
             编辑
           </a>
         </AuthWrapper>,
+
+        <AuthWrapper key="delete" auth="FP29184">
+          {/* <Popconfirm
+            key="delete"
+            title={`确认删除吗?`}
+            okText="确定"
+            cancelText="取消"
+            onConfirm={() => {
+              onDelete(record)
+            }}> */}
+          <a key="del" onClick={() => onDelete(record.code)}>
+            删除
+          </a>
+          {/* </Popconfirm> */}
+        </AuthWrapper>,
       ],
     },
   ]
 
-  const reload = () => {
+  const onDelete = (id) => {
+    Modal.confirm({
+      title: '确认删除吗？',
+      icon: <ExclamationCircleOutlined />,
+      content: '',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async () => {
+        let res = await delAccess({
+          code: id,
+        })
+        if (res.code === '0') {
+          message.success('删除成功')
+          actionRef.current.reload()
+        }
+      },
+      // centered: true,
+    })
+  }
+
+  const onDel = async (record) => {
+    // await delTenant(record.code)
     actionRef.current.reload()
   }
 
+  const reload = useCallback(() => {
+    actionRef.current?.reload()
+  }, [])
   return (
     <>
       <ProTable
         headerTitle=""
-        rowKey="id"
+        rowKey="code"
         actionRef={actionRef}
         formRef={formRef}
-        form={{
-          ignoreRules: false,
-        }}
         request={async (params) => {
-          const relParams = {
-            ...params,
-            pageNo: params.current,
-            pageSize: params.pageSize,
-          }
-
-          delete relParams.current
-          const { body } = await getPageList(relParams)
+          const { body } = await getAccessTree(params)
 
           return {
-            data: body?.data || [],
+            data: body || [],
             success: true,
-            total: body?.totalCount || 0,
+            total: body?.length || 0,
           }
         }}
         columns={initColumns}
-        pagination={{
-          pageSize: 100,
-        }}
+        pagination={false}
         search={{
           defaultCollapsed: false,
-          // labelWidth: '120',
-          labelWidth: 'auto',
-          collapseRender: false,
-          optionRender: (searchConfig, formProps, dom) => [...dom.reverse()],
+          labelWidth: '100',
+          optionRender: (searchConfig, formProps, dom) => [
+            ...dom.reverse(),
+
+            <AuthWrapper key="add" auth="FP29186">
+              <Button
+                id="btnAdd"
+                icon={<PlusOutlined />}
+                key="submit"
+                type="primary"
+                onClick={() => {
+                  setEditRowData({
+                    modalType: 'add',
+                  })
+                  setEditModalVisit(true)
+                }}>
+                新建
+              </Button>
+            </AuthWrapper>,
+          ],
         }}
         manualRequest={false}
-        scroll={{
-          x: 1500,
+        // scroll={{
+        //   x: 1300,
+        // }}
+        expandable={
+          {
+            // rowExpandable: (record) => record.children?.length > 0,
+            // childrenColumnName: 'children',
+            // defaultExpandAllRows: true,
+            // expandedRowKeys,
+            // onExpandedRowsChange: (expandedRows) => {
+            //   setExpandedRowKeys(expandedRows)
+            // },
+          }
+        }
+        postData={(data) => {
+          if (isExpanded) {
+            setExpandedRowKeys(() => {
+              let arr = []
+              data.forEach((item) => {
+                arr.push(item.code)
+                if (item.children.length > 0) {
+                  item.children.forEach((item) => {
+                    arr.push(item.code)
+                  })
+                }
+              })
+              return arr
+            })
+          }
+          setisExpanded(true)
+          return deleteChildren(data)
         }}
-        tableAlertRender={false}
-        options={{
-          search: false,
-          show: false,
-          density: false,
-          fullScreen: true,
-          setting: true,
-          reload: false,
-        }}></ProTable>
+        toolBarRender={() => []}></ProTable>
+      <EditorForm
+        key="EditorFormEdit"
+        visible={editModalVisit}
+        onVisibleChange={setEditModalVisit}
+        tableRowData={editRowData}
+        reload={reload}></EditorForm>
     </>
   )
 }
+// function mapStateToProps(state) {
+//   const {
+//     featureList: { levelOneList },
+//     userInfo,
+//   } = state.common
+//   return { levelOneList, userInfo }
+// }
+// export default connect(mapStateToProps)(TableList)
 
 export default MyHocPage(TableList)

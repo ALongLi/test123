@@ -164,6 +164,7 @@ const Details = (props) => {
           details={details}
           form={form}
           ruleNo={ruleNo}
+          getSaveSelectOptionFun={getSaveSelectOptionFun}
           ruleVersion={ruleVersion}
           myGraphRef={myGraphRef}
           type={type}

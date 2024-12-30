@@ -1,4 +1,4 @@
-import React, { useRef, useEffect,useState } from 'react'
+import React, { useRef, useEffect, useState } from 'react'
 import ProDescriptions from '@ant-design/pro-descriptions'
 import { Button, Space, Card, Tag } from 'antd'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
@@ -62,20 +62,15 @@ const DetailsView = (props) => {
 
         if (code == '0') {
           const { id, descriptions } = body || { id: '', descriptions: [] }
-          
+
           setDecisionTable(descriptions)
 
-          const decisionTypeEnum = descriptions?.reduce((acc, item) => {  
-           
-            acc[item.code] = item.name;  
-            return acc;  
-        }, {}); 
-        setDecisionEnum(decisionTypeEnum)
-        
-
-         
-        } 
-       
+          const decisionTypeEnum = descriptions?.reduce((acc, item) => {
+            acc[item.code] = item.name
+            return acc
+          }, {})
+          setDecisionEnum(decisionTypeEnum)
+        }
       }
     })()
   }, [details])
@@ -167,7 +162,7 @@ const DetailsView = (props) => {
             {
               title: '决策结果',
               dataIndex: 'decisionType',
-              valueEnum:decisionEnum
+              valueEnum: decisionEnum,
             },
             {
               title: '决策分',
@@ -183,24 +178,35 @@ const DetailsView = (props) => {
                 })
               },
             },
-            (platform == platformEnum.NSE &&  isCanOption(roles, ['B00000251'])) && {
-              title: '决策操作',
-              dataIndex: 'actions',
-              render: (item = []) => {
-                const dataSource = paramsToActions(item)
-                return (
-                  <div>
-                    <ActionViewTable dataSource={dataSource}></ActionViewTable>
-                  </div>
-                )
+            // platform == platformEnum.NSE &&
+            //   isCanOption(roles, ['B00000251']) && {
+            //     title: '决策操作',
+            //     dataIndex: 'actions',
+            //     render: (item = []) => {
+            //       const dataSource = paramsToActions(item)
+            //       return (
+            //         <div>
+            //           <ActionViewTable dataSource={dataSource}></ActionViewTable>
+            //         </div>
+            //       )
+            //     },
+            //   },
+            platform == platformEnum.NSE &&
+              isCanOption(roles, ['B00000251']) && {
+                title: 'Action配置编号',
+                dataIndex: 'pushActionCodes',
+                render: (item) => {
+                  return item?.map((v) => {
+                    return <Tag key={v}>{v}</Tag>
+                  })
+                },
               },
-            },
           ]}></ProDescriptions>
       </Card>
       <CommonHistoryList
         historyType="FAST_RULE"
         ruleNo={details.ruleNo}
-        editAuth={isCanOption(roles, ['nse_fast_rule:edit','B00000181'])}
+        editAuth={isCanOption(roles, ['nse_fast_rule:edit', 'B00000181'])}
       />
 
       <div className="details_footer">

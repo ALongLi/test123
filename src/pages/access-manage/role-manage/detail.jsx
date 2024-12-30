@@ -1,14 +1,19 @@
-import { Button, Card, Checkbox, Col, Form, message, Row, Space,Input,Select } from 'antd'
+import { Button, Card, Checkbox, Col, Form, message, Row, Space, Input, Select } from 'antd'
 import React, { useEffect, useRef, useState } from 'react'
 
 import ProForm, { ProFormText } from '@ant-design/pro-form'
 
 import { withNavigation } from '@/components/BasePage'
-import { saveRoleAdd, saveRoleEdit,getAllAccessGroup,
-  getAllDomains,getEmpInfo ,
-  getRoleDetail} from '@/services/userGroup'
+import {
+  saveRoleAdd,
+  saveRoleEdit,
+  getAllAccessGroup,
+  getAllDomains,
+  getEmpInfo,
+  getRoleDetail,
+} from '@/services/userGroup'
 import { useAsyncEffect } from 'ahooks'
-import { useLocation,useRouteLoaderData } from 'react-router-dom'
+import { useLocation, useRouteLoaderData } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 
 const FormItem = Form.Item
@@ -32,188 +37,217 @@ function Detail({ goto, query }) {
   const [form] = Form.useForm()
   let location = useLocation()
   const formRef = useRef()
- 
+
   const { type } = query
   const [details, setDetails] = useState(() => location?.state || {})
   console.log('details', details)
-  const {rsk_tenant_id} =  useRouteLoaderData('root-layout') 
+  const { rsk_tenant_id } = useRouteLoaderData('root-layout')
   // 功能权限组列表
-  const  [accessGroupList,setAccessGroupList] = useState([])
+  const [accessGroupList, setAccessGroupList] = useState([])
 
   // 数据权限列表
-  const [dataGroupList,setDataGroupList] = useState([])
+  const [dataGroupList, setDataGroupList] = useState([])
 
   const [domainVosList, setDomainVosList] = useState([])
 
   // 角色审批人列表
   const [rolePreviewList, setRolePreviewList] = useState([])
-  const [rolePreviewValue, setRolePreviewValue] = useState([]);
+  const [rolePreviewValue, setRolePreviewValue] = useState([])
 
   // 详情
   const [roleDetail, setRoleDetail] = useState({})
 
- // 查看 编辑 发布
- const  TYPELIST = [
-   {
-    name:'allowViewRiskDomain',
-    label: '允许查看风险域',
-   },
-   {
-    name:'allowEditRiskDomain',
-    label: '允许编辑风险域',
-   },
-   {
-    name:'allowPublishRiskDomain',
-    label: '允许发布风险域',
-   },
- 
- ]
+  // 查看 编辑 发布
+  const TYPELIST = [
+    {
+      name: 'allowViewRiskDomain',
+      label: '允许查看风险域',
+    },
+    {
+      name: 'allowEditRiskDomain',
+      label: '允许编辑风险域',
+    },
+    {
+      name: 'allowPublishRiskDomain',
+      label: '允许发布风险域',
+    },
+  ]
 
   useAsyncEffect(async () => {
-    const { body:accessGroupBody } = await getAllAccessGroup(
-      {
-        tenantId:rsk_tenant_id
-      }
-    )
-   
+    const { body: accessGroupBody } = await getAllAccessGroup({
+      tenantId: rsk_tenant_id,
+    })
+
     // 存权限组的list
     setAccessGroupList(accessGroupBody)
-    const { body:dataGroupBody } = await getAllDomains()
-    console.log("dataGroupBody",dataGroupBody)
+    const { body: dataGroupBody } = await getAllDomains()
+    console.log('dataGroupBody', dataGroupBody)
     // 存数据权限的list
     setDataGroupList(dataGroupBody)
 
-  const  domainList = dataGroupBody.flatMap(item => item.domainVos); 
-  setDomainVosList(domainList)
-    if(details && details?.id){
-      const { body:detailMes } = await getRoleDetail({id:details?.id })
-      console.log("detailMes",detailMes)
+    const domainList = dataGroupBody.flatMap((item) => item.domainVos)
+    setDomainVosList(domainList)
+    if (details && details?.id) {
+      const { body: detailMes } = await getRoleDetail({ id: details?.id })
+      console.log('detailMes', detailMes)
       setRoleDetail(detailMes)
+      debugger
       form.setFieldsValue({
         ...detailMes,
         roleName: detailMes.roleName,
         roleDesc: detailMes.roleDesc,
         roleNo: detailMes.roleId,
-        roleReviewer: detailMes?.reviewerIds ? Object.keys(detailMes?.reviewerIds).map(key => `${key}-${detailMes?.reviewerIds[key]}`) : [], 
-      
-      "functionIds": detailMes?.functionGroupInfos ?detailMes?.functionGroupInfos?.map(item => item.id):[],
-      "allowViewRiskDomain": detailMes?.allowViewRiskDomain ? Object.keys(detailMes?.allowViewRiskDomain) : [],
-      "allowEditRiskDomain": detailMes?.allowEditRiskDomain ? Object.keys(detailMes?.allowEditRiskDomain) : [],
-      "allowPublishRiskDomain": detailMes?.allowPublishRiskDomain ? Object.keys(detailMes?.allowPublishRiskDomain) : [],
+        roleReviewer: detailMes?.reviewerIds
+          ? Object.keys(detailMes?.reviewerIds).map(
+              (key) => `${key}-${detailMes?.reviewerIds[key]}`
+            )
+          : [],
+
+        functionIds: detailMes?.functionGroupInfos
+          ? detailMes?.functionGroupInfos?.map((item) => item.id)
+          : [],
+        allowViewRiskDomain: detailMes?.allowViewRiskDomain
+          ? Object.keys(detailMes?.allowViewRiskDomain)
+          : [],
+        allowEditRiskDomain: detailMes?.allowEditRiskDomain
+          ? Object.keys(detailMes?.allowEditRiskDomain)
+          : [],
+        allowPublishRiskDomain: detailMes?.allowPublishRiskDomain
+          ? Object.keys(detailMes?.allowPublishRiskDomain)
+          : [],
       })
     }
-
-  }, [rsk_tenant_id,details.id,type])
-
+  }, [rsk_tenant_id, details.id, type])
 
   // 处理权限组
-  function buildParamsFunc(functionIds, accessGroupList) {  
-    console.log("accessGroupList",accessGroupList,functionIds)
-    if(!accessGroupList || !functionIds || accessGroupList?.length <=0 || functionIds?.length <=0){
-      return {};
+  function buildParamsFunc(functionIds, accessGroupList) {
+    console.log('accessGroupList', accessGroupList, functionIds)
+    if (
+      !accessGroupList ||
+      !functionIds ||
+      accessGroupList?.length <= 0 ||
+      functionIds?.length <= 0
+    ) {
+      return {}
     }
-    
-    const filteredList = accessGroupList?.filter(item => functionIds?.includes(item.id));  
-  
-    
-    const paramsFunc = Object.fromEntries(filteredList?.map(item => [item.id, item.accessGroupNameZh]));  
-  
-    return paramsFunc;  
-}
-// 处理数据权限
-  function mapRiskDomainsToNames(allowViewRiskDomain, dataGroupList) {  
-    if(!allowViewRiskDomain || !dataGroupList || allowViewRiskDomain?.length <=0 || dataGroupList?.length <=0){
-      return {};
+
+    const filteredList = accessGroupList?.filter((item) => functionIds?.includes(item.id))
+
+    const paramsFunc = Object.fromEntries(
+      filteredList?.map((item) => [item.id, item.accessGroupNameZh])
+    )
+
+    return paramsFunc
+  }
+  // 处理数据权限
+  function mapRiskDomainsToNames(allowViewRiskDomain, dataGroupList) {
+    if (
+      !allowViewRiskDomain ||
+      !dataGroupList ||
+      allowViewRiskDomain?.length <= 0 ||
+      dataGroupList?.length <= 0
+    ) {
+      return {}
     }
-    const paramRiskDomain = {};
-    // 遍历 allowViewRiskDomain 中的每个 code  
-    allowViewRiskDomain.forEach(code => {  
-        let found = false; // 标记是否找到匹配的 domainCode  
+    const paramRiskDomain = {}
+    // 遍历 allowViewRiskDomain 中的每个 code
+    allowViewRiskDomain.forEach((code) => {
+      let found = false // 标记是否找到匹配的 domainCode
 
-        // 遍历 dataGroupList 查找匹配的 domainCode  
-        for (const group of dataGroupList) {  
-            for (const domain of group.domainVos) {  
-                if (domain.domainCode === code) {  
-                    // 如果找到匹配，将 code 和对应的 domainName 存储在 paramRiskDomain 中  
-                    paramRiskDomain[code] = domain.domainName;  
-                    found = true; // 标记为已找到  
-                    break; // 找到匹配后跳出内层循环  
-                }  
-            }  
+      // 遍历 dataGroupList 查找匹配的 domainCode
+      for (const group of dataGroupList) {
+        for (const domain of group.domainVos) {
+          if (domain.domainCode === code) {
+            // 如果找到匹配，将 code 和对应的 domainName 存储在 paramRiskDomain 中
+            paramRiskDomain[code] = domain.domainName
+            found = true // 标记为已找到
+            break // 找到匹配后跳出内层循环
+          }
+        }
 
-            if (found) {  
-                break; // 如果已经找到匹配的 code，跳出外层循环  
-            }  
-        }  
-    });  
+        if (found) {
+          break // 如果已经找到匹配的 code，跳出外层循环
+        }
+      }
+    })
 
-    return paramRiskDomain; // 返回映射后的对象  
-  } 
+    return paramRiskDomain // 返回映射后的对象
+  }
 
-
-  function isEmptyObject(obj) {  
-    if(!obj) return false;
-    return Object.keys(obj).length > 0;  
-  }  
-
+  function isEmptyObject(obj) {
+    if (!obj) return false
+    return Object.keys(obj).length > 0
+  }
 
   /**
    * 保存
    * @param {Object} values
    */
   const submit = async (values) => {
-    console.log("values--",values)
-    const {roleNo,roleName,roleDesc,roleReviewer,functionIds,allowViewRiskDomain,
-            allowEditRiskDomain,allowPublishRiskDomain} = values || {}
-         
-  const paramsFunctionIds = buildParamsFunc(functionIds, accessGroupList);  
- 
-   const paramRiskDomainView = mapRiskDomainsToNames(allowViewRiskDomain, dataGroupList);
-   const paramRiskDomainEdit = mapRiskDomainsToNames(allowEditRiskDomain, dataGroupList);
-   const paramRiskDomainPublish = mapRiskDomainsToNames(allowPublishRiskDomain, dataGroupList);
- 
-  
-  const roleObj = roleReviewer?.reduce((acc, curr) => {  
-    // 分割当前字符串为两部分，使用 '-' 作为分隔符  
-    const [key, value] = curr.split('-');  
-   
-    acc[key] = value;  
-    // 返回累加器以便下一次迭代  
-    return acc;  
-  }, {}); 
-//   
-    console.log("roleReviewerList",roleObj)
-  
+    console.log('values--', values)
+    const {
+      roleNo,
+      roleName,
+      roleDesc,
+      roleReviewer,
+      functionIds,
+      allowViewRiskDomain,
+      allowEditRiskDomain,
+      allowPublishRiskDomain,
+    } = values || {}
 
-  
+    const paramsFunctionIds = buildParamsFunc(functionIds, accessGroupList)
 
+    const paramRiskDomainView = mapRiskDomainsToNames(allowViewRiskDomain, dataGroupList)
+    const paramRiskDomainEdit = mapRiskDomainsToNames(allowEditRiskDomain, dataGroupList)
+    const paramRiskDomainPublish = mapRiskDomainsToNames(allowPublishRiskDomain, dataGroupList)
 
- // 提交入参
- const params = {
-       id:type === 'edit' ? details?.id : undefined,
-       roleNo: type === 'edit' ? roleNo :undefined,
-       roleName,
-       roleDesc,
-       roleReviewer:roleObj,
-       functionIds:paramsFunctionIds,
-       allowViewRiskDomain:paramRiskDomainView,
-       allowEditRiskDomain:paramRiskDomainEdit,
-       allowPublishRiskDomain:paramRiskDomainPublish
+    const roleObj = roleReviewer?.reduce((acc, curr) => {
+      // 分割当前字符串为两部分，使用 '-' 作为分隔符
+      const [key, value] = curr.split('-')
+
+      acc[key] = value
+      // 返回累加器以便下一次迭代
+      return acc
+    }, {})
+    //
+    console.log('roleReviewerList', roleObj)
+
+    // 提交入参
+    const params = {
+      id: type === 'edit' ? details?.id : undefined,
+      roleNo: type === 'edit' ? roleNo : undefined,
+      roleName,
+      roleDesc,
+      roleReviewer: roleObj,
+      functionIds: paramsFunctionIds,
+      allowViewRiskDomain: paramRiskDomainView,
+      allowEditRiskDomain: paramRiskDomainEdit,
+      allowPublishRiskDomain: paramRiskDomainPublish,
     }
-    
-    console.log("params---",params)
-    console.log("paramsFunctionIds",paramsFunctionIds,paramRiskDomainView,paramRiskDomainEdit,paramRiskDomainPublish)
-    if(!isEmptyObject(paramsFunctionIds) 
-       && !isEmptyObject(paramRiskDomainView)
-       && !isEmptyObject(paramRiskDomainEdit)
-       && !isEmptyObject(paramRiskDomainPublish)
-       ){
-        message.error('权限组和数据权限至少需要勾选一项')
-        return false
-       }
-    if(!isEmptyObject(paramRiskDomainView)
-    && !isEmptyObject(paramRiskDomainEdit)
-    && !isEmptyObject(paramRiskDomainPublish)){
+
+    console.log('params---', params)
+    console.log(
+      'paramsFunctionIds',
+      paramsFunctionIds,
+      paramRiskDomainView,
+      paramRiskDomainEdit,
+      paramRiskDomainPublish
+    )
+    if (
+      !isEmptyObject(paramsFunctionIds) &&
+      !isEmptyObject(paramRiskDomainView) &&
+      !isEmptyObject(paramRiskDomainEdit) &&
+      !isEmptyObject(paramRiskDomainPublish)
+    ) {
+      message.error('权限组和数据权限至少需要勾选一项')
+      return false
+    }
+    if (
+      !isEmptyObject(paramRiskDomainView) &&
+      !isEmptyObject(paramRiskDomainEdit) &&
+      !isEmptyObject(paramRiskDomainPublish)
+    ) {
       message.error('角色数据权限至少需要勾选一项')
       return false
     }
@@ -227,51 +261,46 @@ function Detail({ goto, query }) {
       message.success('保存成功')
       goto('/accessManage/roleList')
     }
-    
   }
   const fetchRoleReview = (value, callback) => {
-    let timeout = null;
-    let currentValue = '';
+    let timeout = null
+    let currentValue = ''
     if (timeout) {
-      clearTimeout(timeout);
-      timeout = null;
+      clearTimeout(timeout)
+      timeout = null
     }
-    currentValue = value;
-  
-    const getRoleName = async() => {
-      const {body: accountInfo} = await getEmpInfo({account: value});
-      const  {name,account,empCode} = accountInfo;
-      if(name && account && empCode){
-        const  data = [
+    currentValue = value
+
+    const getRoleName = async () => {
+      const { body: accountInfo } = await getEmpInfo({ account: value })
+      const { name, account, empCode } = accountInfo
+      if (name && account && empCode) {
+        const data = [
           {
             value: empCode + '-' + account + '(' + name + ')',
             text: empCode + '-' + account + '(' + name + ')',
-          }
+          },
         ]
-        callback(data);
+        callback(data)
       }
-     
-    
-      
-      
-    };
-  
-    timeout = setTimeout(getRoleName, 300);
-  };
-  const handleSearch =  (newValue) => {
-    if (newValue) {
-      console.log("newValue",newValue)
-   
-      fetchRoleReview(newValue, setRolePreviewList);
-    } else {
-      setRolePreviewList([]);
     }
-  };
+
+    timeout = setTimeout(getRoleName, 300)
+  }
+  const handleSearch = (newValue) => {
+    if (newValue) {
+      console.log('newValue', newValue)
+
+      fetchRoleReview(newValue, setRolePreviewList)
+    } else {
+      setRolePreviewList([])
+    }
+  }
 
   const handleChange = (newValue) => {
-    
-    setRolePreviewValue(newValue);
-  };
+    debugger
+    setRolePreviewValue(newValue)
+  }
   return (
     <div>
       <ProForm
@@ -281,24 +310,20 @@ function Detail({ goto, query }) {
         layout="horizontal"
         labelAlign="right"
         submitter={false}
-        onFinish={submit}
-       
-        >
+        onFinish={submit}>
         <Card title="基础信息">
           <Row>
-            { type == 'edit' &&  (
-               <Col span={24}>
+            {type == 'edit' && (
+              <Col span={24}>
                 <ProFormText
                   name="roleNo"
                   label="角色编号"
                   placeholder="请输入"
-                
                   rules={[{ required: true, message: '请输入' }]}
                   disabled={type === 'edit'}
                 />
-             </Col>
+              </Col>
             )}
-           
 
             <Col span={24}>
               <ProFormText
@@ -309,21 +334,15 @@ function Detail({ goto, query }) {
               />
             </Col>
             <Col span={24}>
-              <ProFormText
-                name="roleDesc"
-                label="角色描述"
-                placeholder="请输入"
-                
-              />
+              <ProFormText name="roleDesc" label="角色描述" placeholder="请输入" />
             </Col>
-          
+
             <Col span={24}>
-             <FormItem 
-              label="角色审批人:" name="roleReviewer"
-              rules={[{ required: true, message: '请输入' }]}
-              >
-                
-                 <Select
+              <FormItem
+                label="角色审批人:"
+                name="roleReviewer"
+                rules={[{ required: true, message: '请输入' }]}>
+                <Select
                   placeholder="请输入域账户名搜索"
                   showSearch
                   value={rolePreviewValue}
@@ -336,66 +355,54 @@ function Detail({ goto, query }) {
                   onSearch={handleSearch}
                   onChange={handleChange}
                   mode="multiple"
-                  options={(rolePreviewList || []).map(d => ({
+                  options={(rolePreviewList || []).map((d) => ({
                     value: d.value,
                     label: d.text,
-                  }))}
-                 
-                 >
-                 
-                </Select>
-             </FormItem>
-             
+                  }))}></Select>
+              </FormItem>
             </Col>
           </Row>
         </Card>
 
         <Card title="功能权限组">
           <Row>
-             <Col span={2}></Col>
-             <Col  span={22}>
-                <FormItem {...customLayout}  name='functionIds'>
-                   <Checkbox.Group>
-                      <Row>
-                        {accessGroupList?.map((accessItem, index) => (
-                          <Col span={4} className="mb-1" key={accessItem.id}>
-                            <Checkbox value={accessItem.id}>{accessItem.accessGroupNameZh}</Checkbox>
-                          </Col>
-                        ))}
-                      </Row>
-              
-                   </Checkbox.Group>
-
-                </FormItem>
-             </Col>
+            <Col span={2}></Col>
+            <Col span={22}>
+              <FormItem {...customLayout} name="functionIds">
+                <Checkbox.Group>
+                  <Row>
+                    {accessGroupList?.map((accessItem, index) => (
+                      <Col span={4} className="mb-1" key={accessItem.id}>
+                        <Checkbox value={accessItem.id}>{accessItem.accessGroupNameZh}</Checkbox>
+                      </Col>
+                    ))}
+                  </Row>
+                </Checkbox.Group>
+              </FormItem>
+            </Col>
           </Row>
         </Card>
 
         <Card title="数据权限">
           <Row>
             {TYPELIST?.map((domainType) => (
-               <Col span={24}>
-                 <FormItem label={domainType.label} name={domainType?.name} {...customLayout}>
-                    <Checkbox.Group>
-                        <Row gutter={8} style={{marginTop:5}}>
-                        {domainVosList?.map((domain, index) => (
-                            
-                            <Col span={4} className="mb-1" key={domain.domainCode}>
-                            <Checkbox value={domain.domainCode}>{domain.domainName}</Checkbox>
-                          </Col>
-                          
-                          ))}
-                        </Row>
-                      </Checkbox.Group>
-                   
+              <Col span={24}>
+                <FormItem label={domainType.label} name={domainType?.name} {...customLayout}>
+                  <Checkbox.Group>
+                    <Row gutter={8} style={{ marginTop: 5 }}>
+                      {domainVosList?.map((domain, index) => (
+                        <Col span={4} className="mb-1" key={domain.domainCode}>
+                          <Checkbox value={domain.domainCode}>{domain.domainName}</Checkbox>
+                        </Col>
+                      ))}
+                    </Row>
+                  </Checkbox.Group>
                 </FormItem>
               </Col>
             ))}
-            
-             
           </Row>
         </Card>
-       
+
         <div className="details_footer">
           <Space size={'large'}>
             <Button type="primary" htmlType="submit">

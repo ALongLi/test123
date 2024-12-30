@@ -325,11 +325,11 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
     },
     ['5', '6', '8'].includes(bwLibTypeRef.current)
       ? {
-          title: ['5', '6', '8'].includes(bwLibTypeRef.current) ? '原始维度' : '本地维度',
-          dataIndex: 'label',
-          editable: false,
-          render: (text, { flag }) => (flag ? <Tag color="#3b5999">{text}</Tag> : text),
-        }
+        title: ['5', '6', '8'].includes(bwLibTypeRef.current) ? '原始维度' : '本地维度',
+        dataIndex: 'label',
+        editable: false,
+        render: (text, { flag }) => (flag ? <Tag color="#3b5999">{text}</Tag> : text),
+      }
       : null,
   ].filter(Boolean)
 
@@ -398,12 +398,12 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
             ['5', '6', '8'].includes(bwLibTypeRef.current)
               ? false
               : {
-                  newRecordType: 'dataSource',
-                  record: () => ({
-                    value: Date.now().toString(),
-                    flag: '',
-                  }),
-                }
+                newRecordType: 'dataSource',
+                record: () => ({
+                  value: Date.now().toString(),
+                  flag: '',
+                }),
+              }
           }
           //  name="table"
           size="small"
@@ -620,7 +620,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
           enabled: true,
           ...details,
           extDimension,
-          corps:details.corp?.split(',')
+          corps: details.corp?.split(',')
         }}>
         <Card title="名单库数据信息">
           <Row>
@@ -636,8 +636,8 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
                 fieldProps={{
                   options:
                     tenantDomain['rsk_tenant_id'] == 'finance'
-                      ? sourceList
-                      : [{ label: '通用', value: '13' }], //金融租户有全部来源，其它租户只有通用
+                      ? sourceList : (tenantDomain['rsk_tenant_id'] == 'cqxd' || tenantDomain['rsk_tenant_id'] == 'tjrd') //融担还没出来，暂时猜测是tjrd
+                        ? [{ label: '人行变量', value: '1' }, { label: '征信数据', value: '2', }, { label: '通用', value: '13' }] : [{ label: '通用', value: '13' }]
                 }}
               />
             </Col>
@@ -688,10 +688,10 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
                 options={
                   type == 'edit'
                     ? webSite.list.map((item) => {
-                        const isDisab =details.corp?.split(',').includes(item.value) 
-                        //只能加不能删
-                        return { ...item, disabled: isDisab }
-                      })
+                      const isDisab = details.corp?.split(',').includes(item.value)
+                      //只能加不能删
+                      return { ...item, disabled: isDisab }
+                    })
                     : webSite.list
                 }
               />
@@ -788,9 +788,9 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
                           //  TODO
                         }}
                         rules={[{ required: true, message: '请选择' }]}
-                        // fieldProps={{
-                        //   options: sourceList,
-                        // }}
+                      // fieldProps={{
+                      //   options: sourceList,
+                      // }}
                       />
                     </Col>
                   )
@@ -824,7 +824,7 @@ function Edit({ sourceList, goto, bwEnumObj, scenesFileds, type, listItem }) {
                 label="名单库名称"
                 placeholder="请输入"
                 rules={[{ required: true, message: '请输入' }]}
-                // disabled={type === 'edit'}
+              // disabled={type === 'edit'}
               />
             </Col>
             {tenantDomain['rsk_tenant_id'] == 'finance' && (
