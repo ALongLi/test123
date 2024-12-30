@@ -68,6 +68,7 @@ function Import(props) {
         return false
       }
       if (type === 'list') {
+        debugger
         const excelData = await importExcel(file)
         props.onChange(excelData)
       }

@@ -6,13 +6,13 @@ import {
   applyEnable,
   deleteFastRule,
   getRuleCategoryList,
-  batchCopy
+  batchCopy,
 } from '@/services/strategy-manage/rule-depth'
 import { runtimeStatus } from '@/utils/enum'
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
-import { Button, message, Modal, Select, TreeSelect,Table } from 'antd'
+import { Button, message, Modal, Select, TreeSelect, Table, Popover } from 'antd'
 import React, { useCallback, useRef, useState } from 'react'
 import { connect } from 'react-redux'
 import Apply from '../../RuleSpeed/Modal/Apply'
@@ -60,7 +60,7 @@ function TableList(props) {
   // 批量上下线 --end
   // const treeDataEnumMap = getEnumMap(treeData)
   // const eventPointMap = getEnumMap(list)
-//test
+  //test
   const rulesColumns = [
     {
       title: '深度规则集名称',
@@ -104,6 +104,46 @@ function TableList(props) {
       dataIndex: 'ruleDesc',
       //  ellipsis: true,
       width: 250,
+    },
+    {
+      title: 'Action配置编号',
+      dataIndex: 'pushActionCodes',
+      hideInSearch: true,
+
+      render: (_, record) => {
+        if (!record?.pushActionCodes) {
+          return ''
+        }
+        if (record?.pushActionCodes?.length <= 3) {
+          return (
+            <>
+              {record?.pushActionCodes[0]}
+              <br />
+              {record?.pushActionCodes[1]}
+              <br />
+              {record?.pushActionCodes[2]}
+            </>
+          )
+        } else {
+          const content = (
+            <div>
+              {record?.pushActionCodes?.map((item, index) => (
+                <p key={`team_${index}`}>{item}</p>
+              ))}
+            </div>
+          )
+
+          return (
+            <Popover content={content} title="Action配置编号">
+              {record?.pushActionCodes[0]}
+              <br />
+              {record?.pushActionCodes[1]}
+              <br />
+              {record?.pushActionCodes[2]}
+            </Popover>
+          )
+        }
+      },
     },
     {
       title: '运行状态',
@@ -196,7 +236,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_deep_rule:view','B00000047'])) {
+        if (isCanOption(roles, ['nse_deep_rule:view', 'B00000047'])) {
           arr.push(
             <a
               key="view"
@@ -207,7 +247,7 @@ function TableList(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['nse_deep_rule:edit','B00000048'])) {
+        if (isCanOption(roles, ['nse_deep_rule:edit', 'B00000048'])) {
           arr.push(
             ...[
               <LinkButton
@@ -216,11 +256,10 @@ function TableList(props) {
                 href={`/strategy-manage/rule-depth/details?type=copy&ruleNo=${record.ruleNo}`}>
                 复制
               </LinkButton>,
-             
             ]
           )
         }
-        if(isCanOption(roles, ['B00000074'])){
+        if (isCanOption(roles, ['B00000074'])) {
           arr.push(
             ...[
               <CommonShoping
@@ -385,7 +424,6 @@ function TableList(props) {
     }
   }, [])
 
-
   //迁移风险域
   const ruleTranfser = () => {
     setTranserOpen(true)
@@ -446,13 +484,12 @@ function TableList(props) {
         </div>
       ),
       onOk: () => {
-        if(failTotal==0){
+        if (failTotal == 0) {
           //全部复制成功，刷下列表页
           reload()
           setSelectedRowKeys([])
           setTranserOpen(false)
         }
-
       },
     })
   }
@@ -490,7 +527,7 @@ function TableList(props) {
               icon={<PlusOutlined />}
               key="add"
               type="primary"
-              disabled={!isCanOption(roles, ['nse_deep_rule:edit','B00000048'])}
+              disabled={!isCanOption(roles, ['nse_deep_rule:edit', 'B00000048'])}
               onClick={() => {
                 goto(`/strategy-manage/rule-depth/details?type=add`)
               }}>
@@ -508,17 +545,17 @@ function TableList(props) {
         }}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_deep_rule:edit','B00000048'])) {
+          if (isCanOption(roles, ['nse_deep_rule:edit', 'B00000048'])) {
             arr.push(
               ...[
                 <Button
-                type="primary"
-                id="btnShare"
-                key="share"
-                onClick={ruleTranfser}
-                disabled={selectedRowKeys.length === 0}>
-                批量复制到其它风险域
-              </Button>,
+                  type="primary"
+                  id="btnShare"
+                  key="share"
+                  onClick={ruleTranfser}
+                  disabled={selectedRowKeys.length === 0}>
+                  批量复制到其它风险域
+                </Button>,
                 <Button
                   key="show"
                   disabled={selectedRowKeys.length === 0}
@@ -531,14 +568,12 @@ function TableList(props) {
                 <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                   批量申请下线
                 </Button>,
-              
               ]
             )
           }
-          if (isCanOption(roles, ['shopping_cart:add','B00000074'])) {
+          if (isCanOption(roles, ['shopping_cart:add', 'B00000074'])) {
             arr.push(
               ...[
-               
                 <Button
                   key="add"
                   disabled={selectedRowKeys.length === 0}
@@ -548,7 +583,7 @@ function TableList(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['nse_deep_rule:delete','B00000049'])) {
+          if (isCanOption(roles, ['nse_deep_rule:delete', 'B00000049'])) {
             arr.push(
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除

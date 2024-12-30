@@ -1,10 +1,14 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Card, Form, Select, InputNumber, Col, Row, Button, Modal, message, Space } from 'antd'
 import GraphView from '@/components/Graph2'
 import { formatAndOrLeft, handleCopyInfo } from '@/utils/expression'
 import ModalBathAdd from '../ModalBathAdd'
-import { batchAddCachedFields } from '@/services/cp-manager/data-merge'
+import {
+  batchAddCachedFields,
+  saveNseMergeDataRelatedAction,
+} from '@/services/cp-manager/data-merge'
 import './index.scss'
+import { ModalForm, ProFormText } from '@ant-design/pro-form'
 
 const FormItem = Form.Item
 export const relatedActionList = [
@@ -25,6 +29,16 @@ export const relatedActionList = [
     label: '支付完成',
   },
 ]
+
+const layout = {
+  labelCol: {
+    flex: '80px',
+  },
+  wrapperCol: {
+    span: 18,
+  },
+}
+
 function Index(props) {
   const {
     title,
@@ -35,8 +49,12 @@ function Index(props) {
     type,
     ruleNo,
     ruleVersion,
+    form,
+    getSaveSelectOptionFun,
   } = props
   const isView = type === 'view'
+  const formRef = useRef()
+
   // 批量添加缓存字段
   const [addModalVisible, setAddModalVisible] = useState(false)
   const [leftSource, setLeftSource] = useState({})
@@ -157,9 +175,72 @@ function Index(props) {
                 onSelect={relatedActionSelect}
                 onClear={relatedActionClear}></Select>
             </FormItem>
-            <Button type="primary" onClick={copyRelatedAction}>
-              复制
-            </Button>
+            <Space>
+              <Button type="primary" onClick={copyRelatedAction}>
+                复制
+              </Button>
+
+              <ModalForm
+                title={'新增关联行为'}
+                width="700px"
+                formRef={formRef}
+                trigger={<Button type="primary"> 新增关联行为</Button>}
+                onFinish={async (val) => {
+                  const { code } = await saveNseMergeDataRelatedAction(val)
+                  if (code === '0') {
+                    const { epNo } = form.getFieldsValue(['epNo'])
+                    if (epNo) {
+                      getSaveSelectOptionFun(epNo)
+                    }
+                  }
+                  return true
+                }}
+                modalProps={{
+                  onCancel: () => {
+                    formRef.current.resetFields()
+                  },
+                }}
+                {...layout}
+                layout="horizontal"
+                labelAlign="left">
+                <ProFormText
+                  label="英文名称"
+                  name="code"
+                  rules={[
+                    { required: true, message: '请输入' },
+                    {
+                      validator: (rule, value) => {
+                        // 只能输入中文
+                        const pattern = /^[a-z_]+$/
+                        if (!pattern.test(value)) {
+                          return Promise.reject('只能输入小写英文和下划线')
+                        }
+                        return Promise.resolve()
+                      },
+                    },
+                  ]}
+                />
+                <ProFormText
+                  label="中文名称"
+                  name="desc"
+                  rules={[
+                    { required: true, message: '请输入' },
+                    {
+                      validator: (rule, value) => {
+                        // 只能输入中文
+                        const pattern = /^[\u4e00-\u9fa5]+$/
+                        if (!pattern.test(value)) {
+                          return Promise.reject('请输入中文')
+                        }
+                        return Promise.resolve()
+                      },
+                    },
+                  ]}
+                />
+              </ModalForm>
+              {/* <Button type="primary" onClick={copyRelatedAction}>
+              </Button> */}
+            </Space>
           </FormItem>
         </Col>
         <Col span={24}>

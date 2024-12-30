@@ -12,7 +12,7 @@ const DetailsView = (props) => {
   const { goto, details, roles, ruleNo, ruleVersion } = props
   const myGraphRef = useRef()
   const actionRef = useRef()
-  const getConditionExpression=()=>{
+  const getConditionExpression = () => {
     const { offlineKeyRules = [], conditionExpression = '' } = details || {}
     const conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : {}
     const conditionsArr = conditionExpressionObj?.conditions
@@ -32,10 +32,10 @@ const DetailsView = (props) => {
       })
     }
     conditionExpressionObj.conditions = conditionsArr
-    const expressObj= JSON.stringify(conditionExpressionObj)
+    const expressObj = JSON.stringify(conditionExpressionObj)
     return expressObj
   }
-  const conditionExpression=getConditionExpression()
+  const conditionExpression = getConditionExpression()
   return (
     <div className="con-bg">
       <Card title="基础信息(深度规则)">
@@ -58,9 +58,9 @@ const DetailsView = (props) => {
               title: '深度规则描述',
               dataIndex: 'ruleDesc',
               ellipsis: true,
-              render:(_,record)=>{
+              render: (_, record) => {
                 return <span>{record.ruleDesc}</span>
-              }
+              },
             },
             // {
             //   title: '规则分类',
@@ -141,24 +141,35 @@ const DetailsView = (props) => {
                 })
               },
             },
-            (platform == platformEnum.NSE && isCanOption(roles, ['B00000253'])) && {
-              title: '决策操作',
-              dataIndex: 'actions',
-              render: (item) => {
-                const dataSource = paramsToActions(item)
-                return (
-                  <div>
-                    <ActionViewTable dataSource={dataSource}></ActionViewTable>
-                  </div>
-                )
+            // platform == platformEnum.NSE &&
+            //   isCanOption(roles, ['B00000253']) && {
+            //     title: '决策操作',
+            //     dataIndex: 'actions',
+            //     render: (item) => {
+            //       const dataSource = paramsToActions(item)
+            //       return (
+            //         <div>
+            //           <ActionViewTable dataSource={dataSource}></ActionViewTable>
+            //         </div>
+            //       )
+            //     },
+            //   },
+            platform == platformEnum.NSE &&
+              isCanOption(roles, ['B00000253']) && {
+                title: 'Action配置编号',
+                dataIndex: 'pushActionCodes',
+                render: (item) => {
+                  return item?.map((v) => {
+                    return <Tag key={v}>{v}</Tag>
+                  })
+                },
               },
-            },
           ]}></ProDescriptions>
       </Card>
       <CommonHistoryList
         historyType="DEEP_RULE"
         ruleNo={details.ruleNo}
-        editAuth={isCanOption(roles, ['nse_deep_rule:edit','B00000048'])}
+        editAuth={isCanOption(roles, ['nse_deep_rule:edit', 'B00000048'])}
       />
       <div className="details_footer">
         <Space size={'large'}>

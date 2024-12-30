@@ -1,13 +1,17 @@
-import { message, notification, Spin } from 'antd'
+import { getFetchUrl } from '@/config/serviceUrl'
+import {
+  excelDownload,
+  getAuthDomainKey,
+  getEnv,
+  platform,
+  platformEnum,
+  urlTypeEnum,
+} from '@/utils'
+import { getEnvMap } from '@/utils/env'
+import { getCookie } from '@ctrip/nfes-util'
+import { message, Modal, notification, Spin } from 'antd'
 import axios from 'axios'
 import ReactDOM from 'react-dom/client'
-import { Modal } from 'antd'
-import { getFetchUrl, getFetchUrlOld } from '@/config/serviceUrl'
-import { excelDownload, getAuthDomainKey, getEnv, urlTypeEnum } from '@/utils'
-import { getCookie } from '@ctrip/nfes-util'
-import { getEnvMap } from '@/utils/env'
-import { platformEnum, platform } from '@/utils'
-import { querystring } from '@ctrip/nfes-util'
 const authDomainKey = getAuthDomainKey() //取风险域的key名
 
 //创建一个axios示例
@@ -31,23 +35,25 @@ function showLoading() {
 function hideLoading() {
   document.body.removeChild(document.getElementById('loading'))
 }
+
 // 开发环境调试设置本地接口调用
+const devAppBaseUrl = () => {
+  if (platform == platformEnum.JD) {
+    return 'http://jd.fat78.qa.nt.ctripcorp.com'
+  } else if (platform == platformEnum.NSE) {
+    return 'http://nse.fat13310.qa.nt.ctripcorp.com'
+  } else if (platform == platformEnum.TENANT) {
+    return 'http://tenant.fat13310.qa.nt.ctripcorp.com'
+  }
+  return ''
+}
+
+// 此函数代码不要动
 const getSLAppUrl = () => {
   const { env } = getEnvMap()
-  if (env == 'dev') {
-    if (platform == platformEnum.JD) {
-      return 'http://jd.fat78.qa.nt.ctripcorp.com'
-    } else if (platform == platformEnum.NSE) {
-      return 'http://nse.fat13215.qa.nt.ctripcorp.com'
-    } else if (platform == platformEnum.TENANT) {
-      return 'http://tenant.fat78.qa.nt.ctripcorp.com'
-    }
-    return 'http://jd.fat78.qa.nt.ctripcorp.com'
-  }
-  // if(querystring('env')=='prod'){ //后门
-  //   return 'http://nse.risk.ctripcorp.com'
-  // }
-  return ''
+  if (env != 'dev') return ''
+  // 上面的不要动,下面是本地开发使用
+  return devAppBaseUrl()
 }
 // 设置拦截器
 service.interceptors.request.use(
@@ -299,28 +305,30 @@ export const draftPreCheck = (historyType, ruleNo) => {
       method: 'GET',
       url: 'history/canDirectSave',
       params: { historyType, ruleNo },
-    };
-    service(options).then(response => {
-      const canDirectSave = response.body;
-      if (canDirectSave) {
-        resolve(true);
-      } else {
-        // 不能直接保存，需要用户确认
-        Modal.confirm({
-          title: '确认替换草稿',
-          content: '当前存在草稿状态数据，编辑后将会替换原草稿！确认后进行编辑',
-          onOk: () => {
-            resolve(true);
-          },
-          onCancel: () => {
-            resolve(false);
-          },
-        });
-      }
-    }).catch(error => {
-      reject(new Error(`预检失败: ${error.message}`));
-    });
-  });
-};
+    }
+    service(options)
+      .then((response) => {
+        const canDirectSave = response.body
+        if (canDirectSave) {
+          resolve(true)
+        } else {
+          // 不能直接保存，需要用户确认
+          Modal.confirm({
+            title: '确认替换草稿',
+            content: '当前存在草稿状态数据，编辑后将会替换原草稿！确认后进行编辑',
+            onOk: () => {
+              resolve(true)
+            },
+            onCancel: () => {
+              resolve(false)
+            },
+          })
+        }
+      })
+      .catch((error) => {
+        reject(new Error(`预检失败: ${error.message}`))
+      })
+  })
+}
 
 export default service

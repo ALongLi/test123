@@ -33,6 +33,7 @@ const DimensionInput: React.FC<{
   dataSourceEngine,
   isMutil,
 }) => {
+  debugger
   console.log('name---', value, formEngine.getFieldValue(name))
   const formValue = formEngine.getFieldValue(name)
   const [optionsList, setOptionsList] = useState(

@@ -23,6 +23,12 @@ const ff = require('tripcore').foundationFramework
 
 module.exports = async function (ctx) {
   const subEnv = await ff.getSubEnv()
+  const env = await ff.getEnv()
+
+  const SITE_ENV = {
+    subEnv,
+    env,
+  }
   console.log('ctx.path', ctx.path)
   if (
     /(\/[^\\.]*|\.html)$/.test(ctx.path) &&
@@ -41,7 +47,7 @@ module.exports = async function (ctx) {
       html
         .replace('SERVERLESS_INJECT_PUBLIC_PATH', `SERVERLESS_INJECT_PUBLIC_PATH = '${assetsPath}'`)
         // .replace(antdLink, '')
-        .replace('// SITE_ENV', ` window.SITE_ENV  = '${subEnv}'`)
+        .replace('// SITE_ENV', ` window.SITE_ENV  = ${JSON.stringify(SITE_ENV)}`)
         .replace(/\/assets\//g, `${assetsPath}assets/`)
     )
   }
