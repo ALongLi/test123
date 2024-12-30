@@ -45,7 +45,7 @@ const devAppBaseUrl = () => {
   } else if (platform == platformEnum.TENANT) {
     return 'http://tenant.fat13310.qa.nt.ctripcorp.com'
   }
-  return 'http://jd.fat78.qa.nt.ctripcorp.com'
+  return ''
 }
 
 // 此函数代码不要动
