@@ -308,6 +308,7 @@ export const ruleTypeEnum = {
   decisionTree: { text: '决策树', link: '/flow/deciTree' },
   action: { text: '决策动作', link: '' },
   decision_table: { text: '决策表', link: '/decision-table' },
+  wide_table: { text: '实时宽表', link: '/wide-table' },
   risk_contract: { text: '业务契约', link: '/cp-manager/contract-business' },
   nseMergeData: { text: '数据合并', link: '/cp-manager/data-merge' },
   standardAttribute: { text: '标准属性', link: '/cp-manager/attrbute-script' },
@@ -315,6 +316,9 @@ export const ruleTypeEnum = {
   complexAttribute: { text: '拼接属性', link: '/cp-manager/attrbute-complex' },
   systemAttribute: { text: '系统属性', link: '/cp-manager/attrbute-system' },
   counter: { text: 'counter流量统计', link: '/counter' },
+  completionRule: { text: '补齐规则', link: '/strategy-manage/completion/rule' },
+  pushAction: { text: 'Action推送规则', link: '/strategy-manage/push-action' },
+  commonPushAction: { text: '统一Action推送配置', link: '/strategy-manage/push-config' },
 }
 
 export function deepClone(data) {
@@ -505,8 +509,18 @@ export function getLinkForRename(type, ruleNo, ruleVersion) {
     case 'POST_ROUTE':
       url = `/post-routing/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
       break
+    case 'BACKSTOP_RULE':
+      url = `/bottom-online-rule/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+      break
     case FlowNodeType.PUSH_ACTION:
       url = `/strategy-manage/push-action/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+      break
+    case FlowNodeType.COMMON_PUSH_ACTION:
+      url = `/strategy-manage/push-config/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
+      break
+
+    case FlowNodeType.COMPLETION_RULE:
+      url = `/strategy-manage/completion/rule/detailsView?ruleNo=${ruleNo}&ruleVersion=${ruleVersion}`
       break
   }
   return url

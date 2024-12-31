@@ -7,7 +7,7 @@ import {
   applyEnable,
   deleteActionPush,
 } from '@/services/strategy-manage/push-action'
-import { getAllScenesForCPS } from '@/services/common'
+import { getAllScenesForCPS, getFuzzyActions } from '@/services/common'
 import { isCanOption } from '@/utils/member'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
@@ -19,6 +19,7 @@ import Apply from '../Modal/Apply'
 import LinkButton from '@/components/LinkButton'
 import { runtimeStatus } from '@/utils/enum'
 import './index.scss'
+import { debounce } from 'lodash-es'
 export const getEnumMap = (enumMap = []) => {
   let newEnumMap = {}
   enumMap.forEach((item) => {
@@ -36,19 +37,27 @@ function TableList(props) {
     roles,
     treeData,
     eventPoint: { list },
-     eventPointRead,
-     eventPointWrite
+    eventPointRead,
+    eventPointWrite,
   } = props
   const actionRef = useRef()
   const formRef = useRef()
   const [syncExecuteEmun, setSyncExecuteEmun] = useState({})
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  const [actionsList, setActionsList] = useState([])
+
   // 批量上下线
   const [batchVisible, setBatchVisible] = useState(false)
   const [batchType, setBatchType] = useState('')
-  const [scenes,setScenes]=useState({list:[],map:{}})
+  const [scenes, setScenes] = useState({ list: [], map: {} })
   // 批量上下线 --end
   const eventPointMap = getEnumMap(eventPointRead?.readList)
+
+  const handleSearch = debounce(async (value) => {
+    if (!value) setActionsList([])
+    const { code, body } = await getFuzzyActions(value)
+    setActionsList(body.map(({ name, code }) => ({ label: code + ' - ' + name, value: code })))
+  }, 500)
   const initColumns = [
     {
       title: '接入点',
@@ -89,12 +98,30 @@ function TableList(props) {
     //   },
     // },
     {
-      title: 'Action推送配置编号',
+      title: 'Action规则名称',
       dataIndex: 'actionNo',
     },
     {
-      title: 'Action推送配置描述',
+      title: 'Action规则描述',
       dataIndex: 'actionDesc',
+    },
+    {
+      title: 'Action配置编号',
+      dataIndex: 'pushActionCodes',
+      render: (_, record) => {
+        return <p className="wsbs">{record?.pushActionCodes?.join('\n\r')}</p>
+      },
+      valueType: 'select',
+      fieldProps: {
+        showSearch: true,
+        allowClear: true,
+        placeholder: '输入关键字模糊搜索',
+        onSearch: handleSearch,
+        options: actionsList,
+        filterOption: (input, option) =>
+          (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
+        // fieldNames: { label: 'code', value: 'code' },
+      },
     },
     {
       title: '运行状态',
@@ -154,7 +181,7 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_push_action:view','B00000067'])) {
+        if (isCanOption(roles, ['nse_push_action:view', 'B00000067'])) {
           arr.push(
             <a
               key="view"
@@ -165,7 +192,7 @@ function TableList(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['nse_push_action:edit','B00000068'])) {
+        if (isCanOption(roles, ['nse_push_action:edit', 'B00000068'])) {
           arr.push(
             ...[
               <LinkButton
@@ -174,14 +201,12 @@ function TableList(props) {
                 href={`/strategy-manage/push-action/details?type=copy&actionNo=${record.actionNo}`}>
                 复制
               </LinkButton>,
-             
             ]
           )
         }
-        if(isCanOption(roles, ['B00000074'])){
+        if (isCanOption(roles, ['B00000074'])) {
           arr.push(
             ...[
-              
               <CommonShoping
                 record={record}
                 key="shopping"
@@ -324,6 +349,7 @@ function TableList(props) {
             ...params,
             pageNo: params.current,
             epNos: params?.epNos ? [params.epNos] : [],
+            pushActionCodes: params?.pushActionCodes ? [params.pushActionCodes] : [],
             ascendBy: sorterVal === 'ascend' ? sorterKey : undefined,
             descendBy: sorterVal === 'descend' ? sorterKey : undefined,
           }
@@ -343,7 +369,7 @@ function TableList(props) {
               icon={<PlusOutlined />}
               key="add"
               type="primary"
-              disabled={!isCanOption(roles, ['nse_push_action:edit','B00000068'])}
+              disabled={!isCanOption(roles, ['nse_push_action:edit', 'B00000068'])}
               onClick={() => {
                 goto(`/strategy-manage/push-action/details?type=add`)
               }}>
@@ -361,7 +387,7 @@ function TableList(props) {
         }}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['nse_push_action:edit','B00000068'])) {
+          if (isCanOption(roles, ['nse_push_action:edit', 'B00000068'])) {
             arr.push(
               ...[
                 <Button key="show" disabled={selectedRowKeys.length === 0} onClick={handleOnline}>
@@ -370,11 +396,10 @@ function TableList(props) {
                 <Button key="out" disabled={selectedRowKeys.length === 0} onClick={handleOffline}>
                   批量申请下线
                 </Button>,
-               
               ]
             )
           }
-          if (isCanOption(roles, ['shopping_cart:add','B00000074'])) {
+          if (isCanOption(roles, ['shopping_cart:add', 'B00000074'])) {
             arr.push(
               ...[
                 <Button
@@ -386,7 +411,7 @@ function TableList(props) {
               ]
             )
           }
-          if (isCanOption(roles, ['nse_push_action:delete','B00000069'])) {
+          if (isCanOption(roles, ['nse_push_action:delete', 'B00000069'])) {
             arr.push(
               <Button key="out" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
                 批量删除

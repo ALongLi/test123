@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Antd</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.19.3/babel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/antd/4.23.4/antd.min.css" />
+    <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/antd/4.23.4/antd.min.js"></script> -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dayjs/1.11.13/dayjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/antd/5.22.4/antd.min.js"></script>
+    <!-- <script src="test.js"></script> -->
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script>
+      const App = () => {
+        const [date, setDate] = React.useState(null)
+        const handleChange = (date) => {
+          debugger
+          antd.message.info(`您选择的日期是: ${date ? date.format('YYYY-MM-DD') : '未选择'}`)
+          setDate(date)
+        }
+        return /*#__PURE__*/ React.createElement(
+          antd.ConfigProvider,
+          null,
+          /*#__PURE__*/ React.createElement(
+            'div',
+            {
+              style: {
+                width: 400,
+                margin: '100px auto',
+              },
+            },
+            /*#__PURE__*/ React.createElement(antd.DatePicker, {
+              onChange: handleChange,
+            }),
+            /*#__PURE__*/ React.createElement(
+              'div',
+              {
+                style: {
+                  marginTop: 20,
+                },
+              },
+              '\u5F53\u524D\u65E5\u671F\uFF1A',
+              date ? date.format('YYYY-MM-DD') : '未选择'
+            )
+          )
+        )
+      }
+      ReactDOM.render(/*#__PURE__*/ React.createElement(App, null), document.getElementById('root'))
+    </script>
+
+    <script type="text/javascript">
+      const fetchComponent = async (name) => {
+        const text = await fetch(
+          `/test.js?ts=${Date.now()}` // 将打包的放到CDN上，这里填写CDN的地址加载这个打包后的js文件
+        ).then((res) => {
+          if (!res.ok) {
+            throw new Error('Network response was not ok')
+          }
+          return res.text()
+        })
+        debugger
+        const module = getParsedModule(text, name)
+        debugger
+        if (Object.keys(module.exports).includes(name)) {
+          return { default: module.exports[name] } // 这里我们可以得到打包后的组件
+        }
+        return { default: () => '加载失败' }
+      }
+      // const packages = {
+      //   // 需要什么包传什么包(为了减小打包体积)，或者在打包的时候将这些需要的包一起打包进去
+      //   react: React,
+      //   'antd/es': { Button, Form },
+      // }
+      const getParsedModule = (code) => {
+        let module = {
+          exports: {},
+        }
+        const require = (name) => {
+          debugger
+          return window[name]
+        }
+        Function('require, exports, module', code)(require, module.exports, module) // 打包UMD格式的话把这些传进去
+        debugger
+        return module
+      }
+      fetchComponent('App')
+    </script>
+
+    <script type="text/babel">
+      const RemoteComponent = ({ name, children, ...props }) => {
+        const Component = useMemo(() => {
+          return React.lazy(() => fetchComponent(name))
+        }, [name])
+
+        return (
+          <Suspense
+            fallback={
+              <div style={{ alignItems: 'center', justifyContent: 'center', flex: 1 }}>
+                <span style={{ fontSize: 50 }}>Loading...</span>
+              </div>
+            }>
+            <Component {...props}>{children}</Component>
+          </Suspense>
+        )
+      }
+
+      const fetchComponent = async (name) => {
+        const text = await fetch(
+          `/index.umd.js?ts=${Date.now()}` // 将打包的放到CDN上，这里填写CDN的地址加载这个打包后的js文件
+        ).then((res) => {
+          if (!res.ok) {
+            throw new Error('Network response was not ok')
+          }
+          return res.text()
+        })
+        const module = getParsedModule(text, name)
+        if (Object.keys(module.exports).includes(name)) {
+          return { default: module.exports[name] } // 这里我们可以得到打包后的组件
+        }
+        return { default: () => <div style={{ color: 'red' }}>加载失败</div> }
+      }
+
+      const packages = {
+        // 需要什么包传什么包(为了减小打包体积)，或者在打包的时候将这些需要的包一起打包进去
+        react: React,
+        'antd/es': { Button, Form },
+      }
+      const getParsedModule = (code) => {
+        let module = {
+          exports: {},
+        }
+        const require = (name) => {
+          return packages[name]
+        }
+        Function('require, exports, module', code)(require, {}, module) // 打包UMD格式的话把这些传进去
+        return module
+      }
+    </script>
+  </body>
+</html>

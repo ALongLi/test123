@@ -360,11 +360,11 @@ class Index extends MyBasePage {
         title: '操作提示',
         content: '确认后，发布单将流转至待审核状态',
         onOk: async () => {
-          await handleFetchAndShowWarning(publishType, addModel);
+          await handleFetchAndShowWarning(publishType, addModel)
         },
-      });
+      })
     } else {
-      await handleFetchAndShowWarning(publishType, addModel);
+      await handleFetchAndShowWarning(publishType, addModel)
     }
   }
   onDataSourceChange = (val) => {
@@ -590,20 +590,20 @@ class Index extends MyBasePage {
     // 2023-4-18 契约属性异步补齐、业务契约配置在创建发布单时,数据来源默认选：无需流量，仅更新配置（新增枚举），旁路配置默认选
     //2024-02-19 1.8.2新增切流规则 默认跳过旁路
     // 2024-11-08 1.11.2 counter发布跳过旁路验证
-    let isNoopFlow = newCartList?.every((item) => {
-      return [
-        'RISK_CONTRACT',
-        'CONTRACT_ATTRIBUTES',
-        'DECISION_CUT_FLOW',
-        'FEATURE_MAKEUP',
-        'TRIP_FULL_LINK',
-      ].includes(item?.ruleCartType)
-    }) || newCartList?.every((item) => {
-      return [
-        'COUNTER_FLOW_DATA',
-      ].includes(item?.ruleCartType)
-    })
-
+    // 2024-11-26 宽表发布跳过旁路验证
+    let isNoopFlow =
+      newCartList?.every((item) => {
+        return [
+          'RISK_CONTRACT',
+          'CONTRACT_ATTRIBUTES',
+          'DECISION_CUT_FLOW',
+          'FEATURE_MAKEUP',
+          'TRIP_FULL_LINK',
+        ].includes(item?.ruleCartType)
+      }) ||
+      newCartList?.every((item) => {
+        return ['COUNTER_FLOW_DATA', 'WIDE_TABLE', 'COMPLETION_RULE'].includes(item?.ruleCartType)
+      })
 
     this.setState({
       shoppingCart: newCartList,
@@ -632,7 +632,7 @@ class Index extends MyBasePage {
   checkPlatform() {
     console.log('thisstate---', this.state)
     const { selectedBypPass, shoppingCart, isNoopFlow } = this.state
-    console.log("🚀 ~ Index ~ checkPlatform ~ shoppingCart:", shoppingCart)
+    console.log('🚀 ~ Index ~ checkPlatform ~ shoppingCart:', shoppingCart)
     let isctrip = false,
       isqunar = false,
       isSync = false,
@@ -665,7 +665,6 @@ class Index extends MyBasePage {
     } else if (uniqueArr(teamList).length > 1) {
       title.push(`一个${this.pageTitle}只允许发布同一团队的规则，不允许跨团队`)
     }
-
 
     if (isctrip == false && isqunar && selectedBypPass != '5') {
       title.push('只有Q端策略，请选择跳过旁路')
@@ -819,7 +818,7 @@ class Index extends MyBasePage {
       isNoopFlow,
       offlineBypass,
     } = this.state
-    console.log("🚀 ~ Index ~ shoppingCart:", shoppingCart)
+    console.log('🚀 ~ Index ~ shoppingCart:', shoppingCart)
     const {
       publishRedux: { publishType },
     } = this.props
@@ -850,7 +849,6 @@ class Index extends MyBasePage {
           columns={publishType == '0' ? detail.nse : detail.old}
           toolBarRender={false}
           dataSource={shoppingCart}
-
           pagination={{ pageSize: 4 }}
         />
         {/* B00000076   管理平台去掉这项表单 */}

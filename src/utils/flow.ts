@@ -105,36 +105,47 @@ export function compareNodeData(newNodeData: any, originalNodeData: any) {
   switch (type) {
     case NODE_TYPE.ROUTE:
       //路由节点比较
-      const newJson=newNodeData.expressionJson?JSON.parse(newNodeData.expressionJson): {"conditions":[]}  //新取的数据
-      const origJson=originData.expressionJson?JSON.parse(originData.expressionJson):{"conditions":[]} //原始数据
-      if (newNodeData.desc != originData.desc || newJson.conditions.length!=origJson.conditions.length) {
+      const newJson = newNodeData.expressionJson
+        ? JSON.parse(newNodeData.expressionJson)
+        : { conditions: [] } //新取的数据
+      const origJson = originData.expressionJson
+        ? JSON.parse(originData.expressionJson)
+        : { conditions: [] } //原始数据
+      if (
+        newNodeData.desc != originData.desc ||
+        newJson.conditions.length != origJson.conditions.length
+      ) {
         //描述不一样，或第一层数组长度不一样，条件肯定有变化，直接退出
-        isChange=true
+        isChange = true
         return isChange
       }
-      for(let i=0;i<newJson.conditions.length;i++){
-        const {alias='',conditions}=newJson.conditions[i]
-          const origItem=origJson['conditions'][i] || {}
-          const {alias:origAlias ='',conditions:origCondit=[]}=origItem
-          if(alias!=origAlias || conditions.length!=origCondit.length){
-           //描述不一样，或第二层数组长度不一样，条件也是有变化了，直接退出
-           isChange=true
+      for (let i = 0; i < newJson.conditions.length; i++) {
+        const { alias = '', conditions } = newJson.conditions[i]
+        const origItem = origJson['conditions'][i] || {}
+        const { alias: origAlias = '', conditions: origCondit = [] } = origItem
+        if (alias != origAlias || conditions.length != origCondit.length) {
+          //描述不一样，或第二层数组长度不一样，条件也是有变化了，直接退出
+          isChange = true
+          return isChange
+        }
+        for (let y = 0; y < conditions.length; y++) {
+          const childItem = conditions[y]
+          const { leftType, leftValue, operator, rightValue } = childItem
+          const childOrigCondit = origCondit[y]
+          if (
+            leftType != childOrigCondit['leftType'] ||
+            leftValue != childOrigCondit['leftValue'] ||
+            operator != childOrigCondit['operator'] ||
+            rightValue != childOrigCondit['rightValue']
+          ) {
+            isChange = true
             return isChange
           }
-          for(let y=0;y<conditions.length;y++){
-            const childItem=conditions[y]
-            const {leftType,leftValue,operator,rightValue}=childItem
-            const childOrigCondit=origCondit[y]
-            if(leftType!=childOrigCondit['leftType'] || leftValue!=childOrigCondit['leftValue'] 
-            || operator!=childOrigCondit['operator'] || rightValue!=childOrigCondit['rightValue']){
-              isChange=true
-              return isChange
-            }
-          }
+        }
       }
-   
+
       //前面都比对完，没有发现差异，则返回false，即没有变化
-      isChange=false
+      isChange = false
       break
     case NODE_TYPE.DECISION_FLOW:
       //决策流节点比较
@@ -181,52 +192,61 @@ export function compareNodeData(newNodeData: any, originalNodeData: any) {
         newNodeData.result == originData.result &&
         newNodeData.riskLevel == originData.riskLevel &&
         JSON.stringify(newNodeData.codes) == JSON.stringify(originData.codes) &&
-        newNodeData.actions.length==(originData.actions || []).length
+        newNodeData.actions.length == (originData.actions || []).length
       ) {
         isChange = false
       }
       break
     case NODE_TYPE.ASSIGN: {
       try {
-      const origiExpre = JSON.parse(originData.expression || '{}')
-      if (newNodeData.desc != originData.desc) {
-        isChange = true
-        return isChange
-      }
-      if (newNodeData.assignList?.assignmentStatements?.length != (origiExpre.assignmentStatements ||[]).length) {
-        isChange = true
-        return isChange
-      }
-      if(newNodeData.assignList.assignmentStatements.length==0){
-        //还没数据时，不检查
-        isChange = false
-        return isChange
-      }
-      for (let i = 0; i < newNodeData.assignList.assignmentStatements.length; i++){
-        const tarObj = newNodeData.assignList.assignmentStatements[i]  //当前值
-        const origiObj = origiExpre.assignmentStatements[i] //源节点中存的值
-        if (tarObj['leftValue'] != origiObj['leftValue']) {
-          isChange=true
-        }else if (tarObj['rightType'] != origiObj['rightType']) {
-          isChange=true
-        }else if (tarObj['rightType'] == 'script' && tarObj['rightValue'] != origiObj['rightValue']) {
-          isChange=true
-        } else if (tarObj['rightType'] == 'decision_table' && tarObj['rightValue'].tableNo != JSON.parse(origiObj['rightValue']).tableNo) {
-          isChange=true
-        }else {
-          //走到这里，说明所有条件都一样，标识为false(即没有变化)
+        const origiExpre = JSON.parse(originData.expression || '{}')
+        if (newNodeData.desc != originData.desc) {
+          isChange = true
+          return isChange
+        }
+        if (
+          newNodeData.assignList?.assignmentStatements?.length !=
+          (origiExpre.assignmentStatements || []).length
+        ) {
+          isChange = true
+          return isChange
+        }
+        if (newNodeData.assignList.assignmentStatements.length == 0) {
+          //还没数据时，不检查
           isChange = false
+          return isChange
         }
-        if (isChange == true) {
-          //有一个条件变化了，跳出循环
-          break 
-        }
+        for (let i = 0; i < newNodeData.assignList.assignmentStatements.length; i++) {
+          const tarObj = newNodeData.assignList.assignmentStatements[i] //当前值
+          const origiObj = origiExpre.assignmentStatements[i] //源节点中存的值
+          if (tarObj['leftValue'] != origiObj['leftValue']) {
+            isChange = true
+          } else if (tarObj['rightType'] != origiObj['rightType']) {
+            isChange = true
+          } else if (
+            tarObj['rightType'] == 'script' &&
+            tarObj['rightValue'] != origiObj['rightValue']
+          ) {
+            isChange = true
+          } else if (
+            tarObj['rightType'] == 'decision_table' &&
+            tarObj['rightValue'].tableNo != JSON.parse(origiObj['rightValue']).tableNo
+          ) {
+            isChange = true
+          } else {
+            //走到这里，说明所有条件都一样，标识为false(即没有变化)
+            isChange = false
+          }
+          if (isChange == true) {
+            //有一个条件变化了，跳出循环
+            break
+          }
         }
       } catch (e) {
         isChange = true
       }
       break
-  }
+    }
   }
   return isChange
 }
@@ -268,10 +288,11 @@ export function genBusiDataName(type: string) {
 /*
 用接口里的数据，填充到node节点中
 需求背景是：原来节点双击打开时，弹出层中数据从节点中取，节点是保存在流中的，导致后续数据更新维护困难,改成从接口中取，然后初始到节点中
-flowRef：流组件的实例 
+flowRef：流组件的实例
 nodeDetail:接口返回的数据
  */
 export async function updateBusiData(flowRef, nodeDetail) {
+  debugger
   const ruleNo = querystring('ruleNo', location.href)
   const ruleVersion = querystring('ruleVersion', location.href) || ''
   const flowData = flowRef.getGraphData()
@@ -330,12 +351,13 @@ export async function updateBusiData(flowRef, nodeDetail) {
           name: serviceData.name,
           desc: serviceData.desc,
           nodeType: serviceData.nodeType,
-          decisionIndicatorRules: serviceData.subFlows?.map((item) => {
-            return {
-              indicatorRuleNo: item.treeNo,
-              indicatorRuleDesc: item.flowName,
-            }
-          }) || [],
+          decisionIndicatorRules:
+            serviceData.subFlows?.map((item) => {
+              return {
+                indicatorRuleNo: item.treeNo,
+                indicatorRuleDesc: item.flowName,
+              }
+            }) || [],
         }
         break
       case NODE_TYPE.ASSIGN: {
@@ -345,7 +367,7 @@ export async function updateBusiData(flowRef, nodeDetail) {
         break
       }
       case NODE_TYPE.DECISION: {
-      /*引擎名单库服务端需要的是如下格式， 而前端扩展维度用的是 extDataMap:{order_id:"111",event_id:"222"},需要做一次转换
+        /*引擎名单库服务端需要的是如下格式， 而前端扩展维度用的是 extDataMap:{order_id:"111",event_id:"222"},需要做一次转换
       //   {
       //     "action": "PUSH_ENGINE_LIST",
       //     "subjectJson": {
@@ -368,7 +390,7 @@ export async function updateBusiData(flowRef, nodeDetail) {
       //     ]
       // }
       */
-       
+
         const actions = serviceData.actions?.map((item) => {
           if (item.action != 'PUSH_ENGINE_LIST') {
             return item
@@ -383,7 +405,7 @@ export async function updateBusiData(flowRef, nodeDetail) {
           item.subjectJson['extDataMap'] = extDataMap
           return item
         })
-     
+
         newBusiData = {
           ...serviceData,
           actions,

@@ -115,7 +115,7 @@ const CommonHistoryList = (props) => {
       },
     },
   ]
-
+  
   const handlStatus = async (hisId) => {
     Modal.confirm({
       title: `确认启用吗`,
@@ -138,6 +138,7 @@ const CommonHistoryList = (props) => {
       // centered: true,
     })
   }
+
 
   return !ruleVersion ? (
     <ProTable

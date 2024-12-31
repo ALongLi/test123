@@ -165,12 +165,38 @@ function Detail({ goto, query, roles, userInfo }) {
         <Card
           title={
             <>
+              <div>
               基础信息
-              <span style={{ fontSize: 14, color: '#000', marginLeft: 10 }}>
-                (租户：{tenantId || rsk_tenant_id})
-              </span>
+                <span style={{ fontSize: 14, color: '#000', marginLeft: 10 }}>
+                  (租户：{tenantId || rsk_tenant_id})
+                </span>
+              </div>
+              {rsk_tenant_id === tenantId && (
+                  <div
+                  style={{
+                    color: '#999',
+                    fontSize: 14,
+                    marginTop: 10,
+                  }}
+                >您当前已拥有系统用户权限，如需新增权限，请前往
+                <a
+                 key="view"
+                  onClick={() => {
+                    window.open(`/approval/permission/application`)
+                  }}>
+                  权限申请页
+                </a>
+                
+                </div>
+                )
+              
+              }
+
+
+              
             </>
           }>
+          
           <Row>
             <Col span={24}>
               <ProFormText

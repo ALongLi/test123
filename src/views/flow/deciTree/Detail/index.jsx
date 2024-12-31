@@ -46,7 +46,12 @@ import { connect } from 'react-redux'
 
 import { getEnableFlowList, deciTreeSave, getSelectorList, getEpNoByFlowNo } from '@/services/flow'
 import { getDetailByEpNo } from '@/services/strategy-manage/rule-speed'
-import { getAllVariable, getMerchantAction } from '@/services/strategy-manage/action'
+import {
+  getAllVariable,
+  getMerchantAction,
+  getAllOnlineWideTables,
+  getSingerWideTable,
+} from '@/services/strategy-manage/action'
 import { getAttrFeature } from '@/services/graph'
 import { checkQualified } from '@/utils/common'
 import ProTable from '@ant-design/pro-table'
@@ -66,7 +71,7 @@ import {
 } from '@/views/config/dataType'
 import FlowDescView from '@/views/flow/component'
 import { compareNodeData, updateBusiData } from '@/utils/flow'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep, debounce } from 'lodash-es'
 import './index.ctc.css'
 import './index.scss'
 import { useAsyncEffect, useSetState } from 'ahooks'
@@ -74,6 +79,7 @@ import {
   getAllBwListNos,
   getDimensionsByNo,
   getExtDimensions,
+  getFuzzyActions,
   getOfflineAutoWorksheetActionFields,
   getOfflineBlackTypes,
 } from '@/services/common'
@@ -111,6 +117,9 @@ function Detail(props) {
   const formRef = useRef()
   const drawFormRef = useRef()
   // const actionRef = useRef()
+
+  const [actionsList, setActionsList] = useState([])
+
   const [flowChart, setFlow] = useState({})
   const [visible, setVisible] = useState(false) //路由节点显示的状态标识
   const [deciVisible, setDeciVisible] = useState(false) //决策节点显示的状态标识
@@ -126,10 +135,11 @@ function Detail(props) {
     nodeId: '',
     data: { busiData: { name: '', desc: '', recogniList: [], actions: [] } },
   })
-  const [noDecisionTips,setNoDecisionTips] = useState('')
+  const [noDecisionTips, setNoDecisionTips] = useState('')
   const [state, setState] = useSetState({
     bwList: [],
     varList: [],
+    wideTableList: [],
     merchantList: [],
     attrFeature: {},
     dimensionList: [], // 扩展维度的枚举
@@ -237,6 +247,26 @@ function Detail(props) {
           }
         }),
       }))
+      // 获取所有宽表表名
+      const { body: allWideList } = await getAllOnlineWideTables()
+      const wideTableList = allWideList.map((item) => ({
+        label: item.tableName,
+        value: item.tableName,
+        inputs: item.inputs.map((colItem) => {
+          return {
+            ...colItem,
+            label: colItem.columnName,
+            value: colItem.columnName,
+          }
+        }),
+        outputs: item.outputs.map((colItem) => {
+          return {
+            ...colItem,
+            label: colItem.columnName,
+            value: colItem.columnName,
+          }
+        }),
+      }))
 
       //所有商户类型
       const { body: merchant } = await getMerchantAction()
@@ -249,6 +279,7 @@ function Detail(props) {
       const attrFeature = await getAttrFeature({ masterDecisionFlowNo: '' })
       setState({
         varList,
+        wideTableList,
         merchantList,
         attrFeature,
       })
@@ -282,7 +313,7 @@ function Detail(props) {
     ;(async () => {
       if ((details && details?.epNos && details?.epNos?.length > 0) || selectNos) {
         const res = await getDetailByEpNo({ epNo: details?.epNos?.[0] || selectNos })
-        const { code, body } = res || { code: '', body: {} }
+        const { code, body, message: msg } = res || { code: '', body: {} }
         console.log('res--', res)
 
         if (code == '0') {
@@ -316,7 +347,7 @@ function Detail(props) {
           //初始决策操作给一个空数组
           newdata.busiData.actions = []
         }
-        await newdata.busiData.actions.myForEach(async ({ action, subjectJson }) => {
+        await newdata.busiData.actions?.myForEach(async ({ action, subjectJson }) => {
           if (action == 'PUSH_ENGINE_LIST') {
             // 推送引擎名单库
             const { listNo } = subjectJson
@@ -334,7 +365,7 @@ function Detail(props) {
             }
           }
         })
-
+        debugger
         setCurrentNode({ nodeId, data })
         setDeciVisible(true)
         break
@@ -645,6 +676,7 @@ function Detail(props) {
       return
     }
     let columns = []
+    console.log('actionAdd', action)
     // 新增决策操作
     switch (action) {
       case ACTIONS_TYPE.SEND_TRIPPAL:
@@ -681,6 +713,10 @@ function Detail(props) {
           return { columnName: item.value, columnValue: '', columnValueType: '' }
         })
         subjectJson = { columns: columns }
+        break
+      // 推送实时宽表
+      case ACTIONS_TYPE.WIDE_TABLE:
+        subjectJson = { tableName: '', inputs: [], outputs: [] }
         break
       // 推送实时变量action入参
       case ACTIONS_TYPE.PUSH_VARIABLE:
@@ -779,6 +815,44 @@ function Detail(props) {
       } else if (key == 'splitKey') {
         newdata.data.busiData.actions[rowIndex].subjectJson.columns[columnsIndex]['splitKey'] =
           itemVal?.target?.checked
+      }
+    }
+    if (type == 'del') {
+      newdata.data.busiData.actions.splice(rowIndex, 1)
+    }
+    setCurrentNode(newdata)
+  }
+  // 推送实时宽表tablename
+  const actionOptWideTable = (type, rowIndex, columnsIndex, key, itemVal) => {
+    //商户处理action中subjectJson数据结构为:{columns:[{columnName:'',columnValue:'',columnValueType:''}]}
+    //推送实时变量action中subjectJson数据结构为:{tableName:'',columns:[{columnName:'',columnValue:'',columnValueType:''}]}
+    let newdata = Object.assign({}, currentNode)
+    if (type == 'change') {
+      if (key == 'tableName') {
+        const child = state.wideTableList.filter((item) => {
+          return item.value == itemVal
+        })[0]
+        const inputs = child.inputs.map((item) => {
+          return { columnName: item.columnName, columnValue: '', columnValueType: '' }
+        })
+        const outputs = child.outputs.map((item) => {
+          return { columnName: item.columnName, columnValue: '', columnValueType: '' }
+        })
+        newdata.data.busiData.actions[rowIndex].subjectJson[key] = itemVal
+        newdata.data.busiData.actions[rowIndex].subjectJson['inputs'] = inputs
+        newdata.data.busiData.actions[rowIndex].subjectJson['outputs'] = outputs
+      } else if (key == 'inputColumnValue') {
+        newdata.data.busiData.actions[rowIndex].subjectJson.inputs[columnsIndex]['columnValue'] =
+          itemVal.value
+        newdata.data.busiData.actions[rowIndex].subjectJson.inputs[columnsIndex][
+          'columnValueType'
+        ] = itemVal.ruleType
+      } else if (key == 'outputColumnValue') {
+        newdata.data.busiData.actions[rowIndex].subjectJson.outputs[columnsIndex]['columnValue'] =
+          itemVal.value
+        newdata.data.busiData.actions[rowIndex].subjectJson.outputs[columnsIndex][
+          'columnValueType'
+        ] = itemVal.ruleType
       }
     }
     if (type == 'del') {
@@ -919,7 +993,9 @@ function Detail(props) {
     setCurrentNode(newdata)
   }
   const renderActions = (actions = []) => {
+    console.log('actions---回显', actions)
     const actionDom = actions.map((item, index) => {
+      console.log('item---', item)
       let dom = <></>
       switch (item.action) {
         case ACTIONS_TYPE.SEND_TRIPPAL:
@@ -1294,6 +1370,114 @@ function Detail(props) {
           )
           break
         }
+        // 推送实时宽表
+        case ACTIONS_TYPE.WIDE_TABLE:
+          console.log('item--', item)
+          dom = (
+            <div className="df mb20" key={`${ACTIONS_TYPE.WIDE_TABLE}_${index}`}>
+              <div className="w17b pr10 tar">操作{index + 1}:</div>
+              <div className="customerInput w70b">
+                <Input className="mb5" addonBefore="类型" defaultValue={'推送实时宽表'} disabled />
+                <div className="df mb5">
+                  <span className="leftTitle">表名</span>
+                  <Select
+                    placeholder="请选择"
+                    showSearch
+                    defaultValue={item.subjectJson.tableName}
+                    style={{ width: '100%' }}
+                    onChange={(e) => actionOptWideTable('change', index, 0, 'tableName', e)}
+                    options={state.wideTableList}
+                  />
+                </div>
+                <div className="df mb5">
+                  <span className="leftTitle">入参</span>
+                  <div className="w100b infoBorderColor p5">
+                    {item.subjectJson['inputs']?.map((columnsItem, columnIndex) => {
+                      const childData = state.wideTableList.filter((varItem) => {
+                        return varItem.value == item.subjectJson.tableName
+                      })
+                      return (
+                        <div
+                          key={`${item.subjectJson.tableName}-${columnsItem.columnName}-${index}`}
+                          className="df">
+                          <Select
+                            placeholder="请选择"
+                            showSearch
+                            // disabled
+                            style={{ width: '250px' }}
+                            defaultValue={columnsItem.columnName}
+                            options={childData[0]?.inputs}
+                          />
+                          <div className="w250 ml3">
+                            <LeftInput
+                              style={{ width: '100%' }}
+                              value={columnsItem.columnValue}
+                              attrFeature={state.attrFeature}
+                              onChange={(val) =>
+                                actionOptWideTable(
+                                  'change',
+                                  index,
+                                  columnIndex,
+                                  'inputColumnValue',
+                                  val
+                                )
+                              }
+                            />
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+                <div className="df mb5">
+                  <span className="leftTitle">出参</span>
+                  <div className="w100b infoBorderColor p5">
+                    {item.subjectJson['outputs']?.map((columnsItem, columnIndex) => {
+                      const childData = state.wideTableList.filter((varItem) => {
+                        return varItem.value == item.subjectJson.tableName
+                      })
+                      return (
+                        <div
+                          key={`${item.subjectJson.tableName}-${columnsItem.columnName}-${index}`}
+                          className="df">
+                          <Select
+                            placeholder="请选择"
+                            showSearch
+                            // disabled
+                            style={{ width: '250px' }}
+                            defaultValue={columnsItem.columnName}
+                            options={childData[0]?.outputs}
+                          />
+                          <div className="w250 ml3">
+                            <LeftInput
+                              style={{ width: '100%' }}
+                              value={columnsItem.columnValue}
+                              attrFeature={state.attrFeature}
+                              onChange={(val) =>
+                                actionOptWideTable(
+                                  'change',
+                                  index,
+                                  columnIndex,
+                                  'outputColumnValue',
+                                  val
+                                )
+                              }
+                            />
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              </div>
+              <DeleteTwoTone
+                twoToneColor="#F90000"
+                className="ml20 fs18 h30"
+                onClick={() => actionOpt('del', index)}
+              />
+            </div>
+          )
+          break
         // 推送实时变量
         case ACTIONS_TYPE.PUSH_VARIABLE:
           dom = (
@@ -1646,6 +1830,7 @@ function Detail(props) {
     let result = {}
 
     const param = drawFormRef.current.getFieldValue()
+    debugger
     //保存前先检查下参数
     if ([NODE_TYPE.ROUTE_DEFAULT, NODE_TYPE.ROUTE].includes(nodeData.type)) {
       result = await myGraphRef.current.getGraphData()
@@ -1660,121 +1845,119 @@ function Detail(props) {
     // 决策操作处理
     else if (NODE_TYPE.DECISION == nodeData.type) {
       //决策节点的处理 决策操作处理
-      let isNotEmpty = true
-      let isDataKeyEmpty = true
-      let errTitle = []
-      const actions = busiData.actions // 决策操作的action入参
-      console.log('actions决策操作---', actions)
-      actions.forEach((item, index) => {
-        if (item.action == 'PUSH_ENGINE_LIST') {
-          item.subjectJson.dataMap = item.dataMap // 维度的入参处理
-          delete item.multi
-        }
-        // 除了关联id 和扩展维度 可以值为空  其他的必须值不为空
-        for (let key in item.subjectJson) {
-          if (!item.subjectJson[key] && key !== 'relationId' && !key.startsWith('extDataMap')) {
-            isNotEmpty = false
-          }
-        }
-        if (item.action == 'PUSH_VARIABLE') {
-          const dataKeyCol = item.subjectJson.columns.filter((item) => {
-            return item.columnName == 'data_key'
-          })
-          if (dataKeyCol[0] && !dataKeyCol[0].columnValue) {
-            isDataKeyEmpty = false
-            isNotEmpty = false
-          }
-          if (item.subjectJson.columns.length > 1) {
-            //如果一个表下面列有多个，则至少要配置两列有值， 如果只有一列只需选个主键即可
-            const tmpcolumn = item.subjectJson.columns.filter((colItem) => {
-              return !!colItem.columnValue
-            })
-            if (tmpcolumn.length < 2) {
-              errTitle.push(`表名:${item.subjectJson.tableName}，至少2列需有值`)
-            }
-          }
-        }
-        // 自动定性且录黑 提交参数处理
-        if (item.action == 'OFFLINE_AUTO_WORKSHEET') {
-          const subjectJson = {
-            columns: item.subjectJson.columns.concat(
-              item.subjectJson.blackColumns.filter(
-                (column) => column.columnName != '' && column.columnValue
-              )
-            ),
-          }
-          const judgeType = item?.subjectJson?.judgeType
-          console.log('subjectJson自动录黑', subjectJson, judgeType)
-          // 往数组中添加对象
-          const addObject = (obj) => {
-            // 检查是否已存在相同对象
-            const existingIndex = subjectJson?.columns.findIndex((item) => {
-              // 对象的唯一属性相同
-              return item.columnValue === obj.columnValue
-            })
-
-            // 如果找不到相同对象，则将新对象添加到数组中
-            if (existingIndex === -1) {
-              subjectJson?.columns.push(obj)
-              console.log('对象已成功添加到数组中')
-            } else {
-              console.log('对象已存在，无需重复添加')
-            }
-          }
-
-          if (judgeType === 'judgeB') {
-            addObject({
-              columnName: 'judgeType',
-              columnValue: 'M',
-              columnValueType: 'RAW',
-            })
-          } else if (judgeType === 'judgeA') {
-            addObject({
-              columnName: 'judgeType',
-              columnValue: 'A',
-              columnValueType: 'RAW',
-            })
-          }
-          console.log('subjectJson决策子流提交', subjectJson)
-          subjectJson.columns = subjectJson.columns.filter(
-            (column) =>
-              column && column.columnName !== undefined && column.columnValue !== undefined
-          )
-          console.log('subjectJson修改后', subjectJson)
-
-          item.subjectJson = subjectJson
-        } // 自动录黑结束
-        if (item.action == 'MERCHANT_DISPOSAL') {
-          item.subjectJson.columns.forEach((item) => {
-            if (!item.columnValue) {
-              isNotEmpty = false
-            }
-          })
-        }
-      })
-      if (!isNotEmpty) {
-        warning({
-          title: `决策操作项参数错误`,
-          content: (
-            <>
-              <div>决策操作项不可为空</div>
-              {isDataKeyEmpty == false && <div>推送实时变量data_key不可为空</div>}
-              {errTitle.legnth > 0 && <div className="wsbs">{errTitle.join('\n\r')}</div>}
-              <div>请检查决策配置</div>
-            </>
-          ),
-        })
-        return
-      }
-      if (errTitle.length > 0) {
-        //推送实时变量时至少需要2列有值
-        Modal.warning({
-          title: '缺少列数据',
-          width: '500px',
-          content: <span className="wsbs">{errTitle.join('\n\r')}</span>,
-        })
-        return
-      }
+      // 改为了action配置编号, 所以不需要判断了
+      // let isNotEmpty = true
+      // let isDataKeyEmpty = true
+      // let errTitle = []
+      // const actions = busiData.actions // 决策操作的action入参
+      // console.log('actions决策操作---', actions)
+      // actions.forEach((item, index) => {
+      //   if (item.action == 'PUSH_ENGINE_LIST') {
+      //     item.subjectJson.dataMap = item.dataMap // 维度的入参处理
+      //     delete item.multi
+      //   }
+      //   // 除了关联id 和扩展维度 可以值为空  其他的必须值不为空
+      //   for (let key in item.subjectJson) {
+      //     if (!item.subjectJson[key] && key !== 'relationId' && !key.startsWith('extDataMap')) {
+      //       isNotEmpty = false
+      //     }
+      //   }
+      //   if (item.action == 'PUSH_VARIABLE') {
+      //     const dataKeyCol = item.subjectJson.columns.filter((item) => {
+      //       return item.columnName == 'data_key'
+      //     })
+      //     if (dataKeyCol[0] && !dataKeyCol[0].columnValue) {
+      //       isDataKeyEmpty = false
+      //       isNotEmpty = false
+      //     }
+      //     if (item.subjectJson.columns.length > 1) {
+      //       //如果一个表下面列有多个，则至少要配置两列有值， 如果只有一列只需选个主键即可
+      //       const tmpcolumn = item.subjectJson.columns.filter((colItem) => {
+      //         return !!colItem.columnValue
+      //       })
+      //       if (tmpcolumn.length < 2) {
+      //         errTitle.push(`表名:${item.subjectJson.tableName}，至少2列需有值`)
+      //       }
+      //     }
+      //   }
+      //   // 自动定性且录黑 提交参数处理
+      //   if (item.action == 'OFFLINE_AUTO_WORKSHEET') {
+      //     const subjectJson = {
+      //       columns: item.subjectJson.columns.concat(
+      //         item.subjectJson.blackColumns.filter(
+      //           (column) => column.columnName != '' && column.columnValue
+      //         )
+      //       ),
+      //     }
+      //     const judgeType = item?.subjectJson?.judgeType
+      //     console.log('subjectJson自动录黑', subjectJson, judgeType)
+      //     // 往数组中添加对象
+      //     const addObject = (obj) => {
+      //       // 检查是否已存在相同对象
+      //       const existingIndex = subjectJson?.columns.findIndex((item) => {
+      //         // 对象的唯一属性相同
+      //         return item.columnValue === obj.columnValue
+      //       })
+      //       // 如果找不到相同对象，则将新对象添加到数组中
+      //       if (existingIndex === -1) {
+      //         subjectJson?.columns.push(obj)
+      //         console.log('对象已成功添加到数组中')
+      //       } else {
+      //         console.log('对象已存在，无需重复添加')
+      //       }
+      //     }
+      //     if (judgeType === 'judgeB') {
+      //       addObject({
+      //         columnName: 'judgeType',
+      //         columnValue: 'M',
+      //         columnValueType: 'RAW',
+      //       })
+      //     } else if (judgeType === 'judgeA') {
+      //       addObject({
+      //         columnName: 'judgeType',
+      //         columnValue: 'A',
+      //         columnValueType: 'RAW',
+      //       })
+      //     }
+      //     console.log('subjectJson决策子流提交', subjectJson)
+      //     subjectJson.columns = subjectJson.columns.filter(
+      //       (column) =>
+      //         column && column.columnName !== undefined && column.columnValue !== undefined
+      //     )
+      //     console.log('subjectJson修改后', subjectJson)
+      //     item.subjectJson = subjectJson
+      //   } // 自动录黑结束
+      //   if (item.action == 'MERCHANT_DISPOSAL') {
+      //     item.subjectJson.columns.forEach((item) => {
+      //       if (!item.columnValue) {
+      //         isNotEmpty = false
+      //       }
+      //     })
+      //   }
+      // })
+      // if (!isNotEmpty) {
+      //   warning({
+      //     title: `决策操作项参数错误`,
+      //     content: (
+      //       <>
+      //         <div>决策操作项不可为空</div>
+      //         {isDataKeyEmpty == false && <div>推送实时变量data_key不可为空</div>}
+      //         {errTitle.legnth > 0 && <div className="wsbs">{errTitle.join('\n\r')}</div>}
+      //         <div>请检查决策配置</div>
+      //       </>
+      //     ),
+      //   })
+      //   return
+      // }
+      // if (errTitle.length > 0) {
+      //   //推送实时变量时至少需要2列有值
+      //   Modal.warning({
+      //     title: '缺少列数据',
+      //     width: '500px',
+      //     content: <span className="wsbs">{errTitle.join('\n\r')}</span>,
+      //   })
+      //   return
+      // }
     }
     // "{\"listNo\":\"huatest123\",\"dataMap.customer_account\":\"$risk_message\",\"ttl\":\"2d\",\"listHitDetail\":\"4\"}"
     if (NODE_TYPE.ROUTE_DEFAULT == nodeData.type) {
@@ -1793,7 +1976,7 @@ function Detail(props) {
       })
     } else if (NODE_TYPE.DECISION == nodeData.type) {
       //决策节点的处理
-      const { desc, result, riskLevel, codes } = param
+      const { desc, result, riskLevel, codes, pushActionCodes } = param
       const actions = busiData.actions
 
       flowChart.updateNodeData(nodeId, {
@@ -1803,11 +1986,22 @@ function Detail(props) {
         riskLevel,
         codes,
         actions,
+        pushActionCodes,
       })
     }
     onCloseForOK()
   }
 
+  const handleActionSearch = debounce(async (value) => {
+    // if (!value) setActionsList([])
+    const { code, body } = await getFuzzyActions()
+    setActionsList(body.map(({ name, code }) => ({ label: code + ' - ' + name, value: code })))
+  }, 500)
+
+  useAsyncEffect(async () => {
+    // 量少,不用模糊搜索了,直接全量
+    await handleActionSearch('')
+  }, [])
   // 进入页面获取枚举值
   useAsyncEffect(async () => {
     const { body } = await getAllBwListNos()
@@ -1840,6 +2034,7 @@ function Detail(props) {
         initialValues={{
           ...details,
           comment: '',
+          pushActionCodes: details?.pushActionCodes || undefined,
         }}>
         <Card title="基础信息">
           <Row>
@@ -2031,6 +2226,7 @@ function Detail(props) {
           {...customLayout}
           initialValues={{
             ...currentNode.data.busiData,
+            pushActionCodes: currentNode.data.busiData?.pushActionCodes || undefined,
           }}>
           <div className="fwb mb10">基本信息</div>
           {/* <Row gutter={16} className={'borderBottom1'}> */}
@@ -2070,8 +2266,10 @@ function Detail(props) {
                 label="决策结果:"
                 name="result"
                 rules={[{ required: true, message: '请选择决策结果' }]}>
-               
-                <span style={{color:'red'}}> {noDecisionTips || '该接入点下未配置决策分，请先去决策分管理配置。'}</span>
+                <span style={{ color: 'red' }}>
+                  {' '}
+                  {noDecisionTips || '该接入点下未配置决策分，请先去决策分管理配置。'}
+                </span>
               </Form.Item>
             )}
             {/* <Form.Item
@@ -2172,7 +2370,7 @@ function Detail(props) {
           </Col>
           {platform == platformEnum.NSE && isCanOption(roles, ['B00000252']) && (
             <>
-              <Col span={24}>
+              {/* <Col span={24}>
                 <Form.Item
                   label="决策操作"
                   // labelCol={{ span: 4 }} wrapperCol={{ span: 15 }}
@@ -2194,7 +2392,23 @@ function Detail(props) {
                   </Space>
                 </Form.Item>
               </Col>
-              <Col span={24}>{renderActions(currentNode.data.busiData.actions)}</Col>
+              <Col span={24}>{renderActions(currentNode.data.busiData.actions)}</Col> */}
+
+              <Col span={24}>
+                <Form.Item label="Action配置编号:" name="pushActionCodes">
+                  <Select
+                    placeholder="请输入关键字搜索"
+                    showSearch
+                    style={{ width: '100%' }}
+                    // onSearch={handleActionSearch}
+                    allowClear
+                    options={actionsList}
+                    filterOption={(input, option) =>
+                      (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                    }
+                    mode="multiple"></Select>
+                </Form.Item>
+              </Col>
             </>
           )}
           <div className="jcfe mt10 df pa b0 r10">

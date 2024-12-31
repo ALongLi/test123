@@ -83,12 +83,33 @@ export function saveTenantAccess(data) {
   })
 }
 // 获取数结构的所有权限列表 tree
-export function getAccessTree(params) {
-  return get({
+export function getAccessTree(data) {
+  return post({
     url: 'access-manage/access-detail/tree',
-    params,
+    data,
   })
 }
+
+// 新增,更新
+export function saveAccess(data) {
+  return post({
+    url: 'access-detail/save',
+    data,
+    urlType: 'tacWeb',
+    showMsg: true,
+  })
+}
+
+// 删除权限
+export function delAccess(params) {
+  return get({
+    url: 'access-detail/delete',
+    params,
+    urlType: 'tacWeb',
+    showMsg: true,
+  })
+}
+
 // 保存权限组数据
 export function saveAccessGroup(data) {
   return post({
@@ -224,5 +245,69 @@ export function getAccessLog(params) {
   return get({
     url: 'access-manage/tenant-access-oplog/list',
     params,
+  })
+}
+export function getUserByAccount(account) {
+  return get({
+    url: 'auth/query-emp-info',
+    params: {
+      account,
+    },
+  })
+}
+
+//审批中心  获取角色列表list 表格
+
+export function getApproveRoleList(data) {
+  return post({
+    url: 'access-manage/approve-apply/role/list',
+    data,
+    showMsg: true,
+  })
+}
+
+// 获取审批中心接口
+
+export function getApproveEnums(params) {
+  return get({
+    url: 'access-manage/common/enums',
+    params,
+  })
+}
+
+// 申请权限
+export function applyPermission(data) {
+  return post({
+    url: 'access-manage/approve-apply/apply',
+    data,
+    showMsg: 'notification',
+  })
+}
+
+// 审批权限
+export function approveApplication(data) {
+  return post({
+    url: 'access-manage/approve-apply/approval',
+    data,
+    showMsg: 'notification',
+  })
+}
+
+//审批中心  获取我的申请列表
+
+export function getApplyList(data) {
+  return post({
+    url: 'access-manage/approve-apply/my/apply/list',
+    data,
+    showMsg: true,
+  })
+}
+//审批中心  获取我的审批列表
+
+export function getApproveList(data) {
+  return post({
+    url: 'access-manage/approve-apply/my/approval/list',
+    data,
+    showMsg: true,
   })
 }

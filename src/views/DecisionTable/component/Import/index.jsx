@@ -19,9 +19,12 @@ const formItemLayout = {
 }
 
 function Import(props) {
+  console.log("导入type111111---")
   const { importVisible, setImportVisible, ruleNo, ruleVersion, type = 'list', params = {} } = props
   const env = getEnv()
   const serviceUrl = getNSEFetchUrl('decisionTable/data/import')
+
+  console.log("导入type---",type)
   const normFile = (e) => {
     console.log('Upload event:', e)
     if (Array.isArray(e)) {
@@ -65,6 +68,7 @@ function Import(props) {
         return false
       }
       if (type === 'list') {
+        debugger
         const excelData = await importExcel(file)
         props.onChange(excelData)
       }

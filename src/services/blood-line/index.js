@@ -14,6 +14,14 @@ export async function getNodeTypeSelectList(ctx) {
   )
 }
 
+// 数据血缘节点-枚举值
+export function getDataBloodLineType() {
+  return request({
+    url: 'common/getDataBloodLineType',
+    method: 'GET',
+  })
+}
+
 // 查询血缘详情，nodeType - 节点类型，ruleNo - 节点编号
 export async function getBloodLine(param) {
   return request({

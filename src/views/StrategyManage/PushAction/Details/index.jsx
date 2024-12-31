@@ -2,21 +2,10 @@
  * Action推送管理详情页
  */
 
-import React, { useState, useRef,useEffect } from 'react'
-import {
-  Form,
-  Card,
-  Row,
-  Col,
-  Select,
-  Input,
-  Space,
-  Button,
-  message,
-  Modal,
-} from 'antd'
-import {getExecutionTypes, savePushAction } from '@/services/strategy-manage/push-action'
-import {getAllScenesForCPS} from '@/services/common'
+import React, { useState, useRef, useEffect } from 'react'
+import { Form, Card, Row, Col, Select, Input, Space, Button, message, Modal } from 'antd'
+import { getExecutionTypes, savePushAction } from '@/services/strategy-manage/push-action'
+import { getAllScenesForCPS, getFuzzyActions } from '@/services/common'
 import { checkQualified } from '@/utils/common'
 import GraphView from '@/components/Graph2'
 import ActionEditTable from '../../Components/ActionEditTable'
@@ -27,7 +16,8 @@ import { paramsToActions, actionsToParams } from '../../utils'
 import styles from './index.module.scss'
 import './index.ctc.css'
 import LoadingButton from '@/components/LoadingButton'
-import {platform, platformEnum } from '@/utils'
+import { platform, platformEnum } from '@/utils'
+import { debounce } from 'lodash-es'
 const FormItem = Form.Item
 const { warning } = Modal
 const layout = {
@@ -53,80 +43,79 @@ const formItemLayout2 = {
 const { Option } = Select
 const { TextArea } = Input
 
-
 const Details = (props) => {
   const {
     details,
     goto,
     type = 'add',
     eventPoint: { list },
-    eventPointWrite
+    eventPointWrite,
   } = props
-  const [scenes,setScenes]=useState({list:[],map:{}})
+  const [scenes, setScenes] = useState({ list: [], map: {} })
   const [form] = Form.useForm()
   const myGraphRef = useRef()
   // action决策配置
-  const [formTP] = Form.useForm()
-  const [formQmq] = Form.useForm()
-  const [formEmail] = Form.useForm()
-  const [formEngine] = Form.useForm()
-  const [formPushVar] = Form.useForm()
-  const [formMerchat] = Form.useForm()
-  const [formWorkOrder] = Form.useForm()
-  const [formAutoMatic] = Form.useForm() // 自动定性且录黑服务
-  const [dataSource, setDataSource] = useSetState(paramsToActions(details?.actions || []))
-  const [editableKeys, setEditableRowKeys] = useSetState({
-    editableKeysTP: [],
-    editableKeysQmq: [],
-    editableKeysEmail: [],
-    editableKeysCounter: [],
-  })
-  const [actionsType, setActionsType] = useState(() => {
-    let arr = []
-    const {
-      dataSourceTP,
-      dataSourceQmq,
-      dataSourceEmail,
-      dataSourceEngine,
-      dataSourceVARIABLE = [],
-      dataSourceMerchant,
-      dataSourceWorkOrder,
-      dataSourceAutoMatic = [],
-      
-    } = dataSource
-    if (dataSourceTP.length > 0) {
-      arr.push('SEND_TRIPPAL')
-    }
-    if (dataSourceQmq.length > 0) {
-      arr.push('SEND_QMQ')
-    }
-    if (dataSourceEmail.length > 0) {
-      arr.push('SEND_EMAIL')
-    }
-    // 推送引擎名单库
-    if (dataSourceEngine.length > 0) {
-      arr.push('PUSH_ENGINE_LIST')
-    }
-    if (dataSourceVARIABLE.length > 0) {
-      arr.push('PUSH_VARIABLE')
-    }
-    // 自动定性且录黑 回显
-    if (dataSourceAutoMatic.length > 0) {
-      arr.push('OFFLINE_AUTO_WORKSHEET')
-    }
-    if (dataSourceWorkOrder.length > 0) {
-      arr.push('CREATE_WORKSHEET')
-    }
-    if (dataSourceMerchant.length > 0) {
-      arr.push('MERCHANT_DISPOSAL')
-    }
-    return arr
-  })
-  const [syncExecuteEmun,setSyncExecuteEmun] = useState([])
-// 决策信息--决策操作下拉框选择
-  const handleChange = (vals) => {
-    setActionsType(vals)
-  }
+  // const [formTP] = Form.useForm()
+  // const [formQmq] = Form.useForm()
+  // const [formEmail] = Form.useForm()
+  // const [formEngine] = Form.useForm()
+  // const [formPushVar] = Form.useForm()
+  // const [formMerchat] = Form.useForm()
+  // const [formWorkOrder] = Form.useForm()
+  // const [formAutoMatic] = Form.useForm() // 自动定性且录黑服务
+  // const [dataSource, setDataSource] = useSetState(paramsToActions(details?.actions || []))
+  // const [editableKeys, setEditableRowKeys] = useSetState({
+  //   editableKeysTP: [],
+  //   editableKeysQmq: [],
+  //   editableKeysEmail: [],
+  //   editableKeysCounter: [],
+  // })
+  // const [actionsType, setActionsType] = useState(() => {
+  //   let arr = []
+  //   const {
+  //     dataSourceTP,
+  //     dataSourceQmq,
+  //     dataSourceEmail,
+  //     dataSourceEngine,
+  //     dataSourceVARIABLE = [],
+  //     dataSourceMerchant,
+  //     dataSourceWorkOrder,
+  //     dataSourceAutoMatic = [],
+  //   } = dataSource
+  //   if (dataSourceTP.length > 0) {
+  //     arr.push('SEND_TRIPPAL')
+  //   }
+  //   if (dataSourceQmq.length > 0) {
+  //     arr.push('SEND_QMQ')
+  //   }
+  //   if (dataSourceEmail.length > 0) {
+  //     arr.push('SEND_EMAIL')
+  //   }
+  //   // 推送引擎名单库
+  //   if (dataSourceEngine.length > 0) {
+  //     arr.push('PUSH_ENGINE_LIST')
+  //   }
+  //   if (dataSourceVARIABLE.length > 0) {
+  //     arr.push('PUSH_VARIABLE')
+  //   }
+  //   // 自动定性且录黑 回显
+  //   if (dataSourceAutoMatic.length > 0) {
+  //     arr.push('OFFLINE_AUTO_WORKSHEET')
+  //   }
+  //   if (dataSourceWorkOrder.length > 0) {
+  //     arr.push('CREATE_WORKSHEET')
+  //   }
+  //   if (dataSourceMerchant.length > 0) {
+  //     arr.push('MERCHANT_DISPOSAL')
+  //   }
+  //   return arr
+  // })
+  const [syncExecuteEmun, setSyncExecuteEmun] = useState([])
+  const [actionsList, setActionsList] = useState([])
+  // 决策信息--决策操作下拉框选择
+  // const handleChange = (vals) => {
+  //   setActionsType(vals)
+  // }
   // action决策配置 --end
   /**
    * 保存
@@ -136,53 +125,52 @@ const Details = (props) => {
    */
   const submit = async () => {
     const values = await form.validateFields()
-    if (actionsType.includes('SEND_TRIPPAL')) {
-      await formTP.validateFields()
-    }
-    if (actionsType.includes('SEND_QMQ')) {
-      await formQmq.validateFields()
-    }
-    if (actionsType.includes('SEND_EMAIL')) {
-      await formEmail.validateFields()
-    }
-    if (actionsType.includes('PUSH_ENGINE_LIST')) {
-      await formEngine.validateFields()
-    }
-    if (actionsType.includes('PUSH_VARIABLE')) {
-      await formPushVar.validateFields()
-      const errTitle = []
-      dataSource.dataSourceVARIABLE?.forEach((item) => {
-        const column = item.columns.filter((colItem) => {
-          return !!colItem.columnValue
-        })
-        if (item.columns.length > 1) {
-          //如果一个表下面列有多个，则至少要配置两列有值， 如果只有一列只需选个主键即可
-          if (column.length < 2) {
-            errTitle.push(`表名:${item.tableName}，至少2列需有值`)
-          }
-        }
-      })
-      if (errTitle.length > 0) {
-        //推送实时变量时至少需要2列有值
-        Modal.warning({
-          title: '缺少列数据',
-          width: '500px',
-          content: <span className="wsbs">{errTitle.join('\n\r')}</span>,
-        })
-        return
-      }
-    }
-    if (actionsType.includes('MERCHANT_DISPOSAL')) {
-      await formMerchat.validateFields()
-    }
-    if (actionsType.includes('CREATE_WORKSHEET')) {
-      await  formWorkOrder.validateFields()
-    }
-    // 自动定性且录黑服务
-    if (actionsType.includes('OFFLINE_AUTO_WORKSHEET')) {
-      await formAutoMatic.validateFields()
-    
-    }
+    // if (actionsType.includes('SEND_TRIPPAL')) {
+    //   await formTP.validateFields()
+    // }
+    // if (actionsType.includes('SEND_QMQ')) {
+    //   await formQmq.validateFields()
+    // }
+    // if (actionsType.includes('SEND_EMAIL')) {
+    //   await formEmail.validateFields()
+    // }
+    // if (actionsType.includes('PUSH_ENGINE_LIST')) {
+    //   await formEngine.validateFields()
+    // }
+    // if (actionsType.includes('PUSH_VARIABLE')) {
+    //   await formPushVar.validateFields()
+    //   const errTitle = []
+    //   dataSource.dataSourceVARIABLE?.forEach((item) => {
+    //     const column = item.columns.filter((colItem) => {
+    //       return !!colItem.columnValue
+    //     })
+    //     if (item.columns.length > 1) {
+    //       //如果一个表下面列有多个，则至少要配置两列有值， 如果只有一列只需选个主键即可
+    //       if (column.length < 2) {
+    //         errTitle.push(`表名:${item.tableName}，至少2列需有值`)
+    //       }
+    //     }
+    //   })
+    //   if (errTitle.length > 0) {
+    //     //推送实时变量时至少需要2列有值
+    //     Modal.warning({
+    //       title: '缺少列数据',
+    //       width: '500px',
+    //       content: <span className="wsbs">{errTitle.join('\n\r')}</span>,
+    //     })
+    //     return
+    //   }
+    // }
+    // if (actionsType.includes('MERCHANT_DISPOSAL')) {
+    //   await formMerchat.validateFields()
+    // }
+    // if (actionsType.includes('CREATE_WORKSHEET')) {
+    //   await formWorkOrder.validateFields()
+    // }
+    // // 自动定性且录黑服务
+    // if (actionsType.includes('OFFLINE_AUTO_WORKSHEET')) {
+    //   await formAutoMatic.validateFields()
+    // }
 
     await handleSubmit(values)
   }
@@ -190,14 +178,14 @@ const Details = (props) => {
   const handleSubmit = async (values) => {
     const graphData = await myGraphRef.current.getGraphData()
     if (graphData?.code === '0') {
-
       let res = await savePushAction({
+        ...details,
         ...values,
         id: type === 'edit' ? details?.id : undefined,
-        epNos:  typeof(values.epNos)=='object'?values?.epNos:[values?.epNos], //改成了单选，接收的是字符串，提交过去时转成数组
+        epNos: typeof values.epNos == 'object' ? values?.epNos : [values?.epNos], //改成了单选，接收的是字符串，提交过去时转成数组
         actionNo: type === 'edit' ? values?.actionNo : undefined,
-        conditionExpression: graphData?.graphJSON,// 配置信息条件配置提交
-        actions: actionsToParams(dataSource, actionsType),
+        conditionExpression: graphData?.graphJSON, // 配置信息条件配置提交
+        // actions: actionsToParams(dataSource, actionsType),
       })
       if (res.code === '0') {
         message.success('保存成功')
@@ -213,36 +201,46 @@ const Details = (props) => {
   }
   const [state, setState] = useSetState({
     details: [],
-   
- })
+  })
   useEffect(() => {
-    console.log("details--",details)
-    const {conditionExpression} = details || {}
-    if(details){
-      const  conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : {}
-      const conditionsArr = conditionExpressionObj? conditionExpressionObj?.conditions : [];
-      if(conditionExpressionObj){
-        conditionExpressionObj.conditions = conditionsArr;
+    console.log('details--', details)
+    const { conditionExpression } = details || {}
+    if (details) {
+      const conditionExpressionObj = conditionExpression ? JSON.parse(conditionExpression) : {}
+      const conditionsArr = conditionExpressionObj ? conditionExpressionObj?.conditions : []
+      if (conditionExpressionObj) {
+        conditionExpressionObj.conditions = conditionsArr
         details.conditionExpression = JSON.stringify(conditionExpressionObj)
-      }  
+      }
     }
 
     setState({
-      details
+      details,
     })
   }, [])
   useEffect(() => {
-    (async () => {
+    ;(async () => {
       const { code, body, message: msg } = await getExecutionTypes()
       if (code == '0') {
-         setSyncExecuteEmun(body)
+        setSyncExecuteEmun(body)
       }
-      if(['edit','copy'].includes(type)){
-        const { list,map} = await getAllScenesForCPS({epNos:details.epNos,ruleNo:details.actionNo||'',ruleType:'PUSH_ACTION',enabled:true})
-        setScenes({list,map})
+      if (['edit', 'copy'].includes(type)) {
+        const { list, map } = await getAllScenesForCPS({
+          epNos: details.epNos,
+          ruleNo: details.actionNo || '',
+          ruleType: 'PUSH_ACTION',
+          enabled: true,
+        })
+        setScenes({ list, map })
       }
     })()
   }, [])
+
+  const handleSearch = debounce(async (value) => {
+    if (!value) setActionsList([])
+    const { code, body } = await getFuzzyActions(value)
+    setActionsList(body.map(({ name, code }) => ({ label: code + ' - ' + name, value: code })))
+  }, 500)
   return (
     <div className={styles.fmDetails}>
       <Form
@@ -252,8 +250,9 @@ const Details = (props) => {
         initialValues={{
           ...details,
           comment: '',
-          actionNo:type === 'edit'? details?.actionNo : undefined,
+          actionNo: type === 'edit' ? details?.actionNo : undefined,
           syncExecute: details?.syncExecute || 'async',
+          pushActionCodes: type !== 'add' ? details?.pushActionCodes || undefined : [],
           // syncExecute: type === 'edit'? details?.syncExecute : 'async',
           // actions: details?.actions || [],
         }}>
@@ -275,8 +274,8 @@ const Details = (props) => {
                   //   const { list,map} = await getAllScenesForCPS({epNos:value,ruleNo:details.actionNo||'',ruleType:'PUSH_ACTION'})
                   //   setScenes({list,map})
                   // }}
-                  >
-                  { eventPointWrite?.writeList?.map((v) => {
+                >
+                  {eventPointWrite?.writeList?.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
                         {v.desc}
@@ -303,22 +302,39 @@ const Details = (props) => {
               </FormItem>
             </Col> */}
             <Col span={24}>
-              <FormItem
-                label="Action推送配置编号:"
-                name="actionNo"
-                rules={[
-                  { required: false, message: '请输入Action推送配置编号' },
-                 
-                ]}>
-                <Input placeholder="请输入Action推送配置编号"  defaultValue="系统自动生成" disabled />
+              <FormItem label="Action规则名称:" name="actionNo">
+                <Input placeholder="请输入" defaultValue="系统自动生成" disabled />
               </FormItem>
             </Col>
             <Col span={24}>
               <FormItem
-                label="Action推送配置描述:"
+                label="Action规则描述:"
                 name="actionDesc"
-                rules={[{ required: true, message: '请输入Action推送配置描述' }]}>
-                <Input placeholder="请输入Action推送配置描述" />
+                rules={[{ required: true, message: '不能为空' }]}>
+                <Input placeholder="请输入" />
+              </FormItem>
+            </Col>
+            <Col span={24}>
+              <FormItem
+                label="Action配置编号:"
+                name="pushActionCodes"
+                rules={[{ required: true, message: '请选择' }]}>
+                <Select
+                  placeholder="请输入关键字搜索"
+                  showSearch
+                  style={{ width: '100%' }}
+                  onSearch={handleSearch}
+                  allowClear
+                  filterOption={(input, option) =>
+                    (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                  }
+                  // optionItemRender={(item, { inputValue }) => {
+                  //   return item.label + ' - ' + item.value
+                  // }}
+
+                  options={actionsList}
+                  // fieldNames={{ label: 'code', value: 'code' }}
+                  mode="multiple"></Select>
               </FormItem>
             </Col>
 
@@ -331,9 +347,7 @@ const Details = (props) => {
                   placeholder="请选择推送方式"
                   showSearch
                   style={{ width: '100%' }}
-                  allowClear
-                
-                 >
+                  allowClear>
                   {syncExecuteEmun.map((v) => {
                     return (
                       <Option key={v.key} value={v.value}>
@@ -361,7 +375,7 @@ const Details = (props) => {
           />
           {/* </FormItem> */}
         </Card>
-        <Card title="决策信息">
+        {/* <Card title="决策信息">
           {platform == platformEnum.NSE && (
             <FormItem
               label="决策操作:"
@@ -386,6 +400,7 @@ const Details = (props) => {
                 formQmq={formQmq}
                 formEmail={formEmail}
                 formEngine={formEngine}
+                formWideTable={formWideTable}
                 formPushVar={formPushVar}
                 formAutoMatic={formAutoMatic}
                 formMerchat={formMerchat}
@@ -393,7 +408,7 @@ const Details = (props) => {
               />
             </FormItem>
           )}
-        </Card>
+        </Card> */}
         {type === 'edit' && (
           <Card>
             <Row gutter={16}>
