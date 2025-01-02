@@ -12,7 +12,7 @@ import { NODE_TYPE, NODE_TYPE_CONFIG } from './config/nodes'
 import { FLOW_TYPE, Direction } from './config/flows'
 import FlowChart from '.'
 import { Modal } from 'antd'
-import { IBusiData, INodeData, IPosition } from './dataManager'
+import { GraphData, IBusiData, INodeData, IPosition } from './dataManager'
 import nodeMenu from './Component/NodeMenu'
 import { genBusiDataName } from '@/utils/flow'
 
@@ -27,6 +27,12 @@ export enum PORT_TYPE {
 export default class NodeManager {
   graphRef: Graph
   flowRef: FlowChart
+  // 节点展开-收缩时的检举
+  layoutMargin = {
+    x: 60,
+    // 太小的话 连接线会拐弯
+    y: 86,
+  }
   constructor(data: INodeManagerParam) {
     this.flowRef = data?.flowRef
     this.graphRef = data?.flowRef?.getGraphRef()
@@ -130,21 +136,24 @@ export default class NodeManager {
     )
   }
   toggleCollapse(node: Node, collapsed: boolean) {
-    const { edges, nodes, direction } = this.flowRef.dataManager.getGraphData()
+    const graphData = this.flowRef.dataManager.getGraphData()
+    const { nodes } = graphData
+    const { edges, needPickOutEdge } = this.flowRef.layout.initEdge(graphData?.edges) //初始化边
+    graphData.edges = edges
     const allChilds = this.flowRef.nodeManager.getSuccessors(node.id)
     const childsMap = {}
     allChilds?.sort((a, b) => {
-      const aY = a.position?.y
-      const bY = b.position?.y
+      const aY = a.getProp().position?.y
+      const bY = b.getProp().position?.y
       return aY - bY
     })
 
     const self = this
     allChilds.forEach((element) => {
       childsMap[element.id] = element
-      if(!collapsed==true){
+      if (!collapsed == true) {
         //展开状态要把节点上的，展开收缩标识重置下
-        element.prop().isCollapsed=true
+        element.prop().isCollapsed = true
       }
       element.toggleVisible(!collapsed)
     })
@@ -156,22 +165,32 @@ export default class NodeManager {
 
     const endY = lastChild.getProp()
     const startY = node.getProp()
-    //const transY = endY - (startY + this.flowRef.layout.layoutMargin.y)
-    const transY=(endY.position.y+endY.size.height)-(startY.position.y+startY.size.height)
+    // fix: 事件查询graphRef里 决策子流初始是X方向时的收缩，展开
     if (this.flowRef.direction == Direction.X) {
       //如果是X轴布局
-      let first1 = []
+      let first1 = [] //保存所有需要移动的节点
+      // 收缩 --当前节点之下的整体往上移
       if (!collapsed == false) {
-        //节点收缩了，相临节点要整体往上移
+        //节点收缩了，点击节点的相邻节点要整体往上移
         first1 = nodes.filter((item) => {
           const { position } = item
           if (position.y > endY.position.y) {
             return true
           }
         })
+
+        first1?.forEach((item) => {
+          const { position } = item
+          position.y = position.y - (endY.position.y - startY.position.y)
+          const nodeitem = this.flowRef._graphRef.getCellById(item.id)
+          nodeitem.setProp('position', {
+            ...position,
+          })
+        })
       }
+      // 展开 --
       if (!collapsed == true) {
-        //节点展开了，同样相临节点要往下移
+        // step1:收集在当前点击的节点y轴下面的所有节点
         first1 = nodes.filter((item) => {
           if (item.id == 'start') return false
           const { position } = item
@@ -179,27 +198,81 @@ export default class NodeManager {
             return true
           }
         })
-
+        //step2:还要去掉当前节点本身的子节点，这些节点高度不做移动
         first1 = first1.filter((item) => {
           if (childsMap[item.id]) {
-            //还要去掉当前节点本身的子节点，这些节点高度不做移动
             return false
           }
           return true
         })
-      }
-      first1?.forEach((item) => {
-        const { position } = item
-        if (!collapsed == false) {
-          position.y = position.y - transY
-        } else {
-          position.y = position.y + transY
+
+        //step3: 设置当前节点本身的子节点的位置 (因为收缩后再展开，会有重叠)
+        //方法：展开时，孩子们的Y位置乱序了，递归 计算 并 设置 子节点的位置
+        //   1.深度优先遍历找到当前节点的叶子节点 --叶子节点排序，且保证同一父亲的叶子节点相邻
+        const sortedLeafNodes: any = []
+        //函数功能:递归找到所点击节点的叶子节点
+        const getLeafNodesByRouterLevel = (nodeId: string, graphData: GraphData, level: number) => { //level为当前节点距离根节点的层数
+          const directChildNodes = this.flowRef.dataManager.sortChildNodeByRouteLevel(nodeId, graphData)
+          if (directChildNodes.length > 0) {
+            directChildNodes.map(childNode => {
+              getLeafNodesByRouterLevel(childNode.id, graphData, level + 1)
+            })
+          } else {
+            const nodeitem = this.flowRef._graphRef.getCellById(nodeId)
+            sortedLeafNodes.push({
+              ...nodeitem,
+              level: level //表示距离根节点的层数
+            })
+          }
         }
-        const nodeitem = this.flowRef._graphRef.getCellById(item.id)
-        nodeitem.setProp('position', {
-          ...position,
+        getLeafNodesByRouterLevel(node.id, graphData, 0)
+        //  2.设置叶子节点的Y位置--确保叶子节点不重叠，否则后续一定会重叠
+        sortedLeafNodes.map((leafNode: any, index: number) => {
+          const nodeitem = this.flowRef._graphRef.getCellById(leafNode.id)
+          nodeitem.setProp('position', {
+            x: nodeitem.getProp().position.x,
+            y: node.getProp().position.y + index * this.layoutMargin.y
+          })
         })
+
+        //   3.递归，从叶子节点往前处理，直到所点击的节点
+        const dealedChilds = {} //保存已经处理过的节点
+        sortedLeafNodes.map(item => {
+          this.flowRef.nodeManager.dealExpandNodesPosition(item, dealedChilds, node)
+        })
+
+        // step4: 其余节点整体下移
+        first1?.forEach((item) => {
+          const { position } = item
+          position.y = position.y + (sortedLeafNodes.length - 1) * (this.layoutMargin.y)
+          const nodeitem = this.flowRef._graphRef.getCellById(item.id)
+          nodeitem.setProp('position', {
+            ...position,
+          })
+        })
+
+      }
+    }
+  }
+
+
+  /**递归处理父节点的位置*/
+  dealExpandNodesPosition(curnode: any, dealedChilds: any, clickNode: any) {
+    const parentNode = this.flowRef.nodeManager.getParentNode(curnode.id)[0]
+    if (!dealedChilds.hasOwnProperty(parentNode.id)) { //dealedChilds需要考虑如果两个孩子都有同一个父亲，那么其实父亲已经处理过了，那么就不处理了
+      // 设置父亲的Y轴位置和最上面的孩子一样，x坐标不变
+      const nodeitem = this.flowRef._graphRef.getCellById(curnode.id)
+      parentNode.setProp('position', {
+        x: parentNode.getProp().position.x,
+        y: nodeitem.getProp().position.y //y是点击的节点
       })
+      // 把处理过的节点加进去
+      dealedChilds[parentNode?.id] = parentNode
+
+      // 现在开始递归处理父亲的父亲,直到处理到所点击的收缩/展开节点
+      if (parentNode.id != clickNode.id) {
+        this.flowRef.nodeManager.dealExpandNodesPosition(parentNode, dealedChilds, clickNode)
+      }
     }
   }
   /** 获取根节点 */
@@ -398,10 +471,10 @@ export default class NodeManager {
       }
     }
     //添加完子节点后，需要再更新下父节点，父节点上有个状态需要重新渲染
-    const currentNode = this.graphRef.getCellById (parentNodeId) as Node
+    const currentNode = this.graphRef.getCellById(parentNodeId) as Node
     const data = currentNode?.getData() || {}
-    const tmpstr=new Date().getTime() //随便改一点，让它重新触发父节点render，这个字段tmpstr没什么用的
-    this.updateNodeData(parentNodeId, {...data.busiData,'tmpstr':tmpstr})
+    const tmpstr = new Date().getTime() //随便改一点，让它重新触发父节点render，这个字段tmpstr没什么用的
+    this.updateNodeData(parentNodeId, { ...data.busiData, 'tmpstr': tmpstr })
   }
   deleteNode = (nodeId: string) => {
     // 根节点不可以删除
@@ -427,8 +500,8 @@ export default class NodeManager {
         node?.remove()
         if (parentNode) {
           const data = parentNode?.getData() || {}
-          const tmpstr=new Date().getTime() //随便改一点，让它重新触发父节点render，这个字段tmpstr没什么用的
-          this.updateNodeData(parentNode.id, {...data.busiData,'tmpstr':tmpstr})
+          const tmpstr = new Date().getTime() //随便改一点，让它重新触发父节点render，这个字段tmpstr没什么用的
+          this.updateNodeData(parentNode.id, { ...data.busiData, 'tmpstr': tmpstr })
         }
       },
       onCancel: () => {
@@ -469,35 +542,35 @@ export default class NodeManager {
       },
       { overwrite: true }
     )
-    if(Direction.X==this.flowRef.direction){
+    if (Direction.X == this.flowRef.direction) {
       //横向坐标系下，更新了节点，还要同步处理它下方的节点
       //为什么要加下200毫秒延迟，发现上方cell.setData执行完之后，立即取的时候没拿到最新的，
-      setTimeout(()=>{
+      setTimeout(() => {
         this.transNodeYForUpdate(cell)
-      },200)
-     
+      }, 200)
+
     }
   }
   //更新节点时，同步下移节点坐标，防止遮挡
-  transNodeYForUpdate(cell:Cell){
+  transNodeYForUpdate(cell: Cell) {
     const defaultHeight =
       this.flowRef.options.type == FLOW_TYPE.DECISION_FLOW
         ? RECTANGLE_NODE_2.defaultHeight
         : RECTANGLE_NODE.defaultHeight
     let graphData = this.flowRef.getGraphData()
-    const {size,position}=cell.getProp()
+    const { size, position } = cell.getProp()
     const atBottomNodes = graphData?.nodes?.filter((item) => {
       const itemY = item.position?.y
-      return itemY >position.y
+      return itemY > position.y
     })
-    const translateY=size.height-defaultHeight
-    if(translateY>0){
+    const translateY = size.height - defaultHeight
+    if (translateY > 0) {
       atBottomNodes?.forEach((item) => {
-        if(position.y+size.height>item.position.y){
+        if (position.y + size.height > item.position.y) {
           //当前节点的起始Y值加上节点高度，大于它下方的节点，说明有遮挡了，这时下方节点要统一下移一些
-          this.updateNodePosition(item.id,{
-            x:item.position.x,
-            y:item.position.y+translateY
+          this.updateNodePosition(item.id, {
+            x: item.position.x,
+            y: item.position.y + translateY
           })
         }
 
@@ -523,7 +596,7 @@ export default class NodeManager {
             tagName: 'foreignObject',
             attrs: {
               y: this.flowRef.direction == Direction.X ? 25 : -20, //沿X排布tools往下点，不然会挡住联接桩
-              x: this.flowRef.direction == Direction.X ?70:node.getSize()?.width - 40,//x坐标70是试出来的，没什么逻辑，主要是不遮挡tools
+              x: this.flowRef.direction == Direction.X ? 70 : node.getSize()?.width - 40,//x坐标70是试出来的，没什么逻辑，主要是不遮挡tools
               // 随便写的小宽度 下面有 overflow: 'visible'
               // 太大的话hover后 不好离开
               width: 1,

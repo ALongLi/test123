@@ -1,30 +1,23 @@
+import { typeMap } from '@/components/ProFormTree/index'
 import { saveTenant, tenantDetail } from '@/services/tenant/user'
-import { ModalForm, ProFormCheckbox, ProFormText, ProFormTextArea } from '@ant-design/pro-form'
+import { addAccess, getAccessTree, saveAccess, updateAccess } from '@/services/userGroup'
+import { ModalForm, ProFormSelect, ProFormText, ProFormTreeSelect } from '@ant-design/pro-form'
 import { useAsyncEffect } from 'ahooks'
-import { Button, Col, Form, message, Row } from 'antd'
-import { B } from 'dist/assets/js/lodash-b85193e9'
-import { useEffect, useRef, useState } from 'react'
-// import ProCard from '@ant-design/pro-card'
+import { Col, Form, message, Row } from 'antd'
+import { useRef, useState } from 'react'
 
 export default (props) => {
   const formItemLayout = {
-    labelCol: { span: 4 },
+    labelCol: { span: 5 },
     wrapperCol: { span: 17 },
   }
-
   let { tableRowData, visible } = props
   let { modalType } = tableRowData
   const formRef = useRef()
   const [modalForm] = Form.useForm()
-  const [sitesList, setSitesList] = useState([
-    { label: 'Ctrip', value: 'Ctrip' },
-    { label: 'Trip', value: 'Trip' },
-  ])
-
+  const [treeData, setTreeData] = useState([])
   // 详情数据
-  const [detail, setDetail] = useState({
-    sourceType: 'cp',
-  })
+  const [detail, setDetail] = useState({})
 
   const onCancel = () => {
     modalForm.resetFields()
@@ -33,21 +26,19 @@ export default (props) => {
 
   useAsyncEffect(async () => {
     if (visible) {
+      const { body } = await getAccessTree()
+      setTreeData(body || [])
       if (modalType == 'edit') {
-        const { body, code, message: msg } = await tenantDetail(tableRowData.code)
-        if (code != 0) {
-          message.error(msg)
-        }
-        let data = body || {}
-        // let data = {}
+        // const { body, code, message: msg } = await tenantDetail(tableRowData.code)
+        // if (code != 0) {
+        //   message.error(msg)
+        // }
+        // let data = body || {}
+        let data = {}
         setDetail(data)
 
-        setSitesList(
-          data.sites.map((item) => {
-            return { label: item, value: item, disabled: true }
-          })
-        )
         modalForm.setFieldsValue({
+          ...tableRowData,
           ...data,
         })
       } else {
@@ -60,7 +51,7 @@ export default (props) => {
   return (
     <>
       <ModalForm
-        title={modalType == 'edit' ? '编辑租户' : '新增租户'}
+        title={modalType == 'edit' ? '编辑功能权限' : '新增功能权限'}
         visible={props.visible}
         onVisibleChange={props.onVisibleChange}
         // initialValues={detail}
@@ -70,17 +61,25 @@ export default (props) => {
         key="modalAddAndEdit"
         {...formItemLayout}
         layout="horizontal"
-        labelAlign="left"
+        labelAlign="right"
         modalProps={{
           onCancel: onCancel,
         }}
         onFinish={async (values) => {
+          for (const item of Object.keys(values)) {
+            if (typeof values[item] === 'string') {
+              values[item] = values[item].trim()
+            }
+          }
           try {
             // await form.validateFields()
-            let { code } = await saveTenant(values)
+            const { code } = await saveAccess({
+              ...detail,
+              ...values,
+            })
 
             if (code == 0) {
-              message.success('提交成功')
+              message.success('操作成功')
               props.reload()
               return true
             }
@@ -90,81 +89,45 @@ export default (props) => {
         }}>
         <Row>
           <Col span={24}>
-            <ProFormText name="code" label="租户编码" placeholder="租户编码自动生成" disabled />
-          </Col>
-          <Col span={24}>
-            <ProFormText
-              name="abbreviation"
-              label="租户简称"
+            <ProFormSelect
+              name="type"
+              label="分类"
+              showSearch
+              valueEnum={typeMap}
               disabled={modalType == 'edit'}
-              placeholder="请输入租户简称，如酒店HTL,用于CP前缀"
-              rules={[{ required: true, message: '不能为空' }]}
             />
           </Col>
+
+          <Col span={24}>
+            <ProFormTreeSelect
+              name="parentCode"
+              label="父级"
+              allowClear
+              fieldProps={{
+                treeData: treeData,
+                showSearch: true,
+                treeNodeFilterProp: 'zhName',
+                fieldNames: {
+                  label: 'zhName',
+                  value: 'code',
+                },
+              }}
+            />
+          </Col>
+
           <Col span={24}>
             <ProFormText
-              name="signatureVerificationKey"
-              label="验签key"
-              disabled={modalType == 'edit'}
+              name="zhName"
+              label="功能权限名称"
               placeholder="请输入"
               rules={[{ required: true, message: '不能为空' }]}
             />
           </Col>
           <Col span={24}>
-            <ProFormText
-              name="name"
-              label="租户名称"
-              disabled={modalType == 'edit'}
-              placeholder="请输入"
-              rules={[{ required: true, message: '不能为空' }]}
-            />
-          </Col>
-          <Col span={24}>
-            <ProFormText
-              name="administrator"
-              label="管理员"
-              placeholder="请输入管理员邮箱前缀"
-              rules={[{ required: true, message: '不能为空' }]}
-            />
-          </Col>
-          <Col span={24}>
-            <ProFormTextArea name="desc" label="租户描述" placeholder="请输入" />
-          </Col>
-          <Col span={24}>
-            <ProFormCheckbox.Group name="sites" label="支持站点" options={sitesList} />
+            <ProFormText name="code" label="权限编码" disabled placeholder="权限编码自动生成" />
           </Col>
         </Row>
       </ModalForm>
     </>
   )
-}
-
-{
-  /* <Card title="数据源管理">
-<ProForm.Group title="Kafaka(CTRIP)">
-  <Row>
-    <Col span={24}>
-      <ProFormText
-        name={['Ctrip', 'kafakaTopic']}
-        label="topic"
-        placeholder="请输入"
-        rules={[{ required: true, message: '请输入' }]}
-        disabled={type === 'edit'}
-      />
-    </Col>
-  </Row>
-</ProForm.Group>
-<ProForm.Group title="Kafaka(TRIP)">
-  <Row>
-    <Col span={24}>
-      <ProFormText
-        name={['Trip', 'kafakaTopic']}
-        label="topic"
-        placeholder="请输入"
-        rules={[{ required: true, message: '请输入' }]}
-        disabled={type === 'edit'}
-      />
-    </Col>
-  </Row>
-</ProForm.Group> */
 }

@@ -1,3 +1,12 @@
+/*
+ * @Author: binbinyu
+ * @Date: 2023-10-17 15:39:47
+ * @LastEditors: binbinyu
+ * @LastEditTime: 2024-11-19 17:34:19
+ * @FilePath: \cloudweb\src\services\strategy-manage\action.js
+ * @Description: 
+ * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
+ */
 /**
  * action相关接口
  */
@@ -67,6 +76,22 @@ export async function getAllVariable() {
 export async function getMerchantAction() {
   return get({
     url: `/common/getMerchantDisposalActionFields`,
+    showMsg: true,
+  })
+}
+
+// 获取模糊搜索 全部宽表名称和action
+export async function getAllOnlineWideTables() {
+  return get({
+    url: `/common/getOnlineWideTables`,
+    showMsg: true,
+  })
+}
+
+// 获取精确搜索  
+export async function getSingerWideTable() {
+  return get({
+    url: `/common/getOnlineWideTable`,
     showMsg: true,
   })
 }

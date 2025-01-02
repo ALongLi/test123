@@ -1,44 +1,44 @@
-import React, { useState, useEffect, useRef } from 'react'
-import {
-  Form,
-  Card,
-  Row,
-  Col,
-  Space,
-  Button,
-  message,
-  Input,
-  Select,
-  Modal,
-  notification,
-} from 'antd'
-const { warning } = Modal
 import { DeleteOutlined, MinusCircleOutlined, PlusCircleOutlined } from '@ant-design/icons'
 import ProForm, {
-  ProFormText,
-  ProFormSelect,
-  ProFormTextArea,
   ProFormCheckbox,
   ProFormDependency,
+  ProFormSelect,
+  ProFormText,
+  ProFormTextArea,
 } from '@ant-design/pro-form'
 import ProTable from '@ant-design/pro-table'
+import {
+  Button,
+  Card,
+  Col,
+  Form,
+  Input,
+  message,
+  Modal,
+  notification,
+  Row,
+  Select,
+  Space,
+} from 'antd'
+import { useEffect, useRef, useState } from 'react'
+const { warning } = Modal
 // import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons'
 
+import { cloneDeep, ModalTest } from '@/components/ScriptTest/index'
 import { compile } from '@/services/script'
-import { ModalTest, cloneDeep } from '@/components/ScriptTest/index'
 import { querystring } from '@ctrip/nfes-util'
 // import SceneLog from '../../Components/SceneLog'
-import { viewDataType, viewDvScopeType, viewDvType, add, edit } from '@/services/data-view'
-import styles from './index.module.scss'
+import { add, edit, viewDvScopeType, viewDvType } from '@/services/data-view'
 import { uniqueArr } from '@/utils/common'
+import styles from './index.module.scss'
 
 import { CodeEditor } from '@/components/CodeEditor'
 import { useSelector } from 'react-redux'
 // import { query } from '@/services/tagManager'
 //test
-import { useSetState } from 'ahooks'
-import './index.ctc.css'
 import { getEditorData } from '@/services/feature-manage'
+import { useAsyncEffect, useSetState } from 'ahooks'
+import './index.ctc.css'
 
 const FormItem = Form.Item
 const layout = {
@@ -70,9 +70,9 @@ const scriptLayout = {
 
 let allDvType = {}
 
-import { runModeEnum, valueTypeEnum } from '../operate'
 import ProFormBeforeText from '@/components/ProFormBeforeText'
-import { isFinance } from '@/utils/index'
+import { runModeEnum } from '../operate'
+import { getDataBloodLineType } from '@/services/blood-line/index'
 
 export default function Detail(props) {
   const { details, goto, type } = props
@@ -82,6 +82,8 @@ export default function Detail(props) {
   }
   const dataBloodLineTypeDisabledRef = useRef(false)
   const [form] = Form.useForm()
+  const [dataBloodLineType, setDataBloodLineType] = useState([])
+
   const [inputParam, setInputParam] = useState([
     {
       key: `paramName_${new Date().getTime()}`,
@@ -461,36 +463,42 @@ export default function Detail(props) {
           <Select
             id={'dataType_' + rowIndex}
             defaultValue={record.dataBloodLineType}
-            options={[
-              // {
-              //   label: '不记录',
-              //   value: '',
-              // },
-              isFinance
-                ? {
-                    label: 'counter名称',
-                    value: 'Counter',
-                  }
-                : null,
-              {
-                label: '名单名称',
-                value: 'BWList',
-              },
-              {
-                label: '决策表名称',
-                value: 'DecisionTable',
-              },
-              {
-                label: '模型名称',
-                value: 'Model',
-              },
-              isFinance
-                ? {
-                    label: 'maxx名称',
-                    value: 'Maxx',
-                  }
-                : null,
-            ].filter(Boolean)}
+            // options={[
+            //   // {
+            //   //   label: '不记录',
+            //   //   value: '',
+            //   // },
+            //   window.tenantAndDomain?.rsk_tenant_id == 'finance'
+            //     ? {
+            //         label: 'counter名称',
+            //         value: 'Counter',
+            //       }
+            //     : null,
+            //   {
+            //     label: '名单名称',
+            //     value: 'BWList',
+            //   },
+            //   {
+            //     label: '决策表名称',
+            //     value: 'DecisionTable',
+            //   },
+            //   {
+            //     label: '模型名称',
+            //     value: 'Model',
+            //   },
+            //   {
+            //     label: '实时宽表名称',
+            //     value: 'WideTable',
+            //   },
+            //   window.tenantAndDomain?.rsk_tenant_id == 'finance'
+            //     ? {
+            //         label: 'maxx名称',
+            //         value: 'Maxx',
+            //       }
+            //     : null,
+            // ].filter(Boolean)}
+
+            options={dataBloodLineType}
             value={record.dataBloodLineType || undefined}
             allowClear
             disabled={publishStatus && dataBloodLineTypeDisabledRef.current}
@@ -932,6 +940,11 @@ export default function Detail(props) {
     })()
   }, [])
   // done()
+
+  useAsyncEffect(async () => {
+    const { code, body } = await getDataBloodLineType()
+    setDataBloodLineType(body)
+  }, [])
 
   return (
     <div className={styles.fmDetails}>

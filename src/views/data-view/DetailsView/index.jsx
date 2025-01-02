@@ -7,18 +7,21 @@ import { useEffect, useRef, useState } from 'react'
 import styles from './index.module.scss'
 
 import { ModalTest } from '@/components/ScriptTest/index'
-import { useSetState } from 'ahooks'
+import { useAsyncEffect, useSetState } from 'ahooks'
 
 import { compile } from '@/services/script'
-import { isFinance, platform, platformEnum } from '@/utils'
+import { platform, platformEnum } from '@/utils'
 import { getWorkDomain } from '@/utils/common'
 import { isCanOption } from '@/utils/member'
 import { querystring } from '@ctrip/nfes-util'
 import { runModeEnum, valueTypeEnum } from '../operate'
+import { getDataBloodLineType } from '@/services/blood-line/index'
 const DetailsView = (props) => {
   const { featureEnum, goto, details, roles } = props
 
   const actionRef = useRef()
+  const [dataBloodLineType, setDataBloodLineType] = useState([])
+
   const [isModalVisible, setIsModalVisible] = useState(false)
   const workDomain = getWorkDomain() //取当前登录用户的风险域
   const [dvType, setDvType] = useState(details?.dvType)
@@ -38,6 +41,11 @@ const DetailsView = (props) => {
       setInputParams(details?.inputParameter)
       setScriptInfo({ scriptBody: details?.script })
     }
+  }, [])
+
+  useAsyncEffect(async () => {
+    const { code, body } = await getDataBloodLineType()
+    setDataBloodLineType(body)
   }, [])
   /**
    *
@@ -182,32 +190,37 @@ const DetailsView = (props) => {
               dataIndex: 'dataBloodLineType',
               valueType: 'select',
               fieldProps: {
-                options: [
-                  isFinance
-                    ? {
-                        label: 'counter名称',
-                        value: 'Counter',
-                      }
-                    : null,
-                  {
-                    label: '名单名称',
-                    value: 'BWList',
-                  },
-                  {
-                    label: '决策表名称',
-                    value: 'DecisionTable',
-                  },
-                  {
-                    label: '模型名称',
-                    value: 'Model',
-                  },
-                  isFinance
-                    ? {
-                        label: 'maxx名称',
-                        value: 'Maxx',
-                      }
-                    : null,
-                ].filter(Boolean),
+                // options: [
+                //   window.tenantAndDomain?.rsk_tenant_id == 'finance'
+                //     ? {
+                //         label: 'counter名称',
+                //         value: 'Counter',
+                //       }
+                //     : null,
+                //   {
+                //     label: '名单名称',
+                //     value: 'BWList',
+                //   },
+                //   {
+                //     label: '决策表名称',
+                //     value: 'DecisionTable',
+                //   },
+                //   {
+                //     label: '模型名称',
+                //     value: 'Model',
+                //   },
+                //   {
+                //     label: '实时宽表名称',
+                //     value: 'WideTable',
+                //   },
+                //   window.tenantAndDomain?.rsk_tenant_id == 'finance'
+                //     ? {
+                //         label: 'maxx名称',
+                //         value: 'Maxx',
+                //       }
+                //     : null,
+                // ].filter(Boolean),
+                options: dataBloodLineType,
               },
             },
             {

@@ -23,7 +23,7 @@ function treeFindPath(tree, field = '', path = []) {
   }
   return []
 }
-const typeMap = {
+export const typeMap = {
   MODULE: '模块',
   MENU: '菜单',
   BUTTON: '操作',

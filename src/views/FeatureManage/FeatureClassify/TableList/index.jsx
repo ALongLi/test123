@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import ProTable from '@ant-design/pro-table'
 import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { Button, message, Modal } from 'antd'
@@ -106,10 +106,10 @@ function TableList(props) {
       align: 'left',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles, ['nse_feature:edit','B00000031'])) {
+        if (isCanOption(roles, ['nse_feature:edit', 'B00000031'])) {
           arr.push(
             <a
-            id="link_edit"
+              id="link_edit"
               key="edit"
               disabled={
                 !record.parentCode ||
@@ -123,10 +123,10 @@ function TableList(props) {
             </a>
           )
         }
-        if (isCanOption(roles, ['nse_feature:delete','B00000033'])) {
+        if (isCanOption(roles, ['nse_feature:delete', 'B00000033'])) {
           arr.push(
             <a
-            id="link_del"
+              id="link_del"
               key="delete"
               disabled={
                 !record.parentCode ||
@@ -246,11 +246,11 @@ function TableList(props) {
         }}
         toolBarRender={() => [
           <Button
-          id="btnAdd"
+            id="btnAdd"
             icon={<PlusOutlined />}
             key="submit"
             type="primary"
-            disabled={!isCanOption(roles, ['nse_feature:edit','B00000031'])}
+            disabled={!isCanOption(roles, ['nse_feature:edit', 'B00000031'])}
             onClick={() => {
               setDemandFormValues({})
               setType('save')
