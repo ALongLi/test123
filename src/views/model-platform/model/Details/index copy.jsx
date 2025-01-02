@@ -63,7 +63,7 @@ const Details = (props) => {
     action: getNSEFetchUrl(getEnv(), 'model/parseAndCheckPmml'),
     title: '添加文件',
     label: '模型文件上传',
-    accept: '.pmml,.pmml.gz,.xml,.xml.gz,.pb,.pb.tar,.pb.tar.gz,.pb.tar.zip',
+    accept: '.pb,.pb.gz.,pb.zip,.pb.tar,.pb.tar.gz,.pmml,.pmml.gz,.pmml.tar.gz,.xml,.xml.gz,.xml.tar.gz',
     fieldProps: {
       maxCount: 1,
       withCredentials: true,
