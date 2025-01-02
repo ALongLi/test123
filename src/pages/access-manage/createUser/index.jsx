@@ -61,19 +61,14 @@ function Detail({ goto, query, roles, userInfo }) {
   const submit = async (values) => {
     console.log('values--', values)
     const { userName, userId, applyReason } = values || {}
-
-    
-   
     const params = {
-      id: type === 'edit' ? details?.id : undefined,
-      tenantId: type != 'edit' ? tenantId : undefined,
-      applyReason: type != 'edit' ? applyReason : undefined,
+      tenantId: tenantId,
+      applyReason: applyReason,
       userId,
       userName,
     
     }
-    let res
-    res = await saveUserAdd(params)
+    const  res = await saveUserAdd(params)
     if (res.code === '0') {
       message.success('您已提交角色申请，请等待管理员审批，审核通过后，请刷新页面。')
     }
