@@ -52,7 +52,9 @@ function Detail({ goto, query, roles, userInfo }) {
   // 偶现的bug 一进来就先set一下
   useEffect(() => {
    if(rsk_tenant_id === tenantId){
-     goto('/approval/permission/application')
+      setTimeout(() => {
+        goto('/approval/permission/application')
+      }, 1000)
    }
   }, [account])
 
@@ -74,10 +76,10 @@ function Detail({ goto, query, roles, userInfo }) {
     }
     const  res = await saveUserAdd(params)
     if (res.code === '0') {
-      message.success('您已提交角色申请，请等待管理员审批，审核通过后，请刷新页面。')
-      setTimeout(() => {
-        goto('/approval/permission/application')
-      }, 1000)
+      message.success('您已提交该租户下用户申请，请等待管理员审批，审核通过后，请刷新页面。')
+      // setTimeout(() => {
+      //   goto('/approval/permission/application')
+      // }, 1000)
      
     }
   }
@@ -153,18 +155,20 @@ function Detail({ goto, query, roles, userInfo }) {
            
           </Row>
         </Card>
-        <Card title="申请原因">
-          <Row>
-            <Col span={24}>
-              <ProFormTextArea
-                name="applyReason"
-                label="申请原因"
-                placeholder="请输入申请原因"
-                rules={[{ required: true, message: '请输入申请原因' }]}
-              />
-            </Col>
-          </Row>
-        </Card>
+        {rsk_tenant_id != tenantId && (
+          <Card title="申请原因">
+            <Row>
+              <Col span={24}>
+                <ProFormTextArea
+                  name="applyReason"
+                  label="申请原因"
+                  placeholder="请输入申请原因"
+                  rules={[{ required: true, message: '请输入申请原因' }]}
+                />
+              </Col>
+            </Row>
+          </Card>)
+        }
        
 
         <div className="details_footer">
