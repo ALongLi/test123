@@ -1416,7 +1416,7 @@ const nseRouteList = [
             label: '用户权限申请',
             hidden: true,
             // role: 'nse_auth_mnt:user_mnt',
-            element: lazyLoad(() => import('@/pages/access-manage/user-manage/detail.jsx')),
+            element: lazyLoad(() => import('@/pages/access-manage/createUser')),
           },
           {
             path: 'access-manage/access-log',
