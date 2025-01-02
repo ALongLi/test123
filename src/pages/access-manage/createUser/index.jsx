@@ -29,33 +29,30 @@ const customLayout = {
 }
 function Detail({ goto, query, roles, userInfo }) {
   const [form] = Form.useForm()
-  const { rsk_tenant_id } = useRouteLoaderData('root-layout')
+
   const { account, userName } = userInfo
-  const { tenantId } = useParams()
+  const tenantDomain = useRouteLoaderData('root-layout') || {}
+  const { rsk_tenant_id = '', tenantList} = tenantDomain // 当前token中的租户id
+  const { tenantId } = useParams() // 获取路由参数 当前路由
   let location = useLocation()
   const formRef = useRef()
+  console.log('rsk_tenant_id',tenantDomain, rsk_tenant_id)
+  console.log('tenantId', tenantId)
+  const tenantIdList =  tenantList?.map(item => item?.tenantId);
+  useEffect(() => {
+    if(rsk_tenant_id === tenantId){
+      setTimeout(() => {
+        goto('/approval/permission/application')
+      }, 1000)
+   }
+  }, [rsk_tenant_id,tenantId])
 
-  const { type } = query
-  const [details, setDetails] = useState(() => location?.state || {})
-
-
-  console.log('details', details, tenantId, type)
-  console.log('rsk_tenant_id', rsk_tenant_id)
-
+  // 偶现的bug 一进来就先set一下
   useEffect(() => {
     form.setFieldsValue({
       userId: account,
       userName: userName,
     })
-  }, [rsk_tenant_id,tenantId])
-
-  // 偶现的bug 一进来就先set一下
-  useEffect(() => {
-   if(rsk_tenant_id === tenantId){
-      setTimeout(() => {
-        goto('/approval/permission/application')
-      }, 1000)
-   }
   }, [account])
 
 
