@@ -43,6 +43,7 @@ function Detail({ goto, query, roles, userInfo }) {
   console.log('rsk_tenant_id',tenantDomain, rsk_tenant_id)
   console.log('tenantId', tenantId)
   const tenantIdList =  tenantList?.map(item => item?.tenantId);
+
   useAsyncEffect(async () => {
     if(rsk_tenant_id === tenantId){
       setTimeout(() => {
@@ -50,6 +51,7 @@ function Detail({ goto, query, roles, userInfo }) {
       }, 1000)
     }else if(tenantIdList?.includes(tenantId)){
       console.log('tenantIdList', tenantIdList,tenantId)
+      const tenToken = await getTenantGenerate({ tenantId: tenantId })
       Modal.confirm({
         title: '确认前往角色申请页？',
         icon: <ExclamationCircleOutlined />,
@@ -57,8 +59,10 @@ function Detail({ goto, query, roles, userInfo }) {
         okText: '确认',
         cancelText: '取消',
         onOk: async (close) => {
-          const tenToken = await getTenantGenerate({ tenantId: tenantId })
-          goto('/approval/permission/application')
+          console.log('url222', window.location.href)
+          const newOriginUrl = trimUrl(window.location.href)
+          console.log('newOriginUrl', newOriginUrl)
+          window.location.href = newOriginUrl + '/approval/permission/application'
           close()
         },
       })
@@ -67,7 +71,12 @@ function Detail({ goto, query, roles, userInfo }) {
    
     }
   }, [rsk_tenant_id,tenantId])
-
+  function trimUrl(url) {
+    // 使用 URL 对象解析传入的 URL 字符串
+    const parsedUrl = new URL(url)
+    // 构造新的 URL 字符串，仅保留协议、主机名和端口
+    return `${parsedUrl.protocol}//${parsedUrl.host}`
+  }
   // 偶现的bug 一进来就先set一下
   useEffect(() => {
     form.setFieldsValue({
@@ -173,7 +182,7 @@ function Detail({ goto, query, roles, userInfo }) {
            
           </Row>
         </Card>
-        {(rsk_tenant_id != tenantId || tenantIdList?.includes(tenantId)) && (
+        {(rsk_tenant_id != tenantId ) && (
           <Card title="申请原因">
             <Row>
               <Col span={24}>
