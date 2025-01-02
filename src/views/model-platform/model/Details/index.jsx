@@ -89,7 +89,7 @@ const Details = (props) => {
     action: getNSEFetchUrl('model/parseAndCheckPmml'),
     title: '添加文件',
     label: '模型文件上传',
-    accept: '.pb,.pb.gz.,pb.zip,.pb.tar,.pb.tar.gz,.pmml,.pmml.gz,.pmml.tar.gz,.xml,.xml.gz,.xml.tar.gz',
+    accept: '.pb,.pb.gz,.pb.zip,.pb.tar,.pb.tar.gz,.pmml,.pmml.gz,.pmml.tar.gz,.xml,.xml.gz,.xml.tar.gz',
     // headers:{
     //   'rsk_tenant_id':'finance',
     //  // ...window.cusReqHeads,
