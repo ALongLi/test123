@@ -1,6 +1,9 @@
-import { Button, Card, Checkbox, Col, Form, message, Row, Space } from 'antd'
+import { Button, Card, Checkbox, Col, Form, message, Modal, Row, Space } from 'antd'
 import React, { useEffect, useRef, useState } from 'react'
+import {
+  ExclamationCircleOutlined,
 
+} from '@ant-design/icons'
 import ProForm, { ProFormText, ProFormTextArea } from '@ant-design/pro-form'
 import { useParams, useRouteLoaderData, useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
@@ -9,6 +12,7 @@ import { saveUserAdd } from '@/services/userGroup'
 import { getTenantUserInfo } from '@/services/common'
 import { useAsyncEffect } from 'ahooks'
 import { isCanOption } from '@/components/AuthWrapper/index'
+import { getTenantGenerate, domainGenerate } from '@/services/tenant/tenAndUser'
 
 const FormItem = Form.Item
 const layout = {
@@ -39,16 +43,28 @@ function Detail({ goto, query, roles, userInfo }) {
   console.log('rsk_tenant_id',tenantDomain, rsk_tenant_id)
   console.log('tenantId', tenantId)
   const tenantIdList =  tenantList?.map(item => item?.tenantId);
-  useEffect(() => {
+  useAsyncEffect(async () => {
     if(rsk_tenant_id === tenantId){
       setTimeout(() => {
         goto('/approval/permission/application')
       }, 1000)
-    }
-    if(tenantIdList?.includes(tenantId)){
-      setTimeout(() => {
-        goto('/approval/permission/application')
-      }, 1000)
+    }else if(tenantIdList?.includes(tenantId)){
+      console.log('tenantIdList', tenantIdList,tenantId)
+      Modal.confirm({
+        title: '确认前往角色申请页？',
+        icon: <ExclamationCircleOutlined />,
+        content: '您已拥有该租户下用户权限，即将跳转到该租户下角色申请页面',
+        okText: '确认',
+        cancelText: '取消',
+        onOk: async (close) => {
+          const tenToken = await getTenantGenerate({ tenantId: tenantId })
+          goto('/approval/permission/application')
+          close()
+        },
+      })
+     
+     
+   
     }
   }, [rsk_tenant_id,tenantId])
 
