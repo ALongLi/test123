@@ -22,7 +22,7 @@ export async function queryList(param) {
 }
 export async function save(param) {
   return post({
-    url: 'bizContract/save',
+    url: 'bizContract/create',
     param,
     showMsg: 'notification',
     loading: true,
