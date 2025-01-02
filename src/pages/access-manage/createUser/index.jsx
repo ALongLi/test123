@@ -71,6 +71,10 @@ function Detail({ goto, query, roles, userInfo }) {
     const  res = await saveUserAdd(params)
     if (res.code === '0') {
       message.success('您已提交角色申请，请等待管理员审批，审核通过后，请刷新页面。')
+      setTimeout(() => {
+        goto('/approval/permission/application')
+      }, 1000)
+     
     }
   }
 
