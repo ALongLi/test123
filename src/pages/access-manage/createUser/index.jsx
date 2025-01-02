@@ -44,7 +44,12 @@ function Detail({ goto, query, roles, userInfo }) {
       setTimeout(() => {
         goto('/approval/permission/application')
       }, 1000)
-   }
+    }
+    if(tenantIdList?.includes(tenantId)){
+      setTimeout(() => {
+        goto('/approval/permission/application')
+      }, 1000)
+    }
   }, [rsk_tenant_id,tenantId])
 
   // 偶现的bug 一进来就先set一下
@@ -104,7 +109,7 @@ function Detail({ goto, query, roles, userInfo }) {
                   (租户：{tenantId || rsk_tenant_id})
                 </span>
               </div>
-              {rsk_tenant_id === tenantId && (
+              {((rsk_tenant_id === tenantId) || tenantIdList?.includes(tenantId)) && (
                   <div
                   style={{
                     color: '#999',
@@ -152,7 +157,7 @@ function Detail({ goto, query, roles, userInfo }) {
            
           </Row>
         </Card>
-        {rsk_tenant_id != tenantId && (
+        {(rsk_tenant_id != tenantId || tenantIdList?.includes(tenantId)) && (
           <Card title="申请原因">
             <Row>
               <Col span={24}>
