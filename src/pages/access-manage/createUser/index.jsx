@@ -42,14 +42,18 @@ function Detail({ goto, query, roles, userInfo }) {
   console.log('details', details, tenantId, type)
   console.log('rsk_tenant_id', rsk_tenant_id)
 
-
-
-  // 偶现的bug 一进来就先set一下
   useEffect(() => {
     form.setFieldsValue({
       userId: account,
       userName: userName,
     })
+  }, [rsk_tenant_id,tenantId])
+
+  // 偶现的bug 一进来就先set一下
+  useEffect(() => {
+   if(rsk_tenant_id === tenantId){
+     goto('/approval/permission/application')
+   }
   }, [account])
 
 
