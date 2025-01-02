@@ -103,7 +103,22 @@ function Detail({ goto, query, roles, userInfo }) {
     }
     const  res = await saveUserAdd(params)
     if (res.code === '0') {
-      message.success('您已提交该租户下用户申请，请等待管理员审批，审核通过后，请刷新页面。')
+      Modal.confirm({
+        title: '前往角色申请页',
+        icon: <ExclamationCircleOutlined />,
+        content: '您已提交该租户下用户申请，请点击确认前往角色申请页',
+        okText: '确认',
+        cancelText: '取消',
+        onOk: async (close) => {
+          const tenToken = await getTenantGenerate({ tenantId: tenantId })
+          console.log('url222', window.location.href)
+          const newOriginUrl = trimUrl(window.location.href)
+          console.log('newOriginUrl', newOriginUrl)
+          window.location.href = newOriginUrl + '/approval/permission/application'
+          close()
+        },
+      })
+     // message.success('您已提交该租户下用户申请，请等待管理员审批，审核通过后，请刷新页面。')
       // setTimeout(() => {
       //   goto('/approval/permission/application')
       // }, 1000)
