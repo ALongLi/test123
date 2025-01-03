@@ -12,7 +12,7 @@ import {getDetail,queryFieldList} from '@/services/business-contract'
 
 @MyHocPage
 class Index extends Component {
-  static menuRule = ['nse_feature:edit'] //菜单权限所用字段
+  static menuRule = ['B00000271'] //菜单权限所用字段
   state = {}
   async componentDidMount() {
     const query= this.props?.query || {}

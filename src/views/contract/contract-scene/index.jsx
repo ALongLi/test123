@@ -80,7 +80,7 @@ function TableList(props) {
     {
       title: '操作',
       key: 'option',
-      width: 250,
+      width: 200,
       valueType: 'option',
       fixed: 'right',
       align: 'left',
@@ -105,9 +105,8 @@ function TableList(props) {
               </a>
             )
           }
-
           arr.push(
-            <AuthWrapper key="handle2" auth={['B00000074']}>
+            <AuthWrapper key="handle2" auth={['B00000274']}>
               <Space>
                 <CommonShoping
                   record={record}
@@ -122,7 +121,7 @@ function TableList(props) {
         }
 
         return arr
-      }
+      },
     },
   ]
 
@@ -305,7 +304,7 @@ function TableList(props) {
               key="create"
               type="primary"
               id="btnFeatureAdd"
-              disabled={!isCanOption(roles, ['B00000031'])}
+              disabled={!isCanOption(roles, ['B00000274'])}
               onClick={() => {
                 goto(`/business-contract/scene/details?type=add`)
               }}>
@@ -324,39 +323,39 @@ function TableList(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['B00000031'])) {
-            arr.push(
-              ...[
-                <AuthWrapper key="handle" auth={['scene_contract:edit', 'B00000013']}>
-                  <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
-                    批量删除
-                  </Button>
-                </AuthWrapper>,
+          arr.push(
+            ...[
+              <AuthWrapper key="handle" auth={['B00000275']}>
+                <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
+                  批量删除
+                </Button>
+              </AuthWrapper>,
+              <AuthWrapper key="handle" auth={['B00000274']}>
                 <Button
                   key="show"
                   id="btnBatchOnline"
                   disabled={selectedRowKeys.length === 0}
                   onClick={handleOnline}>
                   批量申请上线
-                </Button>,
+                </Button>
+                ,
                 <Button
                   key="out"
                   id="btnBatchOffline"
                   disabled={selectedRowKeys.length === 0}
                   onClick={handleOffline}>
                   批量申请下线
-                </Button>,
-                <AuthWrapper key="handle" auth={['shopping_cart:add', 'B00000074']}>
-                  <Button
-                    key="add"
-                    disabled={selectedRowKeys.length === 0}
-                    onClick={handleBatchAddRelease}>
-                    批量添加到待验证清单
-                  </Button>
-                </AuthWrapper>,
-              ]
-            )
-          }
+                </Button>
+                ,
+                <Button
+                  key="add"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={handleBatchAddRelease}>
+                  批量添加到待验证清单
+                </Button>
+              </AuthWrapper>,
+            ]
+          )
           return arr
         }}
         pagination={{

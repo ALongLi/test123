@@ -11,6 +11,7 @@ import { connect, useSelector } from 'react-redux'
 import CommonStatus from '@/components/CommonStatus'
 import './index.scss'
 import './index.ctc.css'
+import AuthWrapper from '@/components/AuthWrapper'
 
 function TableList(props) {
   const { goto, roles, treeData } = props
@@ -90,6 +91,7 @@ function TableList(props) {
               id="btnFeatureDetail">
               查看
             </a>,
+            <AuthWrapper auth={['B00000271']} key="edit">
             <a
               key="view"
               href={`/business-contract/details?epNo=${record.epNo}&type=edit`}
@@ -97,7 +99,8 @@ function TableList(props) {
               rel="noreferrer"
               id="btnFeatureDetail">
               编辑
-            </a>,
+            </a>
+            </AuthWrapper>,
           ]
         }
 
@@ -176,7 +179,7 @@ function TableList(props) {
               key="create"
               type="primary"
               id="btnFeatureAdd"
-              disabled={!isCanOption(roles, ['B00000031'])}
+              disabled={!isCanOption(roles, ['B00000271'])}
               onClick={() => {
                 goto(`/business-contract/details?type=add`)
               }}>
@@ -195,7 +198,7 @@ function TableList(props) {
         tableAlertRender={false}
         toolBarRender={() => {
           let arr = []
-          if (isCanOption(roles, ['B00000031'])) {
+          if (isCanOption(roles, ['B00000271'])) {
             arr.push(
               ...[
                 <Button

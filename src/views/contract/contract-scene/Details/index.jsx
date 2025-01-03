@@ -263,7 +263,17 @@ const Details = (props) => {
                   style={{ width: '100%' }}
                   allowClear
                   disabled={type == 'edit'}
-                  onChange={(val)=>{
+                  onChange={async(val)=>{
+                    const result = await queryList({ pageNo: 1, pageSize: 10000,epNo:val })
+                    if (result.code == '0') {
+                      const father = result.body.data.map((item) => {
+                        return {
+                          value: item.configNo,
+                          label: `${item.configNo}(${item.desc})`,
+                        }
+                      })
+                      setFaScene(father)
+                    }
                     setEpNo(val)
                   }}
                   >
@@ -279,19 +289,19 @@ const Details = (props) => {
             </Col>
             <Col span={24}>
               <FormItem
-                label="场景编码:"
+                label="契约编码:"
                 name="configNo"
                 rules={[
-                  { required: true, message: '请输入场景编码' },
+                  { required: true, message: '请输入契约编码' },
                   { validator: checkQualified },
                 ]}>
                 <Input />
               </FormItem>
             </Col>
             <Col span={24}>
-              <FormItem label="父级场景:" name="parentConfigNo">
+              <FormItem label="父级契约编码:" name="parentConfigNo">
                 <Select
-                  placeholder="父级场景"
+                  placeholder="父级契约编码"
                   showSearch
                   options={faScene}
                   style={{ width: '100%' }}

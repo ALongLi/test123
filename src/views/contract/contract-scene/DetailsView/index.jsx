@@ -185,7 +185,6 @@ const Details = (props) => {
                   showSearch
                   style={{ width: '100%' }}
                   allowClear
-                  disabled={type == 'edit'}
                   disabled={true}
                   >
                 </Select>
@@ -314,7 +313,7 @@ const Details = (props) => {
       <CommonHistoryList
           historyType="BIZ_SCENE_CONTRACT"
           ruleNo={details?.configNo}
-          editAuth={isCanOption(roles, ['B00000149'])}
+          editAuth={isCanOption(roles, ['B00000274'])}
         />
       <ModalTest
         visible={isModalVisible}

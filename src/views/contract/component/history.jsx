@@ -1,9 +1,11 @@
 import React, { useState, useRef, useEffect, useImperativeHandle } from 'react'
 import { EditableProTable } from '@ant-design/pro-table'
 import { Form, Card, Button, Select, Popover, message, Popconfirm, Modal, Table, Space } from 'antd'
+import ProTable from '@ant-design/pro-table'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 const { confirm } = Modal
 import { queryVersionList, queryDiff, revert } from '@/services/business-contract'
+import CommonStatus from '@/components/CommonStatus'
 import ReactDiffViewer from 'react-diff-viewer-esm'
 import { querystring } from '@ctrip/nfes-util'
 import './history.ctc.css'
@@ -22,8 +24,14 @@ function Index(props) {
       dataIndex: 'version',
     },
     {
-      title: '状态',
+      title: '类别',
       dataIndex: 'status',
+      valueEnum: {
+        DRAFT: { text: '草稿版本', status: 'Warning' },
+        FREEZING: { text: '冻结版本', status: 'Success' },
+        ONLINE: { text: '线上版本', status: 'Processing' },
+        RELEASE: { text: '历史版本', status: 'Default' },
+      },
     },
     {
       title: '契约描述',
@@ -58,7 +66,7 @@ function Index(props) {
               onClick={() => {
                 showDiff(record.version)
               }}>
-              diff
+              版本差异
             </a>
             {type == 'edit' && (
               <a
@@ -82,18 +90,18 @@ function Index(props) {
     let diffArr = [
       <div className="mb20 diffBorder ofa mah500 w100b">
         <ReactDiffViewer
-          leftTitle={`add(线上)`}
-          rightTitle={`add(当前版本)`}
-          oldValue={JSON.stringify(body.add)}
-          newValue={""}
+          leftTitle={`add(当前版本)`}
+          rightTitle={`add(线上)`}
+          oldValue={""}
+          newValue={JSON.stringify(body.add)}
         />
       </div>,
       <div className="mb20 diffBorder ofa mah500 w100b">
         <ReactDiffViewer
-          leftTitle={`delete(线上)`}
-          rightTitle={`delete(当前版本)`}
-          oldValue={''}
-          newValue={JSON.stringify(body.delete)}
+          leftTitle={`delete(当前版本)`}
+          rightTitle={`delete(线上)`}
+          oldValue={JSON.stringify(body.delete)}
+          newValue={""}
         />
       </div>,
     ]
@@ -104,11 +112,11 @@ function Index(props) {
         rightValue = ''
       for (let obj in item) {
         if (/^old/.test(obj)) {
-          rightTitle = obj
-          rightValue = JSON.stringify(item[obj])
-        } else {
           leftTitlt = obj
           leftValue = JSON.stringify(item[obj])
+        } else {
+          rightTitle = obj
+          rightValue = JSON.stringify(item[obj])
         }
       }
       diffArr.push(
@@ -161,7 +169,15 @@ function Index(props) {
   }, [])
   return (
     <Card title="历史版本">
-      <Table bordered columns={columns} dataSource={dataSource} pagination={false} />
+      <ProTable
+      rowKey="version"
+      columns={columns}
+      pagination={false}
+      search={false}
+      dataSource={dataSource}
+      size="large"
+      options={{ density: false }}
+    />
       <Modal
         title="版本比对详情"
         footer={false}

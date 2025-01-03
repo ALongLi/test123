@@ -12,7 +12,7 @@ import {getDetail} from '@/services/business-contract/bizScene'
 
 @MyHocPage
 class Index extends Component {
-  static menuRule = [] //菜单权限所用字段
+  static menuRule = ['B00000274'] //菜单权限所用字段
   state = {}
   async componentDidMount() {
     const query= this.props?.query || {}

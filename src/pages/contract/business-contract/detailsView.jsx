@@ -11,7 +11,7 @@ import DetailsView from '@/views/contract/business-contract/DetailsView'
 import { getDetail,queryFieldList } from '@/services/business-contract'
 @MyHocPage
 class Index extends Component {
-  static menuRule = ['nse_feature:view'] //菜单权限所用字段
+  static menuRule = ['B00000270'] //菜单权限所用字段
   state = {}
   async componentDidMount() {
     const query = this.props?.query || {}

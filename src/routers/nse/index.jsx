@@ -218,10 +218,12 @@ const nseRouteList = [
             path: '',
             label: '业务契约',
             key: 'business-contract',
+            role:['M00000090','M00000091'],
             children: [
               {
                 path: 'business-contract/contract-list',
                 label: '契约管理',
+                role:['M00000090'],
                 element: lazyLoad(() => import('@/pages/contract/business-contract')),
               },
               {
@@ -238,18 +240,19 @@ const nseRouteList = [
               },
               {
                 path: 'business-contract/scene',
-                label: '业务属性管理',
+                label: '业务契约管理',
+                role:['M00000091'],
                 element: lazyLoad(() => import('@/pages/contract/contract-scene')),
               },
               {
                 path: 'business-contract/scene/detailsView',
-                label: '业务属性详情',
+                label: '业务契约详情',
                 hidden:true,
                 element: lazyLoad(() => import('@/pages/contract/contract-scene/detailsView')),
               },
               {
                 path: 'business-contract/scene/details',
-                label: '业务属性编辑',
+                label: '业务契约编辑',
                 hidden:true,
                 element: lazyLoad(() => import('@/pages/contract/contract-scene/details')),
               },
