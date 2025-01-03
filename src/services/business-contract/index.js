@@ -20,9 +20,9 @@ export async function queryList(param) {
     showMsg: 'notification',
   })
 }
-export async function save(param) {
+export async function save(param,type) {
   return post({
-    url: 'bizContract/create',
+    url: `bizContract/${type=='add'?'create':'save'}`,
     param,
     showMsg: 'notification',
     loading: true,
