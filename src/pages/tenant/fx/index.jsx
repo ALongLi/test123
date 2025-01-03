@@ -1,14 +1,14 @@
 import AuthWrapper from '@/components/AuthWrapper/index'
 import { MyHocPage } from '@/components/BasePage'
 import { typeMap } from '@/components/ProFormTree/index'
-import { deleteById } from '@/services/feature-manage'
 import { delAccess, getAccessTree } from '@/services/userGroup'
-import { isCanOption } from '@/utils/member'
+import { getEnvMap } from '@/utils/env'
 import { ExclamationCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import ProTable from '@ant-design/pro-table'
 import { Button, message, Modal, Tag } from 'antd'
 import { useCallback, useRef, useState } from 'react'
 import EditorForm from './Form'
+const { env } = getEnvMap()
 
 export const getEnumMap = (enumMap = []) => {
   let newEnumMap = {}
@@ -107,21 +107,27 @@ function TableList(props) {
       valueType: 'option',
       fixed: 'right',
       align: 'left',
-      render: (_, record) => [
-        <AuthWrapper key="edit" auth="FP29183">
-          <a
-            onClick={() => {
-              record.modalType = 'edit'
-              setEditRowData(record)
-              setEditModalVisit(true)
-              // onEdit(record)
-            }}>
-            编辑
-          </a>
-        </AuthWrapper>,
+      render: (_, record) => {
+        let arr = []
+        if (env == 'pro') {
+          arr.push(
+            <AuthWrapper key="edit" auth="FP29183">
+              <a
+                onClick={() => {
+                  record.modalType = 'edit'
+                  setEditRowData(record)
+                  setEditModalVisit(true)
+                  // onEdit(record)
+                }}>
+                编辑
+              </a>
+            </AuthWrapper>
+          )
+        }
 
-        <AuthWrapper key="delete" auth="FP29184">
-          {/* <Popconfirm
+        arr.push(
+          <AuthWrapper key="delete" auth="FP29184">
+            {/* <Popconfirm
             key="delete"
             title={`确认删除吗?`}
             okText="确定"
@@ -129,12 +135,14 @@ function TableList(props) {
             onConfirm={() => {
               onDelete(record)
             }}> */}
-          <a key="del" onClick={() => onDelete(record.code)}>
-            删除
-          </a>
-          {/* </Popconfirm> */}
-        </AuthWrapper>,
-      ],
+            <a key="del" onClick={() => onDelete(record.code)}>
+              删除
+            </a>
+            {/* </Popconfirm> */}
+          </AuthWrapper>
+        )
+        return arr
+      },
     },
   ]
 
@@ -187,25 +195,29 @@ function TableList(props) {
         search={{
           defaultCollapsed: false,
           labelWidth: '100',
-          optionRender: (searchConfig, formProps, dom) => [
-            ...dom.reverse(),
-
-            <AuthWrapper key="add" auth="FP29186">
-              <Button
-                id="btnAdd"
-                icon={<PlusOutlined />}
-                key="submit"
-                type="primary"
-                onClick={() => {
-                  setEditRowData({
-                    modalType: 'add',
-                  })
-                  setEditModalVisit(true)
-                }}>
-                新建
-              </Button>
-            </AuthWrapper>,
-          ],
+          optionRender: (searchConfig, formProps, dom) => {
+            let arr = [...dom.reverse()]
+            if (env == 'pro') {
+              arr.push(
+                <AuthWrapper key="add" auth="FP29186">
+                  <Button
+                    id="btnAdd"
+                    icon={<PlusOutlined />}
+                    key="submit"
+                    type="primary"
+                    onClick={() => {
+                      setEditRowData({
+                        modalType: 'add',
+                      })
+                      setEditModalVisit(true)
+                    }}>
+                    新建
+                  </Button>
+                </AuthWrapper>
+              )
+            }
+            return arr
+          },
         }}
         manualRequest={false}
         // scroll={{
