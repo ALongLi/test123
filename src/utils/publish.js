@@ -63,7 +63,6 @@ export const getReleaseOrderEvent = (status) => {
 export const getPublishUrl = (urlConfig, record, isLink) => {
   const env = getEnv()
   const { ruleNo, ruleVersion, epNos, ruleCartType } = record
-
   let linkUrl = ''
   if (ruleCartType == 'VARIABLE') {
     linkUrl = `${urlConfig[ruleCartType]}/${epNos[0]}/${ruleNo}/${ruleVersion}`

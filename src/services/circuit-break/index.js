@@ -133,3 +133,22 @@ export async function genConfigNo() {
     showMsg: true,
   })
 }
+
+// 熔断策略配置-获取告警TP群
+export async function genTpGroup() {
+  return request({
+    url: 'circuit-breaker/nse/circuit-break/tp-group/query',
+    method: 'GET',
+    showMsg: true,
+  })
+}
+
+//批量删除
+export async function bacthDelete(param) {
+  return request({
+    url: 'circuit-breaker/nse/circuit-break/delete',
+    method: 'POST',
+    param,
+    showMsg: true,
+  })
+}

@@ -17,6 +17,7 @@ import { useNavigate } from 'react-router-dom'
 import CommonStatus from '@/components/CommonStatus'
 import CommonShoping from '@/components/CommonShoping'
 import { runtimeStatusEnum } from '@/config/featureCommonTool'
+import { circuitBreakerStatusEnum, circuitBreakerStatusColorMap } from '@/config/circuitBreaker'
 
 const { TextArea } = Input;
 const TableList = () => {
@@ -36,13 +37,13 @@ const TableList = () => {
         return <Tag color='cyan'>{configNo}</Tag>
       }
     },
-    { 
+    {
       title: '接入点',
       dataIndex: 'eventPoints',
       hideInSearch: true,
       render: (_, { eventPoints }) => {
         return eventPoints ? <div>
-          {eventPoints.map((eventPoint,index) => {
+          {eventPoints.map((eventPoint, index) => {
             return <div key={index}>{eventPoint}</div>
           })}
         </div> : null
@@ -74,7 +75,29 @@ const TableList = () => {
       render: (_, record) => {
         return <CommonStatus record={record} />
       },
-    }, {
+    },
+    {
+      title: '熔断状态',
+      dataIndex: 'circuitBreakerStatus',
+      fieldProps: {
+        allowClear: true,
+      },
+      valueEnum: circuitBreakerStatusEnum,
+      // hideInTable:true,
+      render: (_, record) => {
+        switch (record.circuitBreakerStatus) {
+          case 'run':
+            return <Tag color={'green'}>{circuitBreakerStatusEnum[record.circuitBreakerStatus]}</Tag>;
+          case 'open':
+            return <Tag color={'red'}>{circuitBreakerStatusEnum[record.circuitBreakerStatus]}</Tag>;
+          case 'close':
+            return <Tag color={'grey'}>{circuitBreakerStatusEnum[record.circuitBreakerStatus]}</Tag>;
+          default:
+            return <>-</>
+        }
+      },
+    },
+    {
       title: '已运行次数/最大运行次数',
       dataIndex: 'runTimes',
       width: 100,
@@ -115,7 +138,7 @@ const TableList = () => {
       fixed: 'right',
       render: (_, record) => {
         let arr = []
-        if (isCanOption(roles,['nse_trip_full_link:view','B00000258'])) {
+        if (isCanOption(roles, ['nse_trip_full_link:view', 'B00000258'])) {
           arr.push(
             <a
               key="look"
@@ -126,7 +149,7 @@ const TableList = () => {
             </a>
           )
         }
-        if (isCanOption(roles,['nse_trip_full_link:edit','B00000259'])) {
+        if (isCanOption(roles, ['nse_trip_full_link:edit', 'B00000259'])) {
           arr.push(...[
             <CommonShoping
               record={record}
@@ -287,7 +310,7 @@ const TableList = () => {
             <Button
               key="add"
               type="primary"
-              disabled={!isCanOption(roles, ['nse_trip_full_link:edit','B00000260'])}
+              disabled={!isCanOption(roles, ['nse_trip_full_link:edit', 'B00000260'])}
               onClick={() => {
                 goto(`details`)
               }}>
@@ -323,7 +346,7 @@ const TableList = () => {
             )
 
           }
-          if (isCanOption(roles, ['nse_trip_full_link:delete','B00000260'])) {
+          if (isCanOption(roles, ['nse_trip_full_link:delete', 'B00000260'])) {
             arr.push(
               <Button
                 key="delete"
