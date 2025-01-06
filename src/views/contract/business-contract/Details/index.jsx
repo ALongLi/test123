@@ -77,7 +77,7 @@ const Details = (props) => {
       addOrUpdate: inputRow.concat(outputRow),
       ...values,
     }
-    const result = await save(param,type)
+    const result = await save(param,type) //test
     if (result.code == '0') {
       Modal.info({
         title: '保存结果',
