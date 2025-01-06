@@ -1,6 +1,13 @@
 import { typeMap } from '@/components/ProFormTree/index'
 import { saveTenant, tenantDetail } from '@/services/tenant/user'
-import { addAccess, getAccessTree, saveAccess, updateAccess } from '@/services/userGroup'
+import {
+  addAccess,
+  getAccessTree,
+  saveAccess,
+  saveSyncAccess,
+  updateAccess,
+} from '@/services/userGroup'
+import { getEnv, getEnvMap } from '@/utils/env'
 import { ModalForm, ProFormSelect, ProFormText, ProFormTreeSelect } from '@ant-design/pro-form'
 import { useAsyncEffect } from 'ahooks'
 import { Col, Form, message, Row } from 'antd'
@@ -62,6 +69,23 @@ export default (props) => {
         {...formItemLayout}
         layout="horizontal"
         labelAlign="right"
+        submitter={{
+          // 配置按钮文本
+          searchConfig: {
+            submitText: getEnv() == 'pro' ? '保存并同步到FWS环境' : '保存',
+            // submitText: 'pro' == 'pro' ? '保存并同步到FWS环境' : '保存',
+          },
+          // 配置按钮的属性
+          // resetButtonProps: {
+          //   style: {
+          //     // 隐藏重置按钮
+          //     display: 'none',
+          //   },
+          // },
+          // render: (props, doms) => {
+          //   return doms
+          // },
+        }}
         modalProps={{
           onCancel: onCancel,
         }}
@@ -73,15 +97,29 @@ export default (props) => {
           }
           try {
             // await form.validateFields()
-            const { code } = await saveAccess({
+            const { code, body } = await saveAccess({
               ...detail,
               ...values,
             })
-
             if (code == 0) {
+              // if (getEnv() == 'pro') {
+              // if (window.domainMap.tacFwsWeb) {
+              // 同步到FWS环境
+              const { code } = await saveSyncAccess({
+                ...body,
+              })
+
               message.success('操作成功')
               props.reload()
               return true
+              // } else {
+              //   message.success('操作成功')
+              //   props.reload()
+              //   return true
+              // }
+              // message.success('操作成功')
+              // props.reload()
+              // return true
             }
           } catch (errorInfo) {
             console.log('Failed:', errorInfo)
