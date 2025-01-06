@@ -223,7 +223,7 @@ export function saveUserAdd(data) {
   return post({
     url: 'access-manage/user-access/add',
     data,
-    showMsg: 'notification',
+    showMsg: false,
   })
 }
 // 用户删除
