@@ -136,7 +136,7 @@ function Detail({ goto, query, roles, userInfo }) {
     }else{
       Modal.error({
        
-        title: '保存失败',
+        title: '操作失败',
         content:<div>{res?.message || '请检查租户码'}</div>,
         zIndex: 1100,
       })
