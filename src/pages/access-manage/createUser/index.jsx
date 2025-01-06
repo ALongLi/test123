@@ -57,11 +57,17 @@ function Detail({ goto, query, roles, userInfo }) {
         icon: <ExclamationCircleOutlined />,
         content: '您已拥有该租户下用户权限，即将跳转到该租户下角色申请页面',
         okText: '确认',
-        cancelText: '取消',
+        cancelText: '前往角色申请页',
         onOk: async (close) => {
           console.log('url222', window.location.href)
           const newOriginUrl = trimUrl(window.location.href)
           console.log('newOriginUrl', newOriginUrl)
+          window.location.href = newOriginUrl + '/approval/permission/application'
+          close()
+        },
+        onCancel:async (close) => {
+          const tenToken = await getTenantGenerate({ tenantId: tenantId })
+          const newOriginUrl = trimUrl(window.location.href)
           window.location.href = newOriginUrl + '/approval/permission/application'
           close()
         },
@@ -108,12 +114,16 @@ function Detail({ goto, query, roles, userInfo }) {
         icon: <ExclamationCircleOutlined />,
         content: '您已提交该租户下用户申请，请点击确认前往角色申请页',
         okText: '确认',
-        cancelText: '取消',
+        cancelText: '前往角色申请页',
         onOk: async (close) => {
           const tenToken = await getTenantGenerate({ tenantId: tenantId })
-          console.log('url222', window.location.href)
           const newOriginUrl = trimUrl(window.location.href)
-          console.log('newOriginUrl', newOriginUrl)
+          window.location.href = newOriginUrl + '/approval/permission/application'
+          close()
+        },
+        onCancel:async (close) => {
+          const tenToken = await getTenantGenerate({ tenantId: tenantId })
+          const newOriginUrl = trimUrl(window.location.href)
           window.location.href = newOriginUrl + '/approval/permission/application'
           close()
         },
