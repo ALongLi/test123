@@ -133,6 +133,14 @@ function Detail({ goto, query, roles, userInfo }) {
       //   goto('/approval/permission/application')
       // }, 1000)
      
+    }else{
+      Modal.error({
+       
+        title: '保存失败',
+        content:<div>{res?.message || '请检查租户码'}</div>,
+        zIndex: 1100,
+      })
+    
     }
   }
 
