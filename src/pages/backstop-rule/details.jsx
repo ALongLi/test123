@@ -302,7 +302,7 @@ function Index(props) {
                   span: 22,
                 }}>
                 <CodeEditor
-                  side={{ dataSource: dataSource, width: 404,showTags:[false, true, false, false, false] }}
+                  side={{ dataSource: dataSource, width: 404,showTags:[false, false, false, false, false] }}
                   originalScript={details?.scriptContent}
                   historyType="BACKSTOP_RULE"
                   ruleNo={details?.ruleNo}
