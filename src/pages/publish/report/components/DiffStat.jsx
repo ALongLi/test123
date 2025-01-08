@@ -58,7 +58,6 @@ export default function Diffstat(props) {
     title: '',
     subTitle: '',
   })
-  const [tableKey, setTableKey] = useState(0)
 
   useEffect(() => {
     const releaseTarNo = querystring('releaseOrderNo', location.href)
@@ -485,18 +484,17 @@ export default function Diffstat(props) {
         title="抽样"
         open={modalVisible}
         maskClosable={false}
+        destroyOnClose={true} //关闭时销毁 Modal 里的子元素,每次打开modal ,table组件重新渲染
         onOk={() => {
           //
         }}
         onCancel={() => {
           setModalVisible(false)
-          setTableKey(tableKey + 1) //下一次再点抽样时，触发table组件重新渲染
         }}
         footer={false}
         zIndex={1001}>
         <div className="of_auto">
           <Table
-            key={tableKey} //添加一个唯一的key属性
             dataSource={sampleDataSource}
             columns={sampleColumns}
             pagination={{ pageSize: 10 }}
