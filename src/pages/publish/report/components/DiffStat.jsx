@@ -58,6 +58,8 @@ export default function Diffstat(props) {
     title: '',
     subTitle: '',
   })
+  const [tableKey, setTableKey] = useState(0)
+
   useEffect(() => {
     const releaseTarNo = querystring('releaseOrderNo', location.href)
     console.log({ releaseTarNo })
@@ -202,12 +204,13 @@ export default function Diffstat(props) {
               })
               setSampleDataSource(body)
               // setRowData(row)
-              ruleTypeEnum[ruleType]
+              // ruleTypeEnum[ruleType]
               setState({
                 title: `(${ruleName}) ${ruleTypeEnum[ruleType]}抽样`,
                 subTitle: `${ruleTypeEnum[ruleType]}结果`,
               })
               setModalVisible(true)
+
             }}>
             抽样
           </a>
@@ -487,11 +490,13 @@ export default function Diffstat(props) {
         }}
         onCancel={() => {
           setModalVisible(false)
+          setTableKey(tableKey + 1) //下一次再点抽样时，触发table组件重新渲染
         }}
         footer={false}
         zIndex={1001}>
         <div className="of_auto">
           <Table
+            key={tableKey} //添加一个唯一的key属性
             dataSource={sampleDataSource}
             columns={sampleColumns}
             pagination={{ pageSize: 10 }}
