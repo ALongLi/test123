@@ -15,12 +15,12 @@ class Index extends Component {
   state = {}
   async componentDidMount() {
     const query = this.props?.query || {}
-    const { ruleNo,version='' } = query
+    const { ruleNo,ruleVersion='' } = query
     let details = {}
     if (ruleNo) {
       let res = await getDetail({
         configNo:ruleNo,
-        version
+        version:ruleVersion
       })
       if (res.code === '0') {
         details = res.body
