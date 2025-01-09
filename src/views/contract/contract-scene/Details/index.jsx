@@ -24,7 +24,7 @@ import { CodeEditor } from '@/components/CodeEditor'
 import { ModalTest } from '@/components/ScriptTest/index'
 import { Expression } from '@/components/index'
 import { EditTableScene, History } from '../../component'
-import { save, queryList,validateEnum } from '@/services/business-contract/bizScene'
+import { save, queryList, validateEnum } from '@/services/business-contract/bizScene'
 import { querystring } from '@ctrip/nfes-util'
 import { checkQualified } from '@/utils/common'
 import { compile, parse } from '@/services/script'
@@ -54,16 +54,16 @@ const formItemLayout = {
 
 const Details = (props) => {
   const { query, goto } = props
-  let { type} = query
+  let { type } = query
   const [details, setDetail] = useState(() => {
     return {
       ...props.details,
       condition: props.details.condition ? JSON.parse(props.details.condition) : {},
-      requestFields:props.details.requestFields || [],
-      resultFields:props.details.resultFields || [],
+      requestFields: props.details.requestFields || [],
+      resultFields: props.details.resultFields || [],
     }
   })
-  const [currentEpNo,setEpNo]=useState(props.details.epNo || '')
+  const [currentEpNo, setEpNo] = useState(props.details.epNo || '')
   const [form] = Form.useForm()
   const eventPointWrite = useSelector(({ common }) => common?.eventPointWrite)
   const [fieldsData, setFieldsData] = useState([])
@@ -83,7 +83,10 @@ const Details = (props) => {
 
   useEffect(() => {
     const initData = async () => {
-      const result = await queryList({ pageNo: 1, pageSize: 10000 })
+      if (!details.epNo) {
+        return
+      }
+      const result = await queryList({ pageNo: 1, pageSize: 10000, epNo: details.epNo })
       console.log('result', result)
       if (result.code == '0') {
         const father = result.body.data.map((item) => {
@@ -98,16 +101,18 @@ const Details = (props) => {
     initData()
   }, [])
   const submit = async (values) => {
+    await inputTableRef?.current?.checkForm()
     let param = {
       epNo: values.epNo,
       path: values.parentConfigNo ? `${values.parentConfigNo}.${values.configNo}` : values.configNo,
       configNo: values.configNo,
       desc: values.desc,
       condition: JSON.stringify(values.condition),
-      requestFields:values.requestFields || [],
+      requestFields: loopConvertField(values.requestFields || []),
       requestScriptBody: values.requestScriptBody,
-      resultFields:values.resultFields || [],
-      resultScriptBody:values.resultScriptBody || ""
+      resultFields: loopConvertField(values.resultFields || []),
+      resultScriptBody: values.resultScriptBody || '',
+      comment: values.comment,
     }
     if (type == 'edit') {
       param['id'] = details.id
@@ -129,30 +134,25 @@ const Details = (props) => {
       },
     })
   }
-  const loopConvertField=(data)=>{
-    const loopData=(data,parentItem)=>{
-      return  data.map((row)=>{
-        if( row?.children?.length > 0){
-          const newChildren=loopData(row.children,row)
+  const loopConvertField = (data) => {
+    const loopData = (data, parentItem) => {
+      return data.map((row) => {
+        if (row?.children?.length > 0) {
+          const newChildren = loopData(row.children, row)
           return {
             ...row,
-            id:row.id.indexOf('add_')>-1?null:row.id, //纯新增的时候行号前有add_前缀，提交给后端时去掉，后端根据id来判断是新增还是修改
-            path:row.level>0?`${parentItem.name}.${row.name}`:row.name,
-            required:row.required=='Y'?true:false,
-            children:newChildren
+            required: row.required == 'Y' ? true : false,
+            children: newChildren,
           }
-        }else{
+        } else {
           return {
             ...row,
-            id:row.id.indexOf('add_')>-1?null:row.id, //纯新增的时候行号前有add_前缀，提交给后端时去掉，后端根据id来判断是新增还是修改
-            required:row.required=='Y'?true:false,
-            path:row.level>0?`${parentItem.name}.${row.name}`:row.name
+            required: row.required == 'Y' ? true : false,
           }
         }
-
-       })
+      })
     }
-    const newdata=loopData(data)
+    const newdata = loopData(data)
     return newdata
   }
 
@@ -263,8 +263,8 @@ const Details = (props) => {
                   style={{ width: '100%' }}
                   allowClear
                   disabled={type == 'edit'}
-                  onChange={async(val)=>{
-                    const result = await queryList({ pageNo: 1, pageSize: 10000,epNo:val })
+                  onChange={async (val) => {
+                    const result = await queryList({ pageNo: 1, pageSize: 10000, epNo: val })
                     if (result.code == '0') {
                       const father = result.body.data.map((item) => {
                         return {
@@ -275,8 +275,7 @@ const Details = (props) => {
                       setFaScene(father)
                     }
                     setEpNo(val)
-                  }}
-                  >
+                  }}>
                   {eventPointWrite?.writeList?.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
@@ -331,7 +330,7 @@ const Details = (props) => {
               {
                 label: '入参配置',
                 key: '1',
-                forceRender:true,
+                forceRender: true,
                 children: (
                   <div>
                     <FormItem label="" name="requestFields" {...formItemLayout}>
@@ -364,7 +363,7 @@ const Details = (props) => {
               {
                 label: '出参配置',
                 key: '2',
-                forceRender:true,
+                forceRender: true,
                 children: (
                   <div>
                     <FormItem label="" name="resultFields" {...formItemLayout}>

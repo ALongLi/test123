@@ -29,7 +29,7 @@ function TableList(props) {
   const [expandedRowKeys, setExpandedRowKeys] = useState([])
   const initColumns = [
     {
-      title: '场景名称',
+      title: '契约编码',
       dataIndex: 'configNo',
     },
     {
@@ -39,7 +39,7 @@ function TableList(props) {
       valueEnum: eventPointWrite.selectMap,
     },
     {
-      title: '场景描述',
+      title: '业务契约描述',
       dataIndex: 'desc',
       hideInSearch: true,
     },

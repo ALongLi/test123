@@ -2,21 +2,21 @@ import React, { useState, useRef, useEffect, useImperativeHandle } from 'react'
 import { EditableProTable } from '@ant-design/pro-table'
 import { Form, Card, Button, Select, Popover, message, Popconfirm, Modal } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
-import {getDetail,queryFieldList} from '@/services/business-contract'
+import { getDetail, queryFieldList } from '@/services/business-contract'
 import { contractType } from './config'
 import { cloneDeep } from 'lodash-es'
 function Index(props) {
   const {
-    query: {epNo },
+    query: { epNo },
     fieldsData,
     tableRef,
-    validateType,  //两个值REQUEST、RESPONSE
-    type
+    validateType, //两个值REQUEST、RESPONSE
+    type,
   } = props
-  const title=validateType=='REQUEST'?"契约入参":"契约出参"
+  const title = validateType == 'REQUEST' ? '契约入参' : '契约出参'
   const [dataSource, setDataSource] = useState(fieldsData)
   const [editableKeys, setEditableRowKeys] = useState([])
-  const [selectedRowKeys, setSelectedRowKeys] = useState([]);
+  const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [expandedRowKeys, setExpandedRowKeys] = useState(() => {
     let ids = []
     const recursion = (dataSource) => {
@@ -91,52 +91,47 @@ function Index(props) {
   /* 
     将多层嵌套的数组转换成平铺的map结像
   */
-  const loopConvertDataToMap=(data,parent={},map={})=>{
-    for(let i=0;i<data.length;i++){
-         let item=data[i]
-         const path=item.level==0?item.name:`${parent.path}.${item.name}`
-         item['path']=path
-         map[item.id]={
-            desc:item.desc,
-            id:item.id,
-            level:item.level,
-            name:item.name,
-            remark:item.remark,
-            required:item.required,
-            type:item.type,
-            parent:parent,
-            path:path,
-            configNo:item.configNo
-         }
-         if(item.children){
-            //第一个参数要遍历的子集数据，第二个参数父级数据(把children去掉此时不需要了),第三个参数当前map对像
-            loopConvertDataToMap(item.children,{...item,children:null},map)
-         }
+  const loopConvertDataToMap = (data, parent = {}, map = {}) => {
+    for (let i = 0; i < data.length; i++) {
+      let item = data[i]
+      const path = item.level == 0 ? item.name : `${parent.path}.${item.name}`
+      item['path'] = path
+      map[item.id] = {
+        desc: item.desc,
+        id: item.id,
+        level: item.level,
+        name: item.name,
+        remark: item.remark,
+        required: item.required,
+        type: item.type,
+        parent: parent,
+        path: path,
+        configNo: item.configNo,
+      }
+      if (item.children) {
+        //第一个参数要遍历的子集数据，第二个参数父级数据(把children去掉此时不需要了),第三个参数当前map对像
+        loopConvertDataToMap(item.children, { ...item, children: null }, map)
+      }
     }
     return map
   }
   //根据父节点编辑查下一层级子节点
-  const expandRootConfig=async(action,record)=>{
+  const expandRootConfig = async (action, record) => {
     debugger
-    const childNode=await queryFieldList({epNo,rootConfigNo:record.configNo,isDraft:true})
-    if(childNode.body?.length==0){
-      return 
+    const childNode = await queryFieldList({ epNo, rootConfigNo: record.configNo, isDraft: true })
+    if (childNode.body?.length == 0) {
+      return
     }
     const mergeData = (data) => {
       return data.map((item) => {
         if (item.id === record.id) {
           return {
             ...item,
-            isExpand:true,  //这个参数用来标识以经展开过了，展开时要做数据合并，为避免重复操作，通过该标识控制
+            isExpand: true, //这个参数用来标识以经展开过了，展开时要做数据合并，为避免重复操作，通过该标识控制
             children:
               item?.children?.length > 0
-                ? [
-                    ...item.children,
-                    ...childNode.body
-                  ]
-                : [
-                  ...childNode.body
-                ]
+                ? [...item.children, ...childNode.body]
+                : [...childNode.body],
           }
         } else {
           if (item.children) {
@@ -150,10 +145,9 @@ function Index(props) {
         }
       })
     }
-    const newDataSource=mergeData(dataSource)
+    const newDataSource = mergeData(dataSource)
     setDataSource(newDataSource)
     setExpandedRowKeys([...expandedRowKeys, record?.id])
-
   }
   const columns = [
     {
@@ -187,9 +181,9 @@ function Index(props) {
           rules: [{ required: true, message: '此项为必填项' }],
         }
       },
-      render:(val,record)=>{
-        return <span>{val==true?"是":"否"}</span>
-      }
+      render: (val, record) => {
+        return <span>{val == true ? '是' : '否'}</span>
+      },
     },
     {
       title: '字段描述',
@@ -216,12 +210,12 @@ function Index(props) {
       align: 'center',
       fixed: 'right',
       render: (text, record, _, action) => {
-        let arr=[]
+        let arr = []
         if (type !== 'view') {
-          arr=[
+          arr = [
             <a
               key="addChildrenItem"
-              disabled={record?.level > 3 || !/List|Map/.test(record?.type)}  //类型是list或object的，则可以添加子节点
+              disabled={record?.level > 3 || !/List|Map/.test(record?.type)} //类型是list或object的，则可以添加子节点
               onClick={() => {
                 onAdd(action, record)
               }}>
@@ -237,65 +231,71 @@ function Index(props) {
           ]
         }
 
-        if(record.hasChild && !record.isExpand){
+        if (record.hasChild && !record.isExpand) {
           //有父节点，且已经展开过，则不再显示展开子节点入口
           arr.push(
             <a
-            key="expandChildrenItem"
-            onClick={() => {
-              expandRootConfig(action, record)
-            }}>
-            展开
-          </a>,
+              key="expandChildrenItem"
+              onClick={() => {
+                expandRootConfig(action, record)
+              }}>
+              展开
+            </a>
           )
         }
 
         return arr
       },
-    }
-  ]  
+    },
+  ]
   const rowSelection = {
     selectedRowKeys,
-    onChange:(newSelectedRowKeys)=>{
-        setSelectedRowKeys(newSelectedRowKeys);
-    }
-  };
+    onChange: (newSelectedRowKeys) => {
+      setSelectedRowKeys(newSelectedRowKeys)
+    },
+    getCheckboxProps: (record) => {
+      return {
+        disabled: record.isDefault, // 将所有行的选择框禁用
+      }
+    },
+  }
 
-   // 向父组件暴露的方法
-   useImperativeHandle(tableRef, () => ({
+  // 向父组件暴露的方法
+  useImperativeHandle(tableRef, () => ({
     checkForm: async () => {
-        await tableForm?.validateFields()
-        if(selectedRowKeys.length==0){
-            return {code:"-1"}
-        }
-        return {code:"0"}
+      await tableForm?.validateFields()
+      if (selectedRowKeys.length == 0) {
+        return { code: '-1' }
+      }
+      return { code: '0' }
     },
 
     // getVal 就是暴露给父组件的方法
     //type:两个值add, del， add是点了保存，del是点了删除
     getTableData: () => {
-       const mapdata=loopConvertDataToMap(dataSource)
-       let rowData=[]
-        selectedRowKeys.forEach((id)=>{
-            const row=mapdata[id]
-            const tmp={
-              "desc": row.desc,
-              "name": row.name,
-              "path":row.path,
-              "required": row.required=='Y'?true:false,
-              "type":row.type ,
-              "validateType": validateType,
-              "configNo":row.configNo
-          }
-          if(row.id.indexOf('add_')=='-1'){
-            //id前面带add，是表格新增行临时生成的，不用传给后端，已存在的要伟给后端
-            tmp["id"]=row.id
-          }
-            rowData.push(tmp)
-        })
-        return rowData
+      const mapdata = loopConvertDataToMap(dataSource)
+      let rowData = []
+      selectedRowKeys.forEach((id) => {
+        const row = mapdata[id]
+        const tmp = {
+          desc: row.desc,
+          name: row.name,
+          path: row.path,
+          required: row.required == 'Y' ? true : false,
+          type: row.type,
+          validateType: validateType,
+          configNo: row.configNo,
+          remark:row.remark
+        }
+        if (row.id.indexOf('add_') == '-1') {
+          //id前面带add，是表格新增行临时生成的，不用传给后端，已存在的要伟给后端
+          tmp['id'] = row.id
+        }
+        rowData.push(tmp)
+      })
+      return rowData
     },
-    getDelRow:()=>{
+    getDelRow: () => {
       debugger
       // if(selectedRowKeys.length==0){
       //   Modal.error({
@@ -304,150 +304,149 @@ function Index(props) {
       //   })
       //   return
       // }
-      const newdata=cloneDeep(dataSource)
+      const newdata = cloneDeep(dataSource)
       console.log(actionRef.current)
-      const delIdList=[],delPostIdList=[]
-      selectedRowKeys.forEach((id)=>{
-        if(id.indexOf('add')>-1){
-           delIdList.push(id)
-        }else{
+      const delIdList = [],
+        delPostIdList = []
+      selectedRowKeys.forEach((id) => {
+        if (id.indexOf('add') > -1) {
+          delIdList.push(id)
+        } else {
           delPostIdList.push(id)
         }
       })
       //删除分两部，1部分是表格中临时加的还没经过数据库保存，这部分数据直接删除
-      delIdList.forEach((id)=>{
-         const loopCheck=function(data){
-            for(let i=0;i<data.length;i++){
-              const item=data[i]
-              if(item.id==id){
-                data.splice(i,1)
-                return
-              }
-              if(item.children){
-                loopCheck(item.children)
-              }
-
+      delIdList.forEach((id) => {
+        const loopCheck = function (data) {
+          for (let i = 0; i < data.length; i++) {
+            const item = data[i]
+            if (item.id == id) {
+              data.splice(i, 1)
+              return
             }
-         }
-         loopCheck(newdata)
+            if (item.children) {
+              loopCheck(item.children)
+            }
+          }
+        }
+        loopCheck(newdata)
       })
-      if(delPostIdList.length==0){
+      if (delPostIdList.length == 0) {
         setDataSource(newdata)
         setSelectedRowKeys([])
       }
       //数据直接删除end
-      
+
       //另一部分在库里有，要提交给服务端来删除
-      const mapdata=loopConvertDataToMap(newdata)
-      let rowData=[]
-      delPostIdList.forEach((id)=>{
-          const row=mapdata[id]
-          const tmp={
-            "desc": row.desc,
-            "name": row.name,
-            "path":row.level>0?`${row.parent.name}.${row.name}`:row.name,
-            "required": row.required=='Y'?true:false,
-            "type":row.type ,
-            "validateType": validateType,
-            "configNo":row.configNo
+      const mapdata = loopConvertDataToMap(newdata)
+      let rowData = []
+      delPostIdList.forEach((id) => {
+        const row = mapdata[id]
+        const tmp = {
+          desc: row.desc,
+          name: row.name,
+          path: row.level > 0 ? `${row.parent.name}.${row.name}` : row.name,
+          required: row.required == 'Y' ? true : false,
+          type: row.type,
+          validateType: validateType,
+          configNo: row.configNo,
         }
         rowData.push(tmp)
       })
 
       return rowData
     },
-    reset:async()=>{
-      const fieldList=await queryFieldList({ epNo,isDraft:true})
-      const param=fieldList.body?.filter((item)=>{
-        return item.validateType==validateType
+    reset: async () => {
+      const fieldList = await queryFieldList({ epNo, isDraft: true })
+      const param = fieldList.body?.filter((item) => {
+        return item.validateType == validateType
       })
       setDataSource(param)
       setSelectedRowKeys([])
-    }
+    },
   }))
 
   return (
     <div>
-
-        <EditableProTable
-          expandable={{
-            defaultExpandAllRows: true,
-            indentSize: 10,
-            expandedRowKeys,
-            onExpand: (expanded, record) => {
-                if (expanded) {
-                  setExpandedRowKeys([...expandedRowKeys, record?.id])
-                } else {
-                  setExpandedRowKeys(expandedRowKeys.filter((item) => item !== record?.id))
-                }
-            },
-          }}
-          bordered
-          actionRef={actionRef}
-          editableFormRef={formRef}
-          rowKey="id"
-          headerTitle=""
-          maxLength={5}
-          recordCreatorProps={false}
-          columns={columns}
-          value={dataSource}
-          onChange={setDataSource}
-          toolBarRender={() => [
-            type !== 'view' && (
-              <Button
-                type="dashed"
+      <EditableProTable
+        expandable={{
+          defaultExpandAllRows: true,
+          indentSize: 10,
+          expandedRowKeys,
+          onExpand: (expanded, record) => {
+            if (expanded) {
+              setExpandedRowKeys([...expandedRowKeys, record?.id])
+            } else {
+              setExpandedRowKeys(expandedRowKeys.filter((item) => item !== record?.id))
+            }
+          },
+        }}
+        bordered
+        actionRef={actionRef}
+        editableFormRef={formRef}
+        rowKey="id"
+        headerTitle=""
+        maxLength={5}
+        recordCreatorProps={false}
+        columns={columns}
+        value={dataSource}
+        onChange={setDataSource}
+        toolBarRender={() => [
+          type !== 'view' && (
+            <Button
+              type="dashed"
+              onClick={() => {
+                const id = `add_0${Date.now()}`
+                actionRef.current?.addEditRecord?.(
+                  {
+                    id,
+                    level: 0,
+                  },
+                  { newRecordType: 'dataSource', position: 'top' }
+                )
+              }}
+              icon={<PlusOutlined />}>
+              新增
+            </Button>
+          ),
+        ]}
+        editable={{
+          type: 'multiple',
+          editableKeys,
+          form: tableForm,
+          onChange: setEditableRowKeys,
+          // 实时保存
+          onValuesChange: (record, recordList) => {
+            setDataSource(recordList)
+          },
+          actionRender: (row, config, defaultDom) => {
+            let arr = [
+              <a
+                key="addChildrenItem"
+                disabled={row?.level > 3 || !/List|Map/.test(row?.type)}
                 onClick={() => {
-                  const id = `add_0${Date.now()}`
-                  actionRef.current?.addEditRecord?.(
-                    {
-                      id,
-                      level: 0,
-                    },
-                    { newRecordType: 'dataSource', position: 'top' }
-                  )
-                }}
-                icon={<PlusOutlined />}>
-                新增
-              </Button>
-            ),
-          ]}
-          editable={{
-            type: 'multiple',
-            editableKeys,
-            form: tableForm,
-            onChange: setEditableRowKeys,
-            // 实时保存
-            onValuesChange: (record, recordList) => {
-              setDataSource(recordList)
-            },
-            actionRender: (row, config, defaultDom) => {
-              let arr= [
+                  onAdd(actionRef, row)
+                }}>
+                添加子节点
+              </a>,
+            ]
+            if (row.hasChild && !row.isExpand) {
+              //有父节点，且已经展开过，则不再显示展开子节点入口
+              arr.push(
                 <a
-                  key="addChildrenItem"
-                  disabled={row?.level > 3 || !/List|Map/.test(row?.type)}
-                  onClick={() => {
-                    onAdd(actionRef, row)
-                  }}>
-                  添加子节点
-                </a>,
-              ]
-              if(row.hasChild && !row.isExpand){
-                //有父节点，且已经展开过，则不再显示展开子节点入口
-                arr.push(
-                  <a
                   key="expandChildrenItem"
                   onClick={() => {
                     expandRootConfig(actionRef, row)
                   }}>
                   展开
-                </a>,
-                )
-              }
-              return arr
-            },
-          }}
-          rowSelection={rowSelection}
-        />
+                </a>
+              )
+            }
+            return arr
+          },
+        }}
+        rowSelection={rowSelection}
+      />
     </div>
   )
 }

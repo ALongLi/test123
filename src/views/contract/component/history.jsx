@@ -28,9 +28,8 @@ function Index(props) {
       dataIndex: 'status',
       valueEnum: {
         DRAFT: { text: '草稿版本', status: 'Warning' },
-        FREEZING: { text: '冻结版本', status: 'Success' },
-        ONLINE: { text: '线上版本', status: 'Processing' },
-        RELEASE: { text: '历史版本', status: 'Default' },
+        ONLINE: { text: '生产版本(启用)', status: 'Success' },
+        OFFLINE: { text: '生产版本(禁用)', status: 'Error' },
       },
     },
     {
@@ -59,7 +58,11 @@ function Index(props) {
     },
     {
       title: '操作',
-      render: (_, record) => {
+      render: (_, record,rowIndex) => {
+        if(rowIndex==0 && record.status=='ONLINE'){
+          //最新一条是生产启用，则不显示版本差异和回退按钮
+          return <></>
+        }
         return (
           <Space size="middle">
             <a
@@ -68,8 +71,10 @@ function Index(props) {
               }}>
               版本差异
             </a>
-            {type == 'edit' && (
+            {type == 'edit' && record.status!='DRAFT' && (
+              //编辑页且状态非草稿，显示回退按钮
               <a
+               disable={true}
                 onClick={() => {
                   rollback(record)
                 }}>
@@ -87,24 +92,31 @@ function Index(props) {
     if (code == '-1') {
       return
     }
-    let diffArr = [
-      <div className="mb20 diffBorder ofa mah500 w100b">
-        <ReactDiffViewer
-          leftTitle={`add(当前版本)`}
-          rightTitle={`add(线上)`}
-          oldValue={""}
-          newValue={JSON.stringify(body.add)}
-        />
-      </div>,
-      <div className="mb20 diffBorder ofa mah500 w100b">
-        <ReactDiffViewer
-          leftTitle={`delete(当前版本)`}
-          rightTitle={`delete(线上)`}
-          oldValue={JSON.stringify(body.delete)}
-          newValue={""}
-        />
-      </div>,
-    ]
+    let diffArr = []
+    if (body.add.length > 0) {
+      diffArr.push(
+        <div className="mb20 diffBorder ofa mah500 w100b">
+          <ReactDiffViewer
+            leftTitle={`当前版本(${version})`}
+            rightTitle={`生产版本(${body.diffVersion})`}
+            oldValue={''}
+            newValue={JSON.stringify(body.add)}
+          />
+        </div>
+      )
+    }
+    if (body.delete.length > 0) {
+      diffArr.push(
+        <div className="mb20 diffBorder ofa mah500 w100b">
+          <ReactDiffViewer
+            leftTitle={`当前版本(${version})`}
+            rightTitle={`生产版本(${body.diffVersion})`}
+            oldValue={JSON.stringify(body.delete)}
+            newValue={''}
+          />
+        </div>
+      )
+    }
     body.update?.forEach((item) => {
       let leftTitlt,
         rightTitle,
@@ -122,8 +134,8 @@ function Index(props) {
       diffArr.push(
         <div className="mb20 diffBorder ofa mah500 w100b">
           <ReactDiffViewer
-            leftTitle={leftTitlt}
-            rightTitle={rightTitle}
+            leftTitle={`当前版本(${version})`}
+            rightTitle={`生产版本(${body.diffVersion})`}
             oldValue={leftValue}
             newValue={rightValue}
           />
@@ -146,7 +158,7 @@ function Index(props) {
             title: '回退提示',
             content: <div>回退成功</div>,
             onOk() {
-              location.reload()
+              goto('/business-contract/contract-list')
             },
           })
         } else {
@@ -170,14 +182,14 @@ function Index(props) {
   return (
     <Card title="历史版本">
       <ProTable
-      rowKey="version"
-      columns={columns}
-      pagination={false}
-      search={false}
-      dataSource={dataSource}
-      size="large"
-      options={{ density: false }}
-    />
+        rowKey="version"
+        columns={columns}
+        pagination={false}
+        search={false}
+        dataSource={dataSource}
+        size="large"
+        options={{ density: false }}
+      />
       <Modal
         title="版本比对详情"
         footer={false}

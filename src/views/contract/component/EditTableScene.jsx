@@ -277,16 +277,16 @@ function Index(props) {
           />
         )
       },
-    },
-    {
-      title: '类型',
-      dataIndex: 'type',
-      valueEnum: contractType,
       formItemProps: () => {
         return {
           rules: [{ required: true, message: '此项为必填项' }],
         }
       },
+    },
+    {
+      title: '类型',
+      dataIndex: 'type',
+      valueEnum: contractType,
       fieldProps: (from, { rowKey, rowIndex }) => {
         return {
           showSearch: true,
@@ -308,45 +308,25 @@ function Index(props) {
         }
       },
       render: (val, record) => {
-        return <span>{val == true ? '是' : '否'}</span>
+        return <span>{record.required == true ? '是' : '否'}</span>
       },
     },
     {
       title: '字段描述',
       dataIndex: 'desc',
-      formItemProps: () => {
-        return {
-          rules: [{ required: true, message: '此项为必填项' }],
-        }
-      },
     },
     {
       title: '枚举备注',
       dataIndex: 'remark',
-      formItemProps: () => {
-        return {
-          rules: [{ required: false, message: '此项为必填项' }],
-        }
-      },
     },
     {
       title: '校验条件',
-      dataIndex: 'validate',
-      formItemProps: () => {
-        return {
-          rules: [{ required: false, message: '此项为必填项' }],
-        }
-      },
+      dataIndex: 'condition',
       valueEnum: enumVal.map,
     },
     {
       title: '校验内容',
       dataIndex: 'content',
-      formItemProps: () => {
-        return {
-          rules: [{ required: false, message: '此项为必填项' }],
-        }
-      },
     },
     {
       title: '操作',
@@ -399,6 +379,9 @@ function Index(props) {
       })
       setDataSource(param)
       setSelectedRowKeys([])
+    },
+    checkForm: async () => {
+      await tableForm?.validateFields()
     },
   }))
 
