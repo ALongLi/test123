@@ -69,7 +69,9 @@ function Detail(props) {
 
   const [searchParams] = useSearchParams()
   const type = searchParams.get('type')
-  const [details, setDetails] = useState({})
+  const [details, setDetails] = useState({
+    useContextClass: false,
+  })
   const dataTypeOpt = useSelector(({ common, user }) => {
     return common?.featureList?.featureEnum
   })
@@ -91,7 +93,7 @@ function Detail(props) {
         ruleNo,
         ruleVersion: searchParams.get('ruleVersion'),
       })
-      form.setFieldsValue({ ...body, comment: '' })
+      form.setFieldsValue({ ...body, comment: '', useContextClass: body.useContextClass || false })
     }
   }, [])
 
