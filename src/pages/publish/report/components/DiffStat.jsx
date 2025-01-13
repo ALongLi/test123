@@ -58,6 +58,7 @@ export default function Diffstat(props) {
     title: '',
     subTitle: '',
   })
+
   useEffect(() => {
     const releaseTarNo = querystring('releaseOrderNo', location.href)
     console.log({ releaseTarNo })
@@ -202,12 +203,13 @@ export default function Diffstat(props) {
               })
               setSampleDataSource(body)
               // setRowData(row)
-              ruleTypeEnum[ruleType]
+              // ruleTypeEnum[ruleType]
               setState({
                 title: `(${ruleName}) ${ruleTypeEnum[ruleType]}抽样`,
                 subTitle: `${ruleTypeEnum[ruleType]}结果`,
               })
               setModalVisible(true)
+
             }}>
             抽样
           </a>
@@ -482,6 +484,7 @@ export default function Diffstat(props) {
         title="抽样"
         open={modalVisible}
         maskClosable={false}
+        destroyOnClose={true} //关闭时销毁 Modal 里的子元素,每次打开modal ,table组件重新渲染
         onOk={() => {
           //
         }}
