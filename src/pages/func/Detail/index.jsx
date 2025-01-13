@@ -281,7 +281,7 @@ function Detail(props) {
                   name="inputs"
                   defaultLayout={false}
                   localOpt={true}
-                  checkEmpty={true}
+                  checkEmpty={false}
                   showAbnormal
                 />
               </ProForm.Item>
