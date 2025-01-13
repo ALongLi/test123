@@ -1,7 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Form, Card, Row, Col, Space, Button, message, notification, Modal } from 'antd'
 
-import ProForm, { ProFormText, ProFormSelect, ProFormTextArea } from '@ant-design/pro-form'
+import ProForm, {
+  ProFormText,
+  ProFormSelect,
+  ProFormTextArea,
+  ProFormSwitch,
+} from '@ant-design/pro-form'
 // import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons'
 
 import Params from '@/components/ExServiceMeter/Params'
@@ -246,6 +251,14 @@ function Detail(props) {
                 placeholder="请选择函数返回值类型"
                 rules={[{ required: true, message: '不能为空' }]}
                 disabled={type === 'edit'}
+              />
+            </Col>
+            <Col span={24}>
+              <ProFormSwitch
+                name="useContextClass"
+                label="是否使用上下文"
+                checkedChildren="是"
+                unCheckedChildren="否"
               />
             </Col>
 
