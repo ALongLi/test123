@@ -38,7 +38,10 @@ const DetailsView = () => {
         ruleNo: scriptInfo.ruleNo,
         ruleVersion: scriptInfo.ruleVersion,
       })
-      setDetails(body)
+      setDetails({
+        ...body,
+        useContextClass: body?.useContextClass || false,
+      })
       setInputParams(body?.inputs)
       setScriptInfo({ scriptBody: body?.scriptBody, valueType: body?.returnType })
     })()
