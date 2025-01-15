@@ -8,24 +8,7 @@ import { contractType, getField, treeMockData } from './config'
 import { cloneDeep } from 'lodash-es'
 import { generateUUID } from '@/utils'
 
-const loopDataSource = (data) => {
-  return data.map((item) => {
-    if (item.children) {
-      const newChildren = loopDataSource(item.children)
-      return {
-        ...item,
-        id: generateUUID(),
-        children: newChildren,
-      }
-    } else {
-      return {
-        ...item,
-        id: generateUUID(),
-        disabled: true,
-      }
-    }
-  })
-}
+
 function Index(props) {
   const {
     query,
@@ -37,29 +20,38 @@ function Index(props) {
     epNo,
     form,
   } = props
-  const [dataSource, setDataSource] = useState(() => {
-    const newdata = loopDataSource(value)
-    return newdata
-  })
+  let ids = []
+  const loopDataSource = (data) => {
+    return data.map((item) => {
+      if (item.children?.length>0) {
+        const id=generateUUID()
+        ids.push(id)
+        const newChildren = loopDataSource(item.children)
+        return {
+          ...item,
+          id,
+          required:item.required?'Y':'N',
+          children: newChildren,
+        }
+      } else {
+        return {
+          ...item,
+          id: generateUUID(),
+          required:item.required?'Y':'N',
+          disabled: true,
+        }
+      }
+    })
+  }
+  const newdataSource=loopDataSource(value)
+  const [dataSource, setDataSource] = useState(newdataSource)
 
   const [enumVal, setEnumVal] = useState({ map: {}, list: {} })
   const [editableKeys, setEditableRowKeys] = useState([])
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [treeData, setTreeData] = useState([])
   const [treeVal, setTreeVal] = useState('')
-  const [expandedRowKeys, setExpandedRowKeys] = useState(() => {
-    let ids = []
-    const recursion = (dataSource) => {
-      dataSource?.forEach((item) => {
-        if (item?.children?.length > 0) {
-          ids.push(item?.id)
-          recursion(item?.children)
-        }
-      })
-    }
-    recursion(dataSource)
-    return ids
-  })
+  const [expandedRowKeys, setExpandedRowKeys] = useState(ids)
   const actionRef = useRef()
   const formRef = useRef()
   const [tableForm] = Form.useForm()
@@ -186,6 +178,10 @@ function Index(props) {
   const treeChange = (value, label, extra, options) => {
     let tmpPathArr = value.split('.')
     const isExistParent = (data) => {
+      if(options.record.level==0){
+        //是一级目录，返回false，直接新增
+        return false
+      }
       for (let i = 0; i < data.length; i++) {
         const item = data[i]
         if (item.path == tmpPathArr[tmpPathArr.length - 2]) {
@@ -239,6 +235,7 @@ function Index(props) {
           type: mapItem.type,
           validate: '',
           level: mapItem.level,
+          required:mapItem.required,
           id,
           disabled: true, //这个flag是用于输入关键词后，插入到表格中，name不能再修改了
         }
@@ -321,6 +318,7 @@ function Index(props) {
                       ...item,
                       label: item.name,
                       value: item.path,
+                      required:item.required?'Y':'N',
                       children: newChildren.length > 0 ? newChildren : undefined,
                     }
                   } else {
@@ -328,6 +326,7 @@ function Index(props) {
                       ...item,
                       label: item.name,
                       value: item.path,
+                      required:item.required?'Y':'N',
                     }
                   }
                 })
@@ -374,9 +373,6 @@ function Index(props) {
         return {
           rules: [{ required: true, message: '此项为必填项' }],
         }
-      },
-      render: (val, record) => {
-        return <span>{record.required == true ? '是' : '否'}</span>
       },
     },
     {

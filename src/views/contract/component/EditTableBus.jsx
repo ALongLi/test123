@@ -16,22 +16,31 @@ function Index(props) {
     type,
   } = props
   const title = validateType == 'REQUEST' ? '契约入参' : '契约出参'
-  const [dataSource, setDataSource] = useState(fieldsData)
+  let ids = []
+  const recursion = (dataSource) => {
+   return dataSource?.map((item) => {
+      if (item?.children?.length > 0) {
+        ids.push(item?.id)
+        const newchildren=recursion(item?.children)
+        return {
+          ...item,
+          required:item.required?'Y':'N',
+          children:newchildren
+        }
+      }else{
+        return {
+          ...item,
+          required:item.required?'Y':'N'
+        }
+      }
+    })
+  }
+  const newfieldsData=recursion(fieldsData)
+
+  const [dataSource, setDataSource] = useState(newfieldsData)
   const [editableKeys, setEditableRowKeys] = useState([])
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
-  const [expandedRowKeys, setExpandedRowKeys] = useState(() => {
-    let ids = []
-    const recursion = (dataSource) => {
-      dataSource?.forEach((item) => {
-        if (item?.children?.length > 0) {
-          ids.push(item?.id)
-          recursion(item?.children)
-        }
-      })
-    }
-    recursion(dataSource)
-    return ids
-  })
+  const [expandedRowKeys, setExpandedRowKeys] = useState(ids)
   const actionRef = useRef()
   const formRef = useRef()
   const [tableForm] = Form.useForm()
@@ -183,9 +192,6 @@ function Index(props) {
         return {
           rules: [{ required: true, message: '此项为必填项' }],
         }
-      },
-      render: (val, record) => {
-        return <span>{record.required == true ? '是' : '否'}</span>
       },
     },
     {
@@ -373,22 +379,14 @@ function Index(props) {
   }))
 
   const queryField = async () => {
-    const { name, desc, require } = paramRef.current
-    const res = await queryFieldList({ epNo, name, desc, require, validateType, isDraft: true })
-    setDataSource(res.body)
+    const { name, desc, required } = paramRef.current
+    const res = await queryFieldList({ epNo, name, desc, required, validateType, isDraft: true })
+    const newdata=recursion(res.body)
+    
+    setDataSource(newdata)
     setEditableRowKeys([])
     setSelectedRowKeys([])
-    let ids = []
-    const recursion = (dataSource) => {
-      dataSource?.forEach((item) => {
-        if (item?.children?.length > 0) {
-          ids.push(item?.id)
-          recursion(item?.children)
-        }
-      })
-    }
-    recursion(res.body)
-    setExpandedRowKeys(ids)
+    setExpandedRowKeys([])
 
   }
 
@@ -419,6 +417,7 @@ function Index(props) {
               { label: '是', value: 'Y' },
               { label: '否', value: 'N' },
             ]}
+            allowClear
             onChange={(value) => {
               paramRef.current.required = value == 'Y' ? true : false
             }}
@@ -446,9 +445,9 @@ function Index(props) {
           expandIcon:({expanded, onExpand, record})=>{
             if(record.children?.length>0){
               if(expanded==false){
-                return <PlusCircleTwoTone className='fs16 mr5' onClick={e => onExpand(record, e)}  />
+                return <PlusCircleTwoTone className='fs16 mr5 fl' onClick={e => onExpand(record, e)}  />
               }else{
-                return <MinusCircleTwoTone className='fs16 mr5' onClick={e => onExpand(record, e)} />
+                return <MinusCircleTwoTone className='fs16 mr5 fl' onClick={e => onExpand(record, e)} />
               }
             }else{
               return null
