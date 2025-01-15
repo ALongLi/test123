@@ -31,6 +31,7 @@ const nseRouteList = [
       }
       const res = await getTenantAndDomain()
 
+
       return res || null
     },
     children: [
@@ -897,6 +898,7 @@ const nseRouteList = [
         icon: <SendOutlined />,
         label: '发布管理',
         path: '',
+        key: 'publish-manage',
         role: ['P00000015'],
         children: [
           {
@@ -1484,7 +1486,7 @@ const nseRouteList = [
             label: '用户权限申请',
             hidden: true,
             // role: 'nse_auth_mnt:user_mnt',
-            element: lazyLoad(() => import('@/pages/access-manage/user-manage/detail.jsx')),
+            element: lazyLoad(() => import('@/pages/access-manage/createUser')),
           },
           {
             path: 'access-manage/access-log',

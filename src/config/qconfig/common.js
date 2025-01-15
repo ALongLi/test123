@@ -125,6 +125,7 @@ export const common = {
     POST_ROUTE: 'post-routing/detailsView',
     BACKSTOP_RULE:'backstop-rule/detailsView',
     FEATURE_MAKEUP: 'feature-manage/feature/completion/detailsView',
+    TRIP_FULL_LINK: 'tool/fulllink-cloud/detailsView'
   },
   historyPublishUrl: { D_FLOW: 'configs/rule/release/view' },
   //#diff时类型对应的名称=
