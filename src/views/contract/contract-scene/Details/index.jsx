@@ -33,6 +33,7 @@ import {
   allScene,
   exportSceneField,
 } from '@/services/business-contract/bizScene'
+import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import { querystring } from '@ctrip/nfes-util'
 import { checkQualified } from '@/utils/common'
 import { compile, parse } from '@/services/script'
@@ -67,7 +68,7 @@ const Details = (props) => {
   const [details, setDetail] = useState(() => {
     return {
       ...props.details,
-      condition: props.details.condition ? JSON.parse(props.details.condition) : {},
+      condition: props.details.condition ? convertStrToExpression(props.details.condition) : {},
       requestFields: props.details.requestFields || [],
       resultFields: props.details.resultFields || [],
     }
@@ -123,7 +124,7 @@ const Details = (props) => {
       path: values.parentConfigNo ? `${values.parentConfigNo}.${values.configNo}` : values.configNo,
       configNo: values.configNo,
       desc: values.desc,
-      condition: JSON.stringify(values.condition),
+      condition:convertExpressionToStr(values.condition),
       requestFields: loopConvertField(values.requestFields || []),
       requestScriptBody: values.requestScriptBody,
       resultFields: loopConvertField(values.resultFields || []),
@@ -391,7 +392,7 @@ const Details = (props) => {
         </Card>
         <Card title="条件配置">
           <FormItem name="condition" {...formItemLayout}>
-            <Expression title="" name="scene" type={type} />
+            <Expression title="" name="condition" type={type} />
           </FormItem>
         </Card>
         <Card className="df jcr">
