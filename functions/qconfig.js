@@ -2,7 +2,8 @@ const qconfig = require('tripcore').qconfig
 const ff = require('tripcore').foundationFramework
 
 const handler = async (ctx) => {
-  const { appID = '100040417', fileName = 'domain', fileType = 'json' } = ctx.request.query
+  const currentAppID = ff.getAppID()
+  const { appID = currentAppID, fileName = 'domain', fileType = 'json' } = ctx.request.query
   const subEnv = await ff.getSubEnv()
   const env = await ff.getEnv()
 
