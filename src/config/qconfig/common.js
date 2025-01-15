@@ -123,9 +123,9 @@ export const common = {
 
     DECISION_CUT_FLOW: 'tool/cutflow-rules/detailsView',
     POST_ROUTE: 'post-routing/detailsView',
-    BACKSTOP_RULE:'backstop-rule/detailsView',
+    BACKSTOP_RULE: 'backstop-rule/detailsView',
     FEATURE_MAKEUP: 'feature-manage/feature/completion/detailsView',
-    TRIP_FULL_LINK: 'tool/fulllink-cloud/detailsView'
+    TRIP_FULL_LINK: 'tool/fulllink-cloud/detailsView',
   },
   historyPublishUrl: { D_FLOW: 'configs/rule/release/view' },
   //#diff时类型对应的名称=
@@ -169,5 +169,6 @@ export const common = {
     newConditionsOfPut: 'PUT的前置条件',
     newConditions: 'GET的前置条件',
     fieldMapping: '字段复制映射表',
+    useContextClass: '是否使用上下文',
   },
 }
