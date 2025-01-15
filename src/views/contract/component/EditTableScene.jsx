@@ -235,7 +235,6 @@ function Index(props) {
           type: mapItem.type,
           validate: '',
           level: mapItem.level,
-          required:mapItem.required,
           id,
           disabled: true, //这个flag是用于输入关键词后，插入到表格中，name不能再修改了
         }
