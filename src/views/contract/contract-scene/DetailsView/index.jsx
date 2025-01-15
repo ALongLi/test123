@@ -303,7 +303,7 @@ const Details = (props) => {
             <Button
               type="primary"
               onClick={() => {
-                goto('/business-contract/contract-scene')
+                goto('/business-contract/scene')
               }}>
               返回列表页
             </Button>

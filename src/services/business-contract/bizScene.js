@@ -47,3 +47,20 @@ export async function validateEnum(param) {
   })
 }
 
+export async function allScene(param) {
+  return post({
+    url: 'bizSceneContract/queryAllOnlineSceneContract',
+    param,
+    showMsg: 'notification',
+    loading: true,
+  })
+}
+
+export async function exportSceneField(configNo) {
+  return post({
+    url: `bizSceneContract/exportJson?configNo=${configNo}`,
+    showMsg: 'notification',
+    responseType:'blob',
+  })
+}
+

@@ -13,16 +13,21 @@ import {
   notification,
   TreeSelect,
   Modal,
+  Upload,
 } from 'antd'
+import { UploadOutlined } from '@ant-design/icons'
 const { TextArea } = Input
 import { connect } from 'react-redux'
-import { save } from '@/services/business-contract'
+import { save, exportContract, jsonParse } from '@/services/business-contract'
 import styles from './index.module.scss'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { querystring } from '@ctrip/nfes-util'
 import ProForm, { ProFormList, ProFormSelect, ProFormText } from '@ant-design/pro-form'
+import { getNSEFetchUrl } from '@/config'
 // import EditTableBus from '../../component/EditTableBus'
 import { EditTableBus, History } from '../../component'
+import { cloneDeep } from 'lodash-es'
+import './index.ctc.css'
 
 const FormItem = Form.Item
 const layout = {
@@ -38,8 +43,10 @@ const layout = {
 
 const Details = (props) => {
   const { query, goto } = props
-  const type = query.type
+  const { type, epNo = '' } = query
   const [details, setDetail] = useState(props.details)
+  const [isModalOpen, setIsOpen] = useState(false)
+  const [fileList, setFileList] = useState([])
   const [param, setParam] = useState(() => {
     let tmp = { input: [], output: [] }
     if (type == 'edit') {
@@ -59,11 +66,12 @@ const Details = (props) => {
   const inputTableRef = useRef()
   // 契约-出参信息
   const outputTableRef = useRef()
+  const areaRef = useRef()
 
   const submit = async (values) => {
     const inputCheck = await inputTableRef?.current?.checkForm()
     const outputCheck = await outputTableRef?.current?.checkForm()
-    if (inputCheck.code == '-1' && outputCheck.code == '-1' && type=='add') {
+    if (inputCheck.code == '-1' && outputCheck.code == '-1' && type == 'add') {
       //新增契约时必须有字段
       Modal.error({
         title: '缺少保存项',
@@ -71,24 +79,22 @@ const Details = (props) => {
       })
       return
     }
-    const inputRow = inputTableRef.current.getTableData() ||[]
+    const inputRow = inputTableRef.current.getTableData() || []
     const outputRow = outputTableRef.current.getTableData() || []
     const param = {
       addOrUpdate: inputRow.concat(outputRow),
       ...values,
     }
-    const result = await save(param,type) //test
+    const result = await save(param, type) //test
     if (result.code == '0') {
       Modal.info({
         title: '保存结果',
         content: '保存成功',
-        onOk:()=>{
-          goto("/business-contract/contract-list")
-        }
+        onOk: () => {
+          goto('/business-contract/contract-list')
+        },
       })
-    
     }
-  
   }
   const del = async () => {
     const delInputRow = inputTableRef.current.getDelRow()
@@ -111,7 +117,98 @@ const Details = (props) => {
       outputTableRef.current.reset()
     }
   }
+  const exportContr = async () => {
+    const result = await exportContract({ epNo })
+  }
+  const serviceUrl = getNSEFetchUrl(`bizContract/importJson?epNo=${epNo}`)
+  const uploadProps = {
+    name: 'jsonFile',
+    action: serviceUrl,
+    withCredentials: true,
+    headers: {
+      ...window.cusReqHeads,
+    },
+    onRemove: (file) => {
+      const index = fileList.indexOf(file)
+      const newFileList = fileList.slice()
+      newFileList.splice(index, 1)
+      setFileList(newFileList)
+    },
+    beforeUpload: (file) => {
+      let pattern = /^.*\.(?:json)$/i
+      let fileType = pattern.test(file.name)
+      const isLt20M = file.size / 1024 / 1024 < 20
+      if (!fileType) {
+        message.error(`${file.name} 不是excel文件`)
+        return false
+      }
+      if (!isLt20M) {
+        Modal.error({
+          title: '超过20M限制，不允许上传~',
+        })
+        return false
+      }
+      return fileType && isLt20M ? true : Upload.LIST_IGNORE
+    },
+    maxCount: 1,
+    onChange(info) {
+      if (info.file.status === 'done') {
+        const res = info.file.response
 
+        if (res.code === '0' && res.success) {
+          Modal.success({
+            title: '导入成功',
+            content: <div>导入成功</div>,
+          })
+          let input = [],
+            output = []
+          res.body.map((item) => {
+            if (item.validateType == 'REQUEST') {
+              input.push(item)
+            } else {
+              output.push(item)
+            }
+          })
+          inputTableRef.current.update(input)
+          outputTableRef.current.update(output)
+        } else {
+          Modal.warning({
+            title: '导入失败',
+            content: <div>{res.message}</div>,
+            afterClose: {},
+          })
+        }
+        //reload()
+      } else if (info.file.status === 'error') {
+        message.error(`文件上传失败`)
+      }
+      //const file = info.file
+      // if (file) {
+      //   const reader = new FileReader()
+      //   // 读取文件完成后的回调函数
+      //   let res={}
+      //   reader.onload = function (e) {
+      //     const content = e.target.result
+      //     const res = JSON.parse(content)
+
+      //     let input=[],output=[]
+      //     res.map((item)=>{
+      //       if(item.validateType=='REQUEST'){
+      //         input.push(item)
+      //       }else{
+      //         output.push(item)
+      //       }
+      //     })
+      //     inputTableRef.current.update(input)
+      //     outputTableRef.current.update(output)
+      //   }
+      //   // 读取文件为文本
+      //   reader.readAsText(file)
+      // } else {
+      //   console.log('No file selected')
+      // }
+    },
+  }
   return (
     <div className={styles.fmDetails}>
       <ProForm
@@ -136,8 +233,7 @@ const Details = (props) => {
                   showSearch
                   style={{ width: '100%' }}
                   allowClear
-                  disabled={type == 'edit'}
-                  >
+                  disabled={type == 'edit'}>
                   {eventPointWrite?.writeList?.map((v) => {
                     return (
                       <Option key={v.key} value={v.code}>
@@ -158,6 +254,27 @@ const Details = (props) => {
             </Col>
           </Row>
         </Card>
+
+        {epNo && (
+          <Card className="df jcr">
+            <Button
+              type="primary"
+              className="mr10"
+              onClick={() => {
+                setIsOpen(true)
+              }}>
+              evevtPoint导入
+            </Button>
+            <Button type="primary" className="mr10" onClick={exportContr}>
+              契约导出
+            </Button>
+            <Upload {...uploadProps}>
+              <Button type="primary" icon={<UploadOutlined />}>
+                契约导入
+              </Button>
+            </Upload>
+          </Card>
+        )}
         <Card title={'契约入参'}>
           <EditTableBus
             tableRef={inputTableRef}
@@ -211,6 +328,57 @@ const Details = (props) => {
           </Space>
         </div>
       </ProForm>
+      <Modal
+        width={'40%'}
+        title="eventPoint"
+        open={isModalOpen}
+        destroyOnClose
+        onOk={async () => {
+          const epNo = form.getFieldValue('epNo')
+          if (!epNo) {
+            message.error('请先选择接入点')
+            return
+          }
+          let value = areaRef.current.resizableTextArea.textArea.value
+          // value=JSON.parse(value)
+          const res = await jsonParse({ epNo, jsonStr: value })
+          if (res.code == '0') {
+            const loopData = (data) => {
+              return data.map((item, index) => {
+                if (item.children?.length > 0) {
+                  const newChildren = loopData(item.children)
+                  return {
+                    ...item,
+                    children: newChildren,
+                  }
+                }
+                return {
+                  ...item,
+                  id: `add_0${Date.now()}_${index}`,
+                }
+              })
+            }
+            const newdata = loopData(res.body)
+            inputTableRef.current.update(newdata)
+            Modal.success({
+              title: '导入成功',
+              content: <div>导入成功</div>,
+              onOk: () => {
+                setIsOpen(false)
+              },
+            })
+          }
+          console.log('111', value)
+        }}
+        onCancel={() => {
+          setIsOpen(false)
+        }}>
+        <TextArea
+          ref={areaRef}
+          placeholder="请录入eventPoint"
+          autoSize={{ minRows: 10, maxRows: 10 }}
+        />
+      </Modal>
     </div>
   )
 }

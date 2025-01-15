@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react'
+import { UploadOutlined } from '@ant-design/icons'
 import { useSelector } from 'react-redux'
 import {
   Form,
@@ -14,6 +15,7 @@ import {
   TreeSelect,
   Modal,
   Tabs,
+  Upload,
 } from 'antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import ProForm, { ProFormList, ProFormSelect, ProFormText } from '@ant-design/pro-form'
@@ -24,11 +26,18 @@ import { CodeEditor } from '@/components/CodeEditor'
 import { ModalTest } from '@/components/ScriptTest/index'
 import { Expression } from '@/components/index'
 import { EditTableScene, History } from '../../component'
-import { save, queryList, validateEnum } from '@/services/business-contract/bizScene'
+import {
+  save,
+  queryList,
+  validateEnum,
+  allScene,
+  exportSceneField,
+} from '@/services/business-contract/bizScene'
 import { querystring } from '@ctrip/nfes-util'
 import { checkQualified } from '@/utils/common'
 import { compile, parse } from '@/services/script'
 import styles from './index.module.scss'
+import './index.ctc.css'
 
 const FormItem = Form.Item
 const layout = {
@@ -54,7 +63,7 @@ const formItemLayout = {
 
 const Details = (props) => {
   const { query, goto } = props
-  let { type } = query
+  let { type, ruleNo = '', ruleVersion = '' } = query
   const [details, setDetail] = useState(() => {
     return {
       ...props.details,
@@ -67,8 +76,10 @@ const Details = (props) => {
   const [form] = Form.useForm()
   const eventPointWrite = useSelector(({ common }) => common?.eventPointWrite)
   const [fieldsData, setFieldsData] = useState([])
+  const [fileList, setFileList] = useState([])
   const [faScene, setFaScene] = useState([])
   const inputTableRef = useRef()
+  const outputTableRef=useRef()
   const [isModalVisible, setIsModalVisible] = useState(false)
   const [scriptInfo, setScriptInfo] = useSetState({
     sceneType: 'CONTRACT',
@@ -76,8 +87,8 @@ const Details = (props) => {
     scriptNo: '',
     scriptType: 'JAVA',
     valueType: null,
-    ruleNo: type == 'edit' ? querystring('configNo', location.href) : '',
-    ruleVersion: querystring('version', location.href),
+    ruleNo: ruleNo,
+    ruleVersion: ruleVersion,
   })
   const [inputParams, setInputParams] = useState([])
 
@@ -86,10 +97,15 @@ const Details = (props) => {
       if (!details.epNo) {
         return
       }
-      const result = await queryList({ pageNo: 1, pageSize: 10000, epNo: details.epNo })
+      const result = await allScene({
+        pageNo: 1,
+        pageSize: 10000,
+        epNo: details.epNo,
+        excludeConfigNo: type == 'edit' ? [query.ruleNo] : [],
+      })
       console.log('result', result)
       if (result.code == '0') {
-        const father = result.body.data.map((item) => {
+        const father = result.body.map((item) => {
           return {
             value: item.configNo,
             label: `${item.configNo}(${item.desc})`,
@@ -238,6 +254,50 @@ const Details = (props) => {
     }
   }
 
+  const uploadProps = {
+    onRemove: (file) => {
+      const index = fileList.indexOf(file)
+      const newFileList = fileList.slice()
+      newFileList.splice(index, 1)
+      setFileList(newFileList)
+    },
+    beforeUpload: (file) => {
+      setFileList([...fileList, file])
+      return false
+    },
+    maxCount: 1,
+    onChange(info) {
+      const file = info.file
+      if (file) {
+        const reader = new FileReader()
+        // 读取文件完成后的回调函数
+        let res = {}
+        reader.onload = function (e) {
+          const content = e.target.result
+          const res = JSON.parse(content)
+
+          form.setFieldsValue({"requestFields":res.requestFields})
+          form.setFieldValue("resultFields",res.resultFields)
+          inputTableRef.current.update(res.requestFields)
+          outputTableRef.current.update(res.resultFields)
+
+          // inputTableRef.current.update(input)
+          // outputTableRef.current.update(output)
+          // const newparam=cloneDeep(param)
+          // newparam.input.push({id:new Date().getTime(),remark:"tttttt"})
+          //setParam(newparam)
+        }
+        // 读取文件为文本
+        reader.readAsText(file)
+      } else {
+        console.log('No file selected')
+      }
+    },
+  }
+  const exportField = async () => {
+    const res = await exportSceneField(ruleNo)
+  }
+
   return (
     <div className={styles.fmDetails}>
       <ProForm
@@ -264,15 +324,14 @@ const Details = (props) => {
                   allowClear
                   disabled={type == 'edit'}
                   onChange={async (val) => {
-                    const result = await queryList({ pageNo: 1, pageSize: 10000, epNo: val })
+                    const result = await allScene({
+                      pageNo: 1,
+                      pageSize: 10000,
+                      epNo: val,
+                      excludeConfigNo: type == 'edit' ? [query.ruleNo] : [],
+                    })
                     if (result.code == '0') {
-                      const father = result.body.data.map((item) => {
-                        return {
-                          value: item.configNo,
-                          label: `${item.configNo}(${item.desc})`,
-                        }
-                      })
-                      setFaScene(father)
+                      setFaScene(result.body)
                     }
                     setEpNo(val)
                   }}>
@@ -299,12 +358,20 @@ const Details = (props) => {
             </Col>
             <Col span={24}>
               <FormItem label="父级契约编码:" name="parentConfigNo">
-                <Select
+                {/* <Select
                   placeholder="父级契约编码"
                   showSearch
                   options={faScene}
                   style={{ width: '100%' }}
-                  allowClear></Select>
+                  allowClear></Select> */}
+                <TreeSelect
+                  showSearch
+                  style={{ width: '100%' }}
+                  dropdownStyle={{ maxHeight: 400, overflow: 'auto' }}
+                  allowClear
+                  treeDefaultExpandAll
+                  treeData={faScene}
+                />
               </FormItem>
             </Col>
             <Col span={24}>
@@ -321,6 +388,21 @@ const Details = (props) => {
           <FormItem name="condition" {...formItemLayout}>
             <Expression title="" name="scene" type={type} />
           </FormItem>
+        </Card>
+        <Card className="df jcr">
+          <Button
+            type="primary"
+            className="mr10"
+            onClick={() => {
+              exportField()
+            }}>
+            契约导出
+          </Button>
+          <Upload {...uploadProps}>
+            <Button type="primary" icon={<UploadOutlined />}>
+              契约导入
+            </Button>
+          </Upload>
         </Card>
         <Card title="字段配置">
           <Tabs
@@ -368,7 +450,7 @@ const Details = (props) => {
                   <div>
                     <FormItem label="" name="resultFields" {...formItemLayout}>
                       <EditTableScene
-                        tableRef={inputTableRef}
+                        tableRef={outputTableRef}
                         validateType="RESPONSE"
                         query={query}
                         fieldsData={fieldsData}
@@ -447,7 +529,7 @@ const Details = (props) => {
             <Button
               type="primary"
               onClick={() => {
-                goto('/business-contract/contract-scene')
+                goto('/business-contract/scene')
               }}>
               返回列表页
             </Button>

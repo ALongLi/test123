@@ -1,10 +1,12 @@
 import React, { useState, useRef, useEffect, useImperativeHandle } from 'react'
 import { EditableProTable } from '@ant-design/pro-table'
-import { Form, Card, Button, Select, Popover, message, Popconfirm, Modal } from 'antd'
-import { PlusOutlined } from '@ant-design/icons'
+import { Form, Card, Button, Select, Popover, message, Popconfirm, Modal, Input } from 'antd'
+import { PlusOutlined,PlusCircleTwoTone,MinusCircleTwoTone} from '@ant-design/icons'
 import { getDetail, queryFieldList } from '@/services/business-contract'
 import { contractType } from './config'
 import { cloneDeep } from 'lodash-es'
+import './EditTableBus.ctc.css'
+
 function Index(props) {
   const {
     query: { epNo },
@@ -33,6 +35,7 @@ function Index(props) {
   const actionRef = useRef()
   const formRef = useRef()
   const [tableForm] = Form.useForm()
+  const paramRef = useRef({})
   const onAdd = async (action, record) => {
     const isAdd = Number(record?.level) < 3
     if (isAdd) {
@@ -182,7 +185,7 @@ function Index(props) {
         }
       },
       render: (val, record) => {
-        return <span>{val == true ? '是' : '否'}</span>
+        return <span>{record.required == true ? '是' : '否'}</span>
       },
     },
     {
@@ -255,7 +258,7 @@ function Index(props) {
     },
     getCheckboxProps: (record) => {
       return {
-        disabled: record.isDefault, // 将所有行的选择框禁用
+        disabled: record.isDefault, // 将所在行的选择框禁用，默认字段的话
       }
     },
   }
@@ -285,7 +288,7 @@ function Index(props) {
           type: row.type,
           validateType: validateType,
           configNo: row.configNo,
-          remark:row.remark
+          remark: row.remark,
         }
         if (row.id.indexOf('add_') == '-1') {
           //id前面带add，是表格新增行临时生成的，不用传给后端，已存在的要伟给后端
@@ -364,10 +367,67 @@ function Index(props) {
       setDataSource(param)
       setSelectedRowKeys([])
     },
+    update: (data) => {
+      setDataSource(data)
+    },
   }))
+
+  const queryField = async () => {
+    const { name, desc, require } = paramRef.current
+    const res = await queryFieldList({ epNo, name, desc, require, validateType, isDraft: true })
+    setDataSource(res.body)
+    setEditableRowKeys([])
+    setSelectedRowKeys([])
+    let ids = []
+    const recursion = (dataSource) => {
+      dataSource?.forEach((item) => {
+        if (item?.children?.length > 0) {
+          ids.push(item?.id)
+          recursion(item?.children)
+        }
+      })
+    }
+    recursion(res.body)
+    setExpandedRowKeys(ids)
+
+  }
 
   return (
     <div>
+      <div className="df aic ml20">
+        <div className="df aic mr20">
+          <div className="w90">字段名称:</div>
+          <Input
+            onChange={(e) => {
+              paramRef.current.name = e.target.value
+            }}
+          />
+        </div>
+        <div className="df aic mr20">
+          <div className="w90">字段描述:</div>
+          <Input
+            onChange={(e) => {
+              paramRef.current.desc = e.target.value
+            }}
+          />
+        </div>
+        <div className="df aic mr20">
+          <div className="w70">是否必填:</div>
+          <Select
+            style={{ width: '200px' }}
+            options={[
+              { label: '是', value: 'Y' },
+              { label: '否', value: 'N' },
+            ]}
+            onChange={(value) => {
+              paramRef.current.required = value == 'Y' ? true : false
+            }}
+          />
+        </div>
+        <Button type="primary" onClick={queryField}>
+          查询
+        </Button>
+      </div>
       <EditableProTable
         expandable={{
           defaultExpandAllRows: true,
@@ -380,6 +440,20 @@ function Index(props) {
               setExpandedRowKeys(expandedRowKeys.filter((item) => item !== record?.id))
             }
           },
+          // rowExpandable:(record)=>{
+          //   return false
+          // }
+          expandIcon:({expanded, onExpand, record})=>{
+            if(record.children?.length>0){
+              if(expanded==false){
+                return <PlusCircleTwoTone className='fs16 mr5' onClick={e => onExpand(record, e)}  />
+              }else{
+                return <MinusCircleTwoTone className='fs16 mr5' onClick={e => onExpand(record, e)} />
+              }
+            }else{
+              return null
+            }
+          }
         }}
         bordered
         actionRef={actionRef}
@@ -391,25 +465,30 @@ function Index(props) {
         columns={columns}
         value={dataSource}
         onChange={setDataSource}
-        toolBarRender={() => [
-          type !== 'view' && (
-            <Button
-              type="dashed"
-              onClick={() => {
-                const id = `add_0${Date.now()}`
-                actionRef.current?.addEditRecord?.(
-                  {
-                    id,
-                    level: 0,
-                  },
-                  { newRecordType: 'dataSource', position: 'top' }
-                )
-              }}
-              icon={<PlusOutlined />}>
-              新增
-            </Button>
-          ),
-        ]}
+        toolBarRender={() => {
+          let arr = []
+          if (type != 'view') {
+            arr.push(
+              <Button
+                type="dashed"
+                onClick={() => {
+                  const id = `add_0${Date.now()}`
+                  actionRef.current?.addEditRecord?.(
+                    {
+                      id,
+                      level: 0,
+                    },
+                    { newRecordType: 'dataSource', position: 'top' }
+                  )
+                }}
+                icon={<PlusOutlined />}>
+                新增
+              </Button>
+            )
+            return arr
+          }
+          return null
+        }}
         editable={{
           type: 'multiple',
           editableKeys,

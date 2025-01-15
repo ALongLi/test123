@@ -13,13 +13,13 @@ const DetailsView = (props) => {
   const [details, setDetail] = useState(props.details)
   const [param, setParam] = useState(() => {
     let tmp = { input: [], output: [] }
-      details.fields?.forEach((item) => {
-        if (item.validateType == 'REQUEST') {
-          tmp.input.push(item)
-        } else {
-          tmp.output.push(item)
-        }
-      })
+    details.fields?.forEach((item) => {
+      if (item.validateType == 'REQUEST') {
+        tmp.input.push(item)
+      } else {
+        tmp.output.push(item)
+      }
+    })
     return tmp
   })
   const eventPointWrite = useSelector(({ common }) => common?.eventPointWrite)
@@ -52,20 +52,24 @@ const DetailsView = (props) => {
             },
           ]}></ProDescriptions>
       </Card>
-      <EditTableBus
-        tableRef={inputTableRef}
-        validateType="REQUEST"
-        query={query}
-        fieldsData={param.input}
-        type="view"
-      />
-      <EditTableBus
-        tableRef={outputTableRef}
-        validateType="RESPONSE"
-        query={query}
-        fieldsData={param.output}
-        type="view"
-      />
+      <Card title="契约入参">
+        <EditTableBus
+          tableRef={inputTableRef}
+          validateType="REQUEST"
+          query={query}
+          fieldsData={param.input}
+          type="view"
+        />
+      </Card>
+      <Card title="契约出参">
+        <EditTableBus
+          tableRef={outputTableRef}
+          validateType="RESPONSE"
+          query={query}
+          fieldsData={param.output}
+          type="view"
+        />
+      </Card>
       <History goto={goto} query={query} />
       <div className={styles.fmDetails_footer}>
         <div className={styles.fmDetails_footer_left}></div>

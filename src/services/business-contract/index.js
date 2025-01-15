@@ -69,4 +69,21 @@ export async function online(param){
   })
 }
 
+export async function exportContract(param) {
+  return post({
+    url: `bizContract/exportJson?epNo=${param.epNo}`,
+    param,
+    responseType:'blob',
+    showMsg: 'notification',
+  })
+}
+
+export async function jsonParse(param) {
+  return post({
+    url: `bizContract/jsonParse`,
+    param,
+    showMsg: 'notification',
+    loading: true,
+  })
+}
 

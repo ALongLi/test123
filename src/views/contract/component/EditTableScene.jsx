@@ -6,7 +6,26 @@ import { getDetail, validateEnum } from '@/services/business-contract/bizScene'
 import { queryFieldList } from '@/services/business-contract'
 import { contractType, getField, treeMockData } from './config'
 import { cloneDeep } from 'lodash-es'
-import {generateUUID} from '@/utils'
+import { generateUUID } from '@/utils'
+
+const loopDataSource = (data) => {
+  return data.map((item) => {
+    if (item.children) {
+      const newChildren = loopDataSource(item.children)
+      return {
+        ...item,
+        id: generateUUID(),
+        children: newChildren,
+      }
+    } else {
+      return {
+        ...item,
+        id: generateUUID(),
+        disabled: true,
+      }
+    }
+  })
+}
 function Index(props) {
   const {
     query,
@@ -18,35 +37,17 @@ function Index(props) {
     epNo,
     form,
   } = props
-  const [dataSource, setDataSource] = useState(()=>{
-    const loopDataSource=(data)=>{
-      return data.map((item) => {
-
-        if (item.children) {
-          const newChildren = loopDataSource(item.children)
-          return {
-            ...item,
-            id:generateUUID(),
-            children: newChildren,
-          }
-        }else{
-          return {
-            ...item,
-            id:generateUUID(),
-            disabled:true
-          }
-        }   
-    })
-  }
-    const newdata=loopDataSource(value)
+  const [dataSource, setDataSource] = useState(() => {
+    const newdata = loopDataSource(value)
     return newdata
   })
+
   const [enumVal, setEnumVal] = useState({ map: {}, list: {} })
   const [editableKeys, setEditableRowKeys] = useState([])
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [treeData, setTreeData] = useState([])
   const [treeVal, setTreeVal] = useState('')
-  const [expandedRowKeys, setExpandedRowKeys] = useState(()=>{
+  const [expandedRowKeys, setExpandedRowKeys] = useState(() => {
     let ids = []
     const recursion = (dataSource) => {
       dataSource?.forEach((item) => {
@@ -62,6 +63,62 @@ function Index(props) {
   const actionRef = useRef()
   const formRef = useRef()
   const [tableForm] = Form.useForm()
+
+  const onAdd = async (action, record) => {
+    debugger
+    const isAdd = Number(record?.level) < 3
+    if (isAdd) {
+      setExpandedRowKeys([...expandedRowKeys, record?.id])
+      await handleAdd(action, record)
+    } else {
+      message.warning('默认支持最多4层嵌套')
+    }
+  }
+  const handleAdd = async (action, record) => {
+    const [list, addId] = loopDataSourceAdd(dataSource, record)
+    setDataSource(list)
+    setEditableRowKeys([...editableKeys, addId])
+  }
+  const loopDataSourceAdd = (data, record) => {
+    // const addId = (Math.random() * 1000000).toFixed(0).toString()
+    const addId = `add_0${Date.now()}`
+    const id = record?.id
+    const level = record?.level
+    const loopDataSource = (data, id, level) => {
+      return data.map((item) => {
+        if (item.id === id) {
+          return {
+            ...item,
+            children:
+              item?.children?.length > 0
+                ? [
+                    ...item.children,
+                    {
+                      id: addId,
+                      level: level + 1,
+                    },
+                  ]
+                : [
+                    {
+                      id: addId,
+                      level: level + 1,
+                    },
+                  ],
+          }
+        } else {
+          if (item.children) {
+            const newChildren = loopDataSource(item.children, id, level)
+            return {
+              ...item,
+              children: newChildren.length > 0 ? newChildren : undefined,
+            }
+          }
+          return item
+        }
+      })
+    }
+    return [loopDataSource(data, id, level), addId]
+  }
   /* 
     将多层嵌套的数组转换成平铺的map结像
   */
@@ -78,7 +135,7 @@ function Index(props) {
         parent: parent,
         path: item.path,
         configNo: item.configNo,
-        id:item.id
+        id: item.id,
       }
       if (item.children) {
         //第一个参数要遍历的子集数据，第二个参数父级数据(把children去掉此时不需要了),第三个参数当前map对像
@@ -126,6 +183,101 @@ function Index(props) {
     setDataSource(newDataSource)
     setExpandedRowKeys([...expandedRowKeys, record?.id])
   }
+  const treeChange = (value, label, extra, options) => {
+    let tmpPathArr = value.split('.')
+    const isExistParent = (data) => {
+      for (let i = 0; i < data.length; i++) {
+        const item = data[i]
+        if (item.path == tmpPathArr[tmpPathArr.length - 2]) {
+          //父级已经在dataSource中了
+          return true
+        }
+        if (data[i].children?.length > 0) {
+          isExistParent(data[i].children)
+        }
+      }
+      return false
+    }
+
+    const addStep = () => {
+      let newPath = []
+      for (let i = 0; i < tmpPathArr.length; i++) {
+        if (i == 0) {
+          newPath.push(tmpPathArr[0])
+        }
+        if (i == 1) {
+          newPath.push(`${tmpPathArr[0]}.${tmpPathArr[1]}`)
+        }
+        if (i == 2) {
+          newPath.push(`${tmpPathArr[0]}.${tmpPathArr[1]}.${tmpPathArr[2]}`)
+        }
+        if (i == 3) {
+          newPath.push(`${tmpPathArr[0]}.${tmpPathArr[1]}.${tmpPathArr[2]}.${tmpPathArr[3]}`)
+        }
+        if (i == 4) {
+          newPath.push(
+            `${tmpPathArr[0]}.${tmpPathArr[1]}.${tmpPathArr[2]}.${tmpPathArr[3]}..${tmpPathArr[4]}`
+          )
+        }
+      }
+
+      const map = loopConvertDataToMap(treeData)
+      let tabledata = []
+      let root = [] //根节点
+      let newExpandKey = []
+      for (let i = 0; i < newPath.length; i++) {
+        const mapItem = map[newPath[i]]
+        const id = generateUUID()
+        const item = {
+          configNo: mapItem.configNo,
+          required: mapItem.required,
+          content: '',
+          desc: mapItem.desc,
+          name: mapItem.name,
+          path: mapItem.path,
+          remark: mapItem.remark,
+          type: mapItem.type,
+          validate: '',
+          level: mapItem.level,
+          id,
+          disabled: true, //这个flag是用于输入关键词后，插入到表格中，name不能再修改了
+        }
+        newExpandKey.push(id)
+        if (i == 0) {
+          root = item
+        }
+        if (i == 1) {
+          root.children = [item]
+        }
+        if (i == 2) {
+          root.children[0].children = [item]
+        }
+        if (i == 3) {
+          root.children[0].children[0].children = [item]
+        }
+        if (i == 4) {
+          root.children[0].children[0].children[0].children = [item]
+        }
+      }
+      tabledata.push(root)
+      const dsFilt = dataSource.filter((item) => {
+        //dataSource里的当前行去掉，把剩余的行拼接在一起
+        return item.id != options.recordKey
+      })
+      tabledata = tabledata.concat(dsFilt)
+      setTimeout(() => {
+        setDataSource(tabledata)
+        setExpandedRowKeys(newExpandKey)
+        onChange(tabledata)
+        // setEditableRowKeys([...newExpandKey])
+      }, 100)
+    }
+    const isExist = isExistParent(dataSource)
+    if (isExist) {
+    } else {
+      addStep()
+    }
+  }
   const columns = [
     {
       title: <span className="item-required">字段名称</span>,
@@ -150,9 +302,7 @@ function Index(props) {
             placeholder="Please select"
             allowClear
             treeDefaultExpandAll
-            disabled={
-              options.record?.disabled? true : false
-            }
+            disabled={options.record?.disabled ? true : false}
             onSearch={async (value) => {
               if (value == '') {
                 return
@@ -189,89 +339,7 @@ function Index(props) {
               }
             }}
             onChange={(value, label, extra) => {
-              let tmpPathArr = value.split('.')
-              let newPath = []
-              for (let i = 0; i < tmpPathArr.length; i++) {
-                if (i == 0) {
-                  newPath.push(tmpPathArr[0])
-                }
-                if (i == 1) {
-                  newPath.push(`${tmpPathArr[0]}.${tmpPathArr[1]}`)
-                }
-                if (i == 2) {
-                  newPath.push(`${tmpPathArr[0]}.${tmpPathArr[1]}.${tmpPathArr[2]}`)
-                }
-                if (i == 3) {
-                  newPath.push(
-                    `${tmpPathArr[0]}.${tmpPathArr[1]}.${tmpPathArr[2]}.${tmpPathArr[3]}`
-                  )
-                }
-                if (i == 4) {
-                  newPath.push(
-                    `${tmpPathArr[0]}.${tmpPathArr[1]}.${tmpPathArr[2]}.${tmpPathArr[3]}..${tmpPathArr[4]}`
-                  )
-                }
-              }
-
-              const map = loopConvertDataToMap(treeData)
-              let tabledata = []
-              let root = [] //根节点
-              let newExpandKey = []
-              for (let i = 0; i < newPath.length; i++) {
-                const mapItem = map[newPath[i]]
-                const id=generateUUID()
-                const item = {
-                  configNo: mapItem.configNo,
-                  required: mapItem.required,
-                  content: '',
-                  desc: mapItem.desc,
-                  name: mapItem.name,
-                  path: mapItem.path,
-                  remark: mapItem.remark,
-                  type: mapItem.type,
-                  validate: '',
-                  id,
-                  disabled: true, //这个flag是用于输入关键词后，插入到表格中，name不能再修改了
-                }
-                newExpandKey.push(id)
-                if (i == 0) {
-                  root = item
-                }
-                if (i == 1) {
-                  root.children = [item]
-                }
-                if (i == 2) {
-                  root.children[0].children = [item]
-                }
-                if (i == 3) {
-                  root.children[0].children[0].children = [item]
-                }
-                if (i == 4) {
-                  root.children[0].children[0].children[0].children = [item]
-                }
-              }
-              tabledata.push(root)
-              const dsFilt = dataSource.filter((item) => {
-                //dataSource里的当前行去掉，把剩余的行拼接在一起
-                return item.id != options.recordKey
-              })
-              tabledata = tabledata.concat(dsFilt)
-              setTimeout(() => {
-                setDataSource(tabledata)
-                setExpandedRowKeys(newExpandKey)
-                onChange(tabledata)
-                // setEditableRowKeys([...newExpandKey])
-              }, 100)
-
-              //form.setFieldsValue({"requestFields":tabledata})
-              // options.record['editColumn']='name'
-              // console.log('options',options)
-              // const lowestLevel=extra.triggerNode.props.path
-              // let aaa=[]
-
-              // nameList.
-
-              // const dd=
+              treeChange(value, label, extra, options)
             }}
             treeData={treeData}
           />
@@ -321,7 +389,7 @@ function Index(props) {
     },
     {
       title: '校验条件',
-      dataIndex: 'condition',
+      dataIndex: 'validate',
       valueEnum: enumVal.map,
     },
     {
@@ -338,6 +406,14 @@ function Index(props) {
         let arr = []
         if (type !== 'view') {
           arr = [
+            <a
+              key="addChildrenItem"
+              disabled={record?.level > 3 || !/List|Map/.test(record?.type)} //类型是list或object的，则可以添加子节点
+              onClick={() => {
+                onAdd(action, record)
+              }}>
+              添加子节点
+            </a>,
             <a
               key="editable"
               onClick={() => {
@@ -383,6 +459,10 @@ function Index(props) {
     checkForm: async () => {
       await tableForm?.validateFields()
     },
+    update:(data)=>{
+      const newdata=loopDataSource(data)
+      setDataSource(newdata)
+    }
   }))
 
   return (
@@ -440,7 +520,44 @@ function Index(props) {
             // if(!record?.desc) {
             //   return
             // }
-            setDataSource(recordList)
+            const map = loopConvertDataToMap(treeData)
+
+            const mergeData = (data) => {
+              if (!record?.name) {
+                return data
+              }
+              const mapItem = map[record.name]
+              return data.map((item) => {
+                if (item.name === record.name && item.id.indexOf('add') > -1) {
+                  return {
+                    configNo: mapItem.configNo,
+                    required: mapItem.required,
+                    content: '',
+                    desc: mapItem.desc,
+                    name: mapItem.name,
+                    path: mapItem.path,
+                    remark: mapItem.remark,
+                    type: mapItem.type,
+                    validate: '',
+                    level: mapItem.level,
+                    id: mapItem.id,
+                    disabled: true, //这个flag是用于输入关键词后，插入到表格中，name不能再修改了
+                    children: item.children,
+                  }
+                } else {
+                  if (item.children) {
+                    const newChildren = mergeData(item.children)
+                    return {
+                      ...item,
+                      children: newChildren,
+                    }
+                  }
+                  return item
+                }
+              })
+            }
+            const newRecordList = mergeData(recordList)
+            setDataSource(newRecordList)
             onChange(recordList)
           },
           actionRender: (row, config, defaultDom) => {

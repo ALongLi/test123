@@ -37,6 +37,9 @@ function TableList(props) {
       dataIndex: 'epNo',
       width: 200,
       valueEnum: eventPointWrite.selectMap,
+      fieldProps: {
+        showSearch: true,
+      },
     },
     {
       title: '业务契约描述',
