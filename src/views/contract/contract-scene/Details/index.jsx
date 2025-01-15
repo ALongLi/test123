@@ -176,19 +176,21 @@ const Details = (props) => {
    * 编译
    * @param {String} value  编辑器输入得内容
    */
-  const onCompile = async (value) => {
+  const onCompile = async (value,sceneType) => {
     const valueType = await form.getFieldValue('dataType')
     setScriptInfo({
       valueType: valueType || null,
     })
     let res = await parse({
       ...scriptInfo,
+      sceneType,
       scriptBody: value,
       valueType: valueType || null,
     })
     if (res.code === '0') {
       let res2 = await compile({
         ...scriptInfo,
+        sceneType,
         scriptBody: value,
         paramDtoList: res.body.paramDtoList,
         valueType: valueType || null,
@@ -214,19 +216,21 @@ const Details = (props) => {
    * 测试
    *@param {String} value  编辑器输入得内容
    */
-  const onTest = async (value) => {
+  const onTest = async (value,sceneType) => {
     const valueType = await form.getFieldValue('dataType')
     setScriptInfo({
       valueType: valueType || null,
     })
     let res = await parse({
       ...scriptInfo,
+      sceneType,
       scriptBody: value,
       valueType: valueType || null,
     })
     if (res.code === '0') {
       let res2 = await compile({
         ...scriptInfo,
+        sceneType,
         scriptBody: value,
         paramDtoList: res.body.paramDtoList,
         valueType: valueType || null,
@@ -236,6 +240,7 @@ const Details = (props) => {
         setInputParams(res?.body?.paramDtoList)
         setScriptInfo({
           scriptBody: value,
+          sceneType
         })
         setIsModalVisible(true)
       } else {
@@ -431,8 +436,8 @@ const Details = (props) => {
                       rules={[{ required: false }]}>
                       <CodeEditor
                         side={false}
-                        onCompile={onCompile}
-                        onTest={onTest}
+                        onCompile={(value)=>{onCompile(value,'REQUEST_CONTRACT')}}
+                        onTest={(value)=>{onTest(value,'REQUEST_CONTRACT')}}
                         // showHead={false}
                         historyType="BIZ_SCENE_CONTRACT"
                         originalScript={details?.requestScriptBody}
@@ -464,8 +469,8 @@ const Details = (props) => {
                       rules={[{ required: false }]}>
                       <CodeEditor
                         side={false}
-                        onCompile={onCompile}
-                        onTest={onTest}
+                        onCompile={(value)=>{onCompile(value,'RESULT_CONTRACT')}}
+                        onTest={(value)=>{onTest(value,'RESULT_CONTRACT')}}
                         // showHead={false}
                         historyType="BIZ_SCENE_CONTRACT"
                         originalScript={details?.resultScriptBody}

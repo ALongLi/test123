@@ -117,30 +117,16 @@ function Index(props) {
         </div>
       )
     }
-    body.update?.forEach((item) => {
-      let leftTitlt,
-        rightTitle,
-        leftValue,
-        rightValue = ''
-      for (let obj in item) {
-        if (/^old/.test(obj)) {
-          leftTitlt = obj
-          leftValue = JSON.stringify(item[obj])
-        } else {
-          rightTitle = obj
-          rightValue = JSON.stringify(item[obj])
-        }
-      }
+    body.update.oldFieldInfo.forEach((item,index)=>{
       diffArr.push(
         <div className="mb20 diffBorder ofa mah500 w100b">
           <ReactDiffViewer
             leftTitle={`当前版本(${version})`}
             rightTitle={`生产版本(${body.diffVersion})`}
-            oldValue={leftValue}
-            newValue={rightValue}
+            oldValue={JSON.stringify(item)}
+            newValue={JSON.stringify(body.update.newFieldInfo[index]) }
           />
-        </div>
-      )
+        </div>)
     })
     setDiffView(diffArr)
     setIsModalOpen(true)
