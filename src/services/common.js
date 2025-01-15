@@ -1,11 +1,8 @@
 /**
  * 自定义决策相关接口
  */
-import { get, post, requestNSEBlob as requestBlob } from './request'
 import { convertListToMap } from '@/utils/common'
-import { APPID_JD, APPID_NSE } from '@/config/appid'
-import { platformEnum, platform } from '@/utils'
-import multiplePlatformText from '@/config/multiplePlatformText'
+import { get, post, requestNSEBlob as requestBlob } from './request'
 // 属性字典-枚举值
 export function getViConfigSelectList(data) {
   return get({
@@ -231,19 +228,12 @@ export async function getAllScenesForCPS(param) {
 }
 // 获取接入点
 export function getQConfig(property = 'domain') {
-  let appID = multiplePlatformText[platform].appId
-  // if (platform == platformEnum.JD) {
-  //   appID = APPID_JD
-  // } else if (platform == platformEnum.NSE) {
-  //   appID = APPID_NSE
-  // }
   return get({
     url: 'slef/qconfig',
     method: 'GET',
     params: {
       fileName: property,
       fileType: 'json',
-      appID,
     },
   })
 }

@@ -24,10 +24,12 @@ const ff = require('tripcore').foundationFramework
 module.exports = async function (ctx) {
   const subEnv = await ff.getSubEnv()
   const env = await ff.getEnv()
+  const AppID = ff.getAppID()
 
   const SITE_ENV = {
     subEnv,
     env,
+    AppID,
   }
   console.log('ctx.path', ctx.path)
   if (

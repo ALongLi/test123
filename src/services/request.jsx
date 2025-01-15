@@ -35,23 +35,26 @@ function showLoading() {
 function hideLoading() {
   document.body.removeChild(document.getElementById('loading'))
 }
+
 // 开发环境调试设置本地接口调用
+const devAppBaseUrl = () => {
+  if (platform == platformEnum.JD) {
+    return 'http://jd.fat78.qa.nt.ctripcorp.com'
+  } else if (platform == platformEnum.NSE) {
+    return 'http://nse.fat4058.qa.nt.ctripcorp.com'
+    // return 'http://nse.risk.ctripcorp.com'
+  } else if (platform == platformEnum.TENANT) {
+    return 'http://tenant.fat13310.qa.nt.ctripcorp.com'
+  }
+  return ''
+}
+
+// 此函数代码不要动
 const getSLAppUrl = () => {
   const { env } = getEnvMap()
-  if (env == 'dev') {
-    if (platform == platformEnum.JD) {
-      return 'http://jd.fat78.qa.nt.ctripcorp.com'
-    } else if (platform == platformEnum.NSE) {
-      return 'http://nse.fat13310.qa.nt.ctripcorp.com'
-    } else if (platform == platformEnum.TENANT) {
-      return 'http://tenant.fat13310.qa.nt.ctripcorp.com'
-    }
-    return 'http://jd.fat78.qa.nt.ctripcorp.com'
-  }
-  // if(querystring('env')=='prod'){ //后门
-  //   return 'http://nse.risk.ctripcorp.com'
-  // }
-  return ''
+  if (env != 'dev') return ''
+  // 上面的不要动,下面是本地开发使用
+  return devAppBaseUrl()
 }
 // 设置拦截器
 service.interceptors.request.use(

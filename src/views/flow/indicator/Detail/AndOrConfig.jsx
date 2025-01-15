@@ -226,15 +226,9 @@ function AndOrConfig({
     // setOperResult(initoperResult)
     setAttrResult(initAttrResult)
 
-    setTreeData(initAttrResult?.list || [])
+    setTreeData([])
   }, [initAttrResult])
-  // useAsyncEffect(async () => {
-  //   const attrResult = await getAttrFeature({ masterDecisionFlowNo: masterFlowNo })
-  //   // attrResult?.list
-  //   // initTreeData(attrResult.list)
-  //   setTreeData(attrResult.list)
-  //   setAttrResult(attrResult)
-  // }, [])
+
   const initTreeData = (treeSelectData) => {
     //初始填充时取公共和当前风险域中各十条记录， 不然全量数据填充到下拉框页面都卡住了
     try {

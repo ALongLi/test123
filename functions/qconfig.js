@@ -2,7 +2,8 @@ const qconfig = require('tripcore').qconfig
 const ff = require('tripcore').foundationFramework
 
 const handler = async (ctx) => {
-  const { appID = '100040417', fileName = 'domain', fileType = 'json' } = ctx.request.query
+  const currentAppID = ff.getAppID()
+  const { appID = currentAppID, fileName = 'domain', fileType = 'json' } = ctx.request.query
   const subEnv = await ff.getSubEnv()
   const env = await ff.getEnv()
 
@@ -15,7 +16,7 @@ const handler = async (ctx) => {
       let qconfigData = await _qconfig.get()
       console.log('QConfig Datas:', qconfigData)
       for (let key in qconfigData) {
-        if (subEnv) {
+        if (subEnv && env == 'fws') {
           qconfigData[key] = qconfigData[key].replace(
             '.fws.',
             '.' + subEnv.toLocaleLowerCase() + '.'

@@ -1,25 +1,27 @@
-import { Button, Card, Form, message, Space } from 'antd'
-import { CloseCircleOutlined  } from '@ant-design/icons';
-import React, { useRef, useState } from 'react'
-import ProForm, { 
+import { Button, Card, Form, message, Space, Input } from 'antd'
+import { CloseCircleOutlined } from '@ant-design/icons'
+import React, { useRef, useState, useEffect } from 'react'
+import ProForm, {
   ProFormCheckbox,
   ProFormText,
   ProFormSelect,
   ProFormList,
   ProFormTextArea,
   ProFormDigit,
-  ProFormGroup
+  ProFormGroup,
+  ProFormSwitch
 } from '@ant-design/pro-form'
 import { withNavigation } from '@/components/BasePage'
 import { saveFullLinkConfig, getDetail } from '@/services/fulllink-cloud'
 import { useSelector } from 'react-redux'
 import { getEnumMap } from '@/utils'
 import { useAsyncEffect } from 'ahooks'
-
+import { circuitBreakerOpenEnum, circuitBreakerCloseEnum, thresholdTypeEnum } from '@/config/circuitBreaker'
+import { getMonitorEnum } from '@/services/fact-monitor/dashboard'
 
 const layoutWithLabel = {
   labelCol: {
-    flex: '100px',
+    flex: '140px',
   },
   wrapperCol: {
     span: 10,
@@ -43,13 +45,25 @@ function Details({ goto, query }) {
   const eventPointSelect = useSelector(({ common }) => common?.enumList?.eventPointSelect)
   const eventPointSelectEnum = getEnumMap(eventPointSelect)
   const [details, setDetails] = useState({})
+  const [circuitBreakerStatusEnum, setCircuitBreakerStatusEnum] = useState(circuitBreakerCloseEnum)
+  const [allUser, setAllUser] = useState([])
 
   useAsyncEffect(async () => {
     if (ruleNo) {
       let { code, body } = await getDetail(ruleNo, ruleVersion)
       if (code === '0') {
+        // 把circuitBreakerConfig的属性提取出来
+        const { circuitBreakerConfig, ...resBody } = body
+        const newBody = { ...resBody, ...circuitBreakerConfig }
+        newBody.receivers = newBody.receivers || []
+        if (body.circuitBreaker) {
+          setCircuitBreakerStatusEnum(circuitBreakerOpenEnum)
+        } else {
+          setCircuitBreakerStatusEnum(circuitBreakerCloseEnum)
+        }
+
         // form.resetFields()
-        const { eventPointConfigs } = body
+        const { eventPointConfigs } = newBody
         const newEventPointConfigs = eventPointConfigs.map(item => {
           return {
             ...item,
@@ -58,23 +72,57 @@ function Details({ goto, query }) {
           }
         })
         form.setFieldsValue({
-          ...body,
+          ...newBody,
           eventPointConfigs: newEventPointConfigs
         })
         setDetails({
-          ...body,
+          ...newBody,
           eventPointConfigs: newEventPointConfigs
         })
       }
     }
   }, [ruleNo])
 
+
+  useEffect(() => {
+    (async () => {
+      const monitorEnum = await getMonitorEnum()
+      setAllUser(monitorEnum.body?.allUser || {})
+    })()
+  }, [])
+
+
   /**
    * 保存
    */
   const submit = async (values) => {
-    const { eventPointConfigs } = values
-    type == 'edit' ? values['id'] = details?.id : null
+    // 重新构建circuitBreakerConfig属性
+    const valuesCopy = JSON.parse(JSON.stringify(values))
+    const {
+      thresholdType,
+      timeRange,
+      receivers,
+      absoluteThreshold,
+      threshold,
+      requestVolume
+    } = valuesCopy
+    const circuitBreakerConfig = Object.fromEntries([
+      ['thresholdType', thresholdType],
+      ['timeRange', timeRange],
+      ['receivers', receivers],
+      ['absoluteThreshold', absoluteThreshold],
+      ['threshold', threshold],
+      ['requestVolume', requestVolume],
+    ].filter(([_, value]) => value !== undefined))
+    // 从valuesCopy中删除已经被写入到circuitBreakerConfig的属性
+    for (const key in circuitBreakerConfig) {
+      if (circuitBreakerConfig.hasOwnProperty(key)) {
+        delete valuesCopy[key]
+      }
+    }
+
+    const { eventPointConfigs } = valuesCopy
+    type == 'edit' ? valuesCopy['id'] = details?.id : null
     const newEventPointConfigs = eventPointConfigs.map(item => {
       return {
         ...item,
@@ -84,7 +132,8 @@ function Details({ goto, query }) {
     })
 
     const { code, message: msg } = await saveFullLinkConfig({
-      ...values,
+      ...valuesCopy,
+      circuitBreakerConfig: circuitBreakerConfig,
       eventPointConfigs: newEventPointConfigs,
     })
 
@@ -106,6 +155,21 @@ function Details({ goto, query }) {
         labelWrap={true}
         submitter={false}
         onFinish={submit}
+        onValuesChange={(changedValues, allValues) => {
+          if ('circuitBreaker' in changedValues) {
+            if (changedValues.circuitBreaker) {
+              setCircuitBreakerStatusEnum(circuitBreakerOpenEnum)
+              form.setFieldsValue({
+                circuitBreakerStatus: 'run'
+              })
+            } else {
+              setCircuitBreakerStatusEnum(circuitBreakerCloseEnum)
+              form.setFieldsValue({
+                circuitBreakerStatus: 'close'
+              })
+            }
+          }
+        }}
       >
         <Card title="基础信息">
           <ProFormText label="编号" name="configNo" disabled placeholder="编号自动生成" />
@@ -146,6 +210,84 @@ function Details({ goto, query }) {
           </ProFormList>
         </Card>
 
+        <Card title="熔断配置">
+          <ProFormSwitch width='lg' label="开启熔断" name="circuitBreaker" initialValue={false}
+            rules={[{
+              required: true,
+            },]}
+          />
+          <ProFormSelect width='lg' label="熔断状态" name="circuitBreakerStatus" valueEnum={circuitBreakerStatusEnum} initialValue='close'
+            rules={[{
+              required: true,
+              message: '请选择熔断状态！',
+            },]}
+          />
+          {form.getFieldValue('circuitBreaker') &&
+            <>
+              <ProFormSelect width='lg' label="阈值类型" name='thresholdType' valueEnum={thresholdTypeEnum}
+                rules={[{
+                  required: true,
+                  message: '请输入阈值类型！',
+                },]}
+              />
+              <Form.Item noStyle dependencies={['thresholdType']}>
+                {({ getFieldValue }) => {
+                  return getFieldValue('thresholdType') === 'absolute' && (
+                    <ProFormDigit width='lg' label="熔断阈值(笔数)" name="absoluteThreshold" placeholder="请输入熔断阈值" min={1} initialValue={10} fieldProps={{ precision: 0 }
+                    }
+                      rules={[{
+                        required: true,
+                        message: '请输入熔断阈值！',
+                      },]}
+                    />
+                  )
+                }}
+              </Form.Item>
+              <Form.Item noStyle dependencies={['thresholdType']} >
+                {({ getFieldValue }) => {
+                  return getFieldValue('thresholdType') === 'percentage' && (
+                    <ProFormDigit width='lg' label="熔断阈值(百分比)" name="threshold" placeholder="请输入熔断阈值" min={0} max={100} initialValue={50}
+                      rules={[
+                        {
+                          required: true,
+                          message: '请输入熔断阈值！',
+                        },
+                        {
+                          validator: (_, value) => {
+                            if (value >= 100) {
+                              return Promise.reject(new Error('熔断阈值(百分比)必须小于100！'))
+                            }
+                            return Promise.resolve()
+                          },
+                        },
+                      ]}
+                    />
+                  )
+                }}
+              </Form.Item>
+              <Form.Item noStyle dependencies={['thresholdType']} >
+                {({ getFieldValue }) => {
+                  return getFieldValue('thresholdType') === 'percentage' && (
+                    <ProFormText width='lg' label="请求量(笔数)" name="requestVolume" placeholder="请输入请求量" initialValue={5} min={1} fieldProps={{ precision: 0 }}
+                      rules={[{
+                        required: true,
+                        message: '请输入请求量！',
+                      },]}
+                    />
+                  )
+                }}
+              </Form.Item>
+              <ProFormDigit width='lg' label="统计窗口(分钟)" name="timeRange" fieldProps={{ precision: 0 }}
+                rules={[{
+                  required: true,
+                  message: '请输入统计窗口！',
+                },]}
+              />
+              <ProFormSelect width='lg' fieldProps={{ mode: 'multiple' }} label="告警接收人" name="receivers" options={allUser} />
+            </>
+          }
+        </Card>
+
         {type == 'edit' &&
           <Card>
             <ProFormTextArea
@@ -171,8 +313,10 @@ function Details({ goto, query }) {
         </div>
       </ProForm>
 
-    </div>
+    </div >
   )
+
+
 }
 
 export default withNavigation(Details)
