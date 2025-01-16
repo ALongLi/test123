@@ -66,7 +66,7 @@ const Details = (props) => {
   const { query, goto } = props
   let { type, ruleNo = '', ruleVersion = '' } = query
   const [details, setDetail] = useState(() => {
-    return {
+    return { 
       ...props.details,
       condition: props.details.condition ? convertStrToExpression(props.details.condition) : {},
       requestFields: props.details.requestFields || [],

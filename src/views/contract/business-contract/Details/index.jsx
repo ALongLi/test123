@@ -23,6 +23,7 @@ import styles from './index.module.scss'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { querystring } from '@ctrip/nfes-util'
 import ProForm, { ProFormList, ProFormSelect, ProFormText } from '@ant-design/pro-form'
+import { generateUUID } from '@/utils'
 import { getNSEFetchUrl } from '@/config'
 // import EditTableBus from '../../component/EditTableBus'
 import { EditTableBus, History } from '../../component'
@@ -96,27 +97,6 @@ const Details = (props) => {
       })
     }
   }
-  const del = async () => {
-    const delInputRow = inputTableRef.current.getDelRow()
-    const delOutputRow = outputTableRef.current.getDelRow()
-    if (delInputRow.length == 0 && delOutputRow.length == 0) {
-      return
-    }
-    const values = form.getFieldsValue()
-    const param = {
-      delete: delInputRow.concat(delOutputRow),
-      ...values,
-    }
-    const result = await save(param)
-    if (result.code == '0') {
-      Modal.info({
-        title: '删除结果',
-        content: '删除成功',
-      })
-      inputTableRef.current.reset()
-      outputTableRef.current.reset()
-    }
-  }
   const exportContr = async () => {
     const result = await exportContract({ epNo })
   }
@@ -169,8 +149,10 @@ const Details = (props) => {
               output.push(item)
             }
           })
-          inputTableRef.current.update(input)
-          outputTableRef.current.update(output)
+          const {newdata,ids,expandIds}= loopDataForimport(input)
+          const {newdata:outData,ids:outIds,expandIds:outExpandIds}= loopDataForimport(output)
+          inputTableRef.current.update(newdata,ids,expandIds)
+          outputTableRef.current.update(outData,outIds,outExpandIds)
         } else {
           Modal.warning({
             title: '导入失败',
@@ -208,6 +190,37 @@ const Details = (props) => {
       //   console.log('No file selected')
       // }
     },
+  }
+  const loopDataForimport=(data)=>{
+    let ids=[], expandIds=[]
+    const loopData = (data) => {
+      return data.map((item, index) => {
+        const id=item.id || `add_${generateUUID()}`   //没有ID给它生成一个
+        ids.push(id)
+        if (item.children?.length > 0) {
+          expandIds.push(id)
+          const newChildren = loopData(item.children)
+          return {
+            ...item,
+            id,
+            required:item.required?'Y':'N',
+            children: newChildren,
+          }
+        }
+        return {
+          ...item,
+          id,
+          required:item.required?'Y':'N',
+          children:null
+        }
+      })
+    }
+    const newdata=loopData(data)
+    return {
+      newdata,
+      ids,
+      expandIds
+    }
   }
   return (
     <div className={styles.fmDetails}>
@@ -313,10 +326,7 @@ const Details = (props) => {
           <div className={styles.fmDetails_footer_left}></div>
           <Space size={'large'}>
             <Button type="primary" htmlType="submit">
-              批量保存
-            </Button>
-            <Button type="primary" onClick={del}>
-              批量删除
+              保存
             </Button>
             <Button
               type="primary"
@@ -343,23 +353,8 @@ const Details = (props) => {
           // value=JSON.parse(value)
           const res = await jsonParse({ epNo, jsonStr: value })
           if (res.code == '0') {
-            const loopData = (data) => {
-              return data.map((item, index) => {
-                if (item.children?.length > 0) {
-                  const newChildren = loopData(item.children)
-                  return {
-                    ...item,
-                    children: newChildren,
-                  }
-                }
-                return {
-                  ...item,
-                  id: `add_0${Date.now()}_${index}`,
-                }
-              })
-            }
-            const newdata = loopData(res.body)
-            inputTableRef.current.update(newdata)
+            const {newdata,ids,expandIds} = loopDataForimport(res.body)
+            inputTableRef.current.update(newdata,ids,expandIds)
             Modal.success({
               title: '导入成功',
               content: <div>导入成功</div>,

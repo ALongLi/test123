@@ -1,8 +1,8 @@
 import React, { useState, useRef, useEffect, useImperativeHandle } from 'react'
 import { EditableProTable } from '@ant-design/pro-table'
 import { Form, Card, Button, Select, Popover, message, Popconfirm, Modal, Input } from 'antd'
-import { PlusOutlined,PlusCircleTwoTone,MinusCircleTwoTone} from '@ant-design/icons'
-import { getDetail, queryFieldList } from '@/services/business-contract'
+import { PlusOutlined, PlusCircleTwoTone, MinusCircleTwoTone } from '@ant-design/icons'
+import { getDetail, queryFieldList, save } from '@/services/business-contract'
 import { contractType } from './config'
 import { cloneDeep } from 'lodash-es'
 import './EditTableBus.ctc.css'
@@ -18,24 +18,24 @@ function Index(props) {
   const title = validateType == 'REQUEST' ? '契约入参' : '契约出参'
   let ids = []
   const recursion = (dataSource) => {
-   return dataSource?.map((item) => {
+    return dataSource?.map((item) => {
       if (item?.children?.length > 0) {
         ids.push(item?.id)
-        const newchildren=recursion(item?.children)
+        const newchildren = recursion(item?.children)
         return {
           ...item,
-          required:item.required?'Y':'N',
-          children:newchildren
+          required: item.required ? 'Y' : 'N',
+          children: newchildren,
         }
-      }else{
+      } else {
         return {
           ...item,
-          required:item.required?'Y':'N'
+          required: item.required ? 'Y' : 'N',
         }
       }
     })
   }
-  const newfieldsData=recursion(fieldsData)
+  const newfieldsData = recursion(fieldsData)
 
   const [dataSource, setDataSource] = useState(newfieldsData)
   const [editableKeys, setEditableRowKeys] = useState([])
@@ -252,6 +252,18 @@ function Index(props) {
             </a>
           )
         }
+        if (record.isDefault == false || record.isDefault == undefined) {
+          //非默认字段可删除
+          arr.push(
+            <a
+              key="expandChildrenItem"
+              onClick={() => {
+                delRow([record.id])
+              }}>
+              删除
+            </a>
+          )
+        }
 
         return arr
       },
@@ -267,6 +279,62 @@ function Index(props) {
         disabled: record.isDefault, // 将所在行的选择框禁用，默认字段的话
       }
     },
+  }
+
+  const delRow = async (ids) => {
+    let delPostIdList = []
+    ids.forEach((id) => {
+      if (id.indexOf('add') > -1) {
+      } else {
+        //需要提交给服务端删除的
+        delPostIdList.push(id)
+      }
+    })
+    if (delPostIdList.length > 0) {
+      const mapdata = loopConvertDataToMap(dataSource)
+      let rowData = []
+      delPostIdList.forEach((id) => {
+        const row = mapdata[id]
+        const tmp = {
+          desc: row.desc,
+          name: row.name,
+          path: row.level > 0 ? `${row.parent.name}.${row.name}` : row.name,
+          required: row.required == 'Y' ? true : false,
+          type: row.type,
+          validateType: validateType,
+          configNo: row.configNo,
+        }
+        rowData.push(tmp)
+      })
+      const param = {
+        delete: rowData,
+        epNo,
+      }
+      const result = await save(param)
+      if (result.code == '0') {
+        Modal.info({
+          title: '删除结果',
+          content: '删除成功',
+        })
+      }
+    }
+    //页面上还要再更新下
+    delLocal(ids)
+  }
+  const delLocal = (delIdList) => {
+    const loopCheck = function (data) {
+      return data.filter((item) => {
+        if (item.children?.length > 0) {
+          return loopCheck(item.children)
+        } else {
+          return !delIdList.includes(item.id)
+        }
+      })
+    }
+    const newdata = loopCheck(dataSource)
+    console.log(newdata)
+    setDataSource(newdata)
+    setSelectedRowKeys([])
   }
 
   // 向父组件暴露的方法
@@ -373,26 +441,28 @@ function Index(props) {
       setDataSource(param)
       setSelectedRowKeys([])
     },
-    update: (data) => {
+    update: (data, ids, expandIds) => {
       setDataSource(data)
+      setExpandedRowKeys(expandIds)
+      setEditableRowKeys(ids)
+      setSelectedRowKeys([])
     },
   }))
 
   const queryField = async () => {
     const { name, desc, required } = paramRef.current
     const res = await queryFieldList({ epNo, name, desc, required, validateType, isDraft: true })
-    const newdata=recursion(res.body)
-    
+    const newdata = recursion(res.body)
+
     setDataSource(newdata)
     setEditableRowKeys([])
     setSelectedRowKeys([])
     setExpandedRowKeys([])
-
   }
 
   return (
     <div>
-      <div className="df aic ml20">
+      <div className="df aic ml20 mb20">
         <div className="df aic mr20">
           <div className="w90">字段名称:</div>
           <Input
@@ -423,9 +493,37 @@ function Index(props) {
             }}
           />
         </div>
-        <Button type="primary" onClick={queryField}>
+        <Button type="primary" className="mr20" onClick={queryField}>
           查询
         </Button>
+        {type != 'view' && (
+          <>
+            <Button
+              type="primary"
+              className='mr20'
+              onClick={() => {
+                const id = `add_0${Date.now()}`
+                actionRef.current?.addEditRecord?.(
+                  {
+                    id,
+                    level: 0,
+                  },
+                  { newRecordType: 'dataSource', position: 'top' }
+                )
+              }}
+              icon={<PlusOutlined />}>
+              新增一行
+            </Button>
+            <Button
+              type="primary"
+              onClick={() => {
+                delRow(selectedRowKeys)
+              }}
+              icon={<PlusOutlined />}>
+              批量删除
+            </Button>
+          </>
+        )}
       </div>
       <EditableProTable
         expandable={{
@@ -442,17 +540,17 @@ function Index(props) {
           // rowExpandable:(record)=>{
           //   return false
           // }
-          expandIcon:({expanded, onExpand, record})=>{
-            if(record.children?.length>0){
-              if(expanded==false){
-                return <PlusCircleTwoTone className='fs16 mr5 fl' onClick={e => onExpand(record, e)}  />
-              }else{
-                return <MinusCircleTwoTone className='fs16 mr5 fl' onClick={e => onExpand(record, e)} />
-              }
-            }else{
-              return null
-            }
-          }
+          // expandIcon:({expanded, onExpand, record})=>{
+          //   if(record.children?.length>0){
+          //     if(expanded==false){
+          //       return <PlusCircleTwoTone className='fs16 mr5 fl' onClick={(e) => onExpand(record, e)}  />
+          //     }else{
+          //       return <MinusCircleTwoTone className='fs16 mr5 fl' onClick={(e) => onExpand(record, e)} />
+          //     }
+          //   }else{
+          //     return null
+          //   }
+          // }
         }}
         bordered
         actionRef={actionRef}
@@ -464,30 +562,30 @@ function Index(props) {
         columns={columns}
         value={dataSource}
         onChange={setDataSource}
-        toolBarRender={() => {
-          let arr = []
-          if (type != 'view') {
-            arr.push(
-              <Button
-                type="dashed"
-                onClick={() => {
-                  const id = `add_0${Date.now()}`
-                  actionRef.current?.addEditRecord?.(
-                    {
-                      id,
-                      level: 0,
-                    },
-                    { newRecordType: 'dataSource', position: 'top' }
-                  )
-                }}
-                icon={<PlusOutlined />}>
-                新增
-              </Button>
-            )
-            return arr
-          }
-          return null
-        }}
+        // toolBarRender={() => {
+        //   let arr = []
+        //   if (type != 'view') {
+        //     arr.push(
+        //       <Button
+        //         type="dashed"
+        //         onClick={() => {
+        //           const id = `add_0${Date.now()}`
+        //           actionRef.current?.addEditRecord?.(
+        //             {
+        //               id,
+        //               level: 0,
+        //             },
+        //             { newRecordType: 'dataSource', position: 'top' }
+        //           )
+        //         }}
+        //         icon={<PlusOutlined />}>
+        //         新增
+        //       </Button>
+        //     )
+        //     return arr
+        //   }
+        //   return null
+        // }}
         editable={{
           type: 'multiple',
           editableKeys,
@@ -517,6 +615,18 @@ function Index(props) {
                     expandRootConfig(actionRef, row)
                   }}>
                   展开
+                </a>
+              )
+            }
+            if (row.isDefault == false || row.isDefault == undefined) {
+              //非默认字段可删除
+              arr.push(
+                <a
+                  key="expandChildrenItem"
+                  onClick={() => {
+                    delRow([row.id])
+                  }}>
+                  删除
                 </a>
               )
             }
