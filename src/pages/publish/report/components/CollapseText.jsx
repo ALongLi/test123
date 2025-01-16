@@ -1,18 +1,18 @@
 import React, { useEffect, useState } from 'react'
 
 export default function CollapseText({ content }) {
-  const isContentTooLong = content.length > 200
+  const [isContentTooLong, setIsContentTooLong] = useState(content.length > 200)
   const [isExpanded, setIsExpanded] = useState(false)
-  const [displayContent, setDisplayContent] = useState(content)
+  const [displayContent, setDisplayContent] = useState('')
 
   useEffect(() => {
+    setIsContentTooLong(content.length > 200)
     if (isContentTooLong && !isExpanded) {
       setDisplayContent(`${content.substring(0, 200)}...`)
+    }else{
+      setDisplayContent(content)
     }
-    if (isContentTooLong && isExpanded) {
-      setDisplayContent(`${content} [收起]`)
-    }
-  }, [])
+  }, [content])
 
   // 展开
   const expandContent = () => {
