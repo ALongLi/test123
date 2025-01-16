@@ -1,7 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Form, Card, Row, Col, Space, Button, message, notification, Modal } from 'antd'
 
-import ProForm, { ProFormText, ProFormSelect, ProFormTextArea } from '@ant-design/pro-form'
+import ProForm, {
+  ProFormText,
+  ProFormSelect,
+  ProFormTextArea,
+  ProFormSwitch,
+} from '@ant-design/pro-form'
 // import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons'
 
 import Params from '@/components/ExServiceMeter/Params'
@@ -64,7 +69,9 @@ function Detail(props) {
 
   const [searchParams] = useSearchParams()
   const type = searchParams.get('type')
-  const [details, setDetails] = useState({})
+  const [details, setDetails] = useState({
+    useContextClass: false,
+  })
   const dataTypeOpt = useSelector(({ common, user }) => {
     return common?.featureList?.featureEnum
   })
@@ -86,7 +93,7 @@ function Detail(props) {
         ruleNo,
         ruleVersion: searchParams.get('ruleVersion'),
       })
-      form.setFieldsValue({ ...body, comment: '' })
+      form.setFieldsValue({ ...body, comment: '', useContextClass: body.useContextClass || false })
     }
   }, [])
 
@@ -248,6 +255,14 @@ function Detail(props) {
                 disabled={type === 'edit'}
               />
             </Col>
+            <Col span={24}>
+              <ProFormSwitch
+                name="useContextClass"
+                label="是否使用上下文"
+                checkedChildren="是"
+                unCheckedChildren="否"
+              />
+            </Col>
 
             <Col span={24}>
               <ProFormTextArea
@@ -281,7 +296,7 @@ function Detail(props) {
                   name="inputs"
                   defaultLayout={false}
                   localOpt={true}
-                  checkEmpty={true}
+                  checkEmpty={false}
                   showAbnormal
                 />
               </ProForm.Item>
