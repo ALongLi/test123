@@ -98,6 +98,11 @@ const Details = (props) => {
     }
   }
   const exportContr = async () => {
+    const epNo = form.getFieldValue('epNo')
+    if (!epNo) {
+      message.error('请先选择接入点')
+      return
+    }
     const result = await exportContract({ epNo })
   }
   const serviceUrl = getNSEFetchUrl(`bizContract/importJson?epNo=${epNo}`)
@@ -268,7 +273,7 @@ const Details = (props) => {
           </Row>
         </Card>
 
-        {epNo && (
+        
           <Card className="df jcr">
             <Button
               type="primary"
@@ -287,7 +292,7 @@ const Details = (props) => {
               </Button>
             </Upload>
           </Card>
-        )}
+        
         <Card title={'契约入参'}>
           <EditTableBus
             tableRef={inputTableRef}

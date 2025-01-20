@@ -523,19 +523,11 @@ function Index(props) {
               }
               const mapItem = map[record.name]
               return data.map((item) => {
-                if (item.name === record.name && item.id.indexOf('add') > -1) {
+                if (item.id.indexOf('add') > -1) {
                   return {
-                    configNo: mapItem.configNo,
-                    required: mapItem.required,
+                    ...mapItem,
                     content: '',
-                    desc: mapItem.desc,
-                    name: mapItem.name,
-                    path: mapItem.path,
-                    remark: mapItem.remark,
-                    type: mapItem.type,
                     validate: '',
-                    level: mapItem.level,
-                    id: mapItem.id,
                     disabled: true, //这个flag是用于输入关键词后，插入到表格中，name不能再修改了
                     children: item.children,
                   }
@@ -553,7 +545,7 @@ function Index(props) {
             }
             const newRecordList = mergeData(recordList)
             setDataSource(newRecordList)
-            onChange(recordList)
+            onChange(newRecordList)
           },
           actionRender: (row, config, defaultDom) => {
             let arr = [defaultDom.delete]

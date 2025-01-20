@@ -27,6 +27,7 @@ import { EditTableScene } from '../../component'
 import { querystring } from '@ctrip/nfes-util'
 import { checkQualified } from '@/utils/common'
 import { compile, parse } from '@/services/script'
+import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import CommonHistoryList from '@/components/CommonHistoryList'
 import { isCanOption } from '@/utils/member'
 import styles from './index.module.scss'
@@ -59,7 +60,7 @@ const Details = (props) => {
   const [details, setDetail] = useState(() => {
     return {
       ...props.details,
-      condition: props.details.condition ? JSON.parse(props.details.condition) : {},
+      condition: props.details.condition ? convertStrToExpression(props.details.condition) : {},
       requestFields:props.details.requestFields || [],
       resultFields:props.details.resultFields || [],
     }
@@ -177,6 +178,7 @@ const Details = (props) => {
         {...layout}
         initialValues={{
           ...details,
+
         }}>
         <Card title="基础信息">
           <Row gutter={16}>

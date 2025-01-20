@@ -66,7 +66,7 @@ const Details = (props) => {
   const { query, goto } = props
   let { type, ruleNo = '', ruleVersion = '' } = query
   const [details, setDetail] = useState(() => {
-    return { 
+    return {
       ...props.details,
       condition: props.details.condition ? convertStrToExpression(props.details.condition) : {},
       requestFields: props.details.requestFields || [],
@@ -80,7 +80,7 @@ const Details = (props) => {
   const [fileList, setFileList] = useState([])
   const [faScene, setFaScene] = useState([])
   const inputTableRef = useRef()
-  const outputTableRef=useRef()
+  const outputTableRef = useRef()
   const [isModalVisible, setIsModalVisible] = useState(false)
   const [scriptInfo, setScriptInfo] = useSetState({
     sceneType: 'CONTRACT',
@@ -94,29 +94,31 @@ const Details = (props) => {
   const [inputParams, setInputParams] = useState([])
 
   useEffect(() => {
-    const initData = async () => {
-      if (!details.epNo) {
-        return
-      }
-      const result = await allScene({
-        pageNo: 1,
-        pageSize: 10000,
-        epNo: details.epNo,
-        excludeConfigNo: type == 'edit' ? [query.ruleNo] : [],
-      })
-      console.log('result', result)
-      if (result.code == '0') {
-        const father = result.body.map((item) => {
-          return {
-            value: item.configNo,
-            label: `${item.configNo}(${item.desc})`,
-          }
-        })
-        setFaScene(father)
-      }
+    if (!details.epNo) {
+      return
     }
-    initData()
+    getAllScene({
+      pageNo: 1,
+      pageSize: 10000,
+      epNo: details.epNo,
+      excludeConfigNo: type == 'edit' ? [query.ruleNo] : [],
+    })
   }, [])
+
+  const getAllScene = async (param) => {
+    const result = await allScene({
+      ...param,
+    })
+    if (result.code == '0') {
+      const father = result.body.map((item) => {
+        return {
+          ...item,
+          title: `${item.title}(${item.value})`,
+        }
+      })
+      setFaScene(father)
+    }
+  }
   const submit = async (values) => {
     await inputTableRef?.current?.checkForm()
     let param = {
@@ -124,7 +126,7 @@ const Details = (props) => {
       path: values.parentConfigNo ? `${values.parentConfigNo}.${values.configNo}` : values.configNo,
       configNo: values.configNo,
       desc: values.desc,
-      condition:convertExpressionToStr(values.condition),
+      condition: convertExpressionToStr(values.condition),
       requestFields: loopConvertField(values.requestFields || []),
       requestScriptBody: values.requestScriptBody,
       resultFields: loopConvertField(values.resultFields || []),
@@ -177,7 +179,7 @@ const Details = (props) => {
    * 编译
    * @param {String} value  编辑器输入得内容
    */
-  const onCompile = async (value,sceneType) => {
+  const onCompile = async (value, sceneType) => {
     const valueType = await form.getFieldValue('dataType')
     setScriptInfo({
       valueType: valueType || null,
@@ -217,7 +219,7 @@ const Details = (props) => {
    * 测试
    *@param {String} value  编辑器输入得内容
    */
-  const onTest = async (value,sceneType) => {
+  const onTest = async (value, sceneType) => {
     const valueType = await form.getFieldValue('dataType')
     setScriptInfo({
       valueType: valueType || null,
@@ -241,7 +243,7 @@ const Details = (props) => {
         setInputParams(res?.body?.paramDtoList)
         setScriptInfo({
           scriptBody: value,
-          sceneType
+          sceneType,
         })
         setIsModalVisible(true)
       } else {
@@ -282,8 +284,8 @@ const Details = (props) => {
           const content = e.target.result
           const res = JSON.parse(content)
 
-          form.setFieldsValue({"requestFields":res.requestFields})
-          form.setFieldValue("resultFields",res.resultFields)
+          form.setFieldsValue({ requestFields: res.requestFields })
+          form.setFieldValue('resultFields', res.resultFields)
           inputTableRef.current.update(res.requestFields)
           outputTableRef.current.update(res.resultFields)
 
@@ -330,16 +332,12 @@ const Details = (props) => {
                   allowClear
                   disabled={type == 'edit'}
                   onChange={async (val) => {
-                    const result = await allScene({
+                    getAllScene({
                       pageNo: 1,
                       pageSize: 10000,
                       epNo: val,
                       excludeConfigNo: type == 'edit' ? [query.ruleNo] : [],
                     })
-                    if (result.code == '0') {
-                      setFaScene(result.body)
-                    }
-                    setEpNo(val)
                   }}>
                   {eventPointWrite?.writeList?.map((v) => {
                     return (
@@ -437,8 +435,12 @@ const Details = (props) => {
                       rules={[{ required: false }]}>
                       <CodeEditor
                         side={false}
-                        onCompile={(value)=>{onCompile(value,'REQUEST_CONTRACT')}}
-                        onTest={(value)=>{onTest(value,'REQUEST_CONTRACT')}}
+                        onCompile={(value) => {
+                          onCompile(value, 'REQUEST_CONTRACT')
+                        }}
+                        onTest={(value) => {
+                          onTest(value, 'REQUEST_CONTRACT')
+                        }}
                         // showHead={false}
                         historyType="BIZ_SCENE_CONTRACT"
                         originalScript={details?.requestScriptBody}
@@ -470,8 +472,12 @@ const Details = (props) => {
                       rules={[{ required: false }]}>
                       <CodeEditor
                         side={false}
-                        onCompile={(value)=>{onCompile(value,'RESULT_CONTRACT')}}
-                        onTest={(value)=>{onTest(value,'RESULT_CONTRACT')}}
+                        onCompile={(value) => {
+                          onCompile(value, 'RESULT_CONTRACT')
+                        }}
+                        onTest={(value) => {
+                          onTest(value, 'RESULT_CONTRACT')
+                        }}
                         // showHead={false}
                         historyType="BIZ_SCENE_CONTRACT"
                         originalScript={details?.resultScriptBody}

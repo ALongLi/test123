@@ -134,6 +134,7 @@ function Index(props) {
     if (childNode.body?.length == 0) {
       return
     }
+    const newChildrenData = recursion(childNode.body)
     const mergeData = (data) => {
       return data.map((item) => {
         if (item.id === record.id) {
@@ -142,8 +143,8 @@ function Index(props) {
             isExpand: true, //这个参数用来标识以经展开过了，展开时要做数据合并，为避免重复操作，通过该标识控制
             children:
               item?.children?.length > 0
-                ? [...item.children, ...childNode.body]
-                : [...childNode.body],
+                ? [...item.children, ...newChildrenData]
+                : [...newChildrenData],
           }
         } else {
           if (item.children) {
@@ -489,7 +490,11 @@ function Index(props) {
             ]}
             allowClear
             onChange={(value) => {
-              paramRef.current.required = value == 'Y' ? true : false
+              if (value == undefined || value == 'N') {
+                paramRef.current.required = false
+              } else {
+                paramRef.current.required = true
+              }
             }}
           />
         </div>
@@ -500,7 +505,7 @@ function Index(props) {
           <>
             <Button
               type="primary"
-              className='mr20'
+              className="mr20"
               onClick={() => {
                 const id = `add_0${Date.now()}`
                 actionRef.current?.addEditRecord?.(
