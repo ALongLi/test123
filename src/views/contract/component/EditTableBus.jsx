@@ -257,7 +257,7 @@ function Index(props) {
           //非默认字段可删除
           arr.push(
             <a
-              key="expandChildrenItem"
+              key="delChildrenItem"
               onClick={() => {
                 delRow([record.id])
               }}>
@@ -628,7 +628,7 @@ function Index(props) {
               //非默认字段可删除
               arr.push(
                 <a
-                  key="expandChildrenItem"
+                  key="delChildrenItem"
                   onClick={() => {
                     delRow([row.id])
                   }}>

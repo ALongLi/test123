@@ -66,6 +66,8 @@ export const getPublishUrl = (urlConfig, record, isLink) => {
   let linkUrl = ''
   if (ruleCartType == 'VARIABLE') {
     linkUrl = `${urlConfig[ruleCartType]}/${epNos[0]}/${ruleNo}/${ruleVersion}`
+  }else if(ruleCartType=='BIZ_SCENE_CONTRACT'){
+    linkUrl=`${urlConfig[ruleCartType]}?epNo=${epNos[0]}`
   } else if (ruleCartType === 'D_FLOW') {
     linkUrl = `${urlConfig[ruleCartType]}/${record.ruleNo}`
   } else if (ruleCartType === 'VAR_SUPPLY_RULE') {

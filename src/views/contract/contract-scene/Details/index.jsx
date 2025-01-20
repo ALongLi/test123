@@ -35,6 +35,7 @@ import {
 } from '@/services/business-contract/bizScene'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import { querystring } from '@ctrip/nfes-util'
+import { generateUUID } from '@/utils'
 import { checkQualified } from '@/utils/common'
 import { compile, parse } from '@/services/script'
 import styles from './index.module.scss'
@@ -110,13 +111,13 @@ const Details = (props) => {
       ...param,
     })
     if (result.code == '0') {
-      const father = result.body.map((item) => {
-        return {
-          ...item,
-          title: `${item.title}(${item.value})`,
-        }
-      })
-      setFaScene(father)
+      // const father = result.body.map((item) => {
+      //   return {
+      //     ...item,
+      //     title: `${item.title}(${item.value})`,
+      //   }
+      // })
+      setFaScene(result.body)
     }
   }
   const submit = async (values) => {
@@ -262,6 +263,38 @@ const Details = (props) => {
     }
   }
 
+  const loopDataForimport=(data)=>{
+    let ids=[], expandIds=[]
+    const loopData = (data) => {
+      return data.map((item, index) => {
+        const id=item.id || `add_${generateUUID()}`   //没有ID给它生成一个
+        ids.push(id)
+        if (item.children?.length > 0) {
+          expandIds.push(id)
+          const newChildren = loopData(item.children)
+          return {
+            ...item,
+            id,
+            required:item.required?'Y':'N',
+            children: newChildren,
+          }
+        }
+        return {
+          ...item,
+          id,
+          required:item.required?'Y':'N',
+          children:null
+        }
+      })
+    }
+    const newdata=loopData(data)
+    return {
+      newdata,
+      ids,
+      expandIds
+    }
+  }
+
   const uploadProps = {
     onRemove: (file) => {
       const index = fileList.indexOf(file)
@@ -283,11 +316,18 @@ const Details = (props) => {
         reader.onload = function (e) {
           const content = e.target.result
           const res = JSON.parse(content)
+          if(!res.requestFields && !res.resultFields){
+            //文件格式不正确，缺少入参和出参
+            message.error('文件格式不正确，缺少入参和出参')
+            return
+          }
 
-          form.setFieldsValue({ requestFields: res.requestFields })
-          form.setFieldValue('resultFields', res.resultFields)
-          inputTableRef.current.update(res.requestFields)
-          outputTableRef.current.update(res.resultFields)
+          const {newdata,ids,expandIds}= loopDataForimport(res.requestFields || [])
+          const {newdata:outData,ids:outIds,expandIds:outExpandIds}= loopDataForimport(res.resultFields || [])
+          form.setFieldValue('requestFields',newdata)
+          form.setFieldValue('resultFields', outData)
+          inputTableRef.current.update(newdata,ids,expandIds)
+          outputTableRef.current.update(outData,outIds,outExpandIds)
 
           // inputTableRef.current.update(input)
           // outputTableRef.current.update(output)
@@ -338,6 +378,7 @@ const Details = (props) => {
                       epNo: val,
                       excludeConfigNo: type == 'edit' ? [query.ruleNo] : [],
                     })
+                    setEpNo(val)
                   }}>
                   {eventPointWrite?.writeList?.map((v) => {
                     return (

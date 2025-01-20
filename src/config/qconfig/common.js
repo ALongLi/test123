@@ -32,6 +32,7 @@ export const common = {
     'BACKSTOP_RULE',
     'FEATURE_MAKEUP',
     'TRIP_FULL_LINK',
+     'BIZ_SCENE_CONTRACT'
   ],
   //#购物车中用到的类型
   ruleRootUrl: {
@@ -77,6 +78,7 @@ export const common = {
     COMMON_PUSH_ACTION: 'strategy-manage/push-config/detailsView',
     DECISION_CUT_FLOW: 'tool/cutflow-rules/detailsView',
     TRIP_FULL_LINK: 'tool/fulllink-cloud/detailsView',
+    BIZ_SCENE_CONTRACT:'business-contract/detailsView'
   },
   //#发布单中用到的类型
   ruleRootPublishUrl: {

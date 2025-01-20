@@ -337,26 +337,26 @@ function TableList(props) {
                 <Button
                   key="show"
                   id="btnBatchOnline"
+                  className='mr10'
                   disabled={selectedRowKeys.length === 0}
                   onClick={handleOnline}>
                   批量申请上线
                 </Button>
-                ,
                 <Button
                   key="out"
                   id="btnBatchOffline"
+                  className='mr10'
                   disabled={selectedRowKeys.length === 0}
                   onClick={handleOffline}>
                   批量申请下线
                 </Button>
-                ,
                 <Button
                   key="add"
                   disabled={selectedRowKeys.length === 0}
                   onClick={handleBatchAddRelease}>
                   批量添加到待验证清单
                 </Button>
-              </AuthWrapper>,
+              </AuthWrapper>
             ]
           )
           return arr

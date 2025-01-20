@@ -8,7 +8,6 @@ import { contractType, getField, treeMockData } from './config'
 import { cloneDeep } from 'lodash-es'
 import { generateUUID } from '@/utils'
 
-
 function Index(props) {
   const {
     query,
@@ -23,27 +22,27 @@ function Index(props) {
   let ids = []
   const loopDataSource = (data) => {
     return data.map((item) => {
-      if (item.children?.length>0) {
-        const id=generateUUID()
+      if (item.children?.length > 0) {
+        const id = generateUUID()
         ids.push(id)
         const newChildren = loopDataSource(item.children)
         return {
           ...item,
           id,
-          required:item.required?'Y':'N',
+          required: item.required ? 'Y' : 'N',
           children: newChildren,
         }
       } else {
         return {
           ...item,
           id: generateUUID(),
-          required:item.required?'Y':'N',
+          required: item.required ? 'Y' : 'N',
           disabled: true,
         }
       }
     })
   }
-  const newdataSource=loopDataSource(value)
+  const newdataSource = loopDataSource(value)
   const [dataSource, setDataSource] = useState(newdataSource)
 
   const [enumVal, setEnumVal] = useState({ map: {}, list: {} })
@@ -178,7 +177,7 @@ function Index(props) {
   const treeChange = (value, label, extra, options) => {
     let tmpPathArr = value.split('.')
     const isExistParent = (data) => {
-      if(options.record.level==0){
+      if (options.record.level == 0) {
         //是一级目录，返回false，直接新增
         return false
       }
@@ -317,7 +316,7 @@ function Index(props) {
                       ...item,
                       label: item.name,
                       value: item.path,
-                      required:item.required?'Y':'N',
+                      required: item.required ? 'Y' : 'N',
                       children: newChildren.length > 0 ? newChildren : undefined,
                     }
                   } else {
@@ -325,7 +324,7 @@ function Index(props) {
                       ...item,
                       label: item.name,
                       value: item.path,
-                      required:item.required?'Y':'N',
+                      required: item.required ? 'Y' : 'N',
                     }
                   }
                 })
@@ -454,10 +453,12 @@ function Index(props) {
     checkForm: async () => {
       await tableForm?.validateFields()
     },
-    update:(data)=>{
-      const newdata=loopDataSource(data)
-      setDataSource(newdata)
-    }
+    update: (data, ids, expandIds) => {
+      setDataSource(data)
+      setExpandedRowKeys(expandIds)
+      setEditableRowKeys(ids)
+      setSelectedRowKeys([])
+    },
   }))
 
   return (
@@ -548,7 +549,17 @@ function Index(props) {
             onChange(newRecordList)
           },
           actionRender: (row, config, defaultDom) => {
-            let arr = [defaultDom.delete]
+            let arr = [
+              <a
+                key="addChildrenItem"
+                disabled={row?.level > 3 || !/List|Map/.test(row?.type)} //类型是list或object的，则可以添加子节点
+                onClick={() => {
+                  onAdd(actionRef, row)
+                }}>
+                添加子节点
+              </a>,
+              defaultDom.delete,
+            ]
             if (row.hasChild && !row.isExpand) {
               //有父节点，且已经展开过，则不再显示展开子节点入口
               arr.push(
@@ -561,6 +572,7 @@ function Index(props) {
                 </a>
               )
             }
+
             return arr
           },
         }}

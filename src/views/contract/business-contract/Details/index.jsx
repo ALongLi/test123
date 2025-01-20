@@ -281,7 +281,7 @@ const Details = (props) => {
               onClick={() => {
                 setIsOpen(true)
               }}>
-              evevtPoint导入
+              报文导入
             </Button>
             <Button type="primary" className="mr10" onClick={exportContr}>
               契约导出
