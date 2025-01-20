@@ -78,7 +78,7 @@ export const common = {
     COMMON_PUSH_ACTION: 'strategy-manage/push-config/detailsView',
     DECISION_CUT_FLOW: 'tool/cutflow-rules/detailsView',
     TRIP_FULL_LINK: 'tool/fulllink-cloud/detailsView',
-    BIZ_SCENE_CONTRACT:'business-contract/detailsView'
+    BIZ_SCENE_CONTRACT:'business-contract/scene/detailsView'
   },
   //#发布单中用到的类型
   ruleRootPublishUrl: {

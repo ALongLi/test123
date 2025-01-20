@@ -353,24 +353,43 @@ function Index(props) {
     getTableData: () => {
       const mapdata = loopConvertDataToMap(dataSource)
       let rowData = []
-      selectedRowKeys.forEach((id) => {
-        const row = mapdata[id]
-        const tmp = {
-          desc: row.desc,
-          name: row.name,
-          path: row.path,
-          required: row.required == 'Y' ? true : false,
-          type: row.type,
-          validateType: validateType,
-          configNo: row.configNo,
-          remark: row.remark,
+      if (selectedRowKeys.length > 0) {
+        //勾了复框框，则用选中的
+        selectedRowKeys.forEach((id) => {
+          const row = mapdata[id]
+          const tmp = {
+            desc: row.desc,
+            name: row.name,
+            path: row.path,
+            required: row.required == 'Y' ? true : false,
+            type: row.type,
+            validateType: validateType,
+            configNo: row.configNo,
+            remark: row.remark,
+          }
+          if (row.id.indexOf('add_') == '-1') {
+            //id前面带add，是表格新增行临时生成的，不用传给后端，已存在的要伟给后端
+            tmp['id'] = row.id
+          }
+          rowData.push(tmp)
+        })
+      } else {
+        //没勾选，则提交全部
+        for (let key in mapdata) {
+          const item = mapdata[key]
+          const tmp = {
+            ...item,
+            validateType: validateType,
+            required: item.required == 'Y' ? true : false,
+          }
+          if (item.id.indexOf('add_') == '-1') {
+            //id前面带add，是表格新增行临时生成的，不用传给后端，已存在的要伟给后端
+            tmp['id'] = item.id
+          }
+          rowData.push(tmp)
         }
-        if (row.id.indexOf('add_') == '-1') {
-          //id前面带add，是表格新增行临时生成的，不用传给后端，已存在的要伟给后端
-          tmp['id'] = row.id
-        }
-        rowData.push(tmp)
-      })
+      }
+
       return rowData
     },
     getDelRow: () => {

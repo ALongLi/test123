@@ -72,14 +72,6 @@ const Details = (props) => {
   const submit = async (values) => {
     const inputCheck = await inputTableRef?.current?.checkForm()
     const outputCheck = await outputTableRef?.current?.checkForm()
-    if (inputCheck.code == '-1' && outputCheck.code == '-1' && type == 'add') {
-      //新增契约时必须有字段
-      Modal.error({
-        title: '缺少保存项',
-        content: '请先勾选需提交的入参和出参',
-      })
-      return
-    }
     const inputRow = inputTableRef.current.getTableData() || []
     const outputRow = outputTableRef.current.getTableData() || []
     const param = {
@@ -272,8 +264,6 @@ const Details = (props) => {
             </Col>
           </Row>
         </Card>
-
-        
           <Card className="df jcr">
             <Button
               type="primary"
@@ -358,8 +348,18 @@ const Details = (props) => {
           // value=JSON.parse(value)
           const res = await jsonParse({ epNo, jsonStr: value })
           if (res.code == '0') {
-            const {newdata,ids,expandIds} = loopDataForimport(res.body)
+            let inputData=[],outputData=[]
+             res.body.forEach((item)=>{
+              if(item.validateType=='REQUEST'){
+                inputData.push(item)
+              }else{
+                outputData.push(item)
+              }
+            })
+            const {newdata,ids,expandIds} = loopDataForimport(inputData)
+            const {newdata:outData,ids:outIds,expandIds:outExpandIds}= loopDataForimport(outputData)
             inputTableRef.current.update(newdata,ids,expandIds)
+            outputTableRef.current.update(outData,outIds,outExpandIds)
             Modal.success({
               title: '导入成功',
               content: <div>导入成功</div>,
