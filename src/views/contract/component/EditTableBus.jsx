@@ -452,7 +452,12 @@ function Index(props) {
 
   const queryField = async () => {
     const { name, desc, required } = paramRef.current
-    const res = await queryFieldList({ epNo, name, desc, required, validateType, isDraft: true })
+    let param = { epNo, name, desc, validateType, isDraft: true }
+    if (required) {
+      param.required = required == 'Y' ? true : false
+    }
+    const res = await queryFieldList(param)
+
     const newdata = recursion(res.body)
 
     setDataSource(newdata)
@@ -490,11 +495,7 @@ function Index(props) {
             ]}
             allowClear
             onChange={(value) => {
-              if (value == undefined || value == 'N') {
-                paramRef.current.required = false
-              } else {
-                paramRef.current.required = true
-              }
+              paramRef.current.required = value
             }}
           />
         </div>
