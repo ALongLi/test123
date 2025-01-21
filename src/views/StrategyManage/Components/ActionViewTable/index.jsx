@@ -280,6 +280,47 @@ const Index = (props) => {
       valueType: 'textarea',
     },
   ]
+
+  const columnsTip = [
+    {
+      title: '字段类型',
+      dataIndex: 'fieldType',
+
+      valueType: 'select',
+      valueEnum: {
+        positive: '正面因素',
+        negative: '负面因素',
+        legalCaseRelate: '案件相关',
+        dataReview: '资料审核',
+      },
+      ellipsis: true,
+    },
+    {
+      title: '样式',
+      dataIndex: 'styles',
+      valueType: 'checkbox',
+      valueEnum: {
+        strong: (
+          <>
+            <strong>加粗</strong>
+          </>
+        ),
+        red: (
+          <>
+            <span style={{ color: 'red' }}>红色</span>
+          </>
+        ),
+      },
+      ellipsis: true,
+    },
+    {
+      title: '内容',
+      dataIndex: 'content',
+
+      ellipsis: true,
+      valueType: 'textarea',
+    },
+  ]
   const columnsEmail = [
     {
       title: '收件人',
@@ -413,6 +454,19 @@ const Index = (props) => {
           columns={columnsQmq}
           headerTitle="发送QMQ消息"
           dataSource={dataSource?.dataSourceQmq}
+          search={false}
+          options={false}
+          pagination={false}
+          bordered
+        />
+      )}
+
+      {dataSource?.dataSourceHandlerTip?.length > 0 && (
+        <ProTable
+          rowKey="id"
+          columns={columnsTip}
+          headerTitle="处理提示"
+          dataSource={dataSource?.dataSourceHandlerTip}
           search={false}
           options={false}
           pagination={false}

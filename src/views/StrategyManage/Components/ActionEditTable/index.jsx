@@ -803,11 +803,7 @@ const Index = (props) => {
     {
       title: '样式',
       dataIndex: 'styles',
-      formItemProps: () => {
-        return {
-          rules: [{ required: true, message: '此项为必填项' }],
-        }
-      },
+
       valueType: 'checkbox',
       valueEnum: {
         strong: (

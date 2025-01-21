@@ -79,6 +79,7 @@ const DetailsView = (props) => {
               dataIndex: 'actions',
               render: (item = []) => {
                 const dataSource = paramsToActions(item)
+                debugger
                 return (
                   <div>
                     <ActionViewTable dataSource={dataSource}></ActionViewTable>

@@ -1,4 +1,7 @@
 /* eslint-disable no-prototype-builtins */
+
+import { groupBy } from 'lodash-es'
+
 /**
  *
  * @param {*} actions
@@ -138,11 +141,20 @@ export const paramsToActions = (actions) => {
           break
 
         case 'PROCESS_TIPS':
-          newActions.dataSourceHandlerTip.push({
-            action: item.action,
-            id: `00${i}`,
-            ...subjectJson,
-          })
+          // map转成list
+          {
+            let keys = Object.keys(subjectJson)
+            keys = keys.filter((key) => key.endsWith('.fieldType'))
+            newActions.dataSourceHandlerTip = keys.map((key) => {
+              const id = key.replace('.fieldType', '')
+              const fieldType = subjectJson[id + '.fieldType']
+              const content = subjectJson[id + '.content']
+              const styles = subjectJson[id + '.styles']
+
+              const action = 'PROCESS_TIPS'
+              return { id, fieldType, content, styles, action }
+            })
+          }
           break
         case 'CREATE_WORKSHEET':
           newActions.dataSourceWorkOrder.push({
@@ -228,18 +240,24 @@ export const actionsToParams = (
         subjectJson: JSON.stringify(subjectJson),
       })
     })
-  actionsType.includes('PROCESS_TIPS') &&
-    dataSourceHandlerTip?.forEach((item) => {
-      // const subjectJson = {
-      //   fieldType: item?.fieldType,
-      //   styles: item?.styles,
-      //   content: item?.content,
-      // }
-      actions.push({
-        action: item.action,
-        subjectJson: JSON.stringify(item),
-      })
+
+  if (actionsType.includes('PROCESS_TIPS')) {
+    const subjectJsonMap = dataSourceHandlerTip?.reduce((previous, current) => {
+      const { id, content, fieldType, styles } = current
+
+      previous[id + '.fieldType'] = fieldType
+      previous[id + '.content'] = content
+      previous[id + '.styles'] = styles
+      return previous
+    }, {})
+
+    debugger
+    actions.push({
+      action: 'PROCESS_TIPS',
+      subjectJson: JSON.stringify(subjectJsonMap),
     })
+  }
+
   // actionsType.includes('PUSH_COUNTER_LIST') &&
   //   dataSourceCounter?.forEach((item) => {
   //     const subjectJson = { no: item?.no, prop: item?.prop, time: item?.time }
