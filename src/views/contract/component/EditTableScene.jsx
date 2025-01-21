@@ -176,22 +176,27 @@ function Index(props) {
   }
   const treeChange = (value, label, extra, options) => {
     let tmpPathArr = value.split('.')
+    console.log(extra,options)
     const isExistParent = (data) => {
       if (options.record.level == 0) {
         //是一级目录，返回false，直接新增
         return false
       }
+      let isExistParent=false
       for (let i = 0; i < data.length; i++) {
         const item = data[i]
-        if (item.path == tmpPathArr[tmpPathArr.length - 2]) {
+        let parentPath=tmpPathArr.slice(0,tmpPathArr.length - 1)
+        parentPath=parentPath.join('.')
+        if (item.path == parentPath) {
           //父级已经在dataSource中了
-          return true
+          isExistParent=true
         }
         if (data[i].children?.length > 0) {
           isExistParent(data[i].children)
         }
+       
       }
-      return false
+      return isExistParent
     }
 
     const addStep = () => {
