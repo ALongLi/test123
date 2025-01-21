@@ -29,6 +29,7 @@ import { checkQualified } from '@/utils/common'
 import { compile, parse } from '@/services/script'
 import { convertExpressionToStr, convertStrToExpression } from '@/utils/expression'
 import CommonHistoryList from '@/components/CommonHistoryList'
+import { generateUUID } from '@/utils'
 import { isCanOption } from '@/utils/member'
 import styles from './index.module.scss'
 
@@ -57,12 +58,34 @@ const formItemLayout = {
 const Details = (props) => {
   const { query, goto,roles } = props
   let { type} = query
+
+  const loopDataSource = (data) => {
+    return data.map((item) => {
+      const id = item.id || generateUUID()
+      if (item.children?.length > 0) {
+        const newChildren = loopDataSource(item.children)
+        return {
+          ...item,
+          id,
+          required: item.required ? 'Y' : 'N',
+          children: newChildren,
+        }
+      } else {
+        return {
+          ...item,
+          id,
+          required: item.required ? 'Y' : 'N',
+          disabled: true,
+        }
+      }
+    })
+  }
   const [details, setDetail] = useState(() => {
     return {
       ...props.details,
       condition: props.details.condition ? convertStrToExpression(props.details.condition) : {},
-      requestFields:props.details.requestFields || [],
-      resultFields:props.details.resultFields || [],
+      requestFields:loopDataSource(props.details.requestFields || []),
+      resultFields:loopDataSource(props.details.resultFields || []),
     }
   })
   const [form] = Form.useForm()

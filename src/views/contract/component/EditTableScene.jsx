@@ -42,15 +42,15 @@ function Index(props) {
       }
     })
   }
-  const newdataSource = loopDataSource(value)
-  const [dataSource, setDataSource] = useState(newdataSource)
+  //const newdataSource = loopDataSource(value)
+  const [dataSource, setDataSource] = useState(value)
 
   const [enumVal, setEnumVal] = useState({ map: {}, list: {} })
   const [editableKeys, setEditableRowKeys] = useState([])
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
   const [treeData, setTreeData] = useState([])
   const [treeVal, setTreeVal] = useState('')
-  const [expandedRowKeys, setExpandedRowKeys] = useState(ids)
+  const [expandedRowKeys, setExpandedRowKeys] = useState([])
   const actionRef = useRef()
   const formRef = useRef()
   const [tableForm] = Form.useForm()

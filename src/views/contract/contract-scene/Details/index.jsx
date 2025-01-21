@@ -66,12 +66,34 @@ const formItemLayout = {
 const Details = (props) => {
   const { query, goto } = props
   let { type, ruleNo = '', ruleVersion = '' } = query
+
+  const loopDataSource = (data) => {
+    return data.map((item) => {
+      const id = item.id || generateUUID()
+      if (item.children?.length > 0) {
+        const newChildren = loopDataSource(item.children)
+        return {
+          ...item,
+          id,
+          required: item.required ? 'Y' : 'N',
+          children: newChildren,
+        }
+      } else {
+        return {
+          ...item,
+          id,
+          required: item.required ? 'Y' : 'N',
+          disabled: true,
+        }
+      }
+    })
+  }
   const [details, setDetail] = useState(() => {
     return {
       ...props.details,
       condition: props.details.condition ? convertStrToExpression(props.details.condition) : {},
-      requestFields: props.details.requestFields || [],
-      resultFields: props.details.resultFields || [],
+      requestFields: loopDataSource(props.details.requestFields || []),
+      resultFields: loopDataSource(props.details.resultFields || []),
     }
   })
   const [currentEpNo, setEpNo] = useState(props.details.epNo || '')
@@ -263,11 +285,12 @@ const Details = (props) => {
     }
   }
 
-  const loopDataForimport=(data)=>{
-    let ids=[], expandIds=[]
+  const loopDataForimport = (data) => {
+    let ids = [],
+      expandIds = []
     const loopData = (data) => {
       return data.map((item, index) => {
-        const id=item.id || `add_${generateUUID()}`   //没有ID给它生成一个
+        const id = item.id || `add_${generateUUID()}` //没有ID给它生成一个
         ids.push(id)
         if (item.children?.length > 0) {
           expandIds.push(id)
@@ -275,23 +298,23 @@ const Details = (props) => {
           return {
             ...item,
             id,
-            required:item.required?'Y':'N',
+            required: item.required ? 'Y' : 'N',
             children: newChildren,
           }
         }
         return {
           ...item,
           id,
-          required:item.required?'Y':'N',
-          children:null
+          required: item.required ? 'Y' : 'N',
+          children: null,
         }
       })
     }
-    const newdata=loopData(data)
+    const newdata = loopData(data)
     return {
       newdata,
       ids,
-      expandIds
+      expandIds,
     }
   }
 
@@ -316,18 +339,22 @@ const Details = (props) => {
         reader.onload = function (e) {
           const content = e.target.result
           const res = JSON.parse(content)
-          if(!res.requestFields && !res.resultFields){
+          if (!res.requestFields && !res.resultFields) {
             //文件格式不正确，缺少入参和出参
             message.error('文件格式不正确，缺少入参和出参')
             return
           }
 
-          const {newdata,ids,expandIds}= loopDataForimport(res.requestFields || [])
-          const {newdata:outData,ids:outIds,expandIds:outExpandIds}= loopDataForimport(res.resultFields || [])
-          form.setFieldValue('requestFields',newdata)
+          const { newdata, ids, expandIds } = loopDataForimport(res.requestFields || [])
+          const {
+            newdata: outData,
+            ids: outIds,
+            expandIds: outExpandIds,
+          } = loopDataForimport(res.resultFields || [])
+          form.setFieldValue('requestFields', newdata)
           form.setFieldValue('resultFields', outData)
-          inputTableRef.current.update(newdata,ids,expandIds)
-          outputTableRef.current.update(outData,outIds,outExpandIds)
+          inputTableRef.current.update(newdata, ids, expandIds)
+          outputTableRef.current.update(outData, outIds, outExpandIds)
 
           // inputTableRef.current.update(input)
           // outputTableRef.current.update(output)

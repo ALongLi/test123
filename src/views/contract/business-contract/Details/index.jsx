@@ -301,7 +301,6 @@ const Details = (props) => {
         </Card>
         {type === 'edit' && (
           <>
-            <History goto={goto} query={query} />
             <Card>
               <Row gutter={16}>
                 <Col span={24}>
