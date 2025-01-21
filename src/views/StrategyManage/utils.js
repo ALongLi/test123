@@ -17,6 +17,7 @@ export const paramsToActions = (actions) => {
     dataSourceMerchant: [],
     dataSourceWorkOrder: [],
     dataSourceAutoMatic: [], // 自动定性且录黑服务
+    dataSourceHandlerTip: [], // 自动定性且录黑服务
   }
   if (actions?.length > 0) {
     actions.forEach((item, i) => {
@@ -135,6 +136,14 @@ export const paramsToActions = (actions) => {
             ...subjectJson,
           })
           break
+
+        case 'PROCESS_TIPS':
+          newActions.dataSourceHandlerTip.push({
+            action: item.action,
+            id: `00${i}`,
+            ...subjectJson,
+          })
+          break
         case 'CREATE_WORKSHEET':
           newActions.dataSourceWorkOrder.push({
             action: item.action,
@@ -167,6 +176,7 @@ export const actionsToParams = (
     dataSourceMerchant = [],
     dataSourceWorkOrder = [],
     dataSourceAutoMatic = [], // 自动定性且录黑服务
+    dataSourceHandlerTip = [], // 自动定性且录黑服务
   },
   actionsType = [
     'SEND_TRIPPAL',
@@ -178,6 +188,7 @@ export const actionsToParams = (
     'MERCHANT_DISPOSAL',
     'CREATE_WORKSHEET',
     'OFFLINE_AUTO_WORKSHEET', // 自动定性且录黑服务
+    'PROCESS_TIPS', // 处理提示
   ]
 ) => {
   let actions = []
@@ -215,6 +226,18 @@ export const actionsToParams = (
       actions.push({
         action: item.action,
         subjectJson: JSON.stringify(subjectJson),
+      })
+    })
+  actionsType.includes('PROCESS_TIPS') &&
+    dataSourceHandlerTip?.forEach((item) => {
+      // const subjectJson = {
+      //   fieldType: item?.fieldType,
+      //   styles: item?.styles,
+      //   content: item?.content,
+      // }
+      actions.push({
+        action: item.action,
+        subjectJson: JSON.stringify(item),
       })
     })
   // actionsType.includes('PUSH_COUNTER_LIST') &&

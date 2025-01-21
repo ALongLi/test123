@@ -2,6 +2,7 @@
  * 决策操作下拉选择项 下 table表单
  *
  */
+import { WorksheetTypeEnum } from '@/config/strategyManager'
 import {
   getAllBwListNos,
   getDimensionsByNo,
@@ -9,30 +10,27 @@ import {
   getOfflineAutoWorksheetActionFields,
   getOfflineBlackTypes,
 } from '@/services/common'
+import { getAttrFeature } from '@/services/graph'
 import {
+  getAllOnlineWideTables,
   getAllVariable,
   getMerchantAction,
-  getAllOnlineWideTables,
-  getSingerWideTable,
 } from '@/services/strategy-manage/action'
-import { getAttrFeature } from '@/services/graph'
+import { ExclamationCircleOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import { EditableProTable } from '@ant-design/pro-table'
 import { useAsyncEffect, useSetState, useUpdateEffect } from 'ahooks'
-import { Tag, Popover, Space, Checkbox, Input, Form, Descriptions, Tooltip } from 'antd'
-import { ExclamationCircleOutlined, InfoCircleOutlined } from '@ant-design/icons'
+import { Checkbox, Form, Popover, Space, Tag, Tooltip } from 'antd'
 import { useEffect, useRef } from 'react'
+import AutoMatic from './AutoMatic'
+import BlackList from './BlackList'
+import DimensionInput from './DimensionInput'
+import './index.scss'
+import MerchatInput from './MerchatInput'
+import MutiInput from './MutiInput'
 import TimeInput from './TimeInput'
 import VarInput from './VarInput'
 import WideInput from './WideInput'
 import WideOutput from './WideOutput'
-import AutoMatic from './AutoMatic'
-import BlackList from './BlackList'
-import MerchatInput from './MerchatInput'
-import DimensionInput from './DimensionInput'
-import MutiInput from './MutiInput'
-import { WorksheetTypeEnum } from '@/config/strategyManager'
-import './index.scss'
-import Description from '@/components/AndOrBus/components/Description'
 
 const Index = (props) => {
   const {
@@ -50,6 +48,7 @@ const Index = (props) => {
     formAutoMatic, //自动定性且录黑 表单
     formMerchat,
     formWorkOrder,
+    formHandlerTip,
   } = props
   const [extForm] = Form.useForm()
   const editorFormRefTP = useRef()
@@ -782,6 +781,93 @@ const Index = (props) => {
       ],
     },
   ]
+
+  const columnsTip = [
+    {
+      title: '字段类型',
+      dataIndex: 'fieldType',
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+      valueType: 'select',
+      valueEnum: {
+        positive: '正面因素',
+        negative: '负面因素',
+        legalCaseRelate: '案件相关',
+        dataReview: '资料审核',
+      },
+      ellipsis: true,
+    },
+    {
+      title: '样式',
+      dataIndex: 'styles',
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+      valueType: 'checkbox',
+      valueEnum: {
+        strong: (
+          <>
+            <strong>加粗</strong>
+          </>
+        ),
+        red: (
+          <>
+            <span style={{ color: 'red' }}>红色</span>
+          </>
+        ),
+      },
+      ellipsis: true,
+    },
+    {
+      title: '内容',
+      dataIndex: 'content',
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+      // fieldProps: (from, { rowKey }) => {
+      //   const value = from.getFieldValue([rowKey]) || {}
+      //   const isEqualsBegin = /^=/.test(value.body)
+      //   return {
+      //     style: {
+      //       border: isEqualsBegin ? '3px solid #003dbb' : '',
+      //     },
+      //   }
+      // },
+      ellipsis: true,
+      valueType: 'textarea',
+    },
+
+    {
+      title: '操作',
+      valueType: 'option',
+      render: (text, record, _, action) => [
+        <a
+          key="editable"
+          onClick={() => {
+            action?.startEditable?.(record.id)
+          }}>
+          编辑
+        </a>,
+        <a
+          key="delete"
+          onClick={() => {
+            const { dataSourceQmq } = dataSource
+            setDataSource({
+              dataSourceQmq: dataSourceQmq.filter((item) => item.id !== record.id),
+            })
+          }}>
+          删除
+        </a>,
+      ],
+    },
+  ]
   const columnsEmail = [
     {
       title: '收件人',
@@ -1103,7 +1189,6 @@ const Index = (props) => {
         }, {})
         return extDataMap?.map(({ key, value }) => {
           const enumLabel = enumObject[key?.replace('extDataMap.', '')]
-          debugger
           if (enumLabel) {
             return (
               <>
@@ -1218,7 +1303,6 @@ const Index = (props) => {
     const dimensionList = allExtDimensions
     const { body: allAutoWork } = await getOfflineAutoWorksheetActionFields()
     const { body: blackTypeList } = await getOfflineBlackTypes()
-    debugger
     setState({
       bwList,
       varList,
@@ -1380,6 +1464,53 @@ const Index = (props) => {
             onChange: (val) => {
               setEditableRowKeys({
                 editableKeysQmq: val,
+              })
+            },
+            actionRender: (row, config, defaultDom) => {
+              return [defaultDom.delete || defaultDom.cancel]
+            },
+          }}
+          controlled={true}
+          bordered
+        />
+      )}
+      {actionsType.includes('PROCESS_TIPS') && (
+        <EditableProTable
+          rowKey="id"
+          // editableFormRef={editorFormRefQmq}
+          value={dataSource?.dataSourceHandlerTip}
+          onChange={(val) => {
+            setDataSource({
+              dataSourceHandlerTip: val,
+            })
+          }}
+          headerTitle="处理提示"
+          recordCreatorProps={{
+            position: 'bottom',
+            record: () => ({ id: `0${Date.now()}`, action: 'PROCESS_TIPS' }),
+            // newRecordType: 'dataSource',
+            creatorButtonText: '处理提示',
+            newRecordType: 'dataSource',
+          }}
+          toolBarRender={() => [
+            // <Button
+            //   type="text"
+            //   key="rows"
+            //   onClick={() => {
+            //     const rows = editorFormRef.current?.getRowsData?.()
+            //     console.log(rows)
+            //   }}>
+            //   获取 table 的数据
+            // </Button>,
+          ]}
+          columns={columnsTip}
+          editable={{
+            type: 'multiple',
+            form: formHandlerTip,
+            editableKeys: editableKeys?.editableKeysHandlerTip,
+            onChange: (val) => {
+              setEditableRowKeys({
+                editableKeysHandlerTip: val,
               })
             },
             actionRender: (row, config, defaultDom) => {
