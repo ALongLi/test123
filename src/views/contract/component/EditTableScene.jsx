@@ -19,30 +19,6 @@ function Index(props) {
     epNo,
     form,
   } = props
-  let ids = []
-  const loopDataSource = (data) => {
-    return data.map((item) => {
-      if (item.children?.length > 0) {
-        const id = generateUUID()
-        ids.push(id)
-        const newChildren = loopDataSource(item.children)
-        return {
-          ...item,
-          id,
-          required: item.required ? 'Y' : 'N',
-          children: newChildren,
-        }
-      } else {
-        return {
-          ...item,
-          id: generateUUID(),
-          required: item.required ? 'Y' : 'N',
-          disabled: true,
-        }
-      }
-    })
-  }
-  //const newdataSource = loopDataSource(value)
   const [dataSource, setDataSource] = useState(value)
 
   const [enumVal, setEnumVal] = useState({ map: {}, list: {} })
