@@ -854,9 +854,9 @@ const Index = (props) => {
         <a
           key="delete"
           onClick={() => {
-            const { dataSourceQmq } = dataSource
+            const { dataSourceHandlerTip } = dataSource
             setDataSource({
-              dataSourceQmq: dataSourceQmq.filter((item) => item.id !== record.id),
+              dataSourceHandlerTip: dataSourceHandlerTip.filter((item) => item.id !== record.id),
             })
           }}>
           删除
@@ -1483,7 +1483,7 @@ const Index = (props) => {
           headerTitle="处理提示"
           recordCreatorProps={{
             position: 'bottom',
-            record: () => ({ id: `0${Date.now()}`, action: 'PROCESS_TIPS' }),
+            record: () => ({ id: `G0${Date.now()}`, action: 'PROCESS_TIPS' }),
             // newRecordType: 'dataSource',
             creatorButtonText: '处理提示',
             newRecordType: 'dataSource',
