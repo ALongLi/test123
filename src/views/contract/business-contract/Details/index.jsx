@@ -146,10 +146,14 @@ const Details = (props) => {
               output.push(item)
             }
           })
-          const {newdata,ids,expandIds}= loopDataForimport(input)
-          const {newdata:outData,ids:outIds,expandIds:outExpandIds}= loopDataForimport(output)
-          inputTableRef.current.update(newdata,ids,expandIds)
-          outputTableRef.current.update(outData,outIds,outExpandIds)
+          const { newdata, ids, expandIds } = loopDataForimport(input)
+          const {
+            newdata: outData,
+            ids: outIds,
+            expandIds: outExpandIds,
+          } = loopDataForimport(output)
+          inputTableRef.current.update(newdata, ids, expandIds)
+          outputTableRef.current.update(outData, outIds, outExpandIds)
         } else {
           Modal.warning({
             title: '导入失败',
@@ -188,11 +192,12 @@ const Details = (props) => {
       // }
     },
   }
-  const loopDataForimport=(data)=>{
-    let ids=[], expandIds=[]
+  const loopDataForimport = (data) => {
+    let ids = [],
+      expandIds = []
     const loopData = (data) => {
       return data.map((item, index) => {
-        const id=item.id || `add_${generateUUID()}`   //没有ID给它生成一个
+        const id = item.id || `add_${generateUUID()}` //没有ID给它生成一个
         ids.push(id)
         if (item.children?.length > 0) {
           expandIds.push(id)
@@ -200,23 +205,23 @@ const Details = (props) => {
           return {
             ...item,
             id,
-            required:item.required?'Y':'N',
+            required: item.required ? 'Y' : 'N',
             children: newChildren,
           }
         }
         return {
           ...item,
           id,
-          required:item.required?'Y':'N',
-          children:null
+          required: item.required ? 'Y' : 'N',
+          children: null,
         }
       })
     }
-    const newdata=loopData(data)
+    const newdata = loopData(data)
     return {
       newdata,
       ids,
-      expandIds
+      expandIds,
     }
   }
   return (
@@ -264,25 +269,25 @@ const Details = (props) => {
             </Col>
           </Row>
         </Card>
-          <Card className="df jcr">
-            <Button
-              type="primary"
-              className="mr10"
-              onClick={() => {
-                setIsOpen(true)
-              }}>
-              报文导入
+        <Card className="df jcr">
+          <Button
+            type="primary"
+            className="mr10"
+            onClick={() => {
+              setIsOpen(true)
+            }}>
+            报文导入
+          </Button>
+          <Button type="primary" className="mr10" onClick={exportContr}>
+            契约导出
+          </Button>
+          <Upload {...uploadProps}>
+            <Button type="primary" icon={<UploadOutlined />}>
+              契约导入
             </Button>
-            <Button type="primary" className="mr10" onClick={exportContr}>
-              契约导出
-            </Button>
-            <Upload {...uploadProps}>
-              <Button type="primary" icon={<UploadOutlined />}>
-                契约导入
-              </Button>
-            </Upload>
-          </Card>
-        
+          </Upload>
+        </Card>
+
         <Card title={'契约入参'}>
           <EditTableBus
             tableRef={inputTableRef}
@@ -315,7 +320,7 @@ const Details = (props) => {
             </Card>
           </>
         )}
-           <History goto={goto} query={query} />
+        {type == 'edit' && <History goto={goto} query={query} />}
         <div className={styles.fmDetails_footer}>
           <div className={styles.fmDetails_footer_left}></div>
           <Space size={'large'}>
@@ -347,18 +352,23 @@ const Details = (props) => {
           // value=JSON.parse(value)
           const res = await jsonParse({ epNo, jsonStr: value })
           if (res.code == '0') {
-            let inputData=[],outputData=[]
-             res.body.forEach((item)=>{
-              if(item.validateType=='REQUEST'){
+            let inputData = [],
+              outputData = []
+            res.body.forEach((item) => {
+              if (item.validateType == 'REQUEST') {
                 inputData.push(item)
-              }else{
+              } else {
                 outputData.push(item)
               }
             })
-            const {newdata,ids,expandIds} = loopDataForimport(inputData)
-            const {newdata:outData,ids:outIds,expandIds:outExpandIds}= loopDataForimport(outputData)
-            inputTableRef.current.update(newdata,ids,expandIds)
-            outputTableRef.current.update(outData,outIds,outExpandIds)
+            const { newdata, ids, expandIds } = loopDataForimport(inputData)
+            const {
+              newdata: outData,
+              ids: outIds,
+              expandIds: outExpandIds,
+            } = loopDataForimport(outputData)
+            inputTableRef.current.update(newdata, ids, expandIds)
+            outputTableRef.current.update(outData, outIds, outExpandIds)
             Modal.success({
               title: '导入成功',
               content: <div>导入成功</div>,
