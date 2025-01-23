@@ -78,7 +78,7 @@ function Index(props) {
               <LinkButton
                 key="look"
                 goto={goto}
-                href={`/fact-monitor/dashboard/attrGraph?id=${record.id}`}>
+                href={`/fact-monitor/dashboard/attrGraph?id=${record.id}&epNo=${record.epNo}`}>
                 图表
               </LinkButton>
             </AuthWrapper>
