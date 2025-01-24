@@ -165,7 +165,7 @@ function TableList(props) {
           const result = await queryList(relParams)
           return {
             data: result.body?.data || [],
-            total: result.totalCount,
+            total: result.body?.totalCount,
           }
         }}
         columns={initColumns}

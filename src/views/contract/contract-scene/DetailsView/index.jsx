@@ -222,19 +222,19 @@ const Details = (props) => {
             </Col>
             <Col span={24}>
               <FormItem
-                label="场景编码:"
+                label="契约编码:"
                 name="configNo"
                 rules={[
-                  { required: true, message: '请输入场景编码' },
+                  { required: true, message: '请输入契约编码' },
                   { validator: checkQualified },
                 ]}>
                 <Input     disabled={true} />
               </FormItem>
             </Col>
             <Col span={24}>
-              <FormItem label="父级场景:" name="parentConfigNo">
+              <FormItem label="父级契约编码:" name="parentConfigNo">
                 <Select
-                  placeholder="父级场景"
+                  placeholder="父级契约编码"
                   showSearch
                   style={{ width: '100%' }}
                   allowClear

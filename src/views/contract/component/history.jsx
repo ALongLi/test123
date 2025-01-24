@@ -59,6 +59,7 @@ function Index(props) {
     {
       title: '操作',
       render: (_, record,rowIndex) => {
+        
         if(rowIndex==0 && record.status=='ONLINE'){
           //最新一条是生产启用，则不显示版本差异和回退按钮
           return <></>
@@ -71,7 +72,7 @@ function Index(props) {
               }}>
               版本差异
             </a>
-            {type == 'edit' && record.status!='DRAFT' && (
+            {record.status!='DRAFT' && (
               //编辑页且状态非草稿，显示回退按钮
               <a
                disable={true}

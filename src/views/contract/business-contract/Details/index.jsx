@@ -320,7 +320,6 @@ const Details = (props) => {
             </Card>
           </>
         )}
-        {type == 'edit' && <History goto={goto} query={query} />}
         <div className={styles.fmDetails_footer}>
           <div className={styles.fmDetails_footer_left}></div>
           <Space size={'large'}>
@@ -339,7 +338,7 @@ const Details = (props) => {
       </ProForm>
       <Modal
         width={'40%'}
-        title="eventPoint"
+        title="报文导入"
         open={isModalOpen}
         destroyOnClose
         onOk={async () => {

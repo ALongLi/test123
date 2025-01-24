@@ -285,7 +285,7 @@ function Index(props) {
   const delRow = async (ids) => {
     let delPostIdList = []
     ids.forEach((id) => {
-      if (id.indexOf('add') > -1) {
+      if (id.indexOf('add_0') > -1) {
       } else {
         //需要提交给服务端删除的
         delPostIdList.push(id)
@@ -389,67 +389,6 @@ function Index(props) {
           rowData.push(tmp)
         }
       }
-
-      return rowData
-    },
-    getDelRow: () => {
-      debugger
-      // if(selectedRowKeys.length==0){
-      //   Modal.error({
-      //     title: '缺少保存项',
-      //     content: '请先勾选待删除的项',
-      //   })
-      //   return
-      // }
-      const newdata = cloneDeep(dataSource)
-      console.log(actionRef.current)
-      const delIdList = [],
-        delPostIdList = []
-      selectedRowKeys.forEach((id) => {
-        if (id.indexOf('add') > -1) {
-          delIdList.push(id)
-        } else {
-          delPostIdList.push(id)
-        }
-      })
-      //删除分两部，1部分是表格中临时加的还没经过数据库保存，这部分数据直接删除
-      delIdList.forEach((id) => {
-        const loopCheck = function (data) {
-          for (let i = 0; i < data.length; i++) {
-            const item = data[i]
-            if (item.id == id) {
-              data.splice(i, 1)
-              return
-            }
-            if (item.children) {
-              loopCheck(item.children)
-            }
-          }
-        }
-        loopCheck(newdata)
-      })
-      if (delPostIdList.length == 0) {
-        setDataSource(newdata)
-        setSelectedRowKeys([])
-      }
-      //数据直接删除end
-
-      //另一部分在库里有，要提交给服务端来删除
-      const mapdata = loopConvertDataToMap(newdata)
-      let rowData = []
-      delPostIdList.forEach((id) => {
-        const row = mapdata[id]
-        const tmp = {
-          desc: row.desc,
-          name: row.name,
-          path: row.level > 0 ? `${row.parent.name}.${row.name}` : row.name,
-          required: row.required == 'Y' ? true : false,
-          type: row.type,
-          validateType: validateType,
-          configNo: row.configNo,
-        }
-        rowData.push(tmp)
-      })
 
       return rowData
     },

@@ -58,7 +58,6 @@ function TableList(props) {
       render: (_, record) => {
         return <CommonStatus record={record} />
       },
-      hideInSearch: true,
     },
     {
       title: '创建人',
