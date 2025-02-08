@@ -38,6 +38,7 @@ import { querystring } from '@ctrip/nfes-util'
 import { generateUUID } from '@/utils'
 import { checkQualified } from '@/utils/common'
 import { compile, parse } from '@/services/script'
+import { getNSEFetchUrl } from '@/config'
 import styles from './index.module.scss'
 import './index.ctc.css'
 
@@ -317,8 +318,14 @@ const Details = (props) => {
       expandIds,
     }
   }
-
+  const serviceUrl = getNSEFetchUrl(`bizSceneContract/importJson`)
   const uploadProps = {
+    name: 'jsonFile',
+    action: serviceUrl,
+    withCredentials: true,
+    headers: {
+      ...window.cusReqHeads,
+    },
     onRemove: (file) => {
       const index = fileList.indexOf(file)
       const newFileList = fileList.slice()
@@ -327,44 +334,66 @@ const Details = (props) => {
     },
     beforeUpload: (file) => {
       setFileList([...fileList, file])
-      return false
     },
     maxCount: 1,
     onChange(info) {
-      const file = info.file
-      if (file) {
-        const reader = new FileReader()
-        // 读取文件完成后的回调函数
-        let res = {}
-        reader.onload = function (e) {
-          const content = e.target.result
-          const res = JSON.parse(content)
-          if (!res.requestFields && !res.resultFields) {
-            //文件格式不正确，缺少入参和出参
-            message.error('文件格式不正确，缺少入参和出参')
-            return
-          }
+     // const file = info.file
+      //if (file) {
+        // const reader = new FileReader()
+        // // 读取文件完成后的回调函数
+        // let res = {}
+        // reader.onload = function (e) {
+        //   const content = e.target.result
+        //   const res = JSON.parse(content)
+        //   if (!res.requestFields && !res.resultFields) {
+        //     //文件格式不正确，缺少入参和出参
+        //     message.error('文件格式不正确，缺少入参和出参')
+        //     return
+        //   }
 
-          const { newdata, ids, expandIds } = loopDataForimport(res.requestFields || [])
+        //   const { newdata, ids, expandIds } = loopDataForimport(res.requestFields || [])
+        //   const {
+        //     newdata: outData,
+        //     ids: outIds,
+        //     expandIds: outExpandIds,
+        //   } = loopDataForimport(res.resultFields || [])
+        //   form.setFieldValue('requestFields', newdata)
+        //   form.setFieldValue('resultFields', outData)
+        //   inputTableRef.current.update(newdata, ids, expandIds)
+        //   outputTableRef.current.update(outData, outIds, outExpandIds)
+
+        // }
+        // // 读取文件为文本
+        // reader.readAsText(file)
+      //} 
+      
+      if (info.file.status === 'done') {
+        const res = info.file.response
+
+        if (res.code === '0' && res.success) {
+          Modal.success({
+            title: '导入成功',
+            content: <div>导入成功</div>,
+          })
+          const { newdata, ids, expandIds } = loopDataForimport(res.body?.requestFields || [])
           const {
             newdata: outData,
             ids: outIds,
             expandIds: outExpandIds,
-          } = loopDataForimport(res.resultFields || [])
+          } = loopDataForimport(res.body?.resultFields || [])
           form.setFieldValue('requestFields', newdata)
           form.setFieldValue('resultFields', outData)
           inputTableRef.current.update(newdata, ids, expandIds)
           outputTableRef.current.update(outData, outIds, outExpandIds)
-
-          // inputTableRef.current.update(input)
-          // outputTableRef.current.update(output)
-          // const newparam=cloneDeep(param)
-          // newparam.input.push({id:new Date().getTime(),remark:"tttttt"})
-          //setParam(newparam)
+        } else {
+          Modal.warning({
+            title: '导入失败',
+            content: <div>{res.message}</div>,
+            afterClose: {},
+          })
         }
-        // 读取文件为文本
-        reader.readAsText(file)
-      } else {
+      }
+      else {
         console.log('No file selected')
       }
     },
