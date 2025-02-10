@@ -1,0 +1,384 @@
+import React, { useState, useRef, useCallback, useEffect } from 'react'
+import ProTable from '@ant-design/pro-table'
+import ProForm, { ModalForm, ProFormSelect } from '@ant-design/pro-form'
+import { PlusOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
+import CommonShoping from '@/components/CommonShoping'
+import { Alert, Button, message, Modal, Select, TreeSelect, Space } from 'antd'
+const { confirm } = Modal
+import { batchAddRelease } from '@/services/cp-manager'
+import { queryList, batchDel, enable } from '@/services/business-contract/bizScene'
+import AuthWrapper, { isCanOption } from '@/components/AuthWrapper'
+// import BloodLine from '../Modal/BloodLine'
+import { connect, useSelector } from 'react-redux'
+import CommonStatus from '@/components/CommonStatus'
+import Apply from '@/components/Apply'
+import './index.scss'
+import './index.ctc.css'
+
+function TableList(props) {
+  const { goto, roles, query } = props
+  //两个path,指向同一个页面，后端请求时区分request,response，两个页面仅此区别
+  const actionRef = useRef()
+  const formRef = useRef()
+  const eventPointWrite = useSelector(({ common }) => common?.eventPointWrite)
+  const [dataSource, setDataSource] = useState([])
+  const [scenes, setScenes] = useState({})
+  const [batchVisible, setBatchVisible] = useState(false)
+  const [batchType, setBatchType] = useState('')
+  const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  const [expandedRowKeys, setExpandedRowKeys] = useState([])
+  const initColumns = [
+    {
+      title: '契约编码',
+      dataIndex: 'configNo',
+    },
+    {
+      title: 'CP名称',
+      dataIndex: 'epNo',
+      width: 200,
+      valueEnum: eventPointWrite.selectMap,
+      fieldProps: {
+        showSearch: true,
+      },
+    },
+    {
+      title: '业务契约描述',
+      dataIndex: 'desc',
+      hideInSearch: true,
+    },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      width: 150,
+      valueEnum: {
+        DRAFT: '草稿',
+        OFFLINE: '已下线',
+        ONLINE: '已上线',
+      },
+      render: (_, record) => {
+        return <CommonStatus record={record} />
+      },
+    },
+    {
+      title: '创建人',
+      dataIndex: 'createUserName',
+      hideInSearch: true,
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'createAt',
+      hideInSearch: true,
+    },
+    {
+      title: '更新人',
+      dataIndex: 'updateUserName',
+      hideInSearch: true,
+    },
+    {
+      title: '更新时间',
+      dataIndex: 'updateAt',
+      hideInSearch: true,
+    },
+    {
+      title: '操作',
+      key: 'option',
+      width: 200,
+      valueType: 'option',
+      fixed: 'right',
+      align: 'left',
+      render: (_, record) => {
+        let arr = []
+        if (isCanOption(roles, ['B00000032'])) {
+          arr = [
+            <a
+              key="view"
+              href={`/business-contract/scene/detailsView?ruleNo=${record.configNo}`}
+              target="_blank"
+              rel="noreferrer"
+              id="btnFeatureDetail">
+              查看
+            </a>,
+          ]
+          if (record.hasChild && !record.isExpand) {
+            //有子节点，具没有展开过，显示展开按钮
+            arr.push(
+              <a key="expand" rel="noreferrer" id="btnExpand" onClick={() => expand(record)}>
+                展开一层
+              </a>
+            )
+          }
+          arr.push(
+            <AuthWrapper key="handle2" auth={['B00000274']}>
+              <Space>
+                <CommonShoping
+                  record={record}
+                  key="shopping"
+                  ruleCartType={'BIZ_SCENE_CONTRACT'}
+                  reload={reload}
+                  ruleNo={record?.configNo}
+                />
+              </Space>
+            </AuthWrapper>
+          )
+        }
+
+        return arr
+      },
+    },
+  ]
+
+  const onSelectChange = (selectedRowKeys) => {
+    setSelectedRowKeys(selectedRowKeys)
+  }
+  /**
+   * 批量申请上线/下线
+   */
+  const handleBatchONOFF = async (val) => {
+    let res = await enable({
+      ...val,
+      enable: batchType === 'online' ? true : false,
+      configNos: selectedRowKeys,
+    })
+    if (res.code === '0') {
+      message.success(res.message)
+      setSelectedRowKeys([])
+      reload()
+    } else {
+      message.warning(res.message)
+    }
+
+    setBatchVisible(false)
+  }
+  const handleOnline = useCallback(() => {
+    setBatchType('online')
+    setBatchVisible(true)
+  }, [])
+  const handleOffline = useCallback(() => {
+    setBatchType('offline')
+    setBatchVisible(true)
+  }, [])
+  const reload = useCallback(() => {
+    actionRef.current.reload()
+  }, [])
+
+  const getList = async (param) => {
+    const result = await queryList(param)
+    if (result.code == '0') {
+      setDataSource(result.body.data)
+    }
+  }
+  const expand = async (record) => {
+    const { epNo, configNo } = record
+    const childNode = await queryList({ rootConfigNo: configNo, epNo, pageNo: 1, pageSize: 1000 })
+    if (childNode.body?.data?.length == 0) {
+      return
+    }
+    const mergeData = (data) => {
+      return data.map((item) => {
+        if (item.id === record.id) {
+          return {
+            ...item,
+            isExpand: true, //这个参数用来标识以经展开过了，展开时要做数据合并，为避免重复操作，通过该标识控制
+            children: [...childNode.body.data],
+          }
+        } else {
+          if (item.children) {
+            const newChildren = mergeData(item.children)
+            return {
+              ...item,
+              children: newChildren,
+            }
+          }
+          return item
+        }
+      })
+    }
+    const newDataSource = mergeData(dataSource)
+    setDataSource(newDataSource)
+    setExpandedRowKeys([...expandedRowKeys, record?.configNo])
+  }
+  /**
+   * 删除
+   * @param {*} id
+   */
+  const onDelete = () => {
+    Modal.confirm({
+      title: '确认删除吗？',
+      icon: <ExclamationCircleOutlined />,
+      content: '',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async () => {
+        let res = await batchDel({
+          // ids: selectedRowKeys,
+          configNos: selectedRowKeys,
+        })
+        if (res.code === '0') {
+          message.success(res?.message || '删除成功')
+
+          reload()
+        } else if (res.code === '1') {
+          message.warning(res?.message)
+          reload()
+        } else {
+          close()
+        }
+        setSelectedRowKeys([])
+      },
+      // centered: true,
+    })
+  }
+  /**
+   * 批量添加到待验证清单
+   */
+  const handleBatchAddRelease = async () => {
+    const param = selectedRowKeys.map((item) => {
+      return {
+        ruleCartType: 'BIZ_SCENE_CONTRACT',
+        ruleNo: item,
+      }
+    })
+    Modal.confirm({
+      title: '确认批量添加到待验证清单吗？',
+      icon: <ExclamationCircleOutlined />,
+      content: '',
+      okText: '确认',
+      cancelText: '取消',
+      onOk: async (close) => {
+        let res = await batchAddRelease(param)
+        if (res.code === '0') {
+          message.success(`${res.body}` || '操作成功')
+          reload()
+        } else if (res.code == 1) {
+          message.warning(res.body)
+          reload()
+        } else {
+          close()
+        }
+        setSelectedRowKeys([])
+      },
+      // centered: true,
+    })
+  }
+
+  return (
+    <>
+      <ProTable
+        headerTitle=""
+        rowKey="configNo"
+        tableClassName={'myProTable'}
+        actionRef={actionRef}
+        formRef={formRef}
+        request={async (params, sorter) => {
+          const sorterKey = Object.keys(sorter)[0]
+          const sorterVal = Object.values(sorter)[0]
+          const relParams = {
+            ...params,
+            pageNo: 1,
+            pageSize: 10000,
+            isDraft: true,
+          }
+          delete relParams.current
+          // setUrlState(params)
+          getList(relParams)
+        }}
+        expandable={{
+          defaultExpandAllRows: true,
+          indentSize: 10,
+          expandedRowKeys,
+          onExpand: (expanded, record) => {
+            if (expanded) {
+              setExpandedRowKeys([...expandedRowKeys, record?.configNo])
+            } else {
+              setExpandedRowKeys(expandedRowKeys.filter((item) => item !== record?.configNo))
+            }
+          },
+        }}
+        dataSource={dataSource}
+        columns={initColumns}
+        search={{
+          defaultCollapsed: false,
+          labelWidth: '100',
+          optionRender: (searchConfig, formProps, dom) => [
+            ...dom.reverse(),
+            <Button
+              icon={<PlusOutlined />}
+              key="create"
+              type="primary"
+              id="btnFeatureAdd"
+              disabled={!isCanOption(roles, ['B00000274'])}
+              onClick={() => {
+                goto(`/business-contract/scene/details?type=add`)
+              }}>
+              新建
+            </Button>,
+          ],
+        }}
+        manualRequest={false}
+        scroll={{
+          x: 1500,
+        }}
+        rowSelection={{
+          selectedRowKeys,
+          onChange: onSelectChange,
+        }}
+        tableAlertRender={false}
+        toolBarRender={() => {
+          let arr = []
+          arr.push(
+            ...[
+              <AuthWrapper key="handle" auth={['B00000275']}>
+                <Button key="del" disabled={selectedRowKeys.length === 0} onClick={onDelete}>
+                  批量删除
+                </Button>
+              </AuthWrapper>,
+              <AuthWrapper key="handle" auth={['B00000274']}>
+                <Button
+                  key="show"
+                  id="btnBatchOnline"
+                  className='mr10'
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={handleOnline}>
+                  批量申请上线
+                </Button>
+                <Button
+                  key="out"
+                  id="btnBatchOffline"
+                  className='mr10'
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={handleOffline}>
+                  批量申请下线
+                </Button>
+                <Button
+                  key="add"
+                  disabled={selectedRowKeys.length === 0}
+                  onClick={handleBatchAddRelease}>
+                  批量添加到待验证清单
+                </Button>
+              </AuthWrapper>
+            ]
+          )
+          return arr
+        }}
+        pagination={{
+          pageSizeOptions: ['10', '20', '50', '100', '500', '1000'],
+        }}
+        options={{
+          search: false,
+          show: false,
+          density: false,
+          fullScreen: true,
+          setting: true,
+          reload: false,
+        }}></ProTable>
+      <Apply
+        batchVisible={batchVisible}
+        batchType={batchType}
+        setBatchVisible={setBatchVisible}
+        handleBatchONOFF={handleBatchONOFF}
+      />
+    </>
+  )
+}
+
+export default TableList

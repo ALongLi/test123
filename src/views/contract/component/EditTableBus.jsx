@@ -1,0 +1,606 @@
+import React, { useState, useRef, useEffect, useImperativeHandle } from 'react'
+import { EditableProTable } from '@ant-design/pro-table'
+import { Form, Card, Button, Select, Popover, message, Popconfirm, Modal, Input } from 'antd'
+import { PlusOutlined, PlusCircleTwoTone, MinusCircleTwoTone } from '@ant-design/icons'
+import { getDetail, queryFieldList, save } from '@/services/business-contract'
+import { contractType } from './config'
+import { cloneDeep } from 'lodash-es'
+import './EditTableBus.ctc.css'
+
+function Index(props) {
+  const {
+    query: { epNo },
+    fieldsData,
+    tableRef,
+    validateType, //两个值REQUEST、RESPONSE
+    type,
+  } = props
+  const title = validateType == 'REQUEST' ? '契约入参' : '契约出参'
+  let ids = []
+  const recursion = (dataSource) => {
+    return dataSource?.map((item) => {
+      if (item?.children?.length > 0) {
+        ids.push(item?.id)
+        const newchildren = recursion(item?.children)
+        return {
+          ...item,
+          required: item.required ? 'Y' : 'N',
+          children: newchildren,
+        }
+      } else {
+        return {
+          ...item,
+          required: item.required ? 'Y' : 'N',
+        }
+      }
+    })
+  }
+  const newfieldsData = recursion(fieldsData)
+
+  const [dataSource, setDataSource] = useState(newfieldsData)
+  const [editableKeys, setEditableRowKeys] = useState([])
+  const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  const [expandedRowKeys, setExpandedRowKeys] = useState(ids)
+  const actionRef = useRef()
+  const formRef = useRef()
+  const [tableForm] = Form.useForm()
+  const paramRef = useRef({})
+  const onAdd = async (action, record) => {
+    const isAdd = Number(record?.level) < 3
+    if (isAdd) {
+      setExpandedRowKeys([...expandedRowKeys, record?.id])
+      await handleAdd(action, record)
+    } else {
+      message.warning('默认支持最多4层嵌套')
+    }
+  }
+  const handleAdd = async (action, record) => {
+    const [list, addId] = loopDataSourceAdd(dataSource, record)
+    setDataSource(list)
+    setEditableRowKeys([...editableKeys, addId])
+  }
+  const loopDataSourceAdd = (data, record) => {
+    // const addId = (Math.random() * 1000000).toFixed(0).toString()
+    const addId = `add_0${Date.now()}`
+    const id = record?.id
+    const level = record?.level
+    const loopDataSource = (data, id, level) => {
+      return data.map((item) => {
+        if (item.id === id) {
+          return {
+            ...item,
+            children:
+              item?.children?.length > 0
+                ? [
+                    ...item.children,
+                    {
+                      id: addId,
+                      level: level + 1,
+                    },
+                  ]
+                : [
+                    {
+                      id: addId,
+                      level: level + 1,
+                    },
+                  ],
+          }
+        } else {
+          if (item.children) {
+            const newChildren = loopDataSource(item.children, id, level)
+            return {
+              ...item,
+              children: newChildren.length > 0 ? newChildren : undefined,
+            }
+          }
+          return item
+        }
+      })
+    }
+    return [loopDataSource(data, id, level), addId]
+  }
+
+  /* 
+    将多层嵌套的数组转换成平铺的map结像
+  */
+  const loopConvertDataToMap = (data, parent = {}, map = {}) => {
+    for (let i = 0; i < data.length; i++) {
+      let item = data[i]
+      const path = item.level == 0 ? item.name : `${parent.path}.${item.name}`
+      item['path'] = path
+      map[item.id] = {
+        desc: item.desc,
+        id: item.id,
+        level: item.level,
+        name: item.name,
+        remark: item.remark,
+        required: item.required,
+        type: item.type,
+        parent: parent,
+        path: path,
+        configNo: item.configNo,
+      }
+      if (item.children) {
+        //第一个参数要遍历的子集数据，第二个参数父级数据(把children去掉此时不需要了),第三个参数当前map对像
+        loopConvertDataToMap(item.children, { ...item, children: null }, map)
+      }
+    }
+    return map
+  }
+  //根据父节点编辑查下一层级子节点
+  const expandRootConfig = async (action, record) => {
+    debugger
+    const childNode = await queryFieldList({ epNo, rootConfigNo: record.configNo, isDraft: true })
+    if (childNode.body?.length == 0) {
+      return
+    }
+    const newChildrenData = recursion(childNode.body)
+    const mergeData = (data) => {
+      return data.map((item) => {
+        if (item.id === record.id) {
+          return {
+            ...item,
+            isExpand: true, //这个参数用来标识以经展开过了，展开时要做数据合并，为避免重复操作，通过该标识控制
+            children:
+              item?.children?.length > 0
+                ? [...item.children, ...newChildrenData]
+                : [...newChildrenData],
+          }
+        } else {
+          if (item.children) {
+            const newChildren = mergeData(item.children)
+            return {
+              ...item,
+              children: newChildren,
+            }
+          }
+          return item
+        }
+      })
+    }
+    const newDataSource = mergeData(dataSource)
+    setDataSource(newDataSource)
+    setExpandedRowKeys([...expandedRowKeys, record?.id])
+  }
+  const columns = [
+    {
+      title: <span className="item-required">字段名称</span>,
+      dataIndex: 'name',
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+    },
+    {
+      title: '类型',
+      dataIndex: 'type',
+      valueEnum: contractType,
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+    },
+    {
+      title: '是否必填',
+      dataIndex: 'required',
+      valueEnum: {
+        Y: '是',
+        N: '否',
+      },
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+    },
+    {
+      title: '字段描述',
+      dataIndex: 'desc',
+      formItemProps: () => {
+        return {
+          rules: [{ required: true, message: '此项为必填项' }],
+        }
+      },
+    },
+    {
+      title: '枚举备注',
+      dataIndex: 'remark',
+      formItemProps: () => {
+        return {
+          rules: [{ required: false, message: '此项为必填项' }],
+        }
+      },
+    },
+    {
+      title: '操作',
+      valueType: 'option',
+      width: 180,
+      align: 'center',
+      fixed: 'right',
+      render: (text, record, _, action) => {
+        let arr = []
+        if (type !== 'view') {
+          arr = [
+            <a
+              key="addChildrenItem"
+              disabled={record?.level > 3 || !/List|Map/.test(record?.type)} //类型是list或object的，则可以添加子节点
+              onClick={() => {
+                onAdd(action, record)
+              }}>
+              添加子节点
+            </a>,
+            <a
+              key="editable"
+              onClick={() => {
+                action?.startEditable?.(record.id)
+              }}>
+              编辑
+            </a>,
+          ]
+        }
+
+        if (record.hasChild && !record.isExpand) {
+          //有父节点，且已经展开过，则不再显示展开子节点入口
+          arr.push(
+            <a
+              key="expandChildrenItem"
+              onClick={() => {
+                expandRootConfig(action, record)
+              }}>
+              展开
+            </a>
+          )
+        }
+        if (record.isDefault == false || record.isDefault == undefined) {
+          //非默认字段可删除
+          arr.push(
+            <a
+              key="delChildrenItem"
+              onClick={() => {
+                delRow([record.id])
+              }}>
+              删除
+            </a>
+          )
+        }
+
+        return arr
+      },
+    },
+  ]
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: (newSelectedRowKeys) => {
+      setSelectedRowKeys(newSelectedRowKeys)
+    },
+    getCheckboxProps: (record) => {
+      return {
+        disabled: record.isDefault, // 将所在行的选择框禁用，默认字段的话
+      }
+    },
+  }
+
+  const delRow = async (ids) => {
+    let delPostIdList = []
+    ids.forEach((id) => {
+      if (id.indexOf('add_0') > -1) {
+      } else {
+        //需要提交给服务端删除的
+        delPostIdList.push(id)
+      }
+    })
+    if (delPostIdList.length > 0) {
+      const mapdata = loopConvertDataToMap(dataSource)
+      let rowData = []
+      delPostIdList.forEach((id) => {
+        const row = mapdata[id]
+        const tmp = {
+          desc: row.desc,
+          name: row.name,
+          path: row.level > 0 ? `${row.parent.name}.${row.name}` : row.name,
+          required: row.required == 'Y' ? true : false,
+          type: row.type,
+          validateType: validateType,
+          configNo: row.configNo,
+        }
+        rowData.push(tmp)
+      })
+      const param = {
+        delete: rowData,
+        epNo,
+      }
+      const result = await save(param)
+      if (result.code == '0') {
+        Modal.info({
+          title: '删除结果',
+          content: '删除成功',
+        })
+      }
+    }
+    //页面上还要再更新下
+    delLocal(ids)
+  }
+  const delLocal = (delIdList) => {
+    const loopCheck = function (data) {
+      return data.filter((item) => {
+        if (item.children?.length > 0) {
+          return loopCheck(item.children)
+        } else {
+          return !delIdList.includes(item.id)
+        }
+      })
+    }
+    const newdata = loopCheck(dataSource)
+    console.log(newdata)
+    setDataSource(newdata)
+    setSelectedRowKeys([])
+  }
+
+  // 向父组件暴露的方法
+  useImperativeHandle(tableRef, () => ({
+    checkForm: async () => {
+      await tableForm?.validateFields()
+      if (selectedRowKeys.length == 0) {
+        return { code: '-1' }
+      }
+      return { code: '0' }
+    },
+
+    // getVal 就是暴露给父组件的方法
+    //type:两个值add, del， add是点了保存，del是点了删除
+    getTableData: () => {
+      const mapdata = loopConvertDataToMap(dataSource)
+      let rowData = []
+      if (selectedRowKeys.length > 0) {
+        //勾了复框框，则用选中的
+        selectedRowKeys.forEach((id) => {
+          const row = mapdata[id]
+          const tmp = {
+            desc: row.desc,
+            name: row.name,
+            path: row.path,
+            required: row.required == 'Y' ? true : false,
+            type: row.type,
+            validateType: validateType,
+            configNo: row.configNo,
+            remark: row.remark,
+          }
+          if (row.id.indexOf('add_') == '-1') {
+            //id前面带add，是表格新增行临时生成的，不用传给后端，已存在的要伟给后端
+            tmp['id'] = row.id
+          }
+          rowData.push(tmp)
+        })
+      } else {
+        //没勾选，则提交全部
+        for (let key in mapdata) {
+          const item = mapdata[key]
+          const tmp = {
+            ...item,
+            validateType: validateType,
+            required: item.required == 'Y' ? true : false,
+          }
+          if (item.id.indexOf('add_') == '-1') {
+            //id前面带add，是表格新增行临时生成的，不用传给后端，已存在的要伟给后端
+            tmp['id'] = item.id
+          }
+          rowData.push(tmp)
+        }
+      }
+
+      return rowData
+    },
+    reset: async () => {
+      const fieldList = await queryFieldList({ epNo, isDraft: true })
+      const param = fieldList.body?.filter((item) => {
+        return item.validateType == validateType
+      })
+      setDataSource(param)
+      setSelectedRowKeys([])
+    },
+    update: (data, ids, expandIds) => {
+      setDataSource(data)
+      setExpandedRowKeys(expandIds)
+      setEditableRowKeys(ids)
+      setSelectedRowKeys([])
+    },
+  }))
+
+  const queryField = async () => {
+    const { name, desc, required } = paramRef.current
+    let param = { epNo, name, desc, validateType, isDraft: true }
+    if (required) {
+      param.required = required == 'Y' ? true : false
+    }
+    const res = await queryFieldList(param)
+
+    const newdata = recursion(res.body)
+
+    setDataSource(newdata)
+    setEditableRowKeys([])
+    setSelectedRowKeys([])
+    setExpandedRowKeys([])
+  }
+
+  return (
+    <div>
+      <div className="df aic ml20 mb20">
+        <div className="df aic mr20">
+          <div className="w90">字段名称:</div>
+          <Input
+            onChange={(e) => {
+              paramRef.current.name = e.target.value
+            }}
+          />
+        </div>
+        <div className="df aic mr20">
+          <div className="w90">字段描述:</div>
+          <Input
+            onChange={(e) => {
+              paramRef.current.desc = e.target.value
+            }}
+          />
+        </div>
+        <div className="df aic mr20">
+          <div className="w70">是否必填:</div>
+          <Select
+            style={{ width: '200px' }}
+            options={[
+              { label: '是', value: 'Y' },
+              { label: '否', value: 'N' },
+            ]}
+            allowClear
+            onChange={(value) => {
+              paramRef.current.required = value
+            }}
+          />
+        </div>
+        <Button type="primary" className="mr20" onClick={queryField}>
+          查询
+        </Button>
+        {type != 'view' && (
+          <>
+            <Button
+              type="primary"
+              className="mr20"
+              onClick={() => {
+                const id = `add_0${Date.now()}`
+                actionRef.current?.addEditRecord?.(
+                  {
+                    id,
+                    level: 0,
+                  },
+                  { newRecordType: 'dataSource', position: 'top' }
+                )
+              }}
+              icon={<PlusOutlined />}>
+              新增一行
+            </Button>
+            <Button
+              type="primary"
+              onClick={() => {
+                delRow(selectedRowKeys)
+              }}
+              icon={<PlusOutlined />}>
+              批量删除
+            </Button>
+          </>
+        )}
+      </div>
+      <EditableProTable
+        expandable={{
+          defaultExpandAllRows: true,
+          indentSize: 10,
+          expandedRowKeys,
+          onExpand: (expanded, record) => {
+            if (expanded) {
+              setExpandedRowKeys([...expandedRowKeys, record?.id])
+            } else {
+              setExpandedRowKeys(expandedRowKeys.filter((item) => item !== record?.id))
+            }
+          },
+          // rowExpandable:(record)=>{
+          //   return false
+          // }
+          // expandIcon:({expanded, onExpand, record})=>{
+          //   if(record.children?.length>0){
+          //     if(expanded==false){
+          //       return <PlusCircleTwoTone className='fs16 mr5 fl' onClick={(e) => onExpand(record, e)}  />
+          //     }else{
+          //       return <MinusCircleTwoTone className='fs16 mr5 fl' onClick={(e) => onExpand(record, e)} />
+          //     }
+          //   }else{
+          //     return null
+          //   }
+          // }
+        }}
+        bordered
+        actionRef={actionRef}
+        editableFormRef={formRef}
+        rowKey="id"
+        headerTitle=""
+        maxLength={5}
+        recordCreatorProps={false}
+        columns={columns}
+        value={dataSource}
+        onChange={setDataSource}
+        // toolBarRender={() => {
+        //   let arr = []
+        //   if (type != 'view') {
+        //     arr.push(
+        //       <Button
+        //         type="dashed"
+        //         onClick={() => {
+        //           const id = `add_0${Date.now()}`
+        //           actionRef.current?.addEditRecord?.(
+        //             {
+        //               id,
+        //               level: 0,
+        //             },
+        //             { newRecordType: 'dataSource', position: 'top' }
+        //           )
+        //         }}
+        //         icon={<PlusOutlined />}>
+        //         新增
+        //       </Button>
+        //     )
+        //     return arr
+        //   }
+        //   return null
+        // }}
+        editable={{
+          type: 'multiple',
+          editableKeys,
+          form: tableForm,
+          onChange: setEditableRowKeys,
+          // 实时保存
+          onValuesChange: (record, recordList) => {
+            setDataSource(recordList)
+          },
+          actionRender: (row, config, defaultDom) => {
+            let arr = [
+              <a
+                key="addChildrenItem"
+                disabled={row?.level > 3 || !/List|Map/.test(row?.type)}
+                onClick={() => {
+                  onAdd(actionRef, row)
+                }}>
+                添加子节点
+              </a>,
+            ]
+            if (row.hasChild && !row.isExpand) {
+              //有父节点，且已经展开过，则不再显示展开子节点入口
+              arr.push(
+                <a
+                  key="expandChildrenItem"
+                  onClick={() => {
+                    expandRootConfig(actionRef, row)
+                  }}>
+                  展开
+                </a>
+              )
+            }
+            if (row.isDefault == false || row.isDefault == undefined) {
+              //非默认字段可删除
+              arr.push(
+                <a
+                  key="delChildrenItem"
+                  onClick={() => {
+                    delRow([row.id])
+                  }}>
+                  删除
+                </a>
+              )
+            }
+            return arr
+          },
+        }}
+        rowSelection={rowSelection}
+      />
+    </div>
+  )
+}
+
+export default Index

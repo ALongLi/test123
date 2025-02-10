@@ -702,32 +702,35 @@ class List extends MyBasePage {
           diffList.push(
             <DiffEditor original={leftValue[key]} modified={rightValue[key]}></DiffEditor>
           )
-          break
-        }
+          // break
+        } else {
+          let past = ''
+          let current =
+            typeof rightValue[key] == 'object'
+              ? JSON.stringify(rightValue[key], null, 4)
+              : String(rightValue[key])
+          if (typeof leftValue[key] == 'object') {
+            past = JSON.stringify(leftValue[key], null, 4)
+          } else if (leftValue[key] != undefined) {
+            past = String(leftValue[key])
+          }
 
-        let past = ''
-        let current =
-          typeof rightValue[key] == 'object'
-            ? JSON.stringify(rightValue[key], null, 4)
-            : String(rightValue[key])
-        if (typeof leftValue[key] == 'object') {
-          past = JSON.stringify(leftValue[key], null, 4)
-        } else if (leftValue[key] != undefined) {
-          past = String(leftValue[key])
+          //current='A:eventBody.outBillNo等于<b>XC0049c7</b>\r\nB:<b>eventBody.platform</b>等于<b>android</b>\r\n逻辑：A||B'
+          //past='A:eventBody.outBillNo等于<b>XC0049c7</b>\r\nB:<b>eventBody.platform</b>等于<b>android</b>\r\n逻辑：A||B'
+          diffList.push(
+            <div className="mb20 diffBorder ofa mah500">
+              <ReactDiffViewer
+                leftTitle={`${diffDesc[key] || key}(线上)`}
+                rightTitle={`${diffDesc[key] || key}(旁路)`}
+                showDiffOnly={false}
+                oldValue={past}
+                newValue={current}
+              />
+            </div>
+          )
         }
-        //current='A:eventBody.outBillNo等于<b>XC0049c7</b>\r\nB:<b>eventBody.platform</b>等于<b>android</b>\r\n逻辑：A||B'
-        //past='A:eventBody.outBillNo等于<b>XC0049c7</b>\r\nB:<b>eventBody.platform</b>等于<b>android</b>\r\n逻辑：A||B'
-        diffList.push(
-          <div className="mb20 diffBorder ofa mah500">
-            <ReactDiffViewer
-              leftTitle={`${diffDesc[key] || key}(线上)`}
-              rightTitle={`${diffDesc[key] || key}(旁路)`}
-              oldValue={past}
-              newValue={current}
-            />
-          </div>
-        )
       }
+
       // diffList.push(
       // <div className="mb20 diffBorder ofa mah500">
       // <ReactDiffViewer
@@ -1145,22 +1148,22 @@ class List extends MyBasePage {
           defaultFileList={
             currentTar.reportFileId
               ? [
-                {
-                  key: currentTar.reportFileId,
-                  uid: currentTar.reportFileId,
-                  name: currentTar.reportFileName,
-                  status: 'done',
-                  downloadUrl:
-                    publishType == '0'
-                      ? getFetchUrl(
-                        `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
-                      )
-                      : getFetchUrlOld(
-                        this.env,
-                        `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`
-                      ),
-                },
-              ]
+                  {
+                    key: currentTar.reportFileId,
+                    uid: currentTar.reportFileId,
+                    name: currentTar.reportFileName,
+                    status: 'done',
+                    downloadUrl:
+                      publishType == '0'
+                        ? getFetchUrl(
+                            `configs/rule/release_order/downloadReport/${currentTar.reportFileId}`
+                          )
+                        : getFetchUrlOld(
+                            this.env,
+                            `configs/rule/release-tar/downloadReport/${currentTar.reportFileId}`
+                          ),
+                  },
+                ]
               : []
           }
           showUploadButton={currentTar.releaseVerifyRemark ? false : true} //currentTar.releaseVerifyRemark有值说明已经提交上线申请了，就不能再上传报告

@@ -61,7 +61,7 @@ const nseRouteList = [
         children: [
           {
             path: '',
-            label: '契约管理',
+            label: '属性管理',
             role: ['P00000007'],
             key: 'contract-manage',
             children: [
@@ -149,7 +149,7 @@ const nseRouteList = [
               {
                 path: 'cp-manager/contract-business/details',
                 label: '业务契约配置-详情',
-                role: ['risk_contract:edit'],
+                role: ['risk_contract:edit','B00000016'],
                 hidden: true,
                 element: lazyLoad(() => import('@/pages/cp-manager/contract-business/details')),
               },
@@ -215,20 +215,70 @@ const nseRouteList = [
               },
             ],
           },
-          // {
-          //   path: 'cp-manager/cp-info',
-          //   label: '场景管理(旧)',
-          //   role: ['scene_contract:view'],
-          //   element: lazyLoad(() => import('@/pages/cp-manager/cp-info')),
-          // },
-          // {
-          //   path: 'cp-manager/cp-info/details',
-          //   label: '场景管理-详情(旧)',
-          //   role: ['scene_contract:edit', 'scene_contract:view'],
-          //   hidden: true,
-          //   element: lazyLoad(() => import('@/pages/cp-manager/cp-info/details')),
-          // },
-
+          {
+            path: '',
+            label: '业务契约',
+            key: 'business-contract',
+            role:['M00000090','M00000091'],
+            children: [
+              {
+                path: 'business-contract/contract-list',
+                label: '契约管理',
+                role:['M00000090'],
+                element: lazyLoad(() => import('@/pages/contract/business-contract')),
+              },
+              {
+                path: 'business-contract/detailsView',
+                label: '契约详情',
+                hidden:true,
+                element: lazyLoad(() => import('@/pages/contract/business-contract/detailsView')),
+              },
+              {
+                path: 'business-contract/details',
+                label: '契约编辑',
+                hidden:true,
+                element: lazyLoad(() => import('@/pages/contract/business-contract/details')),
+              },
+              {
+                path: 'business-contract/scene',
+                label: '业务契约管理',
+                role:['M00000091'],
+                element: lazyLoad(() => import('@/pages/contract/contract-scene')),
+              },
+              {
+                path: 'business-contract/scene/detailsView',
+                label: '业务契约详情',
+                hidden:true,
+                element: lazyLoad(() => import('@/pages/contract/contract-scene/detailsView')),
+              },
+              {
+                path: 'business-contract/scene/details',
+                label: '业务契约编辑',
+                hidden:true,
+                element: lazyLoad(() => import('@/pages/contract/contract-scene/details')),
+              },
+            ],
+          },
+          {
+            path: 'cp-manager/data-merge',
+            label: '数据合并',
+            role: ['M00000013'],
+            element: lazyLoad(() => import('@/pages/cp-manager/data-merge')),
+          },
+          {
+            path: 'cp-manager/data-merge/detailsView',
+            label: '数据合并-查看',
+            role: ['B00000025'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/cp-manager/data-merge/detailsView')),
+          },
+          {
+            path: 'cp-manager/data-merge/details',
+            label: '数据合并-详情',
+            role: ['nse_merge_data:edit', 'B00000026'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/cp-manager/data-merge/details')),
+          },
           {
             path: 'cp-manager/attribute',
             label: '属性字典',
@@ -789,6 +839,26 @@ const nseRouteList = [
                 element: lazyLoad(() => import('@/pages/strategy-manage/rule-classify')),
               },
             ],
+          },
+          {
+            path: 'backstop-rule',
+            label: '兜底规则',
+            element: lazyLoad(() => import('@/pages/backstop-rule')),
+            role: ['M00000092'],
+          },
+          {
+            path: 'backstop-rule/details',
+            label: '兜底规则-详情',
+            role: ['B00000277'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/backstop-rule/details')),
+          },
+          {
+            path: 'backstop-rule/detailsView',
+            label: '兜底规则-详情',
+            role: ['B00000276'],
+            hidden: true,
+            element: lazyLoad(() => import('@/pages/backstop-rule/detailsView')),
           },
         ],
       },

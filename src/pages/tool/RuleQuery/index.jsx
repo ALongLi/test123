@@ -196,12 +196,12 @@ function TableList(props) {
     // goto(`/flow/recognition/detailsView?riskDomain=${record.riskDomain}&isDebug=true&ruleNo=${record.strategyNo}`)
     else if (record.strategyType == 'DeepRule')
       window.open(
-        `rule-depth/detailsView?riskDomain=${record.riskDomain}&ruleNo=${record.strategyNo}`
+        `/strategy-manage/rule-depth/detailsView?riskDomain=${record.riskDomain}&ruleNo=${record.strategyNo}`
       )
     // goto(`/strategy-manage/rule-depth/detailsView?riskDomain=${record.riskDomain}&isDebug=true&ruleNo=${record.strategyNo}`)
     else if (record.strategyType == 'DeepRuleSet')
       window.open(
-        `rule-depths/detailsView?riskDomain=${record.riskDomain}&ruleNo=${record.strategyNo}`
+        `/strategy-manage/rule-depths/detailsView?riskDomain=${record.riskDomain}&ruleNo=${record.strategyNo}`
       )
     // goto(`/strategy-manage/rule-depths/detailsView?riskDomain=${record.riskDomain}&isDebug=true&ruleNo=${record.strategyNo}`)
   }

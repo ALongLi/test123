@@ -38,7 +38,10 @@ const DetailsView = () => {
         ruleNo: scriptInfo.ruleNo,
         ruleVersion: scriptInfo.ruleVersion,
       })
-      setDetails(body)
+      setDetails({
+        ...body,
+        useContextClass: body?.useContextClass || false,
+      })
       setInputParams(body?.inputs)
       setScriptInfo({ scriptBody: body?.scriptBody, valueType: body?.returnType })
     })()
@@ -120,6 +123,15 @@ const DetailsView = () => {
               title: '函数返回值类型',
               dataIndex: 'returnType',
               valueType: 'select',
+            },
+            {
+              title: '是否使用上下文',
+              dataIndex: 'useContextClass',
+              valueType: 'switch',
+              fieldProps: {
+                checkedChildren: '是',
+                unCheckedChildren: '否',
+              },
             },
 
             {
@@ -219,7 +231,7 @@ const DetailsView = () => {
         ruleNo={details?.funcName}
         editAuth={
           (workDomain == 'common' || platform == platformEnum.TENANT) &&
-          isCanOption(roles, ['nse_feature_function:edit','B00000179','FP29179']) &&
+          isCanOption(roles, ['nse_feature_function:edit', 'B00000179', 'FP29179']) &&
           !details?.isGlobal
         }
       />

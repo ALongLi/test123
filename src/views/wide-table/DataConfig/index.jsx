@@ -2,7 +2,7 @@
  * @Author: binbinyu
  * @Date: 2024-11-14 17:03:18
  * @LastEditors: binbinyu
- * @LastEditTime: 2024-12-10 14:28:57
+ * @LastEditTime: 2025-01-15 16:33:28
  * @FilePath: \cloudweb\src\views\wide-table\DataConfig\index.jsx
  * @Description: 
  * Copyright (c) 2024 by ${git_name_email}, All Rights Reserved. 
@@ -55,12 +55,22 @@ export default function DetailsView(props) {
       title: param?.fieldName,
       dataIndex: param?.fieldName,
       width:120,
+     
       formItemProps: (form, { rowIndex }) => {
         return {
           rules: rowIndex > 1 ? [{ required: true, message: '此项为必填项' }] : [],
         }
       },
-    
+      editable: (text, record, index) => {
+        console.log('record--', record)
+        if(record?.id === undefined){
+          return true
+        }else{
+          return false
+
+        }
+      },
+     // editable: (record) => record?.key === undefined, 
       render: (text) => (
         <Tooltip title={`${text}`}>
           <span>{text.toString()}</span>
@@ -515,6 +525,7 @@ export default function DetailsView(props) {
                   }
                   return arr
               }}
+             
               recordCreatorProps={
                 
                 (isPublishOnline && (isCanOption(roles, ['B00000265']))) && currentPage == 1 ?
@@ -526,6 +537,9 @@ export default function DetailsView(props) {
                     { 
                     
                     wideTable$Id: uuidv4()
+                   }),
+                   newRecord: () => ({
+                    key: Date.now(), // Ensure the key is unique
                    }),
 
                   // creatorButtonText: '添加测试case',
